@@ -669,7 +669,24 @@ public enum Piece {
     // EARTHFALL_BODY (BodyCopies, bound to a held foe) the foe carried up and driven down (Earthfall.foe).
     COMBO_EARTHFALL_DIVE(com.jayptucker.heroesevolved.combo.Earthfall.TICKS),
     COMBO_EARTHFALL_RING(com.jayptucker.heroesevolved.combo.Earthfall.TICKS),
-    COMBO_EARTHFALL_BODY(com.jayptucker.heroesevolved.combo.Earthfall.LAND + 1);
+    COMBO_EARTHFALL_BODY(com.jayptucker.heroesevolved.combo.Earthfall.LAND + 1),
+    // Echo Chamber: origin the ground under the foe, target the sonic's feet (both halves: the door faces them), seed the
+    // foe's id, scale the foe's height from the ground (Run.tall). ECHO_DOME (ForceArt, bound to the field-maker) the
+    // plan, the panes flying from the hand, the door shut, the flexing and the burst; ECHO_CRY (SonicArt, bound to the
+    // sonic) the hum, the cry in at the door, its laps round the walls and the sound breaking out.
+    COMBO_ECHO_DOME(com.jayptucker.heroesevolved.combo.EchoChamber.TICKS),
+    COMBO_ECHO_CRY(com.jayptucker.heroesevolved.combo.EchoChamber.TICKS),
+    // Containment: origin the foe's feet, seed the foe's id, scale its height. CONTAIN_SPHERE (ForceArt, bound to the
+    // field-maker, target the radioactive player) the rings closing, the sphere, its strain and its crown opening;
+    // CONTAIN_CORE (RadiationArt, bound to the radioactive player, target the field-maker) the heat poured in, the core
+    // and the column of the blast.
+    COMBO_CONTAIN_SPHERE(com.jayptucker.heroesevolved.combo.Containment.TICKS),
+    COMBO_CONTAIN_CORE(com.jayptucker.heroesevolved.combo.Containment.TICKS),
+    // War Horn: origin the foe's feet, target the sonic's, seed the foe's id, scale its height. HORN_RINGS (AmpArt, bound
+    // to the amplifier) the rings thrown out into a horn; HORN_CRY (SonicArt, bound to the sonic) the hum, the cry
+    // growing through them and the wall of sound.
+    COMBO_HORN_RINGS(com.jayptucker.heroesevolved.combo.WarHorn.TICKS),
+    COMBO_HORN_CRY(com.jayptucker.heroesevolved.combo.WarHorn.TICKS);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

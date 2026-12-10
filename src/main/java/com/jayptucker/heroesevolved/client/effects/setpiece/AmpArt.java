@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.amplify.AmpGeometry;
 import com.jayptucker.heroesevolved.amplify.AmpService;
 import com.jayptucker.heroesevolved.client.ClientAmp;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.WarHorn;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -615,4 +616,64 @@ final class AmpArt {
         }
         climb(c, feet, h, Math.max(.3F, friend.getBbWidth() * .6F), f * .7F, friend.getId() * 3 + (int) (t / 2), minimal() ? 2 : 4);
     }
+
+    // ------------------------------------------------------------------
+    // Combos (combat/PowerCombos)
+    // ------------------------------------------------------------------
+
+    /**
+     * War Horn, the amplifier's half: faint rings where the horn will stand, then rings of red lightning thrown out of his
+     * hand one after another, each flying out on an arc with a crackling tail and snapping into place with a flash, each
+     * wider than the last so the horn flares toward the foe. Arcs jump from ring to ring once both stand; each ring flares
+     * as the cry goes through it, and at the blow they blow outward and go out. Origin the foe's feet, target the sonic's,
+     * scale the foe's height, seed its id; the horn's line and beats are WarHorn's.
+     */
+    static void hornRings(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        float tall = Math.max(.6F, a.scale());
+        int rings = WarHorn.RINGS, land = WarHorn.LAND, seed = a.seed() * 23 + 7;
+        Vec3 from = WarHorn.from(a.target()), to = WarHorn.to(a.origin(), tall), axis = to.subtract(from).normalize();
+        Vec3 hand = handOf(c, a, from), right = side(axis), up = axis.cross(right);
+        float out = 1 - smooth(land, land + 10, t), burst = smooth(land, land + 8, t);
+        if (out <= 0) return;
+        Vec3[] at = new Vec3[rings];
+        for (int i = 0; i < rings; i++) at[i] = WarHorn.ring(from, to, i);
+        for (int i = 0; i < rings; i++) {
+            float r = WarHorn.radius(i), since = t - WarHorn.leaves(i);
+            // The plan: where it will stand, until it lands there.
+            if (t < WarHorn.lands(i) && c.glow()) c.ring(at[i], axis, r, .02F, 0, TWO_PI, HOT, .3F * smooth(0, 3, t));
+            if (since < 0) continue;
+            if (t < WarHorn.lands(i)) {
+                // Thrown: a small ring flying out on an arc, its tail crackling back toward the hand.
+                float u = since / WarHorn.FLY, ease = 1 - (1 - u) * (1 - u);
+                Vec3 p = arc(hand, at[i], ease, .5F), behind = arc(hand, at[i], Math.max(0, ease - .35F), .5F);
+                ring(c, p, axis, r * (.35F + .65F * ease), .05F, .9F);
+                fork(c, behind, p, .045F, .8F, seed + i * 31 + (int) t, 1, 2);
+                if (c.glow()) c.glow(p, .25F, HOT, .6F);
+                continue;
+            }
+            float snap = (float) Math.exp(-(t - WarHorn.lands(i)) * .6F);
+            float passed = t - WarHorn.passes(i), flare = passed < 0 ? 0 : (float) Math.exp(-passed * .4F);
+            float rr = r * (1 + .3F * flare + 1.5F * burst);
+            ring(c, at[i], axis, rr, .05F + .05F * flare, (.75F + .25F * snap) * out);
+            // Lightning crawling round it.
+            float spin = t * .25F + i * 1.3F;
+            Vec3 a0 = at[i].add(right.scale(cos(spin) * rr)).add(up.scale(sin(spin) * rr));
+            Vec3 a1 = at[i].add(right.scale(cos(spin + 1.1F) * rr)).add(up.scale(sin(spin + 1.1F) * rr));
+            fork(c, a0, a1, .03F, .7F * out, seed + i * 7 + (int) (t / 2), 0, 2);
+            if (c.glow()) {
+                if (snap > .05F) c.glow(at[i], r * .9F, HOT, .6F * snap);
+                if (flare > .05F) c.glow(at[i], rr * 1.1F, CORE, .35F * flare * out);
+            }
+            // An arc jumping to the next ring once it stands.
+            if (i + 1 < rings && t >= WarHorn.lands(i + 1) && t < land) {
+                float r1 = WarHorn.radius(i + 1), ang = TWO_PI * hash(seed, i * 17 + (int) (t / 2));
+                Vec3 s = at[i].add(right.scale(cos(ang) * r)).add(up.scale(sin(ang) * r));
+                Vec3 e = at[i + 1].add(right.scale(cos(ang + .5F) * r1)).add(up.scale(sin(ang + .5F) * r1));
+                fork(c, s, e, .035F, .85F, seed + i * 13 + (int) (t / 2), 1, 2);
+            }
+        }
+    }
+
+    private static Vec3 arc(Vec3 from, Vec3 to, float u, float lift) { return from.lerp(to, u).add(0, sin(u * PI) * lift, 0); }
 }

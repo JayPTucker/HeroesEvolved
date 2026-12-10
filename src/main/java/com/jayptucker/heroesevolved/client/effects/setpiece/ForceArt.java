@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.EchoChamber;
+import com.jayptucker.heroesevolved.combo.Containment;
 import com.jayptucker.heroesevolved.invisibility.ForceGeometry;
 import com.jayptucker.heroesevolved.invisibility.ForceGeometry.Span;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -10,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.UP;
@@ -838,5 +841,232 @@ final class ForceArt {
         float h = Math.max(.6F, a.scale()), f = Canvas.fade(t, a.piece().ticks, 3, 6), clock = clock(c, t);
         Vec3 centre = body.getPosition(c.partial).add(0, h * .5, 0);
         cage(c, centre, Math.max(.7F, h * .65F), clock * .02F, UP, f * .7F, .8F, SHEEN);
+    }
+
+    // ==================================================================
+    // Combos
+    // ==================================================================
+
+    /**
+     * Echo Chamber, the field-maker's half: a thin blueprint of the dome first, then its panes fly from the hand one a tick
+     * along arcs with hot tails and snap in from the foot up, each with a bright seam and a ring on its face, leaving a
+     * doorway framed toward the sonic; a sheen climbs it once it is whole. The door pane follows the cry in and shuts it.
+     * While the cry runs its laps the dome swells a little at each, flashes, and cracks spread over it; at the blow it
+     * bursts outward in tumbling shards with a ring over the ground. Origin the ground, target the sonic's feet, scale the
+     * foe's height from the ground, seed its id; the shape and the beats are EchoChamber's.
+     */
+    static void echoDome(Canvas c, Active a, float t) {
+        if (!c.glow() && !c.soft()) return;
+        Vec3 ground = a.origin();
+        float tall = Math.max(.6F, a.scale()), r = EchoChamber.across(tall), h = EchoChamber.high(tall);
+        float door = EchoChamber.door(ground, a.target());
+        int land = EchoChamber.LAND, seed = a.seed() * 13 + 5;
+        float life = a.piece().ticks;
+        Entity maker = a.bound(c);
+        Vec3 hand = maker instanceof Player p ? palm(c, p) : ground.add(0, h + 1, 0);
+        if (t < land) {
+            // The swell of the lap now running, settling until the next.
+            float laps = EchoChamber.laps(t);
+            int lap = Math.min(EchoChamber.LAPS - 1, (int) laps);
+            float since = t - EchoChamber.lapAt(lap), ringing = t >= EchoChamber.ENTER ? 1 - smooth(0, 3, since) : 0;
+            float swell = 1 + .012F * laps + .03F * (lap + 1) * ringing;
+            float rx = r * swell, ry = h * swell;
+            if (c.glow()) {
+                // The plan: a faint lattice where the dome will stand, its doorway left open.
+                float plan = smooth(0, 3, t) * (1 - smooth(EchoChamber.SEALED - 2, EchoChamber.SEALED + 2, t));
+                Canvas.Pattern faint = Canvas.hexes(9, .03F, 0);
+                if (plan > 0) c.shell(ground, rx, ry, rx, Mth.HALF_PI, EDGE, plan * .38F, .3F,
+                        (th, ph) -> EchoChamber.pane(th, ph, door) == EchoChamber.DOOR ? 0 : faint.at(th, ph), 0);
+                // The dome itself, each pane showing once it has landed.
+                Canvas.Pattern cells = Canvas.hexes(9, .06F, .3F), seams = Canvas.hexes(9, .03F, 0);
+                Canvas.Pattern built = (th, ph) -> landed(th, ph, door, t) * cells.at(th, ph);
+                Canvas.Pattern builtSeams = (th, ph) -> landed(th, ph, door, t) * seams.at(th, ph);
+                c.shell(ground, rx, ry, rx, Mth.HALF_PI, FIELD, .5F, .03F, built, 0);
+                c.shell(ground, rx * 1.01F, ry * 1.01F, rx * 1.01F, Mth.HALF_PI, EDGE, .5F, .35F, builtSeams, 0);
+                // A flash over the whole dome as each lap comes round.
+                if (ringing > 0) c.shell(ground, rx * 1.02F, ry * 1.02F, rx * 1.02F, Mth.HALF_PI, SHEEN, ringing * (.18F + .08F * lap), .2F,
+                        Canvas.PLAIN, 0);
+                // The hard rim on the ground once the foot is in.
+                float foot = smooth(EchoChamber.lands(0) - 1, EchoChamber.lands(5) + 1, t);
+                c.ring(ground.add(0, .05, 0), UP, rx, .1F, 0, TWO_PI, EDGE, foot * .8F);
+                c.ring(ground.add(0, .05, 0), UP, rx, .35F, 0, TWO_PI, DEEP, foot * .3F);
+                // The doorway's frame, until the door pane shuts it.
+                float frame = smooth(EchoChamber.lands(5) - 1, EchoChamber.lands(5) + 1, t)
+                        * (1 - smooth(EchoChamber.SHUT - .5F, EchoChamber.SHUT + .5F, t));
+                if (frame > 0) line3(c, doorway(ground, tall, door, swell), .04F, frame);
+                // Sealed: a sheen once up it.
+                int sealed = EchoChamber.SEALED;
+                if (t >= sealed && t < sealed + 8) {
+                    float u = smooth(sealed, sealed + 8, t), phi = Mth.HALF_PI * (1 - u);
+                    c.ring(ground.add(0, ry * cos(phi), 0), UP, rx * sin(phi), .12F, 0, TWO_PI, SHEEN, .45F * sin(u * PI));
+                }
+                // Each pane flying from the hand, and its seam and ring as it lands.
+                for (int i = 0; i <= EchoChamber.DOOR; i++) pane(c, ground, tall, door, hand, i, t, swell);
+            }
+            // Cracks spreading over it, a few more every lap.
+            if (laps > 0) {
+                int n = Math.min(18, Math.round(laps * (minimal() ? 2 : 4.5F)));
+                float dark = Math.min(1, .35F + .15F * laps);
+                for (int i = 0; i < n; i++) {
+                    float th = door + hash(seed, i) * TWO_PI, ph = .2F + hash(seed, i + 20) * 1.25F;
+                    Vec3 from = EchoChamber.on(ground, tall, th, ph).subtract(ground).scale(swell * 1.01).add(ground);
+                    Vec3 to = EchoChamber.on(ground, tall, th + .45F * (hash(seed, i + 40) - .5F), Math.min(1.5F, ph + .35F))
+                            .subtract(ground).scale(swell * 1.01).add(ground);
+                    if (c.soft()) c.bolt(from, to, seed + i, .12F, .03F, STRESS, dark);
+                    else c.bolt(from, to, seed + i, .12F, .05F, EDGE, .4F);
+                }
+            }
+            return;
+        }
+        // The burst: the shell flung outward and gone, shards tumbling off it, a ring over the ground.
+        if (!c.glow()) return;
+        float since = t - land, k = out(since / 7), fade = 1 - smooth(3, life - land, since);
+        if (since < 4) c.glow(ground.add(0, h * .5, 0), (r + 1) * (1 - since / 4) + .5F, EDGE, .6F * (1 - since / 4));
+        c.shell(ground, r * (1 + .7F * k), h * (1 + .45F * k), r * (1 + .7F * k), Mth.HALF_PI, FIELD, .4F * (1 - k), .03F,
+                Canvas.hexes(9, .07F, .1F), since * .02F);
+        Vec3 floor = ground.add(0, .06, 0);
+        c.ring(floor, UP, r * (1 + 1.4F * k), .5F, 0, TWO_PI, DEEP, .3F * fade);
+        c.ring(floor, UP, r * (1 + 1.4F * k), .16F, 0, TWO_PI, FIELD, .7F * fade);
+        c.ring(floor, UP, r * (1 + 1.4F * k), .05F, 0, TWO_PI, EDGE, fade);
+        int n = minimal() ? 10 : detail() ? 30 : 18;
+        for (int i = 0; i < n; i++) {
+            float th = door + hash(seed, i + 100) * TWO_PI, ph = .15F + hash(seed, i + 140) * 1.3F;
+            Vec3 from = EchoChamber.on(ground, tall, th, ph);
+            Vec3 away = from.subtract(ground).multiply(1, .5, 1).normalize().add(0, .35, 0);
+            Vec3 at = from.add(away.scale((.25F + .2F * hash(seed, i + 180)) * since)).add(0, -.012 * since * since, 0);
+            if (at.y < ground.y + .05) continue;
+            plate(c, at, away, .22F + .2F * hash(seed, i + 220), since * (.25F + .3F * hash(seed, i + 260)), fade * .9F);
+        }
+    }
+
+    /** How far the Echo Chamber pane over this point of the dome has snapped in at {@code t}: 0 until it lands, then 1. */
+    private static float landed(float theta, float phi, float door, float t) {
+        int k = EchoChamber.lands(EchoChamber.pane(theta, phi, door));
+        return smooth(k - .5F, k + .5F, t);
+    }
+
+    /** One of Echo Chamber's panes: in flight along an arc from the hand, then snapping in with a seam and a ring. */
+    private static void pane(Canvas c, Vec3 ground, float tall, float door, Vec3 hand, int i, float t, float swell) {
+        int leave = EchoChamber.leaves(i), lands = EchoChamber.lands(i);
+        if (t < leave || t > lands + 6) return;
+        float[] mid = EchoChamber.middle(i);
+        float r = EchoChamber.across(tall), h = EchoChamber.high(tall);
+        Vec3 rel = EchoChamber.on(ground, tall, door + mid[0], mid[1]).subtract(ground);
+        Vec3 dest = ground.add(rel.scale(swell));
+        // The dome's normal there (an ellipsoid's: scaled by its radii squared).
+        Vec3 normal = new Vec3(rel.x / (r * r), rel.y / (h * h), rel.z / (r * r));
+        normal = normal.lengthSqr() < 1e-8 ? UP : normal.normalize();
+        if (t < lands) {
+            float u = smooth(leave, lands, t), lift = 1 + (float) hand.distanceTo(dest) * .15F;
+            Vec3 at = arc(hand, dest, u, lift), back = arc(hand, dest, Math.max(0, u - .35F), lift);
+            c.line(back, at, .07F, FIELD, 0, .5F);
+            c.line(back, at, .025F, EDGE, 0, .9F);
+            plate(c, at, normal, .3F + .2F * u, (1 - u) * 4 + i, 1);
+            return;
+        }
+        // Landed: a bright seam where it locks in and a ring running out over its face.
+        float since = t - lands, open = smooth(0, 5, since);
+        if (since < 3) c.glow(dest, .6F, EDGE, .55F * (1 - since / 3));
+        c.ring(dest.add(normal.scale(.02)), normal, .25F + 1.2F * open, .05F, 0, TWO_PI, EDGE, (1 - open) * .9F);
+    }
+
+    /** A point {@code u} of the way along a thrown pane's arc, bowed up by {@code lift}. */
+    private static Vec3 arc(Vec3 from, Vec3 to, float u, float lift) { return from.lerp(to, u).add(0, sin(u * PI) * lift, 0); }
+
+    /** A hexagonal plate of force across {@code n}: a filled face and a three-layer rim. */
+    private static void plate(Canvas c, Vec3 at, Vec3 n, float radius, float spin, float alpha) {
+        if (alpha <= .003F) return;
+        Vec3[] b = across(n);
+        Vec3[] rim = new Vec3[7];
+        for (int k = 0; k <= 6; k++) {
+            float ang = spin + k * TWO_PI / 6;
+            rim[k] = at.add(b[0].scale(cos(ang) * radius)).add(b[1].scale(sin(ang) * radius));
+        }
+        for (int k = 0; k < 6; k++) c.tri(at, rim[k], rim[k + 1], FIELD, alpha * .5F, alpha * .28F, alpha * .28F);
+        line3(c, rim, .03F, alpha);
+    }
+
+    /** Echo Chamber's doorway: up one side from the ground, across the top and down the other. */
+    private static Vec3[] doorway(Vec3 ground, float tall, float door, float swell) {
+        float top = Mth.HALF_PI * (1 - EchoChamber.DOOR_TOP), half = EchoChamber.DOOR_HALF;
+        Vec3[] p = new Vec3[19];
+        for (int i = 0; i < 6; i++) p[i] = EchoChamber.on(ground, tall, door - half, Mth.HALF_PI - (Mth.HALF_PI - top) * i / 6);
+        for (int i = 0; i <= 6; i++) p[6 + i] = EchoChamber.on(ground, tall, door - half + 2 * half * i / 6, top);
+        for (int i = 1; i <= 6; i++) p[12 + i] = EchoChamber.on(ground, tall, door + half, top + (Mth.HALF_PI - top) * i / 6);
+        for (int i = 0; i < p.length; i++) p[i] = ground.add(p[i].subtract(ground).scale(swell * 1.015));
+        return p;
+    }
+
+    /** Where a field-maker's hand is: in camera space in first person, so the panes leave the hand you see. */
+    private static Vec3 palm(Canvas c, Player p) {
+        Minecraft mc = Minecraft.getInstance();
+        if (p == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            Vec3 aim = p.getViewVector(c.partial), right = Vec3.directionFromRotation(0, p.getViewYRot(c.partial) + 90);
+            return c.camera().add(aim.scale(.7)).add(right.scale(.35)).subtract(right.cross(aim).scale(.3));
+        }
+        return com.jayptucker.heroesevolved.motion.BodyAnchors.shoulder(p, c.partial, true).add(p.getViewVector(c.partial).scale(.6));
+    }
+
+    /**
+     * Containment, the field-maker's half: the sphere's faint plan, then three rings swinging up from flat and wide to stand
+     * close round the foe like a gyroscope shutting, the shell filling in between them and a sheen across it as it seals.
+     * While the heat pours in it strains: it shivers, swells and cracks. At the blow its crown opens like an iris, the rim
+     * of the opening blazing, and the rest of it flashes and falls away. Origin the foe's feet, scale its height, seed its
+     * id; the shape and the beats are Containment's.
+     */
+    static void containSphere(Canvas c, Active a, float t) {
+        if (!c.glow() && !c.soft()) return;
+        float tall = Math.max(.6F, a.scale()), radius = Containment.radius(tall);
+        Vec3 at = Containment.centre(a.origin(), tall);
+        int closed = Containment.CLOSED, land = Containment.LAND, seed = a.seed() * 17 + 9;
+        float heat = Containment.heat(Math.min(t, land)), r = radius * (1 + .06F * heat + heat * .025F * sin(t * 2.7F));
+        float open = smooth(land, land + 3, t), gone = 1 - smooth(land + 4, land + 14, t);
+        if (gone <= 0) return;
+        if (c.glow()) {
+            // The plan: the sphere's lattice, faint, before the rings close.
+            float plan = smooth(0, 3, t) * (1 - smooth(closed - 3, closed, t));
+            if (plan > 0) c.shell(at, radius, radius, radius, PI, EDGE, plan * .35F, .3F, Canvas.hexes(10, .03F, 0), 0);
+            // Three rings swinging up from flat and wide to stand close round it.
+            float close = smooth(0, closed, t), rings = 1 - smooth(closed + 2, closed + 6, t);
+            for (int i = 0; i < 3 && rings > 0; i++) {
+                float yaw = i * PI / 3 + t * .03F, tilt = Mth.HALF_PI * close;
+                Vec3 axis = UP.scale(cos(tilt)).add(new Vec3(cos(yaw), 0, sin(yaw)).scale(sin(tilt)));
+                float rr = radius * (1 + 1.2F * (1 - close));
+                c.ring(at, axis, rr, .05F, 0, TWO_PI, EDGE, .9F * rings);
+                c.ring(at, axis, rr, .18F, 0, TWO_PI, DEEP, .35F * rings);
+            }
+            // The shell filling in between them; at the blow, open at the crown.
+            float fill = smooth(closed * .4F, closed, t) * gone, crown = Containment.OPEN * open;
+            Canvas.Pattern cells = Canvas.hexes(10, .06F, .3F), seams = Canvas.hexes(10, .03F, 0);
+            Canvas.Pattern shut = (th, ph) -> ph < crown ? 0 : cells.at(th, ph), shutSeams = (th, ph) -> ph < crown ? 0 : seams.at(th, ph);
+            c.shell(at, r, r, r, PI, FIELD, .5F * fill, .03F, shut, t * .01F);
+            c.shell(at, r * 1.01F, r * 1.01F, r * 1.01F, PI, EDGE, .5F * fill, .35F, shutSeams, t * .01F);
+            // Sealed: a sheen across it once.
+            if (t >= closed && t < closed + 8) {
+                float u = smooth(closed, closed + 8, t), y = -1 + 2 * u;
+                c.ring(at.add(0, y * r, 0), UP, r * Mth.sqrt(Math.max(0, 1 - y * y)), .12F, 0, TWO_PI, SHEEN, .5F * sin(u * PI));
+            }
+            // The opening's rim, blazing as the blast goes up through it.
+            if (open > 0) {
+                float rim = 1 - smooth(land + 2, land + 12, t);
+                Vec3 lip = at.add(0, r * cos(crown), 0);
+                c.ring(lip, UP, r * sin(crown), .08F, 0, TWO_PI, EDGE, rim);
+                c.ring(lip, UP, r * sin(crown), .3F, 0, TWO_PI, SHEEN, .5F * rim);
+            }
+            if (t >= land && t < land + 4) c.glow(at, r * 1.4F, EDGE, .5F * (1 - (t - land) / 4));
+        }
+        // The field-maker's hold: a beam from the palm that throws the rings out, then a taut line holding the sphere shut,
+        // shaking as the heat climbs. It lets go as the crown opens.
+        if (c.glow() && a.bound(c) instanceof Player p && t < land + 2) {
+            Vec3 hand = palm(c, p), near = at.add(hand.subtract(at).normalize().scale(r));
+            float hold = smooth(0, 2, t) * (1 - smooth(land, land + 2, t)), shake = heat * .06F;
+            Vec3 mid = hand.lerp(near, .5).add(sin(t * 3.1F) * shake, cos(t * 2.3F) * shake, 0);
+            c.ribbon(new Vec3[]{hand, mid, near}, .14F, FIELD, .45F * hold, .3F * hold);
+            c.ribbon(new Vec3[]{hand, mid, near}, .04F, SHEEN, .9F * hold, .7F * hold);
+            c.glow(hand, .22F, EDGE, .7F * hold);
+            c.glow(near, .3F + .2F * heat, EDGE, .6F * hold);
+        }
+        // Cracks spreading as it strains.
+        wearCracks(c, at, null, r * 1.01F, heat * .9F, seed, gone);
     }
 }

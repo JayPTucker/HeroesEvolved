@@ -21,10 +21,11 @@ first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Avalanche 
 Space-Time), Stormgate (Vibe + Electro). Second: Shatter Note (Cryo + Sonic), Railgun (Matter + Electro), Synapse
 (Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed). Third: Firewhirl (Speed + Pyro),
 Eruption (Geo + Pyro), Jawbreaker (Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
-Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Still to build: Echo Chamber
-(Invisibility + Sonic), Ground Zero (Regen + Radiation), Feedback (Amplification + Sonic), Containment (Invisibility +
-Radiation), Worst Fear (Telepathy + Shapeshift: a creeper fears a cat, a skeleton a wolf, and the foe flees after),
-Overdrive (Amplification + Speed; needs a new name, as Overdrive is an Amplification action). The pitch for each is in
+Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Fourth: Echo Chamber (Invisibility +
+Sonic), Containment (Invisibility + Radiation), War Horn (Amplification + Sonic; pitched as Feedback, too near
+Amplification's Feedback Loop). Still to build: Ground Zero (Regen + Radiation), Worst Fear (Telepathy + Shapeshift: a
+creeper fears a cat, a skeleton a wolf, and the foe flees after), Overdrive (Amplification + Speed; to ship as Redline,
+as Overdrive is an Amplification action). The pitch for each is in
 [power-combos.md](../power-combos.md) once built; a pair has one combo at most.
 
 ## How it is built
@@ -179,8 +180,23 @@ Overdrive (Amplification + Speed; needs a new name, as Overdrive is an Amplifica
 - **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a quaker with a
   Fault Line action and a Fault Line combo can't tell which is which. Before naming one, search `en_us.json` for
   `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (Quake's action) became
-  Jawbreaker, Skyfall (Telekinesis's) Earthfall and Pile Driver (a Geokinesis node) Drop Hammer. Overdrive is Amplification's action too: it needs a new
-  name when it is built.
+  Jawbreaker, Skyfall (Telekinesis's) Earthfall and Pile Driver (a Geokinesis node) Drop Hammer. Search for the
+  name inside longer names too: Feedback matched nothing exactly but Amplification's Ultimate is Feedback Loop, so it
+  became War Horn. Overdrive is Amplification's action: it ships as Redline.
+- **A construct that closes round the foe from nowhere fails the effects bar.** Containment's rings first swung up
+  round the foe with nothing linking them to the field-maker, so the shot read as the foe's own shield. Everything a
+  player makes leaves their hand: a beam from `ForceArt.palm` that throws it, then a taut line while they hold it shut
+  (shaking as the strain climbs), let go at the blow. Echo Chamber's panes and War Horn's rings fly from the hand on an
+  arc (`arc` in `ForceArt` and `AmpArt`) for the same reason.
+- **A blast that spares bystanders strikes with no splash, and a test proves it.** Containment's blow goes up out of
+  the sphere, so it calls `strike` alone; `containmentSendsTheBlastUpAndSparesTheFoeBesideIt` stands a second foe
+  beside the sphere and checks it is untouched. A combo that does splash says so in the player doc's row.
+- **A shell of force needs more alpha than a ward does.** Echo Chamber's dome at the ward's .36 and its plan at .22
+  vanished against a daylight sky at combo distance; .5 for the hexes and .38 for the plan read. Photograph a glass
+  shape against open sky before settling its alpha.
+- **Two halves that draw one line are sent the same two points.** War Horn's rings (the amplifier's) and its cry (the
+  sonic's) both get the foe's feet as origin and the sonic's feet as target, and both ask `WarHorn.ring` for the
+  rings, so the cry flares exactly in each ring however the two players stand.
 - **Cloud puffs read as boulders at combo distance.** `Canvas.cloud` with a dust or smoke shade drawn low and small
   came out as grey rocks in every shot (Firewhirl's dust, Eruption's smoke before the blow). Use low sheets of dust
   (`c.ring` in the soft pass), sparks, or smoke only big and late (after the blast).

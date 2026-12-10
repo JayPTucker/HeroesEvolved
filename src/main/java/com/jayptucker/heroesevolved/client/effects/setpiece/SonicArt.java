@@ -3,6 +3,8 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.SonicDazeClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.EchoChamber;
+import com.jayptucker.heroesevolved.combo.WarHorn;
 import com.jayptucker.heroesevolved.sonic.SonicGeometry;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.CameraType;
@@ -1173,5 +1175,143 @@ final class SonicArt {
         if (t >= start && t < land + 12) cry(c, null, from, chest, t - start, 1.1F, seed, land + 12 - start);
         // The glaze bursts in shells of sound.
         if (t >= land) noteBurst(c, chest, t - land, 2.6F + width, seed);
+    }
+
+    /**
+     * Echo Chamber, the sonic's half: a stave turns round the sonic as they hum while the dome goes up; then the Cry, aimed
+     * into the doorway. Inside it runs round the walls: a front racing along the inner face with a trail of tone behind
+     * it, one band the first lap and another every lap after, faster and brighter each time, and a ring round the whole
+     * wall each time it comes past the door; on the blow the sound breaks out in shells. Origin the ground, target the
+     * sonic's own feet (the door faces them), scale the foe's height from the ground, seed its id; the shape and the beats
+     * are EchoChamber's.
+     */
+    static void echoCry(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Entity singer = a.bound(c);
+        Vec3 ground = a.origin();
+        float tall = Math.max(.6F, a.scale()), r = EchoChamber.across(tall), h = EchoChamber.high(tall);
+        float door = EchoChamber.door(ground, a.target());
+        float life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int cryAt = EchoChamber.CRY, enter = EchoChamber.ENTER, land = EchoChamber.LAND, seed = a.seed() * 31 + 3;
+        Player p = singer instanceof Player pl ? pl : null;
+        Vec3 from = p != null ? mouth(c, p) : a.target().add(0, 1.5, 0);
+        Vec3 gate = EchoChamber.on(ground, tall, door, HALF_PI * (1 - EchoChamber.DOOR_TOP * .5F));
+        // The hum: a stave circling the sonic at the chest, its notes riding round, until the cry.
+        float hum = f * smooth(0, 5, t) * (1 - smooth(cryAt - 1, cryAt + 2, t));
+        if (p != null && hum > .01F) {
+            Vec3 base = p.getPosition(c.partial).add(0, 1.0, 0);
+            float turn = t * .12F;
+            staff(c, base, .85F, turn, turn + PI * 1.3F, t * .03F, hum * .7F);
+            for (int i = 0; i < 3; i++) {
+                float ang = turn + .3F + i * .4F;
+                glyph(c, base.add(cos(ang) * .85F, .15 + .08 * i, sin(ang) * .85F), .08F, tone(i * .2F + t * .02F), hum * .8F, i == 1);
+            }
+        }
+        // The Cry, into the doorway.
+        if (t >= cryAt && t < enter + 6) cry(c, null, from, gate, t - cryAt, .9F, seed, enter + 6 - cryAt);
+        // Round and round the inside of the walls.
+        if (t >= enter && t < land) {
+            float laps = EchoChamber.laps(t);
+            int lap = Math.min(EchoChamber.LAPS - 1, (int) laps), bands = lap + 1;
+            float loud = bands / (float) EchoChamber.LAPS, head = door + TWO_PI * laps, tail = 1.4F + .7F * lap;
+            float w = .08F + .05F * lap;
+            for (int j = 0; j < bands; j++) {
+                float up = bands == 1 ? .45F : .2F + .55F * j / (bands - 1), phi = (float) Math.acos(up), lead = head - j * .5F;
+                float k = .6F * j / Math.max(1, bands - 1) + .1F * lap;
+                float[] col = tone(k);
+                int n = 16;
+                Vec3[] pts = new Vec3[n + 1];
+                for (int i = 0; i <= n; i++) pts[i] = inside(ground, tall, lead - tail * (1 - i / (float) n), phi);
+                if (c.soft()) c.ribbon(pts, w * 2.5F, col, 0, .25F * f);
+                if (c.glow()) {
+                    c.ribbon(pts, w, col, 0, .85F * f * (.6F + .4F * loud));
+                    c.ribbon(pts, w * .3F, CORE, 0, .7F * f);
+                }
+                // Its head: a front across the way it runs, and the wall lit where it passes.
+                Vec3 at = pts[n], along = inside(ground, tall, lead + .05F, phi).subtract(at);
+                along = along.lengthSqr() < 1e-8 ? UP : along.normalize();
+                front(c, at, along, .25F + .12F * lap, .05F, k, f * (.7F + .3F * loud), .05F, t * 3 + j);
+                if (c.glow()) c.glow(at, .45F + .2F * lap, col, f * .45F);
+            }
+            // Past the door again: a ring round the whole wall.
+            float since = t - EchoChamber.lapAt(lap), open = smooth(0, 6, since);
+            float y = h * .45F, round = r * sqrt(1 - .45F * .45F) * .96F;
+            if (since < 6) front(c, ground.add(0, y, 0), UP, round + open * .5F, .05F, lap * .2F, (1 - open) * f * (.5F + .5F * loud), .03F,
+                    since * 2);
+        }
+        // The sound breaks out in shells as the dome bursts.
+        if (t >= land) noteBurst(c, ground.add(0, h * .45, 0), t - land, 2.2F + r, seed);
+    }
+
+    /** A point just inside Echo Chamber's dome at {@code theta} and {@code phi}, where the cry runs round the wall. */
+    private static Vec3 inside(Vec3 ground, float tall, float theta, float phi) {
+        return ground.add(EchoChamber.on(ground, tall, theta, phi).subtract(ground).scale(.93));
+    }
+
+    /**
+     * War Horn, the sonic's half: the hum while the amplifier builds the horn, then the Cry down it. It leaves the mouth
+     * small; at each ring it passes it flares, a front as wide as the ring and a tone further up the scale, and it comes
+     * out of the last ring as a wall of sound, three fronts deep and as wide as the foe, that breaks on it. Origin the foe's
+     * feet, target the sonic's, scale the foe's height, seed its id; the horn's line and beats are WarHorn's.
+     */
+    static void hornCry(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player p = a.bound(c) instanceof Player pl ? pl : null;
+        float tall = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 8);
+        int cryAt = WarHorn.CRY, land = WarHorn.LAND, rings = WarHorn.RINGS, seed = a.seed() * 29 + 5;
+        Vec3 base = WarHorn.from(a.target()), to = WarHorn.to(a.origin(), tall);
+        Vec3 from = p != null ? mouth(c, p) : base, dir = to.subtract(base).normalize();
+        // The hum: a stave circling the sonic at the chest while the horn is built.
+        float hum = f * smooth(0, 5, t) * (1 - smooth(cryAt - 1, cryAt + 2, t));
+        if (p != null && hum > .01F) {
+            Vec3 chest = p.getPosition(c.partial).add(0, 1.0, 0);
+            float turn = t * .12F;
+            staff(c, chest, .85F, turn, turn + PI * 1.3F, t * .03F, hum * .7F);
+            for (int i = 0; i < 3; i++) {
+                float ang = turn + .3F + i * .4F;
+                glyph(c, chest.add(cos(ang) * .85F, .15 + .08 * i, sin(ang) * .85F), .08F, tone(i * .2F + t * .02F), hum * .8F, i == 1);
+            }
+        }
+        if (t < cryAt) return;
+        // Where the cry's head is: the mouth at CRY, ring i as it passes it, the foe at the blow.
+        Vec3[] at = new Vec3[rings + 2];
+        float[] when = new float[rings + 2], wide = new float[rings + 2];
+        at[0] = from; when[0] = cryAt; wide[0] = .15F;
+        for (int i = 0; i < rings; i++) {
+            at[i + 1] = WarHorn.ring(base, to, i);
+            when[i + 1] = WarHorn.passes(i);
+            wide[i + 1] = WarHorn.radius(i) * 1.15F;
+        }
+        at[rings + 1] = to; when[rings + 1] = land; wide[rings + 1] = Math.max(1.4F, Math.min(tall * .5F, 2.6F) + .6F);
+        int leg = 0;
+        while (leg < rings && t >= when[leg + 1]) leg++;
+        float u = clamp((t - when[leg]) / Math.max(1, when[leg + 1] - when[leg]), 0, 1);
+        Vec3 head = at[leg].lerp(at[leg + 1], u);
+        float radius = wide[leg] + (wide[leg + 1] - wide[leg]) * u, loud = leg / (float) rings;
+        if (t < land) {
+            mouthFlash(c, from, dir, t - cryAt, .8F);
+            core(c, from, head, .02F, .03F + .05F * loud, f * .8F);
+            Refraction.streak(c, from, head, .1F, .2F + radius * .5F, .6F, .5F, .3F, f * .5F);
+            // The head: a front across the way it runs, and in the wall stretch two more behind it.
+            int deep = leg >= rings ? 3 : 1;
+            for (int j = 0; j < deep; j++) {
+                Vec3 back = head.subtract(dir.scale(j * .45));
+                shock(c, back, dir, radius * (1 - j * .08F), loud * .7F + j * .05F, f * (.8F - j * .2F), f * (.6F - j * .15F),
+                        .05F + .04F * loud, t * 3 + j);
+            }
+        }
+        // Each ring it has passed rings on, a tone higher than the last.
+        for (int i = 0; i < rings; i++) {
+            float since = t - WarHorn.passes(i);
+            if (since < 0) break;
+            float flare = (float) Math.exp(-since * .35F);
+            front(c, at[i + 1], dir, wide[i + 1] * (1 + .5F * (1 - flare)), .05F + .04F * flare, i / (float) rings * .8F,
+                    f * flare, .04F, t * 2 + i);
+        }
+        // The wall breaks on the foe.
+        if (t >= land) {
+            impact(c, to, dir, t - land, 1.3F + wide[rings + 1] * .5F, seed, f);
+            noteBurst(c, to, t - land, 2.2F + wide[rings + 1] * .5F, seed);
+        }
     }
 }

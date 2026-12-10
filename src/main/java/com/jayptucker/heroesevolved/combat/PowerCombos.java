@@ -231,7 +231,10 @@ public final class PowerCombos {
             com.jayptucker.heroesevolved.combo.Eruption.COMBO,
             com.jayptucker.heroesevolved.combo.Jawbreaker.COMBO,
             com.jayptucker.heroesevolved.combo.DropHammer.COMBO,
-            com.jayptucker.heroesevolved.combo.Earthfall.COMBO);
+            com.jayptucker.heroesevolved.combo.Earthfall.COMBO,
+            com.jayptucker.heroesevolved.combo.EchoChamber.COMBO,
+            com.jayptucker.heroesevolved.combo.Containment.COMBO,
+            com.jayptucker.heroesevolved.combo.WarHorn.COMBO);
 
     private static final Map<UUID, Run> RUNS = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();

@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.client.effects.RadiationVisuals;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
+import com.jayptucker.heroesevolved.combo.Containment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -652,5 +653,78 @@ final class RadiationArt {
                 c.glow(base.add(Mth.cos(ang) * r, k * 3, Mth.sin(ang) * r), .05F, EMP_PALE, f * (1 - k));
             }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Combos
+    // ------------------------------------------------------------------
+
+    /**
+     * Containment, the radioactive player's half: heat cupped in the hands and poured across into the sphere, pulses running
+     * down the stream; inside, a core that climbs from a reactor's blue through orange to white and fills the sphere, its
+     * rings turning faster as it nears critical, then white light pressing out on the walls; at the blow a column of
+     * white-hot fire goes straight up out of the open crown with a ring spreading at its head. No smoke: puffs this small
+     * read as rocks. Origin the foe's feet, target the field-maker's, scale the foe's height, seed its id; the shape and the
+     * beats are Containment's.
+     */
+    static void containCore(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float tall = Math.max(.6F, a.scale()), radius = Containment.radius(tall), life = a.piece().ticks;
+        Vec3 at = Containment.centre(a.origin(), tall);
+        int pour = Containment.POUR, critical = Containment.CRITICAL, land = Containment.LAND;
+        float heat = Containment.heat(Math.min(t, land));
+        float[] col = heat < .55F ? mix(EMP, HEAT, heat / .55F) : mix(HEAT, WHITE_HOT, (heat - .55F) / .45F);
+        Entity e = a.bound(c);
+        if (t < land) {
+            float flow = smooth(pour - 2, pour + 2, t) * (1 - smooth(critical, critical + 2, t));
+            // In the cupped hands, and poured across into the sphere.
+            if (e != null && flow > 0) {
+                Vec3 hands = cupped(c, e);
+                bead(c, hands, .12F + .1F * heat, t * .2F, flow);
+                Vec3 into = at.add(hands.subtract(at).normalize().scale(radius));
+                c.line(hands, into, .16F, TOXIC, flow * .3F, flow * .25F);
+                c.line(hands, into, .06F, col, flow * .9F, flow * .8F);
+                // Pulses running down the stream.
+                for (int k = 0; k < 3; k++) {
+                    float u = ((t - pour) / 4 + k / 3F) % 1;
+                    if (u < 0) u += 1;
+                    c.glow(hands.lerp(into, u), .18F + .1F * heat, col, flow * .8F * sin(u * Mth.PI));
+                }
+                // Where it pours in through the wall: a splash of light on the face.
+                c.glow(into, .35F + .2F * heat, col, flow * .5F);
+            }
+            // The core inside, filling the sphere as it heats.
+            float on = smooth(pour, pour + 4, t);
+            if (on > 0) {
+                float flicker = 1 + .12F * heat * sin(t * (1.5F + 3 * heat));
+                c.glow(at, radius * (.35F + .75F * heat) * flicker, col, on * (.35F + .45F * heat));
+                c.glow(at, radius * (.15F + .3F * heat), WHITE_HOT, on * heat);
+                c.shell(at, radius * .96F, radius * .96F, radius * .96F, Mth.PI, col, on * (.08F + .3F * heat), .7F, Canvas.PLAIN, 0);
+                for (int i = 0; i < 3; i++) {
+                    float spin = t * (.05F + .25F * heat) * (1 + i * .3F) + i * 2;
+                    Vec3 axis = new Vec3(sin(spin), 1.1 - i * .5, cos(spin * .8F + i)).normalize();
+                    c.ring(at, axis, radius * (.4F + .15F * i + .2F * heat), .03F + .02F * heat, 0, TWO_PI, i == 1 ? TOXIC : col, on * .7F);
+                }
+            }
+            // Critical: white light pressing out on the walls.
+            if (t >= critical) c.glow(at, radius * (1.3F + .3F * smooth(critical, land, t)), WHITE_HOT, .5F + .4F * smooth(critical, land, t));
+            return;
+        }
+        // The column, straight up out of the crown.
+        float since = t - land, rise = Math.min(1, since / 4), grow = 1 - (1 - rise) * (1 - rise);
+        float fade = 1 - smooth(6, life - land, since);
+        Vec3 crown = at.add(0, radius, 0);
+        float height = Containment.COLUMN * grow, w = radius * sin(Containment.OPEN) * (1 - .25F * smooth(4, 14, since));
+        if (since < 4) c.glow(crown, radius * 2.2F * (1 - since / 4) + 1, WHITE_HOT, .8F * (1 - since / 4));
+        c.tube(crown, w * 1.25F, height, HEAT, .5F * fade, .1F * fade, Canvas.PLAIN, since * .1F);
+        c.tube(crown, w * .7F, height, WHITE_HOT, .9F * fade, .3F * fade, Canvas.PLAIN, -since * .12F);
+        c.tube(crown, w * 1.7F, height * .8F, TOXIC, .2F * fade, 0, Canvas.PLAIN, since * .05F);
+        // Its head: a ring spreading and a glow; a green ring at the crown where the sphere let it out.
+        Vec3 head = crown.add(0, height, 0);
+        float spread = Math.min(1, since / 8);
+        c.ring(head, UP, w * (1.5F + 3 * spread), .35F, 0, TWO_PI, HEAT, .6F * fade);
+        c.ring(head, UP, w * (1.5F + 3 * spread), .1F, 0, TWO_PI, WHITE_HOT, .8F * fade);
+        c.glow(head, w * 2 + 1, HEAT, .5F * fade);
+        c.ring(crown, UP, w * (1 + 2 * spread), .12F, 0, TWO_PI, TOXIC, .6F * fade);
     }
 }

@@ -278,6 +278,12 @@ final class PieceArt {
             case COMBO_HAMMER_SHOCK -> QuakeArt.hammerShock(c, a, t);
             case COMBO_EARTHFALL_DIVE -> FlightArt.earthfallDive(c, a, t);
             case COMBO_EARTHFALL_RING -> QuakeArt.earthfallRing(c, a, t);
+            case COMBO_ECHO_DOME -> ForceArt.echoDome(c, a, t);
+            case COMBO_ECHO_CRY -> SonicArt.echoCry(c, a, t);
+            case COMBO_CONTAIN_SPHERE -> ForceArt.containSphere(c, a, t);
+            case COMBO_CONTAIN_CORE -> RadiationArt.containCore(c, a, t);
+            case COMBO_HORN_RINGS -> AmpArt.hornRings(c, a, t);
+            case COMBO_HORN_CRY -> SonicArt.hornCry(c, a, t);
         }
     }
 }

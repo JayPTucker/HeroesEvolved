@@ -2,6 +2,8 @@ package com.jayptucker.heroesevolved.combat;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.combo.EchoChamber;
+import com.jayptucker.heroesevolved.combo.WarHorn;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -461,6 +463,56 @@ public final class PowerComboGameTests {
 
     @GameTest(template = "rewind_empty", batch = "combos.hammer", timeoutTicks = 200)
     public static void dropHammerLands(GameTestHelper h) { lands(h, "drop_hammer"); }
+
+    @GameTest(template = "rewind_empty", batch = "combos.echo", timeoutTicks = 200)
+    public static void echoChamberLands(GameTestHelper h) { lands(h, "echo_chamber"); }
+
+    /** The dome's panes are all in before the cry, the doorway faces the sonic and the laps end on the blow. */
+    @GameTest(template = "rewind_empty", batch = "combos.echo", timeoutTicks = 20)
+    public static void theEchoChamberIsWholeButForItsDoorBeforeTheCry(GameTestHelper h) {
+        float door = 1.1F, low = net.minecraft.util.Mth.HALF_PI * .9F;
+        h.assertTrue(EchoChamber.pane(door, low, door) == EchoChamber.DOOR, "The doorway is low down on the sonic's side");
+        h.assertTrue(EchoChamber.pane(door + net.minecraft.util.Mth.PI, low, door) != EchoChamber.DOOR, "The back of the dome is a wall");
+        h.assertTrue(EchoChamber.pane(door, .05F, door) == EchoChamber.PANES - 1, "The crown is the last pane");
+        for (int i = 0; i < EchoChamber.PANES; i++)
+            h.assertTrue(EchoChamber.lands(i) < EchoChamber.SEALED, "Pane " + i + " is in before the dome is sealed");
+        h.assertTrue(EchoChamber.lands(EchoChamber.DOOR) > EchoChamber.ENTER, "The door shuts behind the cry, not before it");
+        h.assertTrue(EchoChamber.lapAt(EchoChamber.LAPS) == EchoChamber.LAND, "The last lap ends on the blow");
+        h.assertTrue(EchoChamber.laps(EchoChamber.LAND - .01F) > EchoChamber.LAPS - .1F, "Every lap is run by the blow");
+        h.succeed();
+    }
+
+    /** Containment's blast goes up out of the sphere: the foe inside takes all of it, a foe beside it none. */
+    @GameTest(template = "rewind_empty", batch = "combos.contain", timeoutTicks = 200)
+    public static void containmentSendsTheBlastUpAndSparesTheFoeBesideIt(GameTestHelper h) {
+        Mob beside = foe(h, EntityType.VINDICATOR, true);
+        beside.moveTo(beside.getX() + 2, beside.getY(), beside.getZ() + 1.5);
+        lands(h, "containment");
+        later(h, com.jayptucker.heroesevolved.combo.Containment.LAND + 2,
+                () -> h.assertTrue(beside.getHealth() >= TOUGH, "Nothing beside the sphere is hurt: " + beside.getHealth()));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 200)
+    public static void warHornLands(GameTestHelper h) { lands(h, "war_horn"); }
+
+    /** War Horn's rings stand in a line from the mouth toward the foe, flaring and short of it, all built before the cry. */
+    @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 20)
+    public static void theWarHornFlaresTowardTheFoeAndIsBuiltBeforeTheCry(GameTestHelper h) {
+        Vec3 mouth = WarHorn.from(Vec3.ZERO), foe = WarHorn.to(new Vec3(6, 0, 0), 1.9F);
+        double last = 0;
+        for (int i = 0; i < WarHorn.RINGS; i++) {
+            Vec3 at = WarHorn.ring(mouth, foe, i);
+            h.assertTrue(at.x > last && at.x < foe.x - 1, "Ring " + i + " stands between the mouth and the foe: " + at);
+            last = at.x;
+            h.assertTrue(i == 0 || WarHorn.radius(i) > WarHorn.radius(i - 1), "The horn flares toward the foe");
+            h.assertTrue(WarHorn.lands(i) <= WarHorn.BUILT && WarHorn.BUILT < WarHorn.CRY, "Ring " + i + " stands before the cry");
+            h.assertTrue(WarHorn.passes(i) > WarHorn.CRY && WarHorn.passes(i) < WarHorn.LAND, "The cry passes ring " + i + " before the blow");
+        }
+        // Up close the rings still fit between the two.
+        Vec3 near = WarHorn.to(new Vec3(2.5, 0, 0), 1.9F);
+        h.assertTrue(WarHorn.ring(mouth, near, WarHorn.RINGS - 1).x < near.x, "Up close the last ring stops short of the foe");
+        h.succeed();
+    }
 
     @GameTest(template = "rewind_empty", batch = "combos.earthfall", timeoutTicks = 200)
     public static void earthfallFliesTheFlierUpAndDownAgain(GameTestHelper h) {
