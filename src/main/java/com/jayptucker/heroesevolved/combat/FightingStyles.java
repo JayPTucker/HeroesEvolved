@@ -149,8 +149,12 @@ public final class FightingStyles {
      * Targets the combo excludes or cannot hurt also receive that punch, within ordinary melee reach.
      */
     public static void strikeInput(ServerPlayer player, int targetId) {
-        // Held still (stopped time, ice): no strike and no fallback punch either (Trello #292).
-        if (Fists.blocksStrikes(player.getMainHandItem()) || PowerRules.immobilized(player)) return;
+        // Held still (stopped time, ice): no strike and no fallback punch either (Trello #292). Nor out of the body in a
+        // vision, where PowerRules refuses the style and the punch would only be cancelled (VibeEvents.ghostAttack).
+        if (Fists.blocksStrikes(player.getMainHandItem()) || PowerRules.immobilized(player)
+                || com.jayptucker.heroesevolved.vibe.VibeVisions.ghost(player)) return;
+        // A strike is the fighter's own blow: a cast's Charge boost (electro/ChargeBoost) ends here, not rides on it.
+        com.jayptucker.heroesevolved.electro.ChargeBoost.end(player);
         Style style = of(player);
         Entity target = targetId < 0 ? null : player.level().getEntity(targetId);
         // Styles filter their area hits to spare villagers, allies and pets. That must not swallow a deliberate
@@ -172,6 +176,8 @@ public final class FightingStyles {
     }
 
     public static boolean dodge(ServerPlayer player, Dodge dodge) {
+        // A dodge (and the counter it may earn) is the fighter's own too: a cast's Charge boost ends with it.
+        com.jayptucker.heroesevolved.electro.ChargeBoost.end(player);
         Style style = of(player);
         if (style != null && Elements.snuffed(player, style.power())) {
             Elements.fizzle(player, style.power(), false);

@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -174,7 +175,10 @@ public final class SylarDrain {
     /** Every second, from {@link SylarStalk#tick}: who has passed the Level, and whether one of them is due, home and alone. */
     static void schedule(MinecraftServer server, SylarData data) {
         int to = to();
-        if (to <= 0 || !able(server, data)) return;
+        if (to <= 0) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers())
+            if (stale(p, data.drainOrNull(p.getUUID()), to)) { data.changed(); TRY_AT.remove(p.getUUID()); }
+        if (!able(server, data)) return;
         long tick = server.getTickCount();
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (SylarMoves.power(p) == null || PlayerProgressionService.getPowerLevel(p) <= to) continue;
@@ -188,6 +192,21 @@ public final class SylarDrain {
             if (!ready(p) || !placed(p, d) || !begin(p, false).isEmpty()) TRY_AT.put(p.getUUID(), tick + RETRY);
             if (scene != null) return;
         }
+    }
+
+    /**
+     * Forgets the time set for {@code d} once it can't be right: it is counted in the Mastery ledger's active ticks, and a
+     * power taken or wiped (the Asylum's light, the Shanti strain, an operator's reset) puts the ledger back to 0 and the
+     * Level to 1, so an old time would wait out all their earlier play again. Back at or under the Level before he came,
+     * or due further off than {@code drainMaxMinutes} could ever set (a wipe while his story was off), they wait again
+     * from when they next pass it. True if it forgot.
+     */
+    static boolean stale(ServerPlayer p, SylarData.Drain d, int to) {
+        if (d == null || d.done || d.due < 0) return false;
+        int most = Math.max(HeroesEvolvedConfig.COMMON.sylarDrainMinMinutes.get(), HeroesEvolvedConfig.COMMON.sylarDrainMaxMinutes.get());
+        if (PlayerProgressionService.getPowerLevel(p) > to && d.due - PlayerProgressionService.getData(p).activeTicks() <= most * 1200L) return false;
+        d.due = -1;
+        return true;
     }
 
     /** Whether his story lets him come at all: on, awake (in or out of his cell), not beaten, the End not won. */
@@ -902,11 +921,12 @@ public final class SylarDrain {
     public static boolean disguised() { return scene != null && scene.revealed < 0; }
     public static boolean talking() { return scene != null && scene.talkAt >= 0; }
 
-    /** Nothing hurts the one he's come for once they're face to face: he's not finished with them. */
+    /** Nothing hurts the one he's come for once they're face to face: he's not finished with them. ({@code /kill} and the void still do.) */
     @SubscribeEvent
     public static void hurt(LivingIncomingDamageEvent event) {
         Scene s = scene;
-        if (s != null && event.getEntity() == s.player && s.talkAt >= 0 && s.release < 0) event.setCanceled(true);
+        if (s != null && event.getEntity() == s.player && s.talkAt >= 0 && s.release < 0
+                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------

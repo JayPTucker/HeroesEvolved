@@ -82,15 +82,17 @@ public final class LiveWater implements PowerCombos.Combo {
     @Override public void land(Run run) {
         ServerPlayer hydro = run.first, electro = run.second;
         ArmPosePayload.show(hydro, ArmPose.WATER_BURST, 10);
-        // Water carries current: a soaked foe takes half again from a shock, so the blow is sent in at two thirds.
-        PowerCombos.strike(run, electro, damage -> ElectroService.shock(electro, run.target, damage / 1.5F));
+        // Water carries current: a soaked foe takes half again from a shock, so the blow is sent in at two thirds. Only if
+        // it is wet: the Wither and the Ender Dragon take no effects, so the sphere never soaks them, and at two thirds
+        // they took a third less than from any other combo.
+        PowerCombos.strike(run, electro, damage -> ElectroService.shock(electro, run.target, wet(run.target) ? damage / 1.5F : damage));
         // The sphere bursts over everyone near...
         for (LivingEntity near : PowerCombos.others(run, hydro, PowerCombos.SPLASH_RADIUS, 12))
             if (StyleHits.hostile(hydro, near)) HydroService.soak(near, 160);
         // ...and the current runs on through every soaked foe in reach, from each to the next nearest, one hop every HOP
         // ticks; each hop's bolt and its blow happen on the same tick.
         List<LivingEntity> wet = PowerCombos.others(run, electro, CHAIN_RADIUS, 24).stream()
-                .filter(e -> HydroService.soaked(e) || e.isInWaterRainOrBubble()).limit(CHAIN_COUNT).toList();
+                .filter(LiveWater::wet).limit(CHAIN_COUNT).toList();
         List<LivingEntity> order = chain(run.foe(), wet);
         float share = run.damage * PowerCombos.SPLASH;
         for (int k = 0; k < order.size(); k++) {
@@ -110,9 +112,12 @@ public final class LiveWater implements PowerCombos.Combo {
         PowerCombos.show(level, Piece.COMBO_WATER_CHAIN, a, b, 1, null, seed);
         to.invulnerableTime = 0;
         // Wet foes take half again from a shock; the share is sent in at two thirds so it lands as the share.
-        ElectroService.shock(electro, to, HydroService.soaked(to) || to.isInWaterRainOrBubble() ? damage / 1.5F : damage);
+        ElectroService.shock(electro, to, wet(to) ? damage / 1.5F : damage);
         PowerCombos.sound(level, b, SoundEvents.BEEHIVE_WORK, .9F, 1.8F);
     }
+
+    /** Whether a shock on {@code body} takes half again ({@code ElectroService.shock} asks the same). */
+    static boolean wet(LivingEntity body) { return HydroService.soaked(body) || body.isInWaterRainOrBubble(); }
 
     /** The order the current takes: from the struck foe to the nearest soaked one, then from that one to the next. */
     static List<LivingEntity> chain(Vec3 start, List<LivingEntity> wet) {

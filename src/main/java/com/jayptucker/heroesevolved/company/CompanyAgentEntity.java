@@ -388,10 +388,12 @@ public class CompanyAgentEntity extends PathfinderMob {
 
     /**
      * Strangers are stopped; anyone in creative or spectating, or just put under, is left alone. An agent on an errand in
-     * the open world stops only whom his operation says ({@code CompanyOps.stops}).
+     * the open world stops only whom his operation says ({@code CompanyOps.stops}). One the Company already has (down, or
+     * hooded on the road) is no target, so the nearest free player is chosen instead.
      */
     private boolean wouldStop(LivingEntity target) {
-        if (!(target instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || Tranquilizer.spared(player)) return false;
+        if (!(target instanceof ServerPlayer player) || player.isCreative() || player.isSpectator() || Tranquilizer.spared(player)
+                || com.jayptucker.heroesevolved.capture.Capture.secured(player)) return false;
         return !onErrand() || CompanyOps.stops(this, player);
     }
 

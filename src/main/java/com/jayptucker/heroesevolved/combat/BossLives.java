@@ -138,8 +138,9 @@ public final class BossLives {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void died(LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof ServerPlayer p) || p.isSpectator()) return;
-        // Already gone in a last light, waiting a tick to wake in the Asylum: nothing more is taken.
-        if (com.jayptucker.heroesevolved.asylum.Asylum.staying(p)) {
+        // Already gone in a last light, waiting a tick to wake in the Asylum, or a /kill inside it: nothing is taken.
+        // (Only those two: a stay-holder who dies anywhere else dies as anyone would; see Asylum.fell.)
+        if (com.jayptucker.heroesevolved.asylum.Asylum.fell(p)) {
             event.setCanceled(true);
             return;
         }

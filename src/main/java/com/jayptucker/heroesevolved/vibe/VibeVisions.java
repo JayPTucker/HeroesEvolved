@@ -180,6 +180,9 @@ public final class VibeVisions {
     private static boolean eligible(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && VibeService.nativePower(player) && VibeService.active(player)
                 && !player.isPassenger() && !player.isVehicle() && !PowerIntroService.isActive(player)
+                // Not in the middle of a combo or a Super: leaving the body would break it after both had paid.
+                && !com.jayptucker.heroesevolved.combat.PowerCombos.running(player)
+                && !com.jayptucker.heroesevolved.combat.Ultimates.running(player)
                 && VibeBreaches.travelWorld(player.serverLevel()) && !VISIONS.containsKey(player.getUUID());
     }
 

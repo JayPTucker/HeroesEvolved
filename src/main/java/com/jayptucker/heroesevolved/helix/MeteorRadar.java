@@ -7,6 +7,8 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,7 +19,9 @@ import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -46,14 +50,24 @@ public final class MeteorRadar {
         }
     }
 
+    /**
+     * The radar's insides. What it has already done this night is saved with it (how long it has swept, the meteors it
+     * has called out, the great meteor it warned of), so a chunk that unloads and loads again neither pays a fresh Corona
+     * nor sounds its alarms twice.
+     */
     public static final class Entity extends CellMachine.Entity {
         private final Set<Integer> heard = new HashSet<>();
-        private boolean warnedGreat, inbound;
+        private boolean inbound;
+        /** When the great meteor it last warned of was due (overworld game time), or -1. */
+        private long warnedFor = -1;
         private int sweptTicks;
 
         public Entity(BlockPos pos, BlockState state) { super(HelixMachines.RADAR_ENTITY.get(), pos, state, MachinePower.RADAR); }
 
         public boolean inbound() { return inbound; }
+
+        /** Whether it has already called {@code m} out. */
+        public boolean heard(Meteor m) { return heard.contains(m.id()); }
 
         @Override protected String statusKey() { return "block.heroesevolved.meteor_radar.status"; }
 
@@ -67,7 +81,7 @@ public final class MeteorRadar {
             boolean sky = Starfall.active(level.getServer()) || !Meteors.all().isEmpty();
             if (!sky) {
                 heard.clear();
-                warnedGreat = false;
+                warnedFor = -1;
                 setInbound(level, pos, false);
                 return false;
             }
@@ -85,8 +99,11 @@ public final class MeteorRadar {
             }
             heard.removeIf(id -> Meteors.get(id) == null);
             long great = Starfall.greatIn(level.getServer());
-            if (great >= 0 && great <= EARLY && !warnedGreat) {
-                warnedGreat = true;
+            // One warning a great meteor: the same one is due at the same time (give or take the Starfall's second), and
+            // the next night's is far later.
+            long due = level.getServer().overworld().getGameTime() + great;
+            if (great >= 0 && great <= EARLY && (warnedFor < 0 || Math.abs(due - warnedFor) > EARLY)) {
+                warnedFor = due;
                 siren(level, pos, 0.5F);
                 tell(level, pos, Component.translatable("block.heroesevolved.meteor_radar.great_soon", Math.max(1, great / 20))
                         .withStyle(ChatFormatting.GOLD));
@@ -99,6 +116,43 @@ public final class MeteorRadar {
             if (inbound == now) return;
             inbound = now;
             level.updateNeighborsAt(pos, getBlockState().getBlock());
+        }
+
+        @Override
+        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.saveAdditional(tag, registries);
+            tag.putInt("Swept", sweptTicks);
+            if (warnedFor >= 0) tag.putLong("WarnedFor", warnedFor);
+            if (inbound) tag.putBoolean("Inbound", true);
+            // Each meteor it has called out, with where that one lands: meteors are numbered afresh after a restart.
+            List<Integer> ids = new ArrayList<>();
+            List<Long> lands = new ArrayList<>();
+            for (int id : heard) {
+                Meteor m = Meteors.get(id);
+                if (m == null) continue;
+                ids.add(id);
+                lands.add(BlockPos.containing(m.land()).asLong());
+            }
+            if (!ids.isEmpty()) {
+                tag.putIntArray("Heard", ids);
+                tag.putLongArray("HeardAt", lands);
+            }
+        }
+
+        @Override
+        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+            super.loadAdditional(tag, registries);
+            sweptTicks = tag.getInt("Swept");
+            warnedFor = tag.contains("WarnedFor") ? tag.getLong("WarnedFor") : -1;
+            inbound = tag.getBoolean("Inbound");
+            heard.clear();
+            // Only meteors still in the sky, and the same ones (same number, same landing), are already called out.
+            int[] ids = tag.getIntArray("Heard");
+            long[] lands = tag.getLongArray("HeardAt");
+            for (int i = 0; i < Math.min(ids.length, lands.length); i++) {
+                Meteor m = Meteors.get(ids[i]);
+                if (m != null && BlockPos.containing(m.land()).asLong() == lands[i]) heard.add(ids[i]);
+            }
         }
 
         private void report(ServerLevel level, BlockPos pos, Meteor m) {

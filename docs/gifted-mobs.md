@@ -121,7 +121,7 @@ count its rarity.
 | Mythic | gold | +130, +10 armor | ×1.7 | 35% faster | two and its signature | boss bar, two followers |
 
 Damage also scales with difficulty (Easy ×0.75, Hard ×1.25). Gifted mobs move faster than their kind (15–30%) and never
-despawn.
+despawn, except monsters the Wither's light touched (its hard mode), which despawn like their own kind.
 
 **More players, more of it.** A hostile gifted mob (a renegade, a raid champion, a patrol leader, a wild one) gains half
 its health again for each player past the first fighting it within 32 blocks, up to three times its health with five,

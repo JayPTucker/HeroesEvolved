@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -115,6 +116,10 @@ public final class TownMergeGameTests {
             // A player built on its board: a lantern of theirs where the board's own would be is never taken.
             BlockPos lantern = extra.at(2, 3, 0);
             PlayerBuilt.mark(level, lantern);
+            // A hero's statue stands in the smaller town, and its mayor owes the hero thanks.
+            UUID hero = UUID.randomUUID();
+            Statues.Statue statue = Statues.place(level, small, hero, "Hero", "heroesevolved:quake", second.south(14).below(), Direction.NORTH);
+            small.office.thanks.add(new Mayors.Thanks("the siege", level.getGameTime() + Mayors.WINDOW, hero, "Hero"));
 
             var found = Towns.duplicates(level).stream().filter(p -> trial.contains(p.keep().bell().getCenter())).toList();
             h.assertTrue(found.size() == 1 && found.getFirst().keep() == big && found.getFirst().fold() == small
@@ -138,6 +143,9 @@ public final class TownMergeGameTests {
             h.assertTrue(big.standing(friend) == 3 && big.houses() == 2, "The kept town owes the friend and keeps what it built");
             h.assertTrue(big.paused == smallProject && smallProject.have(Projects.Material.PLANKS) == 4F,
                     "The folded town's project and its gathered wood wait their turn: " + big.paused);
+            h.assertTrue(Statues.of(big, hero) == statue && level.getEntity(statue.figure()) instanceof HeroStatue figure
+                    && figure.bell().equals(bell) && Statues.remembered(level, figure), "Its hero's statue stands for the kept town, figure and all");
+            h.assertTrue(big.office().thanks().stream().anyMatch(t -> hero.equals(t.hero())), "and the thanks it owed are the kept mayor's to give");
             // Only once: there is nothing left to fold, and the row says so.
             h.assertTrue(Towns.mergeAll(level) == 0 && Towns.duplicates(level).stream().noneMatch(p -> trial.contains(p.keep().bell().getCenter())),
                     "Nothing is folded twice");
@@ -145,6 +153,7 @@ public final class TownMergeGameTests {
             h.assertFalse(row.status().contains(small.name() + " (bell"), "The console row no longer lists it");
             h.succeed();
         } finally {
+            level.getEntitiesOfClass(HeroStatue.class, trial).forEach(net.minecraft.world.entity.Entity::discard);
             clear(h, bell, trial);
         }
     }

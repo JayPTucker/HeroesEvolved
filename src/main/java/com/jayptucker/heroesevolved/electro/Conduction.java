@@ -354,11 +354,15 @@ public final class Conduction {
         }
         level.playSound(null, entry, ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, 1.0F, .9F + level.random.nextFloat() * .2F);
 
-        // A real strike works what it runs through: a rod's pulse, a bulb's toggle.
+        // A real strike works what it runs through: a rod's pulse, a bulb's toggle. Only where the caster may change
+        // blocks (WorldMutationPolicy.mayAffect: spawn protection, claims that answer mayInteract, the border), each block
+        // asked on its own, since the metal can run from open ground into someone's base. A probe, so no BreakEvent.
         int worked = 0;
         for (BlockPos pos : network.blocks()) {
             if (worked >= 6) break;
             BlockState state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof LightningRodBlock) && !(state.getBlock() instanceof CopperBulbBlock)
+                    || !com.jayptucker.heroesevolved.effects.WorldMutationPolicy.mayAffect(owner, level, pos)) continue;
             if (state.getBlock() instanceof LightningRodBlock rod) { rod.onLightningStrike(state, level, pos); worked++; }
             else if (state.getBlock() instanceof CopperBulbBlock) { level.setBlock(pos, state.cycle(CopperBulbBlock.LIT), 3); worked++; }
         }
@@ -415,8 +419,9 @@ public final class Conduction {
             if (!(target.level() instanceof ServerLevel level)) { PENDING.remove(hit); continue; }
             if (level.getGameTime() < hit.due()) continue;
             PENDING.remove(hit);
-            if (!target.isAlive() || hit.owner().isRemoved() && hit.owner().getRemovalReason() != null
-                    && hit.owner().getRemovalReason().shouldDestroy()) continue;
+            // An owner who left (logged out, changed worlds: removed, but not dead) lands nothing in their name;
+            // ElectroService.forget drops their shocks too.
+            if (!target.isAlive() || hit.owner().isRemoved() || hit.owner().hasDisconnected()) continue;
             surging++;
             try {
                 // The caster in their own current's water: a jolt, not a hit (it never surges on, and never feeds them).
@@ -428,6 +433,11 @@ public final class Conduction {
             level.playSound(null, target.getX(), target.getY(), target.getZ(), ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS,
                     .7F, .95F + level.random.nextFloat() * .15F);
         }
+    }
+
+    /** The caster is gone (logout, a change of world, death): the shocks still on their way in their name are dropped. */
+    public static void forget(ServerPlayer owner) {
+        PENDING.removeIf(hit -> hit.owner() == owner || hit.owner().getUUID().equals(owner.getUUID()));
     }
 
     /** For tests and the console: shocks still on their way. */

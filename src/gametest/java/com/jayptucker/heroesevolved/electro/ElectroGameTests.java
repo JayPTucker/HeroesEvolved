@@ -163,6 +163,24 @@ public final class ElectroGameTests {
             pillager.hurt(p.damageSources().playerAttack(p), 4);
             h.assertTrue(before - pillager.getHealth() > 5.9F, "The boosted cast's hit lands half again as hard, took "
                     + (before - pillager.getHealth()));
+
+            // AbilityUseService arms the boost before the press is priced and cast, so the cast's own reach and hits
+            // carry it, and spends the Charge only when the cast goes off.
+            ElectroService.addCharge(p, 100);
+            h.assertTrue(Math.abs(ChargeBoost.arm(p, ModAbilities.PYROKINESIS_ID) - 1.5F) < 1e-4 && ElectroService.charge(p) == 100
+                    && Math.abs(com.jayptucker.heroesevolved.amplify.Amplification.reach(p) - 1.5) < 1e-4,
+                    "Armed, the press's own reach is already boosted and nothing is spent yet");
+            ChargeBoost.disarm(p);
+            h.assertTrue(ChargeBoost.boost(p) == 1 && ElectroService.charge(p) == 100, "A refused press spends nothing and boosts nothing");
+            ChargeBoost.arm(p, ModAbilities.PYROKINESIS_ID);
+            h.assertTrue(Math.abs(ChargeBoost.spend(p) - 1.5F) < 1e-4 && ElectroService.charge(p) == 0 && ChargeBoost.boost(p) > 1,
+                    "The press that goes off drinks the Charge and keeps the boost for its delayed hits");
+            ChargeBoost.arm(p, ModAbilities.ELECTROKINESIS_ID);
+            h.assertTrue(ChargeBoost.boost(p) == 1, "The next press (here Electrokinesis's own) ends it: nothing after the cast rides free");
+            ElectroService.addCharge(p, 100);
+            ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID);
+            com.jayptucker.heroesevolved.combat.FightingStyles.strikeInput(p, -1);
+            h.assertTrue(ChargeBoost.boost(p) == 1, "and so does a fighting-style strike of the fighter's own");
             h.succeed();
         } finally { ElectroService.forget(p); pillager.discard(); }
     }

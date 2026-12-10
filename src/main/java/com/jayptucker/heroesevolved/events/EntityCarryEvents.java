@@ -37,6 +37,9 @@ public final class EntityCarryEvents {
      * answered (a mod's creature or its client handler), so the positioned use is claimed too; the second packet of
      * the same click then finds the animal already in your arms and is swallowed rather than passed to the mob.
      * People and held items keep the ordinary handler below, after our own scenes and items have had their say.
+     * Since no claim mod sees the click first, {@code EntityCarryService.canPickUp} asks the protection itself
+     * ({@code belongsElsewhere}: someone else's pet, or an animal where the player may not interact) and refuses a viber
+     * walking in a vision; a refused click is left uncancelled for the game and other mods.
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onAnimalInteract(PlayerInteractEvent.EntityInteract event) {

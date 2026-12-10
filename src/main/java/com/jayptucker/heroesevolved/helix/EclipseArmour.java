@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.helix;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.energy.OverexertionService;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -41,8 +42,8 @@ import java.util.Set;
  *   while wearing it pours its charge in ({@link CoronaCellItem#use}), and an electrokinetic's lightning tops it up
  *   to {@link #LIGHTNING_SHARE} of each piece, the way it charges machines ({@link #lightning}).</li>
  *   <li><b>Charged</b> it soaks blows before health does: each point of damage spends one Corona, from the fullest
- *   piece first ({@link #soak}). Hazards a suit answers (meltdown heat, friction), drowning, starving and the void are
- *   not blows and pass through.</li>
+ *   piece first ({@link #soak}). Hazards a suit answers (meltdown heat, friction), drowning, starving, the void and
+ *   over-exertion (the wearer's own body paying for a held power) are not blows and pass through.</li>
  *   <li><b>Its gifts</b>: the cuirass holds a Nether Star behind its emblem, and while it is charged every charged piece
  *   worn adds its share (by what it holds) of a quarter more stamina ({@link #stamina}, through
  *   {@code PlayerEnergyService.getMaximumEnergy}) and of powers hitting 15% harder ({@link #strength}). Without the
@@ -206,10 +207,13 @@ public final class EclipseArmour {
 
     // ------------------------------------------------------------------ soaking blows
 
-    /** Blows, not hazards a suit answers, not the void, drowning or hunger. */
+    /**
+     * Blows, not hazards a suit answers, not the void, drowning or hunger, and not over-exertion: its strain is set on
+     * health whatever soaks it ({@code OverexertionService.harm}), so soaking it would only burn the Corona.
+     */
     public static boolean soaks(DamageSource source) {
         return !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.is(DamageTypes.STARVE) && !source.is(DamageTypes.DROWN)
-                && !source.is(HazardDamage.MELTDOWN) && !source.is(HazardDamage.FRICTION);
+                && !source.is(HazardDamage.MELTDOWN) && !source.is(HazardDamage.FRICTION) && !source.is(OverexertionService.DAMAGE);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

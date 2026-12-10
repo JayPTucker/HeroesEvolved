@@ -53,7 +53,12 @@ public final class WitherTouchGameTests {
                 h.assertTrue(GiftedMobs.isGifted(m) && gift != null && gift.origin() == Gift.Origin.TOUCHED && gift.evil(),
                         "Then a " + m.getType().getDescription().getString() + " spawning on its own rises with a power, as a foe");
                 h.assertTrue(gift.rarity() != Rarity.MYTHIC, "Never a Mythic one");
+                h.assertTrue(!m.isPersistenceRequired(), "A touched monster despawns like its own kind (persistent ones leave the mob cap and pile up)");
             }
+            Mob vindicator = appear(h, EntityType.VINDICATOR, MobSpawnType.SPAWNER);
+            h.assertTrue(!GiftedMobs.isGifted(vindicator) && !vindicator.isPersistenceRequired(), "A spawner's vindicator starts plain");
+            h.assertTrue(GiftedMobs.bestow(vindicator, GiftedMobs.randomPower(vindicator.getRandom()), Rarity.RARE, true, Gift.Origin.PATROL, null, null) != null
+                    && vindicator.isPersistenceRequired(), "Every other gifted mob still stays in the world");
             h.assertTrue(!GiftedMobs.isGifted(appear(h, EntityType.CREEPER, MobSpawnType.NATURAL)), "Only the kinds the tag names");
             h.assertTrue(!GiftedMobs.isGifted(appear(h, EntityType.ZOMBIE, MobSpawnType.SPAWNER)), "A spawner's monsters stay plain");
 

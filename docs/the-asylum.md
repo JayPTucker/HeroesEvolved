@@ -69,7 +69,9 @@ Something may wake in you again someday, the same way it did the first time.
 ## If something goes wrong
 
 - Logging out or a server restart keeps your place: you come back in the trial you were on.
-- Dying in the Asylum (only to `/kill`) puts you back at the start of your trial.
+- Dying in the Asylum (only to `/kill` or the void) isn't a death: you're whole again at the start of your trial, with
+  everything you carried. If an admin moves you out and you die out there, it's an ordinary death, and you respawn in
+  your trial.
 - Someone who wanders in without a stay is sent home at once.
 
 ## Guide and admin

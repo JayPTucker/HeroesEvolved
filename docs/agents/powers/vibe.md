@@ -222,7 +222,11 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   (`VibeVisions.stand`: never underground when the scene is outdoors), and walk; past `LEASH` they are put back at the
   last spot they stood. What spectator gave for free is rebuilt: `mixin/VisionHiddenMixin` hides them from every other
   player (`ServerPlayer.broadcastToPlayer`), `VibeEvents`' ghost guards cancel every use, hit, pickup, blow and target,
-  and `MindVoice` drops their proximity voice. Shift with any power key leaves (`VibeVisions.press(player, true)`). Logout, death, a power change, a gamemode change by an operator and server stop all end it through
+  and `MindVoice` drops their proximity voice. **Every gate that asked `isSpectator()` must also ask `VibeVisions.ghost`:**
+  a ghost once threw fighting-style strikes at the scene, unseen and untouchable, because the style path only ever
+  checked for spectators. `PowerRules.canActHeldInTime` now refuses a ghost (so every style, dodge, combo, Super and
+  held power), `FightingStyles.strikeInput` and `EntityCarryService.canPickUp` refuse one, and the client's
+  `FightingStyleClient.free` sends nothing while `VibeVisionClient.active`. Shift with any power key leaves (`VibeVisions.press(player, true)`). Logout, death, a power change, a gamemode change by an operator and server stop all end it through
   `VibeService.forget`/`clear`; `login` restores anyone whose save survived a crash, and `orphan` refuses a double that
   loads without its vision. `StoryActorEntity.hurt` swallows every blow before `LivingIncomingDamageEvent`, so the
   double's "tear them back" hook lives in `hurt` itself. Use this for any out-of-body view (astral projection, a
@@ -291,7 +295,11 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   - **`vibe/BlockMemory`: what players did to a chunk's blocks** is a chunk attachment (`ModDataAttachments.BLOCK_MEMORY`,
     not saved when empty), at most `CAP` (64) changes for `KEEP` (3 days). `VibeEvents` notes the `BreakEvent` and
     `EntityPlaceEvent` at `LOWEST` (only what nothing cancelled) and a player's `ExplosionEvent.Detonate`. Powers are
-    covered for free because they post the same events through `WorldMutationPolicy`. A run by one hand, one kind,
+    covered for free because they post the same events through `WorldMutationPolicy`. **A break waits for the tick's
+    end** (`BlockMemory.broke`, then `settle` on `ServerTickEvent.Post`) and is kept only if the block is gone (air or
+    bare fluid): `canEdit` also posts a `BreakEvent` just to ask (EMP and Kill Switch stalling a machine, a freeze, a
+    shape probe, `WorldMutationPolicy.place`), and those were once remembered as "X broke Furnace" for blocks still
+    standing. A power that asks now and breaks in a later tick without a second event isn't remembered. A run by one hand, one kind,
     one power within `MERGE_TICKS` in one chunk grows the last entry's box and count instead of adding one, so a Quake
     crater is one line per chunk. The power is `VibeSight.powerBehind`: the hand's last use within 10 ticks, or 300
     for a change out of reach. Reads scan only the chunks under the touch radius (`near`).
@@ -306,7 +314,7 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
     shatter or seat. No new `Piece`, so nothing else's enum numbering moves.
   - Admin: `/heroesevolved vibe history status|clear [pos]`, `vibe owner [targets]`. Tests:
     `VibeVisionGameTests.holdingAnotherPlayersSwordAndShiftReadingGivesAVisionOfThem`,
-    `blocksRememberWhoChangedThemAndAReadShowsIt` (a real `gameMode.destroyBlock`), `aChunkRemembersOnlyItsNewestChanges`.
+    `blocksRememberWhoChangedThemAndAReadShowsIt` (a real `gameMode.destroyBlock`, and a `canEdit` probe that is not kept), `aChunkRemembersOnlyItsNewestChanges`.
     Photographs: `-Ptraces` on the Vibe preview (`BlockMemory.stage` writes changes by someone who isn't there).
 - **Seeing the future is a hook where the event is prepared.** `VillageIncidents.requestAt` calls
   `VibeVisions.foresee`, so a village loading for an incident counts as trouble before it starts. A new kind of

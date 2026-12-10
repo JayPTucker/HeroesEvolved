@@ -95,8 +95,13 @@ public final class Mayors {
     public static final class Office {
         UUID mayor;
         String name;
-        /** When their mayor was last seen missing (game time), or -1; and the name of one who died, to mourn. */
-        long missingSince = -1;
+        /**
+         * How long their mayor has been missing while the town was looked after (ticks): counted only while it is loaded,
+         * so a town unloaded for a day hasn't lost its mayor when it loads again. And the name of one who died, to mourn.
+         */
+        long missing;
+        /** When the office was last looked after (game time, not saved: -1 counts nothing until the next look). */
+        long lookedAt = -1;
         /** When a villager last sent people to them (not saved). */
         long heralded = -1000;
         String mourn;
@@ -110,7 +115,7 @@ public final class Mayors {
             CompoundTag t = new CompoundTag();
             if (mayor != null) t.putUUID("mayor", mayor);
             if (name != null) t.putString("name", name);
-            t.putLong("missing", missingSince);
+            t.putLong("missing_for", missing);
             if (mourn != null) t.putString("mourn", mourn);
             ListTag list = new ListTag();
             for (Thanks th : thanks) list.add(th.save());
@@ -121,7 +126,8 @@ public final class Mayors {
         void load(CompoundTag t) {
             mayor = t.hasUUID("mayor") ? t.getUUID("mayor") : null;
             name = t.contains("name") ? t.getString("name") : null;
-            missingSince = t.contains("missing") ? t.getLong("missing") : -1;
+            // Older saves kept a time the mayor went missing ("missing"): their count starts again.
+            missing = t.getLong("missing_for");
             mourn = t.contains("mourn") ? t.getString("mourn") : null;
             thanks.clear();
             for (Tag th : t.getList("thanks", Tag.TAG_COMPOUND)) thanks.add(Thanks.load((CompoundTag) th));
@@ -189,9 +195,11 @@ public final class Mayors {
     public static Villager mayor(ServerLevel level, VillageMemory.Village v) {
         Office o = v.office;
         if (o.mayor != null && level.getEntity(o.mayor) instanceof Villager m && m.isAlive()) return m;
-        // MCA swaps a villager for a body with a new UUID but keeps its tags.
+        // MCA swaps a villager for a body with a new UUID but keeps its tags and its name. A sash on anyone else is an old
+        // mayor's, from before the office passed on while they were away (in a part of town not loaded): it comes off.
         for (Villager m : Villages.members(level, v.bell))
             if (m.isAlive() && m.getTags().contains(TAG)) {
+                if (o.name != null && !o.name.equals(m.getName().getString())) { unseat(m); continue; }
                 o.mayor = m.getUUID();
                 VillageMemory.get(level).setDirty();
                 return m;
@@ -223,11 +231,12 @@ public final class Mayors {
                 .thenComparing(m -> m.getUUID().toString())).orElseThrow();
         if (old != null) unseat(old);
         pick.addTag(TAG);
+        unseatOthers(level, v, pick);
         pick.setPersistenceRequired();
         if (!pick.hasCustomName()) pick.setCustomName(Component.literal(nameFor(pick.getUUID())));
         v.office.mayor = pick.getUUID();
         v.office.name = pick.getName().getString();
-        v.office.missingSince = -1;
+        v.office.missing = 0;
         MayorPayload.show(pick, true);
         VillageMemory.get(level).setDirty();
         HeroesEvolved.LOGGER.info("{} chose {} as its mayor", v.name, v.office.name);
@@ -252,6 +261,29 @@ public final class Mayors {
         m.removeTag(TAG);
         m.removeEffect(MobEffects.GLOWING);
         MayorPayload.show(m, false);
+    }
+
+    /** Takes the sash off anyone of {@code v}'s but {@code mayor} still wearing one (an old mayor back in a loaded part of town). */
+    private static void unseatOthers(ServerLevel level, VillageMemory.Village v, Villager mayor) {
+        for (Villager m : Villages.members(level, v.bell)) if (m != mayor && isMayor(m)) unseat(m);
+    }
+
+    /**
+     * {@code fold} is folded into {@code keep} ({@link Towns#merge}; statues first, as a lapsing thanks raises the hero's):
+     * its thanks are owed by the kept town's mayor now, and its mayor takes the kept town's sash if that has none, or takes
+     * theirs off (one not loaded loses it when next seen, {@link #mayor}).
+     */
+    static void fold(ServerLevel level, VillageMemory.Village keep, VillageMemory.Village fold) {
+        Office k = keep.office, f = fold.office;
+        if (k.mayor == null && f.mayor != null) {
+            k.mayor = f.mayor;
+            k.name = f.name;
+            k.missing = f.missing;
+        } else if (f.mayor != null && !f.mayor.equals(k.mayor) && level.getEntity(f.mayor) instanceof Villager m) unseat(m);
+        k.thanks.addAll(f.thanks);
+        k.thanks.sort(Comparator.comparingLong(Thanks::until));
+        while (k.thanks.size() > MOST) lapse(level, keep, k.thanks.getFirst());
+        f.thanks.clear();
     }
 
     /** A villager's own name, the same every time for the same villager. */
@@ -284,12 +316,21 @@ public final class Mayors {
     static void office(ServerLevel level, VillageMemory.Village v) {
         Villager m = mayor(level, v);
         Office o = v.office;
-        if (m != null) { o.missingSince = -1; return; }
         long now = level.getGameTime();
+        // Looked after every 200 ticks while loaded: a longer gap was time the town wasn't there, and doesn't count as
+        // its mayor missing (they may be in a part of town that loads a moment after the bell's).
+        long looked = o.lookedAt < 0 || now - o.lookedAt > 400 ? 0 : now - o.lookedAt;
+        o.lookedAt = now;
+        if (m != null) {
+            if (o.missing != 0) { o.missing = 0; VillageMemory.get(level).setDirty(); }
+            unseatOthers(level, v, m);
+            return;
+        }
         boolean vacant = o.mayor == null;
         if (!vacant) {
-            if (o.missingSince < 0) { o.missingSince = now; VillageMemory.get(level).setDirty(); }
-            if (now - o.missingSince < GONE) return;
+            o.missing += looked;
+            VillageMemory.get(level).setDirty();
+            if (o.missing < GONE) return;
             o.mourn = null;   // left, not died: no mourning
         }
         String before = o.mourn != null ? o.mourn : vacant ? null : o.name;

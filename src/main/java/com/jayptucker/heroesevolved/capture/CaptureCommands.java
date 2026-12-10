@@ -103,9 +103,12 @@ public final class CaptureCommands {
 
     /** Frees {@code p} of all of it: up, uncuffed, their camp packed up and their gear given back. */
     public static String releaseFor(ServerPlayer p) {
-        boolean any = Downed.downed(p) || Cuffs.cuffed(p) || Capture.inTransit(p) || Camp.holding(p) != null || Capture.holdsGear(p);
+        boolean any = Downed.downed(p) || Cuffs.cuffed(p) || Capture.inTransit(p) || Camp.pendingFor(p) || Camp.holding(p) != null
+                || Capture.holdsGear(p);
         Downed.end(p);
         Capture.dropped(p);
+        // A camp still to be pitched for them would take them back from wherever they stand.
+        Camp.dropPending(p);
         Camp camp = Camp.holding(p);
         if (camp != null) camp.lost(p);
         if (Cuffs.cuffed(p)) Cuffs.release(p, false);
@@ -117,7 +120,8 @@ public final class CaptureCommands {
     public static String releaseAll(MinecraftServer server) {
         int n = 0;
         for (ServerPlayer p : server.getPlayerList().getPlayers())
-            if (Downed.downed(p) || Cuffs.cuffed(p) || Camp.holding(p) != null || Capture.holdsGear(p) || Capture.inTransit(p)) { releaseFor(p); n++; }
+            if (Downed.downed(p) || Cuffs.cuffed(p) || Camp.holding(p) != null || Capture.holdsGear(p) || Capture.inTransit(p)
+                    || Camp.pendingFor(p)) { releaseFor(p); n++; }
         return "Freed " + n + " captured, cuffed or downed player(s).";
     }
 

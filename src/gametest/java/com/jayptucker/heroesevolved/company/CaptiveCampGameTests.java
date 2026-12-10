@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.company;
 
 import com.jayptucker.heroesevolved.capture.Capture;
+import com.jayptucker.heroesevolved.capture.CaptureCommands;
 import com.jayptucker.heroesevolved.capture.CaptureGameTests;
 import com.jayptucker.heroesevolved.capture.Cuffs;
 import com.jayptucker.heroesevolved.formula.ShantiService;
@@ -109,6 +110,25 @@ public final class CaptiveCampGameTests {
             h.assertFalse(camp.stops(sup, p), "Unseen, nobody comes for them");
             h.succeed();
         } finally { cleanup(h, camp, ground, p); }
+    }
+
+    /** Freed by an operator while hooded on the road: the camp still to be pitched for them is called off with the rest. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "company.captive.release")
+    public static void releasingACaptiveOnTheRoadCallsOffTheCampComingForThem(GameTestHelper h) {
+        ServerPlayer p = captive(h, "Wynn");
+        try {
+            Camp.queue(h.getLevel(), p, p.position());
+            h.assertTrue(Camp.pendingFor(p), "A camp is coming for them");
+            String said = CaptureCommands.releaseFor(p);
+            h.assertFalse(Camp.pendingFor(p), "Freed, it is called off, or it would take them back from wherever they stand: " + said);
+            h.assertFalse(Cuffs.cuffed(p), "and the cuffs are off");
+            h.succeed();
+        } finally {
+            Camp.dropPending(p);
+            p.getPersistentData().remove(Cuffs.KEY);
+            Capture.giveBack(p, null);
+            p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "company.captive.treated")

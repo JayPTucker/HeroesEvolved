@@ -14,7 +14,8 @@ current is the look; a weakness to water is the drawback. Numbers are configurab
   - **Overcharged (100):** your next power is **empowered** and spends the whole Charge (see the table).
   - **Any other ability at 50+:** a move that isn't one of Electrokinesis's own (another power you carry, an Echo, a
     skill or class move) drinks the whole Charge and lands harder: **+25% at 50, up to +50% at 100**, on its damage for
-    two seconds and on its reach where the move has one. A crackle of current runs over you as it goes in.
+    two seconds and on its reach where the move has one. A crackle of current runs over you as it goes in. The boost is
+    that move's alone: your next ability, strike, dodge or swing ends it, and a move that is refused spends nothing.
 - **You can see your Charge.** A faint field of blue-white current hugs your body just off the skin (and your
   armour, when you wear it), scrolling and flickering. It is barely there at low Charge, brighter and livelier as it
   fills, and at 100 it pulses. Small arcs crawl over your arms, legs and chest now and then, spit off your fingertips

@@ -241,6 +241,8 @@ public final class VibeVisionGameTests {
             h.assertTrue(BreachGround.standable(h.getLevel(), p.blockPosition()),
                     "standing on the ground, not floating or inside it: " + p.position());
             h.assertFalse(p.broadcastToPlayer(ally), "The people there can't see them");
+            h.assertFalse(com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(p),
+                    "and out of the body they can't act there either: no strike, dodge, combo or held power (adventure mode lets them walk, not fight)");
             h.assertTrue(p.position().distanceToSqr(ally.position()) < 49, "beside the ally in danger: " + p.position());
             var body = VibeVisions.body(p);
             h.assertTrue(body != null && body.isAlive() && body.position().distanceToSqr(home) < .01,
@@ -257,6 +259,7 @@ public final class VibeVisionGameTests {
             h.assertFalse(VibeVisions.watching(p), "A blow to the double tears the viber back");
             h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && !p.getAbilities().invulnerable
                     && p.position().distanceToSqr(home) < .01, "into their own body, where they stood, as they were");
+            h.assertTrue(com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(p), "where they can act again");
             h.assertFalse(body.isAlive(), "and the double is gone");
             h.assertTrue(VibeVisions.voices(p.getUUID()).isEmpty() || !VibeVisions.projecting(p), "The hologram is gone too");
             h.assertTrue(VibeVisions.spot(p) != null && VibeFrequencies.holdTarget(p) == VibeFrequencies.VISION,
@@ -711,15 +714,27 @@ public final class VibeVisionGameTests {
         VibeVisions.clear();
         ServerPlayer p = player(h, "vibe-reader", 15, 5, 1);
         ServerPlayer owner = player(h, "vibe-miner", 0, 5, 80);
-        BlockPos stone = new BlockPos(5, 2, 3);
+        BlockPos stone = new BlockPos(5, 2, 3), furnace = new BlockPos(5, 2, 6);
         ServerLevel level = h.getLevel();
         ChunkPos chunk = new ChunkPos(h.absolutePos(stone));
-        done(h, () -> {
+        guarded(() -> {
             BlockMemory.clear(level, chunk);
+            BlockMemory.clear(level, new ChunkPos(h.absolutePos(furnace)));
             h.setBlock(stone, Blocks.STONE);
+            h.setBlock(furnace, Blocks.FURNACE);
             // The real path: a player's break posts the event the memory listens to.
             owner.gameMode.destroyBlock(h.absolutePos(stone));
             h.assertBlockPresent(Blocks.AIR, stone);
+            // A break event posted only to ask (WorldMutationPolicy.canEdit, as an EMP or Kill Switch does before it
+            // stalls a machine) breaks nothing; it was once remembered as "broke Furnace".
+            h.assertTrue(com.jayptucker.heroesevolved.effects.WorldMutationPolicy.canEdit(owner, level, h.absolutePos(furnace)),
+                    "The miner may change the furnace");
+            h.assertBlockPresent(Blocks.FURNACE, furnace);
+        }, p, owner);
+        // Breaks are settled at the end of the tick they happened in.
+        h.runAfterDelay(2, () -> done(h, () -> {
+            h.assertTrue(BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(furnace)), .5, null).isEmpty(),
+                    "Asking whether a block may change is not breaking it: nobody broke the furnace that still stands");
             var changes = BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(stone)), 1, null);
             h.assertTrue(changes.size() == 1 && changes.getFirst().kind() == BlockMemory.Kind.BROKE
                     && changes.getFirst().actor().equals(owner.getUUID()) && changes.getFirst().block().equals("minecraft:stone"),
@@ -746,7 +761,7 @@ public final class VibeVisionGameTests {
                     "Shift + Read the Vibe where they changed it gives a vision of them");
             VibeVisions.wake(p);
             BlockMemory.clear(level, chunk);
-        }, p, owner);
+        }, p, owner));
     }
 
     @GameTest(template = "rewind_empty", batch = "vibe.vision.history", timeoutTicks = 40)

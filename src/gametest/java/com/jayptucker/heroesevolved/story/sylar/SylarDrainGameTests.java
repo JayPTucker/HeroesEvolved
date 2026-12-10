@@ -217,6 +217,24 @@ public final class SylarDrainGameTests {
             SylarStory.out(server);
             PlayerProgressionService.setPowerLevel(player, 8);
             calm(player);
+            // A power wiped before he came (the Asylum's light, the Shanti strain: the Mastery ledger his time is counted
+            // in back to 0, Level 1): the time is forgotten, and set again from when they next pass the Level.
+            int most = HeroesEvolvedConfig.COMMON.sylarDrainMaxMinutes.get();
+            SylarDrain.schedule(server, data);
+            SylarData.Drain w = data.drainOrNull(player.getUUID());
+            helper.assertTrue(w != null && w.due >= 0, "Past the Level: a time is set");
+            player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_PROGRESSION,
+                    com.jayptucker.heroesevolved.progression.PlayerProgressionData.empty());
+            SylarDrain.schedule(server, data);
+            helper.assertTrue(w.due < 0, "Wiped back to Level 1: forgotten");
+            PlayerProgressionService.setPowerLevel(player, 8);
+            SylarDrain.schedule(server, data);
+            long active = PlayerProgressionService.getData(player).activeTicks();
+            helper.assertTrue(w.due >= active && w.due <= active + most * 1200L, "Past it again: due within " + most + " active minutes: " + (w.due - active) / 1200);
+            // Wiped while his story was off, then past the Level again: a time further off than any he sets is set again.
+            w.due = active + 100L * most * 1200L;
+            SylarDrain.schedule(server, data);
+            helper.assertTrue(w.due >= active && w.due <= active + most * 1200L, "A time no roll could set is set again: " + (w.due - active) / 1200);
             helper.assertTrue(SylarDrain.begin(player, true).isEmpty() && SylarDrain.running(), "An operator brings him now");
             helper.assertTrue(SylarDrain.cancel(server) != null && !SylarDrain.running(), "Called off");
             SylarData.Drain d = data.drainOrNull(player.getUUID());

@@ -63,7 +63,9 @@ the lost stays.
 
 Every village has a mayor: one of its own people, chosen for their experience (never a jobless one if there's another),
 given a name if they have none, wearing a crimson sash with a gold medal. If the mayor dies, the next takes up the sash
-and anyone nearby hears that the village mourns them.
+and anyone nearby hears that the village mourns them. One missing a whole day while the village is loaded (time it isn't
+loaded doesn't count) has left, and the next takes the sash; only one villager ever wears it. The mayor never moves to
+another town.
 
 When a trouble ends with the village saved:
 

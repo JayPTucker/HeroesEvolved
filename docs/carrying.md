@@ -42,6 +42,9 @@ can attach cargo as soon as both entities are in view. A carried player keeps th
 
 - **Pickup** checks reach, solid cover, size and ownership on the server. Ordinary pickup reaches 4
   blocks; Skyhook reaches 7.
+- Someone else's pet or tamed horse can't be picked up; only its owner can carry it. You also can't pick up
+  animals where you may not interact (spawn protection, or a claim mod that blocks interacting there). A viber
+  walking in a vision can't carry anything.
 - An occupied carrier or cargo can't be picked up again, and circular or stacked carry chains are
   rejected. A set-down attempt that fails leaves the carry as it was.
 - Cargo in your arms stays within your own height, so it only comes loose if you crawl under

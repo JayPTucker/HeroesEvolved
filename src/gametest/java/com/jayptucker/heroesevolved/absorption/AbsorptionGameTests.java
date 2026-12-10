@@ -304,4 +304,26 @@ public final class AbsorptionGameTests {
             cleanUp(absorber, victim);
         }
     }
+
+    /**
+     * Take Everything drinks blows, not the absorber's own over-exertion: the body pays a strain in full whatever is
+     * kept, so keeping a third of it would only bank free damage to burst out. A blow is still drunk.
+     */
+    @GameTest(template = "rewind_empty", batch = "absorption.drink_strain", timeoutTicks = 20)
+    public static void takeEverythingDrinksBlowsButNotTheBodysOwnStrain(GameTestHelper h) {
+        ServerPlayer p = hero(h, "absorb-drinker", ModAbilities.ABSORPTION_ID, 6, 0);
+        var run = new AbsorptionUltimates.TakeEverything(p, 5, null);
+        try {
+            h.assertTrue(com.jayptucker.heroesevolved.combat.Ultimates.start(run), "Take Everything starts");
+            p.hurt(com.jayptucker.heroesevolved.energy.OverexertionService.source(p), 3);
+            h.assertTrue(run.stored() == 0, "A strain keeps nothing: " + run.stored());
+            p.invulnerableTime = 0;
+            p.hurt(h.getLevel().damageSources().magic(), 3);
+            h.assertTrue(run.stored() > 0, "A blow is drunk: " + run.stored());
+            h.succeed();
+        } finally {
+            com.jayptucker.heroesevolved.combat.Ultimates.stop(p);
+            cleanUp(p);
+        }
+    }
 }

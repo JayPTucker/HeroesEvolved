@@ -731,6 +731,15 @@ public final class Renegades {
         return t == null ? 0 : wreck(t, t.level.getGameTime(), true);
     }
 
+    /** As unloading and loading again do (tests): its siege written to its data, paused, and taken up from the data. */
+    static void reload(Mob renegade) {
+        Terror t = of(renegade);
+        if (t == null) return;
+        save(t);
+        pause(t);
+        resume(renegade);
+    }
+
     /** How many blocks a siege has torn out so far (tests, admin). */
     public static int wrecked(Entity renegade) {
         Terror t = of(renegade);
@@ -918,7 +927,37 @@ public final class Renegades {
         for (UUID id : t.dead) dead.add(NbtUtils.createUUID(id));
         tag.put("village", village);
         tag.put("dead", dead);
+        saveWreck(t, tag);
         t.renegade.getPersistentData().put(TAG, tag);
+    }
+
+    /**
+     * What it tore out, so the siege's end mends it after a restart too. Positions, and an index into a palette of states;
+     * written anew only when the list has changed (it only grows, until the end clears it), as this runs every second.
+     */
+    private static void saveWreck(Terror t, CompoundTag tag) {
+        if (t.wrecked.isEmpty()) return;
+        CompoundTag old = t.renegade.getPersistentData().getCompound(TAG);
+        if (old.getLongArray("wrecked").length == t.wrecked.size() && old.contains("wreckedAs") && old.contains("wreckPalette")) {
+            tag.put("wrecked", old.get("wrecked"));
+            tag.put("wreckedAs", old.get("wreckedAs"));
+            tag.put("wreckPalette", old.get("wreckPalette"));
+            return;
+        }
+        long[] at = new long[t.wrecked.size()];
+        int[] as = new int[at.length];
+        ListTag palette = new ListTag();
+        Map<net.minecraft.world.level.block.state.BlockState, Integer> index = new HashMap<>();
+        for (int i = 0; i < at.length; i++) {
+            at[i] = t.wrecked.get(i).asLong();
+            var state = t.wreckedAs.get(i);
+            Integer k = index.get(state);
+            if (k == null) { k = palette.size(); index.put(state, k); palette.add(NbtUtils.writeBlockState(state)); }
+            as[i] = k;
+        }
+        tag.putLongArray("wrecked", at);
+        tag.putIntArray("wreckedAs", as);
+        tag.put("wreckPalette", palette);
     }
 
     private static void load(Terror t) {
@@ -928,6 +967,17 @@ public final class Renegades {
         t.nextKill = now + tag.getLong("untilKill");
         for (Tag id : tag.getList("village", Tag.TAG_INT_ARRAY)) t.village.add(NbtUtils.loadUUID(id));
         for (Tag id : tag.getList("dead", Tag.TAG_INT_ARRAY)) t.dead.add(NbtUtils.loadUUID(id));
+        long[] at = tag.getLongArray("wrecked");
+        int[] as = tag.getIntArray("wreckedAs");
+        List<net.minecraft.world.level.block.state.BlockState> palette = new ArrayList<>();
+        for (Tag s : tag.getList("wreckPalette", Tag.TAG_COMPOUND))
+            palette.add(NbtUtils.readBlockState(net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), (CompoundTag) s));
+        for (int i = 0; i < Math.min(at.length, as.length); i++) {
+            // A block whose mod is gone reads as air: mending that would clear whatever stands there now.
+            if (as[i] < 0 || as[i] >= palette.size() || palette.get(as[i]).isAir()) continue;
+            t.wrecked.add(BlockPos.of(at[i]));
+            t.wreckedAs.add(palette.get(as[i]));
+        }
     }
 
     @SubscribeEvent

@@ -115,10 +115,16 @@ public final class Ultimates {
 
     public static Run run(ServerPlayer player) { return Signatures.get(KEY, player); }
 
+    /**
+     * Whether {@code c}'s player may cast {@code mechanic} now. Not during a combo ({@link PowerCombos#ready} refuses a
+     * combo during a Super in turn), and not in a Vibe vision from its first flicker: their power keys belong to the
+     * vision, and they are, or are about to be, out of their body ({@code PowerRules.canAct} asks only the second).
+     */
     public static boolean canUse(AbilityUseContext c, String mechanic) {
         ServerPlayer p = c.player();
         Ultimate u = ULTIMATES.get(mechanic);
-        if (u == null || p.isPassenger() || !PowerRules.canAct(p) || running(p) || PowerCombos.running(p)) return false;
+        if (u == null || p.isPassenger() || !PowerRules.canAct(p) || running(p) || PowerCombos.running(p)
+                || com.jayptucker.heroesevolved.vibe.VibeVisions.watching(p)) return false;
         return u.kind() != Kind.OFFENSE || com.jayptucker.heroesevolved.meteor.MeteorStrikes.target(p, mechanic) != null
                 || pick(p, u.reach()) != null;
     }

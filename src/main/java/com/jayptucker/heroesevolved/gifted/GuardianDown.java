@@ -21,9 +21,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -88,6 +90,21 @@ public final class GuardianDown {
             p.sendSystemMessage(Component.literal(g.gift.name() + " is down. Their body is already mending itself.").withStyle(ChatFormatting.DARK_RED));
         if (!DOWN.contains(mob)) DOWN.add(mob);
         return true;
+    }
+
+    /**
+     * The killing blow is turned here, before the body dies: by the time the death event comes, a villager's death has
+     * already let go of its bed and job site and told the village it was murdered, and cancelling that undoes none of it.
+     * Lowest priority, to see the damage every other handler left. ({@link GiftedMobs#died} still catches a death that
+     * came some other way.)
+     */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void struck(LivingDamageEvent.Pre event) {
+        if (!(event.getEntity() instanceof Mob mob) || mob.level().isClientSide()) return;
+        if (event.getNewDamage() < mob.getHealth() + mob.getAbsorptionAmount()) return;
+        GiftedMob g = GiftedMobs.of(mob);
+        // No damage at all: goDown leaves them at 1 health, and the blow taking more would kill them after all.
+        if (g != null && goDown(g, event.getSource())) event.setNewDamage(0);
     }
 
     /** On their back, still, past hurting. */

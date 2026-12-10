@@ -42,7 +42,8 @@ battery is a buffer, not a tank, so plan on feeding it continuously from generat
 | 12 blocks | 10,000 FE/t | 50 seconds |
 | 16 blocks | 20,000 FE/t | 25 seconds |
 
-A Company raid's pylon is the Company's own kit: it runs on the charge it is set down with, at a far lower rate.
+A Company raid's pylon is the Company's own kit: it runs on the charge it is set down with, at a far lower rate, and
+needs no Corona Cell. It holds none, turns away a cell or a Range Upgrade you use on it, and breaks into an empty pylon.
 
 Craft it at a crafting table:
 

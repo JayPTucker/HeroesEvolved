@@ -66,10 +66,11 @@ final class ElectroArt {
             }
             case ELECTRO_BOLT -> {
                 // Chain Lightning's first bolt, from the hand the viewer sees: the leader, the stroke on LEADER_TICKS, the
-                // re-strikes, the glow. The seed marks a miss: that leader finds nothing and dies in the air.
+                // re-strikes, the glow. The seed's lowest bit marks a miss (ElectroService.chainLightning): that leader finds
+                // nothing and dies in the air. The rest of the seed shapes the channel.
                 if (owner != null) at = nearHand(c, owner, .68, at);
                 bolt(c, at, end, t, .085F * size, fade(t, a.piece().ticks, 0, 6), seed * 3 + 1,
-                        ElectroGeometry.LEADER_TICKS, ElectroGeometry.RESTRIKES, size > 1.2F ? 5 : 3, seed == 1);
+                        ElectroGeometry.LEADER_TICKS, ElectroGeometry.RESTRIKES, size > 1.2F ? 5 : 3, (seed & 1) == 1);
             }
             case ELECTRO_HOP -> bolt(c, at, end, t, .07F * size, fade(t, a.piece().ticks, 0, 5), seed * 13 + 5,
                     ElectroGeometry.HOP_GAP, 1, 0, false);

@@ -139,6 +139,41 @@ public final class MayorGameTests {
         } finally { cleanup(h, bell, all); }
     }
 
+    /**
+     * One sash at a time. A mayor whose part of town wasn't loaded while the town was away has not left (only time the
+     * town is there counts), and an old mayor coming back into a loaded part of town after the office passed on loses
+     * theirs; a body MCA swapped in (new UUID, same name) keeps it.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "mayor.away")
+    public static void timeAwayIsNotLeavingAndOnlyOneWearsTheSash(GameTestHelper h) {
+        BlockPos bell = bell(h);
+        Villager smith = villager(h, at(h, 9, 3), VillagerProfession.WEAPONSMITH, 4);
+        Villager farmer = villager(h, at(h, 3, 3), VillagerProfession.FARMER, 1);
+        List<Entity> all = new ArrayList<>(List.of(smith, farmer));
+        try {
+            var level = h.getLevel();
+            var v = VillageMemory.of(level, bell);
+            h.assertTrue(Mayors.appoint(level, v) == smith, "The smith is mayor");
+            UUID mayor = smith.getUUID();
+            v.office.mayor = UUID.randomUUID();
+            h.assertTrue(Mayors.mayor(level, v) == smith && mayor.equals(v.office().mayor()), "A body with a new UUID and their name keeps the sash");
+            farmer.addTag(Mayors.TAG);
+            Mayors.office(level, v);
+            h.assertTrue(Mayors.isMayor(smith) && !Mayors.isMayor(farmer), "An old mayor back in a loaded part of town loses theirs");
+            // The mayor's part of town is not loaded, and then the whole town was away a day.
+            smith.discard();
+            Mayors.office(level, v);
+            v.office.lookedAt -= 30_000;
+            Mayors.office(level, v);
+            h.assertTrue(mayor.equals(v.office().mayor()) && !Mayors.isMayor(farmer), "A day the town wasn't there is not a day their mayor was missing");
+            v.office.missing = Mayors.GONE - 100;
+            v.office.lookedAt = level.getGameTime() - 200;
+            Mayors.office(level, v);
+            h.assertTrue(Mayors.isMayor(farmer) && farmer.getUUID().equals(v.office().mayor()), "Missing a day while the town is there, they have left");
+            h.succeed();
+        } finally { cleanup(h, bell, all); }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "mayor.thanks")
     public static void theMayorThanksEveryoneFaceToFaceAndTheHeroPicksBetter(GameTestHelper h) {
         BlockPos bell = bell(h);

@@ -106,6 +106,43 @@ public final class BlockMemory {
     /** A person's hand (vibe/Belongings.person): not another mod's machine. */
     static boolean remembered(@Nullable Player player) { return Belongings.person(player); }
 
+    /** A break event seen this tick, waiting for the tick's end to show whether the block really went. */
+    private record Pending(ServerLevel level, BlockPos pos, BlockState was, Player player) {}
+    private static final List<Pending> PENDING = new ArrayList<>();
+    /** The most break events one tick waits on: a power's crater is merged into one entry anyway. */
+    private static final int PENDING_MOST = 4096;
+
+    /**
+     * A {@code BreakEvent} nothing cancelled. It is also posted only to ask whether a block may change
+     * ({@code WorldMutationPolicy.canEdit}: before an EMP or Kill Switch stalls a machine, a freeze turns water to ice, a
+     * shape is checked, a block is placed), and those blocks still stand. So the break waits for the end of the tick
+     * ({@link #settle}) and is remembered only if the block is gone by then: one place, whoever posted it.
+     */
+    public static void broke(ServerLevel level, BlockPos pos, BlockState was, Player player) {
+        if (!remembered(player) || was.isAir() || PENDING.size() >= PENDING_MOST) return;
+        PENDING.add(new Pending(level, pos.immutable(), was, player));
+    }
+
+    /** The end of the server tick: the breaks whose blocks are really gone are remembered; the probes are forgotten. */
+    public static void settle() {
+        if (PENDING.isEmpty()) return;
+        List<Pending> due = List.copyOf(PENDING);
+        PENDING.clear();
+        for (Pending p : due)
+            if (p.level.hasChunkAt(p.pos) && gone(p.was, p.level.getBlockState(p.pos))) note(p.level, p.pos, p.was, Kind.BROKE, p.player);
+    }
+
+    /**
+     * Broken means gone: air, or bare water or lava, where the block stood. A block still there (a probe, a break cancelled
+     * after the event) or turned into another (water frozen into ice, a block a power placed) was not broken.
+     */
+    static boolean gone(BlockState was, BlockState now) {
+        return now.getBlock() != was.getBlock() && (now.isAir() || now.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock);
+    }
+
+    /** Forgets the breaks still waiting (the server stopping). */
+    public static void clearPending() { PENDING.clear(); }
+
     /** {@code player} changed {@code before} at {@code pos} (broke or blew it up: the block that was; placed: the new one). */
     public static void note(ServerLevel level, BlockPos pos, BlockState block, Kind kind, Player player) {
         if (!remembered(player) || block.isAir() || !level.hasChunkAt(pos)) return;

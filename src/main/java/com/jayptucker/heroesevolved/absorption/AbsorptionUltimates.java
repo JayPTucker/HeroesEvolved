@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
 import com.jayptucker.heroesevolved.combat.Ultimates.Ultimate;
+import com.jayptucker.heroesevolved.energy.OverexertionService;
 import com.jayptucker.heroesevolved.mimicry.MimicGeometry;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.styles.StyleOps;
@@ -123,8 +124,10 @@ public final class AbsorptionUltimates {
                 piece(Piece.ABSORB_ULT_DRINK, player.position(), player.position(), Math.min(1, stored / MOST), player, age / 20);
         }
 
+        /** Drinks blows. Over-exertion is the absorber's own body paying, not a blow: none of it is kept to burst out. */
         @Override protected void incoming(LivingIncomingDamageEvent event, LivingEntity victim) {
-            if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY) || event.getAmount() <= 0) return;
+            if (victim != player || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                    || event.getSource().is(OverexertionService.DAMAGE) || event.getAmount() <= 0) return;
             float kept = event.getAmount() * KEEP;
             event.setAmount(event.getAmount() - kept);
             stored = Math.min(MOST * 2, stored + kept);

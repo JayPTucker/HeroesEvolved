@@ -229,6 +229,52 @@ public final class ConductionGameTests {
         h.succeed();
     }
 
+    /**
+     * A caster who leaves (logs out, changes worlds) lands nothing in their name: the shocks still crawling to foes were
+     * once landed as that player's hits after they had gone.
+     */
+    @GameTest(template = "rewind_empty", batch = "electro.surge.gone", timeoutTicks = 60)
+    public static void aCasterWhoLeavesLandsNothingAfterwards(GameTestHelper h) {
+        for (int x = 1; x <= 6; x++) h.setBlock(new BlockPos(x, 1, 5), Blocks.COPPER_BLOCK);
+        ServerPlayer p = electro(h, new BlockPos(3, 2, 9));
+        var struck = still(h, EntityType.HUSK, new BlockPos(1, 2, 5));
+        var other = still(h, EntityType.HUSK, new BlockPos(6, 2, 5));
+        float health = other.getHealth();
+        try {
+            h.assertTrue(Conduction.fromHit(p, struck, 4, false) == 1 && Conduction.pending(other) == 1, "The surge is on its way");
+            ElectroService.forget(p);
+            h.assertTrue(Conduction.pending(other) == 0, "The caster is gone: what was on its way is dropped");
+        } finally { done(p); }
+        h.runAfterDelay(ElectroGeometry.surgeArrives(6) + 2, () -> {
+            h.assertTrue(other.getHealth() == health, "and never lands");
+            h.succeed();
+        });
+    }
+
+    /**
+     * A surge works the bulbs it runs through, but only where the caster may change blocks: the metal once flipped bulbs
+     * and fired rods across a whole network into someone's base. A caster who can't build (here, in adventure mode, as
+     * spawn protection or a claim would refuse them) leaves the bulb as it was.
+     */
+    @GameTest(template = "rewind_empty", batch = "electro.surge.bulb")
+    public static void aSurgeWorksBulbsOnlyWhereTheCasterMayChangeBlocks(GameTestHelper h) {
+        for (int x = 1; x <= 4; x++) h.setBlock(new BlockPos(x, 1, 5), Blocks.COPPER_BLOCK);
+        h.setBlock(new BlockPos(5, 1, 5), Blocks.COPPER_BULB);
+        ServerPlayer p = electro(h, new BlockPos(3, 2, 9));
+        BlockPos entry = h.absolutePos(new BlockPos(1, 1, 5)), bulb = h.absolutePos(new BlockPos(5, 1, 5));
+        try {
+            p.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
+            Conduction.intoBlock(p, h.getLevel(), entry, Vec3.atCenterOf(entry).add(0, .5, 0), 4);
+            h.assertFalse(h.getLevel().getBlockState(bulb).getValue(net.minecraft.world.level.block.CopperBulbBlock.LIT),
+                    "A caster who may not change blocks there leaves the bulb dark");
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            Conduction.intoBlock(p, h.getLevel(), entry, Vec3.atCenterOf(entry).add(0, .5, 0), 4);
+            h.assertTrue(h.getLevel().getBlockState(bulb).getValue(net.minecraft.world.level.block.CopperBulbBlock.LIT),
+                    "One who may lights it");
+        } finally { done(p); }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "electro.surge.tag")
     public static void whatConductsIsOneQuestion(GameTestHelper h) {
         for (var block : new net.minecraft.world.level.block.Block[] {Blocks.IRON_BLOCK, Blocks.IRON_BARS, Blocks.CHAIN, Blocks.RAIL,

@@ -122,6 +122,7 @@ public final class Comet implements PowerCombos.Combo {
         if (age == IGNITE - 4) ArmPosePayload.show(run.second, ArmPose.FIRE_RISE, 14);
         if (age == IGNITE) {
             PowerCombos.sound(run.level(), run.foe(), SoundEvents.FIRECHARGE_USE, 1.2F, .8F);
+            // Alight for the show: the engine keeps its fire ticks off a held foe until the blow (only the blow may kill).
             if (run.held) run.target.igniteForSeconds(4);
         }
         if (age > IGNITE && age < THROW && age % 4 == 0) PowerCombos.sound(run.level(), run.foe(), SoundEvents.FIRE_AMBIENT, 1.2F, .9F);

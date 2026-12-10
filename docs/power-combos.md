@@ -16,9 +16,14 @@ long, showy combo that hits far harder than either of you alone. Combos replaced
 4. **The other presses C on the same foe** before the ring closes. The combo plays: both of you are held in place while
    it runs, the camera pulls back to show all three of you, and its name shows above your hotbar.
 
-**Cost:** 20 stamina each, paid when the second press lands. **Cooldown:** a minute for both of you, shared by every
-combo; the **Combo** ring at the top left (in the row with your abilities) counts it down, and while a window is open it
-counts the window instead.
+**Cost:** 20 stamina each, paid when the second press lands. If the partner who presses is too tired to pay, they are
+told so and the window stays open for someone else; if the one who opened it is too tired by then, it closes.
+**Cooldown:** a minute for both of you, shared by every combo (logging out and back in doesn't clear it); the **Combo**
+ring at the top left (in the row with your abilities) counts it down, and while a window is open it counts the window
+instead.
+
+You can't open or join a combo during your own Super (and can't start a Super during a combo), or while a Vibe vision
+holds you.
 
 **Shift + C** switches combos off and on for you (saved with your character), if you'd rather nobody pulls you into
 one. A friend on the same key can't start one with you while yours are off.
@@ -63,7 +68,8 @@ The power that comes first in the table starts the move and the second answers i
   chills the foe almost to freezing but never freezes it solid before the blow. Up to four other foes within 4
   blocks take 40% of it.
 - **The foe is held still** while the combo plays (its mind is switched off for a moment; a lifted one is carried along
-  the move's path), and is let go as the blow lands.
+  the move's path), and is let go as the blow lands. A held foe's burning doesn't hurt it until the blow, so Comet's
+  fire never finishes a weak foe before the slam.
 - **Bosses take it as a hit, not a hold.** A boss (Sylar, the Wither, the End's fight, the Warden and the like) is never
   held, lifted or carried: it keeps fighting, and the blow goes through its damage caps like any heavy hit. Comet
   throws a ball of fire onto it instead of the boss itself.

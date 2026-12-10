@@ -46,6 +46,45 @@ public final class HelixMachinesGameTests {
         });
     }
 
+    /**
+     * A radar whose chunk unloads and loads again mid-sweep remembers its night: the star it already called out stays
+     * called out (no second alarm), it keeps signalling, and the ten minutes of sweeping it paid a Corona for aren't paid
+     * for again.
+     */
+    @GameTest(template = "rewind_empty", batch = "helix.radar.reload", timeoutTicks = 80)
+    public static void aReloadedRadarNeitherPaysAgainNorCallsTheSameStarTwice(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos at = floor(h);
+        level.setBlockAndUpdate(at, HelixMachines.METEOR_RADAR.get().defaultBlockState());
+        var radar = (MeteorRadar.Entity) level.getBlockEntity(at);
+        radar.stock();
+        Meteor m = Meteors.drop(level, Vec3.atBottomCenterOf(at).add(12, 0, 0));
+        MeteorRadar.Entity[] again = {null};
+        h.runAfterDelay(25, () -> {
+            try {
+                h.assertTrue(radar.heard(m) && radar.inbound(), "It has called the star out");
+                h.assertTrue(CoronaCellItem.charge(radar.cell()) == CoronaCellItem.MAX - MachinePower.RADAR.corona(),
+                        "and paid one Corona for its sweep: " + CoronaCellItem.charge(radar.cell()));
+                // The chunk unloads and loads again: a new block entity from what the old one saved.
+                var tag = radar.saveWithoutMetadata(level.registryAccess());
+                again[0] = new MeteorRadar.Entity(at, level.getBlockState(at));
+                again[0].loadWithComponents(tag, level.registryAccess());
+                level.setBlockEntity(again[0]);
+                h.assertTrue(level.getBlockEntity(at) == again[0], "The reloaded radar stands in its place");
+                h.assertTrue(again[0].heard(m) && again[0].inbound(), "Reloaded, it remembers the star it called out and still signals");
+            } catch (RuntimeException | AssertionError e) { Meteors.cancel(m); throw e; }
+        });
+        h.runAfterDelay(35, () -> {
+            try {
+                h.assertTrue(Meteors.get(m.id()) != null && level.getBlockState(at).getValue(CellMachine.ACTIVE),
+                        "(the star is still falling, and the reloaded radar sweeps on)");
+                h.assertTrue(CoronaCellItem.charge(again[0].cell()) == CoronaCellItem.MAX - MachinePower.RADAR.corona(),
+                        "It pays no fresh Corona for the sweep it already paid for: " + CoronaCellItem.charge(again[0].cell()));
+                h.succeed();
+            } finally { Meteors.cancel(m); }
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "helix.deflector", timeoutTicks = 60)
     public static void theDeflectorBurstsAFallingStarHighUpAndPaysForTheShot(GameTestHelper h) {
         var level = h.getLevel();

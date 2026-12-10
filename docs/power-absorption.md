@@ -98,7 +98,7 @@ thrown power arrives, Siphon's healing as each bead reaches you, Cast Off as the
 | Class | Ultimate | What it does (Super Level I) |
 | --- | --- | --- |
 | Offense | **Hollow Out** | A hand of light closes round the heart of the foe in front of you and lifts it off its feet. Five times you pull (2 damage each) and a bead of what it is comes down the thread into you; then one last tear rips out everything left for 14. Foes within 4 of it take 4. The foe is held the whole time and can't hurt you. |
-| Defense | **Take Everything** | For ten seconds every blow lands a third as hard, and what it would have done is kept. When it ends, everything kept bursts out of you into every foe within 6 blocks (10 at most each). |
+| Defense | **Take Everything** | For ten seconds every blow lands a third as hard, and what it would have done is kept. When it ends, everything kept bursts out of you into every foe within 6 blocks (10 at most each). Over-exertion is your own body paying, not a blow: none of it is kept. |
 | Support | **Transfusion** | Threads run from your heart to every friend within 14 blocks: what ails them is drawn into you and burned away, and each is cleansed, healed 6 + level, and gets twelve seconds of Resistance and Regeneration. You too. |
 
 ## Waking it, evolving it, amplifying it

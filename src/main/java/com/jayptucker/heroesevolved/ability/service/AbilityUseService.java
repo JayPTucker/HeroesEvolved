@@ -246,8 +246,11 @@ public final class AbilityUseService {
             return AbilityUseResult.SUCCESS;
         }
 
-        // A Shift mode priced as its own move waits on its own recovery (Space-Time's Freeze on H).
-        ResourceLocation cooldownId = abilityAction.priced(context).cooldownId(context);
+        // A Shift mode priced as its own move waits on its own recovery (Space-Time's Freeze on H). What prices the press
+        // is decided once, here: after activate() the move's own state has changed (a Freeze has its field by then, so it
+        // would price as the slow it no longer is), so its cost, recovery and rank all use this same action.
+        AbilityAction priced = abilityAction.priced(context);
+        ResourceLocation cooldownId = priced.cooldownId(context);
 
         if (CooldownService.isOnCooldown(player, cooldownId)) {
             long remaining = CooldownService.getRemainingTicks(player, cooldownId);
@@ -263,7 +266,13 @@ public final class AbilityUseService {
             return AbilityUseResult.CANNOT_USE;
         }
 
-        int energyCost = chargedEnergy(player, powerId, abilityAction, context);
+        // Charge past halfway goes into any ability that is not Electrokinesis's own (Trello #282). It is armed before the
+        // press is priced and cast, so the reach this press pays for and travels and the hits it lands while casting
+        // all carry it; the Charge is spent only if the cast goes off (ChargeBoost.spend, below), and every refusal
+        // from here on disarms it.
+        com.jayptucker.heroesevolved.electro.ChargeBoost.arm(player, element);
+
+        int energyCost = energyOf(player, powerId, priced, context);
 
         boolean requiresOverexertion =
                 PlayerEnergyService.getEnergy(player) < energyCost;
@@ -271,6 +280,7 @@ public final class AbilityUseService {
         // Holding Shift when pressing a slot is the player's explicit consent
         // to use overexertion if they lack the required energy.
         if (requiresOverexertion && !allowOverexertion) {
+            com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
             PlayerEnergyService.refused(player);
             PowerFeedback.explain(player, actionName.copy().append(Component.literal(
                     " needs " + energyCost + " stamina (you have "
@@ -281,18 +291,20 @@ public final class AbilityUseService {
 
         // Overcharge the Enemy (Power Amplification): an overloaded body's move goes wild instead.
         if (com.jayptucker.heroesevolved.amplify.Amplification.misfire(player)) {
+            com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
             return AbilityUseResult.CANNOT_USE;
         }
 
         mark = PowerSounds.mark();
         if (abilityAction.activate(context)
                 != AbilityActivationResult.SUCCESS) {
+            com.jayptucker.heroesevolved.electro.ChargeBoost.disarm(player);
             return AbilityUseResult.ACTIVATION_REJECTED;
         }
         PowerSounds.used(player, powerId, abilityAction, PowerSounds.Phase.PRESS, mark);
         com.jayptucker.heroesevolved.amplify.Amplification.powerUsed(player, abilityAction.definition().unlockLevel() >= 5);
-        // Charge past halfway goes into any ability that is not Electrokinesis's own (Trello #282).
-        com.jayptucker.heroesevolved.electro.ChargeBoost.cast(player, element);
+        // The cast went off: it drinks the Charge it was armed with above.
+        com.jayptucker.heroesevolved.electro.ChargeBoost.spend(player);
 
         AbilityEffects.onAction(
                 player, powerId, abilityAction.definition().id().getPath());
@@ -311,9 +323,9 @@ public final class AbilityUseService {
         // actions earn more and nothing can be spammed for free progress.
         MasteryService.awardEnergySpent(player, energySpent);
 
-        int cooldownTicks = chargedCooldown(player, powerId, abilityAction, context);
-        // Using an ability is how it ranks up.
-        AbilityRanks.used(player, powerId, abilityAction.priced(context));
+        int cooldownTicks = cooldownOf(player, powerId, priced, context);
+        // Using an ability is how it ranks up (the action that priced the press: a Freeze ranks Still World).
+        AbilityRanks.used(player, powerId, priced);
 
         // Zero means this action has no cooldown. Avoid storing a zero-tick
         // entry, because a one-tick client/server timing difference can make
@@ -345,14 +357,22 @@ public final class AbilityUseService {
 
     /** The stamina a press of {@code action} charges: the table, then the skill and rank discounts, plus any travel. */
     public static int chargedEnergy(ServerPlayer player, ResourceLocation powerId, AbilityAction pressed, AbilityUseContext context) {
-        AbilityAction action = pressed.priced(context);
-        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId,
-                com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context)));
+        return energyOf(player, powerId, pressed.priced(context), context);
     }
 
     /** The cooldown a press of {@code action} starts: the table, then the skill and rank discounts. */
     public static int chargedCooldown(ServerPlayer player, ResourceLocation powerId, AbilityAction pressed, AbilityUseContext context) {
-        AbilityAction action = pressed.priced(context);
+        return cooldownOf(player, powerId, pressed.priced(context), context);
+    }
+
+    /** {@link #chargedEnergy} for an action that already prices the press (never asked to price it again). */
+    private static int energyOf(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
+        return AbilityRanks.energy(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.activationCost(player, powerId,
+                com.jayptucker.heroesevolved.ability.PowerBalance.energy(action.definition().id(), action.energyCost(context)) + action.travelCost(context)));
+    }
+
+    /** {@link #chargedCooldown} for an action that already prices the press (never asked to price it again). */
+    private static int cooldownOf(ServerPlayer player, ResourceLocation powerId, AbilityAction action, AbilityUseContext context) {
         return AbilityRanks.cooldown(player, powerId, action, com.jayptucker.heroesevolved.skills.SkillTreeService.cooldown(player, powerId,
                 com.jayptucker.heroesevolved.ability.PowerBalance.cooldown(action.definition().id(), action.cooldownTicks(context))));
     }

@@ -178,7 +178,8 @@ public final class GiftedMobs {
         mob.setCustomName(Component.literal(gift.name()).withStyle(r.color));
         // Hostile gifts wear their name like Apotheosis's bosses; a guardian's shows when you look at them.
         mob.setCustomNameVisible(gift.evil());
-        mob.setPersistenceRequired();
+        // A touched monster despawns like its own kind (persistent mobs leave the mob cap, so they would pile up).
+        if (gift.origin() != Gift.Origin.TOUCHED) mob.setPersistenceRequired();
         // Its weapon drops on death as the named, enchanted prize (see reward), not as an ordinary drop.
         mob.setDropChance(EquipmentSlot.MAINHAND, 0);
     }

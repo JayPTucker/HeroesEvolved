@@ -124,10 +124,26 @@ public final class TimeSpeedGameTests {
             var stopTuning = com.jayptucker.heroesevolved.ability.PowerBalance.tuning("time_stop");
             h.assertTrue(price == Math.round(stopTuning.energy() * com.jayptucker.heroesevolved.ability.PowerBalance.costScale()),
                     "Freeze costs what Still World cost: " + price + " against " + stopTuning.energy());
+            // Its recovery and rank are Still World's too, decided before the press: once the field is up the press no
+            // longer looks like a Freeze, and once took Between Seconds' two-second recovery and ranked it up instead.
+            var still = key.priced(shifted);
+            AbilityUseContext plain = new AbilityUseContext(p, ModAbilities.TIME_MANIPULATION_ID, PlayerProgressionService.getLevel(p), false);
+            int recovery = AbilityUseService.chargedCooldown(p, ModAbilities.TIME_MANIPULATION_ID, key, shifted);
+            int slowRecovery = AbilityUseService.chargedCooldown(p, ModAbilities.TIME_MANIPULATION_ID, key, plain);
+            int stillUses = com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, still);
+            int slowUses = com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, key);
+            h.assertTrue(still != key && recovery > slowRecovery, "Still World recovers longer than Between Seconds: "
+                    + recovery + " against " + slowRecovery);
             double before = PlayerEnergyService.getStamina(p);
             h.assertTrue(press(p, AbilitySlot.SECONDARY, true) == AbilityUseResult.SUCCESS && TimeStopService.hasActiveField(p)
                     && !TimeSlowService.hasActiveField(p), "Shift + H at Level 6 stops time");
             h.assertTrue(Math.abs(before - PlayerEnergyService.getStamina(p) - price) < 1e-6, "and pays Freeze's price");
+            long left = CooldownService.getRemainingTicks(p, ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_stop"));
+            h.assertTrue(left > slowRecovery && Math.abs(left - recovery) <= 2,
+                    "and waits Still World's recovery, " + recovery + " ticks, got " + left);
+            h.assertTrue(com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, still) == stillUses + 1
+                    && com.jayptucker.heroesevolved.ability.service.AbilityRanks.uses(p, ModAbilities.TIME_MANIPULATION_ID, key) == slowUses,
+                    "and ranks up Still World, not Between Seconds");
             h.assertTrue(!TimeStopService.isStopped(villager) && TimeStopService.isStopped(husk),
                     "It always takes the one companion touching you; the husk across the room is still");
             ResourceLocation stop = ResourceLocation.fromNamespaceAndPath("heroesevolved", "time_stop");

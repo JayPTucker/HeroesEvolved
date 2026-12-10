@@ -271,6 +271,9 @@ public final class SetPieceClient {
                 RenderSystem.disableBlend();
                 pass(c, Canvas.Pass.SOLID);
                 blocks(c, event.getPoseStack());
+                // Creatures drawn from their own models (Worst Fear's), after the mesh: their render types change the
+                // state the mesh is drawn with.
+                BodyCopies.figures();
             } else {
                 RenderSystem.depthMask(false);
                 RenderSystem.enableBlend();

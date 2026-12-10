@@ -29,10 +29,13 @@ public final class PowerRules {
     /**
      * Everything {@link #canActWithoutPreservation} asks but stopped time. A time user frozen in someone else's Still
      * World may still press their own slow or stop to move in it ({@link com.jayptucker.heroesevolved.time.TemporalSharing#press}),
-     * and an empath's borrowed field lasts while another's stops them, as its owner's does.
+     * and an empath's borrowed field lasts while another's stops them, as its owner's does. A viber walking unseen in a
+     * vision is out of their body (in adventure mode, not spectator, since Trello #278): no strike, dodge, combo, Super or
+     * held power reaches the place they are shown ({@link com.jayptucker.heroesevolved.vibe.VibeVisions#ghost}).
      */
     public static boolean canActHeldInTime(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && !CryoService.isFrozen(player)
+        return player.isAlive() && !player.isSpectator() && !com.jayptucker.heroesevolved.vibe.VibeVisions.ghost(player)
+                && !CryoService.isFrozen(player)
                 && !REWINDING.contains(player.getUUID())
                 && !com.jayptucker.heroesevolved.story.bunker.CryoChamberService.isInside(player)
                 && !EclipseService.arePowersSuppressed(player) && !PowerIntroService.isActive(player)

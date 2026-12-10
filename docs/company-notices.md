@@ -254,7 +254,8 @@ used again; the Company's doesn't). Dying takes the cuffs off.
 of a holding camp pitched for you 96 to 160 blocks away (the same camp as above, with you in the cell instead of a
 villager). Everything you carried and wore is gone: your pockets, armour, off hand, anything in Curios or Accessories
 slots and a Traveler's Backpack, all locked in the **field office locker**. If no camp can be pitched, they leave you by
-the road, hood off, still cuffed.
+the road, hood off, still cuffed. Hooded on the road you are theirs already: no agent or drone attacks you. Dying on the
+road (or being freed by an operator) calls the camp off.
 
 - **A distress call** goes out on the band to everyone with a radio within range: who, where (from the nearest village
   and from them), and that a doctor is with them. Villages talk about it too.
@@ -349,7 +350,8 @@ you come within 8 blocks.
 Ability Dampener pylon, shouting "Setting the pylon!", while a violet ring the size of its field (12 blocks) fills on the
 ground round the spot. Hit him while he kneels and he stops, and tries again six seconds later. Let him finish and the
 pylon stands, and its field spins up over a second: inside its ring powers go quiet. Break it by hand, with an
-explosion, or with four of a player's bullets or arrows; whichever way it breaks, it drops an empty pylon (no charge).
+explosion, or with four of a player's bullets or arrows; whichever way it breaks, it drops an empty pylon (no charge,
+and no Corona Cell: it runs without one). It won't take your Corona Cell or a Range Upgrade either.
 Every pylon still standing goes when the raid ends, and one left in the world after a restart takes itself away.
 
 **Breachers and flashbangs.** A breacher opens doors, and with mob griefing on smashes the glass between him and someone

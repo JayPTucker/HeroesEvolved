@@ -184,6 +184,19 @@ public final class Towns {
         for (BlockPos m : fold.memorials) if (!keep.memorials.contains(m)) keep.memorials.add(m);
         for (UUID id : fold.busts) if (!keep.busts.contains(id)) keep.busts.add(id);
         for (UUID id : fold.told) if (!keep.told.contains(id)) keep.told.add(id);
+        // Its heroes' statues stand for the kept town now: a figure no town remembers pulls itself down. One not loaded
+        // is still remembered through the folded bell, which answers to the kept town.
+        for (Statues.Statue s : fold.statues) {
+            Statues.Statue mine = Statues.of(keep, s.hero);
+            if (mine != null && !s.raised()) continue;                       // owed by both: once is enough
+            if (mine != null && !mine.raised()) keep.statues.remove(mine);   // one standing outranks one still owed
+            keep.statues.add(s);
+            if (s.figure != null && level.getEntity(s.figure) instanceof HeroStatue figure) figure.cast(s, keep.bell);
+        }
+        // Old memorials and busts it never turned into statues are the kept town's to turn now.
+        if (!fold.statued) keep.statued = false;
+        // Its mayor's thanks (after the statues: a lapsing thanks puts the hero's up).
+        Mayors.fold(level, keep, fold);
         // How it grew.
         keep.houses += fold.houses;
         keep.sheltered += fold.sheltered;

@@ -66,13 +66,35 @@ public final class EntityCarryService {
                 || target.level() != player.level() || !target.isAlive() || target.isRemoved() || target.isSpectator()
                 || target instanceof CarryAnchorEntity || target.isPassenger() || !target.getPassengers().isEmpty()
                 || CARRIES.containsKey(target.getUUID()) || CARRIERS_BY_CARGO.containsKey(player.getUUID())
-                || isCarrying(player) || CARRIERS_BY_CARGO.containsKey(target.getUUID())) return false;
+                || isCarrying(player) || CARRIERS_BY_CARGO.containsKey(target.getUUID())
+                // Out of the body in a vision, a viber touches nothing there (Trello #278), and lifts nothing either.
+                || com.jayptucker.heroesevolved.vibe.VibeVisions.ghost(player)
+                || belongsElsewhere(player, target)) return false;
         Vec3 center = target.getBoundingBox().getCenter();
         double range = Math.min(reach, MAX_REACH);
         if (player.getEyePosition().distanceToSqr(center) > range * range) return false;
         return CarryGeometry.fits(player, target, CarryGeometry.position(player, target))
                 && (!sight || player.serverLevel().clip(new ClipContext(player.getEyePosition(), center,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS);
+    }
+
+    /**
+     * Someone's creature this player may not walk off with. A pet or a tamed horse goes only with its owner. An animal
+     * (farm, water or ambient: anything a farm or a claim keeps) stays where the player may not interact: spawn
+     * protection, the world border, and any claim mod that answers {@code Level.mayInteract}. The sneak-click pickup runs
+     * before other mods see the click (events/EntityCarryEvents), so this is the protection it gets.
+     */
+    public static boolean belongsElsewhere(ServerPlayer player, Entity target) {
+        if (target instanceof net.minecraft.world.entity.OwnableEntity owned && owned.getOwnerUUID() != null
+                && !owned.getOwnerUUID().equals(player.getUUID())) return true;
+        boolean property = target instanceof net.minecraft.world.entity.animal.Animal
+                || target instanceof net.minecraft.world.entity.animal.WaterAnimal
+                || target instanceof net.minecraft.world.entity.ambient.AmbientCreature
+                || target instanceof net.minecraft.world.entity.OwnableEntity;
+        if (!property) return false;
+        net.minecraft.core.BlockPos at = target.blockPosition();
+        ServerLevel level = player.serverLevel();
+        return !level.getWorldBorder().isWithinBounds(at) || !level.mayInteract(player, at);
     }
 
     /** Skyhook uses the full seven-block reach; ordinary interaction supplies its shorter reach. */

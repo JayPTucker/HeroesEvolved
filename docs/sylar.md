@@ -165,7 +165,8 @@ told what your own power can do about it.
 | The lie | You find out when you get within 48 blocks of the village (or when the clock runs out): *Nothing was ever ticking.* While you ran, another name on his list was crossed out |
 
 Only one Ultimatum runs at a time on the whole server. It never starts with no village in reach. A server restart, or
-switching him off, calls it off with nothing done to the village.
+switching him off, calls it off with nothing done to the village. Dying doesn't: the clock runs on, and you still see
+it when you respawn.
 
 **Each sighting costs a name.** At the next nightfall after a sighting, the first living name on the list nobody is
 guarding is crossed out, and that villager is emptied: their gift is gone, their name turns grey, and they tell you a
@@ -215,7 +216,8 @@ back. Not at once: passing the Level sets a time **one to two and a half hours o
 **at home** (within 24 blocks of their bed or respawn point; anywhere, if they have none, or once he has waited another
 hour of their play), **alone**, with nobody else within 64 blocks (`drainAloneBlocks`), and quiet (in the Overworld,
 not fighting, not in a scene, conversation or Company visit, on their feet). So a player who reached 7 may well be 8 by
-the time he finds them.
+the time he finds them. If their power is taken or wiped before he comes (the Asylum's light, the Shanti strain, an
+operator's reset), that time is forgotten, and a new one is set when they next pass the Level.
 
 1. **A Company agent comes to the door.** He walks up from down the road, notebook in hand. If they're indoors he
    knocks (*three knocks at your door*), calls through it, and after the third round lets himself in. Outdoors, he walks
@@ -593,4 +595,6 @@ And `SylarUltimatumGameTests`: the clock always leaving time to walk there; frie
 every line he can say written down, his study of every power included; a gift gone and his note when you wake; mining
 only natural stone and ore; a tuned radio; his clockwork undone by hand, set off by fire in the village (breaking what
 nobody built, hurting a villager, a rebuild noted), gone off clear of the bell, seized in water and stopped by a shock;
-a hostage collared, taken, and freed; nobody to hold becoming his clockwork; the lie found out and a name owed; the off switch; and no village, no Ultimatum.
+a hostage collared, taken, and freed; nobody to hold becoming his clockwork; the lie found out and a name owed; the
+clock following the one he told through a death (the old body off the bar, the new one finding the lie out); the off
+switch; and no village, no Ultimatum.

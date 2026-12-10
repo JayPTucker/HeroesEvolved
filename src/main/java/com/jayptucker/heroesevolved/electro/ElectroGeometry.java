@@ -133,7 +133,17 @@ public final class ElectroGeometry {
         show(level, piece, from, to, size, bound, 0);
     }
 
+    /** Draws {@code piece} {@code delay} ticks from now (the client waits at most 200). Its seed is random. */
     public static void show(ServerLevel level, Piece piece, Vec3 from, Vec3 to, double size, Entity bound, int delay) {
         SetPiecePayload.send(level, piece, from, to, (float) size, bound, delay);
+    }
+
+    /**
+     * Draws {@code piece} now with the seed {@code seed}, for art that reads the seed as data (a miss, a hop's number, the
+     * body a tether holds). Never pass such a value to {@link #show(ServerLevel, Piece, Vec3, Vec3, double, Entity, int)}:
+     * its last argument is a delay, and an entity's id there once held every Live Current tether back ten seconds.
+     */
+    public static void seeded(ServerLevel level, Piece piece, Vec3 from, Vec3 to, double size, Entity bound, int seed) {
+        SetPiecePayload.sendSeeded(level, piece, from, to, (float) size, bound, 0, seed);
     }
 }

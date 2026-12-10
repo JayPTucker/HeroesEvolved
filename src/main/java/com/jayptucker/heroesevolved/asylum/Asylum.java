@@ -145,6 +145,26 @@ public final class Asylum {
         return PENDING.containsKey(p.getUUID()) || AsylumData.get(p.getServer()).stay(p.getUUID()) != null;
     }
 
+    /**
+     * {@code p} has died: true if the Asylum takes the death instead, and it must be cancelled ({@code combat/BossLives.died}).
+     * A fighter whose last light has gone off, waiting a tick to wake here, loses nothing more. Someone staying who dies in
+     * the Asylum (nothing hurts there, so only {@code /kill} or the void) is whole again at the start of the room they're
+     * on, carrying everything they carried: a cancelled death has to be healed, or they lie at no health, and a respawn
+     * would leave their belongings behind. A death anywhere else (an admin moved them out) is an ordinary one, and the
+     * respawn brings them back to their room ({@link #keep}).
+     */
+    public static boolean fell(ServerPlayer p) {
+        boolean pending = PENDING.containsKey(p.getUUID());
+        AsylumData.Stay stay = pending ? null : AsylumData.get(p.getServer()).stay(p.getUUID());
+        ServerLevel level = p.getServer().getLevel(DIMENSION);
+        if (!pending && (stay == null || level == null || p.level() != level)) return false;
+        p.setHealth(p.getMaxHealth());
+        p.clearFire();
+        p.fallDistance = 0;
+        if (!pending) place(p, level, stay);
+        return true;
+    }
+
     /** The blueprint's cells marked {@code marker}, relative to a wing's anchor. */
     public static List<BlockPos> marks(String marker) {
         return MARKS.computeIfAbsent(marker, m -> List.copyOf(Blueprint.load(BLUEPRINT).markerOffsets(m)));
@@ -947,7 +967,7 @@ public final class Asylum {
             event.setCanceled(true);
     }
 
-    /** Someone with a stay who is somewhere else (they died to /kill, an admin moved them): back to their room. */
+    /** Someone with a stay who is somewhere else (an admin moved them out, and they died or logged in): back to their room. */
     static void keep(ServerPlayer p) {
         AsylumData.Stay stay = AsylumData.get(p.getServer()).stay(p.getUUID());
         ServerLevel level = p.getServer().getLevel(DIMENSION);

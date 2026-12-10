@@ -210,15 +210,29 @@ public final class Camp extends CompanyOps.Op {
      */
     public static boolean captured(ServerLevel level, ServerPlayer captive, Vec3 taken) {
         if (level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer) return false;
-        PENDING.add(new Pending(level, null, taken, level.getGameTime() + PITCH_AFTER, "camp:" + (++sequence), new int[1],
-                new Vec3[] {null}, captive));
+        queue(level, captive, taken);
         return true;
     }
 
-    /** Forgets a camp still waiting to be pitched for {@code captive} (they logged out on the road). */
+    /** Queues a camp for {@code captive} (tests call it directly, as {@link #captured} queues none on a game-test server). */
+    static void queue(ServerLevel level, ServerPlayer captive, Vec3 taken) {
+        PENDING.add(new Pending(level, null, taken, level.getGameTime() + PITCH_AFTER, "camp:" + (++sequence), new int[1],
+                new Vec3[] {null}, captive));
+    }
+
+    /**
+     * Forgets a camp still waiting to be pitched for {@code captive} (they logged out on the road, died, or were freed).
+     * Matched by UUID: a respawned player is a new body.
+     */
     public static void dropPending(ServerPlayer captive) {
         for (Pending p : List.copyOf(PENDING))
-            if (p.captive == captive) { VillageTickets.release(p.key); PENDING.remove(p); }
+            if (p.captive != null && p.captive.getUUID().equals(captive.getUUID())) { VillageTickets.release(p.key); PENDING.remove(p); }
+    }
+
+    /** Whether a camp is waiting to be pitched for {@code captive}. */
+    public static boolean pendingFor(ServerPlayer captive) {
+        for (Pending p : PENDING) if (p.captive != null && p.captive.getUUID().equals(captive.getUUID())) return true;
+        return false;
     }
 
     /** The camp holding {@code player}, or null. */
@@ -251,7 +265,8 @@ public final class Camp extends CompanyOps.Op {
             if (p.level.getServer() != event.getServer() || p.level.getGameTime() < p.due) continue;
             if (p.candidate[0] == null) p.candidate[0] = candidate(p.level, p.taken, p.attempt[0]);
             BlockPos at = BlockPos.containing(p.candidate[0]);
-            if (p.captive != null && p.captive.isRemoved()) { VillageTickets.release(p.key); PENDING.remove(p); continue; }
+            // A captive who died on the road is nobody's to hold (the dead body stays until they respawn).
+            if (p.captive != null && (p.captive.isRemoved() || !p.captive.isAlive())) { VillageTickets.release(p.key); PENDING.remove(p); continue; }
             if (!CompanyOps.ready(p.level, at)) {
                 if (p.level.getGameTime() > p.due + 1200) {
                     VillageTickets.release(p.key);

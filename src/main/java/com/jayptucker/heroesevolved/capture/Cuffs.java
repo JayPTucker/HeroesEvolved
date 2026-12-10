@@ -260,16 +260,23 @@ public final class Cuffs {
 
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
-        // Death takes the cuffs off.
-        if (event.getEntity() instanceof ServerPlayer p && tag(p) != null) { p.getPersistentData().remove(KEY); sync(p); }
+        // Death takes the cuffs off. The tag died with the old body (a respawn copies only the persisted tag), but the new
+        // body keeps its entity id and clients keep cuffed players by id, so they are always told.
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        p.getPersistentData().remove(KEY);
+        sync(p);
     }
 
+    /**
+     * Someone coming into view learns whether they are cuffed, uncuffed too: a watcher who saw them die cuffed and wasn't
+     * near where they came back still holds their entity id (a respawn keeps it).
+     */
     @SubscribeEvent
     public static void seen(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof ServerPlayer wearer && event.getEntity() instanceof ServerPlayer watcher && tag(wearer) != null) {
-            CompoundTag t = tag(wearer);
-            PacketDistributor.sendToPlayer(watcher, new CuffsPayload(wearer.getId(), true, struggling(wearer), t.getFloat("Progress"), -1, 0));
-        }
+        if (!(event.getTarget() instanceof ServerPlayer wearer) || !(event.getEntity() instanceof ServerPlayer watcher)) return;
+        CompoundTag t = tag(wearer);
+        PacketDistributor.sendToPlayer(watcher, t == null ? new CuffsPayload(wearer.getId(), false, false, 0, -1, 0)
+                : new CuffsPayload(wearer.getId(), true, struggling(wearer), t.getFloat("Progress"), -1, 0));
     }
 
     /** Every second: a struggle that has gone quiet stops showing. */

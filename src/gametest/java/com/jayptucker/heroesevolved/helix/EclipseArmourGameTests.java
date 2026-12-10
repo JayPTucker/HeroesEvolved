@@ -119,6 +119,11 @@ public final class EclipseArmourGameTests {
             p.invulnerableTime = 0;
             p.hurt(com.jayptucker.heroesevolved.hazard.HazardDamage.source(level, com.jayptucker.heroesevolved.hazard.HazardDamage.MELTDOWN), 2);
             h.assertTrue(EclipseArmour.charge(p) == EclipseArmour.SET - 6, "So does meltdown heat: a suit's job, not a blow's");
+            p.invulnerableTime = 0;
+            float before = p.getHealth();
+            p.hurt(com.jayptucker.heroesevolved.energy.OverexertionService.source(p), 3);
+            h.assertTrue(EclipseArmour.charge(p) == EclipseArmour.SET - 6 && p.getHealth() < before,
+                    "And over-exertion: the body pays, and the Corona isn't burnt for it: " + EclipseArmour.charge(p));
             EclipseArmourCommands.drain(p);
             for (EquipmentSlot slot : SLOTS) EclipseArmour.set(p.getItemBySlot(slot), 0);
             EclipseArmour.set(p.getItemBySlot(EquipmentSlot.HEAD), 3);

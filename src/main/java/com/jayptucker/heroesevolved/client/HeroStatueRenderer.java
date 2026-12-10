@@ -30,6 +30,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import org.lwjgl.opengl.GL11;
 
 import java.util.HashMap;
@@ -44,7 +49,11 @@ import java.util.UUID;
  *
  * <p>Gold is the skin's own pixels mapped by brightness onto a gold ramp (read back from the skin's texture once and kept
  * as a texture of our own), so a statue keeps the hero's face, hair and clothes in relief.</p>
+ *
+ * <p>The stand-ins are made in the level they are drawn in, so they are let go when it goes (a dimension change, leaving)
+ * and the gold casts when the player leaves; otherwise a stand-in kept the whole old level in memory.</p>
  */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class HeroStatueRenderer extends EntityRenderer<HeroStatue> {
     private static final ResourceLocation CLOTH = ResourceLocation.withDefaultNamespace("textures/block/white_wool.png");
     /** Stand-in bodies, one a statue (by its id). */
@@ -96,6 +105,21 @@ public final class HeroStatueRenderer extends EntityRenderer<HeroStatue> {
 
     /** Whether {@code entity} is a statue's stand-in figure (rules that hide other players' bodies leave it). */
     public static boolean figure(net.minecraft.world.entity.Entity entity) { return entity instanceof Body; }
+
+    /** A client level going away (a dimension change, leaving): the stand-ins made in it go too. */
+    @SubscribeEvent
+    public static void unload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) BODIES.clear();
+    }
+
+    /** Leaving a world or server: the stand-ins, and the gold casts handed back to the texture manager (it closes them). */
+    @SubscribeEvent
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        BODIES.clear();
+        var textures = Minecraft.getInstance().getTextureManager();
+        for (ResourceLocation gold : GOLD.values()) textures.release(gold);
+        GOLD.clear();
+    }
 
     /** The cloth over a statue being unveiled: it holds, then lifts away, narrowing and fading, as gold glitters out. */
     private static void cloth(HeroStatue statue, float partial, PoseStack pose, MultiBufferSource buffers, int light) {

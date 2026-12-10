@@ -9,12 +9,16 @@ import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -165,6 +169,9 @@ public final class RenegadeWitsGameTests {
                 long gone = walls.stream().filter(b -> level.getBlockState(b).isAir()).count();
                 h.assertTrue(gone == torn, "out of its walls (" + gone + " of " + walls.size() + " gone)");
                 h.assertTrue(level.getBlockState(bed).is(Blocks.RED_BED) && level.getBlockState(bell).is(Blocks.BELL), "but never the bed or the bell");
+                // Unloaded, or the server restarted, before the siege ends: what it tore out is still to be mended.
+                Renegades.reload(r);
+                h.assertTrue(Renegades.of(r) != null && Renegades.wrecked(r) == torn, "Back from its data, it still knows the hole: " + Renegades.wrecked(r));
                 int before = (int) Rebuild.all(level).stream().filter(s -> s.mending() && s.bell().equals(bell)).count();
                 Renegades.cancel(r);
                 h.assertTrue(Rebuild.all(level).stream().filter(s -> s.mending() && s.bell().equals(bell) && s.size() == torn).count() == before + 1,
@@ -190,15 +197,27 @@ public final class RenegadeWitsGameTests {
         GiftedMobs.bestow(v, ModAbilities.REGENERATION_ID, Rarity.RARE, false, Gift.Origin.GUARDIAN, at(h, 5, 2, 5), "Test Guardian");
         ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 7, 2, 5)));
         List<Entity> made = new ArrayList<>(List.of(v, p));
+        // A bed of their own: a villager's death lets go of it before the death event can be cancelled.
+        BlockPos home = at(h, 3, 2, 5);
+        var pois = h.getLevel().getPoiManager();
+        pois.add(home, BuiltInRegistries.POINT_OF_INTEREST_TYPE.getHolderOrThrow(PoiTypes.HOME));
+        pois.take(t -> t.is(PoiTypes.HOME), (t, pos) -> pos.equals(home), home, 1);
+        v.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(h.getLevel().dimension(), home));
         try {
+            h.assertTrue(pois.getFreeTickets(home) == 0, "Their bed is taken");
             v.hurt(v.damageSources().playerAttack(p), 1000);
             h.assertTrue(v.isAlive() && GuardianDown.down(v) && GuardianDown.left(v) > 0, "A killing blow puts them down, not dead");
+            h.assertTrue(pois.getFreeTickets(home) == 0 && v.getBrain().getMemory(MemoryModuleType.HOME).isPresent(),
+                    "and they keep their bed: the blow never became a death");
             h.assertTrue(v.isNoAi() && v.isInvulnerable(), "Down, they lie still and can't be hurt");
             h.assertTrue(GuardianDown.revive(v) && !GuardianDown.down(v) && v.getHealth() >= v.getMaxHealth() / 2 && !v.isNoAi(),
                     "When the wait is over they get back up, half healed");
             v.kill();
             h.assertTrue(!v.isAlive(), "/kill still kills them");
             h.succeed();
-        } finally { cleanup(h, made); }
+        } finally {
+            cleanup(h, made);
+            pois.remove(home);
+        }
     }
 }

@@ -314,6 +314,7 @@ public final class RaidGameTests {
         if (!(h.getLevel().getBlockEntity(at) instanceof AbilityDampenerBlockEntity field)) throw new AssertionError("A pylon");
         field.deploy(PYLON_RADIUS, PYLON_FE);
         RaidPylons.add(h.getLevel(), at, op);
+        h.assertTrue(field.cell().isEmpty(), "The Company's pylon carries no Corona Cell");
         h.assertTrue(!RaidPylons.shot(h.getLevel(), at, null), "Nobody's shot (an agent's) doesn't count");
         for (int i = 1; i < PYLON_HITS; i++) RaidPylons.shot(h.getLevel(), at, p);
         h.assertTrue(h.getLevel().getBlockState(at).is(ModBlocks.ABILITY_DAMPENER.get()), "Still standing after " + (PYLON_HITS - 1));
@@ -323,6 +324,8 @@ public final class RaidGameTests {
             List<ItemEntity> drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(2));
             h.assertTrue(drops.stream().anyMatch(i -> i.getItem().is(ModItems.ABILITY_DAMPENER.get())
                     && !i.getItem().has(ModItems.STORED_ENERGY.get())), "It drops empty: " + drops.stream().map(ItemEntity::getItem).toList());
+            h.assertTrue(drops.stream().noneMatch(i -> com.jayptucker.heroesevolved.helix.CoronaCellItem.is(i.getItem())),
+                    "and no Corona Cell comes out of it: " + drops.stream().map(ItemEntity::getItem).toList());
             for (ItemEntity i : drops) i.discard();
             cleanup(h, p);
             h.succeed();

@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -81,6 +82,14 @@ public final class Capture {
     /** Whether {@code p} is hooded on the way to a camp. */
     public static boolean inTransit(ServerPlayer p) { return TRANSIT.containsKey(p.getUUID()); }
 
+    /**
+     * The one question: whether the Company already has {@code e} in hand, down or hooded on the road, so no agent or
+     * drone takes them for a target or hurts them (a hooded captive re-downed would be taken twice).
+     */
+    public static boolean secured(@Nullable Entity e) {
+        return Downed.downed(e) || e instanceof ServerPlayer p && inTransit(p);
+    }
+
     private static @Nullable CompanyAgentEntity nearest(ServerPlayer p) {
         CompanyAgentEntity best = null;
         for (CompanyAgentEntity a : p.serverLevel().getEntitiesOfClass(CompanyAgentEntity.class, p.getBoundingBox().inflate(CALL),
@@ -127,6 +136,8 @@ public final class Capture {
         Camp held = Camp.holding(p);
         if (held != null) { held.recapture(p); return; }
         hood(p);
+        // Taken again before their camp is up: that camp is still theirs (one camp each, its clock running on).
+        if (Camp.pendingFor(p)) { TRANSIT.putIfAbsent(p.getUUID(), new Transit(p, p.level().getGameTime())); return; }
         TRANSIT.put(p.getUUID(), new Transit(p, p.level().getGameTime()));
         Camp.captured(p.serverLevel(), p, p.position());
     }
@@ -276,6 +287,7 @@ public final class Capture {
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
         TRANSIT.remove(p.getUUID());
+        Camp.dropPending(p);
         Camp held = Camp.holding(p);
         if (held != null) held.lost(p);
         giveBack(p, "capture.heroesevolved.gear_returned");

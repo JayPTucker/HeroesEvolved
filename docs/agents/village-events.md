@@ -1156,7 +1156,11 @@ sees: [company-notices.md](../company-notices.md), "The raid".
 - **A placed block a raid owns** (`RaidPylons`): registered by position, removed when the raid finishes, and the block
   entity's `company` flag removes it on its own tick if no live raid owns it (a restart). Break, explosion and four
   player hits (`PowerWeapons.hitBlock` for bullets, `ProjectileImpactEvent` for arrows, bullets skipped there) all
-  drain it first, so it always drops empty.
+  drain it first, so it always drops empty. Draining the RF was not enough: `fill` used to seat a full Corona Cell in
+  every deployed pylon and `onRemove` dropped it, so each pylon paid out a free full cell, a player could swap a spent
+  cell for it on a live one, and a Range Upgrade fitted to one vanished with the raid. A `company` dampener now gets
+  no cell, drops none and refuses cells and upgrades (`AbilityDampenerBlock.refuse`): whatever the enemy's kit holds
+  must be the enemy's. Test: `DampenerGameTests.aRaidPylonTakesNoCellOrUpgradeAndLeavesNothing`.
 - **A thrown thing on a fixed arc:** `Flashbang` moves a no-gravity `ItemEntity` along its own parabola for
   `BANG_FLIGHT` ticks (exact for tests), then drops it; `Flashbang.clear` checks the same arc before a breacher throws.
   The ring fills by `CompanyGeometry.bangRing`.
@@ -1277,7 +1281,22 @@ Players: [company-notices.md](../company-notices.md), "Downed and captured". Cod
 - **An agent's `walkTo` only works on an errand** (`onErrand()`: the operation's tag); steer a lone agent with
   `getNavigation().moveTo` (`Capture.tick`).
 - **The Company spares the downed:** `LivingIncomingDamageEvent` and `LivingChangeTargetEvent` are cancelled for agents
-  and drones, or the agent who came to cuff them kills them first.
+  and drones, or the agent who came to cuff them kills them first. The question is `Capture.secured` (down, or hooded on
+  the road; `CompanyAgentEntity.wouldStop` asks it too, so the target goal picks a free player): a hooded captive once
+  stayed a target, was downed and cuffed again, and queued a second camp. A camp still to be pitched is matched by UUID
+  (`Camp.pendingFor` / `dropPending`), and dropped on respawn and by an operator's release.
+- **A respawn keeps the entity id; client sets keyed by id must hear it.** `ServerPlayer.restoreFrom` copies only
+  `PERSISTED_NBT_TAG`, so the cuffs' root tag is gone on the new body (`tag(p) != null` was false and nothing was sent),
+  and a dead downed player left `Downed.CLIENT` holding the id: the respawned player crawled in cuffs. Sync on death and
+  on `PlayerRespawnEvent` unconditionally (`Downed.respawn`, `Cuffs.respawn`), and on `StartTracking` send the state
+  either way (a watcher who saw the death far from the respawn still holds the id); test with a recording connection
+  and a body given the old id (`CaptureGameTests.dyingWhileDownAndCuffedTellsEveryClientItIsOver`).
+- **Keep a mob from dying before `LivingDeathEvent`, not at it.** `Villager.die` lets go of its bed and job site and
+  tells witnesses it was murdered, then posts the event; cancelling undoes none of it. `GuardianDown.struck` turns the
+  killing blow at `LivingDamageEvent.Pre` (lowest priority, new damage 0) and the death event stays only a fallback.
+- **Time a town was unloaded is not time it lived through.** `Mayors.Office.missing` counts only looks 200 ticks apart
+  (`lookedAt`, not saved); a timestamp made a mayor in a chunk that loaded a moment after the bell's "gone a day" and
+  gave the town two sashes. `Mayors.unseatOthers` keeps one; an MCA body swap is told by its name.
 - **A captive's gear lives under `Player.PERSISTED_NBT_TAG`**, so it survives death, and it comes back whenever no camp
   holds them (login, respawn, the camp striking). Never write over gear already held.
 - **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack

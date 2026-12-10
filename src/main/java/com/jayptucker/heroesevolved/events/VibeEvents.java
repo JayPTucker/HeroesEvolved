@@ -134,12 +134,19 @@ public final class VibeEvents {
 
     // --- What players do to blocks, and whose things are whose (vibe/BlockMemory, vibe/Belongings) ---
 
-    /** Last, so only a break nothing cancelled is remembered. */
+    /**
+     * Last, so only a break nothing cancelled is remembered, and only once the tick's end shows the block really gone
+     * (BlockMemory.broke): a BreakEvent posted to ask whether a block may change is not a break (AGENTS.md).
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void broken(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
         if (event.getLevel() instanceof ServerLevel level)
-            BlockMemory.note(level, event.getPos(), event.getState(), BlockMemory.Kind.BROKE, event.getPlayer());
+            BlockMemory.broke(level, event.getPos(), event.getState(), event.getPlayer());
     }
+
+    @SubscribeEvent public static void settleBreaks(ServerTickEvent.Post event) { BlockMemory.settle(); }
+
+    @SubscribeEvent public static void forgetBreaks(ServerStoppingEvent event) { BlockMemory.clearPending(); }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void builtHere(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {

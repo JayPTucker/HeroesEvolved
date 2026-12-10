@@ -428,6 +428,11 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
 - **Teach it like any village trouble:** `Trouble.SYLAR` on the emergency band (its brass flare, its call, its
   `PowerAnswers` rows and `anyone` line, each built from `SylarUltimatum`'s constants so the words can't drift), and
   the lie is the one with no call: that, and a telepath hearing it, is how it is found out.
+- **A held `ServerPlayer` goes stale when they respawn.** Death and the End's return make a new `ServerPlayer` on the
+  same connection. The Ultimatum held the told player's old body: the lie checked its frozen death spot, and the bar
+  kept updating it after the new body's removal had cleared the bar on the client, which disconnects
+  (`BossHealthOverlay` doesn't check). `SylarUltimatum.respawn` swaps the new body in on `PlayerRespawnEvent` and takes
+  the old one off the bar first. Anything that holds a player across a death does the same.
 - **A story beat that holds a player in the air (December 2026, "too fast").** The Last Day's snatch taught it: the
   client moves its own body along the path (`client/SylarGripView` sets `DazeView.held`/`heldAt` every tick from
   `SylarGrip.held`, the same function the server uses), and the server only puts the body back if it drifts more than a
@@ -440,7 +445,10 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   ledger's active ticks, not game time, so a player away from the keys never brings him closer; once due, he tries
   every second for a moment that is right (`SylarDrain.ready`: quiet, on the ground, nobody within
   `drainAloneBlocks`, no conversation or Company visit; `placed`: at home, homeless or `OVERDUE`), and a moment that isn't sets a short `TRY_AT` instead of spending the visit. `done` is saved for
-  good and `resetStory` leaves the drains alone: only an operator's Forget lets him come again. A talk that waits on
+  good and `resetStory` leaves the drains alone: only an operator's Forget lets him come again. **A time counted in a
+  ledger goes stale when the ledger is reset:** a power wipe (`PowerWipe`, an operator's reset) puts active ticks back
+  to 0, and an old `due` made a player wait out all their earlier play again. `SylarDrain.stale` forgets it once
+  they're back under the Level, or once it is further off than `drainMaxMinutes` could set. A talk that waits on
   the player gets a patience limit (`PATIENCE`, then `Dialogue.interrupt` to the ending) and the whole scene a hard
   limit (`LONGEST`), and walking out of the box only skips to the drain.
 - **A disguised visit is a borrowed shape plus a scene that walks him (December 2026, "too fast").** He wears
@@ -476,6 +484,10 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
 - **Count lives at LOWEST priority, after the fights' own death handlers.** `BossLives.died` runs last and skips an
   already-cancelled death, so the End's HIGH anchor and the fights' drop stashing see an ordinary death until the third.
   The Asylum is entered at the next server tick (`Asylum.PENDING`), never inside the blow that felled them.
+- **A cancelled death must be healed, and cancel only the deaths you mean.** `BossLives.died` once cancelled every death
+  of anyone with a stay and left them at 0 health: the client showed the death screen, and its respawn (no
+  keepInventory) left everything they carried behind. `Asylum.fell` now takes only the pending tick and a death inside
+  the Asylum, sets health back to full and puts them at the start of their room; elsewhere a stay-holder dies normally.
 - **Ask one question for "is this player fighting".** `BossLives.fight(p)`: in the Ossuary while the Wither is alive and
   not dying, or in the End's party in its arena. A death anywhere else costs no life.
 - **Entities added to freshly forced chunks are not found at once.** `addFreshEntity` returned true but

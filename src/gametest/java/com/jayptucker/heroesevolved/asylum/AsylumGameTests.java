@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -308,8 +309,24 @@ public final class AsylumGameTests {
         fresh(h);
         ServerPlayer p = player(h);
         BossLives.lastLight(p, BossLives.Fight.FINALE);
+        // A second blow in the same tick, before they wake there: nothing more is taken, and they aren't left at no health.
+        p.setHealth(0);
+        LivingDeathEvent again = new LivingDeathEvent(p, p.damageSources().genericKill());
+        BossLives.died(again);
+        h.assertTrue(again.isCanceled() && p.getHealth() == p.getMaxHealth(), "On the way in, a death is cancelled and healed");
         h.runAfterDelay(2, () -> {
             h.assertTrue(Asylum.inside(p), "In the Asylum");
+            // /kill inside: no death, whole again at the start of the room, still carrying all they carried.
+            AsylumData.Stay stay = AsylumData.get(p.getServer()).stay(p.getUUID());
+            p.getInventory().add(new ItemStack(Items.DIAMOND, 2));
+            stand(p, stay, Asylum.mark("spawn:bells"));
+            p.setHealth(0);
+            LivingDeathEvent killed = new LivingDeathEvent(p, p.damageSources().genericKill());
+            BossLives.died(killed);
+            h.assertTrue(killed.isCanceled() && p.getHealth() == p.getMaxHealth(), "A death in the Asylum is cancelled and healed");
+            h.assertTrue(p.blockPosition().equals(Asylum.at(stay, Asylum.mark(Asylum.SPAWNS[Math.min(stay.opened, Asylum.THROUGH)])).above()),
+                    "...and they're back at the start of the room they're on");
+            h.assertTrue(p.getInventory().countItem(Items.DIAMOND) == 2, "...with everything they carried");
             h.assertTrue(Asylum.skip(p), "Pass this trial opens the waking room's veil");
             h.assertTrue(AsylumData.get(p.getServer()).stay(p.getUUID()).opened == 1, "One veil open");
             h.assertTrue(Asylum.release(p, false), "Let out as they were");

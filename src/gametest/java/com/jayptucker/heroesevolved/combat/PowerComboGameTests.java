@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combat;
 
+import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combo.BottledSun;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -214,6 +216,59 @@ public final class PowerComboGameTests {
         });
     }
 
+    @GameTest(template = "rewind_empty", batch = "combos.logout", timeoutTicks = 60)
+    public static void aLogoutBreaksItButKeepsTheCooldown(GameTestHelper h) {
+        ServerPlayer hydro = player(h, ModAbilities.HYDROKINESIS_ID, 5, -3);
+        ServerPlayer electro = player(h, ModAbilities.ELECTROKINESIS_ID, 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, true);
+        guarded(h, () -> {
+            PowerCombos.start(PowerCombos.match(hydro, electro), foe);
+            PowerCombos.logout(new PlayerEvent.PlayerLoggedOutEvent(hydro));
+            h.assertFalse(PowerCombos.running(hydro) || PowerCombos.running(electro), "Logging out breaks it for both");
+            long now = h.getLevel().getGameTime();
+            h.assertTrue(PowerCombos.readyAt(hydro) > now, "The cooldown outlasts the logout, so a relog can't skip it");
+            h.assertTrue(PowerCombos.readyAt(electro) > now, "and the partner's still runs");
+        });
+        done(h);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.tired", timeoutTicks = 60)
+    public static void aTiredPartnerIsTurnedAwayAndTheWindowStaysOpen(GameTestHelper h) {
+        ServerPlayer pyro = player(h, ModAbilities.PYROKINESIS_ID, 5, -3);
+        ServerPlayer tired = player(h, ModAbilities.CRYOKINESIS_ID, 5, 3);
+        ServerPlayer rested = player(h, ModAbilities.CRYOKINESIS_ID, 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, true);
+        guarded(h, () -> {
+            h.assertTrue(PowerCombos.cost(PowerCombos.byId("thermal_shock")) > 0, "Thermal Shock costs stamina");
+            PlayerEnergyService.drain(tired, PlayerEnergyService.getStamina(tired));
+            h.assertTrue(PowerCombos.press(pyro, foe.getId()), "The first press opens a window");
+            h.assertFalse(PowerCombos.press(tired, foe.getId()), "A partner too tired to pay can't join");
+            h.assertFalse(PowerCombos.running(pyro), "Nothing plays");
+            h.assertTrue(PowerCombos.waiting(pyro), "The window stays open for someone else");
+            h.assertTrue(PowerCombos.press(rested, foe.getId()), "A rested partner joins it");
+            PowerCombos.Run run = PowerCombos.run(pyro);
+            h.assertTrue(run != null && run == PowerCombos.run(rested) && !PowerCombos.running(tired),
+                    "The rested partner plays it, not the tired one");
+        });
+        done(h);
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.super", timeoutTicks = 60)
+    public static void nobodyInASuperTakesPartInACombo(GameTestHelper h) {
+        ServerPlayer pyro = player(h, ModAbilities.PYROKINESIS_ID, 5, -3);
+        ServerPlayer cryo = player(h, ModAbilities.CRYOKINESIS_ID, 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, true);
+        guarded(h, () -> {
+            h.assertTrue(Ultimates.cast(new AbilityUseContext(pyro, ModAbilities.PYROKINESIS_ID, 5, false), "hearthfire"), "Hearthfire starts");
+            h.assertFalse(PowerCombos.ready(pyro), "A player in their own Super can't take part in a combo");
+            h.assertFalse(PowerCombos.press(pyro, foe.getId()), "so their press opens no window");
+            h.assertFalse(PowerCombos.partnersNear(cryo, foe).contains(pyro), "and no window asks them");
+            Ultimates.stop(pyro);
+            h.assertTrue(PowerCombos.press(pyro, foe.getId()), "Once it is over their press opens a window");
+        });
+        done(h);
+    }
+
     @GameTest(template = "rewind_empty", batch = "combos.boss", timeoutTicks = 200)
     public static void aBossTakesTheBlowButIsNeverHeld(GameTestHelper h) {
         ServerPlayer tk = player(h, ModAbilities.TELEKINESIS_ID, 5, -3);
@@ -342,6 +397,45 @@ public final class PowerComboGameTests {
         double floor = foe.getY();
         later(h, com.jayptucker.heroesevolved.combo.Comet.THROW - 2, () ->
                 h.assertTrue(foe.getY() > floor + 2, "The foe is held up in the air before the throw: " + (foe.getY() - floor)));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.comet", timeoutTicks = 120)
+    public static void cometsFireNeverKillsItsFoeBeforeTheBlow(GameTestHelper h) {
+        PowerCombos.Combo c = PowerCombos.byId("comet");
+        ServerPlayer a = player(h, c.first(), 5, -3);
+        ServerPlayer b = player(h, c.second(), 5, 3);
+        Mob foe = foe(h, EntityType.VINDICATOR, true);
+        foe.setHealth(2); // one heart: before the fix its fire ticks took it at the top of the throw
+        guarded(h, () -> h.assertTrue(PowerCombos.start(PowerCombos.match(b, a), foe).held, "An ordinary foe is held"));
+        later(h, com.jayptucker.heroesevolved.combo.Comet.IGNITE + 4, () -> h.assertTrue(foe.isOnFire(), "It burns as it rises"));
+        later(h, c.landAt() - 1, () -> h.assertTrue(foe.isAlive() && foe.getHealth() == 2,
+                "Its fire took nothing before the blow: " + foe.getHealth()));
+        later(h, c.landAt() + 2, () -> h.assertFalse(foe.isAlive(), "The blow killed it"));
+        later(h, c.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), "It ended");
+            done(h);
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.wither", timeoutTicks = 200)
+    public static void liveWaterLandsItsWholeBlowOnAWitherNoWaterSoaks(GameTestHelper h) {
+        PowerCombos.Combo c = PowerCombos.byId("live_water");
+        ServerPlayer a = player(h, c.first(), 5, -3);
+        ServerPlayer b = player(h, c.second(), 5, 3);
+        Mob wither = foe(h, EntityType.WITHER, true);
+        float[] blow = {0}, before = {TOUGH};
+        guarded(h, () -> blow[0] = PowerCombos.start(PowerCombos.match(b, a), wither).damage);
+        later(h, c.landAt() - 1, () -> {
+            before[0] = wither.getHealth();
+            h.assertFalse(com.jayptucker.heroesevolved.hydro.HydroService.soaked(wither), "The Wither takes no effects: the sphere never soaks it");
+        });
+        // Sent in at two thirds for the soak it never got, it lost a third (armour takes about 3% more).
+        later(h, c.landAt() + 2, () -> h.assertTrue(before[0] - wither.getHealth() >= blow[0] * .9F,
+                "The whole blow landed though it is dry: " + (before[0] - wither.getHealth()) + " of " + blow[0]));
+        later(h, c.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), "It ended");
+            done(h);
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "combos.iceage", timeoutTicks = 200)
@@ -655,7 +749,7 @@ public final class PowerComboGameTests {
             blow[0] = run.damage;
         });
         float[] before = {TOUGH};
-        // Only a little before the blow (Comet sets the foe alight).
+        // Only a little before the blow (Comet sets the foe alight, but a held foe's fire ticks wait for the blow).
         later(h, c.landAt() - 1, () -> {
             before[0] = foe.getHealth();
             h.assertTrue(before[0] > TOUGH - 6, id + ": nothing big hurts before the blow: " + before[0]);

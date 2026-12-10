@@ -241,8 +241,8 @@ From then on, **some of the monsters that spawn on their own in the Overworld ri
 husks, drowned, zombie villagers, skeletons, strays, bogged and witches (`villages.witherTouchedChance`, 5% by default; 0 turns
 it off; a modpack can add kinds to the `heroesevolved:wither_touchable` tag). They are gifted mobs like any other (see
 [gifted-mobs.md](gifted-mobs.md)): named, graded Uncommon to Epic (never Mythic), they use their power against you, and
-they drop a gifted mob's prize. Spawner monsters stay plain. A world whose Wither was beaten before this existed is
-already in hard mode.
+they drop a gifted mob's prize. Unlike other gifted mobs, they despawn like their own kind when no one is near, so they
+never pile up. Spawner monsters stay plain. A world whose Wither was beaten before this existed is already in hard mode.
 
 ## Music: The Hungry Cage
 

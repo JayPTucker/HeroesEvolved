@@ -393,7 +393,9 @@ public final class ElectroService {
         // The leader leaves the hand now and feels its way to its mark; the return stroke, and the hit, land on
         // LEADER_TICKS (tickBolt). A bolt into open air (a miss) draws as a leader that dies there.
         boolean miss = relay == null && target == null && hit.getType() != HitResult.Type.BLOCK;
-        show(level, Piece.ELECTRO_BOLT, hand, end, (over ? 1.7 : charged ? 1.3 : 1) * (miss ? .6 : 1), player, miss ? 1 : 0);
+        // The seed's lowest bit is the miss (ElectroArt reads it); the rest shapes the channel.
+        seeded(level, Piece.ELECTRO_BOLT, hand, end, (over ? 1.7 : charged ? 1.3 : 1) * (miss ? .6 : 1), player,
+                level.random.nextInt() << 1 | (miss ? 1 : 0));
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 over ? ModSounds.ELECTRO_BOLT.get() : ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS, over ? 0.7F : 0.6F, 1.0F);
         sound(player, SoundEvents.COPPER_BULB_TURN_ON, 0.7F, 1.6F);
@@ -425,7 +427,7 @@ public final class ElectroService {
             BlockHitResult hit = bolt.block;
             if (hit.getType() == HitResult.Type.BLOCK) {
                 if (!level.hasChunkAt(hit.getBlockPos())) return;
-                show(level, Piece.ELECTRO_CONTACT, hit.getLocation(), hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal())), 1, null, (int) (now % 997));
+                seeded(level, Piece.ELECTRO_CONTACT, hit.getLocation(), hit.getLocation().add(Vec3.atLowerCornerOf(hit.getDirection().getNormal())), 1, null, (int) (now % 997));
                 show(level, Piece.ELECTRO_PULSE, hit.getLocation(), hit.getLocation(), 1.2, null, 2);
                 // Shift: a device or machine answers first (Remote Hand, Kill Switch); bare metal hauls you (Counterweight).
                 if (!ElectroMachines.struck(player, hit, bolt.off) && !(bolt.off && ElectroMachines.counterweight(player))) {
@@ -451,8 +453,8 @@ public final class ElectroService {
             BOLTS.remove(bolt);
             return;
         }
-        // The dart leader dances on to the next body now; it lands, and shocks, HOP_GAP ticks later.
-        show(level, Piece.ELECTRO_HOP, target.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(),
+        // The dart leader dances on to the next body now (its seed the hop's number); it lands, and shocks, HOP_GAP ticks later.
+        seeded(level, Piece.ELECTRO_HOP, target.getBoundingBox().getCenter(), next.getBoundingBox().getCenter(),
                 bolt.over ? 1.5 : 1, null, ++bolt.hop);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), ModSounds.ELECTRO_ZAP.get(), SoundSource.PLAYERS,
                 .35F, 1.05F + .05F * bolt.hop);
@@ -511,7 +513,7 @@ public final class ElectroService {
             end = hit.getLocation();
         }
         // The seed carries the tethered body, so the drawn channel follows it between pulses.
-        show(level, Piece.ELECTRO_CURRENT, hand, end, hold.empowered ? 1.55 : charge(player) >= CHARGED ? 1.25 : 1, player,
+        seeded(level, Piece.ELECTRO_CURRENT, hand, end, hold.empowered ? 1.55 : charge(player) >= CHARGED ? 1.25 : 1, player,
                 target != null ? target.getId() : -1);
         if (!damageTick) return;
         if (target != null) {
@@ -887,7 +889,7 @@ public final class ElectroService {
         // Each segment is one piece (its seed the segment); the first is bound to the rider, and
         // client/effects/ElectricalAfterimages leaves her charged facade standing where she left.
         for (int i = 1; i < route.size(); i++)
-            show(level, Piece.ELECTRO_RIDE, route.get(i - 1), route.get(i), over ? 1.34 : 1, i == 1 ? player : null, i);
+            seeded(level, Piece.ELECTRO_RIDE, route.get(i - 1), route.get(i), over ? 1.34 : 1, i == 1 ? player : null, i);
         List<Vec3> scar = new ArrayList<>();
         scar.add(ground(level, start, .04, 4));
         for (int i = 1; i < route.size(); i++) {
@@ -1192,6 +1194,8 @@ public final class ElectroService {
         JOLTED.remove(id);
         ORBS.removeIf(orb -> orb.ownerId.equals(id));
         BOLTS.removeIf(bolt -> bolt.player == player);
+        // Shocks still crawling through metal or water in their name land nothing once they've gone.
+        Conduction.forget(player);
         STRIKES.removeIf(strike -> strike.owner.equals(id));
         SCARS.removeIf(scar -> scar.owner.equals(id));
         // Watchers drop the field, and the owner's meter empties.
@@ -1251,7 +1255,7 @@ public final class ElectroService {
             // jagged star on that side of it and chips thrown off, riding on the body it struck.
             Vec3 centre = target.getBoundingBox().getCenter(), toward = player.getEyePosition().subtract(centre);
             toward = toward.lengthSqr() < 1e-4 ? new Vec3(0, 1, 0) : toward.normalize();
-            show(level, Piece.ELECTRO_CONTACT, centre, centre.add(toward), Math.max(.4, target.getBbWidth()) * (continuous ? .6 : 1),
+            seeded(level, Piece.ELECTRO_CONTACT, centre, centre.add(toward), Math.max(.4, target.getBbWidth()) * (continuous ? .6 : 1),
                     target, (int) (level.getGameTime() % 997));
         }
     }
@@ -1303,6 +1307,9 @@ public final class ElectroService {
         }
         for (BlockPos near : new BlockPos[] {pos, pos.above(), pos.below()}) {
             BlockState state = level.getBlockState(near);
+            // A rod's pulse or a bulb's toggle changes the block: only where the caster may (as Conduction.surge asks).
+            if ((state.getBlock() instanceof LightningRodBlock || state.getBlock() instanceof CopperBulbBlock) && owner != null
+                    && !com.jayptucker.heroesevolved.effects.WorldMutationPolicy.mayAffect(owner, level, near)) continue;
             if (state.getBlock() instanceof LightningRodBlock rod) {
                 rod.onLightningStrike(state, level, near);
                 return;

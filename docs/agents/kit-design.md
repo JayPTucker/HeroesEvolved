@@ -271,6 +271,7 @@ Read [animation-guide.md](../animation-guide.md) first; these are the code patte
 | Something in the sky that rides with the sun | draw at `AFTER_SKY` in the sun's frame (`YP -90`, then `XP` by `getTimeOfDay`); hide vanilla's moon while it stands in for it (`EclipseOneMoonMixin`), and turn clouds off in previews, which draw in front of the sky | `render/EclipseSkyRenderer`, `uitest/EclipsePreview` |
 | Something seen from very far off | live drawing, scaled near the camera | [village-events.md](village-events.md) (flares), [story-and-scenes.md](story-and-scenes.md) (the sky fight) |
 | A fast mover that doesn't vanish | widen culling along its travel | [powers/flight.md](powers/flight.md) |
+| A copy of a body drawn away from it (a lifted or falling stand-in, a door's double) | widen the real body's culling to cover its copies (`BodyCopyBoundsMixin` asks `BodyCopies.bounds`); a vertex wrapper finishes a quad on its format's elements, never on a normal (text has none, and a held glyph was written into an ended batch); never draw a whole entity inside a set-piece pass: queue it, draw it after the mesh and restore the pass's shader, depth and cull (`BodyCopies.figures`) | `client/effects/setpiece/BodyCopies` |
 | A readout on the HUD | a ring gauge in `HudGauges` | [hazards-and-suits.md](hazards-and-suits.md) |
 | Quieter effects for players who ask | `minimal()` / `detail()` | [powers/flight.md](powers/flight.md) |
 

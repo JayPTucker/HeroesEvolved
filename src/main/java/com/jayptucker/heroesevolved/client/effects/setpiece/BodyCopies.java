@@ -2,8 +2,12 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -11,11 +15,14 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -63,11 +70,58 @@ public final class BodyCopies {
     private static boolean drawing;
     /** The body hidden by the last {@link #pre}: its shadow, drawn just after, is skipped too (mixin/VeiledShadowMixin). */
     private static LivingEntity hidden;
+    /** Drawings that have failed: a copy that fails once fails again every frame, so only some are logged ({@link #warn}). */
+    private static int failures;
 
     private BodyCopies() {}
 
     /** True while a set piece hides this body this frame, so nothing (not even its shadow) is left where it really is. */
     public static boolean hidden(net.minecraft.world.entity.Entity entity) { return entity != null && entity == hidden; }
+
+    /**
+     * The box round every copy a set piece draws of this body this frame, or null when it has none. Copies are drawn
+     * from the body's own render call, which the game skips when the body's own box is out of view, so a foe carried
+     * nine blocks up (Earthfall) or selves stepping out of doors round a foe vanished with a body out of sight; the body
+     * counts as seen while any copy is (mixin/BodyCopyBoundsMixin).
+     */
+    public static AABB bounds(LivingEntity entity) {
+        List<Active> pieces = SetPieceClient.on(entity.getId());
+        if (pieces.isEmpty()) return null;
+        float partial = net.minecraft.client.Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        long now = entity.level().getGameTime();
+        // A block wider than the body's own box all round: a copy turned another way, and the tick since the body moved.
+        AABB body = entity.getBoundingBoxForCulling().inflate(1), out = null;
+        for (Active a : pieces) {
+            try {
+                for (Copy copy : plan(a, entity, now - a.start() + partial).copies()) {
+                    AABB at = body.move(copy.offset);
+                    out = out == null ? at : out.minmax(at);
+                }
+            } catch (RuntimeException broken) {
+                // Logged by pre, when the body is drawn.
+            }
+        }
+        return out;
+    }
+
+    /** Nothing is kept from one world into the next: the example figures, those waiting to be drawn, the hidden body. */
+    @SubscribeEvent
+    public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { forget(null); }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) { forget(net.minecraft.client.Minecraft.getInstance().level); }
+
+    /** Lets go of everything that belongs to a level other than {@code level} (everything, when it is null). */
+    private static void forget(net.minecraft.world.level.Level level) {
+        FIGURES.values().removeIf(figure -> figure.level() != level);
+        PENDING.removeIf(figure -> figure.level() != level);
+        if (hidden != null && hidden.level() != level) hidden = null;
+    }
+
+    /** Logs the first failure and every 600th after it (about ten seconds of frames). */
+    private static void warn(String what, RuntimeException broken) {
+        if (failures++ % 600 == 0) HeroesEvolved.LOGGER.warn(what, broken);
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void pre(RenderLivingEvent.Pre<?, ?> event) {
@@ -81,7 +135,14 @@ public final class BodyCopies {
         boolean hide = false;
         List<Copy> copies = new ArrayList<>();
         for (Active a : pieces) {
-            Plan plan = plan(a, entity, now - a.start() + partial);
+            Plan plan;
+            try {
+                plan = plan(a, entity, now - a.start() + partial);
+            } catch (RuntimeException broken) {
+                // One piece's broken rule leaves this body as it is, never the frame.
+                warn("A body copy's plan failed", broken);
+                continue;
+            }
             hide |= plan.hide();
             copies.addAll(plan.copies());
         }
@@ -117,20 +178,20 @@ public final class BodyCopies {
                     cutAt = base.transformPosition((float) rel.x, (float) rel.y, (float) rel.z, new Vector3f());
                     cutFacing = base.transformDirection((float) copy.cutFacing.x, (float) copy.cutFacing.y, (float) copy.cutFacing.z, new Vector3f()).normalize();
                 }
-                Tinted buffers = new Tinted(event.getMultiBufferSource(), copy, cutAt, cutFacing, new ArrayList<>());
+                Tinted buffers = new Tinted(event.getMultiBufferSource(), copy, cutAt, cutFacing);
                 stack.pushPose();
                 try {
                     stack.translate(copy.offset.x, copy.offset.y, copy.offset.z);
                     if (!Float.isNaN(copy.yaw)) stack.mulPose(Axis.YP.rotationDegrees(body - copy.yaw));
                     renderer.render(entity, yaw, partial, stack, buffers, event.getPackedLight());
-                    buffers.finish();
+                } catch (RuntimeException broken) {
+                    // A copy that fails is left out, and the others are still drawn.
+                    warn("A body copy failed to draw", broken);
                 } finally {
                     // Popped even when a copy fails to draw, or the frame ends a pose deep ("Pose stack not empty").
                     stack.popPose();
                 }
             }
-        } catch (RuntimeException broken) {
-            HeroesEvolved.LOGGER.warn("A body copy failed to draw", broken);
         } finally {
             drawing = false;
         }
@@ -390,19 +451,20 @@ public final class BodyCopies {
         }
     }
 
-    /** A buffer source that multiplies every vertex colour, or swaps the texture for stone, and cuts the copy at its breach. */
-    private record Tinted(MultiBufferSource inner, Copy copy, Vector3f cutAt, Vector3f cutFacing, List<Cut> cuts) implements MultiBufferSource {
+    /**
+     * A buffer source that multiplies every vertex colour, or swaps the texture for stone, and cuts the copy at its breach.
+     * Only what comes in quads of elements a cut keeps is cut (a model, an item, a name tag's letters); anything else (a
+     * lead's strip) is drawn whole.
+     */
+    private record Tinted(MultiBufferSource inner, Copy copy, Vector3f cutAt, Vector3f cutFacing) implements MultiBufferSource {
         @Override public VertexConsumer getBuffer(RenderType type) {
-            VertexConsumer out = inner.getBuffer(copy.stone ? RenderType.entityCutoutNoCull(STONE) : type);
+            // Stone only for a model's own vertices: a name tag's letters lack elements stone's buffer wants.
+            RenderType drawn = copy.stone && DefaultVertexFormat.NEW_ENTITY.equals(type.format()) ? RenderType.entityCutoutNoCull(STONE) : type;
+            VertexConsumer out = inner.getBuffer(drawn);
             VertexConsumer tint = copy.stone ? new Tint(out, .82F, .82F, .8F, true) : new Tint(out, copy.r, copy.g, copy.b, copy.calm);
-            if (cutAt == null) return tint;
-            Cut cut = new Cut(tint, cutAt, cutFacing);
-            cuts.add(cut);
-            return cut;
+            if (cutAt == null || drawn.mode() != VertexFormat.Mode.QUADS || !Cut.keeps(drawn.format())) return tint;
+            return new Cut(tint, cutAt, cutFacing, drawn.format());
         }
-
-        /** Sends any whole quad a cut still holds (one whose last vertex never set a normal). */
-        void finish() { for (Cut cut : cuts) cut.finish(); }
     }
 
     /**
@@ -410,6 +472,10 @@ public final class BodyCopies {
      * until its fourth vertex is done: a quad wholly behind the plane is dropped, and a quad across it has each vertex
      * behind pulled along an edge to where that edge meets the plane (texture coordinates with it), so the body ends
      * cleanly at the door. Vertices are in the space the stack gave them; the plane was put in the same space.
+     *
+     * <p>A quad is sent the moment its fourth vertex has every element its buffer's format wants, in whatever order they
+     * came. It once waited for a normal, which a name tag's letters never set: held past the end of their text batch,
+     * they were sent into a finished buffer ("Not building!"), and every copy after them was lost.</p>
      */
     private static final class Cut implements VertexConsumer {
         private static final int COLOR = 0, UV = 1, OVERLAY = 2, LIGHT = 3, NORMAL = 4;
@@ -418,55 +484,79 @@ public final class BodyCopies {
         private final float[][] pos = new float[4][3], uv = new float[4][2], normal = new float[4][3];
         private final int[][] color = new int[4][4], overlay = new int[4][2], light = new int[4][2];
         private final boolean[][] has = new boolean[4][5];
+        /** Which of the elements above the buffer's format has: a vertex is whole once each of them is set. */
+        private final boolean[] wants = new boolean[5];
         private int n = -1;
 
-        Cut(VertexConsumer inner, Vector3f at, Vector3f facing) {
+        Cut(VertexConsumer inner, Vector3f at, Vector3f facing, VertexFormat format) {
             this.inner = inner;
             px = at.x; py = at.y; pz = at.z;
             nx = facing.x; ny = facing.y; nz = facing.z;
+            wants[COLOR] = format.contains(VertexFormatElement.COLOR);
+            wants[UV] = format.contains(VertexFormatElement.UV0);
+            wants[OVERLAY] = format.contains(VertexFormatElement.UV1);
+            wants[LIGHT] = format.contains(VertexFormatElement.UV2);
+            wants[NORMAL] = format.contains(VertexFormatElement.NORMAL);
+        }
+
+        /** True when a format holds a position and nothing but the elements a cut keeps. */
+        static boolean keeps(VertexFormat format) {
+            int kept = VertexFormatElement.POSITION.mask() | VertexFormatElement.COLOR.mask() | VertexFormatElement.UV0.mask()
+                    | VertexFormatElement.UV1.mask() | VertexFormatElement.UV2.mask() | VertexFormatElement.NORMAL.mask();
+            return format.contains(VertexFormatElement.POSITION) && (format.getElementsMask() & ~kept) == 0;
         }
 
         @Override public VertexConsumer addVertex(float x, float y, float z) {
-            if (n == 3) flush();
+            // A quad whose last vertex never got all its format wants is dropped: sent, it would break the buffer.
+            if (n == 3) n = -1;
             n++;
             pos[n][0] = x; pos[n][1] = y; pos[n][2] = z;
             java.util.Arrays.fill(has[n], false);
+            done();
             return this;
         }
         @Override public VertexConsumer setColor(int r, int g, int b, int a) {
             if (n < 0) return this;
             color[n][0] = r; color[n][1] = g; color[n][2] = b; color[n][3] = a;
             has[n][COLOR] = true;
+            done();
             return this;
         }
         @Override public VertexConsumer setUv(float u, float v) {
             if (n < 0) return this;
             uv[n][0] = u; uv[n][1] = v;
             has[n][UV] = true;
+            done();
             return this;
         }
         @Override public VertexConsumer setUv1(int u, int v) {
             if (n < 0) return this;
             overlay[n][0] = u; overlay[n][1] = v;
             has[n][OVERLAY] = true;
+            done();
             return this;
         }
         @Override public VertexConsumer setUv2(int u, int v) {
             if (n < 0) return this;
             light[n][0] = u; light[n][1] = v;
             has[n][LIGHT] = true;
+            done();
             return this;
         }
         @Override public VertexConsumer setNormal(float x, float y, float z) {
             if (n < 0) return this;
             normal[n][0] = x; normal[n][1] = y; normal[n][2] = z;
             has[n][NORMAL] = true;
-            // The normal is the last thing set on a vertex: the fourth one's ends the quad.
-            if (n == 3) flush();
+            done();
             return this;
         }
 
-        void finish() { if (n == 3) flush(); n = -1; }
+        /** Sends the held quad once its fourth vertex is whole. */
+        private void done() {
+            if (n != 3) return;
+            for (int k = 0; k < wants.length; k++) if (wants[k] && !has[3][k]) return;
+            flush();
+        }
 
         private void flush() {
             float[] d = new float[4];
@@ -521,25 +611,70 @@ public final class BodyCopies {
     // ------------------------------------------------------------------
 
     private static final java.util.Map<net.minecraft.world.entity.EntityType<?>, LivingEntity> FIGURES = new java.util.HashMap<>();
+    /** The figures this frame's solid pass asked for, drawn once its mesh is down ({@link #figures}). */
+    private static final List<Figure> PENDING = new ArrayList<>();
+    private static com.mojang.blaze3d.vertex.ByteBufferBuilder figureBytes;
     private static MultiBufferSource.BufferSource figureBuffers;
+
+    private record Figure(net.minecraft.world.level.Level level, net.minecraft.world.entity.EntityType<?> type, Vec3 at, float yaw,
+                          float scale, float age, float r, float g, float b) {}
 
     /**
      * Draws a creature of {@code type} that isn't in the world (Worst Fear's vision of what a foe fears) from its own model,
      * tinted like a copy, its feet at {@code at}, facing {@code yaw}, {@code scale} times its size and lit full. One
      * example per type is kept and reused, its clock set to {@code age} so it breathes and moves. Call it from a set
-     * piece's solid pass.
+     * piece's solid pass: it is drawn once that pass's mesh is down ({@link #figures}).
      */
     static void figure(net.minecraft.world.level.Level level, net.minecraft.world.entity.EntityType<?> type, Vec3 at, float yaw,
                        float scale, float age, float r, float g, float b) {
-        if (level == null || scale <= .01F) return;
-        LivingEntity body = FIGURES.get(type);
-        if (body == null || body.level() != level) {
-            if (!(type.create(level) instanceof LivingEntity made)) return;
+        if (level == null || scale <= .01F || PENDING.size() >= 32) return;
+        PENDING.add(new Figure(level, type, at, yaw, scale, age, r, g, b));
+    }
+
+    /**
+     * Draws the figures the solid pass asked for; SetPieceClient calls it once that pass's mesh and blocks are down. A
+     * model draws through its own render types, which leave their shader bound, culling on and the depth test off:
+     * drawn in the middle of the pass, that state drew the rest of the pass's mesh (the effects through an entity shader
+     * with no texture, every triangle thrown away). Afterwards the solid pass's own state is put back.
+     */
+    static void figures() {
+        if (PENDING.isEmpty()) return;
+        List<Figure> todo = List.copyOf(PENDING);
+        PENDING.clear();
+        drawing = true;
+        try {
+            for (Figure figure : todo) {
+                try {
+                    drawFigure(figure);
+                } catch (RuntimeException broken) {
+                    warn("A figure failed to draw", broken);
+                    // Its batch may hold half a vertex: the next figure starts on a fresh buffer.
+                    if (figureBytes != null) figureBytes.close();
+                    figureBytes = null;
+                    figureBuffers = null;
+                }
+            }
+        } finally {
+            drawing = false;
+            RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
+            RenderSystem.enableDepthTest();
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.disableCull();
+        }
+    }
+
+    private static void drawFigure(Figure figure) {
+        LivingEntity body = FIGURES.get(figure.type());
+        if (body == null || body.level() != figure.level()) {
+            if (!(figure.type().create(figure.level()) instanceof LivingEntity made)) return;
             body = made;
-            FIGURES.put(type, body);
+            FIGURES.put(figure.type(), body);
         }
         var mc = net.minecraft.client.Minecraft.getInstance();
-        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition(), at = figure.at();
+        float yaw = figure.yaw(), age = figure.age(), scale = figure.scale();
         body.setPos(at.x, at.y, at.z);
         body.xo = at.x;
         body.yo = at.y;
@@ -549,20 +684,16 @@ public final class BodyCopies {
         body.yBodyRot = body.yBodyRotO = yaw;
         body.yHeadRot = body.yHeadRotO = yaw;
         body.tickCount = (int) age;
-        if (figureBuffers == null) figureBuffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(64 * 1024));
+        if (figureBuffers == null) {
+            figureBytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(64 * 1024);
+            figureBuffers = MultiBufferSource.immediate(figureBytes);
+        }
         var renderer = mc.getEntityRenderDispatcher().getRenderer(body);
         PoseStack stack = new PoseStack();
         stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
         stack.scale(scale, scale, scale);
-        Tinted tinted = new Tinted(figureBuffers, new Copy(Vec3.ZERO, Float.NaN, r, g, b, false, true), null, null, new ArrayList<>());
-        drawing = true;
-        try {
-            renderer.render(body, yaw, age - (int) age, stack, tinted, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
-            figureBuffers.endBatch();
-        } catch (RuntimeException broken) {
-            HeroesEvolved.LOGGER.warn("A figure failed to draw", broken);
-        } finally {
-            drawing = false;
-        }
+        Tinted tinted = new Tinted(figureBuffers, new Copy(Vec3.ZERO, Float.NaN, figure.r(), figure.g(), figure.b(), false, true), null, null);
+        renderer.render(body, yaw, age - (int) age, stack, tinted, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+        figureBuffers.endBatch();
     }
 }

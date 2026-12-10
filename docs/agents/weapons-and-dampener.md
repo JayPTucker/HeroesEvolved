@@ -181,3 +181,14 @@ Players: [helixite.md](../helixite.md). Every machine runs on RF **and** a charg
   ask those two methods.
 - **A redstone output is read with `getBestNeighborSignal(neighbour)`,** not `getSignal(neighbour, dir)` (which asks the
   neighbour's own block): `HelixMachinesGameTests`.
+- **Save what a machine has already done, not only its battery and cell.** The Meteor Radar kept its sweep count, the
+  meteors it had called out and its great-meteor warning in fields it never saved, so every chunk reload paid a fresh
+  Corona and sounded every alarm again. `MeteorRadar.Entity` saves them; meteor numbers start again after a restart, so
+  a saved id counts only if a meteor with that id still lands at the saved spot, and the warning is keyed by the time
+  the great meteor is due, not a flag that a reload or a new night could leave stale.
+  Test: `HelixMachinesGameTests.aReloadedRadarNeitherPaysAgainNorCallsTheSameStarTwice`.
+- **Over-exertion is not a blow.** `OverexertionService.harm` sets health to its target whatever soaked the hit, so
+  anything that soaks or banks damage (the Eclipse armour's Corona, Take Everything's kept third) must skip
+  `OverexertionService.DAMAGE`, or it pays for nothing (or banks free damage). Tests:
+  `EclipseArmourGameTests.itsCoronaSoaksBlowsBeforeHealthButNotHungerOrHazards`,
+  `AbsorptionGameTests.takeEverythingDrinksBlowsButNotTheBodysOwnStrain`.

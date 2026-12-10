@@ -563,6 +563,10 @@ H (`time_slow`) holds three speeds and Freeze; Z (TERTIARY) became Trade Places 
   `chargedCooldown`, the cooldown id, `AbilityRanks.used` and the Mimicry Echo all ask it. `modes()` lists it so
   `BalanceDumpGameTests` dumps it under the key's band and `PowerBalanceGameTests` counts it as a core action. Pricing
   it through the key's own action gave the wrong practice discount (counted from Level 1: 16 stamina, not 20).
+  **`AbilityUseService.activate` asks `priced` once, before `activate`,** and uses that action for the cost, the
+  recovery and the rank-up: asked again afterwards, the Freeze already has its field, so `freezing()` is false and the
+  press recovered and ranked as Between Seconds (two seconds, not ten). `TimeSpeedGameTests.shiftHFreezesFromLevelSix…`
+  checks both.
 - **Turning a slow into a stop is a `followUp`:** Shift + H while slowed runs before `deactivate` would end the slow,
   pays Freeze through the same `chargedEnergy` and `chargedCooldown`, and refuses with its own recovery message.
 - **Trade Places** (`TradePlacesAction`): it looks with `Targeting.livingEntityInSight(TRADE_RANGE 32)`. The boss

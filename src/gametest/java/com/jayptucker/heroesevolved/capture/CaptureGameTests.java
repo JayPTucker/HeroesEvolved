@@ -3,12 +3,17 @@ package com.jayptucker.heroesevolved.capture;
 import com.jayptucker.heroesevolved.company.CompanyAgentEntity;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.network.CuffsPayload;
+import com.jayptucker.heroesevolved.network.DownedPayload;
 import com.jayptucker.heroesevolved.registry.ModEntities;
 import com.jayptucker.heroesevolved.weapons.Jamming;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +26,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -33,18 +40,26 @@ import java.util.UUID;
 public final class CaptureGameTests {
     /** A real player (a FakePlayer can't be hurt, can't die and can't harm anyone), its packets dropped. */
     public static ServerPlayer player(GameTestHelper h, BlockPos at, String name) {
-        GameProfile profile = new GameProfile(UUID.randomUUID(), name);
+        return player(h, new GameProfile(UUID.randomUUID(), name), Vec3.atBottomCenterOf(h.absolutePos(at)), -1, null);
+    }
+
+    /**
+     * A player as {@link #player(GameTestHelper, BlockPos, String)} with {@code profile}, the entity id {@code id} unless
+     * it is -1 (a respawned body keeps the old one's), and the packets sent to it kept in {@code sent} if given.
+     */
+    static ServerPlayer player(GameTestHelper h, GameProfile profile, Vec3 at, int id, List<Packet<?>> sent) {
         ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
+        if (id != -1) p.setId(id);
         var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
         new io.netty.channel.embedded.EmbeddedChannel(connection);
         p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
                 net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
-            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {}
+            @Override public void send(Packet<?> packet) { if (sent != null) sent.add(packet); }
         };
         try {
             var grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime"); grace.setAccessible(true); grace.setInt(p, 0);
         } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
-        p.setPos(Vec3.atBottomCenterOf(h.absolutePos(at)));
+        p.setPos(at);
         p.setGameMode(GameType.SURVIVAL);
         p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty());
         h.getLevel().addNewPlayer(p);
@@ -59,6 +74,14 @@ public final class CaptureGameTests {
             p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
         }
         Capture.clear();
+    }
+
+    /** The last {@code type} payload among the packets {@code sent} to a player, or null. */
+    private static <T extends CustomPacketPayload> T last(List<Packet<?>> sent, Class<T> type) {
+        T found = null;
+        for (Packet<?> packet : sent)
+            if (packet instanceof ClientboundCustomPayloadPacket c && type.isInstance(c.payload())) found = type.cast(c.payload());
+        return found;
     }
 
     private static void touch(ServerPlayer by, ServerPlayer target) {
@@ -191,8 +214,54 @@ public final class CaptureGameTests {
             h.assertFalse(Downed.downed(p), "up off the ground");
             h.assertTrue(Capture.inTransit(p), "hooded for the road");
             h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "and they see nothing");
+            // Hooded, they are the Company's already: taken for a target again, they were downed and taken twice.
+            agent.setTarget(p);
+            h.assertTrue(agent.getTarget() == null, "No agent takes a hooded captive for a target");
+            float health = p.getHealth();
+            p.invulnerableTime = 0;
+            p.hurt(h.getLevel().damageSources().mobAttack(agent), 1000);
+            h.assertTrue(p.getHealth() == health && !Downed.downed(p), "nor hurts them");
             agent.discard();
             gone(h, p);
+        });
+    }
+
+    /**
+     * Dying while down and cuffed, then coming back: the new body keeps the old one's entity id, and clients keep downed
+     * and cuffed players by id, so they must be told both are over or they draw the respawned player crawling in cuffs.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 30, batch = "capture.respawn")
+    public static void dyingWhileDownAndCuffedTellsEveryClientItIsOver(GameTestHelper h) {
+        GameProfile profile = new GameProfile(UUID.randomUUID(), "Pell");
+        Vec3 at = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(2, 2, 2)));
+        List<Packet<?>> sent = new ArrayList<>(), rebornSent = new ArrayList<>();
+        ServerPlayer p = player(h, profile, at, -1, sent);
+        Cuffs.cuff(p, true);
+        Downed.down(p, null);
+        DownedPayload down = last(sent, DownedPayload.class);
+        h.assertTrue(down != null && down.entity() == p.getId() && down.left() > 0, "Down, their client is told: " + down);
+        sent.clear();
+        p.invulnerableTime = 0;
+        p.hurt(p.damageSources().genericKill(), Float.MAX_VALUE);
+        h.assertTrue(p.isDeadOrDying(), "A killing blow while down kills");
+        h.runAfterDelay(2, () -> {
+            ServerPlayer reborn = null;
+            try {
+                h.assertFalse(Downed.downed(p), "Dead, they are not down");
+                DownedPayload dead = last(sent, DownedPayload.class);
+                h.assertTrue(dead != null && dead.entity() == p.getId() && dead.left() == 0, "and their client hears it at once: " + dead);
+                // The respawn: a new body with the old id, the cuffs' tag gone with the old body (only the persisted tag is copied).
+                int id = p.getId();
+                p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+                reborn = player(h, profile, at, id, rebornSent);
+                Cuffs.respawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(reborn, false));
+                Downed.respawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(reborn, false));
+                CuffsPayload cuffs = last(rebornSent, CuffsPayload.class);
+                h.assertTrue(cuffs != null && cuffs.entity() == id && !cuffs.cuffed(), "Back, every client hears the cuffs are off: " + cuffs);
+                DownedPayload up = last(rebornSent, DownedPayload.class);
+                h.assertTrue(up != null && up.entity() == id && up.left() == 0, "and that they are up: " + up);
+                h.succeed();
+            } finally { gone(h, p.isRemoved() ? null : p, reborn); }
         });
     }
 }

@@ -145,6 +145,11 @@ public final class PowerCombos {
         /** The player with {@link Combo#first()}'s power, and the one with {@link Combo#second()}'s. */
         public final ServerPlayer first, second;
         public final LivingEntity target;
+        /**
+         * The world the move plays in, fixed as it begins: a player who changes world mid-move (it breaks the move)
+         * mustn't take the move's last packets, the cut among them, to the world they went to.
+         */
+        private final ServerLevel level;
         /** Where the combo stood its foe when the move began ({@link PowerCombos#feet}): a held foe's own feet. */
         public final Vec3 anchor;
         /** Where the foe's own feet were: a held foe is kept here. */
@@ -169,6 +174,7 @@ public final class PowerCombos {
             this.first = first;
             this.second = second;
             this.target = target;
+            this.level = first.serverLevel();
             this.anchor = feet(target, 1);
             this.stood = target.position();
             this.ground = rooted(target.level(), anchor);
@@ -177,7 +183,7 @@ public final class PowerCombos {
         }
 
         public int age() { return age; }
-        public ServerLevel level() { return first.serverLevel(); }
+        public ServerLevel level() { return level; }
         public boolean landed() { return landed; }
         /** Where the foe is now ({@link PowerCombos#feet}): where it was held, or (a boss) where it has gone. */
         public Vec3 foe() { return target.isAlive() ? feet(target, 1) : anchor; }
@@ -300,10 +306,17 @@ public final class PowerCombos {
         sync(player, true);
     }
 
-    /** Whether this player could take part in a combo now (not checking the foe or a partner). */
+    /**
+     * Whether this player could take part in a combo now (not checking the foe or a partner). Not during their own Super
+     * ({@link Ultimates#canUse} refuses one during a combo in turn): both script the body, its hover and the camera, and
+     * the one that ended first let the other's flier fall. Not in a Vibe vision either, from its first flicker: their
+     * power keys belong to the vision, and they are, or are about to be, out of their body ({@code PowerRules.canAct}
+     * asks only the second).
+     */
     public static boolean ready(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && enabled(player) && !RUNS.containsKey(player.getUUID())
                 && PowerRules.canAct(player) && !player.isPassenger() && !player.isFallFlying()
+                && !Ultimates.running(player) && !com.jayptucker.heroesevolved.vibe.VibeVisions.watching(player)
                 && now(player) >= readyAt(player);
     }
 
@@ -537,12 +550,14 @@ public final class PowerCombos {
         if (m == null) return false;
         if (snuffed(joiner)) return false;
         int cost = cost(m.combo());
-        for (ServerPlayer p : List.of(m.first(), m.second())) {
+        // Too tired to pay: the joiner is turned away and the window stays open for another partner (a tired press
+        // closing it let one player shut every window near them); a starter who can no longer pay closes it.
+        for (ServerPlayer p : List.of(joiner, invite.starter)) {
             if (cost > 0 && PlayerEnergyService.getStamina(p) < cost) {
                 PlayerEnergyService.refused(p);
                 Component tired = Component.translatable("combo.heroesevolved.tired", p.getDisplayName());
                 for (ServerPlayer q : List.of(m.first(), m.second())) q.displayClientMessage(tired, true);
-                close(invite, false);
+                if (p == invite.starter) close(invite, false);
                 return false;
             }
         }
@@ -819,6 +834,11 @@ public final class PowerCombos {
         }
         if (server.getTickCount() % 10 == 0)
             for (ServerPlayer player : server.getPlayerList().getPlayers()) sync(player, false);
+        // Spent cooldowns (a logout keeps one that is still running); every world shares the Overworld's game time.
+        if (server.getTickCount() % 1200 == 0 && !READY_AT.isEmpty()) {
+            long now = server.overworld().getGameTime();
+            READY_AT.values().removeIf(at -> at <= now);
+        }
     }
 
     private static void step(Run run) {
@@ -868,9 +888,12 @@ public final class PowerCombos {
         for (ServerPlayer p : run.players()) if (RUNS.get(p.getUUID()) == run) { RUNS.remove(p.getUUID()); live = true; }
         if (!live) return;
         restoreAi(run);
-        // Cut short: every piece of it stops drawing (the art checks for a newer ULT_CUT on the same body).
-        if (broken) for (LivingEntity body : List.of(run.first, run.second, run.target))
-            SetPiecePayload.sendSeeded(run.level(), Piece.ULT_CUT, body.position(), body.position(), 1, body, 0, 0);
+        // Cut short: every piece of it stops drawing (the art checks for a newer ULT_CUT on the same body). Sent in the
+        // move's own world, to everyone who saw it: a body gone to another world is cut where the move was.
+        if (broken) for (LivingEntity body : List.of(run.first, run.second, run.target)) {
+            Vec3 at = body.level() == run.level() ? body.position() : run.anchor;
+            SetPiecePayload.sendSeeded(run.level(), Piece.ULT_CUT, at, at, 1, body, 0, 0);
+        }
         for (ServerPlayer p : run.players()) {
             if (broken) ArmPosePayload.clear(p);
             // A move cut short mid-glide stops there, or the client coasts on its last full-speed step.
@@ -899,10 +922,20 @@ public final class PowerCombos {
      * While a combo plays, the foe can't hurt either player and everything else they take is halved. Nothing breaks it
      * but losing the power (a dampener, a stun) or leaving: it has cost them both a minute. Low priority, after evasion
      * and braces have had their say.
+     *
+     * <p>Only the blow may kill: a held foe takes no fire nobody threw (fire ticks, a fire block) until it lands. Comet
+     * sets its foe alight as it rises, and two fire ticks took a weak foe's last heart before the blow, breaking the
+     * move with nothing landed after both had paid.</p>
      */
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void incoming(LivingIncomingDamageEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            if (!RUNS.isEmpty() && event.getSource().is(DamageTypeTags.IS_FIRE) && event.getSource().getEntity() == null) {
+                Run move = playing(event.getEntity());
+                if (move != null && move.held && !move.landed) event.setCanceled(true);
+            }
+            return;
+        }
         Run run = RUNS.get(player.getUUID());
         if (run == null || run.landed) return;
         DamageSource source = event.getSource();
@@ -934,11 +967,12 @@ public final class PowerCombos {
         SENT.remove(player.getUUID());
     }
 
+    /**
+     * The cooldown outlasts a logout (dropping it here let a relog skip the minute); spent cooldowns are dropped in
+     * {@link #tick}, so the map never holds anyone for long.
+     */
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            forget(player);
-            READY_AT.remove(player.getUUID());
-        }
+        if (event.getEntity() instanceof ServerPlayer player) forget(player);
     }
 
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {

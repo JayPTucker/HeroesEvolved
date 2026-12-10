@@ -21,13 +21,18 @@ import java.util.UUID;
  */
 public record EchoLookPayload(Vec3 at, UUID profile, String name, List<ItemStack> gear) implements CustomPacketPayload {
     public static final UUID NOBODY = new UUID(0, 0);
+    /**
+     * The longest name that travels: a real player's. Another mod's fake player can carry a longer one, which would
+     * fail to encode and drop the reader from the server ({@code vibe/VibeSight}'s {@code Look.of} cuts it to this).
+     */
+    public static final int NAME_LENGTH = 16;
     public static final Type<EchoLookPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "echo_look"));
     private static final StreamCodec<RegistryFriendlyByteBuf, Vec3> VEC = StreamCodec.composite(
             ByteBufCodecs.DOUBLE, Vec3::x, ByteBufCodecs.DOUBLE, Vec3::y, ByteBufCodecs.DOUBLE, Vec3::z, Vec3::new);
     public static final StreamCodec<RegistryFriendlyByteBuf, EchoLookPayload> STREAM_CODEC = StreamCodec.composite(
             VEC, EchoLookPayload::at,
             UUIDUtil.STREAM_CODEC, EchoLookPayload::profile,
-            ByteBufCodecs.stringUtf8(16), EchoLookPayload::name,
+            ByteBufCodecs.stringUtf8(NAME_LENGTH), EchoLookPayload::name,
             ItemStack.OPTIONAL_STREAM_CODEC.apply(ByteBufCodecs.list(6)), EchoLookPayload::gear,
             EchoLookPayload::new);
 

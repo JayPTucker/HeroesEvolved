@@ -58,8 +58,16 @@ public final class VibeSight {
             List<net.minecraft.world.item.ItemStack> gear = new ArrayList<>();
             for (net.minecraft.world.entity.EquipmentSlot slot : SLOTS) gear.add(body.getItemBySlot(slot).copy());
             return body instanceof net.minecraft.world.entity.player.Player p
-                    ? new Look(p.getGameProfile().getId(), p.getGameProfile().getName(), gear)
+                    ? new Look(p.getGameProfile().getId(), travels(p.getGameProfile().getName()), gear)
                     : new Look(EchoLookPayload.NOBODY, "", gear);
+        }
+        /**
+         * {@code name} as short as the payload carries: a real player's fits, but another mod's fake player (a machine
+         * that fights) can have a longer one, which failed to encode and dropped the reader from the server.
+         */
+        private static String travels(String name) {
+            if (name == null) return "";
+            return name.length() > EchoLookPayload.NAME_LENGTH ? name.substring(0, EchoLookPayload.NAME_LENGTH) : name;
         }
         void send(ServerPlayer viewer, Vec3 at) {
             if (gear.stream().allMatch(net.minecraft.world.item.ItemStack::isEmpty) && profile.equals(EchoLookPayload.NOBODY)) return;

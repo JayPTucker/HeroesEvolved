@@ -52,14 +52,27 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
   tick. Don't send all the hops at once and delay them in the art.
 - **A broken combo stops drawing at once.** `PowerCombos.end(run, true)` sends `ULT_CUT` bound to both players and the
   foe; `SetPieceClient.add` removes every `COMBO_*` piece bound to that body (a superseded check alone would only hide
-  them for the two ticks the cut lives).
+  them for the two ticks the cut lives). `Run.level()` is the world the move began in, kept on the run: it was
+  `first.serverLevel()`, so when the first player changed world (which breaks the move) the cut went to the world they
+  arrived in and the watchers of the move were never told.
+- **Who is ready (`PowerCombos.ready`) is one question** for the starter, every partner asked and an open window. Not
+  in their own Super (`Ultimates.running`; `Ultimates.canUse` refuses a Super during a combo in turn: both script the
+  body and its hover) and not in a Vibe vision (`VibeVisions.watching`, from its first flicker; `PowerRules.canAct`
+  asks only `ghost`, once they are out of the body).
+- **A tired partner is turned away, not the window.** `join` checks the joiner's stamina, then the starter's; only a
+  starter who can't pay closes it (`aTiredPartnerIsTurnedAwayAndTheWindowStaysOpen`).
+- **The cooldown outlasts a logout.** `READY_AT` keeps a running cooldown when a player leaves (a relog skipped the
+  minute); `tick` drops spent ones once a minute (`aLogoutBreaksItButKeepsTheCooldown`).
 - **Bosses: `heroesevolved:combo_unheld`.** A foe in it is never pinned, lifted or carried and its AI stays on; the
   combo still plays round it (`Run.held` is false; `PowerCombos.holds(entity)` asks the same on either side). Comet throws a ball of fire instead (`Comet.UNHELD` added to the
   pieces' scale tells the art). `heroesevolved:no_combo` lists what can never be comboed (story actors, civilians,
   decoys).
 - **The blow goes through the power's own damage** (`PowerCombos.strike(run, by, hit)` with `ElectroService.shock`,
   `CryoService.shatterHit`, `PyroService.burn`), so cross-power rules apply: a soaked foe takes 1.5× from a shock, so
-  Live Water sends its blow in at two thirds. A foe held in someone else's stopped time is released first. **A blow
+  Live Water sends its blow in at two thirds, **only if the foe is wet** (`LiveWater.wet`, the question `shock` asks):
+  soaking is an effect, and the Wither and the Ender Dragon refuse every effect, so they took a third off
+  (`liveWaterLandsItsWholeBlowOnAWitherNoWaterSoaks`). Divide out a bonus only where the bonus will apply. A foe held
+  in someone else's stopped time is released first. **A blow
   that is only one element does nothing to a foe immune to it:** Comet's was all fire (`PyroService.burn`, `IN_FIRE`),
   so the fire-immune Warden and Wither took nothing (`aBossTakesTheBlowButIsNeverHeld` caught it). Now 60% is the
   telekinetic's impact (`StyleHits.hurt`) and a fire-immune foe takes all of it as impact; give any new combo a share
@@ -132,7 +145,10 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
   barely moves, but a boss is never held, and a gate that followed it would slide across the sky.
 - **Only the blow may kill.** Stormgate's three small bolts before its great one only `shudder` the foe: a foe killed
   before `landAt` counts as gone and the engine breaks the combo with nothing landed. Hail, small bolts and the like
-  are drawn and heard, and every point of damage is dealt at LAND.
+  are drawn and heard, and every point of damage is dealt at LAND. Fire nobody threw counts too: Comet sets its foe
+  alight at tick 12, and two vanilla fire ticks (one each 20 ticks, before LAND at 34) killed a foe on its last heart,
+  after both had paid. `PowerCombos.incoming` now cancels unattributed `IS_FIRE` damage to a held foe until the blow
+  lands (`cometsFireNeverKillsItsFoeBeforeTheBlow`); no fire duration avoids a tick in a 22-tick span.
 - **A pose that drags down on a beat starts so the drag lands on it.** Rift Fall's `VIBE_RIFT` drags down
   `RiftFall.WARNING` ticks after it starts: Stormgate shows it at tick 0 so the drag is its first bolt; Snowslide at
   `POUR - WARNING`. Electro's `ELECTRO_CALL` snaps forward `ElectroGeometry.STRIKE_DELAY` after it starts, so it is
@@ -239,5 +255,5 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
 - **The Guide lists each reader's own combos.** `GuideScreen.lines` adds, at the end of the combat chapter, every
   `PowerCombos.all()` combo the reader's power is in and its partner (`guide.heroesevolved.combat.yours/combo`), so
   adding a combo needs no Guide text; only its `combo.heroesevolved.<id>` name.
-- **Tests** are in `combat/PowerComboGameTests`: matching, the two presses, cost and cooldown, breaking, a boss not
-  held, the admin row.
+- **Tests** are in `combat/PowerComboGameTests`: matching, the two presses, cost and cooldown, breaking, a logout, a
+  tired partner, a Super refusing a combo, a boss not held, the admin row.

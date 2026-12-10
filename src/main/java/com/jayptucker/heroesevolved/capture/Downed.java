@@ -96,10 +96,10 @@ public final class Downed {
         down(p, agent);
     }
 
-    /** The Company wants them breathing: no agent or drone hurts a downed player. */
+    /** The Company wants them breathing: no agent or drone hurts a player it already has (down, or hooded on the road). */
     @SubscribeEvent
     public static void spared(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && downed(p) && (company(event.getSource()) != null
+        if (event.getEntity() instanceof ServerPlayer p && Capture.secured(p) && (company(event.getSource()) != null
                 || event.getSource().getEntity() instanceof CompanyDrone || event.getSource().getDirectEntity() instanceof CompanyDrone))
             event.setCanceled(true);
     }
@@ -107,7 +107,7 @@ public final class Downed {
     /** ...and none takes one for a target. */
     @SubscribeEvent
     public static void ignored(LivingChangeTargetEvent event) {
-        if ((event.getEntity() instanceof CompanyAgentEntity || event.getEntity() instanceof CompanyDrone) && downed(event.getNewAboutToBeSetTarget()))
+        if ((event.getEntity() instanceof CompanyAgentEntity || event.getEntity() instanceof CompanyDrone) && Capture.secured(event.getNewAboutToBeSetTarget()))
             event.setCanceled(true);
     }
 
@@ -161,7 +161,12 @@ public final class Downed {
         for (Down d : List.copyOf(DOWN.values())) {
             ServerPlayer p = d.player;
             if (p.getServer() != event.getServer()) continue;
-            if (!p.isAlive() || p.isRemoved()) { DOWN.remove(p.getUUID()); continue; }
+            if (!p.isAlive() || p.isRemoved()) {
+                // Dead while down: clients drew them crawling, so they hear it (only this entry: a new body may be down).
+                DOWN.remove(p.getUUID(), d);
+                if (!p.isRemoved()) sync(p);
+                continue;
+            }
             p.setForcedPose(Pose.SWIMMING);
             long now = p.level().getGameTime();
             if (now % 20 == 0) sync(p);
@@ -185,17 +190,23 @@ public final class Downed {
 
     @SubscribeEvent
     public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) end(p);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        // The new body keeps the old one's entity id, and clients keep downed players by id: tell them it is up.
+        if (DOWN.containsKey(p.getUUID())) end(p);
+        else sync(p);
     }
 
     private static void sync(ServerPlayer p) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new DownedPayload(p.getId(), left(p)));
     }
 
-    /** Someone coming into view of a downed player sees them crawling. */
+    /**
+     * Someone coming into view of a downed player sees them crawling, and of one who isn't sees them up (a watcher who
+     * saw them die down, far from where they came back, still holds their entity id: a respawn keeps it).
+     */
     @SubscribeEvent
     public static void seen(PlayerEvent.StartTracking event) {
-        if (event.getTarget() instanceof ServerPlayer p && event.getEntity() instanceof ServerPlayer watcher && downed(p))
+        if (event.getTarget() instanceof ServerPlayer p && event.getEntity() instanceof ServerPlayer watcher)
             PacketDistributor.sendToPlayer(watcher, new DownedPayload(p.getId(), left(p)));
     }
 

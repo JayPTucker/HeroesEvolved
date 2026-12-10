@@ -431,6 +431,30 @@ public final class EntityCarryGameTests {
         } finally { cleanup(p, golem, pig, horse); }
     }
 
+    /**
+     * The sneak-click carry runs before any other mod sees the click, so a claim mod never got to protect a pet: anyone
+     * could walk off with someone else's wolf. A pet goes only with its owner.
+     */
+    @GameTest(template = "rewind_empty", batch = "carry.owned")
+    public static void someoneElsesPetIsNeverCarriedOff(GameTestHelper h) {
+        ServerPlayer p = player(h, origin(h));
+        p.setShiftKeyDown(true);
+        net.minecraft.world.entity.animal.Wolf wolf = EntityType.WOLF.create(h.getLevel());
+        wolf.setPersistenceRequired(); wolf.setPos(p.position().add(0, 0, 2)); h.getLevel().addFreshEntity(wolf);
+        try {
+            wolf.setTame(true, false);
+            wolf.setOwnerUUID(UUID.randomUUID());
+            h.assertTrue(!EntityCarryService.canPickUp(p, wolf, EntityCarryService.ORDINARY_REACH) && !EntityCarryService.pickUp(p, wolf),
+                    "Someone else's wolf can't be lifted, even by Skyhook");
+            NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(p, InteractionHand.MAIN_HAND, wolf));
+            h.assertTrue(EntityCarryService.carrierOf(wolf) == null && !wolf.isPassenger() && p.getPassengers().isEmpty(),
+                    "and a sneak-click on it is left to the game and other mods, not taken as a carry");
+            wolf.setOwnerUUID(p.getUUID());
+            h.assertTrue(EntityCarryService.pickUp(p, wolf, EntityCarryService.ORDINARY_REACH), "Your own wolf comes with you");
+            h.succeed();
+        } finally { cleanup(p, wolf); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "carry.bridal")
     public static void aCarriedPersonLiesAcrossYourArmsInFrontOfYou(GameTestHelper h) {
         ServerPlayer p = player(h, origin(h));

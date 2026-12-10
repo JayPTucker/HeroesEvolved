@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
+import com.jayptucker.heroesevolved.helix.CoronaCellItem;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.weapons.PowerWeapons;
@@ -12,17 +13,22 @@ import com.jayptucker.heroesevolved.village.VillagerMeltdown;
 import net.minecraft.world.entity.npc.Villager;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -145,6 +151,40 @@ public final class DampenerGameTests {
         h.assertTrue(DampenerGeometry.raidUpkeep(radius) < DampenerGeometry.upkeep(radius) / 10, "far below a player's rate");
         h.assertTrue(raidFe <= 250_000, "and an EMP's 250,000 FE drain still empties it");
         h.succeed();
+    }
+
+    /**
+     * A Company raid's pylon runs on its own charge: it is set down with no Corona Cell, turns a player's cell and Range
+     * Upgrade away (both stay in hand), and gone with its raid it leaves nothing behind, not even a cell an older save
+     * left in it.
+     */
+    @GameTest(template = "rewind_empty", batch = "dampener.company", timeoutTicks = 40)
+    public static void aRaidPylonTakesNoCellOrUpgradeAndLeavesNothing(GameTestHelper h) {
+        h.setBlock(PYLON, ModBlocks.ABILITY_DAMPENER.get());
+        AbilityDampenerBlockEntity field = (AbilityDampenerBlockEntity) h.getBlockEntity(PYLON);
+        field.deploy(com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_RADIUS, com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_FE);
+        h.assertTrue(field.company() && field.cell().isEmpty(), "A raid's pylon is set down with no Corona Cell in it");
+        ServerPlayer p = gifted(h, PYLON.offset(2, 0, 0));
+        BlockPos at = h.absolutePos(PYLON);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false);
+        ItemStack spent = CoronaCellItem.empty();
+        p.setItemInHand(InteractionHand.MAIN_HAND, spent);
+        h.getBlockState(PYLON).useItemOn(spent, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        h.assertTrue(field.cell().isEmpty() && spent.getCount() == 1 && CoronaCellItem.charge(spent) == 0,
+                "It turns a spent cell away and gives no full one for it");
+        ItemStack upgrade = new ItemStack(ModItems.DAMPENER_RANGE_UPGRADE.get());
+        p.setItemInHand(InteractionHand.MAIN_HAND, upgrade);
+        h.getBlockState(PYLON).useItemOn(upgrade, h.getLevel(), p, InteractionHand.MAIN_HAND, hit);
+        h.assertTrue(field.upgrades() == 0 && upgrade.getCount() == 1, "It turns a Range Upgrade away, and it stays in hand");
+        // A pylon saved before that rule still holds the full cell it was set down with.
+        field.swapCell(CoronaCellItem.full());
+        // No raid owns it, so on its next tick it takes itself away, as it does when its raid ends.
+        h.runAfterDelay(3, () -> {
+            h.assertTrue(h.getLevel().getBlockState(at).isAir(), "With no raid left it goes");
+            var left = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(at).inflate(3));
+            h.assertTrue(left.isEmpty(), "and leaves nothing behind: " + left.stream().map(ItemEntity::getItem).toList());
+            h.succeed();
+        });
     }
 
     /** Trello #226: broken, a Dampener keeps its fitted upgrades in its item with its charge, and placed again has them. */

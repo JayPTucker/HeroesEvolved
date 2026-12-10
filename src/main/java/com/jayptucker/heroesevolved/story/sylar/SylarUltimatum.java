@@ -49,6 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -113,7 +114,8 @@ public final class SylarUltimatum {
 
     /** What he will say and where, while he says it. */
     static final class Plan {
-        final ServerPlayer player;
+        /** Whom he told: their body now (a respawn makes a new ServerPlayer, and {@link #respawn} puts it here). */
+        ServerPlayer player;
         final ServerLevel level;
         /** What is there; a hostage he can't find becomes his clockwork. */
         Threat threat;
@@ -183,6 +185,8 @@ public final class SylarUltimatum {
     public static UUID hostage() { return run != null ? run.plan.hostage : planned != null ? planned.hostage : null; }
     public static Threat threat() { return run != null ? run.plan.threat : planned != null ? planned.threat : null; }
     static boolean owns(ClockworkCharge charge) { return run != null && run.charge == charge; }
+    /** Who sees the clock's bar now (tests). */
+    static Set<ServerPlayer> seeing() { return run == null ? Set.of() : Set.copyOf(run.bar.getPlayers()); }
 
     // ------------------------------------------------------------------
     // Choosing the village
@@ -878,6 +882,22 @@ public final class SylarUltimatum {
         if (r.call != null) EmergencyBand.end(r.call);
         if (r.charge != null && !r.charge.isRemoved()) r.charge.discard();
         if (r.plan.hostage != null && r.plan.level.getEntity(r.plan.hostage) instanceof Villager v) v.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+    }
+
+    /**
+     * The one he told has died and come back (or come home from the End): a new ServerPlayer on the same connection. The
+     * clock follows the new body. The old one leaves the bar first, or the bar would go on updating it after the new
+     * body's removal (on the same connection) and the client, updating a bar it no longer has, disconnects.
+     */
+    @SubscribeEvent
+    public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        if (planned != null && planned.player != p && planned.player.getUUID().equals(p.getUUID())) planned.player = p;
+        Run r = run;
+        if (r == null || r.ended || r.plan.player == p || !r.plan.player.getUUID().equals(p.getUUID())) return;
+        r.bar.removePlayer(r.plan.player);
+        r.plan.player = p;
+        bar(r);
     }
 
     @SubscribeEvent

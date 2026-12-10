@@ -68,7 +68,8 @@ nobody can write over them. A board that's broken is mended once a day, wherever
 tower such as a priest's house. They are all the same village, with one name and one board. Worlds from before 1.2
 could give such a village two towns with two boards side by side. When you come near, the two are put back together.
 The larger town keeps its name, tier, projects and homes. The other town's history, the players it owes, its orders and
-its project carry over, and what was gathered for that project still counts. Its board comes down; anything left in
+its project carry over, and what was gathered for that project still counts. Its heroes' statues keep standing (now the
+larger town's), and thanks its mayor still owed you are the larger town's mayor's to give. Its board comes down; anything left in
 its chest moves to the remaining board's chest. Blocks a player put on the old board are left in place. Players
 nearby are told: "Bramton was always part of Redwick: its notice board has come down, and everything given to it counts
 for Redwick."

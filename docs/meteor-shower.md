@@ -187,7 +187,8 @@ Both run on RF and a charged Corona Cell ([helixite.md](helixite.md)).
 - **Meteor Radar.** While stars are falling it sweeps 160 blocks round it (its dish turns). The moment a meteor sets
   out it sounds a siren and tells everyone within 96 blocks where it will land and how long it has; it gives a full
   redstone signal while one is inbound (wire it to doors, lamps or a bell). It hears tonight's great meteor a minute
-  before it appears, before anyone knows where.
+  before it appears, before anyone knows where. It calls each meteor out once, even if you walk away and come back
+  while it falls, and its Corona pays for ten minutes of sweeping however often its chunk unloads.
 - **Meteor Deflector.** A falling star that would land within 48 blocks is shot with a beam of Eclipse light as it
   comes within 112 blocks, while still high enough to burn up: it bursts in the sky, and nothing lands (no crater, no
   meteorite). A great meteor coming down within 96 blocks is shot every 3 seconds it is in reach and the deflector can

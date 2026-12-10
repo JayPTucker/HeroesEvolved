@@ -214,15 +214,27 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
   straight down it) but not for the caster's own first-person view, where the hand is always beside the camera.
 - **Telegraphs share their timing.** `ElectroGeometry.STRIKE_DELAY` and `SURGE_TICKS` drive both the server's delay and
   the warning ring's build, so the marker always fills exactly as the bolt lands.
+- **A seed the art reads goes through `ElectroGeometry.seeded`, never `show`'s last argument (a delay).** The rework
+  passed a miss flag, a hop's number, `now % 997` and Live Current's tethered body id as `show(..., delay)`: the client
+  waits up to 200 ticks for a delay, so every hit's contact flash came up to ten seconds late and the tether never
+  followed its body. The bolt's miss is now the seed's lowest bit (`ElectroArt`, `ELECTRO_BOLT`).
+- **A surge only works blocks the caster may change.** `Conduction.surge` and `ElectroService.energize` ask
+  `WorldMutationPolicy.mayAffect` (no `BreakEvent`: a toggle is not a break) for each bulb or rod before working it, since
+  metal can run from open ground into a claim. `ElectroService.forget` drops the caster's shocks still crawling
+  (`Conduction.forget`), and `Conduction.tick` lands nothing for an owner who is removed or disconnected.
 
 ## Charge boosts any other ability (December 2026, Trello #282)
 
-Past 50 Charge, the next ability that is not Electrokinesis's own drinks all of it (`electro/ChargeBoost.cast`, called
-from `AbilityUseService` right after a successful activation, with the *element*, so an Echo of Electro counts as
-Electro's own). The boost is `1 + charge / 200` (+25% at 50, +50% at 100) on every hit the caster lands for
-`ChargeBoost.WINDOW` (40 ticks: long enough for a thrown or delayed hit to arrive) and on `Amplification.reach`, the one
-place powers ask how far they reach. Electrokinesis's own moves are left out because they already spend Charge their
-own way (Charged reach, Overcharged extras). The user's rule: **the show's electrokinetic is never named** in code, docs or
+Past 50 Charge, the next ability that is not Electrokinesis's own drinks all of it, with the *element*, so an Echo of
+Electro counts as Electro's own. `AbilityUseService` **arms** the boost (`ChargeBoost.arm`) before the press is priced
+and cast, **spends** the Charge (`ChargeBoost.spend`) once `activate` succeeds, and **disarms** it on every refusal after
+arming. It once ran only after `activate`: the cast that drank the Charge got none of it (its reach, its instant hits),
+and the next casts within two seconds got it free. The boost is `1 + charge / 200` (+25% at 50, +50% at 100) on the
+hits the caster lands for `ChargeBoost.WINDOW` (40 ticks: long enough for a thrown or delayed hit to arrive) and on
+`Amplification.reach`, the one place powers ask how far they reach. It is that cast's alone: the next ability press
+(`arm` clears the last boost first), a fighting-style strike or dodge (`FightingStyles.strikeInput`/`dodge`) or a plain
+swing (`AttackEntityEvent`) ends it (`ChargeBoost.end`). Electrokinesis's own moves are left out because they already
+spend Charge their own way (Charged reach, Overcharged extras). The user's rule: **the show's electrokinetic is never named** in code, docs or
 text for this power; it is "an electrokinetic".
 
 ## The Charge field and meter (December 2026)

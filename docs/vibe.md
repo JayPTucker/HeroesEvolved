@@ -126,7 +126,8 @@ when that side is open, and otherwise from another side or closer in (inside the
 they are shown is out in the open, they never start below the ground. **Shift + any power key** ends the vision and
 brings them straight back. A still double of them stands where they were. Anyone who
 attacks the vision's ally is marked for half a minute, so Vibe Blast and Rift Fall hit them harder. A blow to the
-double tears the viber back at once and lands on them. Their powers don't answer during a vision.
+double tears the viber back at once and lands on them. Their powers don't answer during a vision, and neither do their
+fists: no fighting-style strikes, dodges or combos, and they can't pick anything up.
 
 **Holograms.** From Power Level 12, pressing any power key during a vision (of an ally or a village in trouble now)
 projects the viber there as a hologram: their own skin, cold blue and see-through, with a sheen of light running over

@@ -389,6 +389,33 @@ public final class SylarUltimatumGameTests {
                 });
     }
 
+    @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_respawn", timeoutTicks = 200)
+    public static void theClockFollowsTheOneHeToldThroughADeath(GameTestHelper helper) {
+        quiet(helper);
+        ServerPlayer p = player(helper, ModAbilities.QUAKE_ID, 4, "ult-respawn");
+        SylarData data = wake(helper, p);
+        // The "village" is out past where arriving counts and where its bar reaches: they aren't there yet.
+        BlockPos bell = p.blockPosition().offset(com.jayptucker.heroesevolved.village.Villages.RADIUS + 64, 0, 0);
+        try {
+            helper.assertTrue(SylarUltimatum.startAt(p, SylarUltimatum.Threat.LIE, bell, Vec3.atCenterOf(bell), null, List.of(), 2000), "He lies");
+            helper.assertTrue(SylarUltimatum.seeing().contains(p), "The one he told sees the clock");
+            // They die and come back: a new ServerPlayer for the same person, standing at the bell.
+            ServerPlayer back = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(), p.getGameProfile());
+            back.setPos(Vec3.atBottomCenterOf(bell));
+            SylarUltimatum.respawn(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(back, false));
+            helper.assertTrue(!SylarUltimatum.seeing().contains(p) && SylarUltimatum.seeing().contains(back),
+                    "The old body leaves the bar (or its updates would reach a client that removed it) and the new one sees it");
+            helper.assertTrue(SylarUltimatum.running(), "The clock runs on");
+        } catch (RuntimeException | AssertionError error) { quiet(helper); remove(p); throw error; }
+        helper.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    try {
+                        helper.assertTrue(!SylarUltimatum.running() && data.stalk(p.getUUID()).studied == 1, "Arriving in the new body finds the lie out");
+                        helper.succeed();
+                    } finally { quiet(helper); remove(p); }
+                });
+    }
+
     @GameTest(template = "rewind_empty", batch = "sylar.ultimatum_off", timeoutTicks = 200)
     public static void theOffSwitchCallsOffTheUltimatumAndNothingHappensToTheVillage(GameTestHelper helper) {
         quiet(helper);

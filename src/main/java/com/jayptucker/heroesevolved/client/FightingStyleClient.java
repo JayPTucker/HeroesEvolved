@@ -54,7 +54,9 @@ public final class FightingStyleClient {
 
     private static boolean free(Minecraft mc) {
         return mc.player != null && mc.level != null && mc.screen == null && !mc.isPaused() && mc.player.isAlive()
-                && !mc.player.isSpectator() && TelepathyClient.role() == 0;
+                && !mc.player.isSpectator() && TelepathyClient.role() == 0
+                // Out of the body in a vision (adventure mode since Trello #278): no strikes or dodges there.
+                && !com.jayptucker.heroesevolved.client.effects.VibeVisionClient.active();
     }
 
     @SubscribeEvent

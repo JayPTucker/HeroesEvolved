@@ -576,13 +576,14 @@ public final class Settlers {
 
     /**
      * Who {@code from} can spare: a grown villager with no gift, free to go (not carried, riding or in a storm), whom no
-     * player is near enough to see leave and no player has named; someone without a job first.
+     * player is near enough to see leave and no player has named; someone without a job first. Never the mayor: an MCA
+     * mayor has a name MCA gave, not a player, so the named-villager rule below doesn't keep them.
      */
     static Villager goer(ServerLevel level, VillageMemory.Village from) {
         List<Villager> can = new ArrayList<>();
         for (Villager x : people(level, from)) {
             if (x.isBaby() || GiftedMobs.isGifted(x) || GiftedVillagers.gift(x) != null || x.isPassenger() || x.isVehicle()
-                    || EntityCarryService.isBeingCarried(x) || x.isSleeping()) continue;
+                    || EntityCarryService.isBeingCarried(x) || x.isSleeping() || Mayors.isMayor(x)) continue;
             if (x.getPersistentData().contains(VillagerMeltdown.TAG) || x.getPersistentData().contains(Overloads.TAG)) continue;
             if (x.hasCustomName() && x.getClass() == Villager.class) continue;   // someone a player named stays where they are
             boolean seen = false;

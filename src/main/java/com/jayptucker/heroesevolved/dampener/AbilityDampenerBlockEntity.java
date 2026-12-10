@@ -30,7 +30,8 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  *
  * <p>Like every machine of ours it also burns a Corona Cell ({@link MachinePower#DAMPENER}): one Corona for each minute
  * the field holds, paid as each minute starts (two to four at a Range Upgrade's radius: {@link DampenerGeometry#corona});
- * with no cell that can pay, the field won't rise. A Company raid's pylon carries its own and needs none.
+ * with no cell that can pay, the field won't rise. A Company raid's pylon needs none and holds none: it takes no cell or
+ * Range Upgrade from a player, and it never gives a cell back (company/RaidPylons drains its charge as it breaks).
  *
  * <p>Up to three Range Upgrades (Trello #226) open 24, 32 and 48 blocks and grow the battery. They stay fitted, and go
  * with the projector's item when it is broken, as its charge does.
@@ -109,10 +110,13 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     /** Whether a Company raid set it down. */
     public boolean company() { return company; }
 
-    /** Fills the battery directly (tests, the creative tab's full projector), seating a full cell if it has none. */
+    /**
+     * Fills the battery directly (tests, the creative tab's full projector), seating a full cell if it has none. A raid's
+     * pylon gets no cell: it needs none, and one in it would come out of the Company's kit as a free full cell.
+     */
     public void fill(int fe) {
         energy.set(Math.clamp((long) stored() + fe, 0, capacity()));
-        if (fe > 0 && cell.isEmpty()) cell = CoronaCellItem.full();
+        if (fe > 0 && cell.isEmpty() && !company) cell = CoronaCellItem.full();
         setChanged();
     }
 
