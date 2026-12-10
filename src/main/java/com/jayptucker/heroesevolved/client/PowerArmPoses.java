@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.electro.ElectroMotion;
 import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.quake.QuakeMotion;
@@ -247,38 +248,51 @@ public final class PowerArmPoses {
         }
 
         switch (pose) {
+            // Electrokinesis (electro/ElectroMotion has the body): the lean back, the snap from the shoulder, off-centre.
             case ELECTRO_DRAW -> {
-                float load = move(ClientArmPoseState.ageTicks(id), 0, com.jayptucker.heroesevolved.electro.ElectroMotion.DRAWN, Ease.SMOOTH);
-                set(main, aimX + .72F * load, aimY + inward * .30F * load, -.18F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, -.83F, -inward * .32F, .17F * inward);
+                // The lean back: the hand drawn back past the hip, palm up, loading; the other forward and low to counter it.
+                float load = move(ClientArmPoseState.ageTicks(id), 0, ElectroMotion.DRAWN, Ease.SMOOTH);
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(main, Mth.lerp(load, aimX + .3F, .62F), Mth.lerp(load, aimY, inward * .3F), -inward * (.1F + .12F * load));
+                set(off, -.5F - .15F * load, -inward * .25F, inward * .22F);
             }
             case ELECTRO_CAST -> {
-                // Snapped out from the shoulder on the release (an instant move starts its arm early), then let drop.
-                float age = ClientArmPoseState.ageTicks(id), snap = move(age, -.8F, 1, Ease.SNAP), recover = smooth((age - 3F) / 8F);
-                set(main, Mth.lerp(snap, aimX + .6F, aimX - .14F) + .65F * recover, aimY, -.12F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, -.62F, -inward * .27F, .28F * inward);
+                // Snapped from behind the hip straight out along the aim (an instant move starts its arm early), held a
+                // beat while the stroke lands, then let drop; the other hand swings back to the hip.
+                float age = ClientArmPoseState.ageTicks(id), snap = move(age, -.8F, ElectroMotion.ARRIVED, Ease.SNAP), drop = move(age, 4, 11, Ease.SMOOTH);
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(main, Mth.lerp(snap, .62F, aimX) + .7F * drop, Mth.lerp(snap, inward * .3F, aimY), -inward * (.05F + .17F * (1 - snap)));
+                set(off, Mth.lerp(snap, -.5F, .3F), -inward * .22F, inward * (.22F + .18F * snap));
             }
             case ELECTRO_STREAM -> {
-                float twitch = Mth.sin(ageInTicks * 2.4F) * .039F;
-                set(main, aimX + twitch, aimY, -.06F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, aimX + .55F - twitch, aimY - inward * .36F, .14F * inward);
+                // The tether: the arm out straight on it, tugged as each pulse runs down the line; the other hand back on the hip.
+                float twitch = Mth.sin(ageInTicks * 2.4F) * .039F, tug = Mth.sin(ageInTicks * 1.26F) * .03F;
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(main, aimX + twitch, aimY + tug * inward, -.06F * inward);
+                set(off, .25F, -inward * .2F, inward * .3F);
             }
             case ELECTRO_CALL -> {
-                // Up at the sky until the bolt lands, then snapped down at the foe as it does.
-                float age = ClientArmPoseState.ageTicks(id), lift = move(age, 0, com.jayptucker.heroesevolved.electro.ElectroMotion.RAISED, Ease.SMOOTH)
-                        * (1 - move(age, com.jayptucker.heroesevolved.electro.ElectroMotion.CALLED - 1, com.jayptucker.heroesevolved.electro.ElectroMotion.CALLED + 1, Ease.SNAP));
-                set(main, aimX - 1.15F * lift, aimY, -.22F * inward);
-                set(rightHanded ? model.leftArm : model.rightArm, -.7F - lift, -inward * .21F, .38F * inward);
+                // Two fingers raised overhead at the sky until the bolt lands, then whipped down at the spot as it does;
+                // the other hand on the hip.
+                float age = ClientArmPoseState.ageTicks(id);
+                float lift = move(age, 0, ElectroMotion.RAISED, Ease.SMOOTH), whip = move(age, ElectroMotion.CALLED - 1, ElectroMotion.CALLED + 1, Ease.SNAP);
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(main, Mth.lerp(whip, Mth.lerp(lift, -.6F, -2.75F), aimX + .1F), Mth.lerp(whip, inward * .12F * lift, aimY), -inward * .18F * (1 - whip));
+                set(off, .18F, -inward * .45F, -.55F * inward);
             }
             case ELECTRO_COIL -> {
-                float gather = smooth(ClientArmPoseState.ageTicks(id) / 18F);
-                set(model.rightArm, -.95F - .42F * gather, -.68F + .27F * gather, .15F);
-                set(model.leftArm, -.95F - .42F * gather, .68F - .27F * gather, -.15F);
+                // Drawing the charge up out of the floor: both hands low and wide, palms down, then gathered to the chest
+                // round it, shivering harder as it packs.
+                float gather = move(ClientArmPoseState.ageTicks(id), 0, ElectroMotion.COILED, Ease.SMOOTH), shiver = Mth.sin(ageInTicks * 2.9F) * .03F * gather;
+                set(model.rightArm, Mth.lerp(gather, -.35F, -1.35F) + shiver, Mth.lerp(gather, 0, -.45F), Mth.lerp(gather, .95F, .12F));
+                set(model.leftArm, Mth.lerp(gather, -.35F, -1.35F) - shiver, Mth.lerp(gather, 0, .45F), Mth.lerp(gather, -.95F, -.12F));
             }
             case ELECTRO_RELEASE -> {
-                float spread = 1 - smooth((ClientArmPoseState.ageTicks(id) - 3F) / 9F);
-                set(model.rightArm, -.97F + .68F * (1 - spread), .39F * spread, .81F * spread);
-                set(model.leftArm, -.97F + .68F * (1 - spread), -.39F * spread, -.81F * spread);
+                // Thrown wide and up to the front as the charge goes out of her, then let fall to her sides.
+                float age = ClientArmPoseState.ageTicks(id), open = move(age, -.8F, ElectroMotion.ARRIVED, Ease.SNAP), fall = move(age, 5, 12, Ease.SMOOTH);
+                float x = Mth.lerp(open, -1.35F, -1.3F) + 1.0F * fall, y = 1.15F * open * (1 - fall), z = .25F + .7F * fall;
+                set(model.rightArm, x, y, z);
+                set(model.leftArm, x, -y, -z);
             }
             case ELECTRO_RIDE -> {
                 // The arms snap from the forward lean straight back past the hips: the body is the bolt.
@@ -289,13 +303,13 @@ public final class PowerArmPoses {
                 set(model.leftArm, x, 0, -.3F - .15F * sweep);
             }
             case ELECTRO_CUP -> {
-                // Palms cupped together in front of the chest round the forming orb, then pushed out along the aim.
-                float age = ClientArmPoseState.ageTicks(id);
-                float push = smooth((age - 3F) / 5F), settle = smooth((age - 9F) / 6F);
-                float x = Mth.lerp(push, -1.18F, aimX + .05F) + .5F * settle;
-                float cup = .52F - .26F * push;
-                set(model.rightArm, x, aimY - cup, .04F);
-                set(model.leftArm, x, aimY + cup, -.04F);
+                // Ball lightning slung sidearm: the hand cocked low behind the hip, swept out round the side and through
+                // along the aim as the orb leaves (ElectroMotion.SLUNG), then let drop; the other hand up as a guard.
+                float age = ClientArmPoseState.ageTicks(id), sling = move(age, ElectroMotion.COCKED, ElectroMotion.SLUNG, Ease.DRIVE),
+                        settle = move(age, ElectroMotion.SLUNG + 3, ElectroMotion.CUP_SETTLED, Ease.SMOOTH), arc = Mth.sin(sling * Mth.PI);
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(main, Mth.lerp(sling, .72F, aimX) + .55F * settle, Mth.lerp(sling, inward * .25F, aimY), -inward * (.2F + .7F * arc) * (1 - settle));
+                set(off, -1.2F + .7F * settle, -inward * .4F * (1 - settle), inward * (.12F + .15F * settle));
             }
             case ELECTRO_LANCE -> {
                 // The casting arm locked straight along the aim, kicked up by the recoil; the other hand braces it.
@@ -314,14 +328,14 @@ public final class PowerArmPoses {
             case ELECTRO_OVERCHARGE -> {
                 // Fists clenched at the sides, arms locked and shaking harder as the current floods in, then flexed out.
                 float age = ClientArmPoseState.ageTicks(id);
-                float flood = smooth(age / 10F), flex = smooth((age - 10F) / 5F);
+                float flood = move(age, 0, ElectroMotion.FLOODED, Ease.SMOOTH), flex = move(age, ElectroMotion.FLOODED, ElectroMotion.FLOODED + 3, Ease.SNAP);
                 float shake = Mth.sin(ageInTicks * 3.7F) * (.02F + .05F * flood) * (1 - flex);
-                set(model.rightArm, -.18F - .35F * flex + shake, 0, .22F + .32F * flex - shake);
-                set(model.leftArm, -.18F - .35F * flex - shake, 0, -.22F - .32F * flex + shake);
+                set(model.rightArm, -.18F - .4F * flex + shake, 0, .22F + .5F * flex - shake);
+                set(model.leftArm, -.18F - .4F * flex - shake, 0, -.22F - .5F * flex + shake);
             }
             case ELECTRO_GROUND -> {
                 // Raised overhead, then driven palm-first down at the ground; the other arm thrown out for balance.
-                float drive = move(ClientArmPoseState.ageTicks(id), com.jayptucker.heroesevolved.electro.ElectroMotion.DRIVE, com.jayptucker.heroesevolved.electro.ElectroMotion.DRIVEN, Ease.SNAP);
+                float drive = move(ClientArmPoseState.ageTicks(id), ElectroMotion.DRIVE, ElectroMotion.DRIVEN, Ease.SNAP);
                 set(main, Mth.lerp(drive, -2.85F, -.1F), 0, -.08F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, -.25F - .2F * drive, 0, -.75F * inward);
             }
@@ -333,7 +347,7 @@ public final class PowerArmPoses {
             }
             case ELECTRO_HAUL -> {
                 // Counterweight: the arm thrown dead straight at the metal, the other swept back as the body follows.
-                float reach = smooth(ClientArmPoseState.ageTicks(id) / 3F);
+                float reach = move(ClientArmPoseState.ageTicks(id), 0, 3, Ease.DRIVE);
                 set(main, Mth.lerp(reach, -.5F, aimX), aimY, -.04F * inward);
                 set(rightHanded ? model.leftArm : model.rightArm, .55F * reach, -inward * .25F, -.45F * inward);
             }
@@ -1905,11 +1919,12 @@ public final class PowerArmPoses {
                 set(rear, .3F * stance, 0, -inward * .1F * stance);
             }
             case ELECTRO_SLAM -> {
-                // Dropped to one knee: the rear hand driven into the floor in front, the lead out at the side for balance
-                // (thrown back further, the folded body carried it up behind her back).
+                // Dropped onto the rear fist on the floor in front (the body folds 62 degrees to it, the arm aimed and
+                // nearly straight); the lead arm flung wide and low for balance (thrown back, the folded body carried it
+                // up behind her back).
                 float drop = smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
-                set(main, -.75F * drop, inward * .2F * drop, -inward * .08F);
-                set(off, .2F * drop, -inward * .1F, inward * .45F * drop);
+                set(main, Mth.lerp(drop, -1.5F, -.1F), inward * .15F * drop, -inward * .08F);
+                set(off, -.3F * drop, -inward * .1F, inward * (.1F + .9F * drop));
                 set(lead, -1.25F * drop, 0, inward * .08F * drop);
                 set(rear, .95F * drop, 0, -inward * .12F * drop);
             }

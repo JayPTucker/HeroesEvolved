@@ -97,6 +97,8 @@ public final class ElectricalAfterimages {
         if (world == null) return;
         var pieces = new ArrayList<>(SetPieceClient.running(Piece.ELECTRO_ARC_STEP));
         pieces.addAll(SetPieceClient.running(Piece.ELECTRO_DECOY));
+        // Ride the Lightning: only its first segment is bound to the rider, and the facade stands where she left.
+        for (var ride : SetPieceClient.running(Piece.ELECTRO_RIDE)) if (ride.entity() >= 0) pieces.add(ride);
         SNAPSHOTS.keySet().retainAll(pieces);
         if (pieces.isEmpty()) return;
         if (buffers == null) buffers = MultiBufferSource.immediate(new ByteBufferBuilder(128 * 1024));
@@ -110,6 +112,8 @@ public final class ElectricalAfterimages {
             if (a.piece() == Piece.ELECTRO_ARC_STEP) {
                 if (a.scale() > 1.5F) continue; // Flashback has its own longer-lived facade.
                 alpha = Canvas.fade(t, 9, .6F, 5);
+            } else if (a.piece() == Piece.ELECTRO_RIDE) {
+                alpha = Canvas.fade(t, 12, .4F, 6);
             } else {
                 alpha = Canvas.fade(t, ElectroGeometry.FLASHBACK_FUSE, .6F, 2);
             }

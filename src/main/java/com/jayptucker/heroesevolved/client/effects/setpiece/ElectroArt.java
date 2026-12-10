@@ -4,6 +4,8 @@ import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.electro.ElectroGeometry;
+import com.jayptucker.heroesevolved.electro.ElectroMotion;
+import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import com.jayptucker.heroesevolved.network.ClientArmPoseState;
 import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.CameraType;
@@ -16,7 +18,18 @@ import net.minecraft.world.phys.Vec3;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
 
-/** Indigo leaders, blue channels and pale return strokes. Every branch tapers away from its source. */
+/**
+ * Electrokinesis, drawn as lightning behaves (December 2026 rework). Every bolt is one sequence: a <b>stepped
+ * leader</b>, dim and branching, feels its way from the hand to its mark a step at a time; the <b>return stroke</b>
+ * lights the whole channel at once, white at the core; two or three <b>re-strikes</b> run the same channel, each dimmer
+ * and never branched, and a chain's hops are the dart leaders that dance on to the next body; then an indigo
+ * <b>afterglow</b> hangs on the path with the last sparks. The server lands every hit on the stroke's tick
+ * ({@code ElectroGeometry.LEADER_TICKS}, {@code HOP_GAP}), so the plan is shown before the hit, as Matter Assembly shows
+ * its blueprint before its build. Ball lightning is a knot of short channels, never a sphere; the ground answers a
+ * strike with branching crawl and burnt paths, never a ring (Trello #218); every hit answers with a flash on the struck
+ * face, a jagged star on its plane and chips thrown off it ({@code ELECTRO_CONTACT}). One palette: shadow, indigo, blue,
+ * ion and core. Everything leaves the visible hand ({@link #hand}: camera space in first person).
+ */
 final class ElectroArt {
     private static final float[] SHADOW = rgb(0x10172D), INDIGO = rgb(0x3D52B8), BLUE = rgb(0x5588FF);
     private static final float[] ION = rgb(0x84D5FF), CORE = rgb(0xEAF5FF);
@@ -35,64 +48,118 @@ final class ElectroArt {
         int seed = a.seed();
         switch (a.piece()) {
             case ELECTRO_DRAW -> {
-                Vec3 palm = owner == null ? at : hand(c, owner, .56 - .15 * smooth(0, 5, t));
-                corona(c, palm, (.14F + .19F * smooth(0, 6, t)) * size, clock, alpha, seed);
-            }
-            case ELECTRO_ARC -> {
-                if (owner != null && t < 4) at = hand(c, owner, .68);
-                float travel = smooth(0, 2.6F, t);
-                Vec3 front = at.lerp(end, travel);
-                float returnStroke = .56F + .44F * sin(t * 2.25F) * sin(t * 2.25F);
-                fork(c, at, front, .082F * size, alpha * returnStroke, seed, 3);
-                if (c.glow()) c.glow(front, .25F * size, ION, .5F * alpha);
-            }
-            case ELECTRO_CURRENT -> {
-                if (owner != null) at = hand(c, owner, .70);
-                int channelSeed = owner == null ? seed : owner.getId() * 197 + (int) (clock * 1.5F);
-                fork(c, at, end, .088F * size, alpha * .85F, channelSeed, 2);
-                braid(c, at, end, .21F * size, clock * 2, .65F * alpha, 1.85F);
-                if (c.glow()) {
-                    Vec3 front = at.lerp(end, frac(clock * .83F));
-                    c.glow(front, .30F * size, ION, .53F * alpha);
-                    c.glow(end, .43F * size, BLUE, .44F * alpha);
+                // Static gathers into the loading hand: a knot grows in the palm and short leaders crawl into it out of
+                // the air round the hand, a new one every tick or two. Ball Lightning's (scale 2 and up) forms in the hand
+                // cocked behind the hip and rides the sidearm sling, gone from the hand the tick the orb leaves it.
+                boolean sling = size >= 2;
+                if (sling) size -= 2;
+                Vec3 palm = owner == null ? at : sling ? slingHand(c, owner, t) : hand(c, owner, .56 - .15 * smooth(0, 5, t));
+                float load = smooth(0, sling ? ElectroMotion.SLUNG : 6, t);
+                if (sling) alpha *= 1 - smooth(ElectroMotion.SLUNG, ElectroMotion.SLUNG + 1, t);
+                knot(c, palm, (.07F + .11F * load) * size, clock, alpha, seed);
+                if (minimal()) break;
+                for (int i = 0; i < 3; i++) {
+                    int s = seed + i * 17 + (int) (t / 1.5F);
+                    Vec3 from = palm.add((hash(s, 1) - .5) * .9, (hash(s, 2) - .5) * .9, (hash(s, 3) - .5) * .9);
+                    leader(c, channel(from, palm, s, 1.5F), frac(t / 1.5F), .02F, alpha * .7F, s, 0);
                 }
             }
+            case ELECTRO_BOLT -> {
+                // Chain Lightning's first bolt, from the hand the viewer sees: the leader, the stroke on LEADER_TICKS, the
+                // re-strikes, the glow. The seed marks a miss: that leader finds nothing and dies in the air.
+                if (owner != null) at = nearHand(c, owner, .68, at);
+                bolt(c, at, end, t, .085F * size, fade(t, a.piece().ticks, 0, 6), seed * 3 + 1,
+                        ElectroGeometry.LEADER_TICKS, ElectroGeometry.RESTRIKES, size > 1.2F ? 5 : 3, seed == 1);
+            }
+            case ELECTRO_HOP -> bolt(c, at, end, t, .07F * size, fade(t, a.piece().ticks, 0, 5), seed * 13 + 5,
+                    ElectroGeometry.HOP_GAP, 1, 0, false);
+            case ELECTRO_ARC -> {
+                // The instant arc every other effect throws: the stroke flashes at once, then re-strikes and glows out.
+                if (owner != null && t < 4) at = nearHand(c, owner, .68, at);
+                bolt(c, at, end, t, .075F * size, fade(t, a.piece().ticks, 0, 6), seed, 0, 2, 2, false);
+            }
+            case ELECTRO_CONTACT -> {
+                // Where current met a body: on the body's near face, so it rides with it.
+                var body = a.bound(c);
+                Vec3 toward = end.subtract(at);
+                toward = toward.lengthSqr() < 1e-6 ? UP : toward.normalize();
+                Vec3 point = body != null ? body.getPosition(c.partial).add(0, body.getBbHeight() * .5, 0).add(toward.scale(Math.max(.15, size * .45))) : at;
+                contact(c, point, toward, size, t, fade(t, a.piece().ticks, 0, 3), seed);
+            }
+            case ELECTRO_CURRENT -> {
+                // Live Current: a tether from the hand to the body it holds (the seed), re-struck every two ticks, pulses
+                // running down it five a second as the server's shocks do, twigs crackling off where it bends.
+                if (owner != null) {
+                    Vec3 hand = hand(c, owner, .70);
+                    if (hand.distanceToSqr(at) > STALE * STALE) break;
+                    at = hand;
+                }
+                if (seed > 0 && c.level != null && c.level.getEntity(seed) instanceof net.minecraft.world.entity.Entity body)
+                    end = body.getPosition(c.partial).add(0, body.getBbHeight() * .55, 0);
+                int channelSeed = (owner == null ? seed : owner.getId() * 197) + (int) (c.tick() / 2);
+                Vec3[] path = channel(at, end, channelSeed, .9F);
+                stroke(c, path, .07F * size, alpha * .9F);
+                if (c.glow()) {
+                    Vec3 front = path[clamp((int) (frac(clock * .83F) * (path.length - 1)), 0, path.length - 1)];
+                    c.glow(front, .3F * size, ION, .55F * alpha);
+                    c.glow(end, .4F * size, BLUE, .4F * alpha);
+                }
+                braid(c, at, end, .19F * size, clock * 2, .6F * alpha, 1.85F);
+                if (!minimal()) branches(c, path, path.length, .05F * size, alpha * .55F, channelSeed, 2);
+            }
             case ELECTRO_ORB -> {
+                // Ball lightning: a knot of channels riding its line, a tail of the channel dying behind it.
                 Vec3 center = at.add(end.subtract(at).scale(Math.min(3.5F, t)));
-                corona(c, center, size, clock, alpha * .80F, 57);
-                if (!minimal()) fork(c, center, center.subtract(end.subtract(at).scale(2.8)),
-                        size * .12F, alpha * .48F, seed, 1);
+                knot(c, center, size, clock, alpha * .85F, seed);
+                if (!minimal()) fork(c, center, center.subtract(end.subtract(at).scale(2.2)), size * .1F, alpha * .4F, seed + (int) t, 0);
             }
             case ELECTRO_PRIME -> {
+                // Primed by a bolt: the knot packs tighter while leaders feel out to where the bigger burst will reach.
                 float pack = smooth(0, ElectroGeometry.ORB_PRIME, t);
-                corona(c, at, size * (1.55F - pack * .42F), -clock * 2, alpha, seed);
-                ring(c, at, UP, size * (2.4F - pack * 1.25F), .15F, clock, TWO_PI - .55F, alpha);
+                knot(c, at, size * (1.4F - pack * .5F), -clock * 2, alpha, seed);
+                int count = minimal() ? 3 : 6;
+                for (int i = 0; i < count; i++) {
+                    int s = seed + i * 29;
+                    leader(c, channel(at, at.add(onBall(Vec3.ZERO, 4.5F, s, 1)), s, 1.2F), pack, .035F, alpha * .7F, s, 1);
+                }
+            }
+            case ELECTRO_RETURN -> {
+                // An orb that found nothing flies home to the hand on an arc, shrinking, and flashes into the palm.
+                float life = fade(t, a.piece().ticks, .8F, 2);
+                Vec3 home = owner != null ? hand(c, owner, .5) : end;
+                float k = smooth(0, ElectroGeometry.ORB_HOME, t), back = Math.max(0, k - .22F);
+                Vec3 center = at.lerp(home, k).add(0, sin(PI * k) * .9, 0);
+                knot(c, center, size * (1 - .5F * k), clock, life, seed);
+                if (!minimal()) fork(c, at.lerp(home, back).add(0, sin(PI * back) * .9, 0), center, size * .1F, life * .5F, seed + (int) (t * 2), 0);
+                if (k > .98F && c.glow()) c.glow(home, .35F, CORE, life);
             }
             case ELECTRO_WARN -> warning(c, at, size, t, seed);
-            case ELECTRO_STRIKE -> {
-                float drop = smooth(0, 2, t);
-                float flash = (1 - smooth(4, 19, t)) * (.52F + .48F * abs(sin(t * 1.78F)));
-                fork(c, end, end.lerp(at, drop), .25F * size, flash, seed, 5);
-                if (drop > .5F) pulse(c, at, 2.8F * size, Math.max(0, t - 1), alpha, seed, false);
-            }
+            case ELECTRO_STRIKE -> strike(c, at, end, t, size, seed);
             case ELECTRO_PULSE -> pulse(c, at, size, t, alpha, seed, false);
             case ELECTRO_BLACKOUT -> pulse(c, at, size, t, alpha, seed, true);
             case ELECTRO_FIELD -> {
+                // Storm Surge's gathering: the ground reaches up to her. Streamers rise from round her feet and climb
+                // toward her hands as the charge builds, and the floor under her scorches.
                 if (owner != null && ClientArmPoseState.get(owner.getId()) != ArmPose.ELECTRO_COIL) return;
                 float build = smooth(0, ElectroGeometry.SURGE_TICKS, t);
-                Vec3 floor = at.add(0, .035, 0);
-                if (owner != null) floor = new Vec3(feet.x, Math.min(feet.y, at.y) + .035, feet.z);
-                for (int i = 0; i < 6; i++)
-                    ring(c, floor, UP, size, .075F, i * TWO_PI / 6 - clock * .32F,
-                            .37F + .40F * build, alpha * (.36F + .38F * build));
+                Vec3 floor = owner != null ? new Vec3(feet.x, Math.min(feet.y, at.y) + .035, feet.z) : at.add(0, .035, 0);
+                Vec3 hands = owner != null ? ElectroGeometry.chest(feet).add(0, .25, 0) : at.add(0, 1.4, 0);
+                int count = minimal() ? 3 : 8;
+                for (int i = 0; i < count; i++) {
+                    int s = seed + i * 23;
+                    float angle = (i + hash(s, 1) * .6F) * TWO_PI / count, r = size * (.25F + .35F * hash(s, 2));
+                    Vec3 root = floor.add(cos(angle) * r, 0, sin(angle) * r);
+                    float grown = clamp(build * 1.25F - .25F * hash(s, 3), 0, 1);
+                    leader(c, channel(root, hands, s + (int) (t / 3), 1.4F), grown, .04F, alpha * (.5F + .5F * build), s, 1);
+                }
+                scorch(c, floor, size * .3F * build, alpha * .5F * build, seed);
             }
             case ELECTRO_RIDE -> {
-                float move = smooth(0, 3.5F, t);
-                Vec3 head = at.lerp(end, move).add(0, .72, 0);
-                Vec3 tail = at.lerp(end, smooth(2, 11, t) * .95F).add(0, .48, 0);
-                fork(c, tail, head, .14F * size, alpha, seed, 4);
-                braid(c, tail, head, .24F, -clock * 2, alpha * .72F, 2.5F);
-                if (c.glow()) c.glow(head, 1.15F * size, ION, alpha * .59F);
+                // She is the bolt: the route lights as one return stroke, re-strikes behind her and glows out.
+                Vec3 tail = at.add(0, .9, 0), head = end.add(0, .9, 0);
+                bolt(c, tail, head, t, .14F * size, fade(t, a.piece().ticks, 0, 5), seed * 7 + 3, 0, 2, 3, false);
+                braid(c, tail, head, .24F, -clock * 2, alpha * .6F * (1 - smooth(4, 10, t)), 2.5F);
+                if (c.glow() && t < 2) c.glow(head, 1.1F * size, ION, alpha * .5F * (1 - t / 2));
             }
             case ELECTRO_SCAR -> {
                 Vec3 ground = at.add(0, .055, 0), finish = end.add(0, .055, 0);
@@ -104,9 +171,10 @@ final class ElectroArt {
                 }
             }
             case ELECTRO_COIL, ELECTRO_AURA -> {
+                // Charge gathering at the chest: a knot there, and arcs orbiting the body.
                 boolean gathering = a.piece() == Piece.ELECTRO_COIL;
                 Vec3 center = ElectroGeometry.chest(feet);
-                if (gathering) corona(c, center.add(0, .02, 0), .24F + size * .22F, clock * 1.6F, alpha, 19);
+                if (gathering) knot(c, center.add(0, .02, 0), .14F + size * .16F, clock * 1.6F, alpha, 19);
                 int count = minimal() ? 1 : gathering ? 3 : 2;
                 for (int i = 0; i < count; i++) {
                     float spin = clock * 1.3F + i * TWO_PI / count;
@@ -117,25 +185,26 @@ final class ElectroArt {
                 }
             }
             case ELECTRO_SIPHON -> {
+                // Blackout's drink: a leader crawls out of a machine to her chest over six ticks and strikes once.
                 if (owner != null) end = ElectroGeometry.chest(feet);
-                Vec3 runner = at.lerp(end, smooth(0, 6, t));
-                fork(c, at, runner, .049F + size * .04F, alpha, seed, 1);
-                if (c.glow()) c.glow(runner, .43F, ION, alpha * .62F);
+                bolt(c, at, end, t, .05F + size * .04F, fade(t, a.piece().ticks, 0, 3), seed, 6, 1, 1, false);
             }
             case ELECTRO_SCREEN -> {
+                // Static Screen: a dome of struts, each a channel from the ground up to the crown, with crackling eaves.
                 Vec3 floor = at.add(0, .045, 0);
                 float open = smooth(0, 8, t);
                 float radius = size * (.35F + .65F * open);
-                ring(c, floor, UP, radius, .081F, 0, TWO_PI, alpha * .8F);
                 int struts = minimal() ? 4 : 8;
+                Vec3 crown = floor.add(0, size * .29 + .55, 0);
                 for (int i = 0; i < struts; i++) {
                     float angle = i * TWO_PI / struts + clock * .24F;
                     Vec3 root = floor.add(cos(angle) * radius, 0, sin(angle) * radius);
                     Vec3 shoulder = floor.lerp(root, .80).add(0, size * .29 + .55, 0);
                     fork(c, root, shoulder, .063F, alpha * (.55F + .25F * sin(clock + i)), seed + i * 37, 1);
+                    if (!minimal() && hash(seed + (int) (c.tick() / 3), i) > .6F) fork(c, shoulder, crown, .03F, alpha * .4F, seed + i * 41 + (int) c.tick(), 0);
                 }
-                ring(c, floor.add(0, size * .29 + .55, 0), UP, radius * .8F, .063F,
-                        clock * .19F, TWO_PI - .68F, alpha * .58F);
+                ring(c, floor, UP, radius, .07F, 0, TWO_PI, alpha * .6F);
+                ring(c, crown, UP, radius * .8F, .063F, clock * .19F, TWO_PI - .68F, alpha * .5F);
             }
             case ELECTRO_LANCE -> lance(c, owner, at, end, t, alpha, size, clock, seed);
             case ELECTRO_THREAD -> thread(c, at, end, t, alpha, seed);
@@ -150,7 +219,7 @@ final class ElectroArt {
                 for (int i = 0; i < forks; i++) {
                     float angle = (i + hash(seed, i)) * TWO_PI / forks;
                     Vec3 out = tip.add(cos(angle) * 2.2 * size, 1.1 + 1.6 * hash(seed, i + 9), sin(angle) * 2.2 * size);
-                    fork(c, tip, tip.lerp(out, smooth(0, 3, t)), .07F, alpha * flash, seed + i * 41, 1);
+                    bolt(c, tip, out, t, .07F, alpha * flash, seed + i * 41, 0, 1, 1, false);
                 }
                 if (c.glow()) c.glow(tip, 1.3F * flash + .2F, CORE, alpha * flash);
                 pulse(c, at, 7 * size, t - 2, alpha, seed, false);
@@ -163,7 +232,7 @@ final class ElectroArt {
                 // Counterweight: the line runs from the reaching hand to the anchor, current flowing out along it.
                 if (owner == null) break;
                 taut(c, hand(c, owner, .74), at, fade(t, a.piece().ticks, 2, 2), clock, seed);
-                corona(c, at, .13F, clock, fade(t, a.piece().ticks, 2, 2), seed);
+                knot(c, at, .11F, clock, fade(t, a.piece().ticks, 2, 2), seed);
             }
             case ELECTRO_REEL -> {
                 // Winchline: from the lattice anchor to the body it caught, the current running back to the anchor.
@@ -177,36 +246,36 @@ final class ElectroArt {
             case ELECTRO_SPARK -> spark(c, owner, at, end, size, t, alpha, clock, seed);
             case ELECTRO_CLAP -> clap(c, owner, at, end, size, t, alpha, clock, seed);
             case ELECTRO_GROUND_ARC -> {
-                // The palm goes into the floor: a bolt down through it, a scorch star, then the ring runs out.
+                // The palm goes into the floor: a bolt down through it, a scorch star, then the crawl runs out.
                 Vec3 forward = flat(end.subtract(at)), palm = at.add(forward.scale(.62)).add(0, .06, 0);
-                float jolt = alpha * (1 - smooth(2, 6, t));
-                fork(c, palm.add(0, 1.05, 0), palm, .085F, jolt, seed, 2);
+                bolt(c, palm.add(0, 1.05, 0), palm, t, .085F, alpha * (1 - smooth(3, 7, t)), seed, 0, 1, 2, false);
                 float flare = .6F * (1 - smooth(0, 6, t)) + .12F;
-                if (c.glow()) c.glow(palm.add(0, flare, 0), flare, CORE, jolt);
+                if (c.glow()) c.glow(palm.add(0, flare, 0), flare, CORE, alpha * (1 - smooth(2, 6, t)));
                 scorch(c, palm, .55F + .35F * smooth(0, 4, t), alpha * .8F, seed);
                 pulse(c, at, size, t - 1, alpha, seed, false);
             }
             case ELECTRO_ARC_STEP -> arcStep(c, owner, at, end, size > 1.5F, t, alpha, clock, seed);
             case ELECTRO_DECOY -> decoy(c, at, end, size, t, alpha, clock, seed);
             case ELECTRO_GROUND_OUT -> {
-                // A blow passes through a flash: the current snaps in round the body and runs up into the rear fist.
+                // A blow passes through a flash: the current snaps in round the body, runs up into the rear fist, and the
+                // floor under her crawls.
                 Vec3 body = owner == null ? at : feet;
                 float snap = 1 - smooth(0, 5, t);
-                corona(c, ElectroGeometry.chest(body), .38F + .75F * snap, -clock * 2.4F, alpha * (.55F + .45F * snap), seed);
+                knot(c, ElectroGeometry.chest(body), .2F + .4F * snap, -clock * 2.4F, alpha * (.55F + .45F * snap), seed);
                 Vec3 fist = owner == null ? body.add(0, 1.375, 0) : fist(c, owner, true, .66);
                 int legs = minimal() ? 2 : 4;
                 for (int i = 0; i < legs; i++) {
                     float angle = i * TWO_PI / legs + hash(seed, i) * .8F;
                     Vec3 root = body.add(cos(angle) * .55, .05, sin(angle) * .55);
-                    fork(c, root, root.lerp(fist, smooth(0, 4, t)), .045F, alpha * .8F, seed + i * 23, 1);
+                    leader(c, channel(root, fist, seed + i * 23, 1.2F), smooth(0, 4, t), .045F, alpha * .85F, seed + i * 23, 1);
                 }
-                ring(c, body.add(0, .05, 0), UP, .4F + 1.7F * smooth(0, 9, t), .07F, 0, TWO_PI, alpha * (1 - smooth(5, 14, t)));
+                pulse(c, body, 2.1F, t, alpha * .7F, seed, false);
             }
             case ELECTRO_LOADED -> {
                 if (owner == null) return;
                 float live = fade(t, a.piece().ticks, 1.5F, 1.5F);
                 Vec3 fist = fist(c, owner, true, .66);
-                corona(c, fist, .15F + .03F * sin(clock * 3), clock * 2.2F, live * .9F, seed);
+                knot(c, fist, .13F + .03F * sin(clock * 3), clock * 2.2F, live * .9F, seed);
                 if (!minimal()) braid(c, fist.add(0, -.25, 0), fist.add(0, .25, 0), .2F, clock * 3, live * .7F, 2.2F);
             }
             default -> { }
@@ -214,95 +283,353 @@ final class ElectroArt {
     }
 
     // ------------------------------------------------------------------
+    // The lightning language
+    // ------------------------------------------------------------------
+
+    /**
+     * The channel between two points. The same seed is the same path, so a leader, its return stroke, its re-strikes and
+     * its afterglow all run the one channel. A damped walk across the line (a real channel wanders and comes back) with
+     * a sharper kink now and then; the ends are exact.
+     */
+    private static Vec3[] channel(Vec3 start, Vec3 end, int seed, float wander) {
+        double distance = start.distanceTo(end);
+        Vec3 axis = end.subtract(start).normalize(), right = side(axis), up = axis.cross(right);
+        int n = clamp(4 + (int) (distance * 1.8), 5, 31);
+        float jitter = (float) Math.min(.9, .06 + distance * .05) * wander;
+        Vec3[] points = new Vec3[n];
+        float dx = 0, dy = 0;
+        for (int i = 0; i < n; i++) {
+            float u = i / (n - 1F), edge = sin(PI * u);
+            dx = dx * .55F + (hash(seed, i * 2) - .5F) * jitter;
+            dy = dy * .55F + (hash(seed, i * 2 + 1) - .5F) * jitter;
+            float kink = hash(seed, 400 + i) > .82F ? 1.8F : 1;
+            points[i] = start.lerp(end, u).add(right.scale(dx * edge * kink)).add(up.scale(dy * edge * kink));
+        }
+        return points;
+    }
+
+    /** The first {@code k} (0 to 1) of a channel, its last point interpolated. */
+    private static Vec3[] partial(Vec3[] path, float k) {
+        int n = path.length;
+        float along = clamp(k, 0, 1) * (n - 1);
+        int whole = Math.min(n - 2, (int) along);
+        Vec3[] out = new Vec3[whole + 2];
+        System.arraycopy(path, 0, out, 0, whole + 1);
+        out[whole + 1] = path[whole].lerp(path[whole + 1], along - whole);
+        return out;
+    }
+
+    /**
+     * A stepped leader feeling its way along a channel: dim and thin, advancing a node at a time (so it visibly steps)
+     * behind a bright tip, with branches splitting off the nodes it has passed. {@code k} is how far it has got, 0 to 1.
+     */
+    private static void leader(Canvas c, Vec3[] path, float k, float width, float alpha, int seed, int branches) {
+        if (alpha < .008F || k <= 0) return;
+        int n = path.length, steps = Math.max(1, Math.min(n - 1, (int) (k * (n - 1) + 1e-4F)));
+        Vec3[] done = java.util.Arrays.copyOf(path, steps + 1);
+        stroke(c, done, width, alpha * .8F);
+        Vec3 tip = done[steps];
+        if (c.glow()) {
+            c.glow(tip, Math.max(.12F, width * 5), ION, alpha * .85F);
+            c.glow(tip, Math.max(.05F, width * 2), CORE, alpha);
+        }
+        branches(c, path, steps, width, alpha * .5F, seed, branches);
+    }
+
+    /**
+     * Branches off a channel's nodes up to {@code reached}: each leaves its node forward and to one side at twenty to
+     * forty degrees, grows over the two steps after the leader passed it, and is thinner and dimmer than the channel.
+     */
+    private static void branches(Canvas c, Vec3[] path, int reached, float width, float alpha, int seed, int count) {
+        if (minimal() || count <= 0 || alpha < .008F) return;
+        int n = path.length;
+        for (int b = 0; b < count; b++) {
+            int node = 1 + (int) (hash(seed, 201 + b) * Math.max(1, n - 3));
+            if (node >= reached) continue;
+            float grown = clamp((reached - node) / 2F, 0, 1);
+            Vec3 joint = path[node];
+            Vec3 axis = path[Math.min(n - 1, node + 1)].subtract(path[Math.max(0, node - 1)]);
+            if (axis.lengthSqr() < 1e-6) continue;
+            axis = axis.normalize();
+            Vec3 right = side(axis), up = axis.cross(right);
+            float angle = TWO_PI * hash(seed, 214 + b), spread = .35F + .4F * hash(seed, 234 + b);
+            double length = .2 + joint.distanceTo(path[n - 1]) * (.16 + .2 * hash(seed, 259 + b));
+            Vec3 dir = axis.scale(cos(spread)).add(right.scale(cos(angle) * sin(spread))).add(up.scale(sin(angle) * sin(spread)));
+            Vec3 tip = joint.add(dir.scale(length * grown));
+            Vec3 mid = joint.lerp(tip, .5).add(right.scale((hash(seed, 280 + b) - .5) * length * .3 * grown));
+            stroke(c, new Vec3[]{joint, mid, tip}, width * .5F, alpha * grown);
+        }
+    }
+
+    /** Three dying twigs where a leader found nothing to strike. */
+    private static void twigs(Canvas c, Vec3 at, Vec3 aim, float width, float alpha, int seed) {
+        if (alpha < .008F) return;
+        Vec3 right = side(aim), up = aim.cross(right);
+        for (int i = 0; i < 3; i++) {
+            float angle = i * TWO_PI / 3 + hash(seed, i + 90);
+            Vec3 out = aim.scale(.45).add(right.scale(cos(angle) * .4)).add(up.scale(sin(angle) * .4));
+            stroke(c, new Vec3[]{at, at.add(out.scale(.5)).add(up.scale(.08)), at.add(out)}, width, alpha * .8F);
+        }
+    }
+
+    /**
+     * One bolt on the language's clock. The stepped leader reaches its mark over {@code leaderTicks} (0: the stroke
+     * flashes at once); the return stroke lights the whole channel then, white at the core, its branches lit with it for
+     * that one flash (a {@code miss} leader dies into twigs instead); {@code restrikes} re-strikes follow
+     * {@code ElectroGeometry.RESTRIKE_GAP} apart, each dimmer, a little off the channel and never branched; and an
+     * indigo afterglow hangs on the path with sparks dying along it.
+     */
+    private static void bolt(Canvas c, Vec3 start, Vec3 end, float t, float width, float alpha, int seed, float leaderTicks,
+                             int restrikes, int branches, boolean miss) {
+        if (start.distanceToSqr(end) < .0006 || alpha < .008F || t < 0) return;
+        Vec3[] path = channel(start, end, seed, 1);
+        int n = path.length;
+        if (t < leaderTicks) {
+            leader(c, path, t / leaderTicks, width * .85F, alpha, seed, branches);
+            return;
+        }
+        float since = t - leaderTicks;
+        if (miss) {
+            float die = 1 - smooth(0, 4, since);
+            if (die < .01F) return;
+            stroke(c, path, width * .5F, alpha * .45F * die);
+            twigs(c, path[n - 1], end.subtract(start).normalize(), width * .4F, alpha * die, seed);
+            return;
+        }
+        float flash = since < 1.3F ? 1 - .35F * since / 1.3F : 0;
+        if (flash > .01F) {
+            stroke(c, path, width * 1.5F, alpha * flash);
+            if (c.glow()) {
+                c.ribbon(path, width * .6F, CORE, alpha * flash, alpha * flash * .7F);
+                c.glow(path[n - 1], width * 5, ION, alpha * flash * .6F);
+            }
+            branches(c, path, n, width, alpha * flash * .8F, seed, branches);
+        }
+        for (int i = 1; i <= restrikes; i++) {
+            float d = abs(since - i * ElectroGeometry.RESTRIKE_GAP);
+            if (d > .9F) continue;
+            float k = (1 - d / .9F) * (float) Math.pow(.78, i);
+            Vec3[] alt = channel(start, end, seed + 7919 * i, .8F);
+            Vec3[] dart = new Vec3[n];
+            for (int j = 0; j < n; j++) dart[j] = path[j].lerp(alt[Math.min(j, alt.length - 1)], .3);
+            stroke(c, dart, width * (1 - .15F * i), alpha * k);
+            if (c.glow()) c.ribbon(dart, width * .4F, CORE, alpha * k, alpha * k * .6F);
+        }
+        float last = restrikes * ElectroGeometry.RESTRIKE_GAP;
+        float glow = alpha * .5F * (1 - smooth(last + 1, last + 8, since));
+        if (glow < .01F) return;
+        if (c.soft()) c.ribbon(path, width * 3, INDIGO, glow, glow * .4F);
+        if (c.glow()) c.ribbon(path, width * .9F, BLUE, glow * .7F, glow * .3F);
+        if (c.glow() && !minimal()) for (int i = 0; i < 2; i++) {
+            int s = seed + i * 7 + (int) (since * 1.5F);
+            if (hash(s, 1) > .6F) continue;
+            c.glow(path[1 + (int) (hash(s, 2) * (n - 2))], Math.max(.06F, width * 2), BLUE, glow * .9F);
+        }
+    }
+
+    /**
+     * Where current met a body or a face: a white flash just off the surface, a jagged star of short rays on its plane
+     * (a crackling ring on that plane behind it), and chips thrown off it that fly out and die. {@code toward} is the
+     * way back to where the current came from; {@code size} the body's width.
+     */
+    private static void contact(Canvas c, Vec3 at, Vec3 toward, float size, float t, float alpha, int seed) {
+        if (alpha < .008F) return;
+        Vec3 n = toward.normalize(), u = side(n), v = n.cross(u);
+        float flash = 1 - smooth(0, 3, t), spread = smooth(0, 1.5F, t), live = 1 - smooth(2, 6, t);
+        if (c.glow() && flash > .01F) {
+            c.glow(at.add(n.scale(.12)), .5F * size * flash + .05F, BLUE, alpha * flash * .5F);
+            c.glow(at.add(n.scale(.15)), .22F * size * flash + .03F, CORE, alpha * flash);
+        }
+        int rays = minimal() ? 3 : 6;
+        for (int i = 0; i < rays; i++) {
+            float angle = (i + hash(seed, i) * .7F) * TWO_PI / rays;
+            Vec3 dir = u.scale(cos(angle)).add(v.scale(sin(angle)));
+            float reach = size * (.3F + .35F * hash(seed, i + 20)) * spread;
+            Vec3 kink = at.add(dir.scale(reach * .5)).add(u.scale((hash(seed, i + 40) - .5) * reach * .35)).add(n.scale(.03));
+            Vec3 tip = at.add(dir.scale(reach)).add(v.scale((hash(seed, i + 60) - .5) * reach * .3)).add(n.scale(.05));
+            stroke(c, new Vec3[]{at.add(n.scale(.02)), kink, tip}, .03F, alpha * live * (.6F + .4F * hash(seed, i + 80)));
+        }
+        ring(c, at.add(n.scale(.04)), n, size * (.2F + .45F * smooth(0, 4, t)), .03F, hash(seed, 7) * TWO_PI, TWO_PI, alpha * live * .7F);
+        if (minimal()) return;
+        int chips = 5;
+        for (int i = 0; i < chips; i++) {
+            float angle = TWO_PI * hash(seed, i + 100), speed = .18F + .2F * hash(seed, i + 120), life = 1 - smooth(1, 7, t);
+            Vec3 dir = u.scale(cos(angle)).add(v.scale(sin(angle))).scale(.85).add(n.scale(.45 + .3 * hash(seed, i + 140))).normalize();
+            Vec3 chip = at.add(dir.scale(.15 + speed * t)).subtract(0, .02 * t * t, 0);
+            if (c.glow()) c.line(chip, chip.add(dir.scale(.11)), .022F, ION, alpha * life, alpha * life * .3F);
+            if (c.soft()) c.line(chip, chip.add(dir.scale(.11)), .04F, SHADOW, alpha * life * .5F, 0);
+        }
+    }
+
+    /**
+     * Ball lightning: not a sphere but a knot of short channels, each from one point on an unseen ball to another and
+     * bowed out to skin it, re-struck every tick, round a white heart. Also the static in a loading palm and a loaded fist.
+     */
+    private static void knot(Canvas c, Vec3 center, float r, float clock, float alpha, int seed) {
+        if (alpha < .008F || r < .02F) return;
+        if (c.glow()) {
+            c.glow(center, r * 1.9F, BLUE, alpha * .45F);
+            c.glow(center, r * .7F, CORE, alpha * .9F);
+        }
+        int tick = (int) c.tick(), count = minimal() ? 2 : 5;
+        for (int i = 0; i < count; i++) {
+            int s = seed * 31 + tick * 7 + i * 13;
+            Vec3 p = onBall(center, r, s, 1), q = onBall(center, r, s, 3);
+            if (p.distanceToSqr(q) < r * r * .4) q = center.subtract(q.subtract(center));
+            Vec3[] path = channel(p, q, s, 1.2F);
+            for (int j = 1; j < path.length - 1; j++) {
+                Vec3 out = path[j].subtract(center);
+                double l = out.length();
+                if (l > 1e-4) path[j] = center.add(out.scale(r / l * (.85 + .3 * hash(s, 90 + j))));
+            }
+            stroke(c, path, Math.max(.012F, r * .09F), alpha * (.6F + .4F * hash(s, 50)));
+        }
+    }
+
+    private static Vec3 onBall(Vec3 center, float r, int s, int k) {
+        float yaw = TWO_PI * hash(s, k), pitch = (hash(s, k + 1) - .5F) * PI;
+        return center.add(cos(yaw) * cos(pitch) * r, sin(pitch) * r, sin(yaw) * cos(pitch) * r);
+    }
+
+    /**
+     * Upward streamers: the ground answering a charge overhead, as it does before a strike. {@code count} thin channels
+     * rise from points within {@code radius} of {@code floor} to {@code height} times {@code build}, each with a bright
+     * tip, re-struck every two ticks.
+     */
+    private static void streamers(Canvas c, Vec3 floor, float radius, int count, float height, float build, float alpha, int seed, float t) {
+        if (alpha < .008F || build <= 0) return;
+        for (int i = 0; i < count; i++) {
+            int s = seed + i * 19;
+            float angle = (i + hash(s, 1) * .7F) * TWO_PI / count, r = radius * (.35F + .65F * hash(s, 2));
+            Vec3 root = floor.add(cos(angle) * r, 0, sin(angle) * r);
+            float rise = height * (.55F + .45F * hash(s, 3)) * clamp(build * 1.3F - .3F * hash(s, 4), 0, 1);
+            if (rise < .05F) continue;
+            Vec3 tip = root.add((hash(s, 5) - .5) * .4 * rise, rise, (hash(s, 6) - .5) * .4 * rise);
+            leader(c, channel(root, tip, s + (int) (t / 2), 1.6F), 1, .04F, alpha * (.7F + .3F * hash(s, 7)), s, 0);
+        }
+    }
+
+    /**
+     * Thunderstrike's warning: not a ring (Trello #218) but lightning doing what it does before it lands. A stepped
+     * leader feels its way down out of the sky over the strike's delay, branching as it comes; streamers reach up from
+     * the ground to meet it; the floor it will hit scorches darker as they near each other.
+     */
+    private static void warning(Canvas c, Vec3 at, float radius, float t, int seed) {
+        float build = smooth(0, ElectroGeometry.STRIKE_DELAY - 1, t);
+        float alpha = smooth(0, 1.5F, t) * (.75F + .25F * build);
+        Vec3 floor = at.add(0, .045, 0);
+        Vec3[] path = channel(at.add(0, 16, 0), at.add(0, .35, 0), seed, 1.3F);
+        leader(c, path, build * .97F, .13F, alpha, seed, minimal() ? 2 : 5);
+        streamers(c, floor, radius * .6F, minimal() ? 3 : 7, 2.3F, build, alpha, seed, t);
+        scorch(c, floor, radius * (.3F + .7F * build), alpha * .85F * build, seed);
+    }
+
+    /**
+     * Thunderstrike's bolt: the return stroke races up out of the ground into the sky (that is the bright part of real
+     * lightning, and it goes upward), the whole channel lit in under a tick with its branches; three re-strikes run it
+     * again, each dimmer; the ground answers with a crawl and the air with a column of light.
+     */
+    private static void strike(Canvas c, Vec3 floor, Vec3 sky, float t, float size, int seed) {
+        Vec3[] path = channel(floor, sky, seed, 1.1F);
+        int n = path.length;
+        float width = .25F * size;
+        if (t < .9F) {
+            Vec3[] up = partial(path, smooth(0, .9F, t));
+            stroke(c, up, width * 1.6F, 1);
+            if (c.glow()) {
+                c.ribbon(up, width * .7F, CORE, 1, .8F);
+                c.glow(up[up.length - 1], width * 6, CORE, .9F);
+            }
+        } else {
+            float flash = 1 - smooth(.9F, 3, t);
+            if (flash > .01F) {
+                stroke(c, path, width * 1.5F, flash);
+                if (c.glow()) c.ribbon(path, width * .6F, CORE, flash, flash * .7F);
+                branches(c, path, n, width, flash * .85F, seed, minimal() ? 2 : 5);
+            }
+            for (int i = 1; i <= 3; i++) {
+                float at = .9F + i * ElectroGeometry.RESTRIKE_GAP * 1.5F, d = abs(t - at);
+                if (d > 1) continue;
+                float k = (1 - d) * (float) Math.pow(.75, i);
+                Vec3[] alt = channel(floor, sky, seed + 7919 * i, .8F), dart = new Vec3[n];
+                for (int j = 0; j < n; j++) dart[j] = path[j].lerp(alt[Math.min(j, alt.length - 1)], .3);
+                stroke(c, dart, width * (1 - .12F * i), k);
+                if (c.glow()) c.ribbon(dart, width * .4F, CORE, k, k * .6F);
+            }
+            float glow = .35F * (1 - smooth(11, 20, t));
+            if (glow > .01F && c.soft()) c.ribbon(path, width * 2, INDIGO, glow, glow * .4F);
+        }
+        if (c.glow() && t < 6) c.glow(floor.add(0, 3.5, 0), 3.5F * (1 - smooth(0, 6, t)) + .3F, BLUE, .35F * (1 - smooth(0, 6, t)));
+        pulse(c, floor, 2.8F * size, Math.max(0, t - .5F), 1, seed, false);
+    }
+
+    // ------------------------------------------------------------------
     // The lightning style
     // ------------------------------------------------------------------
 
     /**
-     * A spark from the fist: a flash at the knuckles, a leader that races to its end in SPARK_FLIGHT ticks and keeps
-     * flickering with return strokes, a burst of side-forks where it lands, or a fizzle into three dying branches when
-     * it found nothing. A chained spark (Ground Out) is thicker and has a braid of ions wound round it.
+     * A spark from the fist: a knot of static on the knuckles the moment it leaves, then the bolt: a two-tick leader
+     * ({@code ElectroGeometry.SPARK_FLIGHT}), the stroke, one re-strike, and twigs dying in the air when it found nothing
+     * (the body it hits answers through {@code ELECTRO_CONTACT}). A chained spark (Ground Out) is thicker, branches more
+     * and has a braid of ions wound round it.
      */
     private static void spark(Canvas c, Player owner, Vec3 at, Vec3 end, float size, float t, float alpha, float clock, int seed) {
         boolean chained = size >= ElectroGeometry.CHAINED;
         if (chained) size -= ElectroGeometry.CHAINED;
         boolean hit = size > .85F;
         if (owner != null && t < 4) at = fist(c, owner, ClientArmPoseState.get(owner.getId()) != ArmPose.ELECTRO_JAB, .66);
-        Vec3 path = end.subtract(at);
-        if (path.lengthSqr() < .01) return;
+        if (end.subtract(at).lengthSqr() < .01) return;
         float k = chained ? 1.6F : 1;
-        float travel = smooth(0, ElectroGeometry.SPARK_FLIGHT, t);
-        Vec3 front = at.lerp(end, travel);
-        float returnStroke = t < ElectroGeometry.SPARK_FLIGHT ? 1 : .5F + .5F * abs(sin(t * 2.6F));
-        float body = alpha * returnStroke * (1 - smooth(3, 8.5F, t));
-        corona(c, at, (.13F + .1F * (1 - smooth(0, 3, t))) * k, clock * 2, alpha * (1 - smooth(1, 4, t)), seed);
-        fork(c, at, front, .062F * k, body, seed + (int) (t / 2), chained ? 4 : 2);
-        if (chained) braid(c, at, front, .17F, clock * 2.5F, body * .8F, 2.4F);
-        if (t < ElectroGeometry.SPARK_FLIGHT) return;
-        float land = alpha * (1 - smooth(ElectroGeometry.SPARK_FLIGHT + .5F, 8, t));
-        Vec3 aim = path.normalize(), right = side(aim), up = aim.cross(right);
-        if (hit) {
-            // The bolt hits a body: a ring flung back toward the fist, short forks crawling over the target.
-            float open = smooth(ElectroGeometry.SPARK_FLIGHT, ElectroGeometry.SPARK_FLIGHT + 4, t);
-            ring(c, end.subtract(aim.scale(.25)), aim, (.2F + .6F * open) * k, .05F, clock, TWO_PI, land * (1 - open * .6F));
-            int legs = minimal() ? 2 : 4;
-            for (int i = 0; i < legs; i++) {
-                float angle = i * TWO_PI / legs + hash(seed, i + 70) * 1.3F;
-                Vec3 out = right.scale(cos(angle)).add(up.scale(sin(angle))).scale(.55 + .3 * hash(seed, i + 80));
-                fork(c, end, end.add(out).add(aim.scale(-.15)), .035F * k, land, seed + i * 13 + (int) t, 1);
-            }
-            if (c.glow()) c.glow(end, .5F * k, ION, land * .7F);
-        } else {
-            // Nothing to ground it: the leader splits and dies in the air.
-            for (int i = 0; i < 3; i++) {
-                float angle = i * TWO_PI / 3 + hash(seed, i + 90);
-                Vec3 out = aim.scale(.45).add(right.scale(cos(angle) * .4)).add(up.scale(sin(angle) * .4));
-                fork(c, end, end.add(out.scale(smooth(ElectroGeometry.SPARK_FLIGHT, 5, t))), .03F, land * .8F, seed + i * 17, 0);
-            }
-        }
+        knot(c, at, (.08F + .08F * (1 - smooth(0, 3, t))) * k, clock * 2, alpha * (1 - smooth(1, 4, t)), seed);
+        bolt(c, at, end, t, .075F * k, alpha * (1 - smooth(5, 8.5F, t)), seed, ElectroGeometry.SPARK_FLIGHT, chained ? 2 : 1, chained ? 3 : 1, !hit);
+        if (chained) braid(c, at, end, .17F, clock * 2.5F, alpha * .8F * (1 - smooth(4, 8, t)), 2.4F);
     }
 
     /**
-     * Thunderclap: the palms swing in and meet, a white flash and a ring blown off the hands, then a fan of forks opens
-     * across the cone and a jagged leading edge races out to its reach. Static crawls along two of the fan's lines as
-     * it fades.
+     * Thunderclap: the palms swing in and meet (a knot of static on each), a white flash and a crackling ring blown off
+     * the hands on the meet, then a fan of leaders steps out across the cone over {@code CLAP_OPEN} ticks and strikes as
+     * one, a jagged leading edge at its reach. Static crawls along two of the fan's lines as it fades.
      */
     private static void clap(Canvas c, Player owner, Vec3 at, Vec3 end, float reach, float t, float alpha, float clock, int seed) {
         Vec3 forward = flat(end.subtract(at)), right = new Vec3(-forward.z, 0, forward.x);
         if (owner != null && t < 3) at = ElectroGeometry.clap(owner, c.partial, forward);
         float meet = smooth(0, 2, t);
         if (t < 2.5F) for (int s : new int[]{-1, 1})
-            corona(c, at.add(right.scale(s * .38 * (1 - meet))), .12F + .06F * meet, clock * 2 * s, alpha, seed + s);
+            knot(c, at.add(right.scale(s * .38 * (1 - meet))), .09F + .05F * meet, clock * 2 * s, alpha, seed + s);
         float flash = 1 - smooth(2, 7, t);
         if (c.glow() && t >= 1.6F) {
-            c.glow(at, 1.25F * flash + .15F, CORE, alpha * flash);
-            c.glow(at, 2.4F * flash, BLUE, alpha * flash * .45F);
+            Minecraft mc = Minecraft.getInstance();
+            float near = owner == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON ? .3F : 1;
+            c.glow(at, (.9F * flash + .12F) * near, CORE, alpha * flash * (near < 1 ? .55F : .9F));
+            c.glow(at, 1.8F * flash * near, BLUE, alpha * flash * .4F);
         }
         if (t >= 2) {
             float blow = smooth(2, 6, t);
             ring(c, at.add(forward.scale(.2 * blow)), forward, .25F + 1.1F * blow, .06F, clock, TWO_PI, alpha * (1 - blow * .7F));
         }
-        float open = smooth(2, 2 + ElectroGeometry.CLAP_OPEN, t);
-        if (open <= 0) return;
+        if (t < 2) return;
         float half = (float) Math.toRadians(ElectroGeometry.CLAP_HALF_ANGLE), fanAlpha = alpha * (1 - smooth(8, 14, t));
         int forks = minimal() ? 3 : 7;
         for (int i = 0; i < forks; i++) {
             float u = i / (forks - 1F), angle = -half + 2 * half * u + (hash(seed, i) - .5F) * .14F;
             Vec3 dir = forward.scale(cos(angle)).add(right.scale(sin(angle)));
-            float length = reach * (.78F + .22F * hash(seed, i + 30)) * (1 - (1 - open) * (1 - open));
+            float length = reach * (.78F + .22F * hash(seed, i + 30));
             Vec3 tip = at.add(dir.scale(length)).add(0, (hash(seed, i + 50) - .55F) * .7F, 0);
-            fork(c, at, tip, .058F, fanAlpha * (.65F + .35F * sin(PI * u)), seed + i * 29 + (int) (t / 2), 1);
+            bolt(c, at, tip, t - 2, .055F, fanAlpha * (.65F + .35F * sin(PI * u)), seed + i * 29, ElectroGeometry.CLAP_OPEN, 1, 1, false);
         }
-        // The fan's leading edge: one jagged arc at its reach.
-        int n = minimal() ? 7 : 13;
-        Vec3[] edge = new Vec3[n];
-        float r = reach * (1 - (1 - open) * (1 - open));
-        for (int i = 0; i < n; i++) {
-            float angle = -half + 2 * half * i / (n - 1F);
-            float jag = (hash(seed + (int) (t / 2), i + 110) - .5F) * .35F;
-            edge[i] = at.add(forward.scale(cos(angle) * (r + jag))).add(right.scale(sin(angle) * (r + jag)))
-                    .add(0, (hash(seed, i + 130) - .5F) * .25F, 0);
+        float open = smooth(2, 2 + ElectroGeometry.CLAP_OPEN, t);
+        if (open > .05F) {
+            int n = minimal() ? 7 : 13;
+            Vec3[] edge = new Vec3[n];
+            float r = reach * (1 - (1 - open) * (1 - open));
+            for (int i = 0; i < n; i++) {
+                float angle = -half + 2 * half * i / (n - 1F);
+                float jag = (hash(seed + (int) (t / 2), i + 110) - .5F) * .35F;
+                edge[i] = at.add(forward.scale(cos(angle) * (r + jag))).add(right.scale(sin(angle) * (r + jag)))
+                        .add(0, (hash(seed, i + 130) - .5F) * .25F, 0);
+            }
+            stroke(c, edge, .05F, fanAlpha * .85F * open);
         }
-        stroke(c, edge, .05F, fanAlpha * .85F);
         if (t > 6 && !minimal()) for (int i = 0; i < 2; i++) {
             float angle = (hash(seed, i + 150) * 2 - 1) * half;
             Vec3 dir = forward.scale(cos(angle)).add(right.scale(sin(angle)));
@@ -311,41 +638,40 @@ final class ElectroArt {
     }
 
     /**
-     * Arc Step: where the fighter stood, a full-sized charged electrical facade hangs for a moment; a bolt joins it to
-     * the body as it flashes away, flickering, and a ground ring pops at each end. A Flashback leaves its facade to
-     * {@link #decoy} instead.
+     * Arc Step: where the fighter stood, a full-sized charged electrical facade hangs for a moment
+     * ({@code ElectricalAfterimages}); a bolt joins it to the body as it flashes away, re-striking, and the floor at
+     * each end crawls. A Flashback leaves its facade to {@link #decoy} instead.
      */
     private static void arcStep(Canvas c, Player owner, Vec3 at, Vec3 end, boolean flashback, float t, float alpha,
                                 float clock, int seed) {
         Vec3 path = end.subtract(at);
         if (path.lengthSqr() < .01) return;
         Vec3 body = owner != null ? owner.getPosition(c.partial) : at.lerp(end, smooth(0, 3, t));
-        // ElectricalAfterimages draws the frozen, charged body at the departure point.
-        float bolt = alpha * (t < 3 ? 1 : (.45F + .55F * abs(sin(t * 2.3F))) * (1 - smooth(4, 11, t)));
         Vec3 tail = at.add(0, .9, 0), head = (t < 4 ? body : end).add(0, .9, 0);
-        fork(c, tail, head, .075F, bolt, seed + (int) (t / 2), 3);
-        braid(c, tail, head, .22F, -clock * 2, bolt * .55F, 2);
-        if (t < 4 && owner != null) corona(c, ElectroGeometry.chest(body), .32F, clock * 2.5F, alpha * (1 - smooth(2, 4, t)), seed);
+        bolt(c, tail, head, t, .075F, alpha * (1 - smooth(6, 11, t)), seed, 0, 2, 3, false);
+        braid(c, tail, head, .22F, -clock * 2, alpha * .5F * (1 - smooth(3, 8, t)), 2);
+        if (t < 4 && owner != null) knot(c, ElectroGeometry.chest(body), .22F, clock * 2.5F, alpha * (1 - smooth(2, 4, t)), seed);
         pulse(c, at, 1.2F, t, alpha * .8F, seed, false);
         pulse(c, end, 1F, t - 3, alpha * .65F, seed + 5, false);
     }
 
     /**
-     * A Flashback's static: the electrical facade stays where the fighter stood and crackles harder as its fuse burns, a
-     * ring on the ground closes toward it like a strike's warning, and at the end it bursts in a pulse and a bolt.
+     * A Flashback's static: the electrical facade stays where the fighter stood and crackles harder as its fuse burns,
+     * streamers rise from the floor round it like the ground before a strike, the floor scorches, and at the end it
+     * bursts: a bolt up out of it and a crawl across the ground.
      */
     private static void decoy(Canvas c, Vec3 at, Vec3 end, float radius, float t, float alpha, float clock, int seed) {
         float fuse = ElectroGeometry.FLASHBACK_FUSE, build = smooth(0, fuse, t);
+        Vec3 floor = at.add(0, .05, 0);
         if (t < fuse) {
             float crackle = alpha * (.55F + .45F * build) * (.7F + .3F * abs(sin(t * 3.1F)));
-            corona(c, ElectroGeometry.chest(at), .5F - .3F * build, -clock * (1.5F + 2 * build), crackle * .8F, seed);
-            Vec3 floor = at.add(0, .05, 0);
-            ring(c, floor, UP, radius, .06F, 0, TWO_PI, alpha * (.4F + .5F * build));
-            ring(c, floor, UP, radius * (1 - .85F * build), .1F, -t * .2F, TWO_PI - .6F, alpha * .7F);
+            knot(c, ElectroGeometry.chest(at), .3F - .14F * build, -clock * (1.5F + 2 * build), crackle * .8F, seed);
+            streamers(c, floor, radius * .8F, minimal() ? 2 : 5, 1.4F, build, alpha, seed, t);
+            scorch(c, floor, radius * .6F * build, alpha * .5F * build, seed);
             return;
         }
         float after = t - fuse;
-        fork(c, at.add(0, .1, 0), at.add(0, 2.6 * smooth(0, 1.5F, after), 0), .1F, alpha * (1 - smooth(2, 8, after)), seed, 3);
+        bolt(c, at.add(0, .1, 0), at.add(0, 2.6, 0), after, .1F, alpha * (1 - smooth(2, 8, after)), seed, 0, 2, 3, false);
         float burst = 1.1F * (1 - smooth(0, 6, after));
         if (c.glow()) c.glow(at.add(0, Math.max(.9F, burst), 0), burst, CORE, alpha);
         pulse(c, at, radius, after, alpha, seed, false);
@@ -378,6 +704,27 @@ final class ElectroArt {
     private static Vec3 flat(Vec3 v) {
         Vec3 level = new Vec3(v.x, 0, v.z);
         return level.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : level.normalize();
+    }
+
+    /**
+     * Where the slinging hand is through Ball Lightning's sidearm throw: cocked low behind the hip until
+     * {@code ElectroMotion.COCKED}, swept out round the side and through along the aim by {@code ElectroMotion.SLUNG}
+     * (the arms in {@code PowerArmPoses} and {@code FirstPersonArmGeometry} make the same sweep).
+     */
+    private static Vec3 slingHand(Canvas c, Player owner, float t) {
+        float k = clamp((t - ElectroMotion.COCKED) / (ElectroMotion.SLUNG - ElectroMotion.COCKED), 0, 1);
+        k *= k;
+        float arc = sin(PI * k);
+        Minecraft mc = Minecraft.getInstance();
+        Vec3 look = owner.getViewVector(c.partial);
+        Vec3 right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
+        Vec3 out = owner.getMainArm() == HumanoidArm.RIGHT ? right : right.scale(-1);
+        if (owner == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON) {
+            Vec3 cameraUp = right.cross(look).normalize();
+            return c.camera().add(look.scale(.3 + .35 * k)).add(out.scale(.62 - .32 * k + .1 * arc)).subtract(cameraUp.scale(.62 - .2 * k));
+        }
+        Vec3 shoulder = BodyAnchors.mainShoulder(owner, c.partial, true);
+        return shoulder.add(flat(look).scale(-.25 + .85 * k)).add(out.scale(.1 + .3 * arc)).add(0, -.45 + .35 * k, 0);
     }
 
     /**
@@ -639,21 +986,6 @@ final class ElectroArt {
         }
     }
 
-    private static void warning(Canvas c, Vec3 at, float radius, float t, int seed) {
-        float build = smooth(0, ElectroGeometry.STRIKE_DELAY - 1, t);
-        float alpha = smooth(0, 2, t) * (.55F + .40F * build);
-        Vec3 floor = at.add(0, .045, 0);
-        ring(c, floor, UP, radius, .085F, 0, TWO_PI, alpha);
-        ring(c, floor, UP, radius * (1 - .80F * build), .14F, -t * .19F, TWO_PI - .7F, alpha * .72F);
-        int leaders = minimal() ? 3 : 7;
-        for (int i = 0; i < leaders; i++) {
-            float angle = i * TWO_PI / leaders + t * .026F;
-            Vec3 root = floor.add(cos(angle) * radius * .79, 0, sin(angle) * radius * .79);
-            Vec3 tip = root.lerp(floor, .30 + build * .47).add(0, .18 + 2.05 * build, 0);
-            fork(c, root, tip, .042F + .025F * build, alpha * (.35F + .5F * build), seed + i * 17, 1);
-        }
-    }
-
     /**
      * Where current meets the ground. Never a ring (a clean glowing circle on the floor read as a cheap decal, Trello
      * #218): branching crawlers race out over the floor to the wave's front like a Lichtenberg figure, flickering as
@@ -738,6 +1070,7 @@ final class ElectroArt {
         if (light > .008F) stroke(c, points, width, light);
     }
 
+    /** The older crackling body of light (the Ultimates' and combos' art): the kit itself draws {@link #knot}. */
     private static void corona(Canvas c, Vec3 center, float r, float phase, float alpha, int seed) {
         // A faint body inside the arcs, not a bubble round them: a large lit shell read as a flat disc (Trello #218).
         if (c.soft()) c.shell(center, r * .5F, r * .5F, r * .5F, PI, INDIGO, alpha * .28F, .3F,
@@ -837,6 +1170,19 @@ final class ElectroArt {
     }
 
     private static Vec3 side(Vec3 axis) { return (abs((float) axis.y) > .93F ? new Vec3(1, 0, 0) : UP).cross(axis).normalize(); }
+
+    /**
+     * How far the viewer's hand may be from where a piece began before the piece is stale: a stroke bound to the hand
+     * keeps starting from the hand as the body sways, but after an Arc Step or a teleport the hand is somewhere else,
+     * and a Live Current left behind once drew a 170-block line from the new hand back to its old end.
+     */
+    private static final double STALE = 2.5;
+
+    /** The viewer's hand, unless it is now far from where the piece began: then the piece stays where it was fired from. */
+    private static Vec3 nearHand(Canvas c, Player owner, double reach, Vec3 from) {
+        Vec3 hand = hand(c, owner, reach);
+        return hand.distanceToSqr(from) > STALE * STALE ? from : hand;
+    }
 
     private static Vec3 hand(Canvas c, Player owner, double reach) {
         Minecraft mc = Minecraft.getInstance();

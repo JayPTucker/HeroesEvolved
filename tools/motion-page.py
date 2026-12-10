@@ -7,6 +7,7 @@ SPEC.json (paths are labels under build/motion-preview/screenshots, as tools/mot
 
     {
       "title": "Sonic Motion Strips",
+      "search": "two to four plain sentences on what the page shows (optional: the page's claude:search tag)",
       "lede": "All 18 of Emma's gestures ... (one paragraph: how this power moves now)",
       "before": "sonic-before", "after": "sonic-after",      (each also has LABEL-first for first person)
       "moves": [["sonic_cry", "Canary Cry", "G, tapped. What the move looks like now."], ...],
@@ -126,7 +127,10 @@ show(saved === "after" || saved === "before" ? saved : "both");
 </script>
 """
     os.makedirs(out, exist_ok=True)
-    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(head.replace("{{TITLE}}", escape(spec["title"])) + body)
+    search = spec.get("search", spec["title"] + ": a power's gestures from the Heroes Evolved Minecraft mod as motion strips, "
+                      "old above new, standing and first person. Scroll the moves and compare the old and new body motion.")
+    open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(
+        head.replace("{{TITLE}}", escape(spec["title"])).replace("{{SEARCH}}", escape(search)) + body)
     json.dump(files, open(os.path.join(out, "files.json"), "w", encoding="utf-8"))
     # What to pass as the artifact's `files`, absolute paths and all: publish it as it is.
     publish = [{"as": "index.html", "path": os.path.abspath(os.path.join(out, "index.html"))}]

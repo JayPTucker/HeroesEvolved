@@ -142,8 +142,12 @@ public final class ElectroPreview {
             case 226 -> onServer(mc, p -> { PlayerEnergyService.restore(p, 999); ElectroService.press(p, 5); });
             case 229 -> pending = "electro-1-chain-draw.png";
             case 230 -> onServer(mc, ElectroService::release);
+            // The stepped leader is half way to its mark; the return stroke lands on ElectroGeometry.LEADER_TICKS.
+            case 231 -> pending = "electro-1-chain-leader.png";
             case 234 -> pending = "electro-1-chain-a.png";
             case 236 -> pending = "electro-1-chain-b.png";
+            // The second hop has landed: two bodies struck, the first hop re-striking.
+            case 238 -> pending = "electro-1-chain-c.png";
             // Live Current, held.
             case 250 -> {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -156,14 +160,18 @@ public final class ElectroPreview {
                 ElectroService.release(p);
                 System.out.println("ELECTRO_CLIENT_CURRENT PASS");
             });
-            // Ball Lightning in flight.
+            // Ball Lightning in flight, from the side: it flies along the look, and a camera behind the player sees only
+            // the back of their head with the orb hidden behind it.
             case 290 -> {
                 mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                camera(new Vec3(481.5, -57.3, 4.8), new Vec3(471.5, -59.0, 4.2));
                 onServer(mc, p -> {
                     place(p, 470, 0, 0, 4);
                     if (!ElectroService.ballLightning(p, 5)) throw new AssertionError("Ball Lightning did not cast");
                 });
             }
+            // The knot rides the sidearm sling; the orb leaves the hand on ElectroGeometry.SLING.
+            case 293 -> pending = "electro-3-ball-sling.png";
             case 294 -> onServer(mc, p -> place(p, 473, 0, 27, 3));
             case 296 -> pending = "electro-3-ball-a.png";
             case 302 -> pending = "electro-3-ball-b.png";
@@ -171,10 +179,15 @@ public final class ElectroPreview {
             case 305 -> onServer(mc, p -> place(p, 474, 0, 28, 5));
             case 307 -> pending = "electro-3-ball-prime.png";
             case 313 -> pending = "electro-3-ball-burst.png";
-            case 315 -> onServer(mc, p -> {
-                if (ElectroService.hasOrb(p)) throw new AssertionError("Chain Lightning must burst the orb it hits");
-                System.out.println("ELECTRO_CLIENT_RELAY PASS");
-            });
+            // The burst is due on 311 (the leader's two ticks, then ORB_PRIME); the check leaves the server eight ticks
+            // of slack, because an integrated server running a few ticks behind the client once tripped it at 315.
+            case 319 -> {
+                camera(null, null);
+                onServer(mc, p -> {
+                    if (ElectroService.hasOrb(p)) throw new AssertionError("Chain Lightning must burst the orb it hits");
+                    System.out.println("ELECTRO_CLIENT_RELAY PASS");
+                });
+            }
             // Thunderstrike: the warning, then the strike.
             case 320 -> onServer(mc, p -> {
                 p.serverLevel().setDayTime(12520);

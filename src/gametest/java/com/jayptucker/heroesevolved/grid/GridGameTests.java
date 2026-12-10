@@ -137,13 +137,17 @@ public final class GridGameTests {
         p.setYRot((float) Math.toDegrees(Math.atan2(-direction.x, direction.z)));
         p.setXRot((float) -Math.toDegrees(Math.atan2(direction.y, Math.sqrt(direction.x * direction.x + direction.z * direction.z))));
         ElectroService.chainLightning(p, 3);
-        int bolt = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.gridLightningCharge.get();
-        h.assertTrue(storage.getEnergyStored() == bolt, "A bolt pushes one bolt's worth into the machine: " + storage.getEnergyStored());
-        // Inside a pulse the field eats the current instead.
-        GridDisruption.emp(p, h.getLevel(), cell.getBlockPos(), 4, 20);
-        h.assertTrue(GridDisruption.charge(p, h.getLevel(), cell.getBlockPos(), 1_000) == 0, "A machine inside a pulse takes no charge");
-        ElectroService.forget(p);
-        h.succeed();
+        // The bolt's leader reaches the machine on LEADER_TICKS; the charge goes in then, with the drawn stroke.
+        h.runAfterDelay(com.jayptucker.heroesevolved.electro.ElectroGeometry.LEADER_TICKS + 1, () -> {
+            try {
+                int bolt = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.gridLightningCharge.get();
+                h.assertTrue(storage.getEnergyStored() == bolt, "A bolt pushes one bolt's worth into the machine: " + storage.getEnergyStored());
+                // Inside a pulse the field eats the current instead.
+                GridDisruption.emp(p, h.getLevel(), cell.getBlockPos(), 4, 20);
+                h.assertTrue(GridDisruption.charge(p, h.getLevel(), cell.getBlockPos(), 1_000) == 0, "A machine inside a pulse takes no charge");
+                h.succeed();
+            } finally { ElectroService.forget(p); }
+        });
     }
 
     @GameTest(template = "rewind_empty", batch = "grid.storm_surge")

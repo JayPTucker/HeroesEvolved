@@ -71,9 +71,9 @@ current is the look; a weakness to water is the drawback. Numbers are configurab
 
 | Key | Level | Action | Behavior | Overcharged | Base stamina / cooldown |
 | --- | --- | --- | --- | --- | --- |
-| G | 1 | Chain Lightning | **Tap** to fork a bolt through foes or prime your own Ball Lightning. **Hold** to use Live Current for up to 4 seconds at 15 stamina per second, locking the target in place. | Two extra leaps and 40% more damage on a tap. Live Current deals 25% more damage. | 18 / 1.25 s |
-| H | 2 | Ball Lightning | Send an orb that curves toward exposed foes, lashes them in flight and bursts on contact. **Shift + H** bursts it early. Hit it with Chain Lightning to stop it in place and trigger a wider burst after a brief warning. | Lashes two foes and deals a larger burst. | 25 / 3 s |
-| Z | 3 | Thunderstrike | Mark an impact with a warning ring and rising streamers for 0.8 seconds. Creepers charge and pigs transform on exposed impacts. Striking water sends the current through all of it (see "Current runs through water too"). | Three separately marked strikes. | 45 / 10 s |
+| G | 1 | Chain Lightning | **Tap** to throw a bolt. Its leader feels its way to the first foe in a tenth of a second and the return stroke lands with the hit; dart leaders then dance on from body to body, one hop every tenth of a second. Tapped at your own Ball Lightning it primes it. **Hold** for Live Current, a tether that bends after the body it holds (it lets go only when you look well off it) for up to 4 seconds at 15 stamina per second, locking the target in place. | Two extra leaps and 40% more damage on a tap. Live Current deals 25% more damage. | 18 / 1.25 s |
+| H | 2 | Ball Lightning | Sling an orb sidearm (it leaves your hand as the arm comes through, three tenths of a second after the press) that curves toward exposed foes, lashes them in flight and bursts on contact. **Shift + H** bursts it early. Hit it with Chain Lightning to stop it in place and trigger a wider burst after a brief warning. An orb that lashed nobody flies back into your hand and gives 10 Charge back. | Lashes two foes and deals a larger burst. | 25 / 3 s |
+| Z | 3 | Thunderstrike | Mark an impact for 0.8 seconds: a leader steps down out of the sky toward the spot while streamers reach up from the ground to meet it and the floor scorches darker, and the bolt lands when they meet (no ring). Creepers charge and pigs transform on exposed impacts. Striking water sends the current through all of it (see "Current runs through water too"). | Three separately marked strikes. | 45 / 10 s |
 | X | 4 | Ride the Lightning | Run as a bolt along the ground in the direction you face: up short ledges, down slopes and drops of up to four and a half blocks, stopping at the edge of a deeper one. Ridden mid-jump, it starts from the ground under you. Shocks foes close to the route. The ground you crossed stays live for 3 seconds. | 60% farther. | 30 / 5 s |
 | V | 5 | Storm Surge | Lift off and gather charge for 1.5 seconds inside a marked perimeter, then release through exposed foes within 10 blocks or 16 in a thunderstorm. Spending 10 Charge adds 1 damage. **Shift + V** cancels the wind-up. | Spends all Charge on release. | 110 / 120 s |
 
@@ -114,15 +114,19 @@ item fights the ordinary way.
 
 ### How it looks
 
-Every move is built from the kit's own lightning (indigo halo, blue channel, white core). There are no clean circles
-anywhere in the kit: wherever current spreads in a ring (a blast front, a warning's edge, the orbits round a corona) it
-is broken into a few crackling arcs that wander off the circle and strike again every tenth of a second, and wherever it
-hits the ground it crawls out across the floor in branching channels and leaves them burnt dark behind it.
+Every move is drawn as lightning behaves (December 2026). A bolt is one sequence: a **stepped leader**, dim and
+branching, feels its way from your hand to its mark a step at a time; the **return stroke** lights the whole channel at
+once, white at the core; two or three **re-strikes** run the same channel, each dimmer and never branched; then an
+indigo afterglow hangs on the path with the last sparks. A chain's hops are dart leaders that dance on to the next body.
+Ball lightning is a knot of short channels, never a sphere. The hit always lands with the return stroke, so what you see
+land is what hurts. There are no clean circles anywhere in the kit: wherever current meets the ground it crawls out in
+branching channels and leaves them burnt dark behind it, and a warning is the leader coming down, not a ring.
 
-- **Sparks** flash a corona at the knuckles, race out in two ticks and keep flickering with return strokes. A crackling
-  ring blows back off a body they hit; a miss splits and dies in the air.
-- **Thunderclap** brings two small coronas together at the palms, a white flash and a crackling ring blown off the
-  hands, then a fan of forks opening across the cone with a jagged leading edge.
+- **Sparks** flash a knot of static at the knuckles, run out as a two-tick leader, strike with one re-strike, and die
+  into three twigs in the air when they find nothing. A body they hit answers: a white flash on its near side, a jagged
+  star on that plane and chips thrown off it. Every shock in the kit answers the same way.
+- **Thunderclap** brings two knots together at the palms, a white flash and a crackling ring blown off the hands, then a
+  fan of leaders steps out across the cone and strikes as one, with a jagged leading edge.
 - **Grounding Strike** drives a bolt down through the palm, burns a dark, branching scorch star into the floor and sends
   the ground discharge out: channels of current racing over the floor to 4.5 blocks, arcs leaping off their tips.
 - **Arc Step and Flashback** leave a full-size, three-dimensional electrical facade behind: a solid-shaped head,
@@ -130,15 +134,19 @@ hits the ground it crawls out across the floor in branching channels and leaves 
   shapes (a suit's fins and plates, a helmet's crest) and whatever you held stand in the same field. The body
   stays frozen at the departure point while the field crawls over its surface, then fades away. Flashback holds it
   until the static bursts. Short Circuit uses the same charged facade; none of these effects draw line skeletons.
-  Current crawls out over the ground at both ends of the dodge. Minimal particles keeps the main field and omits the
-  outer sheen.
+  Current crawls out over the ground at both ends of the dodge, and a Flashback's facade crackles harder as its fuse
+  burns, streamers rising from the floor round it, until it bursts upward. Minimal particles keeps the main field and
+  omits the outer sheen.
 
-The body moves too, and every move shows off: an easy lean back onto one hip, a fast snap from the front shoulder,
-then a little shake-out as if the current is still in you. Sparks are boxer's punches from a high guard, with the
-shoulders turning into each one. The clap leans back with the arms wide, then folds into the swing. The slam drops you
-to one knee with a hand driven at the floor. A sideways flash leans along its line with both arms flung back, and a
-Flashback throws the body back as the bolt yanks you. Casting leans back while the hand loads and snaps through as the
-bolt goes; Thunderstrike holds a hand up at the sky until the bolt lands; the stream is held loose on one hip. Your
+The body moves too, and every move shows off: an easy lean back onto one hip with the main shoulder drawn back, a fast
+snap from the front shoulder through along the aim, then a little shake-out as if the current is still in you. Sparks
+are boxer's punches from a loose guard, with the shoulders turning into each one. The clap leans back with the arms wide
+and the chest open, then folds into the swing. The slam drops you onto a fist on the floor, head up on the foe. A
+sideways flash twists the shoulders along its line with both arms flung back, and a Flashback throws the body back as
+the bolt yanks you. Casting draws the hand back behind the hip while it loads and snaps it through as the leader goes,
+so the return stroke lands as the arm arrives; Live Current leans back against its tether on one hip; Thunderstrike
+raises two fingers to the sky and whips them down at the spot as the bolt lands; Ball Lightning is slung sidearm from
+behind the hip; Storm Surge draws the charge up out of the floor with both hands and folds round it at the chest. Your
 awakening hunches you round your fists, jittering as the current climbs, then throws your arms up at the sky as the
 lightning answers.
 
@@ -147,11 +155,15 @@ and the dodge cooldown are under `electrokinesis` in the common config.
 
 ## Look and sound
 
-Indigo outlines frame blue channels with pale centers. A tap gathers at your palm before the forks
-run from target to target. Live Current braids around the main arc, and Ball Lightning carries three
-rotating arcs around its core. Rising streamers converge at each Thunderstrike marker before the
-bolt drops. Ride the Lightning leaves a dim ground trace that flickers until it cools. Storm Surge
-coils around your chest as you rise, then a pulse spreads out under successive thunderbolts.
+Indigo outlines frame blue channels with white cores. A tap gathers static into your palm, the leader goes out, the
+stroke lands and re-strikes, then dart leaders dance on from body to body. Live Current is a tether re-struck five times
+a second that bends after the body it holds. Ball Lightning is a knot of short channels, re-struck every tick, with a
+dying tail; one that comes home shrinks into the palm with a flash. A Thunderstrike's leader steps down out of the sky
+over 0.8 seconds while streamers reach up to meet it; its return stroke races upward (as real lightning's does),
+re-strikes three times, and the ground crawls. Ride the Lightning lights its whole route as one stroke and leaves your
+charged facade standing where you left, with a dim ground trace that flickers until it cools. Storm Surge draws
+streamers up out of the floor into your hands as you rise, then the release runs out across the ground in channels
+under its thunderbolts.
 
 Strikes and bursts briefly light nearby blocks. Every sound is real electricity's own (December 2026), not
 borrowed beacons or lightning pitched up:
@@ -169,10 +181,12 @@ borrowed beacons or lightning pitched up:
 Your own power's cues (a press, a charge, a blow landing, a strike, a dodge) are made the same way: trains of real
 discharges, never a buzzing tone.
 
-Each base power has its own arm pose. Chain Lightning draws the hand back and snaps it forward, Live Current
-holds it out trembling, Thunderstrike raises it to the sky, and Storm Surge coils the arms in, then flings them wide.
-**Ball Lightning** cups both palms round the forming orb in front of the chest and pushes it out from between them.
-**Ride the Lightning** whips both arms straight back past the hips as the body becomes the bolt.
+Each base power has its own arm pose. Chain Lightning draws the hand back behind the hip and snaps it through, Live
+Current holds it out on the tether, tugged by each pulse, Thunderstrike raises two fingers to the sky and whips them
+down, and Storm Surge draws the charge up with both hands low and wide, gathers it at the chest, then flings the arms
+wide and up. **Ball Lightning** is slung sidearm: the hand cocked low behind the hip, swept out round the side and
+through as the orb leaves it. **Ride the Lightning** whips both arms straight back past the hips as the body becomes
+the bolt.
 
 ## Skill tree
 
