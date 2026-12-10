@@ -15,7 +15,7 @@ import static com.jayptucker.heroesevolved.client.effects.ElectroEffects.*;
 /**
  * Electricity meeting machinery. A machine caught in a pulse shorts out (arcs crawl over its casing, it
  * spits sparks and smoke); one taking a charge glows as current climbs it; and during Blackout's siphon
- * every powered thing nearby throws an arc into Elle with motes of light running along it. The pulse
+ * every powered thing nearby throws an arc into the electrokinetic with motes of light running along it. The pulse
  * itself is a dome of lightning racing outward with a dark wave close behind: the lights going out.
  */
 final class GridEffects {
@@ -88,7 +88,7 @@ final class GridEffects {
         spark(level, center.add(0, 0.55, 0), detail ? 4 : 1, 0.2);
     }
 
-    /** Blackout's pull: an arc from a powered block to Elle's chest, with light running along it into her. */
+    /** Blackout's pull: an arc from a powered block to the electrokinetic's chest, with light running along it into them. */
     private static void siphon(ClientLevel level, Vec3 from, Vec3 to, float progress, boolean detail) {
         float width = 0.04F + 0.04F * Math.clamp(progress, 0, 1);
         bolt(level, from, to, width, 3, 0, 0.95F, detail, 0.18, detail ? 1 : 0);

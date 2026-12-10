@@ -1408,10 +1408,12 @@ public final class VibeBreaches {
 
     private static boolean canCross(Gate gate, LivingEntity entity) {
         if (!entity.isAlive() || entity.isSpectator() || entity.isPassenger() || entity.isSleeping()) return false;
-        if (entity instanceof ServerPlayer player) {
-            return PowerRules.canAct(player) && (!player.isVehicle() || EntityCarryService.isCarrying(player))
-                    && StyleOps.isFriend(gate.owner, player);
-        }
+        // An open breach is a door for anyone (Trello #284): foes and strangers cross it as friends and mobs do. Only
+        // allies could before, so a foe chasing the viber hit an invisible wall where everything else walked through.
+        // Someone else walking through needs only to be free to move, not to have powers that work right now.
+        if (entity instanceof ServerPlayer player)
+            return (player == gate.owner ? PowerRules.canAct(player) : !PowerRules.immobilized(player))
+                    && (!player.isVehicle() || EntityCarryService.isCarrying(player));
         var size = dimensions(entity);
         return !entity.isVehicle() && size.width() <= VibeGeometry.PORTAL_WIDTH * 2 && size.height() <= VibeGeometry.PORTAL_HEIGHT * 2
                 && !com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(entity)

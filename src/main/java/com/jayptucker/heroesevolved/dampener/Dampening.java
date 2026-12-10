@@ -37,7 +37,7 @@ import java.util.WeakHashMap;
 /**
  * The one question every power asks: is this body dampened? It is when it stands inside a live Ability Dampener's
  * field, or while a dampener round's {@link #DAMPENED} effect lasts. {@code PowerRules} asks it for players (so every
- * key, sustained power and passive that respects the gate goes quiet), Sylar and Elle ask it before they cast, and
+ * key, sustained power and passive that respects the gate goes quiet), Sylar asks it before he casts, and
  * Empathic Mimicry finds nothing to copy in a dampened body.
  *
  * <p>The field reaches through walls, as a Suppressor's quiet does: it is a field, not a beam.
@@ -74,8 +74,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.formula.ShantiService.silenced(entity)) return true;
         // Someone drew it out of them (Power Absorption): it answers again when it is given back.
         if (com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(entity)) return true;
-        // The Haitian's necklace, worn: the quiet goes where the wearer goes.
-        if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity)) return true;
+        // The Haitian's necklace, worn: a quiet sixteen blocks round the wearer, the wearer's own power included.
+        if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity) || NecklaceField.covers(entity)) return true;
         // Dampener Cuffs, and a body downed by the Company: no power answers.
         if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity)) return true;
         return field(entity) != null;

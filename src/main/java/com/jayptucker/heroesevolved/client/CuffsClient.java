@@ -123,6 +123,9 @@ public final class CuffsClient {
             default -> -1;
         };
         long now = mc.level.getGameTime();
+        // A clock behind the last press or pause (another world, or a rejoin, Trello #279) would hold every key up.
+        if (lastSent > now) lastSent = -1000;
+        if (pausedUntil > now + Cuffs.HIT_PAUSE) pausedUntil = 0;
         if (key < 0 || now < pausedUntil || now - lastSent < Cuffs.PRESS_GAP) return;
         lastSent = now;
         PacketDistributor.sendToServer(new StrugglePayload(key));
@@ -151,10 +154,18 @@ public final class CuffsClient {
     }
 
     @SubscribeEvent
+    public static void login(ClientPlayerNetworkEvent.LoggingIn event) {
+        lastSent = -1000;
+        pausedUntil = 0;
+    }
+
+    @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
         Cuffs.CLIENT.clear();
         STATES.clear();
         want = -1;
+        lastSent = -1000;
+        pausedUntil = 0;
         Downed.CLIENT_LEFT[0] = 0;
         Downed.CLIENT.clear();
         CRAWLING.clear();

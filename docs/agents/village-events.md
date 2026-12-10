@@ -1236,3 +1236,34 @@ Players: [company-notices.md](../company-notices.md), "Downed and captured". Cod
   `hasLineOfSight` through bars fails.
 - **A puzzle needs a readable window:** the Suppressor paces away from the cell (`Camp.pace`) so the captive can struggle
   while his back is turned.
+
+## Bugs & Fixes, December 9 2026 (Trello #265, #268, #275, #276, #277, #279, #280)
+
+- **An empty town says nothing on the radio (#265).** `BandChatter.options` puts a town in `empty` when
+  `Settlers.nobodyThere` (fallen; or, loaded, no member who `counts`; or, unloaded, its last count was 0); only a
+  neighbour mentions it. `Growth.tick` skips a deserted town and closes its market. **A NoAI villager is a scene's actor
+  (`Villagers.isActor`) and never one of a town's people:** tests that make residents must leave their AI on.
+- **A distress call can be silenced (#268).** `/radio silence` (permission 0, `radio/RadioCommands`, the chat line's
+  [Silence] button) silences every live call that told the player or is in range: no more text lines for them, and the
+  audio goes off the air once every listener on the band has silenced it (Simple Radio mixes one stream for everyone, so
+  per-player audio is impossible). The SOS is also quieter (`STATIC` 0.06, `TONE` 0.075) and keyed only for its first
+  `OPENING` rounds, then one round in `EVERY` (`EmergencyBand.burst`).
+- **Cuffs after a relog (#279).** Static client timers (`CuffsClient.lastSent`, `pausedUntil`) and server timers saved
+  ahead of the clock blocked the struggle after logging back in: both sides reset them when they sit in the future, on
+  login, and the server re-syncs at `tickCount == 20` to beat the login race.
+- **Walk up from open ground; talk only face to face (#277).** `CompanyOps.ground` takes the first standable cell in a
+  column, which can be a cave, a roof or the next house. Agents (`Canvass.start`) and Sylar (`SylarDrain.approach`) now
+  start from `CompanyOps.approach`: the heightmap top, under open sky, dry, loaded, within 8 of the goal's height, fanning
+  round the wanted angle. Talking asks `CompanyOps.faceToFace`: eye-to-eye and body-to-body sight plus a short path
+  (`createPath`, at most `reach * 2 + 3` nodes) when further than 2.5 blocks, so a wall, window or floor is never talked
+  through; the no-door call needs sight, and Sylar's "stuck" step-in only lands where the player can see him.
+- **Anyone caught goes to a cell (#275).** `Pursuit.take` holds every villager it catches: with a gift through
+  `Taken.add` (kept, to come back as an asset), without one through `Taken.held` (a `Person` with a null power, never
+  stored, so it never takes an asset's place). `Camp.freedPlain` frees them without a gift or a guard post.
+- **Asked to be taken to a town (#276) and moving in at once (#280).** Freed without a gift, they ask the freer to walk
+  them to `Settlers.nearestStanding` and `Settlers.escort` makes them follow (`WANTS_HOME` tag, kept `ServerPlayer`,
+  `Settlers.escorts` every 10 ticks); inside any town (`Settlers.townAt`, the village radius) they `moveIn` as
+  `Arrival.LED`. A carried villager set down inside a town moves in at once (`EntityCarryService.releaseCarry` calls
+  `Settlers.broughtIn`; one of the town's own never counted is just settled, with no welcome). `consider` also moves in
+  anyone tagged `WANTS_HOME` in its bounds, for after a restart.
+

@@ -149,15 +149,15 @@ public final class MimicGaugeGameTests {
 
     @GameTest(template = "rewind_empty", batch = "mimicry.gauges", timeoutTicks = 100)
     public static void anElectrokineticsOwnChargeIsUnchanged(GameTestHelper h) {
-        ServerPlayer elle = player(h, ModAbilities.ELECTROKINESIS_ID, 1, "own-charge");
+        ServerPlayer sparky = player(h, ModAbilities.ELECTROKINESIS_ID, 1, "own-charge");
         ServerPlayer plain = player(h, ModAbilities.PYROKINESIS_ID, 4, "no-charge");
         try {
-            h.assertTrue(PowerResources.holds(elle, Resource.CHARGE) && !PowerResources.borrowed(elle, Resource.CHARGE)
-                    && client(elle, Resource.CHARGE), "An electrokinetic holds Charge as her own, and sees it");
-            h.assertFalse(client(elle, Resource.HEAT) || client(elle, Resource.STRAIN), "...and no other power's ring");
-            ElectroService.addCharge(elle, 70);
-            tickPlayer(elle);
-            h.assertTrue(ElectroService.charge(elle) == 70, "Her tick keeps her Charge, got " + ElectroService.charge(elle));
+            h.assertTrue(PowerResources.holds(sparky, Resource.CHARGE) && !PowerResources.borrowed(sparky, Resource.CHARGE)
+                    && client(sparky, Resource.CHARGE), "An electrokinetic holds Charge as their own, and sees it");
+            h.assertFalse(client(sparky, Resource.HEAT) || client(sparky, Resource.STRAIN), "...and no other power's ring");
+            ElectroService.addCharge(sparky, 70);
+            tickPlayer(sparky);
+            h.assertTrue(ElectroService.charge(sparky) == 70, "Their tick keeps their Charge, got " + ElectroService.charge(sparky));
             // A stale memory on someone who is no empath never lends them anything.
             plain.setData(ModDataAttachments.MIMIC_MEMORY, MimicryService.Memory.empty());
             h.assertFalse(PowerResources.usable(Resource.CHARGE, Set.of(ModAbilities.PYROKINESIS_ID), List.of(ModAbilities.ELECTROKINESIS_ID)),
@@ -165,6 +165,6 @@ public final class MimicGaugeGameTests {
             h.assertFalse(PowerResources.holds(plain, Resource.CHARGE) || client(plain, Resource.CHARGE),
                     "Someone who can't use Charge sees no ring");
             h.succeed();
-        } finally { done(elle, plain); }
+        } finally { done(sparky, plain); }
     }
 }

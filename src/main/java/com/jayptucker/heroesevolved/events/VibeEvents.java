@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -72,6 +73,57 @@ public final class VibeEvents {
 
     @SubscribeEvent public static void visionBodyJoin(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && com.jayptucker.heroesevolved.vibe.VibeVisions.orphan(event.getEntity())) event.setCanceled(true);
+    }
+
+    // --- A viber walking in a vision touches nothing there (Trello #278) ---
+
+    private static boolean ghost(net.minecraft.world.entity.Entity entity) {
+        return com.jayptucker.heroesevolved.vibe.VibeVisions.ghost(entity);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostUseBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (ghost(event.getEntity())) { event.setCanceled(true); event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL); }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostUseItem(PlayerInteractEvent.RightClickItem event) {
+        if (ghost(event.getEntity())) { event.setCanceled(true); event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL); }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostUseEntity(PlayerInteractEvent.EntityInteract event) {
+        if (ghost(event.getEntity())) { event.setCanceled(true); event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL); }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostUseEntityAt(PlayerInteractEvent.EntityInteractSpecific event) {
+        if (ghost(event.getEntity())) { event.setCanceled(true); event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL); }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostHit(PlayerInteractEvent.LeftClickBlock event) {
+        if (ghost(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostAttack(net.neoforged.neoforge.event.entity.player.AttackEntityEvent event) {
+        if (ghost(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostPickup(net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent.Pre event) {
+        if (ghost(event.getPlayer())) event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostHurt(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (ghost(event.getEntity())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void ghostTargeted(net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent event) {
+        if (ghost(event.getNewAboutToBeSetTarget())) event.setCanceled(true);
     }
 
     /** Beds, chests, furnaces and the like remember who placed them, for a viber's touch. */

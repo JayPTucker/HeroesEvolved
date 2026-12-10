@@ -57,7 +57,7 @@ import java.util.function.Supplier;
  * <p>Three phases, by Power Level:
  * <ul>
  *   <li><b>1 to 5, Near.</b> One set at a time: the power of whoever you were last near (a player, a gifted villager,
- *   the meltdown villager, Sylar or Elle). Two seconds within ten blocks attunes you; a touch does it at once.</li>
+ *   the meltdown villager or Sylar). Two seconds within ten blocks attunes you; a touch does it at once.</li>
  *   <li><b>6 to 14, Kept.</b> Touch someone (a hit, or an empty-hand right-click) to keep their set, or keep the one
  *   you are near from the memory wheel: one kept set besides the near one at 6, two at 10.</li>
  *   <li><b>15 to 20, Remembered.</b> Three kept sets, and every copied kit is complete.</li>
@@ -91,7 +91,7 @@ public final class MimicryService {
 
     /**
      * One borrowed set: the power, who it came from (their name, and their id when there is one) and what they were
-     * ({@code player}, {@code villager}, {@code sylar}, {@code elle} or {@code memory} for one carried over from an
+     * ({@code player}, {@code villager}, {@code sylar} or {@code memory} for one carried over from an
      * older save).
      */
     public record Imprint(ResourceLocation power, String name, Optional<UUID> origin, String kind) {

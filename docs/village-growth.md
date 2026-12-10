@@ -284,7 +284,9 @@ pods. Everyone living there when a town is first counted is its own.
 
 **People move in.** Anyone from elsewhere who stays within 48 blocks of a town's bell for half a minute moves in:
 
-- a villager you carry there (sneak and use), bring by boat or cart, or lead in;
+- a villager you bring by boat or cart, or lead in;
+- **at once:** a villager you carry (sneak and use) and set down inside a town (within its bounds round the bell), and
+  someone you freed from a Company camp who asked you to walk them to a town, the moment they are inside one;
 - a [wanderer](travellers.md#a-wanderer) you ask along, the moment you walk them into a town, or one bound for a town
   with room when they get there;
 - refugees and a fugitive you bring safe, as soon as they arrive.

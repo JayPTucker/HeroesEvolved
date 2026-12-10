@@ -63,9 +63,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Electrokinesis, after Elle Bishop. Static builds in her as she fights and sprints (Charge, 0 to
- * 100): at 50 she is Charged and her lightning leaps farther; at 100 she is Overcharged and her next
- * power is empowered, spending it all. Water bleeds the charge straight back into her.
+ * Electrokinesis. Static builds in the electrokinetic as they fight and sprint (Charge, 0 to 100): at 50 they are
+ * Charged and their lightning leaps farther; at 100 they are Overcharged and their next power is empowered,
+ * spending it all. Past 50, any other ability spends it for a boost ({@link ChargeBoost}). Water bleeds the
+ * charge straight back into them.
  *
  * <ul>
  *   <li>Chain Lightning: tap for a forked bolt that leaps between foes; hold for Live Current, a
@@ -466,7 +467,7 @@ public final class ElectroService {
     // ------------------------------------------------------------------
 
     /**
-     * Elle's touch carries a charge. Each melee hit she can pay for shocks and briefly stuns its target.
+     * An electrokinetic's touch carries a charge. Each melee hit they can pay for shocks and briefly stuns its target.
      *
      * @return the extra damage to add, or 0 if there was no energy for it
      */
@@ -650,7 +651,7 @@ public final class ElectroService {
     // ------------------------------------------------------------------
 
     /**
-     * Marks the spot Elle points at; lightning strikes it {@value #STRIKE_DELAY} ticks later. It behaves
+     * Marks the spot the electrokinetic points at; lightning strikes it {@value #STRIKE_DELAY} ticks later. It behaves
      * like real lightning for whatever it hits (creepers charge, pigs turn) but never sets the land alight.
      * Overcharged, two more strikes follow nearby. Striking water electrifies everyone in it.
      */
@@ -732,7 +733,7 @@ public final class ElectroService {
     // Ride the Lightning
     // ------------------------------------------------------------------
 
-    /** Elle becomes a streak of current and reappears down the line, leaving a live scar on the ground. */
+    /** The electrokinetic becomes a streak of current and reappears down the line, leaving a live scar on the ground. */
     public static boolean rideTheLightning(ServerPlayer player, int powerLevel) {
         if (player.isPassenger() || !canStartCast(player)) return false;
         ServerLevel level = player.serverLevel();
@@ -883,7 +884,7 @@ public final class ElectroService {
         return SURGES.containsKey(player.getUUID());
     }
 
-    /** Gathers the storm for a moment and a half, lifting Elle off her feet. Shift cancels. */
+    /** Gathers the storm for a moment and a half, lifting the electrokinetic off their feet. Shift cancels. */
     public static boolean startSurge(ServerPlayer player, int powerLevel) {
         if (!canStartCast(player)) return false;
         ServerLevel level = player.serverLevel();
@@ -909,7 +910,7 @@ public final class ElectroService {
     }
 
     /**
-     * Everything Elle has, released at once: every Charge point adds to it. A storm overhead
+     * Everything the electrokinetic has, released at once: every Charge point adds to it. A storm overhead
      * nearly doubles its reach. Creepers caught in it become charged.
      */
     public static void stormSurge(ServerPlayer player, int powerLevel) {
@@ -938,7 +939,7 @@ public final class ElectroService {
             Vec3 away = target.position().subtract(player.position()).multiply(1.0D, 0.0D, 1.0D);
             if (away.lengthSqr() > 0.01D) setVelocity(target, away.normalize().scale(1.2D).add(0.0D, 0.45D, 0.0D));
         }
-        // A crown of strikes around her.
+        // A crown of strikes around them.
         int strikes = radius > 10 ? 6 : 3;
         double rotation = random.nextDouble() * Math.PI * 2;
         for (int strike = 0; strike < strikes; strike++) {
@@ -991,7 +992,7 @@ public final class ElectroService {
     // ------------------------------------------------------------------
 
     /**
-     * Lightning cannot hurt Elle; it recharges her and fills her charge.
+     * Lightning cannot hurt an electrokinetic; it recharges them and fills their charge.
      *
      * @return true when the lightning damage should be cancelled
      */
@@ -1004,13 +1005,13 @@ public final class ElectroService {
         return true;
     }
 
-    /** Thunderstorms charge Elle faster: bonus energy per second. */
+    /** Thunderstorms charge an electrokinetic faster: bonus energy per second. */
     public static int stormEnergyBonus(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         return level.isThundering() && level.isRainingAt(player.blockPosition()) ? 2 : 0;
     }
 
-    /** Overexertion: Elle loses control and the current lashes out at everyone. */
+    /** Overexertion: the electrokinetic loses control and the current lashes out at everyone. */
     public static void uncontrolledDischarge(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         Vec3 center = player.position().add(0.0D, 1.0D, 0.0D);
@@ -1028,7 +1029,7 @@ public final class ElectroService {
         player.sendSystemMessage(Component.literal("You lose control of the current!").withStyle(ChatFormatting.RED));
     }
 
-    /** Faint static around Elle while a storm is feeding her. */
+    /** Faint static around an electrokinetic while a storm is feeding them. */
     public static void ambientCrackle(ServerPlayer player, long gameTime) {
         if (gameTime % 10 == 0 && stormEnergyBonus(player) > 0) {
             player.serverLevel().sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
@@ -1089,6 +1090,7 @@ public final class ElectroService {
         if (HOLDS.remove(id) != null) ArmPosePayload.clear(player);
         cancelSurge(player);
         BlackoutService.forget(player);
+        ChargeBoost.forget(player);
         ORBS.removeIf(orb -> orb.ownerId.equals(id));
         STRIKES.removeIf(strike -> strike.owner.equals(id));
         SCARS.removeIf(scar -> scar.owner.equals(id));

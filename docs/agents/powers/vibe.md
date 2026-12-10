@@ -46,6 +46,9 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   A breach whose far end doesn't hang on the look (frequency, glimpse, way back, vision) takes `nearMouth`: the look's
   `upright`, else `upright(player, 0, yaw + turn, 0)` round `TURNS` (45° steps, nearest first), so facing a corridor's
   wall no longer refuses it (Trello #232). `roomHere` asks the same; aimed breaches and markers still follow the look.
+- **An open breach is open to anyone (Trello #284, the user: "anyone should").** `VibeBreaches.canCross` asks only
+  that the owner can still use powers and anyone else is free to move; friends, foes and mobs all walk through, so the
+  owner shuts it behind them. A breach asking `isFriend` was the bug.
 - **One crossing test for every opening.** `VibeGeometry.crossing(from, to, center, normal, width, height)` checks a
   segment against the same ellipse the viewer sees. Breaches use it on each traveler's last two body centres; the guard
   uses it on each shot's step. Reuse it for any doorway, rift or window.
@@ -83,6 +86,10 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   player's persisted data (so they survive death), `slots(powerLevel, worlds)` deciding how many are usable (one, then
   one every four Power Levels, two more from World Frequency). An old single-value save (`heroesevolved_vibe_anchor`)
   is read into slot 1 on first use. Copy this for any power with saved places.
+- **A saved slot is never overwritten by one click (Trello #283).** The wheel opens on Shift + Breach, so a Shift still
+  held turned the first click into a re-tune of the saved slot under the cursor. Shift-click (move here) and right-click
+  (forget) on a saved slot now arm on the first click and act on a second within `CONFIRM_MILLIS` (3 s), with a warning
+  in the hover text; an empty slot still takes the first click.
 - **A wheel pick only picks; the held key pays (December 2026).** The user asked for tap = marker, Shift + Breach =
   the wheel, hold = open. Shift + Breach's `followUp` opens the wheel at once (marked handled, so its release does
   nothing). A click sends `FrequencyChoicePayload.SELECT` (the old `BREACH`, same value 0): `VibeFrequencies.select`
@@ -202,10 +209,14 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   as a `SetPiecePayload` directly), so the client grows the tear smoothly and the newest copy supersedes the last. A
   mouth that moves needs its chunk tickets remembered (`Gate.tickets`), or close releases the wrong ones. Tests that
   aren't about the channel call `VibeBreaches.hurry` / `aimHold` to keep the old eight-tick opening.
-- **A vision is a spectator on a leash, with a double left behind.** `vibe/VibeVisions` saves the way home in the
+- **A vision is a walking ghost on a leash, with a double left behind.** `vibe/VibeVisions` saves the way home in the
   player's persisted data before anything changes, spawns a `StoryActorEntity` double (`Role.TRAVELER`, `doubleOf`),
-  sets spectator mode and teleports; each tick it resets the camera (no riding a mob's eyes) and pulls the watcher back
-  within `LEASH`. Logout, death, a power change, a gamemode change by an operator and server stop all end it through
+  and teleports. Since Trello #278 (December 2026) the watcher is not a spectator: a tester flew through the ground and
+  saw caves. They are put in adventure mode (`WATCHING`), invulnerable, standing on ground beside the scene
+  (`VibeVisions.stand`: never underground when the scene is outdoors), and walk; past `LEASH` they are put back at the
+  last spot they stood. What spectator gave for free is rebuilt: `mixin/VisionHiddenMixin` hides them from every other
+  player (`ServerPlayer.broadcastToPlayer`), `VibeEvents`' ghost guards cancel every use, hit, pickup, blow and target,
+  and `MindVoice` drops their proximity voice. Shift with any power key leaves (`VibeVisions.press(player, true)`). Logout, death, a power change, a gamemode change by an operator and server stop all end it through
   `VibeService.forget`/`clear`; `login` restores anyone whose save survived a crash, and `orphan` refuses a double that
   loads without its vision. `StoryActorEntity.hurt` swallows every blow before `LivingIncomingDamageEvent`, so the
   double's "tear them back" hook lives in `hurt` itself. Use this for any out-of-body view (astral projection, a

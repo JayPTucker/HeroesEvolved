@@ -1,12 +1,12 @@
 # Electrokinesis: notes for agents
 
-Elle Bishop's current as a player power (`electro/`, `ElectroArt`). The lightning fighting style is in [fighting-styles.md](../fighting-styles.md). What the player sees: [electrokinesis.md](../../electrokinesis.md).
+Current as a player power (`electro/`, `ElectroArt`). The lightning fighting style is in [fighting-styles.md](../fighting-styles.md). What the player sees: [electrokinesis.md](../../electrokinesis.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## How her body moves (December 4, 2026, on the shared rig)
 
-- **`electro/ElectroMotion`** bends all 22 of her gestures. Elle is playful and showing off, and every strong move is
+- **`electro/ElectroMotion`** bends all 22 of its gestures. An electrokinetic is playful and showing off, and every strong move is
   the same three beats: an unhurried lean back with the weight on one hip, a fast snap from the front shoulder, then
   off-centre with a little shake-out (`shaken(...)`: a short `Beats.wave` on turn and tilt that dies in four ticks,
   as if the current is still in her). Dodges are pulled along by the bolt. Four families: sparks (jab, cross, clap,
@@ -82,7 +82,7 @@ The card asked for every Electrokinesis ability to "surge through iron, copper, 
 
 ## Reusable patterns from the Electrokinesis rework
 
-Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is Elle Bishop's current: Charge,
+Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is current: Charge,
 Chain Lightning / Live Current, Ball Lightning, Thunderstrike, Ride the Lightning, Storm Surge, Blackout and seven
 skills, each with its own arm pose and set piece (November 2026). What the player sees is in
 [docs/electrokinesis.md](../../../docs/electrokinesis.md).
@@ -117,6 +117,16 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
   straight down it) but not for the caster's own first-person view, where the hand is always beside the camera.
 - **Telegraphs share their timing.** `ElectroGeometry.STRIKE_DELAY` and `SURGE_TICKS` drive both the server's delay and
   the warning ring's build, so the marker always fills exactly as the bolt lands.
+
+## Charge boosts any other ability (December 2026, Trello #282)
+
+Past 50 Charge, the next ability that is not Electrokinesis's own drinks all of it (`electro/ChargeBoost.cast`, called
+from `AbilityUseService` right after a successful activation, with the *element*, so an Echo of Electro counts as
+Electro's own). The boost is `1 + charge / 200` (+25% at 50, +50% at 100) on every hit the caster lands for
+`ChargeBoost.WINDOW` (40 ticks: long enough for a thrown or delayed hit to arrive) and on `Amplification.reach`, the one
+place powers ask how far they reach. Electrokinesis's own moves are left out because they already spend Charge their
+own way (Charged reach, Overcharged extras). The user's rule: **the show's electrokinetic is never named** in code, docs or
+text for this power; it is "an electrokinetic".
 
 ## The Charge field and meter (December 2026)
 

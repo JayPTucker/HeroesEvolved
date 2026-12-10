@@ -197,10 +197,11 @@ public final class BandChatter {
         List<Option> all = new ArrayList<>();
         RandomSource r = level.random;
         long day = level.getDayTime() / 24_000 + 1;
-        List<VillageMemory.Village> standing = new ArrayList<>(), fallen = new ArrayList<>();
+        // Only a town with people in it talks (Trello #265): an empty one is quiet, and a neighbour mentions it instead.
+        List<VillageMemory.Village> standing = new ArrayList<>(), fallen = new ArrayList<>(), empty = new ArrayList<>();
         for (BlockPos b : bells) {
             VillageMemory.Village v = VillageMemory.of(level, b);
-            (v.fallen() ? fallen : standing).add(v);
+            (v.fallen() ? fallen : Settlers.nobodyThere(level, v) ? empty : standing).add(v);
         }
         if (standing.isEmpty()) return all;
         // A live distress call: everyone else talks about it.
@@ -257,10 +258,7 @@ public final class BandChatter {
                     "Lanterns lit. Nobody go out past the fields till morning."), 1);
             // Who lives there (village/Settlers): a town with room asks for people; an empty one is missed.
             Settlers.State s = v.people();
-            if (s.people() == 0) {
-                VillageMemory.Village o = other(standing, v);
-                if (o != null) add(all, o, "Nobody's living in " + v.name() + " these days. Good houses, going empty.", 1, v.bell());
-            } else if (s.free() > 0 && s.people() > 0 && s.people() < Settlers.GIVES_FROM) {
+            if (s.free() > 0 && s.people() > 0 && s.people() < Settlers.GIVES_FROM) {
                 add(all, v, pick(r, v.name() + " has beds standing empty. Anyone on the road looking for a home, come by.",
                         "We could use a few more hands at " + v.name() + ". There's room."), 1);
             }
@@ -299,6 +297,11 @@ public final class BandChatter {
                 }
                 default -> { }
             }
+        }
+        // Towns standing empty: a neighbour misses them.
+        for (VillageMemory.Village e : empty) {
+            VillageMemory.Village o = other(standing, e);
+            if (o != null) add(all, o, "Nobody's living in " + e.name() + " these days. Good houses, going empty.", 1, e.bell());
         }
         // Villages that fell: someone still calls for them.
         for (VillageMemory.Village f : fallen) {
@@ -397,9 +400,9 @@ public final class BandChatter {
         /**
          * How loud the murmur is at most, in 16-bit samples. It was 14,000, louder than a distress call's SOS (an RMS of
          * about 6,600 against the call's 4,600), so idle talk drowned out what matters; then 3,600, still found too loud.
-         * Now about a quarter of the (quieter) call's loudness.
+         * Now about a quarter of the (quieter) call's loudness, and lowered with it when the call was (Trello #268).
          */
-        static final int LEVEL = 1_400;
+        static final int LEVEL = 800;
         private static final double[][] VOWELS = {{730, 1090}, {530, 1840}, {270, 2290}, {570, 840}, {440, 1020}, {300, 870}, {660, 1720}};
         final UUID id;
         final Object transmitter;

@@ -61,8 +61,10 @@ import java.util.UUID;
  * {@link HeroesEvolvedConfig.Common#vibeVisionMinutes} minutes: always when an ally more than {@link #ALLY_NEAREST}
  * blocks away (and within twelve chunks) drops below three hearts, and sometimes when a village there is in trouble or
  * about to be, the viber's sight flickers and leaves their body: for ten seconds they
- * drift there as a faint blue watcher (a spectator held on a leash round what they are shown), while a still double of
- * them stands where they were. A blow to the double tears them back at once, and the blow lands.
+ * walk there as an unseen watcher (Trello #278: on their feet in adventure mode, hidden from everyone there, untouchable
+ * and touching nothing, held on a leash round what they are shown; a spectator flew through the ground), while a still
+ * double of them stands where they were. A blow to the double tears them back at once, and the blow lands. Shift and
+ * any power key comes back at will.
  * <p>
  * From Power Level {@link #HOLOGRAM_LEVEL}, any power key during a vision projects them there as a hologram that the
  * people near can see and, with Simple Voice Chat, hear ({@link #voices}); it can't touch anything. Afterwards, for
@@ -78,6 +80,12 @@ public final class VibeVisions {
     public static final int ALLY_NEAREST = 32;
     public static final float DANGER_HEALTH = 6;
     public static final int FLICKER = 16, LENGTH = 200, LEASH = 24, SPOT_TICKS = 600, CHECK = 40;
+    /**
+     * The game mode a watcher walks in (Trello #278): on their feet, breaking nothing. Everyone there is kept from seeing
+     * them ({@code mixin/VisionHiddenMixin}), from hurting or targeting them, and they from touching anything
+     * ({@code events/VibeEvents}); a spectator flew through the ground.
+     */
+    public static final GameType WATCHING = GameType.ADVENTURE;
     /** The Power Level from which a viber can appear to the people in a vision. */
     public static final int HOLOGRAM_LEVEL = 12;
     /** How long a village incident being prepared counts as something a vision can see coming. */
@@ -110,6 +118,8 @@ public final class VibeVisions {
         final Set<ServerPlayer> seers = new HashSet<>();
         StoryActorEntity body;
         boolean inside, hologram;
+        /** The last spot inside the leash they stood on: where a watcher who walks too far is put back. */
+        Vec3 lastInside;
 
         Vision(ServerPlayer player, Sight sight, long started) {
             this.player = player;
@@ -427,17 +437,22 @@ public final class VibeVisions {
             if (age >= FLICKER && !enter(vision)) end(vision);
             return;
         }
-        if (!player.isSpectator() || player.level() != vision.sight.level()) {
+        // An operator who changed their game mode, or a trip to another world, ends it.
+        if (player.gameMode.getGameModeForPlayer() != WATCHING || player.level() != vision.sight.level()) {
             end(vision);
             return;
         }
-        // They are only watching: no riding a mob's eyes, and no drifting off from what they were shown.
+        // They are only watching: no riding a mob's eyes, and no wandering off from what they were shown.
         if (player.getCamera() != player) player.setCamera(player);
+        player.resetFallDistance();
         Vec3 center = vision.sight.center();
         if (player.position().distanceToSqr(center) > (double) LEASH * LEASH) {
-            Vec3 back = center.add(player.position().subtract(center).normalize().scale(LEASH - 1.5));
+            Vec3 back = vision.lastInside != null ? vision.lastInside : player.position();
             player.teleportTo(vision.sight.level(), back.x, back.y, back.z, player.getYRot(), player.getXRot());
             player.absMoveTo(back.x, back.y, back.z, player.getYRot(), player.getXRot());
+            player.setDeltaMovement(Vec3.ZERO);
+        } else if (player.onGround()) {
+            vision.lastInside = player.position();
         }
         if ((vision.sight.kind() == Kind.ALLY || vision.sight.kind() == Kind.TOUCH) && vision.sight.focus() != null && age % 20 == 0)
             for (LivingEntity threat : Danger.threats(player, vision.sight.focus(), 12)) VibeSight.mark(player, threat, SPOT_TICKS);
@@ -465,17 +480,24 @@ public final class VibeVisions {
             vision.body.setXRot(vision.pitch);
         }
         vision.inside = true;
-        player.setGameMode(GameType.SPECTATOR);
+        player.setGameMode(WATCHING);
+        // Untouchable while away: nothing hurts them and no mob takes them for a target (Player.canBeSeenAsEnemy).
+        player.getAbilities().invulnerable = true;
+        player.onUpdateAbilities();
         Vec3 center = vision.sight.center();
         Vec3 from = vision.at.subtract(center).multiply(1, 0, 1);
         from = from.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : from.normalize();
         boolean person = vision.sight.kind() == Kind.ALLY || vision.sight.kind() == Kind.TOUCH;
-        Vec3 eye = vantage(vision.sight.level(), center, from, person);
-        Vec3 look = center.add(0, 1, 0).subtract(eye);
+        Vec3 feet = stand(vision.sight.level(), center, from, person);
+        Vec3 look = center.add(0, 1, 0).subtract(feet.add(0, player.getEyeHeight(), 0));
         float yaw = VibeGeometry.yaw(look), pitch = VibeGeometry.pitch(look);
-        player.teleportTo(vision.sight.level(), eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
+        player.teleportTo(vision.sight.level(), feet.x, feet.y, feet.z, yaw, pitch);
         // A game-test player's connection ignores teleports.
-        player.absMoveTo(eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
+        player.absMoveTo(feet.x, feet.y, feet.z, yaw, pitch);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        vision.lastInside = feet;
+        player.sendSystemMessage(Component.translatable("vibe.heroesevolved.vision.walk").withStyle(ChatFormatting.GRAY));
         if (PlayerProgressionService.getPowerLevel(player) >= HOLOGRAM_LEVEL && vision.sight.kind() != Kind.FUTURE)
             player.sendSystemMessage(Component.translatable("vibe.heroesevolved.vision.hint").withStyle(ChatFormatting.GRAY));
         return true;
@@ -492,6 +514,7 @@ public final class VibeVisions {
         double up = person ? 1.6 : 5;
         double[] backs = person ? new double[] {4.5, 3, 2} : new double[] {9, 6, 3};
         Vec3 target = center.add(0, 1, 0), firstOpen = null;
+        boolean outdoors = outdoors(level, center);
         for (double back : backs)
             for (int lift = 0; lift <= 6; lift += 2)
                 for (int turn = 0; turn < 8; turn++) {
@@ -499,7 +522,7 @@ public final class VibeVisions {
                     double cos = Math.cos(angle), sin = Math.sin(angle);
                     Vec3 way = new Vec3(from.x * cos - from.z * sin, 0, from.x * sin + from.z * cos);
                     Vec3 eye = center.add(way.scale(back)).add(0, Math.min(up + lift, back + lift), 0);
-                    if (!open(level, eye)) continue;
+                    if (!open(level, eye) || outdoors && underground(level, eye)) continue;
                     if (firstOpen == null) firstOpen = eye;
                     if (level.clip(new ClipContext(eye, target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
                             net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == HitResult.Type.MISS) return eye;
@@ -507,6 +530,54 @@ public final class VibeVisions {
         if (firstOpen != null) return firstOpen;
         BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(center));
         return new Vec3(center.x, Math.max(top.getY(), center.y) + up + 1, center.z);
+    }
+
+    /**
+     * Where a watcher stands for what they are shown at {@code center} (Trello #278): on their feet, a few blocks off
+     * toward the viber's side, on a solid floor with room for a body, seeing it. Spots nearer the scene's own height come
+     * first, so they stand on the same ground as what they watch. When the scene is under the open sky, a spot under the
+     * surface (a cave pocket in the hill beside it) never counts: testers were put in random spots underground. If no
+     * spot sees it, the first one that stands; if none stands, on the surface beside it.
+     */
+    static Vec3 stand(ServerLevel level, Vec3 center, Vec3 from, boolean person) {
+        double[] backs = person ? new double[] {4, 3, 2, 5, 6} : new double[] {7, 5, 3, 9};
+        Vec3 target = center.add(0, 1, 0), firstStand = null;
+        boolean outdoors = outdoors(level, center);
+        int[] rises = {0, 1, -1, 2, -2, 3, -3, 4, -4};
+        for (double back : backs)
+            for (int turn = 0; turn < 8; turn++) {
+                double angle = Math.toRadians(45 * ((turn + 1) / 2) * (turn % 2 == 0 ? 1 : -1));
+                double cos = Math.cos(angle), sin = Math.sin(angle);
+                Vec3 way = new Vec3(from.x * cos - from.z * sin, 0, from.x * sin + from.z * cos);
+                Vec3 column = center.add(way.scale(back));
+                for (int rise : rises) {
+                    BlockPos feet = BlockPos.containing(column.x, Math.floor(center.y) + rise, column.z);
+                    if (!BreachGround.standable(level, feet)) continue;
+                    Vec3 spot = Vec3.atBottomCenterOf(feet);
+                    if (outdoors && underground(level, spot.add(0, 1.62, 0))) continue;
+                    if (firstStand == null) firstStand = spot;
+                    if (level.clip(new ClipContext(spot.add(0, 1.62, 0), target, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
+                            net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == HitResult.Type.MISS) return spot;
+                }
+            }
+        if (firstStand != null) return firstStand;
+        Vec3 beside = center.add(from.scale(3));
+        BlockPos top = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(beside));
+        return new Vec3(beside.x, Math.max(top.getY(), level.getMinBuildHeight() + 1), beside.z);
+    }
+
+    /** Whether {@code at} is under the open sky, or at most a block under the surface (a roofless spot, a porch). */
+    static boolean outdoors(ServerLevel level, Vec3 at) {
+        BlockPos pos = BlockPos.containing(at);
+        return !level.hasChunkAt(pos) || at.y >= level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                pos.getX(), pos.getZ()) - 1;
+    }
+
+    /** Whether an eye at {@code eye} is below the surface of its column by more than two blocks (inside a hill, a cave). */
+    static boolean underground(ServerLevel level, Vec3 eye) {
+        BlockPos pos = BlockPos.containing(eye);
+        return level.hasChunkAt(pos) && eye.y < level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                pos.getX(), pos.getZ()) - 2;
     }
 
     /** Open air for a watcher's head and the body under it: loaded, nothing solid, no water to drown the view. */
@@ -526,7 +597,9 @@ public final class VibeVisions {
         if (vision.hologram) hologram(vision, false);
         if (vision.inside) {
             vision.inside = false;
-            if (player.isSpectator()) player.setGameMode(vision.mode);
+            if (player.gameMode.getGameModeForPlayer() == WATCHING && vision.mode != WATCHING) player.setGameMode(vision.mode);
+            player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
+            player.onUpdateAbilities();
             player.teleportTo(vision.home, vision.at.x, vision.at.y, vision.at.z, vision.yaw, vision.pitch);
             player.absMoveTo(vision.at.x, vision.at.y, vision.at.z, vision.yaw, vision.pitch);
             player.resetFallDistance();
@@ -642,9 +715,21 @@ public final class VibeVisions {
     public static boolean watching(ServerPlayer player) { return VISIONS.containsKey(player.getUUID()); }
 
     /** A power key during a vision: appear to the people there, or fade from their sight. True if it did something. */
-    public static boolean press(ServerPlayer player) {
+    public static boolean press(ServerPlayer player) { return press(player, false); }
+
+    /**
+     * A power key during a vision. With Shift ({@code leave}) it ends the vision at once and brings them back to their body
+     * (Trello #278); without, they appear to the people there or fade from their sight. True if it did something.
+     */
+    public static boolean press(ServerPlayer player, boolean leave) {
         Vision vision = VISIONS.get(player.getUUID());
-        if (vision == null || !vision.inside) return false;
+        if (vision == null) return false;
+        if (leave) {
+            end(vision);
+            player.displayClientMessage(Component.translatable("vibe.heroesevolved.vision.left"), true);
+            return true;
+        }
+        if (!vision.inside) return false;
         if (vision.sight.kind() == Kind.FUTURE) {
             player.displayClientMessage(Component.translatable("vibe.heroesevolved.vision.not_yet"), true);
             return false;
@@ -756,6 +841,19 @@ public final class VibeVisions {
      */
     public static @Nullable Set<UUID> heardClearly(UUID listener) { return watchers.get(listener); }
 
+    /**
+     * Whether {@code speaker} is a viber out of their body now (read on the voice thread). Their own voice is never
+     * delivered where they watch: they speak from their body, or, as a hologram, through its own channel.
+     */
+    public static boolean away(UUID speaker) { return watchers.containsKey(speaker); }
+
+    /** Whether {@code entity} is a viber walking unseen in a vision now (server side). */
+    public static boolean ghost(@Nullable Entity entity) {
+        if (!(entity instanceof ServerPlayer player)) return false;
+        Vision vision = VISIONS.get(player.getUUID());
+        return vision != null && vision.inside;
+    }
+
     // --- Afterwards ---
 
     /** Where the last vision was, for a held Breach: within {@link #SPOT_TICKS} of it ending, else null. */
@@ -816,7 +914,11 @@ public final class VibeVisions {
         ResourceLocation dimension = ResourceLocation.tryParse(tag.getString("dimension"));
         ServerLevel level = dimension == null ? null : player.server.getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
         if (level == null) level = player.serverLevel();
-        if (player.isSpectator()) player.setGameMode(GameType.byId(tag.getInt("mode")));
+        // Saved by a vision: adventure now (a spectator in saves from before Trello #278).
+        GameType mode = GameType.byId(tag.getInt("mode")), now = player.gameMode.getGameModeForPlayer();
+        if ((now == WATCHING || now == GameType.SPECTATOR) && now != mode) player.setGameMode(mode);
+        player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
+        player.onUpdateAbilities();
         double x = tag.getDouble("x"), y = tag.getDouble("y"), z = tag.getDouble("z");
         player.teleportTo(level, x, y, z, tag.getFloat("yaw"), tag.getFloat("pitch"));
         if (player.level() == level) player.absMoveTo(x, y, z, tag.getFloat("yaw"), tag.getFloat("pitch"));

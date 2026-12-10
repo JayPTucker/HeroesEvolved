@@ -301,9 +301,12 @@ public final class SylarDrain {
             Vec3 out = Vec3.atCenterOf(door[1]).subtract(Vec3.atCenterOf(door[2]));
             angle = Math.atan2(out.z, out.x) + (p.getRandom().nextDouble() - .5) * 1.2;
         }
+        // Out on open ground: never out of a hillside, a cellar or the house next door (Trello #277).
+        Vec3 open = CompanyOps.approach(world, goal, angle, START, 12, 8);
+        if (open != null) return open;
         for (double d : new double[] {START, 12, 8}) {
             Vec3 at = CompanyOps.out(world, goal, angle, d);
-            if (CompanyOps.ready(world, BlockPos.containing(at)) && Math.abs(at.y - goal.y) <= 8) return at;
+            if (CompanyOps.ready(world, BlockPos.containing(at)) && Math.abs(at.y - goal.y) <= 8 && world.canSeeSky(BlockPos.containing(at))) return at;
         }
         return spot(p);
     }
@@ -398,8 +401,9 @@ public final class SylarDrain {
         if (stuck) {
             // He couldn't walk there (fenced off, across water): he steps up close, still wearing the agent. Close enough to
             // talk: the grip's own spot is 4.5 to 8 blocks off, and talking from there failed "he came right up to them".
+            // Only somewhere they can see him from: stepping in behind a wall would talk through it (Trello #277).
             Vec3 at = spot(p, TALK - 2, TALK - 1);
-            if (at == null) { stop(s, null); return; }
+            if (at == null || !SylarSightings.sees(p, p.getEyePosition(), at.add(0, 1.6, 0))) { stop(s, null); return; }
             a.getNavigation().stop();
             a.teleportTo(at.x, at.y, at.z);
             agentTalk(s);
@@ -446,7 +450,7 @@ public final class SylarDrain {
 
     /** Whether they're face to face with him: within {@link #TALK}, in sight. */
     private static boolean meets(Scene s) {
-        return s.player.distanceToSqr(s.sylar) <= TALK * TALK && s.sylar.hasLineOfSight(s.player);
+        return CompanyOps.faceToFace(s.sylar, s.player, TALK);
     }
 
     /** Whether {@code p} is under a roof. */

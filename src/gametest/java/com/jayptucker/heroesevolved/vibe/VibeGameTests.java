@@ -223,6 +223,55 @@ public final class VibeGameTests {
         });
     }
 
+    /** Trello #284: an open breach is a door for anyone, a foe on another team included, not only the viber's allies. */
+    @GameTest(template = "rewind_empty", batch = "vibe.breach.anyone")
+    public static void aFoeOnAnotherTeamCanCrossAnOpenBreach(GameTestHelper h) {
+        ServerPlayer p = traveler(h, "vibe-owner");
+        equip(h, p);
+        h.getLevel().addNewPlayer(p);
+        ServerPlayer foe = traveler(h, "vibe-foe");
+        Vec3 start = p.position();
+        foe.setPos(start);
+        h.getLevel().addNewPlayer(foe);
+        var board = h.getLevel().getScoreboard();
+        var red = board.addPlayerTeam("vibe_red_" + h.getLevel().random.nextInt(100000));
+        var blue = board.addPlayerTeam("vibe_blue_" + h.getLevel().random.nextInt(100000));
+        board.addPlayerToTeam(p.getScoreboardName(), red);
+        board.addPlayerToTeam(foe.getScoreboardName(), blue);
+        Runnable cleanup = () -> {
+            board.removePlayerTeam(red);
+            board.removePlayerTeam(blue);
+            clean(foe);
+            clean(p);
+        };
+        p.setXRot(13);
+        try {
+            h.assertFalse(com.jayptucker.heroesevolved.styles.StyleOps.isFriend(p, foe), "On another team: not a friend");
+            h.assertTrue(VibeBreaches.aimHold(p), "The viber opens a breach");
+        } catch (RuntimeException | AssertionError failure) {
+            cleanup.run();
+            throw failure;
+        }
+        h.runAfterDelay(12, () -> foe.setPos(start.add(0, 0, 2.35)));
+        h.runAfterDelay(14, () -> {
+            try {
+                h.assertTrue(foe.position().distanceToSqr(start) > 25, "The foe walks through the entry and comes out of the exit: " + foe.position());
+                h.succeed();
+            } finally { cleanup.run(); }
+        });
+    }
+
+    private static ServerPlayer traveler(GameTestHelper h, String name) {
+        return new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
+            @Override public boolean teleportTo(ServerLevel world, double x, double y, double z,
+                                                Set<RelativeMovement> relative, float yaw, float pitch) {
+                if (world != serverLevel()) return false;
+                absMoveTo(x, y, z, yaw, pitch);
+                return true;
+            }
+        };
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.blocked")
     public static void blockedEntryCostsNothing(GameTestHelper h) {
         ServerPlayer p = viber(h);

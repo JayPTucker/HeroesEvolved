@@ -24,9 +24,11 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 
 /**
- * The Haitian's necklace (December 2026): a stone on a knotted cord, the only one in the world ({@link Relics}). Use it
- * to put it on or take it off. Worn (anywhere in your inventory), your own power is quiet, as in a dampener's field
- * ({@link #worn}, which {@code Dampening.dampened} asks), so nothing can copy or take it either; no telepath can reach
+ * The Haitian's necklace (December 2026): an off-white S of a pendant on a silver ring and a suede cord, the only one in
+ * the world ({@link Relics}). Use it to put it on or take it off; worn, it hangs on your chest ({@code client/NecklaceLayer}).
+ * Worn (anywhere in your inventory), every power within sixteen blocks is quiet, yours too, as in a dampener's field
+ * ({@link #worn} and {@code dampener/NecklaceField}, which {@code Dampening.dampened} asks), so nothing can copy or take
+ * yours either; no telepath can reach
  * your mind; the Company loses track of you (no attention, no new operation against you); and Sylar can't find you.
  */
 public final class HaitianNecklaceItem extends Item {
@@ -61,6 +63,8 @@ public final class HaitianNecklaceItem extends Item {
                 .withStyle(on ? ChatFormatting.GRAY : ChatFormatting.AQUA));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), on ? SoundEvents.ARMOR_EQUIP_CHAIN.value() : SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                 SoundSource.PLAYERS, .8F, on ? .7F : 1F);
+        if (on) com.jayptucker.heroesevolved.dampener.NecklaceField.wear(server);
+        com.jayptucker.heroesevolved.dampener.NecklaceField.tell(server);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(server);
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }

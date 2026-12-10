@@ -116,8 +116,13 @@ public final class Amplification {
     /** 0 not supercharged, 1 a Surge, 2 an Overcharge. */
     public static int level(Entity entity) { return overcharged(entity) ? 2 : surged(entity) ? 1 : 0; }
 
-    /** How much farther a supercharged power reaches (Fold Space, Read Mind). */
-    public static double reach(Entity entity) { return surged(entity) ? 2 : 1; }
+    /**
+     * How much farther a supercharged power reaches (Fold Space, Read Mind), and a cast that spent Charge on its way
+     * ({@link com.jayptucker.heroesevolved.electro.ChargeBoost}).
+     */
+    public static double reach(Entity entity) {
+        return (surged(entity) ? 2 : 1) * com.jayptucker.heroesevolved.electro.ChargeBoost.boost(entity);
+    }
 
     /** The stamina a supercharged player pays for a move of {@code power}. */
     public static double cost(ServerPlayer player, ResourceLocation power) { return cost(player, power, null); }

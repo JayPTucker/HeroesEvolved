@@ -105,9 +105,9 @@ public final class AbilityUseService {
     ) {
         // A move can lift its user; the floating kick on servers must not count the air time (Airborne).
         com.jayptucker.heroesevolved.ability.Airborne.moved(player);
-        // Out of their body in a vision, a viber's power keys only make them appear (or fade) there.
+        // Out of their body in a vision, a viber's power keys only make them appear (or fade) there; with Shift they come back.
         if (com.jayptucker.heroesevolved.vibe.VibeVisions.watching(player))
-            return com.jayptucker.heroesevolved.vibe.VibeVisions.press(player) ? AbilityUseResult.SUCCESS : AbilityUseResult.CANNOT_USE;
+            return com.jayptucker.heroesevolved.vibe.VibeVisions.press(player, allowOverexertion) ? AbilityUseResult.SUCCESS : AbilityUseResult.CANNOT_USE;
         if (EclipseService.arePowersSuppressed(player)) return AbilityUseResult.POWER_SUPPRESSED;
         // A time user held in someone else's slowed or stopped time presses their own slow or stop to move in it (or,
         // joined, to leave it). Even frozen: so it comes before the refusal below.
@@ -145,6 +145,8 @@ public final class AbilityUseService {
                             ? "The Shanti strain has silenced your power. Only the cure will bring it back."
                             : com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(player)
                             ? "The Haitian's necklace keeps your power quiet. Take it off to use it."
+                            : com.jayptucker.heroesevolved.dampener.NecklaceField.covers(player)
+                            ? "Someone near you wears the Haitian's necklace: no power answers within sixteen blocks of it."
                             : com.jayptucker.heroesevolved.absorption.AbsorptionService.taken(player)
                             ? com.jayptucker.heroesevolved.absorption.AbsorptionService.takenBy(player)
                                 + " holds your power. It comes back if they let it go, or if you kill them for it."
@@ -288,6 +290,8 @@ public final class AbilityUseService {
         }
         PowerSounds.used(player, powerId, abilityAction, PowerSounds.Phase.PRESS, mark);
         com.jayptucker.heroesevolved.amplify.Amplification.powerUsed(player, abilityAction.definition().unlockLevel() >= 5);
+        // Charge past halfway goes into any ability that is not Electrokinesis's own (Trello #282).
+        com.jayptucker.heroesevolved.electro.ChargeBoost.cast(player, element);
 
         AbilityEffects.onAction(
                 player, powerId, abilityAction.definition().id().getPath());

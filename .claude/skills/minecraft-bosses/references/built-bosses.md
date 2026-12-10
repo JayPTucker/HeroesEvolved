@@ -1,8 +1,8 @@
 # Built bosses: what they taught
 
 Lessons from the bosses this mod has built: the Living Seal (the End Dragon), Containment Failure (the Wither) and
-**Sylar's Collection** (`story/sylar/`), the fullest example to copy. Two older fights (the Watchmaker and Elle
-Bishop) were retired when the Collection replaced them; their code is in git history, and what they taught that
+**Sylar's Collection** (`story/sylar/`), the fullest example to copy. Two older fights (the Watchmaker and a
+lightning duel) were retired when the Collection replaced them; their code is in git history, and what they taught that
 still holds is in the skill's rules or under "From the retired fights". What the player sees: [sylar.md](../../../../docs/sylar.md),
 [wither.md](../../../../docs/wither.md), [the-living-seal.md](../../../../docs/the-living-seal.md).
 
@@ -467,7 +467,7 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
 
 ## From the retired fights
 
-The Watchmaker's and Elle Bishop's lessons now live in the skill's own rules (the arena, moves and fight rules in
+The Watchmaker's and the lightning duel's lessons now live in the skill's own rules (the arena, moves and fight rules in
 [SKILL.md](../SKILL.md)) and in [kit-design.md](../../../../docs/agents/kit-design.md). Two are written only here:
 
 - **Read the swing record on every hit**, or one charged swing carries over to the next (`SylarEvents.SWINGS`, set

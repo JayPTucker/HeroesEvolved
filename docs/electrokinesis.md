@@ -2,9 +2,8 @@
 
 See [ranged attack distances](projectile-ranges.md) for the current projectile and beam ranges.
 
-Character source: [Elle Bishop](https://heroes.fandom.com/wiki/Elle_Bishop) and
-[Electric Manipulation](https://heroes.fandom.com/wiki/Electric_Manipulation). Elle's blue, crackling
-current is the look; her weakness to water is the drawback. Numbers are configurable starting values.
+Power source: [Electric Manipulation](https://heroes.fandom.com/wiki/Electric_Manipulation). Blue, crackling
+current is the look; a weakness to water is the drawback. Numbers are configurable starting values.
 
 ## Passive
 
@@ -13,6 +12,9 @@ current is the look; her weakness to water is the drawback. Numbers are configur
   draining eight seconds after you stop.
   - **Charged (50+):** Chain Lightning leaps one extra time, and Static Touch hits 2 harder.
   - **Overcharged (100):** your next power is **empowered** and spends the whole Charge (see the table).
+  - **Any other ability at 50+:** a move that isn't one of Electrokinesis's own (another power you carry, an Echo, a
+    skill or class move) drinks the whole Charge and lands harder: **+25% at 50, up to +50% at 100**, on its damage for
+    two seconds and on its reach where the move has one. A crackle of current runs over you as it goes in.
 - **You can see your Charge.** A faint field of blue-white current hugs your body just off the skin (and your
   armour, when you wear it), scrolling and flickering. It is barely there at low Charge, brighter and livelier as it
   fills, and at 100 it pulses. Small arcs crawl over your arms, legs and chest now and then, spit off your fingertips
@@ -65,7 +67,7 @@ Overexerting leaves you slowed and lashes exposed foes nearby. Solid cover block
 
 ## Fighting style: lightning
 
-With no weapon or tool in hand, Elle fights up close with the current in her fists, the way a firebender fights with fire
+With no weapon or tool in hand, an electrokinetic fights up close with the current in their fists, the way a firebender fights with fire
 (see [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges)). Clicking a block still digs it; holding an
 item fights the ordinary way.
 
@@ -198,7 +200,7 @@ an older world wakes up as an electrokinetic if Electrokinesis is free.)
 ### Signature: Blackout
 
 Groundkeeper's signature ability hangs under **Return to Sender** (Level 10, 3 points, 45 stamina,
-30 s cooldown). Elle drinks the grid.
+30 s cooldown). You drink the grid.
 
 1. **The siphon (1 s).** She lifts her arms and every powered thing within 12 blocks throws an arc into her
    chest: Forge Energy machines, Create machinery, redstone blocks, lit lamps and live wire. The arcs come

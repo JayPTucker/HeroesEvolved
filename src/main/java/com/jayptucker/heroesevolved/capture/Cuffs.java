@@ -148,6 +148,8 @@ public final class Cuffs {
     static void press(ServerPlayer p, int key, long now) {
         CompoundTag t = tag(p);
         if (t == null || key < 0 || key > 3) return;
+        // Times from another clock (a world loaded from an older save) would hold the struggle up for good.
+        if (t.getLong("Last") > now || t.getLong("Paused") > now + HIT_PAUSE) fresh(t);
         if (now < t.getLong("Paused") || now - t.getLong("Last") < PRESS_GAP) return;
         t.putLong("Last", now);
         float progress = t.getFloat("Progress");
@@ -236,9 +238,24 @@ public final class Cuffs {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, payload);
     }
 
+    /** Forgets the struggle's timers (not its progress): a new session starts with the key free (Trello #279). */
+    private static void fresh(CompoundTag t) {
+        t.putLong("Pressed", -1000);
+        t.putLong("Paused", -1000);
+        t.putLong("Last", -1000);
+    }
+
+    /**
+     * Back in the world still cuffed (Trello #279: the struggle stopped working after relogging): the timers start
+     * fresh, and the state goes to their client now and again a second later ({@link #tick}), in case the first arrived
+     * before the client was ready for it.
+     */
     @SubscribeEvent
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) sync(p);
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        CompoundTag t = tag(p);
+        if (t != null) fresh(t);
+        sync(p);
     }
 
     @SubscribeEvent
@@ -260,6 +277,7 @@ public final class Cuffs {
     public static void tick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount % 10 != 0) return;
         CompoundTag t = tag(p);
+        if (t != null && p.tickCount == 20) { sync(p); return; }
         long quiet = t == null ? -1 : p.level().getGameTime() - t.getLong("Pressed");
         if (quiet >= SHOWN && quiet < SHOWN + 10) sync(p);
     }

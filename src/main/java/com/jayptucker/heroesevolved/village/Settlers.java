@@ -57,6 +57,14 @@ public final class Settlers {
             SEEN = HeroesEvolved.MOD_ID + "_arriving_seen";
     /** On a villager: they come from elsewhere (a wanderer who was asked), so the town they stay in welcomes them. */
     public static final String NEWCOMER = HeroesEvolved.MOD_ID + "_newcomer";
+    /**
+     * On a villager: they asked to be taken to a town (someone freed from a camp), so they move in at the first one they
+     * reach, as soon as they are in it (Trello #276/#280).
+     */
+    public static final String WANTS_HOME = HeroesEvolved.MOD_ID + "_wants_home";
+    /** Someone being walked to a town ({@link #escort}): who they follow, and where they asked to go. */
+    private record Escort(Villager x, ServerPlayer by, BlockPos to) {}
+    private static final java.util.Map<UUID, Escort> ESCORTS = new java.util.HashMap<>();
     /** Someone from elsewhere who stays within {@link #REACH} of a town's bell for {@link #SETTLE_TICKS} moves in. */
     public static final int REACH = 48, SETTLE_TICKS = 600;
     /** A home further than this from a town is somewhere else: a neighbouring village's people never wander this far. */
@@ -215,6 +223,19 @@ public final class Settlers {
         return changed;
     }
 
+    /**
+     * Whether nobody is there in {@code v} now, for what the town says out loud (the radio, Trello #265): it fell; or,
+     * loaded, not one villager who counts stands in it (a newcomer not yet settled still talks for it); or, not loaded,
+     * its last count found nobody. A loaded town is recounted on the way.
+     */
+    public static boolean nobodyThere(ServerLevel level, VillageMemory.Village v) {
+        if (v.fallen) return true;
+        if (!level.isPositionEntityTicking(v.bell)) return v.people.people == 0;
+        count(level, v);
+        for (Villager x : Villages.members(level, v.bell)) if (counts(x)) return false;
+        return true;
+    }
+
     /** Whether nobody lives in {@code v}: it fell, or its last count found nobody. */
     public static boolean deserted(VillageMemory.Village v) { return v.fallen || v.people.people == 0; }
 
@@ -232,6 +253,8 @@ public final class Settlers {
         data.remove(SINCE);
         data.remove(SEEN);
         data.remove(NEWCOMER);
+        x.removeTag(WANTS_HOME);
+        ESCORTS.remove(x.getUUID());
     }
 
     // ------------------------------------------------------------------
@@ -273,6 +296,8 @@ public final class Settlers {
             if (home == v) { forgetArriving(x); continue; }
             // Carried through on the way somewhere else: not staying yet.
             if (EntityCarryService.isBeingCarried(x)) continue;
+            // Someone who asked to be brought here moves in as soon as they are in it (Trello #276).
+            if (x.getTags().contains(WANTS_HOME) && inTown(v, x)) { moveIn(level, v, x, from(level, x, home), Arrival.LED); continue; }
             // Someone from another town (unless their bed is here), or someone new whose bed or work was far away. Nobody
             // lives in a fallen town, and nobody was in an empty one when it was last counted: anyone there now came.
             boolean elsewhere = home != null ? !bedHere(level, v, x) : fromAfar(level, v, x);
@@ -283,6 +308,71 @@ public final class Settlers {
         }
         if (!s.censused) { s.censused = true; VillageMemory.get(level).setDirty(); }
         if (count(level, v)) Projects.signs(level, v);
+    }
+
+    /** Whether {@code x} stands within {@code v}'s bounds (the village radius round its bell). */
+    static boolean inTown(VillageMemory.Village v, Villager x) {
+        return x.blockPosition().distSqr(v.bell) <= (long) Villages.RADIUS * Villages.RADIUS;
+    }
+
+    /** The standing town (not fallen) nearest {@code at} within the band's reach, or null. */
+    public static VillageMemory.Village nearestStanding(ServerLevel level, BlockPos at) {
+        VillageMemory.Village best = null;
+        long r = EmergencyBand.range();
+        for (VillageMemory.Village v : VillageMemory.all(level))
+            if (!v.fallen && v.bell.distSqr(at) <= r * r && (best == null || v.bell.distSqr(at) < best.bell.distSqr(at))) best = v;
+        return best;
+    }
+
+    /**
+     * {@code x} asked {@code by} to walk them to {@code to} (Trello #276): they follow {@code by} and move in at the first
+     * town they come into, the one they asked for or another on the way.
+     */
+    public static void escort(ServerLevel level, Villager x, ServerPlayer by, VillageMemory.Village to) {
+        x.addTag(WANTS_HOME);
+        ESCORTS.put(x.getUUID(), new Escort(x, by, to.bell));
+    }
+
+    /** Whether {@code x} is being walked somewhere to live (tests). */
+    public static boolean escorted(Villager x) { return ESCORTS.containsKey(x.getUUID()); }
+
+    /**
+     * {@code by} put {@code x} down after carrying them (Trello #280): set down inside a town that isn't theirs, they live
+     * there now, with no half minute's wait.
+     */
+    public static void broughtIn(Villager x, ServerPlayer by) {
+        if (!(x.level() instanceof ServerLevel level) || !x.isAlive() || !counts(x)) return;
+        VillageMemory.Village v = townAt(level, x);
+        VillageMemory.Village home = homeOf(level, x);
+        if (v == null || home == v) return;
+        // One of its own never counted yet (carried round their own town): simply theirs, with no welcome.
+        if (home == null && !fromAfar(level, v, x) && !v.fallen && !x.getPersistentData().getBoolean(NEWCOMER)) { settle(x, v); return; }
+        moveIn(level, v, x, from(level, x, home), Arrival.LED);
+    }
+
+    /** The remembered town whose bounds {@code x} stands in, the nearest if two overlap, or null. */
+    static VillageMemory.Village townAt(ServerLevel level, Villager x) {
+        VillageMemory.Village best = null;
+        for (VillageMemory.Village v : VillageMemory.all(level))
+            if (inTown(v, x) && (best == null || v.bell.distSqr(x.blockPosition()) < best.bell.distSqr(x.blockPosition()))) best = v;
+        return best;
+    }
+
+    /** Every half second: those being walked to a town follow, and move in once they are in one. */
+    @SubscribeEvent
+    public static void escorts(ServerTickEvent.Post event) {
+        if (ESCORTS.isEmpty() || event.getServer().getTickCount() % 10 != 0) return;
+        for (Escort e : List.copyOf(ESCORTS.values())) {
+            Villager x = e.x;
+            if (!x.isAlive() || x.isRemoved() || !(x.level() instanceof ServerLevel level)) { ESCORTS.remove(x.getUUID()); continue; }
+            if (EntityCarryService.isBeingCarried(x)) continue;
+            VillageMemory.Village v = townAt(level, x);
+            if (v != null && homeOf(level, x) != v && counts(x)) { moveIn(level, v, x, from(level, x, homeOf(level, x)), Arrival.LED); continue; }
+            ServerPlayer by = e.by;
+            if (by.isRemoved() || by.level() != x.level() || by.distanceToSqr(x) > 48 * 48) continue;
+            if (by.distanceToSqr(x) > 3 * 3)
+                x.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(by.position(), 0.7F, 2));
+        }
     }
 
     /** Whether {@code x}, never counted anywhere, lived somewhere else: their bed (or else their work) more than {@link #ELSEWHERE} away. */
@@ -762,5 +852,5 @@ public final class Settlers {
     }
 
     @SubscribeEvent
-    public static void stop(ServerStoppingEvent event) { rolledDay = -1; }
+    public static void stop(ServerStoppingEvent event) { rolledDay = -1; ESCORTS.clear(); }
 }

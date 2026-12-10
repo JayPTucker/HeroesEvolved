@@ -9,7 +9,7 @@ Cisco Ramon's power from *The Flash* uses dimensional vibrations for concussive 
 | Slot | Ability | In play |
 | --- | --- | --- |
 | 1 | **Vibe Blast** | **Hold** it, as Cisco does: a steady, crackling blue blast pours from your palm to the first enemy or wall in its way. Every 6 ticks it hits that enemy (1.2 + 0.35 per tier, more if they've been read) and shoves them back. It drains 9 stamina a second until you let go or run out (it costs 4 to start). |
-| 2 | **Breach** | **Hold** Breach, as Cisco does: a crackling vibe blast leaves your palm and a tear swirls slowly open at the end of it, angled to where you look and turning with you while it opens. **Tap** Breach to set a marker where you look (it lasts 15 seconds); a hold then opens to the marker. With no marker it goes to what you picked on the wheel (or where you look, if you haven't picked anything). **Shift + Breach** opens the frequency wheel: click a saved location, the centre for where you look, or (from Power Level 10) **Where You Fell** to pick it, then hold Breach. Both mouths show the world on the other side. Allies and mobs can walk through either mouth. Press again to close the link for free. |
+| 2 | **Breach** | **Hold** Breach, as Cisco does: a crackling vibe blast leaves your palm and a tear swirls slowly open at the end of it, angled to where you look and turning with you while it opens. **Tap** Breach to set a marker where you look (it lasts 15 seconds); a hold then opens to the marker. With no marker it goes to what you picked on the wheel (or where you look, if you haven't picked anything). **Shift + Breach** opens the frequency wheel: click a saved location, the centre for where you look, or (from Power Level 10) **Where You Fell** to pick it, then hold Breach. Both mouths show the world on the other side. Anyone can walk through either mouth: you, friends, foes and mobs. Press again to close the link for free. |
 | 3 | **Read the Vibe** | Reach toward a nearby person, mob or scene. Touching a scene replays fights and powers used within 12 blocks of the spot; touching a person shows the powers they used. A power used, even one that hurt nobody (a fold, a flight, stopped time, a shield, a miss), replays as that person's ghost in the power's colour, throwing a hand out the way they aimed, and the line names the move. Combat leaves 25-second echoes, replayed as ghosts of the real creatures (in the armour they wear and holding their weapons): the attacker, see-through and cold violet, lunges at its victim, who flinches back flashing red, with a thread of light between them. Revealed aggressors get a blue ripple and take more damage from your blast and Rift Fall. Touching a spot also shows what other players did to its blocks in the last three days (see Block history). With your hand on something of another player's (their bed, chest or furnace, or their tamed animal), you get a vision of them instead; hold Shift to follow a trace (something of theirs in your hand, or blocks they changed) the same way (see Visions). |
 | 4 | **Breach Guard** | Open a moving iris in front of you. Arrows, TaCZ rounds and other incoming projectiles that cross the opening collapse into light. Press again to fire the stored impact for free, or hold Shift and press to close it. |
 | 5 | **Rift Fall** | Throw both hands up and a blast from each palm tears a great breach open in the sky (up to 15 blocks up) over a zone you aim at, five blocks round. A ring on the ground fills for a second: time to get out. Then a tear opens under every enemy still in it (up to 12), they drop through, and one after another they plummet out of the sky breach and slam down: 6 + 2 per tier (30% more if read), slowed, and a speedster knocked out of phase until the interference clears. Bosses and anything too big for a breach (or frozen, or held in stopped time) take the slam where they stand. |
@@ -69,7 +69,7 @@ adds two slots and lets a breach reach frequencies in other dimensions.
 
 **Shift + Breach** opens the wheel at once. Click a frequency to pick it (the wheel shows your pick with a bright
 band, and closes), then hold Breach to open a breach there. Click the centre to pick where you look. Shift-click a
-frequency to move it to where you stand, right-click to forget it and press R over a slot to rename it. Moving a frequency keeps its custom name. Each slot shows its world,
+frequency twice to move it to where you stand, right-click it twice to forget it (the first click only asks, so a Shift still held from opening the wheel never writes over a saved place) and press R over a slot to rename it. Moving a frequency keeps its custom name. Each slot shows its world,
 its name (the biome it was tuned in until you name it)
 and how far away it is. A breach to a frequency stays open for 15 seconds (an aimed one for 9) and costs Breach's
 stamina plus 1 for every 40 blocks, up to 30 more, or 15 more to another world. A frequency is kept through death. The
@@ -87,7 +87,7 @@ needed). It is part of Breach: no skill point, no key of its own.
 
 - **Cost and time:** Breach's stamina plus 1 for every 40 blocks, up to 30 more, or 15 more to another world, the same
   as a frequency. Breach's cooldown. It stays open 30 seconds, so you can walk back through with what you picked up.
-- **Who crosses:** the same as any breach: you, your friends and mobs that fit, both ways.
+- **Who crosses:** the same as any breach: anyone, players and mobs that fit, friend or foe, both ways.
 - **Safe ground:** where you died is often why you died. The far mouth opens on the nearest ground you could stand on:
   solid, not lava, fire, magma or powder snow, with two blocks of dry, open air, within 16 blocks across and 12 up or
   down of the spot. Past that, in the open, it looks for the surface within 24 blocks (a fall off an End island, a deep
@@ -117,10 +117,13 @@ After a vision, a viber can't have another for ten minutes (`vibeVisionMinutes` 
 off). The wait is saved on the player, so logging out and back in doesn't reset it.
 
 A chat line says what and where ("Claire is in danger, 44 blocks south"). Then for ten seconds the viber leaves their
-body: they drift as a spectator in a washed-out, cold blue world with soft bright edges, scan lines and the odd
-stutter, kept within 24 blocks of what they are shown. They start in open air with a clear view of it, from your
-side when that side is open, and otherwise from another side, closer in or higher up (inside the room, if it's
-indoors). A still double of them stands where they were. Anyone who
+body: they stand there on their feet, unseen, in a washed-out, cold blue world with soft bright edges, scan lines and
+the odd stutter, and can walk round (not fly, not pass through walls) within 24 blocks of what they are shown; walk
+past that and you are put back. Nobody there sees or hears them, nothing there can hurt them or chase them, and they
+can't touch, open or pick up anything. They start on the ground a few steps from it with a clear view, from your side
+when that side is open, and otherwise from another side or closer in (inside the room, if it's indoors). When what
+they are shown is out in the open, they never start below the ground. **Shift + any power key** ends the vision and
+brings them straight back. A still double of them stands where they were. Anyone who
 attacks the vision's ally is marked for half a minute, so Vibe Blast and Rift Fall hit them harder. A blow to the
 double tears the viber back at once and lands on them. Their powers don't answer during a vision.
 

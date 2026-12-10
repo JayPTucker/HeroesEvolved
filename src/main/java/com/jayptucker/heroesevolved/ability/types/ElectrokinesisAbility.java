@@ -9,7 +9,7 @@ import java.util.Map;
 import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 
 /**
- * Electrokinesis, inspired by Elle Bishop.
+ * Electrokinesis.
  *
  * <ul>
  *   <li>Level 1, Chain Lightning: tap for a forked bolt that leaps between foes; hold for Live

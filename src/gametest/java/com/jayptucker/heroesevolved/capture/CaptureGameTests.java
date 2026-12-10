@@ -97,6 +97,31 @@ public final class CaptureGameTests {
         }
     }
 
+    /**
+     * Trello #279: after relogging still cuffed, the struggle stopped working. Timers saved against another clock (a world
+     * loaded from an older save) must never hold the key up, and logging in starts them fresh.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "capture.relog")
+    public static void theStruggleStillWorksAfterRelogging(GameTestHelper h) {
+        ServerPlayer p = player(h, new BlockPos(2, 2, 2), "Hale");
+        try {
+            Cuffs.cuff(p, false);
+            long now = h.getLevel().getGameTime();
+            var t = p.getPersistentData().getCompound(Cuffs.KEY);
+            t.putLong("Last", now + 50_000);
+            t.putLong("Paused", now + 50_000);
+            Cuffs.press(p, Cuffs.want(p), now);
+            h.assertTrue(Cuffs.progress(p) > 0, "A clock behind the saved timers doesn't stop the struggle: " + Cuffs.progress(p));
+            t.putLong("Last", now + 50_000);
+            Cuffs.login(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(p));
+            h.assertTrue(t.getLong("Last") < now && t.getLong("Paused") < now, "Logging in starts the timers fresh");
+            float before = Cuffs.progress(p);
+            Cuffs.press(p, Cuffs.want(p), now + Cuffs.PRESS_GAP);
+            h.assertTrue(Cuffs.cuffed(p) && Cuffs.progress(p) > before, "and keeps the progress, with the key free: " + Cuffs.progress(p));
+            h.succeed();
+        } finally { gone(h, p); }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "capture.struggle")
     public static void struggleFreeWithTheRightKeysAndAHitSetsItBack(GameTestHelper h) {
         ServerPlayer p = player(h, new BlockPos(2, 2, 2), "Hale");

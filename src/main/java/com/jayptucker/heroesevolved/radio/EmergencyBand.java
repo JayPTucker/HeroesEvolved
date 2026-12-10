@@ -70,6 +70,8 @@ public final class EmergencyBand {
         final Random noise;
         float low;
         final Set<UUID> told = new HashSet<>();
+        /** Who silenced it ({@link #silence}): no more lines or reminders for them, and no SOS once all who hear it have. */
+        final Set<UUID> silenced = new HashSet<>();
         /** The village calling, by name (village/VillageMemory), or null where there is no village. */
         final String place;
         /**
@@ -188,7 +190,12 @@ public final class EmergencyBand {
         for (Call c : List.copyOf(CALLS)) {
             long now = c.level.getGameTime();
             if (now >= c.until || c.level.getServer() != server) { end(c); continue; }
-            if (c.transmitter != null) RadioLink.push(c.transmitter, audio(c, SAMPLES_PER_TICK));
+            // Simple Radio mixes everything on a frequency at each radio, so a call can't go quiet for one listener
+            // alone: it goes off the air once everyone hearing the band has silenced it (Trello #268).
+            if (c.transmitter != null) {
+                if (audible(c)) RadioLink.push(c.transmitter, audio(c, SAMPLES_PER_TICK));
+                else c.sample += SAMPLES_PER_TICK;
+            }
             if (now % SUBTITLE_EVERY == 0) subtitles(c);
             if (now % FLARE_EVERY == 0) { flare(c, true); announce(c); }
             if (now % REMINDER_EVERY == 0) remind(c);
@@ -197,9 +204,10 @@ public final class EmergencyBand {
 
     /**
      * The sound of a call: radio static (noise, softened), a slow wash in and out, and an SOS tone at 820 Hz keyed in it
-     * (three short, three long, three short, then a pause). A tester found it too loud at an RMS of about 4,600; it is
-     * now about half that ({@link #STATIC}, {@link #TONE}), and each beep fades in and out over {@link #EDGE} seconds
-     * instead of clicking on and off.
+     * (three short, three long, three short, then a pause). A tester found it too loud at an RMS of about 4,600, then
+     * still too loud at half that (Trello #268); it is now about a quarter ({@link #STATIC}, {@link #TONE}), each beep
+     * fades in and out over {@link #EDGE} seconds instead of clicking on and off, and the SOS is keyed only in bursts
+     * ({@link #burst}): three times as the call opens, then once about every minute, with soft static between.
      */
     static short[] audio(Call c, int count) {
         short[] out = new short[count];
@@ -211,14 +219,52 @@ public final class EmergencyBand {
             double drift = 0.55 + 0.45 * Math.sin(t * 0.7) * Math.sin(t * 1.9 + 1);
             double sample = c.low * STATIC * drift;
             // SOS: a dot is 0.12 s; dashes are three dots; gaps of a dot between, three between letters, seven after.
-            sample += Math.sin(t * Math.PI * 2 * 820) * TONE * key(t);
+            if (burst(t)) sample += Math.sin(t * Math.PI * 2 * 820) * TONE * key(t);
             out[i] = (short) Mth.clamp((int) (sample * 32767), Short.MIN_VALUE, Short.MAX_VALUE);
         }
         return out;
     }
 
     /** How loud the static and the tone are, as a share of full scale. */
-    static final double STATIC = 0.11, TONE = 0.14;
+    static final double STATIC = 0.06, TONE = 0.075;
+    /** The SOS is keyed for the first {@link #OPENING} rounds, then one round in every {@link #EVERY} (about a minute). */
+    static final int OPENING = 3, EVERY = 14;
+
+    /** Whether the SOS is being keyed at {@code t} seconds into the call (else only static). */
+    static boolean burst(double t) {
+        long round = (long) Math.floor(t / round());
+        return round < OPENING || round % EVERY == 0;
+    }
+
+    /** One round of S-O-S and its gap, in seconds. */
+    static double round() {
+        int total = 0;
+        for (int d : SOS) total += d;
+        return total * DOT;
+    }
+
+    /** Whether {@code c} is still on the air: nobody silenced it, or someone hearing the band now hasn't. */
+    static boolean audible(Call c) {
+        if (c.silenced.isEmpty()) return true;
+        for (UUID id : onTheBand(c.level)) if (!c.silenced.contains(id)) return true;
+        return false;
+    }
+
+    /**
+     * {@code p} silences every call on the air that has reached them (Trello #268, the [Silence] button in the call's
+     * chat line, or {@code /radio silence}): no more lines on their hotbar or reminders, and its SOS goes off the air
+     * once everyone hearing the band has silenced it. The flare stays over the village. Returns how many.
+     */
+    public static int silence(ServerPlayer p) {
+        int n = 0;
+        for (Call c : CALLS) if (c.level == p.level() && (c.told.contains(p.getUUID()) || inRange(c).contains(p)) && c.silenced.add(p.getUUID())) n++;
+        p.sendSystemMessage(Component.literal(n == 0 ? "No distress call to silence." : n == 1 ? "Distress call silenced. Its flare still burns over the village."
+                : n + " distress calls silenced. Their flares still burn.").withStyle(ChatFormatting.GRAY));
+        return n;
+    }
+
+    /** Whether {@code p} silenced {@code c} (tests). */
+    public static boolean silenced(Call c, ServerPlayer p) { return c.silenced.contains(p.getUUID()); }
     /** How long each beep takes to fade in and out, in seconds. */
     static final double EDGE = 0.006;
     private static final double DOT = 0.12;
@@ -266,7 +312,7 @@ public final class EmergencyBand {
     }
 
     private static void tell(ServerPlayer p, Call c, Set<UUID> told) {
-        if (!told.add(p.getUUID())) return;
+        if (!told.add(p.getUUID()) || c.silenced.contains(p.getUUID())) return;
         p.displayClientMessage(Component.literal("📻 " + FREQUENCY + " FM  " + (c.place == null ? "" : c.place + ": ")).withStyle(ChatFormatting.DARK_AQUA)
                 .append(c.words.copy().withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("  (" + where(p, c) + " · " + coords(c.at) + ")").withStyle(ChatFormatting.GRAY)), true);
@@ -388,7 +434,11 @@ public final class EmergencyBand {
                     .append(c.words.copy().withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("  Send help to " + coords(c.at) + ".").withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal("  (" + where(p, c) + "). Follow the flare, or tune a radio to " + FREQUENCY + " FM.")
-                            .withStyle(ChatFormatting.GRAY)));
+                            .withStyle(ChatFormatting.GRAY))
+                    .append(Component.literal("  [Silence]").withStyle(style -> style.withColor(ChatFormatting.AQUA)
+                            .withClickEvent(new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, "/radio silence"))
+                            .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                                    Component.literal("Stop this call's SOS and reminders. Its flare stays."))))));
             Vec3 toward = Vec3.atCenterOf(c.at).subtract(p.position());
             Vec3 at = toward.lengthSqr() > 1 ? p.position().add(toward.normalize().scale(12)) : p.position();
             p.connection.send(new ClientboundSoundPacket(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BELL_BLOCK), SoundSource.AMBIENT, at.x, at.y, at.z, .7F, .8F, p.getRandom().nextLong()));
@@ -400,7 +450,7 @@ public final class EmergencyBand {
         Set<UUID> radios = new HashSet<>();
         for (RadioLink.Listening l : RadioLink.listeners(c.level, FREQUENCY)) if (l.holder() != null) radios.add(l.holder().getUUID());
         for (ServerPlayer p : inRange(c))
-            if (!radios.contains(p.getUUID()) && p.blockPosition().distSqr(c.at) > (long) NEAR * NEAR)
+            if (!radios.contains(p.getUUID()) && !c.silenced.contains(p.getUUID()) && p.blockPosition().distSqr(c.at) > (long) NEAR * NEAR)
                 p.displayClientMessage(Component.literal("Distress call: ").withStyle(ChatFormatting.RED)
                         .append(Component.literal(where(p, c) + " · " + coords(c.at)).withStyle(ChatFormatting.WHITE)), true);
     }

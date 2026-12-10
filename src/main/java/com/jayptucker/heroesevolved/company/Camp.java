@@ -1028,6 +1028,7 @@ public final class Camp extends CompanyOps.Op {
         for (ServerPlayer p : level.players()) if (!p.isSpectator() && p.distanceToSqr(actor) <= 32 * 32) there.add(p);
         Villager v = EntityType.VILLAGER.create(level);
         Villager back = null;
+        if (person.power() == null) { freedPlain(actor, v, by, there); return; }
         if (v != null) {
             v.moveTo(actor.getX(), actor.getY(), actor.getZ(), actor.getYRot(), 0);
             v.setVillagerData(actor.getVillagerData());
@@ -1047,6 +1048,38 @@ public final class Camp extends CompanyOps.Op {
                 + (everSeen ? "" : " Nobody saw a thing.");
         for (ServerPlayer p : there) p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GREEN));
         BandChatter.news(level, person.home(), person.first() + " is back! Walked out of a Company camp, they say.", 24_000);
+        to(Stage.FREED);
+    }
+
+    /**
+     * Someone with no gift is out (Trello #275/#276): they thank whoever got them out and ask to be walked to the nearest
+     * town, follow them there, and move in when they arrive ({@code village/Settlers.escort}).
+     */
+    private void freedPlain(Villager actor, Villager v, ServerPlayer by, List<ServerPlayer> there) {
+        Villager back = null;
+        if (v != null) {
+            v.moveTo(actor.getX(), actor.getY(), actor.getZ(), actor.getYRot(), 0);
+            v.setVillagerData(actor.getVillagerData());
+            v.setCustomName(Component.literal(person.first()));
+            v.setPersistenceRequired();
+            actor.discard();
+            back = Villagers.enter(level, v);
+        } else actor.discard();
+        VillageThanks.pay(VillageMemory.Outcome.SAVED, by, there, false);
+        if (everSeen && by != null) CompanyAttention.raise(by, CompanyAttention.FREED, null, "freed someone from a Company camp");
+        String line = person.first() + " is free." + (everSeen ? "" : " Nobody saw a thing.");
+        for (ServerPlayer p : there) p.sendSystemMessage(Component.literal(line).withStyle(ChatFormatting.GREEN));
+        VillageMemory.Village town = back == null ? null : com.jayptucker.heroesevolved.village.Settlers.nearestStanding(level, back.blockPosition());
+        if (back != null) {
+            level.playSound(null, back.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.4F, 1);
+            if (town != null && by != null) {
+                com.jayptucker.heroesevolved.village.Settlers.escort(level, back, by, town);
+                by.sendSystemMessage(Component.literal(person.first() + ": \"Thank you. Will you walk me to " + town.name() + "? It's the nearest town, "
+                        + direction(back.position(), Vec3.atCenterOf(town.bell())) + " of here. I'll follow you.\"").withStyle(ChatFormatting.WHITE));
+            } else if (by != null) {
+                by.sendSystemMessage(Component.literal(person.first() + ": \"Thank you. I'll find my own way from here.\"").withStyle(ChatFormatting.WHITE));
+            }
+        }
         to(Stage.FREED);
     }
 

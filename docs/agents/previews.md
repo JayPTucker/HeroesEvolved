@@ -442,6 +442,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `combo-preview.init.gradle` | two players: the glow, the window and every combo's beats, from the side | `-Ponly=comet` or `-Ponly=live_water,thermal_shock` |
 | `projectile-preview.init.gradle` | projectile ranges | |
 | `weapons-preview.init.gradle`, `dampener-preview.init.gradle` | the TaCZ guns and EMP grenade; the Ability Dampener and Nullifier, ending with a Nullifier round cooling a villager in a meltdown (`dampener-13` to `15`; it checks he cooled) | |
+| `necklace-preview.init.gradle` | the Haitian's necklace worn on the chest (bare and over a chestplate), held, and the top-left keys greyed while it quiets the wearer, then live again (Trello #274; it checks both) | |
 | `ore-preview.init.gradle` | Helixite and lead ores, stone and deepslate, set in a superflat wall among vanilla iron, coal and diamond ores (`uitest/OrePreview`): face on, at an angle, close, at night, and held with the hotbar showing | prints `ORE_PREVIEW_RESULT PASS/FAIL` |
 | `freeze-gun-preview.init.gradle` | The Freeze Gun model and continuous blast: first person, side/front, freeze, release, terrain, night, Minimal particles and JEI workbench recipe | Holds TaCZ's real trigger in survival; checks charge use and release; eleven photographs |
 | **Bosses, mobs and events** | | |

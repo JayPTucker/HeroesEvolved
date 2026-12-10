@@ -31,7 +31,7 @@ blending.
 | Superspeed | 7 of 11 | still, then already somewhere else | the **toes and hips** | almost nothing (one low, forward coil) → the body has already arrived → leans hard against its own stop |
 | Induced Radioactivity | 6 of 6 | holding back something that wants out | the **core**: the middle of the body | folds tight round the heat → the chest is thrown open and the head back → sags forward, spent |
 | Matter Assembly | 6 of 6 | a builder judging weight and balance | the **hands**, with the knees doing the lifting | squats to frame the shape → rises with it → checks it, with one foot back and one hand out |
-| Electrokinesis | 15 of 21 | Elle: playful, sharp, showing off | the **front shoulder** | an unhurried lean back with the weight on one hip → a fast snap from the shoulder → off-centre, with a little shake-out |
+| Electrokinesis | 15 of 21 | playful, sharp, showing off | the **front shoulder** | an unhurried lean back with the weight on one hip → a fast snap from the shoulder → off-centre, with a little shake-out |
 | Pyrokinesis (casts) | 9 of 15 | firebending's breath and power | the **hips and breath**, as in its fighting style | sinks and breathes in → drives from the back foot → deep stance with the breath let out. Match the firebending set |
 | Geokinesis | 5 of 22 | Hung Gar: rooted, with power rising from the ground | the **planted feet** | in the wide, low footing → the strike rises from the feet → back into the footing (there is no held stance now). Copy the 17 `EARTH_` gestures |
 | Hydrokinesis | 1 of 17 | circles that never quite stop | the **waist** | already turns the body in most gestures; add the fold at the waist, arms that trail, and one movement flowing into the next |
@@ -50,11 +50,11 @@ Check each pair side by side in one strip. If the silhouettes match, one of them
 | --- | --- |
 | Quake and Geokinesis | Quake is **pushed back** by her own force; Geokinesis **doesn't move**, and the ground does |
 | Telekinesis and Invisibility | Telekinesis **pulls against** a far weight; Invisibility **hides behind** a near one |
-| Electrokinesis and Power Amplification | Elle **enjoys** it and stays loose; an amplifier is **tense** and tries to keep it in |
+| Electrokinesis and Power Amplification | an electrokinetic **enjoys** it and stays loose; an amplifier is **tense** and tries to keep it in |
 | Cryokinesis and Hydrokinesis | Ice **stops dead** in a line; water **never stops** and curves |
 | Telepathy and Space-Time | Telepathy is **in the head**, nearly still; Space-Time is **in the hands**, exact |
 | Regeneration and Induced Radioactivity | Regeneration **opens through** pain; Radiation **shuts round** heat, then loses it |
-| Superspeed and Electrokinesis's dodges | A speedster is **already there**; Elle is **pulled along** by the bolt |
+| Superspeed and Electrokinesis's dodges | A speedster is **already there**; an electrokinetic is **pulled along** by the bolt |
 
 ## What every power shares
 

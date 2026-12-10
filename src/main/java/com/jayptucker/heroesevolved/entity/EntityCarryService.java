@@ -321,6 +321,9 @@ public final class EntityCarryService {
             if (cargo instanceof ServerPlayer player) player.connection.send(new ClientboundSetEntityMotionPacket(player));
             if (cushion && cargo instanceof LivingEntity living)
                 living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0));
+            // A villager carried into a town and put down there lives there now (Trello #280).
+            if (cargo instanceof net.minecraft.world.entity.npc.Villager villager && carry.carrier instanceof ServerPlayer by)
+                com.jayptucker.heroesevolved.village.Settlers.broughtIn(villager, by);
         }
     }
 

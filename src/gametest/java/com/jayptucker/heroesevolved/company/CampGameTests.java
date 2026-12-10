@@ -273,4 +273,49 @@ public final class CampGameTests {
             } finally { cleanup(h, camp, person, ground, freer); }
         });
     }
+
+    /** Trello #275/#276: someone with no gift is held in the cell too, and freed, asks to be walked to the nearest town. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "company.camp.plain")
+    public static void anyoneCaughtIsHeldAndFreedTheyAskToBeWalkedToTown(GameTestHelper h) {
+        BlockPos ground = ground(h);
+        platform(h, ground, true);
+        BlockPos townBell = ground.offset(60, 1, 0);
+        var town = com.jayptucker.heroesevolved.village.VillageMemory.of(h.getLevel(), townBell);
+        Villager was = EntityType.VILLAGER.create(h.getLevel());
+        was.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
+        Taken.Person person = Taken.held(h.getLevel(), was, ground.offset(20, 0, 0), null);
+        h.assertTrue(person.power() == null && Taken.all(h.getLevel()).stream().noneMatch(t -> t.id().equals(person.id())),
+                "Held with no gift: never one of its assets, so not on its list");
+        Camp camp = Camp.pitch(h.getLevel(), person, ground, null);
+        ServerPlayer p = null;
+        Villager[] prisoner = {null};
+        try {
+            h.assertTrue(camp != null && camp.prisoner() != null, "A camp is pitched, and they're in its cell");
+            prisoner[0] = camp.prisoner();
+            p = player(h, Vec3.atBottomCenterOf(camp.gate().south()), "Wren");
+            p.setInvisible(true);
+            h.getLevel().setBlockAndUpdate(camp.gate(), h.getLevel().getBlockState(camp.gate()).setValue(FenceGateBlock.OPEN, true));
+        } catch (RuntimeException | AssertionError e) { cleanup(h, camp, null, ground, p); com.jayptucker.heroesevolved.village.VillageMemory.forget(h.getLevel(), townBell); throw e; }
+        ServerPlayer freer = p;
+        h.runAfterDelay(8, () -> {
+            try {
+                prisoner[0].teleportTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + Camp.FREE + 2.5);
+            } catch (RuntimeException | AssertionError e) { cleanup(h, camp, null, ground, freer); throw e; }
+        });
+        h.runAfterDelay(14, () -> {
+            try {
+                h.assertTrue(camp.stage() == Camp.Stage.FREED, "Out past the fence, they are free: " + camp.stage());
+                Villager back = null;
+                for (Villager v : h.getLevel().getEntitiesOfClass(Villager.class, new AABB(ground).inflate(Camp.FREE + 6, 4, Camp.FREE + 6)))
+                    if (v.getTags().contains(com.jayptucker.heroesevolved.village.Settlers.WANTS_HOME)) back = v;
+                h.assertTrue(back != null && com.jayptucker.heroesevolved.village.Settlers.escorted(back),
+                        "They ask to be walked to the nearest town (" + town.name() + ") and follow");
+                h.assertFalse(GiftedMobs.isGood(back), "with no gift to guard anywhere");
+                h.succeed();
+            } finally {
+                cleanup(h, camp, null, ground, freer);
+                com.jayptucker.heroesevolved.village.VillageMemory.forget(h.getLevel(), townBell);
+            }
+        });
+    }
 }

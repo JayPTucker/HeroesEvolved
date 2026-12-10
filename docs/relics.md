@@ -5,18 +5,23 @@ come out, no second one ever will. Neither can be crafted.
 
 | Relic | Where it comes from |
 | --- | --- |
-| **The Haitian's necklace** | The first man in the gray suit (a Company **Suppressor**) killed in the world drops it. A Suppressor only knocked down, as in the past, keeps it. Everyone within 32 blocks reads *Something falls from the man in the gray suit's collar: a stone on a knotted cord.* |
+| **The Haitian's necklace** | The first man in the gray suit (a Company **Suppressor**) killed in the world drops it. A Suppressor only knocked down, as in the past, keeps it. Everyone within 32 blocks reads *Something falls from the man in the gray suit's collar: a pale pendant on a suede cord.* |
 | **Hiro Nakamura's sword** | The first duel against Sylar won in the world. As he yields he leaves it point down in the ground, and it goes to the first of the fighters ([sylar.md](sylar.md), "The duel on open ground"). |
 
 ## The Haitian's necklace
 
 **Use it** (right-click) to put it on or take it off. It keeps working from any slot of your inventory while it is on;
-its tooltip says whether it is, and it shimmers while worn.
+its tooltip says whether it is, it shimmers while worn, and it hangs on your chest for everyone to see: an off-white
+pendant curved like an S, with two short crossbars, on a small silver ring and a brown suede cord.
 
 While you wear it:
 
-- **Your own power is quiet,** as in a dampener's field: no ability answers, and trying says *The Haitian's necklace
-  keeps your power quiet. Take it off to use it.* Nothing can copy or take your power either (a Mimic, an absorber).
+- **Every power within 16 blocks of you is quiet,** as in a dampener's field that walks with you: yours, your
+  friends' and your foes' alike, players and gifted creatures. No ability answers; trying says *The Haitian's necklace
+  keeps your power quiet* (you) or *Someone near you wears the Haitian's necklace* (anyone else in reach). Nothing can
+  copy or take a quiet power either (a Mimic, an absorber).
+- **The keys at the top left grey out** for every player it reaches, as they do for any dampening (a dampener's field
+  or round, a Suppressor, cuffs, the Eclipse).
 - **No telepath can find your mind.** Mind reading, possession and every other reach into a mind looks past you.
 - **The Company loses track of you.** Your attention doesn't rise and no new operation is sent after you.
 - **Sylar can't find you.** No sighting comes for you while it is on.

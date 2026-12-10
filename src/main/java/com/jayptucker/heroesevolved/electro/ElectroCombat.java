@@ -41,7 +41,7 @@ import java.util.UUID;
 import static com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
 
 /**
- * Elle's fighting style: lightning thrown from the fists at close range, built on Pyrokinesis's firebending.
+ * The electrokinetic's fighting style: lightning thrown from the fists at close range, built on Pyrokinesis's firebending.
  *
  * <p>An empty-handed left click throws the next strike of a combo: a spark jab from the lead fist and a spark cross from
  * the rear, each an arc that seeks the nearest body near the aim; then (from level 2) a Thunderclap, both palms slammed

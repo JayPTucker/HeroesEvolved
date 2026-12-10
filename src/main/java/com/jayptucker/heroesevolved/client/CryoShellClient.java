@@ -11,6 +11,11 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.HashMap;
@@ -41,6 +46,27 @@ public final class CryoShellClient {
         if(FrozenVisuals.isFrozen(mc.player)&&((nextJump&&!jump)||(nextAttack&&!attack)))
             PacketDistributor.sendToServer(new CryoShellInputPayload(true));
         jump=nextJump;attack=nextAttack;
+    }
+    /**
+     * The ice holds the body on this side too. The server puts a frozen player back each tick, but a client that kept
+     * walking, jumping and falling was put back over and over: in multiplayer the player rubber-banded inside the ice.
+     * Jump and attack still crack the shell ({@link #tick}); they just move nothing.
+     */
+    @SubscribeEvent public static void movement(MovementInputUpdateEvent event){
+        if(!FrozenVisuals.isFrozen(event.getEntity()))return;
+        var input=event.getInput();
+        input.forwardImpulse=0;input.leftImpulse=0;input.jumping=false;input.shiftKeyDown=false;
+        input.up=input.down=input.left=input.right=false;
+    }
+    @SubscribeEvent public static void hold(PlayerTickEvent.Pre event){
+        if(event.getEntity() instanceof LocalPlayer self&&FrozenVisuals.isFrozen(self)){
+            self.setDeltaMovement(Vec3.ZERO);self.setSprinting(false);self.fallDistance=0;
+        }
+    }
+    /** No item is raised or block touched from inside the ice; the server refuses them anyway. */
+    @SubscribeEvent public static void keys(InputEvent.InteractionKeyMappingTriggered event){
+        var mc=Minecraft.getInstance();
+        if(mc.player!=null&&FrozenVisuals.isFrozen(mc.player)){event.setSwingHand(false);event.setCanceled(true);}
     }
     @EventBusSubscriber(modid=HeroesEvolved.MOD_ID,value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
     public static final class Hud {

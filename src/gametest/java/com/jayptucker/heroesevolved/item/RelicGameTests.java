@@ -81,6 +81,41 @@ public final class RelicGameTests {
         }
     }
 
+    /** Trello #274: worn, the necklace quiets every power within sixteen blocks, friend, foe and creature alike. */
+    @GameTest(template = "rewind_empty", batch = "relics.necklace.field", timeoutTicks = 60)
+    public static void theNecklaceQuietsEveryPowerWithinSixteenBlocks(GameTestHelper h) {
+        ServerPlayer wearer = AbsorptionGameTests.hero(h, "field-wearer", ModAbilities.PYROKINESIS_ID, 6, 3);
+        ServerPlayer near = AbsorptionGameTests.hero(h, "field-near", ModAbilities.CRYOKINESIS_ID, 6, 3);
+        ServerPlayer far = AbsorptionGameTests.hero(h, "field-far", ModAbilities.HYDROKINESIS_ID, 6, 3);
+        var pillager = net.minecraft.world.entity.EntityType.PILLAGER.create(h.getLevel());
+        try {
+            near.setPos(wearer.position().add(10, 0, 0));
+            far.setPos(wearer.position().add(0, 0, 20));
+            pillager.setNoAi(true);
+            pillager.moveTo(wearer.getX() - 8, wearer.getY(), wearer.getZ());
+            h.getLevel().addFreshEntity(pillager);
+            wearer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HAITIAN_NECKLACE.get()));
+            h.assertFalse(Dampening.dampened(near) || Dampening.dampened(pillager), "Carried, it quiets nobody");
+
+            putOnOrTakeOff(h, wearer);
+            h.assertTrue(Dampening.dampened(wearer), "Worn, the wearer's own power is quiet");
+            h.assertTrue(Dampening.dampened(near), "A player ten blocks off is quiet too, friend or foe");
+            h.assertTrue(Dampening.dampened(pillager), "So is a creature eight blocks off");
+            h.assertFalse(Dampening.dampened(far), "Twenty blocks off is out of its reach");
+            com.jayptucker.heroesevolved.dampener.NecklaceField.tell(near);
+            var told = com.jayptucker.heroesevolved.dampener.NecklaceField.told(near);
+            h.assertTrue(told != null && told.quiet() && told.wearers().contains(wearer.getId()),
+                    "The near player is told their keys are quiet and who wears it, got " + told);
+
+            putOnOrTakeOff(h, wearer);
+            h.assertFalse(Dampening.dampened(near) || Dampening.dampened(pillager), "Taken off, the quiet lifts at once");
+            h.succeed();
+        } finally {
+            pillager.discard();
+            for (ServerPlayer p : new ServerPlayer[]{wearer, near, far}) PowerOwnershipTestSupport.release(p);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "relics.mint", timeoutTicks = 60)
     public static void eachRelicComesOutOnceUntilAnAdminLetsItBeFoundAgain(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

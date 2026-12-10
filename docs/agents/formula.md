@@ -60,9 +60,16 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   ground (`canBeHurtBy`), never despawn (`getEntityLifespan`) and call `Relics.keep` from `onEntityItemUpdate`, which
   lifts one fallen below the world back to the surface.
 - **The necklace** (`item/HaitianNecklaceItem`): use toggles a `worn` flag in its custom data; `worn(entity)` (any
-  inventory slot) is the one question, asked by `Dampening.dampened` (so Mimicry, Absorption and every refusal follow),
+  inventory slot) is the one question for the wearer. Worn, it is also a 16-block quiet round them for everyone
+  (`dampener/NecklaceField.covers`, Trello #274: it keeps each wearer's `ServerPlayer`, added on use and by a player
+  tick, pruned on the server tick). Both are asked by `Dampening.dampened` (so Mimicry, Absorption and every refusal follow),
   `TelepathyService.mindInSight` and `TelepathySkills.mind`, `CompanyAttention.noticeable` and `SylarStalk.begin`
   (skips wearers unless forced). `AbilityUseService` names the necklace in its refusal.
+- **Seen worn, and the quiet seen:** `NecklaceField.tell` sends each player a `QuietPayload` when it changes (every 5
+  ticks it checks): whether *any* dampening holds them (`Dampening.dampened` or the Eclipse), which greys every key and
+  the Super gauge in `AbilitySlotHudOverlay`, and the entity ids of wearers in their world, which `client/NecklaceLayer`
+  draws as a 16x16 texture on the chest (over a chestplate when one is worn). The art is
+  `tools/generate-haitian-necklace-icon.py` (icon and worn texture, from the user's photo, our own pixels).
 - Tests: `item/RelicGameTests` (worn quiets, hides the mind and the file; each relic once until reset; the Suppressor
   drop; nothing destroys one on the ground and the void gives it back).
 

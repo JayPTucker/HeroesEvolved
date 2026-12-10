@@ -600,6 +600,48 @@ public final class CompanyOps {
         return open(level, p) && open(level, p.above()) && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty();
     }
 
+    /**
+     * Where someone walks up from, {@code distance} or nearer from {@code goal}, about {@code angle} (radians): out on
+     * open ground under the sky (never in a cave under it, on a roof, in water or inside someone else's house), loaded,
+     * and within eight blocks of the goal's height. It tries the angle first and then fans out round it; null if no
+     * such ground is anywhere near (Trello #277: agents and Sylar walked out of hillsides, cellars and the next house).
+     */
+    public static Vec3 approach(ServerLevel level, Vec3 goal, double angle, double... distances) {
+        double[] fan = {0, .35, -.35, .7, -.7, 1.05, -1.05, 1.6, -1.6, 2.4, -2.4, Math.PI};
+        for (double distance : distances)
+            for (double turn : fan) {
+                double a = angle + turn;
+                double x = goal.x + Math.cos(a) * distance, z = goal.z + Math.sin(a) * distance;
+                BlockPos column = BlockPos.containing(x, goal.y, z);
+                if (!level.hasChunkAt(column) || !ready(level, column)) continue;
+                int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+                BlockPos feet = column.atY(top);
+                if (Math.abs(top - goal.y) > 8 || !stand(level, feet) || !level.canSeeSky(feet)) continue;
+                if (!level.getFluidState(feet.below()).isEmpty()) continue;
+                return new Vec3(feet.getX() + .5, top, feet.getZ() + .5);
+            }
+        return null;
+    }
+
+    /**
+     * Whether {@code speaker} and {@code other} are face to face, near enough to talk ({@code reach}): in each other's
+     * sight eye to eye and body to body, and with a short walk between them, so a wall, a window or the floor of a house
+     * is never talked through (Trello #277). The walk is only worked out once the cheap checks pass.
+     */
+    public static boolean faceToFace(net.minecraft.world.entity.Mob speaker, net.minecraft.world.entity.LivingEntity other, double reach) {
+        if (speaker.level() != other.level() || speaker.distanceToSqr(other) > reach * reach
+                || Math.abs(speaker.getY() - other.getY()) >= 3 || !speaker.hasLineOfSight(other)) return false;
+        Vec3 from = speaker.getBoundingBox().getCenter(), to = other.getBoundingBox().getCenter();
+        if (level(speaker).clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, speaker)).getType() != net.minecraft.world.phys.HitResult.Type.MISS)
+            return false;
+        if (speaker.distanceToSqr(other) <= 2.5 * 2.5) return true;
+        var path = speaker.getNavigation().createPath(other, 1);
+        return path != null && path.canReach() && path.getNodeCount() <= reach * 2 + 3;
+    }
+
+    private static Level level(Entity e) { return e.level(); }
+
     /** A point {@code distance} from {@code from} along {@code yaw} (radians), on the ground there. */
     public static Vec3 out(ServerLevel level, Vec3 from, double angle, double distance) {
         return ground(level, from.x + Math.cos(angle) * distance, from.z + Math.sin(angle) * distance, from.y);

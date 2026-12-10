@@ -135,6 +135,32 @@ public final class ElectroGameTests {
         } finally { ElectroService.forget(p); pillager.discard(); }
     }
 
+    /** Trello #282: past halfway, any ability that is not Electrokinesis's own drinks the Charge and hits harder. */
+    @GameTest(template = "rewind_empty", batch = "electro.boost")
+    public static void chargePastHalfwayBoostsAnyOtherAbility(GameTestHelper h) {
+        ServerPlayer p = player(h, 4);
+        LivingEntity pillager = target(h, p.position().add(0, 0, 3));
+        try {
+            ElectroService.addCharge(p, 40);
+            h.assertTrue(ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID) == 1 && ElectroService.charge(p) == 40,
+                    "Under halfway, another power leaves the Charge alone");
+            ElectroService.addCharge(p, 60);
+            h.assertTrue(ChargeBoost.cast(p, ModAbilities.ELECTROKINESIS_ID) == 1 && ElectroService.charge(p) == 100,
+                    "Electrokinesis's own moves spend Charge their own way");
+            float boost = ChargeBoost.cast(p, ModAbilities.PYROKINESIS_ID);
+            h.assertTrue(Math.abs(boost - 1.5F) < 1e-4 && ElectroService.charge(p) == 0,
+                    "A full Charge goes into another power for +50%, got " + boost + " and " + ElectroService.charge(p));
+            h.assertTrue(Math.abs(com.jayptucker.heroesevolved.amplify.Amplification.reach(p) - 1.5) < 1e-4,
+                    "...and it reaches half again as far");
+            h.assertTrue(Math.abs(ChargeBoost.multiplier(50) - 1.25F) < 1e-4, "Half a Charge is +25%");
+            float before = pillager.getHealth();
+            pillager.hurt(p.damageSources().playerAttack(p), 4);
+            h.assertTrue(before - pillager.getHealth() > 5.9F, "The boosted cast's hit lands half again as hard, took "
+                    + (before - pillager.getHealth()));
+            h.succeed();
+        } finally { ElectroService.forget(p); pillager.discard(); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "electro.strike", timeoutTicks = 60)
     public static void thunderstrikeWarnsBeforeItLands(GameTestHelper h) {
         ServerPlayer p = player(h, 3);

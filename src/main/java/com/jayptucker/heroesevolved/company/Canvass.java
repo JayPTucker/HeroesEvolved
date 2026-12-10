@@ -223,8 +223,11 @@ public final class Canvass extends CompanyOps.Op {
         if (from == null) {
             Vec3 out = op.outward();
             double angle = Math.atan2(out.z, out.x) + (level.random.nextDouble() - .5) * 1.2;
-            from = CompanyOps.out(level, knock, angle, START);
-            if (!CompanyOps.ready(level, BlockPos.containing(from))) from = CompanyOps.out(level, knock, angle, 12);
+            from = CompanyOps.approach(level, knock, angle, START, 20, 12);
+            if (from == null) {
+                from = CompanyOps.out(level, knock, angle, START);
+                if (!CompanyOps.ready(level, BlockPos.containing(from))) from = CompanyOps.out(level, knock, angle, 12);
+            }
         }
         op.from = from;
         // A Nullifier on each hip, the one who talks with his notebook in his hand: dressed before they are in the world,
@@ -380,7 +383,7 @@ public final class Canvass extends CompanyOps.Op {
     /** Whether the subject has come to them: close to the one who talks, and in his sight. */
     private boolean answered() {
         return subject.isAlive() && subject.level() == level && !subject.isSpectator() && !CompanyAttention.hidden(subject)
-                && subject.distanceToSqr(lead) <= TALK * TALK && Math.abs(subject.getY() - lead.getY()) < 3 && lead.hasLineOfSight(subject);
+                && CompanyOps.faceToFace(lead, subject, TALK);
     }
 
     private void coming() {
@@ -391,7 +394,7 @@ public final class Canvass extends CompanyOps.Op {
             // No door to knock at: they come to you.
             lead.walkTo(subject.position(), .9);
             partner.walkTo(lead.position(), .9);
-            if (!called && lead.distanceToSqr(subject) <= CALL * CALL) {
+            if (!called && lead.distanceToSqr(subject) <= CALL * CALL && lead.hasLineOfSight(subject)) {
                 called = true;
                 speak(lead, "Hello? Company. A word, if you've got a minute.", 16);
             }

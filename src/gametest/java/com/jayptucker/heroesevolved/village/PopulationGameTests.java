@@ -198,6 +198,45 @@ public final class PopulationGameTests {
         });
     }
 
+    /** Trello #276/#280: someone brought in, carried or walked there because they asked, lives there at once. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "population.brought")
+    public static void someoneBroughtInOrWhoAskedToComeMovesInAtOnce(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos bell = meadow(h);
+        bed(level, bell.offset(8, 0, 10));
+        bed(level, bell.offset(11, 0, 10));
+        Villager local = villager(level, bell.offset(2, 0, -3));
+        Listener p = new Listener(h, bell.offset(3, 0, 3));
+        h.runAfterDelay(3, () -> {
+            Villager carried = null, freed = null;
+            try {
+                var v = VillageMemory.of(level, bell);
+                Settlers.consider(level, v);
+                carried = villager(level, bell.offset(-3, 0, 2));
+                carried.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bell.offset(400, 0, 0)));
+                Settlers.broughtIn(carried, p);
+                h.assertTrue(Settlers.homeOf(level, carried) == v, "Put down in the town after being carried: they live here now");
+                h.assertTrue(v.people().people() == 2, "And the count says so: " + v.people().people());
+
+                // Freed from a camp, they asked to be walked here: inside it, they move in on the next half second.
+                freed = villager(level, bell.offset(4, 0, -4));
+                freed.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bell.offset(-400, 0, 0)));
+                Settlers.escort(level, freed, p, v);
+                h.assertTrue(Settlers.escorted(freed) && freed.getTags().contains(Settlers.WANTS_HOME), "Walking with them");
+                Villager f = freed;
+                h.succeedWhen(() -> {
+                    h.assertTrue(Settlers.homeOf(level, f) == v, "Brought where they asked, they move in");
+                    h.assertFalse(Settlers.escorted(f) || f.getTags().contains(Settlers.WANTS_HOME), "and are walked no further");
+                    h.assertTrue(v.people().people() == 3, "Three live here: " + v.people().people());
+                    clear(h, local, p);
+                });
+            } catch (RuntimeException | AssertionError e) {
+                clear(h, local, carried, freed, p);
+                throw e;
+            }
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "population.revive")
     public static void anEmptyOrFallenTownLivesAgainWhenSomeoneMovesIn(GameTestHelper h) {
         ServerLevel level = h.getLevel();

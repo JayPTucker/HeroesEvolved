@@ -236,7 +236,11 @@ public final class VibeVisionGameTests {
                     "Powers don't answer while a vision takes hold");
         }, p, ally);
         h.runAfterDelay(VibeVisions.FLICKER + 2, () -> guarded(() -> {
-            h.assertTrue(VibeVisions.inside(p) && p.isSpectator(), "Then the viber watches from outside their body");
+            h.assertTrue(VibeVisions.inside(p) && !p.isSpectator() && p.gameMode.getGameModeForPlayer() == VibeVisions.WATCHING
+                    && p.getAbilities().invulnerable, "Then the viber watches from outside their body, on their feet and untouchable (Trello #278)");
+            h.assertTrue(BreachGround.standable(h.getLevel(), p.blockPosition()),
+                    "standing on the ground, not floating or inside it: " + p.position());
+            h.assertFalse(p.broadcastToPlayer(ally), "The people there can't see them");
             h.assertTrue(p.position().distanceToSqr(ally.position()) < 49, "beside the ally in danger: " + p.position());
             var body = VibeVisions.body(p);
             h.assertTrue(body != null && body.isAlive() && body.position().distanceToSqr(home) < .01,
@@ -251,7 +255,8 @@ public final class VibeVisionGameTests {
             var body = VibeVisions.body(p);
             body.hurt(h.getLevel().damageSources().generic(), 2);
             h.assertFalse(VibeVisions.watching(p), "A blow to the double tears the viber back");
-            h.assertTrue(!p.isSpectator() && p.position().distanceToSqr(home) < .01, "into their own body, where they stood");
+            h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && !p.getAbilities().invulnerable
+                    && p.position().distanceToSqr(home) < .01, "into their own body, where they stood, as they were");
             h.assertFalse(body.isAlive(), "and the double is gone");
             h.assertTrue(VibeVisions.voices(p.getUUID()).isEmpty() || !VibeVisions.projecting(p), "The hologram is gone too");
             h.assertTrue(VibeVisions.spot(p) != null && VibeFrequencies.holdTarget(p) == VibeFrequencies.VISION,
@@ -300,6 +305,34 @@ public final class VibeVisionGameTests {
         }
     }
 
+    /**
+     * Trello #278: testers were put in random spots underground. A scene out in the open never puts the watcher below
+     * the surface, even when the hill beside it has a cave pocket with a floor, and they stand on the ground seeing it.
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.stand", timeoutTicks = 20, skyAccess = true)
+    public static void aWatcherStandsOnTheGroundAndNeverInACaveBesideAnOpenScene(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Vec3 villager = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 5))), towardViber = new Vec3(1, 0, 0);
+        java.util.List<BlockPos> hill = new java.util.ArrayList<>();
+        for (int x = 7; x <= 11; x++) for (int y = 2; y <= 11; y++) for (int z = 0; z <= 11; z++) hill.add(h.absolutePos(new BlockPos(x, y, z)));
+        try {
+            for (BlockPos at : hill) level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            // A pocket in the hill on the viber's side, at the scene's height, with a stone floor: standable, but underground.
+            for (int x = 7; x <= 10; x++) for (int y = 2; y <= 3; y++) for (int z = 4; z <= 6; z++)
+                level.setBlockAndUpdate(h.absolutePos(new BlockPos(x, y, z)), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(h.absolutePos(new BlockPos(7, 2, 5)), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(h.absolutePos(new BlockPos(7, 3, 5)), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            Vec3 feet = VibeVisions.stand(level, villager, towardViber, true);
+            BlockPos at = BlockPos.containing(feet);
+            h.assertTrue(BreachGround.standable(level, at), "On ground with room for a body: " + feet);
+            h.assertFalse(VibeVisions.underground(level, feet.add(0, 1.62, 0)), "Never inside the hill: " + feet);
+            h.assertTrue(feet.x < h.absolutePos(new BlockPos(7, 2, 5)).getX(), "Out in the open beside it, not in the pocket: " + feet);
+            h.succeed();
+        } finally {
+            for (BlockPos at : hill) level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.vision.young", timeoutTicks = 60)
     public static void aYoungViberOnlyWatchesAndTheVisionEndsOnItsOwn(GameTestHelper h) {
         ServerPlayer p = player(h, "vibe-young", 6, 5, 1);
@@ -309,9 +342,10 @@ public final class VibeVisionGameTests {
         h.runAfterDelay(VibeVisions.FLICKER + 2, () -> done(h, () -> {
             h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, false) == AbilityUseResult.CANNOT_USE
                     && !VibeVisions.projecting(p), "Below Power Level 12 the viber can only watch");
-            VibeVisions.wake(p);
-            h.assertTrue(!p.isSpectator() && p.position().distanceToSqr(home) < .01 && !VibeVisions.watching(p),
-                    "When it ends they are back in their body");
+            h.assertTrue(AbilityUseService.activateAssignedAction(p, AbilitySlot.PRIMARY, true) == AbilityUseResult.SUCCESS,
+                    "Shift and a power key ends the vision at will (Trello #278)");
+            h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && p.position().distanceToSqr(home) < .01
+                    && !VibeVisions.watching(p), "When it ends they are back in their body");
         }, p, ally));
     }
 

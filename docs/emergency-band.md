@@ -51,10 +51,16 @@ standing within 8 blocks of a radio tuned to 101.10 FM.
 
 Players who ride into range, or pick up a radio, after a call started are told then.
 
+**Silencing a call.** The call's chat line ends with **[Silence]** (or type `/radio silence`). Click it and that call
+stops reminding you and stops its subtitles for you; its flare stays over the village, so you can still go. Simple
+Radio plays one mix of the band on every radio, so the SOS itself goes off the air once everyone hearing the band has
+silenced it (at once, when you play alone). The villages' chatter carries on.
+
 **A radio tuned to 101.10 FM.** Tune any Simple Radio radio or transceiver to **101.10 FM** and keep it on you or nearby. You
 hear every call in the same world, however far:
 
-- **On the radio:** soft static that drifts in and out, with a quiet SOS tone keyed through it.
+- **On the radio:** soft static that drifts in and out, with a quiet SOS tone keyed through it three times as the call
+  opens, then once about every minute.
 - **As a subtitle** above the hotbar every three seconds: what the village is saying, plus which way it is, how far
   and its coordinates, for example `101.10 FM  Mayday! … 3:42  (north-east, 212 blocks · X 212, Z 40)`.
 

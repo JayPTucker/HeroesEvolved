@@ -169,9 +169,11 @@ public final class Pursuit extends CompanyOps.Op {
                 p.sendSystemMessage(Component.literal("The agent looks straight at you as he takes them. He'll remember your face.")
                         .withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC));
             }
-        // Taken with a gift, they'll be seen again, as one of the Company's own (Taken).
+        // Whoever they take is held in a camp's cell a day, where a player can get them out (Trello #275). Taken with a
+        // gift, they'll be seen again if nobody does, as one of the Company's own (Taken).
         ResourceLocation gift = com.jayptucker.heroesevolved.mimicry.GiftedVillagers.gift(v);
-        if (gift != null && home != null) Camp.taken(level, Taken.add(level, v, gift, home, village), v.position());
+        BlockPos from = home != null ? home : v.blockPosition();
+        Camp.taken(level, gift != null ? Taken.add(level, v, gift, from, village) : Taken.held(level, v, from, village), v.position());
         com.jayptucker.heroesevolved.travel.Travellers.release(v, true);
     }
 

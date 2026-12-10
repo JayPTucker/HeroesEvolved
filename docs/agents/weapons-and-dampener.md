@@ -76,6 +76,9 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   `DAMPENED` effect. `PowerRules.canActWithoutPreservation` asks it beside the Suppressor and the Eclipse, so every key,
   sustained power and passive goes quiet with no per-power code. NPCs with powers (Sylar) and
   `MimicryService.imprintOf` ask it too. A new way to block powers is one more branch there.
+- **The player sees any quiet the same way:** the top-left keys grey out (Trello #274). `dampener/NecklaceField.quiet`
+  asks `Dampening.dampened` plus the Eclipse and sends a `QuietPayload` on change, so a new branch in `dampened` greys
+  the keys with no client work.
 - **Every system that runs a power must ask it, and stop all of it.** A villager's meltdown never asked, so a Nullifier
   round did nothing to him, and a gifted mob only stopped its next cast while its holds, flurries, a move's later steps
   and Regeneration's healing went on (Trello, December 2026). `VillagerMeltdown.tick` now defuses on `dampened`

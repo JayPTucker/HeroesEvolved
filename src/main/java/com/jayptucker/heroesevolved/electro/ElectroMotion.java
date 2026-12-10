@@ -6,9 +6,9 @@ import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.motion.BodyPose;
 
 /**
- * How an electrokinetic's body moves: Elle, playful and showing off. Every strong move is the same three beats: an
+ * How an electrokinetic's body moves: playful and showing off. Every strong move is the same three beats: an
  * unhurried lean back with the weight on one hip, a fast snap from the front shoulder, then off-centre with a little
- * shake-out, as if the current is still in her. Dodges are pulled along by the bolt, not run. Four families: sparks
+ * shake-out, as if the current is still in them. Dodges are pulled along by the bolt, not run. Four families: sparks
  * (jab, cross, clap, slam, the step and the Flashback, the two-finger flick), the bolt from the hand (draw, cast,
  * stream, Arc Lance, calling the strike, the orb, the rod to the ground), current through the body (coil, release,
  * overcharge, the palm on a conductor, riding the bolt, the awakening) and metal on a line (Counterweight, Winchline).

@@ -338,6 +338,12 @@ public final class MindVoice implements VoicechatPlugin {
             VoicechatConnection receiver = event.getReceiverConnection();
             if (receiver == null || receiver.getPlayer() == null) return;
             UUID listener = receiver.getPlayer().getUuid(), speaker = packet.getSender();
+            // A viber out of their body walks where they watch (Trello #278), but speaks only from their body: their
+            // own voice is never delivered there (a spectator's never was).
+            if (speaker != null && !speaker.equals(listener) && com.jayptucker.heroesevolved.vibe.VibeVisions.away(speaker)) {
+                event.cancel();
+                return;
+            }
             var clear = com.jayptucker.heroesevolved.vibe.VibeVisions.heardClearly(listener);
             if (clear == null || speaker == null || speaker.equals(listener) || clear.contains(speaker)) return;
             VoicechatServerApi voice = visionApi;

@@ -50,6 +50,7 @@
     "EndFightBattleMixin",
     "EndCrystalBattleMixin",
     "ServerFloatingMixin",
+    "VisionHiddenMixin",
     "TimeLevelTicksMixin",
     "TimeBlockTicksMixin",
     "ExplosionAccess"

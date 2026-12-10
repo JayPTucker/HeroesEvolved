@@ -36,6 +36,8 @@ import java.util.List;
         bus = EventBusSubscriber.Bus.MOD
 )
 public final class AbilitySlotHudOverlay {
+    /** The grey laid over every key while the player's powers are dampened. */
+    private static final int QUIET = 0xB0262A31;
     private static final int START_X = 8;
     private static final int START_Y = 8;
     private static final int LINE_HEIGHT = 12;
@@ -136,6 +138,8 @@ public final class AbilitySlotHudOverlay {
             int gaugeX = x == START_X ? x : x + 6;
             if (gaugeX + SuperGauge.WIDTH > graphics.guiWidth() - START_X) { gaugeX = START_X; y += TILE_HEIGHT + GAP; }
             SuperGauge.hud(graphics, loadout.power(), gaugeX, y, TILE_HEIGHT);
+            if (com.jayptucker.heroesevolved.client.ClientQuiet.quiet())
+                graphics.fill(gaugeX, y, gaugeX + SuperGauge.WIDTH, y + TILE_HEIGHT, QUIET);
             x = gaugeX + SuperGauge.WIDTH;
         }
         // Empathic Mimicry: the memory wheel's key, showing the set being channeled, so an empath knows where to switch.
@@ -194,6 +198,11 @@ public final class AbilitySlotHudOverlay {
         if (alternate && unlocked && left <= 0) {
             g.fill(x + 18, y + 26, x + 23, y + 27, colors.accent());
             g.fill(x + 20, y + 24, x + 21, y + 29, colors.accent());
+        }
+        // Dampened by anything (a dampener, the Haitian's necklace, cuffs, the Eclipse): every key greys out together.
+        if (com.jayptucker.heroesevolved.client.ClientQuiet.quiet()) {
+            g.fill(x, y, x + TILE, y + TILE_HEIGHT, QUIET);
+            g.renderOutline(x, y, TILE, TILE_HEIGHT, PowerUiColors.MUTED_EDGE);
         }
     }
 

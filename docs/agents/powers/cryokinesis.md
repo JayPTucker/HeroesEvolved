@@ -84,6 +84,11 @@ obsidian. What the player sees is in [docs/cryokinesis.md](../../../docs/cryokin
   holding the last pose. Glacier Ride keeps its actual `ServerPlayer` and ticks through `CryoRideService.tickAll`
   once per server tick; the action's release hook ends the ride, so a held key has no short lifetime.
 
+- **A frozen player is held on their own client too (Trello #281).** The server puts a frozen player back each tick
+  (`teleportTo`, which keeps their view), but their client kept walking, jumping and falling, so in multiplayer they
+  rubber-banded inside the ice. `client/CryoShellClient` zeroes the movement input, the motion and sprint for the local
+  player while `FrozenVisuals.isFrozen`, and cancels use and attack key presses; jump and attack still send the crack
+  input. Any power that holds a player still needs this client half, not only the server's correction.
 - **A frozen player's voice is muffled at the source.** `CryoService.tick` publishes the frozen players
   (`IcedVoice.publish`, from `isFrozen`, so game-test players count); `telepathy/MindVoice` muffles their microphone
   frames before proximity, groups, radios and Far Hearing read them. The effect (`cryo/IcedVoice`) is two 900 Hz

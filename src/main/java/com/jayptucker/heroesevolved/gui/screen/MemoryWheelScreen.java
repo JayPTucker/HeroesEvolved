@@ -212,7 +212,6 @@ public final class MemoryWheelScreen extends Screen {
         ItemStack mark = switch (slot.kind()) {
             case "villager" -> new ItemStack(Items.EMERALD);
             case "sylar" -> new ItemStack(Items.CLOCK);
-            case "elle" -> new ItemStack(Items.LIGHTNING_ROD);
             case "player" -> new ItemStack(Items.PLAYER_HEAD);
             default -> new ItemStack(Items.AMETHYST_SHARD);
         };

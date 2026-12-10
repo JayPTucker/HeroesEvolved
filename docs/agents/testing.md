@@ -119,7 +119,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 <!-- from the body-motion audit, November 2026 -->
 - **A focused suite can crash on classes we deleted.** Each focused script compiles into its own folder
-  (`build/<name>-test-runtime`), and Gradle can leave deleted classes there. The radiation suite still held Elle Bishop's,
+  (`build/<name>-test-runtime`), and Gradle can leave deleted classes there. The radiation suite still held a retired boss's,
   and crashed the server before any test ran (`does not have member field ... 'elleEnabled'`). If a suite dies on a
   class or field that isn't in the source, delete only that folder's `classes` folder and run it again.
 

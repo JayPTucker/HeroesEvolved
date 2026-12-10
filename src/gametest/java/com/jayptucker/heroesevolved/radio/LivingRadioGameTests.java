@@ -48,6 +48,16 @@ public final class LivingRadioGameTests {
         return bell;
     }
 
+    /** Someone living by the bell: a village with nobody in it says nothing on the band (Trello #265). */
+    private static Villager resident(GameTestHelper h, int x, int z) {
+        Villager v = EntityType.VILLAGER.create(h.getLevel());
+        v.moveTo(Vec3.atBottomCenterOf(at(h, x, z)));
+        v.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
+        // With its AI on: a villager with none is a scene's actor (Villagers.isActor), and nobody's resident.
+        h.getLevel().addFreshEntity(v);
+        return v;
+    }
+
     private static ServerPlayer player(GameTestHelper h, Vec3 at, String name) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
             final List<Component> heard = new ArrayList<>();
@@ -140,6 +150,7 @@ public final class LivingRadioGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.chatter")
     public static void aVillageNearAListenerSaysSomethingInItsOwnName(GameTestHelper h) {
         BlockPos bell = bell(h, 6, 6);
+        Villager home = resident(h, 4, 4);
         ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 9, 9)), "Wren");
         try {
             var said = BandChatter.beat(h.getLevel(), List.of(p));
@@ -152,12 +163,13 @@ public final class LivingRadioGameTests {
             h.assertTrue(p.toString().contains("(" + EmergencyBand.coords(said.getFirst().where()) + ")"), "with where it's about: " + p);
             h.assertTrue(BandChatter.beat(h.getLevel(), List.of()).isEmpty(), "Nobody with a radio: nothing said");
             h.succeed();
-        } finally { cleanup(h, bell, p); }
+        } finally { cleanup(h, bell, p, home); }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.news")
     public static void newsAndFreshHistoryAreWhatTheyTalkAboutMost(GameTestHelper h) {
         BlockPos bell = bell(h, 6, 6);
+        Villager home = resident(h, 4, 4);
         ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 9, 9)), "Wren");
         try {
             VillageMemory.record(h.getLevel(), bell, "the wildfire", VillageMemory.Outcome.SAVED, p, List.of(p), 3, 3);
@@ -173,6 +185,21 @@ public final class LivingRadioGameTests {
                 if (o.weight() == 1) small++;
             }
             h.assertTrue(news > memory && memory > 1 && small > 0, "News, then their own history, then small talk: " + news + " " + memory + " " + small);
+            h.succeed();
+        } finally { cleanup(h, bell, p, home); }
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.empty")
+    public static void aTownWithNobodyInItSaysNothing(GameTestHelper h) {
+        BlockPos bell = bell(h, 6, 6);
+        ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 9, 9)), "Wren");
+        try {
+            String name = VillageMemory.of(h.getLevel(), bell).name();
+            var options = BandChatter.options(h.getLevel(), List.of(bell));
+            h.assertTrue(VillageMemory.of(h.getLevel(), bell).people().people() == 0, "Counted when asked: nobody lives there");
+            h.assertTrue(options.stream().noneMatch(o -> o.place().equals(name)), "An empty town never speaks: " + options);
+            var said = BandChatter.beat(h.getLevel(), List.of(p));
+            h.assertTrue(said.stream().noneMatch(s -> s.place().equals(name)), "Nor in a beat: " + said);
             h.succeed();
         } finally { cleanup(h, bell, p); }
     }
@@ -203,7 +230,6 @@ public final class LivingRadioGameTests {
         Villager v = EntityType.VILLAGER.create(h.getLevel());
         v.moveTo(Vec3.atBottomCenterOf(at(h, 3, 3)));
         v.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
-        v.setNoAi(true);
         h.getLevel().addFreshEntity(v);
         try {
             com.jayptucker.heroesevolved.gifted.Renegades.guard(v, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID);
@@ -223,7 +249,7 @@ public final class LivingRadioGameTests {
         double loud = 0, peak = 0;
         for (short s : middle) { loud += s * (double) s; peak = Math.max(peak, Math.abs(s)); }
         loud = Math.sqrt(loud / middle.length);
-        h.assertTrue(loud > 300 && peak < 32767, "Heard, and never clipping: rms " + loud + ", peak " + peak);
+        h.assertTrue(loud > 150 && peak < 32767, "Heard (quieter since Trello #268), and never clipping: rms " + loud + ", peak " + peak);
         double squelch = 0;
         for (int i = 0; i < 2000; i++) squelch += Math.abs(start[i]);
         h.assertTrue(squelch / 2000 > 50, "A squelch click opens it");
@@ -235,12 +261,36 @@ public final class LivingRadioGameTests {
         for (short s : sos) help += s * (double) s;
         help = Math.sqrt(help / sos.length);
         h.assertTrue(loud < help * 0.5, "Small talk is under half a distress call's loudness: rms " + loud + " against " + help);
-        // Testers found the SOS itself too loud at an RMS of about 4,600.
-        h.assertTrue(help < 2_800, "The SOS sits at about half its old loudness: rms " + help);
+        // Testers found the SOS itself too loud at an RMS of about 4,600, then at 2,300 (Trello #268).
+        h.assertTrue(help < 1_500, "The SOS sits at about a quarter of its old loudness: rms " + help);
+        double round = EmergencyBand.round();
+        h.assertTrue(EmergencyBand.burst(0) && EmergencyBand.burst(round * 2.5) && !EmergencyBand.burst(round * 4.5)
+                && !EmergencyBand.burst(round * 9) && EmergencyBand.burst(round * 14.2), "The SOS is keyed three rounds as it opens, then once a minute");
         // Each beep fades in rather than clicking on: the first samples of a beep are quiet.
         h.assertTrue(EmergencyBand.key(0) < 0.01 && EmergencyBand.key(0.06) == 1 && EmergencyBand.key(0.18) == 0,
                 "The key ramps in, holds, and is up between beeps");
         h.succeed();
+    }
+
+    /** Trello #268: a distress call can be silenced from its chat line, and goes off the air once all who hear it have. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.silence")
+    public static void aDistressCallCanBeSilenced(GameTestHelper h) {
+        ServerPlayer p = player(h, Vec3.atBottomCenterOf(at(h, 4, 4)), "Wren");
+        var radio = EmergencyBand.radio();
+        if (!radio.isEmpty()) p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, radio);
+        var call = EmergencyBand.call(h.getLevel(), at(h, 6, 6), Component.literal("test"), 200);
+        try {
+            h.assertTrue(EmergencyBand.audible(call), "On the air until someone silences it");
+            h.assertTrue(EmergencyBand.silence(p) == 1 && EmergencyBand.silenced(call, p), "The listener silences the call that reached them");
+            if (!radio.isEmpty())
+                h.assertFalse(EmergencyBand.audible(call), "Everyone hearing the band silenced it: the SOS goes off the air");
+            h.assertTrue(EmergencyBand.live(call), "The call itself (and its flare) goes on");
+            h.assertTrue(p.toString().contains("silenced"), "They are told: " + p);
+            h.succeed();
+        } finally {
+            EmergencyBand.end(call);
+            cleanup(h, null, p);
+        }
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "radio.pace")

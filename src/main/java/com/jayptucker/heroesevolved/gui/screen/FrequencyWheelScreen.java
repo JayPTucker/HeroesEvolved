@@ -49,6 +49,14 @@ public final class FrequencyWheelScreen extends Screen {
     private int namingSlot = -1;
     /** Set by the preview fixture: stays open with this place hovered (-2 is the centre). */
     private int pinned = -1;
+    /**
+     * A saved frequency waiting for a second click before it is moved here ({@code MARK}) or forgotten ({@code FORGET}),
+     * and until when (Trello #283). The wheel opens on Shift + Breach, so Shift was often still down at the first click:
+     * one Shift-click moved a saved place to where the player stood when they meant to pick it.
+     */
+    private int armedSlot = -1, armedOp = -1;
+    private long armedUntil;
+    static final long CONFIRM_MILLIS = 3000;
 
     public FrequencyWheelScreen(FrequencyListPayload list) {
         super(Component.translatable("screen.heroesevolved.frequency_wheel"));
@@ -190,6 +198,12 @@ public final class FrequencyWheelScreen extends Screen {
             } else if (place.entry == null) {
                 centred(graphics, "Frequency " + (place.slot + 1) + ": empty", cx, top, TEXT);
                 centred(graphics, "Click to tune the spot where you stand", cx, top + 11, MUTED);
+            } else if (armed(place.slot, FrequencyChoicePayload.MARK)) {
+                centred(graphics, name(place.entry), cx, top, WARN);
+                centred(graphics, "Shift-click again to move it to where you stand", cx, top + 11, WARN);
+            } else if (armed(place.slot, FrequencyChoicePayload.FORGET)) {
+                centred(graphics, name(place.entry), cx, top, WARN);
+                centred(graphics, "Right-click again to forget it", cx, top + 11, WARN);
             } else {
                 FrequencyListPayload.Entry e = place.entry;
                 centred(graphics, name(e), cx, top - 6, TEXT);
@@ -217,7 +231,7 @@ public final class FrequencyWheelScreen extends Screen {
             centred(graphics, "Enter to save · Esc to cancel", cx, footer, TEXT);
         } else {
             centred(graphics, (glimpse() ? "Glimpse" : "Breach") + " · " + used + "/" + list.slots() + " frequencies", cx, footer, TEXT);
-            String move = "Shift-click to move", edit = "R to rename · Right-click to forget";
+            String move = "Shift-click twice to move here", edit = "R to rename · Right-click twice to forget";
             String controls = move + " · " + edit;
             int below = footer + 12;
             if (font.width(controls) <= width - 16) {
@@ -306,6 +320,23 @@ public final class FrequencyWheelScreen extends Screen {
         namingSlot = -1;
     }
 
+    /** Whether {@code slot} is waiting for a second click to {@code op}. */
+    private boolean armed(int slot, int op) {
+        return armedSlot == slot && armedOp == op && net.minecraft.Util.getMillis() <= armedUntil;
+    }
+
+    /** True on the second click within {@link #CONFIRM_MILLIS}; the first click only arms it (and says so). */
+    private boolean confirm(int slot, int op) {
+        if (armed(slot, op)) {
+            armedSlot = -1;
+            return true;
+        }
+        armedSlot = slot;
+        armedOp = op;
+        armedUntil = net.minecraft.Util.getMillis() + CONFIRM_MILLIS;
+        return false;
+    }
+
     private static void send(int op, int slot, String name) {
         PacketDistributor.sendToServer(new FrequencyChoicePayload(op, slot, name));
     }
@@ -357,14 +388,20 @@ public final class FrequencyWheelScreen extends Screen {
             return true;
         }
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            if (place.entry != null) send(FrequencyChoicePayload.FORGET, place.slot, "");
+            if (place.entry != null && confirm(place.slot, FrequencyChoicePayload.FORGET)) send(FrequencyChoicePayload.FORGET, place.slot, "");
             return true;
         }
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return true;
-        if (place.entry == null || hasShiftDown()) {
+        // An empty slot is tuned at once; a saved one is only ever written over on a second Shift-click (Trello #283).
+        if (place.entry == null) {
             send(FrequencyChoicePayload.MARK, place.slot, "");
             return true;
         }
+        if (hasShiftDown()) {
+            if (confirm(place.slot, FrequencyChoicePayload.MARK)) send(FrequencyChoicePayload.MARK, place.slot, "");
+            return true;
+        }
+        armedSlot = -1;
         send(glimpse() ? FrequencyChoicePayload.GLIMPSE : FrequencyChoicePayload.SELECT, place.slot, "");
         onClose();
         return true;

@@ -194,7 +194,7 @@ power, the same name). The agents say so: "They brought someone. Wren of Elmwood
 
 ## Where the taken are held
 
-Someone the Company takes (a convoy's prisoner, a refugee or a fugitive caught, a fugitive handed over) is held for a day
+Someone the Company takes (a convoy's prisoner, a refugee or a fugitive caught, a fugitive handed over, gift or not) is held for a day
 in a **holding camp** out in the wild, 96 to 160 blocks from where they were taken, on fairly level dry ground, about ten
 seconds after. Up to two camps stand at once.
 
@@ -214,10 +214,14 @@ seconds after. Up to two camps stand at once.
   finds. Seen inside (within 16 blocks of the middle), the camp is **alarmed**: every agent comes for you, and the Company
   remembers who broke in (+10 attention).
 - **Getting them out:** open the cell's gate (or break a bar) and they follow you. Get them 6 blocks past the fence and
-  they are free: they walk home to their village as its guardian, and the village thanks you as for any trouble it was
-  saved from. Out unseen, nobody files a thing ("Nobody saw a thing.").
-- **Too late:** a day after it was pitched the camp packs up and the prisoner goes with it: still the Company's, they come
-  again with a raid ([The taken come back](#the-taken-come-back)).
+  they are free, and the village thanks you as for any trouble it was saved from. Out unseen, nobody files a thing
+  ("Nobody saw a thing."). Someone with a gift walks home to their village as its guardian. Someone without one asks you
+  to walk them to the nearest town (*"Thank you. Will you walk me to Ashford? It's the nearest town, south-east of
+  here. I'll follow you."*), follows you, and moves in the moment you bring them inside it (or any town on the way).
+  With no town within the radio's reach they thank you and find their own way.
+- **Too late:** a day after it was pitched the camp packs up and the prisoner goes with it: someone with a gift is still
+  the Company's and comes again with a raid ([The taken come back](#the-taken-come-back)); someone without one is not
+  seen again.
 - A prisoner who dies in the camp is gone for good, and the camp packs up. A camp an operator calls off leaves its
   prisoner one of the taken.
 

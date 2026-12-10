@@ -26,7 +26,7 @@ public final class ElectroEvents {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
-        // Lightning feeds Elle instead of hurting her.
+        // Lightning feeds an electrokinetic instead of hurting them.
         if (event.getEntity() instanceof ServerPlayer victim
                 && event.getSource().is(DamageTypeTags.IS_LIGHTNING)
                 && hasAwakenedElectrokinesis(victim)

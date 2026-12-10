@@ -135,6 +135,11 @@ public final class Growth {
         Towns.tick(level);   // one village, one town: fold in any town a village was made into twice
         for (VillageMemory.Village v : VillageMemory.all(level)) {
             if (v.fallen || !level.isPositionEntityTicking(v.bell)) continue;
+            // Nobody lives there (Trello #265): no market, no building, no news in its name until someone moves in.
+            if (Settlers.deserted(v)) {
+                if (v.market != null) Markets.close(level, v, true);
+                continue;
+            }
             if (EmergencyBand.troubled(level, v.bell)) {
                 if (v.market != null) Markets.close(level, v, true);   // the traders don't stay for trouble
                 if (projects) Projects.signs(level, v);

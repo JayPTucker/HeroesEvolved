@@ -172,6 +172,30 @@ public final class CanvassGameTests {
     // At the door
     // ------------------------------------------------------------------
 
+    /** Trello #277: never talked to through a wall, and they walk up from open ground, never out of a roofed place. */
+    @GameTest(template = "rewind_empty", skyAccess = true, timeoutTicks = 100, batch = "company.canvass.walls")
+    public static void theyNeverTalkThroughAWallAndComeFromOpenGround(GameTestHelper h) {
+        BlockPos home = hut(h);
+        // Inside, against the east wall beside the shut door: a block of planks from where the agent stands to knock.
+        ServerPlayer p = player(h, spot(h, 4, 2), "Wren", null, home);
+        Canvass op = visit(h, p, home);
+        try {
+            CompanyAgentEntity lead = op.lead();
+            lead.setNoAi(true);
+            lead.teleportTo(spot(h, 6, 2).x, spot(h, 6, 2).y, spot(h, 6, 2).z);
+            h.assertFalse(CompanyOps.faceToFace(lead, p, Canvass.TALK), "Two blocks apart with a wall between them: no talk");
+            p.setPos(spot(h, 7, 3));
+            h.assertTrue(CompanyOps.faceToFace(lead, p, Canvass.TALK), "Out in the open beside him: face to face");
+            // A roof over the way the door faces: they don't start under it.
+            for (int x = 8; x <= 12; x++) for (int z = 0; z <= 6; z++)
+                h.getLevel().setBlockAndUpdate(at(h, x, 5, z), Blocks.OAK_PLANKS.defaultBlockState());
+            Vec3 from = CompanyOps.approach(h.getLevel(), Vec3.atBottomCenterOf(at(h, 6, 3)), 0, 5, 4);
+            h.assertTrue(from != null && h.getLevel().canSeeSky(BlockPos.containing(from)),
+                    "They walk up from under the open sky, got " + from);
+            h.succeed();
+        } finally { cleanup(h, p); }
+    }
+
     @GameTest(template = "rewind_empty", skyAccess = true, timeoutTicks = 600, batch = "company.canvass.knock")
     public static void theyKnockAtTheFrontDoorAndAnsweringIsAConversation(GameTestHelper h) {
         BlockPos home = hut(h);

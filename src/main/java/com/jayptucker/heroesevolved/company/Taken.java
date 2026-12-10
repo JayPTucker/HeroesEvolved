@@ -104,6 +104,23 @@ public final class Taken extends SavedData {
         return p;
     }
 
+    /** Names for someone caught who never had one of their own: ours, plain. */
+    private static final String[] FIRST = {"Mara", "Tobias", "Ines", "Hollis", "Wren", "Corin", "Adela", "Jory", "Petra",
+            "Silas", "Noor", "Emmet", "Lise", "Bram", "Odile", "Rafe"};
+
+    /**
+     * Someone caught with no gift (Trello #275): held in a camp's cell like anyone the Company takes, but never made one
+     * of its assets, so they are not kept in its list. Freed, they ask to be walked to the nearest town.
+     */
+    public static Person held(ServerLevel level, Villager v, BlockPos home, String village) {
+        String name = v.hasCustomName() ? v.getCustomName().getString() : FIRST[v.getRandom().nextInt(FIRST.length)];
+        CompoundTag was = VillagerData.CODEC.encodeStart(NbtOps.INSTANCE, v.getVillagerData()).result()
+                .map(t -> t instanceof CompoundTag c ? c : new CompoundTag()).orElseGet(CompoundTag::new);
+        CompanyRecords.detained(level, name, village == null ? "the road" : village);
+        return new Person(UUID.randomUUID(), name, null, home.immutable(), village == null ? "the road" : village, was,
+                level.getDayTime() / 24000);
+    }
+
     /** The one it brings next: whoever it has held longest, if it has held them at least a day. Null if nobody. */
     public static Person next(ServerLevel level) { return next(level, 1); }
 

@@ -43,7 +43,7 @@ import static com.jayptucker.heroesevolved.electro.ElectroGeometry.chest;
 import static com.jayptucker.heroesevolved.electro.ElectroGeometry.show;
 
 /**
- * Blackout (Electrokinesis, Groundkeeper signature). Elle drinks the grid.
+ * Blackout (Electrokinesis, Groundkeeper signature). The electrokinetic drinks the grid.
  *
  * <p>For one second every powered thing around her (Forge Energy machines, Create machinery, redstone
  * blocks, lit lamps, live wire) throws an arc into her chest while she lifts her arms. Then the pulse:
