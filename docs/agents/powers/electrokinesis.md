@@ -18,7 +18,7 @@ Matter Assembly bar: show the plan, then the build). Action and node IDs did not
   (`miss`) dies into `twigs`. Real lightning does this (stepped leader, return stroke, dart leaders, forked lightning
   when a dart leader takes a new path), and it is what makes a bolt read as lightning rather than a glowing line.
 - **The server keeps the schedule.** Chain Lightning is a `Bolt` job in `ElectroService.BOLTS`: the release sends
-  `ELECTRO_BOLT` (hand to mark, bound to the caster; seed 1 marks a miss) and the hit lands in `tickBolt` on
+  `ELECTRO_BOLT` (hand to mark, bound to the caster; the seed's lowest bit marks a miss) and the hit lands in `tickBolt` on
   `ElectroGeometry.LEADER_TICKS` (2); each hop is chosen as the last body is shocked, drawn as `ELECTRO_HOP` (a dart
   leader, `HOP_GAP` ticks) and shocked when it lands (`hopLands(i)`). Block hits and orb priming wait the same two
   ticks. Tests that fired a bolt and asserted on the same tick now wait `LEADER_TICKS + 1`
@@ -217,7 +217,12 @@ skills, each with its own arm pose and set piece (November 2026). What the playe
 - **A seed the art reads goes through `ElectroGeometry.seeded`, never `show`'s last argument (a delay).** The rework
   passed a miss flag, a hop's number, `now % 997` and Live Current's tethered body id as `show(..., delay)`: the client
   waits up to 200 ticks for a delay, so every hit's contact flash came up to ten seconds late and the tether never
-  followed its body. The bolt's miss is now the seed's lowest bit (`ElectroArt`, `ELECTRO_BOLT`).
+  followed its body. A player saw it as Live Current vanishing the moment it locked onto a mob and coming back seconds
+  later (every stream piece waited the body's id in ticks). The bolt's miss is now the seed's lowest bit (`ElectroArt`,
+  `ELECTRO_BOLT`). To check anything that comes and goes over a few ticks, film it a frame per tick:
+  `-PelectroChain` shoots a tapped Chain Lightning (side, then first person) and a held Live Current swung from open air
+  onto a foe, at foes that can be hurt, as `chain-side-NN`, `chain-fp-NN` and `chain-hold-NN` (NN = ticks since the
+  press); lay them out on one contact sheet to read them.
 - **A surge only works blocks the caster may change.** `Conduction.surge` and `ElectroService.energize` ask
   `WorldMutationPolicy.mayAffect` (no `BreakEvent`: a toggle is not a break) for each bulb or rod before working it, since
   metal can run from open ground into a claim. `ElectroService.forget` drops the caster's shocks still crawling

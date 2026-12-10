@@ -70,6 +70,8 @@ public final class ElectroPreview {
     private static final boolean SURGE_ONLY = Boolean.getBoolean("heroes.preview.electro.surge");
     /** -PelectroWater: photograph only current running through water (Trello #272). */
     private static final boolean WATER_ONLY = Boolean.getBoolean("heroes.preview.electro.water");
+    /** -PelectroChain: Chain Lightning alone, a frame every tick, at foes it can hurt (from the side, then first person). */
+    private static final boolean CHAIN_ONLY = Boolean.getBoolean("heroes.preview.electro.chain");
 
     /** Turns the player to look at {@code point}. */
     private static void aim(ServerPlayer p, Vec3 point) {
@@ -115,6 +117,7 @@ public final class ElectroPreview {
         if (MACHINES_ONLY && t > 200) t += 350;
         if (SURGE_ONLY && t > 200) t += 695;
         if (WATER_ONLY && t > 200) t += 795;
+        if (CHAIN_ONLY && t > 200) { chainFrames(mc, t); return; }
         switch (t) {
             case 200 -> {
                 cleanHud = true;
@@ -447,6 +450,41 @@ public final class ElectroPreview {
             target(p, at[0], -62 + 1, at[1]);
         }
         target(p, 1270, 1193);
+    }
+
+    /** -PelectroChain: one tapped Chain Lightning down four foes that can be hurt, photographed every tick, twice. */
+    private static void chainFrames(Minecraft mc, int t) {
+        if (t == 205 || t == 265 || t == 335) onServer(mc, p -> {
+            var level = p.serverLevel();
+            for (var old : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class, p.getBoundingBox().inflate(40)))
+                old.discard();
+            for (double[] at : new double[][] {{300, 6}, {304, 8}, {301, 11}, {297, 10}}) {
+                var foe = EntityType.PILLAGER.create(level);
+                foe.setNoAi(true);
+                foe.setPersistenceRequired();
+                foe.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(500);
+                foe.setHealth(500);
+                foe.moveTo(at[0] + .5, -60, at[1] + .5, 180, 0);
+                level.addFreshEntity(foe);
+            }
+            place(p, 300, 0, 0, 4);
+            PlayerEnergyService.restore(p, 999);
+        });
+        if (t == 206) camera(new Vec3(289.5, -57.2, 6.5), new Vec3(300.5, -59.2, 7.5));
+        if (t == 266) { camera(null, null); mc.options.setCameraType(CameraType.FIRST_PERSON); }
+        if (t < 330) {
+            int cast = t < 260 ? 226 : 286;
+            if (t == cast) onServer(mc, p -> ElectroService.press(p, 5));
+            if (t == cast + 4) onServer(mc, ElectroService::release);
+            if (t >= cast && t <= cast + 34) pending = String.format("chain-%s-%02d.png", t < 260 ? "side" : "fp", t - cast);
+            return;
+        }
+        // Held: Live Current starts into open air, then swings onto the nearest foe and stays on it, then lets go.
+        if (t == 340) onServer(mc, p -> { aim(p, new Vec3(307.5, -59, 6.5)); ElectroService.press(p, 5); });
+        if (t == 356) onServer(mc, p -> aim(p, new Vec3(300.5, -59, 6.5)));
+        if (t == 384) onServer(mc, ElectroService::release);
+        if (t >= 340 && t <= 396) pending = String.format("chain-hold-%02d.png", t - 340);
+        if (t == 400) PreviewQuiet.quit();
     }
 
     private static void camera(Vec3 at, Vec3 look) {
