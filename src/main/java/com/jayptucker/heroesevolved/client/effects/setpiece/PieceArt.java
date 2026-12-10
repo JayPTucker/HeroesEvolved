@@ -288,6 +288,10 @@ final class PieceArt {
             case COMBO_ZERO_BODY -> RegenArt.zeroBody(c, a, t);
             case COMBO_SUN_WIND -> SpeedArt.whirlWind(c, a, t);
             case COMBO_SUN_CORE -> RadiationArt.sunCore(c, a, t);
+            case COMBO_FEAR_MIND -> TelepathyArt.fearMind(c, a, t);
+            case COMBO_FEAR_POUNCE -> ShapeArt.fearPounce(c, a, t);
+            case COMBO_CLOCK_CHARGE -> AmpArt.clockCharge(c, a, t);
+            case COMBO_CLOCK_RUN -> SpeedArt.clockRun(c, a, t);
         }
     }
 }

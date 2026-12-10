@@ -696,7 +696,17 @@ public enum Piece {
     // BodyCopies, Firewhirl's wind; target the speedster's start) the run and the funnel; SUN_CORE (RadiationArt, bound to
     // the radioactive player, target their start) the heat in them, the blast held in the funnel and the vent.
     COMBO_SUN_WIND(com.jayptucker.heroesevolved.combo.BottledSun.TICKS),
-    COMBO_SUN_CORE(com.jayptucker.heroesevolved.combo.BottledSun.TICKS);
+    COMBO_SUN_CORE(com.jayptucker.heroesevolved.combo.BottledSun.TICKS),
+    // Worst Fear: origin the foe's feet, target the shapeshifter's start, seed the foe's id, scale its height. FEAR_MIND
+    // (TelepathyArt, bound to the telepath) the thread, the pull and the fear drawn from its own model (BodyCopies.figure);
+    // FEAR_POUNCE (ShapeArt, bound to the shapeshifter) the change and the pounce.
+    COMBO_FEAR_MIND(com.jayptucker.heroesevolved.combo.WorstFear.TICKS),
+    COMBO_FEAR_POUNCE(com.jayptucker.heroesevolved.combo.WorstFear.TICKS),
+    // Overclock: origin the foe's feet, target the speedster's, seed the foe's id, scale its height. CLOCK_CHARGE (AmpArt,
+    // bound to the amplifier) the charge and the lightning in the path; CLOCK_RUN (SpeedArt, and BodyCopies for the
+    // speedster at each blow, bound to the speedster) the path and the blows.
+    COMBO_CLOCK_CHARGE(com.jayptucker.heroesevolved.combo.Overclock.TICKS),
+    COMBO_CLOCK_RUN(com.jayptucker.heroesevolved.combo.Overclock.TICKS);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

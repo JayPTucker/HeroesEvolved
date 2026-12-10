@@ -329,6 +329,29 @@ public final class BodyCopies {
                 }
                 return new Plan(true, out);
             }
+            case COMBO_CLOCK_RUN -> {
+                // Overclock: the speedster gone from where they stood, and themselves for an instant at each blow round
+                // the foe (combo/Overclock.strike), facing it, the newest blows brightest and the red of the charge on them.
+                int vanish = com.jayptucker.heroesevolved.combo.Overclock.VANISH, back = com.jayptucker.heroesevolved.combo.Overclock.BACK;
+                if (t < vanish || t >= back) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                Vec3 here = entity.getPosition(partial), feet = a.origin();
+                var foeBody = entity.level().getEntity(a.seed());
+                float width = foeBody != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(foeBody) : .6F;
+                float height = Math.max(.6F, a.scale());
+                List<Copy> out = new ArrayList<>();
+                for (int i = 0; i < com.jayptucker.heroesevolved.combo.Overclock.STRIKES; i++) {
+                    float since = t - com.jayptucker.heroesevolved.combo.Overclock.time(i);
+                    if (since < 0) break;
+                    if (since >= com.jayptucker.heroesevolved.combo.Overclock.SHOWN && i < com.jayptucker.heroesevolved.combo.Overclock.STRIKES - 1) continue;
+                    Vec3 pos = com.jayptucker.heroesevolved.combo.Overclock.strike(feet, width, height, i);
+                    float yaw = com.jayptucker.heroesevolved.combo.Overclock.yaw(feet, pos), k = since / com.jayptucker.heroesevolved.combo.Overclock.SHOWN;
+                    boolean last = i == com.jayptucker.heroesevolved.combo.Overclock.STRIKES - 1;
+                    if (last && t < back) k = 0; // the last blow holds until they are back
+                    out.add(new Copy(pos.subtract(here), yaw, 1, .9F - .2F * k, .88F - .2F * k, false, since > .5F && !last));
+                }
+                return new Plan(true, out);
+            }
             case COMBO_WHIRL_BODY -> {
                 // Firewhirl: the held foe drawn on its rise up the funnel and its flight out (combo/Firewhirl.at), spinning
                 // faster as it rises, every frame on the server's schedule.
@@ -491,5 +514,55 @@ public final class BodyCopies {
         }
         @Override public VertexConsumer setUv2(int u, int v) { inner.setUv2(u, v); return this; }
         @Override public VertexConsumer setNormal(float x, float y, float z) { inner.setNormal(x, y, z); return this; }
+    }
+
+    // ------------------------------------------------------------------
+    // Figures: a creature that isn't in the world, drawn from its own model
+    // ------------------------------------------------------------------
+
+    private static final java.util.Map<net.minecraft.world.entity.EntityType<?>, LivingEntity> FIGURES = new java.util.HashMap<>();
+    private static MultiBufferSource.BufferSource figureBuffers;
+
+    /**
+     * Draws a creature of {@code type} that isn't in the world (Worst Fear's vision of what a foe fears) from its own model,
+     * tinted like a copy, its feet at {@code at}, facing {@code yaw}, {@code scale} times its size and lit full. One
+     * example per type is kept and reused, its clock set to {@code age} so it breathes and moves. Call it from a set
+     * piece's solid pass.
+     */
+    static void figure(net.minecraft.world.level.Level level, net.minecraft.world.entity.EntityType<?> type, Vec3 at, float yaw,
+                       float scale, float age, float r, float g, float b) {
+        if (level == null || scale <= .01F) return;
+        LivingEntity body = FIGURES.get(type);
+        if (body == null || body.level() != level) {
+            if (!(type.create(level) instanceof LivingEntity made)) return;
+            body = made;
+            FIGURES.put(type, body);
+        }
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        Vec3 camera = mc.gameRenderer.getMainCamera().getPosition();
+        body.setPos(at.x, at.y, at.z);
+        body.xo = at.x;
+        body.yo = at.y;
+        body.zo = at.z;
+        body.setYRot(yaw);
+        body.yRotO = yaw;
+        body.yBodyRot = body.yBodyRotO = yaw;
+        body.yHeadRot = body.yHeadRotO = yaw;
+        body.tickCount = (int) age;
+        if (figureBuffers == null) figureBuffers = MultiBufferSource.immediate(new com.mojang.blaze3d.vertex.ByteBufferBuilder(64 * 1024));
+        var renderer = mc.getEntityRenderDispatcher().getRenderer(body);
+        PoseStack stack = new PoseStack();
+        stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);
+        stack.scale(scale, scale, scale);
+        Tinted tinted = new Tinted(figureBuffers, new Copy(Vec3.ZERO, Float.NaN, r, g, b, false, true), null, null, new ArrayList<>());
+        drawing = true;
+        try {
+            renderer.render(body, yaw, age - (int) age, stack, tinted, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
+            figureBuffers.endBatch();
+        } catch (RuntimeException broken) {
+            HeroesEvolved.LOGGER.warn("A figure failed to draw", broken);
+        } finally {
+            drawing = false;
+        }
     }
 }

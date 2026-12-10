@@ -25,10 +25,9 @@ Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Qu
 Sonic), Containment (Invisibility + Radiation), War Horn (Amplification + Sonic; pitched as Feedback, too near
 Amplification's Feedback Loop). Then Ground Zero (Regen + Radiation) and, the user's own idea, Bottled Sun (Speed +
 Radiation: the radioactive player goes critical beside the foe inside the speedster's funnel, which holds the blast).
-Still to build: Worst Fear (Telepathy + Shapeshift: a creeper fears a cat, a skeleton a wolf, and the foe flees after),
-Overdrive (Amplification + Speed; to ship as Overclock, as Overdrive is an Amplification action and Redline a retired
-Superspeed move's name). The pitch for each is in
-[power-combos.md](../power-combos.md) once built; a pair has one combo at most.
+Last, Worst Fear (Telepathy + Shapeshift) and Overclock (Amplification + Speed; pitched as Overdrive, an Amplification
+action, and not Redline, a retired Superspeed move). Every combo agreed for Trello #266 is built. The pitch for each is
+in [power-combos.md](../power-combos.md); a pair has one combo at most.
 
 ## How it is built
 
@@ -218,6 +217,23 @@ Superspeed move's name). The pitch for each is in
   came out as grey rocks in every shot (Firewhirl's dust, Eruption's smoke before the blow). Use low sheets of dust
   (`c.ring` in the soft pass), sparks, or smoke only big and late (after the blast). The radiation `blast`'s dust ring
   does it too: Ground Zero calls `blast` in its glow pass only and draws its own fireball of glows under a cap ring.
+- **A combo that changes a player's shape draws the change itself.** Worst Fear's shapeshifter pounced while
+  Shapeshifting's own change (18 ticks of plates, 26 for a big body) was still rippling over them, so the shots showed
+  a column of scales leaping, never the cat. `ShapeshiftService.become(player, type)` is the paid-for morph a move
+  draws for itself: no stamina, every other refusal kept, and the body swapped with `animate=false` (the client then
+  plays no plates). The fear figure flying into the shapeshifter is the change.
+- **A creature that isn't in the world is drawn from its own model:** `BodyCopies.figure(level, type, feet, yaw, scale,
+  age, r, g, b)` keeps one example per type, sets its clock so it breathes, and renders it through the copy tint in the
+  solid pass (Worst Fear's fear). Never particles or a box for a creature.
+- **Fright is Shapeshifting's one state.** A combo that makes a foe run calls `ShapeshiftTricks.frighten(foe, from,
+  ticks)` (no target, no blows, runs every 5 ticks, and Shock Therapy calms it), not its own flee loop: a loop that
+  only moved the mob every 10 ticks lost to its attack goal, which re-targeted in between.
+- **`lands(h, id, after)` keeps a combo test alive past the combo.** `lands` ends the test at the combo's last tick, so a
+  check scheduled later (Worst Fear's foe running) silently never ran until the test was given `after` ticks more.
+- **Many copies of one player at once crowd out the foe.** Overclock first showed each blow's copy for 2.5 ticks, so
+  five stood round the pillager and hid it; 1.5 ticks keeps about three, and the last, harder blow holds until the
+  speedster is back. Lightning from one partner to the other arcs over the foe between them (through it reads as a
+  blow on the foe).
 - **The Guide lists each reader's own combos.** `GuideScreen.lines` adds, at the end of the combat chapter, every
   `PowerCombos.all()` combo the reader's power is in and its partner (`guide.heroesevolved.combat.yours/combo`), so
   adding a combo needs no Guide text; only its `combo.heroesevolved.<id>` name.

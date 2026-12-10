@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.WorstFear;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.telepathy.TelepathyGeometry;
 import net.minecraft.client.CameraType;
@@ -737,5 +738,62 @@ final class TelepathyArt {
                 }
             }
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Combos (combat/PowerCombos)
+    // ------------------------------------------------------------------
+
+    /**
+     * Worst Fear, the telepath's half: a thread from the temple to the foe's head and an iris opening round it; what the
+     * foe fears rising out of its head, its own model the colour of a bruise in a red halo, ripples of fright on the head
+     * as it comes; then the figure flying on an arc to the shapeshifter, and fright rippling off the foe at the blow.
+     * Origin the foe's feet, target the shapeshifter's, scale the foe's height, seed its id; the beats and the figure's
+     * path are WorstFear's.
+     */
+    static void fearMind(Canvas c, Active a, float t) {
+        Entity foe = c.level.getEntity(a.seed()), tele = a.bound(c);
+        float tall = Math.max(.6F, a.scale()), life = a.piece().ticks, f = fade(t, life, 1, 6);
+        Vec3 feet = foe != null ? foe.getPosition(c.partial) : a.origin();
+        Vec3 head = feet.add(0, tall * .9, 0), shifter = a.target();
+        int read = WorstFear.READ, pull = WorstFear.PULL, shift = WorstFear.SHIFT, land = WorstFear.LAND;
+        float clock = (c.tick() % 2400 + c.tickPartial()) / 20F;
+        float size = WorstFear.size(t);
+        Vec3 at = WorstFear.vision(feet, tall, shifter, t);
+        net.minecraft.world.entity.EntityType<?> fear = foe != null ? WorstFear.fear(foe.getType()) : null;
+        if (c.solid()) {
+            // The fear itself, from its own model, facing the foe while it hangs over it and the shapeshifter as it flies.
+            if (fear != null && size > 0) {
+                Vec3 look = (t <= pull ? feet : shifter).subtract(at);
+                float yaw = (float) Math.toDegrees(Math.atan2(-look.x, look.z));
+                BodyCopies.figure(c.level, fear, at, yaw, size, t, .55F, .32F, .62F);
+            }
+            return;
+        }
+        // The thread to the mind, and an iris round the head.
+        float reach = smooth(0, read, t) * (1 - smooth(shift, shift + 3, t));
+        if (tele instanceof Player p && reach > 0) {
+            Vec3 temple = templeOf(c, p);
+            thread(c, temple, head, new Vec3(0, .35, 0), reach, .04F, LILAC, f * .9F, clock, 3);
+            Vec3 toward = temple.subtract(head).normalize();
+            iris(c, head, toward, .45F + .15F * smooth(read, pull, t), VIOLET, f * smooth(read - 3, read, t) * (1 - smooth(pull, shift, t)), clock * 2, .4F);
+        }
+        // Fright on the head as the fear is drawn out of it.
+        if (t >= read && t < pull)
+            for (int i = 0; i < 2; i++) {
+                float k = ((t - read) / 5 + i * .5F) % 1;
+                ripple(c, head, UP, .3F + 1.1F * k, .05F, FEAR, f * (1 - k), clock + i, 5);
+            }
+        // The fear's halo while it shows.
+        if (size > 0 && c.glow()) {
+            c.glow(at.add(0, .5 * size, 0), .9F * size + .3F, FEAR, .35F * f);
+            c.glow(at.add(0, .5 * size, 0), .5F * size + .2F, SHADOW, .25F * f);
+        }
+        // At the blow, fright off the foe.
+        if (t >= land)
+            for (int i = 0; i < 3; i++) {
+                float k = Math.min(1, (t - land - i * 2) / 8);
+                if (k > 0) ripple(c, head, UP, .4F + 1.6F * k, .06F, FEAR, f * (1 - k), clock + i, 6);
+            }
     }
 }

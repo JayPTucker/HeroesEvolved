@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.amplify.AmpGeometry;
 import com.jayptucker.heroesevolved.amplify.AmpService;
 import com.jayptucker.heroesevolved.client.ClientAmp;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.Overclock;
 import com.jayptucker.heroesevolved.combo.WarHorn;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -676,4 +677,49 @@ final class AmpArt {
     }
 
     private static Vec3 arc(Vec3 from, Vec3 to, float u, float lift) { return from.lerp(to, u).add(0, sin(u * PI) * lift, 0); }
+
+    /**
+     * Overclock, the amplifier's half: forks of red lightning from the hand into the speedster, arcing over the foe between
+     * them and thicker as the charge builds, and red lightning climbing them; once they vanish, red lightning crackling along the path between blows;
+     * at the last blow a red burst on the foe. Origin the foe's feet, target the speedster's, scale the foe's height, seed
+     * its id; the beats and the blows' spots are Overclock's.
+     */
+    static void clockCharge(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        int vanish = Overclock.VANISH, land = Overclock.LAND, seed = a.seed() * 41 + 3;
+        Vec3 feet = a.origin(), speed = a.target();
+        Entity body = c.level.getEntity(a.seed());
+        float width = body != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(body) : .6F, height = Math.max(.6F, a.scale());
+        if (t < vanish) {
+            float k = Overclock.charge(t);
+            Vec3 hand = handOf(c, a, speed.add(0, 1.2, 0)), chest = speed.add(0, 1.1, 0);
+            // Over the foe, not through it (through it reads as a blow on the foe).
+            Vec3 mid = hand.lerp(chest, .5);
+            mid = new Vec3(mid.x, Math.max(mid.y, feet.y + height + .9), mid.z);
+            fork(c, hand, mid, .05F + .06F * k, .9F, seed + (int) t, 2);
+            fork(c, mid, chest, .05F + .06F * k, .9F, seed + 50 + (int) t, 2);
+            if ((int) t % 2 == 0) fork(c, hand, mid.add(0, .4, 0), .03F, .6F, seed + 100 + (int) t, 1);
+            climb(c, speed, 1.9F, .4F, .5F + .5F * k, seed + (int) (t / 2), 2 + (int) (4 * k));
+            if (c.glow()) c.glow(chest, .5F + .6F * k, HOT, .4F + .3F * k);
+            return;
+        }
+        // Red lightning along the path between the newest blows.
+        for (int i = 1; i < Overclock.STRIKES; i++) {
+            float since = t - Overclock.time(i);
+            if (since < 0) break;
+            if (since > 2) continue;
+            Vec3 from = Overclock.strike(feet, width, height, i - 1).add(0, 1, 0), to = Overclock.strike(feet, width, height, i).add(0, 1, 0);
+            fork(c, from, to, .03F, .8F * (1 - since / 2), seed + i * 7, 1, 2);
+        }
+        // The last blow's burst.
+        if (t >= land && t < land + 8) {
+            float k = (t - land) / 8;
+            Vec3 chest = feet.add(0, Math.min(height * .6, 2.2), 0);
+            ring(c, chest, UP, .4F + 2F * k, .08F, 1 - k);
+            for (int j = 0; j < 4; j++) {
+                float ang = j * TWO_PI / 4 + seed;
+                fork(c, chest, chest.add(cos(ang) * (1 + 2 * k), .3 - k, sin(ang) * (1 + 2 * k)), .04F, 1 - k, seed + j * 13, 1);
+            }
+        }
+    }
 }

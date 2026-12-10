@@ -410,10 +410,19 @@ public final class ShapeshiftService {
     public static boolean morph(ServerPlayer player, ShapeshiftForm form) { return morph(player, form, true); }
 
     /**
+     * Takes a form a move has already paid for and drawn (Worst Fear, a power combo: the fear flies into the shapeshifter),
+     * at once, with no plates rippling over; every other refusal still applies.
+     */
+    public static boolean become(ServerPlayer player, EntityType<?> type) { return morph(player, ShapeshiftForm.of(type), false, false); }
+
+    /**
      * Takes a form now; {@code pay} false when the move that asked (Reflection) has paid already. Refused for a while
      * after the wearer was seen through ({@link ShapeshiftSuspicion#locked}).
      */
-    static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay) {
+    static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay) { return morph(player, form, pay, true); }
+
+    /** As {@link #morph(ServerPlayer, ShapeshiftForm, boolean)}; {@code animate} false swaps the body with no plates. */
+    private static boolean morph(ServerPlayer player, ShapeshiftForm form, boolean pay, boolean animate) {
         if (ShapeshiftSuspicion.locked(player)) { ShapeshiftSuspicion.tellLocked(player); return false; }
         EntityType<?> type = form.type();
         ShapeshiftForm current = worn(player);
@@ -465,7 +474,7 @@ public final class ShapeshiftService {
         MORPHS.put(player.getUUID(), morph);
         ShapeshiftTraitService.begin(player, traits);
         MorphBodies.set(player, type);
-        sync(player);
+        if (animate) sync(player); else resync(player);
         ShapeshiftSuspicion.reset(player);
         ArmPosePayload.show(player, ArmPose.SHIFT_SWEEP, 14);
         if (learn(player, form)) learned(player, form);

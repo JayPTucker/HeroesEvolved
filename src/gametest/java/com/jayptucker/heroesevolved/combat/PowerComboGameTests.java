@@ -5,7 +5,9 @@ import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combo.BottledSun;
 import com.jayptucker.heroesevolved.combo.EchoChamber;
 import com.jayptucker.heroesevolved.combo.GroundZero;
+import com.jayptucker.heroesevolved.combo.Overclock;
 import com.jayptucker.heroesevolved.combo.WarHorn;
+import com.jayptucker.heroesevolved.combo.WorstFear;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -497,6 +499,72 @@ public final class PowerComboGameTests {
     @GameTest(template = "rewind_empty", batch = "combos.horn", timeoutTicks = 200)
     public static void warHornLands(GameTestHelper h) { lands(h, "war_horn"); }
 
+    /**
+     * Worst Fear: the shapeshifter becomes what the foe fears (a vindicator, a monster with no fear of its own, fears an
+     * iron golem), pounces, and is themselves again after; the foe runs from them once it has its mind back.
+     */
+    @GameTest(template = "rewind_empty", batch = "combos.fear", timeoutTicks = 260)
+    public static void worstFearBecomesTheFoesFearAndTheFoeRuns(GameTestHelper h) {
+        Mob foe = lands(h, "worst_fear", 50);
+        later(h, WorstFear.SHIFT + 2, () -> {
+            ServerPlayer shifter = PowerCombos.playing(foe).second;
+            h.assertTrue(com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morphed(shifter), "The shapeshifter has become the fear");
+            h.assertTrue(com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.worn(shifter).type() == EntityType.IRON_GOLEM,
+                    "A vindicator fears an iron golem: " + com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.worn(shifter).type());
+        });
+        later(h, WorstFear.BACK + 2, () -> {
+            h.assertFalse(com.jayptucker.heroesevolved.shapeshift.ShapeshiftService.morphed(PowerCombos.playing(foe).second),
+                    "The shapeshifter is themselves again");
+        });
+        // lands() takes the foe's mind away again at the blow; give it back here so it can run from the shapeshifter.
+        double[] near = {0};
+        ServerPlayer[] held = {null};
+        later(h, WorstFear.LAND + 4, () -> {
+            foe.setNoAi(false);
+            ServerPlayer shifter = held[0] = PowerCombos.playing(foe).second;
+            near[0] = foe.distanceTo(shifter);
+            h.assertTrue(com.jayptucker.heroesevolved.shapeshift.ShapeshiftTricks.frightened(foe), "The foe is frightened");
+        });
+        later(h, WorstFear.TICKS + 40, () -> {
+            h.assertTrue(foe.getTarget() == null, "A frightened foe goes for nobody");
+            ServerPlayer shifter = held[0];
+            h.assertTrue(foe.distanceTo(shifter) > near[0] + 2, "The foe has run from the shapeshifter: " + near[0] + " -> " + foe.distanceTo(shifter));
+        });
+    }
+
+    /**
+     * Overclock: the blows land, and the speedster's own body never leaves where it stood (the copies at each blow are
+     * drawn, not moved), so nothing can be pushed or swept off its spot by the run.
+     */
+    @GameTest(template = "rewind_empty", batch = "combos.clock", timeoutTicks = 200)
+    public static void overclockHitsFromEverySideWithoutMovingTheSpeedster(GameTestHelper h) {
+        Mob foe = lands(h, "overclock");
+        later(h, 1, () -> {
+            ServerPlayer speed = PowerCombos.playing(foe).second;
+            Vec3 stood = speed.position();
+            later(h, Overclock.LAND, () -> h.assertTrue(speed.position().distanceTo(stood) < .5,
+                    "The speedster stays where they stood: " + speed.position().distanceTo(stood)));
+        });
+        // The blows come from every side: no two in a row from the same quarter.
+        Vec3 feet = Vec3.ZERO;
+        for (int i = 1; i < Overclock.STRIKES - 1; i++) {
+            Vec3 a = Overclock.strike(feet, .6F, 1.9F, i - 1), b = Overclock.strike(feet, .6F, 1.9F, i);
+            double turn = Math.abs(Math.atan2(a.z, a.x) - Math.atan2(b.z, b.x));
+            h.assertTrue(Math.min(turn, Math.PI * 2 - turn) > Math.PI / 2, "Blow " + i + " comes from another side");
+        }
+    }
+
+    /** Worst Fear shows each creature vanilla's own fear where it has one. */
+    @GameTest(template = "rewind_empty", batch = "combos.fear", timeoutTicks = 20)
+    public static void worstFearKnowsVanillasFears(GameTestHelper h) {
+        h.assertTrue(WorstFear.fear(EntityType.CREEPER) == EntityType.CAT, "A creeper fears a cat");
+        h.assertTrue(WorstFear.fear(EntityType.SKELETON) == EntityType.WOLF, "A skeleton fears a wolf");
+        h.assertTrue(WorstFear.fear(EntityType.VILLAGER) == EntityType.ZOMBIE, "A villager fears a zombie");
+        h.assertTrue(WorstFear.fear(EntityType.ZOMBIE) == EntityType.IRON_GOLEM, "A monster with no fear of its own fears a golem");
+        h.assertTrue(WorstFear.fear(EntityType.COW) == EntityType.WOLF, "Anything else fears a wolf");
+        h.succeed();
+    }
+
     /** Bottled Sun's funnel holds the blast: a foe inside it takes the blast too, a foe outside it nothing. */
     @GameTest(template = "rewind_empty", batch = "combos.sun", timeoutTicks = 200)
     public static void theBottledSunHoldsItsBlastInsideTheFunnel(GameTestHelper h) {
@@ -570,7 +638,10 @@ public final class PowerComboGameTests {
     }
 
     /** Plays combo {@code id} between two players with its powers and checks it lands and ends. */
-    private static Mob lands(GameTestHelper h, String id) {
+    private static Mob lands(GameTestHelper h, String id) { return lands(h, id, 0); }
+
+    /** As {@link #lands(GameTestHelper, String)}, the test ending {@code after} ticks later, for checks after the combo. */
+    private static Mob lands(GameTestHelper h, String id, int after) {
         PowerCombos.Combo c = PowerCombos.byId(id);
         ServerPlayer a = player(h, c.first(), 5, -3);
         ServerPlayer b = player(h, c.second(), 5, 3);
@@ -596,10 +667,8 @@ public final class PowerComboGameTests {
             h.assertFalse(foe.isNoAi(), id + ": the foe has its mind back once the blow lands");
             foe.setNoAi(true); // so it doesn't fight the test players for the rest of the move
         });
-        later(h, c.ticks() + 3, () -> {
-            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), id + " ended");
-            done(h);
-        });
+        later(h, c.ticks() + 3, () -> h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), id + " ended"));
+        later(h, c.ticks() + 4 + after, () -> done(h));
         return foe;
     }
 

@@ -1592,4 +1592,46 @@ public final class SpeedArt {
                 }
         }
     }
+
+    /**
+     * Overclock, the speedster's half: the path they run between blows, three streaks from each blow's spot to the next,
+     * and a flash with a ring on the foe's side at every blow; the last blow a ring on the ground. Origin the
+     * foe's feet, target the speedster's, scale the foe's height, seed its id; the blows' spots and times are Overclock's.
+     */
+    static void clockRun(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        int vanish = com.jayptucker.heroesevolved.combo.Overclock.VANISH, land = com.jayptucker.heroesevolved.combo.Overclock.LAND;
+        if (t < vanish - 1 || t > land + 10) return;
+        Vec3 feet = a.origin();
+        Entity body = c.level.getEntity(a.seed());
+        float width = body != null ? com.jayptucker.heroesevolved.combat.PowerCombos.width(body) : .6F, height = Math.max(.6F, a.scale());
+        Vec3 chest = feet.add(0, Math.min(height * .6, 2.2), 0);
+        int strikes = com.jayptucker.heroesevolved.combo.Overclock.STRIKES;
+        for (int i = 0; i < strikes; i++) {
+            float since = t - com.jayptucker.heroesevolved.combo.Overclock.time(i);
+            if (since < 0) break;
+            if (since > 4) continue;
+            Vec3 at = com.jayptucker.heroesevolved.combo.Overclock.strike(feet, width, height, i).add(0, 1, 0);
+            float k = since / 4;
+            // The streak in from the last spot.
+            if (i > 0) {
+                Vec3 from = com.jayptucker.heroesevolved.combo.Overclock.strike(feet, width, height, i - 1).add(0, 1, 0);
+                Vec3 mid = from.lerp(at, .5).add(at.subtract(feet).multiply(1, 0, 1).normalize().scale(.4));
+                triple(c, new Vec3[]{from, mid, at}, .05F, (1 - k) * .8F);
+            }
+            // The blow: a flash and a ring where it meets the foe.
+            if (c.glow() && since < 2) {
+                Vec3 hit = chest.lerp(at, .35);
+                Vec3 n = at.subtract(chest).normalize();
+                c.glow(hit, .35F, WHIRL_AIR, .7F * (1 - since / 2));
+                c.ring(hit, n, .2F + .5F * since / 2, .04F, 0, TWO_PI, WHIRL_AIR, .8F * (1 - since / 2));
+            }
+        }
+        // The last blow: a ring on the ground.
+        if (t >= land && c.glow()) {
+            float k = Math.min(1, (t - land) / 10);
+            c.ring(feet.add(0, .06, 0), UP, .5F + 2.4F * k, .12F, 0, TWO_PI, WHIRL_AIR, .9F * (1 - k));
+            if (k < .4F) c.glow(chest, 1.2F, WHIRL_AIR, .6F * (1 - k / .4F));
+        }
+    }
 }

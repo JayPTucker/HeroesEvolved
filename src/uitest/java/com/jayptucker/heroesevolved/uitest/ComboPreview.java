@@ -51,7 +51,7 @@ import java.util.function.Consumer;
  * Photographs the power combos into {@code build/combo-preview/screenshots/}, then closes. Flag
  * {@code heroes.preview.combo}; {@code heroes.preview.combo.only} (comma-separated combo ids) keeps some;
  * {@code heroes.preview.combo.foe} ({@code warden}, {@code wither} for the Rift Wither, {@code vanilla_wither},
- * {@code dragon}) plays them on a boss instead of a pillager.
+ * {@code dragon}, or {@code creeper} for Worst Fear's cat) plays them on that foe instead of a pillager.
  *
  * <p>The player holds the combo's first power and a stand-in player (seen by the client as an ordinary player) holds the
  * second, across the foe. Each combo is played twice by the real presses: once shot from the player's own combo camera,
@@ -250,6 +250,7 @@ public final class ComboPreview {
             case "vanilla_wither" -> EntityType.WITHER.create(world);
             case "wither" -> com.jayptucker.heroesevolved.registry.ModEntities.RIFT_WITHER.get().create(world);
             case "dragon" -> EntityType.ENDER_DRAGON.create(world);
+            case "creeper" -> EntityType.CREEPER.create(world); // Worst Fear: what it fears (a cat) is easy to read
             default -> throw new IllegalArgumentException("heroes.preview.combo.foe: " + FOE);
         };
         boolean dragon = mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon;

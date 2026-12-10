@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.client.MorphClient;
 import com.jayptucker.heroesevolved.client.UnseenClient;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.combo.WorstFear;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
@@ -529,5 +530,56 @@ final class ShapeArt {
         float hold = second == 0 ? Math.min(t, 6) : 6;
         if (last && t > 14) hold = Math.min(12, 6 + (t - 14));
         ShapeTrickArt.plates(c, a, hold, body);
+    }
+
+    // ------------------------------------------------------------------
+    // Combos (combat/PowerCombos)
+    // ------------------------------------------------------------------
+
+    /**
+     * Worst Fear, the shapeshifter's half: brass seams climbing them as the fear flies in, a burst of slate and brass rings
+     * where it lands on them and they become it, a sheen trail along the pounce, and rings on the ground where they land.
+     * Origin the foe's feet, target the shapeshifter's start, scale the foe's height, seed its id; the beats are
+     * WorstFear's.
+     */
+    static void fearPounce(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        Entity shifter = a.bound(c), foe = c.level.getEntity(a.seed());
+        float life = a.piece().ticks, f = Math.max(0, Math.min(1, (life - t) / 6));
+        Vec3 feet = shifter != null ? shifter.getPosition(c.partial) : a.target();
+        int pull = WorstFear.PULL, shift = WorstFear.SHIFT, pounce = WorstFear.POUNCE, land = WorstFear.LAND;
+        // Waiting for it: a seam climbing them, again and again, faster as it comes.
+        if (t >= pull && t < shift) {
+            float k = ((t - pull) / 3) % 1;
+            c.ring(feet.add(0, .1 + 1.8 * k, 0), UP, .45F, .06F, 0, TWO_PI, BRASS, .8F * f);
+        }
+        // It lands on them and they become it.
+        if (t >= shift && t < shift + 8) {
+            float k = (t - shift) / 8;
+            for (int i = 0; i < 3; i++)
+                c.ring(feet.add(0, .3 + i * .6, 0), UP, .4F + 1.2F * k, .08F, 0, TWO_PI, i == 1 ? BRASS : SHEEN, (1 - k) * f);
+            c.glow(feet.add(0, .9, 0), 1.2F * (1 - k) + .3F, SHEEN, .6F * (1 - k));
+        }
+        // The pounce: a sheen trail behind them along the leap.
+        if (t >= pounce && t < land + 4 && foe != null) {
+            float w = com.jayptucker.heroesevolved.combat.PowerCombos.width(foe);
+            Vec3 foot = foe.getPosition(c.partial);
+            int n = 10;
+            Vec3[] trail = new Vec3[n];
+            for (int i = 0; i < n; i++) {
+                float at = Math.max(pounce, Math.min(t, land) - 3 * (n - 1 - i) / (float) (n - 1));
+                trail[i] = WorstFear.leap(foot, a.target(), w, at).add(0, .6, 0);
+            }
+            float g = 1 - smooth(land, land + 4, t);
+            c.ribbon(trail, .3F, SLATE, 0, .5F * g);
+            c.ribbon(trail, .08F, SHEEN, 0, .9F * g);
+        }
+        // Where they land on it.
+        if (t >= land && t < land + 10 && foe != null) {
+            float k = (t - land) / 10;
+            Vec3 ground = foe.getPosition(c.partial).add(0, .06, 0);
+            c.ring(ground, UP, .6F + 2.2F * k, .14F, 0, TWO_PI, BRASS, (1 - k) * f);
+            c.ring(ground, UP, .4F + 1.6F * k, .06F, 0, TWO_PI, HIGHLIGHT, (1 - k) * f);
+        }
     }
 }
