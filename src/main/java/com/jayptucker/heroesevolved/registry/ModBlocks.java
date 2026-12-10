@@ -79,6 +79,12 @@ public final class ModBlocks {
                     .requiresCorrectToolForDrops().sound(SoundType.NETHERITE_BLOCK)
                     .lightLevel(state -> state.getValue(com.jayptucker.heroesevolved.dampener.AbilityDampenerBlock.ACTIVE) ? 6 : 0)));
 
+    /** A page that hangs on a wall and keeps the Eclipse's cycle (Trello #294). See docs/eclipse.md, "The Eclipse Calendar". */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.events.EclipseCalendarBlock> ECLIPSE_CALENDAR = BLOCKS.register("eclipse_calendar",
+            () -> new com.jayptucker.heroesevolved.events.EclipseCalendarBlock(BlockBehaviour.Properties.of().strength(0.4F)
+                    .sound(SoundType.WOOL).noCollission().ignitedByLava()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CentrifugeBlockEntity>> CENTRIFUGE_ENTITY =
             BLOCK_ENTITIES.register("centrifuge", () -> BlockEntityType.Builder.of(CentrifugeBlockEntity::new, CENTRIFUGE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynthesisStationBlockEntity>> SYNTHESIS_STATION_ENTITY =
@@ -94,6 +100,10 @@ public final class ModBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity>> SUIT_FABRICATOR_ENTITY =
             BLOCK_ENTITIES.register("suit_fabricator", () -> BlockEntityType.Builder.of(
                     com.jayptucker.heroesevolved.hazard.SuitFabricatorBlockEntity::new, com.jayptucker.heroesevolved.hazard.SuitItems.SUIT_FABRICATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.jayptucker.heroesevolved.events.EclipseCalendarBlockEntity>> ECLIPSE_CALENDAR_ENTITY =
+            BLOCK_ENTITIES.register("eclipse_calendar", () -> BlockEntityType.Builder.of(
+                    com.jayptucker.heroesevolved.events.EclipseCalendarBlockEntity::new, ECLIPSE_CALENDAR.get()).build(null));
 
     private ModBlocks() {}
 

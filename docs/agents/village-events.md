@@ -76,6 +76,14 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
   than `JUMP` (a minute): any Eclipse day whose totality lay between the two and never ran re-anchors the calendar on
   the next noon. A sleep is a jump too, but never past noon, so it never moves anything. Test:
   `EclipseGameTests.skippingTimePastAnEclipseBringsItAtTheNextNoon`.
+- **A calendar on the wall asks the server (Trello #294).** The client knows the interval and anchor but not whether
+  today's Eclipse has run, so `events/EclipseCalendarBlockEntity` stores `EclipseService.daysToNext`'s answer as the
+  next Eclipse's day, checks it every half second, and sends it with the block entity only when it changes;
+  `client/block/EclipseCalendarRenderer` prints the page from that and the client's day clock, and Jade's
+  `JadeProviders.Calendar` reads the same. Its comparator level is kept apart (`lastSignal`), because it climbs as days
+  pass with nothing else changing. Drawn in "page units" (112 across) with `RenderType.textBackground` quads and sign-
+  style text, turned by `-facing.toYRot()` so the page's front is +Z. Textures: `tools/generate-eclipse-calendar.py`.
+  Tests: `EclipseGameTests.theCalendarHangsOnlyOnAWall`, `theCalendarCountsDownWithTheServer`.
 - **A chosen player's advancement gives nothing away.** "Feels different…" (`something_feels_different`) is a hidden
   task with no chat announcement and a neutral icon: a challenge frame, `announce_to_chat` or a clock icon told the
   whole server who had been chosen, and for what. Keep any advancement awarded while a power is dormant the same way.

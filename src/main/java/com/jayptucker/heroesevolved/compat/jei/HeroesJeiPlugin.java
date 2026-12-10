@@ -74,6 +74,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_RADAR_ITEM.get(), "meteor_radar");
             info(registration, com.jayptucker.heroesevolved.helix.HelixMachines.METEOR_DEFLECTOR_ITEM.get(), "meteor_deflector");
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GLASSES.get(), "eclipse_glasses");
+            info(registration, ModItems.ECLIPSE_CALENDAR.get(), "eclipse_calendar");
             info(registration, com.jayptucker.heroesevolved.capture.CaptureItems.DAMPENER_CUFFS.get(), "dampener_cuffs");
             info(registration, ModItems.SHANTI_STRAIN.get(), "shanti_strain");
             info(registration, ModItems.SHANTI_CURE.get(), "shanti_cure");

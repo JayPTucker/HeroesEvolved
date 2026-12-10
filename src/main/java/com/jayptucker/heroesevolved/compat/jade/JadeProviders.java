@@ -72,6 +72,33 @@ final class JadeProviders {
     }
 
     /**
+     * The Eclipse Calendar (Trello #294): how long until the next Eclipse, read from the block entity, which the server
+     * already sends to every client to print the page.
+     */
+    enum Calendar implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("eclipse_calendar");
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            try {
+                if (!(accessor.getBlockEntity() instanceof com.jayptucker.heroesevolved.events.EclipseCalendarBlockEntity calendar)
+                        || calendar.nextDay() < 0) return;
+                long today = com.jayptucker.heroesevolved.data.EclipseCalendar.day(accessor.getLevel().getDayTime());
+                long days = calendar.nextDay() - today;
+                tooltip.add((calendar.active() ? Component.translatable("jade.heroesevolved.calendar.now")
+                        : days <= 0 ? Component.translatable("jade.heroesevolved.calendar.today")
+                        : Component.translatable(days == 1 ? "jade.heroesevolved.calendar.day" : "jade.heroesevolved.calendar.days", days))
+                        .withStyle(calendar.active() || days <= 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("calendar tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /**
      * A monster toughened for the players it appeared near (combat/MobScaling): the level it keeps pace with and what
      * that gave it. The scale is saved on the mob on the server only, so the server sends it.
      */

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCP",
+    "PIP"
+  ],
+  "key": {
+    "P": { "item": "minecraft:paper" },
+    "C": { "item": "minecraft:clock" },
+    "I": { "item": "minecraft:ink_sac" }
+  },
+  "result": {
+    "id": "heroesevolved:eclipse_calendar",
+    "count": 1
+  }
+}

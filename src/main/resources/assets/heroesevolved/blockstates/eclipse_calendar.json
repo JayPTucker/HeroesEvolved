@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "heroesevolved:block/eclipse_calendar" },
+    "facing=east": { "model": "heroesevolved:block/eclipse_calendar", "y": 90 },
+    "facing=south": { "model": "heroesevolved:block/eclipse_calendar", "y": 180 },
+    "facing=west": { "model": "heroesevolved:block/eclipse_calendar", "y": 270 }
+  }
+}

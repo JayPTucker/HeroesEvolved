@@ -20,8 +20,8 @@ of the screen that names what you are looking at). Neither is needed: install ei
   and Centrifuge pages, JEI's **+** button moves the materials in from your inventory; at the fabricator you still
   pick the pattern yourself.
 - **Information pages** (JEI's "i" page; press U on the item) say where to find what can't be crafted: Helixite and
-  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword and the Haitian's necklace (one of a kind each), where copies of *Activating Evolution* (the guide) are found, and where the EMP grenade
-  is made.
+  lead ore, blood samples, the Formula, the Shanti strain and its cure, Sylar's Watch, the Repair Ticket (his re-fight, after the End) and its Brass Movement, Hiro Nakamura's sword and the Haitian's necklace (one of a kind each), where copies of *Activating Evolution* (the guide) are found, what the Eclipse Calendar shows and what
+  its comparator signal means, and where the EMP grenade is made.
 - **Keys.** The mod's keys only work in the world and JEI's only in menus, so they never fire together: O opens the
   admin menu in the world while JEI keeps Ctrl+O in menus. The
   Controls screen still shows keys that two mods share in red; that is only a warning.
@@ -47,6 +47,7 @@ And a few things worth knowing:
 | A villager whose power is running away with him | **Melting down: get clear!** |
 | A monster toughened for the players near it ([Monsters keep pace](progression.md#monsters-keep-pace)) | **Keeps pace with Level N**, with its health and damage multipliers |
 | The Ability Dampener | Whether the field is up, its radius and its upkeep in FE a tick, and its stored energy |
+| An Eclipse Calendar ([on the wall](eclipse.md#the-eclipse-calendar)) | How many days until the next Eclipse, "today, at noon", or that it is happening now |
 | A Centrifuge or Synthesis Station | What is inside, and how far the spin or brew has got |
 | Sylar's clockwork, or his collar on a hostage ([the Ultimatum](sylar.md#the-ultimatum)) | How long it has left, how far you have undone it, or that it has stopped |
 | Ice from Cryokinesis | An ice icon |

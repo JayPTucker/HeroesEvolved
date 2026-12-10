@@ -90,6 +90,60 @@ public final class EclipseGameTests {
         } finally { EclipseCalendar.setIntervalDays(previous); EclipseCalendar.setAnchorDay(previousAnchor); }
     }
 
+    /** Trello #294: the Eclipse Calendar goes only on the side of a wall, and falls with it. */
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
+    public static void theCalendarHangsOnlyOnAWall(GameTestHelper helper) {
+        var block = com.jayptucker.heroesevolved.registry.ModBlocks.ECLIPSE_CALENDAR.get();
+        BlockPos wall = new BlockPos(3, 2, 3), page = wall.north();
+        helper.setBlock(wall, net.minecraft.world.level.block.Blocks.STONE);
+        var level = helper.getLevel();
+        var stack = new net.minecraft.world.item.ItemStack(block);
+        java.util.function.BiFunction<BlockPos, net.minecraft.core.Direction, net.minecraft.world.level.block.state.BlockState> place = (at, face) ->
+                block.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(level, null,
+                        net.minecraft.world.InteractionHand.MAIN_HAND, stack,
+                        new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(helper.absolutePos(at)), face, helper.absolutePos(at), false)));
+        helper.assertTrue(place.apply(page, net.minecraft.core.Direction.NORTH) != null, "It hangs on the side of a wall");
+        helper.assertTrue(place.apply(new BlockPos(3, 3, 3), net.minecraft.core.Direction.UP) == null, "Not on a floor");
+        helper.assertTrue(place.apply(new BlockPos(6, 2, 6), net.minecraft.core.Direction.NORTH) == null, "Not in the open air");
+        helper.setBlock(page, place.apply(page, net.minecraft.core.Direction.NORTH));
+        helper.assertBlockPresent(block, page);
+        helper.assertTrue(level.getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath("heroesevolved", "eclipse_calendar")).isPresent(),
+                "It is crafted from paper, a clock and an ink sac");
+        helper.setBlock(wall, net.minecraft.world.level.block.Blocks.AIR);
+        helper.succeedWhen(() -> helper.assertBlockNotPresent(block, page));
+    }
+
+    /**
+     * Trello #294: the calendar keeps the server's own answer (whether today's Eclipse has run, a moved anchor) and a
+     * comparator reads it: 15 while one is under way, 14 on its day, one less for each day before.
+     */
+    @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
+    public static void theCalendarCountsDownWithTheServer(GameTestHelper helper) {
+        var block = com.jayptucker.heroesevolved.registry.ModBlocks.ECLIPSE_CALENDAR.get();
+        BlockPos wall = new BlockPos(3, 2, 3), page = wall.north();
+        helper.setBlock(wall, net.minecraft.world.level.block.Blocks.STONE);
+        helper.setBlock(page, block.defaultBlockState().setValue(com.jayptucker.heroesevolved.events.EclipseCalendarBlock.FACING,
+                net.minecraft.core.Direction.NORTH));
+        var level = helper.getLevel();
+        if (!(level.getBlockEntity(helper.absolutePos(page)) instanceof com.jayptucker.heroesevolved.events.EclipseCalendarBlockEntity calendar)) {
+            helper.fail("The calendar has its block entity");
+            return;
+        }
+        calendar.refresh(level);
+        long today = EclipseCalendar.day(level.getServer().overworld().getDayTime());
+        long days = EclipseService.daysToNext(level.getServer());
+        helper.assertTrue(calendar.active() == days < 0, "It knows whether an Eclipse is under way");
+        if (days >= 0) helper.assertTrue(calendar.nextDay() == today + days,
+                "Its next Eclipse is the server's: day " + calendar.nextDay() + " against " + (today + days));
+        int expected = days < 0 ? 15 : (int) Math.clamp(14 - days, 0, 14);
+        helper.assertTrue(calendar.signal() == expected, "A comparator reads " + expected + " with " + days + " days to go, not " + calendar.signal());
+        helper.assertTrue(block.defaultBlockState().hasAnalogOutputSignal()
+                        && level.getBlockState(helper.absolutePos(page)).getAnalogOutputSignal(level, helper.absolutePos(page)) == expected,
+                "The block gives that signal");
+        helper.assertTrue(calendar.interval() == EclipseCalendar.intervalDays(), "It knows the cycle's length");
+        helper.succeed();
+    }
+
     /** Trello #288: skipping days forward ({@code /time add 2d}) past an Eclipse never loses it, or its powers. */
     @GameTest(template = "rewind_empty", batch = "eclipse.calendar")
     public static void skippingTimePastAnEclipseBringsItAtTheNextNoon(GameTestHelper helper) {

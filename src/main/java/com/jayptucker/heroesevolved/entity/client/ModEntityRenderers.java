@@ -21,6 +21,8 @@ public final class ModEntityRenderers {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(com.jayptucker.heroesevolved.registry.ModBlocks.ALARM_BEACON_ENTITY.get(),
                 com.jayptucker.heroesevolved.client.block.AlarmBeaconRenderer::new);
+        event.registerBlockEntityRenderer(com.jayptucker.heroesevolved.registry.ModBlocks.ECLIPSE_CALENDAR_ENTITY.get(),
+                com.jayptucker.heroesevolved.client.block.EclipseCalendarRenderer::new);
         event.registerEntityRenderer(ModEntities.END_BOLT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.RIFT_WITHER.get(), RiftWitherRenderer::new);
         event.registerEntityRenderer(ModEntities.RIFT_SKULL.get(), RiftSkullRenderer::new);

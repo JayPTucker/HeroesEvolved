@@ -92,6 +92,7 @@ public final class ModItems {
             () -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.CRYOCHAMBER.get(), new Item.Properties().stacksTo(16)));
     public static final DeferredItem<?> ALARM_BEACON = ITEMS.registerSimpleBlockItem(ModBlocks.ALARM_BEACON);
     public static final DeferredItem<?> ABILITY_DAMPENER = ITEMS.registerSimpleBlockItem(ModBlocks.ABILITY_DAMPENER);
+    public static final DeferredItem<?> ECLIPSE_CALENDAR = ITEMS.registerSimpleBlockItem(ModBlocks.ECLIPSE_CALENDAR);
 
     public static final DeferredItem<SyringeItem> EMPTY_SYRINGE = ITEMS.register("empty_syringe",
             () -> new SyringeItem(new Item.Properties().stacksTo(16)));
@@ -198,6 +199,7 @@ public final class ModItems {
                         output.accept(ModItems.MUSIC_DISC_CONTAINMENT.get());
                         output.accept(MUSIC_DISC_THE_COLLECTION.get());
                         output.accept(ACTIVATING_EVOLUTION.get());
+                        output.accept(ECLIPSE_CALENDAR.get());
                         output.accept(HORN_RIMMED_GLASSES.get());
                         output.accept(HIRO_SWORD.get());
                         output.accept(HAITIAN_NECKLACE.get());

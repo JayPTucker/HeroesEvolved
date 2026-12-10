@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "page": "heroesevolved:block/eclipse_calendar",
+    "edge": "heroesevolved:block/eclipse_calendar_edge",
+    "particle": "heroesevolved:block/eclipse_calendar"
+  },
+  "elements": [
+    {
+      "from": [1, 1, 15],
+      "to": [15, 15, 16],
+      "faces": {
+        "north": { "uv": [1, 1, 15, 15], "texture": "#page" },
+        "south": { "uv": [1, 1, 15, 15], "texture": "#edge", "cullface": "south" },
+        "east": { "uv": [0, 1, 1, 15], "texture": "#edge" },
+        "west": { "uv": [15, 1, 16, 15], "texture": "#edge" },
+        "up": { "uv": [1, 0, 15, 1], "texture": "#edge" },
+        "down": { "uv": [1, 15, 15, 16], "texture": "#edge" }
+      }
+    }
+  ]
+}

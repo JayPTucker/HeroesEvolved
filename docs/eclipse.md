@@ -36,6 +36,23 @@ ten-day cycle counts on from there. Before the story has set the first Eclipse, 
 The night before each Eclipse day is a **starfall night**: meteors fall, some near players, leaving Helixite
 Meteorite in their craters, and now and then a great one comes down on a village (see [Starfall](meteor-shower.md)).
 
+## The Eclipse Calendar
+
+A page you hang on a wall to keep count. Craft it from **six paper round a clock, with an ink sac** at the foot
+(paper along the top and both sides, the clock in the middle, the ink sac under it), and place it on the side of a
+wall; it won't go on a floor or a ceiling, and it falls if its wall goes.
+
+| | |
+| --- | --- |
+| Header | The day (**DAY 23**) and tonight's moon, as it will rise |
+| Grid | This cycle's days, five to a row: the days gone crossed out in red, today ringed, and the last, the Eclipse's day, a black sun in a gold ring |
+| Foot | How long until it: **IN 3 DAYS**, **TODAY · NOON** on Eclipse day, **ECLIPSE NOW** while it happens |
+| Use it | Reads the same in words: "Day 23. The next Eclipse is day 30: in 7 days, at noon." |
+| Comparator | 15 while an Eclipse is under way, 14 on its day, one less for each day before (so 5 nine days out) |
+
+It keeps the server's own calendar, so a skipped day or a moved Eclipse shows at once; Jade shows the countdown too.
+A cycle longer than thirty days (a server setting) shows only the countdown.
+
 ## Phases
 
 | Phase | Default length | What happens |
