@@ -1522,4 +1522,73 @@ public final class SpeedArt {
             }
         }
     }
+
+    private static final float[] WHIRL_AIR = rgb(0xE6ECF0), WHIRL_DUST = rgb(0xB8A88C);
+
+    /** A ribbon that fades out along its length: full at the first point, nothing at the last. */
+    private static void ribbonFading(Canvas c, Vec3[] pts, float width, float[] col, float alpha) {
+        int half = pts.length / 2;
+        c.ribbon(java.util.Arrays.copyOfRange(pts, 0, half + 1), width, col, alpha, alpha * .7F);
+        c.ribbon(java.util.Arrays.copyOfRange(pts, half, pts.length), width, col, alpha * .7F, 0);
+    }
+
+    /**
+     * Firewhirl, the speedster's half ({@code combo/Firewhirl}): gold trails round the ring behind the speedster (who is
+     * drawn running it by BodyCopies), growing longer as they speed up; the wind standing up off the ring into a funnel
+     * of pale streaks on the shared tornado's shape, dust dragged round its foot; then it unwinds after the fling.
+     * Origin the foe's feet, target where the speedster stood, seed the foe's id.
+     */
+    static void whirlWind(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Vec3 feet = a.origin(), from = a.target();
+        Entity body = c.level.getEntity(a.seed());
+        float width = body != null ? body.getBbWidth() : .6F;
+        double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(width);
+        int run = com.jayptucker.heroesevolved.combo.Firewhirl.RUN, onRing = com.jayptucker.heroesevolved.combo.Firewhirl.ON_RING,
+                wind = com.jayptucker.heroesevolved.combo.Firewhirl.WIND, feed = com.jayptucker.heroesevolved.combo.Firewhirl.FEED,
+                land = com.jayptucker.heroesevolved.combo.Firewhirl.LAND, back = com.jayptucker.heroesevolved.combo.Firewhirl.BACK;
+        float life = a.piece().ticks, f = Math.clamp((life - t) / 8, 0, 1);
+        // The trails behind the runner: the last stretch of their path, a third of a turn at full speed.
+        if (t >= run && t < back + 3) {
+            int n = 16;
+            float span = t < onRing ? 1.5F : 2.4F, gone = 1 - smooth(back, back + 3, t);
+            for (int lane = 0; lane < 3; lane++) {
+                Vec3[] pts = new Vec3[n];
+                for (int i = 0; i < n; i++) {
+                    float at = Math.max(run, t - span * (n - 1 - i) / (n - 1));
+                    pts[i] = com.jayptucker.heroesevolved.combo.Firewhirl.runner(feet, from, ring, at).add(0, .35 + lane * .55, 0);
+                }
+                triple(c, pts, .07F - lane * .012F, gone * f);
+            }
+        }
+        // The funnel: pale streaks climbing its wall, turning with the run; it stands up from WIND and unwinds after LAND.
+        if (t >= wind && t < life) {
+            float stood = smooth(wind, feed, t), unwound = smooth(land, land + 12, t);
+            double height = com.jayptucker.heroesevolved.combo.Firewhirl.HEIGHT * stood * (1 - .6 * unwound);
+            // Once the fire has it, the wind is only a pale sheen over the flame.
+            float alpha = f * (1 - unwound) * (.8F - .68F * smooth(feed, feed + 6, t));
+            float turn = (float) (com.jayptucker.heroesevolved.combo.Firewhirl.laps(Math.min(t, land)) * TWO_PI);
+            int streaks = c.glow() ? 7 : 4;
+            for (int i = 0; i < streaks && alpha > .01F; i++) {
+                int n = 12;
+                Vec3[] pts = new Vec3[n];
+                float phase = turn * .8F + i * TWO_PI / streaks + hash(a.seed(), i) * .5F;
+                for (int k = 0; k < n; k++) {
+                    double hgt = height * (.05 + .95 * k / (n - 1));
+                    double r = com.jayptucker.heroesevolved.combo.Firewhirl.wall(hgt, ring) * (.92 + .1 * hash(a.seed(), i + 30));
+                    float ang = phase + (float) hgt * .55F;
+                    pts[k] = feet.add(Mth.cos(ang) * r, hgt, Mth.sin(ang) * r);
+                }
+                // Brightest low down, gone at the top: the wind thins out up there, it doesn't end in a point.
+                if (c.soft()) ribbonFading(c, pts, .16F, WHIRL_AIR, alpha * .25F);
+                if (c.glow()) ribbonFading(c, pts, .05F, WHIRL_AIR, alpha * .55F);
+            }
+            // Dust dragged round the foot: low sheets of it turning with the run.
+            if (c.soft())
+                for (int i = 0; i < 3; i++) {
+                    float arc = turn * .7F + i * TWO_PI / 3;
+                    c.ring(feet.add(0, .12 + i * .1, 0), UP, (float) ring * (.95F + .08F * i), .35F, arc, arc + 1.8F, WHIRL_DUST, alpha * .35F);
+                }
+        }
+    }
 }

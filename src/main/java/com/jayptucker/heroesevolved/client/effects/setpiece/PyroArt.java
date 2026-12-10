@@ -922,4 +922,176 @@ public final class PyroArt {
             if (c.glow() && age < 4) c.glow(ground.add(0, 1, 0), 3F, WHITE_HOT, f * (1 - age / 4));
         }
     }
+
+    /**
+     * Firewhirl, the pyrokinetic's half ({@code combo/Firewhirl}): fire gathered between the palms while the speedster
+     * runs; a jet of it driven into the funnel's foot; flame climbing the wall in a spiral until the whole funnel burns;
+     * the foe burning as it rises up the middle, then a comet's tail as it is flung out; a burst of fire where it lands
+     * and the whirl dying away. Origin the foe's feet, target where the pyrokinetic stood, seed the foe's id.
+     */
+    static void whirlFire(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        var foeBody = c.level.getEntity(a.seed());
+        boolean held = a.scale() < com.jayptucker.heroesevolved.combo.Firewhirl.UNHELD;
+        float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.Firewhirl.UNHELD);
+        float width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        Vec3 feet = a.origin(), landing = com.jayptucker.heroesevolved.combo.Firewhirl.landing(feet, a.target());
+        double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(width), height = com.jayptucker.heroesevolved.combo.Firewhirl.HEIGHT;
+        int feed = com.jayptucker.heroesevolved.combo.Firewhirl.FEED, burning = com.jayptucker.heroesevolved.combo.Firewhirl.BURNING,
+                lift = com.jayptucker.heroesevolved.combo.Firewhirl.LIFT, fling = com.jayptucker.heroesevolved.combo.Firewhirl.FLING,
+                land = com.jayptucker.heroesevolved.combo.Firewhirl.LAND;
+        float life = a.piece().ticks, f = fade(t, life, 1.4F, 10), phase = clock(c);
+        int seed = a.seed() * 7 + 3;
+        Vec3 hand = owner != null ? palm(c, owner, .55) : a.target().add(0, 1.3, 0);
+        // Fire gathered between the palms.
+        if (t < feed + 2) {
+            float k = smooth(2, feed - 2, t), gone = 1 - smooth(feed, feed + 2, t);
+            orb(c, hand, .08F + .2F * k, phase, f * gone, EMBER);
+        }
+        // Driven into the funnel's foot on the near side.
+        Vec3 toHand = hand.subtract(feet).multiply(1, 0, 1);
+        toHand = toHand.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toHand.normalize();
+        Vec3 foot = feet.add(toHand.scale(com.jayptucker.heroesevolved.combo.Firewhirl.wall(.6, ring))).add(0, .6, 0);
+        if (t >= feed && t < feed + 7) {
+            float reach = smooth(feed, feed + 2, t), out = 1 - smooth(feed + 4, feed + 7, t);
+            Vec3 head = hand.lerp(foot, reach);
+            jet(c, hand, head, .3F, phase, f * out, EMBER, minimal() ? 3 : 6, .2F);
+            billows(c, hand, head, .25F, .4F, phase, f * out * .8F, EMBER, seed);
+        }
+        // The whirl: flame climbing the wall in a spiral, turning with the wind, until the whole funnel burns.
+        if (t >= feed && t < life) {
+            float climbed = smooth(feed + 1, burning, t), dying = smooth(land, land + 12, t);
+            double top = height * climbed * (1 - .7 * dying);
+            float alpha = f * (1 - dying);
+            float turn = (float) (com.jayptucker.heroesevolved.combo.Firewhirl.laps(Math.min(t, land)) * TWO_PI);
+            int tongues = minimal() ? 3 : 6;
+            for (int i = 0; i < tongues && alpha > .01F && top > .2; i++) {
+                int n = 12;
+                Vec3[] pts = new Vec3[n];
+                float off = turn * .8F + i * TWO_PI / tongues + .4F;
+                for (int k = 0; k < n; k++) {
+                    double hgt = top * (.03 + .97 * k / (n - 1));
+                    double r = com.jayptucker.heroesevolved.combo.Firewhirl.wall(hgt, ring) * (.82 + .12 * sin(phase * .7F + i + k));
+                    float ang = off + (float) hgt * .55F;
+                    pts[k] = feet.add(cos(ang) * r, hgt, sin(ang) * r);
+                }
+                if (c.soft()) c.ribbon(pts, .5F, EMBER.edge(), alpha * .35F, 0);
+                if (c.glow()) {
+                    c.ribbon(pts, .28F, EMBER.body(), alpha * .75F, 0);
+                    c.ribbon(pts, .09F, EMBER.gold(), alpha * .9F, 0);
+                }
+            }
+            // The wall itself: rings of flame licking up and round it, one above another as far as the fire has climbed.
+            int levels = minimal() ? 1 : 3;
+            for (int l = 0; l < levels; l++) {
+                double y = top * l / (levels + .5);
+                if (y > top - .3) break;
+                float r = (float) com.jayptucker.heroesevolved.combo.Firewhirl.wall(y + .4, ring) * .9F;
+                float tall = (float) Math.min(1.6 + .4 * l, top - y);
+                curtain(c, feet.add(0, y, 0), r, tall * (l == 0 ? climbed : 1), phase + l * 2.1F + turn * .3F, alpha * (.85F - l * .15F), EMBER);
+            }
+            if (c.glow()) c.glow(feet.add(0, top * .45, 0), (float) top * .35F + .4F, EMBER.body(), alpha * .22F);
+            if (t >= land) sparks(c, feet.add(0, top * .5, 0), 2.2F, t - land, alpha, EMBER, seed + 9);
+        }
+        // The foe burning as it rises up the middle; a comet's tail as it is flung out.
+        if (held && t >= lift && t < land + 1) {
+            float tt = Math.min(t, land);
+            Vec3 at = com.jayptucker.heroesevolved.combo.Firewhirl.at(feet, landing, tt);
+            Vec3 mid = at.add(0, h * .5, 0);
+            float lit = smooth(lift, burning, t);
+            curtain(c, at, width * .5F + .15F, h * 1.1F, phase, f * lit, EMBER);
+            if (t >= fling) {
+                Vec3 tail = com.jayptucker.heroesevolved.combo.Firewhirl.at(feet, landing, Math.max(fling, tt - 2.5F)).add(0, h * .5, 0);
+                Vec3 way = mid.subtract(tail);
+                Vec3 end = way.lengthSqr() < 1e-4 ? mid.add(0, 1, 0) : mid.subtract(way.normalize().scale(1.6 + way.length()));
+                jet(c, mid, end, .45F + width * .3F, phase, f, EMBER, minimal() ? 3 : 6, .3F);
+                orb(c, mid, .25F + width * .3F, phase, f, EMBER);
+            }
+        } else if (!held && t >= burning && t < land + 1) {
+            curtain(c, feet, width * .5F + .3F, h * 1.1F, phase, f * smooth(burning, burning + 4, t), EMBER);
+        }
+        // Where it comes down.
+        if (t >= land) {
+            float age = t - land;
+            Vec3 ground = held ? landing : feet;
+            burst(c, ground, 3F + width, age, fade(age, life - land, 0, 10), phase, EMBER, seed);
+            smoke(c, ground.add(0, .5, 0), age, fade(age, life - land, 0, 10) * .6F, seed + 4);
+            if (c.glow() && age < 4) c.glow(ground.add(0, 1, 0), 2.4F, WHITE_HOT, f * (1 - age / 4));
+        }
+    }
+
+    /**
+     * Eruption, the pyrokinetic's half ({@code combo/Eruption}): fire gathered between the palms while the cone closes;
+     * a jet of it driven into the cone's foot; the seams between its rings glowing from dull red to white as it fills,
+     * smoke and light out of its top; then the blow, a column of flame out of the top with the foe thrown up burning on
+     * it, a burst of fire round the foot, and the seams of what is left cooling. Origin the foe's feet, target the
+     * geokinetic, seed the foe's id, scale the foe's height.
+     */
+    static void eruptFire(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Player owner = a.bound(c) instanceof Player p ? p : null;
+        net.minecraft.world.entity.Entity foeBody = c.level.getEntity(a.seed());
+        float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
+        Vec3 feet = a.origin();
+        int closed = com.jayptucker.heroesevolved.combo.Eruption.CLOSED, feed = com.jayptucker.heroesevolved.combo.Eruption.FEED,
+                land = com.jayptucker.heroesevolved.combo.Eruption.LAND, rings = com.jayptucker.heroesevolved.combo.Eruption.RINGS,
+                kept = com.jayptucker.heroesevolved.combo.Eruption.KEPT;
+        float life = a.piece().ticks, f = fade(t, life, 1.4F, 10), phase = clock(c), heat = com.jayptucker.heroesevolved.combo.Eruption.heat(t);
+        double rh = com.jayptucker.heroesevolved.combo.Eruption.ringHeight(h);
+        float foot = (float) com.jayptucker.heroesevolved.combo.Eruption.foot(width);
+        int seed = a.seed() * 11 + 7;
+        Vec3 hand = owner != null ? palm(c, owner, .55) : feet.add(2, 1.3, 0);
+        // Fire gathered between the palms.
+        if (t < feed + 2) {
+            float k = smooth(2, feed - 2, t), gone = 1 - smooth(feed, feed + 2, t);
+            orb(c, hand, .08F + .2F * k, phase, f * gone, EMBER);
+        }
+        // Driven into the cone's foot, and held there while it fills.
+        Vec3 toHand = hand.subtract(feet).multiply(1, 0, 1);
+        toHand = toHand.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : toHand.normalize();
+        Vec3 mouth = feet.add(toHand.scale(foot + .25)).add(0, .45, 0);
+        if (t >= feed && t < land) {
+            float reach = smooth(feed, feed + 2, t), out = 1 - smooth(land - 4, land, t), thin = 1 - .4F * smooth(feed + 4, land - 4, t);
+            Vec3 head = hand.lerp(mouth, reach);
+            jet(c, hand, head, .3F * thin, phase, f * out, EMBER, minimal() ? 3 : 6, .2F);
+            if (reach >= 1) burst(c, mouth, .6F, (t - feed - 2) % 6, .6F * out * f, phase, EMBER, seed + (int) ((t - feed) / 6));
+        }
+        // The seams between the rings: dull red, then orange, then white-gold; the kept ones cool after the blow.
+        if (t >= closed && c.glow()) {
+            for (int k = 1; k < rings; k++) {
+                float glow = k < kept ? (t < land ? heat : heat * (1 - smooth(land, land + 10, t))) : (t < land ? heat : 0);
+                if (glow <= .01F) continue;
+                double r = (com.jayptucker.heroesevolved.combo.Eruption.radius(k - 1, width) + com.jayptucker.heroesevolved.combo.Eruption.radius(k, width)) * .5 + .32;
+                Vec3 at = feet.add(0, rh * k, 0);
+                float[] col = glow < .5F ? EMBER.edge() : glow < .85F ? EMBER.body() : EMBER.gold();
+                c.ring(at, UP, (float) r, .3F, 0, TWO_PI, EMBER.edge(), f * glow * .5F);
+                c.ring(at, UP, (float) r, .09F, 0, TWO_PI, col, f * glow);
+            }
+        }
+        Vec3 top = feet.add(0, rh * rings + .1, 0);
+        // Light and smoke out of the top while it fills.
+        if (t >= feed && t < land) {
+            if (c.glow()) c.glow(top, .5F + .6F * heat, EMBER.body(), f * heat * .6F);
+            sparks(c, top, .5F + .5F * heat, (t - feed) % 8, f * heat, EMBER, seed + (int) ((t - feed) / 8));
+        }
+        // The blow: a column of flame out of the top, the foe burning on it, a burst round the foot.
+        if (t >= land) {
+            float age = t - land, gone = fade(age, life - land, 0, 12);
+            Vec3 mouthTop = feet.add(0, rh * kept, 0);
+            float rise = smooth(0, 4, age), sink = smooth(6, 16, age);
+            Vec3 tip = mouthTop.add(0, 7.5 * rise - 2 * sink, 0);
+            // Pixel flame cards are 4.4 times a flame's width across: many narrow tongues, not a few giant ones.
+            if (sink < 1) jet(c, mouthTop, tip, .5F + width * .2F, phase, gone * (1 - sink), EMBER, minimal() ? 5 : 12, .65F);
+            burst(c, mouthTop.add(0, .4, 0), 1.6F + width * .6F, age, gone, phase, EMBER, seed);
+            sparks(c, mouthTop.add(0, 2, 0), 3.5F, age, gone, EMBER, seed + 3);
+            if (age >= 6) smoke(c, mouthTop.add(0, 5, 0), age - 6, gone * .6F, seed + 5);
+            curtain(c, feet, foot + .3F, 1.6F * (1 - smooth(4, 14, age)), phase, gone, EMBER);
+            if (c.glow() && age < 4) c.glow(mouthTop.add(0, 1, 0), 3.2F, WHITE_HOT, f * (1 - age / 4));
+            if (foeBody != null && foeBody.isAlive() && age < 14) {
+                Vec3 at = foeBody.getPosition(c.partial);
+                curtain(c, at, width * .5F + .15F, h * 1.1F, phase, gone * (1 - smooth(8, 14, age)), EMBER);
+            }
+        }
+    }
 }

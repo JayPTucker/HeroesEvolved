@@ -247,7 +247,7 @@ final class PieceArt {
             case COMBO_THERMAL_FIRE -> PyroArt.thermalFire(c, a, t);
             case COMBO_COMET_LIFT -> KineticArt.cometLift(c, a, t);
             case COMBO_COMET_FIRE -> PyroArt.cometFire(c, a, t);
-            case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES, COMBO_FALL_BODY, COMBO_DOORS_SELVES -> { }
+            case COMBO_COMET_BODY, COMBO_ELSEWHEN_SELVES, COMBO_FALL_BODY, COMBO_DOORS_SELVES, COMBO_WHIRL_BODY, COMBO_EARTHFALL_BODY -> { }
             case COMBO_ICEAGE_CLOCK -> TimeArt.iceAgeClock(c, a, t);
             case COMBO_ICEAGE_GLACIER -> CryoArt.iceAgeGlacier(c, a, t);
             case COMBO_STORM_HAIL -> CryoArt.stormHail(c, a, t);
@@ -268,6 +268,16 @@ final class PieceArt {
             case COMBO_FALL_DIVE -> FlightArt.fallDive(c, a, t);
             case COMBO_DOORS_BREACHES -> VibeArt.doorsBreaches(c, a, t);
             case COMBO_DOORS_TRAILS -> SpeedArt.doorsTrails(c, a, t);
+            case COMBO_WHIRL_WIND -> SpeedArt.whirlWind(c, a, t);
+            case COMBO_WHIRL_FIRE -> PyroArt.whirlFire(c, a, t);
+            case COMBO_ERUPT_CONE -> EarthArt.eruptCone(c, a, t);
+            case COMBO_ERUPT_FIRE -> PyroArt.eruptFire(c, a, t);
+            case COMBO_JAW_TEETH -> EarthArt.jawTeeth(c, a, t);
+            case COMBO_JAW_SPLIT -> QuakeArt.jawSplit(c, a, t);
+            case COMBO_HAMMER_FRAME -> AssemblyArt.hammerFrame(c, a, t);
+            case COMBO_HAMMER_SHOCK -> QuakeArt.hammerShock(c, a, t);
+            case COMBO_EARTHFALL_DIVE -> FlightArt.earthfallDive(c, a, t);
+            case COMBO_EARTHFALL_RING -> QuakeArt.earthfallRing(c, a, t);
         }
     }
 }

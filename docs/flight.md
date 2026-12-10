@@ -234,6 +234,7 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Endless Fall** | Vibe | Vibe drops the foe through a floor breach and out of a sky breach again and again; you climb to wait by the sky breach and dive in after it on the last fall, driving it into the ground. |
+| **Earthfall** | Quake | You seize the foe, climb nine blocks and power-dive it into the ground; the quaker stamps as it hits and the ground erupts round the crater. |
 
 ## Verification and preview
 

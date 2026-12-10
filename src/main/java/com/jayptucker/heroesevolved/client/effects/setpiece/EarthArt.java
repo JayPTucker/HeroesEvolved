@@ -888,4 +888,144 @@ final class EarthArt {
     static void chip(Canvas c, Active a, float t) {
         burst(c, a.origin(), a.origin().subtract(a.target()), 5, .12F, .12F, t, a.piece().ticks, rock(c, blockOf(a.seed())), a.seed());
     }
+
+    // ------------------------------------------------------------------
+    // Power combos
+    // ------------------------------------------------------------------
+
+    /**
+     * Eruption, the geokinetic's half ({@code combo/Eruption}): a jade ring where the cone will stand; the ground's own
+     * stone heaving up round the foe ring by ring, each block leaning in so the rings close into a cone over its head,
+     * cracks running out from its foot; the cone shaking as the fire inside it builds; then the upper rings blown off in
+     * tumbling blocks and the foot left standing, sinking back into the ground. Origin the foe's feet, target the
+     * pyrokinetic, seed the foe's id, scale the foe's height.
+     */
+    static void eruptCone(Canvas c, Active a, float t) {
+        Vec3 feet = a.origin();
+        Entity body = c.level.getEntity(a.seed());
+        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        int raise = com.jayptucker.heroesevolved.combo.Eruption.RAISE, closed = com.jayptucker.heroesevolved.combo.Eruption.CLOSED,
+                hot = com.jayptucker.heroesevolved.combo.Eruption.HOT, land = com.jayptucker.heroesevolved.combo.Eruption.LAND,
+                rings = com.jayptucker.heroesevolved.combo.Eruption.RINGS, kept = com.jayptucker.heroesevolved.combo.Eruption.KEPT;
+        float life = a.piece().ticks, f = fade(t, life, 0, 6);
+        double rh = com.jayptucker.heroesevolved.combo.Eruption.ringHeight(h);
+        float foot = (float) com.jayptucker.heroesevolved.combo.Eruption.foot(width);
+        Rock rock = ground(c, feet);
+        int seed = a.seed() * 13 + 5;
+        // Where it will stand: a jade ring filling round as the hands go down.
+        if (t < closed + 2) {
+            float fill = smooth(0, raise + 2, t), gone = 1 - smooth(closed, closed + 2, t);
+            seam(c, feet.add(0, .04, 0), UP, foot + .2F, .03F, 0, Mth.TWO_PI, .3F * gone);
+            seam(c, feet.add(0, .05, 0), UP, foot + .2F, .05F, 0, Mth.TWO_PI * fill, .9F * gone);
+        }
+        // Cracks out from the foot as the first ring tears up.
+        if (t >= raise) {
+            float grow = smooth(raise, raise + 4, t), gone = 1 - smooth(life - 10, life, t);
+            for (int i = 0; i < 7; i++) {
+                float ang = i * Mth.TWO_PI / 7 + hash(seed, i) * .6F;
+                Vec3 from = feet.add(Mth.cos(ang) * foot, 0, Mth.sin(ang) * foot);
+                crack(c, from, ang, (1.1F + 1.2F * hash(seed, i + 10)) * grow, seed + i, t >= land ? 0 : .6F, gone);
+            }
+        }
+        // The cone.
+        float shake = t < land ? smooth(hot - 6, land, t) : 0;
+        for (int k = 0; k < rings; k++) {
+            if (t < com.jayptucker.heroesevolved.combo.Eruption.risesAt(k)) continue;
+            double r = com.jayptucker.heroesevolved.combo.Eruption.radius(k, width),
+                    next = k + 1 < rings ? com.jayptucker.heroesevolved.combo.Eruption.radius(k + 1, width) : r - (com.jayptucker.heroesevolved.combo.Eruption.radius(0, width) - r) / Math.max(1, rings - 1);
+            float lean = (float) Math.atan2(r - next, rh);
+            int n = com.jayptucker.heroesevolved.combo.Eruption.count(k, width);
+            float sx = (float) (Math.PI * r / n) * 1.1F, sy = (float) rh * .5F + .03F, sz = .3F;
+            boolean blown = k >= kept && t >= land;
+            double sink = t < land ? com.jayptucker.heroesevolved.combo.Eruption.sunk(k, h, t)
+                    : (rh * (k + 1) + .3) * smooth(land + 8, land + 18, t);
+            for (int j = 0; j < n; j++) {
+                Vec3 at = com.jayptucker.heroesevolved.combo.Eruption.block(feet, width, h, k, j);
+                double ang = Math.atan2(at.z - feet.z, at.x - feet.x);
+                float yaw = (float) ang + Mth.HALF_PI;
+                if (!blown) {
+                    double jx = shake * .05 * Mth.sin(t * 2.7F + j * 1.3F + k), jz = shake * .05 * Mth.cos(t * 3.1F + j * .9F);
+                    block(c, at.add(jx, -sink + shake * .03 * Mth.sin(t * 4.1F + j), jz), sx, sy, sz, yaw, lean, 0, rock);
+                    continue;
+                }
+                // Blown off: out and up, tumbling, falling, and gone before it lands far off.
+                float age = t - land, out = .16F + .12F * hash(seed, k * 40 + j), up = .32F + .2F * hash(seed, k * 40 + j + 7) + .06F * (k - kept);
+                double ca = Math.cos(ang), sa = Math.sin(ang);
+                Vec3 p = at.add(ca * out * age, up * age - .04 * age * age, sa * out * age);
+                float shrink = 1 - smooth(9, 16, age);
+                if (shrink <= .02F || p.y < feet.y - .4) continue;
+                float spin = (hash(seed, k * 40 + j + 13) - .5F) * .5F;
+                block(c, p, sx * shrink, sy * shrink, sz * shrink, yaw + age * spin, lean + age * .25F, age * spin * .6F, rock);
+            }
+        }
+        // The blow: grit thrown out of the top, and a jade ring at the foot as the will lets go.
+        if (t >= land) {
+            float age = t - land;
+            Vec3 top = feet.add(0, rh * kept, 0);
+            burst(c, top, UP, minimal() ? 6 : 12, .22F, .34F, age, life - land, rock, seed + 3);
+            if (age < 8) seam(c, feet.add(0, .05, 0), UP, foot + .4F + age * .25F, .05F, 0, Mth.TWO_PI, (1 - age / 8) * f);
+        }
+    }
+
+    /**
+     * Jawbreaker, the geokinetic's half ({@code combo/Jawbreaker}): eight teeth of the ground's own stone tearing up in a
+     * ring round the foe, chunks and cracks at their feet; riding apart with the two halves of the split ground; jade
+     * running up each as the hands clench; then all of them swinging in to meet over the foe with a crash of grit, and
+     * sinking back. Origin the foe's feet, target where the quaker stood, seed the foe's id, scale the foe's height.
+     */
+    static void jawTeeth(Canvas c, Active a, float t) {
+        Vec3 feet = a.origin(), quaker = a.target();
+        Entity body = c.level.getEntity(a.seed());
+        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        int rise = com.jayptucker.heroesevolved.combo.Jawbreaker.RISE, up = com.jayptucker.heroesevolved.combo.Jawbreaker.UP,
+                snap = com.jayptucker.heroesevolved.combo.Jawbreaker.SNAP, land = com.jayptucker.heroesevolved.combo.Jawbreaker.LAND,
+                teeth = com.jayptucker.heroesevolved.combo.Jawbreaker.TEETH;
+        float life = a.piece().ticks, f = fade(t, life, 0, 6);
+        float ring = (float) com.jayptucker.heroesevolved.combo.Jawbreaker.ring(width);
+        Rock rock = ground(c, feet);
+        int seed = a.seed() * 17 + 3;
+        // Where they will stand: a jade ring filling round as the foot comes down.
+        if (t < up + 2) {
+            float fill = smooth(0, rise, t), gone = 1 - smooth(up, up + 2, t);
+            seam(c, feet.add(0, .04, 0), UP, ring, .03F, 0, Mth.TWO_PI, .3F * gone);
+            seam(c, feet.add(0, .05, 0), UP, ring, .05F, 0, Mth.TWO_PI * fill, .9F * gone);
+        }
+        Vec3 meet = feet.add(0, h + .25, 0);
+        for (int i = 0; i < teeth; i++) {
+            if (t < rise) break;
+            Vec3[] tooth = com.jayptucker.heroesevolved.combo.Jawbreaker.tooth(feet, quaker, width, h, i, t);
+            Vec3 base = tooth[0], tip = tooth[1], axis = tip.subtract(base);
+            double l = axis.length();
+            if (l < .05) continue;
+            Vec3 dir = axis.scale(1 / l);
+            double ang = (i + .5) * Math.PI * 2 / teeth;
+            float yaw = (float) ang + Mth.HALF_PI, pitch = (float) Math.asin(Mth.clamp(Math.sqrt(dir.x * dir.x + dir.z * dir.z), 0, 1));
+            // The tooth: a broad root of the ground's own block, and a fang of its stone tapering to a point.
+            block(c, base.add(dir.scale(l * .24)), .32F, (float) l * .24F, .32F, yaw, pitch, 0, rock);
+            if (c.solid()) {
+                c.shard(base.add(dir.scale(l * .4)), tip, .34F, 4, (float) ang + .78F, mix(rock.col(), CRACK, .15F), 1);
+                c.shard(base.add(dir.scale(l * .4)), base.add(dir.scale(l * .78)), .3F, 4, (float) ang, mix(rock.col(), CRACK, .3F), 1);
+            }
+            // Jade climbing it as the hands clench.
+            if (c.glow() && t >= snap - 3 && t < land + 4) {
+                float k = smooth(snap - 3, land, t), gone = 1 - smooth(land, land + 4, t);
+                Vec3 out = new Vec3(Math.cos(ang), 0, Math.sin(ang));
+                Vec3 face = base.add(out.scale(.31)).add(0, .05, 0);
+                c.line(face, face.add(dir.scale(l * .9 * k)), .05F, JADE, f * gone, f * gone * .6F);
+                c.line(face, face.add(dir.scale(l * .9 * k)), .018F, JADE_PALE, f * gone, f * gone);
+            }
+            // Torn up out of the ground.
+            float out = Math.clamp((t - rise) / 10F, 0, 1);
+            if (out < 1) {
+                Vec3 foot = new Vec3(base.x, feet.y + .05, base.z);
+                crack(c, foot, (float) ang + (hash(seed, i) - .5F), .9F * smooth(0, .3F, out), seed + i, .5F, 1 - out);
+                if (!minimal()) burst(c, foot, UP, 3, .12F, .22F, t - rise, 10, rock, seed + i * 7);
+            }
+        }
+        // The jaw shuts: grit and chips burst out where the points meet.
+        if (t >= land) {
+            float age = t - land;
+            burst(c, meet, UP, minimal() ? 5 : 10, .14F, .3F, age, 14, rock, seed + 99);
+        }
+    }
 }

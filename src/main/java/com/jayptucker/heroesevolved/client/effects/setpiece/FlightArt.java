@@ -1039,4 +1039,52 @@ public final class FlightArt {
             c.glow(feet.add(0, r, 0), r, CORE, f * (1 - k));
         }
     }
+
+    /**
+     * Earthfall, the flier's half ({@code combo/Earthfall}): the flier's wake across to the foe and up the climb, on the
+     * body BodyCopies draws on the server's path; a vapor cone and streaks on the dive, the foe's own wake as it is driven
+     * down; the impact on the ground. Origin the foe's feet, target where the flier started, seed the foe's id, scale the
+     * foe's height (plus {@code UNHELD} for a boss).
+     */
+    static void earthfallDive(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        boolean held = a.scale() < com.jayptucker.heroesevolved.combo.Earthfall.UNHELD;
+        float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.Earthfall.UNHELD);
+        int land = com.jayptucker.heroesevolved.combo.Earthfall.LAND, dive = com.jayptucker.heroesevolved.combo.Earthfall.DIVE,
+                grab = com.jayptucker.heroesevolved.combo.Earthfall.GRAB;
+        Vec3 feet = a.origin(), start = a.target();
+        float life = a.piece().ticks, f = fade(t, life, 1, 8), time = c.time();
+        int seed = a.seed() * 13 + 9;
+        if (t < land) {
+            Vec3 now = com.jayptucker.heroesevolved.combo.Earthfall.flier(feet, start, h, held, t),
+                    next = com.jayptucker.heroesevolved.combo.Earthfall.flier(feet, start, h, held, Math.min(land, t + 1));
+            Vec3 body = now.add(0, .9, 0), v = next.subtract(now);
+            if (v.lengthSqr() > .01) scriptedWake(c, body, v, time);
+            // The grab: a ring where the hands close on it.
+            if (t >= grab && t < grab + 5 && c.glow()) {
+                float k = (t - grab) / 5;
+                Vec3 at = (held ? com.jayptucker.heroesevolved.combo.Earthfall.foe(feet, t) : feet).add(0, h * .55, 0);
+                Vec3 side = com.jayptucker.heroesevolved.combo.Earthfall.side(feet, start);
+                c.ring(at.add(side.scale(.35)), side, .3F + .7F * k, .06F, 0, TWO_PI, CORE, (1 - k) * f);
+            }
+            if (t >= dive && v.lengthSqr() > .04) {
+                Vec3 dir = v.normalize();
+                float on = smooth(dive, dive + 1.5F, t);
+                vaporCone(c, body.add(dir.scale(.5)), dir, 1.3F, f * on, time, seed);
+                streaks(c, body, dir, (float) v.length() * 3, .45F, 1.3F, .9F, -2.6F, time, seed + 3, 1, 1.2F);
+                if (held) {
+                    Vec3 mid = com.jayptucker.heroesevolved.combo.Earthfall.foe(feet, t).add(0, h * .5, 0);
+                    streaks(c, mid, dir, (float) v.length() * 2.5F, .35F + h * .2F, .9F + h * .3F, h * .5F, -2.2F, time, seed + 9, 1, 1);
+                }
+            }
+            return;
+        }
+        // The landing: the flier's impact on the ground, and a flash.
+        float age = t - land;
+        impact(c, feet.add(0, .05, 0), UP, 4.4F, age, f, seed);
+        if (c.glow() && age < 4) {
+            float k = age / 4, r = 1.8F * (1 - k) + .3F;
+            c.glow(feet.add(0, r, 0), r, CORE, f * (1 - k));
+        }
+    }
 }

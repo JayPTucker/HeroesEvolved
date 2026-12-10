@@ -126,6 +126,19 @@ slabs slam back down and a dust ring rolls in: whoever is still there is **dragg
 three seconds. The ring is fixed where you struck, so a foe who sees the faults glowing can get out of it; anything in the
 air when it heaves is untouched.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Jawbreaker** | Geokinesis | The geokinetic raises a ring of stone teeth round the foe; you punch a fault through it that heaves the ring apart, and the teeth snap shut. |
+| **Drop Hammer** | Matter Assembly | The engineer builds a drop hammer over the foe; your stamp runs up its posts and shakes the ram loose onto it. |
+| **Earthfall** | Flight | The flier carries the foe up and power-dives it into the ground; you stamp as it lands and the ground erupts in a ring round it. |
+
 ## Breaking blocks
 
 Quake's held powers grind blocks down slowly, with vanilla's mining cracks:

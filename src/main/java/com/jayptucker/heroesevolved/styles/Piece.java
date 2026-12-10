@@ -640,7 +640,36 @@ public enum Piece {
     // speedster run into their door and out of every other (ManyDoors.self, ManyDoors.runner).
     COMBO_DOORS_BREACHES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
     COMBO_DOORS_TRAILS(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
-    COMBO_DOORS_SELVES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS);
+    COMBO_DOORS_SELVES(com.jayptucker.heroesevolved.combo.ManyDoors.TICKS),
+    // Firewhirl: origin the foe's feet, seed the foe's id. WHIRL_WIND (SpeedArt, bound to the speedster, target their
+    // start) the ring trails and the funnel, and BodyCopies draws the speedster running the ring (Firewhirl.runner);
+    // WHIRL_FIRE (PyroArt, bound to the pyrokinetic, target their start) the fire; WHIRL_BODY (BodyCopies, bound to a
+    // held foe) the foe carried up the funnel and flung out (Firewhirl.at).
+    COMBO_WHIRL_WIND(com.jayptucker.heroesevolved.combo.Firewhirl.TICKS),
+    COMBO_WHIRL_FIRE(com.jayptucker.heroesevolved.combo.Firewhirl.TICKS),
+    COMBO_WHIRL_BODY(com.jayptucker.heroesevolved.combo.Firewhirl.LAND + 4),
+    // Eruption: origin the foe's feet, seed the foe's id, scale the foe's height. ERUPT_CONE (EarthArt, bound to the
+    // geokinetic, target the pyrokinetic) the cone of the ground's stone and its blow; ERUPT_FIRE (PyroArt, bound to the
+    // pyrokinetic, target the geokinetic) the fire fed in, the glowing seams and the column of flame.
+    COMBO_ERUPT_CONE(com.jayptucker.heroesevolved.combo.Eruption.TICKS),
+    COMBO_ERUPT_FIRE(com.jayptucker.heroesevolved.combo.Eruption.TICKS),
+    // Jawbreaker: origin the foe's feet, target where the quaker stood (both halves), seed the foe's id, scale its
+    // height. JAW_TEETH (EarthArt, bound to the geokinetic) the ring of stone teeth (Jawbreaker.tooth); JAW_SPLIT
+    // (QuakeArt, bound to the quaker) the fault torn through the foe and the rings when the jaw shuts.
+    COMBO_JAW_TEETH(com.jayptucker.heroesevolved.combo.Jawbreaker.TICKS),
+    COMBO_JAW_SPLIT(com.jayptucker.heroesevolved.combo.Jawbreaker.TICKS),
+    // Drop Hammer: origin the foe's feet, target where the engineer stood (both halves), seed the foe's id, scale its
+    // height. HAMMER_FRAME (AssemblyArt, bound to the engineer) the frame built, the ram's fall and the Matter home;
+    // HAMMER_SHOCK (QuakeArt, bound to the quaker) the stamp climbing the posts and the rings when the ram lands.
+    COMBO_HAMMER_FRAME(com.jayptucker.heroesevolved.combo.DropHammer.TICKS),
+    COMBO_HAMMER_SHOCK(com.jayptucker.heroesevolved.combo.DropHammer.TICKS),
+    // Earthfall: origin the foe's feet, target where the flier started, seed the foe's id, scale its height (plus UNHELD
+    // for a boss). EARTHFALL_DIVE (FlightArt, bound to the flier) the wake, the dive and the impact, and BodyCopies draws
+    // the flier on Earthfall.flier; EARTHFALL_RING (QuakeArt, bound to the quaker) the warning and the ring that erupts;
+    // EARTHFALL_BODY (BodyCopies, bound to a held foe) the foe carried up and driven down (Earthfall.foe).
+    COMBO_EARTHFALL_DIVE(com.jayptucker.heroesevolved.combo.Earthfall.TICKS),
+    COMBO_EARTHFALL_RING(com.jayptucker.heroesevolved.combo.Earthfall.TICKS),
+    COMBO_EARTHFALL_BODY(com.jayptucker.heroesevolved.combo.Earthfall.LAND + 1);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

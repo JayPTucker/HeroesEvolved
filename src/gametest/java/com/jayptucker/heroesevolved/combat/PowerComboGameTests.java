@@ -351,6 +351,55 @@ public final class PowerComboGameTests {
                 "The speedster's body stays put; only copies of it come out of the doors: " + speed[0].position() + " vs " + stood[0]));
     }
 
+    @GameTest(template = "rewind_empty", batch = "combos.whirl", timeoutTicks = 200)
+    public static void firewhirlLiftsTheFoeAndFlingsItAwayFromThePyrokinetic(GameTestHelper h) {
+        Mob foe = lands(h, "firewhirl");
+        Vec3[] stood = {null}, pyro = {null};
+        later(h, 1, () -> {
+            stood[0] = foe.position();
+            pyro[0] = PowerCombos.live().stream().filter(r -> r.target == foe).findFirst().orElseThrow().second.position();
+        });
+        later(h, com.jayptucker.heroesevolved.combo.Firewhirl.FLING - 1, () ->
+                h.assertTrue(foe.getY() > stood[0].y + 2, "The whirl lifts the foe up its middle: " + (foe.getY() - stood[0].y)));
+        later(h, PowerCombos.byId("firewhirl").landAt() + 1, () -> {
+            Vec3 moved = foe.position().subtract(stood[0]).multiply(1, 0, 1), away = stood[0].subtract(pyro[0]).multiply(1, 0, 1);
+            h.assertTrue(moved.length() > 2.5, "The foe is flung out of the whirl: " + moved.length());
+            h.assertTrue(moved.dot(away) > 0, "Out on the far side from the pyrokinetic");
+            h.assertTrue(foe.getY() < stood[0].y + 1, "And comes down on the ground (the blow knocks it up a little): " + (foe.getY() - stood[0].y));
+        });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.eruption", timeoutTicks = 200)
+    public static void eruptionThrowsTheFoeUpOutOfTheCone(GameTestHelper h) {
+        Mob foe = lands(h, "eruption");
+        double floor = foe.getY();
+        later(h, PowerCombos.byId("eruption").landAt() + 3, () ->
+                h.assertTrue(foe.getY() > floor + 1, "The column of flame throws the foe up: " + (foe.getY() - floor)));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "combos.jaw", timeoutTicks = 200)
+    public static void jawbreakerLands(GameTestHelper h) { lands(h, "jawbreaker"); }
+
+    @GameTest(template = "rewind_empty", batch = "combos.hammer", timeoutTicks = 200)
+    public static void dropHammerLands(GameTestHelper h) { lands(h, "drop_hammer"); }
+
+    @GameTest(template = "rewind_empty", batch = "combos.earthfall", timeoutTicks = 200)
+    public static void earthfallFliesTheFlierUpAndDownAgain(GameTestHelper h) {
+        Mob foe = lands(h, "earthfall");
+        PowerCombos.Combo c = PowerCombos.byId("earthfall");
+        double floor = foe.getY();
+        ServerPlayer[] flier = {null};
+        later(h, 1, () -> flier[0] = PowerCombos.live().stream().filter(r -> r.target == foe).findFirst().orElseThrow().first);
+        // The test's structure is six blocks tall under a barrier lid, so the climb stops there, short of the top.
+        later(h, com.jayptucker.heroesevolved.combo.Earthfall.DIVE - 1, () -> h.assertTrue(
+                flier[0].getY() > floor + 2.5, "The flier climbs with the foe: " + (flier[0].getY() - floor)));
+        later(h, c.landAt() + 1, () -> {
+            h.assertTrue(flier[0].getY() < floor + 2.5, "The flier dived down with it: " + (flier[0].getY() - floor));
+            h.assertTrue(Math.abs(foe.getY() - floor) < .1, "The foe's body never really left the ground");
+        });
+        later(h, c.ticks() + 2, () -> h.assertFalse(flier[0].isNoGravity(), "The flier falls normally again"));
+    }
+
     /** Plays combo {@code id} between two players with its powers and checks it lands and ends. */
     private static Mob lands(GameTestHelper h, String id) {
         PowerCombos.Combo c = PowerCombos.byId(id);

@@ -192,6 +192,8 @@ shares are in [power-combos.md](power-combos.md).
 |---|---|---|
 | **Thermal Shock** | Cryokinesis | The cryokinetic seals the foe in a prism of ice; you drive a palm of fire into it and it bursts into shards and steam. |
 | **Comet** | Telekinesis | The telekinetic lifts the foe high; you set it alight and the far hand brings it down in a burning arc that lands in a ring of fire. |
+| **Firewhirl** | Superspeed | The speedster runs a funnel of wind round the foe; you drive fire into its foot and the whirl lifts the foe and flings it out burning. |
+| **Eruption** | Geokinesis | The geokinetic closes a cone of stone over the foe; you fill it with fire until it blows its top and throws the foe up on a column of flame. |
 
 ## Skill tree (18 nodes)
 

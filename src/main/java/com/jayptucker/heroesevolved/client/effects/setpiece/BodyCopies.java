@@ -261,6 +261,28 @@ public final class BodyCopies {
                 Vec3 at = com.jayptucker.heroesevolved.combo.EndlessFall.flier(a.origin(), a.target(), h, held, Math.min(t, land));
                 return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), Float.NaN, 1, 1, 1, false)));
             }
+            case COMBO_EARTHFALL_DIVE -> {
+                // Earthfall: the flier drawn on the path the server glides them along (combo/Earthfall.flier), facing the foe.
+                int land = com.jayptucker.heroesevolved.combo.Earthfall.LAND;
+                if (t > land + 3) return Plan.NONE;
+                boolean held = a.scale() < com.jayptucker.heroesevolved.combo.Earthfall.UNHELD;
+                float h = Math.max(.6F, held ? a.scale() : a.scale() - com.jayptucker.heroesevolved.combo.Earthfall.UNHELD);
+                float partial = t - (float) Math.floor(t);
+                Vec3 at = com.jayptucker.heroesevolved.combo.Earthfall.flier(a.origin(), a.target(), h, held, Math.min(t, land));
+                Vec3 side = com.jayptucker.heroesevolved.combo.Earthfall.side(a.origin(), a.target());
+                float yaw = t < com.jayptucker.heroesevolved.combo.Earthfall.GRAB ? Float.NaN : (float) (Mth.atan2(side.x, -side.z) * Mth.RAD_TO_DEG);
+                return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), yaw, 1, 1, 1, false)));
+            }
+            case COMBO_EARTHFALL_BODY -> {
+                // Earthfall: the held foe carried up and driven down (combo/Earthfall.foe); its real body never leaves the
+                // ground. It turns over in the dive.
+                int land = com.jayptucker.heroesevolved.combo.Earthfall.LAND, dive = com.jayptucker.heroesevolved.combo.Earthfall.DIVE;
+                if (t > land) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                Vec3 at = com.jayptucker.heroesevolved.combo.Earthfall.foe(a.origin(), t);
+                float yaw = t <= dive ? Float.NaN : entity.yBodyRot + (t - dive) * (t - dive) * 6;
+                return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), yaw, 1, 1, 1, false)));
+            }
             case COMBO_DOORS_SELVES -> {
                 // Many Doors: the speedster runs into their own door, and out of every other at once, striking, three
                 // times; then steps back out where they began (combo/ManyDoors.self and .runner). Their own body all along.
@@ -284,6 +306,41 @@ public final class BodyCopies {
                             .cutAt(door, foe.subtract(door).multiply(1, 0, 1)));
                 }
                 return new Plan(true, out);
+            }
+            case COMBO_WHIRL_WIND -> {
+                // Firewhirl: the speedster running the ring round the foe (combo/Firewhirl.runner), two afterimages of
+                // them a step behind; their own body, skin and all, while the real one stands hidden where it stood.
+                int run = com.jayptucker.heroesevolved.combo.Firewhirl.RUN, back = com.jayptucker.heroesevolved.combo.Firewhirl.BACK;
+                if (t < run || t >= back) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                Vec3 here = entity.getPosition(partial), feet = a.origin(), from = a.target();
+                var foeBody = entity.level().getEntity(a.seed());
+                double ring = com.jayptucker.heroesevolved.combo.Firewhirl.ring(foeBody != null ? foeBody.getBbWidth() : .6F);
+                List<Copy> out = new ArrayList<>();
+                for (int k = 0; k < 3; k++) {
+                    float at = t - k * .25F;
+                    if (at < run) continue;
+                    Vec3 pos = com.jayptucker.heroesevolved.combo.Firewhirl.runner(feet, from, ring, at),
+                            next = com.jayptucker.heroesevolved.combo.Firewhirl.runner(feet, from, ring, at + .2F);
+                    Vec3 way = next.subtract(pos);
+                    float yaw = way.horizontalDistanceSqr() < 1e-6 ? Float.NaN : (float) (Mth.atan2(-way.x, way.z) * Mth.RAD_TO_DEG);
+                    float tint = 1 - k * .12F;
+                    out.add(new Copy(pos.subtract(here), yaw, tint, tint, 1, false, k > 0));
+                }
+                return new Plan(true, out);
+            }
+            case COMBO_WHIRL_BODY -> {
+                // Firewhirl: the held foe drawn on its rise up the funnel and its flight out (combo/Firewhirl.at), spinning
+                // faster as it rises, every frame on the server's schedule.
+                // Held three ticks past the landing, while the real body (moved a long way each tick) catches up.
+                int land = com.jayptucker.heroesevolved.combo.Firewhirl.LAND;
+                if (t > land + 3) return Plan.NONE;
+                float partial = t - (float) Math.floor(t);
+                Vec3 landing = com.jayptucker.heroesevolved.combo.Firewhirl.landing(a.origin(), a.target());
+                Vec3 at = com.jayptucker.heroesevolved.combo.Firewhirl.at(a.origin(), landing, Math.min(t, land));
+                float yaw = t <= com.jayptucker.heroesevolved.combo.Firewhirl.LIFT ? Float.NaN
+                        : entity.yBodyRot + com.jayptucker.heroesevolved.combo.Firewhirl.spin(Math.min(t, land));
+                return new Plan(true, List.of(new Copy(at.subtract(entity.getPosition(partial)), yaw, 1, 1, 1, false)));
             }
             case COMBO_ELSEWHEN_SELVES -> {
                 // Elsewhen: the foe's own past selves step out of the breaches round it and walk in on it, each facing it,

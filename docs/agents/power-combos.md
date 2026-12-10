@@ -16,15 +16,16 @@ gone). The user's choices: finishers removed outright; partner is any player who
 first four combos are elemental pairs: Thousand Thunders (Space-Time + Electro), Live Water (Hydro + Electro), Thermal
 Shock (Cryo + Pyro), Comet (Telekinesis + Pyro).
 
-On 2026-12-10 the user picked 21 more and asked for the Cryo, Space-Time, Electro and Vibe pairs first. Built in that
+On 2026-12-10 the user picked 21 more and asked for the Cryo, Space-Time, Electro and Vibe pairs first. Built in the
 first batch: Ice Age (Space-Time + Cryo), Ice Storm (Cryo + Electro), Avalanche (Vibe + Cryo), Elsewhen (Vibe +
-Space-Time), Stormgate (Vibe + Electro). Still to build, in this order: Shatter Note (Cryo + Sonic), Railgun (Matter +
-Electro), Synapse (Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed); then Firewhirl
-(Speed + Pyro), Eruption (Geo + Pyro), Fault Line (Geo + Quake), Pile Driver (Matter + Quake), Echo Chamber
+Space-Time), Stormgate (Vibe + Electro). Second: Shatter Note (Cryo + Sonic), Railgun (Matter + Electro), Synapse
+(Telepathy + Electro), Endless Fall (Vibe + Flight), Many Doors (Vibe + Superspeed). Third: Firewhirl (Speed + Pyro),
+Eruption (Geo + Pyro), Jawbreaker (Geo + Quake; pitched as Fault Line, a Quake action's name), Drop Hammer (Matter +
+Quake; pitched as Pile Driver, a Geokinesis node's name), Earthfall (Flight + Quake; pitched as Skyfall, a Telekinesis action's name). Still to build: Echo Chamber
 (Invisibility + Sonic), Ground Zero (Regen + Radiation), Feedback (Amplification + Sonic), Containment (Invisibility +
 Radiation), Worst Fear (Telepathy + Shapeshift: a creeper fears a cat, a skeleton a wolf, and the foe flees after),
-Skyfall (Flight + Quake), Overdrive (Amplification + Speed). The pitch for each is in [power-combos.md](../power-combos.md)
-once built; a pair has one combo at most.
+Overdrive (Amplification + Speed; needs a new name, as Overdrive is an Amplification action). The pitch for each is in
+[power-combos.md](../power-combos.md) once built; a pair has one combo at most.
 
 ## How it is built
 
@@ -131,6 +132,30 @@ once built; a pair has one combo at most.
 - **Two powers drawing one body share its map.** Synapse's `NERVES` (in widths and heights of the foe's box) and
   `TelepathyArt.nerve` are drawn by both TelepathyArt and ElectroArt, so the bolt runs the lines the telepath lit, in
   order of `Synapse.depth` from the head.
+- **A foe the server carries fast lags on other clients too.** `carry` teleports the held foe a block a tick, and other
+  clients ease a mob's moves over three ticks just as they do a player's: Firewhirl's foe hung in the air a tick after
+  it had landed. Keep the body plan (`COMBO_WHIRL_BODY`) drawing three ticks past the landing, at the landing spot.
+  Simpler still, when the foe needn't really move, leave it pinned and draw it on its path (Earthfall, Endless Fall): it
+  never hits a ceiling or takes the fall.
+- **Built shapes from the ground's own blocks** (Eruption's cone, Jawbreaker's teeth) are `EarthArt.block` boxes round
+  a ring: `yaw = angle + π/2` turns a block's local z inward, and a positive `pitch` leans its top in, so the rings
+  close into a cone and the teeth into a jaw. Both halves read the shape from one function in the combo class
+  (`Eruption.block`, `Jawbreaker.tooth`), so the fire in the seams and the cracks at the feet sit on the stone.
+- **Fire or wind made of long ribbons reads as wire.** A ribbon that ends at full brightness makes a bright crown
+  where it stops (Firewhirl's first funnel): fade the top half to nothing. A wall of fire needs body: stack
+  `PyroArt.curtain` rings up the wall, not just more spiral ribbons.
+- **Pyro fire is pixel cards now (Trello #286), 4.4 times a flame's `width` across.** A width tuned for the old
+  ribbons makes a big blast a handful of giant pixels: Eruption's column at width 1.2 drew cards five blocks wide. A
+  big fire is many narrow tongues (`jet` with a count of 12 at width .5–.6), and a `burst` radius past 2.5 starts to
+  look crude.
+- **A combo's name is never an ability's.** The Guide lists combos beside the reader's own moves, so a quaker with a
+  Fault Line action and a Fault Line combo can't tell which is which. Before naming one, search `en_us.json` for
+  `": "<Name>"` and `skill_trees.json` for `"name": "<Name>"` (nodes are named there, not in the lang file). Three pitched names clashed and were renamed before they shipped: Fault Line (Quake's action) became
+  Jawbreaker, Skyfall (Telekinesis's) Earthfall and Pile Driver (a Geokinesis node) Drop Hammer. Overdrive is Amplification's action too: it needs a new
+  name when it is built.
+- **Cloud puffs read as boulders at combo distance.** `Canvas.cloud` with a dust or smoke shade drawn low and small
+  came out as grey rocks in every shot (Firewhirl's dust, Eruption's smoke before the blow). Use low sheets of dust
+  (`c.ring` in the soft pass), sparks, or smoke only big and late (after the blast).
 - **The Guide lists each reader's own combos.** `GuideScreen.lines` adds, at the end of the combat chapter, every
   `PowerCombos.all()` combo the reader's power is in and its partner (`guide.heroesevolved.combat.yours/combo`), so
   adding a combo needs no Guide text; only its `combo.heroesevolved.<id>` name.

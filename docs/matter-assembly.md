@@ -122,6 +122,7 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Railgun** | Electrokinesis | You build a pair of rails toward the foe with a slug in the breech; the electrokinetic charges them and the slug fires through the foe and up to four more behind it. |
+| **Drop Hammer** | Quake | You build a drop hammer over the foe, posts, beam and ram; the quaker's stamp climbs the posts and shakes the ram loose onto it. |
 
 ## Matter and world safety
 

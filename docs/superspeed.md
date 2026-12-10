@@ -424,6 +424,7 @@ shares are in [power-combos.md](power-combos.md).
 | Combo | With | What happens |
 |---|---|---|
 | **Many Doors** | Vibe | Vibe opens six doors round the foe and one beside you; you run into yours and out of every other at once, striking from all sides three times, then step back out where you began. |
+| **Firewhirl** | Pyrokinesis | You run a ring round the foe until the wind stands up into a funnel; the pyrokinetic sets it alight and the fire whirl lifts the foe and flings it out burning. |
 
 ## Safety and performance
 

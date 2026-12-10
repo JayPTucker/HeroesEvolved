@@ -953,4 +953,97 @@ final class AssemblyArt {
             }
         }
     }
+
+    /**
+     * Drop Hammer, the engineer's half ({@code combo/DropHammer}): the plan of a pile driver over the foe; two posts, the
+     * beam, the ram and its cap flying from the hand and snapping in on the server's ticks; the sheen; the ram falling;
+     * the strike's flash and ring; the frame shattering, and every fragment flying home. Origin the foe's feet, target
+     * where the engineer stood, seed the foe's id, scale the foe's height.
+     */
+    static void hammerFrame(Canvas c, Active a, float t) {
+        Player p = a.bound(c) instanceof Player pl ? pl : null;
+        Entity body = c.level.getEntity(a.seed());
+        Vec3 feet = a.origin(), engineer = a.target();
+        float h = Math.max(.6F, a.scale()), width = body != null ? body.getBbWidth() : .6F;
+        int plan = com.jayptucker.heroesevolved.combo.DropHammer.PLAN, sheen = com.jayptucker.heroesevolved.combo.DropHammer.SHEEN,
+                land = com.jayptucker.heroesevolved.combo.DropHammer.LAND, home = com.jayptucker.heroesevolved.combo.DropHammer.HOME,
+                parts = com.jayptucker.heroesevolved.combo.DropHammer.PARTS;
+        float life = a.piece().ticks;
+        int seed = a.seed() * 7 + 21;
+        Vec3 handAt = p != null ? hand(c, p, .62) : engineer.add(0, 1.3, 0);
+        Vec3 across = com.jayptucker.heroesevolved.combo.DropHammer.across(feet, engineer);
+        float yaw = (float) Math.atan2(across.z, across.x);
+        double top = com.jayptucker.heroesevolved.combo.DropHammer.top(h), half = com.jayptucker.heroesevolved.combo.DropHammer.ramHalf(width);
+        Vec3 left = com.jayptucker.heroesevolved.combo.DropHammer.post(feet, engineer, width, -1),
+                right = com.jayptucker.heroesevolved.combo.DropHammer.post(feet, engineer, width, 1);
+        Vec3 ram = com.jayptucker.heroesevolved.combo.DropHammer.ram(feet, h, t);
+        // The parts, as boxes: centre and half sizes along across, up and the frame's depth.
+        Vec3[] at = {left.add(0, top * .5, 0), right.add(0, top * .5, 0), feet.add(0, top, 0), ram, ram.add(0, .62, 0)};
+        float[][] size = {{.14F, (float) top * .5F + .14F, .14F}, {.14F, (float) top * .5F + .14F, .14F},
+                {(float) (half + com.jayptucker.heroesevolved.combo.DropHammer.APART) + .3F, .14F, .2F},
+                {(float) half, .55F, (float) half}, {(float) half * .7F, .08F, (float) half * .7F}};
+        // The frame stands until the ram has rested on the foe a moment, then shatters; the ram and cap fall with the ram.
+        int shatter = com.jayptucker.heroesevolved.combo.DropHammer.SHATTER;
+        float standing = t < shatter ? Canvas.fade(t, life, 2, 0) : 0;
+        for (int i = 0; i < parts; i++) {
+            int lands = com.jayptucker.heroesevolved.combo.DropHammer.part(i);
+            float[] s = size[i];
+            if (t < plan || t >= shatter) continue;
+            if (t < lands) {
+                for (Vec3[] e : boxEdges(at[i], s[0], s[1], s[2], yaw, 0)) seam(c, e[0], e[1], .008F, standing * .5F);
+                flight(c, handAt, at[i], (t - (lands - 8)) / 8F, 1.6F + i * .4F, .14F, seed + i, standing);
+            } else {
+                builtBox(c, at[i], s[0], s[1], s[2], yaw, 0, standing, 1 - smooth(lands, lands + 6, t));
+                if (t < lands + 3 && c.glow()) c.glow(at[i], .5F * (1 - (t - lands) / 3), CORE, standing);
+            }
+        }
+        // Chains from the beam to the cap while it hangs.
+        if (t >= com.jayptucker.heroesevolved.combo.DropHammer.part(4) && t < com.jayptucker.heroesevolved.combo.DropHammer.DROP + 1) {
+            Vec3 beam = feet.add(0, top - .14, 0), cap = ram.add(0, .7, 0);
+            for (int k = -1; k <= 1; k += 2) {
+                Vec3 off = across.scale(k * half * .5);
+                seam(c, beam.add(off), cap.add(off), .025F, standing);
+            }
+        }
+        // The sheen down the frame.
+        if (t >= sheen && t < sheen + 8 && c.glow()) {
+            float s = smooth(sheen, sheen + 8, t);
+            Vec3 a0 = left.add(across.scale(-.3)).lerp(right.add(across.scale(.3)), s);
+            c.line(a0, a0.add(0, top + .3, 0), .14F, CORE, (1 - s) * standing, (1 - s) * standing);
+        }
+        // The strike: a flash on the foe's head and a ring along the ground; then the frame shatters, amber shards thrown
+        // out from every part of it.
+        if (t >= land) {
+            float hit = t - land, f = Canvas.fade(hit, life - land, 0, 12);
+            Vec3 head = feet.add(0, h, 0);
+            if (c.glow()) {
+                if (hit < 5) c.glow(head, 2.2F * (1 - hit / 5), CORE, 1 - hit / 5);
+                c.ring(feet.add(0, .06, 0), UP, .5F + 5 * smooth(0, 10, hit), .08F, 0, Mth.TWO_PI, HONEY, f * (1 - smooth(0, 12, hit)));
+                if (hit < 4) c.ring(head.add(0, .02, 0), UP, (float) half + .2F + hit * .4F, .06F, 0, Mth.TWO_PI, CORE, 1 - hit / 4);
+            }
+        }
+        if (t >= shatter) {
+            float age = t - shatter, f = Canvas.fade(age, life - shatter, 0, 12);
+            int n = minimal() ? 10 : 24;
+            for (int i = 0; i < n; i++) {
+                int part = i % parts;
+                Vec3 from = at[part].add(across.scale((hash(seed, i) - .5) * 2 * size[part][0])).add(0, (hash(seed, i + 9) - .5) * 2 * size[part][1], 0);
+                float g = hash(seed, i + 20) * Mth.TWO_PI;
+                Vec3 dir = new Vec3(Mth.cos(g), .2 + hash(seed, i + 40) * .6, Mth.sin(g));
+                Vec3 q = from.add(dir.scale(age * .22)).add(0, -.014 * age * age, 0);
+                if (t < home) fragment(c, q, dir, .15F, age * .4F + i, f);
+            }
+            if (c.glow() && age < 3) for (Vec3 part : at) c.glow(part, .6F * (1 - age / 3), CORE, 1 - age / 3);
+        }
+        // Home: the Matter arcs back into the engineer's orbit.
+        if (t >= home) {
+            int n = minimal() ? 8 : 16;
+            for (int i = 0; i < n; i++) {
+                float k = (t - home - i * .6F) / 12F;
+                float g = hash(seed, i + 20) * Mth.TWO_PI;
+                Vec3 from = feet.add(Mth.cos(g) * 2, 1 + hash(seed, i + 40) * 1.5, Mth.sin(g) * 2);
+                flight(c, from, handAt, k, 1.2F, .12F, seed + 50 + i, 1);
+            }
+        }
+    }
 }

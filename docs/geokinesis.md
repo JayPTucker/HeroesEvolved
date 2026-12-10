@@ -141,6 +141,18 @@ mountain, the mail's jade blazing: **+10 armor and +4 toughness on top of the ma
 **every punch lands 3 + tier/2 harder and shoves**. When it runs out, or when you **press again**, the plates **blast
 off**: **5 + tier** to every foe within 5 blocks, thrown back, and the mail is gone until you call it again.
 
+## Power combos
+
+From Power Level 3, you and a friend whose power fits yours can strike as one: when a foe within 8 blocks of
+you both glows gold, one of you presses **C** on it and the other presses **C** within 8 seconds. Each combo
+costs you both 20 stamina and a minute's wait. Shift + C switches combos off and on. The rules every combo
+shares are in [power-combos.md](power-combos.md).
+
+| Combo | With | What happens |
+|---|---|---|
+| **Eruption** | Pyrokinesis | You heave a cone of the ground's own stone up round the foe and close it over its head; the pyrokinetic fills it with fire until it blows its top and throws the foe up on a column of flame. |
+| **Jawbreaker** | Quake | You raise a ring of stone teeth round the foe; the quaker splits the ground through it and the ring heaves apart, then you clench and the teeth snap shut like a jaw. |
+
 ## Classes
 
 Each class's ability is an **Ultimate** on a long wait (see [Classes](classes.md) for how they work):
