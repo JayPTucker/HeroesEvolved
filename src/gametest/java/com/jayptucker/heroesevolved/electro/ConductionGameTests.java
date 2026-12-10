@@ -64,6 +64,96 @@ public final class ConductionGameTests {
         p.discard();
     }
 
+    /**
+     * A pool one block deep, x0..x1 by z0..z1 inside a stone rim, on a stone floor with open air above: it may run past
+     * the 12-block template, so it lays its own floor and clears the world's terrain over it.
+     */
+    private static void pool(GameTestHelper h, int x0, int x1, int z0, int z1) {
+        for (int x = x0 - 1; x <= x1 + 1; x++)
+            for (int z = z0 - 1; z <= z1 + 1; z++) {
+                boolean rim = x < x0 || x > x1 || z < z0 || z > z1;
+                h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+                h.setBlock(new BlockPos(x, 1, z), rim ? Blocks.STONE.defaultBlockState() : Blocks.WATER.defaultBlockState());
+                for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+            }
+    }
+
+    /**
+     * Trello #272: water conducts like metal. A hit on a foe in a pool runs through the water to a foe ten blocks along it
+     * as the current gets there, but not to one past 24 blocks, one in another pond six blocks off, or the caster's pet.
+     */
+    @GameTest(template = "rewind_empty", batch = "electro.surge.water", timeoutTicks = 100)
+    public static void aHitOnAFoeInWaterRunsThroughTheWaterToFoesInIt(GameTestHelper h) {
+        pool(h, 1, 30, 1, 3);
+        pool(h, 1, 3, 7, 9);
+        h.setBlock(new BlockPos(8, 1, 8), Blocks.STONE);
+        ServerPlayer p = electro(h, new BlockPos(8, 2, 8));
+        var struck = still(h, EntityType.HUSK, new BlockPos(2, 1, 2));
+        var near = still(h, EntityType.HUSK, new BlockPos(12, 1, 2));
+        var far = still(h, EntityType.HUSK, new BlockPos(29, 1, 2));
+        var other = still(h, EntityType.HUSK, new BlockPos(2, 1, 8));
+        Wolf pet = still(h, EntityType.WOLF, new BlockPos(5, 1, 2));
+        pet.tame(p);
+        h.assertTrue(Conduction.inWater(near) != null && Conduction.inWater(other) != null && Conduction.inWater(p) == null,
+                "(the foes stand in water, the caster on dry stone)");
+        float nearHealth = near.getHealth(), farHealth = far.getHealth(), otherHealth = other.getHealth(), petHealth = pet.getHealth();
+        ElectroService.shock(p, struck, 6);
+        h.assertTrue(Conduction.pending(near) == 1, "The foe ten blocks along the water is reached");
+        h.assertTrue(Conduction.pending(far) == 0 && Conduction.pending(other) == 0 && Conduction.pending(pet) == 0
+                && Conduction.pending(p) == 0 && Conduction.pending(struck) == 0,
+                "Not one past 24 blocks, one in another pond, the pet, the caster on land, or the one struck");
+        int arrives = ElectroGeometry.surgeArrives(10);
+        h.runAfterDelay(arrives - 2, () -> h.assertTrue(near.getHealth() == nearHealth, "Not before the current gets there"));
+        h.runAfterDelay(arrives + 2, () -> {
+            h.assertTrue(near.getHealth() < nearHealth, "It shocks the foe as the current reaches it");
+            h.assertTrue(far.getHealth() == farHealth && other.getHealth() == otherHealth && pet.getHealth() == petHealth,
+                    "Out of reach, in other water, or a friend: untouched");
+            done(p);
+            h.succeed();
+        });
+    }
+
+    /** Trello #272: the caster standing in the water their current runs through takes a jolt, once, however it comes back. */
+    @GameTest(template = "rewind_empty", batch = "electro.surge.water.self", timeoutTicks = 100)
+    public static void theCasterInTheSameWaterTakesAJolt(GameTestHelper h) {
+        pool(h, 1, 12, 1, 3);
+        ServerPlayer p = electro(h, new BlockPos(6, 1, 2));
+        var struck = still(h, EntityType.HUSK, new BlockPos(2, 1, 2));
+        var foe = still(h, EntityType.HUSK, new BlockPos(10, 1, 2));
+        h.assertTrue(Conduction.inWater(p) != null, "(the caster stands in the pool)");
+        float mine = p.getHealth();
+        ElectroService.shock(p, struck, 6);
+        h.assertTrue(Conduction.pending(p) == 1 && Conduction.pending(foe) == 1, "The current comes for the caster too, and the other foe");
+        ElectroService.shock(p, struck, 6);
+        h.assertTrue(Conduction.pending(p) == 1, "A second hit at once doesn't search the same water again");
+        h.runAfterDelay(ElectroGeometry.surgeArrives(8) + 2, () -> {
+            float jolted = p.getHealth();
+            h.assertTrue(jolted < mine, "The caster takes a jolt (" + mine + " to " + jolted + ")");
+            h.assertTrue(!ElectroService.jolt(p, 2), "and no second jolt within " + ElectroGeometry.JOLT_GAP + " ticks");
+            h.assertTrue(p.getHealth() == jolted, "(unhurt by it)");
+            done(p);
+            h.succeed();
+        });
+    }
+
+    /** Trello #272: a bolt ending in water (a strike on a pond) electrifies it, out to the foes in it. */
+    @GameTest(template = "rewind_empty", batch = "electro.surge.water.bolt", timeoutTicks = 60)
+    public static void aBoltEndingInWaterElectrifiesIt(GameTestHelper h) {
+        pool(h, 1, 14, 1, 3);
+        h.setBlock(new BlockPos(7, 1, 6), Blocks.STONE);
+        ServerPlayer p = electro(h, new BlockPos(7, 2, 6));
+        var foe = still(h, EntityType.HUSK, new BlockPos(10, 1, 2));
+        BlockPos water = h.absolutePos(new BlockPos(2, 1, 2));
+        int reached = Conduction.intoBlock(p, h.getLevel(), water, Vec3.atCenterOf(water), 8);
+        h.assertTrue(reached == 1 && Conduction.pending(foe) == 1, "The bolt into the water reaches the foe in it: " + reached);
+        float health = foe.getHealth();
+        h.runAfterDelay(ElectroGeometry.surgeArrives(8) + 2, () -> {
+            h.assertTrue(foe.getHealth() < health, "and shocks it");
+            done(p);
+            h.succeed();
+        });
+    }
+
     @GameTest(template = "rewind_empty", batch = "electro.surge.floor", timeoutTicks = 100)
     public static void aHitOnAFoeOnIronSurgesToEveryoneElseOnItAsTheCrawlArrives(GameTestHelper h) {
         // An iron floor four blocks long; the caster stands on it too, a pet beside them, a foe on stone off the end.

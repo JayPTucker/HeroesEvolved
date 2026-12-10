@@ -52,6 +52,20 @@ current is the look; a weakness to water is the drawback. Numbers are configurab
 
   A lightning rod in the metal gives off its pulse and a copper bulb in it toggles, as a real strike would.
   Builders can add blocks to the `heroesevolved:conductive` block tag.
+- **Current runs through water too.** Shock a foe standing or swimming in water, or end a bolt, a stream, a
+  Ball Lightning burst or a Thunderstrike in water (or right beside it), and the current spreads through all the
+  water connected to that spot: you see branching current race across the surface to each foe in it, and it shocks
+  them **as it arrives**. A foe in another pond, or on the bank, is safe. Water hits foes only, but it does not know
+  you: **if you are standing in the same water, it comes back into you** as a jolt (half of what reaches you), so
+  fight from the bank.
+
+  | | |
+  | --- | --- |
+  | What conducts | water: ponds, rivers, the sea, waterlogged blocks and bubble columns, as long as it is connected |
+  | How far | everywhere the connected water reaches within 24 blocks of where the current went in |
+  | How fast | three blocks a tick, like metal |
+  | How hard | 60% of the hit, losing 2% a block (never below half of that); your own jolt is half of that again |
+  | How often | each foe at most once every half second, at most ten foes; you take at most one jolt a second, however many ways your current comes back |
 
 ## Actions
 
@@ -59,7 +73,7 @@ current is the look; a weakness to water is the drawback. Numbers are configurab
 | --- | --- | --- | --- | --- | --- |
 | G | 1 | Chain Lightning | **Tap** to fork a bolt through foes or prime your own Ball Lightning. **Hold** to use Live Current for up to 4 seconds at 15 stamina per second, locking the target in place. | Two extra leaps and 40% more damage on a tap. Live Current deals 25% more damage. | 18 / 1.25 s |
 | H | 2 | Ball Lightning | Send an orb that curves toward exposed foes, lashes them in flight and bursts on contact. **Shift + H** bursts it early. Hit it with Chain Lightning to stop it in place and trigger a wider burst after a brief warning. | Lashes two foes and deals a larger burst. | 25 / 3 s |
-| Z | 3 | Thunderstrike | Mark an impact with a warning ring and rising streamers for 0.8 seconds. Creepers charge and pigs transform on exposed impacts. Striking water shocks exposed foes in water within 8 blocks. | Three separately marked strikes. | 45 / 10 s |
+| Z | 3 | Thunderstrike | Mark an impact with a warning ring and rising streamers for 0.8 seconds. Creepers charge and pigs transform on exposed impacts. Striking water sends the current through all of it (see "Current runs through water too"). | Three separately marked strikes. | 45 / 10 s |
 | X | 4 | Ride the Lightning | Run as a bolt along the ground in the direction you face: up short ledges, down slopes and drops of up to four and a half blocks, stopping at the edge of a deeper one. Ridden mid-jump, it starts from the ground under you. Shocks foes close to the route. The ground you crossed stays live for 3 seconds. | 60% farther. | 30 / 5 s |
 | V | 5 | Storm Surge | Lift off and gather charge for 1.5 seconds inside a marked perimeter, then release through exposed foes within 10 blocks or 16 in a thunderstorm. Spending 10 Charge adds 1 damage. **Shift + V** cancels the wind-up. | Spends all Charge on release. | 110 / 120 s |
 

@@ -108,7 +108,7 @@ public final class ElectroService {
             this.player = player; this.level = level; this.started = started; this.dimension = player.level().dimension(); this.off = off;
         }
     }
-    private record Strike(UUID owner, ServerLevel level, Vec3 at, long due, int powerLevel, boolean water) {}
+    private record Strike(UUID owner, ServerLevel level, Vec3 at, long due, int powerLevel) {}
     private record Surge(ServerPlayer player, int level, long releaseAt, ResourceKey<Level> dimension, double radius) {}
     private record Scar(UUID owner, ServerLevel level, List<Vec3> path, AABB bounds, long until, int powerLevel, Set<UUID> struck) {}
 
@@ -272,7 +272,7 @@ public final class ElectroService {
             shock(player, entity, 2 + spent / 12F);
         }
         show(level, Piece.ELECTRO_PULSE, player.position(), player.position(), 4, null);
-        player.hurt(backfire(player), 1 + spent / 25F);
+        jolt(player, 1 + spent / 25F);
         sound(player, ModSounds.ELECTRO_FRY.get(), 0.9F, 1.0F);
         player.displayClientMessage(Component.literal("Your charge bleeds out into the water, and through you!")
                 .withStyle(ChatFormatting.RED), true);
@@ -668,17 +668,14 @@ public final class ElectroService {
         boolean over = spendOvercharge(player);
         Vec3 impact = hit.getLocation();
         long now = level.getGameTime();
-        boolean water = level.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER);
-        STRIKES.add(new Strike(player.getUUID(), level, impact, now + STRIKE_DELAY, powerLevel, water));
+        STRIKES.add(new Strike(player.getUUID(), level, impact, now + STRIKE_DELAY, powerLevel));
         show(level, Piece.ELECTRO_WARN, impact, impact, STRIKE_RADIUS, null);
         if (over) {
             RandomSource random = level.getRandom();
             for (int i = 1; i <= 2; i++) {
                 double angle = random.nextDouble() * Math.PI * 2, distance = 2.5 + random.nextDouble() * 2;
                 Vec3 at = ground(level, impact.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
-                boolean secondaryWater = level.getFluidState(BlockPos.containing(at.add(0, -.1, 0)))
-                        .is(net.minecraft.tags.FluidTags.WATER);
-                STRIKES.add(new Strike(player.getUUID(), level, at, now + STRIKE_DELAY + i * 6, powerLevel, secondaryWater));
+                STRIKES.add(new Strike(player.getUUID(), level, at, now + STRIKE_DELAY + i * 6, powerLevel));
                 show(level, Piece.ELECTRO_WARN, at, at, STRIKE_RADIUS, null, i * 6);
             }
         }
@@ -711,18 +708,10 @@ public final class ElectroService {
             hit.add(entity.getUUID());
             setVelocity(entity, entity.getDeltaMovement().add(0, 0.35, 0));
         }
-        if (strike.water) {
-            // Water carries it: everyone standing or swimming in water nearby is shocked too.
-            for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(impact, impact).inflate(8.0D),
-                    entity -> hostile(owner, entity) && entity.isInWaterOrBubble() && !hit.contains(entity.getUUID())
-                            && entity.position().distanceToSqr(impact) <= 64 && visible(owner, contact, entity.getBoundingBox().getCenter()))) {
-                show(level, Piece.ELECTRO_PULSE, entity.position(), entity.position(), 1.5, null);
-                shock(owner, entity, damage * 0.6F);
-            }
-        }
+        // Landing on water, the strike runs on through all of it (Conduction.intoBlock, below), out to 24 blocks.
         // A real strike is a lot of current: ten bolts' worth into whatever it lands on.
         energize(level, BlockPos.containing(impact.subtract(0, 0.1, 0)), owner, COMMON.gridLightningCharge.get() * 10);
-        // Landing on metal (a rail, an iron floor, a cage), the strike runs on through all of it.
+        // Landing on metal (a rail, an iron floor, a cage) or water, the strike runs on through all of it.
         Conduction.intoBlock(owner, level, BlockPos.containing(impact.subtract(0, 0.1, 0)), impact, damage);
         flashLight(level, impact.add(0, 1, 0), 5);
         CameraShakePayload.sendAround(level, impact, 24.0D, 1.4F, 10);
@@ -1091,6 +1080,7 @@ public final class ElectroService {
         cancelSurge(player);
         BlackoutService.forget(player);
         ChargeBoost.forget(player);
+        JOLTED.remove(id);
         ORBS.removeIf(orb -> orb.ownerId.equals(id));
         STRIKES.removeIf(strike -> strike.owner.equals(id));
         SCARS.removeIf(scar -> scar.owner.equals(id));
@@ -1161,11 +1151,25 @@ public final class ElectroService {
     }
 
     private static void backfireIfWet(ServerPlayer player, int powerLevel) {
-        if (player.isInWaterOrBubble()) {
-            player.hurt(backfire(player), 1.0F + powerLevel);
-            player.displayClientMessage(Component.literal("The water carries the current back into you!")
-                    .withStyle(ChatFormatting.RED), true);
-        }
+        if (player.isInWaterOrBubble()) jolt(player, 1.0F + powerLevel);
+    }
+
+    /** When each electrokinetic last took their own current back through water (game time). */
+    private static final Map<UUID, Long> JOLTED = new HashMap<>();
+
+    /**
+     * The one way an electrokinetic's own current comes back into them through water (Trello #272): casting while wet, or
+     * standing in the water their current runs through. At most once every {@link ElectroGeometry#JOLT_GAP} ticks however
+     * many ways it comes, so a cast in a pond doesn't hurt twice. Returns whether it landed.
+     */
+    public static boolean jolt(ServerPlayer player, float damage) {
+        long now = player.serverLevel().getGameTime();
+        Long last = JOLTED.get(player.getUUID());
+        if (damage <= 0 || last != null && now - last < ElectroGeometry.JOLT_GAP && now >= last) return false;
+        JOLTED.put(player.getUUID(), now);
+        player.hurt(backfire(player), damage);
+        player.displayClientMessage(Component.translatable("electro.heroesevolved.jolt").withStyle(ChatFormatting.RED), true);
+        return true;
     }
 
     /**

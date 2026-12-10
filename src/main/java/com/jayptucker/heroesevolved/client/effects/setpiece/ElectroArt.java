@@ -138,6 +138,7 @@ final class ElectroArt {
             }
             case ELECTRO_LANCE -> lance(c, owner, at, end, t, alpha, size, clock, seed);
             case ELECTRO_THREAD -> thread(c, at, end, t, alpha, seed);
+            case ELECTRO_WATER -> waterRun(c, at, end, size, t, seed);
             case ELECTRO_OVERCHARGE -> overcharge(c, feet, t, alpha, clock, seed);
             case ELECTRO_SINK -> sink(c, at, size, clock, fade(t, a.piece().ticks, 2, 2), seed);
             case ELECTRO_SINK_BURST -> {
@@ -465,6 +466,25 @@ final class ElectroArt {
                 c.line(p, q, .03F, BLUE, lit * .8F, lit * .8F);
                 c.line(p, q, .011F, CORE, lit, lit);
             }
+        }
+    }
+
+    /**
+     * Current racing through water to a body in it (Trello #272): a channel skims the surface from where the current went
+     * in, its bright front reaching the body on the tick the server shocks it ({@code travel} ticks after it starts), with
+     * a few branches splitting off; then it flickers out. Water takes no burn, so nothing is left behind.
+     */
+    private static void waterRun(Canvas c, Vec3 from, Vec3 to, float travel, float t, int seed) {
+        if (t < 0) return;
+        float front = clamp(t / Math.max(1, travel), 0, 1);
+        float live = 1 - smooth(travel + 1, travel + 9, t);
+        if (live < .01F) return;
+        float flicker = .6F + .4F * abs(sin(t * 2.1F + seed * .01F));
+        Vec3 tip = from.lerp(to, front);
+        crawl(c, from, tip, .05F, live * flicker, 0, seed, minimal() ? 1 : 3);
+        if (c.glow()) {
+            c.glow(tip.add(0, .14, 0), .16F, ION, live * .8F);
+            if (front >= 1) c.glow(to.add(0, .3, 0), .45F * (1 - smooth(travel, travel + 6, t)) + .05F, BLUE, live * .5F);
         }
     }
 

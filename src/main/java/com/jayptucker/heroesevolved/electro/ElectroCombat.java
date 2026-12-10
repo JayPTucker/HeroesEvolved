@@ -374,10 +374,7 @@ public final class ElectroCombat {
     }
 
     private static void backfireIfWet(ServerPlayer player, int level) {
-        if (!player.isInWaterOrBubble()) return;
-        player.hurt(player.damageSources().magic(), .5F + level * .25F);
-        player.displayClientMessage(Component.literal("The water carries the current back into you!")
-                .withStyle(ChatFormatting.RED), true);
+        if (player.isInWaterOrBubble()) ElectroService.jolt(player, .5F + level * .25F);
     }
 
     // ------------------------------------------------------------------

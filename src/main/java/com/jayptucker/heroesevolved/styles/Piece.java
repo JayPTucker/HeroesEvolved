@@ -92,10 +92,11 @@ public enum Piece {
     // Nullifier's shot, a round landing (bound to whoever it hit; scale is their height), a dampened body's collar
     // (re-sent, bound) and the gun drinking from a machine (bound to the player; scale is the rounds it took)
     DAMPENER_FIELD(12), DAMPENER_SHOT(10), DAMPENER_HIT(16), DAMPENER_MARK(12), DAMPENER_CHARGE(16),
-    // Electrokinesis's skills: Arc Lance's straight shot, Circuit Thread crawling block to block, Overcharge climbing
+    // Electrokinesis's skills: Arc Lance's straight shot, Circuit Thread crawling block to block, current racing across
+    // water to a body in it (scale: the ticks it takes to get there; Conduction's water surge), Overcharge climbing
     // the body, Ground Sink's rod (re-sent while it stands) and its discharge, and Arc Lattice's anchors and wires
     // (both re-sent while the lattice stands)
-    ELECTRO_LANCE(16), ELECTRO_THREAD(16), ELECTRO_OVERCHARGE(18), ELECTRO_SINK(12), ELECTRO_SINK_BURST(24),
+    ELECTRO_LANCE(16), ELECTRO_THREAD(16), ELECTRO_WATER(26), ELECTRO_OVERCHARGE(18), ELECTRO_SINK(12), ELECTRO_SINK_BURST(24),
     ELECTRO_ANCHOR(12), ELECTRO_WIRE(12),
     // Empathic Mimicry: the thread of an attunement (re-sent as it builds), the moment a set is taken, and a switch
     MIMIC_ATTUNE(12), MIMIC_IMPRINT(28), MIMIC_SHIFT(18),

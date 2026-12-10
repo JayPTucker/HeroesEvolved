@@ -68,6 +68,8 @@ public final class ElectroPreview {
     private static final boolean MACHINES_ONLY = Boolean.getBoolean("heroes.preview.electro.machines");
     /** -PelectroSurge: photograph only current surging through metal (Trello #233). */
     private static final boolean SURGE_ONLY = Boolean.getBoolean("heroes.preview.electro.surge");
+    /** -PelectroWater: photograph only current running through water (Trello #272). */
+    private static final boolean WATER_ONLY = Boolean.getBoolean("heroes.preview.electro.water");
 
     /** Turns the player to look at {@code point}. */
     private static void aim(ServerPlayer p, Vec3 point) {
@@ -76,12 +78,14 @@ public final class ElectroPreview {
         p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), yaw, pitch);
     }
 
-    private static void target(ServerPlayer p, double x, double z) {
+    private static void target(ServerPlayer p, double x, double z) { target(p, x, -60, z); }
+
+    private static void target(ServerPlayer p, double x, double y, double z) {
         var pillager = EntityType.PILLAGER.create(p.serverLevel());
         pillager.setNoAi(true);
         pillager.setInvulnerable(true);
         pillager.setPersistenceRequired();
-        pillager.moveTo(x + .5, -60, z + .5, 180, 0);
+        pillager.moveTo(x + .5, y, z + .5, 180, 0);
         p.serverLevel().addFreshEntity(pillager);
     }
 
@@ -110,6 +114,7 @@ public final class ElectroPreview {
         int t = ++worldTicks;
         if (MACHINES_ONLY && t > 200) t += 350;
         if (SURGE_ONLY && t > 200) t += 695;
+        if (WATER_ONLY && t > 200) t += 795;
         switch (t) {
             case 200 -> {
                 cleanHud = true;
@@ -370,7 +375,36 @@ public final class ElectroPreview {
             case 976 -> onServer(mc, ElectroService::release);
             case 978 -> pending = "electro-17-surge-e-behind.png";
             case 981 -> pending = "electro-17-surge-f-behind.png";
-            case 1000 -> PreviewQuiet.quit();
+            // Current through water (Trello #272): a Thunderstrike on a pond runs on through the water to the foes
+            // standing in it, each as the current gets there; the one on the grass and the one in the other pond are left
+            // alone. From the side, then from behind with the caster standing in the same pond (they take a jolt).
+            case 1000 -> onServer(mc, ElectroPreview::waterStage);
+            case 1020 -> onServer(mc, p -> {
+                for (var mob : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Pillager.class, p.getBoundingBox().inflate(40)))
+                    System.out.println("ELECTRO_WATER foe " + mob.blockPosition() + " in water " + (com.jayptucker.heroesevolved.electro.Conduction.inWater(mob) != null));
+            });
+            case 1030 -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            case 1034 -> camera(new Vec3(1268.5, -54.8, 1189.0), new Vec3(1268.5, -61.0, 1200.0));
+            case 1036 -> onServer(mc, p -> aim(p, new Vec3(1260.5, -61.0, 1200.5)));
+            case 1038 -> onServer(mc, p -> { PlayerEnergyService.restore(p, 999); ElectroService.thunderstrike(p, 5); });
+            case 1055 -> pending = "electro-18-water-a-strike.png";
+            case 1056 -> onServer(mc, p -> System.out.println("ELECTRO_WATER pending " + com.jayptucker.heroesevolved.electro.Conduction.pending()));
+            case 1057 -> pending = "electro-18-water-b-races.png";
+            case 1059 -> pending = "electro-18-water-c-arrives.png";
+            case 1062 -> pending = "electro-18-water-d-far.png";
+            case 1066 -> pending = "electro-18-water-e-after.png";
+            case 1080 -> { camera(null, null); onServer(mc, p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.setHealth(p.getMaxHealth());
+                p.teleportTo(p.serverLevel(), 1258.5, -61, 1203.5, -110, 25);
+                System.out.println("ELECTRO_WATER caster in water " + (com.jayptucker.heroesevolved.electro.Conduction.inWater(p) != null));
+            }); }
+            case 1084 -> onServer(mc, p -> { aim(p, new Vec3(1267.5, -61.0, 1198.5)); PlayerEnergyService.restore(p, 999); ElectroService.thunderstrike(p, 5); });
+            case 1101 -> pending = "electro-18-water-f-behind.png";
+            case 1104 -> pending = "electro-18-water-g-jolt.png";
+            case 1107 -> pending = "electro-18-water-h-jolt.png";
+            case 1112 -> onServer(mc, p -> { System.out.println("ELECTRO_WATER caster health " + p.getHealth()); p.setGameMode(GameType.CREATIVE); });
+            case 1130 -> PreviewQuiet.quit();
             default -> { }
         }
     }
@@ -382,6 +416,24 @@ public final class ElectroPreview {
             level.setBlock(new BlockPos(x, -61, z), Blocks.IRON_BLOCK.defaultBlockState(), 3);
         place(p, 1235, 1225, -90, 30);
         for (double[] at : new double[][] {{1243, 1225}, {1246, 1224}, {1250, 1226}, {1247, 1229}}) target(p, at[0], at[1]);
+    }
+
+    /**
+     * A pond one block deep (x 1258..1278, z 1196..1204) with four foes standing in it, one on the grass beside it and one
+     * in a second pond a few blocks off; you on the bank at its west end.
+     */
+    private static void waterStage(ServerPlayer p) {
+        var level = p.serverLevel();
+        for (int x = 1258; x <= 1278; x++) for (int z = 1196; z <= 1204; z++)
+            level.setBlock(new BlockPos(x, -61, z), Blocks.WATER.defaultBlockState(), 3);
+        for (int x = 1263; x <= 1267; x++) for (int z = 1207; z <= 1209; z++)
+            level.setBlock(new BlockPos(x, -61, z), Blocks.WATER.defaultBlockState(), 3);
+        p.teleportTo(level, 1255.5, -60, 1200.5, -90, 25);
+        // Standing in the water, their feet on the pond's floor.
+        for (double[] at : new double[][] {{1262, 1199}, {1267, 1197}, {1271, 1202}, {1276, 1199}, {1265, 1208}}) {
+            target(p, at[0], -62 + 1, at[1]);
+        }
+        target(p, 1270, 1193);
     }
 
     private static void camera(Vec3 at, Vec3 look) {

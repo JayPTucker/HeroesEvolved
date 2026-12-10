@@ -16,6 +16,7 @@ allprojects {
                         systemProperty('heroes.preview.electro', 'true')
                         systemProperty('heroes.preview.electro.machines', project.hasProperty('electroMachines').toString())
                         systemProperty('heroes.preview.electro.surge', project.hasProperty('electroSurge').toString())
+                        systemProperty('heroes.preview.electro.water', project.hasProperty('electroWater').toString())
                     }
                 }
             }

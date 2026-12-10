@@ -56,6 +56,10 @@ import java.util.UUID;
  *   surges at most once every {@link ElectroGeometry#SURGE_GAP} ticks, and a shock a surge gives never starts another.
  *   Friends and the caster are spared, as they are by every hit ({@link ElectroService#hostile}).</li>
  *   <li>A lightning rod in the metal gives off its pulse and a copper bulb toggles, as a real strike would.</li>
+ *   <li><b>Water conducts too</b> (Trello #272): a hit on a body in water, or a bolt ending in it, spreads through all the
+ *   water connected to it ({@link #water}, out to {@link ElectroGeometry#WATER_REACH} blocks) to every foe in it, at the
+ *   same pace and share. A foe in another pond is safe. The caster is a body in the water like any other: in the same
+ *   water, they take a jolt ({@link ElectroService#jolt}).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -70,8 +74,14 @@ public final class Conduction {
         public boolean isEmpty() { return blocks.isEmpty(); }
     }
 
-    /** A shock on its way along the metal: who, how hard, and the tick it arrives. */
-    private record Pending(ServerPlayer owner, LivingEntity target, float damage, long due) {}
+    /** A shock on its way along the metal or the water: who, how hard, the tick it arrives, and whether it is the caster's own. */
+    private record Pending(ServerPlayer owner, LivingEntity target, float damage, long due, boolean self) {
+        Pending(ServerPlayer owner, LivingEntity target, float damage, long due) { this(owner, target, damage, due, false); }
+    }
+
+    /** The water a caster last electrified and when: one surge reaches everyone in it, so it isn't searched again at once. */
+    private record Wet(long at, it.unimi.dsi.fastutil.longs.LongOpenHashSet water) {}
+    private static final Map<UUID, Wet> WET = new HashMap<>();
 
     private static final List<Pending> PENDING = new ArrayList<>();
     /** When each body was last shocked by a surge (game time). */
@@ -82,6 +92,68 @@ public final class Conduction {
     private static int surging;
 
     private Conduction() {}
+
+    /** Does current run through this block's water? Water, a waterlogged block, a bubble column. */
+    public static boolean wet(BlockState state) { return state.getFluidState().is(net.minecraft.tags.FluidTags.WATER); }
+
+    /**
+     * The water connected to {@code start} (face to face), breadth first, out to {@link ElectroGeometry#WATER_REACH}
+     * blocks from it and {@link ElectroGeometry#WATER_MOST_BLOCKS} at most; empty if {@code start} isn't water. Unlike
+     * metal it is kept only as a set: a body is reached by how far it is from where the current went in.
+     */
+    public static it.unimi.dsi.fastutil.longs.LongOpenHashSet water(ServerLevel level, BlockPos start) {
+        var found = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        if (!level.hasChunkAt(start) || !wet(level.getBlockState(start))) return found;
+        var seen = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        var queue = new it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue();
+        long first = start.asLong();
+        queue.enqueue(first); seen.add(first);
+        int reach = ElectroGeometry.WATER_REACH * ElectroGeometry.WATER_REACH;
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        while (!queue.isEmpty() && found.size() < ElectroGeometry.WATER_MOST_BLOCKS) {
+            long packed = queue.dequeueLong();
+            found.add(packed);
+            int x = BlockPos.getX(packed), y = BlockPos.getY(packed), z = BlockPos.getZ(packed);
+            for (Direction direction : Direction.values()) {
+                at.set(x + direction.getStepX(), y + direction.getStepY(), z + direction.getStepZ());
+                long next = at.asLong();
+                if (seen.contains(next)) continue;
+                seen.add(next);
+                if (at.distSqr(start) > reach || !level.hasChunkAt(at) || !wet(level.getBlockState(at))) continue;
+                queue.enqueue(next);
+            }
+        }
+        return found;
+    }
+
+    /** The water this body is in (any block of it its box overlaps), nearest its feet; null if none. */
+    public static BlockPos inWater(LivingEntity body) {
+        if (!(body.level() instanceof ServerLevel level)) return null;
+        return wetContact(level, body, null);
+    }
+
+    /** The block of water {@code body} is in that is in {@code water} (any, if null), nearest its feet. */
+    private static BlockPos wetContact(ServerLevel level, LivingEntity body, it.unimi.dsi.fastutil.longs.LongOpenHashSet water) {
+        AABB box = body.getBoundingBox();
+        BlockPos best = null; double bestDistance = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+            if (water != null && !water.contains(pos.asLong())) continue;
+            if (!level.hasChunkAt(pos)) continue;
+            var fluid = level.getFluidState(pos);
+            if (!fluid.is(net.minecraft.tags.FluidTags.WATER)) continue;
+            if (box.minY > pos.getY() + fluid.getHeight(level, pos)) continue;
+            double distance = Vec3.atCenterOf(pos).distanceToSqr(body.position());
+            if (distance < bestDistance) { bestDistance = distance; best = pos.immutable(); }
+        }
+        return best;
+    }
+
+    /** The top of the water over {@code pos}: where current racing across it is drawn. */
+    private static Vec3 surface(ServerLevel level, BlockPos pos) {
+        BlockPos.MutableBlockPos top = pos.mutable();
+        for (int i = 0; i < 32 && level.getFluidState(top.above()).is(net.minecraft.tags.FluidTags.WATER); i++) top.move(Direction.UP);
+        return new Vec3(pos.getX() + .5, top.getY() + level.getFluidState(top).getHeight(level, top) + .02, pos.getZ() + .5);
+    }
 
     /** Does current run through this block? */
     public static boolean conductive(BlockState state) {
@@ -163,11 +235,12 @@ public final class Conduction {
         if (surging > 0 || damage <= 0 || !(target.level() instanceof ServerLevel level)) return 0;
         Long streamed = STREAM.get(owner.getUUID());
         if (continuous && streamed != null && level.getGameTime() - streamed < ElectroGeometry.SURGE_GAP) return 0;
-        BlockPos metal = touching(target);
-        if (metal == null) return 0;
+        BlockPos metal = touching(target), water = inWater(target);
+        if (metal == null && water == null) return 0;
         if (continuous) STREAM.put(owner.getUUID(), level.getGameTime());
         Set<UUID> spared = new HashSet<>(); spared.add(target.getUUID());
-        return surge(owner, level, metal, target.getBoundingBox().getCenter(), damage, spared);
+        int reached = metal == null ? 0 : surge(owner, level, metal, target.getBoundingBox().getCenter(), damage, spared);
+        return reached + (water == null ? 0 : throughWater(owner, level, water, damage, spared));
     }
 
     /**
@@ -185,7 +258,66 @@ public final class Conduction {
                 if (distance < best && distance <= 2.25) { best = distance; metal = near.immutable(); }
             }
         }
-        return metal == null ? 0 : surge(owner, level, metal, at, damage, new HashSet<>());
+        int reached = metal == null ? 0 : surge(owner, level, metal, at, damage, new HashSet<>());
+        // Water where it ended, or a block from it: a bolt into a pond, a strike on the sea.
+        BlockPos water = wet(level.getBlockState(pos)) ? pos.immutable() : null;
+        if (water == null) {
+            double best = Double.MAX_VALUE;
+            for (BlockPos near : BlockPos.betweenClosed(BlockPos.containing(at).offset(-1, -1, -1), BlockPos.containing(at).offset(1, 1, 1))) {
+                if (!level.hasChunkAt(near) || !wet(level.getBlockState(near))) continue;
+                double distance = Vec3.atCenterOf(near).distanceToSqr(at);
+                if (distance < best && distance <= 2.25) { best = distance; water = near.immutable(); }
+            }
+        }
+        return reached + (water == null ? 0 : throughWater(owner, level, water, damage, new HashSet<>()));
+    }
+
+    /**
+     * Current goes into the water at {@code entry}: it spreads through all the water connected to it, and each foe in
+     * that water (and the caster, if they are in it) is shocked as it gets there, by how far they are from the entry.
+     * A caster's water isn't searched again while their last surge through it is fresh: that one already reached
+     * everyone in it. Returns how many bodies it will reach.
+     */
+    public static int throughWater(ServerPlayer owner, ServerLevel level, BlockPos entry, float damage, Set<UUID> spared) {
+        long now = level.getGameTime();
+        Wet recent = WET.get(owner.getUUID());
+        if (recent != null && now - recent.at() < ElectroGeometry.SURGE_GAP && recent.water().contains(entry.asLong())) return 0;
+        var water = water(level, entry);
+        if (water.isEmpty()) return 0;
+        WET.put(owner.getUUID(), new Wet(now, water));
+
+        Vec3 in = surface(level, entry);
+        // Where it went in: branching current over the surface, then the runs racing out to each body.
+        ElectroGeometry.show(level, Piece.ELECTRO_PULSE, in, in, 2.5, null, 0);
+        level.playSound(null, entry, ModSounds.ELECTRO_ARC.get(), SoundSource.PLAYERS, 1.0F, .8F + level.random.nextFloat() * .15F);
+        double reach = ElectroGeometry.WATER_REACH + 1;
+        List<LivingEntity> bodies = new ArrayList<>(level.getEntitiesOfClass(LivingEntity.class, new AABB(entry).inflate(reach),
+                body -> body.isAlive() && !body.isSpectator() && !spared.contains(body.getUUID())
+                        && (body == owner || ElectroService.hostile(owner, body))));
+        // The caster is looked for by name as well: a player the level doesn't list (another mod's, a test's) still stands there.
+        if (!bodies.contains(owner) && owner.level() == level && owner.isAlive() && !spared.contains(owner.getUUID())
+                && owner.position().distanceToSqr(Vec3.atCenterOf(entry)) <= reach * reach) bodies.add(owner);
+        Vec3 center = Vec3.atCenterOf(entry);
+        bodies.sort(Comparator.comparingDouble(body -> body.position().distanceToSqr(center)));
+        int hits = 0;
+        for (LivingEntity body : bodies) {
+            boolean self = body == owner;
+            if (!self && hits >= ElectroGeometry.SURGE_MOST_HITS) continue;
+            BlockPos contact = wetContact(level, body, water);
+            if (contact == null || !gapPassed(body.getUUID(), now)) continue;
+            int depth = (int) Math.round(Math.sqrt(contact.distSqr(entry)));
+            int arrives = ElectroGeometry.surgeArrives(depth);
+            Vec3 to = surface(level, contact);
+            // The run's scale is how long it takes to get there; it starts as the current goes in.
+            ElectroGeometry.show(level, Piece.ELECTRO_WATER, in, to, Math.max(1, arrives - ElectroGeometry.SURGE_CRAWL), null,
+                    ElectroGeometry.SURGE_CRAWL);
+            ElectroGeometry.show(level, Piece.ELECTRO_ARC, to, body.getBoundingBox().getCenter(), .85, null, arrives);
+            float share = ElectroGeometry.surgeDamage(damage, depth);
+            PENDING.add(new Pending(owner, body, self ? share * ElectroGeometry.JOLT_SHARE : share, now + arrives, self));
+            LAST.put(body.getUUID(), now + arrives);
+            if (!self) hits++;
+        }
+        return hits;
     }
 
     /**
@@ -275,7 +407,7 @@ public final class Conduction {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         if (PENDING.isEmpty()) {
-            if (event.getServer().getTickCount() % 200 == 0) { LAST.clear(); STREAM.clear(); }
+            if (event.getServer().getTickCount() % 200 == 0) { LAST.clear(); STREAM.clear(); WET.clear(); }
             return;
         }
         for (Pending hit : List.copyOf(PENDING)) {
@@ -287,7 +419,9 @@ public final class Conduction {
                     && hit.owner().getRemovalReason().shouldDestroy()) continue;
             surging++;
             try {
-                ElectroService.shock(hit.owner(), target, hit.damage());
+                // The caster in their own current's water: a jolt, not a hit (it never surges on, and never feeds them).
+                if (hit.self()) ElectroService.jolt(hit.owner(), hit.damage());
+                else ElectroService.shock(hit.owner(), target, hit.damage());
             } finally {
                 surging--;
             }
@@ -309,5 +443,6 @@ public final class Conduction {
         PENDING.clear();
         LAST.clear();
         STREAM.clear();
+        WET.clear();
     }
 }

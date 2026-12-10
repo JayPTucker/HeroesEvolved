@@ -80,6 +80,37 @@ The card asked for every Electrokinesis ability to "surge through iron, copper, 
 - Friends are spared by asking `ElectroService.hostile` (the one ally question), the caster and the body that took the
   original hit are excluded. Tests: `electro/ConductionGameTests`.
 
+## Current runs through water (Trello #272, December 2026)
+
+The user's answer: water conducts like metal, about 24 blocks, foes only, "but I take a jolt if I am in the water,
+too". It rides the same two hooks (`fromHit`, `intoBlock`) and the same schedule, damage, gap and recursion guard as
+metal; only the network and the drawing differ.
+
+- **Water is searched as a set, not a tree.** `Conduction.water(level, start)` is a breadth-first search over
+  `Conduction.wet` blocks (any water fluid state: source, flowing, waterlogged, bubble column) within
+  `ElectroGeometry.WATER_REACH` (24) of the entry, capped at `WATER_MOST_BLOCKS` (30,000: a full sea hemisphere of
+  that radius), in fastutil `LongOpenHashSet`/`LongArrayFIFOQueue` so an ocean costs about a millisecond. A body is
+  reached by its straight distance from the entry (`surgeArrives(distance)`), not the path: water is a volume.
+- **A body is in the water** when its box overlaps a water block below that block's fluid height
+  (`Conduction.inWater`). **Mobs standing on a water block's top are not in it**: a test or preview must spawn them
+  at the pond's floor (the preview first put pillagers at the grass height and nothing conducted).
+- **One surge per caster per pool.** `WET` remembers the last water each caster electrified for `SURGE_GAP` ticks, so
+  Chain Lightning leaping between five foes in one pond searches it once.
+- **The caster is a body in the water like any other** (`Pending.self`): it is looked for explicitly too, because
+  test players and other mods' fake players are not in the level's entity lists. Their share is `JOLT_SHARE` (half),
+  and it lands through **`ElectroService.jolt`, the one way an electrokinetic's own current comes back through
+  water**: casting wet (`backfireIfWet` in `ElectroService` and `ElectroCombat`), the charge dump and the water surge
+  all call it, and it lands at most every `JOLT_GAP` ticks, so a cast in a pond doesn't hurt twice. It uses the
+  magic damage source (`backfire`): lightning damage would feed the caster.
+- **Thunderstrike's old 8-block water splash is gone;** `intoBlock` takes water within 1.5 blocks of the impact, so a
+  strike on a pond now uses the shared surge. Never keep a move's private water check beside it, or water foes are
+  hit twice.
+- **The drawing:** `Piece.ELECTRO_WATER` (`ElectroArt.waterRun`) is a crawler skimming the surface from the entry to
+  each body, its bright front reaching them `scale` ticks after it starts (sent with delay `SURGE_CRAWL`, scale
+  `arrives - SURGE_CRAWL`), then an `ELECTRO_ARC` up into the body on its tick and an `ELECTRO_PULSE` where the
+  current went in. Water keeps no burn, so it leaves nothing behind. Photographed by the electro preview's
+  `-PelectroWater` scene (`electro-18-water-*`).
+
 ## Reusable patterns from the Electrokinesis rework
 
 Electrokinesis (`electro/`, art in `client/effects/setpiece/ElectroArt`) is current: Charge,

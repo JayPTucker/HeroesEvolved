@@ -39,6 +39,14 @@ public final class ElectroGeometry {
     public static final float SURGE_SHARE = .6F, SURGE_LOSS = .02F, SURGE_FLOOR = .5F;
     /** The most bodies one surge shocks, and how long before the same body can be shocked by a surge again. */
     public static final int SURGE_MOST_HITS = 10, SURGE_GAP = 10;
+    /**
+     * Water conducts too (Trello #272): current spreads through all the water connected to where it went in, out to
+     * {@link #WATER_REACH} blocks (searched {@link #WATER_MOST_BLOCKS} water blocks at most: a full ocean hemisphere of
+     * that radius), at the metal's pace and share. A caster in the same water takes {@link #JOLT_SHARE} of what reaches
+     * them, at most once every {@link #JOLT_GAP} ticks, however many ways the current comes back.
+     */
+    public static final int WATER_REACH = 24, WATER_MOST_BLOCKS = 30_000, JOLT_GAP = 20;
+    public static final float JOLT_SHARE = .5F;
 
     /** The tick a surge reaches the metal {@code depth} blocks from where it entered (0: the block it entered). */
     public static int surgeArrives(int depth) { return depth / SURGE_BLOCKS_PER_TICK + SURGE_CRAWL; }
