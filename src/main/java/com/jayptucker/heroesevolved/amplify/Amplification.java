@@ -282,6 +282,12 @@ public final class Amplification {
         return b;
     }
 
+    /**
+     * A fallen fighter's last light ({@code combat/BossLives.lastLight}, Trello #257) surges {@code target} for
+     * {@code ticks}: no amplifier behind it, so no partner's skills, and the usual Surge in every other way.
+     */
+    public static void lastLight(LivingEntity target, int ticks) { surge(null, target, ticks); }
+
     /** Ends a body's supercharge now (death, logout, a respec). */
     static void end(LivingEntity target) {
         Boost b = BOOSTS.remove(target.getUUID());

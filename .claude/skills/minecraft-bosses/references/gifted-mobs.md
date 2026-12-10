@@ -6,8 +6,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../../AGENTS.md)
 
 ## Reusable patterns from gifted mobs and village incidents
 
+- **An exception to "powers belong to people" is a mark on the mob, not a wider type check** (Trello #257, hard mode).
+  `WitherTouch.roll` runs first in `GiftedMobs.join` (natural Overworld spawns of the `wither_touchable` tag, once the
+  world's `WitherData.scattered`), sets `GiftedMobs.TOUCHED` and then `bestow`s with origin `TOUCHED`; `mayCarry` accepts
+  a mob with that mark, so the gift survives every reload while a gift on any unmarked zombie is still taken away. An
+  Epic touched monster calls its own kind (`GiftedMob.follower`), not raiders. Test: `WitherTouchGameTests`.
+
 Only villagers and illagers can carry a power (`GiftedMobs.mayCarry`; `bestow` refuses anything else and a gift saved on
-any other mob is taken away when it loads); they use it (`gifted/`), a quarter of villagers whose gift wakes (`giftedEvilChance`, half until Trello #293)
+any other mob is taken away when it loads), with one exception: after the Wither's first defeat (hard mode,
+`wither/WitherTouch`) an Overworld monster marked `GiftedMobs.TOUCHED` may; they use it (`gifted/`), a quarter of villagers whose gift wakes (`giftedEvilChance`, half until Trello #293)
 turn evil and besiege their village (`Renegades`), raids get champions (`GiftedRaids`), and village events can happen
 hundreds of blocks from a player (`village/VillageIncidents`). Built in November 2026. What the player sees is in
 [docs/gifted-mobs.md](../../../../docs/gifted-mobs.md) and [docs/emergency-band.md](../../../../docs/emergency-band.md).

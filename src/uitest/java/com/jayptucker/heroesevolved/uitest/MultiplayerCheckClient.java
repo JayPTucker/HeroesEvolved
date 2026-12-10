@@ -68,6 +68,8 @@ public final class MultiplayerCheckClient {
     private static boolean wheelSeen;
     /** The mayor step (-PcheckOnly=mayor): the age the sash and the statue were first both seen here. */
     private static int mayorAt = -1;
+    /** The lives step (-PcheckOnly=lives): the ages the heads and then the Asylum, with Hiro, were first seen here. */
+    private static int headsAt = -1, asylumAt = -1;
     private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
 
     @SubscribeEvent
@@ -118,6 +120,8 @@ public final class MultiplayerCheckClient {
                     if (breachAt < 0 && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
                     if (!wheelSeen && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK wheel FAIL no Breach wheel reached this client");
                     if (mayorAt < 0 && only.equals("mayor")) PreviewQuiet.report("MULTIPLAYER_CHECK mayor FAIL no mayor's sash and statue reached this client");
+                    if (headsAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK lives FAIL no lives reached this client");
+                    if (asylumAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK asylum FAIL this client never stood in the Asylum with Hiro");
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
@@ -187,6 +191,25 @@ public final class MultiplayerCheckClient {
                 scroll.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0D, 1D);
             } catch (ReflectiveOperationException e) { end("MULTIPLAYER_CHECK FAIL could not turn the wheel: " + e); }
         }
+        // Lives and the Asylum (-PcheckOnly=lives): the heads' packet, then the Asylum's dimension with Hiro in it.
+        if ("lives".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) {
+            if (headsAt < 0 && com.jayptucker.heroesevolved.client.ClientBossLives.fighting() && com.jayptucker.heroesevolved.client.ClientBossLives.lost() == 2) {
+                headsAt = age;
+                mc.options.hideGui = false;
+                PreviewQuiet.report("MULTIPLAYER_CHECK lives PASS two of three Wither lives lost reached this client");
+                capture = "multiplayer-lives.png";
+            }
+            if (asylumAt < 0 && mc.level.dimension() == com.jayptucker.heroesevolved.asylum.Asylum.DIMENSION) {
+                for (var e : mc.level.entitiesForRendering())
+                    if (e instanceof com.jayptucker.heroesevolved.story.actor.CivilianEntity && e.getName().getString().contains("Hiro")) {
+                        asylumAt = age;
+                        PreviewQuiet.report("MULTIPLAYER_CHECK asylum PASS this client stood in the Asylum with Hiro");
+                        break;
+                    }
+            }
+            // Once the terrain has loaded and Hiro has begun.
+            if (asylumAt >= 0 && age == asylumAt + 60) capture = "multiplayer-asylum.png";
+        }
         // A mayor and a statue (-PcheckOnly=mayor): the sash's payload and the statue's synced likeness came through.
         if ("mayor".equals(System.getProperty("heroes.check.only", "")) && mayorAt < 0 && mc.level != null) {
             boolean sash = false;
@@ -217,6 +240,10 @@ public final class MultiplayerCheckClient {
             if (unmaskAt >= 0 && age == unmaskAt + 152) mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
             if (unmaskAt >= 0 && age == unmaskAt + 168) capture = "multiplayer-drain-behind.png";
             if (unmaskAt >= 0 && age == unmaskAt + 172) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        }
+        // The lives step's Asylum: Hiro's greeting is one person's talk, not the group conversation; read it through.
+        else if ("lives".equals(System.getProperty("heroes.check.only", "")) && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
+            if (age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
         // The server's conversation: photograph the box once, then press through it as a player would.
         else if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {

@@ -78,6 +78,8 @@ public final class Dampening {
         if (com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(entity) || NecklaceField.covers(entity)) return true;
         // Dampener Cuffs, and a body downed by the Company: no power answers.
         if (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity)) return true;
+        // The Asylum (Trello #257): a fallen fighter's power has gone out of them, and no power answers there.
+        if (com.jayptucker.heroesevolved.asylum.Asylum.inside(entity)) return true;
         return field(entity) != null;
     }
 

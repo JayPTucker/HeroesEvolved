@@ -195,4 +195,8 @@ public final class ModDataAttachments {
                     .copyOnDeath().build());
     
     
+    /** Lives lost in the Wither's fight and the End's finale, ever (combat/BossLives, Trello #257). */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.combat.BossLives.Lost>> BOSS_LIVES =
+            ATTACHMENTS.register("boss_lives", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.combat.BossLives.Lost.NONE)
+                    .serialize(com.jayptucker.heroesevolved.combat.BossLives.Lost.CODEC).copyOnDeath().build());
 }

@@ -573,10 +573,12 @@ public final class GiftedMob {
         sync();
     }
 
-    /** A raider who answers the unbound mob's call, and fights at its side. */
+    /** A raider who answers the unbound mob's call, and fights at its side (a touched monster calls its own kind). */
+    @SuppressWarnings("unchecked")
     private void follower(int i) {
         ServerLevel level = level();
-        EntityType<? extends Mob> type = i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
+        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED ? (EntityType<? extends Mob>) mob.getType()
+                : i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
         Mob follower = type.create(level);
         if (follower == null) return;
         double a = (i + 1) * 2.3;

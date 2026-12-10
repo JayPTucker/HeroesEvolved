@@ -136,6 +136,8 @@ final class WitherArt {
             }
             case WITHER_CAGE -> cage(c, a, t);
             case WITHER_WELL -> well(c, a, t);
+            case WITHER_HOLD -> hold(c, a, t);
+            case WITHER_SCATTER -> scatter(c, a, t);
             case WITHER_MEND -> mend(c, a, t);
             case WITHER_SPARED -> spared(c, a, t);
             default -> {}
@@ -1039,6 +1041,90 @@ final class WitherArt {
         }
     }
     /** A Starving Well (re-sent every other tick as it drifts): a black star in turning violet rings, drinking light; the ring beneath fills to its collapse. */
+    /**
+     * The wall it holds everyone back with while it speaks (wither/WitherSpeech): a ring of mint light on the floor round
+     * the dais, ribs of light standing up from it and fading as they rise, a slow white band climbing them. Re-sent each
+     * second, each one fading into the next; a negative scale is the wall coming down, sinking into the floor.
+     */
+    private static void hold(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        boolean down = a.scale() < 0;
+        float r = Math.abs(a.scale()), life = a.piece().ticks;
+        float fade = down ? 1 - smooth(0, life, t) : smooth(0, 4, t) * (1 - smooth(life - 4, life, t)) + (t > life - 4 ? .0F : 0);
+        float height = 4.5F * (down ? 1 - smooth(0, life * .7F, t) : 1);
+        float time = c.time();
+        Vec3 ground = flat(a.origin(), WitherGeometry.floor().y + .06);
+        c.ring(ground, UP, r, .22F, 0, TWO_PI, MINT, .75F * fade);
+        c.ring(ground, UP, r + .35F, .08F, 0, TWO_PI, WHITE, .5F * fade);
+        int ribs = 36;
+        for (int i = 0; i < ribs; i++) {
+            float ang = i * TWO_PI / ribs + time * .004F;
+            Vec3 foot = ground.add(cos(ang) * r, 0, sin(ang) * r);
+            c.line(foot, foot.add(0, height, 0), .07F, i % 3 == 0 ? WHITE : MINT, .6F * fade, 0);
+        }
+        float band = (time * .03F) % 1;
+        c.ring(ground.add(0, band * height, 0), UP, r, .1F, 0, TWO_PI, WHITE, .45F * fade * (1 - band));
+    }
+
+    // ================================================================ hard mode: its light falls on the Overworld
+
+    /** How many streaks of its light fall round whoever sees it. */
+    private static final int SCATTER_STREAKS = 70;
+
+    /**
+     * The Wither's first defeat, seen from the Overworld (wither/WitherTouch): a seam of mint light opens high over the
+     * player, and the star's light falls out of it in long arcs to the land all round, each with a white-hot head and a
+     * mint tail, landing with a flash, a ring on the ground and a thread of light that lingers and fades.
+     */
+    private static void scatter(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float life = a.piece().ticks, out = 1 - smooth(life - 40, life, t);
+        Vec3 eye = a.origin(), cam = c.camera();
+        int seed = a.seed();
+        float yaw = hash(seed, 0) * TWO_PI;
+        Vec3 along = new Vec3(cos(yaw), 0, sin(yaw)), across = new Vec3(-sin(yaw), 0, cos(yaw));
+        Vec3 mid = eye.add(0, 90, 0).add(across.scale(-25));
+        float open = smooth(0, 30, t), half = 70 * open, flick = .8F + .2F * sin(c.time() * .9F);
+        c.line(mid.add(along.scale(-half)), mid.add(along.scale(half)), 1.4F, WHITE, out * flick, out * flick);
+        c.line(mid.add(along.scale(-half * 1.1)), mid.add(along.scale(half * 1.1)), 4.5F, MINT, .35F * out, .35F * out);
+        for (int i = 0; i < SCATTER_STREAKS; i++) {
+            float start = 18 + hash(seed, i * 5 + 1) * 120, fall = 26 + hash(seed, i * 5 + 2) * 16;
+            if (t < start) continue;
+            Vec3 from = mid.add(along.scale((hash(seed, i * 5 + 3) * 2 - 1) * half));
+            float ang = hash(seed, i * 5 + 4) * TWO_PI, reach = 22 + (float) Math.pow(hash(seed, i * 5 + 5), .7) * 95;
+            double lx = eye.x + cos(ang) * reach, lz = eye.z + sin(ang) * reach;
+            Vec3 land = new Vec3(lx, ground(lx, lz, eye.y), lz);
+            float k = clamp((t - start) / fall, 0, 1);
+            if (k < 1) {
+                Vec3 head = arc(from, land, k);
+                float w = (float) clamp(head.distanceTo(cam) * .012, .25, 2.2);
+                c.line(arc(from, land, Math.max(0, k - .2F)), head, w, MINT, 0, .9F * out);
+                c.line(arc(from, land, Math.max(0, k - .06F)), head, w * .45F, WHITE, .3F * out, out);
+                c.glow(head, w * 2.2F, WHITE, out);
+            } else {
+                float since = t - start - fall, flash = 1 - smooth(0, 10, since), fade = (1 - smooth(10, 60, since)) * out;
+                if (fade <= 0) continue;
+                float w = (float) clamp(land.distanceTo(cam) * .012, .25, 2.2);
+                Vec3 on = land.add(0, .1, 0);
+                if (flash > 0) c.glow(on.add(0, 1, 0), w * 6 * flash, WHITE, flash * out);
+                c.ring(on, UP, 1.5F + since * .35F, w * .6F, 0, TWO_PI, MINT, fade * .8F);
+                c.line(on, on.add(0, 6 + 10 * (1 - fade), 0), w * .5F, MINT, fade * .7F, 0);
+            }
+        }
+    }
+
+    /** A falling arc from the seam to the land: across at an even pace, down faster as it goes. */
+    private static Vec3 arc(Vec3 from, Vec3 land, float k) {
+        return new Vec3(lerp(k, from.x, land.x), from.y + (land.y - from.y) * k * k, lerp(k, from.z, land.z));
+    }
+
+    /** The top of the ground at x, z as this client has it, or {@code fallback} where that chunk isn't loaded. */
+    private static double ground(double x, double z, double fallback) {
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level == null || !level.hasChunk(floor(x) >> 4, floor(z) >> 4)) return fallback;
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, floor(x), floor(z));
+    }
+
     private static void well(Canvas c, Active a, float t) {
         Vec3 at = a.origin();
         float age = a.seed() + t, k = clamp(age / WitherGeometry.WELL_LIFE, 0, 1), fade = 1 - smooth(2, 3, t);

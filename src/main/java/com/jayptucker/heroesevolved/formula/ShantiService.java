@@ -349,16 +349,8 @@ public final class ShantiService {
     private static void lose(LivingEntity body) {
         clear(body);
         if (body instanceof ServerPlayer player) {
-            ResourceLocation power = PlayerAbilityService.getData(player).assignedPower().map(Map.Entry::getKey).orElse(null);
+            ResourceLocation power = com.jayptucker.heroesevolved.ability.service.PowerWipe.strip(player);
             if (power == null) return;
-            MinecraftServer server = player.getServer();
-            boolean owner = server != null && PowerOwnershipSavedData.get(server).owner(power).filter(player.getUUID()::equals).isPresent();
-            SkillTreeService.reset(player, power, false);
-            player.setData(ModDataAttachments.PLAYER_PROGRESSION, PlayerProgressionData.empty());
-            player.setData(ModDataAttachments.POWER_JOURNEY, player.getData(ModDataAttachments.POWER_JOURNEY).forget(power.getPath()));
-            PlayerAbilityService.removeAssignedAbility(player);
-            if (owner) PowerOwnershipSavedData.get(server).release(power);
-            SkillTreeService.sync(player);
             player.sendSystemMessage(Component.translatable("shanti.heroesevolved.lost",
                     Component.translatable("ability." + power.getNamespace() + "." + power.getPath())).withStyle(ChatFormatting.DARK_RED));
             player.playNotifySound(SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1F, 0.4F);

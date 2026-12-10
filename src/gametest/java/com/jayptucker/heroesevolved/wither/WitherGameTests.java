@@ -324,7 +324,7 @@ public final class WitherGameTests {
     @GameTest(template="rewind_empty",batch="wither_28",timeoutTicks=180)
     public static void adminCatalogueAndPermissionChecksCoverWither(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entries=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p);var entry=entries.stream().filter(e->e.id().equals("wither")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==5&&entry.scope().contains("all fighters"),"Console exposes scoped start, entry, phase, finish and ward controls");
+        h.assertTrue(entry.starts().size()==7&&entry.scope().contains("all fighters"),"Console exposes scoped start, entry, phase, finish, ward, speech and hard-mode controls");
         com.jayptucker.heroesevolved.admin.AdminService.handle(p,new com.jayptucker.heroesevolved.network.AdminActionPayload(com.jayptucker.heroesevolved.network.AdminActionPayload.Action.EVENT_START,p.getUUID(),"wither",0));
         h.assertTrue(!WitherArena.busy(p.getServer()),"An untrusted event payload cannot create a breach");ready(h);
         com.jayptucker.heroesevolved.admin.AdminService.handle(p,new com.jayptucker.heroesevolved.network.AdminActionPayload(com.jayptucker.heroesevolved.network.AdminActionPayload.Action.EVENT_CANCEL,p.getUUID(),"wither",0));
@@ -345,6 +345,14 @@ public final class WitherGameTests {
         h.assertTrue(Math.abs(b.getY()-WitherGeometry.floor().y-.3)<.2,"It lands on the dais");
         for(int i=WitherGeometry.ARRIVAL_LAND+1;i<WitherGeometry.ARRIVAL_TICKS+1;i++)b.tick();
         h.assertTrue(!b.arriving()&&b.gate()==null,"The arrival ends and its tear shuts");
+        b.invulnerableTime=0;h.assertTrue(b.speaking()&&!b.hurt(b.damageSources().playerAttack(p),5),"Then it speaks, and can't be hurt while it does");
+        b.tick();h.assertTrue(b.told.getOrDefault(p.getUUID(),-1)==0,"Its first line reaches the fighter");
+        for(int i=0;i<WitherSpeech.GAP*3;i++)b.tick();
+        ServerPlayer q=player(h,16);h.assertTrue(WitherArena.enter(q),"A second fighter comes in partway");b.tick();
+        h.assertTrue(b.told.getOrDefault(q.getUUID(),-1)==3,"They hear the line it is on, not the start ("+b.told.get(q.getUUID())+")");
+        q.teleportTo(WitherGeometry.floor().x,WitherGeometry.floor().y,WitherGeometry.floor().z-4);b.tick();
+        h.assertTrue(q.position().subtract(WitherGeometry.floor()).horizontalDistance()>WitherSpeech.HOLD-1.5,"Nobody may come near it while it speaks");
+        while(b.speaking())b.tick();
         b.invulnerableTime=0;h.assertTrue(b.hurt(b.damageSources().playerAttack(p),5),"Then it can be fought");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_31")

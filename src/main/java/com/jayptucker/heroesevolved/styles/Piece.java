@@ -309,6 +309,12 @@ public enum Piece {
     // the Bone Cage (origin the center on the floor, scale its radius; seed 0 holding someone, 2 empty, 1 shattered by a
     // power, 3 sinking), and a Starving Well (origin the star, scale its blast radius, seed its age; re-sent as it drifts).
     WITHER_STEP(20), WITHER_CAGE(52), WITHER_WELL(3),
+    // WITHER_HOLD (wither/WitherSpeech, Trello #257): the wall of light round the dais while it speaks before the fight,
+    // re-sent each second; origin the dais, target the Wither, scale the wall's radius (negative: the wall coming down).
+    WITHER_HOLD(24),
+    // WITHER_SCATTER (wither/WitherTouch, Trello #257): its first defeat seen from the Overworld, sent to each player alone
+    // (origin where they stand): a seam opens high in the sky and its light falls on the land all round.
+    WITHER_SCATTER(220),
     // Electrokinesis's machine nodes (electro/ElectroMachines): a device the current reached (scale 1 worked, 2 killed);
     // a jammed gun spitting sparks (bound to its holder, re-sent while it lasts); Counterweight's taut line from the hand
     // to the anchor (bound to the hauled player) and Winchline's from the anchor to the reeled body (bound to them).
@@ -571,6 +577,10 @@ public enum Piece {
     // fills; scale how full the piece is). ECLIPSE_LIT: the piece's seams catching all at once. ECLIPSE_SOAK: a blow
     // the charge took (origin the chest, target where it came from; scale by how much it took).
     ECLIPSE_THREAD(24), ECLIPSE_LIT(30), ECLIPSE_SOAK(14),
+    // The last light (combat/BossLives.lastLight, Trello #257), drawn by LastLightArt: a fighter's power going off in them
+    // on their last life against a boss. Origin their feet, scale the radius; bound to nobody (they are gone into the
+    // Asylum a tick later and the light stays where they stood).
+    LAST_LIGHT(70),
     // Power combos (combat/PowerCombos, one class each in combo/), each half drawn in its own power's art, on the
     // combo class's beats. Origin the foe's feet, scale its height, seed its entity id; a ULT_CUT bound to the same body
     // stops any of them (a combo cut short).

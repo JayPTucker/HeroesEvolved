@@ -151,6 +151,16 @@ public final class AdminEvents {
                         + " Cancel closes open thanks; statues stay.",
                 com.jayptucker.heroesevolved.village.Mayors.open(server) > 0, here,
                 "Appoint mayor", "Thank as a save", "Thank with a statue", "Raise my statue", "Convert old memorials", "Take down statues"));
+        int staying = com.jayptucker.heroesevolved.asylum.AsylumData.get(server).stays().size();
+        out.add(entry("lives", "Boss lives and the Asylum", false, "selected player / cancel: let them out of the Asylum as they were (else everyone)",
+                (player ? com.jayptucker.heroesevolved.combat.BossLives.describe(target) + " " : "") + staying + " player(s) in the Asylum."
+                        + " Take a life costs one in that fight as a death there would; Last light sets off the player's last light"
+                        + " (the blast, the Surge on allies near) and sends them to the Asylum; Pass this trial opens the veil of"
+                        + " the one they're on (eight trials, then the Threshold);"
+                        + " Through the light sends them home as the light does (power, levels and skills gone, items kept);"
+                        + " Restore gives back every life in both fights. Cancel lets them out with everything they had.",
+                staying > 0, player,
+                "Take a Wither life", "Take a finale life", "Restore lives", "Last light", "Pass this trial", "Through the light"));
         out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
                 com.jayptucker.heroesevolved.foretold.ForetoldCommands.status(server)
                         + " Paint gives the player a canvas of something tomorrow in view of where they stand; Due now makes"
@@ -200,7 +210,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.combat.MobScalingSettings.buttons()));
         out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
-                "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward"));
+                "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
         out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
                 com.jayptucker.heroesevolved.endgame.EndBattle.status(server), com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon"));
@@ -390,6 +400,25 @@ public final class AdminEvents {
                         : "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " party is on the road to the village at "
                         + party.bell().toShortString() + ".";
             }
+            case "lives" -> switch (variant) {
+                case 0, 1 -> {
+                    var fight = com.jayptucker.heroesevolved.combat.BossLives.Fight.values()[variant];
+                    int lost = Math.min(com.jayptucker.heroesevolved.combat.BossLives.MAX, com.jayptucker.heroesevolved.combat.BossLives.lost(target, fight) + 1);
+                    com.jayptucker.heroesevolved.combat.BossLives.set(target, fight, lost);
+                    yield com.jayptucker.heroesevolved.combat.BossLives.describe(target);
+                }
+                case 2 -> { com.jayptucker.heroesevolved.combat.BossLives.restore(target); yield "Every life back: " + com.jayptucker.heroesevolved.combat.BossLives.describe(target); }
+                case 3 -> {
+                    var fight = com.jayptucker.heroesevolved.combat.BossLives.fight(target);
+                    com.jayptucker.heroesevolved.combat.BossLives.lastLight(target, fight == null ? com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER : fight);
+                    yield target.getName().getString() + "'s last light went off; they wake in the Asylum next tick.";
+                }
+                case 4 -> com.jayptucker.heroesevolved.asylum.Asylum.skip(target) ? com.jayptucker.heroesevolved.asylum.Asylum.describe(target)
+                        : target.getName().getString() + " has no trial left to pass (or isn't in the Asylum).";
+                default -> com.jayptucker.heroesevolved.asylum.Asylum.release(target, true)
+                        ? target.getName().getString() + " went home through the light: power, levels and skills gone, items kept."
+                        : target.getName().getString() + " wasn't in the Asylum.";
+            };
             case "mayor" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(server.overworld(), target.blockPosition());
                 case 1 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, false);
@@ -524,6 +553,14 @@ public final class AdminEvents {
                     : com.jayptucker.heroesevolved.capture.CaptureCommands.releaseAll(server);
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
             case "mayor" -> com.jayptucker.heroesevolved.village.Mayors.closeThanks(server, target);
+            case "lives" -> {
+                if (target != null) yield com.jayptucker.heroesevolved.asylum.Asylum.release(target, false)
+                        ? "Let " + target.getName().getString() + " out of the Asylum as they were." : target.getName().getString() + " wasn't in the Asylum.";
+                int let = 0;
+                for (ServerPlayer p : List.copyOf(server.getPlayerList().getPlayers()))
+                    if (com.jayptucker.heroesevolved.asylum.Asylum.release(p, false)) let++;
+                yield "Let " + let + " player(s) online out of the Asylum as they were.";
+            }
             case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
                     + " on the road; they go home to the town they left.";
             case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())

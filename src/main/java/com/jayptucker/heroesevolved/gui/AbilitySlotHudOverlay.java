@@ -69,6 +69,8 @@ public final class AbilitySlotHudOverlay {
 
         // Without a power the keys stay hidden, but rings that aren't a power's own (faded, burnt) still show.
         int y = hasUnlockedAbility() ? drawLoadout(guiGraphics) : START_Y;
+        // Lives in a boss fight (Trello #257): heads under the tiles, cracked and grey when lost.
+        y = BossLivesHud.draw(guiGraphics, START_X + 1, y + 2);
         // Every power's readout is a ring in one compact row (gui/HudGauges); each shows only while it has something to say.
         y = HudGauges.row(guiGraphics, START_X, y + 2, gauges(deltaTracker.getGameTimeDeltaPartialTick(false)));
         // Words stay only for what you must do right now.

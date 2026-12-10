@@ -16,13 +16,15 @@ import java.util.Random;
  */
 public final class GenerateCivilianSkins {
     private static final String ROOT = "src/main/resources/assets/heroesevolved/textures/entity/civilian/";
-    /** How many looks there are: {@code CivilianEntity.LOOKS} must match. */
+    /** How many crowd looks there are: {@code CivilianEntity.CROWD} must match. */
     static final int COUNT = 48;
+    /** The Asylum's people after them (Trello #257), never in the crowd: Hiro, the guide in white, the guide in black. */
+    static final int SPECIAL = 3;
 
     public static void main(String[] args) throws IOException {
-        BufferedImage sheet = new BufferedImage(12 * 72, 4 * 136, BufferedImage.TYPE_INT_ARGB);
-        for (int i = 0; i < COUNT; i++) {
-            BufferedImage skin = civilian(i);
+        BufferedImage sheet = new BufferedImage(12 * 72, 5 * 136, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < COUNT + SPECIAL; i++) {
+            BufferedImage skin = i < COUNT ? civilian(i) : special(i - COUNT);
             write(skin, ROOT + String.format("civilian_%02d.png", i));
             front(sheet, skin, (i % 12) * 72 + 4, (i / 12) * 136 + 4, 4);
         }
@@ -141,6 +143,96 @@ public final class GenerateCivilianSkins {
         weave(image, r, 16, 52, 31, 63, 2);
         weave(image, r, 0, 0, 31, 7, 2);
         return image;
+    }
+
+    // ------------------------------------------------------------------
+    // The Asylum's people (Trello #257)
+    // ------------------------------------------------------------------
+
+    /**
+     * 0: Hiro, as the Asylum keeps him: black hair parted, round glasses, a charcoal suit over a white shirt and a narrow
+     * dark tie, and a sword in a black scabbard across his back. 1: the guide in white, a long pale robe with a gold belt
+     * and gold eyes. 2: the guide in black, ash-pale, in a long black coat over a deep red shirt, with ember eyes.
+     */
+    static BufferedImage special(int which) {
+        Random r = new Random(9_100L + which);
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int skin = which == 0 ? SKIN[2] : which == 1 ? SKIN[0] : rgb(170, 160, 156);
+        int hair = which == 1 ? rgb(226, 200, 140) : HAIR[0];
+        box(image, 0, 0, 8, 8, 8, skin);
+        box(image, 16, 16, 8, 4, 12, skin);
+        for (int[] arm : ARMS) box(image, arm[0], arm[1], 4, 4, 12, skin);
+        for (int[] leg : LEGS) box(image, leg[0], leg[1], 4, 4, 12, skin);
+        switch (which) {
+            case 0 -> {
+                int suit = rgb(52, 54, 62), shirt = rgb(236, 236, 240), tie = rgb(34, 36, 52);
+                legs(image, r, Bottom.TROUSERS, suit, skin, SHOES[1], false);
+                torso(image, suit); sleeves(image, suit, 11);
+                fill(image, 22, 20, 25, 27, shirt);
+                fill(image, 23, 21, 24, 27, tie); fill(image, 23, 20, 24, 20, shade(tie, -10));
+                image.setRGB(21, 20, shade(suit, -18)); image.setRGB(26, 20, shade(suit, -18));
+                fill(image, 22, 22, 22, 25, shade(suit, -18)); fill(image, 25, 22, 25, 25, shade(suit, -18));
+                image.setRGB(23, 29, shade(suit, 30));
+                for (int[] arm : ARMS) fill(image, arm[0], arm[1] + 15, arm[0] + 15, arm[1] + 15, shirt);
+                // The scabbard across his back, hilt over the right shoulder.
+                for (int i = 0; i < 11; i++) { image.setRGB(33 + i * 6 / 10, 31 - i, rgb(20, 18, 20)); image.setRGB(34 + i * 6 / 10, 31 - i, rgb(40, 34, 36)); }
+                fill(image, 38, 20, 39, 20, rgb(200, 164, 70));
+                plainFace(image, skin, shade(hair, -10), IRIS[1], mix(skin, rgb(150, 86, 80), 0.4F));
+                // Glasses: the frame over the brows' row, round each eye and across the nose.
+                int frame = rgb(26, 24, 28);
+                fill(image, 9, 10, 10, 10, frame); fill(image, 13, 10, 14, 10, frame);
+                image.setRGB(8, 11, frame); image.setRGB(11, 11, frame); image.setRGB(12, 11, frame); image.setRGB(15, 11, frame);
+                image.setRGB(9, 12, mix(frame, skin, .5F)); image.setRGB(10, 12, mix(frame, skin, .5F));
+                image.setRGB(13, 12, mix(frame, skin, .5F)); image.setRGB(14, 12, mix(frame, skin, .5F));
+                fill(image, 0, 11, 7, 11, frame); fill(image, 16, 11, 23, 11, frame);
+                hair(image, r, Hair.PARTED, hair, skin, false);
+            }
+            case 1 -> {
+                int robe = rgb(240, 236, 226), gold = rgb(214, 170, 64);
+                legs(image, r, Bottom.SKIRT, robe, skin, rgb(196, 160, 96), true);
+                // The robe falls to the ankles, hemmed in gold.
+                for (int[] leg : LEGS) {
+                    fill(image, leg[0], leg[1] + 4, leg[0] + 15, leg[1] + 13, robe);
+                    fill(image, leg[0], leg[1] + 13, leg[0] + 15, leg[1] + 13, gold);
+                }
+                torso(image, robe); sleeves(image, robe, 12);
+                fill(image, 22, 20, 25, 20, skin); image.setRGB(23, 21, skin); image.setRGB(24, 21, skin);
+                fill(image, 16, 27, 39, 27, gold); fill(image, 16, 28, 39, 28, shade(gold, -30));
+                // A gold hem on the sleeves and down the robe's front.
+                for (int[] arm : ARMS) fill(image, arm[0], arm[1] + 15, arm[0] + 15, arm[1] + 15, gold);
+                fill(image, 23, 22, 24, 26, mix(robe, gold, .35F));
+                plainFace(image, skin, mix(shade(hair, -40), skin, .3F), gold, mix(skin, rgb(176, 70, 76), 0.4F));
+                hair(image, r, Hair.LONG, hair, skin, true);
+            }
+            default -> {
+                int coat = rgb(26, 22, 26), shirt = rgb(118, 22, 28), ember = rgb(236, 112, 40);
+                legs(image, r, Bottom.TROUSERS, rgb(30, 28, 32), skin, SHOES[1], false);
+                torso(image, coat); sleeves(image, coat, 12);
+                fill(image, 22, 20, 25, 29, shirt);
+                fill(image, 22, 21, 22, 27, shade(coat, 20)); fill(image, 25, 21, 25, 27, shade(coat, 20));
+                image.setRGB(21, 20, shade(coat, 30)); image.setRGB(26, 20, shade(coat, 30));
+                // The coat's tails reach down the thighs.
+                for (int[] leg : LEGS) fill(image, leg[0], leg[1] + 4, leg[0] + 15, leg[1] + 8, coat);
+                for (int[] arm : ARMS) fill(image, arm[0], arm[1] + 15, arm[0] + 15, arm[1] + 15, shirt);
+                plainFace(image, skin, rgb(20, 16, 18), ember, mix(skin, rgb(90, 40, 44), 0.5F));
+                fill(image, 9, 12, 10, 12, shade(skin, -20)); fill(image, 13, 12, 14, 12, shade(skin, -20));
+                hair(image, r, Hair.BUZZ, hair, skin, false);
+            }
+        }
+        weave(image, r, 16, 20, 39, 31, 2);
+        weave(image, r, 40, 20, 55, 31, 2);
+        weave(image, r, 0, 0, 31, 7, 2);
+        return image;
+    }
+
+    /** A face with no chance in it: brows, eyes, the shadow under the nose, the mouth, the jaw. */
+    private static void plainFace(BufferedImage image, int skin, int brow, int iris, int lips) {
+        fill(image, 9, 10, 10, 10, brow); fill(image, 13, 10, 14, 10, brow);
+        image.setRGB(9, 11, rgb(245, 245, 245)); image.setRGB(10, 11, iris);
+        image.setRGB(13, 11, iris); image.setRGB(14, 11, rgb(245, 245, 245));
+        image.setRGB(11, 12, shade(skin, -22)); image.setRGB(12, 12, shade(skin, -14));
+        fill(image, 10, 14, 13, 14, lips);
+        for (int x = 8; x <= 15; x++) image.setRGB(x, 15, shade(skin, -10));
     }
 
     // ------------------------------------------------------------------

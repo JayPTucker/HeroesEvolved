@@ -71,7 +71,8 @@ public final class WitherArena {
     public static Vec3 exitPortal() { return exitOpen ? exitAt : null; }
     public static boolean down(ServerPlayer p) { return DOWN.containsKey(p.getUUID()); }
 
-    public static String status(MinecraftServer server) {
+    public static String status(MinecraftServer server) { return fight(server) + " " + WitherTouch.status(server); }
+    private static String fight(MinecraftServer server) {
         if (!busy(server)) return "No Wither breach. Open one near the selected player or use the ordinary skull construction.";
         if (closeIn >= 0) return "Contained. " + (exitOpen ? "The exit stands where it died; " : "The exit is tearing open; ")
                 + MEMBERS.values().stream().filter(p -> p.isAlive() && inside(p)).count() + " fighter(s) still inside. The Ossuary closes in "
@@ -96,6 +97,18 @@ public final class WitherArena {
         if (variant == 3 && boss != null && boss.fighting()) { boss.operatorDefeat(); return "The Wither's star is collapsing: death scene, detonation and exit."; }
         if (variant == 4) return boss != null && boss.operatorBreakWard() ? "The Star Ward shatters: the Wither is thrown down, and its hearts stay dark this phase."
                 : "No live Wither with its ward standing.";
+        if (variant == 5) {
+            if (boss == null || !boss.speaking()) return "The Wither isn't speaking.";
+            boss.skipSpeech();
+            return "The Wither stops talking: its wall comes down and the fight starts.";
+        }
+        if (variant == 6) {
+            var data = WitherData.get(target.getServer());
+            if (data.scattered()) { data.gather(); return "Its light is gathered back: no new monster rises with a power (hard mode off). Those already touched keep theirs."; }
+            data.scatter();
+            WitherTouch.scatter(target.getServer());
+            return "Its light is scattered over the Overworld (hard mode on): monsters spawning on their own may rise with a power.";
+        }
         return variant == 3 ? "No live Wither to defeat." : "No live Wither can advance to another phase.";
     }
     public static boolean busy(MinecraftServer server) { return WitherData.get(server).source != null; }
@@ -308,6 +321,8 @@ public final class WitherArena {
             award(entry.getValue(), "wither_contained");
         }
         closeIn = WitherGeometry.EXIT_OPENS + WitherGeometry.EXIT_LINGER;
+        // The first time: what burned in it goes out over the Overworld (hard mode).
+        if (data.scatter()) WitherTouch.scatter(level.getServer());
     }
     /** The exit tears open: the prizes are thrown out of it toward whoever earned them. */
     private static void openExit(ServerLevel cage) {

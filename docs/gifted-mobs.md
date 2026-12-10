@@ -1,7 +1,8 @@
 # Gifted mobs: guardians, renegades and champions
 
 Powers aren't only for players. Any villager can carry one, any power at all, and so can the illagers who raid them
-(pillagers, vindicators, evokers and illusioners). **Nothing else does:** no zombies, skeletons, witches, piglins or other mobs; powers belong to people. A mob with a power uses it, for or against you. The strongest are mini-bosses
+(pillagers, vindicators, evokers and illusioners). **Nothing else does:** no zombies, skeletons, witches, piglins or other mobs; powers belong to people,
+until the Wither is first beaten (hard mode, below). A mob with a power uses it, for or against you. The strongest are mini-bosses
 in the spirit of Apotheosis's bosses and Cataclysm's fights: named, graded, readable, and worth beating.
 
 Code: `gifted/` (`GiftedMobs`, `GiftedMob`, `MobMoves`, `Renegades`, `GiftedRaids`, `Rarity`, `GiftNames`), village
@@ -18,6 +19,7 @@ runs them with the village and radiation tests).
 | A **raid's champion** | Each wave's leader (the one with the banner) has a 30% chance (`villages.giftedRaidChampionChance`), more in later waves. **The last wave's leader always is.** | Rare or better from the second half; the last wave Epic or better |
 | A **patrol leader** | 35% of pillager patrol leaders (`villages.giftedPatrolLeaderChance`): a named mini-boss crossing the land, perhaps past your home. | Rare or better |
 | A **wild one** | 1% of illagers that spawn on their own, outside a raid or patrol (`villages.giftedWildChance`); vanilla rarely spawns them that way. | any |
+| A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. Rare and Epic ones are announced: "... rises with the Wither's light in it!" | 70% Uncommon, 25% Rare, 5% Epic |
 
 ## A gift wakes: guardian or renegade
 

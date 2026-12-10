@@ -49,7 +49,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   photos: `build/wither-locks-preview/screenshots/`. `tools/wither-moves-preview.init.gradle` photographs its four
   newer moves warned, struck and ended (Breach Step, Tail Reap, the Bone Cage broken by a power, a Starving Well
   drifting and collapsing) and reports PASS or FAIL for each. Driver: `wither/WitherMovesPreview`; photos:
-  `build/wither-moves-preview/screenshots/`.
+  `build/wither-moves-preview/screenshots/`. `tools/wither-touch-preview.init.gradle` photographs it speaking behind its wall
+  before the fight (chat shown), the wall coming down, and hard mode: its light falling over the Overworld at night and a
+  zombie that rose with a power, with the admin status. Driver: `wither/WitherTouchPreview`; photos:
+  `build/wither-touch-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
+  `uitest/AsylumPreview`, 29 photos: the heads under the ability tiles, a last light among Husks, every trial with its
+  answer, Hiro's greeting and farewell, home); photos: `build/asylum-preview/screenshots/`.
 
 - `./gradlew runClient --init-script tools/<name>-preview.init.gradle [-P<option>]`. Each script loads its driver from
   `src/uitest/java/com/jayptucker/heroesevolved/uitest/` (never shipped in the jar), sets its own

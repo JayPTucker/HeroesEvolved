@@ -1,0 +1,24 @@
+// The Wither speaking behind its wall before the fight, and hard mode (Trello #257): its light falling over the
+// Overworld after its first defeat and a zombie that rose with a power, with uitest/wither/WitherTouchPreview, into
+// build/wither-touch-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('witherTouchPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory = project.file('build/wither-touch-preview')
+                    programArguments.addAll('--width', '1400', '--height', '1000')
+                    systemProperty('heroes.preview.witherTouch', 'true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('witherTouchPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

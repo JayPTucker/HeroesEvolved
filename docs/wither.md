@@ -25,6 +25,12 @@ recovers and the abandoned attempt resets; the summoning-site breach remains for
 fighting it (see "Who it is fighting" below) and never weakens during an attempt. A server restart returns fighters safely and leaves the
 entrance ready. Death drops are kept for their owner and returned on respawn.
 
+**You have three lives against the Wither, ever,** across every attempt; your face shows three times under your
+ability tiles while you fight it, greyed and cracked for each one spent. The third death isn't a death: your power goes
+off in the last light (it hits the Wither for 15% of its health and supercharges your allies for 30 seconds) and you
+wake in the Asylum, where eight trials stand between you and home, and you come home without your power. See
+[the-asylum.md](the-asylum.md).
+
 ## The Ossuary
 
 A round blackstone floor **59 blocks across**, walled by a charnel ring ten blocks high: basalt pilasters, and between
@@ -40,8 +46,13 @@ There are **44 blocks of usable flight height** under the vault's crown. The Wit
 its marked lanes, skulls and star discharge reach the air. Crossing the outer bounds returns you to the entrance.
 
 **It arrives.** When the first fighter steps in, a tear opens high over the dais, and the Wither falls out of it, lands
-in a ring of thrown-up floor, and roars at the room before the first chain. It cannot be hurt until it has landed and
-roared. It comes **warded**: a lattice of mint light over its ribs, fed by a thread from each heart.
+in a ring of thrown-up floor, and roars at the room. It cannot be hurt until it has landed and roared.
+
+**It speaks.** Then it hangs over the dais and talks to you, a line every four seconds in chat, six lines in all, turned
+toward whoever is nearest. While it speaks a wall of mint light stands round the dais, thirteen blocks out, and pushes
+back anyone who comes closer; it can't be hurt and doesn't attack. Someone who comes in partway hears the line it is
+on at once, and the rest with everyone else. When it finishes the wall comes down with a scream, and the first chain
+follows. It comes **warded**: a lattice of mint light over its ribs, fed by a thread from each heart.
 
 ## Your power is how you win
 
@@ -223,6 +234,16 @@ at the summoning site slams shut.
 toward the powered End portal for first-time winners. A Fractured Star can be crafted into a Breach Seed for another
 attempt. Later victories have a one-in-ten chance of the theme's record.
 
+**What it leaves behind (hard mode).** The first time a Wither is beaten in a world, what burned in it doesn't stay in
+the Ossuary. Everyone in the Overworld sees a seam of mint light open high in the sky and the light fall out of it in
+long arcs onto the land all round, each streak landing in a flash and a ring; the fighters see it when they come home.
+From then on, **some of the monsters that spawn on their own in the Overworld rise with a power in them**: zombies,
+husks, drowned, zombie villagers, skeletons, strays, bogged and witches (`villages.witherTouchedChance`, 5% by default; 0 turns
+it off; a modpack can add kinds to the `heroesevolved:wither_touchable` tag). They are gifted mobs like any other (see
+[gifted-mobs.md](gifted-mobs.md)): named, graded Uncommon to Epic (never Mythic), they use their power against you, and
+they drop a gifted mob's prize. Spawner monsters stay plain. A world whose Wither was beaten before this existed is
+already in hard mode.
+
 ## Music: The Hungry Cage
 
 An original score in A minor on a 75 bpm pulse driven in sixteenths, with a Phrygian B-flat always pulling at the A
@@ -248,10 +269,13 @@ their recordings or melodies is in the mod.
 
 The in-game guide, *Activating Evolution*, covers in its **The Hungry Cage** chapter the breach, reading its body, its locks (the ward and its hearts,
 returned skulls, the mending brood, the Hunger Mark, the feeding hearts, the open star and the discharge's answers), its
-windows, the death blast and the way out, and ends with what the reader's own power does to it in each phase. Entering
+windows, the death blast and the way out, your three lives, what its light does to the world after its first defeat, and
+ends with what the reader's own power does to it in each phase. Entering
 the Ossuary, the ward shattering and each phase change say one line in chat. Operators can select **Wither: Containment
 Failure** in the admin console's Story tab to open a breach near the selected player, enter an eligible player, advance
-the live phase, **finish it** (straight to the death scene, the detonation and the exit), **break its ward** or cancel
+the live phase, **finish it** (straight to the death scene, the detonation and the exit), **break its ward**, **skip its
+speech**, **scatter or gather its light** (hard mode on or off; monsters already touched keep their powers) or cancel
 the encounter. Live status names the ward and how many hearts feed it, the spent and feeding hearts, marked fighters,
-the brood, the current attack, stance, health, fighters, the death scene and the exit's countdown. Phase changes, finishing and cancellation affect the whole
+the brood, the current attack, stance, health, fighters, the death scene, the exit's countdown, and whether its light
+is scattered. Phase changes, finishing and cancellation affect the whole
 encounter; cancellation returns fighters and also stops a queued formation.

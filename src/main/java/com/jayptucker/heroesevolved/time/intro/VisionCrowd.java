@@ -363,7 +363,7 @@ public final class VisionCrowd {
 
     private Person add(ServerLevel city, String tag, int i, Vec3 at, Role role, int group) {
         // Every look at random, so the same street never shows the same faces twice; now and then a kid.
-        CivilianEntity civilian = CivilianEntity.create(city, city.random.nextInt(CivilianEntity.LOOKS));
+        CivilianEntity civilian = CivilianEntity.create(city, city.random.nextInt(CivilianEntity.CROWD));
         if (civilian == null) return null;
         civilian.moveTo(at.x, at.y, at.z, city.random.nextFloat() * 360, 0);
         if (i % 11 == 6) civilian.child(true);

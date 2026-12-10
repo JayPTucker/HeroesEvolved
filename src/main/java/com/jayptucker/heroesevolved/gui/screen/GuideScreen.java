@@ -30,7 +30,7 @@ import java.util.Locale;
 public final class GuideScreen extends Screen {
     /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 16 in December 2026. */
     static final int MAX_LINES = 20;
-    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "trouble"};
+    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
     private static final String[] NUMERALS = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"};
     /** The book's colours: an indigo cloth cover with a gilt rule, cream paper, brown-black ink and a red rubric. */
     private static final int COVER = 0xFF1C2742, COVER_EDGE = 0xFF0C1222, GILT = 0xFFC7A35E, PAPER = 0xFFF2EAD6,

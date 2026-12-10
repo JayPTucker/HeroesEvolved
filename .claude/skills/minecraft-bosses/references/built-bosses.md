@@ -465,6 +465,45 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.
 
+## Lives, the last light and the Asylum: reusable patterns (December 2026, Trello #257)
+
+Each player has three lives against the Wither and three in the finale, ever (`combat/BossLives`, a `Lost` attachment
+copied on death); the third cancels the death, sets off the last light (`Piece.LAST_LIGHT`, `LastLightArt`: 15% of the
+boss, a 30 s `Amplification.lastLight` for allies) and admits them to the Asylum (`asylum/Asylum`, its own dimension:
+eight seeded trials in a wing drawn by `tools/draft-asylum.py`, home through the light with `PowerWipe.unmake`).
+Player page: [the-asylum.md](../../../../docs/the-asylum.md).
+
+- **Count lives at LOWEST priority, after the fights' own death handlers.** `BossLives.died` runs last and skips an
+  already-cancelled death, so the End's HIGH anchor and the fights' drop stashing see an ordinary death until the third.
+  The Asylum is entered at the next server tick (`Asylum.PENDING`), never inside the blow that felled them.
+- **Ask one question for "is this player fighting".** `BossLives.fight(p)`: in the Ossuary while the Wither is alive and
+  not dying, or in the End's party in its arena. A death anywhere else costs no life.
+- **Entities added to freshly forced chunks are not found at once.** `addFreshEntity` returned true but
+  `getEntities` saw nobody for many ticks while the wing's chunks came up to entity-ticking. The greeting waits until
+  Hiro is found (up to 10 s); the game test waits with `startSequence().thenWaitUntil` until all three people are found,
+  not a fixed delay, which failed again once the wing grew longer.
+- **A blueprint laid over itself keeps its containers.** Placing the same chest state leaves its block entity, so a
+  reused wing's chest still held the last stay's stones (the test found five weights for two). Empty containers
+  (`clearContent`) whenever a structure is rebuilt in place.
+- **A puzzle's "lamps" are two blocks that differ at a glance, not redstone lamps.** Lit and unlit redstone lamps
+  barely differed in the Asylum's bright room (the first photographs); the Lamps now swap shroomlight and polished
+  blackstone, the same two blocks as the pattern they copy, and `Asylum.pull` sets them itself (levers on posts, the
+  vanilla toggle cancelled). Read the state back from the blocks: it can't drift.
+- **Puzzles from a seed, with a check for fairness.** `everySeedMakesFairPuzzles` walks 400 seeds: no bell twice
+  running, every lamp pattern reachable and at least three pulls (five lamps flipped in threes can't make every pattern:
+  pulling 0, 1, 3 and 4 changes nothing), the path crossing the floor stone by stone, and a way through every maze.
+- **Hold the people's `ServerPlayer`, not a UUID** (`Asylum.HERE`, `PENDING`): game-test players are in no player list.
+- **Two tests that reset the same saved data go in different batches.** Both walk-throughs built wing 0 side by side.
+- **A boss that talks first holds the room, not the players' controls** (`wither/WitherSpeech`). Its lines go to chat on
+  a fixed clock (`line(t)`), and a map of the last line each fighter heard sends a late joiner the current line at once,
+  never the start. A wall (`Piece.WITHER_HOLD`, re-sent each second) pushes anyone inside back out, `hurt` returns false
+  and no move starts; `skipArrival` skips the speech too, so tests and previews that skip the arrival never meet it.
+- **An event seen everywhere is sent to each player alone** (`WitherTouch.show`: `PacketDistributor.sendToPlayer` with
+  the origin where they stand). `SetPiecePayload.send` would show every nearby player everyone else's copy. Players in
+  another dimension at the time are remembered (`AWAY`) and shown it when they come back to the Overworld.
+- **A new world rule reads old saves sensibly.** `WitherData.load` without a `scattered` key counts any recorded winner
+  as having scattered the light, so a world beaten before hard mode existed starts in it.
+
 ## From the retired fights
 
 The Watchmaker's and the lightning duel's lessons now live in the skill's own rules (the arena, moves and fight rules in

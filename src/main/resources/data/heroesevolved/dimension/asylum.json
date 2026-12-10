@@ -1,0 +1,13 @@
+{
+  "type": "heroesevolved:asylum",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "layers": [],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": [],
+      "biome": "minecraft:the_void"
+    }
+  }
+}

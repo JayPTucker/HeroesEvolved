@@ -118,7 +118,7 @@ public final class PodSleepers {
 
     /** A new body for pod {@code index}: one of Odessa's people in everyday clothes, not a child, the same look every time. */
     public static CivilianEntity body(ServerLevel level, int index) {
-        return CivilianEntity.create(level, Math.floorMod(index * 7 + 3, CivilianEntity.LOOKS));
+        return CivilianEntity.create(level, Math.floorMod(index * 7 + 3, CivilianEntity.CROWD));
     }
 
     /**

@@ -101,6 +101,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue giftedPatrolLeaderChance;
         public final ModConfigSpec.DoubleValue giftedRaidChampionChance;
         public final ModConfigSpec.DoubleValue giftedWildChance;
+        public final ModConfigSpec.DoubleValue witherTouchedChance;
         public final ModConfigSpec.IntValue villageIncidentMinutes;
         public final ModConfigSpec.IntValue travellerMinutes;
         public final ModConfigSpec.DoubleValue travellerChance;
@@ -588,8 +589,12 @@ public final class HeroesEvolvedConfig {
                         .defineInRange("giftedRaidChampionChance", 0.3D, 0.0D, 1.0D);
 
                 giftedWildChance = builder
-                        .comment("Chance that an illager spawning on its own (not in a raid or patrol) carries a power. Only villagers and illagers ever carry powers: never zombies, skeletons, witches or other mobs.")
+                        .comment("Chance that an illager spawning on its own (not in a raid or patrol) carries a power. Only villagers and illagers carry powers, until the Wither's first defeat (witherTouchedChance).")
                         .defineInRange("giftedWildChance", 0.01D, 0.0D, 1.0D);
+
+                witherTouchedChance = builder
+                        .comment("Hard mode: once the Wither has been beaten in a world, the chance that a monster spawning on its own in the Overworld (the kinds in the heroesevolved:wither_touchable entity tag) rises with a power. 0 turns hard mode's monsters off.")
+                        .defineInRange("witherTouchedChance", 0.05D, 0.0D, 1.0D);
 
                 villageIncidentMinutes = builder
                         .comment("Every this many minutes, roll villageIncidentChance: if it hits, a gifted villager in a village within villageIncidentRange of a player wakes (and may turn on their village). 0 turns these off.")

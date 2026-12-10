@@ -36,6 +36,11 @@ public record Gift(ResourceLocation power, Rarity rarity, boolean evil, String n
         ADMIN,
         /** Someone the Company took, whose gift it woke and turned to its own use (company/Taken). Can be brought back. */
         ASSET,
+        /**
+         * An Overworld monster that rose with the Wither's scattered light in it, after the Wither's first defeat
+         * (wither/WitherTouch, hard mode). The only kind of gifted mob that isn't a person.
+         */
+        TOUCHED,
         /** Sylar in the duel on open ground: every power he has taken, one move at a time (story/sylar/SylarDuel). */
         COLLECTOR
     }

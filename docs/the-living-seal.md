@@ -259,6 +259,10 @@ after ten quiet seconds. Twenty seconds with no fighters resets the current chec
 | All down or retreat after absorption | Belongings are returned; the Sylar checkpoint remains | A fresh Sylar attempt |
 | Restart | Temporary scenery is restored, powers and belongings are preserved, checkpoint state survives | Resume the correct stage with a fresh boss attempt |
 | Player joins late | Eligible fighters join the live attempt; the pool grows without healing its fraction | No lockout |
+| A fighter's third death in the finale | No death: their power goes off in the last light (15% of the boss's health, 30 s of supercharge for allies within 48 blocks) and they wake in the Asylum ([the-asylum.md](the-asylum.md)) | Home through the Asylum's eight trials, with no power and every life back |
+
+Each player has **three lives in the finale, ever**, across every attempt and apart from the Wither's; their faces show
+under the ability tiles while they fight here.
 
 Operators have an **End: The Living Seal** entry in the admin menu: live status (phase, health and party scaling, the
 knots, whether it flies, its move and stance), and controls to wake the Dragon for the selected player (bringing them to

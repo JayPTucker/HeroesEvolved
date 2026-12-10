@@ -105,6 +105,11 @@ public final class MultiplayerCheckServer {
             mayor(p, 300);
             return;
         }
+        if ("lives".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            lives(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -118,7 +123,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time or mayor)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor or lives)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -184,6 +189,27 @@ public final class MultiplayerCheckServer {
         breach(p, t + 780);
         admin(p, t + 1060);
         charge(p, t + 1200);
+    }
+
+    /**
+     * Lives and the Asylum over the network (Trello #257): the lives packet (the heads under the ability tiles), then a
+     * last light that takes the player into the Asylum's own dimension with Hiro waiting, and out again as they were.
+     * The client says when it has seen each; a codec or a dimension it can't load disconnects it.
+     */
+    private static void lives(ServerPlayer p, int t) {
+        at(t, "lives sent", () -> com.jayptucker.heroesevolved.network.BossLivesPayload.send(p, 0, 2));
+        at(t + 60, "last light", () -> com.jayptucker.heroesevolved.combat.BossLives.lastLight(p, com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER));
+        at(t + 300, "in the Asylum", () -> {
+            if (!com.jayptucker.heroesevolved.asylum.Asylum.inside(p)) fail("the last light didn't take them to the Asylum");
+            line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.asylum.Asylum.describe(p));
+        });
+        at(t + 420, "out of the Asylum", () -> {
+            if (!com.jayptucker.heroesevolved.asylum.Asylum.release(p, false)) fail("couldn't let them out of the Asylum");
+            com.jayptucker.heroesevolved.combat.BossLives.restore(p);
+        });
+        at(t + 480, "home again", () -> {
+            if (com.jayptucker.heroesevolved.asylum.Asylum.inside(p)) fail("still in the Asylum");
+        });
     }
 
     /**

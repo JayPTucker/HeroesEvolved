@@ -243,7 +243,7 @@ final class LastDayShelter {
 
     /** Someone else from the street, in a look the crowd didn't wear. */
     static CivilianEntity person(ServerLevel city, int k) {
-        CivilianEntity person = CivilianEntity.create(city, k * 5 + 31 + city.random.nextInt(CivilianEntity.LOOKS));
+        CivilianEntity person = CivilianEntity.create(city, Math.floorMod(k * 5 + 31 + city.random.nextInt(CivilianEntity.CROWD), CivilianEntity.CROWD));
         if (person == null) return null;
         person.addTag(PrologueService.TAG);
         return person;

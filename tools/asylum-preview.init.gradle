@@ -1,0 +1,27 @@
+// The client photographs lives in the great fights and the Asylum (Trello #257) with uitest/AsylumPreview: the heads under
+// the ability tiles, a last light from the side, every room of the Asylum, Hiro and the guides, and home again, into
+// build/asylum-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('asylumPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file(project.hasProperty('mca') ? 'build/asylum-preview-mca' : 'build/asylum-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.asylum', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('asylumPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

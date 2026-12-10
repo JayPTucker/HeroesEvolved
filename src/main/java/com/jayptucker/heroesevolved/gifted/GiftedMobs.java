@@ -78,6 +78,8 @@ import java.util.UUID;
 public final class GiftedMobs {
     /** Set once a mob has had its roll, gifted or not. */
     public static final String ROLLED = HeroesEvolved.MOD_ID + "_gifted_rolled";
+    /** A monster the Wither's scattered light woke a power in (wither/WitherTouch): it may carry one. */
+    public static final String TOUCHED = HeroesEvolved.MOD_ID + "_wither_touched";
     /** A raider summoned to an unbound mob's side: never gifted itself. */
     public static final String FOLLOWER = HeroesEvolved.MOD_ID + "_gifted_follower";
     /** Gifted mobs with a fresh gift, announced on the next tick (not while their chunk is loading). */
@@ -204,6 +206,8 @@ public final class GiftedMobs {
             if (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET && gift.evil()) Renegades.disarm(mob);
             return;
         }
+        // After the Wither's first defeat, a monster spawning in the Overworld may rise with its light in it.
+        if (com.jayptucker.heroesevolved.wither.WitherTouch.roll(mob)) { FRESH.add(mob); return; }
         var data = mob.getPersistentData();
         if (data.getBoolean(ROLLED) || data.getBoolean(FOLLOWER) || !mayCarry(mob)) return;
         data.putBoolean(ROLLED, true);
@@ -230,12 +234,14 @@ public final class GiftedMobs {
 
     /**
      * Who may carry a power: villagers (wandering traders included) and illagers (pillagers, vindicators, evokers,
-     * illusioners). People, in other words. Zombies, skeletons, witches, piglins, ravagers and every other mob may not.
+     * illusioners). People, in other words. Zombies, skeletons, witches, piglins, ravagers and every other mob may not,
+     * except a monster the Wither's scattered light woke one in ({@link #TOUCHED}, wither/WitherTouch: hard mode).
      */
     public static boolean mayCarry(Entity entity) {
         // And Sylar, who takes his from other people (story/sylar/SylarDuel bestows them; he never rolls one).
         return entity instanceof AbstractVillager || entity instanceof net.minecraft.world.entity.monster.AbstractIllager
-                || entity instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity;
+                || entity instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
+                || entity instanceof Mob && entity.getPersistentData().getBoolean(TOUCHED);
     }
 
     @SubscribeEvent
@@ -292,9 +298,10 @@ public final class GiftedMobs {
             case PATROL -> " leads a patrol nearby.";
             case RAID -> " leads this wave of the raid!";
             case WILD -> " has awoken nearby!";
+            case TOUCHED -> " rises with the Wither's light in it!";
             default -> " has awoken.";
         };
-        if (gift.origin() == Gift.Origin.WILD && !gift.rarity().boss() && gift.rarity() != Rarity.RARE) return;
+        if ((gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.TOUCHED) && !gift.rarity().boss() && gift.rarity() != Rarity.RARE) return;
         Component line = Component.literal(gift.name()).withStyle(gift.rarity().color, ChatFormatting.BOLD)
                 .append(Component.literal(" (" + gift.rarity().title + " " + gift.powerName() + ")").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(what).withStyle(ChatFormatting.WHITE));

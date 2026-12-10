@@ -21,6 +21,8 @@ public final class WitherData extends SavedData {
     private final Map<UUID,Home> homes=new HashMap<>();
     private final Map<UUID,List<CompoundTag>> items=new HashMap<>();
     private final Set<UUID> winners=new HashSet<>();
+    /** The Wither has been beaten once: its light is scattered over the Overworld (hard mode, WitherTouch). */
+    private boolean scattered;
     public static WitherData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(WitherData::new,WitherData::load),"heroesevolved_wither");
     }
@@ -28,6 +30,11 @@ public final class WitherData extends SavedData {
     public Home home(UUID id) { return homes.get(id); }
     public void home(UUID id,Home home) { homes.put(id,home); setDirty(); }
     public void clearHome(UUID id) { homes.remove(id); setDirty(); }
+    public boolean scattered() { return scattered; }
+    /** Scatters its light; true only the first time. */
+    public boolean scatter() { if (scattered) return false; scattered=true; setDirty(); return true; }
+    /** The admin's way back to before (hard mode off). */
+    public void gather() { scattered=false; setDirty(); }
     public boolean win(UUID id) { boolean first=winners.add(id); setDirty(); return first; }
     public void stash(UUID id,ItemStack stack,HolderLookup.Provider access) {
         if (!stack.isEmpty()) { items.computeIfAbsent(id,k->new ArrayList<>()).add((CompoundTag)stack.save(access)); setDirty(); }
@@ -55,6 +62,8 @@ public final class WitherData extends SavedData {
             data.items.put(t.getUUID("player"),list);
         }}
         for(Tag raw:tag.getList("winners",Tag.TAG_COMPOUND)) {var t=(CompoundTag)raw;if(t.hasUUID("player"))data.winners.add(t.getUUID("player"));}
+        // A world whose Wither was beaten before hard mode existed has its light scattered too.
+        data.scattered=tag.contains("scattered")?tag.getBoolean("scattered"):!data.winners.isEmpty();
         return data;
     }
     @Override public CompoundTag save(CompoundTag tag,HolderLookup.Provider access) {
@@ -62,6 +71,7 @@ public final class WitherData extends SavedData {
         var hs=new ListTag();homes.forEach((id,h)->{var t=encode(h);t.putUUID("player",id);hs.add(t);});tag.put("homes",hs);
         var its=new ListTag();items.forEach((id,stacks)->{var t=new CompoundTag();t.putUUID("player",id);var l=new ListTag();l.addAll(stacks);t.put("stacks",l);its.add(t);});tag.put("items",its);
         var ws=new ListTag();winners.forEach(id->{var t=new CompoundTag();t.putUUID("player",id);ws.add(t);});tag.put("winners",ws);
+        tag.putBoolean("scattered",scattered);
         return tag;
     }
 }

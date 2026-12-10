@@ -89,6 +89,9 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     int lastWardFlash = -100;
     Move casting, motion;
     int windup, rest = 50, transition, stagger, spent, crash, rotation, beamTicks, arrival;
+    /** Ticks left of what it says before the first chain (WitherSpeech), and the line each fighter last heard. */
+    int speech;
+    final java.util.Map<java.util.UUID, Integer> told = new java.util.HashMap<>();
     int clock, lastHurt = -1000, lastInterrupt = -1000, lastStance = -1000, recovery, feedTicks, motionTicks, motionStep, attacksLanded;
     int nextHeadShot, nextBrood = 200, actionTicks, serial, variant, casts, lungeStreak;
     /** A move's landing asks for its follow-up at once (a tethered fighter bitten; a missed charge turning back). */
@@ -168,6 +171,10 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         return gate == null ? -1 : -getPosition(partial).subtract(gate).dot(gateNormal());
     }
     public boolean arriving() { return arrival > 0 || state() == STATE_ARRIVE; }
+    /** Speaking before the fight (WitherSpeech): it can't be hurt, doesn't attack, and no one may come near. */
+    public boolean speaking() { return speech > 0; }
+    /** Tests and staged previews skip what it says. */
+    public void skipSpeech() { if (speech > 0) { speech = 0; WitherSpeech.end(this); } }
     public Vec3 core() { return WitherGeometry.core(position()); }
     public float modelScale() { return mode() == 1 ? WitherGeometry.INTRO_SCALE : WitherGeometry.ARENA_SCALE; }
     public float leanForward(float partial) { return Mth.lerp(partial, leanO, lean); }
@@ -323,7 +330,14 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
             entityData.set(AGE, t);
             WitherMoves.arrivalTick(this, t);
             if (t == WitherGeometry.ARRIVAL_SHUT) entityData.set(GATE_YAW, 999F);
-            if (--arrival == 0) { entityData.set(STATE, STATE_NONE); entityData.set(GATE_YAW, 999F); }
+            if (--arrival == 0) { entityData.set(STATE, STATE_NONE); entityData.set(GATE_YAW, 999F); speech = WitherSpeech.TICKS; told.clear(); }
+            bar.setProgress(1);
+            return;
+        }
+        if (speech > 0) {
+            WitherSpeech.tick(this, WitherSpeech.TICKS - speech, told);
+            if (--speech == 0) WitherSpeech.end(this);
+            rest = Math.max(rest, 30);
             bar.setProgress(1);
             return;
         }
@@ -802,7 +816,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide) return false;
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
-        if (!fighting() || transition > 0 || arrival > 0 || !Float.isFinite(amount) || amount <= 0) return false;
+        if (!fighting() || transition > 0 || arrival > 0 || speech > 0 || !Float.isFinite(amount) || amount <= 0) return false;
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.CRAMMING)) return false;
         if (source.getEntity() != null && WitherArena.sheltered(source.getEntity())) return false;
         boolean swing = source.getEntity() instanceof Player p && WitherEvents.fullSwing(p);
