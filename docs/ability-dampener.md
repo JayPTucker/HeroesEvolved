@@ -3,7 +3,8 @@
 Primatech hardware that switches powers off. Both run on **Forge Energy (RF/FE)**, the energy every
 tech mod shares: Mekanism, Thermal, Powah, Flux Networks, Create Crafts & Additions and the rest. Heroes Evolved
 makes none of its own, so plug them into whatever powers your base. An Electrokinetic's lightning also charges the
-projector (Chain Lightning, Live Current, Storm Surge), as it does any machine.
+projector (Chain Lightning, Live Current, Storm Surge), as it does any machine, though a bolt is less than a tick of
+an 8-block field: a Dampener needs a real supply.
 
 ## The Ability Dampener (block)
 
@@ -15,8 +16,8 @@ including whoever built it.
 | | |
 | --- | --- |
 | Radius | 4, 8 (default), 12 or 16 blocks; 24, 32 and 48 with [Range Upgrades](#range-upgrades) |
-| Upkeep | 6 FE a tick per block of radius: 24, 48, 72 or 96 FE/t (the upgraded radii cost more: below) |
-| Battery | 500,000 FE (about 8½ minutes at 8 blocks), 500,000 more for each Range Upgrade. Takes up to 20,000 FE and gives up to 24,000 FE per transfer |
+| Upkeep | 2,000, 5,000, 10,000 or 20,000 FE a tick at 4, 8, 12 or 16 blocks (the upgraded radii cost far more: below) |
+| Battery | 10,000,000 FE, 20,000,000 more for each Range Upgrade. Takes up to 1,000,000 FE and gives up to 24,000 FE per transfer |
 | Spin-up | One second from off to a full field. The dome grows over it; powers still work until it is full |
 | Corona | A charged **Corona Cell** ([helixite.md](helixite.md)): 1 Corona a minute the field holds. Without one, no field |
 
@@ -31,6 +32,18 @@ including whoever built it.
   pylon. Crossing the edge tells you so ("The air goes dead..."). The pylon's own emitter pulses while the field holds.
 - **Broken**, it drops its cell.
 
+**It is built to need a real power plant.** A field that switches every power off costs as much as a big machine: the
+battery is a buffer, not a tank, so plan on feeding it continuously from generators or a reactor through cables.
+
+| Radius | Upkeep | A full battery (10,000,000 FE) lasts |
+| --- | --- | --- |
+| 4 blocks | 2,000 FE/t | about 4 minutes |
+| 8 blocks | 5,000 FE/t | 100 seconds |
+| 12 blocks | 10,000 FE/t | 50 seconds |
+| 16 blocks | 20,000 FE/t | 25 seconds |
+
+A Company raid's pylon is the Company's own kit: it runs on the charge it is set down with, at a far lower rate.
+
 Craft it at a crafting table:
 
 ```
@@ -42,15 +55,15 @@ I B I     B = block of copper
 ### Range Upgrades
 
 A Dampener reaches 16 blocks on its own. Each **Dampener Range Upgrade** you use on it opens one more step on its
-radius and adds 500,000 FE to its battery; it takes three. The big fields are hungry:
+radius and adds 20,000,000 FE to its battery; it takes three. The big fields need a big reactor behind them:
 
 | Upgrades fitted | Opens | Upkeep | Corona | Battery | A full battery lasts |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 24 blocks | 200 FE/t | 2 a minute | 1,000,000 FE | about 4 minutes |
-| 2 | 32 blocks | 350 FE/t | 3 a minute | 1,500,000 FE | about 3½ minutes |
-| 3 | 48 blocks | 800 FE/t | 4 a minute | 2,000,000 FE | about 2 minutes |
+| 1 | 24 blocks | 60,000 FE/t | 2 a minute | 30,000,000 FE | 25 seconds |
+| 2 | 32 blocks | 150,000 FE/t | 3 a minute | 50,000,000 FE | about 17 seconds |
+| 3 | 48 blocks | 500,000 FE/t | 4 a minute | 70,000,000 FE | 7 seconds |
 
-The small radii keep their old costs, so a fitted Dampener can still run cheaply at 8 blocks. Stepping up to a dearer
+The small radii keep their own costs, so a fitted Dampener can still run at 8 blocks for 5,000 FE/t. Stepping up to a dearer
 radius partway through a minute starts a new minute at the new Corona rate. Fitted upgrades can't be taken out; they
 stay with the Dampener when you break it, along with its charge. Its status line, its tooltip and Jade show how many it
 has.

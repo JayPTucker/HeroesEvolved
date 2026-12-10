@@ -175,7 +175,7 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
             return;
         }
         boolean wanted = self.enabled && !level.hasNeighborSignal(pos);
-        int cost = DampenerGeometry.upkeep(self.radius);
+        int cost = self.company ? DampenerGeometry.raidUpkeep(self.radius) : DampenerGeometry.upkeep(self.radius);
         boolean paid = wanted && self.energy.getEnergyStored() >= cost && self.coronaPaid() && self.energy.burn(cost);
         if (paid && !self.company) self.coronaLeft--;
         boolean wasLive = self.live();

@@ -105,7 +105,8 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
             int opened = DampenerGeometry.UPGRADE_RADII[field.upgrades() - 1];
             level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.2F);
             player.displayClientMessage(Component.translatable("block.heroesevolved.ability_dampener.upgraded", field.upgrades(),
-                    DampenerGeometry.MAX_UPGRADES, opened, DampenerGeometry.upkeep(opened), DampenerGeometry.corona(opened))
+                    DampenerGeometry.MAX_UPGRADES, opened, NumberFormat.getIntegerInstance(Locale.ROOT).format(DampenerGeometry.upkeep(opened)),
+                    DampenerGeometry.corona(opened))
                     .withStyle(ChatFormatting.AQUA), true);
             return ItemInteractionResult.CONSUME;
         }
@@ -114,7 +115,7 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** "Ability Dampener: on, 8 blocks · 312,000 / 500,000 FE (48 FE/t) · Corona 80 / 100". */
+    /** "Ability Dampener: on, 8 blocks · 3,120,000 / 10,000,000 FE (5,000 FE/t) · Corona 80 / 100". */
     static Component status(AbilityDampenerBlockEntity field) {
         NumberFormat n = NumberFormat.getIntegerInstance(Locale.ROOT);
         ItemStack cell = field.cell();
@@ -123,7 +124,8 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
                         com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(cell), com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX)
                 : Component.translatable("block.heroesevolved.ability_dampener.no_cell");
         return Component.translatable(field.enabled() ? "block.heroesevolved.ability_dampener.on" : "block.heroesevolved.ability_dampener.off",
-                field.radius(), n.format(field.stored()), n.format(field.capacity()), DampenerGeometry.upkeep(field.radius()))
+                field.radius(), n.format(field.stored()), n.format(field.capacity()),
+                n.format(field.company() ? DampenerGeometry.raidUpkeep(field.radius()) : DampenerGeometry.upkeep(field.radius())))
                 .append(corona)
                 .append(DampenerGeometry.corona(field.radius()) > 1
                         ? Component.translatable("block.heroesevolved.ability_dampener.corona_rate", DampenerGeometry.corona(field.radius()))

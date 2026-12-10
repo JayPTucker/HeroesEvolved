@@ -44,6 +44,7 @@ final class JadeProviders {
                 data.putInt("radius", dampener.radius());
                 data.putBoolean("enabled", dampener.enabled());
                 data.putInt("upgrades", dampener.upgrades());
+                data.putInt("upkeep", dampener.company() ? DampenerGeometry.raidUpkeep(dampener.radius()) : DampenerGeometry.upkeep(dampener.radius()));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("dampener data", t);
             }
@@ -63,7 +64,9 @@ final class JadeProviders {
                 String state = on ? "live" : data.getBoolean("enabled") ? "unpowered" : "idle";
                 tooltip.add(Component.translatable("jade.heroesevolved.dampener." + state)
                         .withStyle(on ? ChatFormatting.AQUA : ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("jade.heroesevolved.dampener.field", radius, DampenerGeometry.upkeep(radius)));
+                int upkeep = data.contains("upkeep") ? data.getInt("upkeep") : DampenerGeometry.upkeep(radius);
+                tooltip.add(Component.translatable("jade.heroesevolved.dampener.field", radius,
+                        java.text.NumberFormat.getIntegerInstance(java.util.Locale.ROOT).format(upkeep)));
                 int upgrades = data.getInt("upgrades");
                 if (upgrades > 0) tooltip.add(Component.translatable("jade.heroesevolved.dampener.upgrades", upgrades,
                         DampenerGeometry.MAX_UPGRADES, DampenerGeometry.corona(radius)).withStyle(ChatFormatting.GRAY));

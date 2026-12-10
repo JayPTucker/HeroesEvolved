@@ -115,12 +115,18 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   are a count on the block entity; `DampenerGeometry` answers everything from it (`radii(upgrades)`, `next(radius,
   upgrades)`, `valid(radius, upgrades)`, `upkeep(radius)`, `corona(radius)`, `capacity(upgrades)`), so the block, Jade,
   tooltips and tests ask one place. The battery resizes in place (`Battery.resize`; `EnergyStorage.capacity` is not
-  final), and on load the count is read *before* the energy is clamped and the radius validated, or a 1.2M FE charge in
-  a two-upgrade projector is cut to 500,000. The count rides in a data component (`DAMPENER_UPGRADES`) beside
+  final), and on load the count is read *before* the energy is clamped and the radius validated, or a 25M FE charge in
+  a two-upgrade projector is cut to the plain 10M. The count rides in a data component (`DAMPENER_UPGRADES`) beside
   `STORED_ENERGY`, listed in the loot table's `copy_components` and removed in `removeComponentsFromTag`. A minute of
   Corona is paid at the rate it started with (`coronaRate`); stepping up to a dearer radius pays a fresh minute, so a
   field can't be paid for small and run big. Tests: `DampenerGameTests.rangeUpgradesOpenWiderFieldsAtTheirOwnCost`,
   `aBrokenDampenerKeepsItsUpgrades`; photographs: `tools/dampener-range-preview.init.gradle`.
+- **A machine that switches every power off is priced for a power plant** (user, December 2026: "balanced for people
+  that use powerful reactors"). `DampenerGeometry.UPKEEP` (2k to 20k FE/t) and `UPGRADE_UPKEEP` (60k, 150k, 500k) grow
+  faster than the radius; the battery (10M, +20M an upgrade) is a buffer, and `MAX_RECEIVE` (1M a transfer) is set so
+  any cable can keep the widest field fed. A raid's pylon keeps the old 6 FE a block (`raidUpkeep`), so
+  `CompanyGeometry.PYLON_FE` still lasts a raid and an EMP's 250,000 FE drain still kills it: when you reprice a
+  player's machine, check what the Company's copy of it is filled with.
 - **Telegraph a field by its edge.** The dome's set piece is re-sent every ten ticks as a twelve-tick piece with two-tick
   fades, checks the block's `ACTIVE` state so it vanishes the moment power is cut, and draws its foot on the ground: the
   edge a player must cross is what matters. Rings that close inward read as "power swallowed"; every other power's rings

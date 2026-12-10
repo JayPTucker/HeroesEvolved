@@ -15,20 +15,32 @@ public final class DampenerGeometry {
     /** The radii a right-click cycles through, in blocks. A new projector starts at the second. */
     public static final int[] RADII = {4, 8, 12, 16};
     public static final int DEFAULT_RADIUS = 8;
-    /** Forge Energy burned each tick per block of radius: 24, 48, 72 and 96 FE a tick. */
-    public static final int UPKEEP_PER_BLOCK = 6;
-    /** The projector's battery, and the most it takes in or gives out in one transfer. */
-    public static final int CAPACITY = 500_000, MAX_RECEIVE = 20_000, MAX_EXTRACT = 24_000;
+    /**
+     * Forge Energy burned each tick at each of {@link #RADII} (December 2026: a field that switches every power off is
+     * built to need a real power plant, a big reactor for the widest, not a few generators). The cost grows faster than
+     * the radius, as the sphere's volume does.
+     */
+    public static final int[] UPKEEP = {2_000, 5_000, 10_000, 20_000};
+    /**
+     * A Company raid's pylon is the Company's own kit and burns at its old rate, 6 FE a tick per block of radius, so its
+     * {@code CompanyGeometry.PYLON_FE} still lasts a raid and an EMP can still drain it flat.
+     */
+    public static final int RAID_UPKEEP_PER_BLOCK = 6;
+    /**
+     * The projector's battery (a buffer of a hundred seconds at 8 blocks: it is meant to be fed, not filled once), and
+     * the most it takes in from one transfer (enough for any cable to keep the widest field up) or gives out.
+     */
+    public static final int CAPACITY = 10_000_000, MAX_RECEIVE = 1_000_000, MAX_EXTRACT = 24_000;
 
     /**
      * Range Upgrades (Trello #226): up to three fitted to one projector. Each opens the next of {@link #UPGRADE_RADII}
-     * on the radius cycle, at the upkeep and Corona a minute beside it, and adds {@link #UPGRADE_BATTERY} to the battery
-     * so the bigger field still runs a while on a full one: 48 blocks burns 800 FE/t, so three upgrades' 2,000,000 FE
-     * last a little over two minutes with nothing feeding them.
+     * on the radius cycle, at the upkeep and Corona a minute beside it, and adds {@link #UPGRADE_BATTERY} to the battery.
+     * 48 blocks burns 500,000 FE a tick, a top reactor's output: three upgrades' 70,000,000 FE ride out seven seconds
+     * of a supply that falters, no more.
      */
     public static final int MAX_UPGRADES = 3;
-    public static final int[] UPGRADE_RADII = {24, 32, 48}, UPGRADE_UPKEEP = {200, 350, 800}, UPGRADE_CORONA = {2, 3, 4};
-    public static final int UPGRADE_BATTERY = 500_000;
+    public static final int[] UPGRADE_RADII = {24, 32, 48}, UPGRADE_UPKEEP = {60_000, 150_000, 500_000}, UPGRADE_CORONA = {2, 3, 4};
+    public static final int UPGRADE_BATTERY = 20_000_000;
     /** Ticks a projector takes to spin up from off to a full field. The dome grows over them; powers still work. */
     public static final int SPIN_UP = 20;
     /** The field's set piece is re-sent this often and lasts {@link #FIELD_PIECE} ticks, so copies hand over. */
@@ -77,11 +89,16 @@ public final class DampenerGeometry {
 
     private DampenerGeometry() {}
 
-    /** Forge Energy a projector burns each tick at {@code radius}: 6 a block up to 16, then the upgrades' own. */
+    /** Forge Energy a projector burns each tick at {@code radius}: {@link #UPKEEP}, then the upgrades' own. */
     public static int upkeep(int radius) {
         int upgrade = upgradeIndex(radius);
-        return upgrade >= 0 ? UPGRADE_UPKEEP[upgrade] : radius * UPKEEP_PER_BLOCK;
+        if (upgrade >= 0) return UPGRADE_UPKEEP[upgrade];
+        for (int i = 0; i < RADII.length; i++) if (RADII[i] == radius) return UPKEEP[i];
+        return UPKEEP[1];
     }
+
+    /** Forge Energy a Company raid's pylon burns each tick at {@code radius}. */
+    public static int raidUpkeep(int radius) { return radius * RAID_UPKEEP_PER_BLOCK; }
 
     /** Corona a minute the field burns at {@code radius}: 1 up to 16 blocks, then 2, 3 and 4. */
     public static int corona(int radius) {

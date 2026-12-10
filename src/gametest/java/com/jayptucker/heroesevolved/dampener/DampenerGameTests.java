@@ -92,15 +92,16 @@ public final class DampenerGameTests {
         h.assertTrue(DampenerGeometry.next(16, field.upgrades()) == 4, "(16 blocks is the most without upgrades)");
         for (int i = 0; i < DampenerGeometry.MAX_UPGRADES; i++) h.assertTrue(field.fitUpgrade(), "Upgrade " + (i + 1) + " fits");
         h.assertTrue(!field.fitUpgrade() && field.upgrades() == 3, "A fourth won't fit");
-        h.assertTrue(field.capacity() == 2_000_000, "Each adds 500,000 FE of battery: " + field.capacity());
+        h.assertTrue(field.capacity() == 70_000_000, "Each adds 20,000,000 FE of battery: " + field.capacity());
         StringBuilder steps = new StringBuilder();
         for (int i = 0; i < 7; i++) steps.append(field.cycleRadius()).append(' ');
         h.assertTrue(steps.toString().equals("8 12 16 24 32 48 4 "), "The radius steps on through the upgrades: " + steps);
-        h.assertTrue(DampenerGeometry.upkeep(24) == 200 && DampenerGeometry.upkeep(32) == 350 && DampenerGeometry.upkeep(48) == 800
-                && DampenerGeometry.upkeep(16) == 96, "Each wide field has its own upkeep, and the small ones keep theirs");
+        h.assertTrue(DampenerGeometry.upkeep(24) == 60_000 && DampenerGeometry.upkeep(32) == 150_000 && DampenerGeometry.upkeep(48) == 500_000
+                && DampenerGeometry.upkeep(16) == 20_000 && DampenerGeometry.upkeep(4) == 2_000,
+                "Each field has its own upkeep, priced for a power plant");
         while (field.radius() != 16) field.cycleRadius();
         field.fill(field.capacity());
-        h.assertTrue(field.stored() == 2_000_000, "It fills to its new size");
+        h.assertTrue(field.stored() == 70_000_000, "It fills to its new size");
         ServerPlayer far = gifted(h, PYLON.offset(30, 0, 0));
         h.runAfterDelay(DampenerGeometry.SPIN_UP + 3, () -> {
             h.assertTrue(field.live() && !Dampening.dampened(far), "(at 16 blocks the far player is outside)");
@@ -117,7 +118,7 @@ public final class DampenerGameTests {
                     int before = field.stored();
                     h.runAfterDelay(10, () -> {
                         int spent = before - field.stored();
-                        h.assertTrue(spent >= 800 * 9 && spent <= 800 * 11, "48 blocks burns 800 FE a tick (spent " + spent + " in ten)");
+                        h.assertTrue(spent >= 500_000 * 9 && spent <= 500_000 * 11, "48 blocks burns 500,000 FE a tick (spent " + spent + " in ten)");
                         field.cycleRadius();
                         h.runAfterDelay(2, () -> {
                             h.assertTrue(field.radius() == 4 && com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(field.cell()) == 93,
@@ -130,22 +131,38 @@ public final class DampenerGameTests {
         });
     }
 
+    /**
+     * The Dampener is priced for a power plant, but a Company raid's pylon burns at its old rate, so the charge it is set
+     * down with lasts a raid and an EMP's drain still empties it; and one transfer can carry the widest field's upkeep.
+     * (The raid's own pylon is run in {@code RaidGameTests}.)
+     */
+    @GameTest(template = "rewind_empty", batch = "dampener.range", timeoutTicks = 20)
+    public static void aRaidPylonKeepsItsOldRateAndCablesCanFeedTheWidestField(GameTestHelper h) {
+        h.assertTrue(DampenerGeometry.MAX_RECEIVE >= DampenerGeometry.upkeep(48), "One transfer can carry 48 blocks' upkeep");
+        int radius = com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_RADIUS;
+        int raidFe = com.jayptucker.heroesevolved.company.CompanyGeometry.PYLON_FE;
+        h.assertTrue(DampenerGeometry.raidUpkeep(radius) * 20 * 120 <= raidFe, "A raid pylon's charge lasts two minutes or more");
+        h.assertTrue(DampenerGeometry.raidUpkeep(radius) < DampenerGeometry.upkeep(radius) / 10, "far below a player's rate");
+        h.assertTrue(raidFe <= 250_000, "and an EMP's 250,000 FE drain still empties it");
+        h.succeed();
+    }
+
     /** Trello #226: broken, a Dampener keeps its fitted upgrades in its item with its charge, and placed again has them. */
     @GameTest(template = "rewind_empty", batch = "dampener.range", timeoutTicks = 40)
     public static void aBrokenDampenerKeepsItsUpgrades(GameTestHelper h) {
         AbilityDampenerBlockEntity field = pylon(h, 0);
         field.fitUpgrade();
         field.fitUpgrade();
-        field.fill(1_200_000);
+        field.fill(25_000_000);
         var drops = Block.getDrops(h.getBlockState(PYLON), h.getLevel(), h.absolutePos(PYLON), field);
         ItemStack item = drops.stream().filter(s -> s.is(ModItems.ABILITY_DAMPENER.get())).findFirst().orElse(ItemStack.EMPTY);
         h.assertTrue(item.getOrDefault(ModItems.DAMPENER_UPGRADES.get(), 0) == 2, "The dropped item carries its two upgrades");
-        h.assertTrue(item.getOrDefault(ModItems.STORED_ENERGY.get(), 0) == 1_200_000, "and all its charge, past the plain battery's size");
+        h.assertTrue(item.getOrDefault(ModItems.STORED_ENERGY.get(), 0) == 25_000_000, "and all its charge, past the plain battery's size");
         BlockPos again = PYLON.offset(3, 0, 0);
         h.setBlock(again, ModBlocks.ABILITY_DAMPENER.get());
         AbilityDampenerBlockEntity placed = (AbilityDampenerBlockEntity) h.getBlockEntity(again);
         placed.applyComponentsFromItemStack(item);
-        h.assertTrue(placed.upgrades() == 2 && placed.capacity() == 1_500_000 && placed.stored() == 1_200_000,
+        h.assertTrue(placed.upgrades() == 2 && placed.capacity() == 50_000_000 && placed.stored() == 25_000_000,
                 "Placed again, it has them: " + placed.upgrades() + " upgrades, " + placed.stored() + " / " + placed.capacity());
         StringBuilder steps = new StringBuilder();
         for (int i = 0; i < 6; i++) steps.append(placed.cycleRadius()).append(' ');
