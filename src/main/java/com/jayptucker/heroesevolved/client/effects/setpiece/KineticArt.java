@@ -72,7 +72,7 @@ final class KineticArt {
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
 
-    private static float clock(Canvas c) { return c.level.getGameTime() % 24000 + c.partial; }
+    private static float clock(Canvas c) { return c.tick() % 24000 + c.tickPartial(); }
 
     private static Vec3 perpendicular(Vec3 axis) {
         Vec3 ref = Math.abs(axis.y) > .9 ? new Vec3(1, 0, 0) : UP;
@@ -475,7 +475,7 @@ final class KineticArt {
         Vec3 at = item.getPosition(c.partial).add(0, .25, 0);
         Vec3 motion = item.getDeltaMovement().lengthSqr() > .01 ? item.getDeltaMovement() : a.target().subtract(a.origin());
         Vec3 axis = perpendicular(motion.normalize());
-        float spin = (c.level.getGameTime() + c.partial) * 1.4F;
+        float spin = (c.tick() + c.tickPartial()) * 1.4F;
         if (c.glow()) {
             c.ring(at, axis, .5F, .06F, spin, spin + 2.2F, DEEP, alpha * .5F);
             c.ring(at, axis, .5F, .025F, spin, spin + 2.2F, ORCHID, alpha * .85F);
@@ -749,7 +749,7 @@ final class KineticArt {
         float alpha = fade(t, a.piece().ticks, 6, 10), clock = clock(c), r = Math.max(1.5F, a.scale());
         Vec3 centre = e.getPosition(c.partial).add(0, 1.0, 0);
         for (int s = 0; s < 2; s++) {
-            float ang = (c.level.getGameTime() + c.partial) * TWO_PI / 40 + s * PI;
+            float ang = (c.tick() + c.tickPartial()) * TWO_PI / 40 + s * PI;
             Vec3 out = new Vec3(cos(ang), 0, sin(ang)), tangent = new Vec3(-sin(ang), 0, cos(ang));
             Vec3 at = centre.add(out.scale(r)).add(0, .15 * sin(clock * .2F + s), 0);
             hand(c, at.subtract(UP.scale(.35)), UP.add(tangent.scale(.3)).normalize(), out, .95F, .12F, .7F, alpha, clock + s * 3);
@@ -804,7 +804,7 @@ final class KineticArt {
     static void brace(Canvas c, Vec3 at, Vec3 toward, float radius, float alpha) {
         Vec3 dir = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : flat(toward);
         Vec3 side = new Vec3(-dir.z, 0, dir.x);
-        float clock = c.level.getGameTime() + c.partial;
+        float clock = c.tick() + c.tickPartial();
         for (int s = -1; s <= 1; s += 2) {
             Vec3 wrist = at.add(dir.scale(radius * .7)).add(side.scale(s * radius * .4)).add(0, -radius * .3, 0);
             hand(c, wrist, UP.add(side.scale(s * .2)).normalize(), dir, radius * .8F, .1F, .6F, alpha, clock + s * 4);

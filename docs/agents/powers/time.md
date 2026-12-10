@@ -201,8 +201,8 @@ Slowed and stopped time were reworked in November 2026 so the whole world shows 
   field is one more `describe`; anything that should slow on the client asks `rate`.
 - **Every particle has a clock.** `mixin/TemporalParticleMixin` gives `Particle` a `TimedParticle` clock and
   `TemporalParticleEngineMixin` skips its tick until the clock is due and draws it with a slowed partial tick (the mob
-  clock's trick, `ClientMobTime`). Smoke, splashes and explosions drift; stopped, they hang. `PowerParticle` is exempt:
-  power effects keep their own timing.
+  clock's trick, `ClientMobTime`). Smoke, splashes and explosions drift; stopped, they hang. `PowerParticle` follows
+  server fields too (not a scene's film), except the time power's own (see "Frozen effects" below).
 - **Rain on its own clock.** `mixin/TemporalWeatherMixin` swaps `LevelRenderer.ticks` and the partial tick inside
   `renderSnowAndRain` for `ClientTimeFlow`'s weather clock, which runs at the camera's rate, and skips `tickRain`
   (splashes and patter) as often. The clock always runs (at 1 when nothing is slowed), so rain never jumps.
@@ -507,24 +507,37 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
 ## Frozen effects and frozen hands (Trello #292, December 2026)
 
 - **Set pieces carry a hold, and a held piece's age is pinned, not counted.** `SetPieceClient.Active` has a `Hold`:
-  when `held(...)` first says a piece is caught in stopped time its age is pinned (`frozenAt`), and when it is let go
-  the time it spent held becomes an `offset`, so the drawing stops exactly where it was and runs on from there. A first
+  `rate(...)` gives each piece's pace each tick (0 stopped, 1/n slowed, 1 free). Stopped, its age is pinned
+  (`frozenAt`); slowed, the lost part of each tick joins an `offset` and the frame between ticks moves at the rate too;
+  when it runs again the drawing goes on exactly where it was. A first
   try counted a tick per client tick instead, and the piece crept a tick every second or so, because its age follows
   the server-synced world clock and client ticks don't (`FrozenEffectsPreview` caught it). A piece bound to a mob already follows the mob's clock
-  (`ClientMobTime`), so `held` skips those. A piece that stays put is held when its spot is stopped and it isn't a
-  mover's; one that flies (origin and target more than 1.5 blocks apart) is held when its target is stopped, or its
-  origin is and it isn't a mover's, and a mover's shot flies its first `leave` ticks (a third of the piece, at most
-  3) so it visibly leaves the hand before it hangs. Ask `ClientTimeFlow.fieldRate <= 0`, never `ClientTimeFlow.stopped`,
-  which is true for the field's owner too.
-- **Power particles freeze too.** `TemporalParticleMixin` used to skip `PowerParticle`; it now gives one a rate of 0
-  where the field is stopped and no mover is within 2.5 blocks.
+  (`ClientMobTime`), so `rate` skips those, and the time power's own pieces (`TIME_*`) keep their pace. A piece that
+  stays put runs at its spot's rate unless it is a mover's; one that flies (origin and target more than 1.5 blocks
+  apart) runs at the slower of its two ends, and a mover's shot flies its first `leave` ticks (a third of the piece,
+  at most 3) at full pace so it visibly leaves the hand. Ask `ClientTimeFlow.fieldRate`, never `rate` or `stopped`:
+  `stopped` is true for the field's owner too, and `rate` includes a scene's film, which times its own pieces.
+- **The art's own flicker holds too.** Art classes took flicker, crackle and spin from `c.level.getGameTime() +
+  c.partial`, so a pinned jolt kept re-rolling its sparks. `Canvas.lag` is how far bent time has held the piece being
+  drawn; `Canvas.tick()` / `tickPartial()` (and `time()`) are the world clock held back by it. New art uses those for
+  anything that moves; keep `level.getGameTime()` only for comparing against start ticks (`superseded`).
+- **Power particles follow the field.** `TemporalParticleMixin` gives a `PowerParticle` the field's rate (stopped and
+  slowed) unless a mover is within 2.5 blocks, or it is the time power's own: `PowerParticle.timeless(...)` wraps
+  `TimeEffects.play`, and every particle (and lightning stroke) spawned inside it is marked `isTimeless`.
+- **Effects with their own clocks use `client/effects/EffectClock`:** the same pinned hold, for `LightningRenderer`'s
+  strokes, `CryoMeshVisuals` (shards, ribbons) and `CryoSkillVisuals` (lances, snaps, looms). Each keeps one per
+  piece, ticks it with its raw age and `EffectClock.rateAt` / `rateAlong`, and draws at `age(raw, partial)`. A new
+  renderer that keeps its own list of timed shapes does the same. Effects on a body (frozen ice, radiation glow, Quake's
+  cracks) and server timers need nothing: the body and the server tick are held already.
 - **A held player is refused at every door, not one.** `StoppedTimeInputMixin` cancels the packets, but three ways in
   went round it: `FightingStyles.strikeInput` (its fallback is `player.attack`), `AttackEntityEvent`
   (`TimeStopEvents.onAttack`, HIGHEST), and TaCZ's own shoot packet (`TaczLink.held` in `fire`/`shot`). Each asks
   `PowerRules.immobilized`. On the client `TimeHeldClient` zeroes movement input, motion and attack/use keys while
   `TimeHeldClient.stopped()`, so the player's own screen agrees. Test: `AreaFieldGameTests.someoneHeldInStoppedTimeCantHitAnything`.
 - **Checked in a real client** by `tools/frozen-effects-preview.init.gradle`: a jolt and a frost blast from someone
-  else, each piece's age read at the stop and 1.5 s later. A preview's stopper must wield Space-Time
+  else, each piece's age read at the stop and 1.5 s later; then a jolt in slowed time (it must move 8 x the rate in 8
+  ticks); then an area stop with a jolt inside (held) and one 180 blocks out, started on the client because a server
+  piece reaches only about 130 blocks (runs on). A preview's stopper must wield Space-Time
   (`SpaceTimeService.wields`), or `TimeStopService.tick` ends the field the tick it starts. A stop reaches the client
   two or three ticks after it starts on the server: read anything about it at least five ticks later.
 

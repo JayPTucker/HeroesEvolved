@@ -99,7 +99,7 @@ final class AssemblyArt {
     static void drawLive(Canvas c) {
         if (c.soft() || ClientMatterState.assemblers().isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
-        float clock = (c.level.getGameTime() % 24000 + c.partial);
+        float clock = (c.tick() % 24000 + c.tickPartial());
         for (ClientMatterState.Assembler a : ClientMatterState.assemblers()) {
             if (!(c.level.getEntity(a.entity) instanceof Player p) || !p.isAlive() || p.isInvisible()
                     || p.position().distanceToSqr(c.camera()) > 64 * 64) continue;
@@ -243,7 +243,7 @@ final class AssemblyArt {
         along = along.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : new Vec3(along.x, 0, along.z).normalize();
         Vec3 side = along.cross(UP).normalize();
         boolean floating = a.scale() >= 1.5F;
-        float clock = c.level.getGameTime() % 2400 + c.partial;
+        float clock = c.tick() % 2400 + c.tickPartial();
         float f = placed ? Canvas.fade(t, a.piece().ticks, 0, 2) : Canvas.fade(t, a.piece().ticks, 2, 2);
         float half = (float) AssemblyGeometry.PAD_HALF;
         float lock = placed ? smooth(6, 9, t) : 1;
@@ -337,7 +337,7 @@ final class AssemblyArt {
             edges(c, cell, .022F, CORE, f * (1 - smooth(arrive, arrive + 8, t)) * smooth(arrive - .5F, arrive, t));
         }
         if (!c.glow() || t < 6) return;
-        float clock = c.level.getGameTime() % 2400 + c.partial;
+        float clock = c.tick() % 2400 + c.tickPartial();
         // Sheens sliding up the four inner faces.
         for (int w = 0; w < 4; w++) {
             Direction face = Direction.from2DDataValue(w);

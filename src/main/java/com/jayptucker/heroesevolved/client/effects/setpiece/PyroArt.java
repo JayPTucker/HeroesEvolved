@@ -31,7 +31,7 @@ public final class PyroArt {
         boolean blue = a.scale() >= PyroGeometry.BLUE_SCALE;
         float size = a.scale() - (blue ? PyroGeometry.BLUE_SCALE : 0);
         Fire fire = blue ? BLUE : EMBER;
-        float phase = (c.level.getGameTime() % 2400 + c.partial) * .33F;
+        float phase = (c.tick() % 2400 + c.tickPartial()) * .33F;
         float alpha = fade(t, a.piece().ticks, 1.4F, Math.min(12, a.piece().ticks * .38F));
         Vec3 at = a.origin(), end = a.target();
         switch (a.piece()) {
@@ -521,7 +521,7 @@ public final class PyroArt {
             Vec3 body = FlightVisualGeometry.bodyCenter(player.getPosition(c.partial));
             float clear = smooth(.55F, 2.35F, (float) c.camera().distanceTo(body));
             if (clear < .01F) continue;
-            float phase = (c.level.getGameTime() % 2400 + c.partial) * .59F + id;
+            float phase = (c.tick() % 2400 + c.tickPartial()) * .59F + id;
             if (ClientFlightVisualState.isDiving(id) && !diving) {
                 float age = ClientFlightVisualState.phaseAge(id, c.level.getGameTime(), c.partial);
                 curtain(c, body.add(0, -.58, 0), 1.45F - smooth(0, 8, age) * .86F,
@@ -548,7 +548,7 @@ public final class PyroArt {
     // Ultimates (pyro/PyroUltimates)
     // ------------------------------------------------------------------
 
-    private static float clock(Canvas c) { return (c.level.getGameTime() % 2400 + c.partial) * .33F; }
+    private static float clock(Canvas c) { return (c.tick() % 2400 + c.tickPartial()) * .33F; }
 
     /**
      * Rising Sun ({@code PyroUltimates.RisingSun}): the jet-step in, a crescent off the rising knee, a jet of fire from

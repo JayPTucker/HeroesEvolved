@@ -37,12 +37,31 @@ public final class PowerParticle extends TextureSheetParticle {
     private final Quaternionf ringRotation;
     private final Vec3 arcRight;
     private final Vec3 arcUp;
+    /**
+     * Spawned by the time power's own effects (its field, its pulses, a fold): they keep their pace in its slowed or
+     * stopped time, as its field does. Everything else runs at the field's pace (mixin/TemporalParticleMixin).
+     */
+    private final boolean timeless;
+    private static boolean spawningTimeless;
+
+    /** Runs {@code play} with every particle it spawns marked as the time power's own. */
+    public static boolean timeless(java.util.function.BooleanSupplier play) {
+        boolean was = spawningTimeless;
+        spawningTimeless = true;
+        try { return play.getAsBoolean(); } finally { spawningTimeless = was; }
+    }
+
+    public boolean isTimeless() { return timeless; }
+
+    /** Whether what is being spawned now belongs to the time power (lightning strokes ask too). */
+    public static boolean spawningTimeless() { return spawningTimeless; }
 
     public PowerParticle(ClientLevel level, Shape shape, Vec3 position, Vec3 axisOrEnd,
                          float startSize, float endSize, int lifetime, int delay,
                          int color, float opacity) {
         super(level, position.x, position.y, position.z);
         this.shape = shape;
+        this.timeless = spawningTimeless;
         this.axisOrEnd = axisOrEnd;
         this.startSize = startSize;
         this.endSize = endSize;

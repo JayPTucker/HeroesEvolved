@@ -28,7 +28,7 @@ final class VillageArt {
         float life = a.piece().ticks, f = Mth.clamp(t / 2, 0, 1) * Mth.clamp((life - t) / 2, 0, 1);
         if (f <= 0) return;
         // A clock that runs on across the re-sent copies, so pulses and turns don't restart every ten ticks.
-        float clock = c.level != null ? (c.level.getGameTime() % 24000) + c.partial : t;
+        float clock = c.level != null ? (c.tick() % 24000) + c.tickPartial() : t;
         switch (a.piece()) {
             case VILLAGE_MELTDOWN -> meltdown(c, a, f, clock);
             case VILLAGE_SAFE -> { if (c.glow()) safe(c, a, f, clock); }

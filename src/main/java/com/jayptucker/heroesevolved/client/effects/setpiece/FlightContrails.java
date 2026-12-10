@@ -75,7 +75,7 @@ public final class FlightContrails {
 
     /** Once a frame: where each flyer's boots are drawn now, kept as a sample when they have moved on far enough. */
     static void sample(Canvas c) {
-        double now = c.level.getGameTime() + c.partial;
+        double now = c.tick() + c.tickPartial();
         if (now == sampled) return;
         sampled = now;
         if (world != c.level) { TRAILS.clear(); world = c.level; }
@@ -125,7 +125,7 @@ public final class FlightContrails {
         if (c.solid() || TRAILS.isEmpty()) return;
         ParticleStatus setting = Minecraft.getInstance().options.particles().get();
         boolean minimal = setting == ParticleStatus.MINIMAL, detail = setting == ParticleStatus.ALL;
-        double now = c.level.getGameTime() + c.partial;
+        double now = c.tick() + c.tickPartial();
         for (Trail trail : TRAILS.values()) {
             List<Node> strand = new ArrayList<>();
             if (trail.flying) strand.add(new Node(trail.left, trail.right, 0, trail.speed, -1));

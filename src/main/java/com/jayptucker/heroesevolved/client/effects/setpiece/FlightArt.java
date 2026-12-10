@@ -42,7 +42,7 @@ public final class FlightArt {
         Vec3 direction = a.target().subtract(at).normalize();
         if (direction.lengthSqr() < .5) direction = UP;
         float radius = a.scale();
-        float time = (float) (c.level.getGameTime() % 2400) + c.partial;
+        float time = (float) (c.tick() % 2400) + c.tickPartial();
         switch (a.piece()) {
             case FLIGHT_RELEASE -> release(c, at, direction, radius, t, alpha, hash(a.seed(), 1) * TWO_PI);
             case FLIGHT_SKYBURST -> skyburst(c, at, direction, radius, t, alpha, a.seed());
@@ -305,7 +305,7 @@ public final class FlightArt {
         // The soft pass comes first each frame: the boots are sampled where they are drawn, then both passes draw.
         if (c.soft()) FlightContrails.sample(c);
         FlightContrails.draw(c);
-        float time = (float) (c.level.getGameTime() % 2400) + c.partial;
+        float time = (float) (c.tick() % 2400) + c.tickPartial();
         for (Player player : c.level.players()) {
             if (!hasAir(player) || player.position().distanceToSqr(c.camera()) > 96 * 96) continue;
             int id = player.getId();
@@ -530,7 +530,7 @@ public final class FlightArt {
         float alpha = fade(t, a.piece().ticks, .8F, 12);
         if (alpha < .003F) return;
         float speed = a.scale(), reach = 5.2F + 1.3F * Mth.clamp((speed - 2.3F) / 3, 0, 1);
-        float time = (float) (c.level.getGameTime() % 2400) + c.partial;
+        float time = (float) (c.tick() % 2400) + c.tickPartial();
         var flyer = a.bound(c);
         if (flyer != null && t < 12) {
             Vec3 body = FlightVisualGeometry.bodyCenter(flyer.getPosition(c.partial));

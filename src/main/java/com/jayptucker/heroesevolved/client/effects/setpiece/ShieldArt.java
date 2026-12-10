@@ -41,7 +41,7 @@ final class ShieldArt {
         float alpha = rise * hold * out * flicker;
         if (alpha <= 0.003F) return;
         float r = RADIUS * (0.6F + 0.4F * rise);
-        float spin = (c.level == null ? t : (c.level.getGameTime() % 24000L) + c.partial) * 0.02F;
+        float spin = (c.level == null ? t : (c.tick() % 24000L) + c.tickPartial()) * 0.02F;
         switch (kind) {
             case 0 -> ForceArt.cage(c, body, r, spin, UP, alpha, 0.5F, ForceArt.EDGE);
             // A telekinetic holds the blast back with both far hands, palms to the wave.

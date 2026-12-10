@@ -355,7 +355,7 @@ final class GiftArt {
         boolean shut = sent >= .999F;
         float k = shut ? 1 : Math.min(1, sent + t / SiegeGeometry.MARK_TICKS);
         float[] p = power(index);
-        float clock = c.level != null ? (c.level.getGameTime() % 24000) + c.partial : t;
+        float clock = c.level != null ? (c.tick() % 24000) + c.tickPartial() : t;
         Entity prey = a.bound(c);
         Vec3 feet = prey != null ? prey.getPosition(c.partial) : a.origin();
         float h = prey != null ? prey.getBbHeight() : 1.95F;

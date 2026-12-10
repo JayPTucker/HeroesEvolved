@@ -34,7 +34,9 @@ import java.util.function.Consumer;
 /**
  * Trello #292: a jolt and a frost blast already in the air when time stops hang where they are, and go on when it runs
  * again. Someone else (unseen here: the shots come from two stands) casts both; the local player stops time three ticks
- * later. Each piece's own clock is read at the start and 1.5 s into the stop: it must not have moved.
+ * later. Each piece's own clock is read at the start and 1.5 s into the stop: it must not have moved. Then slowed time:
+ * a jolt crawls at the field's pace. Then a stop with one jolt inside the field (an area, 128 blocks round where it
+ * began) and one far outside it: the first hangs, the second runs on.
  * <pre>./gradlew runClient --init-script tools/frozen-effects-preview.init.gradle</pre>
  * Photographs land in {@code build/frozen-effects-preview/screenshots/}.
  */
@@ -44,7 +46,8 @@ public final class FrozenEffectsPreview {
     private static boolean started;
     private static int ticks, world, photos;
     private static String pending;
-    private static float arcAt = -1, blastAt = -1;
+    private static float arcAt = -1, blastAt = -1, slowRate = -1, outsideAt = -1, insideAt = -1;
+    private static final Vec3 OUTSIDE = new Vec3(X + 180, Y + 1.5, 6);
 
     private static void server(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -135,7 +138,41 @@ public final class FrozenEffectsPreview {
                 check("when time runs again the jolt goes on", arc < 0 || arc > arcAt + 1);
                 pending = "03-time-runs";
             }
-            case 270 -> { check("three photographs", photos == 3); TempestCamera.fix(null, null); PreviewQuiet.quit(); }
+            case 280 -> server(mc, p -> com.jayptucker.heroesevolved.time.TimeSlowService.start(p, 10));
+            case 290 -> server(mc, p -> SetPiecePayload.send(p.serverLevel(), Piece.ELECTRO_ARC, from(-1), to(-1), 1.2F, null));
+            case 294 -> {
+                arcAt = age(Piece.ELECTRO_ARC);
+                var at = from(-1);
+                slowRate = com.jayptucker.heroesevolved.client.ClientTimeFlow.fieldRate(at.x, at.y, at.z);
+            }
+            case 302 -> {
+                float arc = age(Piece.ELECTRO_ARC), moved = arc - arcAt;
+                PreviewQuiet.report("FROZEN_EFFECTS slowed: rate " + slowRate + ", the jolt moved " + moved + " ticks in 8");
+                check("slowed time reached the client", slowRate > 0 && slowRate < 1);
+                check("in slowed time the jolt crawls at the field's pace", arcAt >= 0 && Math.abs(moved - 8 * slowRate) < .75F);
+                pending = "04-slowed";
+            }
+            case 306 -> server(mc, com.jayptucker.heroesevolved.time.TimeSlowService::stop);
+            case 320 -> server(mc, p -> TimeStopService.start(p, 5));
+            case 326 -> {
+                server(mc, p -> SetPiecePayload.send(p.serverLevel(), Piece.ELECTRO_ARC, from(-1), to(-1), 1.2F, null));
+                SetPieceClient.startedAt(Piece.ELECTRO_ARC, OUTSIDE, OUTSIDE.add(0, 0, 9), 1.2F, -1, 7, mc.level.getGameTime());
+            }
+            case 330 -> {
+                for (var a : SetPieceClient.running(Piece.ELECTRO_ARC))
+                    if (a.origin().x > X + 100) outsideAt = a.age(0); else insideAt = a.age(0);
+            }
+            case 336 -> {
+                float outside = -1, inside = -1;
+                for (var a : SetPieceClient.running(Piece.ELECTRO_ARC))
+                    if (a.origin().x > X + 100) outside = a.age(0); else inside = a.age(0);
+                PreviewQuiet.report("FROZEN_EFFECTS area: inside " + insideAt + " -> " + inside + ", outside " + outsideAt + " -> " + outside);
+                check("a jolt inside the field hangs", insideAt >= 0 && Math.abs(inside - insideAt) < .01F);
+                check("a jolt outside the field runs on", outsideAt >= 0 && (outside < 0 || outside > outsideAt + 4));
+                pending = "05-area";
+            }
+            case 340 -> server(mc, TimeStopService::stop);
+            case 360 -> { check("five photographs", photos == 5); TempestCamera.fix(null, null); PreviewQuiet.quit(); }
             default -> { }
         }
     }

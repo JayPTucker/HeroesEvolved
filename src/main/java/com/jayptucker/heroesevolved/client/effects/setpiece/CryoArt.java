@@ -53,7 +53,7 @@ final class CryoArt {
         boolean minimal = mc.options.particles().get() == ParticleStatus.MINIMAL;
         Player player = a.bound(c) instanceof Player caster ? caster : null;
         Vec3 end = a.target();
-        float now = c.level.getGameTime() % 2400 + c.partial;
+        float now = c.tick() % 2400 + c.tickPartial();
         boolean cast = a.piece() == Piece.CRYO_CAST;
         float alpha = cast ? Canvas.fade(t, a.piece().ticks, 2, 6)
                 : .76F * (1 - Canvas.smooth(2, a.piece().ticks, t)) * Canvas.smooth(0, 2, t);
@@ -438,7 +438,7 @@ final class CryoArt {
             }
         }
         if (c.glow() && !minimal()) {
-            float clock = (c.level.getGameTime() % 2400 + c.partial);
+            float clock = (c.tick() % 2400 + c.tickPartial());
             for (int i = 0; i < 9; i++) {
                 float u = hash(seed, i), twinkle = .5F + .5F * sin(clock * .5F + i * 2.7F);
                 Vec3 at = from.add(dir.scale(length * u * laid)).add(right.scale((hash(seed, i + 9) - .5F) * .7F)).add(0, .05, 0);
@@ -525,7 +525,7 @@ final class CryoArt {
     /** Snow falling (and drifting round) in a column, deterministic so every viewer sees the same. */
     static void snowfall(Canvas c, Vec3 centre, float radius, float height, float swirl, float alpha, int seed) {
         if (!c.glow() || alpha < .01F) return;
-        float now = c.level.getGameTime() + c.partial;
+        float now = c.tick() + c.tickPartial();
         int flakes = minimal() ? 10 : 30;
         for (int i = 0; i < flakes; i++) {
             float fall = (now * (.02F + .02F * hash(seed, i)) + hash(seed, i + 40)) % 1;
@@ -600,7 +600,7 @@ final class CryoArt {
             }
             case CRYO_WHITEOUT -> {
                 float life = 14, alpha = fade(t, life, 2, 2), r = Math.max(2, size);
-                float spin = (c.level.getGameTime() + c.partial) * .006F;
+                float spin = (c.tick() + c.tickPartial()) * .006F;
                 hexRing(c, o.add(0, .08, 0), UP, r, .05F, spin, alpha * .8F);
                 feather(c, o.add(0, .05, 0), UP, r, 1, alpha * .45F, seed);
                 snowfall(c, o, r, 5, .03F, alpha, 7);
@@ -636,7 +636,7 @@ final class CryoArt {
                 Vec3 dir = path.normalize(), side = (Math.abs(dir.y) > .9 ? new Vec3(1, 0, 0) : UP).cross(dir).normalize(), up = side.cross(dir);
                 Vec3 prev = o;
                 for (int i = 1; i <= 10; i++) {
-                    double u = i / 10.0, phase = (c.level.getGameTime() + c.partial) * .3 + u * 10;
+                    double u = i / 10.0, phase = (c.tick() + c.tickPartial()) * .3 + u * 10;
                     Vec3 p = o.add(path.scale(u)).add(side.scale(Math.sin(phase) * .06 * u)).add(up.scale(Math.cos(phase) * .06 * u));
                     frostLine(c, prev, p, .018F, alpha, alpha);
                     prev = p;

@@ -31,7 +31,7 @@ final class StoryArt {
     private StoryArt() {}
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
-    private static float clock(Canvas c, float t) { return c.level != null ? (c.level.getGameTime() % 24000) + c.partial : t; }
+    private static float clock(Canvas c, float t) { return c.level != null ? (c.tick() % 24000) + c.tickPartial() : t; }
 
     static void draw(Canvas c, Active a, float t) {
         switch (a.piece()) {

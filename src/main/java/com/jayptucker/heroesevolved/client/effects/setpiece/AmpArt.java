@@ -298,7 +298,7 @@ final class AmpArt {
     static void drawLive(Canvas c) {
         if (c.level == null) return;
         Minecraft mc = Minecraft.getInstance();
-        float now = c.level.getGameTime() + c.partial;
+        float now = c.tick() + c.tickPartial();
         for (Map.Entry<Integer, ClientAmp.Charged> e : ClientAmp.charged().entrySet()) {
             Entity body = c.level.getEntity(e.getKey());
             if (body == null || body.isInvisible() || body == mc.getCameraEntity() && firstPerson()) continue;
@@ -369,7 +369,7 @@ final class AmpArt {
     private static void crackle(Canvas c, Entity body, boolean over, float strength, int seed) {
         Vec3 feet = body.getPosition(c.partial);
         float h = body.getBbHeight(), r = Math.max(.3F, body.getBbWidth() * .62F);
-        float now = c.level.getGameTime() + c.partial;
+        float now = c.tick() + c.tickPartial();
         int flick = (int) (now / 2);
         float flash = 1 - (now / 2 - flick) * .45F;
         int count = minimal() ? 2 : over ? 7 : 4;
@@ -416,7 +416,7 @@ final class AmpArt {
         if (body == null) return;
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = Math.min(1, t / 3 + .4F) * Math.clamp((life - t) / 2, 0, 1);
         Vec3 feet = body.getPosition(c.partial);
-        float clock = (c.level.getGameTime() % 2400 + c.partial);
+        float clock = (c.tick() % 2400 + c.tickPartial());
         int flick = (int) (clock / 2);
         climb(c, feet, h, Math.max(.3F, body.getBbWidth() * .7F), f, a.seed() * 31 + flick, minimal() ? 2 : 4);
         ring(c, feet.add(0, h * .5, 0), new Vec3(sin(clock * .1F) * .2, 1, cos(clock * .13F) * .2).normalize(), .55F + .05F * sin(clock * .3F), .04F, f * .8F);
@@ -596,7 +596,7 @@ final class AmpArt {
         boolean last = second >= com.jayptucker.heroesevolved.amplify.AmpUltimates.RedArmor.TICKS / 20 - 1;
         float f = Math.clamp(t / 2 + (second > 0 ? .5F : 0), 0, 1) * (last ? 1 - smooth(10, 22, t) : Math.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1));
         Vec3 feet = body.getPosition(c.partial);
-        float h = Math.max(.6F, a.scale()), clock = c.level.getGameTime() % 2400 + c.partial;
+        float h = Math.max(.6F, a.scale()), clock = c.tick() % 2400 + c.tickPartial();
         climb(c, feet, h, Math.max(.3F, body.getBbWidth() * .65F), f, (int) (clock / 2) * 7 + second, minimal() ? 3 : 9);
         ring(c, feet.add(0, h * .5, 0), new Vec3(sin(clock * .1F) * .2, 1, cos(clock * .13F) * .2).normalize(), .6F, .04F, f * .8F);
         if (c.glow()) c.glow(feet.add(0, h * .55, 0), h * .65F, RED, f * .22F);

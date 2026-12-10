@@ -36,7 +36,7 @@ final class TelepathyArt {
     static void draw(Canvas c, Active a, float t) {
         if (c.solid()) return;
         Entity bound = a.bound(c);
-        float clock = (c.level.getGameTime() % 2400 + c.partial) / 20F;
+        float clock = (c.tick() % 2400 + c.tickPartial()) / 20F;
         switch (a.piece()) {
             case TELE_COMMAND -> command(c, a, bound instanceof Player p ? p : null, t, clock);
             case TELE_LISTEN -> listen(c, a, bound, t, clock);
@@ -513,7 +513,7 @@ final class TelepathyArt {
         Entity puppet = a.bound(c), owner = c.level.getEntity(a.seed());
         if (puppet == null) return;
         float h = Math.max(.8F, a.scale()), life = a.piece().ticks, f = fade(t, life, 2, 3);
-        float clock = (c.level.getGameTime() % 2400 + c.partial) * .05F;
+        float clock = (c.tick() % 2400 + c.tickPartial()) * .05F;
         Vec3 feet = puppet.getPosition(c.partial);
         float yaw = (puppet instanceof net.minecraft.world.entity.LivingEntity l ? l.yBodyRot : puppet.getYRot()) * DEG_TO_RAD;
         Vec3 fwd = new Vec3(-sin(yaw), 0, cos(yaw)), side = new Vec3(cos(yaw), 0, sin(yaw));

@@ -30,7 +30,7 @@ final class QuakeArt {
         Vec3 at = a.origin(), end = a.target();
         Entity bound = a.bound(c);
         float life = a.piece().ticks, size = a.scale();
-        float clock = (c.level.getGameTime() % 2400 + c.partial);
+        float clock = (c.tick() % 2400 + c.tickPartial());
         int seed = a.seed();
         switch (a.piece()) {
             case QUAKE_DUST -> dust(c, at, end.subtract(at), t, size, seed);

@@ -43,7 +43,7 @@ final class HydroArt {
         float size = a.scale() - (thin ? HydroGeometry.THIN : 0);
         float k = thin ? .62F : 1, pale = thin ? .35F : 0;
         float alpha = fade(t, a.piece().ticks, 1.2F, Math.min(9, a.piece().ticks * .45F)) * (thin ? .8F : 1);
-        float phase = (c.level.getGameTime() % 2400 + c.partial) * .35F;
+        float phase = (c.tick() % 2400 + c.tickPartial()) * .35F;
         Vec3 at = a.origin(), end = a.target();
         Player owner = a.bound(c) instanceof Player p ? p : null;
         int seed = a.seed();
@@ -633,7 +633,7 @@ final class HydroArt {
                 c.cloud(p, s * 1.4F, s * .5F, s * 1.4F, seed + i, angle, alpha * .45F, Shades.smoke(c, CLOUD, 0));
             }
             int drops = minimal() ? 20 : detail() ? 70 : 40;
-            float clock = (c.level.getGameTime() % 4800 + c.partial);
+            float clock = (c.tick() % 4800 + c.tickPartial());
             for (int i = 0; i < drops; i++) {
                 float angle = hash(seed, i + 100) * TWO_PI, r = radius * (float) Math.sqrt(hash(seed, i + 200));
                 float fall = frac(clock * .09F + hash(seed, i + 300));
@@ -643,7 +643,7 @@ final class HydroArt {
             }
         }
         int rings = minimal() ? 4 : 10;
-        float clock = (c.level.getGameTime() % 4800 + c.partial);
+        float clock = (c.tick() % 4800 + c.tickPartial());
         for (int i = 0; i < rings; i++) {
             float k = frac(clock * .06F + hash(seed, i + 400));
             float angle = hash(seed, i + 500 + (int) (clock * .06F + hash(seed, i + 400))) * TWO_PI;
@@ -1189,7 +1189,7 @@ final class HydroArt {
         Vec3 pool = a.origin().add(0, .02, 0), target = a.target();
         Vec3 flat = target.subtract(pool).multiply(1, 0, 1);
         Vec3 facing = flat.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : flat.normalize();
-        float clock = (c.level.getGameTime() % 2400 + c.partial) * .12F, life = a.piece().ticks;
+        float clock = (c.tick() % 2400 + c.tickPartial()) * .12F, life = a.piece().ticks;
         int seed = a.seed() * 7 + 3;
         switch (a.piece()) {
             case HYDRO_LEVIATHAN_RISE -> {
@@ -1508,7 +1508,7 @@ final class HydroArt {
         Vec3 feet = foeBody != null ? foeBody.getPosition(c.partial) : a.origin();
         float h = Math.max(.6F, a.scale()), width = foeBody != null ? foeBody.getBbWidth() : .6F;
         float life = a.piece().ticks, f = fade(t, life, 1, 8);
-        float phase = (c.level.getGameTime() % 2400 + c.partial) * .35F;
+        float phase = (c.tick() % 2400 + c.tickPartial()) * .35F;
         int drawn = com.jayptucker.heroesevolved.combo.LiveWater.DRAWN, closed = com.jayptucker.heroesevolved.combo.LiveWater.CLOSED,
                 land = com.jayptucker.heroesevolved.combo.LiveWater.LAND;
         Vec3 center = com.jayptucker.heroesevolved.combo.LiveWater.center(feet, h);

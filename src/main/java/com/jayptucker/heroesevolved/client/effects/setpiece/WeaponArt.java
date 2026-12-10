@@ -44,7 +44,7 @@ final class WeaponArt {
         float alpha = fade(t, a.piece().ticks, 0.6F, 4);
         float front = smooth(0, 2.5F, t), tail = smooth(3, a.piece().ticks, t) * 0.7F;
         Vec3 head = at.lerp(end, front), back = at.lerp(end, tail);
-        float phase = (c.level.getGameTime() % 2400 + c.partial) * 0.5F;
+        float phase = (c.tick() % 2400 + c.tickPartial()) * 0.5F;
         if (c.glow()) {
             c.glow(at, 0.22F, EMBER_GOLD, alpha * 0.55F);
             c.glow(head, 0.5F, EMBER, alpha * 0.18F);
@@ -93,7 +93,7 @@ final class WeaponArt {
         Vec3 dir = path.normalize(), right = side(dir), up = dir.cross(right);
         float alpha = fade(t, 6, .3F, 2);
         if (alpha < .01F) return;
-        float time = (c.level.getGameTime() % 2400 + c.partial);
+        float time = (c.tick() % 2400 + c.tickPartial());
         Vec3 head = at.lerp(end, smooth(0, 1.5F, t));
         if (c.glow()) {
             // A broad cyan halo, a blue body, then a thin white pressure core.
@@ -145,7 +145,7 @@ final class WeaponArt {
         Vec3 from = a.origin();
         float alpha = fade(t, a.piece().ticks, 0.5F, 5);
         float reach = smooth(0, 1.5F, t);
-        long tick = c.level.getGameTime();
+        long tick = c.tick();
         for (int side = -1; side <= 1; side += 2) {
             Vec3 barb = hit.add(side * 0.12, side * 0.18, 0);
             Vec3 tip = from.lerp(barb, reach);

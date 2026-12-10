@@ -139,7 +139,7 @@ final class RadiationArt {
         blast(c, ground, r, t, life, a.seed(), true);
     }
 
-    private static float now(Canvas c, float t) { return c.level == null ? t : (c.level.getGameTime() % 24000L) + c.partial; }
+    private static float now(Canvas c, float t) { return c.level == null ? t : (c.tick() % 24000L) + c.tickPartial(); }
 
     /** Two directions across the plane whose normal is {@code n}. */
     private static Vec3[] across(Vec3 n) {

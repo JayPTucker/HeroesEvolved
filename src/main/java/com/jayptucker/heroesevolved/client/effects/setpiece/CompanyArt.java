@@ -128,7 +128,7 @@ final class CompanyArt {
         if (night <= .05F) return;
         float ticks = a.piece().ticks, fade = Mth.clamp(t / 20F, 0, 1) * Mth.clamp((ticks - t) / 20F, 0, 1);
         if (fade <= 0) return;
-        float time = c.level.getGameTime() + c.partial();
+        float time = c.tick() + c.tickPartial();
         Vec3 o = a.origin();
         Vec3[] lamps = com.jayptucker.heroesevolved.company.CampLayout.lamps();
         for (int i = 0; i < lamps.length; i++) {

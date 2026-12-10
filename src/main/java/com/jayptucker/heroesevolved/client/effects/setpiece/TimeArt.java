@@ -606,7 +606,7 @@ final class TimeArt {
         int second = a.seed();
         boolean last = second >= com.jayptucker.heroesevolved.time.TimeUltimates.SecondChance.TICKS / 20 - 1;
         float f = Math.clamp(t / 2 + (second > 0 ? .5F : 0), 0, 1) * (last ? 1 - smooth(10, 22, t) : Math.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1));
-        float now = c.level.getGameTime() + c.partial;
+        float now = c.tick() + c.tickPartial();
         face(c, a.origin().add(0, .06, 0), UP, 1.3F, -(now / 2400F) % 1, -(now / 120F) % 1, GOLD, f * .8F);
         motes(c, a.origin(), 1.2F, 2.2F, 41, 10, -.01F, now, AMBER, f * .6F);
     }
@@ -636,7 +636,7 @@ final class TimeArt {
     static void hours(Canvas c, Active a, float t) {
         net.minecraft.world.entity.Entity body = a.bound(c);
         if (body == null) return;
-        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 3, 6), now = c.level.getGameTime() + c.partial;
+        float h = Math.max(.6F, a.scale()), f = fade(t, a.piece().ticks, 3, 6), now = c.tick() + c.tickPartial();
         if (a.seed() == 0) {
             face(c, body.getPosition(c.partial).add(0, .06, 0), UP, .7F, (now / 40F) % 1, (now / 6F) % 1, GOLD, f);
             motes(c, body.getPosition(c.partial), .6F, h, body.getId(), 6, .08F, now, AMBER, f * .7F);

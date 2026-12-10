@@ -38,8 +38,12 @@ public final class CryoMeshVisuals {
     private static final Map<BlockPos, Long> SCULPTED = new LinkedHashMap<>();
     private static ClientLevel world;
     private record Crystal(Vec3 origin, Vec3 axis, Vec3 velocity, float radius, float height,
-                           long born, int lifetime, boolean shard, int seed) {}
-    private record Ribbon(Vec3 from, Vec3 to, Vec3 control, float width, long born) {}
+                           long born, int lifetime, boolean shard, int seed, EffectClock clock) {
+        Crystal(Vec3 origin, Vec3 axis, Vec3 velocity, float radius, float height, long born, int lifetime, boolean shard, int seed) {
+            this(origin, axis, velocity, radius, height, born, lifetime, shard, seed, new EffectClock());
+        }
+    }
+    private record Ribbon(Vec3 from, Vec3 to, Vec3 control, float width, long born, EffectClock clock) {}
     private CryoMeshVisuals() {}
     private static void level(ClientLevel next) {
         if (world == next) return;
@@ -88,18 +92,25 @@ public final class CryoMeshVisuals {
         if (previous!=null && previous.to.distanceToSqr(from)<1) tangent=direction.add(previous.to.subtract(previous.from)).normalize().scale(distance);
         Vec3 control=from.add(tangent.scale(.5));
         while(RIBBONS.size()>=160)RIBBONS.removeFirst();
-        RIBBONS.addLast(new Ribbon(from, to, control, Math.clamp(width,.35F,3.5F),level.getGameTime()));
+        RIBBONS.addLast(new Ribbon(from, to, control, Math.clamp(width,.35F,3.5F),level.getGameTime(),new EffectClock()));
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc=Minecraft.getInstance(); level(mc.level);
         if(world==null || mc.isPaused())return;
         long now=world.getGameTime();
-        for(Crystal crystal:CRYSTALS)if(crystal.shard && now-crystal.born==crystal.lifetime-5) {
-            Vec3 p=position(crystal,now-crystal.born);
-            world.addParticle(ParticleTypes.SNOWFLAKE,p.x,p.y,p.z,0,.025,0);
+        // Ice in flight hangs in stopped time and crawls in slowed time, like every other effect (Trello #292).
+        for(Crystal crystal:CRYSTALS) {
+            double before=crystal.clock.age(now-1-crystal.born,1);
+            crystal.clock.tick(now-crystal.born,EffectClock.rateAt(position(crystal,before)));
+            double after=crystal.clock.age(now-crystal.born,0);
+            if(crystal.shard && before<crystal.lifetime-5 && after>=crystal.lifetime-5) {
+                Vec3 p=position(crystal,after);
+                world.addParticle(ParticleTypes.SNOWFLAKE,p.x,p.y,p.z,0,.025,0);
+            }
         }
-        CRYSTALS.removeIf(c->now-c.born>=c.lifetime);
-        RIBBONS.removeIf(r->now-r.born>=36);
+        for(Ribbon r:RIBBONS) r.clock.tick(now-r.born,EffectClock.rateAlong(r.from,r.to));
+        CRYSTALS.removeIf(c->c.clock.age(now-c.born,0)>=c.lifetime);
+        RIBBONS.removeIf(r->r.clock.age(now-r.born,0)>=36);
         SCULPTED.entrySet().removeIf(entry -> now - entry.getValue() >= 600
                 || now - entry.getValue() > 10 && (!world.hasChunkAt(entry.getKey()) || !ice(entry.getKey())));
     }
@@ -114,11 +125,13 @@ public final class CryoMeshVisuals {
         var buffers=mc.renderBuffers().bufferSource();
         var ice=buffers.getBuffer(RenderType.entityTranslucent(ICE));
         var pose=event.getPoseStack(); Vec3 camera=event.getCamera().getPosition();
-        double now=world.getGameTime()+event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        long tick=world.getGameTime();
+        float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double now=tick+partial;
         int limit=mc.options.particles().get()==ParticleStatus.MINIMAL?48:180,drawn=0;
         for(Crystal c:CRYSTALS) {
             if(++drawn>limit)break;
-            double age=now-c.born; Vec3 at=position(c,age);
+            double age=c.clock.age(tick-c.born,partial); Vec3 at=position(c,age);
             if(at.distanceToSqr(camera)>96*96)continue;
             float growth=c.shard?1:(float)Math.clamp(age/7,0,1);
             float alpha=(float)Math.clamp((c.lifetime-age)/7,0,1)*.74F;
@@ -130,7 +143,7 @@ public final class CryoMeshVisuals {
         }
         for(Ribbon r:RIBBONS) {
             if(r.from.distanceToSqr(camera)>96*96)continue;
-            float alpha=(float)Math.clamp((36-(now-r.born))/12,0,1)*.62F;
+            float alpha=(float)Math.clamp((36-r.clock.age(tick-r.born,partial))/12,0,1)*.62F;
             pose.pushPose();pose.translate(-camera.x,-camera.y,-camera.z);
             strip(ice,pose.last(),r,alpha);
             pose.popPose();

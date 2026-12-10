@@ -63,7 +63,7 @@ final class SonicArt {
         Vec3 at = a.origin(), end = a.target();
         Entity bound = a.bound(c);
         Player owner = bound instanceof Player p ? p : null;
-        float clock = (c.level.getGameTime() % 2400 + c.partial) / 20F;
+        float clock = (c.tick() % 2400 + c.tickPartial()) / 20F;
         float life = a.piece().ticks;
         float size = a.scale();
         switch (a.piece()) {
@@ -781,7 +781,7 @@ final class SonicArt {
     static void drawLive(Canvas c) {
         if (c.solid() || !SonicDazeClient.any()) return;
         Minecraft mc = Minecraft.getInstance();
-        float clock = (c.level.getGameTime() % 2400 + c.partial) / 20F;
+        float clock = (c.tick() % 2400 + c.tickPartial()) / 20F;
         for (int id : SonicDazeClient.dazed()) {
             if (!(c.level.getEntity(id) instanceof LivingEntity body)) continue;
             if (body == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON) continue;
@@ -884,7 +884,7 @@ final class SonicArt {
         float r = Math.max(1, a.scale()), height = (float) (top.y - foot.y), life = a.piece().ticks;
         int beat = a.seed();
         float swell = .35F + .65F * beat / (float) (beats - 1), f = fade(t, life, beat == 0 ? 6 : .5F, 1);
-        float clock = (c.level.getGameTime() % 2400 + c.partial) / 20F;
+        float clock = (c.tick() % 2400 + c.tickPartial()) / 20F;
         float breath = cos(clock * TWO_PI * 1.5F);
         // The column: stacked rings, three bellies between four nodes.
         int rings = 22;

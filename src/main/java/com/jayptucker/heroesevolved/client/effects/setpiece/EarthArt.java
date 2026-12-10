@@ -234,7 +234,7 @@ final class EarthArt {
     /** Wait and Listen: thin jade threads run from the soles into the ground, and a slow ring breathes at the feet. */
     private static void listen(Canvas c, Active a, float t) {
         Vec3 feet = a.at(c);
-        float f = fade(t, a.piece().ticks, 2, 2), breathe = .5F + .5F * Mth.sin((c.level.getGameTime() + c.partial) * .15F);
+        float f = fade(t, a.piece().ticks, 2, 2), breathe = .5F + .5F * Mth.sin((c.tick() + c.tickPartial()) * .15F);
         seam(c, feet.add(0, .04, 0), UP, .9F + .35F * breathe, .03F, 0, Mth.TWO_PI, f * .6F);
         if (!c.glow()) return;
         for (int i = 0; i < 6; i++) {
@@ -467,7 +467,7 @@ final class EarthArt {
             float ang = i * Mth.TWO_PI / 10 + hash(a.seed(), i) * .3F;
             crack(c, at.add(Mth.cos(ang) * r, 0, Mth.sin(ang) * r), ang, .6F + .5F * hash(a.seed(), i + 4), a.seed() + i, 0, f);
         }
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         int n = minimal() ? 6 : 12;
         for (int i = 0; i < n; i++) {
             // Each lump drops from the plug's underside and falls to the pit, round and round.
@@ -571,7 +571,7 @@ final class EarthArt {
         Vec3 dir = travel.lengthSqr() < 1e-4 ? flat(body.getViewVector(c.partial)) : flat(travel);
         float life = a.piece().ticks, f = fade(t, life, 2, 2);
         Rock rock = rock(c, a.seed());
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         int n = minimal() ? 5 : 9;
         for (int i = 0; i < n; i++) {
             float k = i / (float) (n - 1), back = .2F + k * 1.6F, lift = Mth.sin(k * Mth.PI) * .45F + .05F;

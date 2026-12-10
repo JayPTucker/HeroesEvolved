@@ -47,7 +47,9 @@ public final class SetPieceClient {
         }
         /** Its age: the clock it follows (a mob's own, or the world's), less the ticks stopped time has held it. */
         public float age(float partial) {
-            return (float) (hold.frozen ? hold.frozenAt : clock(partial) - hold.offset);
+            if (hold.frozen) return (float) hold.frozenAt;
+            // Slowed, it moves between ticks at the field's pace too, so it never runs ahead and snaps back.
+            return (float) (hold.rate >= 1 ? clock(partial) - hold.offset : clock(0) - hold.offset + partial * hold.rate);
         }
         /** The clock it follows, from when it began, with nothing held. */
         double clock(float partial) {
@@ -70,18 +72,29 @@ public final class SetPieceClient {
     }
 
     /**
-     * The ticks stopped time has held a piece (Trello #292): a jolt or a frost blast cast in Still World leaves the hand,
-     * then hangs where it is until time moves again, when its stored hit lands too (TimeStopService.storeImpact).
+     * How far bent time has held a piece back (Trello #292): in stopped time its age is pinned (a jolt or a frost blast
+     * hangs where it is), in slowed time it runs at the field's pace, and when time runs again it goes on from there.
+     * Pinned rather than counted, because its age follows the server-synced world clock and client ticks don't: counting
+     * let a stopped piece creep a tick every second or so.
      */
     public static final class Hold {
-        /** Ticks it was held in all, before now. */
+        /** Ticks it has been held back in all, before now. */
         double offset;
-        /** Held now, at this age: pinned, not counted, so a client running behind the server never lets it creep. */
+        /** Stopped now, at this age. */
         boolean frozen;
         double frozenAt;
-        void hold(Active a, boolean held) {
-            if (held && !frozen) { frozenAt = a.clock(0) - offset; frozen = true; }
-            else if (!held && frozen) { offset = a.clock(0) - frozenAt; frozen = false; }
+        /** The pace it ran at over the last tick (1: its own). */
+        float rate = 1;
+        void tick(Active a, float rate) {
+            double clock = a.clock(0);
+            if (rate <= 0) {
+                if (!frozen) { frozenAt = clock - offset; frozen = true; }
+            } else {
+                if (frozen) { offset = clock - frozenAt; frozen = false; }
+                // A slowed tick: it moved {@code rate} of the tick the clock moved.
+                else if (rate < 1) offset += 1 - rate;
+            }
+            this.rate = Math.max(0, rate);
         }
     }
 
@@ -89,24 +102,26 @@ public final class SetPieceClient {
     static float leave(Piece piece) { return Math.min(3, piece.ticks / 3F); }
 
     /**
-     * Whether stopped time holds {@code a} this tick. A piece on a mob follows the mob's own clock, which already stops;
-     * one on someone who moves in stopped time (the traveller, a guest) keeps playing, except a piece that flies away
-     * from them into stopped air, which hangs once it has left the hand. Anything else in stopped air hangs at once.
-     * Slowed time leaves power effects at their own pace, as before.
+     * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the
+     * mob's own clock, which already bends; the time power's own pieces (TIME_*) keep their pace, as its field does. A
+     * piece on someone who moves in bent time (the traveller, a speedster, a guest) keeps its pace, except one that
+     * flies away from them into the field, which slows or hangs once it has left the hand. Anything else runs at the
+     * pace of the field it is in (for a shot, the slower of where it left and where it lands), area or server-wide.
      */
-    static boolean held(Active a, ClientLevel level) {
-        if (level.getGameTime() < a.start) return false;
+    static float rate(Active a, ClientLevel level) {
+        if (level.getGameTime() < a.start || a.piece.name().startsWith("TIME_")) return 1;
         Entity e = a.entity >= 0 ? level.getEntity(a.entity) : null;
-        if (e instanceof net.minecraft.world.entity.Mob) return false;
+        if (e instanceof net.minecraft.world.entity.Mob) return 1;
         boolean mover = e != null ? com.jayptucker.heroesevolved.client.ClientTimeFlow.style(e) != com.jayptucker.heroesevolved.time.TimeFlow.NONE
                 : com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
         boolean flies = a.origin.distanceToSqr(a.target) > 2.25;
-        if (!flies) return !mover && stoppedAt(e != null ? e.position() : a.origin);
-        if (!stoppedAt(a.target) && (mover || !stoppedAt(a.origin))) return false;
-        return !mover || a.age(0) >= leave(a.piece);
+        if (!flies) return mover ? 1 : rateAt(e != null ? e.position() : a.origin);
+        if (mover) return a.age(0) >= leave(a.piece) ? rateAt(a.target) : 1;
+        return Math.min(rateAt(a.origin), rateAt(a.target));
     }
 
-    private static boolean stoppedAt(Vec3 at) { return com.jayptucker.heroesevolved.client.ClientTimeFlow.fieldRate(at.x, at.y, at.z) <= 0; }
+    /** Server fields only: a scene's slowed film (the Last Day) times its own pieces. */
+    private static float rateAt(Vec3 at) { return com.jayptucker.heroesevolved.client.ClientTimeFlow.fieldRate(at.x, at.y, at.z); }
 
     private static final List<Active> ACTIVE = new ArrayList<>();
     private static ClientLevel world;
@@ -221,7 +236,7 @@ public final class SetPieceClient {
         if (level == null) return;
         boolean bent = com.jayptucker.heroesevolved.client.ClientTimeFlow.active();
         for (Active a : ACTIVE) {
-            a.hold.hold(a, bent && held(a, level));
+            a.hold.tick(a, bent ? rate(a, level) : 1);
         }
         ACTIVE.removeIf(a -> expired(a, level, a.age(0)));
     }
@@ -331,12 +346,13 @@ public final class SetPieceClient {
             if (a.origin.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach && a.target.distanceToSqr(c.cx, c.cy, c.cz) > reach * reach) continue;
             try {
                 c.effectTime = (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(a.entity, 0, c.partial);
+                c.lag = a.hold.frozen || a.hold.offset > 0 ? Math.max(0, a.clock(c.partial) - age) : 0;
                 PieceArt.draw(c, a, age);
             } catch (RuntimeException broken) {
                 // One broken piece must never take the frame with it.
                 HeroesEvolved.LOGGER.warn("Set piece {} failed to draw", a.piece, broken);
                 a = null;
-            } finally { c.effectTime = Float.NaN; }
+            } finally { c.effectTime = Float.NaN; c.lag = 0; }
         }
         // Then what has no fixed length: a speedster's cyclone or wake.
         try {

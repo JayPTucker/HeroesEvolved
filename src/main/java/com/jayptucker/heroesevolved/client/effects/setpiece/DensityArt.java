@@ -256,7 +256,7 @@ final class DensityArt {
     private static void sinkhole(Canvas c, Active a, float t) {
         Vec3 o = a.origin().add(0, .05, 0);
         float r = Math.max(1, a.scale()), f = fade(t, a.piece().ticks, 2, 2);
-        float clock = (c.level.getGameTime() % 600) + c.partial;
+        float clock = (c.tick() % 600) + c.tickPartial();
         if (c.soft()) {
             c.disc(o, UP, r, INK, .75F * f, .25F * f);
             c.ring(o, UP, r, .22F, 0, Mth.TWO_PI, DARK, .6F * f);

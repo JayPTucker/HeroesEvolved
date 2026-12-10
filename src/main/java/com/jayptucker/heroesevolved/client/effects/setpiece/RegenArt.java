@@ -32,7 +32,7 @@ final class RegenArt {
         Vec3 at = a.origin(), end = a.target();
         Entity bound = a.bound(c);
         float life = a.piece().ticks, size = a.scale();
-        float clock = (c.level.getGameTime() % 2400 + c.partial);
+        float clock = (c.tick() % 2400 + c.tickPartial());
         int seed = a.seed();
         switch (a.piece()) {
             case REGEN_STREAM -> {
@@ -220,7 +220,7 @@ final class RegenArt {
         int ordinal = a.seed() >>> 16, seed = a.seed() & 0xFFFF;
         if (ordinal >= kinds.length) return;
         Vec3 o = a.origin(), to = a.target();
-        float size = a.scale(), clock = c.level.getGameTime() % 2400 + c.partial;
+        float size = a.scale(), clock = c.tick() % 2400 + c.tickPartial();
         switch (kinds[ordinal]) {
             case REGENERATION -> {
                 float alpha = fade(t, 12, 2, 6);
@@ -335,7 +335,7 @@ final class RegenArt {
         Entity e = a.bound(c);
         Vec3 feet = e != null ? e.getPosition(c.partial) : a.origin();
         float alpha = fade(t, a.piece().ticks, 2, 2), r = Math.max(2, a.scale());
-        float clock = c.level.getGameTime() % 2400 + c.partial, beatT = clock % 20;
+        float clock = c.tick() % 2400 + c.tickPartial(), beatT = clock % 20;
         int second = a.seed() & 0xFF;
         float hard = Math.min(1, .4F + second * .12F);
         beat(c, feet.add(0, .06, 0), UP, 1.4F + 2.2F * hard, beatT, alpha * hard);
@@ -355,7 +355,7 @@ final class RegenArt {
         Entity foe = a.bound(c), her = c.level.getEntity(a.seed());
         if (foe == null || her == null) return;
         float alpha = fade(t, a.piece().ticks, 2, 2);
-        float clock = c.level.getGameTime() % 2400 + c.partial;
+        float clock = c.tick() % 2400 + c.tickPartial();
         float beatK = Math.max(0, 1 - (clock % 20) / 4);
         Vec3 from = foe.getPosition(c.partial).add(0, foe.getBbHeight() * .85, 0);
         Vec3 chest = her.getPosition(c.partial).add(0, her.getBbHeight() * .62, 0);

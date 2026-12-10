@@ -66,7 +66,7 @@ final class ForceArt {
 
     private static boolean minimal() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.MINIMAL; }
     private static boolean detail() { return Minecraft.getInstance().options.particles().get() == ParticleStatus.ALL; }
-    private static float clock(Canvas c, float t) { return c.level == null ? t : (c.level.getGameTime() % 24000L) + c.partial; }
+    private static float clock(Canvas c, float t) { return c.level == null ? t : (c.tick() % 24000L) + c.tickPartial(); }
     private static float out(float x) { x = Mth.clamp(x, 0, 1); return 1 - (1 - x) * (1 - x) * (1 - x); }
 
     /** A held field stops drawing the moment a later piece replaces it (crushed, popped, thrown, or a fresh copy). */

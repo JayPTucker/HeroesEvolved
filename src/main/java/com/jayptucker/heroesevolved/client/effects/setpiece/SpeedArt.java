@@ -530,7 +530,7 @@ public final class SpeedArt {
         if (e == null) return;
         float life = a.piece().ticks, f = Mth.clamp(Math.min(t / 2F, (life - t) / 2F), 0, 1);
         if (f <= 0) return;
-        float now = c.level == null ? t : (c.level.getGameTime() % 24000L) + c.partial;
+        float now = c.level == null ? t : (c.tick() % 24000L) + c.tickPartial();
         Vec3 pos = e.getPosition(c.partial), look = e.getViewVector(c.partial);
         // The arms hang off the body, which turns with the body's yaw, not the head's.
         float bodyYaw = (e instanceof net.minecraft.world.entity.LivingEntity l ? Mth.rotLerp(c.partial, l.yBodyRotO, l.yBodyRot) : e.getViewYRot(c.partial)) * Mth.DEG_TO_RAD;

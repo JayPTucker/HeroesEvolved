@@ -28,7 +28,7 @@ final class ElectroArt {
         Vec3 at = a.origin(), end = a.target();
         Player owner = a.bound(c) instanceof Player p ? p : null;
         Vec3 feet = owner == null ? at : owner.getPosition(c.partial);
-        float clock = (c.level.getGameTime() % 2400 + c.partial) * .44F;
+        float clock = (c.tick() % 2400 + c.tickPartial()) * .44F;
         float alpha = fade(t, a.piece().ticks, .8F, Math.min(9, a.piece().ticks * .55F));
         float size = a.scale();
         int seed = a.seed();
@@ -743,7 +743,7 @@ final class ElectroArt {
     private static void ring(Canvas c, Vec3 center, Vec3 normal, float r, float width, float from, float span, float alpha) {
         if (alpha < .005F || r < .02F) return;
         Vec3 n = normal.normalize(), u = side(n), v = n.cross(u);
-        int seed = (int) (c.level.getGameTime() / 2) * 977 + (int) (r * 24) * 131;
+        int seed = (int) (c.tick() / 2) * 977 + (int) (r * 24) * 131;
         float length = abs(span) * r;
         int arcs = length < .6F ? 1 : clamp(Math.round(length / .85F), 2, minimal() ? 4 : 10);
         float slot = span / arcs, rough = Math.min(.3F, Math.min(r * .22F, .035F + r * .05F)), w = Math.max(.012F, width * .7F);

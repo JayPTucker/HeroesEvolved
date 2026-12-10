@@ -332,7 +332,7 @@ final class WitherArt {
         int phase = a.seed() & 3;
         float[] tint = tint(phase);
         Vec3 core = WitherGeometry.core(b.getPosition(c.partial));
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         if (c.glow()) {
             float exposed = b.exposed() ? 1 : 0;
             glowStar(c, core, .55F + phase * .15F + exposed * .25F + .05F * sin(time * .3F), tint, alpha);
@@ -910,7 +910,7 @@ final class WitherArt {
     private static void death(Canvas c, Active a, float t) {
         if (t > WitherGeometry.DETONATE + 2) return;
         Vec3 core = a.bound(c) instanceof RiftWitherEntity b ? WitherGeometry.core(b.getPosition(c.partial)) : a.target();
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         if (!c.glow()) {
             if (c.soft() && t > WitherGeometry.IMPLODE - 10) {
                 // Everything drawn in: dark smoke spiralling into the star.
@@ -1043,7 +1043,7 @@ final class WitherArt {
         Vec3 at = a.origin();
         float age = a.seed() + t, k = clamp(age / WitherGeometry.WELL_LIFE, 0, 1), fade = 1 - smooth(2, 3, t);
         boolean last = age > WitherGeometry.WELL_LIFE - 14;
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         if (c.solid()) c.sphere(at, .38F + .12F * k, DARK, 1);
         if (!c.glow()) return;
         glowStar(c, at, .5F + .2F * sin(time * .4F), VIOLET, fade);
@@ -1279,7 +1279,7 @@ final class WitherArt {
         if (!c.glow()) return;
         var bound = a.bound(c);
         Vec3 from = bound == null ? a.origin() : bound.getPosition(c.partial).add(0, 1.1, 0), to = a.target();
-        float time = c.level.getGameTime() + c.partial, fade = Math.min(smooth(0, 2, t), 1 - smooth(10, 14, t));
+        float time = c.tick() + c.tickPartial(), fade = Math.min(smooth(0, 2, t), 1 - smooth(10, 14, t));
         if (a.seed() == 1) {
             // Snapped: both ends recoil and fade.
             float k = smooth(0, 10, t), out = 1 - k;
@@ -1300,7 +1300,7 @@ final class WitherArt {
     /** A brood skeleton carrying bone back to it (a pale thread to the star), or climbing into its cage (bone drawn in, a flash). */
     private static void mend(Canvas c, Active a, float t) {
         boolean absorbed = (a.seed() & (1 << 4)) != 0;
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         if (absorbed) {
             Vec3 core = a.bound(c) instanceof RiftWitherEntity b ? b.core() : a.target();
             float fade = 1 - smooth(4, 14, t);
@@ -1345,7 +1345,7 @@ final class WitherArt {
     /** The star: layered light with three turning rings and spikes through it. */
     private static void glowStar(Canvas c, Vec3 at, float radius, float[] tint, float alpha) {
         if (radius <= .01F || alpha <= .003F) return;
-        float time = c.level.getGameTime() + c.partial;
+        float time = c.tick() + c.tickPartial();
         c.glow(at, radius * 2.4F, tint, alpha * .22F);
         c.glow(at, radius * .75F, WHITE, alpha * .7F);
         for (int i = 0; i < 3; i++) {

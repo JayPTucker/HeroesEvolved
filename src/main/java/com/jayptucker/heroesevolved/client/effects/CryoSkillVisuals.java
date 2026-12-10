@@ -33,7 +33,7 @@ public final class CryoSkillVisuals {
     private static ClientLevel world;
     private record Anchor(int id,UUID uuid) {}
     private record Visual(Kind kind,Vec3 from,Vec3 to,float size,long born,int life,
-                          Anchor first,Anchor second) {}
+                          Anchor first,Anchor second,EffectClock clock) {}
     private CryoSkillVisuals() {}
     private static void level(ClientLevel next) {
         if(world!=next){world=next;VISUALS.clear();}
@@ -64,31 +64,35 @@ public final class CryoSkillVisuals {
         if(kind==Kind.CRYO_ARMOR&&size<=0||kind==Kind.CRYO_COCOON&&size<0)return;
         while(VISUALS.size()>=160)VISUALS.removeFirst();
         int life=switch(kind){case CRYO_LANCE_FLIGHT->4;case CRYO_LANCE_FORGE->5;case CRYO_LOOM->18;case CRYO_REBOUND->12;default->8;};
-        VISUALS.addLast(new Visual(kind,from,to,size,level.getGameTime(),life,first,second));
+        VISUALS.addLast(new Visual(kind,from,to,size,level.getGameTime(),life,first,second,new EffectClock()));
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc=Minecraft.getInstance();level(mc.level);
         if(world==null||mc.isPaused())return;
         long now=world.getGameTime();
-        VISUALS.removeIf(v->now-v.born>=v.life||v.first!=null&&entity(v.first)==null);
+        // A lance in flight, a snap or a loom hangs in stopped time and crawls in slowed time (Trello #292).
+        for(Visual v:VISUALS) v.clock.tick(now-v.born,EffectClock.rateAlong(v.from,v.to));
+        VISUALS.removeIf(v->v.clock.age(now-v.born,0)>=v.life||v.first!=null&&entity(v.first)==null);
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         // Not in Iris's shadow pass, which fires this event again with the shadow's matrices.
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || com.jayptucker.heroesevolved.compat.iris.IrisLink.shadowPass())return;
         var mc=Minecraft.getInstance();level(mc.level);if(world==null)return;
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double now=world.getGameTime()+partial;Vec3 camera=event.getCamera().getPosition();
+        long tick=world.getGameTime();Vec3 camera=event.getCamera().getPosition();
         var buffers=mc.renderBuffers().bufferSource();
         VertexConsumer ice=buffers.getBuffer(RenderType.entityTranslucent(ICE));
         PoseStack pose=event.getPoseStack();
         boolean detail=mc.options.particles().get()!=ParticleStatus.MINIMAL;
         int count=0;
         for(Visual v:VISUALS) {
+            // Each piece's own clock, for its spin too, so a held one stops turning.
+            double now=v.born+v.clock.age(tick-v.born,partial);
             LivingEntity first=entity(v.first),second=entity(v.second);
             Vec3 from=first==null?v.from:v.kind==Kind.CRYO_CONSTELLATION?first.getEyePosition(partial):first.getPosition(partial);
             Vec3 to=second==null?v.to:second.getEyePosition(partial);
             if(from.distanceToSqr(camera)>96*96||++count>(detail?160:72))continue;
-            float age=(float)(now-v.born),alpha=(float)Math.clamp((v.life-age)/3,0,1);
+            float age=(float)v.clock.age(tick-v.born,partial),alpha=(float)Math.clamp((v.life-age)/3,0,1);
             int light=world.hasChunkAt(BlockPos.containing(from))?LevelRenderer.getLightColor(world,BlockPos.containing(from)):0xF000F0;
             pose.pushPose();pose.translate(-camera.x,-camera.y,-camera.z);
             switch(v.kind) {

@@ -114,7 +114,11 @@ animations and those of invited companions keep their normal pace.
 **Everything in flight hangs (Trello #292).** A power's effect already under way when time stops, or cast into the field
 from outside it, freezes where it is: an electric jolt hangs as a frozen bolt, a frost blast as a still cone of ice, a
 fireball's trail, sparks and embers in the air. A shot that leaves a stopper's or a speedster's hand flies its first
-moment out and then hangs too. They all go on from where they were the moment time runs again.
+moment out and then hangs too. They all go on from where they were the moment time runs again. In Between Seconds the
+same effects crawl at the field's pace instead (a jolt takes twenty times as long to cross at Level 5), and the flicker
+and crackle in them slow or stop with them. This holds for a field kept to an area and for one across the whole server:
+an effect outside an area field keeps its own pace. Your own field's rings and sparkles, and the effects of anyone who
+moves in your time (you, invited companions, a fast enough speedster), keep theirs.
 
 **Someone held can't strike.** A player stopped in the field can't punch, throw a fighting style's strike, fire a gun,
 use or place anything, and their own screen holds them still as well (no keys, no steps); nothing they try waits to land

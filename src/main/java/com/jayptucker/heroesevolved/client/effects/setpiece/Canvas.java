@@ -28,7 +28,22 @@ public final class Canvas {
     float daylight = 1;
     float partial;
     float effectTime = Float.NaN;
-    public float time() { return Float.isNaN(effectTime) ? level.getGameTime() + partial : effectTime; }
+    /** The piece being drawn is held back by bent time this far (ticks): its shimmer and crackle hold with it. */
+    double lag;
+    public float time() { return (float) ((Float.isNaN(effectTime) ? level.getGameTime() + partial : effectTime) - lag); }
+    /**
+     * The world tick for a piece's flicker, crackle and spin: the world's, held back with the piece in stopped or
+     * slowed time (Trello #292), so a hanging jolt stops crackling instead of re-rolling its sparks. Pair it with
+     * {@link #tickPartial}, never {@code partial}. Logic that compares against start ticks keeps the real
+     * {@code level.getGameTime()}.
+     */
+    public long tick() { return lag == 0 ? level.getGameTime() : (long) Math.floor(level.getGameTime() + partial - lag); }
+    /** The part of {@link #tick} this frame is into. */
+    public float tickPartial() {
+        if (lag == 0) return partial;
+        double v = level.getGameTime() + partial - lag;
+        return (float) (v - Math.floor(v));
+    }
     ClientLevel level;
 
     public boolean solid() { return pass == Pass.SOLID; }

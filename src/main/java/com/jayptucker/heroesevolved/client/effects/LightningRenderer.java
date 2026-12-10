@@ -33,7 +33,8 @@ public final class LightningRenderer {
      * they are blended normally in a second pass.
      */
     private record Stroke(Vec3[] points, float startWidth, float endWidth, float r, float g, float b, float alpha,
-                          int born, int delay, int life, boolean flicker, boolean soft, boolean dark, int actor, double began) {}
+                          int born, int delay, int life, boolean flicker, boolean soft, boolean dark, int actor, double began,
+                          EffectClock bent, boolean timeless) {}
     private static final List<Stroke> STROKES = new ArrayList<>();
     /**
      * Shapes a caller redraws every tick (a time field's edge), each set under its key: drawn at full strength, without
@@ -59,12 +60,14 @@ public final class LightningRenderer {
         float r = ((color >> 16) & 255) / 255F, g = ((color >> 8) & 255) / 255F, b = (color & 255) / 255F;
         boolean dark = 0.3F * r + 0.59F * g + 0.11F * b < 0.3F;
         if (holding != null) {
-            holding.add(new Stroke(points.toArray(Vec3[]::new), startWidth, endWidth, r, g, b, alpha, clock, 0, 1, false, soft, dark, -1, 0));
+            holding.add(new Stroke(points.toArray(Vec3[]::new), startWidth, endWidth, r, g, b, alpha, clock, 0, 1, false, soft, dark, -1, 0,
+                    new EffectClock(), true));
             return;
         }
         STROKES.add(new Stroke(points.toArray(Vec3[]::new), startWidth, endWidth, r, g, b, alpha, clock, delay, Math.max(1, life),
                 life > 3 && !dark, soft, dark, com.jayptucker.heroesevolved.client.ClientMobTime.actor(),
-                com.jayptucker.heroesevolved.client.ClientMobTime.start(com.jayptucker.heroesevolved.client.ClientMobTime.actor(), Minecraft.getInstance().level.getGameTime())));
+                com.jayptucker.heroesevolved.client.ClientMobTime.start(com.jayptucker.heroesevolved.client.ClientMobTime.actor(), Minecraft.getInstance().level.getGameTime()),
+                new EffectClock(), PowerParticle.spawningTimeless()));
     }
 
     /**
@@ -104,6 +107,9 @@ public final class LightningRenderer {
         if (level != world) { STROKES.clear(); HELD.clear(); HELD_AT.clear(); world = level; }
         if (Minecraft.getInstance().isPaused()) return;
         clock++;
+        // A stroke not on a mob (whose clock already bends) runs at the pace of the time it hangs in (Trello #292).
+        for (Stroke s : STROKES)
+            if (s.actor < 0 && !s.timeless) s.bent.tick(clock - s.born - s.delay, EffectClock.rateAlong(s.points[0], s.points[s.points.length - 1]));
         STROKES.removeIf(s -> age(s, 0) >= s.life);
         HELD_AT.values().removeIf(at -> clock - at > 1);
         HELD.keySet().retainAll(HELD_AT.keySet());
@@ -138,7 +144,7 @@ public final class LightningRenderer {
     }
 
     private static float age(Stroke s, float partial) {
-        return s.actor < 0 ? clock - s.born - s.delay + partial
+        return s.actor < 0 ? (float) s.bent.age(clock - s.born - s.delay, partial)
                 : (float) com.jayptucker.heroesevolved.client.ClientMobTime.elapsed(s.actor, s.began, partial) - s.delay;
     }
 
