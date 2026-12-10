@@ -38,6 +38,7 @@ import java.util.Locale;
  *   <li>Sneak and use with an empty hand: switch it off or on.</li>
  *   <li>A redstone signal switches it off while it lasts.</li>
  *   <li>Use it with a Nullifier (TaCZ's Interact key, O by default): top the gun's battery up from it.</li>
+ *   <li>Use it with a Range Upgrade: fit it (up to three), opening 24, 32 and 48 blocks and a bigger battery.</li>
  * </ul>
  * A comparator reads how full it is. Broken, it keeps its charge in the item.
  */
@@ -91,6 +92,23 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
             player.displayClientMessage(status(field), true);
             return ItemInteractionResult.CONSUME;
         }
+        if (stack.is(com.jayptucker.heroesevolved.registry.ModItems.DAMPENER_RANGE_UPGRADE.get())
+                && level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field) {
+            if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+            if (!level.mayInteract(player, pos)) return ItemInteractionResult.FAIL;
+            if (!field.fitUpgrade()) {
+                player.displayClientMessage(Component.translatable("block.heroesevolved.ability_dampener.upgrades_full",
+                        DampenerGeometry.MAX_UPGRADES).withStyle(ChatFormatting.GRAY), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            if (!player.getAbilities().instabuild) stack.shrink(1);
+            int opened = DampenerGeometry.UPGRADE_RADII[field.upgrades() - 1];
+            level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.8F, 1.2F);
+            player.displayClientMessage(Component.translatable("block.heroesevolved.ability_dampener.upgraded", field.upgrades(),
+                    DampenerGeometry.MAX_UPGRADES, opened, DampenerGeometry.upkeep(opened), DampenerGeometry.corona(opened))
+                    .withStyle(ChatFormatting.AQUA), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (!Nullifier.is(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (player instanceof ServerPlayer user && level.mayInteract(user, pos)) Nullifier.charge(user, stack, pos);
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
@@ -105,8 +123,12 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
                         com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(cell), com.jayptucker.heroesevolved.helix.CoronaCellItem.MAX)
                 : Component.translatable("block.heroesevolved.ability_dampener.no_cell");
         return Component.translatable(field.enabled() ? "block.heroesevolved.ability_dampener.on" : "block.heroesevolved.ability_dampener.off",
-                field.radius(), n.format(field.stored()), n.format(DampenerGeometry.CAPACITY), DampenerGeometry.upkeep(field.radius()))
-                .append(corona).withStyle(field.enabled() ? ChatFormatting.AQUA : ChatFormatting.GRAY);
+                field.radius(), n.format(field.stored()), n.format(field.capacity()), DampenerGeometry.upkeep(field.radius()))
+                .append(corona)
+                .append(DampenerGeometry.corona(field.radius()) > 1
+                        ? Component.translatable("block.heroesevolved.ability_dampener.corona_rate", DampenerGeometry.corona(field.radius()))
+                        : Component.empty())
+                .withStyle(field.enabled() ? ChatFormatting.AQUA : ChatFormatting.GRAY);
     }
 
     /** Its cell drops when it is broken (its RF stays in the item). */
@@ -120,6 +142,6 @@ public final class AbilityDampenerBlock extends BaseEntityBlock {
 
     @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof AbilityDampenerBlockEntity field) || field.stored() <= 0) return 0;
-        return 1 + (int) (14L * field.stored() / DampenerGeometry.CAPACITY);
+        return 1 + (int) (14L * field.stored() / field.capacity());
     }
 }

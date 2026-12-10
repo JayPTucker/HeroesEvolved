@@ -25,9 +25,19 @@ public final class DampenerTooltips {
         NumberFormat n = NumberFormat.getIntegerInstance(Locale.ROOT);
         if (stack.is(ModItems.ABILITY_DAMPENER.get())) {
             int stored = stack.getOrDefault(ModItems.STORED_ENERGY.get(), 0);
+            int upgrades = DampenerGeometry.upgrades(stack.getOrDefault(ModItems.DAMPENER_UPGRADES.get(), 0));
             event.getToolTip().add(1, Component.translatable("block.heroesevolved.ability_dampener.stored",
-                    n.format(stored), n.format(DampenerGeometry.CAPACITY)).withStyle(ChatFormatting.AQUA));
-            event.getToolTip().add(2, Component.translatable("block.heroesevolved.ability_dampener.desc").withStyle(ChatFormatting.GRAY));
+                    n.format(stored), n.format(DampenerGeometry.capacity(upgrades))).withStyle(ChatFormatting.AQUA));
+            int line = 2;
+            if (upgrades > 0) event.getToolTip().add(line++, Component.translatable("block.heroesevolved.ability_dampener.fitted",
+                    upgrades, DampenerGeometry.MAX_UPGRADES, DampenerGeometry.UPGRADE_RADII[upgrades - 1]).withStyle(ChatFormatting.AQUA));
+            event.getToolTip().add(line, Component.translatable("block.heroesevolved.ability_dampener.desc").withStyle(ChatFormatting.GRAY));
+            return;
+        }
+        if (stack.is(ModItems.DAMPENER_RANGE_UPGRADE.get())) {
+            int[] r = DampenerGeometry.UPGRADE_RADII;
+            event.getToolTip().add(1, Component.translatable("item.heroesevolved.dampener_range_upgrade.desc", r[0], r[1], r[2],
+                    DampenerGeometry.MAX_UPGRADES, n.format(DampenerGeometry.UPGRADE_BATTERY)).withStyle(ChatFormatting.GRAY));
             return;
         }
         if (!Nullifier.is(stack)) return;

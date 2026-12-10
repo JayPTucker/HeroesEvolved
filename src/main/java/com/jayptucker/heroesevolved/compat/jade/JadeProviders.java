@@ -43,6 +43,7 @@ final class JadeProviders {
                 if (!(accessor.getBlockEntity() instanceof AbilityDampenerBlockEntity dampener)) return;
                 data.putInt("radius", dampener.radius());
                 data.putBoolean("enabled", dampener.enabled());
+                data.putInt("upgrades", dampener.upgrades());
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("dampener data", t);
             }
@@ -63,6 +64,9 @@ final class JadeProviders {
                 tooltip.add(Component.translatable("jade.heroesevolved.dampener." + state)
                         .withStyle(on ? ChatFormatting.AQUA : ChatFormatting.GRAY));
                 tooltip.add(Component.translatable("jade.heroesevolved.dampener.field", radius, DampenerGeometry.upkeep(radius)));
+                int upgrades = data.getInt("upgrades");
+                if (upgrades > 0) tooltip.add(Component.translatable("jade.heroesevolved.dampener.upgrades", upgrades,
+                        DampenerGeometry.MAX_UPGRADES, DampenerGeometry.corona(radius)).withStyle(ChatFormatting.GRAY));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("dampener tooltip", t);
             }

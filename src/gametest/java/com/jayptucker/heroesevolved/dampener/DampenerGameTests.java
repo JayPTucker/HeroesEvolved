@@ -81,6 +81,78 @@ public final class DampenerGameTests {
         });
     }
 
+    /**
+     * Trello #226: three Range Upgrades open 24, 32 and 48 blocks in turn, each with its own upkeep and battery; a fourth
+     * won't fit. At 48 blocks the field reaches a player 30 blocks off, and each step up to a dearer radius pays a fresh
+     * minute of Corona at its rate (1, then 2, 3 and 4), while stepping back down pays nothing more.
+     */
+    @GameTest(template = "rewind_empty", batch = "dampener.range", timeoutTicks = 200)
+    public static void rangeUpgradesOpenWiderFieldsAtTheirOwnCost(GameTestHelper h) {
+        AbilityDampenerBlockEntity field = pylon(h, 0);
+        h.assertTrue(DampenerGeometry.next(16, field.upgrades()) == 4, "(16 blocks is the most without upgrades)");
+        for (int i = 0; i < DampenerGeometry.MAX_UPGRADES; i++) h.assertTrue(field.fitUpgrade(), "Upgrade " + (i + 1) + " fits");
+        h.assertTrue(!field.fitUpgrade() && field.upgrades() == 3, "A fourth won't fit");
+        h.assertTrue(field.capacity() == 2_000_000, "Each adds 500,000 FE of battery: " + field.capacity());
+        StringBuilder steps = new StringBuilder();
+        for (int i = 0; i < 7; i++) steps.append(field.cycleRadius()).append(' ');
+        h.assertTrue(steps.toString().equals("8 12 16 24 32 48 4 "), "The radius steps on through the upgrades: " + steps);
+        h.assertTrue(DampenerGeometry.upkeep(24) == 200 && DampenerGeometry.upkeep(32) == 350 && DampenerGeometry.upkeep(48) == 800
+                && DampenerGeometry.upkeep(16) == 96, "Each wide field has its own upkeep, and the small ones keep theirs");
+        while (field.radius() != 16) field.cycleRadius();
+        field.fill(field.capacity());
+        h.assertTrue(field.stored() == 2_000_000, "It fills to its new size");
+        ServerPlayer far = gifted(h, PYLON.offset(30, 0, 0));
+        h.runAfterDelay(DampenerGeometry.SPIN_UP + 3, () -> {
+            h.assertTrue(field.live() && !Dampening.dampened(far), "(at 16 blocks the far player is outside)");
+            h.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(field.cell()) == 99, "16 blocks paid 1 Corona for its minute");
+            field.cycleRadius();
+            h.runAfterDelay(2, () -> {
+                h.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(field.cell()) == 97, "Stepping up to 24 paid a fresh minute at 2");
+                field.cycleRadius();
+                field.cycleRadius();
+                h.runAfterDelay(2, () -> {
+                    h.assertTrue(field.radius() == 48 && Dampening.dampened(far), "At 48 blocks the field reaches 30 blocks off");
+                    h.assertTrue(com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(field.cell()) == 93,
+                            "and 48 paid its own minute at 4: " + com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(field.cell()));
+                    int before = field.stored();
+                    h.runAfterDelay(10, () -> {
+                        int spent = before - field.stored();
+                        h.assertTrue(spent >= 800 * 9 && spent <= 800 * 11, "48 blocks burns 800 FE a tick (spent " + spent + " in ten)");
+                        field.cycleRadius();
+                        h.runAfterDelay(2, () -> {
+                            h.assertTrue(field.radius() == 4 && com.jayptucker.heroesevolved.helix.CoronaCellItem.charge(field.cell()) == 93,
+                                    "Stepping back down pays nothing more this minute");
+                            h.succeed();
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** Trello #226: broken, a Dampener keeps its fitted upgrades in its item with its charge, and placed again has them. */
+    @GameTest(template = "rewind_empty", batch = "dampener.range", timeoutTicks = 40)
+    public static void aBrokenDampenerKeepsItsUpgrades(GameTestHelper h) {
+        AbilityDampenerBlockEntity field = pylon(h, 0);
+        field.fitUpgrade();
+        field.fitUpgrade();
+        field.fill(1_200_000);
+        var drops = Block.getDrops(h.getBlockState(PYLON), h.getLevel(), h.absolutePos(PYLON), field);
+        ItemStack item = drops.stream().filter(s -> s.is(ModItems.ABILITY_DAMPENER.get())).findFirst().orElse(ItemStack.EMPTY);
+        h.assertTrue(item.getOrDefault(ModItems.DAMPENER_UPGRADES.get(), 0) == 2, "The dropped item carries its two upgrades");
+        h.assertTrue(item.getOrDefault(ModItems.STORED_ENERGY.get(), 0) == 1_200_000, "and all its charge, past the plain battery's size");
+        BlockPos again = PYLON.offset(3, 0, 0);
+        h.setBlock(again, ModBlocks.ABILITY_DAMPENER.get());
+        AbilityDampenerBlockEntity placed = (AbilityDampenerBlockEntity) h.getBlockEntity(again);
+        placed.applyComponentsFromItemStack(item);
+        h.assertTrue(placed.upgrades() == 2 && placed.capacity() == 1_500_000 && placed.stored() == 1_200_000,
+                "Placed again, it has them: " + placed.upgrades() + " upgrades, " + placed.stored() + " / " + placed.capacity());
+        StringBuilder steps = new StringBuilder();
+        for (int i = 0; i < 6; i++) steps.append(placed.cycleRadius()).append(' ');
+        h.assertTrue(steps.toString().equals("12 16 24 32 4 8 "), "Two upgrades open 24 and 32, not 48: " + steps);
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "dampener.power", timeoutTicks = 100)
     public static void aDampenerWithoutEnoughPowerDropsItsField(GameTestHelper h) {
         int ticks = DampenerGeometry.SPIN_UP + 10;

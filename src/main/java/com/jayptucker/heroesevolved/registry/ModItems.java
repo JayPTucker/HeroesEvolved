@@ -39,6 +39,11 @@ public final class ModItems {
             COMPONENTS.registerComponentType("stored_energy", builder -> builder
                     .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
 
+    /** Range Upgrades fitted to a broken Ability Dampener, kept in its item with its charge (Trello #226). */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> DAMPENER_UPGRADES =
+            COMPONENTS.registerComponentType("dampener_upgrades", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     /** The first player an unstackable item belonged to, for a viber's Shift + Read the Vibe. See vibe/Belongings. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.jayptucker.heroesevolved.vibe.Belongings.Owner>> FIRST_OWNER =
             COMPONENTS.registerComponentType("first_owner", builder -> builder
@@ -92,6 +97,9 @@ public final class ModItems {
             () -> new net.minecraft.world.item.DoubleHighBlockItem(ModBlocks.CRYOCHAMBER.get(), new Item.Properties().stacksTo(16)));
     public static final DeferredItem<?> ALARM_BEACON = ITEMS.registerSimpleBlockItem(ModBlocks.ALARM_BEACON);
     public static final DeferredItem<?> ABILITY_DAMPENER = ITEMS.registerSimpleBlockItem(ModBlocks.ABILITY_DAMPENER);
+    /** Fitted to an Ability Dampener, opens a wider field: 24, 32 and 48 blocks for the first, second and third (Trello #226). */
+    public static final DeferredItem<Item> DAMPENER_RANGE_UPGRADE = ITEMS.registerSimpleItem("dampener_range_upgrade",
+            new Item.Properties().stacksTo(16));
     public static final DeferredItem<?> ECLIPSE_CALENDAR = ITEMS.registerSimpleBlockItem(ModBlocks.ECLIPSE_CALENDAR);
 
     public static final DeferredItem<SyringeItem> EMPTY_SYRINGE = ITEMS.register("empty_syringe",
@@ -205,6 +213,7 @@ public final class ModItems {
                         output.accept(HAITIAN_NECKLACE.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
+                        output.accept(DAMPENER_RANGE_UPGRADE.get());
                         com.jayptucker.heroesevolved.hazard.SuitItems.tab(output);
                         ItemStack fullDampener = new ItemStack(ABILITY_DAMPENER.get());
                         fullDampener.set(STORED_ENERGY.get(), com.jayptucker.heroesevolved.dampener.DampenerGeometry.CAPACITY);

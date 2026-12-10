@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "SAS",
+    "KRK",
+    "SAS"
+  ],
+  "key": {
+    "S": {
+      "item": "heroesevolved:helixite_shard"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "K": {
+      "item": "heroesevolved:helix_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:dampener_range_upgrade",
+    "count": 1
+  }
+}

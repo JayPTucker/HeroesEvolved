@@ -111,6 +111,16 @@ player sees is in [docs/ability-dampener.md](../../docs/ability-dampener.md).
   use, so `Block.useItemOn` and `PlayerInteractEvent.RightClickBlock` still see it. Say so in the docs.
 - **Keep a block's charge when it is broken.** `collectImplicitComponents` / `applyImplicitComponents` with a data
   component (`STORED_ENERGY`) and a `minecraft:copy_components` loot function (`source: block_entity`).
+- **Upgrades that change a machine's size live in its geometry and travel in its item (Trello #226).** Range Upgrades
+  are a count on the block entity; `DampenerGeometry` answers everything from it (`radii(upgrades)`, `next(radius,
+  upgrades)`, `valid(radius, upgrades)`, `upkeep(radius)`, `corona(radius)`, `capacity(upgrades)`), so the block, Jade,
+  tooltips and tests ask one place. The battery resizes in place (`Battery.resize`; `EnergyStorage.capacity` is not
+  final), and on load the count is read *before* the energy is clamped and the radius validated, or a 1.2M FE charge in
+  a two-upgrade projector is cut to 500,000. The count rides in a data component (`DAMPENER_UPGRADES`) beside
+  `STORED_ENERGY`, listed in the loot table's `copy_components` and removed in `removeComponentsFromTag`. A minute of
+  Corona is paid at the rate it started with (`coronaRate`); stepping up to a dearer radius pays a fresh minute, so a
+  field can't be paid for small and run big. Tests: `DampenerGameTests.rangeUpgradesOpenWiderFieldsAtTheirOwnCost`,
+  `aBrokenDampenerKeepsItsUpgrades`; photographs: `tools/dampener-range-preview.init.gradle`.
 - **Telegraph a field by its edge.** The dome's set piece is re-sent every ten ticks as a twelve-tick piece with two-tick
   fades, checks the block's `ACTIVE` state so it vanishes the moment power is cut, and draws its foot on the ground: the
   edge a player must cross is what matters. Rings that close inward read as "power swallowed"; every other power's rings

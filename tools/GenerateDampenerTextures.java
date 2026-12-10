@@ -5,7 +5,8 @@ import java.io.IOException;
 
 /**
  * Paints the Ability Dampener's block faces (a slate pylon with vent slots and an emitter dish that glows pale mint
- * when it runs) and the Dampened effect's icon (a broken ring crossed out: the null sign). The palette is DampenerArt's:
+ * when it runs), the Dampened effect's icon (a broken ring crossed out: the null sign) and the Range Upgrade (a slate
+ * module with an emitter lens and three arcs fanning out above it, one for each wider field). The palette is DampenerArt's:
  * shadow 1E242B, slate 4A5866, steel 8796A3, hum BFE3DC, core F0F6F4.
  *
  * <pre>java tools/GenerateDampenerTextures.java</pre>
@@ -24,6 +25,37 @@ public final class GenerateDampenerTextures {
         writeAnimated(i -> top(true, i), FRAMES, 2, "block/ability_dampener_top_on.png");
         write(bottom(), "block/ability_dampener_bottom.png");
         write(icon(), "mob_effect/dampened.png");
+        write(upgrade(), "item/dampener_range_upgrade.png");
+    }
+
+    /**
+     * The Range Upgrade's item: a slate module card with a mint emitter lens and three arcs widening above it, a pixel of
+     * air between them, the outer ones fainter.
+     */
+    private static BufferedImage upgrade() {
+        BufferedImage image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+        // The module: rows 10 to 14, columns 3 to 12, a darker frame, a steel lip and two pins out of its foot.
+        for (int y = 10; y <= 14; y++)
+            for (int x = 3; x <= 12; x++) {
+                boolean frame = x == 3 || x == 12 || y == 10 || y == 14;
+                set(image, x, y, frame ? SHADOW : shade(SLATE, 1 + (hash(x, y) - 0.5) * 0.08));
+            }
+        for (int x : new int[] {5, 10}) set(image, x, 15, STEEL);
+        // The lens in the card's face: a white core in a mint ring.
+        double cx = 7.5, cy = 12;
+        for (int y = 11; y <= 13; y++)
+            for (int x = 6; x <= 9; x++) set(image, x, y, Math.abs(x - cx) < 1 && y == 12 ? CORE : HUM);
+        // Three arcs over the lens, 50 degrees either side of straight up, a pixel of air between them, fading outward.
+        double[] radii = {3.4, 6.0, 8.6};
+        int[] colors = {CORE, HUM, shade(HUM, 0.8)};
+        for (int i = 0; i < radii.length; i++)
+            for (int y = 0; y <= 8; y++)
+                for (int x = 0; x < 16; x++) {
+                    double dx = x - cx, dy = y + 0.5 - cy, r = Math.hypot(dx, dy);
+                    if (Math.abs(r - radii[i]) > 0.55 || Math.abs(Math.toDegrees(Math.atan2(dx, -dy))) > 48) continue;
+                    set(image, x, y, colors[i]);
+                }
+        return image;
     }
 
     /**

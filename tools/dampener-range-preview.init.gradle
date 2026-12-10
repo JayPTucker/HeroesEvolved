@@ -1,0 +1,27 @@
+// The client photographs Dampener Range Upgrades (Trello #226) with uitest/DampenerRangePreview: three fitted by hand,
+// the field at 16 and 48 blocks from high up, inside its new edge and Jade on the pylon,
+// into build/dampener-range-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('dampenerRangePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/dampener-range-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.dampenerrange', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('dampenerRangePreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

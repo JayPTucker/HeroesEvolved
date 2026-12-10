@@ -14,13 +14,14 @@ including whoever built it.
 
 | | |
 | --- | --- |
-| Radius | 4, 8 (default), 12 or 16 blocks |
-| Upkeep | 6 FE a tick per block of radius: 24, 48, 72 or 96 FE/t |
-| Battery | 500,000 FE (about 8½ minutes at 8 blocks). Takes up to 20,000 FE and gives up to 24,000 FE per transfer |
+| Radius | 4, 8 (default), 12 or 16 blocks; 24, 32 and 48 with [Range Upgrades](#range-upgrades) |
+| Upkeep | 6 FE a tick per block of radius: 24, 48, 72 or 96 FE/t (the upgraded radii cost more: below) |
+| Battery | 500,000 FE (about 8½ minutes at 8 blocks), 500,000 more for each Range Upgrade. Takes up to 20,000 FE and gives up to 24,000 FE per transfer |
 | Spin-up | One second from off to a full field. The dome grows over it; powers still work until it is full |
 | Corona | A charged **Corona Cell** ([helixite.md](helixite.md)): 1 Corona a minute the field holds. Without one, no field |
 
 - **Use** with a Corona Cell: put it in (the old cell comes back to you).
+- **Use** with a Range Upgrade: fit it (up to three).
 - **Use** (empty hand): read its charge and its cell, and step the radius.
 - **Sneak and use** (empty hand): switch it off or on.
 - **A redstone signal** switches it off while it lasts (wire it to a lever, a door, a daylight sensor...).
@@ -36,6 +37,28 @@ Craft it at a crafting table:
 I K I     I = iron ingot          K = Helix Coil
 A R A     A = amethyst shard      R = block of redstone
 I B I     B = block of copper
+```
+
+### Range Upgrades
+
+A Dampener reaches 16 blocks on its own. Each **Dampener Range Upgrade** you use on it opens one more step on its
+radius and adds 500,000 FE to its battery; it takes three. The big fields are hungry:
+
+| Upgrades fitted | Opens | Upkeep | Corona | Battery | A full battery lasts |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 24 blocks | 200 FE/t | 2 a minute | 1,000,000 FE | about 4 minutes |
+| 2 | 32 blocks | 350 FE/t | 3 a minute | 1,500,000 FE | about 3½ minutes |
+| 3 | 48 blocks | 800 FE/t | 4 a minute | 2,000,000 FE | about 2 minutes |
+
+The small radii keep their old costs, so a fitted Dampener can still run cheaply at 8 blocks. Stepping up to a dearer
+radius partway through a minute starts a new minute at the new Corona rate. Fitted upgrades can't be taken out; they
+stay with the Dampener when you break it, along with its charge. Its status line, its tooltip and Jade show how many it
+has.
+
+```
+S A S     S = Helixite Shard      A = amethyst shard
+K R K     K = Helix Coil          R = block of redstone
+S A S
 ```
 
 ### Beating one

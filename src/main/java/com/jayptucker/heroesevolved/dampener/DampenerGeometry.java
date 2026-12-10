@@ -19,6 +19,16 @@ public final class DampenerGeometry {
     public static final int UPKEEP_PER_BLOCK = 6;
     /** The projector's battery, and the most it takes in or gives out in one transfer. */
     public static final int CAPACITY = 500_000, MAX_RECEIVE = 20_000, MAX_EXTRACT = 24_000;
+
+    /**
+     * Range Upgrades (Trello #226): up to three fitted to one projector. Each opens the next of {@link #UPGRADE_RADII}
+     * on the radius cycle, at the upkeep and Corona a minute beside it, and adds {@link #UPGRADE_BATTERY} to the battery
+     * so the bigger field still runs a while on a full one: 48 blocks burns 800 FE/t, so three upgrades' 2,000,000 FE
+     * last a little over two minutes with nothing feeding them.
+     */
+    public static final int MAX_UPGRADES = 3;
+    public static final int[] UPGRADE_RADII = {24, 32, 48}, UPGRADE_UPKEEP = {200, 350, 800}, UPGRADE_CORONA = {2, 3, 4};
+    public static final int UPGRADE_BATTERY = 500_000;
     /** Ticks a projector takes to spin up from off to a full field. The dome grows over them; powers still work. */
     public static final int SPIN_UP = 20;
     /** The field's set piece is re-sent this often and lasts {@link #FIELD_PIECE} ticks, so copies hand over. */
@@ -67,18 +77,54 @@ public final class DampenerGeometry {
 
     private DampenerGeometry() {}
 
-    /** Forge Energy a projector burns each tick at {@code radius}. */
-    public static int upkeep(int radius) { return radius * UPKEEP_PER_BLOCK; }
+    /** Forge Energy a projector burns each tick at {@code radius}: 6 a block up to 16, then the upgrades' own. */
+    public static int upkeep(int radius) {
+        int upgrade = upgradeIndex(radius);
+        return upgrade >= 0 ? UPGRADE_UPKEEP[upgrade] : radius * UPKEEP_PER_BLOCK;
+    }
+
+    /** Corona a minute the field burns at {@code radius}: 1 up to 16 blocks, then 2, 3 and 4. */
+    public static int corona(int radius) {
+        int upgrade = upgradeIndex(radius);
+        return upgrade >= 0 ? UPGRADE_CORONA[upgrade] : 1;
+    }
+
+    /** The battery of a projector with {@code upgrades} Range Upgrades fitted. */
+    public static int capacity(int upgrades) { return CAPACITY + upgrades(upgrades) * UPGRADE_BATTERY; }
+
+    /** A count of fitted upgrades, clamped to what one projector takes. */
+    public static int upgrades(int upgrades) { return Math.clamp(upgrades, 0, MAX_UPGRADES); }
+
+    /** The radii a projector with {@code upgrades} fitted offers, smallest first. */
+    public static int[] radii(int upgrades) {
+        int n = upgrades(upgrades);
+        int[] radii = java.util.Arrays.copyOf(RADII, RADII.length + n);
+        System.arraycopy(UPGRADE_RADII, 0, radii, RADII.length, n);
+        return radii;
+    }
 
     /** The radius after {@code radius} in {@link #RADII}, wrapping round. */
-    public static int next(int radius) {
-        for (int i = 0; i < RADII.length; i++) if (RADII[i] == radius) return RADII[(i + 1) % RADII.length];
+    public static int next(int radius) { return next(radius, 0); }
+
+    /** The radius after {@code radius} among those {@code upgrades} open, wrapping round to 4. */
+    public static int next(int radius, int upgrades) {
+        int[] radii = radii(upgrades);
+        for (int i = 0; i < radii.length; i++) if (radii[i] == radius) return radii[(i + 1) % radii.length];
         return DEFAULT_RADIUS;
     }
 
     /** A saved radius, clamped to one the projector offers. */
-    public static int valid(int radius) {
-        for (int r : RADII) if (r == radius) return r;
+    public static int valid(int radius) { return valid(radius, 0); }
+
+    /** A saved radius, clamped to one a projector with {@code upgrades} fitted offers. */
+    public static int valid(int radius, int upgrades) {
+        for (int r : radii(upgrades)) if (r == radius) return r;
         return DEFAULT_RADIUS;
+    }
+
+    /** Which upgrade opens {@code radius} (0 to 2), or -1 for one every projector has. */
+    private static int upgradeIndex(int radius) {
+        for (int i = 0; i < UPGRADE_RADII.length; i++) if (UPGRADE_RADII[i] == radius) return i;
+        return -1;
     }
 }

@@ -29,8 +29,11 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
  * {@code radius} blocks round itself in which no power answers.
  *
  * <p>Like every machine of ours it also burns a Corona Cell ({@link MachinePower#DAMPENER}): one Corona for each minute
- * the field holds, paid as each minute starts; with no cell that can pay, the field won't rise. A Company raid's
- * pylon carries its own and needs none.
+ * the field holds, paid as each minute starts (two to four at a Range Upgrade's radius: {@link DampenerGeometry#corona});
+ * with no cell that can pay, the field won't rise. A Company raid's pylon carries its own and needs none.
+ *
+ * <p>Up to three Range Upgrades (Trello #226) open 24, 32 and 48 blocks and grow the battery. They stay fitted, and go
+ * with the projector's item when it is broken, as its charge does.
  *
  * <p>The field is only live while the block entity ticks: an EMP that stalls it (or drains it) drops the field that
  * same tick, because {@link #live()} asks when it last paid.
@@ -48,6 +51,10 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     /** The seated Corona Cell, and ticks of field its last Corona still pays for. */
     private ItemStack cell = ItemStack.EMPTY;
     private int coronaLeft;
+    /** Corona a minute the running minute was paid at: a step up to a dearer radius starts a fresh minute at its rate. */
+    private int coronaRate;
+    /** Range Upgrades fitted, 0 to {@link DampenerGeometry#MAX_UPGRADES}. */
+    private int upgrades;
 
     public AbilityDampenerBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.ABILITY_DAMPENER_ENTITY.get(), pos, state);
@@ -61,6 +68,25 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     public int stored() { return energy.getEnergyStored(); }
     public int radius() { return radius; }
     public boolean enabled() { return enabled; }
+    /** Range Upgrades fitted. */
+    public int upgrades() { return upgrades; }
+    /** The battery's size with its upgrades. */
+    public int capacity() { return DampenerGeometry.capacity(upgrades); }
+
+    /** Fits one Range Upgrade, if it has room: it opens the next radius and grows the battery. Returns whether it fitted. */
+    public boolean fitUpgrade() {
+        if (upgrades >= DampenerGeometry.MAX_UPGRADES) return false;
+        setUpgrades(upgrades + 1);
+        return true;
+    }
+
+    /** Sets how many upgrades are fitted, resizing the battery and keeping the radius one it offers. */
+    private void setUpgrades(int count) {
+        upgrades = DampenerGeometry.upgrades(count);
+        energy.resize(capacity());
+        radius = DampenerGeometry.valid(radius, upgrades);
+        setChanged();
+    }
 
     /** True while the field is up: fully spun and paid for this tick or the last. */
     public boolean live() {
@@ -74,7 +100,7 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
 
     /** Set down by a raid's field tech: on, at {@code radius}, holding {@code fe}, and the raid's (it goes when the raid does). */
     public void deploy(int radius, int fe) {
-        this.radius = DampenerGeometry.valid(radius);
+        this.radius = DampenerGeometry.valid(radius, upgrades);
         enabled = true;
         company = true;
         fill(fe);
@@ -85,12 +111,12 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
 
     /** Fills the battery directly (tests, the creative tab's full projector), seating a full cell if it has none. */
     public void fill(int fe) {
-        energy.set(Math.clamp((long) stored() + fe, 0, DampenerGeometry.CAPACITY));
+        energy.set(Math.clamp((long) stored() + fe, 0, capacity()));
         if (fe > 0 && cell.isEmpty()) cell = CoronaCellItem.full();
         setChanged();
     }
 
-    @Override public void stock() { fill(DampenerGeometry.CAPACITY); }
+    @Override public void stock() { fill(capacity()); }
 
     /** The seated Corona Cell (empty if none). */
     public ItemStack cell() { return cell; }
@@ -103,11 +129,18 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         return old;
     }
 
-    /** Whether the cell can keep the field up: a raid's pylon needs none. */
+    /**
+     * Whether the cell can keep the field up: a raid's pylon needs none. A minute is paid as it starts, at the radius's
+     * rate; stepping up to a dearer radius mid-minute pays a fresh minute at the new rate, so a field can't be paid for
+     * small and run big.
+     */
     private boolean coronaPaid() {
-        if (company || coronaLeft > 0) return true;
-        if (!MachinePower.pay(cell, MachinePower.DAMPENER)) return false;
+        if (company) return true;
+        int rate = DampenerGeometry.corona(radius);
+        if (coronaLeft > 0 && rate <= coronaRate) return true;
+        if (!com.jayptucker.heroesevolved.helix.CoronaCellItem.spend(cell, rate)) return false;
         coronaLeft = MachinePower.DAMPENER.coronaTicks();
+        coronaRate = rate;
         setChanged();
         return true;
     }
@@ -117,8 +150,8 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
     // ------------------------------------------------------------------
 
     /** The next radius. Returns it. */
-    int cycleRadius() {
-        radius = DampenerGeometry.next(radius);
+    public int cycleRadius() {
+        radius = DampenerGeometry.next(radius, upgrades);
         setChanged();
         return radius;
     }
@@ -193,31 +226,40 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         if (company) tag.putBoolean("company", true);
         if (!cell.isEmpty()) tag.put("cell", cell.save(registries));
         tag.putInt("corona_left", coronaLeft);
+        tag.putInt("corona_rate", coronaRate);
+        if (upgrades > 0) tag.putInt("upgrades", upgrades);
     }
 
     @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        energy.set(Math.clamp(tag.getInt("energy"), 0, DampenerGeometry.CAPACITY));
-        radius = DampenerGeometry.valid(tag.contains("radius") ? tag.getInt("radius") : DampenerGeometry.DEFAULT_RADIUS);
+        upgrades = DampenerGeometry.upgrades(tag.getInt("upgrades"));
+        energy.resize(capacity());
+        energy.set(Math.clamp(tag.getInt("energy"), 0, capacity()));
+        radius = DampenerGeometry.valid(tag.contains("radius") ? tag.getInt("radius") : DampenerGeometry.DEFAULT_RADIUS, upgrades);
         enabled = !tag.contains("enabled") || tag.getBoolean("enabled");
         company = tag.getBoolean("company");
         cell = tag.contains("cell") ? ItemStack.parseOptional(registries, tag.getCompound("cell")) : ItemStack.EMPTY;
         coronaLeft = tag.getInt("corona_left");
+        coronaRate = tag.contains("corona_rate") ? tag.getInt("corona_rate") : 1;
     }
 
     @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
         if (stored() > 0) components.set(ModItems.STORED_ENERGY.get(), stored());
+        if (upgrades > 0) components.set(ModItems.DAMPENER_UPGRADES.get(), upgrades);
     }
 
     @Override protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
-        energy.set(Math.clamp(input.getOrDefault(ModItems.STORED_ENERGY.get(), 0), 0, DampenerGeometry.CAPACITY));
+        upgrades = DampenerGeometry.upgrades(input.getOrDefault(ModItems.DAMPENER_UPGRADES.get(), 0));
+        energy.resize(capacity());
+        energy.set(Math.clamp(input.getOrDefault(ModItems.STORED_ENERGY.get(), 0), 0, capacity()));
     }
 
     @Override public void removeComponentsFromTag(CompoundTag tag) {
         super.removeComponentsFromTag(tag);
         tag.remove("energy");
+        tag.remove("upgrades");
     }
 
     /** The projector's battery. Machines, cables and an Electrokinetic's lightning fill it; an EMP drains it. */
@@ -225,6 +267,12 @@ public final class AbilityDampenerBlockEntity extends BlockEntity implements Mac
         Battery() { super(DampenerGeometry.CAPACITY, DampenerGeometry.MAX_RECEIVE, DampenerGeometry.MAX_EXTRACT); }
 
         void set(long fe) { energy = (int) Math.clamp(fe, 0, capacity); }
+
+        /** A new size (a Range Upgrade fitted), keeping what it holds. */
+        void resize(int size) {
+            capacity = size;
+            energy = Math.min(energy, capacity);
+        }
 
         /** Pays {@code fe} if it has it. */
         boolean burn(int fe) {

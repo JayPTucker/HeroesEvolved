@@ -37,7 +37,10 @@ public final class MachinePower {
     public static final Spec SYNTHESIS = new Spec(48_000, 2_000, 30, 5, 0);
     /** A suit piece: 3 s of pressing at 200 RF/t (12,000 RF) and 3 Corona. */
     public static final Spec FABRICATOR = new Spec(48_000, 4_000, 200, 3, 0);
-    /** The dampener field keeps its own RF upkeep (DampenerGeometry); its cell pays 1 Corona a minute it holds. */
+    /**
+     * The dampener field keeps its own RF upkeep (DampenerGeometry); its cell pays 1 Corona a minute it holds, or 2 to 4
+     * at a Range Upgrade's radius ({@code DampenerGeometry.corona}).
+     */
     public static final Spec DAMPENER = new Spec(0, 0, 0, 1, 1_200);
     /** The radar sweeps at 20 RF/t and burns 1 Corona every ten minutes it sweeps. */
     public static final Spec RADAR = new Spec(48_000, 2_000, 20, 1, 12_000);
