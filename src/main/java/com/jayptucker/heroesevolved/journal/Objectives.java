@@ -1,0 +1,309 @@
+package com.jayptucker.heroesevolved.journal;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.network.ObjectivesPayload;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+
+/**
+ * The Journal's Objectives (Trello #295): a short list of things worth doing, in the order a new player meets them,
+ * each with a reward claimed from the Journal. Players had missed the Journal, so the Objectives come to them: a toast
+ * when one is done, a tracker on screen with the next one, and a badge on the Journal tab while a reward waits.
+ * <ul>
+ *     <li><b>One question, one place.</b> Every objective asks a question the game already answers (an advancement, the
+ *     Power Level, the chosen class, Super casts, a team, Records found, the Last Signal, Sylar's wins); the few with no
+ *     such question ({@link #COMBO}, {@link #VILLAGE}) are reported by their own system through {@link #complete}.</li>
+ *     <li><b>Done stays done.</b> Completion is kept in {@link Progress} (copied on death and never wiped by the Asylum's
+ *     return), so losing a power never takes an objective back.</li>
+ *     <li><b>Rewards are paid once</b>, by {@link #claim}, whether the Journal's button or FTB Quests' command reward
+ *     ({@code compat/ftbquests}) asks first. Each completion also grants its criterion of the hidden advancement
+ *     {@link #ADVANCEMENT}, which is all the FTB Quests chapter reads.</li>
+ * </ul>
+ * Text: {@code objective.heroesevolved.<id>} and {@code .hint}; parts {@code objective.heroesevolved.part.<part>}.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class Objectives {
+    /** The hidden advancement with one criterion per objective, named by its id (FTB Quests' tasks read it). */
+    public static final ResourceLocation ADVANCEMENT = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "objectives");
+    /** Objectives reported by their own systems. */
+    public static final String COMBO = "combo", VILLAGE = "village";
+    /** How often the server asks the questions, in ticks. */
+    static final int EVERY = 40;
+    /** {@code tracked} values: follow the next open objective, or hide the tracker. */
+    public static final String AUTO = "", HIDDEN = "-";
+
+    public enum Part { STORY, GROWTH, WORLD, FIGHTS;
+        public String key() { return "objective.heroesevolved.part." + name().toLowerCase(java.util.Locale.ROOT); }
+    }
+
+    /** An item reward: an item id (any mod's) and a count. */
+    public record Reward(String item, int count) {
+        public ItemStack stack() {
+            var id = ResourceLocation.tryParse(item);
+            var type = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
+            return type == Items.AIR ? ItemStack.EMPTY : new ItemStack(type, count);
+        }
+    }
+
+    /** One objective: its part, the item it shows, its rewards and experience, and its question (null: reported). */
+    public record Objective(String id, Part part, String icon, List<Reward> rewards, int xp, Predicate<ServerPlayer> check) {
+        public Component title() { return Component.translatable("objective.heroesevolved." + id); }
+        public Component hint() { return Component.translatable("objective.heroesevolved." + id + ".hint"); }
+        public ItemStack iconStack() { return new Reward(icon, 1).stack(); }
+    }
+
+    private static Reward r(String item, int count) { return new Reward(item.contains(":") ? item : "minecraft:" + item, count); }
+
+    /** Every objective, in the order the tracker follows them. Keep ids: saves, the advancement and FTB Quests use them. */
+    public static final List<Objective> ALL = List.of(
+            // The story's first hours.
+            new Objective("last_day", Part.STORY, "minecraft:clock", List.of(r("golden_apple", 1), r("cooked_beef", 8)), 30,
+                    p -> advanced(p, "story/six_fifteen")),
+            new Objective("wake_up", Part.STORY, "minecraft:ice", List.of(r("bread", 8), r("torch", 16)), 20,
+                    p -> advanced(p, "wake_up")),
+            new Objective("surface", Part.STORY, "minecraft:ladder", List.of(r("iron_pickaxe", 1), r("compass", 1)), 30,
+                    p -> advanced(p, "what_happened")),
+            new Objective("records", Part.STORY, "minecraft:writable_book", List.of(r("spyglass", 1), r("gold_ingot", 8)), 60,
+                    p -> com.jayptucker.heroesevolved.progression.StoryDiscoveries.recovered(p).size() >= 5),
+            new Objective("signal", Part.STORY, "minecraft:lightning_rod", List.of(r("diamond", 3), r("golden_carrot", 12)), 120,
+                    p -> com.jayptucker.heroesevolved.story.LastSignalService.phase(p) == com.jayptucker.heroesevolved.story.LastSignalService.Phase.COMPLETE),
+            // Growing into the gift.
+            new Objective("awaken", Part.GROWTH, "heroesevolved:activating_evolution", List.of(r("golden_apple", 1), r("cooked_beef", 12)), 40,
+                    Objectives::awake),
+            new Objective("class", Part.GROWTH, "minecraft:iron_sword", List.of(r("iron_ingot", 8)), 30,
+                    p -> com.jayptucker.heroesevolved.combat.SuperMeter.chosen(p).isPresent()),
+            new Objective("skill", Part.GROWTH, "minecraft:experience_bottle", List.of(r("experience_bottle", 16)), 30,
+                    Objectives::learnedSkill),
+            new Objective("level_5", Part.GROWTH, "minecraft:amethyst_shard", List.of(r("diamond", 2), r("heroesevolved:helixite_shard", 2)), 80,
+                    p -> level(p) >= 5),
+            new Objective("level_10", Part.GROWTH, "minecraft:diamond", List.of(r("diamond", 4), r("heroesevolved:helixite_shard", 4)), 150,
+                    p -> level(p) >= 10),
+            new Objective("level_15", Part.GROWTH, "minecraft:nether_star", List.of(r("netherite_scrap", 2), r("golden_apple", 2)), 250,
+                    p -> level(p) >= 15),
+            new Objective("super", Part.GROWTH, "minecraft:blaze_powder", List.of(r("totem_of_undying", 1)), 150,
+                    p -> com.jayptucker.heroesevolved.combat.SuperMeter.casts(p) > 0),
+            new Objective("level_20", Part.GROWTH, "minecraft:netherite_ingot", List.of(r("netherite_ingot", 1)), 400,
+                    p -> level(p) >= 20),
+            // Out in the world, with other people.
+            new Objective("team", Part.WORLD, "minecraft:white_banner", List.of(r("golden_carrot", 8), r("ender_pearl", 4)), 30,
+                    p -> com.jayptucker.heroesevolved.team.HeroTeams.teamOf(p.getServer(), p.getUUID()) != null),
+            new Objective(COMBO, Part.WORLD, "minecraft:firework_rocket", List.of(r("experience_bottle", 16), r("golden_apple", 1)), 80, null),
+            new Objective(VILLAGE, Part.WORLD, "minecraft:bell", List.of(r("emerald", 12), r("cake", 1)), 80, null),
+            // The great fights.
+            new Objective("sylar", Part.FIGHTS, "heroesevolved:sylars_watch", List.of(r("netherite_scrap", 2), r("enchanted_golden_apple", 1)), 300,
+                    p -> com.jayptucker.heroesevolved.story.sylar.SylarData.get(p.getServer()).wins(p.getUUID()) > 0),
+            new Objective("wither", Part.FIGHTS, "minecraft:wither_skeleton_skull", List.of(r("enchanted_golden_apple", 1), r("netherite_ingot", 1)), 400,
+                    p -> advanced(p, "wither_contained")),
+            new Objective("seal", Part.FIGHTS, "minecraft:dragon_egg", List.of(r("netherite_ingot", 1), r("totem_of_undying", 1)), 500,
+                    p -> advanced(p, "false_victory")),
+            new Objective("inheritance", Part.FIGHTS, "minecraft:end_crystal", List.of(r("netherite_ingot", 2), r("enchanted_golden_apple", 2)), 800,
+                    p -> advanced(p, "inheritance")));
+
+    private Objectives() {}
+
+    // ------------------------------------------------------------------
+    // The questions
+    // ------------------------------------------------------------------
+
+    private static boolean advanced(ServerPlayer player, String path) {
+        var holder = player.server.getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path));
+        return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+    }
+
+    private static java.util.Optional<java.util.Map.Entry<ResourceLocation, com.jayptucker.heroesevolved.ability.data.AbilityProgress>> power(ServerPlayer player) {
+        return com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower();
+    }
+
+    private static boolean awake(ServerPlayer player) { return power(player).filter(e -> e.getValue().isUnlocked()).isPresent(); }
+
+    private static int level(ServerPlayer player) {
+        return awake(player) ? com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player) : 0;
+    }
+
+    /** A node of the tree learned by choice: not a class, not one every holder has. */
+    private static boolean learnedSkill(ServerPlayer player) {
+        var power = power(player).filter(e -> e.getValue().isUnlocked());
+        if (power.isEmpty()) return false;
+        String path = power.get().getKey().getPath();
+        var build = com.jayptucker.heroesevolved.skills.SkillTreeService.build(player, power.get().getKey());
+        return build.learned().stream().anyMatch(id -> com.jayptucker.heroesevolved.skills.SkillCatalog.find(path, id)
+                .filter(n -> !n.style() && !n.innate()).isPresent());
+    }
+
+    public static Objective find(String id) {
+        for (Objective o : ALL) if (o.id().equals(id)) return o;
+        return null;
+    }
+
+    // ------------------------------------------------------------------
+    // Progress
+    // ------------------------------------------------------------------
+
+    public static Progress progress(ServerPlayer player) { return player.getData(ModDataAttachments.OBJECTIVES); }
+
+    private static void save(ServerPlayer player, Progress progress) { player.setData(ModDataAttachments.OBJECTIVES, progress); }
+
+    /** Asks every open question; whatever is newly true is done, with one toast (or one for several at once). */
+    public static List<String> check(ServerPlayer player) {
+        Progress progress = progress(player);
+        List<String> now = new ArrayList<>();
+        for (Objective o : ALL) {
+            if (o.check() == null || progress.done().contains(o.id())) continue;
+            boolean true_;
+            try { true_ = o.check().test(player); }
+            catch (RuntimeException e) { HeroesEvolved.LOGGER.debug("Objective {} could not be checked", o.id(), e); true_ = false; }
+            if (true_) now.add(o.id());
+        }
+        if (!now.isEmpty()) mark(player, now);
+        return now;
+    }
+
+    /** Reports an objective done by its own system (a combo landed, a village thanked you). */
+    public static boolean complete(ServerPlayer player, String id) {
+        if (find(id) == null || progress(player).done().contains(id)) return false;
+        mark(player, List.of(id));
+        return true;
+    }
+
+    private static void mark(ServerPlayer player, List<String> ids) {
+        Progress progress = progress(player);
+        Set<String> done = new LinkedHashSet<>(progress.done());
+        done.addAll(ids);
+        save(player, new Progress(Set.copyOf(done), progress.claimed(), progress.tracked().equals(HIDDEN) || !ids.contains(progress.tracked())
+                ? progress.tracked() : AUTO));
+        var holder = player.server.getAdvancements().get(ADVANCEMENT);
+        if (holder != null) for (String id : ids) player.getAdvancements().award(holder, id);
+        sync(player, ids.size() == 1 ? ids.getFirst() : "*" + ids.size());
+    }
+
+    /** Pays an objective's reward once: items into the inventory (or at the feet), then experience. */
+    public static Component claim(ServerPlayer player, String id) {
+        Objective o = find(id);
+        if (o == null) return Component.translatable("objective.heroesevolved.unknown", id).withStyle(ChatFormatting.RED);
+        Progress progress = progress(player);
+        if (!progress.done().contains(id)) return Component.translatable("objective.heroesevolved.not_done", o.title()).withStyle(ChatFormatting.GRAY);
+        if (progress.claimed().contains(id)) return Component.translatable("objective.heroesevolved.already", o.title()).withStyle(ChatFormatting.GRAY);
+        Set<String> claimed = new LinkedHashSet<>(progress.claimed());
+        claimed.add(id);
+        save(player, new Progress(progress.done(), Set.copyOf(claimed), progress.tracked()));
+        for (Reward reward : o.rewards()) {
+            ItemStack stack = reward.stack();
+            if (stack.isEmpty()) continue;
+            if (!player.getInventory().add(stack)) player.drop(stack, false);
+        }
+        if (o.xp() > 0) player.giveExperiencePoints(o.xp());
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .6F, 1.3F);
+        sync(player, "");
+        MutableComponent line = Component.translatable("objective.heroesevolved.claimed", o.title(), describe(o)).withStyle(ChatFormatting.GREEN);
+        player.sendSystemMessage(line);
+        return line;
+    }
+
+    /** "8 Bread, 16 Torch and 30 experience". */
+    public static Component describe(Objective o) {
+        MutableComponent out = Component.empty();
+        boolean first = true;
+        for (Reward reward : o.rewards()) {
+            ItemStack stack = reward.stack();
+            if (stack.isEmpty()) continue;
+            if (!first) out.append(", ");
+            out.append(reward.count() + " ").append(stack.getHoverName());
+            first = false;
+        }
+        if (o.xp() > 0) out.append(first ? Component.empty() : Component.literal(", "))
+                .append(Component.translatable("objective.heroesevolved.xp", o.xp()));
+        return out;
+    }
+
+    /** Follows one objective on screen, the next open one ({@link #AUTO}), or none ({@link #HIDDEN}). */
+    public static boolean track(ServerPlayer player, String id) {
+        boolean ok = id.equals(AUTO) || id.equals(HIDDEN) || find(id) != null && !progress(player).done().contains(id);
+        if (!ok) return false;
+        Progress progress = progress(player);
+        save(player, new Progress(progress.done(), progress.claimed(), id));
+        sync(player, "");
+        return true;
+    }
+
+    /** Forgets every objective (an admin's reset). */
+    public static void reset(ServerPlayer player) {
+        save(player, Progress.EMPTY);
+        sync(player, "");
+    }
+
+    /** Sends the player their objectives; {@code toast} names what was just done ({@code *N} for several, "" for none). */
+    public static void sync(ServerPlayer player, String toast) {
+        Progress progress = progress(player);
+        List<Integer> states = new ArrayList<>();
+        for (Objective o : ALL) states.add(progress.claimed().contains(o.id()) ? 2 : progress.done().contains(o.id()) ? 1 : 0);
+        ObjectivesPayload.send(player, states, progress.tracked(), toast);
+    }
+
+    /** One line for the admin console and commands. */
+    public static String describe(ServerPlayer player) {
+        Progress progress = progress(player);
+        long waiting = progress.done().stream().filter(id -> !progress.claimed().contains(id)).count();
+        Objective next = next(progress);
+        return player.getGameProfile().getName() + ": " + progress.done().size() + " of " + ALL.size() + " objectives done, "
+                + waiting + " reward(s) waiting" + (next == null ? "." : "; next: " + next.title().getString() + ".");
+    }
+
+    /** The first objective not yet done, in order. */
+    public static Objective next(Progress progress) {
+        for (Objective o : ALL) if (!progress.done().contains(o.id())) return o;
+        return null;
+    }
+
+    // ------------------------------------------------------------------
+    // Events
+    // ------------------------------------------------------------------
+
+    @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % EVERY == 7 && player.isAlive()) check(player);
+    }
+
+    @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) { sync(player, ""); check(player); }
+    }
+
+    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) sync(player, "");
+    }
+
+    @SubscribeEvent public static void changed(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) sync(player, "");
+    }
+
+    // ------------------------------------------------------------------
+    // Saved data
+    // ------------------------------------------------------------------
+
+    /** What a player has done and claimed, and what their tracker follows. */
+    public record Progress(Set<String> done, Set<String> claimed, String tracked) {
+        public static final Progress EMPTY = new Progress(Set.of(), Set.of(), AUTO);
+        public static final com.mojang.serialization.Codec<Progress> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                com.mojang.serialization.Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("done", Set.of()).forGetter(Progress::done),
+                com.mojang.serialization.Codec.STRING.listOf().xmap(Set::copyOf, List::copyOf).optionalFieldOf("claimed", Set.of()).forGetter(Progress::claimed),
+                com.mojang.serialization.Codec.STRING.optionalFieldOf("tracked", AUTO).forGetter(Progress::tracked)
+        ).apply(i, Progress::new));
+    }
+}

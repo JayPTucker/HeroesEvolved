@@ -844,6 +844,7 @@ public final class PowerCombos {
 
     private static void land(Run run) {
         run.landed = true;
+        for (ServerPlayer p : run.players()) com.jayptucker.heroesevolved.journal.Objectives.complete(p, com.jayptucker.heroesevolved.journal.Objectives.COMBO);
         // Let go before the blow: the foe falls the way it is hit.
         restoreAi(run);
         run.combo.land(run);

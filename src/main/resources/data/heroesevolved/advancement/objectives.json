@@ -1,0 +1,88 @@
+{
+  "criteria": {
+    "last_day": {
+      "trigger": "minecraft:impossible"
+    },
+    "wake_up": {
+      "trigger": "minecraft:impossible"
+    },
+    "surface": {
+      "trigger": "minecraft:impossible"
+    },
+    "records": {
+      "trigger": "minecraft:impossible"
+    },
+    "signal": {
+      "trigger": "minecraft:impossible"
+    },
+    "awaken": {
+      "trigger": "minecraft:impossible"
+    },
+    "class": {
+      "trigger": "minecraft:impossible"
+    },
+    "skill": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_5": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_10": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_15": {
+      "trigger": "minecraft:impossible"
+    },
+    "super": {
+      "trigger": "minecraft:impossible"
+    },
+    "level_20": {
+      "trigger": "minecraft:impossible"
+    },
+    "team": {
+      "trigger": "minecraft:impossible"
+    },
+    "combo": {
+      "trigger": "minecraft:impossible"
+    },
+    "village": {
+      "trigger": "minecraft:impossible"
+    },
+    "sylar": {
+      "trigger": "minecraft:impossible"
+    },
+    "wither": {
+      "trigger": "minecraft:impossible"
+    },
+    "seal": {
+      "trigger": "minecraft:impossible"
+    },
+    "inheritance": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "last_day",
+      "wake_up",
+      "surface",
+      "records",
+      "signal",
+      "awaken",
+      "class",
+      "skill",
+      "level_5",
+      "level_10",
+      "level_15",
+      "super",
+      "level_20",
+      "team",
+      "combo",
+      "village",
+      "sylar",
+      "wither",
+      "seal",
+      "inheritance"
+    ]
+  ]
+}

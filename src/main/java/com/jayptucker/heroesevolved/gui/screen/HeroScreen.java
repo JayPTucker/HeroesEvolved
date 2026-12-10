@@ -164,6 +164,14 @@ public abstract class HeroScreen extends Screen {
             boolean active = tabs[i] == tab(), over = mouseY >= 30 && mouseY < 44 && mouseX >= tx - 6 && mouseX < tx + tw + 6;
             if (active) g.fill(tx - 6, 29, tx + tw + 6, 44, theme.tabFill());
             g.drawString(font, tabs[i].label, tx, 33, active ? theme.accent() : over ? theme.text() : theme.muted(), false);
+            // A reward waiting in the Journal's Objectives: a gold badge with the count.
+            int waiting = tabs[i] == Tab.JOURNAL ? com.jayptucker.heroesevolved.client.ClientObjectives.claimable() : 0;
+            if (waiting > 0) {
+                String count = String.valueOf(waiting);
+                int bx = tx + tw + 2, bw = font.width(count) + 4;
+                g.fill(bx, 28, bx + bw, 37, 0xFFE8C766);
+                g.drawString(font, count, bx + 2, 29, 0xFF2A2010, false);
+            }
             if (active) g.fill(tx - 6, 43, tx + tw + 6, 44, theme.accent());
             Tab target = tabs[i];
             hits.add(new Hit(tx - 6, 29, tw + 12, 15, () -> { if (target != tab()) open(target); }, null));

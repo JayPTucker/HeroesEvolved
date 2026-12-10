@@ -54,6 +54,7 @@ public final class VillageThanks {
         for (ServerPlayer p : everyone) {
             if (p.isRemoved() || p.isSpectator()) continue;
             boolean ended = p == hero;
+            com.jayptucker.heroesevolved.journal.Objectives.complete(p, com.jayptucker.heroesevolved.journal.Objectives.VILLAGE);
             if (!masteryPaid) MasteryService.awardWorldEvent(p, Math.round((ended ? HERO_MASTERY : PRESENT_MASTERY) * share));
             if (minutes > 0 && p.isAlive())
                 p.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 20 * 60 * minutes, ended && share >= 1 ? 1 : 0,

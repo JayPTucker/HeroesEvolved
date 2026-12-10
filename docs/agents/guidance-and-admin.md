@@ -90,6 +90,40 @@ The existing event cancellation rules remain in [village-events.md](village-even
   config (`keptKeyClashes`, "ours|other|key", so moving either asks again); Settings has the switch. A new key we
   register must join `ModKeyMappings.all()`. Checked by `tools/keyclash-preview.init.gradle`.
 
+## The Gifts and the Objectives (Trello #295)
+
+The user wanted the book to cover every power "showing the ability set's full potential" in Chandra's voice, as a
+scientist who doesn't know everything, and found players never noticed the Journal, so it gained Objectives with
+rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
+
+- **The book has two parts in one chapter list.** `GuideScreen.chapters()` is the Field Notes' `TOPICS`, then
+  `power:<path>` for every power with a tree, sorted by its shown name; turning, the arrows and `topic(id)` all walk
+  that list, and the contents page's two tabs only choose which part is listed (`part`). A gift's prose is
+  `guide.heroesevolved.power.<path>.epigraph` and `.1` to `.N` (all optional; a power with none says its notes aren't
+  written). Chapter numerals are worked out (`numeral`), never a fixed array: the old 14-entry array was one chapter
+  from running out.
+- **A catalogue from data, prose by hand.** Under the prose, `GuideScreen.catalogue` lists the core actions (with
+  `PowerLevels.levelForTier`), conjured gifts, each branch and the node it ends in, Signatures, the three class
+  Supers and the combos from `PowerCombos.all()`. Never type those lists into the lang file: they go stale with the
+  next rename. The prose (written December 2026 from each power's player doc) names no keys and no numbers at all, so
+  rebinding or a server's config never makes it wrong; keep it that way when you rewrite one.
+- **Objectives ask the game's own questions** (`journal/Objectives`): advancements, `PlayerProgressionService`,
+  `SuperMeter.chosen`/`casts`, `HeroTeams.teamOf`, `StoryDiscoveries`, `LastSignalService.phase`, `SylarData.wins`.
+  The server asks them every 40 ticks (and at login); each check runs in its own try/catch. An objective with no such
+  question has `check == null` and is reported by its system (`Objectives.complete` in `PowerCombos.land` and
+  `VillageThanks.pay`). Ids are kept forever: saves, the hidden advancement's criteria and the FTB chapter use them.
+- **Done is kept apart from the power.** `ModDataAttachments.OBJECTIVES` (copied on death) is not part of
+  `PowerWipe`, so losing a power never takes back an objective it earned.
+- **Pay once, from one place.** `Objectives.claim` is the only payer, used by the Journal's button
+  (`ObjectiveActionPayload`), the console and the FTB chapter's command reward
+  (`/heroesevolved objectives claim {p} <id>`). A second claim says so and pays nothing.
+- **Several at once, one toast.** `mark` sends one toast id, or `*N` for several, so a returning player whose old
+  progress completes six objectives at login sees one toast, not six.
+- **The tracker stays out of the way:** no screen, no F1/F3, not in a great fight (`ClientBossLives.fighting`).
+  `tracked` is `""` (follow the next open one), `"-"` (hidden) or an id, which falls back to following when done.
+- **`JournalScreen.openAt` counts from the Objectives**, which became chapter 0; previews that open a chapter by
+  number moved by one.
+
 ## The hero menu's colours
 
 - **Every page of the hero menu draws from `HeroScreen.theme`, a `gui/MenuTheme` (December 2026).** It is made from
@@ -255,6 +289,10 @@ The existing event cancellation rules remain in [village-events.md](village-even
 - Guidance itself has “Replay tips” and “Give civilian journal” under Debug. Journal delivery reads the actual
   loot table, so editing its content needs no duplicate admin catalogue. Resetting another player's history is an
   operator action, never a normal player's client preference request.
+
+- **Journal objectives** (events page): complete the player's next objective or all of them, pay every waiting
+  reward, hide or show their tracker; cancel forgets every objective. The same as
+  `/heroesevolved objectives list|complete|claim|track|reset`.
 
 ## Verification
 

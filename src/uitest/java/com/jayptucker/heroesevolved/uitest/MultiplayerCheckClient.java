@@ -68,6 +68,8 @@ public final class MultiplayerCheckClient {
     private static boolean wheelSeen;
     /** The mayor step (-PcheckOnly=mayor): the age the sash and the statue were first both seen here. */
     private static int mayorAt = -1;
+    /** The objectives step (-PcheckOnly=objectives): when this client answered the server's objective, and saw its answer kept. */
+    private static int objectivesAnswered = -1, objectivesAt = -1;
     /** The lives step (-PcheckOnly=lives): the ages the heads and then the Asylum, with Hiro, were first seen here. */
     private static int headsAt = -1, asylumAt = -1;
     private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
@@ -119,6 +121,7 @@ public final class MultiplayerCheckClient {
                     String only = System.getProperty("heroes.check.only", "");
                     if (breachAt < 0 && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK breach FAIL no breach view reached this client");
                     if (!wheelSeen && (only.isEmpty() || only.equals("breach"))) PreviewQuiet.report("MULTIPLAYER_CHECK wheel FAIL no Breach wheel reached this client");
+                    if (objectivesAt < 0 && only.equals("objectives")) PreviewQuiet.report("MULTIPLAYER_CHECK objectives FAIL this client never saw its claim kept");
                     if (mayorAt < 0 && only.equals("mayor")) PreviewQuiet.report("MULTIPLAYER_CHECK mayor FAIL no mayor's sash and statue reached this client");
                     if (headsAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK lives FAIL no lives reached this client");
                     if (asylumAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK asylum FAIL this client never stood in the Asylum with Hiro");
@@ -209,6 +212,28 @@ public final class MultiplayerCheckClient {
             }
             // Once the terrain has loaded and Hiro has begun.
             if (asylumAt >= 0 && age == asylumAt + 60) capture = "multiplayer-asylum.png";
+        }
+        // The Journal's objectives (-PcheckOnly=objectives): one arrives done, this client claims it and tracks another.
+        if ("objectives".equals(System.getProperty("heroes.check.only", "")) && objectivesAt < 0 && mc.level != null
+                && com.jayptucker.heroesevolved.client.ClientObjectives.known()) {
+            var combo = com.jayptucker.heroesevolved.journal.Objectives.find(com.jayptucker.heroesevolved.journal.Objectives.COMBO);
+            int state = com.jayptucker.heroesevolved.client.ClientObjectives.state(combo);
+            if (state == 1 && objectivesAnswered < 0) {
+                objectivesAnswered = age;
+                mc.options.hideGui = false; // the toast and the tracker are HUD
+                PreviewQuiet.report("MULTIPLAYER_CHECK objectives PASS a done objective reached this client");
+            }
+            // Once its toast has slid in.
+            if (objectivesAnswered >= 0 && age == objectivesAnswered + 15) capture = "multiplayer-objective-toast.png";
+            if (objectivesAnswered >= 0 && age == objectivesAnswered + 40) {
+                com.jayptucker.heroesevolved.network.ObjectiveActionPayload.send(combo.id(), true);
+                com.jayptucker.heroesevolved.network.ObjectiveActionPayload.send("team", false);
+            }
+            if (state == 2 && "team".equals(com.jayptucker.heroesevolved.client.ClientObjectives.tracked())) {
+                objectivesAt = age;
+                PreviewQuiet.report("MULTIPLAYER_CHECK objectives PASS the claim and the new track came back from the server");
+                capture = "multiplayer-objective-tracker.png";
+            }
         }
         // A mayor and a statue (-PcheckOnly=mayor): the sash's payload and the statue's synced likeness came through.
         if ("mayor".equals(System.getProperty("heroes.check.only", "")) && mayorAt < 0 && mc.level != null) {

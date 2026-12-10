@@ -55,6 +55,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `build/wither-touch-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
   `uitest/AsylumPreview`, 29 photos: the heads under the ability tiles, a last light among Husks, every trial with its
   answer, Hiro's greeting and farewell, home); photos: `build/asylum-preview/screenshots/`.
+  The book's Gifts and the Journal's Objectives (Trello #295): `tools/objectives-preview.init.gradle` (driver
+  `uitest/ObjectivesPreview`, 13 photos: both tabs, a power's chapter and its catalogue, scale 3, the toast, the tracker,
+  the Objectives page before and after Claim, a picked Track, the admin row, and FTB Quests' book on our chapter when
+  run with `-PftbQuests=<a mods folder holding FTB Quests, FTB Library, FTB Teams and Architectury>`); photos:
+  `build/objectives-preview/screenshots/`.
 
 - `./gradlew runClient --init-script tools/<name>-preview.init.gradle [-P<option>]`. Each script loads its driver from
   `src/uitest/java/com/jayptucker/heroesevolved/uitest/` (never shipped in the jar), sets its own

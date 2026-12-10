@@ -12,8 +12,9 @@ gift has woken: before that the eclipse button isn't in your inventory and the P
 Journal for your current story leads and discovered records at any time; before awakening its frame has only the
 **Team**, **Journal** and **Settings** pages.
 
-The book opens on two pages. The left page has the title, the **contents** (eleven chapters; click one), and the
-**Key bindings…** and **Tips** buttons. The right page is the chapter: its heading, a line of Chandra's own, then the
+The book opens on two pages. The left page has the title, two tabs for the book's two parts (**Field Notes**, thirteen
+chapters on how things work, and **The Gifts**, a chapter on every power), the **contents** of the part you picked
+(click a chapter), and the **Key bindings…** and **Tips** buttons. The right page is the chapter: its heading, a line of Chandra's own, then the
 text, page by page. Turn pages with the arrows at the foot, the scroll wheel, Left/Right or Page Up/Page Down (turning
 past a chapter's last page opens the next chapter); Up/Down change chapter, Home and End go to its first and last page.
 
@@ -36,6 +37,55 @@ can be read before entering.
 Following leads also describes the [warning from a future self](future-self-warning.md): a flickering breach can
 return a day later with a visitor's warning. It comes only to the owner of Space-Time Manipulation, once, needs no
 input, and waits while its recipient is unavailable.
+
+## The Gifts
+
+The book's second part has a chapter for each of the twenty-one powers, in Chandra's own voice: how the gift first
+shows itself, what the people he met did with it, how it moves and what it costs, the three paths it grows along, the
+furthest he has heard of, and what he still doesn't know. He doesn't know everything, and he says so: the chapters name
+things so you recognise them in your hero menu, but leave out exactly how to do them.
+
+Under his notes, each chapter lists **what he has catalogued**, read from the game itself so it is always current:
+
+| Heading | What it lists |
+| --- | --- |
+| How it shows itself | the core abilities, each with the Power Level it opens at (a tick where you already have it, in your own power's chapter), and any gift every holder has from the start (a coat, conjured armour) |
+| Three paths it grows along | the skill tree's three branches and the ability each one ends in |
+| Showpieces I have heard of | its Signatures |
+| Three classes, and the Super each one earns | the class Supers, Offense, Defense and Support |
+| With a second gift beside it | the two-player combos it is part of, and the partner power each needs |
+
+Your own power is marked with a red square in the contents, and its chapter's heading reads THE GIFTS · YOUR OWN.
+Turning past the last Field Notes chapter runs into the first gift.
+
+## Objectives
+
+Your **Journal** (**J**) opens on its **Objectives**: twenty things worth doing, in four parts, each with a reward.
+
+| Part | Objectives |
+| --- | --- |
+| The Story | 6:15 (live through the Last Day), Wake Up, What Happened? (climb out of the bunker), Paper Trail (five records), The Last Signal |
+| Your Gift | Something Inside (your gift wakes), A Way to Fight (choose a class), Practice (spend a skill point), Power Levels 5, 10, 15 and 20, Unleashed (cast your Super) |
+| Other People | Not Alone (join a team), Better Together (land a power combo), Answering the Call (help a village through an emergency) |
+| Great Fights | The Watchmaker, Containment (the Wither), The Living Seal, One More Future |
+
+- When one is done, a **toast** says so and names your Journal key. The reward waits until you claim it: press
+  **Claim** on the Objectives page. Items go into your inventory (or at your feet if it is full), then the experience.
+- A **tracker** on the right of your screen shows the objective you are following and its hint, and how many rewards
+  are waiting. It follows the next open objective unless you press **Track** on another (press it again to go back);
+  **Tracker: on/off** at the top of the page hides it. It hides itself while a menu is open, in a great fight, and with
+  F1 or F3.
+- The **Journal** tab in the hero menu shows a gold badge with the number of rewards waiting.
+- Done stays done: losing your power (the Asylum's return, the Shanti strain) never takes an objective back, and
+  dying keeps them.
+
+### FTB Quests
+
+With FTB Quests installed, the server writes a **Heroes Evolved** chapter into
+`config/ftbquests/quests/chapters/heroes_evolved.snbt` when it starts (only if the file isn't there, so a pack's edited
+copy is kept). It has a quest for each objective, in the same four rows, each completed when the Journal's objective is.
+A quest's reward is the Journal's own reward: claim it in either place and it is paid once. Turn this off with
+`compat.ftbQuestsChapter = false` in the mod's config; delete the file to have it written fresh.
 
 ## Key clashes
 

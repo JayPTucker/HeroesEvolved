@@ -26,12 +26,18 @@ import java.util.Locale;
  * ({@code guidance/EvolutionBookItem}). The left page holds the title, the contents and the Key bindings and Tips buttons;
  * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
+ * <p>
+ * Two parts (Trello #295): Chandra's field notes (the Guide's topics) and <i>The Gifts</i>, a chapter for every power:
+ * his notes in his own voice ({@code guide.heroesevolved.power.<path>.N}), then a catalogue read from the game's own
+ * data (core abilities, paths, Signatures, Supers, combos), so it never goes stale. The contents page has a tab for each
+ * part; turning pages runs from the last note into the first gift.
  */
 public final class GuideScreen extends Screen {
     /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 16 in December 2026. */
     static final int MAX_LINES = 20;
     private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
-    private static final String[] NUMERALS = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV"};
+    /** A chapter of The Gifts is {@code power:<path>} in the chapter list. */
+    private static final String GIFT = "power:";
     /** The book's colours: an indigo cloth cover with a gilt rule, cream paper, brown-black ink and a red rubric. */
     private static final int COVER = 0xFF1C2742, COVER_EDGE = 0xFF0C1222, GILT = 0xFFC7A35E, PAPER = 0xFFF2EAD6,
             PAPER_EDGE = 0xFFD8CAA9, INK = 0xFF2B241E, FADED = 0xFF7A6751, RUBRIC = 0xFF8E2E24, CLAIRE_INK = 0xFF2B4E8E;
@@ -45,7 +51,10 @@ public final class GuideScreen extends Screen {
     private final Screen parent;
     private final boolean claire;
     private final List<Hit> hits = new ArrayList<>();
-    private int topic, page, pages = 1;
+    /** Every chapter in reading order: the notes ({@link #TOPICS}), then the gifts by name. */
+    private final List<String> chapters = chapters();
+    /** The chapter open (an index into {@link #chapters}), its page, and which part the contents page shows (0 notes, 1 gifts). */
+    private int topic, page, pages = 1, part;
     /** Where the Tips button was last drawn (x, y, width, height), for previews that click it. */
     private final int[] tips = new int[4];
 
@@ -58,11 +67,63 @@ public final class GuideScreen extends Screen {
         this.claire = claire;
     }
 
-    /** Opens at chapter {@code id}, on its first page. */
+    /** Opens at chapter {@code id} (a topic, or {@code power:<path>} for a gift), on its first page. */
     public GuideScreen topic(String id) {
-        for (int i = 0; i < TOPICS.length; i++) if (TOPICS[i].equals(id)) topic = i;
+        int at = chapters.indexOf(id);
+        if (at >= 0) topic = at;
         page = 0;
+        part = partOf(topic);
         return this;
+    }
+
+    /** Opens at the chapter on {@code power} in The Gifts. */
+    public GuideScreen gift(net.minecraft.resources.ResourceLocation power) { return topic(GIFT + power.getPath()); }
+
+    /** Shows the contents of part {@code which} (0 notes, 1 gifts) without turning the page, as its tab does. */
+    public GuideScreen contents(int which) { part = which; return this; }
+
+    /** The notes, then every power that has a tree, sorted by the name the reader sees. */
+    static List<String> chapters() {
+        List<String> out = new ArrayList<>(List.of(TOPICS));
+        List<net.minecraft.resources.ResourceLocation> gifts = new ArrayList<>();
+        for (var id : com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.keySet())
+            if (id.getNamespace().equals(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID)
+                    && com.jayptucker.heroesevolved.skills.SkillCatalog.powers().contains(id.getPath())) gifts.add(id);
+        gifts.sort(java.util.Comparator.comparing(id -> I18n.get("ability." + id.getNamespace() + "." + id.getPath())));
+        for (var id : gifts) out.add(GIFT + id.getPath());
+        return List.copyOf(out);
+    }
+
+    private static int partOf(int chapter) { return chapter >= TOPICS.length ? 1 : 0; }
+
+    /** The power a gift chapter is about, or null for a note. */
+    private static String giftPath(String chapter) { return chapter.startsWith(GIFT) ? chapter.substring(GIFT.length()) : null; }
+
+    /** The lang prefix of a chapter's own lines: a topic's, or a gift's under {@code guide.heroesevolved.power}. */
+    private static String base(String chapter) {
+        String gift = giftPath(chapter);
+        return gift == null ? "guide.heroesevolved." + chapter : "guide.heroesevolved.power." + gift;
+    }
+
+    private static Component heading(String chapter) {
+        String gift = giftPath(chapter);
+        return Component.translatable(gift == null ? "guide.heroesevolved." + chapter + ".title" : "ability.heroesevolved." + gift);
+    }
+
+    /** Whether a gift chapter is about the reader's own woken power. */
+    private static boolean yours(String chapter) {
+        String gift = giftPath(chapter);
+        AbilitySnapshot power = HeroScreen.power();
+        return gift != null && power != null && power.unlocked() && power.abilityId().getPath().equals(gift);
+    }
+
+    /** Roman numerals for the notes' chapter numbers, however many there come to be. */
+    static String numeral(int n) {
+        int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
+        String[] marks = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < values.length; i++) while (n >= values[i]) { out.append(marks[i]); n -= values[i]; }
+        return out.toString();
     }
 
     /** The middle of the Tips button as last drawn, for a preview to click. */
@@ -156,20 +217,45 @@ public final class GuideScreen extends Screen {
             }
             top += 4;
         }
-        g.drawString(font, Component.translatable("guide.heroesevolved.contents"), x + 12, top, FADED, false);
-        top += 11;
+        // A tab for each part: Chandra's field notes, and The Gifts.
+        int tabW = (w - 24) / 2;
+        for (int t = 0; t < 2; t++) {
+            int tx = x + 12 + t * tabW, which = t;
+            boolean shown = part == t, over = mx >= tx && mx < tx + tabW && my >= top - 2 && my < top + 10;
+            Component label = Component.translatable(t == 0 ? "guide.heroesevolved.notes_tab" : "guide.heroesevolved.gifts_tab");
+            String text = font.plainSubstrByWidth(label.getString().toUpperCase(Locale.ROOT), tabW - 4);
+            g.drawString(font, text, tx + (tabW - font.width(text)) / 2, top, shown ? RUBRIC : over ? INK : FADED, false);
+            g.fill(tx + 2, top + 10, tx + tabW - 2, top + 11, shown ? RUBRIC : PAPER_EDGE);
+            hits.add(new Hit(tx, top - 2, tabW, 13, () -> { if (part != which) { part = which; turned(); } }));
+        }
+        top += 15;
         int foot = y + h - 20;
-        int row = Mth.clamp((foot - 4 - top) / TOPICS.length, 9, 13);
-        for (int i = 0; i < TOPICS.length; i++) {
-            int ry = top + i * row, chosen = i;
-            boolean picked = i == topic, over = mx >= x + 8 && mx < x + w - 8 && my >= ry - 1 && my < ry + row - 1;
-            if (picked || over) g.fill(x + 8, ry - 1, x + w - 8, ry + row - 1, picked ? 0x248E2E24 : 0x14000000);
-            int colour = picked ? RUBRIC : INK;
-            String numeral = NUMERALS[i] + ".";
-            g.drawString(font, numeral, x + 30 - font.width(numeral), ry + (row - 8) / 2, picked ? RUBRIC : FADED, false);
-            Component name = Component.translatable("guide.heroesevolved." + TOPICS[i] + ".title");
-            g.drawString(font, font.plainSubstrByWidth(name.getString(), w - 50), x + 34, ry + (row - 8) / 2, colour, false);
-            hits.add(new Hit(x + 8, ry - 1, w - 16, row, () -> { if (topic != chosen) { topic = chosen; page = 0; turned(); } }));
+        if (part == 0) {
+            int row = Mth.clamp((foot - 4 - top) / TOPICS.length, 9, 13);
+            for (int i = 0; i < TOPICS.length; i++) {
+                int ry = top + i * row, chosen = i;
+                boolean picked = i == topic, over = mx >= x + 8 && mx < x + w - 8 && my >= ry - 1 && my < ry + row - 1;
+                if (picked || over) g.fill(x + 8, ry - 1, x + w - 8, ry + row - 1, picked ? 0x248E2E24 : 0x14000000);
+                int colour = picked ? RUBRIC : INK;
+                String numeral = numeral(i + 1) + ".";
+                g.drawString(font, numeral, x + 30 - font.width(numeral), ry + (row - 8) / 2, picked ? RUBRIC : FADED, false);
+                Component name = Component.translatable("guide.heroesevolved." + TOPICS[i] + ".title");
+                g.drawString(font, font.plainSubstrByWidth(name.getString(), w - 50), x + 34, ry + (row - 8) / 2, colour, false);
+                hits.add(new Hit(x + 8, ry - 1, w - 16, row, () -> open(chosen)));
+            }
+        } else {
+            // The Gifts in two columns, the reader's own marked with a rubric square.
+            int count = chapters.size() - TOPICS.length, perColumn = (count + 1) / 2;
+            int row = Mth.clamp((foot - 4 - top) / Math.max(1, perColumn), 9, 13), colW = (w - 16) / 2;
+            for (int i = 0; i < count; i++) {
+                int chosen = TOPICS.length + i, cx0 = x + 8 + (i / perColumn) * colW, ry = top + (i % perColumn) * row;
+                String chapter = chapters.get(chosen);
+                boolean picked = chosen == topic, over = mx >= cx0 && mx < cx0 + colW && my >= ry - 1 && my < ry + row - 1;
+                if (picked || over) g.fill(cx0, ry - 1, cx0 + colW - 2, ry + row - 1, picked ? 0x248E2E24 : 0x14000000);
+                if (yours(chapter)) g.fill(cx0 + 3, ry + (row - 8) / 2 + 2, cx0 + 7, ry + (row - 8) / 2 + 6, RUBRIC);
+                fittedLeft(g, heading(chapter), cx0 + 10, ry + (row - 8) / 2, colW - 14, picked ? RUBRIC : INK);
+                hits.add(new Hit(cx0, ry - 1, colW - 2, row, () -> open(chosen)));
+            }
         }
         int bw = (w - 28) / 2;
         button(g, x + 12, foot, bw, 14, Component.translatable("guide.heroesevolved.controls_button"), true, mx, my,
@@ -179,22 +265,29 @@ public final class GuideScreen extends Screen {
                 ? "guide.heroesevolved.tips_on" : "guide.heroesevolved.tips_off"), PlayerGuidance.known(), mx, my, PlayerGuidance::toggle);
     }
 
+    /** Opens chapter {@code chosen} from the contents. */
+    private void open(int chosen) { if (topic != chosen) { topic = chosen; page = 0; part = partOf(topic); turned(); } }
+
     /** The right page: the chapter's heading and Chandra's line on its first page, then the Guide's text, page by page. */
     private void renderChapter(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
         int tx = x + 13, tw = w - 25, top = y + 10, foot = y + h - 15;
-        String id = TOPICS[topic];
-        Component heading = Component.translatable("guide.heroesevolved." + id + ".title");
-        List<FormattedCharSequence> epigraph = I18n.exists("guide.heroesevolved." + id + ".epigraph")
-                ? font.split(Component.translatable("guide.heroesevolved." + id + ".epigraph").withStyle(ChatFormatting.ITALIC), tw - 8) : List.of();
+        String id = chapters.get(topic);
+        Component heading = heading(id);
+        List<FormattedCharSequence> epigraph = I18n.exists(base(id) + ".epigraph")
+                ? font.split(Component.translatable(base(id) + ".epigraph").withStyle(ChatFormatting.ITALIC), tw - 8) : List.of();
         int firstBody = top + 10 + 13 + epigraph.size() * 9 + (epigraph.isEmpty() ? 0 : 3) + 6, laterBody = top + 15;
-        List<FormattedCharSequence> lines = lines(tw);
         int first = Math.max(1, (foot - 4 - firstBody) / LINE), later = Math.max(1, (foot - 4 - laterBody) / LINE);
+        firstPage = first;
+        laterPage = later;
+        List<FormattedCharSequence> lines = lines(tw);
         pages = 1 + Math.max(0, (lines.size() - first + later - 1) / later);
         page = Mth.clamp(page, 0, pages - 1);
 
         int ty;
         if (page == 0) {
-            g.drawString(font, Component.translatable("guide.heroesevolved.chapter", NUMERALS[topic]), tx, top, FADED, false);
+            Component over = giftPath(id) == null ? Component.translatable("guide.heroesevolved.chapter", numeral(topic + 1))
+                    : Component.translatable(yours(id) ? "guide.heroesevolved.gifts.chapter_yours" : "guide.heroesevolved.gifts.chapter");
+            g.drawString(font, over, tx, top, yours(id) ? RUBRIC : FADED, false);
             fittedLeft(g, heading.copy().withStyle(ChatFormatting.BOLD), tx, top + 10, tw, RUBRIC);
             ty = top + 23;
             for (FormattedCharSequence line : epigraph) { g.drawString(font, line, tx + 4, ty, FADED, false); ty += 9; }
@@ -217,7 +310,7 @@ public final class GuideScreen extends Screen {
         }
 
         // Turning: the arrows and the page number at the foot.
-        boolean back = topic > 0 || page > 0, on = topic < TOPICS.length - 1 || page < pages - 1;
+        boolean back = topic > 0 || page > 0, on = topic < chapters.size() - 1 || page < pages - 1;
         arrow(g, tx, foot, "‹", back, mx, my, () -> turn(-1));
         arrow(g, tx + tw - 12, foot, "›", on, mx, my, () -> turn(1));
         String number = (page + 1) + " / " + pages;
@@ -284,7 +377,25 @@ public final class GuideScreen extends Screen {
 
     private List<FormattedCharSequence> lines(int room) {
         List<FormattedCharSequence> lines = new ArrayList<>();
-        String id = TOPICS[topic];
+        String id = chapters.get(topic);
+        String gift = giftPath(id);
+        if (gift != null) {
+            boolean any = false;
+            for (int i = 1; i <= MAX_LINES; i++) {
+                String key = base(id) + "." + i;
+                if (!I18n.exists(key)) continue;
+                lines.addAll(font.split(text(key), room));
+                lines.add(FormattedCharSequence.EMPTY);
+                any = true;
+            }
+            if (!any) {
+                lines.addAll(font.split(Component.translatable("guide.heroesevolved.gifts.unwritten").withStyle(ChatFormatting.ITALIC), room));
+                lines.add(FormattedCharSequence.EMPTY);
+            }
+            catalogue(gift, room, lines);
+            while (!lines.isEmpty() && lines.getLast() == FormattedCharSequence.EMPTY) lines.removeLast();
+            return lines;
+        }
         // Lines 5 and on are optional, and a topic may skip a number (each subject keeps its own line).
         for (int i = 1; i <= MAX_LINES; i++) {
             String key = "guide.heroesevolved." + id + "." + i;
@@ -346,6 +457,96 @@ public final class GuideScreen extends Screen {
         return lines;
     }
 
+    /**
+     * What Chandra has catalogued of a gift, read from the game itself so it never goes stale: its core abilities (with
+     * the Power Level each shows at, or a tick where the reader already has it), its three paths and where each ends,
+     * its Signatures, its three classes and their Supers, and the combos it makes with a second gift.
+     */
+    private void catalogue(String path, int room, List<FormattedCharSequence> lines) {
+        var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, path);
+        AbilitySnapshot own = HeroScreen.power();
+        boolean yours = own != null && own.unlocked() && own.abilityId().equals(id);
+        int level = yours ? own.level() : 0;
+        lines.addAll(font.split(Component.translatable("guide.heroesevolved.gifts.catalogue").withStyle(ChatFormatting.BOLD)
+                .withColor(RUBRIC & 0xFFFFFF), room));
+        var ability = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(id);
+        List<Component> abilities = new ArrayList<>();
+        if (ability != null) for (var slot : com.jayptucker.heroesevolved.ability.AbilitySlot.values()) {
+            var action = ability.actions().get(slot);
+            if (action == null) continue;
+            int opens = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(action.definition().unlockLevel());
+            Component name = Component.translatable(action.definition().displayNameKey());
+            abilities.add(yours && level >= opens ? Component.translatable("guide.heroesevolved.gifts.known", name)
+                    : Component.translatable("guide.heroesevolved.gifts.ability", name, opens));
+        }
+        for (var gift : com.jayptucker.heroesevolved.conjure.ConjureActions.of(id))
+            abilities.add(Component.translatable("guide.heroesevolved.gifts.gift", Component.translatable(gift.definition().displayNameKey())));
+        section(lines, "guide.heroesevolved.gifts.abilities", abilities, room);
+
+        var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
+        List<Component> paths = new ArrayList<>();
+        for (int branch = 0; branch < 3; branch++) {
+            int b = branch;
+            var end = nodes.stream().filter(n -> n.branch() == b).max(java.util.Comparator.comparingInt(
+                    com.jayptucker.heroesevolved.skills.SkillCatalog.Node::tier));
+            if (end.isEmpty()) continue;
+            String name = titled(com.jayptucker.heroesevolved.skills.SkillCatalog.branchName(path, branch));
+            // A path named after the ability it ends in (Pyrokinesis's Phoenix) reads once, not "Phoenix, toward Phoenix".
+            boolean same = name.equalsIgnoreCase(String.valueOf(end.get().name()));
+            paths.add(same ? Component.translatable("guide.heroesevolved.gifts.path_named", name)
+                    : Component.translatable("guide.heroesevolved.gifts.path", name, end.get().name()));
+        }
+        section(lines, "guide.heroesevolved.gifts.paths", paths, room);
+        section(lines, "guide.heroesevolved.gifts.signatures", nodes.stream()
+                .filter(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::signature)
+                .map(n -> (Component) Component.translatable("guide.heroesevolved.gifts.signature", n.name())).toList(), room);
+        section(lines, "guide.heroesevolved.gifts.supers", com.jayptucker.heroesevolved.skills.SkillCatalog.styles(path).stream()
+                .map(n -> (Component) Component.translatable("guide.heroesevolved.gifts.super", n.name(),
+                        Component.translatable("guide.heroesevolved.gifts.role." + n.role()))).toList(), room);
+        List<Component> combos = new ArrayList<>();
+        for (var combo : com.jayptucker.heroesevolved.combat.PowerCombos.all()) {
+            var partner = combo.first().equals(id) ? combo.second() : combo.second().equals(id) ? combo.first() : null;
+            if (partner != null) combos.add(Component.translatable("guide.heroesevolved.gifts.combo",
+                    Component.translatable("combo.heroesevolved." + combo.id()),
+                    Component.translatable("ability." + partner.getNamespace() + "." + partner.getPath())));
+        }
+        section(lines, "guide.heroesevolved.gifts.combos", combos, room);
+    }
+
+    /** How many lines the chapter's first page and each later page hold, worked out before its lines are laid. */
+    private int firstPage = MAX_LINES, laterPage = MAX_LINES;
+
+    /**
+     * A catalogue heading and its entries, each entry indented under it; nothing at all when there are no entries. A
+     * section that would straddle a page break starts on the next page instead (one that fits on a page), so no page
+     * begins with a lone entry cut from its heading.
+     */
+    private void section(List<FormattedCharSequence> lines, String heading, List<Component> entries, int room) {
+        if (entries.isEmpty()) return;
+        List<FormattedCharSequence> block = new ArrayList<>(font.split(
+                Component.translatable(heading).withStyle(ChatFormatting.ITALIC).withColor(FADED & 0xFFFFFF), room));
+        for (Component entry : entries) block.addAll(font.split(entry, room));
+        int at = lines.size();
+        int end = at < firstPage ? firstPage : firstPage + ((at - firstPage) / laterPage + 1) * laterPage;
+        if (at + 1 + block.size() > end && block.size() <= laterPage) {
+            while (lines.size() < end) lines.add(FormattedCharSequence.EMPTY);
+        } else lines.add(FormattedCharSequence.EMPTY);
+        lines.addAll(block);
+    }
+
+    /** A branch name as the tree prints it (BLUE FLAME) in the book's case (Blue Flame). */
+    static String titled(String name) {
+        StringBuilder out = new StringBuilder();
+        String[] words = name.toLowerCase(Locale.ROOT).split(" ");
+        for (int i = 0; i < words.length; i++) {
+            String word = words[i];
+            if (i > 0) out.append(' ');
+            boolean small = i > 0 && java.util.Set.of("of", "the", "and", "a", "in", "on", "to").contains(word);
+            out.append(small || word.isEmpty() ? word : Character.toUpperCase(word.charAt(0)) + word.substring(1));
+        }
+        return out.toString();
+    }
+
     // ------------------------------------------------------------------
     // Turning pages
     // ------------------------------------------------------------------
@@ -357,14 +558,15 @@ public final class GuideScreen extends Screen {
         if (page < 0) {
             if (topic > 0) { topic--; page = Integer.MAX_VALUE; } else page = 0;
         } else if (page >= pages) {
-            if (topic < TOPICS.length - 1) { topic++; page = 0; } else page = pages - 1;
+            if (topic < chapters.size() - 1) { topic++; page = 0; } else page = pages - 1;
         }
+        if (topic != wasTopic) part = partOf(topic);
         if (topic != wasTopic || page != wasPage) turned();
     }
 
     private void chapter(int by) {
-        int next = Mth.clamp(topic + by, 0, TOPICS.length - 1);
-        if (next != topic) { topic = next; page = 0; turned(); }
+        int next = Mth.clamp(topic + by, 0, chapters.size() - 1);
+        if (next != topic) { topic = next; page = 0; part = partOf(topic); turned(); }
     }
 
     private void turned() { minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1F)); }

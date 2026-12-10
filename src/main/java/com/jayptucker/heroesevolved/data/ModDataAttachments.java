@@ -199,4 +199,9 @@ public final class ModDataAttachments {
     public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.combat.BossLives.Lost>> BOSS_LIVES =
             ATTACHMENTS.register("boss_lives", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.combat.BossLives.Lost.NONE)
                     .serialize(com.jayptucker.heroesevolved.combat.BossLives.Lost.CODEC).copyOnDeath().build());
+
+    /** The Journal's Objectives: what is done, what is claimed, what the tracker follows (Trello #295). Never wiped. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.journal.Objectives.Progress>> OBJECTIVES =
+            ATTACHMENTS.register("objectives", () -> AttachmentType.builder(() -> com.jayptucker.heroesevolved.journal.Objectives.Progress.EMPTY)
+                    .serialize(com.jayptucker.heroesevolved.journal.Objectives.Progress.CODEC).copyOnDeath().build());
 }

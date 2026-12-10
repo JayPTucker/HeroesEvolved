@@ -1,0 +1,115 @@
+package com.jayptucker.heroesevolved.journal;
+
+import com.jayptucker.heroesevolved.compat.ftbquests.FtbQuestsChapter;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/** The Journal's Objectives (Trello #295): one question each, a reward paid once, and an FTB Quests chapter that mirrors them. */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class ObjectivesGameTests {
+
+    @GameTest(template = "rewind_empty", batch = "objectives")
+    public static void everyObjectiveHasTextACriterionAndRealRewards(GameTestHelper h) {
+        Set<String> ids = Objectives.ALL.stream().map(Objectives.Objective::id).collect(Collectors.toSet());
+        h.assertTrue(ids.size() == Objectives.ALL.size(), "Every objective has its own id");
+        var holder = h.getLevel().getServer().getAdvancements().get(Objectives.ADVANCEMENT);
+        h.assertTrue(holder != null && holder.value().display().isEmpty(), "The objectives' advancement exists and is hidden");
+        h.assertTrue(holder.value().criteria().keySet().equals(ids), "It has one criterion per objective, named by its id: "
+                + holder.value().criteria().keySet());
+        var lang = FtbQuestsChapter.lang();
+        for (var o : Objectives.ALL) {
+            h.assertTrue(lang.containsKey("objective.heroesevolved." + o.id()) && lang.containsKey("objective.heroesevolved." + o.id() + ".hint"),
+                    o.id() + " has a title and a hint");
+            h.assertTrue(!o.rewards().isEmpty() && o.rewards().stream().allMatch(r -> !r.stack().isEmpty()), o.id() + "'s rewards are real items");
+            h.assertTrue(!o.iconStack().isEmpty(), o.id() + "'s icon is a real item");
+            h.assertTrue((o.check() == null) == (o.id().equals(Objectives.COMBO) || o.id().equals(Objectives.VILLAGE)),
+                    o.id() + ": only the combo and the village are reported by their own systems");
+        }
+        for (var part : Objectives.Part.values()) h.assertTrue(lang.containsKey(part.key()), part + " has a name");
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "objectives")
+    public static void aDoneObjectivesRewardIsPaidOnce(GameTestHelper h) {
+        ServerPlayer player = FakePlayerFactory.getMinecraft(h.getLevel());
+        var was = Objectives.progress(player);
+        try {
+            Objectives.reset(player);
+            player.getInventory().clearContent();
+            h.assertTrue(Objectives.check(player).stream().noneMatch(id -> id.equals(Objectives.COMBO) || id.equals(Objectives.VILLAGE)),
+                    "Asking the questions never marks a reported objective");
+            Objectives.reset(player);
+            Objectives.claim(player, Objectives.COMBO);
+            h.assertTrue(player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 0, "Nothing is paid before it is done");
+            h.assertTrue(Objectives.complete(player, Objectives.COMBO) && !Objectives.complete(player, Objectives.COMBO), "Done once");
+            h.assertTrue(Objectives.progress(player).done().contains(Objectives.COMBO), "It is kept as done");
+            int xp = player.totalExperience;
+            Objectives.claim(player, Objectives.COMBO);
+            h.assertTrue(player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 16 && player.getInventory().countItem(Items.GOLDEN_APPLE) == 1,
+                    "Claiming pays its items");
+            h.assertTrue(player.totalExperience > xp, "...and its experience");
+            Objectives.claim(player, Objectives.COMBO);
+            h.assertTrue(player.getInventory().countItem(Items.EXPERIENCE_BOTTLE) == 16, "A second claim (the Journal's or FTB Quests') pays nothing");
+
+            h.assertTrue(!Objectives.track(player, Objectives.COMBO), "A done objective can't be tracked");
+            h.assertTrue(Objectives.track(player, "team") && Objectives.progress(player).tracked().equals("team"), "An open one can");
+            h.assertTrue(Objectives.track(player, Objectives.HIDDEN) && Objectives.track(player, Objectives.AUTO), "The tracker hides and follows the next one");
+            h.assertTrue(!Objectives.track(player, "no_such_thing"), "An unknown id is refused");
+
+            var progress = Objectives.progress(player);
+            var saved = Objectives.Progress.CODEC.encodeStart(NbtOps.INSTANCE, progress).getOrThrow();
+            h.assertTrue(Objectives.Progress.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow().equals(progress), "Progress saves and loads");
+
+            h.assertTrue(ObjectiveCommands.complete(player, "all").contains(Objectives.ALL.size() + " of " + Objectives.ALL.size()),
+                    "The console can complete every objective: " + Objectives.describe(player));
+            Objectives.reset(player);
+            h.assertTrue(Objectives.progress(player).done().isEmpty() && Objectives.progress(player).claimed().isEmpty(), "...and forget them");
+        } finally {
+            player.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.OBJECTIVES, was);
+            player.getInventory().clearContent();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "objectives")
+    public static void theFtbQuestsChapterMirrorsEveryObjective(GameTestHelper h) throws Exception {
+        String text = FtbQuestsChapter.snbt();
+        for (var o : Objectives.ALL) {
+            h.assertTrue(text.contains("criterion: \"" + o.id() + "\""), o.id() + " is a quest whose task is its criterion");
+            h.assertTrue(text.contains("/heroesevolved objectives claim {p} " + o.id() + "\""), o.id() + "'s reward is the Journal's own claim");
+        }
+        h.assertTrue(text.contains("advancement: \"heroesevolved:objectives\"") && text.contains("elevate_perms: true"), "Tasks read our advancement; rewards run as an operator");
+        h.assertTrue(text.split("disable_toast: true", -1).length - 1 == Objectives.ALL.size(), "FTB's own toast is off on every quest (the Journal's says it)");
+        long open = text.chars().filter(c -> c == '{').count(), close = text.chars().filter(c -> c == '}').count();
+        long openList = text.chars().filter(c -> c == '[').count(), closeList = text.chars().filter(c -> c == ']').count();
+        h.assertTrue(open == close && openList == closeList, "Its braces and brackets balance");
+        var matcher = Pattern.compile("id: \"([0-9A-F]{16})\"").matcher(text);
+        Set<String> seen = new HashSet<>();
+        int count = 0;
+        while (matcher.find()) { seen.add(matcher.group(1)); count++; }
+        h.assertTrue(count == 1 + Objectives.ALL.size() * 3 && seen.size() == count, "Every chapter, quest, task and reward has its own 16-digit id: " + count);
+        h.assertTrue(text.equals(FtbQuestsChapter.snbt()), "It is the same every time (stable ids)");
+
+        Path file = Path.of("build", "objectives-test", "chapters", FtbQuestsChapter.FILE + ".snbt");
+        Files.deleteIfExists(file);
+        h.assertTrue(FtbQuestsChapter.write(file) && Files.exists(file), "It is written when missing");
+        Files.writeString(file, "edited");
+        h.assertTrue(!FtbQuestsChapter.write(file) && Files.readString(file).equals("edited"), "A pack's own copy is never overwritten");
+        Files.deleteIfExists(file);
+        h.succeed();
+    }
+}

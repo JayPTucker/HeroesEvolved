@@ -167,6 +167,12 @@ dependencies {
     compileOnly "curse.maven:create-sky-${create_sky_project}:${create_sky_file}"
     if (project.hasProperty('createSky')) localRuntime "curse.maven:create-sky-${create_sky_project}:${create_sky_file}"
 
+    // Optional mod: FTB Quests (with FTB Library, FTB Teams and Architectury). Nothing compiles against it: the chapter
+    // compat/ftbquests writes is a file FTB Quests reads. -PftbQuests=<a mods folder holding those four jars> (a modpack's
+    // mods folder will do) adds them to dev runs, to see the chapter in the quest book.
+    if (project.hasProperty('ftbQuests')) localRuntime fileTree(dir: project.property('ftbQuests'),
+            include: ['ftb-quests-*.jar', 'ftb-library-*.jar', 'ftb-teams-*.jar', 'architectury-*.jar'])
+
     // Example mod dependency using a mod jar from ./libs with a flat dir repository
     // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
     // The group id is ignored when searching -- in this case, it is "blank"

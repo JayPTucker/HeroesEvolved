@@ -235,7 +235,7 @@ public final class PreviewQuiet {
      * themselves ({@code RenderGuiEvent.Pre}) and shoot first person, where F1 would hide the hand as well.
      */
     private static final java.util.Set<String> KEEP_HUD = java.util.Set.of(
-            "heroes.preview.guidance", "heroes.preview.gauges", "heroes.preview.stamina", "heroes.preview.flightroll",
+            "heroes.preview.guidance", "heroes.preview.objectives", "heroes.preview.gauges", "heroes.preview.stamina", "heroes.preview.flightroll",
             "heroes.preview.remoteevents", "heroes.preview.awakening", "heroes.preview.compat", "heroes.preview.clientmods",
             "heroes.preview.futurewarning", "heroes.preview.telepathy", "heroes.preview.assembly", "heroes.preview.conjure",
             "heroes.preview.earth", "heroes.preview.firebending", "heroes.preview.hydro", "heroes.preview.motion",

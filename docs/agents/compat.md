@@ -117,6 +117,25 @@ change. Players see JEI and Jade before they read any doc, so a gap here shows o
   machines' progress (`registerProgress` with the same UID on both sides), and ice as the frost construct's icon.
 - **Config names** for every provider UID are `config.jade.plugin_heroesevolved.<path>` in `en_us.json`.
 
+## FTB Quests (Trello #295)
+
+- **A file, not an API.** `compat/ftbquests/FtbQuestsChapter` writes `config/ftbquests/quests/chapters/heroes_evolved.snbt`
+  on `ServerAboutToStartEvent` at `HIGHEST` priority (FTB Quests loads its quests on the same event, through
+  Architectury, at normal priority), only when FTB Quests is loaded, the file is missing and `compat.ftbQuestsChapter`
+  is on. Nothing imports FTB classes, so an FTB update can't break us; the worst is a chapter it can't read.
+- **Its tasks read our advancement; its rewards run our claim.** Each quest has FTB's `advancement` task on
+  `heroesevolved:objectives` with `criterion: "<objective id>"` (FTB 2101 supports a criterion), and a `command` reward
+  with `elevate_perms: true` running `/heroesevolved objectives claim {p} <id>`, so a reward is paid once whichever
+  book claims it. Each quest has `disable_toast: true`: the Journal's own toast names where the reward waits, and
+  FTB's "Quest completed!" was a second toast for the same moment. The hidden advancement (no `display`, so no toast or chat) has one criterion per objective, and
+  `ObjectivesGameTests` fails if they drift from `Objectives.ALL`.
+- **FTB's SNBT, written by hand:** tab-indented, one entry per line, no commas; item stacks as
+  `{ count: N, id: "..." }`; 16-digit upper-case hex ids hashed from what they name (stable across writes). Titles
+  are inline in English (read from our own `en_us.json` in the jar, since a dedicated server has no client language);
+  FTB moves them into its `quests/lang` files the first time someone edits the chapter in game.
+- **To see it:** `-PftbQuests=<a mods folder>` adds FTB Quests, FTB Library, FTB Teams and Architectury from that
+  folder to dev runs (a modpack's own mods folder works); `objectives-preview` opens FTB's book on the chapter.
+
 ## Keys
 
 - **Our keys are in-game only** (`ModKeyMappings.PLAY`, an `IKeyConflictContext` active with no screen open or in

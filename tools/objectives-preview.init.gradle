@@ -1,0 +1,26 @@
+// The book's Gifts and the Journal's Objectives (Trello #295): two tabs in Activating Evolution, a power's chapter and its
+// catalogue, an objective's toast, the tracker, the Objectives page and its Claim, the admin row, and with
+// -PftbQuests=<mods folder> FTB Quests' book on the chapter compat/ftbquests writes, with uitest/ObjectivesPreview, into
+// build/objectives-preview/screenshots/. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('objectivesPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory = project.file('build/objectives-preview')
+                    programArguments.addAll('--width', '1400', '--height', '1000')
+                    systemProperty('heroes.preview.objectives', 'true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('objectivesPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}
+

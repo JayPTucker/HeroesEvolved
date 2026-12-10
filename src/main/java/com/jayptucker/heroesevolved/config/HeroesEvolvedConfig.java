@@ -38,6 +38,8 @@ public final class HeroesEvolvedConfig {
     public static final class Common {
         public final ModConfigSpec.BooleanValue sylarEnabled, sylarCanStealPowers;
         public final ModConfigSpec.BooleanValue bunkerEnabled, prologueEnabled;
+        /** Write the FTB Quests chapter that mirrors the Journal's Objectives, when FTB Quests is installed (compat/ftbquests). */
+        public final ModConfigSpec.BooleanValue ftbQuestsChapter;
         public final ModConfigSpec.IntValue prologueEveningSeconds, prologueRunSeconds, prologueReadySeconds;
         public final ModConfigSpec.IntValue sylarNoticePowerLevel, sylarDuelPowerLevel, sylarSightingsBeforeDuel, sylarFightMinutes;
         public final ModConfigSpec.IntValue sylarMinDaysBetweenSightings, sylarMaxDaysBetweenSightings, sylarDaysInCell, sylarRematchDays;
@@ -308,6 +310,13 @@ public final class HeroesEvolvedConfig {
                             "no story or world event starts for them (Sylar, the Company, village calls, storms, meteors, travellers,",
                             "renegades, visions, paintings). Events already under way carry on. 0 turns the check off.")
                     .defineInRange("afkMinutes", 5, 0, 120);
+            builder.pop();
+            builder.push("compat");
+            ftbQuestsChapter = builder.comment("With FTB Quests installed, write a Heroes Evolved chapter (a quest for each of the Journal's Objectives)",
+                            "to config/ftbquests/quests/chapters/heroes_evolved.snbt when the server starts, if that file is missing.",
+                            "Its rewards are the Journal's own, so a reward claimed in one is not paid again in the other.",
+                            "Delete the file to have it written fresh; turn this off to keep your pack's quests as they are.")
+                    .define("ftbQuestsChapter", true);
             builder.pop();
             builder.push("sylar");
             sylarEnabled = builder.comment("Sylar's story: waking in Level 5, watching (sightings), the duel on open ground, and the",

@@ -105,6 +105,11 @@ public final class MultiplayerCheckServer {
             mayor(p, 300);
             return;
         }
+        if ("objectives".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            objectives(p, 300);
+            return;
+        }
         if ("lives".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             lives(p, 300);
@@ -123,7 +128,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor or lives)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives or lives)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -244,6 +249,27 @@ public final class MultiplayerCheckServer {
             line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.village.Mayors.clearNear(level, bell[0]));
             if (clerk[0] != null) clerk[0].discard();
             level.removeBlock(bell[0], false);
+        });
+    }
+
+    /**
+     * The Journal's objectives over the network (Trello #295): one done on the server goes out with its toast
+     * (ObjectivesPayload); the client claims it and tracks another (ObjectiveActionPayload, twice) and the server sees
+     * both. A codec that can't carry them disconnects the client.
+     */
+    private static void objectives(ServerPlayer p, int t) {
+        at(t, "objective done", () -> {
+            com.jayptucker.heroesevolved.journal.Objectives.reset(p);
+            if (!com.jayptucker.heroesevolved.journal.Objectives.complete(p, com.jayptucker.heroesevolved.journal.Objectives.COMBO))
+                fail("the combo objective wasn't marked done");
+        });
+        at(t + 200, "objective claimed", () -> {
+            var progress = com.jayptucker.heroesevolved.journal.Objectives.progress(p);
+            if (!progress.claimed().contains(com.jayptucker.heroesevolved.journal.Objectives.COMBO)) fail("the client's Claim never reached the server");
+            else if (p.getInventory().countItem(net.minecraft.world.item.Items.EXPERIENCE_BOTTLE) < 16) fail("the claim paid nothing");
+            if (!"team".equals(progress.tracked())) fail("the client's Track never reached the server (tracking " + progress.tracked() + ")");
+            line("MULTIPLAYER_CHECK " + com.jayptucker.heroesevolved.journal.Objectives.describe(p));
+            com.jayptucker.heroesevolved.journal.Objectives.reset(p);
         });
     }
 

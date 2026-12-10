@@ -114,6 +114,8 @@ public final class ModPayloads {
             .playToClient(SnapBodyPayload.TYPE, SnapBodyPayload.STREAM_CODEC, SnapBodyPayload::handle)
             .playToClient(MayorPayload.TYPE, MayorPayload.STREAM_CODEC, MayorPayload::handle)
             .playToClient(BossLivesPayload.TYPE, BossLivesPayload.STREAM_CODEC, BossLivesPayload::handle)
+            .playToClient(ObjectivesPayload.TYPE, ObjectivesPayload.STREAM_CODEC, ObjectivesPayload::handle)
+            .playToServer(ObjectiveActionPayload.TYPE, ObjectiveActionPayload.STREAM_CODEC, ObjectiveActionPayload::handle)
             .playToClient(LoadoutPayload.TYPE, LoadoutPayload.STREAM_CODEC, LoadoutPayload::handle)
             .playToServer(ActionInputPayload.TYPE, ActionInputPayload.STREAM_CODEC, ActionInputPayload::handle)
             .playToServer(BindKeyPayload.TYPE, BindKeyPayload.STREAM_CODEC, BindKeyPayload::handle)

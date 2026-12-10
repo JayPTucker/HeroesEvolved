@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.gui.screen;
 
+import com.jayptucker.heroesevolved.client.ClientObjectives;
+import com.jayptucker.heroesevolved.journal.Objectives;
 import com.jayptucker.heroesevolved.network.ClientJournalState;
+import com.jayptucker.heroesevolved.network.ObjectiveActionPayload;
 import com.jayptucker.heroesevolved.network.JournalRequestPayload;
 import com.jayptucker.heroesevolved.network.StoryJournalPayload;
 import com.jayptucker.heroesevolved.story.LastSignalService.Phase;
@@ -17,12 +20,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The current signal objective, optional discoveries, and the player's story milestones. */
+/**
+ * The Objectives (things worth doing, each with a reward to claim: {@code journal/Objectives}, Trello #295), the current
+ * signal objective, optional discoveries, and the player's story milestones. The Journal opens on the Objectives.
+ */
 public final class JournalScreen extends HeroScreen {
     private static final int LEAD = 0xFF60C8D0, BAD = 0xFFE06060;
 
     private enum Chapter {
-        SIGNAL("The Last Signal"), RECORDS("Records"), DREAMS("Dreams"), WAY_BACK("The way back"), WATCHMAKER("The watchmaker");
+        OBJECTIVES("Objectives"), SIGNAL("The Last Signal"), RECORDS("Records"), DREAMS("Dreams"), WAY_BACK("The way back"), WATCHMAKER("The watchmaker");
         final String title;
         Chapter(String title) { this.title = title; }
     }
@@ -35,7 +41,7 @@ public final class JournalScreen extends HeroScreen {
             {"The Road Not Taken", "Swap into your other self."}
     };
 
-    private static Chapter last = Chapter.SIGNAL;
+    private static Chapter last = Chapter.OBJECTIVES;
     private Chapter chapter = last;
     private int scroll;
 
@@ -74,6 +80,7 @@ public final class JournalScreen extends HeroScreen {
         }
         int px = x + sideW + 8, pw = contentRight() - px;
         panel(g, px, top, pw, bottom - top);
+        if (chapter == Chapter.OBJECTIVES) { renderObjectives(g, px, top, pw, bottom, mouseX, mouseY); return; }
         if (journal == null) {
             g.drawString(font, "Gathering your memories...", px + 8, top + 8, theme.muted(), false);
             return;
@@ -97,8 +104,15 @@ public final class JournalScreen extends HeroScreen {
     }
 
     private static String progress(Chapter c, StoryJournalPayload j) {
+        if (c == Chapter.OBJECTIVES) {
+            if (!ClientObjectives.known()) return "";
+            int waiting = ClientObjectives.claimable();
+            return waiting > 0 ? waiting + (waiting == 1 ? " reward to claim" : " rewards to claim")
+                    : ClientObjectives.done() + " of " + Objectives.ALL.size() + " done";
+        }
         if (j == null) return "";
         return switch (c) {
+            case OBJECTIVES -> "";
             case SIGNAL -> switch (j.signalPhase()) {
                 case UNHEARD -> "search for the relay";
                 case RECEIVED, SEARCHING -> "relay ruins";
@@ -117,6 +131,110 @@ public final class JournalScreen extends HeroScreen {
                 default -> "beaten " + j.sylarDefeats() + "x";
             };
         };
+    }
+
+    // ------------------------------------------------------------------
+    // Objectives
+    // ------------------------------------------------------------------
+
+    private static final int GOLD = 0xFFE8C766;
+
+    /** One drawn row: an objective (or a part's heading when {@code objective} is null), its top and height. */
+    private record Row(Objectives.Objective objective, Objectives.Part part, int y, int h, List<FormattedCharSequence> hint) {}
+
+    /**
+     * Every objective by part: a mark (open, reward waiting, claimed), its name and hint, its rewards as items, and a
+     * button: Claim for a waiting reward, Track for an open one. The header has the tracker's on/off switch.
+     */
+    private void renderObjectives(GuiGraphics g, int px, int top, int pw, int bottom, int mouseX, int mouseY) {
+        g.drawString(font, Component.literal("OBJECTIVES").withStyle(ChatFormatting.BOLD), px + 8, top + 6, theme.accent(), false);
+        boolean hidden = ClientObjectives.hidden();
+        int switchW = 92;
+        button(g, px + pw - switchW - 6, top + 3, switchW, 13, Component.literal(hidden ? "Tracker: off" : "Tracker: on"), true, !hidden,
+                mouseX, mouseY, () -> ObjectiveActionPayload.send(hidden ? Objectives.AUTO : Objectives.HIDDEN, false));
+        if (!ClientObjectives.known()) {
+            g.drawString(font, "Gathering your notes...", px + 8, top + 24, theme.muted(), false);
+            return;
+        }
+        int areaTop = top + 20, areaBottom = bottom - 4, textW = pw - 16 - 62 - 86;
+        List<Row> rows = new ArrayList<>();
+        int y = 0;
+        Objectives.Part part = null;
+        for (Objectives.Objective o : Objectives.ALL) {
+            if (o.part() != part) {
+                part = o.part();
+                rows.add(new Row(null, part, y, 14, List.of()));
+                y += 14;
+            }
+            List<FormattedCharSequence> hint = font.split(o.hint(), textW);
+            int h = Math.max(24, 12 + hint.size() * 9 + 4);
+            rows.add(new Row(o, part, y, h, hint));
+            y += h;
+        }
+        int total = y, view = areaBottom - areaTop;
+        int offset = Mth.clamp(scroll * 10, 0, Math.max(0, total - view));
+        scroll = offset / 10;
+        Objectives.Objective current = ClientObjectives.current();
+        g.enableScissor(px, areaTop, px + pw, areaBottom);
+        for (Row row : rows) {
+            int ry = areaTop + row.y() - offset;
+            if (ry + row.h() < areaTop || ry > areaBottom) continue;
+            if (row.objective() == null) {
+                long done = Objectives.ALL.stream().filter(o -> o.part() == row.part() && ClientObjectives.state(o) > 0).count();
+                long all = Objectives.ALL.stream().filter(o -> o.part() == row.part()).count();
+                g.drawString(font, Component.translatable(row.part().key()).getString().toUpperCase(java.util.Locale.ROOT), px + 8, ry + 4, theme.accent(), false);
+                String count = done + " / " + all;
+                g.drawString(font, count, px + pw - 8 - font.width(count), ry + 4, theme.muted(), false);
+                continue;
+            }
+            Objectives.Objective o = row.objective();
+            int state = ClientObjectives.state(o);
+            boolean tracked = o == current;
+            if (tracked) g.fill(px + 2, ry, px + pw - 2, ry + row.h() - 2, 0x22FFFFFF);
+            String mark = state == 2 ? "✔" : state == 1 ? "★" : "○";
+            g.drawString(font, mark, px + 8, ry + 3, state == 2 ? GREEN : state == 1 ? GOLD : theme.muted(), false);
+            Component title = o.title().copy().withStyle(tracked ? ChatFormatting.BOLD : ChatFormatting.RESET);
+            g.drawString(font, title, px + 20, ry + 3, state == 2 ? theme.muted() : theme.text(), false);
+            int hy = ry + 13;
+            for (FormattedCharSequence line : row.hint()) { g.drawString(font, line, px + 20, hy, theme.muted(), false); hy += 9; }
+            // The rewards, as items, with experience last, right-aligned against the button so a long label never runs under it.
+            int bx = px + pw - 8 - 60, by = ry + 4;
+            String xp = o.xp() > 0 ? o.xp() + " xp" : "";
+            int items = (int) o.rewards().stream().filter(r -> !r.stack().isEmpty()).count();
+            int ix = bx - 6 - (xp.isEmpty() ? 0 : font.width(xp) + 2) - items * 18 + 2;
+            for (Objectives.Reward reward : o.rewards()) {
+                var stack = reward.stack();
+                if (stack.isEmpty()) continue;
+                g.renderFakeItem(stack, ix, ry + 2);
+                g.renderItemDecorations(font, stack, ix, ry + 2);
+                if (mouseX >= ix && mouseX < ix + 16 && mouseY >= ry + 2 && mouseY < ry + 18 && mouseY >= areaTop && mouseY < areaBottom)
+                    tip = stack.getHoverName().copy().append(" x" + reward.count());
+                ix += 18;
+            }
+            if (!xp.isEmpty()) g.drawString(font, xp, ix, ry + 6, 0xFF9BE07A, false);
+            if (by >= areaTop && by + 14 <= areaBottom) {
+                if (state == 1) button(g, bx, by, 60, 14, Component.literal("Claim"), true, true, mouseX, mouseY,
+                        () -> ObjectiveActionPayload.send(o.id(), true));
+                else if (state == 0) button(g, bx, by, 60, 14, Component.literal(tracked && !ClientObjectives.tracked().isEmpty() ? "Tracking" : "Track"),
+                        true, tracked, mouseX, mouseY, () -> ObjectiveActionPayload.send(o.id().equals(ClientObjectives.tracked()) ? Objectives.AUTO : o.id(), false));
+                else g.drawString(font, "Claimed", bx + 30 - font.width("Claimed") / 2, by + 3, theme.muted(), false);
+            }
+        }
+        g.disableScissor();
+        if (total > view) {
+            int barH = view, thumb = Math.max(10, barH * view / total);
+            int ty = areaTop + (barH - thumb) * offset / Math.max(1, total - view);
+            g.fill(px + pw - 3, areaTop, px + pw - 1, areaTop + barH, 0x33FFFFFF);
+            g.fill(px + pw - 3, ty, px + pw - 1, ty + thumb, theme.accent());
+        }
+    }
+
+    /** A reward's name under the mouse, drawn last. */
+    private Component tip;
+
+    @Override protected void renderTooltips(GuiGraphics g, int mouseX, int mouseY) {
+        if (tip != null) g.renderTooltip(font, tip, mouseX, mouseY);
+        tip = null;
     }
 
     private record Line(FormattedCharSequence text, int color, int indent) {}

@@ -132,15 +132,15 @@ public final class SkillUiPreview {
                             "o|Marta Vance (Flight), a village near -400, 210", "y|Dev", "g|Gabriel Gray"),
                     com.jayptucker.heroesevolved.story.LastSignalService.Phase.RECEIVED,
                     new net.minecraft.core.BlockPos(1742, 72, -930), 0));
-            com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(0);
+            com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(1);
             com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null);
         }
         if (frames == 71) capture(mc, "journal-signal.png");
-        if (frames == 72) { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(1); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
+        if (frames == 72) { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(2); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
         if (frames == 76) capture(mc, "journal-records.png");
-        if (frames == 77) { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(3); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
+        if (frames == 77) { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(4); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
         if (frames == 81) capture(mc, "journal-way-back.png");
-        if (frames == 82) { mc.options.guiScale().set(3); mc.resizeDisplay(); com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(0); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
+        if (frames == 82) { mc.options.guiScale().set(3); mc.resizeDisplay(); com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(1); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
         if (frames == 86) capture(mc, "journal-signal-scale3.png");
         if (frames == 87) {
             // Loadout's keys (no ability wheel): Blue Lance learned onto key 6.
@@ -329,7 +329,7 @@ public final class SkillUiPreview {
                 if (mc.screen instanceof PowersScreen screen && !styles.isEmpty()) screen.select(styles.getLast().id());
             }
             case "guide" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.GuideScreen(null));
-            case "journal" -> { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(3); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
+            case "journal" -> { com.jayptucker.heroesevolved.gui.screen.JournalScreen.openAt(4); com.jayptucker.heroesevolved.gui.screen.JournalScreen.open(null); }
             case "settings" -> mc.setScreen(new com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen(null));
             case "radius32" -> {
                 // A server whose time fields reach 32 blocks: its numbers arrive (ConfiguredText), and Between

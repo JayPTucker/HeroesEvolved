@@ -161,6 +161,17 @@ public final class AdminEvents {
                         + " Restore gives back every life in both fights. Cancel lets them out with everything they had.",
                 staying > 0, player,
                 "Take a Wither life", "Take a finale life", "Restore lives", "Last light", "Pass this trial", "Through the light"));
+        long waitingAll = server.getPlayerList().getPlayers().stream().mapToLong(p -> {
+            var pr = com.jayptucker.heroesevolved.journal.Objectives.progress(p);
+            return pr.done().stream().filter(id -> !pr.claimed().contains(id)).count();
+        }).sum();
+        out.add(entry("objectives", "Journal objectives", false, "selected player / cancel: forget every objective (done and claimed)",
+                (player ? com.jayptucker.heroesevolved.journal.Objectives.describe(target) + " " : "") + waitingAll + " reward(s) waiting online."
+                        + " Complete next marks the player's next open objective done (toast and all); Complete all does every one;"
+                        + " Claim waiting pays every reward they have waiting; Hide tracker or Show tracker switches their on-screen tracker."
+                        + " Cancel forgets them all, so they can be earned again.",
+                waitingAll > 0, player,
+                "Complete next", "Complete all", "Claim waiting", "Hide tracker", "Show tracker"));
         out.add(entry("foretold", "Isaac's paintings", false, near + " / cancel: every painting's future",
                 com.jayptucker.heroesevolved.foretold.ForetoldCommands.status(server)
                         + " Paint gives the player a canvas of something tomorrow in view of where they stand; Due now makes"
@@ -400,6 +411,23 @@ public final class AdminEvents {
                         : "A " + entry.starts().get(variant).toLowerCase(java.util.Locale.ROOT) + " party is on the road to the village at "
                         + party.bell().toShortString() + ".";
             }
+            case "objectives" -> switch (variant) {
+                case 0 -> {
+                    var next = com.jayptucker.heroesevolved.journal.Objectives.next(com.jayptucker.heroesevolved.journal.Objectives.progress(target));
+                    yield next == null ? target.getName().getString() + " has done every objective."
+                            : com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, next.id());
+                }
+                case 1 -> com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, "all");
+                case 2 -> {
+                    var pr = com.jayptucker.heroesevolved.journal.Objectives.progress(target);
+                    int paid = 0;
+                    for (var o : com.jayptucker.heroesevolved.journal.Objectives.ALL)
+                        if (pr.done().contains(o.id()) && !pr.claimed().contains(o.id())) { com.jayptucker.heroesevolved.journal.Objectives.claim(target, o.id()); paid++; }
+                    yield "Paid " + paid + " reward(s). " + com.jayptucker.heroesevolved.journal.Objectives.describe(target);
+                }
+                case 3 -> { com.jayptucker.heroesevolved.journal.Objectives.track(target, com.jayptucker.heroesevolved.journal.Objectives.HIDDEN); yield target.getName().getString() + "'s tracker is hidden."; }
+                default -> { com.jayptucker.heroesevolved.journal.Objectives.track(target, com.jayptucker.heroesevolved.journal.Objectives.AUTO); yield target.getName().getString() + "'s tracker follows the next objective."; }
+            };
             case "lives" -> switch (variant) {
                 case 0, 1 -> {
                     var fight = com.jayptucker.heroesevolved.combat.BossLives.Fight.values()[variant];
@@ -553,6 +581,11 @@ public final class AdminEvents {
                     : com.jayptucker.heroesevolved.capture.CaptureCommands.releaseAll(server);
             case "travellers" -> com.jayptucker.heroesevolved.travel.Travellers.clearAll() + " party(ies) sent on their way.";
             case "mayor" -> com.jayptucker.heroesevolved.village.Mayors.closeThanks(server, target);
+            case "objectives" -> {
+                if (target != null) { com.jayptucker.heroesevolved.journal.Objectives.reset(target); yield "Forgot " + target.getName().getString() + "'s objectives."; }
+                for (ServerPlayer p : server.getPlayerList().getPlayers()) com.jayptucker.heroesevolved.journal.Objectives.reset(p);
+                yield "Forgot every online player's objectives.";
+            }
             case "lives" -> {
                 if (target != null) yield com.jayptucker.heroesevolved.asylum.Asylum.release(target, false)
                         ? "Let " + target.getName().getString() + " out of the Asylum as they were." : target.getName().getString() + " wasn't in the Asylum.";
