@@ -19,11 +19,16 @@ import java.util.UUID;
  *
  * <p>The viewer is sent a private copy of the entity's shared-flags byte
  * with the glowing bit set. The server re-sends the real flags whenever
- * they change, so active glows are refreshed every few ticks, and the real
- * flags are restored when a glow ends.</p>
+ * they change, so a glow is sent again when they do, and the real flags
+ * are restored when a glow ends.</p>
+ *
+ * <p>Every glow was re-sent every 5 ticks, changed or not (a sonic sweep glows every creature in 32 blocks; December
+ * 2026 performance audit). Now it is re-sent the tick the real flags change and the tick after (the entity's tracker
+ * sends them on the next tick, before this runs), and at once when the entity comes back into view ({@link #tracked}),
+ * and every {@link #BACKSTOP_TICKS} in case the viewer was sent the real flags some other way.</p>
  */
 public final class PrivateGlow {
-    private static final int REFRESH_TICKS = 5;
+    private static final int BACKSTOP_TICKS = 20;
     private static final Map<Key, Glow> GLOWS = new HashMap<>();
 
     private PrivateGlow() {
@@ -33,14 +38,26 @@ public final class PrivateGlow {
         if (viewer == entity) {
             return;
         }
-        long until = viewer.serverLevel().getGameTime() + durationTicks;
+        long now = viewer.serverLevel().getGameTime(), until = now + durationTicks;
         Key key = new Key(viewer.getUUID(), entity.getId());
         Glow existing = GLOWS.get(key);
-        if (existing == null) {
-            sendFlags(viewer, entity, true);
+        if (existing != null) {
+            existing.until = Math.max(until, existing.until);
+            return;
         }
-        GLOWS.put(key, new Glow(entity, existing == null
-                ? until : Math.max(until, existing.until)));
+        Glow glow = new Glow(entity, until);
+        glow.real = flags(entity, false);
+        glow.sentAt = now;
+        // Once more next tick, after the tracker has sent any change made this tick.
+        glow.again = 1;
+        GLOWS.put(key, glow);
+        sendFlags(viewer, entity, true);
+    }
+
+    /** {@code viewer} started tracking {@code entity} again and was sent its real flags: send the glow again this tick. */
+    public static void tracked(ServerPlayer viewer, Entity entity) {
+        Glow glow = GLOWS.get(new Key(viewer.getUUID(), entity.getId()));
+        if (glow != null) glow.again = Math.max(glow.again, 1);
     }
 
     public static void tick(MinecraftServer server) {
@@ -62,8 +79,17 @@ public final class PrivateGlow {
                 if (!gone) {
                     sendFlags(viewer, glow.entity, false);
                 }
-            } else if (gameTime % REFRESH_TICKS == 0) {
-                sendFlags(viewer, glow.entity, true);
+            } else {
+                byte real = flags(glow.entity, false);
+                if (real != glow.real) {
+                    glow.real = real;
+                    glow.again = 2;
+                }
+                if (glow.again > 0 || gameTime - glow.sentAt >= BACKSTOP_TICKS || gameTime < glow.sentAt) {
+                    if (glow.again > 0) glow.again--;
+                    glow.sentAt = gameTime;
+                    sendFlags(viewer, glow.entity, true);
+                }
             }
         }
     }
@@ -83,6 +109,13 @@ public final class PrivateGlow {
     }
 
     private static void sendFlags(ServerPlayer viewer, Entity entity, boolean reveal) {
+        // Data id 0 is Entity's shared-flags byte.
+        viewer.connection.send(new ClientboundSetEntityDataPacket(entity.getId(),
+                List.of(new SynchedEntityData.DataValue<>(0, EntityDataSerializers.BYTE, flags(entity, reveal)))));
+    }
+
+    /** The entity's shared-flags byte as its getters read now, with the glowing bit forced on when {@code reveal}. */
+    private static byte flags(Entity entity, boolean reveal) {
         byte flags = 0;
         if (entity.isOnFire()) {
             flags |= 1;
@@ -105,14 +138,23 @@ public final class PrivateGlow {
         if (entity instanceof LivingEntity living && living.isFallFlying()) {
             flags |= (byte) (1 << 7);
         }
-        // Data id 0 is Entity's shared-flags byte.
-        viewer.connection.send(new ClientboundSetEntityDataPacket(entity.getId(),
-                List.of(new SynchedEntityData.DataValue<>(0, EntityDataSerializers.BYTE, flags))));
+        return flags;
     }
 
     private record Key(UUID viewerId, int entityId) {
     }
 
-    private record Glow(Entity entity, long until) {
+    private static final class Glow {
+        final Entity entity;
+        long until;
+        /** The real flags when last looked at, when the glow was last sent, and how many more ticks to send it. */
+        byte real;
+        long sentAt = -1000;
+        int again;
+
+        Glow(Entity entity, long until) {
+            this.entity = entity;
+            this.until = until;
+        }
     }
 }

@@ -73,6 +73,7 @@ public final class TimeRewindBlocks {
             journal.anchors.pollLast();
         journal.anchors.addLast(here);
         while (journal.anchors.size() > 256) journal.anchors.pollFirst();
+        journal.rebound();
     }
 
     /** Does this player's journal cover {@code at} through somewhere they have been recently? */
@@ -263,7 +264,9 @@ public final class TimeRewindBlocks {
 
     public static void prune(long gameTime) {
         for (Journal journal : JOURNALS.values()) {
+            int before = journal.anchors.size();
             while (!journal.anchors.isEmpty() && journal.anchors.peekFirst().time < gameTime - journal.retention) journal.anchors.pollFirst();
+            if (journal.anchors.size() != before) journal.rebound();
             while (!journal.changes.isEmpty()
                     && journal.changes.firstEntry().getValue().gameTime < gameTime - journal.retention) {
                 journal.minimumRevision = Math.max(journal.minimumRevision,
@@ -285,18 +288,26 @@ public final class TimeRewindBlocks {
         restoring = false;
     }
 
+    /**
+     * Asked on every block change in the world while anyone records (LevelBlockRewindMixin), so it allocates nothing
+     * for the usual change nobody is watching; read-only (an empty answer is shared).
+     */
     private static List<UUID> viewers(ServerLevel level, BlockPos position) {
-        List<UUID> result = new ArrayList<>();
+        List<UUID> result = null;
         Vec3 at = Vec3.atCenterOf(position);
         for (ServerPlayer player : level.players()) {
             if (JOURNALS.containsKey(player.getUUID()) && player.isAlive()
                     && player.distanceToSqr(at) <= RECORDING_RADIUS * RECORDING_RADIUS) {
+                if (result == null) result = new ArrayList<>(2);
                 result.add(player.getUUID());
             }
         }
         for (var entry : JOURNALS.entrySet())
-            if (!result.contains(entry.getKey()) && entry.getValue().covers(level.dimension(), at)) result.add(entry.getKey());
-        return result;
+            if ((result == null || !result.contains(entry.getKey())) && entry.getValue().covers(level.dimension(), at)) {
+                if (result == null) result = new ArrayList<>(2);
+                result.add(entry.getKey());
+            }
+        return result == null ? List.of() : result;
     }
 
     private record Anchor(ResourceKey<Level> dimension, Vec3 at, long time) {}
@@ -307,7 +318,26 @@ public final class TimeRewindBlocks {
         private long minimumRevision;
         private int retention = RETENTION_TICKS;
 
+        /**
+         * Per world, the box (min x, max x, min z, max z) round every anchor, kept by {@link #rebound}: a change outside
+         * it by more than the recording radius is turned away without walking up to 256 anchors (December 2026 audit).
+         */
+        private final Map<ResourceKey<Level>, double[]> bounds = new HashMap<>();
+
+        void rebound() {
+            bounds.clear();
+            for (Anchor anchor : anchors) {
+                double[] box = bounds.computeIfAbsent(anchor.dimension,
+                        key -> new double[] {Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE});
+                box[0] = Math.min(box[0], anchor.at.x); box[1] = Math.max(box[1], anchor.at.x);
+                box[2] = Math.min(box[2], anchor.at.z); box[3] = Math.max(box[3], anchor.at.z);
+            }
+        }
+
         boolean covers(ResourceKey<Level> dimension, Vec3 at) {
+            double[] box = bounds.get(dimension);
+            double r = RECORDING_RADIUS;
+            if (box == null || at.x < box[0] - r || at.x > box[1] + r || at.z < box[2] - r || at.z > box[3] + r) return false;
             for (Anchor anchor : anchors)
                 if (anchor.dimension.equals(dimension) && anchor.at.distanceToSqr(at) <= RECORDING_RADIUS * RECORDING_RADIUS) return true;
             return false;

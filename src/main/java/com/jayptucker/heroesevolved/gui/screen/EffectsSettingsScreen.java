@@ -12,12 +12,14 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Per-player comfort settings for power effects: camera shake, flashes,
- * cold fog, photosensitivity and holes torn in the clouds. Only affects what this player sees.
+ * cold fog, photosensitivity, holes torn in the clouds and where the ability keys sit. Only affects what this player sees.
  */
 public final class EffectsSettingsScreen extends Screen {
     private static final double[] STEPS = {1.0D, 0.75D, 0.5D, 0.25D, 0.0D};
     private static final int PANEL_WIDTH = 260;
-    private static final int PANEL_HEIGHT = 326;
+    private static final int PANEL_HEIGHT = 350;
+    /** Where the ability keys can start, down from the top-left corner (hudKeysY), for a pack whose other mods draw there. */
+    private static final int[] KEY_ROWS = {8, 40, 72, 104};
 
     private final Screen parent;
 
@@ -89,9 +91,27 @@ public final class EffectsSettingsScreen extends Screen {
                                 + " wears your face. Kept in the server's memory only, never saved. Off by default.")))
                 .build());
 
+        addRenderableWidget(Button.builder(keysLabel(), button -> {
+                    int now = ClientVisualSettings.HUD_KEYS_Y.get(), next = KEY_ROWS[0];
+                    for (int row : KEY_ROWS) if (row > now) { next = row; break; }
+                    ClientVisualSettings.HUD_KEYS_Y.set(next);
+                    ClientVisualSettings.SPEC.save();
+                    button.setMessage(keysLabel());
+                })
+                .bounds(x, top + 250, buttonWidth, 20)
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "Move the ability keys and rings down if another mod draws in the top-left corner. The stamina"
+                                + " bar, Simple Voice Chat's group heads and FTB Ultimine's panel make room by themselves.")))
+                .build());
+
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
                 .bounds(left + PANEL_WIDTH / 2 - 40, top + PANEL_HEIGHT - 28, 80, 20)
                 .build());
+    }
+
+    private static Component keysLabel() {
+        int y = ClientVisualSettings.HUD_KEYS_Y.get();
+        return Component.literal("Ability keys: " + (y <= KEY_ROWS[0] ? "Top-left corner" : "Moved down " + (y - KEY_ROWS[0])));
     }
 
     private static Component voiceLabel() {
@@ -165,13 +185,13 @@ public final class EffectsSettingsScreen extends Screen {
         graphics.drawCenteredString(font, title, width / 2, top + 12, theme.accent());
         graphics.drawCenteredString(font, Component.literal(
                         "Only changes this computer, but for your voice. Click to cycle."),
-                width / 2, top + 254, theme.muted());
+                width / 2, top + 278, theme.muted());
         graphics.drawCenteredString(font, Component.literal(
                         "Minecraft's Hide Lightning Flashes and Distortion"),
-                width / 2, top + 266, theme.dim());
+                width / 2, top + 290, theme.dim());
         graphics.drawCenteredString(font, Component.literal(
                         "Effects options are respected too."),
-                width / 2, top + 276, theme.dim());
+                width / 2, top + 300, theme.dim());
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

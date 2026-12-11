@@ -222,6 +222,7 @@ public final class SpeedOverrun {
         s.samples.clear();
         TimeRewindBlocks.forget(p.getUUID());
         TimeRewindEntities.forget(p.getUUID());
+        TimeRewindContainers.forget(p.getUUID());
         return true;
     }
 

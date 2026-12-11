@@ -199,7 +199,7 @@ public final class BodyCopies {
 
     /** An Ultimate's piece whose Ultimate was cut short: a newer ULT_CUT bound to the same body. */
     private static boolean ultCut(Active a, LivingEntity entity) {
-        return SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.ULT_CUT), entity.level().getGameTime());
+        return SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.ULT_CUT, entity.level().getGameTime());
     }
 
     /** The rules, one per piece, timed by the same beats as the server (each move's own beat constants). */
@@ -266,7 +266,7 @@ public final class BodyCopies {
             }
             case END_BATTLE_DASH -> {
                 if(entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon||t>5
-                        ||SetPieceClient.superseded(a,java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.END_BATTLE_DASH),entity.level().getGameTime()))return Plan.NONE;
+                        ||SetPieceClient.superseded(a,com.jayptucker.heroesevolved.styles.Piece.END_BATTLE_DASH,entity.level().getGameTime()))return Plan.NONE;
                 // Real posed bodies mark the path already travelled, never a silhouette ahead of the hit.
                 Vec3 offset=a.origin().subtract(entity.getPosition(0));
                 return new Plan(false,List.of(new Copy(offset,Float.NaN,.42F,.62F,.85F,false,true)));

@@ -115,6 +115,11 @@ public final class MultiplayerCheckServer {
             lives(p, 300);
             return;
         }
+        if ("impulse".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            impulse(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -128,7 +133,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives or lives)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives or impulse)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -639,6 +644,33 @@ public final class MultiplayerCheckServer {
             if (rose < .5) fail("a shove sent to the puppeteer's client never came back as the held zombie's steps (rose " + String.format("%.2f", rose) + ")");
             else line("MULTIPLAYER_CHECK puppet: the client walked the held zombie, took the shove and sent the hop back (rose " + String.format("%.2f", rose) + ")");
             com.jayptucker.heroesevolved.telepathy.PossessionService.end(p, "The check lets go.");
+        });
+    }
+
+    /**
+     * A push that lasts ({@code ImpulsePayload}, the Wither's Undertow): a tide's worth of small pushes crosses the
+     * network, the client adds each to its own motion, and the server watches the player it never moved itself drift
+     * that way. Nothing else here moves them, so a codec that lost a number or a handler that never ran leaves them
+     * standing where they were.
+     */
+    private static void impulse(ServerPlayer p, int t) {
+        net.minecraft.world.phys.Vec3[] from = {null};
+        int ticks = com.jayptucker.heroesevolved.wither.WitherGeometry.UNDERTOW_TICKS;
+        var push = new net.minecraft.world.phys.Vec3(0, 0, -com.jayptucker.heroesevolved.wither.WitherGeometry.UNDERTOW_PULL);
+        at(t, "impulse start", () -> {
+            // Nothing to bump into: the stage's zombies stand in front, the push runs behind.
+            FOES.forEach(net.minecraft.world.entity.Entity::discard);
+            FOES.clear();
+            from[0] = p.position();
+        });
+        for (int i = 1; i <= ticks; i++) at(t + i, "impulse push", () -> com.jayptucker.heroesevolved.network.ImpulsePayload.push(p, push));
+        at(t + ticks + 20, "impulse done", () -> {
+            var moved = p.position().subtract(from[0]);
+            String went = String.format("%.2f", -moved.z);
+            if (-moved.z < 5 || -moved.z > 18 || Math.abs(moved.x) > 1)
+                fail("impulse: " + ticks + " pushes should carry a standing client 5 to 18 blocks along them; it went " + went
+                        + " (and " + String.format("%.2f", moved.x) + " sideways)");
+            else line("MULTIPLAYER_CHECK impulse: " + ticks + " pushes crossed the network and the client carried itself " + went + " blocks");
         });
     }
 

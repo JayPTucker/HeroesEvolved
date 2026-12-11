@@ -88,6 +88,8 @@ public final class SpaceTimeSkills {
 
     /** Creatures stopped by a seal or Moment's Edge (Selective Stasis keeps its own single target). */
     private static final Map<UUID, Hold> HELD = new HashMap<>();
+    /** Whether a seal or Moment's Edge holds anyone: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    public static boolean anyHold() { return !HELD.isEmpty(); }
     private static final Map<UUID, Integer> FOLDS = new HashMap<>();
     /** When Still Point last gave its folds: at most once every {@link #STILL_POINT_EVERY} ticks. */
     private static final Map<UUID, Long> FOLDS_GIVEN = new HashMap<>();

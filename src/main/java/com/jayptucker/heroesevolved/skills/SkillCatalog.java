@@ -211,9 +211,16 @@ public final class SkillCatalog {
      * Super key casts it). Returns the same build when there is nothing to change.
      */
     public static SkillTreeData.Build withoutSupersOnKeys(String power, SkillTreeData.Build build) {
+        // Asked on every build read, so the usual answer (no Super on a key) allocates nothing.
+        List<Node> styles = styles(power);
+        boolean onKeys = false;
+        for (String bound : build.slots().values()) {
+            for (Node style : styles) if (style.id().equals(bound)) { onKeys = true; break; }
+            if (onKeys) break;
+        }
+        if (!onKeys) return build;
         Set<String> supers = new HashSet<>();
-        for (Node style : styles(power)) supers.add(style.id());
-        if (supers.isEmpty() || build.slots().values().stream().noneMatch(supers::contains)) return build;
+        for (Node style : styles) supers.add(style.id());
         return new SkillTreeData.Build(build.highestLevel(), build.learned(), Loadout.without(build.slots(), supers), build.training());
     }
     public static int available(String power, SkillTreeData.Build build) { return available(power, build, 0); }

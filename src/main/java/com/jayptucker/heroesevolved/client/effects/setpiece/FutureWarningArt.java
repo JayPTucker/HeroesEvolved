@@ -19,7 +19,7 @@ final class FutureWarningArt {
         boolean shut = a.piece() == Piece.FUTURE_SHUT, omen = a.piece() == Piece.FUTURE_OMEN;
         if (!shut) {
             for (Vec3 closed : SetPieceClient.where(Piece.FUTURE_SHUT)) if (closed.equals(at)) return;
-            if (!omen && SetPieceClient.superseded(a, Set.of(Piece.FUTURE_BREACH), c.level.getGameTime())) return;
+            if (!omen && SetPieceClient.superseded(a, Piece.FUTURE_BREACH, c.level.getGameTime())) return;
         }
         float age = omen || shut ? t : a.seed() + t;
         float alpha = Canvas.fade(t, a.piece().ticks, 2, shut ? 10 : 3);

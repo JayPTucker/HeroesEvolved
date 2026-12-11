@@ -25,16 +25,31 @@ public final class CryoConstructArt {
     private static final Map<ChunkPos, Set<BlockPos>> CELLS = new HashMap<>();
     private static ClientLevel world;
 
+    // A cell's SOLID pass is the same every frame (only the daylight tints it), and every cell drew it afresh in every frame,
+    // dozens of facets and shards each: so each is drawn once, kept, and replayed until a frost block changes, the
+    // daylight changes, or the block under it turns to or from air (its icicles hang on that). The SOFT pass faces the
+    // camera and is still drawn every frame (December 2026 performance audit).
+    private static final Canvas.Recording SOLID = new Canvas.Recording();
+    /** A kept cell's vertices in {@link #SOLID}, and whether the block under it was air when they were drawn. */
+    private record Kept(int from, int to, boolean airBelow) {}
+    private static final Map<BlockPos, Kept> KEPT = new HashMap<>();
+    /** Bumped by every frost change heard here; what is kept is from {@link #keptVersion} and {@link #keptDaylight}. */
+    private static int version, keptVersion = -1, keptDaylight;
+    /** Past this many kept vertices, further cells are drawn live as before. */
+    private static final int MOST_KEPT = 1 << 19;
+
     private CryoConstructArt() {}
 
     private static void useWorld(ClientLevel level) {
         if (world == level) return;
         world = level;
         CELLS.clear();
+        version++;
     }
 
     public static void changed(ClientLevel level, BlockPos pos, BlockState state) {
         useWorld(level);
+        version++;
         ChunkPos chunk = new ChunkPos(pos);
         if (FrostConstructBlock.isFrost(state)) CELLS.computeIfAbsent(chunk, ignored -> new HashSet<>()).add(pos.immutable());
         else {
@@ -45,6 +60,7 @@ public final class CryoConstructArt {
 
     public static void loaded(ClientLevel level, LevelChunk chunk) {
         useWorld(level);
+        version++;
         Set<BlockPos> cells = new HashSet<>();
         int baseX = chunk.getPos().getMinBlockX(), baseZ = chunk.getPos().getMinBlockZ();
         var sections = chunk.getSections();
@@ -62,7 +78,7 @@ public final class CryoConstructArt {
     }
 
     @SubscribeEvent public static void unload(ChunkEvent.Unload event) {
-        if (event.getLevel() == world) CELLS.remove(event.getChunk().getPos());
+        if (event.getLevel() == world && CELLS.remove(event.getChunk().getPos()) != null) version++;
     }
 
     static boolean live(ClientLevel level) {
@@ -73,14 +89,55 @@ public final class CryoConstructArt {
     static void draw(Canvas c) {
         if (c.glow()) return;
         useWorld(c.level);
+        boolean solid = c.solid();
+        if (solid) {
+            int daylight = Float.floatToIntBits(c.daylight);
+            if (keptVersion != version || keptDaylight != daylight) {
+                forget();
+                keptVersion = version;
+                keptDaylight = daylight;
+            }
+        }
         for (var entry : CELLS.entrySet()) {
             var chunk = entry.getKey();
             if (Math.abs(chunk.getMiddleBlockX() - c.cx) > 96 || Math.abs(chunk.getMiddleBlockZ() - c.cz) > 96) continue;
             for (BlockPos pos : entry.getValue()) {
                 var form = form(pos);
-                if (form != null && pos.distToCenterSqr(c.cx, c.cy, c.cz) < 96 * 96) CryoArt.cell(c, pos, form);
+                if (form != null && pos.distToCenterSqr(c.cx, c.cy, c.cz) < 96 * 96) {
+                    if (solid) solid(c, pos, form);
+                    else CryoArt.cell(c, pos, form);
+                }
             }
         }
+    }
+
+    /** One cell's SOLID pass: replayed if kept and still right, otherwise drawn (and kept). */
+    private static void solid(Canvas c, BlockPos pos, FrostConstructBlock.Form form) {
+        boolean airBelow = c.level.getBlockState(pos.below()).isAir();
+        Kept kept = KEPT.get(pos);
+        if (kept != null && kept.airBelow == airBelow) {
+            c.replay(SOLID, kept.from, kept.to);
+            return;
+        }
+        // The ground under a kept cell changed without a frost change: rare, so start over rather than track stale ranges.
+        if (kept != null) forget();
+        if (SOLID.size >= MOST_KEPT) {
+            CryoArt.cell(c, pos, form);
+            return;
+        }
+        int from = SOLID.size;
+        c.recording = SOLID;
+        try {
+            CryoArt.cell(c, pos, form);
+        } finally {
+            c.recording = null;
+        }
+        KEPT.put(pos.immutable(), new Kept(from, SOLID.size, airBelow));
+    }
+
+    private static void forget() {
+        KEPT.clear();
+        SOLID.clear();
     }
 
     static FrostConstructBlock.Form form(BlockPos pos) {

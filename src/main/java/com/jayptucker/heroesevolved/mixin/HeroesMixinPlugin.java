@@ -27,7 +27,9 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
     /** Mixin class (simple name) -> the mod whose classes it targets: applied only when that mod is installed. */
     private static final Map<String, String> NEEDS = Map.of(
             "CreateSkyShaderMixin", "createsky",
-            "CreateSkyFrameMixin", "createsky");
+            "CreateSkyFrameMixin", "createsky",
+            "VoiceGroupHudMixin", "voicechat",
+            "UltimineHudMixin", "ftbultimine");
 
     @Override
     public void onLoad(String mixinPackage) {

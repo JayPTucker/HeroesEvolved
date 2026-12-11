@@ -74,6 +74,8 @@ public final class AdvancedTechniques {
         }
     }
     private static final Map<UUID, Perception> PERCEPTION = new HashMap<>();
+    /** Whether any speedster's Perception is up: the cheap question {@code TemporalMobTime.anyoneHeld} asks. */
+    public static boolean anyPerception() { return !PERCEPTION.isEmpty(); }
     /** Perception's node, and the id of its stamina drain. */
     public static final String PERCEPTION_ID = "superspeed_perception";
     /**

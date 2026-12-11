@@ -25,7 +25,36 @@ public final class PlayerPowerSyncService {
     private PlayerPowerSyncService() {
     }
 
+    /**
+     * While above zero (on the server thread), syncs wait in {@link #HELD} and go out once, with the final state, when the
+     * outermost hold ends. An ability press synced twice, the first time (Mastery earned) before its cooldown had
+     * even started, and each sync builds the whole loadout (December 2026 performance audit).
+     */
+    private static int holds;
+    /** Players waiting for a sync while held, latest object per player (a respawn makes a new one), in order. */
+    private static final Map<java.util.UUID, ServerPlayer> HELD = new java.util.LinkedHashMap<>();
+
+    /** Holds every sync until the matching {@link #release()}: call both on the server thread, release in a finally. */
+    public static void hold() { holds++; }
+
+    /** Ends a hold; the outermost one sends each waiting player one sync. */
+    public static void release() {
+        if (--holds > 0 || HELD.isEmpty()) return;
+        List<ServerPlayer> waiting = List.copyOf(HELD.values());
+        HELD.clear();
+        for (ServerPlayer player : waiting) send(player);
+    }
+
     public static void sync(ServerPlayer player) {
+        if (holds > 0 && player.server.isSameThread()) {
+            HELD.remove(player.getUUID());
+            HELD.put(player.getUUID(), player);
+            return;
+        }
+        send(player);
+    }
+
+    private static void send(ServerPlayer player) {
         long mastery = PlayerProgressionService.getData(player).mastery();
         int level = PlayerProgressionService.getLevel(player);
         int maximumLevel = HeroesEvolvedConfig.COMMON.maximumLevel.get();

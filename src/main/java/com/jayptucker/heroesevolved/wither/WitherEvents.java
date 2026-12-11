@@ -53,6 +53,13 @@ public final class WitherEvents {
         if(!(event.getLevel() instanceof ServerLevel level)||!level.dimension().equals(WitherGeometry.DIMENSION)||event.getPlayer().isCreative())return;
         event.setCanceled(true);
     }
+    /**
+     * The Ossuary's cracks burn light, not feet: the ember that opens in its floor at Critical Mass and the glow a beam
+     * leaves are magma blocks, and standing on them costs nothing (the room's damage is the Wither's, and telegraphed).
+     */
+    @SubscribeEvent public static void hotFloor(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if(event.getSource().is(net.minecraft.world.damagesource.DamageTypes.HOT_FLOOR)&&WitherArena.inside(event.getEntity()))event.setCanceled(true);
+    }
     /** The Wither's brood leaves nothing behind: no skulls, bones or swords, and no experience. */
     @SubscribeEvent(priority=EventPriority.HIGH) public static void broodDrops(LivingDropsEvent event) {
         if(event.getEntity().getPersistentData().getBoolean(WitherMoves.BROOD)){event.getDrops().clear();event.setCanceled(true);}

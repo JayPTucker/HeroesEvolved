@@ -74,7 +74,10 @@ final class ForceArt {
 
     /** A held field stops drawing the moment a later piece replaces it (crushed, popped, thrown, or a fresh copy). */
     private static boolean gone(Canvas c, Active a, Piece... by) {
-        return c.level != null && SetPieceClient.superseded(a, java.util.EnumSet.copyOf(java.util.List.of(by)), c.level.getGameTime());
+        if (c.level == null) return false;
+        // One piece at a time: the same answer, without copying the pieces into a set every frame.
+        for (Piece piece : by) if (SetPieceClient.superseded(a, piece, c.level.getGameTime())) return true;
+        return false;
     }
 
     /** Two directions across the plane whose normal is {@code n}. */
