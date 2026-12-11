@@ -738,7 +738,12 @@ public enum Piece {
     // HOP: one hop of Chain Lightning, origin the body just struck, target the next; its dart leader takes
     // ElectroGeometry.HOP_GAP ticks and the server shocks the next body then (ARC is the instant arc every other
     // effect throws: its stroke flashes at once).
-    ELECTRO_HOP(12);
+    ELECTRO_HOP(12),
+    // Vibe's vibration language (VibeArt, December 2026). FLARE: a blast slung out of a breach leaving the palm (bound
+    // to the viber; origin the palm, target a step along the aim). RETURN: Return Fire's banked rings flying from the
+    // guard (origin) into the palm over VibeGeometry.RETURN_TICKS, when the wave leaves it (bound; scale the shots
+    // banked, target where the wave ends).
+    VIBE_FLARE(8), VIBE_RETURN(com.jayptucker.heroesevolved.vibe.VibeGeometry.RETURN_TICKS + 5);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

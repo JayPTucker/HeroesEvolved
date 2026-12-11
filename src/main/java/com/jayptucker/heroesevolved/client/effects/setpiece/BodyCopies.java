@@ -239,6 +239,16 @@ public final class BodyCopies {
                 }
                 return new Plan(true, out);
             }
+            case VIBE_HIT -> {
+                // Struck by a vibration, a body is in two places at once for a moment: it stands either side of itself,
+                // less each tick, as a thing rung like a bell does (VibeGeometry.shiver).
+                double swing = com.jayptucker.heroesevolved.vibe.VibeGeometry.shiver(t) * Math.max(.4, entity.getBbWidth());
+                if (swing <= 0) return Plan.NONE;
+                Vec3 along = a.target().subtract(a.origin());
+                Vec3 across = com.jayptucker.heroesevolved.vibe.VibeGeometry.side(along.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : along.normalize());
+                return new Plan(false, List.of(new Copy(across.scale(swing), Float.NaN, .72F, .9F, 1, false),
+                        new Copy(across.scale(-swing), Float.NaN, .72F, .9F, 1, false)));
+            }
             case VIBE_ULT_GHOST -> {
                 // Between Worlds: the body half out of the world, drawn as a cold blue ghost of itself.
                 if (ultCut(a, entity)) return Plan.NONE;

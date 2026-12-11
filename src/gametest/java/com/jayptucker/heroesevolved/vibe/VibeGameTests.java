@@ -152,7 +152,9 @@ public final class VibeGameTests {
             if (bullet != null) bullet.discard();
             arrow.discard();
         }
-        h.runAfterDelay(5, () -> {
+        // The banked rings fly into the palm first; the wave leaves as they arrive.
+        h.assertTrue(attacker.getHealth() == 24, "Nothing lands while the banked rings are still flying to the palm");
+        h.runAfterDelay(VibeGeometry.RETURN_TICKS + 5, () -> {
             try {
                 h.assertTrue(attacker.getHealth() < 24, "The return wave damages the attacker as it reaches them");
                 h.succeed();

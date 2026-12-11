@@ -75,8 +75,10 @@ public final class VibeService {
         final long started;
         final int tier;
         final float boost;
-        /** When the next hit lands: the gather's end (at once after Slingshot), then every pulse. */
-        long nextHit;
+        /** When the next pulse leaves the palm: the gather's end (at once after Slingshot), then every pulse. */
+        long nextPulse;
+        /** The ticks pulses still in the air left the palm on, oldest first: each lands when its ring arrives. */
+        final java.util.ArrayDeque<Long> flying = new java.util.ArrayDeque<>();
 
         Stream(ServerPlayer owner, long started, int tier, float boost) {
             this.owner = owner;
@@ -84,14 +86,14 @@ public final class VibeService {
             this.started = started;
             this.tier = tier;
             this.boost = boost;
-            nextHit = started + STREAM_GATHER;
+            nextPulse = started + STREAM_GATHER;
         }
     }
 
     /** The balance table's entry for the stream's per-second drain. */
     static final String STREAM = "vibe_blast";
-    /** Ticks before the blast first lands (none after Slingshot), and between the hits it deals while held. */
-    public static final int STREAM_GATHER = 3, STREAM_PULSE = 6;
+    /** Ticks before the blast's first pulse leaves the palm (none after Slingshot), and between its pulses while held. */
+    public static final int STREAM_GATHER = VibeGeometry.STREAM_GATHER, STREAM_PULSE = VibeGeometry.STREAM_PULSE;
     private static final Map<UUID, Stream> STREAMS = new HashMap<>();
     private static final Map<UUID, Shot> SHOTS = new HashMap<>();
     private static final List<Wave> WAVES = new ArrayList<>();
@@ -140,13 +142,14 @@ public final class VibeService {
         // Slingshot: a blast cast soon after crossing your own breach skips its wind-up and hits harder.
         Long primed = PRIMED.remove(player.getUUID());
         boolean slung = primed != null && primed > player.serverLevel().getGameTime();
-        int windup = slung ? 1 : kind == Blast.PALM ? 3 : 6;
+        int windup = slung ? VibeGeometry.GATHER_SLUNG : kind == Blast.PALM ? VibeGeometry.GATHER_PALM : VibeGeometry.GATHER_HEAVY;
+        // A slung blast leaves at once, so it is thrown like a blow in a fight; the others find their note first.
         ArmPose pose = switch (kind) {
-            case PALM -> ArmPose.VIBE_PALM;
-            case LANCE -> ArmPose.VIBE_LANCE;
-            case REVERB -> ArmPose.VIBE_CROSS;
+            case PALM -> slung ? ArmPose.VIBE_PALM : ArmPose.VIBE_BLAST;
+            case LANCE -> slung ? ArmPose.VIBE_PALM : ArmPose.VIBE_LANCE;
+            case REVERB -> slung ? ArmPose.VIBE_CROSS : ArmPose.VIBE_REVERB;
         };
-        ArmPosePayload.show(player, pose, 17);
+        ArmPosePayload.show(player, pose, windup + 14);
         SetPiecePayload.send(player.serverLevel(), Piece.VIBE_GATHER, hand, end, windup, player);
         StyleOps.sound(player.serverLevel(), hand, SoundEvents.AMETHYST_BLOCK_CHIME, .6F, .75F);
         SHOTS.put(player.getUUID(), new Shot(player, player.serverLevel(), player.position(), direction, range, kind,
@@ -159,7 +162,9 @@ public final class VibeService {
 
     /**
      * Vibe Blast, held, as Cisco fires it on the show: a steady blast pours from the palm and shoves whatever it reaches.
-     * It stops at the first foe or wall, hits every {@link #STREAM_PULSE} ticks, and drains stamina every tick
+     * It stops at the first foe or wall. A pulse leaves the palm every {@link #STREAM_PULSE} ticks and flies at
+     * {@code VibeGeometry.PULSE_SPEED}; it hits whatever the blast stops on when it arrives, as the ring the client
+     * draws does. It drains stamina every tick
      * ({@code StaminaDrain}) until the key comes up or the bar runs dry. Slingshot skips the gather and hits 30% harder;
      * Through the Seam carries the blast through one of your breaches and on out of the other mouth.
      */
@@ -173,11 +178,16 @@ public final class VibeService {
                 slung ? SLINGSHOT_BOOST : 1));
         com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, STREAM,
                 com.jayptucker.heroesevolved.ability.PowerBalance.drain(STREAM, 9), false, () -> endStream(player));
-        ArmPosePayload.show(player, ArmPose.VIBE_CHANNEL, 6);
+        ArmPosePayload.show(player, ArmPose.VIBE_STREAM, 6);
         StyleOps.sound(player.serverLevel(), player.getEyePosition(), ModSounds.VIBE_PULSE.get(), .9F, .66F);
-        if (slung) SetPiecePayload.send(player.serverLevel(), Piece.VIBE_HIT, VibeGeometry.hand(player, player.getLookAngle(), 1, false),
-                player.getEyePosition().add(player.getLookAngle()), 1.1F, player);
+        if (slung) flare(player, player.getLookAngle());
         return true;
+    }
+
+    /** A blast slung out of a breach leaves the palm ringing. */
+    private static void flare(ServerPlayer player, Vec3 aim) {
+        Vec3 hand = VibeGeometry.hand(player, aim, 1, false);
+        SetPiecePayload.send(player.serverLevel(), Piece.VIBE_FLARE, hand, hand.add(aim), 1, player);
     }
 
     /** Lets go of a held blast. True if one was running. */
@@ -185,7 +195,7 @@ public final class VibeService {
         Stream stream = STREAMS.remove(player.getUUID());
         if (stream == null) return false;
         com.jayptucker.heroesevolved.energy.StaminaDrain.stop(player, STREAM);
-        ArmPosePayload.clearIf(player, ArmPose.VIBE_CHANNEL);
+        ArmPosePayload.clearIf(player, ArmPose.VIBE_STREAM);
         StyleOps.sound(stream.level, player.getEyePosition(), ModSounds.VIBE_SHUT.get(), .45F, 1.7F);
         return true;
     }
@@ -232,15 +242,29 @@ public final class VibeService {
                 if (left > 1.5) second = leg(player, seam.out().add(seam.direction().scale(.35)), seam.direction(), left);
             }
         }
+        double firstLength = hand.distanceTo(first.to());
         if (age % 2 == 0) {
-            SetPiecePayload.send(stream.level, Piece.VIBE_STREAM, first.to(), first.to().add(aim), stream.boost, player);
-            if (second != null) SetPiecePayload.send(stream.level, Piece.VIBE_STREAM, second.from(), second.to(), stream.boost, null);
+            // The seed is the stream's age: the client draws each pulse's ring where the server has it.
+            int seed = (int) Math.min(age, 1 << 20);
+            SetPiecePayload.sendSeeded(stream.level, Piece.VIBE_STREAM, first.to(), first.to().add(aim), stream.boost, player, 0, seed);
+            if (second != null) SetPiecePayload.sendSeeded(stream.level, Piece.VIBE_STREAM, second.from(), second.to(), stream.boost, null, 0,
+                    seed - VibeGeometry.pulseTicks(firstLength));
         }
-        if (age % 4 == 0) ArmPosePayload.show(player, ArmPose.VIBE_CHANNEL, 6);
+        if (age % 4 == 0) ArmPosePayload.show(player, ArmPose.VIBE_STREAM, 6);
         long now = stream.level.getGameTime();
-        if (now < stream.nextHit) return;
-        stream.nextHit = now + STREAM_PULSE;
-        StyleOps.sound(stream.level, hand, ModSounds.VIBE_PULSE.get(), .4F, 1.3F);
+        if (now >= stream.nextPulse) {
+            stream.nextPulse = now + STREAM_PULSE;
+            stream.flying.add(now);
+            StyleOps.sound(stream.level, hand, ModSounds.VIBE_PULSE.get(), .4F, 1.3F);
+        }
+        // The oldest pulse lands once it has flown the blast's whole length as it stands now. One that had already
+        // flown well past where the blast now ends (the aim swung onto something nearer) went by: it lands on nothing,
+        // as its ring is no longer drawn, so swinging onto a near foe never lands a burst of old pulses at once.
+        double reach = firstLength + (second == null ? 0 : second.from().distanceTo(second.to()));
+        int flight = VibeGeometry.pulseTicks(reach);
+        while (!stream.flying.isEmpty() && now - stream.flying.peekFirst() > flight + 2) stream.flying.removeFirst();
+        if (stream.flying.isEmpty() || now - stream.flying.peekFirst() < flight) return;
+        stream.flying.removeFirst();
         for (Leg leg : second == null ? List.of(first) : List.of(first, second)) {
             LivingEntity target = leg.foe();
             if (target == null) continue;
@@ -286,7 +310,7 @@ public final class VibeService {
         boolean doublePalm = shot.kind() == Blast.REVERB;
         Set<UUID> struck = new HashSet<>();
         float damage = (shot.kind() == Blast.PALM ? 4 + shot.tier() : 7 + shot.tier() * 1.5F) * shot.boost();
-        if (shot.boost() > 1) SetPiecePayload.send(shot.level(), Piece.VIBE_HIT, hand, hand.add(direction), 1.1F, player);
+        if (shot.boost() > 1) flare(player, direction);
         Vec3 through = SkillTreeService.has(player, "vibe_0_0")
                 ? seam(player, hand, end, shot.range(), scale, damage, doublePalm, struck) : null;
         wave(player, hand, through != null ? through : end, scale, damage, doublePalm, false, struck);
@@ -397,13 +421,18 @@ public final class VibeService {
         Vec3 aim = player.getLookAngle();
         Vec3 hand = VibeGeometry.hand(player, aim, 1, false);
         Vec3 end = VibeGeometry.clip(player, hand, hand.add(aim.scale(ProjectileRanges.VIBE_PALM)));
-        ArmPosePayload.show(player, ArmPose.VIBE_LANCE, 14);
+        ArmPosePayload.show(player, ArmPose.VIBE_RETURN, VibeGeometry.RETURN_TICKS + 14);
         float bonus = SkillTreeService.has(player, "vibe_backscatter") ? 2.7F : 1.8F;
-        wave(player, hand, end, .65F + guard.stored * .14F, 5 + guard.stored * bonus, true, false, new HashSet<>());
+        // The banked rings fly from the guard into the palm first; the wave leaves as they arrive.
+        if (guard.lastCenter != null)
+            SetPiecePayload.send(guard.level, Piece.VIBE_RETURN, guard.lastCenter, end, guard.stored, player);
+        wave(player, hand, end, .65F + guard.stored * .14F, 5 + guard.stored * bonus, true, false, new HashSet<>(),
+                VibeGeometry.RETURN_TICKS);
         // Overflow: a full enough bank bursts into interference where the wave stops.
         if (guard.stored >= OVERFLOW_MIN && SkillTreeService.has(player, "vibe_reservoir")) {
             Vec3 at = StyleOps.ground(player.serverLevel(), end.subtract(aim.scale(.4)));
-            long due = player.serverLevel().getGameTime() + (long) Math.ceil(VibeGeometry.waveTravel(hand.distanceTo(end)));
+            long due = player.serverLevel().getGameTime() + VibeGeometry.RETURN_TICKS
+                    + (long) Math.ceil(VibeGeometry.waveTravel(hand.distanceTo(end)));
             OVERFLOWS.add(new Lock(player, player.serverLevel(), at, OVERFLOW_RADIUS, context.abilityLevel(), due, false));
         }
         return true;
