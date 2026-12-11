@@ -37,13 +37,43 @@ A round blackstone floor **59 blocks across**, walled by a charnel ring ten bloc
 them niches of heaped bones with skulls watching the floor, some lit by pale green froglight. Over it all stands a
 vault of **seven giant fossil ribs on one spine**, as if the fight happens inside the ribcage of something far bigger
 than the Wither; soul lanterns hang on chains from its knuckles, and a great fossil skull stares down the floor from
-above the entrance arch. Six dark channels run from a star-shaped dais to the wall; they burn violet in the second
-phase and ember in the third. Six broken pillars are the cover, and three bone pylons are the
+above the entrance arch. A dark **hide** closes the vault between the ribs, with thin ribs of cartilage in it, and it
+is torn in a dozen places: through the tears you see where you are, the inside of the breach, with its mouth a ragged
+ring of light far overhead, its walls sliding down past the room and specks of light falling the same way. Six
+channels run under dark glass from a star-shaped dais to the wall, with a lamp set in the floor twice along each.
+Paler rings and a sunburst of joints are cut into the paving; drifts of bone lie against the wall, and a cold lantern
+burns in a slit over every niche. Six broken pillars are the cover, and three bone pylons are the
 counterplay: in each, a **Hunger Heart** (a crystal of the star's light) floats in an open cradle two blocks tall,
 open on all four sides. It is a separate dimension, rebuilt before each attempt.
 
 There are **44 blocks of usable flight height** under the vault's crown. The Wither rises toward flying opponents, and
 its marked lanes, skulls and star discharge reach the air. Crossing the outer bounds returns you to the entrance.
+
+### The room comes apart
+
+The Ossuary does not last the fight. Each phase breaks it, and what the fight breaks stays broken until the next
+attempt, when the room is whole again.
+
+| When | What happens to the room |
+| --- | --- |
+| **The vessel breaks** (67%) | The star's light runs down the channels from the dais to the wall and they burn violet. The **east and west of the wall fall into the breach**, leaving a pier under each rib's foot. The **middle rib**, with nothing under it, cracks and **comes down along each rim**: a curved wall of bone three blocks high and seventeen long. A crescent on the floor shows where it will lie; nobody is hurt, and anyone standing there is set down just inside it. It is new cover, and stone to bait Ribbreaker into. The hide beside it tears away. |
+| **Critical Mass** (33%) | The channels run with fire under their glass. **Four more stretches of wall fall.** The **whole hide is torn off** the vault from the crown down and drunk by the star, so the ribs stand bare against the breach. The **floor cracks open in ember** from the dais outward. The cracks burn light, not feet: standing on them costs nothing. |
+
+**Falling out.** Where the wall is gone there is only the breach. Fall off the floor and the dark takes **a fifth of
+your maximum health** (never the last of it) and sets you down at the way in. The arch with the way in and the wall
+behind the south pylon always stand, and its charge never goes out past the floor's rim.
+
+**It fights with the room it broke.** Once an arc of the wall is gone, it can dig in with its back to the gap and
+let the breach drag the whole room toward it (**Undertow**, below): the cover the fight has left standing is what
+holds you. Once the hide is off the vault, it can hook a bare rib and pull it down across the floor
+(**Vaultfall**). There are four such ribs, two either side of the dais, and each falls once.
+
+**Scars.** A pillar Ribbreaker crashes into is **broken down to a stump** four blocks or so high: still cover, still
+stone to bait it into, but it no longer hides you from above. An Ossuary Slam leaves a dark hollow of fused stone in
+a ring of rubble with cracks running out, flush with the floor. Where a Verdict beam ends, the stone glows for four
+seconds and cools to dark stone. A rib pulled down by Vaultfall shatters where it lands and leaves **a line of bone
+and rubble from rim to rim**, flush with the floor, and **the pillars it fell across are stumps**: every rib it
+pulls down costs the room cover you wanted for the next Undertow and the next Event Horizon.
 
 **It arrives.** When the first fighter steps in, a tear opens high over the dais, and the Wither falls out of it, lands
 in a ring of thrown-up floor, and roars at the room. It cannot be hurt until it has landed and roared.
@@ -78,8 +108,8 @@ Nothing heals it back into a phase you have beaten.
 | Phase | Health | What changes |
 | --- | --- | --- |
 | **Threefold Hunger** | 100-67% | Mint eyes and star. It pursues and circles, linking bites, claw rakes, beams, skull rain, floor pulses, tethers and its first brood of skeletons in short chains, under its Star Ward until its three hearts are broken. |
-| **Broken Vessel** | 67-33% | A roar throws everyone back; its armoured pauldrons crash to the floor, fractures light through its bones in violet, the channels burn violet, and skeletal flankers climb out at the wall. The hearts re-form asleep, its brood carries bone back to it, and its bite and hook leave the Hunger Mark. Charges, slams and bone spires join longer chains. |
-| **Critical Mass** | 33-0% | Ember light, white-hot fractures, an exposed star, ember channels. Its pulse rolls twice, every third chain is Event Horizon, and the hearts re-form to feed it. |
+| **Broken Vessel** | 67-33% | A roar throws everyone back; its armoured pauldrons crash to the floor, fractures light through its bones in violet, the channels burn violet, the east and west of the wall fall into the breach, the middle rib comes down along each rim, and skeletal flankers climb out at the wall. The hearts re-form asleep, its brood carries bone back to it, and its bite and hook leave the Hunger Mark. Charges, slams and bone spires join longer chains, and with the wall open it turns the breach on the room (Undertow). |
+| **Critical Mass** | 33-0% | Ember light, white-hot fractures, an exposed star, fire in the channels, the hide shed from the vault, four more stretches of wall gone and the floor cracked open in ember. Its pulse rolls twice, every third chain is Event Horizon, it pulls the vault's bare ribs down across the floor (Vaultfall), and the hearts re-form to feed it. |
 
 In the arena it stands about **ten blocks tall**: a skeletal sovereign with three heads on stretching necks, long clawed
 arms, a hinged ribcage round the star and a dragging tail. Its whole body reads every move before it lands, and every
@@ -93,7 +123,7 @@ hit is also marked on the floor or in the air at its real size. The mark is fixe
 | **Hollow Rain** | Side heads spit upward | Circles that close on you and two spots beside you, a light falling toward each | Move through the gaps; Wind Arms can send a skull back |
 | **Starved Pulse** | It hunches and its ribs flare | Rings converge on its feet, then a ring of real floor blocks rolls outward | Jump as the ring reaches you |
 | **Grave Tether** | The center head and an arm reach out | A narrow ringed lane with a hook at its end | Leave the lane or break sight; it reaches climbers and fliers |
-| **Ribbreaker** | It braces, ribs folded like a prow | A wide lane with running chevrons; **a burst glyph where the lane meets stone** | Step aside. If it hits a pillar or the wall it crashes and is stunned for 2.5 s |
+| **Ribbreaker** | It braces, ribs folded like a prow | A wide lane with running chevrons; **a burst glyph where the lane meets stone** | Step aside. If it hits a pillar, the wall or a fallen rib it crashes and is stunned for 2.5 s (a pillar it hits is left a stump) |
 | **Ossuary Slam** | It rises nine blocks, both fists overhead | A broad circle with spokes | Leave the circle, then jump its rolling aftershock |
 | **Bone Spires** | Claws dig into the floor | A crack runs to each fighter, glowing hotter | Step off the crack: spires burst along it in order |
 | **Bone Brood** | It grips its own ribcage and heaves; the center head rears and retches | A bone-white circle with two lit eyes beside each fighter, and the arc that will land there | Step off the circle; then deal with the wither skeletons it threw |
@@ -102,6 +132,8 @@ hit is also marked on the floor or in the air at its real size. The mark is fixe
 | **Tail Reap** | It crouches on planted claws and looks back over its shoulder while its tail coils | A low band all round it, swept by a white edge from where the tail lies | Jump as the edge reaches you (the faint ring above the band is the height to clear), or stand outside the band. It answers anyone hugging its back: a fighter close behind it is met with the tail first |
 | **Bone Cage** (Broken Vessel on) | It digs both hands into its own ribs and tears them out | Eight rib tips break the floor in a ring round you, each with the arc of the rib that will land there | Step out of the ring. Caught, you are held in place for two seconds while its three mouths turn on you: **use your power** (any move of 8 stamina or more) and the bars shatter at once |
 | **Starving Well** (Critical Mass) | The center head rears back, jaw wide, while its star swells | A dark star swelling in its mouth, and a thread to the fighter farthest from it | It spits a small black star that drifts after that fighter for four and a half seconds, pulling everyone near it, and collapses where it is (the ring beneath it fills, then flashes white): keep moving and be outside the ring when it goes |
+| **Undertow** (Broken Vessel on) | It rears, then throws itself flat with its back to a gap in the wall, claws dug into the floor, tail streaming out behind it | The rim of that gap lights and teeth of light close round it; lines of current run across the floor to it; **thin white outlines** mark the still air behind every pillar, stump and fallen rib | For three seconds the breach drags the whole room toward that gap, hard enough to carry a fighter who stands still about nine blocks. The pull does no harm; the edge does (see Falling out), and its side heads fire while you are fighting the current. **Stand behind stone**, inside an outline: anything solid within two or three blocks between you and the gap holds you, a wall your power raised included. Or walk against it, or leave the floor (it pulls a fifth as hard on anyone in the air). A shield power braces you without being asked and takes about two thirds of it off you, and each use of a dodging or time-stopping power frees you of it for a second. Its own brood is dragged harder than you are, and any it drags off the edge fall into the breach |
+| **Vaultfall** (Critical Mass) | It rises and hooks one claw up at the vault; a thread runs from the claw to a bare rib, and the rib glows | **A band four blocks wide straight across the room** under that rib, outlined from rim to rim at once and filling from both rims toward the middle | The rib tears loose and comes down along the band, its feet first and its crown last, all of it down a little over half a second after it tears loose. **Leave the band**: it never moves, and it is narrow, so step across it, not along it. Then jump the straight wave that rolls sixteen blocks out from each side of the line. It only does this when a rib still stands near the fighter it is watching |
 
 Side heads sometimes prepare a separate skull during another move: a mouth light and a fixed aiming thread warn first.
 Its attention rotates between fighters in a party.
@@ -133,7 +165,7 @@ with a mark on the floor), strikes, and holds its end pose for a moment before i
 | Rest between moves | 60% of the move's | 45% | a third |
 | Slump after a chain | 1.5 s | 1.1 s | 0.8 s |
 | Side-head skulls | every 3 s | every 2.2 s | every 1.6 s |
-| Damage (before armour) | bite 11, rake 13, beam 9, skull 8, floor ring 9, hook 7, charge 14, slam 16, spire 9, brood landing 6, Breach Step 10, tail 12, cage 6, well 14, discharge 22 | +15% | +30% |
+| Damage (before armour) | bite 11, rake 13, beam 9, skull 8, floor ring 9, hook 7, charge 14, slam 16, spire 9, brood landing 6, Breach Step 10, tail 12, cage 6, well 14, falling rib 16, the wave after it 7, discharge 22 | +15% | +30% |
 
 It moves faster too: it closes distance at a run, turns quicker, and when you are far away it doesn't walk to you, it
 steps through a breach and comes out behind you.
@@ -177,7 +209,7 @@ eyes burning mint, violet or ember with the phase, and a pale trail showing the 
 | --- | --- |
 | **Rhythm** | After a chain it slumps with its chest open and takes **35% more** damage, briefly (see above). Slams leave it pulling its fists from the floor. |
 | **Skill** | **Three spaced heavy hits** during its windups crack its stance (three marks round the star) and break the chain. Fully charged melee strikes, critical arrows, returned skulls and single hits of at least eight count. |
-| **Room** | Bait **Ribbreaker** into a pillar: the warning shows a burst where the lane meets stone; it crashes, is stunned for 2.5 s and takes 35% more. Break its ward and it is thrown down; break a feeding heart and its hunger backfires; crack its open star and it reels. A spent heart silences one side head's beam for the rest of the phase. |
+| **Room** | Bait **Ribbreaker** into a pillar, a stump or a fallen rib: the warning shows a burst where the lane meets stone; it crashes, is stunned for 2.5 s and takes 35% more. Break its ward and it is thrown down; break a feeding heart and its hunger backfires; crack its open star and it reels. A spent heart silences one side head's beam for the rest of the phase. While it clings through an **Undertow** it cannot turn or step away for three seconds: anyone sheltered near it, or braced, has its back. |
 
 Power combos hit it hard through its caps, but it is never held still for one and there are no finishing windows.
 
@@ -269,13 +301,14 @@ their recordings or melodies is in the mod.
 
 The in-game guide, *Activating Evolution*, covers in its **The Hungry Cage** chapter the breach, reading its body, its locks (the ward and its hearts,
 returned skulls, the mending brood, the Hunger Mark, the feeding hearts, the open star and the discharge's answers), its
-windows, the death blast and the way out, your three lives, what its light does to the world after its first defeat, and
+windows, the room coming apart and what a fall costs, the death blast and the way out, your three lives, what its light does to the world after its first defeat, and
 ends with what the reader's own power does to it in each phase. Entering
 the Ossuary, the ward shattering and each phase change say one line in chat. Operators can select **Wither: Containment
 Failure** in the admin console's Story tab to open a breach near the selected player, enter an eligible player, advance
 the live phase, **finish it** (straight to the death scene, the detonation and the exit), **break its ward**, **skip its
 speech**, **scatter or gather its light** (hard mode on or off; monsters already touched keep their powers) or cancel
 the encounter. Live status names the ward and how many hearts feed it, the spent and feeding hearts, marked fighters,
-the brood, the current attack, stance, health, fighters, the death scene, the exit's countdown, and whether its light
-is scattered. Phase changes, finishing and cancellation affect the whole
+the brood, the room (whole, broken with the vessel, or at Critical Mass, and how many pillars are stumps), the current
+attack, stance, health, fighters, the death scene, the exit's countdown, and whether its light is scattered. Advancing
+the phase breaks the room as the fight would; cancelling leaves it to be rebuilt whole. Phase changes, finishing and cancellation affect the whole
 encounter; cancellation returns fighters and also stops a queued formation.

@@ -17,6 +17,8 @@ allprojects {
                         if (project.hasProperty('breaches')) systemProperty('heroes.preview.vibe.breaches', 'true')
                         if (project.hasProperty('traces')) systemProperty('heroes.preview.vibe.traces', 'true')
                         if (project.hasProperty('punch')) systemProperty('heroes.preview.vibe.punch', 'true')
+                        // -Pkit films every kit move a frame a tick from the side; -Pkit=blast,guard only those.
+                        if (project.hasProperty('kit')) systemProperty('heroes.preview.vibe.kit', project.property('kit') ?: 'true')
                     }
                 }
             }

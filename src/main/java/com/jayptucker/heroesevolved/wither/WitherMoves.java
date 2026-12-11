@@ -35,16 +35,33 @@ import java.util.*;
 public final class WitherMoves {
     private WitherMoves() {}
 
-    /** A ring of thrown-up floor rolling out from {@code center}: hits each fighter once, only if their feet are low. */
+    /**
+     * A ring of thrown-up floor rolling out from {@code center}: hits each fighter once, only if their feet are low.
+     * With {@code dir} set (1 or -1) it is a straight front instead, rolling that way along z from {@code center} and
+     * reaching {@code half} blocks to either side of it (a fallen rib's aftershock).
+     */
     static final class Ripple {
         final Vec3 center;
-        final float speed, reach, damage;
+        final float speed, reach, damage, half;
+        final int dir;
         int age, delay;
         final Set<UUID> hit = new HashSet<>();
-        Ripple(Vec3 center, float speed, float reach, float damage, int delay) {
-            this.center = center; this.speed = speed; this.reach = reach; this.damage = damage; this.delay = delay;
+        Ripple(Vec3 center, float speed, float reach, float damage, int delay) { this(center, speed, reach, damage, delay, 0, 0); }
+        Ripple(Vec3 center, float speed, float reach, float damage, int delay, int dir, float half) {
+            this.center = center; this.speed = speed; this.reach = reach; this.damage = damage; this.delay = delay; this.dir = dir; this.half = half;
         }
         double radius() { return WitherGeometry.ripple(age, speed); }
+        /** How far ahead of (+) or behind (-) the front {@code at} stands; NaN where a straight front never comes. */
+        double offset(Vec3 at) {
+            if (dir == 0) return at.multiply(1, 0, 1).distanceTo(center.multiply(1, 0, 1)) - radius();
+            return Math.abs(at.x - center.x) > half ? Double.NaN : (at.z - center.z) * dir - radius();
+        }
+    }
+    /** A rib Vaultfall tore loose on clock tick {@code since}: it strikes each fighter in its band once, as it reaches them. */
+    static final class Fall {
+        final int rib, since;
+        final Set<UUID> hit = new HashSet<>();
+        Fall(int rib, int since) { this.rib = rib; this.since = since; }
     }
     /** Persistent tag on every skeleton it brings: no loot, no experience, and it crumbles in time. */
     public static final String BROOD = "heroesevolved:wither_brood";
@@ -84,6 +101,7 @@ public final class WitherMoves {
         Vec3 focus = aimed.isEmpty() ? b.position().add(WitherGeometry.forward(b.lockedYaw).scale(10)).add(0, .8, 0) : focusMark(b, aimed);
         b.marks.clear();
         b.origins.clear();
+        int extra = 0;      // the Undertow's gap, Vaultfall's rib: the drawing reads it from the seed's high bits
         switch (move) {
             case BITE -> {
                 Vec3[] lane = WitherGeometry.biteLane(b.position(), b.lockedYaw);
@@ -139,6 +157,8 @@ public final class WitherMoves {
                     Vec3 next = from.add(dir.scale(Math.min(d, length)));
                     if (next.y < floor.y + .3) next = new Vec3(next.x, floor.y + .3, next.z);
                     if (!level.noCollision(b, b.getBoundingBox().move(next.subtract(from)))) { b.lungeCrash = true; break; }
+                    // Where the wall has fallen the lane ends at the floor's rim: it stops short of the breach, and does not crash.
+                    if (WitherArena.inside(b) && WitherGeometry.offFloor(next)) break;
                     end = next;
                 }
                 b.castFrom = from.add(lift);
@@ -184,6 +204,31 @@ public final class WitherMoves {
                 b.marks.add(at);
                 b.wellTarget = far == null ? null : far.getUUID();
             }
+            case UNDERTOW -> {
+                // The fallen arc nearest its focus: the gap is fixed now. It turns its back to it and digs in.
+                int gap = WitherGeometry.nearestGap(focus, Ossuary.broken());
+                b.tideGap = gap;
+                Vec3 to = gap < 0 ? b.position().subtract(WitherGeometry.forward(b.lockedYaw).scale(10)) : WitherGeometry.gap(gap);
+                Vec3 away = b.position().subtract(to).multiply(1, 0, 1);
+                if (away.lengthSqr() > 1e-4) b.lockedYaw = (float) Math.toDegrees(Math.atan2(-away.x, away.z));
+                b.castFrom = new Vec3(b.getX(), floor.y, b.getZ());
+                b.marks.add(new Vec3(to.x, floor.y, to.z));
+                extra = Math.max(0, gap);
+            }
+            case VAULT -> {
+                // The standing rib nearest its focus (staged outside a fight: the nearest that stands at all). The band
+                // is fixed now; it reaches for the rib's crown with one claw, and backs out from under it.
+                int rib = WitherGeometry.vaultRib(focus, Ossuary::ribStands, WitherGeometry.VAULT_NEAR);
+                if (rib == WitherGeometry.NO_RIB) rib = WitherGeometry.vaultRib(focus, Ossuary::ribStands, Double.MAX_VALUE);
+                b.vaultRib = rib;
+                if (rib != WitherGeometry.NO_RIB) {
+                    b.castFrom = b.position();
+                    b.marks.add(new Vec3(floor.x, floor.y, WitherGeometry.vaultLine(rib)));
+                    b.motionFrom = b.position();
+                    b.motionTo = WitherGeometry.vaultClear(rib, b.position());
+                    extra = WitherGeometry.vaultIndex(rib);
+                }
+            }
             case BROOD -> {
                 // A mark beside each fighter, on its side of them, and the rest in front of the cage.
                 Vec3 mouth = WitherGeometry.mouth(b.position(), b.lockedYaw, 0, focus);
@@ -206,7 +251,7 @@ public final class WitherMoves {
                 }
             }
         }
-        int seed = move.ordinal() | (b.variant << 5) | (b.lungeCrash && move == Move.LUNGE ? 1 << 6 : 0) | (Math.min(255, b.windup) << 8);
+        int seed = move.ordinal() | (b.variant << 5) | (b.lungeCrash && move == Move.LUNGE ? 1 << 6 : 0) | (Math.min(255, b.windup) << 8) | (extra << 16);
         switch (move) {
             case PULSE, HORIZON, RAKE, TAIL -> SetPiecePayload.sendSeeded(level, Piece.WITHER_WARNING, b.castFrom,
                     b.marks.isEmpty() ? b.castFrom.add(WitherGeometry.forward(b.lockedYaw)) : b.marks.getFirst(), 1, b, 0, seed);
@@ -230,7 +275,15 @@ public final class WitherMoves {
             case TAIL -> SoundEvents.BONE_BLOCK_HIT;
             case CAGE -> SoundEvents.SKELETON_HURT;
             case WELL -> SoundEvents.BEACON_ACTIVATE;
+            case UNDERTOW -> SoundEvents.BREEZE_INHALE;
+            case VAULT -> SoundEvents.WITHER_BREAK_BLOCK;
         };
+        if (move == Move.UNDERTOW && !b.marks.isEmpty()) {
+            // The breach draws breath at the gap itself, so ears find it before eyes do.
+            Vec3 gap = b.marks.getFirst();
+            level.playSound(null, gap.x, gap.y + 3, gap.z, SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 3F, .45F);
+            level.playSound(null, gap.x, gap.y + 3, gap.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.HOSTILE, 3F, .5F);
+        }
         level.playSound(null, b.getX(), b.getY() + 4, b.getZ(), cue, SoundSource.HOSTILE, 2.2F, .55F + b.phase() * .07F);
     }
     private static Vec3 focusMark(RiftWitherEntity b, List<Vec3> aimed) {
@@ -268,6 +321,15 @@ public final class WitherMoves {
             }
             if (b.windup % 8 == 0) b.level().playSound(null, b.getX(), b.getY() + 6, b.getZ(), SoundEvents.BEACON_AMBIENT,
                     SoundSource.HOSTILE, 2.5F, .5F + (1 - b.windup / (float) move.windup));
+        } else if (move == Move.UNDERTOW) {
+            // It comes down to the floor to dig its claws in.
+            double above = b.getY() - (WitherGeometry.floor().y + .3);
+            if (above > .05) b.move(new Vec3(0, -Math.min(.9, above), 0));
+            if (b.windup % 7 == 0) b.level().playSound(null, b.getX(), b.getY(), b.getZ(), SoundEvents.BONE_BLOCK_STEP, SoundSource.HOSTILE, 2.5F, .45F);
+        } else if (move == Move.VAULT && b.vaultRib != WitherGeometry.NO_RIB) {
+            // It never stands under its own rib: it backs to the band's edge while it hauls.
+            double dz = Math.clamp(b.motionTo.z - b.getZ(), -.5, .5);
+            if (Math.abs(dz) > 1e-3) b.move(new Vec3(0, 0, dz));
         }
     }
 
@@ -359,6 +421,7 @@ public final class WitherMoves {
                 for (int i = 0; i < b.marks.size(); i++) {
                     b.beams.add(new Vec3[]{b.origins.get(i), b.marks.get(i)});
                     SetPiecePayload.sendSeeded(level, Piece.WITHER_FIRE, b.origins.get(i), b.marks.get(i), WitherGeometry.VERDICT_RADIUS, b, 0, move.ordinal());
+                    Ossuary.scorch(level, b.origins.get(i), b.marks.get(i));
                 }
                 b.beamHit.clear();
                 b.beamTicks = WitherGeometry.VERDICT_FIRE;
@@ -478,6 +541,33 @@ public final class WitherMoves {
                 level.playSound(null, b.castFrom.x, b.castFrom.y, b.castFrom.z, SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 2.5F, .4F);
                 level.playSound(null, b.castFrom.x, b.castFrom.y, b.castFrom.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 2F, .6F);
             }
+            case UNDERTOW -> {
+                // The tide: it holds on for its length (tickMotion drags the room), back to the gap.
+                if (b.tideGap >= 0) {
+                    b.motion = move; b.motionTicks = WitherGeometry.UNDERTOW_TICKS; b.motionStep = 0; b.motionFrom = b.position(); b.motionHit.clear();
+                    Vec3 gap = b.marks.isEmpty() ? WitherGeometry.gap(b.tideGap) : b.marks.getFirst();
+                    SetPiecePayload.sendSeeded(level, Piece.WITHER_UNDERTOW, new Vec3(b.getX(), WitherGeometry.floor().y, b.getZ()), gap, 1, b, 0, b.tideGap | (b.phase() << 4));
+                    level.playSound(null, gap.x, gap.y + 3, gap.z, SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 5F, .6F);
+                    level.playSound(null, b.getX(), b.getY() + 4, b.getZ(), SoundEvents.WITHER_HURT, SoundSource.HOSTILE, 2.5F, .5F);
+                    shake = .3F;
+                }
+            }
+            case VAULT -> {
+                // The rib tears loose: its real bone leaves the vault now, and the drawing carries it down (tickHazards
+                // strikes whoever is under each length as it reaches them, and finishes the landing).
+                int rib = b.vaultRib;
+                if (rib != WitherGeometry.NO_RIB && b.fall == null && WitherArena.inside(b) && Ossuary.tear(level, WitherArena.markers(), rib)) {
+                    b.fall = new Fall(rib, b.clock);
+                    Vec3 middle = new Vec3(WitherGeometry.floor().x, WitherGeometry.floor().y, WitherGeometry.vaultLine(rib));
+                    Vec3 crown = middle.add(0, WitherGeometry.vaultOver(rib, 3), 0);
+                    SetPiecePayload.sendSeeded(level, Piece.WITHER_VAULTFALL, middle, middle.add(1, 0, 0), WitherGeometry.VAULT_HALF, null, 0,
+                            WitherGeometry.vaultIndex(rib) | (b.phase() << 4));
+                    level.playSound(null, crown.x, crown.y, crown.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 6F, .35F);
+                    level.playSound(null, crown.x, crown.y, crown.z, SoundEvents.SKELETON_HURT, SoundSource.HOSTILE, 5F, .3F);
+                    level.playSound(null, b.getX(), b.getY() + 5, b.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 2.5F, .5F);
+                    shake = .45F;
+                }
+            }
             case HORIZON -> {
                 // It reaches everyone it can see. Cover is the slow answer; a shield holds it; a power used in the moment
                 // (a jet step, a blur, a hop through a breach, a stopped second) carries its user out; a regenerator outlasts it.
@@ -516,7 +606,9 @@ public final class WitherMoves {
         if (delay == 0) sendRipple((ServerLevel) b.level(), ripple, b);
     }
     private static void sendRipple(ServerLevel level, Ripple r, RiftWitherEntity b) {
-        SetPiecePayload.sendSeeded(level, Piece.WITHER_PULSE, r.center, r.center, r.reach, b, 0, Math.round(r.speed * 100) | (b.phase() << 10));
+        // A straight front flags bit 12, carries its half length above it, and points its target the way it rolls.
+        int seed = Math.round(r.speed * 100) | (b.phase() << 10) | (r.dir == 0 ? 0 : 1 << 12 | Math.min(63, Math.round(r.half)) << 13);
+        SetPiecePayload.sendSeeded(level, Piece.WITHER_PULSE, r.center, r.center.add(0, 0, r.dir), r.reach, b, 0, seed);
     }
 
     /** Ribbreaker's charge and Ossuary Slam's descent: the body really travels, swept so it can't pass through stone. */
@@ -524,6 +616,7 @@ public final class WitherMoves {
         ServerLevel level = (ServerLevel) b.level();
         if (b.motion == Move.STEP) { emerge(b, level); return; }
         if (b.motion == Move.TAIL) { reap(b, level); return; }
+        if (b.motion == Move.UNDERTOW) { drag(b, level); return; }
         Vec3 before = b.position();
         boolean lunge = b.motion == Move.LUNGE;
         double p = ++b.motionStep / (double) (lunge ? WitherGeometry.LUNGE_TICKS : WitherGeometry.SLAM_TICKS);
@@ -567,6 +660,7 @@ public final class WitherMoves {
             ripple(b, ground, .8F, WitherGeometry.SLAM_WAVE, WitherGeometry.damage(Move.PULSE, b.phase()) * .8F, 0);
             SetPiecePayload.send(level, Piece.WITHER_IMPACT, ground, ground, WitherGeometry.SLAM_RADIUS, b);
             debris(level, ground, 3, WitherGeometry.SLAM_RADIUS + 1, 16, .55, b.getRandom().nextInt());
+            Ossuary.slam(level, ground, WitherGeometry.SLAM_RADIUS, b.clock);
             CameraShakePayload.sendAround(level, at, 80, .55F, 22);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.5F, .55F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5F, .4F);
@@ -615,6 +709,110 @@ public final class WitherMoves {
         if (step < WitherGeometry.TAIL_TICKS) return;
         b.motionTicks = 0; b.motion = null;
         b.recovery = Math.max(b.recovery, WitherGeometry.hold(Move.TAIL));
+    }
+    /**
+     * The Undertow holds: it clings to the floor with its back to the gap while the breach drags at everyone outside a
+     * lee, its own brood hardest. A side head spits at whoever is fighting the current.
+     */
+    private static void drag(RiftWitherEntity b, ServerLevel level) {
+        int age = ++b.motionStep, gap = b.tideGap;
+        float tide = WitherGeometry.tide(age), strength = tide * WitherGeometry.UNDERTOW_PULL;
+        b.dragged.clear();
+        if (gap >= 0 && strength > 0) {
+            for (ServerPlayer p : b.fighters()) {
+                if (b.cage != null && b.cage.who.containsKey(p.getUUID())) continue;    // the Bone Cage's bars hold them against it
+                Vec3 dir = WitherGeometry.undertow(p.position(), gap);
+                if (dir == Vec3.ZERO || WitherGeometry.lee(level, p.position(), gap)) continue;
+                float share = tideShare(b, p, level, age);
+                if (share <= 0) continue;
+                // A push their own client adds to their steps, so they can walk against it (a velocity packet a tick
+                // would replace their steps and cancel their jumps).
+                Vec3 push = dir.scale(strength * share * (p.onGround() ? 1 : WitherGeometry.UNDERTOW_AIR));
+                b.dragged.put(p.getUUID(), push);
+                com.jayptucker.heroesevolved.network.ImpulsePayload.push(p, push);
+            }
+            for (var minion : List.copyOf(b.minions)) {
+                if (!minion.isAlive() || minion.isNoAi()) continue;
+                Vec3 dir = WitherGeometry.undertow(minion.position(), gap);
+                if (dir == Vec3.ZERO || WitherGeometry.lee(level, minion.position(), gap)) continue;
+                minion.setDeltaMovement(minion.getDeltaMovement().add(dir.scale(strength * WitherGeometry.UNDERTOW_BROOD * (minion.onGround() ? 1 : WitherGeometry.UNDERTOW_AIR))));
+            }
+            // It is dragged too, a little, in jerks: its claws scrape the floor.
+            Vec3 slide = WitherGeometry.undertow(b.position(), gap).scale(tide * (.025 + (age % 6 == 0 ? .1 : 0)));
+            if (slide.lengthSqr() > 0 && !WitherGeometry.offFloor(b.position().add(slide.scale(12)))) b.move(slide);
+        }
+        if (age % 6 == 0) level.playSound(null, b.getX(), b.getY(), b.getZ(), SoundEvents.BONE_BLOCK_STEP, SoundSource.HOSTILE, 2.5F, .5F);
+        if (age % 20 == 10 && gap >= 0) {
+            Vec3 at = WitherGeometry.gap(gap);
+            level.playSound(null, at.x, at.y + 3, at.z, SoundEvents.ELYTRA_FLYING, SoundSource.HOSTILE, 4F, .55F + age * .004F);
+        }
+        if (!b.still && (age == 12 || age == 36)) {
+            var people = b.fighters();
+            if (!people.isEmpty() && b.sideHead() < 0) b.startSideShot(age == 12 ? 1 : 2, people.get(Math.floorMod(b.rotation + age, people.size())).position().add(0, .8, 0));
+        }
+        if (--b.motionTicks > 0) return;
+        b.motionTicks = 0; b.motion = null; b.dragged.clear();
+        b.recovery = Math.max(b.recovery, WitherGeometry.hold(Move.UNDERTOW));
+        level.playSound(null, b.getX(), b.getY() + 4, b.getZ(), SoundEvents.WITHER_AMBIENT, SoundSource.HOSTILE, 2.5F, .6F);
+    }
+    /**
+     * How much of the tide takes this fighter (the answers to its discharge, read here as footing): a raised shield
+     * braces against most of it; a dash or a stopped moment carries its user clear of the current for a second.
+     */
+    private static float tideShare(RiftWitherEntity b, ServerPlayer p, ServerLevel level, int age) {
+        BossLocks.Key key = BossLocks.key(p, BossLocks.Lock.UNBLOCKABLE);
+        if (key == null) return 1;
+        float share = switch (key.role()) {
+            case BRACE -> com.jayptucker.heroesevolved.radiation.NuclearShields.canBrace(p) ? WitherGeometry.UNDERTOW_BRACED : 1;
+            case DODGE, STOP -> BossLocks.usedWithin(p, WitherGeometry.UNDERTOW_GRACE) ? 0 : 1;
+            default -> 1;
+        };
+        if (share < 1 && age % 10 == 1)
+            SetPiecePayload.sendSeeded(level, Piece.WITHER_SPARED, p.position().add(0, 1, 0), WitherGeometry.gap(b.tideGap).add(0, 1, 0), 1, p, 0, key.role().ordinal());
+        return share;
+    }
+    /**
+     * A torn rib coming down: each length of it strikes whoever stands under it in the band as it reaches their head
+     * (fliers sooner; anyone above the rib not at all), from the rim inward; when the crown lands the floor keeps the
+     * scar, the pillars under it break, its own brood under it is crushed, and a straight wave rolls out each side.
+     */
+    private static void tickFall(RiftWitherEntity b, ServerLevel level) {
+        Fall fall = b.fall;
+        if (fall == null) return;
+        int age = b.clock - fall.since, rib = fall.rib;
+        Vec3 floor = WitherGeometry.floor();
+        double fallen = WitherGeometry.vaultFallen(age), line = WitherGeometry.vaultLine(rib), chord = WitherGeometry.vaultChord(rib);
+        for (ServerPlayer p : b.fighters()) {
+            if (fall.hit.contains(p.getUUID()) || !WitherGeometry.inVaultBand(rib, p.position())) continue;
+            double over = WitherGeometry.vaultOver(rib, p.getX() - floor.x), feet = p.getY() - floor.y;
+            if (feet > over || over - fallen > Math.max(0, feet) + 1.8) continue;
+            fall.hit.add(p.getUUID());
+            if (hit(b, p, WitherGeometry.damage(Move.VAULT, b.phase()), Move.VAULT)) shove(p, new Vec3(p.getX(), p.getY(), line + (p.getZ() >= line ? -1 : 1)), .8, .45);
+        }
+        // Each length throws up bone and floor as it strikes.
+        for (int x = -(int) chord + 1; x < chord; x += 3) {
+            if (WitherGeometry.vaultLands(rib, x) != age) continue;
+            Vec3 at = new Vec3(floor.x + x, floor.y + .6, line);
+            double out = (x & 1) == 0 ? .16 : -.16;
+            QuakeDebrisEntity.launch(level, (x % 2 == 0 ? Blocks.BONE_BLOCK : Blocks.CALCITE).defaultBlockState(), at, new Vec3(Math.signum(x) * -.06, .42 + (x & 3) * .05, out));
+            if (x % 2 == 0) level.playSound(null, at.x, at.y, at.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 3F, .4F + Math.abs(x) * .01F);
+        }
+        if (age < WitherGeometry.VAULT_DROP) return;
+        b.fall = null;
+        Ossuary.vaultLanded(level, rib);
+        for (var minion : List.copyOf(b.minions))
+            if (minion.isAlive() && WitherGeometry.inVaultBand(rib, minion.position()) && minion.getY() - floor.y < 4) { crumble(minion); b.minions.remove(minion); }
+        Vec3 middle = new Vec3(floor.x, floor.y + .05, line);
+        for (int dir : new int[]{-1, 1}) {
+            Ripple wave = new Ripple(middle.add(0, 0, dir * WitherGeometry.VAULT_HALF), .8F, WitherGeometry.VAULT_WAVE,
+                    WitherGeometry.damage(Move.PULSE, b.phase()) * .8F, 0, dir, (float) chord);
+            b.ripples.add(wave);
+            sendRipple(level, wave, b);
+        }
+        CameraShakePayload.sendAround(level, middle, 96, .8F, 26);
+        level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4F, .45F);
+        level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.BONE_BLOCK_FALL, SoundSource.HOSTILE, 6F, .3F);
+        level.playSound(null, middle.x, middle.y, middle.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 2.5F, .3F);
     }
     /** The cage breaks (a fighter's power, or its time is up) or sinks; {@code shatter} throws its bars apart. */
     static void releaseCage(RiftWitherEntity b, boolean shatter) {
@@ -709,6 +907,7 @@ public final class WitherMoves {
             QuakeDebrisEntity.launch(level, state, Vec3.atCenterOf(hitAt), back);
         }
         SetPiecePayload.send(level, Piece.WITHER_IMPACT, front, front.add(dir), 3, b);
+        Ossuary.crash(level, front, dir);
         CameraShakePayload.sendAround(level, at, 64, .6F, 20);
         level.playSound(null, front.x, front.y, front.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2F, .7F);
         level.playSound(null, front.x, front.y, front.z, SoundEvents.SKELETON_HURT, SoundSource.HOSTILE, 3F, .35F);
@@ -739,9 +938,9 @@ public final class WitherMoves {
             r.age++;
             double radius = r.radius();
             for (ServerPlayer p : b.fighters()) {
-                double d = p.position().multiply(1, 0, 1).distanceTo(r.center.multiply(1, 0, 1));
-                if (Math.abs(d - radius) < WitherGeometry.WAVE_FRONT && p.getY() - r.center.y < WitherGeometry.WAVE_HEIGHT
-                        && p.getY() - r.center.y > -2 && r.hit.add(p.getUUID()) && hit(b, p, r.damage)) shove(p, r.center, .5, .5);
+                if (Math.abs(r.offset(p.position())) < WitherGeometry.WAVE_FRONT && p.getY() - r.center.y < WitherGeometry.WAVE_HEIGHT
+                        && p.getY() - r.center.y > -2 && r.hit.add(p.getUUID()) && hit(b, p, r.damage))
+                    shove(p, r.dir == 0 ? r.center : p.position().subtract(0, 0, r.dir), .5, .5);
             }
             if (radius > r.reach) b.ripples.remove(r);
         }
@@ -781,8 +980,12 @@ public final class WitherMoves {
             level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 2F, .6F);
             level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.WITHER_SKELETON_STEP, SoundSource.HOSTILE, 2F, .5F);
         }
-        for (var minion : List.copyOf(b.minions))
+        for (var minion : List.copyOf(b.minions)) {
             if (minion.getPersistentData().getBoolean(BROOD) && minion.tickCount > WitherGeometry.BROOD_LIFE && minion.isAlive()) crumble(minion);
+            // Over the rim (the Undertow takes its brood too): the breach has it.
+            else if (minion.isAlive() && minion.getY() < WitherGeometry.floor().y - 6) { minion.discard(); b.minions.remove(minion); }
+        }
+        tickFall(b, level);
         if (b.phase() >= 2) mendingBrood(b, level);
         tickCage(b);
         tickWells(b);

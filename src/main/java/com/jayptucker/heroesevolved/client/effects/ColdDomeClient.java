@@ -34,7 +34,7 @@ public final class ColdDomeClient {
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mc.level == null) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || mc.level == null || BlizzardFog.calm()) return;
         Vec3 camera = event.getCamera().getPosition();
         var storms = BlizzardFog.storms().stream()
                 .filter(storm -> camera.distanceToSqr(storm.center()) <= 160 * 160

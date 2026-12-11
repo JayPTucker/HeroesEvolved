@@ -203,7 +203,7 @@ public final class Refraction {
             float[] q = queue;
             for (int v = 0; v < count; v++) {
                 int i = v * STRIDE;
-                out.addVertex(canvas.m, q[i], q[i + 1], q[i + 2]).setUv(q[i + 3], q[i + 4])
+                out.addVertex(q[i], q[i + 1], q[i + 2]).setUv(q[i + 3], q[i + 4])
                         .setColor(q[i + 5], q[i + 6], q[i + 7], q[i + 8]);
             }
             MeshData mesh = out.build();

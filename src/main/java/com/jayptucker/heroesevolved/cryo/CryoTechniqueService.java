@@ -288,7 +288,7 @@ public final class CryoTechniqueService {
         }
     }
     private static void remove(Loom loom){LOOMS.remove(loom.owner.getUUID());for(BlockPos pos:loom.cells)TemporaryBlocks.restore(loom.level,pos,loom.owner);}
-    public static boolean preserved(Entity entity){Cocoon c=COCOONS.get(entity.getUUID());return c!=null&&c.target==entity&&entity.isAlive()&&entity.level()==c.level;}
+    public static boolean preserved(Entity entity){if(COCOONS.isEmpty())return false;Cocoon c=COCOONS.get(entity.getUUID());return c!=null&&c.target==entity&&entity.isAlive()&&entity.level()==c.level;}
     public static int activeFields(){return LOOMS.size()+COCOONS.size()+STARS.size()+CHAINS.size();}
     public static boolean isWeaving(ServerPlayer p){Loom l=LOOMS.get(p.getUUID());return l!=null&&l.steps<l.length;}
     public static List<BlockPos> loomBlocks(ServerPlayer p){Loom l=LOOMS.get(p.getUUID());return l==null?List.of():List.copyOf(l.cells);}

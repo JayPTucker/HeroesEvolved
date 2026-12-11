@@ -212,6 +212,7 @@ public final class CryoService {
     }
 
     public static boolean isFrozen(Entity entity) {
+        if (FROZEN.isEmpty()) return false; // asked for every mob each tick (CryoEvents)
         Frozen frozen = FROZEN.get(entity.getUUID());
         return frozen != null && frozen.target == entity && entity.isAlive()
                 && entity.level().dimension().equals(frozen.dimension)

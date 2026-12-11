@@ -4,30 +4,85 @@ Cisco Ramon's power: blasts, two-way breaches you can see through, visions, holo
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
-## How the body moves (December 4, 2026, on the shared rig)
+## The vibration language (the rework of December 11, 2026)
 
-- **`vibe/VibeMotion`** bends all 15 gestures. Feeling out a frequency, then tearing it: the hand leads, light and
-  searching, until the tear catches and pulls the whole body. Every strong move is the same three beats: the arms
-  cross and the body winds round its middle, both hands pull apart as the hips twist open (`VIBE_CROSS`), then knocked
-  back with one arm still holding the edge (`VIBE_LANCE`, the awakening). Families: the hand in a fight (palm, cross,
-  kick, seam, sidestep, hop), feeling it out (read, guard, channel, step), tearing (open, lance, lock, rift) and the
-  awakening. Fighting moves come back to `READY`.
-- **Timings are the server's:** a lock collapses between `FALLING` and `FALLEN` (`VibeGeometry.LOCK_WARNING_TICKS` + 2);
-  Rift Fall is dragged down from `RiftFall.WARNING` (`DRAGGING`), when the ring is full; the arms read the same
-  constants (`move(age, …)` in place of `smooth(age / n)`).
-- **Shared poses became its own:** `STYLE_GROUND` (Seam Sweep), which only Vibe showed, was renamed `VIBE_GROUND`, its
-  renderer drop removed, and given a palm flat on the ground under a fold of 62 (shapes.md's "a fist on the ground")
-  with the other forearm across the chest; in first person both hands go under the bottom edge. Breach Kick is
-  `VIBE_KICK` (the firebender's `FIRE_KICK` arms, legs and turn through `firebend(...)`, plus its own lean back), the
-  blink is `VIBE_SIDESTEP` (the shared sidestep's arms through `fighting(...)`, its own duck).
-- **The counter shows a gesture:** loading a strike raises `VIBE_GUARD` for 8 ticks (it showed nothing before; it was
-  the last fighting style with a silent counter).
-- **The awakening is `VIBE_AWAKEN`** (it was `VIBE_READ`, then `VIBE_OPEN` on the release): wound round the middle with
-  the lead hand out, trembling harder until `VibeMotion.AWAKENED` (28, the intro's charge, which the `Spec` reads),
-  then the tear pulled apart, the hips twisted open and the body knocked back with the lead arm still up on its edge,
-  held. `VibeService.awaken` shows the same held gesture, so it keeps its age.
-- **Rift Fall's first-person hands go out of the top of the view** (shapes.md's "gone above") while the ring fills,
-  then are whipped down out of the bottom: held at the top edge they covered 62% of the view for 12 ticks.
+Everything Vibe draws is a vibration, and nothing in it is a jagged bolt (the old art was `filament` lightning in
+blue, which read as weak Electrokinesis). Every effect and every gesture goes through the same four beats: **the note
+is found** (few lobes, loose, slow) → **the pitch climbs** (lobes multiply and tighten) → **it breaks** → **it rings
+down** (fewer lobes again, fading). These are my defaults; the user has not confirmed them.
+
+- **Four primitives in `VibeArt`, and nothing else for energy:** `string` (a standing wave along a line: its two
+  extremes drawn faintly, the moving strand bright, glints on the still points every `VibeGeometry.NODE_STEP`), `mode`
+  (a standing wave round a ring with n lobes), `figure` (the nodal lines sand makes on a struck plate, from the
+  `LADDER` of mode pairs, cached in `FIGURES`; a higher step is a finer figure) and `band` (a ribbon through points).
+  Air bending is `Refraction.band/halo/streak`. `filament` survives only as a thin straight hair for the plan line.
+- **Lobe count is the pitch.** A gather starts on 2–3 lobes and tightens to the cast's own count (the palm blast 3,
+  the lance 2, Reverb 5); a breach's rim climbs from 3 to `VibeGeometry.LIP_LOBES` (6) as it opens; a lock's floor
+  figure steps up `LADDER` each third of its warning. What rings down loses lobes again. Give a new effect a count and
+  a direction (climbing or falling), never a fixed texture.
+- **A breach's rim is the same standing wave as its cutout.** `VibeGeometry.lipScale(angle, time)` is
+  `cos(angle * LIP_LOBES) * cos(time * LIP_BEAT)`: lobes swinging against each other round points that never move.
+  `VibeArt.iris` draws `lipExtreme(angle, ±1)` faintly either side and glints on the still points; the window's
+  stencil reads the same `lipScale`, so the view through never shows past the rim.
+- **A held blast's hit rides the ring the client draws.** `VibeService.tickStream` puts a pulse in `stream.flying`
+  every `STREAM_PULSE` ticks (`nextPulse`) and lands the oldest once it has flown
+  `VibeGeometry.pulseTicks(reach)` (2.4 blocks a tick, never under one tick). The client is sent the stream's age as
+  the piece's seed (`SetPiecePayload.sendSeeded`), so it draws each ring where the server has it; the second leg of
+  Through the Seam is sent the age less the first leg's flight. A pulse that has flown more than two ticks past where
+  the blast now ends (the aim swung onto something nearer) is dropped unlanded, as its ring is no longer drawn, or
+  swinging onto a near foe would land every pulse in the air on consecutive ticks. `ProjectileRangeGameTests.heldVibeBlastLandsWhenItsRingArrives`
+  checks an enemy 24 blocks off is untouched while the first ring flies and hurt as it arrives.
+- **A resource you can see, that flies home:** every shot the guard swallows hangs in its mouth as one more ring
+  (`guard.stored`, the piece's scale). Return Fire sends `Piece.VIBE_RETURN`: the rings fly to the palm over
+  `VibeGeometry.RETURN_TICKS` (3), and the server delays the wave (and Overflow's due tick) by the same constant.
+- **Every hit answers.** `Piece.VIBE_HIT` draws a ring on the struck face and its `figure`; `BodyCopies` stands the
+  struck body either side of itself as two doubles for `SHIVER_TICKS` (`VibeGeometry.shiver`, wide at once, beating,
+  dying away). A blast slung out of a breach flares at the palm (`Piece.VIBE_FLARE`).
+- **New pieces and gestures go at the end of their enums** (`VIBE_FLARE`, `VIBE_RETURN`; six gestures below), and the
+  protocol string went to 207 (`VersionMismatch.NETWORK`).
+- **Photograph a cast a frame a tick:** `./gradlew runClient --init-script tools/vibe-preview.init.gradle
+  -Pkit[=blast,blastfp,lance,reverb,breach,guard,prism,rift]` shoots each named move from the side on consecutive
+  ticks (`kit-<name>-NN.png`), with real foes, and reports each cast's result. The beats of a 6-tick gather cannot be
+  judged from the old one-shot-per-move run.
+
+## How the body moves (reworked December 11, 2026, on the shared rig)
+
+- **`vibe/VibeMotion`** bends all 21 gestures through four named silhouettes, one per beat: `FEEL` (light on the
+  feet, a little side-on, the lead hand out), `TUNED` (wound round the middle behind that hand), `BROKE` (the hips
+  twisted open, the palm gone through) and `RUNG` (knocked back a step with the arm still out; `KNOCKED` is the
+  lighter one). `tuning(shape, age, found)` lays a slow shoulder sway over the gather that dies as a fast tremor climbs
+  (`tremor`), and `rung(shape, age, at)` shivers the whole body for `RING` (7) ticks after the break (`ringing`,
+  `shiver`). The arm files read the same public helpers, so hands and body shake together.
+- **A cast's arm stays on the line from tick 0.** The gather ring sits on the casting palm (`VibeGeometry.hand` = the
+  main shoulder + reach along the aim), so drawing that arm back for a wind-up pulled the hand out of its own ring.
+  The body and the off hand tell the wind-up instead: `VIBE_BLAST` winds the body behind the locked arm, `VIBE_LANCE`
+  draws the off hand straight back along the line like a bowstring and lets go at `FOUND_HEAVY`, `VIBE_REVERB` crosses
+  the wrists out in front and pulls them wide apart, `VIBE_STREAM` leans right in with the off hand gripping the wrist
+  and rocks back 5 degrees on every pulse (`pulse(age)`).
+- **Six gestures added (the end of `ArmPose`):** `VIBE_BLAST` (a tapped palm blast; `VIBE_PALM` stays the fighting
+  jab and the slung blast), `VIBE_REVERB` (`VIBE_CROSS` stays the rear jab), `VIBE_STREAM` (the held blast, which
+  borrowed `VIBE_CHANNEL`), `VIBE_PUNCH` (the breach punch, which borrowed `VIBE_PALM`), `VIBE_RETURN` (Return Fire:
+  catches the rings at `CAUGHT`, then throws; it borrowed `VIBE_LANCE`) and `VIBE_MARK` (the marker tap and a Rift
+  Beast's command, which borrowed `VIBE_READ` and `VIBE_LANCE`). `VIBE_STREAM` and `VIBE_GUARD` are in
+  `Gestures.HELD`.
+- **Timings are the server's:** `FOUND_PALM`/`FOUND_HEAVY` are `VibeGeometry.GATHER_PALM`/`GATHER_HEAVY`, `GATHERED`
+  and `PULSE` are the stream's, `CAUGHT` is `RETURN_TICKS`, a lock is thrown up at `LOCKED`
+  (`LOCK_WARNING_TICKS`), and Rift Fall is dragged down from `RiftFall.WARNING` (`DRAGGING`). `FALLING`, `FALLEN` and
+  `STRUCK` are gone.
+- **Two shapes that read wrong first and what fixed them.** Breach Guard upright with level arms was a sleepwalker:
+  it needed a fold of 18, the hips ahead, a long stance and the palms at face height (`aimX - .3`), as on a door being
+  forced. Prism Lock's sink with a fold of 20 and hands at hip height looked like standing: it needed 26 and the arms
+  reaching right down (`-1.0` forward), so the palms press the floor figure, before the throw up into a V at `LOCKED`.
+- **Kept from the December 4 pass:** Seam Sweep is `VIBE_GROUND` (a palm flat on the ground under a fold of 62, both
+  first-person hands under the bottom edge), Breach Kick is `VIBE_KICK` (the firebender's arms, legs and turn through
+  `firebend(...)`, plus its own lean back), the blink is `VIBE_SIDESTEP` (the shared sidestep's arms, its own duck),
+  and loading a counter shows `VIBE_GUARD` for 8 ticks. The awakening is `VIBE_AWAKEN`: wound with the lead hand out,
+  the tremor climbing until `VibeMotion.AWAKENED` (28, the intro's charge, which the `Spec` reads), then torn open and
+  knocked back with the lead arm still up on its edge, held; `VibeService.awaken` shows the same held gesture, so it
+  keeps its age. Rift Fall's first-person hands go out of the top of the view while the ring fills (held at the top
+  edge they covered 62% of it), then are whipped down out of the bottom.
+- **First-person yaw is inward-positive.** Reverb's hands were first written with the old `VIBE_CROSS` signs and came
+  out apart when "crossed": check every new first-person pose with `tools/first-person-aim.py` before photographing.
 
 ## Reusable patterns from Vibe
 
@@ -189,7 +244,8 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   ability, Through the Seam, Overflow, the awakening, the frequency wheel and the view through a breach into a built
   garden into `build/vibe-preview/screenshots/`. It skips the Last Day and stages every scene on one strip of forced
   overworld chunks; breaches are sealed in the mod's own dimensions, so a preview left in the city casts nothing.
-  Run with `-Pbreaches` for the focused Fabulous preview of terrain, entities and tilted/floor openings.
+  Run with `-Pbreaches` for the focused Fabulous preview of terrain, entities and tilted/floor openings, or with
+  `-Pkit[=names]` for a frame a tick of one cast (see "The vibration language").
 - **Tap or hold on a key with a free follow-up.** Breach's `followUp` only records the press (`VibeBreaches.PRESSES`,
   holding the `ServerPlayer`, since test players aren't in the player list) and returns true, so the press is free. The
   `release` callback turns a quick let-go into a marker (`mark`); the server tick turns a press still down after `HOLD_TICKS`
@@ -338,9 +394,10 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   `SetPieceClient.running(piece)`. Don't mark things with `PrivateGlow` outlines in Vibe: a white silhouette seen
   through bodies reads as a stick figure; a `VIBE_HIT` ripple bound to the body says the same.
 - **A held beam that pays as it goes.** The held Vibe Blast (`VibeService.stream`) starts a `StaminaDrain` with the
-  table's `drain` and ends on the key's `release`, a second press, or an empty bar. Its hits are timed by a due tick
-  (`nextHit`), not by its age, so a first tick that lands late never skips a hit, and it clears the target's
-  `invulnerableTime` before each hit, or a mob ignores every other hit 6 ticks apart.
+  table's `drain` and ends on the key's `release`, a second press, or an empty bar. Its pulses leave on a due tick
+  (`nextPulse`), not by its age, so a first tick that lands late never skips one; each lands after its flight
+  (`flying`, `VibeGeometry.pulseTicks`), and it clears the target's `invulnerableTime` before each hit, or a mob
+  ignores every other hit 6 ticks apart.
 - **A mass drop driven by hand.** Rift Fall (`vibe/RiftFall`) moves every swallowed body itself along a fixed fall line
   (`teleportTo` plus a `ClientboundTeleportEntityPacket` each tick, because a mob's position otherwise reaches clients
   every few ticks), so it lands the same for NoAI test mobs and players, adds no vanilla fall damage, and puts anyone

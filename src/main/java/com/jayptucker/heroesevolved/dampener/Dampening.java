@@ -94,9 +94,14 @@ public final class Dampening {
     /** The live projector whose field {@code entity} stands in, or null. */
     public static @Nullable AbilityDampenerBlockEntity field(Entity entity) {
         if (FIELDS.isEmpty() || entity.level().isClientSide()) return null;
-        for (AbilityDampenerBlockEntity field : List.copyOf(FIELDS)) {
-            if (field.isRemoved() || field.getLevel() == null) { FIELDS.remove(field); continue; }
-            if (field.getLevel() == entity.level() && field.covers(entity.position().add(0, entity.getBbHeight() * 0.5, 0))) return field;
+        // Walked in place (no copy): asked for every gifted mob each tick and on every power check once one projector stands.
+        Vec3 middle = null;
+        for (var it = FIELDS.iterator(); it.hasNext(); ) {
+            AbilityDampenerBlockEntity field = it.next();
+            if (field.isRemoved() || field.getLevel() == null) { it.remove(); continue; }
+            if (field.getLevel() != entity.level()) continue;
+            if (middle == null) middle = entity.position().add(0, entity.getBbHeight() * 0.5, 0);
+            if (field.covers(middle)) return field;
         }
         return null;
     }

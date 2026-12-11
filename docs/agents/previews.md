@@ -52,7 +52,17 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `build/wither-moves-preview/screenshots/`. `tools/wither-touch-preview.init.gradle` photographs it speaking behind its wall
   before the fight (chat shown), the wall coming down, and hard mode: its light falling over the Overworld at night and a
   zombie that rose with a power, with the admin status. Driver: `wither/WitherTouchPreview`; photos:
-  `build/wither-touch-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
+  `build/wither-touch-preview/screenshots/`. `tools/wither-room-preview.init.gradle` photographs the room itself: whole
+  (the closed vault, the hide's tears and the breach sky through them, the floor's relief), the vessel breaking a frame
+  at a time (the wall's arcs falling, the middle rib coming down), Critical Mass (the hide shed, the floor's cracks),
+  and the scars a slam, a crashed charge and a beam leave. It reports PASS or FAIL for the room having broken. Driver:
+  `wither/WitherRoomPreview`; photos: `build/wither-room-preview/screenshots/`.
+  `tools/wither-ruin-preview.init.gradle` photographs the two moves that use the broken room: Undertow from above and
+  at eye height (the gap lighting, the tide, the pockets of still air outlined behind stone) and Vaultfall twice, from
+  above and from the floor, a frame for each stage of the fall, then the scar and the stumps. It reports PASS or FAIL
+  for the gap and the rib it picked, for a fighter with no keys held being dragged 5 to 14 blocks, for the hide being
+  shed, and for the ribs and stumps in the admin status. Driver: `wither/WitherRuinPreview`; photos:
+  `build/wither-ruin-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
   `uitest/AsylumPreview`, 29 photos: the heads under the ability tiles, a last light among Husks, every trial with its
   answer, Hiro's greeting and farewell, home); photos: `build/asylum-preview/screenshots/`.
   The book's Gifts and the Journal's Objectives (Trello #295): `tools/objectives-preview.init.gradle` (driver
@@ -101,6 +111,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   of health. Actors with no AI ignore shoves, so check knockback in game tests, not previews.
 - **Creative flight stops** when a reset stands the player on the ground: start it again after every teleport into the
   air (`GiftedPreview.hover`), or the shots are taken from the ground.
+- **A frame per stage of something fast: slow the game, and capture by the effect's own age.** A full-size capture
+  stalls the client about a third of a second, six ticks at full speed, so a twelve-tick fall photographed tick by
+  tick gave one frame, at age 5.9. `WitherRuinPreview.falls` slows the server from the driver
+  (`tickRateManager().setTickRate(4)`, back to 20 afterwards) and takes each frame from the render hook when the
+  running set piece's own age passes the next target (`SetPieceClient.running(piece)`, `age(partial)`), logging the
+  age it got. Set the slow rate before the last ordinary capture ahead of the sequence: a capture at full speed
+  eats the first six ticks.
 - **Hide chat** (`options.chatVisibility().set(ChatVisiblity.HIDDEN)`), and hide corner labels while a black hold tint
   is up. Leave the GUI on when the effect being photographed is drawn over the HUD (Vibe's vision washes).
 
@@ -457,7 +474,7 @@ All are `tools/<script>`, run with `./gradlew runClient --init-script tools/<scr
 | `areafield-preview.init.gradle` | time fields kept to an area (`uitest/AreaFieldPreview`, flag `heroes.preview.areafield`, a normal world): Between Seconds from above with its edge over the land, the edge from inside and outside, a 24-block Still World watched from outside then walked into, Perception's gold edge, a blast held in Still World and another spreading in Between Seconds (each on fresh ground, seen from the north with a wall behind and two husks beside it, since zombies burn in daylight and read as struck; checks it is held, then going, the near husk struck and the far one not), and rain at a Still World's edge on the nearest land where it rains (the stage is savanna, which has none), where two frames six ticks apart are compared to check rain inside hangs while rain outside falls (a stopped edge must not sway, or its wall beside the camera moves the inside band); it waits until the ring's land is loaded |
 | `temporal-preview.init.gradle`, `temporal-interaction-preview.init.gradle` | shared Perception; frozen bullets and catches | `-Pmobtime` |
 | `rewind-travel-preview.init.gradle`, `death-rewind-preview.init.gradle` | rewinding through two worlds; rewinding a death | |
-| `vibe-preview.init.gradle`, `vibe-vision-preview.init.gradle` | every Vibe move and the view through a breach; visions and holograms; the Breach marker and the way back (Where You Fell) | `-Pbreaches`; `-Pwayback` (vision preview: only the marker and the way back); `-Pangles` (vision preview: only breaches straight up, slanted, under a ceiling and in a one-wide corridor); `-Pcramped` (vision preview: only a vision from a walled-in nook, its last line, a refused hold and the breach turning to the open side into a cave beside the friend) |
+| `vibe-preview.init.gradle`, `vibe-vision-preview.init.gradle` | every Vibe move and the view through a breach; visions and holograms; the Breach marker and the way back (Where You Fell) | `-Pbreaches`; `-Pkit[=blast,blastfp,lance,reverb,breach,guard,prism,rift]` (a frame a tick of each named cast, from the side, `kit-<name>-NN.png`); `-Pwayback` (vision preview: only the marker and the way back); `-Pangles` (vision preview: only breaches straight up, slanted, under a ceiling and in a one-wide corridor); `-Pcramped` (vision preview: only a vision from a walled-in nook, its last line, a refused hold and the breach turning to the open side into a cave beside the friend) |
 | `construct-preview.init.gradle`, `signature-preview.init.gradle` | particle constructs; signature abilities at night | `-PconstructWeaveOnly` |
 | **Combat** | | |
 | `cryoart-preview.init.gradle` | Cryokinesis in one palette: Ice Blast, the frost effects sampler, Prison and its shatter, Whiteout, a Sculpt wall, the skater's jab, Absolute Zero | prints `CRYO_ART PASS/FAIL` |

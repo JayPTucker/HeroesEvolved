@@ -223,12 +223,13 @@ public final class Traces extends SavedData {
             if (data == null || data.traces.isEmpty()) continue;
             long now = Days.clock(level);
             if (tick % 100 == 0) {
-                // Fade: gone at the end of their life; rain washes the ones it falls on twice as fast.
-                for (Trace t : List.copyOf(data.traces)) {
-                    if (level.hasChunkAt(t.at) && level.isRainingAt(t.at.above())) t.wear += 100;
-                    if (t.strength(now) <= 0.02F) data.traces.remove(t);
-                }
-                data.setDirty();
+                // Fade: gone at the end of their life; rain washes the ones it falls on twice as fast. Saved again only
+                // when something changed: up to 600 marks were written at every autosave whether or not they had.
+                boolean changed = false;
+                for (Trace t : data.traces)
+                    if (level.hasChunkAt(t.at) && level.isRainingAt(t.at.above())) { t.wear += 100; changed = true; }
+                changed |= data.traces.removeIf(t -> t.strength(now) <= 0.02F);
+                if (changed) data.setDirty();
             }
             for (ServerPlayer p : level.players()) {
                 // Nobody but a Vibe user sees or reads a mark.
@@ -238,7 +239,24 @@ public final class Traces extends SavedData {
                 read(level, data, p, reader, now);
             }
         }
-        if (tick % 200 == 0) sweep(server);
+        if (tick % 200 == 0) {
+            sweep(server);
+            forgetStale(server);
+        }
+    }
+
+    /**
+     * The static notes otherwise only grew until the server stopped: a trail's last spot for every hostile gifted mob that
+     * ever walked (gone with the mob now), and who noticed or read what (cleared past a cap; a fresh mark nearby may be
+     * noticed once more after that, nothing else changes).
+     */
+    private static void forgetStale(MinecraftServer server) {
+        if (!LAST_TRAIL.isEmpty()) LAST_TRAIL.keySet().removeIf(id -> {
+            for (ServerLevel level : server.getAllLevels()) if (level.getEntity(id) != null) return false;
+            return true;
+        });
+        if (NOTICED_BY.size() > 4096) NOTICED_BY.clear();
+        if (READ_BY.size() > 4096) READ_BY.clear();
     }
 
     /** The motes of every mark near {@code p}, for them alone (a reader sees further and more). */

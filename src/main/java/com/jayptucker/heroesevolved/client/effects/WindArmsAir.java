@@ -53,7 +53,17 @@ public final class WindArmsAir {
     }
 
     private static boolean blow(Particle particle, Blower b) {
-        Vec3 at = particle.getBoundingBox().getCenter();
+        // Every particle in the engine meets every blower each tick: turn away the far ones before allocating anything.
+        var box = particle.getBoundingBox();
+        double px = (box.minX + box.maxX) * .5, py = (box.minY + box.maxY) * .5, pz = (box.minZ + box.maxZ) * .5;
+        Vec3 from = b.down ? b.ground : b.eye;
+        // A sphere round each shape: the downdraft's 6-block skirt up to the eye, or the funnel's length and widest mouth.
+        double lift = b.down ? b.eye.y - b.ground.y + 1.5 : 0;
+        double reach = b.down ? Math.sqrt(36 + lift * lift) + 1
+                : Math.sqrt(SpeedWindArms.REACH * SpeedWindArms.REACH + Math.pow(SpeedWindArms.width(SpeedWindArms.REACH) + .5, 2)) + 1;
+        double dx = px - from.x, dy = py - from.y, dz = pz - from.z;
+        if (dx * dx + dy * dy + dz * dz > reach * reach) return false;
+        Vec3 at = new Vec3(px, py, pz);
         Vec3 push;
         if (b.down) {
             // The downdraft: out from under the lift, along the ground, and a little up.

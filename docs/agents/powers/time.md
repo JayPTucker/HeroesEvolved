@@ -164,6 +164,22 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   than 64 s), capped at `MAX_CHANGES` (524,288). Items a change drops (container contents included) are tracked as
   loose drops so the restore can take them back. `mixin/LevelBlockRewindMixin` wraps `Level.setBlock` to feed it, so a
   new system that changes blocks needs nothing extra unless it bypasses `setBlock`.
+- **The journal hook is on every block change in the world while anyone records, so it must turn most away cheaply.**
+  Each journal keeps a per-world box round its anchors (`Journal.rebound`, called whenever anchors are added or pruned),
+  and `covers` rejects a change outside it before walking up to 256 anchors; `viewers` allocates nothing when no one is
+  watching (December 2026 performance audit).
+- **Container captures re-save only what changed.** `TimeRewindContainers.capture` (every 5 ticks per time user, every
+  20 per Overrun speedster) once saved every block entity within 64 blocks each time. It now keeps each one's last
+  save per player and saves again only when `Level.blockEntityChanged` fired for it (`mixin/BlockEntityChangedMixin`,
+  heard only while `watching`), when the block entity is a new object, or after `REFRESH_TICKS` plus a stagger by place
+  (which bounds staleness for timers that change without `setChanged`, like a furnace's cook progress). Unchanged
+  data is shared between frames; a restore copies it. Call `TimeRewindContainers.forget` wherever
+  `TimeRewindEntities.forget` is called. `RewindContainerGameTests` holds it. Entity captures still save every entity
+  in reach each sample: the largest remaining cost of an online time user.
+- **`TemporalMobTime.anyoneHeld()` comes before anything per mob.** `interval` is asked by every mob's tick
+  (`TimeSlowEvents`), `MobTimeSync` and every gifted mob; with no Still World, Between Seconds, Perception, Stasis or
+  hold anywhere it answers 1 at once. A new way to hold a creature in time must add its own `isEmpty` check there, or
+  creatures it holds will run at full speed. Likewise `TimeVeil.veiling()` before `TemporalMobTime.target` and `brain`.
 
 ## Reusable patterns from slowed time (bent time as thick air)
 

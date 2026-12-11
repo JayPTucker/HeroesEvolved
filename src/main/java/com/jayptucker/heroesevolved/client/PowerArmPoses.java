@@ -562,7 +562,8 @@ public final class PowerArmPoses {
                     QUAKE_BRACE, QUAKE_RELEASE, QUAKE_DASH, QUAKE_TOUCH, QUAKE_ROOT, QUAKE_RECOIL, QUAKE_AWAKEN ->
                     quake(model, pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks, rightHanded);
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN ->
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
+                    VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
                     TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT ->
@@ -1496,20 +1497,73 @@ public final class PowerArmPoses {
     }
 
     private static void vibe(ArmPose pose, ModelPart main, ModelPart off, float inward, float aimX, float aimY, float age) {
-        float push = move(age, 0, pose == ArmPose.VIBE_PALM ? VibeMotion.STRUCK : VibeMotion.PUSHED, Ease.SMOOTH);
         float settle = move(age, VibeMotion.SETTLING, VibeMotion.SETTLED, Ease.SMOOTH);
         switch (pose) {
             case VIBE_PALM -> {
-                set(main, aimX + .61F * (1 - push) + .42F * settle, aimY - inward * .09F, inward * (.16F - .10F * push));
-                set(off, -.43F + .26F * push, -.14F * inward, -.27F * inward);
-            }
-            case VIBE_LANCE -> {
-                set(main, aimX + .38F * (1 - push) + .32F * settle, aimY, inward * .06F);
-                set(off, -.94F - .32F * push, -.30F * inward, .18F * inward);
+                // The palm, on the press: out at once and kicked up as the air rings; the other hand snapped to the chest.
+                float out = move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP), calm = move(age, 6, 12, Ease.SMOOTH);
+                float kick = VibeMotion.ringing(age, VibeMotion.ARRIVED), shiver = .07F * VibeMotion.shiver(age, VibeMotion.ARRIVED);
+                set(main, aimX + .7F * (1 - out) - .2F * kick + .34F * calm + shiver, aimY - inward * .09F, inward * .08F);
+                set(off, -1.0F * out * (1 - calm), -inward * .8F * out * (1 - calm), 0);
             }
             case VIBE_CROSS -> {
-                set(main, aimX + .42F * (1 - push), aimY + inward * (.36F - .57F * push), inward * .23F);
-                set(off, aimX + .48F * (1 - push), aimY - inward * (.36F - .57F * push), -inward * .23F);
+                // Both wrists crossed in front, then pulled apart, ringing.
+                float apart = move(age, .5F, 2.5F, Ease.SNAP), calm = move(age, 7, 13, Ease.SMOOTH), shiver = .06F * VibeMotion.shiver(age, 2.5F);
+                set(main, aimX + .3F * (1 - apart) + .5F * calm + shiver, aimY + inward * (.36F - .62F * apart), inward * .23F);
+                set(off, aimX + .36F * (1 - apart) + .5F * calm - shiver, aimY - inward * (.36F - .62F * apart), -inward * .23F);
+            }
+            case VIBE_PUNCH -> {
+                // Swung from behind the hip right through to the aim and stopped dead there, shaking with what it
+                // cracked; the other arm whipped back off the chest.
+                float through = move(age, -.6F, VibeMotion.ARRIVED, Ease.DRIVE), calm = move(age, 6, 12, Ease.SMOOTH);
+                float shiver = .1F * VibeMotion.shiver(age, VibeMotion.ARRIVED);
+                set(main, Mth.lerp(through, .7F, aimX) + .4F * calm + shiver, Mth.lerp(through, 0, aimY), -inward * .2F * (1 - through));
+                set(off, Mth.lerp(through, -1.0F, .7F) * (1 - calm), -inward * .8F * (1 - through), inward * .3F * through * (1 - calm));
+            }
+            case VIBE_BLAST -> {
+                // The lead hand out on the line from the first tick, trembling as the note is found; kicked up as it
+                // breaks, while the other hand is thrown back off the chest.
+                float found = VibeMotion.FOUND_PALM, go = move(age, found - 1, found, Ease.DRIVE);
+                float kick = VibeMotion.ringing(age, found), shiver = .08F * VibeMotion.shiver(age, found), tune = .035F * VibeMotion.tremor(age, found);
+                set(main, aimX + .1F * (1 - go) - .3F * kick + .3F * settle + tune + shiver, aimY - inward * .06F, inward * .06F);
+                set(off, Mth.lerp(go, -1.0F, .75F) * (1 - settle), -inward * .8F * (1 - go), inward * .3F * go * (1 - settle));
+            }
+            case VIBE_LANCE -> {
+                // The lead arm on the line; the other hand drawn straight back along it like a string, then let go
+                // and dropped behind.
+                float found = VibeMotion.FOUND_HEAVY, draw = move(age, 0, found - 2, Ease.SMOOTH), go = move(age, found - .5F, found + .5F, Ease.SNAP);
+                float calm = move(age, found + 8, found + 14, Ease.SMOOTH);
+                float kick = VibeMotion.ringing(age, found), shiver = .08F * VibeMotion.shiver(age, found), tune = .03F * VibeMotion.tremor(age, found);
+                set(main, aimX - .26F * kick + .3F * calm + tune + shiver, aimY, inward * .04F);
+                set(off, Mth.lerp(go, aimX + .1F, .5F) * (1 - calm), Mth.lerp(go, inward * (1.9F * draw - .1F), 0), inward * .3F * go * (1 - calm));
+            }
+            case VIBE_REVERB -> {
+                // Both hands out and crossed at the wrists while the pitch climbs; pulled wide apart as it breaks.
+                float found = VibeMotion.FOUND_HEAVY, apart = move(age, found - .5F, found + .5F, Ease.SNAP), calm = move(age, found + 8, found + 14, Ease.SMOOTH);
+                float shiver = .07F * VibeMotion.shiver(age, found), tune = .035F * VibeMotion.tremor(age, found);
+                set(main, aimX + .25F * (1 - apart) - .1F * apart + 1.1F * calm + tune + shiver, aimY + inward * (.4F - 1.45F * apart) * (1 - calm), inward * .2F * (1 - apart));
+                set(off, aimX + .3F * (1 - apart) - .1F * apart + 1.1F * calm - tune - shiver, aimY - inward * (.4F - 1.45F * apart) * (1 - calm), -inward * .2F * (1 - apart));
+            }
+            case VIBE_STREAM -> {
+                // Arm locked out at what it pours on, kicked by every pulse; the other hand gripping its wrist.
+                float reach = move(age, 0, VibeMotion.GATHERED, Ease.SNAP), kick = VibeMotion.pulse(age), shake = .03F * Mth.sin(age * 3.4F);
+                set(main, aimX + .4F * (1 - reach) - .14F * kick + shake, aimY - inward * .04F, inward * (.05F + shake));
+                set(off, aimX + .3F - .1F * kick, aimY - inward * .6F * reach, -inward * .1F);
+            }
+            case VIBE_RETURN -> {
+                // The palm out to catch what the guard banked, driven back as the rings land; then it throws them, and
+                // is kicked up. The other hand comes off the breach and is thrown back.
+                float caught = VibeMotion.CAUGHT, go = move(age, caught - .5F, caught + .5F, Ease.SNAP), give = move(age, 0, caught - .5F, Ease.SNAP) * (1 - go);
+                float kick = VibeMotion.ringing(age, caught + .5F), calm = move(age, caught + 9, caught + 14, Ease.SMOOTH);
+                float shiver = .08F * VibeMotion.shiver(age, caught + .5F);
+                set(main, aimX - .3F * give - .3F * kick + .3F * calm + shiver, aimY - inward * (.06F + .25F * give), inward * .06F);
+                set(off, Mth.lerp(go, aimX, .75F) * (1 - calm), Mth.lerp(go, aimY + inward * .2F, 0), inward * .3F * go * (1 - calm));
+            }
+            case VIBE_MARK -> {
+                // A flick of the lead hand at the spot; the other stays down.
+                float out = move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP), back = move(age, 4, 9, Ease.SMOOTH);
+                set(main, aimX + .9F * (1 - out) + .7F * back, aimY - inward * .05F, inward * .05F);
+                set(off, .12F * out * (1 - back), 0, 0);
             }
             case VIBE_OPEN -> {
                 float open = move(age, 0, VibeMotion.TORN, Ease.SMOOTH);
@@ -1522,13 +1576,19 @@ public final class PowerArmPoses {
                 set(off, -.27F, -.11F * inward, -.22F * inward);
             }
             case VIBE_GUARD -> {
-                set(main, -1.33F - .31F * push, -.31F * inward, .35F * inward);
-                set(off, -1.21F - .28F * push, .31F * inward, -.37F * inward);
+                // Both palms flat on the breach held in front, at face height and a shoulder's width apart, shaking
+                // with it.
+                float up = move(age, 0, 3, Ease.SMOOTH), shake = .02F * Mth.sin(age * 3F);
+                set(main, aimX - .3F + .9F * (1 - up) + shake, aimY - inward * .3F, 0);
+                set(off, aimX - .3F + .9F * (1 - up) - shake, aimY + inward * .3F, 0);
             }
             case VIBE_LOCK -> {
-                float fall = move(age, VibeMotion.FALLING, VibeMotion.FALLEN, Ease.SNAP);
-                set(main, -1.26F - .86F * push + 1.45F * fall, -.43F * inward, .52F * inward);
-                set(off, -1.26F - .86F * push + 1.45F * fall, .43F * inward, -.52F * inward);
+                // Palms pressed down and out over the floor while its figure climbs; thrown up in a V as the space lets go.
+                float sink = move(age, 0, VibeMotion.SUNK, Ease.SMOOTH), up = move(age, VibeMotion.LOCKED - 1.5F, VibeMotion.LOCKED + .5F, Ease.SNAP);
+                float calm = move(age, VibeMotion.LOCKED + 5, VibeMotion.LOCKED + 9, Ease.SMOOTH), tune = .04F * VibeMotion.tremor(age, VibeMotion.LOCKED - 1.5F);
+                float x = Mth.lerp(up, -1.0F * sink, -2.5F) * (1 - calm), z = Mth.lerp(up, -.7F * sink, .55F) * (1 - calm);
+                set(main, x + tune, 0, inward * z);
+                set(off, x - tune, 0, -inward * z);
             }
             case VIBE_STEP -> {
                 set(main, -1.38F + .36F * settle, inward * .18F, .13F * inward);

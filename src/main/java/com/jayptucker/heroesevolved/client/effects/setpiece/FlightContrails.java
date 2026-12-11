@@ -121,77 +121,113 @@ public final class FlightContrails {
     /** One stretch of trail, newest first: positions on each side, age and speed. */
     private record Node(Vec3 left, Vec3 right, float age, float speed, int id) {}
 
+    /** The strand being gathered: one at a time, reused (it was a fresh list per trail and per cut, every pass). */
+    private static final List<Node> STRAND = new ArrayList<>();
+
     static void draw(Canvas c) {
         if (c.solid() || TRAILS.isEmpty()) return;
         ParticleStatus setting = Minecraft.getInstance().options.particles().get();
         boolean minimal = setting == ParticleStatus.MINIMAL, detail = setting == ParticleStatus.ALL;
         double now = c.tick() + c.tickPartial();
+        List<Node> strand = STRAND;
         for (Trail trail : TRAILS.values()) {
-            List<Node> strand = new ArrayList<>();
+            strand.clear();
             if (trail.flying) strand.add(new Node(trail.left, trail.right, 0, trail.speed, -1));
             for (Point p : trail.points) {
                 strand.add(new Node(p.left, p.right, (float) (now - p.time), p.speed, p.id));
                 if (p.cut) {
                     strand(c, strand, minimal, detail);
-                    strand = new ArrayList<>();
+                    strand.clear();
                 }
             }
             strand(c, strand, minimal, detail);
         }
+        strand.clear();
+    }
+
+    // Scratch for strand(): one strand at a time on the render thread. These were lists of fresh vectors and boxed floats
+    // and new arrays per side, built in two passes every frame (December 2026 performance audit).
+    private static double[] leftX = new double[0], leftY = leftX, leftZ = leftX, rightX = leftX, rightY = leftX, rightZ = leftX;
+    private static float[] ageAt = new float[0], speedAt = ageAt, widthAt = ageAt, alphaAt = ageAt, alongAt = ageAt,
+            bandWidth = ageAt, bandAlpha = ageAt;
+
+    /** Room for {@code n} points in every scratch array. */
+    private static void fit(int n) {
+        if (leftX.length >= n) return;
+        int size = Math.max(n, leftX.length * 2);
+        leftX = new double[size]; leftY = new double[size]; leftZ = new double[size];
+        rightX = new double[size]; rightY = new double[size]; rightZ = new double[size];
+        ageAt = new float[size]; speedAt = new float[size]; widthAt = new float[size]; alphaAt = new float[size];
+        alongAt = new float[size]; bandWidth = new float[size]; bandAlpha = new float[size];
+    }
+
+    /** {@code Vec3.distanceTo} from point {@code i} to point {@code j} (the same sums in the same order). */
+    private static double distance(double[] x, double[] y, double[] z, int i, int j) {
+        double dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i];
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
 
     private static void strand(Canvas c, List<Node> nodes, boolean minimal, boolean detail) {
         if (nodes.size() < 2) return;
+        // At most six points between each pair of samples, and the last.
+        fit((nodes.size() - 1) * 6 + 1);
+        double[] lx = leftX, ly = leftY, lz = leftZ, rx = rightX, ry = rightY, rz = rightZ;
+        float[] ages = ageAt, speeds = speedAt;
+        int n = 0;
         // Smooth between the samples: at the top speed they can be a few blocks apart in a turn.
-        List<Vec3> lefts = new ArrayList<>(), rights = new ArrayList<>();
-        List<Float> ages = new ArrayList<>(), speeds = new ArrayList<>();
         for (int i = 0; i + 1 < nodes.size(); i++) {
             Node a = nodes.get(Math.max(0, i - 1)), b = nodes.get(i), d = nodes.get(i + 1), e = nodes.get(Math.min(nodes.size() - 1, i + 2));
             int steps = Mth.clamp((int) Math.ceil(b.left.distanceTo(d.left) / 1.1), 1, 6);
             for (int k = 0; k < steps; k++) {
-                float u = k / (float) steps;
-                lefts.add(spline(a.left, b.left, d.left, e.left, u));
-                rights.add(spline(a.right, b.right, d.right, e.right, u));
-                ages.add(Mth.lerp(u, b.age, d.age));
-                speeds.add(Mth.lerp(u, b.speed, d.speed));
+                float u = k / (float) steps, u2 = u * u, u3 = u2 * u;
+                lx[n] = cr(a.left.x, b.left.x, d.left.x, e.left.x, u, u2, u3);
+                ly[n] = cr(a.left.y, b.left.y, d.left.y, e.left.y, u, u2, u3);
+                lz[n] = cr(a.left.z, b.left.z, d.left.z, e.left.z, u, u2, u3);
+                rx[n] = cr(a.right.x, b.right.x, d.right.x, e.right.x, u, u2, u3);
+                ry[n] = cr(a.right.y, b.right.y, d.right.y, e.right.y, u, u2, u3);
+                rz[n] = cr(a.right.z, b.right.z, d.right.z, e.right.z, u, u2, u3);
+                ages[n] = Mth.lerp(u, b.age, d.age);
+                speeds[n] = Mth.lerp(u, b.speed, d.speed);
+                n++;
             }
         }
         Node end = nodes.getLast();
-        lefts.add(end.left); rights.add(end.right); ages.add(end.age); speeds.add(end.speed);
-        int n = lefts.size();
-        float[] width = new float[n], alpha = new float[n], along = new float[n];
-        for (int i = 1; i < n; i++) along[i] = along[i - 1] + (float) lefts.get(i).distanceTo(lefts.get(i - 1));
+        lx[n] = end.left.x; ly[n] = end.left.y; lz[n] = end.left.z;
+        rx[n] = end.right.x; ry[n] = end.right.y; rz[n] = end.right.z;
+        ages[n] = end.age; speeds[n] = end.speed;
+        n++;
+        float[] width = widthAt, alpha = alphaAt, along = alongAt;
+        along[0] = 0;
+        for (int i = 1; i < n; i++) along[i] = along[i - 1] + (float) distance(lx, ly, lz, i, i - 1);
         Vec3 camera = c.camera();
         for (int i = 0; i < n; i++) {
-            float age = ages.get(i), f = Mth.clamp(age / LIFE, 0, 1);
-            float strength = Mth.clamp((speeds.get(i) - .3F) / 1.7F, .15F, 1);
+            float age = ages[i], f = Mth.clamp(age / LIFE, 0, 1);
+            float strength = Mth.clamp((speeds[i] - .3F) / 1.7F, .15F, 1);
             // Thin at the boot, swelling over a few ticks, then spreading steadily as it thins away (a contrail widens
             // all along its length; the first squared spread left a hairline for most of it).
             width[i] = (.06F + .07F * strength) * (.35F + .65F * Canvas.smooth(0, 3, age)) + f * (.4F + .6F * f) * .85F * strength;
             float fade = (float) Math.pow(1 - f, 1.3);
             // Kept off the camera when it rides inside its own trail (first person, or a camera close behind).
-            float clear = Canvas.smooth(1.1F, 3.6F, (float) lefts.get(i).distanceTo(camera));
+            float clear = Canvas.smooth(1.1F, 3.6F, (float) camera(lx, ly, lz, i, camera));
             alpha[i] = strength * (.3F + .7F * Canvas.smooth(0, 2, age)) * fade * clear;
         }
         for (int side = 0; side < 2; side++) {
-            List<Vec3> line = side == 0 ? lefts : rights;
-            double[] x = new double[n], y = new double[n], z = new double[n];
-            for (int i = 0; i < n; i++) { x[i] = line.get(i).x; y[i] = line.get(i).y; z[i] = line.get(i).z; }
-            float[] w = new float[n], a = new float[n];
+            double[] x = side == 0 ? lx : rx, y = side == 0 ? ly : ry, z = side == 0 ? lz : rz;
+            float[] w = bandWidth, a = bandAlpha;
             if (c.soft()) {
                 for (int i = 0; i < n; i++) { w[i] = width[i] * 2.4F; a[i] = alpha[i] * .11F; }
-                c.ribbon(x, y, z, a, w, SHADOW);
+                c.ribbon(x, y, z, n, a, w, SHADOW);
                 for (int i = 0; i < n; i++) { w[i] = width[i]; a[i] = alpha[i] * .78F; }
-                c.ribbon(x, y, z, a, w, VAPOR);
+                c.ribbon(x, y, z, n, a, w, VAPOR);
             } else if (c.glow()) {
                 float light = Mth.lerp(c.daylight, .6F, .35F);
                 // The bright core is only the fresh vapour at the boot: it fades within a few blocks of it. Fading
                 // it by age alone drew a hard white line a hundred blocks long behind a Skyburst.
                 for (int i = 0; i < n; i++) {
                     w[i] = width[i] * .34F;
-                    a[i] = alpha[i] * light * (1 - Canvas.smooth(2, 12, ages.get(i))) * (1 - Canvas.smooth(1.5F, 9, along[i]));
+                    a[i] = alpha[i] * light * (1 - Canvas.smooth(2, 12, ages[i])) * (1 - Canvas.smooth(1.5F, 9, along[i]));
                 }
-                c.ribbon(x, y, z, a, w, CORE);
+                c.ribbon(x, y, z, n, a, w, CORE);
             }
         }
         // Its older half breaks into billows of cloud that lift and spread off the line.
@@ -213,11 +249,12 @@ public final class FlightContrails {
         }
     }
 
-    /** Catmull-Rom through {@code b} to {@code d}, {@code u} of the way. */
-    private static Vec3 spline(Vec3 a, Vec3 b, Vec3 d, Vec3 e, float u) {
-        float u2 = u * u, u3 = u2 * u;
-        return new Vec3(cr(a.x, b.x, d.x, e.x, u, u2, u3), cr(a.y, b.y, d.y, e.y, u, u2, u3), cr(a.z, b.z, d.z, e.z, u, u2, u3));
+    /** {@code Vec3.distanceTo} from point {@code i} to the camera. */
+    private static double camera(double[] x, double[] y, double[] z, int i, Vec3 camera) {
+        double dx = camera.x - x[i], dy = camera.y - y[i], dz = camera.z - z[i];
+        return Math.sqrt(dx * dx + dy * dy + dz * dz);
     }
+
 
     private static double cr(double a, double b, double d, double e, float u, float u2, float u3) {
         return .5 * (2 * b + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u2 + (3 * b - a - 3 * d + e) * u3);

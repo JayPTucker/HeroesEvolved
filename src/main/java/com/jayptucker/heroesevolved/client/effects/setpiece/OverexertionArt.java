@@ -19,7 +19,7 @@ final class OverexertionArt {
         // Laid flat (a collapse), the eye sits at the feet and the head is drawn elsewhere: the bleed waits until they
         // are up again rather than hang off the boots.
         if (living.getPose() == net.minecraft.world.entity.Pose.SLEEPING) return;
-        if (SetPieceClient.superseded(a, java.util.Set.of(a.piece()), c.level.getGameTime())) return;
+        if (SetPieceClient.superseded(a, a.piece(), c.level.getGameTime())) return;
         boolean running = a.scale() >= 1.5F;
         float duration = Math.clamp(a.seed(), 1, 6000);
         float alpha = (running ? 1 : smooth(0, 6, t)) * (1 - smooth(Math.max(0, duration - 30), duration, t));
