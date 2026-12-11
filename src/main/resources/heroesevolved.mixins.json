@@ -75,6 +75,8 @@
     "LevelRendererTicksAccess",
     "CreateSkyShaderMixin",
     "CreateSkyFrameMixin",
+    "VoiceGroupHudMixin",
+    "UltimineHudMixin",
     "CameraSectionsMixin",
     "BurnSkinMixin",
     "BreachRenderTypeMixin",

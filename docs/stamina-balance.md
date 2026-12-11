@@ -62,6 +62,12 @@ counts down the pause. A held power draws moving stripes at the end of the fill 
 long that leaves (`-12/s  9s`). Under a fifth the frame pulses red, and a move refused for lack of stamina flashes
 and shakes the bar. Full and idle, the numbers fade away.
 
+The bar always takes the first row above the hunger bar. Anything else that stacks there (air bubbles, a horse's
+hearts, the action bar text, and other mods' bars such as Iron's Spells' mana bar) moves up above it instead of
+covering it. The ability keys stay in the top-left corner; Simple Voice Chat's group heads and FTB Ultimine's panel
+move down below them. If another mod draws in that corner, **Effects Settings → Ability keys** moves the keys and
+rings down (or set `hudKeysX` and `hudKeysY` in `heroesevolved-client.toml`).
+
 ![The stamina bar: full, just spent, recovering, Still World held, low, refused](artwork/stamina-bar.png)
 
 Photographed by `tools/stamina-preview.init.gradle` (`uitest/StaminaHudPreview`, flag `heroes.preview.stamina`).

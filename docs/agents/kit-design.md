@@ -169,6 +169,22 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
 - **The HUD reads `ClientStamina`,** which runs the bar forward on the server's rates between packets and keeps a
   trailing "just spent" value. `PlayerEnergyService.refused(player)` flashes and shakes the bar; call it wherever a move
   is refused for lack of stamina (`AbilityUseService` and `ComboStyle.pay` do).
+- **Our HUD makes room instead of fighting other mods for it (`gui/HudRoom`, December 2026).** The stamina bar once
+  sat at a fixed `guiHeight() - 49` and stepped over air bubbles and a mount's hearts by hand, so every other mod's bar
+  in that stack (thirst, temperature, armour toughness) drew on top of it. It now takes its row with
+  `HudRoom.claimRight`, NeoForge's shared `Gui.rightHeight` rule: everything drawn after it (air, vehicle hearts, other
+  mods' bars, the action bar and held item name, which read `max(leftHeight, rightHeight)`) moves above it, with no list
+  of mods. Iron's Spells' mana bar (registered above `AIR_LEVEL`, anchor `Hunger`) is one: it drew right over the old
+  fixed bar. Its `ROOM` (18) covers our numbers too: Iron's draws its 21-pixel image 8 above its row and its mana text
+  11 below that, so 16 left them a pixel apart. The ability keys and rings report what they drew each frame
+  (`HudRoom.keysDrawn`); Simple Voice Chat's group heads, drawn at 4,4 in the same corner from its
+  `RenderGuiLayerEvent.Post` on the hotbar, ask `HudRoom.belowKeys` through `mixin/VoiceGroupHudMixin` (a
+  `@WrapOperation` on its move to the configured spot, `require = 0`, applied only with `voicechat` installed), and so
+  does FTB Ultimine's info panel (top left, inset 2, drawn after every layer while its key is held) through
+  `mixin/UltimineHudMixin`, on `renderGameOverlay`'s one `translate`. Read the other mod's bytecode (`javap -c`) for the
+  exact call before wrapping it, and fit `belowKeys` to its anchor: a negative or far-off spot is the player's choice. A mod
+  that draws at a fixed spot is moved by the player instead: `hudKeysX/Y` in the client config, and the Effects
+  Settings button "Ability keys". A new piece of our HUD in a shared stack takes its room through `HudRoom` too.
 - **Practice discount.** `AbilityRanks.energy` takes 4% off per Power Level since an action unlocked (its
   `definition().unlockLevel()`, so skills and class abilities count from their node's level), capped at 30%, then
   Rank III's 10%. Activation and every HUD path go through it; held drains don't. Tests that check a charged cost
