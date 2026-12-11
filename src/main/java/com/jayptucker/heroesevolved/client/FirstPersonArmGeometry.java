@@ -79,7 +79,8 @@ public final class FirstPersonArmGeometry {
             return;
         }
         if (switch (pose) {
-            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN -> true;
+            case VIBE_PALM, VIBE_OPEN, VIBE_READ, VIBE_GUARD, VIBE_LOCK, VIBE_LANCE, VIBE_CROSS, VIBE_STEP, VIBE_CHANNEL, VIBE_HOP, VIBE_RIFT, VIBE_AWAKEN,
+                    VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK -> true;
             default -> false;
         }) {
             vibe(stack, arm, side, pose, poseAge);
@@ -255,27 +256,85 @@ public final class FirstPersonArmGeometry {
     private static void vibe(PoseStack stack, HumanoidArm arm, float side, ArmPose pose, float age) {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean main = player == null ? arm == HumanoidArm.RIGHT : arm == player.getMainArm();
-        float push = Beats.move(age, 0, pose == ArmPose.VIBE_PALM ? VibeMotion.STRUCK : VibeMotion.PUSHED, Ease.SMOOTH);
+        float push = Beats.move(age, 0, VibeMotion.PUSHED, Ease.SMOOTH);
         float settle = Beats.move(age, VibeMotion.SETTLING, VibeMotion.SETTLED, Ease.SMOOTH);
         float x = .35F, y = -.39F, z = -.41F, pitch = -86, yaw = 0, roll = 0;
         switch (pose) {
             case VIBE_PALM -> {
-                z += main ? .14F * (1 - push) - .09F * push + .08F * settle : .14F;
-                y -= main ? .02F : .16F;
-                pitch += main ? 32 * (1 - push) + 16 * settle : 40;
+                // Out on the press and kicked up as the air rings; the other hand low.
+                float out = Beats.move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP), calm = Beats.move(age, 6, 12, Ease.SMOOTH);
+                float kick = VibeMotion.ringing(age, VibeMotion.ARRIVED), shiver = .012F * VibeMotion.shiver(age, VibeMotion.ARRIVED);
+                z += main ? .14F * (1 - out) - .09F * out + .08F * calm + .12F * kick : .14F;
+                y -= main ? .02F - .06F * kick - shiver : .16F;
+                pitch += main ? 32 * (1 - out) + 16 * calm + 14 * kick : 40;
+            }
+            case VIBE_BLAST -> {
+                // The palm out from the first tick, trembling as the note is found, then kicked up by it; the other
+                // hand drops out under the view as it is thrown back.
+                float found = VibeMotion.FOUND_PALM, go = Beats.move(age, found - 1, found, Ease.DRIVE);
+                float kick = VibeMotion.ringing(age, found), shiver = .012F * VibeMotion.shiver(age, found), tune = .008F * VibeMotion.tremor(age, found);
+                z += main ? .06F * (1 - go) - .09F * go + .08F * settle + .14F * kick : .14F;
+                y -= main ? .02F - .07F * kick - tune - shiver : .16F + .7F * go;
+                pitch += main ? 8 * (1 - go) + 16 * settle + 18 * kick : 40 - 20 * go;
             }
             case VIBE_LANCE -> {
-                x -= main ? 0 : .12F;
-                y -= main ? .01F : .13F;
-                z += main ? -.13F * push : .06F;
+                // The lead hand steady on the line, kicked as it lets go; the other draws back out under the view.
+                float found = VibeMotion.FOUND_HEAVY, draw = Beats.move(age, 0, found - 2, Ease.SMOOTH), calm = Beats.move(age, found + 8, found + 14, Ease.SMOOTH);
+                float kick = VibeMotion.ringing(age, found), shiver = .012F * VibeMotion.shiver(age, found), tune = .008F * VibeMotion.tremor(age, found);
+                x -= main ? .05F : .12F;
+                y -= main ? .01F - .07F * kick - tune - shiver : .13F + .55F * draw;
+                z += main ? -.13F + .14F * kick + .08F * calm : .06F + .2F * draw;
                 yaw = main ? 0 : -24;
-                pitch += main ? 14 * settle : 21;
+                pitch += main ? 18 * kick + 14 * calm : 21;
             }
             case VIBE_CROSS -> {
-                x += .13F * push - .10F;
-                z -= .11F * push;
-                yaw = -22 + 35 * push;
-                roll = 18 * (1 - push);
+                float apart = Beats.move(age, .5F, 2.5F, Ease.SNAP);
+                x += .13F * apart - .10F;
+                z -= .11F * apart;
+                y += (main ? 1 : -1) * .012F * VibeMotion.shiver(age, 2.5F);
+                yaw = -22 + 35 * apart;
+                roll = 18 * (1 - apart);
+            }
+            case VIBE_REVERB -> {
+                // Both hands crossed in the middle of the view, trembling, then pulled apart to its edges.
+                float found = VibeMotion.FOUND_HEAVY, apart = Beats.move(age, found - .5F, found + .5F, Ease.SNAP), calm = Beats.move(age, found + 8, found + 14, Ease.SMOOTH);
+                x += .15F * apart;
+                z -= .08F + .06F * apart - .1F * calm;
+                y += (main ? 1 : -1) * (.025F * (1 - apart) + .008F * VibeMotion.tremor(age, found) + .012F * VibeMotion.shiver(age, found)) - .3F * calm;
+                yaw = 38 - 50 * apart;
+            }
+            case VIBE_STREAM -> {
+                // The casting hand pushed out toward the middle of the view, kicked by every pulse; the other comes in
+                // under it to grip the wrist.
+                float reach = Beats.move(age, 0, VibeMotion.GATHERED, Ease.SNAP), kick = VibeMotion.pulse(age), shake = .012F * Mth.sin(age * 3.4F);
+                x -= main ? .11F * reach : .14F * reach;
+                y += main ? .07F * reach + shake + .03F * kick : -.16F;
+                z -= main ? .2F * reach - .06F * kick : .02F;
+                pitch += main ? 6 + 8 * kick : 12;
+                yaw = main ? 0 : -26 * reach;
+                roll = main ? -8 : 0;
+            }
+            case VIBE_PUNCH -> {
+                // A fist driven straight out from under the view and stopped dead, shaking; the other hand stays below.
+                float through = Beats.move(age, -.6F, VibeMotion.ARRIVED, Ease.DRIVE), calm = Beats.move(age, 6, 12, Ease.SMOOTH);
+                if (main) { x = .3F; y = Mth.lerp(through, -.75F, -.4F) + .014F * VibeMotion.shiver(age, VibeMotion.ARRIVED) - .2F * calm;
+                    z = Mth.lerp(through, -.1F, -.56F) + .1F * calm; pitch = Mth.lerp(through, -60, -90) + 20 * calm; yaw = 9; }
+                else { x = .5F; y = -1.05F; pitch = -65; }
+            }
+            case VIBE_RETURN -> {
+                // The palm out, driven back as the banked rings land in it, then shoved through and kicked up; the
+                // other hand drops away.
+                float caught = VibeMotion.CAUGHT, go = Beats.move(age, caught - .5F, caught + .5F, Ease.SNAP), give = Beats.move(age, 0, caught - .5F, Ease.SNAP) * (1 - go);
+                float kick = VibeMotion.ringing(age, caught + .5F), calm = Beats.move(age, caught + 9, caught + 14, Ease.SMOOTH);
+                z += main ? -.09F + .16F * give + .14F * kick + .08F * calm : .14F;
+                y -= main ? .02F - .07F * kick - .012F * VibeMotion.shiver(age, caught + .5F) : .16F + .7F * go;
+                pitch += main ? 12 * give + 18 * kick + 16 * calm : 40 - 20 * go;
+            }
+            case VIBE_MARK -> {
+                // A flick of the hand at the spot, and away; the other hand stays below the view.
+                float out = Beats.move(age, -.8F, VibeMotion.ARRIVED, Ease.SNAP), back = Beats.move(age, 4, 9, Ease.SMOOTH);
+                if (main) { z += .14F * (1 - out) - .06F * out + .1F * back; y -= .02F + .25F * back; pitch += 30 * (1 - out) + 26 * back; }
+                else { x = .5F; y = -1.05F; pitch = -65; }
             }
             case VIBE_OPEN -> {
                 float open = Beats.move(age, 0, VibeMotion.TORN, Ease.SMOOTH);
@@ -298,11 +357,13 @@ public final class FirstPersonArmGeometry {
                 roll = 19;
             }
             case VIBE_LOCK -> {
-                float fall = Beats.move(age, VibeMotion.FALLING, VibeMotion.FALLEN, Ease.SNAP);
-                y += .29F * push - .30F * fall;
-                pitch += -26 * push + 43 * fall;
-                x += .18F * push;
-                yaw = 18;
+                // Both hands low at the edges, pressing down on the floor's figure and trembling as it climbs; as the
+                // space lets go they are thrown up, which from here is out under the view (a rise left a sliver).
+                float sink = Beats.move(age, 0, VibeMotion.SUNK, Ease.SMOOTH), up = Beats.move(age, VibeMotion.LOCKED - 1.5F, VibeMotion.LOCKED + .5F, Ease.SNAP);
+                x = Mth.lerp(sink, .35F, .6F);
+                y = Mth.lerp(up, Mth.lerp(sink, -.39F, -.64F) + (main ? 1 : -1) * .01F * VibeMotion.tremor(age, VibeMotion.LOCKED - 1.5F), -1.05F);
+                pitch = Mth.lerp(up, Mth.lerp(sink, -86, -50), -65);
+                yaw = -25 * sink;
             }
             case VIBE_RIFT -> {
                 // Hands thrown up out of the top of the view, then whipped down through it and out of the bottom when

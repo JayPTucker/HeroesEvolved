@@ -238,6 +238,28 @@ public final class ProjectileRangeGameTests {
         } catch (RuntimeException e) { lane.close(); throw e; } });
     }
 
+    /** A held blast's hit rides the ring the client draws: it lands when that ring has flown the blast's length. */
+    @GameTest(template = "rewind_empty", batch = "projectile.range08b", timeoutTicks = 240)
+    public static void heldVibeBlastLandsWhenItsRingArrives(GameTestHelper h) {
+        Lane lane = new Lane(h, ModAbilities.VIBE_ID);
+        LivingEntity target = lane.target(24);
+        int flight = com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(23);
+        lane.ready(() -> { try {
+            h.assertTrue(com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(.5) == 1
+                    && com.jayptucker.heroesevolved.vibe.VibeGeometry.pulseTicks(48) == 20 && flight >= 9,
+                    "A ring takes a tick at arm's length and a second at the blast's full reach");
+            h.assertTrue(VibeService.stream(lane.context()), "The held blast starts");
+            h.runAfterDelay(VibeService.STREAM_GATHER + flight - 3, () -> {
+                if (target.getHealth() < target.getMaxHealth()) {
+                    lane.close();
+                    throw new AssertionError("The first ring is still flying: nothing has landed yet");
+                }
+            });
+            lane.later(VibeService.STREAM_GATHER + flight + 3, () -> h.assertTrue(target.getHealth() < target.getMaxHealth(),
+                    "The ring lands on an enemy 24 blocks off as it arrives"));
+        } catch (RuntimeException e) { lane.close(); throw e; } });
+    }
+
     @GameTest(template = "rewind_empty", batch = "projectile.range09", timeoutTicks = 240)
     public static void forcePushReachesTwentyTwo(GameTestHelper h) {
         Lane lane = new Lane(h, ModAbilities.INVISIBILITY_ID);

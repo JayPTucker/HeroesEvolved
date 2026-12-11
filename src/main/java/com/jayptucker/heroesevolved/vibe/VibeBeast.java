@@ -140,7 +140,7 @@ public final class VibeBeast {
         if (context.modifierHeld() || !alive(owner)) return false;
         Beast beast = BEASTS.get(owner.getUUID());
         LivingEntity target = StyleHits.aimed(owner, COMMAND_REACH, .7);
-        ArmPosePayload.show(owner, ArmPose.VIBE_LANCE, 12);
+        ArmPosePayload.show(owner, ArmPose.VIBE_MARK, 9);
         if (target == null || !valid(beast, target)) {
             beast.commanded = null;
             beast.body.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);

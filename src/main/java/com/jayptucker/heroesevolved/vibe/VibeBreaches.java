@@ -596,7 +596,7 @@ public final class VibeBreaches {
         MARKERS.put(player.getUUID(), new Marker(player, exit, until));
         PacketDistributor.sendToPlayer(player, new SetPiecePayload(Piece.VIBE_MARKER.ordinal(), exit.center(),
                 exit.center().add(exit.direction()), 1, player.getId(), player.getRandom().nextInt(), 0));
-        ArmPosePayload.show(player, ArmPose.VIBE_READ, 10);
+        ArmPosePayload.show(player, ArmPose.VIBE_MARK, 9);
         player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, net.minecraft.sounds.SoundSource.PLAYERS, .7F, 1.6F);
         player.displayClientMessage(Component.translatable("vibe.heroesevolved.marked",
                 (int) Math.round(exit.center().distanceTo(player.getEyePosition()))), true);
@@ -857,7 +857,7 @@ public final class VibeBreaches {
     private static void punch(Gate gate) {
         ServerPlayer player = gate.owner;
         Mouth mouth = gate.entry;
-        ArmPosePayload.show(player, ArmPose.VIBE_PALM, 10);
+        ArmPosePayload.show(player, ArmPose.VIBE_PUNCH, 12);
         SetPiecePayload.send(mouth.level(), Piece.VIBE_HIT, mouth.center(), mouth.center().add(mouth.direction()), 1.3F, null);
         SetPiecePayload.send(mouth.level(), Piece.VIBE_BREACH_SEED, mouth.center().subtract(mouth.direction()), mouth.center(), 2, player);
         StyleOps.sound(mouth.level(), mouth.center(), SoundEvents.AMETHYST_CLUSTER_BREAK, .9F, .8F);

@@ -14,13 +14,25 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.hash;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.rgb;
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.smooth;
 
-/** A tear opens from a hairline into a blue iris. Palm waves and visions are the same split edges seen in motion. */
+/**
+ * Vibe's art, in one language: vibration. Nothing here is a bolt or a beam of light; everything is something made to
+ * ring. A blast is a standing wave on a line ({@link #string}: spindles swinging between points that never move), its
+ * fronts and every rim are standing waves on a ring ({@link #mode}: lobes breathing in and out against each other
+ * round still points that glint), and a face that is struck shows the figure a struck plate shows ({@link #figure}: the
+ * lines sand gathers on, fine at a high pitch and coarse at a low one). A thing found has few lobes and a loose swing;
+ * as its pitch climbs the lobes multiply and tighten, it breaks, and what is left rings down through coarser figures.
+ * A breach is the same: its rim is a standing wave the cutout shares ({@code VibeGeometry.lipScale}).
+ */
 public final class VibeArt {
     private static final float[] VOID = rgb(0x07162F);
     private static final float[] DEPTH = rgb(0x183B80);
@@ -84,14 +96,18 @@ public final class VibeArt {
             case VIBE_RIFT_FALL -> riftFall(c, a, t);
             case VIBE_MARKER -> marker(c, a, t);
             case VIBE_MARKER_END -> markerEnd(c, a, t);
+            case VIBE_FLARE -> flare(c, a, t);
+            case VIBE_RETURN -> returned(c, a, t);
             default -> { }
         }
     }
 
     /**
-     * A breach channelled from the palm, as Cisco opens one: a crackling blue blast held from the hand to a point in the
-     * air, where a tear swirls open from a spark into a full iris, its rim spitting little arcs. Re-sent every two ticks;
-     * the newest copy takes over, and each grows the tear on the channel's own clock (scale 1 + progress, seed length).
+     * A breach channelled from the palm, as Cisco opens one: a blast held from the hand to a point in the air, where a
+     * tear tunes in. The plan is there from the start (the full mouth's outline); the tear grows out to fill it, its rim
+     * loose and three-lobed at first and climbing in pitch until it locks, its skin ringing like a drumhead until the
+     * far side comes through. Re-sent every two ticks; the newest copy takes over, and each grows the tear on the
+     * channel's own clock (scale 1 + progress, seed length).
      */
     private static void channel(Canvas c, SetPieceClient.Active a, float t) {
         if (SetPieceClient.superseded(a, CHANNEL, a.start() + (long) t)) return;
@@ -108,35 +124,21 @@ public final class VibeArt {
         float grow = .12F + .88F * (float) Math.pow(p, .8);
         double width = VibeGeometry.PORTAL_WIDTH * grow, height = VibeGeometry.PORTAL_HEIGHT * grow;
         // The plan first: the full mouth's outline is there from the start, and the tear grows out to fill it.
-        if (back) outline(c, center, normal, 1, alpha * (1 - .7F * p) * (.35F + .65F * near), clock, 1, GHOST);
+        outline(c, center, normal, 1, alpha * (1 - .7F * p) * (.35F + .65F * near) * (back ? 1 : .55F), clock, 1, back ? GHOST : ICE);
         iris(c, center, normal, width, height, (float) Math.pow(p, .6), alpha, clock * 1.6F, false, 0);
         if (back) wayBack(c, a, center, normal, width, height, p, alpha * (.3F + .7F * near), clock);
+        // The tear tunes in: a loose ring of three lobes at first, climbing in pitch and tightening until it locks.
+        mode(c, center, normal, width * 1.1, height * 1.1, 3 + (int) (p * 6.99F), .16F * (1 - p) + .02F, clock * 1.3F, .026F,
+                alpha * (.5F + .5F * p) * (.3F + .7F * near), back ? GHOST : ICE);
         if (!c.glow()) return;
-        blast(c, hand(c, a, false), center, alpha, clock, t * 2, a.seed());
-        // The tear's rim crackles: short arcs jump round it, faster as it opens.
+        blast(c, hand(c, a, false), center, alpha, clock);
+        // The far side is not through yet: the tear's skin rings like a drumhead, ripples standing on it.
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
-        int frame = (int) (clock / 1.5F);
-        int arcs = minimal() ? 2 : 3 + (int) (p * 4);
-        for (int k = 0; k < arcs; k++) {
-            float start = hash(a.seed() + k * 13, frame) * Mth.TWO_PI, span = .5F + hash(a.seed() + k * 7, frame + 3) * .9F;
-            Vec3[] points = new Vec3[7];
-            for (int i = 0; i < points.length; i++) {
-                float angle = start + span * i / (points.length - 1);
-                double out = 1.04 + (hash(a.seed() + k * 5 + i, frame + 11) - .3F) * .22;
-                points[i] = center.add(side.scale(Math.cos(angle) * width * out)).add(up.scale(Math.sin(angle) * height * out));
-            }
-            stroke(c, points, .022F, alpha * (.5F + .5F * p), k % 2 == 0 ? (back ? GHOST : ICE) : WHITE);
-        }
-        // An inward swirl, the far side not yet showing through.
-        for (int arm = 0; arm < (minimal() ? 1 : 2); arm++) {
-            Vec3[] spiral = new Vec3[18];
-            for (int i = 0; i < spiral.length; i++) {
-                float f = i / (float) (spiral.length - 1), angle = -clock * .5F + arm * Mth.PI + f * 4.4F;
-                double r = 1 - .92 * f;
-                spiral[i] = center.add(side.scale(Math.cos(angle) * width * r)).add(up.scale(Math.sin(angle) * height * r))
-                        .add(normal.scale(-.06 * f));
-            }
-            stroke(c, spiral, .02F, alpha * .55F * p * (.4F + .6F * near), arm == 0 && !back ? ICE : GHOST);
+        for (int ring = 1; ring <= (minimal() ? 1 : 3); ring++) {
+            float beat = Mth.cos(clock * BEAT + ring * Mth.PI);
+            float r = ring / 4F * (1 + .07F * beat), k = alpha * .5F * p * (.4F + .6F * near) * (.45F + .55F * Math.abs(beat));
+            c.ribbon(loop(center.add(normal.scale(-.04 * ring)), side, up, width * r, height * r, 0, 0, 28), .02F,
+                    ring % 2 == 1 && !back ? ICE : GHOST, k, k);
         }
         c.glow(center, (float) (.25F + .6F * width), BLUE, alpha * (.35F + .3F * p) * (.25F + .75F * near));
         if (p < .25F) c.glow(center, .2F, WHITE, alpha * (1 - p * 4) * near);
@@ -265,34 +267,22 @@ public final class VibeArt {
     }
 
     /**
-     * The blast that tears a breach open, from the palm at {@code hand} to the tear at {@code center}: a white core, two
-     * jagged bolts re-struck every other tick, fronts riding it to the tear, and the palm alight. {@code phase} moves the
-     * core's wander.
+     * The blast that tears a breach open, from the palm at {@code hand} to the tear at {@code center}: a standing wave
+     * held between them, small lobed rings riding it to the tear, and the palm alight.
      */
-    private static void blast(Canvas c, Vec3 hand, Vec3 center, float alpha, float clock, float phase, int seed) {
+    private static void blast(Canvas c, Vec3 hand, Vec3 center, float alpha, float clock) {
         Vec3 line = center.subtract(hand);
         if (line.lengthSqr() <= .04) return;
         Vec3 direction = line.normalize();
-        filament(c, hand, center, .04F, phase, alpha * .9F, WHITE);
-        Vec3 side = VibeGeometry.side(direction), up = side.cross(direction).normalize();
-        int strike = (int) (clock / 2);
-        for (int bolt = 0; bolt < (minimal() ? 1 : 2); bolt++) {
-            Vec3[] points = new Vec3[9];
-            for (int i = 0; i < points.length; i++) {
-                float f = i / (float) (points.length - 1), envelope = Mth.sin(f * Mth.PI);
-                float jx = (hash(seed + bolt * 31 + i, strike) - .5F) * .32F * envelope;
-                float jy = (hash(seed + bolt * 57 + i * 3, strike + 7) - .5F) * .32F * envelope;
-                points[i] = hand.add(line.scale(f)).add(side.scale(jx)).add(up.scale(jy));
-            }
-            stroke(c, points, .03F, alpha * .85F, bolt == 0 ? BLUE : ICE);
-        }
+        string(c, hand, center, Math.max(2, (int) Math.round(line.length() / .9)), .075F, clock, .034F, alpha, BLUE, 1);
         for (int k = 0; k < (minimal() ? 2 : 4); k++) {
             float f = (clock * .22F + k / 4F) % 1;
-            float r = .1F + .2F * f;
-            front(c, hand.add(line.scale(f)), direction, r, r * .8F, clock * .3F + k, alpha * (1 - .35F * f), .35F);
+            float r = .09F + .17F * f;
+            mode(c, hand.add(line.scale(f)), direction, r, r, 3, .2F, clock + k * 1.7F, .026F, alpha * (1 - .35F * f), ICE);
         }
-        c.glow(hand, .22F + .08F * Mth.sin(clock * 1.7F), BLUE, alpha * .8F);
-        c.glow(hand, .09F, WHITE, alpha);
+        float near = smooth(.5F, 1.8F, (float) hand.distanceTo(c.camera()));
+        c.glow(hand, (.22F + .08F * Mth.sin(clock * BEAT)) * (.4F + .6F * near), BLUE, alpha * .8F * (.35F + .65F * near));
+        c.glow(hand, .09F, WHITE, alpha * (.35F + .65F * near));
     }
 
     /**
@@ -301,7 +291,7 @@ public final class VibeArt {
      */
     public static void scriptedBlast(Canvas c, Vec3 hand, Vec3 center, float alpha, float clock, int seed) {
         if (c.solid() || !c.glow() || alpha <= .005F) return;
-        blast(c, hand, center, alpha, clock, clock * 2, seed);
+        blast(c, hand, center, alpha, clock);
     }
 
     /**
@@ -328,8 +318,12 @@ public final class VibeArt {
     }
 
     /**
-     * A held Vibe Blast: a steady, crackling blast from the palm to whatever stops it. Bound to the viber it starts at the
-     * palm they see; unbound (the leg out of a breach) it runs from origin to target. Re-sent every two ticks.
+     * A held Vibe Blast: a note held between the palm and whatever stops it. A standing wave runs the whole way, its
+     * still points {@code VibeGeometry.NODE_STEP} apart; every {@code STREAM_PULSE} ticks a lobed ring leaves the palm at
+     * {@code PULSE_SPEED} and the face it reaches rings harder as it lands, which is when the server lands the hit (the
+     * seed is the stream's age when this copy was sent, so the rings ride the server's clock). Bound to the viber it
+     * starts at the palm they see; unbound (the leg out of a breach) it runs from origin to target. Re-sent every two
+     * ticks.
      */
     private static void stream(Canvas c, SetPieceClient.Active a, float t) {
         if (a.entity() >= 0 && SetPieceClient.superseded(a, STREAM, a.start() + (long) t)) return;
@@ -348,49 +342,52 @@ public final class VibeArt {
         Vec3 line = to.subtract(from);
         if (line.lengthSqr() < .04) return;
         Vec3 direction = line.normalize();
+        double length = line.length();
         float clock = clock(a, t), hot = a.scale() > 1.05F ? 1.3F : 1;
+        // The stream's own age: its pulses leave and land on the server's clock.
+        float age = a.seed() + t, held = smooth(0, VibeGeometry.STREAM_GATHER, age);
         if (c.soft()) {
-            // A faint body of pressed air round the blast, so it reads against a bright sky.
-            c.ribbon(new Vec3[]{from, from.lerp(to, .5), to}, .16F * hot, DEPTH, .18F * alpha, .05F * alpha);
-            return;
+            // A faint body of pressed air round the blast, so it reads against a bright sky, and the view bent along it.
+            c.ribbon(new Vec3[]{from, from.lerp(to, .5), to}, .16F * hot, DEPTH, .18F * alpha * held, .05F * alpha * held);
+            if (length > 1.8) Refraction.streak(c, from.add(direction.scale(1.3)), to, .08F * hot, .18F * hot, .45F, .5F, .25F, alpha * held * .7F);
+        }
+        // The held note: a standing wave from the palm to what stops it.
+        if (c.glow()) string(c, from, to, Math.max(2, (int) Math.round(length / VibeGeometry.NODE_STEP)),
+                (.05F + .07F * held) * hot, clock, .036F * hot, alpha * (.5F + .5F * held), BLUE, 1);
+        // The pulses: a ring leaves the palm for each, and the face it reaches rings harder for a moment as it lands.
+        int newest = (int) Math.floor((age - VibeGeometry.STREAM_GATHER) / VibeGeometry.STREAM_PULSE);
+        float landed = 99;
+        for (int k = newest; k >= 0 && k > newest - 4; k--) {
+            double flown = (age - VibeGeometry.STREAM_GATHER - k * VibeGeometry.STREAM_PULSE) * VibeGeometry.PULSE_SPEED;
+            if (flown > length) {
+                landed = Math.min(landed, (float) ((flown - length) / VibeGeometry.PULSE_SPEED));
+                continue;
+            }
+            float f = (float) (flown / length), r = (.15F + .22F * f) * hot;
+            Vec3 at = from.add(direction.scale(flown));
+            // A ring right by the camera (your own palm, in first person) would fill the view: let it fade there.
+            float near = smooth(.7F, 2.4F, (float) at.distanceTo(c.camera()));
+            Refraction.band(c, at, direction, r * .5F, r * 1.1F, r * .5F, .7F, .6F, .3F, alpha * near);
+            mode(c, at, direction, r, r, hot > 1 ? 4 : 3, .2F, clock + k * 2.1F, .042F * hot, alpha * near, ICE);
+            if (c.glow()) c.glow(at, r * .8F, BLUE, alpha * near * .3F);
         }
         if (!c.glow()) return;
-        filament(c, from, to, .03F, clock * 2.2F, alpha, WHITE);
-        Vec3 side = VibeGeometry.side(direction), up = side.cross(direction).normalize();
-        int strike = (int) (clock / 2);
-        double length = line.length();
-        int points = Math.max(6, (int) (length * 2.2));
-        for (int bolt = 0; bolt < (minimal() ? 1 : 3); bolt++) {
-            Vec3[] path = new Vec3[points];
-            for (int i = 0; i < points; i++) {
-                float f = i / (float) (points - 1), envelope = .35F + .65F * Mth.sin(f * Mth.PI);
-                float jx = (hash(a.seed() + bolt * 31 + i, strike + bolt) - .5F) * .34F * envelope * hot;
-                float jy = (hash(a.seed() + bolt * 57 + i * 3, strike + 7 + bolt) - .5F) * .34F * envelope * hot;
-                path[i] = from.add(line.scale(f)).add(side.scale(jx)).add(up.scale(jy));
-            }
-            stroke(c, path, .034F * hot, alpha * (bolt == 0 ? .95F : .7F), bolt == 1 ? ICE : BLUE);
-        }
-        // Wave fronts ride the blast out to its end.
-        int fronts = minimal() ? 2 : Math.max(3, (int) (length / 1.6));
-        for (int k = 0; k < fronts; k++) {
-            float f = (clock * (2.4F / (float) Math.max(2, length)) + k / (float) fronts) % 1;
-            float r = (.14F + .26F * f) * hot;
-            Vec3 at = from.add(line.scale(f));
-            // Fronts right by the camera (your own palm, in first person) would fill the view: let them fade there.
-            float near = smooth(.7F, 2.4F, (float) at.distanceTo(c.camera()));
-            front(c, at, direction, r, r * .8F, clock * .3F + k, alpha * (1 - .4F * f) * near, .4F);
-        }
         float palmNear = smooth(.5F, 1.8F, (float) from.distanceTo(c.camera()));
-        c.glow(from, (.22F + .06F * Mth.sin(clock * 1.9F)) * hot * (.4F + .6F * palmNear), BLUE, alpha * .85F * (.35F + .65F * palmNear));
-        c.glow(from, .1F, WHITE, alpha * (.35F + .65F * palmNear));
-        // Where it lands it splashes back.
-        c.glow(to, .45F * hot, ICE, alpha * .7F);
-        front(c, to.subtract(direction.scale(.1)), direction.reverse(), .3F * hot, .26F * hot, clock * .5F, alpha * .8F, .5F);
+        mode(c, from.add(direction.scale(.14)), direction, .15F * hot, .15F * hot, hot > 1 ? 4 : 3, .16F, clock, .026F,
+                alpha * held * (.3F + .7F * palmNear), ICE);
+        c.glow(from, (.2F + .05F * Mth.sin(clock * BEAT)) * hot * (.4F + .6F * palmNear), BLUE, alpha * .8F * (.35F + .65F * palmNear));
+        c.glow(from, .09F, WHITE, alpha * (.35F + .65F * palmNear));
+        // Where it stops, the face rings.
+        float thump = landed < 3 ? 1 - landed / 3F : 0;
+        mode(c, to.subtract(direction.scale(.1)), direction.reverse(), (.22F + .22F * thump) * hot, (.2F + .2F * thump) * hot,
+                thump > 0 ? 5 : 3, .1F + .14F * thump, clock * 1.4F, .034F, alpha * held * (.6F + .4F * thump), thump > .5F ? WHITE : ICE);
+        c.glow(to, (.3F + .3F * thump) * hot, ICE, alpha * held * (.5F + .4F * thump));
     }
 
     /**
-     * Rift Fall's warning: the zone on the ground, its rim filling white as the time runs out, hairline tears flickering
-     * open across the floor (more as it fills), and thin columns of light rising from the rim toward the sky breach.
+     * Rift Fall's warning: the zone on the ground, its rim filling white as the time runs out, the floor's own figure
+     * standing on it (finer each third of the way, as the pitch climbs), and thin columns of light rising from the rim
+     * toward the sky breach.
      */
     private static void riftZone(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 at = a.origin().add(0, .07, 0);
@@ -401,21 +398,10 @@ public final class VibeArt {
             return;
         }
         if (!c.glow()) return;
-        c.ring(at, r, .08F, BLUE, alpha * .9F);
+        int third = Math.min(2, (int) (p * 3));
+        mode(c, at, VibeGeometry.UP, r, r, 6 + 3 * third, .025F, clock(a, t), .07F, alpha * .9F, BLUE);
         c.ring(at, VibeGeometry.UP, r - .18F, .04F, 0, Mth.TWO_PI * p, WHITE, alpha);
-        int frame = (int) (clock(a, t) / 2);
-        int tears = (minimal() ? 2 : 4) + (int) (p * 8);
-        for (int k = 0; k < tears; k++) {
-            float angle = hash(a.seed() + k, frame) * Mth.TWO_PI, reach = (float) Math.sqrt(hash(a.seed() + k * 7, frame)) * (r - .4F);
-            Vec3 middle = at.add(Math.cos(angle) * reach, 0, Math.sin(angle) * reach);
-            Vec3 along = new Vec3(-Math.sin(angle * 3), 0, Math.cos(angle * 3));
-            Vec3[] crack = new Vec3[5];
-            for (int i = 0; i < crack.length; i++) {
-                float f = i / 4F - .5F;
-                crack[i] = middle.add(along.scale(f * .9)).add(new Vec3(along.z, 0, -along.x).scale((hash(k * 13 + i, frame) - .5F) * .2F));
-            }
-            stroke(c, crack, .02F, alpha * (.4F + .6F * p), k % 2 == 0 ? ICE : BLUE);
-        }
+        figure(c, at, VibeGeometry.UP, r * .93F, third * 3, alpha * (.45F + .5F * p), ICE, .04F);
         int columns = minimal() ? 6 : 14;
         for (int i = 0; i < columns; i++) {
             float angle = i * Mth.TWO_PI / columns + t * .05F;
@@ -425,8 +411,9 @@ public final class VibeArt {
     }
 
     /**
-     * Rift Fall's breach in the sky: a great iris facing down at the zone, its rim spitting arcs, fed at first by a blast
-     * from each of the caster's palms. Once the ground opens, a faint shaft of light falls from it.
+     * Rift Fall's breach in the sky: a great iris facing down at the zone, a many-lobed ring shuddering round it (a tear
+     * this size never settles), fed at first by a blast from each of the caster's palms. Once the ground opens, a faint
+     * shaft of light falls from it.
      */
     private static void riftSky(Canvas c, SetPieceClient.Active a, float t) {
         float life = Math.max(20, a.seed()), r = a.scale();
@@ -435,37 +422,16 @@ public final class VibeArt {
         Vec3 sky = a.origin(), normal = facing(a);
         float clock = clock(a, t);
         iris(c, sky, normal, r, r, open, alpha, clock * 1.2F, false, 0);
+        mode(c, sky, normal, r * 1.09 * open, r * 1.09 * open, 9, .05F, clock, .05F, alpha * .8F, ICE);
         if (!c.glow()) return;
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
-        int frame = (int) (clock / 1.5F);
-        for (int k = 0; k < (minimal() ? 3 : 7); k++) {
-            float start = hash(k * 11, frame) * Mth.TWO_PI, span = .4F + hash(k * 5, frame + 3) * .8F;
-            Vec3[] points = new Vec3[7];
-            for (int i = 0; i < points.length; i++) {
-                float angle = start + span * i / (points.length - 1);
-                double out = (1.05 + (hash(k * 3 + i, frame + 9) - .3F) * .25) * open;
-                points[i] = sky.add(side.scale(Math.cos(angle) * r * out)).add(up.scale(Math.sin(angle) * r * out));
-            }
-            stroke(c, points, .035F, alpha * .8F, k % 2 == 0 ? ICE : WHITE);
-        }
         c.glow(sky, r * 1.1F * open, BLUE, alpha * .4F);
         // The caster's palms feed it while the ring fills.
         if (t < 23 && a.bound(c) instanceof LivingEntity owner) {
             float feed = fade(t, 23, 2, 3);
-            for (boolean off : new boolean[]{false, true}) {
-                Vec3 hand = palm(c, owner, sky.subtract(owner.getEyePosition(c.partial)).normalize(), off);
-                filament(c, hand, sky, .06F, clock * 2 + (off ? 3 : 0), alpha * feed * .9F, WHITE);
-                Vec3 line = sky.subtract(hand);
-                Vec3 across = VibeGeometry.side(line.normalize()), lift = across.cross(line.normalize());
-                Vec3[] bolt = new Vec3[10];
-                for (int i = 0; i < bolt.length; i++) {
-                    float f = i / 9F, envelope = Mth.sin(f * Mth.PI);
-                    bolt[i] = hand.add(line.scale(f)).add(across.scale((hash(i + (off ? 40 : 0), frame) - .5F) * .5F * envelope))
-                            .add(lift.scale((hash(i * 3 + (off ? 70 : 0), frame + 5) - .5F) * .5F * envelope));
-                }
-                stroke(c, bolt, .03F, alpha * feed * .8F, BLUE);
-                c.glow(hand, .2F, BLUE, alpha * feed * .8F);
-            }
+            for (boolean off : new boolean[]{false, true})
+                blast(c, palm(c, owner, sky.subtract(owner.getEyePosition(c.partial)).normalize(), off), sky, alpha * feed * .9F,
+                        clock + (off ? 2.5F : 0));
         }
         // The shaft of light the bodies fall down.
         if (t >= 20 && t < life - 10) {
@@ -538,72 +504,76 @@ public final class VibeArt {
         c.glow(feet.add(0, 1, 0), .9F * (1 - .6F * p), BLUE, alpha * .4F);
     }
 
+    /**
+     * Finding the note, before a blast leaves the palm ({@code scale} is the wind-up in ticks): a loose ring of two
+     * lobes off the palm that tightens and climbs to five as it is found, and a hair of light along the line the blast
+     * will take.
+     */
     private static void gather(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 hand = hand(c, a, false);
         Vec3 direction = a.target().subtract(hand).normalize();
         float gather = smooth(0, a.scale(), t), alpha = fade(t, Math.min(9, a.scale() + 3), 1, 2);
         if (alpha <= 0) return;
-        front(c, hand.add(direction.scale(.1)), direction, .33F - .18F * gather,
-                .27F - .1F * gather, t * .31F, alpha, .45F);
-        if (c.glow()) c.glow(hand, .16F + gather * .2F, BLUE, alpha * .78F);
+        float r = .34F - .17F * gather;
+        mode(c, hand.add(direction.scale(.12)), direction, r, r, 2 + (int) (gather * 3.99F), .3F - .2F * gather, clock(a, t), .04F,
+                alpha, gather > .7F ? ICE : BLUE);
+        if (!c.glow()) return;
+        float near = smooth(.5F, 1.8F, (float) hand.distanceTo(c.camera()));
+        c.glow(hand, (.16F + gather * .2F) * (.4F + .6F * near), BLUE, alpha * .78F * (.35F + .65F * near));
+        c.line(hand, a.target(), .014F, ICE, alpha * .55F * gather, 0);
     }
 
+    /**
+     * A blast let go: a train of lobed rings swelling as it flies (two lobes for a lance, three for a palm blast, five
+     * for anything heavier), the lead one pressing the air so the view bends across it; behind it the air it crossed
+     * still rings, a standing wave along its path with a ring hanging on each still point, dying away. The lead front
+     * arrives on {@code VibeGeometry.waveTravel}, as the server's does.
+     */
     private static void wave(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 from = t < 2.5F ? hand(c, a, a.piece() == Piece.VIBE_CROSSWAVE).lerp(a.origin(), t / 2.5F)
                 : a.origin();
         Vec3 line = a.target().subtract(from);
         if (line.lengthSqr() < .04) return;
         Vec3 direction = line.normalize();
-        double travel = VibeGeometry.waveTravel(a.origin().distanceTo(a.target()));
-        int count = minimal() ? 2 : 5;
+        double length = line.length(), travel = VibeGeometry.waveTravel(a.origin().distanceTo(a.target()));
+        float size = a.scale(), time = clock(a, t);
+        int lobes = size < .6F ? 2 : size > 1.2F ? 5 : 3;
+        int count = minimal() ? 2 : 4;
         for (int k = 0; k < count; k++) {
-            float age = t - k * .85F;
+            float age = t - k * 1.1F;
             float p = (float) (age / travel);
             if (p < 0 || p > 1.25) continue;
             float along = Math.min(1, p);
-            float width = (.27F + .73F * Mth.sqrt(along)) * a.scale();
-            float alpha = fade(age, (float) (travel * 1.25), 1, 3) * (1 - k * .13F);
+            float width = (.27F + .73F * Mth.sqrt(along)) * size;
+            float alpha = fade(age, (float) (travel * 1.25), 1, 3) * (1 - k * .2F);
             Vec3 center = from.add(line.scale(along));
             alpha *= smooth(.15F, .85F, (float) center.distanceTo(c.camera()));
-            front(c, center, direction, width, width * .75F, k * 1.07F + t * .12F, alpha, .6F);
-            if (!c.glow()) continue;
-            // The front has a body: a lens of pressed air, bright at its rim, and a whole ring round it, so it reads
-            // from behind the caster and from the side, not only as two crescents seen face-on.
-            float lens = k == 0 ? 1 : .55F;
-            c.disc(center, direction, width * .96F, BLUE, alpha * .05F * lens, alpha * .24F * lens);
-            c.ring(center, direction, width, .05F * a.scale() + .02F, 0, Mth.TWO_PI, ICE, alpha * .62F * lens);
-            if (k == 0) c.glow(center, width * .9F, BLUE, alpha * .38F);
+            if (k == 0) Refraction.band(c, center, direction, width * .5F, width * 1.05F, width * .45F, .75F, .6F, .35F, alpha);
+            mode(c, center, direction, width, width * .8F, lobes, k == 0 ? .17F : .1F, time + k * 1.3F,
+                    k == 0 ? .03F * size + .025F : .03F, alpha * (k == 0 ? 1 : .55F), k == 0 ? ICE : BLUE);
+            if (c.glow() && k == 0) {
+                // The lead front has a body: a lens of pressed air, so it reads from behind the caster and from the side.
+                c.disc(center, direction, width * .96F, BLUE, alpha * .04F, alpha * .2F);
+                c.glow(center, width * .85F, BLUE, alpha * .34F);
+            }
         }
         if (!c.glow()) return;
-        // The wake: rings left hanging along the path the lead front has crossed, each fading a few ticks after it
-        // passed, so a single frame shows the whole blast travel (the Quake shockwave's tube).
-        double length = line.length();
-        float lead = Math.min(1, (float) (t / travel));
-        int rings = minimal() ? 3 : Math.max(3, (int) (length / 1.3));
-        for (int i = 1; i <= rings; i++) {
-            float f = i / (float) (rings + 1);
+        float lead = Math.min(1, (float) (t / travel)), ringing = fade(t, (float) travel + 12, 1, 10);
+        int nodes = Math.max(2, (int) Math.round(length / VibeGeometry.NODE_STEP));
+        string(c, from, a.target(), nodes, (.05F + .09F * size) * ringing, time, .03F, ringing * .8F, BLUE, lead);
+        if (minimal()) return;
+        Vec3 side = VibeGeometry.side(direction), up = side.cross(direction).normalize();
+        for (int i = 1; i < nodes; i++) {
+            float f = i / (float) nodes;
             if (f > lead) break;
             float since = (float) (t - f * travel);
-            float ringAlpha = (1 - smooth(0, 7, since)) * smooth(-.5F, 1.5F, since) * .55F;
-            if (ringAlpha <= .01F) continue;
+            float k = (1 - smooth(0, 8, since)) * smooth(-.5F, 1.5F, since) * .5F;
+            if (k <= .01F) continue;
             Vec3 at = from.add(line.scale(f));
-            ringAlpha *= smooth(.4F, 1.4F, (float) at.distanceTo(c.camera()));
-            float radius = (.2F + .62F * Mth.sqrt(f)) * a.scale() * (1 + since * .05F);
-            c.ring(at, direction, radius, .035F, 0, Mth.TWO_PI, i % 2 == 0 ? ICE : BLUE, ringAlpha);
-        }
-        if (minimal()) return;
-        float p = Math.min(1, (float) (t / travel));
-        Vec3 side = VibeGeometry.side(direction);
-        Vec3 up = side.cross(direction);
-        for (int strand = 0; strand < 2; strand++) {
-            Vec3[] points = new Vec3[15];
-            for (int i = 0; i < points.length; i++) {
-                float f = p * i / (points.length - 1);
-                float angle = f * 14 - t * .65F + strand * Mth.PI;
-                double radius = (.14 + f * .6) * a.scale();
-                points[i] = from.add(line.scale(f)).add(side.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius));
-            }
-            stroke(c, points, .028F, fade(t, 18, 2, 9) * .7F, BLUE);
+            k *= smooth(.4F, 1.4F, (float) at.distanceTo(c.camera()));
+            float radius = (.2F + .62F * Mth.sqrt(f)) * size * (1 + since * .05F);
+            c.ribbon(loop(at, side, up, radius, radius * .8F, lobes, .12F * (1 - since / 8F) * Mth.cos(time * BEAT + i), 24),
+                    .03F, i % 2 == 0 ? ICE : BLUE, k, k);
         }
     }
 
@@ -681,29 +651,45 @@ public final class VibeArt {
             }
             return;
         }
-        float clock = time * .07F;
-        for (int arc = 0; arc < (minimal() ? 2 : 3); arc++) {
-            float start = arc * Mth.TWO_PI / 3 + clock;
-            Vec3[] edge = new Vec3[28];
-            for (int i = 0; i < edge.length; i++) {
-                float angle = start + 2.43F * i / (edge.length - 1);
-                edge[i] = lip(at, side, up, x, y, angle, time)
-                        .add(normal.scale(.05 * Math.sin(angle * 3 - time * .2F)));
+        // The rim is one standing wave round the mouth. The live edge is the cutout's own (lipScale); the two ends of
+        // its swing hang beside it as ghosts, and the points that never move glint.
+        int steps = minimal() ? 36 : 64;
+        Vec3[] edge = new Vec3[steps + 1];
+        for (int i = 0; i <= steps; i++) edge[i] = lip(at, side, up, x, y, Mth.TWO_PI * i / steps, time);
+        band(c, edge, guard ? .042F : .048F, alpha * .94F, BLUE);
+        if (!minimal()) {
+            for (int sign = -1; sign <= 1; sign += 2) {
+                Vec3[] ghost = new Vec3[steps + 1];
+                for (int i = 0; i <= steps; i++) {
+                    float angle = Mth.TWO_PI * i / steps;
+                    double r = VibeGeometry.lipExtreme(angle, sign);
+                    ghost[i] = at.add(side.scale(Math.cos(angle) * x * r)).add(up.scale(Math.sin(angle) * y * r));
+                }
+                c.ribbon(ghost, .02F, sign < 0 ? GHOST : ICE, alpha * near * .38F, alpha * near * .38F);
             }
-            stroke(c, edge, guard ? .042F : .048F, alpha * .94F, arc == 2 ? ICE : BLUE);
+            for (int k = 0; k < 2 * VibeGeometry.LIP_LOBES; k++) {
+                float angle = (k + .5F) * Mth.PI / VibeGeometry.LIP_LOBES;
+                c.glow(at.add(side.scale(Math.cos(angle) * x)).add(up.scale(Math.sin(angle) * y)), .045F + .02F * (float) Math.min(x, 2),
+                        WHITE, alpha * near * .8F);
+            }
         }
-        if (open < .4F || minimal()) return;
-        int layers = guard ? 2 + Math.min(4, stored) : 3;
-        for (int lane = 0; lane < layers; lane++) {
-            float phase = time * (guard ? -.17F : .19F) + lane * 1.89F;
-            Vec3[] trace = new Vec3[24];
-            for (int i = 0; i < trace.length; i++) {
-                float f = i / (float) (trace.length - 1), angle = phase + f * 2.9F;
-                double radius = 1 - (guard ? .52 : window ? .2 : .9) * f;
-                trace[i] = at.add(side.scale(Math.cos(angle) * x * radius)).add(up.scale(Math.sin(angle) * y * radius))
-                        .add(normal.scale(.13 * Mth.sin(f * Mth.PI)));
+        if (open < .4F) return;
+        if (guard) {
+            // What the guard has caught: a ring for every shot banked, each a lobe finer than the last, turning in the
+            // mouth until Return Fire takes them (VIBE_RETURN). With nothing banked, one faint ring waits.
+            for (int i = 0; i < Math.max(1, stored); i++) {
+                float r = .3F + .13F * i;
+                mode(c, at.add(normal.scale(.05 + .03 * i)), normal, x * r, y * r, 3 + i, stored == 0 ? .05F : .13F,
+                        time * (i % 2 == 0 ? 1 : -1) + i * 1.9F, .026F, alpha * near * (stored == 0 ? .3F : .8F),
+                        stored == 0 ? GHOST : i % 2 == 0 ? ICE : WHITE);
             }
-            stroke(c, trace, .024F + stored * .0014F, alpha * near * (guard ? .36F : .49F), lane % 2 == 0 ? ICE : GHOST);
+        } else if (!window && !minimal()) {
+            // Nothing shows through: the skin of the tear rings like a drumhead.
+            for (int ring = 1; ring <= 2; ring++) {
+                float beat = Mth.cos(time * BEAT * .6F + ring * Mth.PI), r = ring / 3F * (1 + .06F * beat);
+                float k = alpha * near * .45F * (.45F + .55F * Math.abs(beat));
+                c.ribbon(loop(at.add(normal.scale(-.03 * ring)), side, up, x * r, y * r, 0, 0, 28), .022F, ring == 1 ? ICE : GHOST, k, k);
+            }
         }
         if (stored > 0) c.glow(at, .35F + stored * .047F, BLUE, alpha * near * .65F);
     }
@@ -713,28 +699,70 @@ public final class VibeArt {
         return at.add(side.scale(Math.cos(angle) * x * ripple)).add(up.scale(Math.sin(angle) * y * ripple));
     }
 
+    /**
+     * A front: the kit's standing ring, three lobes, deeper the more it is {@code split}. Every piece that throws a
+     * front (a crossing, a touch, a kick, a fall) throws this one.
+     */
     private static void front(Canvas c, Vec3 at, Vec3 normal, float x, float y, float phase, float alpha, float split) {
-        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
-        for (int wing = 0; wing < 2; wing++) {
-            Vec3[] edge = new Vec3[23];
-            for (int i = 0; i < edge.length; i++) {
-                float f = i / (float) (edge.length - 1), angle = phase + wing * Mth.PI + f * 2.65F;
-                edge[i] = at.add(side.scale(x * Math.cos(angle))).add(up.scale(y * Math.sin(angle)))
-                        .add(normal.scale(Math.sin(f * Mth.PI) * x * split));
-            }
-            if (c.glow()) stroke(c, edge, .05F, alpha, wing == 0 ? ICE : BLUE);
-            else c.ribbon(edge, .085F, DEPTH, .3F * alpha, .1F * alpha);
-        }
+        mode(c, at, normal, x, y, 3, .08F + .2F * split, phase * 5, .042F, alpha, ICE);
     }
 
+    /**
+     * Where a blast lands. The face it struck answers: a white flash just off it, the figure a struck plate shows on
+     * that plane (fine lines at first, coarser as it rings down), a lobed ring opening round it, chips thrown off, and a
+     * pop of bent air. Bound to a body, the body itself shivers ({@code BodyCopies}, {@code VibeGeometry.shiver}).
+     * {@code origin} is the body's centre (or the point struck), {@code target} a step on along the blast.
+     */
     private static void hit(Canvas c, SetPieceClient.Active a, float t) {
         Vec3 at = a.origin();
         Vec3 normal = a.target().subtract(at).normalize();
-        float p = smooth(0, 12, t), alpha = fade(t, 14, 1, 9);
-        front(c, at, normal, (.22F + p) * a.scale(), (.22F + p * .75F) * a.scale(),
-                t * .22F, alpha, .27F);
-        if (c.glow()) c.glow(at, a.scale() * (.35F + p * .6F), ICE, alpha * .72F);
-        fragments(c, a, at, normal, t, 14, a.scale());
+        float size = a.scale(), p = smooth(0, 12, t), alpha = fade(t, 14, 0, 9);
+        if (alpha <= .005F) return;
+        Vec3 face = at.subtract(normal.scale(.28 * size));
+        Refraction.halo(c, at, (.3F + 1.1F * p) * size, .14F + .1F * p, .75F, .6F, .3F, alpha * (1 - p));
+        mode(c, face, normal, (.26F + p) * size, (.26F + p * .8F) * size, t < 4 ? 5 : t < 8 ? 3 : 2, .05F + .16F * (1 - p),
+                clock(a, t) * 1.2F, .04F, alpha, t < 3 ? WHITE : ICE);
+        if (!c.glow()) return;
+        if (t < 3) c.glow(face, (.55F - .1F * t) * size, WHITE, (1 - t / 3) * near(c, face));
+        c.glow(at, size * (.3F + p * .5F), ICE, alpha * .5F);
+        figure(c, face, normal, (.5F + .4F * p) * size, t < 3 ? 6 : t < 7 ? 3 : 0, alpha * (t < 3 ? 1 : .75F), t < 3 ? WHITE : ICE, .03F);
+        fragments(c, a, at, normal, t, 14, size);
+    }
+
+    /** A blast slung out of a breach leaving the palm: the palm rings like a struck bell, three rings bursting off it. */
+    private static void flare(Canvas c, SetPieceClient.Active a, float t) {
+        Vec3 hand = hand(c, a, false), direction = facing(a);
+        float alpha = fade(t, 8, 0, 5), p = smooth(0, 7, t), time = clock(a, t);
+        float near = smooth(.5F, 1.8F, (float) hand.distanceTo(c.camera()));
+        for (int k = 0; k < 3; k++) {
+            float r = .14F + p * (.3F + .12F * k);
+            mode(c, hand.add(direction.scale(.1 + p * (.3 + .28 * k))), direction, r, r, 5 - k, .05F + .18F * (1 - p), time + k * 1.4F,
+                    .035F, alpha * (1 - .25F * k) * (.3F + .7F * near), k == 0 ? WHITE : ICE);
+        }
+        if (c.glow()) c.glow(hand, (.32F * (1 - p) + .1F) * (.4F + .6F * near), WHITE, alpha * (.35F + .65F * near));
+    }
+
+    /**
+     * Return Fire: the rings the guard banked leave it for the palm, one behind another, and are gone into it on
+     * {@code VibeGeometry.RETURN_TICKS}, when the wave leaves (the server waits for them). {@code origin} is the
+     * guard's centre, {@code scale} the shots banked.
+     */
+    private static void returned(Canvas c, SetPieceClient.Active a, float t) {
+        int stored = Mth.clamp(Math.round(a.scale()), 1, 5);
+        Vec3 from = a.origin(), hand = hand(c, a, false, true), normal = facing(a);
+        float time = clock(a, t), arrive = VibeGeometry.RETURN_TICKS;
+        for (int i = 0; i < stored; i++) {
+            float p = smooth(i * .3F, arrive, t);
+            if (p >= 1) continue;
+            float r = (.3F + .13F * i) * (float) VibeGeometry.PORTAL_WIDTH * (1 - .82F * p);
+            Vec3 at = from.lerp(hand, p * p);
+            mode(c, at, normal, r, r * 1.2F, 3 + i, .13F, time + i * 1.9F, .03F, smooth(.3F, 1.2F, (float) at.distanceTo(c.camera())),
+                    i % 2 == 0 ? ICE : WHITE);
+            if (c.glow()) c.line(at, hand, .012F, ICE, .35F * (1 - p), 0);
+        }
+        if (!c.glow() || t < arrive - 1) return;
+        float flash = 1 - smooth(arrive - 1, arrive + 4, t), near = smooth(.5F, 1.8F, (float) hand.distanceTo(c.camera()));
+        c.glow(hand, (.2F + .05F * stored) * (.4F + .6F * near), WHITE, flash * (.35F + .65F * near));
     }
 
     private static void transit(Canvas c, SetPieceClient.Active a, float t) {
@@ -853,28 +881,41 @@ public final class VibeArt {
             }
     }
 
+    /**
+     * A lock on a patch of ground. The warning is the plan: the floor's own figure standing on it, finer each third of
+     * the way as the pitch climbs to the one that breaks it, inside a rim whose lobes multiply, with a white arc
+     * filling round it for the time left ({@code VibeGeometry.LOCK_WARNING_TICKS}, the server's). Released, the figure
+     * flares white and lifts off the floor, and rings down through coarser figures as lobed rings rise from it.
+     */
     private static void lock(Canvas c, SetPieceClient.Active a, float t, boolean released) {
         Vec3 at = a.origin().add(0, .065, 0);
         float r = a.scale();
         float alpha = released ? fade(t, 33, 1, 19) : fade(t, VibeGeometry.LOCK_WARNING_TICKS, 2, 0);
         if (c.soft()) {
             c.disc(at, VibeGeometry.UP, r, VOID, alpha * .43F, alpha * .09F);
+            if (released) Refraction.band(c, at.add(0, .5, 0), VibeGeometry.UP, r * .9F, r * (1 - .6F * smooth(0, 12, t)), 1.2F, .7F, .6F, .3F,
+                    alpha * (1 - smooth(4, 14, t)));
             return;
         }
+        if (!c.glow()) return;
         float progress = released ? smooth(0, 12, t) : Mth.clamp(t / VibeGeometry.LOCK_WARNING_TICKS, 0, 1);
-        c.ring(at, r, .075F, BLUE, alpha * .85F);
-        c.ring(at, VibeGeometry.UP, r - .17F, .034F, 0, Mth.TWO_PI * progress, WHITE, alpha);
-        int bands = minimal() ? 2 : 4;
-        for (int i = 0; i < bands; i++) {
-            float phase = i * Mth.TWO_PI / bands + t * (released ? -.14F : .12F);
-            float reach = released ? r * (.95F - .87F * progress) : r * (.65F + .24F * progress);
-            Vec3 direction = new Vec3(Math.cos(phase), 0, Math.sin(phase));
-            Vec3 start = at.add(direction.scale(reach)).add(0, released ? .3 + progress * 1.8 : .13, 0);
-            Vec3 normal = released ? direction : VibeGeometry.UP;
-            front(c, start, normal, released ? .6F + progress : .55F, released ? 1.3F + progress : .31F,
-                    phase, alpha * .85F, .28F);
+        float time = clock(a, t);
+        if (!released) {
+            int third = Math.min(2, (int) (progress * 3));
+            mode(c, at, VibeGeometry.UP, r, r, 6 + 3 * third, .025F, time, .065F, alpha * .85F, BLUE);
+            c.ring(at, VibeGeometry.UP, r - .17F, .034F, 0, Mth.TWO_PI * progress, WHITE, alpha);
+            figure(c, at, VibeGeometry.UP, r * .93F, third * 3, alpha * (.45F + .5F * progress), ICE, .04F);
+            return;
         }
-        if (released) c.glow(at.add(0, 1, 0), r * (.32F + progress * .17F), ICE, alpha * .52F);
+        figure(c, at.add(0, progress * .8, 0), VibeGeometry.UP, r * (.93F + .08F * progress), t < 4 ? 6 : t < 10 ? 3 : 0,
+                alpha * (t < 4 ? 1 : .8F), t < 4 ? WHITE : ICE, .05F);
+        mode(c, at, VibeGeometry.UP, r, r, t < 4 ? 12 : t < 10 ? 9 : 6, .03F + .05F * (1 - progress), time, .075F, alpha * .85F, t < 4 ? WHITE : BLUE);
+        for (int k = 0; k < (minimal() ? 1 : 3); k++) {
+            float lift = .3F + (.6F + .7F * k) * progress * 1.4F, shrink = 1 - (.2F + .22F * k) * progress;
+            mode(c, at.add(0, lift, 0), VibeGeometry.UP, r * shrink, r * shrink, 6 - k, .06F + .1F * (1 - progress), time + k * 1.7F, .05F,
+                    alpha * (.8F - .2F * k), k == 0 ? ICE : BLUE);
+        }
+        c.glow(at.add(0, 1, 0), r * (.32F + progress * .17F), ICE, alpha * .52F);
     }
 
     private static void awaken(Canvas c, SetPieceClient.Active a, float t) {
@@ -980,16 +1021,174 @@ public final class VibeArt {
         }
     }
 
+    /** A thread between two points: the kit's standing wave, its still points most of a block apart. */
     private static void filament(Canvas c, Vec3 from, Vec3 to, float drift, float t, float alpha, float[] color) {
+        string(c, from, to, Math.max(2, (int) Math.round(from.distanceTo(to) / .8)), drift * .7F, t, .027F, alpha, color, 1);
+    }
+
+    // ------------------------------------------------------------------
+    // The vibration language
+    // ------------------------------------------------------------------
+
+    /** How fast a standing wave beats, in radians a tick: one full swing in five ticks. */
+    private static final float BEAT = 1.25F;
+
+    private static float near(Canvas c, Vec3 at) { return smooth(.12F, .65F, (float) at.distanceTo(c.camera())); }
+
+    /**
+     * A standing wave on a line from {@code from} to {@code to}: {@code lobes} spindles swinging between points that
+     * never move, in two planes a quarter of a beat apart so it reads from any side (a skipping rope with knots in it).
+     * The ends of its swing hang round the live string as ghosts, and the still points glint. Only the first
+     * {@code reach} of the line is drawn, so a wave can be shown as far as its front has got. Glow pass only.
+     */
+    private static void string(Canvas c, Vec3 from, Vec3 to, int lobes, float amp, float time, float width, float alpha,
+                               float[] tint, float reach) {
         Vec3 line = to.subtract(from);
-        if (line.lengthSqr() < .0025) return;
-        Vec3 side = VibeGeometry.side(line.normalize());
-        Vec3[] points = new Vec3[19];
-        for (int i = 0; i < points.length; i++) {
-            float p = i / (float) (points.length - 1);
-            points[i] = from.add(line.scale(p)).add(side.scale(drift * Mth.sin(p * 21 - t * .61F) * Mth.sin(p * Mth.PI)));
+        if (alpha <= .005F || reach <= .01F || line.lengthSqr() < .0025) return;
+        Vec3 direction = line.normalize(), side = VibeGeometry.side(direction), up = side.cross(direction).normalize();
+        lobes = Mth.clamp(lobes, 1, 24);
+        int steps = Math.max(8, (int) (lobes * (minimal() ? 4 : 8) * reach));
+        float swingA = Mth.cos(time * BEAT), swingB = Mth.sin(time * BEAT);
+        if (!minimal()) for (int sign = -1; sign <= 1; sign += 2) {
+            c.ribbon(strand(from, line, side, up, lobes, amp * sign, 0, steps, reach), width * .5F, tint, alpha * .24F, alpha * .24F);
+            c.ribbon(strand(from, line, side, up, lobes, 0, amp * sign, steps, reach), width * .5F, tint, alpha * .24F, alpha * .24F);
         }
-        stroke(c, points, .027F, alpha, color);
+        stroke(c, strand(from, line, side, up, lobes, amp * swingA, amp * swingB, steps, reach), width, alpha, tint);
+        if (minimal()) return;
+        for (int k = 1; k < lobes; k++) {
+            float f = k / (float) lobes;
+            if (f > reach) break;
+            Vec3 node = from.add(line.scale(f));
+            c.glow(node, width * 1.4F + .02F, WHITE, alpha * .55F * near(c, node));
+        }
+    }
+
+    private static Vec3[] strand(Vec3 from, Vec3 line, Vec3 side, Vec3 up, int lobes, float a, float b, int steps, float reach) {
+        Vec3[] points = new Vec3[steps + 1];
+        for (int i = 0; i <= steps; i++) {
+            float f = reach * i / steps;
+            double swing = Math.sin(lobes * Math.PI * f);
+            points[i] = from.add(line.scale(f)).add(side.scale(a * swing)).add(up.scale(b * swing));
+        }
+        return points;
+    }
+
+    /**
+     * A standing wave on a ring: {@code lobes} lobes breathing in and out against each other, {@code depth} of the
+     * radius deep, round twice as many points that never move. The live ring is drawn at its swing of the moment; the
+     * two ends of that swing hang beside it as ghosts (what a ringing thing looks like to the eye), and the still points
+     * glint. In the soft pass it lays a dark seam under itself so it reads against a bright sky.
+     */
+    private static void mode(Canvas c, Vec3 at, Vec3 normal, double rx, double ry, int lobes, float depth, float time,
+                             float width, float alpha, float[] tint) {
+        if (alpha <= .005F || Math.max(rx, ry) < .01) return;
+        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
+        float swing = Mth.cos(time * BEAT);
+        int steps = minimal() ? Math.max(16, lobes * 4) : Math.max(28, lobes * 8);
+        if (c.soft()) {
+            c.ribbon(loop(at, side, up, rx, ry, lobes, depth * swing, steps), width * 1.8F, DEPTH, .3F * alpha, .3F * alpha);
+            return;
+        }
+        if (!c.glow()) return;
+        if (!minimal()) for (int sign = -1; sign <= 1; sign += 2)
+            c.ribbon(loop(at, side, up, rx, ry, lobes, depth * sign, steps), width * .55F, tint, alpha * .3F, alpha * .3F);
+        band(c, loop(at, side, up, rx, ry, lobes, depth * swing, steps), width, alpha, tint);
+        if (minimal() || lobes > 12) return;
+        for (int k = 0; k < 2 * lobes; k++) {
+            float angle = (k + .5F) * Mth.PI / lobes;
+            Vec3 node = at.add(side.scale(Math.cos(angle) * rx)).add(up.scale(Math.sin(angle) * ry));
+            c.glow(node, width * 1.5F + .02F, WHITE, alpha * .7F * near(c, node));
+        }
+    }
+
+    /** A closed ring of points round {@code at}, its radius swung in and out {@code lobes} times by {@code depth}. */
+    private static Vec3[] loop(Vec3 at, Vec3 side, Vec3 up, double rx, double ry, int lobes, float depth, int steps) {
+        Vec3[] points = new Vec3[steps + 1];
+        for (int i = 0; i <= steps; i++) {
+            float angle = Mth.TWO_PI * i / steps;
+            double r = 1 + depth * Math.cos(lobes * angle);
+            points[i] = at.add(side.scale(Math.cos(angle) * rx * r)).add(up.scale(Math.sin(angle) * ry * r));
+        }
+        return points;
+    }
+
+    /** {@link #stroke}'s three layers at one width all the way round: for a closed ring, which has no ends to taper. */
+    private static void band(Canvas c, Vec3[] points, float width, float alpha, float[] tint) {
+        if (alpha <= .005F) return;
+        float[] widths = new float[points.length], opacity = new float[points.length];
+        for (int i = 0; i < points.length; i++) {
+            opacity[i] = alpha * near(c, points[i]);
+            widths[i] = width * 3.1F;
+        }
+        c.ribbon(points, widths, DEPTH, opacity);
+        for (int i = 0; i < widths.length; i++) widths[i] *= .39F;
+        c.ribbon(points, widths, tint, opacity);
+        for (int i = 0; i < widths.length; i++) widths[i] *= .34F;
+        c.ribbon(points, widths, WHITE, opacity);
+    }
+
+    /**
+     * The figures a struck plate shows, coarse to fine: each is {m, n, sign} of
+     * {@code cos(nπx) cos(mπy) + sign · cos(mπx) cos(nπy) = 0}, the lines sand gathers on when a square plate rings.
+     * Only pairs with m + n even are here: they are the same whichever way up, so a figure on a foe reads as a figure
+     * and not as a lopsided scribble. A higher step is a higher pitch.
+     */
+    private static final int[][] LADDER = {{1, 3, 1}, {2, 4, -1}, {2, 4, 1}, {1, 5, 1}, {3, 5, -1}, {2, 6, 1}, {3, 5, 1}};
+    private static final Map<Integer, float[]> FIGURES = new HashMap<>();
+
+    /** A figure's lines as x0, y0, x1, y1 in a disc of radius 1, found once by walking a grid for where the sign turns. */
+    private static float[] nodal(int step) {
+        return FIGURES.computeIfAbsent(step, key -> {
+            int[] pair = LADDER[key];
+            int m = pair[0], n = pair[1], sign = pair[2], grid = 28;
+            // The grid sits a little off the plate's own diagonals, where the figure is exactly zero and has no sign.
+            double[][] value = new double[grid + 1][grid + 1];
+            for (int j = 0; j <= grid; j++) for (int i = 0; i <= grid; i++) {
+                double x = (i + .137) / (grid + .274), y = (j + .211) / (grid + .422);
+                value[j][i] = Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) + sign * Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
+            }
+            List<Float> lines = new ArrayList<>();
+            int[][] corner = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+            for (int j = 0; j < grid; j++) for (int i = 0; i < grid; i++) {
+                double[] cross = new double[8];
+                int found = 0;
+                for (int e = 0; e < 4; e++) {
+                    int[] p = corner[e], q = corner[(e + 1) % 4];
+                    double a = value[j + p[1]][i + p[0]], b = value[j + q[1]][i + q[0]];
+                    if ((a < 0) == (b < 0)) continue;
+                    double k = a / (a - b);
+                    cross[found * 2] = (i + p[0] + (q[0] - p[0]) * k) * 2.0 / grid - 1;
+                    cross[found * 2 + 1] = (j + p[1] + (q[1] - p[1]) * k) * 2.0 / grid - 1;
+                    found++;
+                }
+                for (int s = 0; s + 1 < found; s += 2) {
+                    double mx = (cross[s * 2] + cross[s * 2 + 2]) / 2, my = (cross[s * 2 + 1] + cross[s * 2 + 3]) / 2;
+                    if (mx * mx + my * my > 1) continue;
+                    for (int v = 0; v < 4; v++) lines.add((float) cross[s * 2 + v]);
+                }
+            }
+            float[] out = new float[lines.size()];
+            for (int i = 0; i < out.length; i++) out[i] = lines.get(i);
+            return out;
+        });
+    }
+
+    /**
+     * A struck plate's figure on the plane through {@code at} facing {@code normal}, {@code size} in radius: rung
+     * {@code step} of the ladder (0 coarse, 6 fine), fading to nothing at its rim. Glow pass only.
+     */
+    private static void figure(Canvas c, Vec3 at, Vec3 normal, float size, int step, float alpha, float[] tint, float width) {
+        if (!c.glow() || alpha <= .005F) return;
+        float[] lines = nodal(Mth.clamp(step, 0, LADDER.length - 1));
+        Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
+        int stride = minimal() ? 8 : 4;
+        for (int i = 0; i + 3 < lines.length; i += stride) {
+            float rim = 1 - smooth(.72F, 1, Mth.sqrt(lines[i] * lines[i] + lines[i + 1] * lines[i + 1]));
+            if (rim <= .01F) continue;
+            Vec3 p = at.add(side.scale(lines[i] * size)).add(up.scale(lines[i + 1] * size));
+            Vec3 q = at.add(side.scale(lines[i + 2] * size)).add(up.scale(lines[i + 3] * size));
+            c.line(p, q, width, tint, alpha * rim, alpha * rim);
+        }
     }
 
     private static void stroke(Canvas c, Vec3[] points, float width, float alpha, float[] tint) {

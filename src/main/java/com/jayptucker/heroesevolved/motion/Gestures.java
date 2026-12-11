@@ -29,7 +29,7 @@ public final class Gestures {
             ArmPose.CRYO_SHELTER, ArmPose.SONIC_SCREAM, ArmPose.SONIC_GATHER, ArmPose.SONIC_DIVE, ArmPose.SONIC_HUM,
             ArmPose.SONIC_HUSH, ArmPose.SONIC_SING, ArmPose.QUAKE_BEAM, ArmPose.QUAKE_FLY, ArmPose.QUAKE_RUMBLE, ArmPose.QUAKE_TUNE,
             ArmPose.QUAKE_BRACE, ArmPose.QUAKE_SHELL, ArmPose.QUAKE_AWAKEN, ArmPose.SPEED_AWAKEN, ArmPose.FLIGHT_AWAKEN, ArmPose.SONIC_AWAKEN, ArmPose.REGEN_AWAKEN, ArmPose.REGEN_LEAP, ArmPose.KINETIC_AWAKEN, ArmPose.CRYO_AWAKEN, ArmPose.ELECTRO_AWAKEN, ArmPose.FORCE_AWAKEN, ArmPose.MIMIC_AWAKEN, ArmPose.VIBE_AWAKEN, ArmPose.TELE_AWAKEN, ArmPose.TELE_READ, ArmPose.TELE_WEAVE, ArmPose.VIBE_GUARD,
-            ArmPose.VIBE_CHANNEL, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
+            ArmPose.VIBE_CHANNEL, ArmPose.VIBE_STREAM, ArmPose.VIBE_GUARD, ArmPose.REGEN_STREAM, ArmPose.REGEN_EMBRACE, ArmPose.REGEN_BRACE,
             ArmPose.DENSITY_BRACE, ArmPose.EARTH_AWAKEN, ArmPose.EARTH_STANCE, ArmPose.EARTH_HEAVE, ArmPose.EARTH_SURF,
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_AWAKEN, ArmPose.RAD_AWAKEN, ArmPose.WATER_PUSH,
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
@@ -89,8 +89,9 @@ public final class Gestures {
             case MIMIC_TOUCH, MIMIC_ABSORB, MIMIC_LASH, MIMIC_ALL, MIMIC_SHIFT, MIMIC_CALM, MIMIC_SENSE, MIMIC_SURGE,
                     MIMIC_OPEN, MIMIC_AWAKEN -> com.jayptucker.heroesevolved.mimicry.MimicMotion.body(pose, age);
             case VIBE_PALM, VIBE_CROSS, VIBE_KICK, VIBE_GROUND, VIBE_SIDESTEP, VIBE_HOP, VIBE_STEP, VIBE_READ, VIBE_GUARD,
-                    VIBE_CHANNEL, VIBE_OPEN, VIBE_LANCE, VIBE_LOCK, VIBE_RIFT,
-                    VIBE_AWAKEN -> com.jayptucker.heroesevolved.vibe.VibeMotion.body(pose, age);
+                    VIBE_CHANNEL, VIBE_OPEN, VIBE_LANCE, VIBE_LOCK, VIBE_RIFT, VIBE_AWAKEN, VIBE_BLAST, VIBE_REVERB,
+                    VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN,
+                    VIBE_MARK -> com.jayptucker.heroesevolved.vibe.VibeMotion.body(pose, age);
             case TELE_READ, TELE_LISTEN, TELE_MEMORY, TELE_SUGGEST, TELE_PERSUADE, TELE_COMMAND, TELE_NIGHTMARE, TELE_LINK,
                     TELE_HIVE, TELE_PUPPET, TELE_WEAVE,
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
