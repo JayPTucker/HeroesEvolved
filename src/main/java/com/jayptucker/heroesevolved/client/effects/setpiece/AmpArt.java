@@ -413,7 +413,7 @@ final class AmpArt {
      * each second.
      */
     static void overdrive(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.AMP_OVERDRIVE), c.level.getGameTime())) return;
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.AMP_OVERDRIVE, c.level.getGameTime())) return;
         Entity body = a.bound(c);
         if (body == null) return;
         float h = Math.max(.6F, a.scale()), life = a.piece().ticks, f = Math.min(1, t / 3 + .4F) * Math.clamp((life - t) / 2, 0, 1);

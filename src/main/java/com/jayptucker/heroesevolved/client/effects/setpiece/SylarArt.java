@@ -96,12 +96,34 @@ final class SylarArt {
 
     /** Whether any Sylar near enough to matter is watching someone (his loupe's glint to draw). */
     static boolean live() {
-        var level = Minecraft.getInstance().level;
         var camera = Minecraft.getInstance().getCameraEntity();
-        if (level == null || camera == null) return false;
-        for (Entity e : level.entitiesForRendering())
-            if (e instanceof SylarEntity s && s.stalking() && s.distanceToSqr(camera) < GLINT_RANGE * GLINT_RANGE) return true;
+        if (camera == null) return false;
+        for (SylarEntity s : sylars())
+            if (s.stalking() && s.distanceToSqr(camera) < GLINT_RANGE * GLINT_RANGE) return true;
         return false;
+    }
+
+    private static net.minecraft.client.multiplayer.ClientLevel foundIn;
+    private static long foundAt = Long.MIN_VALUE;
+    private static java.util.List<SylarEntity> found = java.util.List.of();
+
+    /**
+     * Every Sylar the client holds, found once a tick: live() and drawLive() each walked every entity in every frame
+     * (twice more while idle, once per stage) to find him (December 2026 performance audit).
+     */
+    private static java.util.List<SylarEntity> sylars() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) { found = java.util.List.of(); foundIn = null; return found; }
+        long tick = level.getGameTime();
+        if (foundIn != level || foundAt != tick) {
+            foundIn = level;
+            foundAt = tick;
+            java.util.List<SylarEntity> list = null;
+            for (Entity e : level.entitiesForRendering())
+                if (e instanceof SylarEntity s) { if (list == null) list = new java.util.ArrayList<>(2); list.add(s); }
+            found = list == null ? java.util.List.of() : list;
+        }
+        return found;
     }
 
     static final double GLINT_RANGE = 96;
@@ -112,8 +134,8 @@ final class SylarArt {
      */
     static void drawLive(Canvas c) {
         if (c.level == null || !c.glow()) return;
-        for (Entity e : c.level.entitiesForRendering()) {
-            if (!(e instanceof SylarEntity s) || !s.stalking() || s.decoy() || s.isInvisible()) continue;
+        for (SylarEntity s : sylars()) {
+            if (s.isRemoved() || !s.stalking() || s.decoy() || s.isInvisible()) continue;
             Vec3 feet = s.getPosition(c.partial);
             if (feet.distanceToSqr(c.cx, c.cy, c.cz) > GLINT_RANGE * GLINT_RANGE) continue;
             var form = com.jayptucker.heroesevolved.client.MorphClient.form(s.getId());

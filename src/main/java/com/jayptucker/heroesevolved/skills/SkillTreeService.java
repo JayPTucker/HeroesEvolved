@@ -203,9 +203,15 @@ public final class SkillTreeService {
      * Whether the player has skill {@code id}: in their own power's tree, or (an empath) in the tree of the set they
      * channel ({@code MimicSets.has}), so a copied skill that asks only this works while its set is channeled.
      */
+    /**
+     * Asked from about 150 places, many every tick per player, so it reads the saved build as it is: tidying a build
+     * ({@link #build}) only takes innate skills off it, and those answer before it is read. It once built and copied the
+     * whole tree on every call (December 2026 performance audit).
+     */
     public static boolean has(ServerPlayer player, String id) {
         return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
-                .map(e -> SkillCatalog.innate(e.getKey().getPath(), id) || build(player, e.getKey()).learned().contains(id))
+                .map(e -> SkillCatalog.innate(e.getKey().getPath(), id)
+                        || player.getData(ModDataAttachments.SKILL_TREES).build(e.getKey().toString()).learned().contains(id))
                 .orElse(false) || com.jayptucker.heroesevolved.mimicry.MimicSets.has(player, id);
     }
 

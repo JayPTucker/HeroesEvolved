@@ -63,10 +63,17 @@ attempt, when the room is whole again.
 your maximum health** (never the last of it) and sets you down at the way in. The arch with the way in and the wall
 behind the south pylon always stand, and its charge never goes out past the floor's rim.
 
+**It fights with the room it broke.** Once an arc of the wall is gone, it can dig in with its back to the gap and
+let the breach drag the whole room toward it (**Undertow**, below): the cover the fight has left standing is what
+holds you. Once the hide is off the vault, it can hook a bare rib and pull it down across the floor
+(**Vaultfall**). There are four such ribs, two either side of the dais, and each falls once.
+
 **Scars.** A pillar Ribbreaker crashes into is **broken down to a stump** four blocks or so high: still cover, still
 stone to bait it into, but it no longer hides you from above. An Ossuary Slam leaves a dark hollow of fused stone in
 a ring of rubble with cracks running out, flush with the floor. Where a Verdict beam ends, the stone glows for four
-seconds and cools to dark stone.
+seconds and cools to dark stone. A rib pulled down by Vaultfall shatters where it lands and leaves **a line of bone
+and rubble from rim to rim**, flush with the floor, and **the pillars it fell across are stumps**: every rib it
+pulls down costs the room cover you wanted for the next Undertow and the next Event Horizon.
 
 **It arrives.** When the first fighter steps in, a tear opens high over the dais, and the Wither falls out of it, lands
 in a ring of thrown-up floor, and roars at the room. It cannot be hurt until it has landed and roared.
@@ -101,8 +108,8 @@ Nothing heals it back into a phase you have beaten.
 | Phase | Health | What changes |
 | --- | --- | --- |
 | **Threefold Hunger** | 100-67% | Mint eyes and star. It pursues and circles, linking bites, claw rakes, beams, skull rain, floor pulses, tethers and its first brood of skeletons in short chains, under its Star Ward until its three hearts are broken. |
-| **Broken Vessel** | 67-33% | A roar throws everyone back; its armoured pauldrons crash to the floor, fractures light through its bones in violet, the channels burn violet, the east and west of the wall fall into the breach, the middle rib comes down along each rim, and skeletal flankers climb out at the wall. The hearts re-form asleep, its brood carries bone back to it, and its bite and hook leave the Hunger Mark. Charges, slams and bone spires join longer chains. |
-| **Critical Mass** | 33-0% | Ember light, white-hot fractures, an exposed star, fire in the channels, the hide shed from the vault, four more stretches of wall gone and the floor cracked open in ember. Its pulse rolls twice, every third chain is Event Horizon, and the hearts re-form to feed it. |
+| **Broken Vessel** | 67-33% | A roar throws everyone back; its armoured pauldrons crash to the floor, fractures light through its bones in violet, the channels burn violet, the east and west of the wall fall into the breach, the middle rib comes down along each rim, and skeletal flankers climb out at the wall. The hearts re-form asleep, its brood carries bone back to it, and its bite and hook leave the Hunger Mark. Charges, slams and bone spires join longer chains, and with the wall open it turns the breach on the room (Undertow). |
+| **Critical Mass** | 33-0% | Ember light, white-hot fractures, an exposed star, fire in the channels, the hide shed from the vault, four more stretches of wall gone and the floor cracked open in ember. Its pulse rolls twice, every third chain is Event Horizon, it pulls the vault's bare ribs down across the floor (Vaultfall), and the hearts re-form to feed it. |
 
 In the arena it stands about **ten blocks tall**: a skeletal sovereign with three heads on stretching necks, long clawed
 arms, a hinged ribcage round the star and a dragging tail. Its whole body reads every move before it lands, and every
@@ -125,6 +132,8 @@ hit is also marked on the floor or in the air at its real size. The mark is fixe
 | **Tail Reap** | It crouches on planted claws and looks back over its shoulder while its tail coils | A low band all round it, swept by a white edge from where the tail lies | Jump as the edge reaches you (the faint ring above the band is the height to clear), or stand outside the band. It answers anyone hugging its back: a fighter close behind it is met with the tail first |
 | **Bone Cage** (Broken Vessel on) | It digs both hands into its own ribs and tears them out | Eight rib tips break the floor in a ring round you, each with the arc of the rib that will land there | Step out of the ring. Caught, you are held in place for two seconds while its three mouths turn on you: **use your power** (any move of 8 stamina or more) and the bars shatter at once |
 | **Starving Well** (Critical Mass) | The center head rears back, jaw wide, while its star swells | A dark star swelling in its mouth, and a thread to the fighter farthest from it | It spits a small black star that drifts after that fighter for four and a half seconds, pulling everyone near it, and collapses where it is (the ring beneath it fills, then flashes white): keep moving and be outside the ring when it goes |
+| **Undertow** (Broken Vessel on) | It rears, then throws itself flat with its back to a gap in the wall, claws dug into the floor, tail streaming out behind it | The rim of that gap lights and teeth of light close round it; lines of current run across the floor to it; **thin white outlines** mark the still air behind every pillar, stump and fallen rib | For three seconds the breach drags the whole room toward that gap, hard enough to carry a fighter who stands still about nine blocks. The pull does no harm; the edge does (see Falling out), and its side heads fire while you are fighting the current. **Stand behind stone**, inside an outline: anything solid within two or three blocks between you and the gap holds you, a wall your power raised included. Or walk against it, or leave the floor (it pulls a fifth as hard on anyone in the air). A shield power braces you without being asked and takes about two thirds of it off you, and each use of a dodging or time-stopping power frees you of it for a second. Its own brood is dragged harder than you are, and any it drags off the edge fall into the breach |
+| **Vaultfall** (Critical Mass) | It rises and hooks one claw up at the vault; a thread runs from the claw to a bare rib, and the rib glows | **A band four blocks wide straight across the room** under that rib, outlined from rim to rim at once and filling from both rims toward the middle | The rib tears loose and comes down along the band, its feet first and its crown last, all of it down a little over half a second after it tears loose. **Leave the band**: it never moves, and it is narrow, so step across it, not along it. Then jump the straight wave that rolls sixteen blocks out from each side of the line. It only does this when a rib still stands near the fighter it is watching |
 
 Side heads sometimes prepare a separate skull during another move: a mouth light and a fixed aiming thread warn first.
 Its attention rotates between fighters in a party.
@@ -156,7 +165,7 @@ with a mark on the floor), strikes, and holds its end pose for a moment before i
 | Rest between moves | 60% of the move's | 45% | a third |
 | Slump after a chain | 1.5 s | 1.1 s | 0.8 s |
 | Side-head skulls | every 3 s | every 2.2 s | every 1.6 s |
-| Damage (before armour) | bite 11, rake 13, beam 9, skull 8, floor ring 9, hook 7, charge 14, slam 16, spire 9, brood landing 6, Breach Step 10, tail 12, cage 6, well 14, discharge 22 | +15% | +30% |
+| Damage (before armour) | bite 11, rake 13, beam 9, skull 8, floor ring 9, hook 7, charge 14, slam 16, spire 9, brood landing 6, Breach Step 10, tail 12, cage 6, well 14, falling rib 16, the wave after it 7, discharge 22 | +15% | +30% |
 
 It moves faster too: it closes distance at a run, turns quicker, and when you are far away it doesn't walk to you, it
 steps through a breach and comes out behind you.
@@ -200,7 +209,7 @@ eyes burning mint, violet or ember with the phase, and a pale trail showing the 
 | --- | --- |
 | **Rhythm** | After a chain it slumps with its chest open and takes **35% more** damage, briefly (see above). Slams leave it pulling its fists from the floor. |
 | **Skill** | **Three spaced heavy hits** during its windups crack its stance (three marks round the star) and break the chain. Fully charged melee strikes, critical arrows, returned skulls and single hits of at least eight count. |
-| **Room** | Bait **Ribbreaker** into a pillar, a stump or a fallen rib: the warning shows a burst where the lane meets stone; it crashes, is stunned for 2.5 s and takes 35% more. Break its ward and it is thrown down; break a feeding heart and its hunger backfires; crack its open star and it reels. A spent heart silences one side head's beam for the rest of the phase. |
+| **Room** | Bait **Ribbreaker** into a pillar, a stump or a fallen rib: the warning shows a burst where the lane meets stone; it crashes, is stunned for 2.5 s and takes 35% more. Break its ward and it is thrown down; break a feeding heart and its hunger backfires; crack its open star and it reels. A spent heart silences one side head's beam for the rest of the phase. While it clings through an **Undertow** it cannot turn or step away for three seconds: anyone sheltered near it, or braced, has its back. |
 
 Power combos hit it hard through its caps, but it is never held still for one and there are no finishing windows.
 

@@ -169,6 +169,22 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
 - **The HUD reads `ClientStamina`,** which runs the bar forward on the server's rates between packets and keeps a
   trailing "just spent" value. `PlayerEnergyService.refused(player)` flashes and shakes the bar; call it wherever a move
   is refused for lack of stamina (`AbilityUseService` and `ComboStyle.pay` do).
+- **Our HUD makes room instead of fighting other mods for it (`gui/HudRoom`, December 2026).** The stamina bar once
+  sat at a fixed `guiHeight() - 49` and stepped over air bubbles and a mount's hearts by hand, so every other mod's bar
+  in that stack (thirst, temperature, armour toughness) drew on top of it. It now takes its row with
+  `HudRoom.claimRight`, NeoForge's shared `Gui.rightHeight` rule: everything drawn after it (air, vehicle hearts, other
+  mods' bars, the action bar and held item name, which read `max(leftHeight, rightHeight)`) moves above it, with no list
+  of mods. Iron's Spells' mana bar (registered above `AIR_LEVEL`, anchor `Hunger`) is one: it drew right over the old
+  fixed bar. Its `ROOM` (18) covers our numbers too: Iron's draws its 21-pixel image 8 above its row and its mana text
+  11 below that, so 16 left them a pixel apart. The ability keys and rings report what they drew each frame
+  (`HudRoom.keysDrawn`); Simple Voice Chat's group heads, drawn at 4,4 in the same corner from its
+  `RenderGuiLayerEvent.Post` on the hotbar, ask `HudRoom.belowKeys` through `mixin/VoiceGroupHudMixin` (a
+  `@WrapOperation` on its move to the configured spot, `require = 0`, applied only with `voicechat` installed), and so
+  does FTB Ultimine's info panel (top left, inset 2, drawn after every layer while its key is held) through
+  `mixin/UltimineHudMixin`, on `renderGameOverlay`'s one `translate`. Read the other mod's bytecode (`javap -c`) for the
+  exact call before wrapping it, and fit `belowKeys` to its anchor: a negative or far-off spot is the player's choice. A mod
+  that draws at a fixed spot is moved by the player instead: `hudKeysX/Y` in the client config, and the Effects
+  Settings button "Ability keys". A new piece of our HUD in a shared stack takes its room through `HudRoom` too.
 - **Practice discount.** `AbilityRanks.energy` takes 4% off per Power Level since an action unlocked (its
   `definition().unlockLevel()`, so skills and class abilities count from their node's level), capped at 30%, then
   Rank III's 10%. Activation and every HUD path go through it; held drains don't. Tests that check a charged cost
@@ -236,6 +252,61 @@ and the full table are in [docs/stamina-balance.md](../stamina-balance.md); numb
   pulses and hops counted, invulnerability resets checked), and fails if one is missing or more than 30% off what its
   cost buys. A new or reworked move adds its `reviewed(...)` line in the same change; fix a miss by changing the
   damage in code, not by inventing a utility reserve.
+
+## Keeping it cheap (December 2026 performance audit)
+
+Code asked for every mob, entity, block change, block entity or frame multiplies by thousands. Each of these cost
+real milliseconds a tick or frame until it was fixed; copy the fix.
+
+- **Ask one static "anything active?" first, before any map lookup, attachment or NBT read.** `Mob.getTarget`, line of
+  sight and brain memories went through Time Veil's gift and guest lookups for every mob, many times a tick, with no
+  veil anywhere; every mob's own tick, `MobTimeSync` (a walk over every loaded entity) and every gifted mob asked
+  `TemporalMobTime.interval`, which read each one's gift first with no field on the server. Now `TimeVeil.veiling()`
+  and `TemporalMobTime.anyoneHeld()` (five `isEmpty` checks) come first. Others: `CryoService.isFrozen`,
+  `CryoTechniqueService.preserved`, `TimeRewindContainers.watching`, `BlizzardFog.calm`, `SetPieceClient.idle`.
+- **Check the cheap condition before the expensive one.** `FlightDynamicsService.tick` asked every power rule
+  (`PowerRules.canAct`, which scans the inventory for the necklace) for every player each tick before the one-read
+  "is a flight session on?".
+- **Never search for a foe every tick per mob.** `GiftedMob.target` ran a box query and a line of sight per candidate each
+  tick for every gifted mob with no foe (village guardians never have one). It now searches every `SEEK_TICKS` of the
+  mob's own ticks and keeps what it found while it still qualifies (`stillFoe`). Put `hasLineOfSight` last in a filter.
+- **Don't copy a collection to walk it on a hot path** (`Dampening.field` copied its field set on every power check);
+  walk it with an iterator, and return a shared `List.of()` for "none" (`SetPieceClient.on`, asked for every body drawn).
+- **Re-save only what changed.** Rewind's container capture saved every block entity in 64 blocks four times a second
+  per time user; it now re-saves one only when `Level.blockEntityChanged` fires for it (`mixin/BlockEntityChangedMixin`,
+  the same signal chunk saving relies on), when it is a new object, or after a staggered refresh
+  (`TimeRewindContainers`). Saved data marks itself dirty only when something changed (`Traces` once wrote 600 marks at
+  every autosave).
+- **A static map keyed by mob or player needs a way to shrink:** prune by "is it still loaded?" on a slow timer
+  (`Traces.forgetStale`), not only on server stop.
+- **A budgeted world build spends only what the tick has spare** (`FractureCity.budget` reads
+  `getAverageTickTimeNanos` minus its own smoothed share), never a flat 12 to 36 ms on a server already behind.
+- **A timed list is walked only when something can be due.** `TemporaryBlocks.tick` walked up to 12,000 placed blocks
+  every tick to melt none; it now keeps `nextWalk`, the soonest melt in server ticks (a world's clock never runs ahead
+  of the server's), lowered by every `put`.
+- **Look for a block in a chunk's palettes before reading its blocks.** `EclipseCharging.soak` read 4,225 columns per
+  player each second looking for Helixite; `LevelChunkSection.maybeHas` rules out a whole chunk at once.
+- **Answer a question from the saved data when tidying it can't change the answer.** `SkillTreeService.has` (about
+  150 callers, many per tick) built and copied the whole tree each call; tidying only removes innate skills, which
+  answer first.
+- **Before a deep `CompoundTag.equals`, compare something cheap that must also match** (`TimeRewindEntities.capture`
+  checks the position first: a moved entity's tag can't be equal).
+- **A state packet goes out on change, plus a heartbeat just inside the client's lapse,** never on a flat timer
+  (`PyroFlightService.sync`, `InvisibilityService`'s optical state, `FlightVisualSyncService`; a new tracker is sent
+  the state on start-tracking). A private copy of vanilla entity data (`PrivateGlow`) is re-sent when the real data
+  changes, on start-tracking (vanilla re-sends the real data then) and on a slow backstop.
+- **One action, one sync.** `AbilityUseService.activate` holds `PlayerPowerSyncService` (`hold`/`release`) so every
+  part of a press that asks for a sync gets one, sent at the end with the final state.
+- **Geometry that is the same every frame is drawn once and replayed** (`Canvas.Recording`, `CryoConstructArt`):
+  record world positions, not camera-relative ones, and throw the recording away on every input it read (blocks,
+  daylight, the ground under it). Never record a camera-facing pass.
+- **Don't attach data to every chunk by asking for it:** `getData` creates the attachment (and it is saved with the
+  chunk). Ask `hasData` first on chunk load (`TemporaryBlocks.recover`).
+- On the client: **a set piece's `live()` means "something to draw now", not "could draw"** (`ComboArt.live` was true for
+  everyone past Power Level 3, so the whole set-piece pipeline ran every frame); **entity scans a drawer needs are made
+  once a tick, not per pass per frame** (`ComboArt.foes`, `SylarArt.sylars`); **write vertices straight in**
+  (`addVertex(x, y, z)`): `addVertex(Matrix4f, ...)` allocates a `Vector3f` per vertex, and the canvas matrix is the
+  identity (`Canvas.v`, `CloudMesh.puff` turns positions once per vertex when it is not).
 
 ## Drawing it
 

@@ -38,8 +38,10 @@ import java.util.List;
 public final class AbilitySlotHudOverlay {
     /** The grey laid over every key while the player's powers are dampened. */
     private static final int QUIET = 0xB0262A31;
-    private static final int START_X = 8;
-    private static final int START_Y = 8;
+    /** The right-hand margin the keys wrap at. */
+    private static final int MARGIN = 8;
+    /** Where the block starts this frame: the top-left corner, moved by the client config ({@link HudRoom#keysX}). */
+    private static int START_X = 8, START_Y = 8;
     private static final int LINE_HEIGHT = 12;
     private static final int TILE = 24, TILE_HEIGHT = 32, GAP = 3;
 
@@ -66,17 +68,34 @@ public final class AbilitySlotHudOverlay {
         // reveal their actions or controls until the awakening occurs.
         var mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui) return;
+        START_X = HudRoom.keysX(guiGraphics.guiWidth());
+        START_Y = HudRoom.keysY(guiGraphics.guiHeight());
+        keysRight = START_X;
 
         // Without a power the keys stay hidden, but rings that aren't a power's own (faded, burnt) still show.
         int y = hasUnlockedAbility() ? drawLoadout(guiGraphics) : START_Y;
+        // What was really drawn, for other mods' pieces in this corner (gui/HudRoom): the keys, then anything under them.
+        int bottom = y;
+        boolean under = false;
         // Lives in a boss fight (Trello #257): heads under the tiles, cracked and grey when lost.
-        y = BossLivesHud.draw(guiGraphics, START_X + 1, y + 2);
+        int next = BossLivesHud.draw(guiGraphics, START_X + 1, y + 2);
+        if (next != y + 2) { bottom = next; under = true; }
+        y = next;
         // Every power's readout is a ring in one compact row (gui/HudGauges); each shows only while it has something to say.
-        y = HudGauges.row(guiGraphics, START_X, y + 2, gauges(deltaTracker.getGameTimeDeltaPartialTick(false)));
+        next = HudGauges.row(guiGraphics, START_X, y + 2, gauges(deltaTracker.getGameTimeDeltaPartialTick(false)));
+        if (next != y + 2) { bottom = next; under = true; }
+        y = next;
         // Words stay only for what you must do right now.
-        y = downedHint(guiGraphics, y);
-        flightHint(guiGraphics, y);
+        next = flightHint(guiGraphics, downedHint(guiGraphics, y));
+        if (next != y) { bottom = next; under = true; }
+        // Rings, heads and hints run wider than the keys; a fixed width covers them without measuring each.
+        int right = under ? Math.max(keysRight, START_X + 160) : keysRight;
+        // Simple Voice Chat's group heads start in this corner too; they move below what was drawn.
+        HudRoom.keysDrawn(START_X, START_Y, right, bottom);
     }
+
+    /** The right edge of the keys drawn this frame. */
+    private static int keysRight;
 
     /** The rings at the top left this frame, in their order in the row (public for the previews' checks). */
     public static List<HudGauges.Gauge> gauges(float partial) {
@@ -119,7 +138,7 @@ public final class AbilitySlotHudOverlay {
             KeyMapping mapping = ModKeyMappings.ABILITY_KEYS[index];
             LoadoutPayload.Entry entry = ClientLoadout.entry(ClientLoadout.onKey(index + 1));
             if (entry == null || mapping.isUnbound()) continue;
-            if (x + TILE > graphics.guiWidth() - START_X) { x = START_X; y += TILE_HEIGHT + GAP; }
+            if (x + TILE > graphics.guiWidth() - MARGIN) { x = START_X; y += TILE_HEIGHT + GAP; }
             long end = entry.cooldownEnd();
             int cooldown = entry.cooldownTicks();
             boolean groupFold = entry.path().equals("time_blink") && loadout.power().equals("time_manipulation")
@@ -138,7 +157,7 @@ public final class AbilitySlotHudOverlay {
         // The Super: the class's Ultimate on its own key, drawn as the eclipse its meter fills.
         if (SuperGauge.visible(loadout.power())) {
             int gaugeX = x == START_X ? x : x + 6;
-            if (gaugeX + SuperGauge.WIDTH > graphics.guiWidth() - START_X) { gaugeX = START_X; y += TILE_HEIGHT + GAP; }
+            if (gaugeX + SuperGauge.WIDTH > graphics.guiWidth() - MARGIN) { gaugeX = START_X; y += TILE_HEIGHT + GAP; }
             SuperGauge.hud(graphics, loadout.power(), gaugeX, y, TILE_HEIGHT);
             if (com.jayptucker.heroesevolved.client.ClientQuiet.quiet())
                 graphics.fill(gaugeX, y, gaugeX + SuperGauge.WIDTH, y + TILE_HEIGHT, QUIET);
@@ -147,11 +166,12 @@ public final class AbilitySlotHudOverlay {
         // Empathic Mimicry: the memory wheel's key, showing the set being channeled, so an empath knows where to switch.
         if (loadout.power().equals("empathic_mimicry") && !ModKeyMappings.MEMORY_WHEEL.isUnbound()) {
             int tileX = x == START_X ? x : x + 6;
-            if (tileX + TILE > graphics.guiWidth() - START_X) { tileX = START_X; y += TILE_HEIGHT + GAP; }
+            if (tileX + TILE > graphics.guiWidth() - MARGIN) { tileX = START_X; y += TILE_HEIGHT + GAP; }
             memoryTile(graphics, colors, tileX, y);
             x = tileX + TILE;
         }
         if (x == START_X) return y;
+        keysRight = Math.max(keysRight, x);
         y += TILE_HEIGHT + GAP;
         for (Component modifier : modifiers) {
             graphics.drawString(mc.font, modifier, START_X, y, colors.highlight(), true);
@@ -381,15 +401,17 @@ public final class AbilitySlotHudOverlay {
     }
 
     /** A flight maneuver under way: how to steer or release it. */
-    private static void flightHint(GuiGraphics guiGraphics, int y) {
+    private static int flightHint(GuiGraphics guiGraphics, int y) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || !hasFlightSpeedControl()) return;
+        if (mc.player == null || !hasFlightSpeedControl()) return y;
         int id = mc.player.getId();
-        if (!ClientFlightVisualState.isFlightEnabled(id) && !ClientFlightVisualState.isDiving(id)) return;
+        if (!ClientFlightVisualState.isFlightEnabled(id) && !ClientFlightVisualState.isDiving(id)) return y;
         String maneuver = ClientFlightVisualState.isCharging(id) ? "flight_charging"
                 : ClientFlightVisualState.isDiving(id) ? "flight_diving"
                 : ClientFlightVisualState.isCycloneActive(id) ? "flight_tempest" : null;
-        if (maneuver != null) guiGraphics.drawString(mc.font, Component.translatable("hud.heroesevolved." + maneuver), START_X, y, 0xFFCBEFF8, true);
+        if (maneuver == null) return y;
+        guiGraphics.drawString(mc.font, Component.translatable("hud.heroesevolved." + maneuver), START_X, y, 0xFFCBEFF8, true);
+        return y + LINE_HEIGHT;
     }
 
     private static boolean hasFlightSpeedControl() {

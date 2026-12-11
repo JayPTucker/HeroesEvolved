@@ -66,6 +66,8 @@ public final class WitherArena {
     public static boolean inside(Entity e) { return e.level().dimension().equals(WitherGeometry.DIMENSION); }
     public static boolean moving(ServerPlayer p) { return MOVING.contains(p.getUUID()); }
     public static RiftWitherEntity boss() { return boss; }
+    /** The cells the fight changes, by the blueprint's markers (empty until the room is built). */
+    static Map<String, List<BlockPos>> markers() { return markers; }
     public static boolean ready() { return ready; }
     /** Where the way out stands after a victory (its center), or null. */
     public static Vec3 exitPortal() { return exitOpen ? exitAt : null; }

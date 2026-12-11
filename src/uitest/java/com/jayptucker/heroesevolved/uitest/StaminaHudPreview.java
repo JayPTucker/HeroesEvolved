@@ -38,7 +38,9 @@ import java.util.function.Consumer;
 
 /**
  * Photographs the stamina bar in each of its states (full, just spent, recovering, Still World held, low, refused) into
- * {@code build/stamina-preview/screenshots/}, then closes. Flag {@code heroes.preview.stamina}.
+ * {@code build/stamina-preview/screenshots/}, then the room it keeps in the HUD ({@code gui/HudRoom}): air bubbles, a
+ * mount's hearts and the action bar pushed above it, the ability keys moved by the client config, and Simple Voice
+ * Chat's group heads sent below the keys. Then closes. Flag {@code heroes.preview.stamina}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class StaminaHudPreview {
@@ -223,7 +225,58 @@ public final class StaminaHudPreview {
                 PlayerEnergyService.sendNow(p);
             });
             case 1370 -> capture = "shanti-4-cured.png";
-            case 1380 -> PreviewQuiet.quit();
+            // The room the HUD keeps (gui/HudRoom). Under water: the air bubbles go above the bar.
+            case 1380 -> server(mc, p -> {
+                var world = p.serverLevel();
+                var feet = p.blockPosition();
+                for (int dy = 0; dy < 3; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dz = -1; dz <= 1; dz++)
+                            world.setBlockAndUpdate(feet.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+                p.setAirSupply(p.getMaxAirSupply() * 2 / 3);
+                PlayerEnergyService.restore(p, 999);
+                PlayerEnergyService.tryConsume(p, 30);
+                PlayerEnergyService.sendNow(p);
+            });
+            case 1392 -> capture = "room-1-air.png";
+            // On a horse: its hearts take the hunger bar's place and go above the stamina bar.
+            case 1396 -> server(mc, p -> {
+                var world = p.serverLevel();
+                var feet = p.blockPosition();
+                for (int dy = 0; dy < 3; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        for (int dz = -1; dz <= 1; dz++)
+                            world.setBlockAndUpdate(feet.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                p.setAirSupply(p.getMaxAirSupply());
+                var horse = net.minecraft.world.entity.EntityType.HORSE.create(world);
+                horse.moveTo(p.getX(), p.getY(), p.getZ(), p.getYRot(), 0);
+                horse.setTamed(true);
+                world.addFreshEntity(horse);
+                p.startRiding(horse, true);
+            });
+            case 1412 -> mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal("The action bar clears the stamina bar"), false);
+            case 1416 -> capture = "room-2-mount-action-bar.png";
+            case 1420 -> {
+                server(mc, p -> p.stopRiding());
+                com.jayptucker.heroesevolved.config.ClientVisualSettings.HUD_KEYS_Y.set(72);
+            }
+            case 1430 -> capture = "room-3-keys-moved.png";
+            case 1432 -> {
+                // Simple Voice Chat's heads: our handler merged into its draw, and its default corner sent below the keys.
+                boolean merged = false;
+                try {
+                    for (var method : Class.forName("de.maxhenkel.voicechat.voice.client.GroupChatManager").getDeclaredMethods())
+                        merged |= method.getName().contains("clearKeys");
+                } catch (ClassNotFoundException missing) {
+                    System.out.println("STAMINA_PREVIEW no Simple Voice Chat on the classpath");
+                }
+                PreviewQuiet.report("STAMINA_PREVIEW voice heads mixin applied " + (merged ? "PASS" : "FAIL"));
+                double moved = com.jayptucker.heroesevolved.gui.HudRoom.belowKeys(4, 4);
+                double away = com.jayptucker.heroesevolved.gui.HudRoom.belowKeys(4, -20);
+                PreviewQuiet.report("STAMINA_PREVIEW voice heads below keys " + (moved > 72 + 32 && away == -20 ? "PASS" : "FAIL " + moved + " " + away));
+                com.jayptucker.heroesevolved.config.ClientVisualSettings.HUD_KEYS_Y.set(8);
+            }
+            case 1440 -> PreviewQuiet.quit();
             default -> { }
         }
         // Strained eyes come in episodes: shoot each stage at an episode's height.

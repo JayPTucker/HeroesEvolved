@@ -823,4 +823,145 @@ public final class WitherGameTests {
         h.assertTrue(!cage.getBlockState(top).isAir()&&cage.getBlockState(under).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&cage.getBlockState(struck).is(Blocks.POLISHED_BLACKSTONE_BRICKS),"The pillar and the paving are whole again");
         h.assertTrue(Ossuary.broken()==1&&!Ossuary.stump(0),"And nothing is remembered");
     }finally{clean(h);}h.succeed();}
+    // ---------------------------------------------------------------- it fights with the room it broke (Undertow, Vaultfall)
+    private static void still(ServerPlayer... all){for(ServerPlayer q:all){q.setDeltaMovement(Vec3.ZERO);q.setOnGround(true);}}
+    @GameTest(template="rewind_empty",batch="wither_60")
+    public static void undertowDragsTheRoomTowardAFallenArc(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16),ice=player(h,16,ModAbilities.CRYOKINESIS_ID),speed=player(h,16,ModAbilities.SUPERSPEED_ID),hid=player(h,16);
+        var b=fight(h,p);ServerLevel cage=p.serverLevel();for(var q:List.of(ice,speed,hid))WitherArena.enter(q);
+        h.assertTrue(!b.undertowReady()&&WitherGeometry.nearestGap(WitherGeometry.floor(),1)==-1,"While the wall is whole the breach has nothing to pull through");
+        b.setHealth(b.getMaxHealth()*.65F);b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),1);
+        room(p,WitherGeometry.RIB_CRACK+WitherGeometry.WALL_AT+WitherGeometry.WALL_FALL+WitherGeometry.RIB_FALL+10);
+        h.assertTrue(b.phase()==2&&Ossuary.pending()==0&&b.undertowReady(),"With an arc of the wall fallen, it can");
+        h.assertTrue(List.of(WitherGeometry.chain(2,2,12,false)).contains(WitherGeometry.Move.UNDERTOW)&&List.of(WitherGeometry.chain(3,3,12,false)).contains(WitherGeometry.Move.UNDERTOW)
+                &&!List.of(WitherGeometry.chain(1,2,12,false)).contains(WitherGeometry.Move.UNDERTOW),"The tide is in its chains from the second phase");
+        // Everyone on the west side: the west arc is the nearest, and it is fixed as the warning starts.
+        Vec3 floor=WitherGeometry.floor();int[] pillar=WitherGeometry.PILLARS[0];
+        b.transition=0;b.cancelChain();b.setPos(floor.add(-2,.35,-6));b.clock+=1000;
+        p.setPos(floor.add(-4,0,11));ice.setPos(floor.add(-4,0,14));speed.setPos(floor.add(-6,0,-12));hid.setPos(floor.add(pillar[0]+pillar[2]+1.5,0,pillar[1]));
+        b.start(WitherGeometry.Move.UNDERTOW);
+        h.assertTrue(b.tideGap==1&&b.marks.getFirst().distanceTo(WitherGeometry.gap(1))<.01,"It picks the fallen arc nearest its focus (the west one)");
+        h.assertTrue(WitherGeometry.forward(b.lockedYaw).dot(WitherGeometry.undertow(b.position(),1))<-.9,"It turns its back to the gap to dig in");
+        h.assertTrue(!WitherGeometry.lee(cage,p.position(),1)&&WitherGeometry.lee(cage,hid.position(),1),"Open floor is no shelter; the far side of a pillar is");
+        still(p,ice,speed,hid);
+        for(int i=0;i<b.actionWindup();i++)b.tick();
+        h.assertTrue(b.dragged.isEmpty()&&p.getDeltaMovement().lengthSqr()==0&&b.motion==WitherGeometry.Move.UNDERTOW,"Nothing drags during the warning; then the tide holds");
+        h.assertTrue(b.getY()-floor.y<1.2,"It has come down onto the floor to hold on");
+        com.jayptucker.heroesevolved.combat.BossLocks.markUsed(speed);still(p,ice,speed,hid);
+        Vec3 held=b.position();
+        for(int i=0;i<20;i++)b.tick();
+        Vec3 pull=WitherGeometry.undertow(p.position(),1);
+        // The push goes to each fighter's own client, which adds it to their steps; the server never moves them itself.
+        Vec3 given=b.dragged.get(p.getUUID());
+        double open=given==null?0:given.dot(pull),braced=b.dragged.containsKey(ice.getUUID())?b.dragged.get(ice.getUUID()).dot(WitherGeometry.undertow(ice.position(),1)):0;
+        h.assertTrue(Math.abs(open-WitherGeometry.UNDERTOW_PULL)<1e-4&&given.y==0,"At full tide a fighter in the open is pushed flat toward the gap ("+open+")");
+        h.assertTrue(p.getDeltaMovement().lengthSqr()==0&&!p.hurtMarked,"...by a push their own client adds: no velocity packet replaces their steps");
+        h.assertTrue(!b.dragged.containsKey(hid.getUUID()),"A fighter with stone between them and the gap is not");
+        h.assertTrue(Math.abs(braced-open*WitherGeometry.UNDERTOW_BRACED)<1e-4,"A raised shield braces against most of it ("+braced+" of "+open+")");
+        h.assertTrue(!b.dragged.containsKey(speed.getUUID()),"A dash carries its user clear of the current");
+        h.assertTrue(b.position().subtract(held).dot(WitherGeometry.undertow(held,1))>.2,"It is dragged too, a little: its claws scrape");
+        // In the air nothing slows a body, so the pull there is a fraction.
+        still(p);b.tick();double ground=b.dragged.get(p.getUUID()).dot(pull);
+        p.setOnGround(false);b.tick();double air=b.dragged.get(p.getUUID()).dot(pull);
+        h.assertTrue(air>0&&Math.abs(air-ground*WitherGeometry.UNDERTOW_AIR)<1e-3,"The air gives a fifth of the ground's pull ("+air+" of "+ground+")");
+        // Its own brood is dragged hardest, and whatever goes over the rim is gone.
+        var bone=EntityType.WITHER_SKELETON.create(cage);bone.moveTo(floor.add(-4,0,8));cage.addFreshEntity(bone);b.minions.add(bone);bone.setOnGround(true);
+        still(p);b.tick();
+        h.assertTrue(bone.getDeltaMovement().dot(pull)>b.dragged.get(p.getUUID()).dot(pull)*1.4,"Its brood is lighter than a fighter");
+        bone.setPos(floor.add(-33,-8,0));b.tick();
+        h.assertTrue(!bone.isAlive()&&!b.minions.contains(bone),"Bone that goes into the breach does not come back");
+        // It ends on its own clock and leaves the opening every move leaves.
+        for(int i=0;i<WitherGeometry.UNDERTOW_TICKS;i++)b.tick();
+        h.assertTrue(b.motion==null&&b.motionTicks==0,"The tide dies away");
+        still(p);b.tick();
+        h.assertTrue(b.dragged.isEmpty(),"...and nothing drags afterwards");
+    }finally{clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="wither_61")
+    public static void theVaultsRibsAreMarkedOnTheCurveTheBlowsFollow(GameTestHelper h){
+        var cells=Blueprint.load("wither_cage").markerOffsets("wither:rib");
+        h.assertTrue(cells.size()>1500,"The four ribs it can pull down are marked ("+cells.size()+" cells)");
+        for(BlockPos c:cells)h.assertTrue(java.util.stream.IntStream.of(WitherGeometry.VAULT_RIBS).anyMatch(z->Math.abs(c.getZ()-z)<=1),"Every marked cell belongs to one of them: "+c);
+        for(int z:WitherGeometry.VAULT_RIBS){
+            h.assertTrue(List.of(-24,-16,-8,0,8,16,24).contains(z)&&z!=0&&Math.abs(z)!=24,"It never pulls the middle rib (already fallen) or the ones over the way in and the south pylon");
+            for(double t=.08;t<.9;t+=.06){double[] at=WitherGeometry.vault(z,t);
+                for(int side:new int[]{-1,1}){double x=side*at[0]+.5,y=3+at[1];
+                    h.assertTrue(cells.stream().anyMatch(c->c.getZ()==z&&Math.abs(c.getX()+.5-x)<=2.6&&Math.abs(c.getY()+.5-y)<=2.6),"The curve its blows follow runs through the rib's real bone (z "+z+", t "+t+")");}
+            }
+            h.assertTrue(Math.abs(WitherGeometry.vaultOver(z,WitherGeometry.vault(z,.5)[0])-WitherGeometry.vault(z,.5)[1])<.05,"Height over a point and the curve agree");
+            h.assertTrue(WitherGeometry.vaultLands(z,WitherGeometry.vaultChord(z))<WitherGeometry.vaultLands(z,0)&&WitherGeometry.vaultLands(z,0)<=WitherGeometry.VAULT_DROP,"Its feet strike before its crown");
+        }
+        h.assertTrue(WitherGeometry.floor(WitherGeometry.Move.VAULT)>=20&&WitherGeometry.Move.VAULT.windup>=WitherGeometry.floor(WitherGeometry.Move.VAULT),"A second and more to read it and leave the band");
+        h.succeed();
+    }
+    @GameTest(template="rewind_empty",batch="wither_62")
+    public static void vaultfallPullsARibDownAcrossTheFloor(GameTestHelper h){clean(h);try{
+        var bp=Blueprint.load("wither_cage");ServerPlayer p=player(h,16),beside=player(h,16),far=player(h,16);
+        var b=fight(h,p);ServerLevel cage=p.serverLevel();WitherArena.enter(beside);WitherArena.enter(far);
+        Vec3 floor=WitherGeometry.floor();int rib=8;double line=WitherGeometry.vaultLine(rib);
+        p.setPos(floor.add(4,0,rib));
+        h.assertTrue(!b.vaultReady(),"While its hide hangs between them, the ribs are out of its reach");
+        b.setHealth(b.getMaxHealth()*.3F);b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),1);
+        h.assertTrue(b.phase()==3&&!b.vaultReady(),"...and while the room is still coming apart");
+        room(p,WitherGeometry.SHED_AT+WitherGeometry.SHED_RUN+WitherGeometry.FISSURE_RUN+WitherGeometry.WALL_AT+WitherGeometry.WALL_FALL+30);
+        h.assertTrue(Ossuary.pending()==0&&Ossuary.bare()&&b.vaultReady(),"Bare, they are its to pull down");
+        h.assertTrue(List.of(WitherGeometry.chain(3,1,12,false)).contains(WitherGeometry.Move.VAULT)&&!List.of(WitherGeometry.chain(2,1,12,false)).contains(WitherGeometry.Move.VAULT),"Vaultfall is in Critical Mass's chains only");
+        var ribCells=bp.markerOffsets("wither:rib").stream().filter(c->Math.abs(c.getZ()-rib)<=1).map(WitherGeometry.ORIGIN::offset).toList();
+        h.assertTrue(ribCells.size()>300&&ribCells.stream().noneMatch(c->cage.getBlockState(c).isAir()),"The rib stands, whole");
+        int[] under=WitherGeometry.PILLARS[0];BlockPos top=WitherGeometry.ORIGIN.offset(under[0],under[3],under[1]);
+        h.assertTrue(!cage.getBlockState(top).isAir()&&Math.abs(under[1]-rib)<=WitherGeometry.VAULT_HALF+under[2],"A pillar stands under it");
+        // The warning: the band is fixed on the rib nearest its focus, and it backs out from under it.
+        b.transition=0;b.cancelChain();b.setPos(floor.add(0,.35,rib+1));b.clock+=1000;
+        p.setPos(floor.add(4,0,rib));beside.setPos(floor.add(4,0,rib+WitherGeometry.VAULT_HALF+1.5));far.setPos(floor.add(4,0,rib+WitherGeometry.VAULT_HALF+9));
+        for(var q:List.of(p,beside,far)){q.setHealth(q.getMaxHealth());q.invulnerableTime=0;}
+        b.start(WitherGeometry.Move.VAULT);
+        h.assertTrue(b.vaultRib==rib&&Math.abs(b.marks.getFirst().z-line)<.01,"It hooks the rib over its focus");
+        p.setPos(floor.add(4,0,-20));      // the band does not follow them
+        for(int i=0;i<b.actionWindup();i++){h.assertTrue(ribCells.stream().noneMatch(c->cage.getBlockState(c).isAir())||i==b.actionWindup()-1,"The rib holds through the warning");b.tick();}
+        h.assertTrue(!WitherGeometry.inVaultBand(rib,b.position()),"It has backed out from under its own rib");
+        h.assertTrue(b.fall!=null&&ribCells.stream().allMatch(c->cage.getBlockState(c).isAir())&&!Ossuary.ribStands(rib)&&Ossuary.ribsDown()==1,"The rib is torn out of the vault, every cell of it");
+        // Walk back under it: it strikes as it reaches a head, not before.
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(60);p.setHealth(60);
+        p.setPos(floor.add(4,0,rib));p.invulnerableTime=0;float health=p.getHealth();
+        int lands=WitherGeometry.vaultLands(rib,4);
+        b.tick();
+        h.assertTrue(p.getHealth()==health,"The crown is still far overhead a tick after it tears loose");
+        for(int i=1;i<WitherGeometry.VAULT_DROP;i++)b.tick();
+        h.assertTrue(p.getHealth()<health,"Whoever stands in the band when the rib reaches them is struck ("+(health-p.getHealth())+")");
+        h.assertTrue(beside.getHealth()==beside.getMaxHealth()&&far.getHealth()==far.getMaxHealth(),"A step out of the band is enough to be missed by the bone");
+        h.assertTrue(b.fall==null&&lands<=WitherGeometry.VAULT_DROP,"It has landed");
+        // What it leaves: a flush scar along its line, the pillar under it a stump, and a straight wave each side.
+        BlockPos scar=BlockPos.containing(floor.x+6,floor.y-.5,line);
+        h.assertTrue(!cage.getBlockState(scar).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&cage.getBlockState(scar.above()).getCollisionShape(cage,scar.above()).isEmpty(),"The floor keeps the scar, flush: nothing to catch a hovering body");
+        h.assertTrue(Ossuary.stump(0)&&cage.getBlockState(top).isAir(),"The pillar it fell across is a stump");
+        h.assertTrue(b.ripples.size()==2&&b.ripples.stream().allMatch(r->r.dir!=0),"Two straight waves roll out from its line");
+        // The wave: jumpable, as every rolling shock is.
+        beside.invulnerableTime=0;far.invulnerableTime=0;far.setPos(far.getX(),floor.y+WitherGeometry.WAVE_HEIGHT+.6,far.getZ());
+        for(int i=0;i<30;i++)b.tick();
+        h.assertTrue(beside.getHealth()<beside.getMaxHealth(),"The wave catches whoever stood beside the band on the floor");
+        h.assertTrue(far.getHealth()==far.getMaxHealth(),"...and passes under whoever is over it");
+        h.assertTrue(b.ripples.isEmpty(),"It runs out");
+        // Each rib falls once, and it does not reach for one that is too far from anyone.
+        p.setPos(floor.add(4,0,rib));
+        h.assertTrue(WitherGeometry.vaultRib(p.position(),Ossuary::ribStands,WitherGeometry.VAULT_NEAR)==16,"The next time it is the next rib along");
+        for(var q:List.of(p,beside,far))q.setPos(floor.add(0,0,-28));
+        h.assertTrue(WitherGeometry.vaultRib(p.position(),Ossuary::ribStands,WitherGeometry.VAULT_NEAR)==WitherGeometry.NO_RIB&&!b.vaultReady(),"With no rib over anyone it does something else");
+        h.assertTrue(WitherArena.status(p.getServer()).contains("1 rib"),"The console counts the ribs it has pulled down");
+        // The next attempt finds the vault whole.
+        for(var q:List.of(p,beside,far))WitherArena.sendHome(q);room(p,420);
+        h.assertTrue(WitherArena.enter(p),"A second attempt");
+        h.assertTrue(ribCells.stream().noneMatch(c->cage.getBlockState(c).isAir())&&Ossuary.ribStands(rib)&&cage.getBlockState(scar).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&!cage.getBlockState(top).isAir(),"The rib, the floor and the pillar are whole again");
+    }finally{clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="wither_63")
+    public static void movesThatNeedTheBrokenRoomGiveWayWhenItIsWhole(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var b=fight(h,p);p.setPos(b.position().add(0,0,12));
+        // Staged outside what they need (an operator's console, a preview): they do nothing harmful and end.
+        float health=p.getHealth();b.start(WitherGeometry.Move.UNDERTOW);
+        h.assertTrue(b.tideGap==-1,"No arc has fallen");
+        for(int i=0;i<b.actionWindup()+5;i++)b.tick();
+        h.assertTrue(b.motion==null&&b.dragged.isEmpty()&&p.getHealth()==health,"A tide with nowhere to go is only a roar");
+        b.cancelChain();b.clock+=1000;
+        int seed=WitherGeometry.Move.VAULT.ordinal();
+        h.assertTrue(seed<32&&WitherGeometry.Move.UNDERTOW.ordinal()<32,"A warning's seed has five bits for its move");
+        h.assertTrue(WitherGeometry.damage(WitherGeometry.Move.UNDERTOW,2)==0&&WitherGeometry.damage(WitherGeometry.Move.VAULT,3)>=WitherGeometry.damage(WitherGeometry.Move.SLAM,3)&&WitherGeometry.heavy(WitherGeometry.Move.VAULT),"The tide does no harm itself; a rib is a heavy blow");
+    }finally{clean(h);}h.succeed();}
 }

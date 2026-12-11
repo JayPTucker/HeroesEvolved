@@ -26,6 +26,9 @@ import java.util.*;
  * under its feet, cracks and comes down along the rim as new cover; at Critical Mass the channels fill with fire, the
  * floor cracks open in ember, four more arcs go and the hide between the ribs is torn off and drunk by the star.
  *
+ * <p>From then on the fight uses what broke: the Undertow drags the room toward a fallen arc ({@link #broken} says
+ * which are open), and Vaultfall tears a bare rib out of the vault ({@link #tear}) and leaves its scar ({@link #vaultLanded}).
+ *
  * <p>The fight also leaves scars that stay until the room is rebuilt: a pillar the charge hits is broken to a stump,
  * a slam shatters the paving under it, and a beam's end glows and cools to dark stone.
  *
@@ -38,6 +41,8 @@ public final class Ossuary {
     /** Scorched blocks still glowing, and the clock tick each cools on. */
     private static final Map<BlockPos, Long> COOLING = new HashMap<>();
     private static final Set<Integer> STUMPS = new HashSet<>();
+    /** The ribs Vaultfall has pulled down, by where they stood along the spine. */
+    private static final Set<Integer> FALLEN = new HashSet<>();
     private static int broken = 1;
     private static long clock;
     private Ossuary() {}
@@ -50,15 +55,21 @@ public final class Ossuary {
     public static int broken() { return broken; }
     public static boolean stump(int pillar) { return STUMPS.contains(pillar); }
     public static int pending() { return TASKS.size(); }
+    /** Whether the rib at {@code z} still stands in the vault: each can be pulled down once. */
+    public static boolean ribStands(int z) { return !FALLEN.contains(z); }
+    public static int ribsDown() { return FALLEN.size(); }
+    /** The hide is off and nothing of the room is still falling: its bare ribs can be pulled. */
+    public static boolean bare() { return broken >= 3 && TASKS.isEmpty(); }
     /** The room's state in a line, for the admin console's live status. */
     public static String status() {
         String room = broken >= 3 ? "Room at Critical Mass: hide shed, six arcs of wall down, floor burning" : broken == 2
                 ? "Room broken with the vessel: east and west wall down, a rib along each rim" : "Room whole";
-        return room + (STUMPS.isEmpty() ? "" : ", " + STUMPS.size() + " pillar(s) broken to stumps") + (TASKS.isEmpty() ? "" : ", still falling") + ". ";
+        return room + (STUMPS.isEmpty() ? "" : ", " + STUMPS.size() + " pillar(s) broken to stumps")
+                + (FALLEN.isEmpty() ? "" : ", " + FALLEN.size() + " rib(s) pulled down") + (TASKS.isEmpty() ? "" : ", still falling") + ". ";
     }
 
     static void reset() {
-        TASKS.clear(); COOLING.clear(); STUMPS.clear(); broken = 1;
+        TASKS.clear(); COOLING.clear(); STUMPS.clear(); FALLEN.clear(); broken = 1;
     }
 
     static void tick(ServerLevel cage, long now) {
@@ -316,6 +327,51 @@ public final class Ossuary {
                 }
             }
             if (scar != null && !state.is(scar.getBlock())) cage.setBlock(at, scar, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /**
+     * Vaultfall tears the rib at {@code z} out of the vault: its bone, and the lanterns and chains hung from it (the
+     * blueprint marks them {@code wither:rib}). The drawing ({@code WITHER_VAULTFALL}, on {@link WitherGeometry#vault}
+     * and {@link WitherGeometry#vaultFallen}) carries it down from this tick, and {@link #vaultLanded} leaves what it
+     * broke. False if that rib is already down.
+     */
+    static boolean tear(ServerLevel cage, Map<String, List<BlockPos>> markers, int z) {
+        if (!FALLEN.add(z)) return false;
+        int line = WitherGeometry.ORIGIN.getZ() + z;
+        for (BlockPos at : markers.getOrDefault("wither:rib", List.of())) {
+            if (Math.abs(at.getZ() - line) > 1 || !cage.hasChunkAt(at) || cage.getBlockState(at).isAir()) continue;
+            cage.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        return true;
+    }
+
+    /**
+     * The torn rib has struck the floor along its whole line: a pale scar of crushed bone pressed into the paving
+     * (flush, like every scar), splinters either side of it, and any pillar that stood under it broken to a stump.
+     */
+    static void vaultLanded(ServerLevel cage, int z) {
+        if (!cage.dimension().equals(WitherGeometry.DIMENSION)) return;
+        BlockPos origin = WitherGeometry.ORIGIN;
+        int floorY = origin.getY() + 2, half = (int) Math.ceil(WitherGeometry.vaultChord(z));
+        BlockState bone = Blocks.BONE_BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, net.minecraft.core.Direction.Axis.X);
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int x = -half; x <= half; x++) for (int dz = -2; dz <= 2; dz++) {
+            at.set(origin.getX() + x, floorY, origin.getZ() + z + dz);
+            BlockState state = cage.getBlockState(at);
+            if (!STONE.contains(state.getBlock()) || !cage.getBlockState(at.above()).isAir()) continue;
+            double chance = Math.floorMod(x * 31 + (z + dz) * 17 + z * 7, 100) / 100D;
+            BlockState scar = null;
+            if (dz == 0) scar = chance < .5 ? bone : (chance < .8 ? Blocks.CALCITE : Blocks.COBBLED_DEEPSLATE).defaultBlockState();
+            else if (Math.abs(dz) == 1) scar = chance < .45 ? Blocks.COBBLED_DEEPSLATE.defaultBlockState() : chance < .68 ? Blocks.TUFF.defaultBlockState()
+                    : chance < .8 ? Blocks.CALCITE.defaultBlockState() : null;
+            else if (chance < .16) scar = Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+            if (scar != null && !state.is(scar.getBlock())) cage.setBlock(at, scar, Block.UPDATE_CLIENTS);
+        }
+        for (int i = 0; i < WitherGeometry.PILLARS.length; i++) {
+            int[] pillar = WitherGeometry.PILLARS[i];
+            if (Math.abs(pillar[1] - z) > WitherGeometry.VAULT_HALF + pillar[2] || !STUMPS.add(i)) continue;
+            topple(cage, i, new Vec3(0, 0, pillar[1] >= z ? 1 : -1));
         }
     }
 

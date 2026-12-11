@@ -315,6 +315,12 @@ public enum Piece {
     // of the hide torn off and drunk by the star (origin the vault's axis at the sheet's height, target the star, scale
     // how far from the axis the flakes leave, seed how many).
     WITHER_COLLAPSE(44), WITHER_RIBFALL(34), WITHER_SHED(30),
+    // The moves that use the broken room (wither/WitherMoves). WITHER_UNDERTOW: the tide while it holds (origin its feet,
+    // target the gap on the floor, bound to it; seed the fallen arc in bits 0..3, the phase above; it runs
+    // WitherGeometry.UNDERTOW_TICKS and leaves the air in every lee still, by WitherGeometry.lee). WITHER_VAULTFALL: a rib
+    // torn loose and falling (origin the middle of its band on the floor; seed its index in WitherGeometry.VAULT_RIBS in
+    // bits 0..3, the phase above; it falls on WitherGeometry.vaultFallen and lands by VAULT_DROP).
+    WITHER_UNDERTOW(66), WITHER_VAULTFALL(44),
     // WITHER_HOLD (wither/WitherSpeech, Trello #257): the wall of light round the dais while it speaks before the fight,
     // re-sent each second; origin the dais, target the Wither, scale the wall's radius (negative: the wall coming down).
     WITHER_HOLD(24),

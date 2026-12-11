@@ -27,6 +27,12 @@ public final class TelepathyEvents {
         PrivateGlow.tick(event.getServer());
     }
 
+    /** A creature coming back into view arrives with its real flags: a private glow on it is sent again this tick. */
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer viewer) PrivateGlow.tracked(viewer, event.getTarget());
+    }
+
     /**
      * Every target change goes through here, from vanilla AI or anyone
      * else, so suggestions and puppets cannot be undone by the mob's goals.

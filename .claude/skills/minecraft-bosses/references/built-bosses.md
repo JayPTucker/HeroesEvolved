@@ -271,6 +271,45 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 - **Photograph a room's breaks from where nothing stands in the way.** The first shots of the wall falling were taken
   through a pillar, and one from inside a plinth. Before placing a camera, check the line from eye to target against
   the geometry class's pillars and anchors; `WitherRoomPreview` is the driver to copy for a room.
+- **Then it fights with the room it broke** (December 2026, part 2: `Move.UNDERTOW`, `Move.VAULT`). A move that needs
+  the room in some state asks one `...Ready()` on the entity (`undertowReady`: an arc of wall has fallen;
+  `vaultReady`: the hide is shed, nothing is still falling, a marked rib stands within `VAULT_NEAR` of its focus) and
+  the chain gives way when it is false (no rib, so it slams; no gap, so the chain's next move), like `broodReady`.
+  New `Move` values go at the END of the enum: a warning's seed carries `ordinal()`.
+- **A force that lasts is an impulse the client adds, never a velocity packet a tick.** The Undertow first set each
+  player's delta with `hurtMarked` every tick: a standing fighter moved 3.3 blocks in three seconds and could neither
+  walk against it nor jump, because every packet replaced their own steps. `network/ImpulsePayload.push` sends a small
+  vector the client adds to its own motion; the same numbers then dragged a still fighter 9.2 blocks in the real
+  client (`WitherRuinPreview` measures it with no keys held), and walking, jumping and flying all still work. On the
+  ground a steady push of v a tick drifts about 2.2 v a tick; in the air nothing slows it (about 11 v), so the air
+  gets its own share (`UNDERTOW_AIR`). The server keeps what it asked of each player (`RiftWitherEntity.dragged`) for
+  tests, since a fake player never moves. Mobs have no client: add to their delta on the server.
+- **A pull's shelter is one test the server and the drawing both ask.** `WitherGeometry.lee` is the real collision
+  ray (stone within `UNDERTOW_LEE` between the feet and the gap, at the knee or the chest), and it takes a `Level`, so
+  the art asks it of the client's own level and a wall a power raised counts with no extra code. `WitherArt.flow`
+  samples it along forty rays to the gap every ten ticks; the streaks skip the pockets, and the points where open air
+  meets a pocket are joined ray to ray into a thin outline. Drawn as a bright dash per ray, the same data read as
+  litter on the floor; joined, it reads as "stand here".
+- **Who a pull spares is the lock the discharge already has** (`BossLocks.key(p, Lock.UNBLOCKABLE)` in
+  `WitherMoves.tideShare`): a brace takes a share, a dodge or a stop used within `UNDERTOW_GRACE` takes all of it, and
+  the flash is the existing `WITHER_SPARED` piece. No new table and no second question.
+- **A warning that crosses the whole room is outlined at full length on its first tick.** Vaultfall's band first
+  filled from the rims as a faint wash: from the floor it could not be seen until half the windup was gone, and one
+  pillar hid the rest. Both edges are now bright from rim to rim at once, and only the fill and the rungs tell the
+  time (`WitherArt.vaultBand`). The hooked rib glows overhead with a thread from the claw, but the floor mark is the
+  one a fighter reads.
+- **What falls is drawn by the function that hits.** `WitherGeometry.vault(z, t)` is the rib's curve,
+  `vaultFallen(age)` how far it has dropped and `vaultLands(z, x)` the tick each length strikes. `WitherMoves.tickFall`
+  hits a fighter when the bone reaches their height and throws debris at each length's own tick, and
+  `WitherArt.vaultfall` draws the same lengths. The real blocks leave when the windup ends (`Ossuary.tear`, by the
+  `wither:rib` marker the generator writes) and the scar is placed when the last length lands
+  (`Ossuary.vaultLanded`), so blocks never cover the drawing.
+- **Dust is many small puffs, not a volume.** Soft clouds four blocks across at alpha .55 along the landing line drew
+  as grey tents over the floor. The Wither's other clouds stay under 1.5 blocks and .45; the fix was small short
+  puffs each side of the line.
+- **A move that spends the room needs the room's status to say so.** `Ossuary.status()` counts the ribs pulled down
+  beside the stumps, so the admin console's live line shows what cover is left, and `WitherRuinPreview` checks the
+  fight against that line.
 
 ## Sylar's Collection: the classes
 

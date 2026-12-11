@@ -23,6 +23,8 @@ import java.util.UUID;
 public final class BlizzardFog {
     public record Storm(Vec3 center, float radius, long expires) {}
     static java.util.List<Storm> storms() { return java.util.List.copyOf(STORMS.values()); }
+    /** No storm anywhere: asked every frame before copying or sorting the storms. */
+    static boolean calm() { return STORMS.isEmpty(); }
     private static final Map<UUID, Storm> STORMS = new HashMap<>();
     private static ClientLevel world;
     private static float strength;

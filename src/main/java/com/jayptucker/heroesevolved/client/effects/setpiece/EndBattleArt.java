@@ -25,7 +25,7 @@ final class EndBattleArt {
             case END_BATTLE_FIELD -> {if(!SetPieceClient.superseded(a,FIELD,c.level.getGameTime()))field(c,a,alpha);}
             case END_BATTLE_WARNING -> warning(c,a,t);
             case END_BATTLE_CHANNEL -> {if(!SetPieceClient.superseded(a,CHANNEL,c.level.getGameTime()))channel(c,a,alpha);}
-            case END_BATTLE_REFUGE -> {if(!SetPieceClient.superseded(a,Set.of(Piece.END_BATTLE_REFUGE),c.level.getGameTime()))gate(c,a.origin(),alpha,c.time());}
+            case END_BATTLE_REFUGE -> {if(!SetPieceClient.superseded(a,Piece.END_BATTLE_REFUGE,c.level.getGameTime()))gate(c,a.origin(),alpha,c.time());}
             case END_BATTLE_ABSORB -> absorption(c,a,t);
             case END_BATTLE_RELEASE -> release(c,a,t);
             case END_BATTLE_GROUNDED,END_BATTLE_BACKFIRE -> {

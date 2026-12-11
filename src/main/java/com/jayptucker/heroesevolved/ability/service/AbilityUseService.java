@@ -98,7 +98,22 @@ public final class AbilityUseService {
         return activate(player, power -> com.jayptucker.heroesevolved.skills.SkillCatalog.innate(power.getPath(), id) ? action : null, false);
     }
 
+    /** A press syncs the HUD once, at its end, however many parts of it asked (PlayerPowerSyncService.hold). */
     private static AbilityUseResult activate(
+            ServerPlayer player,
+            Function<ResourceLocation, AbilityAction> chooser,
+            boolean allowOverexertion
+    ) {
+        if (!player.server.isSameThread()) return activateNow(player, chooser, allowOverexertion);
+        PlayerPowerSyncService.hold();
+        try {
+            return activateNow(player, chooser, allowOverexertion);
+        } finally {
+            PlayerPowerSyncService.release();
+        }
+    }
+
+    private static AbilityUseResult activateNow(
             ServerPlayer player,
             Function<ResourceLocation, AbilityAction> chooser,
             boolean allowOverexertion

@@ -216,11 +216,16 @@ public final class WitherGeometry {
         /** Ribs torn from its chest and thrown into the floor round a fighter: a cage only a power breaks early. */
         CAGE(18, 6),
         /** A starving little star spat out to drift after the farthest fighter, pulling, until it collapses. */
-        WELL(16, 6);
+        WELL(16, 6),
+        /** It digs in, and the breach drags the whole room toward a fallen arc of wall. Appended: keep ordinals. */
+        UNDERTOW(38, 10),
+        /** It hooks a bare rib of the vault and pulls it down across the floor. */
+        VAULT(30, 10);
         public final int windup, rest;
         Move(int windup, int rest) { this.windup = windup; this.rest = rest; }
         /** Moves that draw on an anchor while they wind up, so the room's counter is lit. */
-        public boolean feeds() { return this == RAIN || this == SLAM || this == HORIZON || this == SPIRES || this == LUNGE || this == CAGE || this == WELL; }
+        public boolean feeds() { return this == RAIN || this == SLAM || this == HORIZON || this == SPIRES || this == LUNGE || this == CAGE || this == WELL
+                || this == UNDERTOW || this == VAULT; }
     }
     public static final int HEAD_WINDUP = 16, FEED_TICKS = 140, STANCE_HITS = 3, TRANSITION_TICKS = 40;
     /** Maw Snap: the center head strikes down a short lane in front of it. */
@@ -287,6 +292,139 @@ public final class WitherGeometry {
      */
     public static final int HORIZON_DODGE = 14;
     public static final float OUTLAST_LEFT = 6;
+
+    // ---- The moves that use the broken room (from the second phase) ----
+    /**
+     * Undertow: it digs its claws in, and for {@code UNDERTOW_TICKS} the breach drags the whole room toward one fallen
+     * arc of wall. Everyone is pushed toward the gap, {@code UNDERTOW_PULL} a tick on the ground and {@code UNDERTOW_AIR}
+     * of that in the air (where nothing slows a body, so the same drift takes far less): a push each fighter's own
+     * client adds to their steps (network/ImpulsePayload), so standing still is about nine blocks of drift, walking
+     * against it barely holds, and a sprint gains ground slowly. Stone within
+     * {@code UNDERTOW_LEE} blocks between a fighter and the gap is a lee: no pull there. A shield takes
+     * {@code UNDERTOW_BRACED} of it; a dash or a stopped moment frees its user for {@code UNDERTOW_GRACE} ticks. Its
+     * own brood is dragged {@code UNDERTOW_BROOD} times as hard (bone is light), and whatever of it goes over the rim
+     * is gone. Whoever goes over the rim pays the fall ({@link #FALL_SHARE}).
+     */
+    public static final float UNDERTOW_PULL = .085F, UNDERTOW_AIR = .2F, UNDERTOW_LEE = 2.6F, UNDERTOW_BRACED = .35F, UNDERTOW_BROOD = 1.6F;
+    public static final int UNDERTOW_TICKS = 60, UNDERTOW_EASE = 10, UNDERTOW_GRACE = 20;
+    /** The arcs of wall that have fallen by the time the room has broken as far as {@code broken} (wither/Ossuary). */
+    public static boolean open(int index, int broken) { return index >= 0 && index < BREACHES.length && BREACHES[index][2] <= broken; }
+    /** Where the tide drags toward: out past the rim, in the middle of fallen arc {@code index}. */
+    public static Vec3 gap(int index) {
+        double middle = Math.toRadians((BREACHES[index][0] + BREACHES[index][1]) / 2);
+        return floor().add(Math.cos(middle) * (RADIUS + 3), 0, Math.sin(middle) * (RADIUS + 3));
+    }
+    /** The open arc whose gap is nearest {@code at}, or -1 while the wall is whole. */
+    public static int nearestGap(Vec3 at, int broken) {
+        int best = -1;
+        double distance = Double.MAX_VALUE;
+        for (int i = 0; i < BREACHES.length; i++) {
+            if (!open(i, broken)) continue;
+            double d = gap(i).subtract(at).horizontalDistanceSqr();
+            if (d < distance) { distance = d; best = i; }
+        }
+        return best;
+    }
+    /** How hard the tide drags {@code age} ticks in, 0 to 1: it swells over {@code UNDERTOW_EASE} and dies away at the end. */
+    public static float tide(float age) {
+        return smooth(0, UNDERTOW_EASE, age) * (1 - smooth(UNDERTOW_TICKS - 8, UNDERTOW_TICKS, age));
+    }
+    /** The way the tide drags a body standing at {@code at}: flat, toward the gap. Zero within a block of it. */
+    public static Vec3 undertow(Vec3 at, int index) {
+        Vec3 to = gap(index).subtract(at).multiply(1, 0, 1);
+        return to.lengthSqr() < 1 ? Vec3.ZERO : to.normalize();
+    }
+    /**
+     * In the tide's lee: stone stands within {@code UNDERTOW_LEE} blocks between {@code feet} and the gap, at the knee
+     * or at the chest (a fallen rib, a pillar or its stump, a pylon, the wall beside the gap, a wall a power raised).
+     * The server spares whoever stands there and the drawing leaves the air there still, by this one test.
+     */
+    public static boolean lee(Level level, Vec3 feet, int index) {
+        Vec3 dir = undertow(feet, index);
+        if (dir == Vec3.ZERO) return false;
+        for (double up : new double[]{.45, 1.2}) {
+            Vec3 from = feet.add(0, up, 0);
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(from, from.add(dir.scale(UNDERTOW_LEE)),
+                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE,
+                    net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Vaultfall (Critical Mass, once the hide is shed): it hooks one of the bare ribs at {@link #VAULT_RIBS} and tears
+     * it from its seats. The rib's own curve ({@link #vault}) falls freely at {@code VAULT_G}, so its feet strike the
+     * rim first and its crown the middle of the floor last ({@link #vaultLands}); it hits whoever stands in the band
+     * {@code VAULT_HALF} either side of its line as it reaches them, breaks the pillars under it to stumps, and throws
+     * a straight wave of the floor out to each side for {@code VAULT_WAVE} blocks. Each rib falls once.
+     */
+    public static final int[] VAULT_RIBS = {-16, -8, 8, 16};
+    public static final float VAULT_HALF = 2, VAULT_G = .7F, VAULT_WAVE = 16, VAULT_NEAR = 10;
+    /** The last of a rib lands this many ticks after it is torn loose. */
+    public static final int VAULT_DROP = 12;
+    /** How far the spine's crown stands above the wall's top course (tools/generate-wither-arena.py: PEAK + 1 - TOP). */
+    private static final double VAULT_RISE = 40;
+    /** The line a rib at {@code z} falls along: the middle of its three courses. */
+    public static double vaultLine(int z) { return floor().z + z; }
+    private static double crown(int z) {
+        double k = Math.min(1, Math.abs(z) / 31.5);
+        return WALL_HEIGHT - .5 + VAULT_RISE * Math.pow(1 - Math.pow(k, 2.5), 1 / 2.5);
+    }
+    /**
+     * The vault's curve at {@code z}, as the generator draws every rib: {distance from the axis, height above the
+     * floor} at {@code t}, from 0 (its foot on the wall) to 1 (the spine).
+     */
+    public static double[] vault(int z, double t) {
+        double a = Math.clamp(t, 0, 1) * Math.PI / 2, foot = ribFoot(z), top = WALL_HEIGHT - .5;
+        return new double[]{foot * Math.pow(Math.cos(a), 2 / 2.3), top + (crown(z) - top) * Math.pow(Math.sin(a), 2 / 2.3)};
+    }
+    /** How high the rib at {@code z} hangs over the point {@code x} blocks from the axis, while it stands. */
+    public static double vaultOver(int z, double x) {
+        double c = Math.pow(Math.min(1, Math.abs(x) / Math.max(1e-6, ribFoot(z))), 2.3 / 2), top = WALL_HEIGHT - .5;
+        return top + (crown(z) - top) * Math.pow(Math.sqrt(Math.max(0, 1 - c * c)), 2 / 2.3);
+    }
+    /** How far a torn rib has fallen {@code age} ticks after it was torn loose. */
+    public static double vaultFallen(float age) { return .5 * VAULT_G * Math.max(0, age) * Math.max(0, age); }
+    /** The tick, after it is torn loose, on which the rib at {@code z} strikes the floor {@code x} blocks from the axis. */
+    public static int vaultLands(int z, double x) { return Math.min(VAULT_DROP, (int) Math.ceil(Math.sqrt(2 * vaultOver(z, x) / VAULT_G))); }
+    /** Half the length of the band a rib at {@code z} strikes across the floor. */
+    public static double vaultChord(int z) { return Math.sqrt(Math.max(0, RADIUS * RADIUS - z * z)); }
+    /** Whether {@code at} stands in the band the rib at {@code z} falls on. */
+    public static boolean inVaultBand(int z, Vec3 at) { return Math.abs(at.z - vaultLine(z)) < VAULT_HALF && Math.abs(at.x - floor().x) < vaultChord(z) + 1.5; }
+    /** No rib: none stands, or none near enough. */
+    public static final int NO_RIB = Integer.MIN_VALUE;
+    /**
+     * The rib it pulls down on a fighter at {@code focus}: the nearest of {@code standing} whose line is within
+     * {@code within} blocks of them ({@code VAULT_NEAR} in a fight), or {@link #NO_RIB}.
+     */
+    public static int vaultRib(Vec3 focus, java.util.function.IntPredicate standing, double within) {
+        int best = NO_RIB;
+        double distance = within;
+        for (int z : VAULT_RIBS) {
+            if (!standing.test(z)) continue;
+            double d = Math.abs(focus.z - vaultLine(z));
+            if (d < distance) { distance = d; best = z; }
+        }
+        return best;
+    }
+    /**
+     * Where it waits while the rib at {@code z} falls: where it stands if that is clear of the band, else just outside
+     * the band's nearer edge (the other edge, if the nearer one is off the floor).
+     */
+    public static Vec3 vaultClear(int z, Vec3 body) {
+        double line = vaultLine(z), out = VAULT_HALF + WIDTH / 2 + .6;
+        if (Math.abs(body.z - line) >= out) return body;
+        Vec3 near = new Vec3(body.x, body.y, line + (body.z >= line ? out : -out)), far = new Vec3(body.x, body.y, line + (body.z >= line ? -out : out));
+        return offFloor(near) && !offFloor(far) ? far : near;
+    }
+    /** Its hooking claw raised over its shoulder, in model pixels (the body's pose ends its arm here; the thread to the rib leaves from it). */
+    public static final float[] VAULT_CLAW = {20, 90, 3};
+    /** Which of {@link #VAULT_RIBS} stands at {@code z} (for a drawing's seed), or -1. */
+    public static int vaultIndex(int z) {
+        for (int i = 0; i < VAULT_RIBS.length; i++) if (VAULT_RIBS[i] == z) return i;
+        return -1;
+    }
 
     // ---- The locks (combat/BossLocks): what each phase asks, and what answering it pays ----
     /** The locks each phase is built from: the ward and its skulls; the brood, the feeding hearts, the mark; the discharge, the star, the hearts. */
@@ -382,17 +520,18 @@ public final class WitherGeometry {
     }
     /**
      * The shortest a move's opening pose and signal may run, however fast it gets (fight-design.md, section 3): a
-     * reaction window of 8 ticks for a quick single-target strike, 10 for the hook, 12 for anything with an area mark.
+     * reaction window of 8 ticks for a quick single-target strike, 10 for the hook, 12 for anything with an area mark,
+     * and a full second for the two that take in the whole room (which gap, which rib, where the stone is).
      */
-    public static int floor(Move move) { return move == Move.BITE ? 8 : move == Move.TETHER ? 10 : 12; }
+    public static int floor(Move move) { return move == Move.BITE ? 8 : move == Move.TETHER ? 10 : move == Move.UNDERTOW || move == Move.VAULT ? 20 : 12; }
     /**
      * The end pose: how long the strike is held before the window opens, so a player sees it has ended (at least four
      * ticks; five on the bite, a bait that draws a swing). Moves that travel hold after they land.
      */
     public static int hold(Move move) {
         return switch (move) {
-            case HORIZON -> 20; case VERDICT -> VERDICT_FIRE + 2; case SPIRES -> 10; case BROOD, CAGE, WELL -> 8; case BITE -> 5;
-            case STEP -> 4; default -> 6;
+            case HORIZON -> 20; case VERDICT -> VERDICT_FIRE + 2; case SPIRES -> 10; case BROOD, CAGE, WELL, UNDERTOW -> 8; case BITE -> 5;
+            case STEP -> 4; case VAULT -> VAULT_DROP + 4; default -> 6;
         };
     }
     /** How much of a move's rest it keeps in each phase, and how long it slumps after a whole chain. */
@@ -408,7 +547,8 @@ public final class WitherGeometry {
      */
     public static final float PIERCE = .3F, HEAVY_SHARE = .05F;
     public static boolean heavy(Move move) {
-        return move == Move.SLAM || move == Move.LUNGE || move == Move.HORIZON || move == Move.TAIL || move == Move.STEP || move == Move.WELL;
+        return move == Move.SLAM || move == Move.LUNGE || move == Move.HORIZON || move == Move.TAIL || move == Move.STEP || move == Move.WELL
+                || move == Move.VAULT;
     }
     /** What each move does to whoever it catches, before armour: a quarter to most of an unarmoured player's health. */
     public static float damage(Move move, int phase) {
@@ -416,6 +556,7 @@ public final class WitherGeometry {
             case BITE -> 11; case RAKE -> 13; case VERDICT -> 9; case RAIN -> 8; case PULSE -> 9; case TETHER -> 7;
             case LUNGE -> 14; case SLAM -> 16; case SPIRES -> 9; case HORIZON -> 22; case BROOD -> 6;
             case STEP -> 10; case TAIL -> 12; case CAGE -> 6; case WELL -> 14;
+            case UNDERTOW -> 0; case VAULT -> 16;
         };
         return base * (1 + .15F * (Math.max(1, phase) - 1));
     }
@@ -423,11 +564,16 @@ public final class WitherGeometry {
     /**
      * The chain it opens on a fighter: what reaches them from where they are, then follow-ups that punish the usual
      * answer. Three moves from the start, four later; a Breach Step closes any distance at once and strikes on; Event
-     * Horizon every third chain of the last phase. (A fighter at its back meets the tail first: {@link RiftWitherEntity}.)
+     * Horizon every third chain of the last phase. From the second phase the broken room is in it: every fourth chain
+     * opens with the Undertow (every sixth in the last phase, between Event Horizons), followed by what punishes
+     * whoever it pinned; and the last phase's middle-distance chain ends by pulling a rib down. (A fighter at its back
+     * meets the tail first, and a move that is not ready gives way: {@link RiftWitherEntity}.)
      */
     public static Move[] chain(int phase, int turn, double distance, boolean high) {
         boolean odd = Math.floorMod(turn, 2) == 1;
         if (phase >= 3 && Math.floorMod(turn, 3) == 2) return new Move[]{Move.HORIZON, Move.PULSE};
+        if (phase >= 3 && Math.floorMod(turn, 6) == 3) return new Move[]{Move.UNDERTOW, Move.VERDICT, Move.STEP};
+        if (phase == 2 && Math.floorMod(turn, 4) == 2) return new Move[]{Move.UNDERTOW, Move.RAIN, Move.LUNGE};
         if (high) return switch (phase) {
             case 1 -> odd ? new Move[]{Move.TETHER, Move.RAIN, Move.VERDICT} : new Move[]{Move.TETHER, Move.VERDICT, Move.RAIN};
             case 2 -> odd ? new Move[]{Move.TETHER, Move.RAIN, Move.VERDICT} : new Move[]{Move.VERDICT, Move.TETHER, Move.LUNGE};
@@ -441,7 +587,7 @@ public final class WitherGeometry {
         if (distance < 18) return switch (phase) {
             case 1 -> odd ? new Move[]{Move.PULSE, Move.BITE, Move.RAKE} : new Move[]{Move.VERDICT, Move.RAIN, Move.STEP};
             case 2 -> odd ? new Move[]{Move.STEP, Move.RAKE, Move.BROOD} : new Move[]{Move.SPIRES, Move.CAGE, Move.VERDICT};
-            default -> odd ? new Move[]{Move.WELL, Move.SPIRES, Move.SLAM} : new Move[]{Move.STEP, Move.CAGE, Move.VERDICT, Move.PULSE};
+            default -> odd ? new Move[]{Move.WELL, Move.SPIRES, Move.VAULT} : new Move[]{Move.STEP, Move.CAGE, Move.VERDICT, Move.PULSE};
         };
         return switch (phase) {
             case 1 -> odd ? new Move[]{Move.STEP, Move.BITE, Move.RAKE} : new Move[]{Move.RAIN, Move.BROOD, Move.STEP};

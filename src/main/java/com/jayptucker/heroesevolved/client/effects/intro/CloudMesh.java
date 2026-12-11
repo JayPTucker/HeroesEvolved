@@ -5,6 +5,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.synth.ImprovedNoise;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -28,6 +30,8 @@ public final class CloudMesh {
 
     /** Scratch space for one billow at a time; drawing happens on the render thread only. */
     private static final int MOST = 2562;
+    /** Render thread only, like the arrays below. */
+    private static final Vector3f TURNED = new Vector3f();
     private static final float[] PX = new float[MOST], PY = new float[MOST], PZ = new float[MOST],
             R = new float[MOST], G = new float[MOST], B = new float[MOST], RGB = new float[3];
 
@@ -122,6 +126,9 @@ public final class CloudMesh {
         int n = v.length / 3;
         float cos = Mth.cos(spin), sin = Mth.sin(spin);
         float bend = Math.min(bumpScale, 1);
+        // The set-piece canvas passes an identity matrix: vanilla's addVertex(Matrix4f, ...) would multiply by it and
+        // allocate a Vector3f for every corner (up to 15,360 a puff), so positions are written straight in.
+        boolean identity = (matrix.properties() & Matrix4fc.PROPERTY_IDENTITY) != 0;
         float[] px = PX, py = PY, pz = PZ, r = R, g = G, b = B, rgb = RGB;
         for (int i = 0; i < n; i++) {
             float x = v[i * 3], y = v[i * 3 + 1], z = v[i * 3 + 2];
@@ -129,6 +136,11 @@ public final class CloudMesh {
             float d = 1 + bump[i] * bumpScale;
             float ox = sx * rx * d, oy = y * ry * d, oz = sz * rz * d;
             px[i] = cx + ox; py[i] = cy + oy; pz[i] = cz + oz;
+            if (!identity) {
+                // Turned once per vertex here, not once per corner below (each vertex is shared by about six triangles).
+                matrix.transformPosition(px[i], py[i], pz[i], TURNED);
+                px[i] = TURNED.x; py[i] = TURNED.y; pz[i] = TURNED.z;
+            }
             // The bumped normal, turned with the lumps and squashed with the billow.
             float nx0 = Mth.lerp(bend, x, normal[i * 3]), ny0 = Mth.lerp(bend, y, normal[i * 3 + 1]), nz0 = Mth.lerp(bend, z, normal[i * 3 + 2]);
             float nx = (nx0 * cos - nz0 * sin) / rx, ny = ny0 / ry, nz = (nx0 * sin + nz0 * cos) / rz;
@@ -139,7 +151,7 @@ public final class CloudMesh {
         int[] tris = sphere.tris;
         for (int t = 0; t < tris.length; t++) {
             int i = tris[t];
-            out.addVertex(matrix, px[i], py[i], pz[i]).setColor(r[i], g[i], b[i], alpha);
+            out.addVertex(px[i], py[i], pz[i]).setColor(r[i], g[i], b[i], alpha);
         }
     }
 }

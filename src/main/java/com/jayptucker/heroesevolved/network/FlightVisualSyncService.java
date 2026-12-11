@@ -14,9 +14,33 @@ public final class FlightVisualSyncService {
     private FlightVisualSyncService() {
     }
 
+    /**
+     * A flyer's picture goes to everyone tracking them only when it changed, or after {@link #REFRESH_TICKS} as a backstop.
+     * Flight in a session and any heated pyrokinetic (on foot too) asked every 5 ticks, and each ask went to every
+     * tracking player whether or not anything had changed (December 2026 performance audit). The client keeps the
+     * picture until told otherwise (no heartbeat), a new tracker is sent it directly ({@code FlightVisualSyncEvents}), and
+     * a world change or respawn (a new player object) sends it again.
+     */
     public static void syncToTrackingPlayers(ServerPlayer player) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, state(player));
+        FlightVisualStatePayload state = state(player);
+        long now = player.serverLevel().getGameTime();
+        Sent last = SENT.get(player.getUUID());
+        if (last != null && last.player == player && last.level.equals(player.level().dimension())
+                && last.state.equals(state) && now - last.at >= 0 && now - last.at < REFRESH_TICKS) return;
+        SENT.put(player.getUUID(), new Sent(player, player.level().dimension(), state, now));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, state);
     }
+
+    /** An unchanged picture is broadcast again at most this often, in case a tracker missed a change. */
+    static final int REFRESH_TICKS = 40;
+    private record Sent(ServerPlayer player, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> level,
+                        FlightVisualStatePayload state, long at) {}
+    /** The picture each flyer last went out as, to everyone tracking them and to themselves. */
+    private static final java.util.Map<java.util.UUID, Sent> SENT = new java.util.HashMap<>();
+
+    public static void forget(ServerPlayer player) { SENT.remove(player.getUUID()); }
+
+    public static void clear() { SENT.clear(); }
 
     public static void syncToPlayer(ServerPlayer flyingPlayer, ServerPlayer receivingPlayer) {
         PacketDistributor.sendToPlayer(receivingPlayer, state(flyingPlayer));

@@ -134,7 +134,7 @@ public final class FlightDynamicsService {
         if (dynamics == null || !dynamics.charging) return;
         dynamics.charging = false;
         ArmPosePayload.clear(player);
-        if (!eligible(player) || !FlightService.hasActiveSession(player)
+        if (!FlightService.hasActiveSession(player) || !eligible(player)
                 || !player.getData(ModDataAttachments.PLAYER_FLIGHT.get()).flightEnabled()
                 || FlightService.isCycloneActive(player) || DiveBombService.isDiving(player)
                 || !dynamics.dimension.equals(player.level().dimension())) {
@@ -188,7 +188,8 @@ public final class FlightDynamicsService {
 
     /** Run after FlightService.tick: charging has final say over this tick's movement. */
     public static void tick(ServerPlayer player) {
-        if (!eligible(player) || !FlightService.hasActiveSession(player)) {
+        // The session (one attachment read) first: eligible() asks every power rule, for every player each tick.
+        if (!FlightService.hasActiveSession(player) || !eligible(player)) {
             forget(player);
             return;
         }

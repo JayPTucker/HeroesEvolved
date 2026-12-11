@@ -13,9 +13,12 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,8 +45,23 @@ public final class SpeedIllusions {
     private static final List<AbstractClientPlayer> BODIES = new ArrayList<>();
     private static final Map<Integer, Vec3> LAST = new HashMap<>();
     private static ClientLevel world;
+    /**
+     * Every copy this client holds. The scan below walks every entity in the world each tick, and only copies ever pass
+     * it, so it runs only while one exists (December 2026 performance audit).
+     */
+    private static final Set<ShapeDecoy> DECOYS = new HashSet<>();
 
     private SpeedIllusions() {}
+
+    // Last, so a join another listener refused is never counted.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void joined(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof ShapeDecoy decoy) DECOYS.add(decoy);
+    }
+
+    @SubscribeEvent public static void left(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() && event.getEntity() instanceof ShapeDecoy decoy) DECOYS.remove(decoy);
+    }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -52,6 +70,18 @@ public final class SpeedIllusions {
         BODIES.clear();
         long now = world.getGameTime();
         boolean minimal = mc.options.particles().get() == ParticleStatus.MINIMAL;
+        if (!DECOYS.isEmpty()) DECOYS.removeIf(decoy -> decoy.isRemoved() || decoy.level() != world);
+        if (DECOYS.isEmpty()) LAST.clear();
+        else copies(mc, now, minimal);
+        // The speedster themself, blurring in place before Between Heartbeats splits them apart.
+        for (SetPieceClient.Active a : SetPieceClient.running(Piece.SPEED_ULT_HEART)) {
+            if (a.seed() != 0 || now - a.start() >= SpeedUltimates.BetweenHeartbeats.SPLIT) continue;
+            if (world.getEntity(a.entity()) instanceof AbstractClientPlayer runner) vibrate(runner, runner.position(), now, minimal);
+        }
+    }
+
+    /** Each speedster copy near the player: its body's pose kept current, its strides left as afterimages, a driven one vibrating. */
+    private static void copies(Minecraft mc, long now, boolean minimal) {
         Set<Integer> seen = new HashSet<>();
         for (Entity e : world.entitiesForRendering()) {
             if (!(e instanceof ShapeDecoy copy) || !copy.speedster() || copy.isRemoved() || copy.distanceToSqr(mc.player) > 64 * 64) continue;
@@ -66,11 +96,6 @@ public final class SpeedIllusions {
             if (copy.driven()) vibrate(body, at, now, minimal);
         }
         LAST.keySet().retainAll(seen);
-        // The speedster themself, blurring in place before Between Heartbeats splits them apart.
-        for (SetPieceClient.Active a : SetPieceClient.running(Piece.SPEED_ULT_HEART)) {
-            if (a.seed() != 0 || now - a.start() >= SpeedUltimates.BetweenHeartbeats.SPLIT) continue;
-            if (world.getEntity(a.entity()) instanceof AbstractClientPlayer runner) vibrate(runner, runner.position(), now, minimal);
-        }
     }
 
     /** Two faint copies of {@code body} to either side, the offset flipping each tick: a body vibrating too fast to hold still. */
