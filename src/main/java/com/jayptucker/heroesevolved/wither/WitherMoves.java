@@ -139,6 +139,8 @@ public final class WitherMoves {
                     Vec3 next = from.add(dir.scale(Math.min(d, length)));
                     if (next.y < floor.y + .3) next = new Vec3(next.x, floor.y + .3, next.z);
                     if (!level.noCollision(b, b.getBoundingBox().move(next.subtract(from)))) { b.lungeCrash = true; break; }
+                    // Where the wall has fallen the lane ends at the floor's rim: it stops short of the breach, and does not crash.
+                    if (WitherArena.inside(b) && WitherGeometry.offFloor(next)) break;
                     end = next;
                 }
                 b.castFrom = from.add(lift);
@@ -359,6 +361,7 @@ public final class WitherMoves {
                 for (int i = 0; i < b.marks.size(); i++) {
                     b.beams.add(new Vec3[]{b.origins.get(i), b.marks.get(i)});
                     SetPiecePayload.sendSeeded(level, Piece.WITHER_FIRE, b.origins.get(i), b.marks.get(i), WitherGeometry.VERDICT_RADIUS, b, 0, move.ordinal());
+                    Ossuary.scorch(level, b.origins.get(i), b.marks.get(i));
                 }
                 b.beamHit.clear();
                 b.beamTicks = WitherGeometry.VERDICT_FIRE;
@@ -567,6 +570,7 @@ public final class WitherMoves {
             ripple(b, ground, .8F, WitherGeometry.SLAM_WAVE, WitherGeometry.damage(Move.PULSE, b.phase()) * .8F, 0);
             SetPiecePayload.send(level, Piece.WITHER_IMPACT, ground, ground, WitherGeometry.SLAM_RADIUS, b);
             debris(level, ground, 3, WitherGeometry.SLAM_RADIUS + 1, 16, .55, b.getRandom().nextInt());
+            Ossuary.slam(level, ground, WitherGeometry.SLAM_RADIUS, b.clock);
             CameraShakePayload.sendAround(level, at, 80, .55F, 22);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.5F, .55F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.5F, .4F);
@@ -709,6 +713,7 @@ public final class WitherMoves {
             QuakeDebrisEntity.launch(level, state, Vec3.atCenterOf(hitAt), back);
         }
         SetPiecePayload.send(level, Piece.WITHER_IMPACT, front, front.add(dir), 3, b);
+        Ossuary.crash(level, front, dir);
         CameraShakePayload.sendAround(level, at, 64, .6F, 20);
         level.playSound(null, front.x, front.y, front.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2F, .7F);
         level.playSound(null, front.x, front.y, front.z, SoundEvents.SKELETON_HURT, SoundSource.HOSTILE, 3F, .35F);

@@ -384,8 +384,11 @@ public final class WitherGameTests {
         b.setHealth(b.getMaxHealth()*.65F);b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),1);
         h.assertTrue(b.phase()==2&&b.transition>0&&p.getDeltaMovement().horizontalDistance()>.5,"The roar throws a close fighter back");
         h.assertTrue(b.minions.size()>=1,"Skeletal flankers answer the broken vessel");
-        var channel=Blueprint.load("wither_cage").markerOffsets("wither:channel").getFirst();
-        h.assertTrue(p.serverLevel().getBlockState(WitherGeometry.ORIGIN.offset(channel)).is(Blocks.CRYING_OBSIDIAN),"The floor's channels light in the second phase");
+        for(int i=0;i<WitherGeometry.CHANNEL_RUN+4;i++)WitherArena.tick(p.getServer());
+        var bp=Blueprint.load("wither_cage");BlockPos channel=WitherGeometry.ORIGIN.offset(bp.markerOffsets("wither:channel").getFirst());
+        h.assertTrue(p.serverLevel().getBlockState(channel).is(Blocks.PURPLE_STAINED_GLASS)&&p.serverLevel().getBlockState(channel.below()).is(Blocks.PEARLESCENT_FROGLIGHT),
+                "The star's light runs down the floor's channels in the second phase: lit glass over a bed of light");
+        h.assertTrue(p.serverLevel().getBlockState(WitherGeometry.ORIGIN.offset(bp.markerOffsets("wither:node").getFirst())).is(Blocks.PEARLESCENT_FROGLIGHT),"Its lamps turn with it");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_34")
     public static void broodIsSpewedOntoItsMarksFightsAndLeavesNothing(GameTestHelper h){clean(h);try{
@@ -708,5 +711,116 @@ public final class WitherGameTests {
         b.start(WitherGeometry.Move.LUNGE);h.assertTrue(!b.lungeCrash,"An open lane");
         for(int i=0;i<b.actionWindup()+WitherGeometry.LUNGE_TICKS;i++)b.tick();
         h.assertTrue(b.chain.peekFirst()==WitherGeometry.Move.LUNGE&&b.crash==0,"In Critical Mass a charge that misses turns and comes again");
+    }finally{clean(h);}h.succeed();}
+    // ---------------------------------------------------------------- the room comes apart (wither/Ossuary)
+    private static void room(ServerPlayer p,int ticks){for(int i=0;i<ticks;i++)WitherArena.tick(p.getServer());}
+    private static boolean near(ServerLevel level,BlockPos at,int reach,Block block){
+        for(BlockPos c:BlockPos.betweenClosed(at.offset(-reach,-reach,-reach),at.offset(reach,reach,reach)))if(level.getBlockState(c).is(block))return true;
+        return false;
+    }
+    /** A brick of the open paving near {@code x, z} blocks from the floor's middle, with air over it. */
+    private static BlockPos paving(GameTestHelper h,ServerLevel cage,int x,int z){
+        for(int dx=0;dx<7;dx++)for(int dz=0;dz<3;dz++){BlockPos at=WitherGeometry.ORIGIN.offset(x+dx,2,z+dz);
+            if(cage.getBlockState(at).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&cage.getBlockState(at.above()).isAir())return at;}
+        h.fail("No plain paving near "+x+", "+z);return null;
+    }
+    @GameTest(template="rewind_empty",batch="wither_56")
+    public static void theVaultIsClosedByAHideTheFightNeverTouches(GameTestHelper h){clean(h);try{
+        var bp=Blueprint.load("wither_cage");ServerPlayer p=player(h,16);fight(h,p);ServerLevel cage=p.serverLevel();
+        var skin=bp.markerOffsets("wither:skin");
+        h.assertTrue(skin.size()>4000,"A hide of thousands of cells closes the vault between its ribs");
+        h.assertTrue(skin.stream().allMatch(c->c.getY()>=2+WitherGeometry.WALL_HEIGHT),"All of it hangs from the wall's top course up");
+        h.assertTrue(skin.stream().noneMatch(c->Math.abs(c.getX())<=10&&Math.abs(c.getZ())<=10&&c.getY()<=WitherGeometry.FLIGHT_HEIGHT+3),"None of it is in the air a flyer fights in");
+        h.assertTrue(bp.markerOffsets("wither:fissure").size()>80&&bp.markerOffsets("wither:bed").containsAll(bp.markerOffsets("wither:channel").stream().map(BlockPos::below).toList()),"The floor carries its fissures, and a bed under every pane of its channels");
+        for(BlockPos c:bp.markerOffsets("wither:channel"))h.assertTrue(cage.getBlockState(WitherGeometry.ORIGIN.offset(c)).is(Blocks.BLACK_STAINED_GLASS)&&c.getY()==2,"The channels are glass, flush with the floor");
+        for(int rib:WitherGeometry.RIBS)h.assertTrue(near(cage,BlockPos.containing(WitherGeometry.floor().add(WitherGeometry.ribFoot(rib),WitherGeometry.WALL_HEIGHT+2,rib)),2,Blocks.BONE_BLOCK),"Every rib the geometry lists rises from the wall");
+        h.assertTrue(Ossuary.broken()==1&&Ossuary.pending()==0,"Nothing is broken before the fight breaks it");
+    }finally{clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="wither_57")
+    public static void brokenVesselDropsTheWallAndTheMiddleRib(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var b=fight(h,p);ServerLevel cage=p.serverLevel();
+        BlockPos east=BlockPos.containing(WitherGeometry.floor().add(30.5,4,0)),south=BlockPos.containing(WitherGeometry.floor().add(0,4,30.5));
+        BlockPos pier=BlockPos.containing(WitherGeometry.floor().add(WitherGeometry.ribFoot(8),4,8)),rib=WitherGeometry.ORIGIN.offset(29,3+WitherGeometry.WALL_HEIGHT+4,0);
+        h.assertTrue(!cage.getBlockState(east).isAir()&&!cage.getBlockState(rib).isAir()&&cage.getBlockState(WitherGeometry.ORIGIN.offset(WitherGeometry.FALLEN_R,4,0)).isAir(),"The wall and the middle rib stand at first, and nothing lies on the rim");
+        p.setPos(WitherGeometry.floor().add(WitherGeometry.FALLEN_R,0,2));float health=p.getHealth();
+        b.setHealth(b.getMaxHealth()*.65F);b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),1);
+        h.assertTrue(b.phase()==2&&Ossuary.broken()==2&&Ossuary.pending()>0,"The vessel breaks, and the room's breaks are on the clock");
+        room(p,WitherGeometry.RIB_CRACK+2);
+        h.assertTrue(cage.getBlockState(rib).isAir()&&cage.getBlockState(WitherGeometry.ORIGIN.offset(WitherGeometry.FALLEN_R,4,0)).isAir(),"The rib cracks first: its lower length is gone from the wall and still in the air");
+        p.setPos(WitherGeometry.floor().add(WitherGeometry.FALLEN_R,0,2));
+        room(p,WitherGeometry.WALL_AT+WitherGeometry.WALL_FALL+WitherGeometry.RIB_FALL+6);
+        h.assertTrue(Ossuary.pending()==0,"Every break of the phase has happened");
+        h.assertTrue(cage.getBlockState(east).isAir()&&cage.getBlockState(east.below(4)).isAir(),"The east arc of the wall has fallen into the breach, floor and all");
+        h.assertTrue(!cage.getBlockState(south).isAir()&&!cage.getBlockState(pier).isAir(),"The arc behind the south pylon stands, and so does the pier under a rib's foot");
+        for(int side:new int[]{1,-1}){BlockPos lies=WitherGeometry.ORIGIN.offset(side*WitherGeometry.FALLEN_R,4,0);
+            h.assertTrue(!cage.getBlockState(lies).getCollisionShape(cage,lies).isEmpty(),"A length of the rib lies along the rim on each side: new cover");}
+        h.assertTrue(Math.abs(p.getX()-WitherGeometry.floor().x)<WitherGeometry.FALLEN_R-3.5&&p.getHealth()>=health,"Whoever stood where it landed is set down inside it, unhurt");
+        for(int y=6;y<=44;y+=2)for(int x=-10;x<=10;x+=2)for(int z=-10;z<=10;z+=2)
+            h.assertTrue(cage.getBlockState(WitherGeometry.ORIGIN.offset(x,y,z)).getCollisionShape(cage,WitherGeometry.ORIGIN.offset(x,y,z)).isEmpty(),"The air a flyer fights in stays clear");
+        // The fallen rib is stone: a charge baited at the breach now ends in it.
+        b.transition=0;b.cancelChain();b.setPos(WitherGeometry.floor().add(4,.35,0));p.setPos(WitherGeometry.floor().add(18,0,0));b.clock+=1000;b.start(WitherGeometry.Move.LUNGE);
+        h.assertTrue(b.lungeCrash&&!WitherGeometry.offFloor(b.marks.getFirst()),"A charge at the east breach crashes into the fallen rib");
+    }finally{clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="wither_58")
+    public static void criticalMassShedsTheHideAndOpensTheFloor(GameTestHelper h){clean(h);try{
+        var bp=Blueprint.load("wither_cage");ServerPlayer p=player(h,16);var b=fight(h,p);ServerLevel cage=p.serverLevel();
+        p.setPos(WitherGeometry.floor().add(0,0,10));
+        b.setHealth(b.getMaxHealth()*.3F);b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),1);
+        h.assertTrue(b.phase()==3&&Ossuary.broken()==3,"A phase skipped still breaks what it would have");
+        room(p,WitherGeometry.SHED_AT+WitherGeometry.SHED_RUN+WitherGeometry.FISSURE_RUN+WitherGeometry.WALL_AT+WitherGeometry.WALL_FALL+30);
+        h.assertTrue(Ossuary.pending()==0,"Every break has happened");
+        h.assertTrue(bp.markerOffsets("wither:skin").stream().allMatch(c->cage.getBlockState(WitherGeometry.ORIGIN.offset(c)).isAir()),"The whole hide is shed");
+        var fissures=bp.markerOffsets("wither:fissure");
+        long burning=fissures.stream().filter(c->cage.getBlockState(WitherGeometry.ORIGIN.offset(c)).is(Blocks.MAGMA_BLOCK)).count();
+        h.assertTrue(burning>fissures.size()*.8,"The floor's fissures burn (those nothing stands on)");
+        BlockPos channel=WitherGeometry.ORIGIN.offset(bp.markerOffsets("wither:channel").getFirst());
+        h.assertTrue(cage.getBlockState(channel).is(Blocks.ORANGE_STAINED_GLASS)&&cage.getBlockState(channel.below()).is(Blocks.LAVA),"The channels run with fire under their glass");
+        double angle=Math.toRadians(42);
+        h.assertTrue(cage.getBlockState(BlockPos.containing(WitherGeometry.floor().add(Math.cos(angle)*30.5,4,Math.sin(angle)*30.5))).isAir()
+                &&cage.getBlockState(BlockPos.containing(WitherGeometry.floor().add(30.5,4,0))).isAir(),"Four more arcs of the wall have gone, with the first two");
+        h.assertTrue(!cage.getBlockState(BlockPos.containing(WitherGeometry.floor().add(0,4,30.5))).isAir()&&!cage.getBlockState(BlockPos.containing(WitherGeometry.floor().add(0,4,-30.5)).above(5)).isAir(),"The south arc and the arch with the way in always stand");
+        BlockPos crack=WitherGeometry.ORIGIN.offset(fissures.stream().filter(c->cage.getBlockState(WitherGeometry.ORIGIN.offset(c)).is(Blocks.MAGMA_BLOCK)).findFirst().orElseThrow());
+        p.setPos(Vec3.atBottomCenterOf(crack.above()));float health=p.getHealth();p.invulnerableTime=0;p.hurt(p.damageSources().hotFloor(),4);
+        h.assertTrue(p.getHealth()==health,"The Ossuary's cracks burn light, not feet");
+        // Where the wall is gone and nothing lies in the way, a charge's lane ends at the floor's rim: it never goes out into the breach.
+        Vec3 out=new Vec3(Math.cos(angle),0,Math.sin(angle));
+        b.transition=0;b.cancelChain();b.setPos(WitherGeometry.floor().add(out.scale(8)).add(0,.35,0));p.setPos(WitherGeometry.floor().add(out.scale(22)));b.clock+=1000;b.start(WitherGeometry.Move.LUNGE);
+        h.assertTrue(!WitherGeometry.offFloor(b.marks.getFirst()),"A charge at a breach ends on the floor, in stone or at the rim");
+        h.assertTrue(WitherGeometry.offFloor(WitherGeometry.floor().add(out.scale(WitherGeometry.RADIUS-2)))&&!WitherGeometry.offFloor(WitherGeometry.floor().add(out.scale(WitherGeometry.RADIUS-3))),"The rim its lane stops at is just inside the floor's edge");
+    }finally{clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="wither_59")
+    public static void theFightLeavesScarsAndTheNextAttemptFindsTheRoomWhole(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var b=fight(h,p);ServerLevel cage=p.serverLevel();int[] pillar=WitherGeometry.PILLARS[0];
+        BlockPos top=WitherGeometry.ORIGIN.offset(pillar[0],pillar[3],pillar[1]),stump=WitherGeometry.ORIGIN.offset(pillar[0],4+1,pillar[1]);
+        h.assertTrue(!cage.getBlockState(top).isAir(),"The pillar stands tall");
+        Vec3 face=WitherGeometry.floor().add(pillar[0]+.5,0,pillar[1]+.5-pillar[2]-1.5);
+        b.setPos(face.add(0,.35,-13));p.setPos(face);b.start(WitherGeometry.Move.LUNGE);
+        for(int i=0;i<WitherGeometry.Move.LUNGE.windup+WitherGeometry.LUNGE_TICKS;i++)b.tick();
+        h.assertTrue(b.crash>0&&Ossuary.stump(0),"It crashes into the pillar");
+        h.assertTrue(cage.getBlockState(top).isAir()&&!cage.getBlockState(stump).isAir(),"The pillar is broken to a stump that is still cover");
+        // The stump is still stone to bait it into.
+        b.crash=0;b.clock+=1000;b.setPos(face.add(0,.35,-13));p.setPos(face);b.start(WitherGeometry.Move.LUNGE);
+        h.assertTrue(b.lungeCrash,"A charge into the stump still ends in stone");
+        b.cancelChain();
+        // A slam shatters the paving under it, flush: nothing rises for a hovering body to catch on.
+        BlockPos under=paving(h,cage,-6,-17);Vec3 ground=Vec3.atBottomCenterOf(under.above());
+        Ossuary.slam(cage,ground,WitherGeometry.SLAM_RADIUS,7);
+        h.assertTrue(cage.getBlockState(under).is(Blocks.SMOOTH_BASALT)&&cage.getBlockState(under.above()).isAir(),"A dark hollow where it landed, flush with the floor");
+        // A beam's end glows, then cools.
+        BlockPos struck=paving(h,cage,5,-19);
+        Ossuary.scorch(cage,Vec3.atBottomCenterOf(struck.above()).add(0,8,0),Vec3.atBottomCenterOf(struck.above()));
+        h.assertTrue(cage.getBlockState(struck).is(Blocks.MAGMA_BLOCK),"The stone a beam strikes glows");
+        room(p,WitherGeometry.SCORCH_COOL+24);
+        h.assertTrue(cage.getBlockState(struck).is(Blocks.BLACKSTONE),"It cools to dark stone");
+        // Falling into the breach costs a bite, never the last of you, and sets you down at the way in.
+        p.setHealth(p.getMaxHealth());p.invulnerableTime=0;p.setPos(WitherGeometry.floor().add(33,-12,0));room(p,1);
+        h.assertTrue(p.position().distanceTo(WitherGeometry.entrance())<2&&p.getHealth()<p.getMaxHealth()&&p.getHealth()>=p.getMaxHealth()*(1-WitherGeometry.FALL_SHARE)-.01F,"A fall costs a fifth and the walk back");
+        p.setHealth(2);p.invulnerableTime=0;p.setPos(WitherGeometry.floor().add(33,-12,0));room(p,1);
+        h.assertTrue(p.isAlive()&&p.getHealth()>=1,"It never takes the last of you");
+        // The next attempt finds the room whole.
+        WitherArena.sendHome(p);room(p,420);
+        h.assertTrue(WitherArena.enter(p),"A second attempt");
+        h.assertTrue(!cage.getBlockState(top).isAir()&&cage.getBlockState(under).is(Blocks.POLISHED_BLACKSTONE_BRICKS)&&cage.getBlockState(struck).is(Blocks.POLISHED_BLACKSTONE_BRICKS),"The pillar and the paving are whole again");
+        h.assertTrue(Ossuary.broken()==1&&!Ossuary.stump(0),"And nothing is remembered");
     }finally{clean(h);}h.succeed();}
 }

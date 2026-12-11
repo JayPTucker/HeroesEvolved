@@ -52,7 +52,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `build/wither-moves-preview/screenshots/`. `tools/wither-touch-preview.init.gradle` photographs it speaking behind its wall
   before the fight (chat shown), the wall coming down, and hard mode: its light falling over the Overworld at night and a
   zombie that rose with a power, with the admin status. Driver: `wither/WitherTouchPreview`; photos:
-  `build/wither-touch-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
+  `build/wither-touch-preview/screenshots/`. `tools/wither-room-preview.init.gradle` photographs the room itself: whole
+  (the closed vault, the hide's tears and the breach sky through them, the floor's relief), the vessel breaking a frame
+  at a time (the wall's arcs falling, the middle rib coming down), Critical Mass (the hide shed, the floor's cracks),
+  and the scars a slam, a crashed charge and a beam leave. It reports PASS or FAIL for the room having broken. Driver:
+  `wither/WitherRoomPreview`; photos: `build/wither-room-preview/screenshots/`. Lives and the Asylum: `tools/asylum-preview.init.gradle` (driver
   `uitest/AsylumPreview`, 29 photos: the heads under the ability tiles, a last light among Husks, every trial with its
   answer, Hiro's greeting and farewell, home); photos: `build/asylum-preview/screenshots/`.
   The book's Gifts and the Journal's Objectives (Trello #295): `tools/objectives-preview.init.gradle` (driver

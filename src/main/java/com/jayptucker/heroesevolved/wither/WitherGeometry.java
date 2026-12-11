@@ -40,6 +40,82 @@ public final class WitherGeometry {
     /** The return breach in the entrance alcove, behind the wall. */
     public static Vec3 exit() { return floor().add(0, GATE_LIFT, -37); }
 
+    // ---- The room comes apart (wither/Ossuary; tools/generate-wither-arena.py draws the same room) ----
+    /** Where the vault's seven ribs stand along its spine, and how far from the axis each one's foot rests on the wall. */
+    public static final int[] RIBS = {-24, -16, -8, 0, 8, 16, 24};
+    public static double ribFoot(int z) { return Math.sqrt(Math.max(0, (WALL - .5) * (WALL - .5) - z * z)); }
+    /**
+     * The arcs of wall that fall into the breach: {from, to, phase} in degrees round the floor (0 east, 90 south).
+     * East and west go when the vessel breaks; four more at Critical Mass. The arch with the way in and the arc behind
+     * the south pylon always stand, and so does a pier under every rib's foot ({@link #pier}).
+     */
+    public static final float[][] BREACHES = {{-28, 28, 2}, {152, 208, 2}, {37.5F, 67.5F, 3}, {112.5F, 142.5F, 3},
+            {217.5F, 247.5F, 3}, {292.5F, 322.5F, 3}};
+    /** Past the floor's rim, where a fallen wall leaves only the breach: nothing of the Wither's goes out there. */
+    public static boolean offFloor(Vec3 at) {
+        Vec3 middle = floor();
+        double dx = at.x - middle.x, dz = at.z - middle.z;
+        return dx * dx + dz * dz > (RADIUS - 2.5) * (RADIUS - 2.5);
+    }
+    /** Whether the column {@code x, z} blocks from the floor's middle stands in breach {@code index}'s arc of the wall. */
+    public static boolean inBreach(int index, double x, double z) {
+        double r = Math.sqrt(x * x + z * z);
+        if (r <= RADIUS + .5 || r > WALL + 3.5) return false;
+        float[] arc = BREACHES[index];
+        double middle = (arc[0] + arc[1]) / 2, off = Math.toDegrees(Math.atan2(z, x)) - middle;
+        off -= 360 * Math.round(off / 360);
+        return Math.abs(off) <= (arc[1] - arc[0]) / 2 && !pier(x, z);
+    }
+    /** How far round its arc a column stands from the arc's middle, 0 to 1: the wall goes from the middle outward. */
+    public static double breachOrder(int index, double x, double z) {
+        float[] arc = BREACHES[index];
+        double off = Math.toDegrees(Math.atan2(z, x)) - (arc[0] + arc[1]) / 2;
+        off -= 360 * Math.round(off / 360);
+        return Math.min(1, Math.abs(off) / ((arc[1] - arc[0]) / 2));
+    }
+    /** A pier of wall under a rib's foot: left standing when the arc round it falls. */
+    public static boolean pier(double x, double z) {
+        for (int rib : RIBS) {
+            if (rib == 0) continue;     // the middle rib is the one that breaks
+            double foot = ribFoot(rib), dz = z - rib;
+            if (Math.abs(dz) > 1.6) continue;
+            if (Math.abs(Math.abs(x) - foot) <= 2.2) return true;
+        }
+        return false;
+    }
+    /**
+     * The middle rib breaks {@code RIB_BREAK} blocks above {@link #ORIGIN} on both sides when the vessel breaks; the
+     * length below falls and comes to rest along the rim: a curved bone on the circle {@code FALLEN_R}, reaching
+     * {@code FALLEN_HALF} blocks either side of the axis (the blueprint {@code wither_rib_fallen}).
+     */
+    public static final int RIB_BREAK = 27, FALLEN_R = 26, FALLEN_HALF = 8;
+    /**
+     * A phase's breaks, in ticks after its roar: the star's light runs down the channels over {@code CHANNEL_RUN};
+     * the wall starts to go at {@code WALL_AT} and each arc takes {@code WALL_FALL}; the rib cracks at
+     * {@code RIB_CRACK} and lands {@code RIB_FALL} later; at Critical Mass the fissures open over {@code FISSURE_RUN}
+     * and the hide is shed from {@code SHED_AT} over {@code SHED_RUN}.
+     */
+    public static final int CHANNEL_RUN = 20, WALL_AT = 6, WALL_FALL = 18, RIB_CRACK = 12, RIB_FALL = 18, FISSURE_RUN = 34,
+            SHED_AT = 10, SHED_RUN = 56;
+    /**
+     * The falling length of rib at {@code k} (0 as it cracks, 1 as it lands), for the side {@code side} (1 east, -1
+     * west): {its middle's distance from the axis, its middle's height above the floor, how far it has toppled from
+     * upright (0) to lying along the rim (1)}. The art draws it; the server sets the real bone down when it reaches 1.
+     */
+    public static float[] ribFall(float k) {
+        k = Math.clamp(k, 0, 1);
+        float tip = smooth(.12F, 1, k), drop = k * k;
+        float length = RIB_BREAK - WALL_HEIGHT - 2;
+        float standing = WALL_HEIGHT + length / 2, lying = 1.5F;
+        return new float[]{(float) (WALL - 1.5 + (FALLEN_R - (WALL - 1.5)) * tip), standing + (lying - standing) * drop, tip};
+    }
+    /** Falling off the floor into the breach costs this share of your maximum health (never your last point), and sets you down at the way in. */
+    public static final float FALL_SHARE = .2F;
+    /** A pillar it crashes into keeps this many blocks above its plinth (a ragged course more or less): still cover. */
+    public static final int STUMP = 4;
+    /** A beam's scorch glows for this long before it cools to dark stone. */
+    public static final int SCORCH_COOL = 80;
+
     // ---- Breaches: the summoning site's tear, the return alcove and the exit left where it died ----
     /** A walk-through breach's half width and half height, and how high its center hangs above the ground. */
     public static final float GATE_W = 1.25F, GATE_H = 2.15F, GATE_LIFT = 2.25F;

@@ -238,6 +238,39 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   (`WitherPreview` for the story beats, `WitherReworkPreview` for every move and the live AI, `WitherLocksPreview`
   for the locks). For close-ups of a heart, place the camera straight down one of the cradle's open faces: from a
   diagonal, the corner talons hide it.
+- **A room that comes apart is one class on the arena's clock** (December 2026, `wither/Ossuary`; branch
+  `wither-revamp`). `WitherArena.phase(n)` hands the phase to `Ossuary.phase`, which queues every break as a task
+  on the arena's own tick count (the wall's arcs, the rib, the hide's sheets, the channels, the fissures), so a game
+  test steps the room with `WitherArena.tick` and a skipped phase still breaks what it would have. Nothing is
+  remembered: the blueprint puts every cell back (air included) before the next attempt, so `reset` only clears lists.
+- **What breaks is marked in the blueprint or computed from the geometry class, never hand-listed.** The hide is
+  `@wither:skin`, the floor's cracks `@wither:fissure`, the channel's glass, bed and lamps `@wither:channel`, `:bed`,
+  `:node`; the wall's arcs come from `WitherGeometry.BREACHES` and `inBreach`, with a pier left under every rib's foot
+  (`pier`), so the vault never hangs in the air. A marker's cell keeps its block: add the marker to the state the
+  generator already put there (`here + ' @wither:fissure'`).
+- **Break the room only where the fight never reads it.** Everything the fight or a test reads stays: the flight
+  volume, the pillars' feet, the anchors, the arch with the way in, the arc behind the south pylon. The fighting plane
+  stays flat: channels are glass flush with the floor over a bed that changes (basalt, froglight, lava), fissures are
+  magma in place of paving, a slam's scar swaps paving for fused stone and rubble at the same height. Telegraphs are
+  drawn on a flat floor and a hovering body snags on anything that rises.
+- **Magma and lava as light only.** `WitherEvents.hotFloor` cancels `HOT_FLOOR` damage in the cage, and the lava sits
+  under glass with stone on every side. Say so in the doc and the Guide, or players avoid the cracks.
+- **A fallen wall needs three guards.** A player who walks off is caught by the arena's own bounds check and pays for
+  it (`WitherArena.fell`: a share of health through the boss's own damage type, never lethal, then the way in), so the
+  fall is no free dodge; the charge's lane stops at the rim (`WitherGeometry.offFloor` in the sweep) so the body
+  never ends in the void; and whatever lands on the floor as new cover (`wither_rib_fallen`) is drawn falling first
+  with its footprint on the floor, hurts nobody, and moves whoever stands there just inside it (`clearLanding`).
+- **A custom sky is one small class.** `client/effects/WitherSky` registers `DimensionSpecialEffects` under the id the
+  dimension type's `effects` names and draws in `renderSky` with vanilla's position-colour shader (dark dome first,
+  then everything else additive). It reads the boss's synced phase from the level, eased, for its tint. A shader pack
+  paints its own sky over it ([shaders.md](../../../../docs/agents/shaders.md)), so nothing may depend on it.
+- **A curve that leaves the wall straight up must be walked by its own length.** The vault's ribs stepped evenly in x
+  along a superellipse, so the first step rose seven blocks and every rib floated four blocks above the wall for a
+  month, hidden by the dark. `rib_point` now walks the curve's arc length (a table, then `bisect`). A game test now
+  looks for bone at each rib's foot. Check any generated arch where it meets what holds it.
+- **Photograph a room's breaks from where nothing stands in the way.** The first shots of the wall falling were taken
+  through a pillar, and one from inside a plinth. Before placing a camera, check the line from eye to target against
+  the geometry class's pillars and anchors; `WitherRoomPreview` is the driver to copy for a room.
 
 ## Sylar's Collection: the classes
 

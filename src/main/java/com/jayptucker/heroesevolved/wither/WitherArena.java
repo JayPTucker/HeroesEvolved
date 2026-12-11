@@ -84,7 +84,7 @@ public final class WitherArena {
                         boss.partyWeight(), WitherGeometry.healthScale(boss.partyWeight()), boss.blowScale(), WitherGeometry.windupScale(boss.fightersAverage()))
                 + (boss.ward ? "Star Ward up: " + boss.wardHearts() + " / 3 hearts feed it (gate at " + Math.round(WitherGeometry.WARD_GATE * 100) + "%). "
                 : boss.phase() == 1 ? "Ward broken. " : "Hearts: " + (3 - Integer.bitCount(boss.burnt())) + " / 3 unspent" + (boss.anchor() >= 0 ? ", heart " + boss.anchor() + " feeding" : "") + ". ")
-                + (marked > 0 ? marked + " marked. " : "") + (boss.minions.isEmpty() ? "" : boss.minions.size() + " brood. ")
+                + (marked > 0 ? marked + " marked. " : "") + (boss.minions.isEmpty() ? "" : boss.minions.size() + " brood. ") + Ossuary.status()
                 + (boss.dying() ? "Death scene: the star detonates." : boss.arriving() ? "Arriving through the tear." : boss.action() == null ? "Pursuing / recovering."
                 : boss.action().name() + "; cracked stance " + boss.stance() + " / " + WitherGeometry.STANCE_HITS + ".")
                 + " Cancellation returns every fighter and clears the source breach.";
@@ -183,6 +183,7 @@ public final class WitherArena {
         if (!built) {
             holdCage(cage, true);
             markers = Blueprint.load("wither_cage").place(cage, WitherGeometry.ORIGIN, Rotation.NONE);
+            Ossuary.reset();
             built = true;
         }
         data.home(p.getUUID(), new WitherData.Home(p.level().dimension(), p.position(), p.getYRot(), p.getXRot()));
@@ -395,13 +396,15 @@ public final class WitherArena {
         if (!built || cage == null) return;
         if (cage.getGameTime() % 10 == 0) SetPiecePayload.send(cage, Piece.WITHER_BREACH, WitherGeometry.exit(), WitherGeometry.exit().add(0, 0, 1), 1, null);
         holdDown();
+        Ossuary.tick(cage, clock);
         if (exitAt != null && !exitOpen && exitOpensAt >= 0 && clock >= exitOpensAt) openExit(cage);
         boolean exitSteady = exitOpen && clock >= exitOpensAt + WitherGeometry.EXIT_OPEN_TICKS - 12;
         if (exitSteady && clock % 10 == 0) SetPiecePayload.send(cage, Piece.WITHER_BREACH, exitAt, exitAt.add(0, 0, -1), 1, null);
         for (ServerPlayer p : List.copyOf(MEMBERS.values())) if (p.isAlive() && inside(p)) {
             if (touching(p, WitherGeometry.exit(), new Vec3(0, 0, 1))) { leave(p); continue; }
             if (exitSteady && !down(p) && touching(p, exitAt, new Vec3(0, 0, -1))) { leave(p); continue; }
-            if (p.getY() < WitherGeometry.ORIGIN.getY() - 5 || p.getY() > WitherGeometry.floor().y + WitherGeometry.FLIGHT_HEIGHT
+            if (p.getY() < WitherGeometry.ORIGIN.getY() - 5) { fell(p, cage); continue; }
+            if (p.getY() > WitherGeometry.floor().y + WitherGeometry.FLIGHT_HEIGHT
                     || p.position().multiply(1, 0, 1).distanceTo(WitherGeometry.floor().multiply(1, 0, 1)) > WitherGeometry.LEASH + 7)
                 move(p, cage, WitherGeometry.entrance(), 0, 0);
         }
@@ -432,13 +435,24 @@ public final class WitherArena {
         ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
         if (cage != null) holdCage(cage, false);
         built = false; emptyTicks = 0; MEMBERS.clear(); markers = Map.of();
+        Ossuary.reset();
         exitAt = null; exitOpensAt = -1; exitOpen = false;
         for (UUID id : List.copyOf(DOWN.keySet())) DOWN.remove(id);
     }
+    /** A phase change breaks the room (wither/Ossuary): its channels burn, its wall and a rib fall, its hide is shed. */
     public static void phase(int phase) {
         if (boss == null || !(boss.level() instanceof ServerLevel level)) return;
-        var light = (phase == 2 ? net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN : net.minecraft.world.level.block.Blocks.SHROOMLIGHT).defaultBlockState();
-        for (BlockPos at : markers.getOrDefault("wither:channel", List.of())) if (level.hasChunkAt(at)) level.setBlock(at, light, 3);
+        Ossuary.phase(level, markers, phase, clock, boss);
+    }
+    /**
+     * Off the floor and into the breach (the wall has gaps once the vessel breaks): the dark takes a bite,
+     * {@link WitherGeometry#FALL_SHARE} of their health and never the last of it, and sets them down at the way in.
+     */
+    private static void fell(ServerPlayer p, ServerLevel cage) {
+        move(p, cage, WitherGeometry.entrance(), 0, 0);
+        float bite = Math.min(p.getHealth() - 1, p.getMaxHealth() * WitherGeometry.FALL_SHARE);
+        if (bite > 0 && boss != null && boss.fighting()) { p.invulnerableTime = 0; p.hurt(WitherMoves.hunger(boss), bite); }
+        p.sendSystemMessage(Component.translatable("wither.heroesevolved.fell").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
     /** Server stops preserve the entrance. Victory and operator/test cleanup clear it. */
     public static void reset(MinecraftServer server, boolean preserveEntrance) {

@@ -140,6 +140,9 @@ final class WitherArt {
             case WITHER_SCATTER -> scatter(c, a, t);
             case WITHER_MEND -> mend(c, a, t);
             case WITHER_SPARED -> spared(c, a, t);
+            case WITHER_COLLAPSE -> collapse(c, a, t);
+            case WITHER_RIBFALL -> ribFall(c, a, t);
+            case WITHER_SHED -> shed(c, a, t);
             default -> {}
         }
     }
@@ -1429,6 +1432,112 @@ final class WitherArt {
     // ================================================================ primitives
 
     /** The star: layered light with three turning rings and spikes through it. */
+    // ---------------------------------------------------------------- the Ossuary coming apart (wither/Ossuary)
+
+    /**
+     * An arc of the wall going into the breach: dust boils off it from its middle outward as the real stones leave
+     * (the server takes them on the same {@link WitherGeometry#WALL_FALL}), and the breach's light cuts a jagged seam
+     * from the wall's top to the floor where each stretch tears away.
+     */
+    private static void collapse(Canvas c, Active a, float t) {
+        Vec3 middle = WitherGeometry.floor(), out = a.target().subtract(a.origin());
+        double ring = WitherGeometry.RADIUS + 1.5, mid = Math.atan2(out.z, out.x), half = a.scale() / ring;
+        float front = clamp(t / WitherGeometry.WALL_FALL, 0, 1), fade = 1 - smooth(a.piece().ticks - 18, a.piece().ticks, t);
+        int n = 9;
+        for (int i = 0; i < n; i++) {
+            float u = i / (float) (n - 1) * 2 - 1;
+            if (Math.abs(u) > front) continue;
+            float since = t - Math.abs(u) * WitherGeometry.WALL_FALL;
+            double angle = mid + u * half;
+            Vec3 foot = new Vec3(middle.x + Math.cos(angle) * ring, middle.y, middle.z + Math.sin(angle) * ring);
+            if (c.soft()) for (int k = 0; k < 3; k++) {
+                float size = 1.7F + since * .08F + k * .5F;
+                c.cloud(foot.add(out.scale(-.8 + k * .9)).add(0, 1.4 + k * 3 - since * .05 * k, 0), size, size * .8F, size, i * 3 + k, since * .015F,
+                        fade * .6F * smooth(0, 4, since), Shades.smoke(c, ASH, 0));
+            }
+            if (c.glow() && since < 10) {
+                Vec3 top = foot.add(0, WitherGeometry.WALL_HEIGHT + 1, 0);
+                float live = 1 - since / 10F;
+                c.bolt(top, foot, 31 * i + 5 + a.seed(), .6F, .1F * live, i % 2 == 0 ? MINT : WHITE, live * .9F);
+                c.glow(foot.add(0, 5, 0), 3.5F * live, WHITE, live * .25F);
+            }
+        }
+    }
+
+    private static final net.minecraft.world.level.block.state.BlockState RIB_BONE = net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState(),
+            RIB_MARROW = net.minecraft.world.level.block.Blocks.CALCITE.defaultBlockState();
+    /**
+     * The middle rib's lower length coming down along the rim. Its shadow on the floor shows where it will lie and
+     * fills as it falls; the bone drops and topples on {@link WitherGeometry#ribFall}, the curve the server times the
+     * real bone by; dust rolls off it where it lands.
+     */
+    private static void ribFall(Canvas c, Active a, float t) {
+        int fall = Math.max(1, a.seed());
+        Vec3 land = a.origin(), axis = WitherGeometry.floor();
+        float side = (float) Math.signum(a.target().x - land.x);
+        if (side == 0) side = 1;
+        float k = clamp(t / fall, 0, 1);
+        if (t < fall) {
+            // Where it will lie: a crescent along the rim, white where the bone is about to be.
+            if (c.glow()) {
+                int n = 12;
+                Vec3[] rim = new Vec3[n + 1];
+                for (int i = 0; i <= n; i++) {
+                    double z = (i / (double) n * 2 - 1) * WitherGeometry.FALLEN_HALF;
+                    rim[i] = new Vec3(axis.x + side * Math.sqrt(WitherGeometry.FALLEN_R * WitherGeometry.FALLEN_R - z * z), axis.y + .06, axis.z + z);
+                }
+                c.ribbon(rim, 3F, VIOLET, .16F + .2F * k, .16F + .2F * k);
+                c.ribbon(rim, 3F * k, WHITE, .5F * k, .5F * k);
+            }
+            if (c.solid()) {
+                float[] f = WitherGeometry.ribFall(k);
+                float length = WitherGeometry.RIB_BREAK - WitherGeometry.WALL_HEIGHT - 2, tip = f[2] * HALF_PI;
+                Vec3 middle = new Vec3(axis.x + side * f[0], axis.y + f[1], axis.z);
+                int n = 7;
+                for (int i = 0; i < n; i++) {
+                    float along = ((i + .5F) / n - .5F) * length, thick = 1.5F - .28F * Math.abs(along) / (length / 2);
+                    c.block(i % 3 == 1 ? RIB_MARROW : RIB_BONE, middle.add(0, Math.cos(tip) * along, Math.sin(tip) * along), thick, length / n / 2 + .03F, thick, 0, tip, 0);
+                }
+            }
+            return;
+        }
+        float since = t - fall, fade = 1 - smooth(4, a.piece().ticks - fall, since);
+        if (c.glow()) c.glow(land.add(0, 1.5, 0), 7 * (1 - smooth(0, 6, since)) + .5F, WHITE, (1 - smooth(0, 6, since)) * .5F);
+        if (c.soft()) for (int i = 0; i < 9; i++) {
+            double z = (i / 8D * 2 - 1) * WitherGeometry.FALLEN_HALF;
+            Vec3 at = new Vec3(axis.x + side * (Math.sqrt(WitherGeometry.FALLEN_R * WitherGeometry.FALLEN_R - z * z) - 1.5 - since * .12), axis.y + .8 + since * .04, axis.z + z);
+            float size = 1.5F + since * .12F;
+            c.cloud(at, size, size * .7F, size, i, since * .02F, fade * .6F, Shades.smoke(c, ASH, 0));
+        }
+    }
+
+    /**
+     * A sheet of the hide torn off the vault and drunk by the star: flakes leave from all round {@code origin} (the
+     * vault's axis at the sheet's height, {@code scale} out from it), wheel inward faster and faster, and shrink to
+     * nothing at the star, each with a thread of the star's light behind it.
+     */
+    private static void shed(Canvas c, Active a, float t) {
+        int n = Math.clamp(a.seed(), 6, 48), salt = (int) Math.floor(a.origin().y * 7 + a.origin().x * 3);
+        Vec3 star = a.target();
+        float life = a.piece().ticks - 2;
+        float[] tint = a.scale() > 8 ? EMBER : VIOLET;
+        for (int i = 0; i < n; i++) {
+            float delay = hash(salt + 3, i) * 8, k = clamp((t - delay) / (life - 8), 0, 1);
+            if (k <= 0 || k >= 1) continue;
+            double angle = hash(salt + 11, i) * TWO_PI, r = a.scale() * (.7 + .3 * hash(salt + 12, i));
+            Vec3 from = a.origin().add(Math.cos(angle) * r, (hash(salt + 13, i) - .5) * 5, Math.sin(angle) * r);
+            Vec3 at = shedAt(from, star, k), before = shedAt(from, star, Math.max(0, k - .07F));
+            float size = (.5F + .55F * hash(salt + 14, i)) * (1 - k * k * .85F);
+            if (c.solid()) c.box(at, size, size * .16F, size * .8F, i + t * .31F, i * 1.7F + t * .23F, 0, i % 4 == 0 ? DEEP : CHAR, 1);
+            if (c.glow() && k > .12F) c.line(at, before, .05F + .05F * k, tint, .55F * (1 - k), 0);
+        }
+    }
+    private static Vec3 shedAt(Vec3 from, Vec3 star, float k) {
+        double e = k * k, turn = e * 1.3;
+        Vec3 off = from.subtract(star);
+        return star.add(new Vec3(off.x * Math.cos(turn) - off.z * Math.sin(turn), off.y, off.x * Math.sin(turn) + off.z * Math.cos(turn)).scale(1 - e));
+    }
+
     private static void glowStar(Canvas c, Vec3 at, float radius, float[] tint, float alpha) {
         if (radius <= .01F || alpha <= .003F) return;
         float time = c.tick() + c.tickPartial();
