@@ -34,6 +34,11 @@ public final class ClientVisualSettings {
      * every change ({@code VoiceConsentPayload}).
      */
     public static final ModConfigSpec.BooleanValue SYLAR_VOICE;
+    /**
+     * Where the ability keys and the rings under them start (gui/HudRoom), for a pack where another mod draws in the
+     * top-left corner. The stamina bar needs no setting: it takes its row in NeoForge's shared status stack.
+     */
+    public static final ModConfigSpec.IntValue HUD_KEYS_X, HUD_KEYS_Y;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -74,6 +79,12 @@ public final class ClientVisualSettings {
                         "someone in a few words you really said lately (Simple Voice Chat). Those words are kept in the",
                         "server's memory only, never saved, and played to that one person. Off: he never uses your voice.")
                 .define("letSylarCopyMyVoice", false);
+        HUD_KEYS_X = b.comment("HUD: how far from the left edge of the screen the ability keys and the rings under them start, in",
+                        "GUI pixels. Move them if another mod draws in the top-left corner. Simple Voice Chat's group heads",
+                        "and FTB Ultimine's panel already move below them by themselves.")
+                .defineInRange("hudKeysX", 8, 0, 4000);
+        HUD_KEYS_Y = b.comment("HUD: how far from the top of the screen the ability keys and the rings under them start, in GUI pixels.")
+                .defineInRange("hudKeysY", 8, 0, 4000);
         SPEC = b.build();
     }
 

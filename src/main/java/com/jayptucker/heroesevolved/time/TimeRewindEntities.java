@@ -39,7 +39,9 @@ public final class TimeRewindEntities {
         for (Entity entity : entities) {
             CompoundTag tag = tag(entity);
             State last = previous == null ? null : previous.states.get(entity.getUUID());
-            if (last != null && last.tag.equals(tag)) tag = last.tag; // Stationary entities share immutable NBT between frames.
+            // Stationary entities share immutable NBT between frames. One that moved cannot match, so the deep compare
+            // (as costly as the save) is skipped for it (December 2026 performance audit).
+            if (last != null && last.position.equals(entity.position()) && last.tag.equals(tag)) tag = last.tag;
             states.put(entity.getUUID(), new State(entity.getUUID(), tag, entity.position(),
                     entity.getVehicle() == null ? null : entity.getVehicle().getUUID()));
         }

@@ -490,7 +490,7 @@ final class KineticArt {
      * the ground, then turn palm up beneath it and lift, slowly circling, trembling under the weight.
      */
     private static void storm(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, Set.of(Piece.KINETIC_SLAM), c.level.getGameTime())) return;
+        if (SetPieceClient.superseded(a, Piece.KINETIC_SLAM, c.level.getGameTime())) return;
         Vec3 centre = a.origin();
         float r = Math.max(4, a.scale()), life = a.piece().ticks, alpha = fade(t, life, 3, 3), clock = clock(c);
         float gather = smooth(0, KineticGeometry.STORM_GATHER, t), lift = smooth(KineticGeometry.STORM_GATHER, KineticGeometry.STORM_GATHER + 12, t);

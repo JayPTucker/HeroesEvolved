@@ -128,6 +128,13 @@ public final class TimeVeil {
     private TimeVeil() {}
 
     /**
+     * Whether any veil or a shadow it left is live. {@code Mob.getTarget}, {@code hasLineOfSight} and every brain's attack
+     * target ask {@link #perceivedTarget} through {@link TemporalMobTime#target} many times a tick per mob, so they ask
+     * this first and skip the gift and guest lookups while no one is hidden in changed time (December 2026).
+     */
+    public static boolean veiling() { return !VEILS.isEmpty() || !SHADOWS.isEmpty(); }
+
+    /**
      * Server-only remembered body: never spawned, registered as a player, or sent to a client. Only a creature the
      * changed time holds is fooled by it; kept to an area, one outside every field sees the caster as they are.
      */

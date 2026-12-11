@@ -26,6 +26,9 @@ public final class TimeStopService {
     private static final Map<UUID, TimeStopField> ACTIVE_FIELDS =
             new HashMap<>();
 
+    /** Whether any Still World is running (or not yet cleared away): the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    public static boolean anyField() { return !ACTIVE_FIELDS.isEmpty(); }
+
     // Hits landed on frozen creatures by the field's owner. Nothing moves
     // while time is stopped, so the force waits and lands all at once.
     private static final Map<UUID, StoredImpact> STORED_IMPACTS = new HashMap<>();

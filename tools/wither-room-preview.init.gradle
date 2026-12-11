@@ -1,0 +1,23 @@
+// The Ossuary coming apart (wither/Ossuary): the closed vault, the breach's sky, the vessel breaking (the wall and the
+// middle rib), Critical Mass (the hide shed, the floor's fissures) and the scars a fight leaves.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview=sourceSets.create('witherRoomPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory=project.file('build/wither-room-preview')
+                    programArguments.addAll('--width','1400','--height','1000')
+                    systemProperty('heroes.preview.witherRoom','true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('witherRoomPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

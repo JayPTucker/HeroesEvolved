@@ -8,6 +8,7 @@ import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
 import static net.minecraft.util.Mth.*;
@@ -24,8 +25,30 @@ final class ComboArt {
 
     private ComboArt() {}
 
+    /**
+     * Something to draw: a foe that glows, or a window open. Once only {@code armed()}, which is true all the time for
+     * anyone past Power Level 3, so every set piece's pass ran every frame with nothing in it (December 2026 audit).
+     */
     static boolean live() {
-        return ComboClient.armed() || !ClientCombo.windows().isEmpty();
+        return !ClientCombo.windows().isEmpty() || !foes().isEmpty();
+    }
+
+    private static net.minecraft.client.multiplayer.ClientLevel foundIn;
+    private static long foundAt = Long.MIN_VALUE;
+    private static List<LivingEntity> found = List.of();
+
+    /** The foes that glow, searched for once a tick rather than in every frame's passes. */
+    private static List<LivingEntity> foes() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || !ComboClient.armed()) { found = List.of(); foundIn = null; return found; }
+        long tick = mc.level.getGameTime();
+        if (foundIn != mc.level || foundAt != tick) {
+            foundIn = mc.level;
+            foundAt = tick;
+            found = mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(PowerCombos.SEARCH),
+                    ComboClient::glows);
+        }
+        return found;
     }
 
     static void drawLive(Canvas c) {
@@ -35,9 +58,8 @@ final class ComboArt {
         float now = c.time();
         LivingEntity aimed = ComboClient.aimed();
         boolean thin = mc.options.particles().get() == ParticleStatus.MINIMAL;
-        double range = PowerCombos.SEARCH;
-        for (LivingEntity foe : c.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(range),
-                ComboClient::glows)) {
+        for (LivingEntity foe : foes()) {
+            if (!foe.isAlive()) continue;
             // The body a combo strikes: a boss's is framed by PowerCombos (the Dragon's chest, the Rift Wither's middle).
             Vec3 feet = PowerCombos.feet(foe, c.partial);
             float h = PowerCombos.height(foe), r = PowerCombos.width(foe) * .62F + .12F;

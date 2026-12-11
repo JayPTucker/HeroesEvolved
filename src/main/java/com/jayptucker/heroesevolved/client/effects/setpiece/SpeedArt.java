@@ -46,7 +46,7 @@ public final class SpeedArt {
 
     /** A reservoir-like orbit at the guest's waist: amber halo, gold lightning and a moving white-hot head. */
     static void sharedTime(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, java.util.Set.of(a.piece()), c.level.getGameTime())) return;
+        if (SetPieceClient.superseded(a, a.piece(), c.level.getGameTime())) return;
         float fade = smooth(0, 2, t) * (1 - smooth(8, 12, t));
         Entity guest = a.bound(c);
         Vec3 waist = a.at(c).add(0, guest != null && guest.isCrouching() ? .72 : 1.0, 0);

@@ -70,6 +70,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     final Set<UUID> motionHit = new HashSet<>();
     final List<Mob> minions = new ArrayList<>();
     final List<WitherMoves.Ripple> ripples = new ArrayList<>();
+    /** What the Undertow gave each fighter this tick (their own clients add it to their steps: network/ImpulsePayload). */
+    final Map<UUID, Vec3> dragged = new HashMap<>();
     final List<WitherMoves.Spire> spires = new ArrayList<>();
     final List<WitherMoves.Spew> spews = new ArrayList<>();
     final Set<UUID> beamHit = new HashSet<>();
@@ -79,6 +81,9 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     final List<WitherMoves.Well> wells = new ArrayList<>();
     /** Whom the Starving Well being wound up will drift after. */
     UUID wellTarget;
+    /** The fallen arc the Undertow drags toward (-1: none), the rib Vaultfall has hooked, and the rib now falling. */
+    int tideGap = -1, vaultRib = WitherGeometry.NO_RIB;
+    WitherMoves.Fall fall;
     /** The Hunger Hearts in the three pylons (null where none floats), when each broken one re-forms, and the ward. */
     final HungerHeart[] hearts = new HungerHeart[3];
     final int[] mendAt = {-1, -1, -1};
@@ -202,6 +207,14 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     /** Whether it may spew its brood now: off cooldown, and room on the floor for more. */
     public boolean broodReady() {
         return clock >= nextBrood && minions.size() + spews.size() < WitherGeometry.broodCap(Math.max(1, fighters().size()));
+    }
+    /** Whether the breach can drag the room now: it fights in the real Ossuary, and an arc of its wall has fallen. */
+    public boolean undertowReady() { return WitherArena.inside(this) && WitherGeometry.nearestGap(position(), Ossuary.broken()) >= 0; }
+    /** Whether it can pull a rib down on its focus: the hide is shed, nothing is still falling, and a rib stands near them. */
+    public boolean vaultReady() {
+        ServerPlayer foe = focus();
+        return fall == null && foe != null && WitherArena.inside(this) && !WitherArena.markers().isEmpty() && Ossuary.bare()
+                && WitherGeometry.vaultRib(foe.position(), Ossuary::ribStands, WitherGeometry.VAULT_NEAR) != WitherGeometry.NO_RIB;
     }
     public void still(boolean value) { still = value; }
     public void holdOff(int ticks) { rest = Math.max(rest, ticks); }
@@ -402,8 +415,10 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
             if (atItsBack() && chain.peekFirst() != Move.TAIL) chain.addFirst(Move.TAIL);
         }
         Move next = chain.removeFirst();
-        // The brood waits its turn, and never floods the floor: skip it for the chain's next move.
-        if (next == Move.BROOD && !broodReady()) {
+        // A move that is not ready gives way. With no rib to pull, it slams instead; the brood waits its turn and
+        // never floods the floor, and the tide needs a fallen arc: those are skipped for the chain's next move.
+        if (next == Move.VAULT && !vaultReady()) next = Move.SLAM;
+        if (next == Move.BROOD && !broodReady() || next == Move.UNDERTOW && !undertowReady()) {
             if (chain.isEmpty()) { rest = Math.max(rest, 6); return; }
             next = chain.removeFirst();
         }
@@ -585,7 +600,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         actionTicks = 0;
         if (move.feeds()) feed();
         WitherMoves.warn(this, move);
-        if (!still && clock >= nextHeadShot && (move == Move.RAIN || move == Move.TETHER || move == Move.PULSE || move == Move.SPIRES)) {
+        if (!still && clock >= nextHeadShot && (move == Move.RAIN || move == Move.TETHER || move == Move.PULSE || move == Move.SPIRES || move == Move.UNDERTOW)) {
             var people = fighters();
             if (!people.isEmpty()) {
                 ServerPlayer other = people.get(Math.floorMod(rotation + 1, people.size()));
@@ -889,6 +904,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     }
     private void beginDeath(DamageSource source) {
         killingBlow = source;
+        // A rib already torn loose still lands: the floor keeps its scar.
+        if (fall != null) { Ossuary.vaultLanded((ServerLevel) level(), fall.rib); fall = null; }
         cancelChain();
         entityData.set(MODE, 3); entityData.set(AGE, 0); entityData.set(ANCHOR, -1);
         ward = false;
@@ -909,7 +926,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         if (reward && !level().isClientSide) WitherArena.victory(this);
     }
     @Override public void remove(RemovalReason reason) {
-        clearMinions(); clearHazards(); bar.removeAllPlayers();
+        clearMinions(); clearHazards(); bar.removeAllPlayers(); fall = null;
         for (int i = 0; i < 3; i++) if (hearts[i] != null) { hearts[i].discard(); hearts[i] = null; }
         super.remove(reason);
     }

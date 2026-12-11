@@ -1,0 +1,23 @@
+// The two moves the Wither makes with the room it broke: Undertow (the breach drags the room toward a fallen arc)
+// and Vaultfall (a bare rib of the vault pulled down across the floor), each warned, landed and what it leaves.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview=sourceSets.create('witherRuinPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory=project.file('build/wither-ruin-preview')
+                    programArguments.addAll('--width','1400','--height','1000')
+                    systemProperty('heroes.preview.witherRuin','true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('witherRuinPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

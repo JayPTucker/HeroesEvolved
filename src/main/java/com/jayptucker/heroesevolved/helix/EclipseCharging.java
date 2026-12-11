@@ -5,21 +5,28 @@ import com.jayptucker.heroesevolved.company.CompanyAttention;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -63,16 +70,30 @@ public final class EclipseCharging {
 
     /** One second of totality: every open-sky Block of Helixite near a player soaks a second more. */
     public static int soak(ServerLevel level) {
-        Set<BlockPos> open = new HashSet<>();
+        // Chunk by chunk, and only those whose blocks include Helixite at all: reading every column round every player
+        // (4,225 each) in one tick of every second cost close to a millisecond a player (December 2026 performance audit).
+        Block helixite = HelixItems.HELIXITE_BLOCK.get();
+        List<ServerPlayer> watchers = new ArrayList<>();
+        LongOpenHashSet chunks = new LongOpenHashSet();
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) continue;
+            watchers.add(player);
             BlockPos at = player.blockPosition();
-            for (int dx = -RADIUS; dx <= RADIUS; dx++)
-                for (int dz = -RADIUS; dz <= RADIUS; dz++) {
-                    int x = at.getX() + dx, z = at.getZ() + dz;
-                    if (!level.hasChunkAt(new BlockPos(x, at.getY(), z))) continue;
-                    BlockPos top = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1, z);
-                    if (level.getBlockState(top).is(HelixItems.HELIXITE_BLOCK.get())) open.add(top);
+            for (int cx = (at.getX() - RADIUS) >> 4; cx <= (at.getX() + RADIUS) >> 4; cx++)
+                for (int cz = (at.getZ() - RADIUS) >> 4; cz <= (at.getZ() + RADIUS) >> 4; cz++) chunks.add(ChunkPos.asLong(cx, cz));
+        }
+        Set<BlockPos> open = new HashSet<>();
+        for (LongIterator it = chunks.iterator(); it.hasNext(); ) {
+            long key = it.nextLong();
+            LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(key), ChunkPos.getZ(key));
+            if (chunk == null || !holds(chunk, helixite)) continue;
+            int baseX = ChunkPos.getX(key) << 4, baseZ = ChunkPos.getZ(key) << 4;
+            for (int lx = 0; lx < 16; lx++)
+                for (int lz = 0; lz < 16; lz++) {
+                    int x = baseX + lx, z = baseZ + lz;
+                    if (!near(watchers, x, z)) continue;
+                    BlockPos top = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, lx, lz), z);
+                    if (chunk.getBlockState(top).is(helixite)) open.add(top);
                 }
         }
         int turned = 0;
@@ -93,6 +114,22 @@ public final class EclipseCharging {
             }
         }
         return turned;
+    }
+
+    /** Whether any of this chunk's blocks may be {@code block}: a look at each section's palette, not its blocks. */
+    private static boolean holds(LevelChunk chunk, Block block) {
+        for (LevelChunkSection section : chunk.getSections())
+            if (!section.hasOnlyAir() && section.maybeHas(state -> state.is(block))) return true;
+        return false;
+    }
+
+    /** Whether a column is within {@link #RADIUS} of a watching player, each way. */
+    private static boolean near(List<ServerPlayer> watchers, int x, int z) {
+        for (ServerPlayer player : watchers) {
+            BlockPos at = player.blockPosition();
+            if (Math.abs(x - at.getX()) <= RADIUS && Math.abs(z - at.getZ()) <= RADIUS) return true;
+        }
+        return false;
     }
 
     /** The Company saw the light come down: the nearest player within reach takes the attention. */

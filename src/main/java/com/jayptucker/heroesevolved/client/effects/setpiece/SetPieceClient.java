@@ -123,7 +123,14 @@ public final class SetPieceClient {
     /** Server fields only: a scene's slowed film (the Last Day) times its own pieces. */
     private static float rateAt(Vec3 at) { return com.jayptucker.heroesevolved.client.ClientTimeFlow.fieldRate(at.x, at.y, at.z); }
 
-    private static final List<Active> ACTIVE = new ArrayList<>();
+    /** The playing pieces. Its structural change count says when {@link #PRESENT} must be worked out again. */
+    private static final class Playing extends ArrayList<Active> {
+        int changes() { return modCount; }
+    }
+    private static final Playing ACTIVE = new Playing();
+    /** Which pieces are playing at all (by ordinal), as of {@link #presentAt} changes to {@link #ACTIVE}. */
+    private static final boolean[] PRESENT = new boolean[Piece.values().length];
+    private static int presentAt = -1;
     private static ClientLevel world;
     private static final Canvas CANVAS = new Canvas();
 
@@ -161,16 +168,50 @@ public final class SetPieceClient {
         add(new SetPiecePayload(piece.ordinal(), origin, target, scale, entity, seed, 0));
     }
 
+    /** Nothing playing: per-frame drawers that only follow pieces ask this before building lists. */
+    public static boolean idle() { return ACTIVE.isEmpty(); }
+
     /**
      * Whether a later piece of one of {@code by} has started on the same entity (or, unbound, at the same place) and
      * so replaces {@code a}: a held field that was crushed, popped or thrown stops drawing at once. A newer copy of the
      * same piece only replaces it once it has faded in.
+     * <p>
+     * Asked by most held pieces in every pass of every frame, and usually none of {@code by} is playing at all: that is
+     * answered from {@link #PRESENT} without walking every piece (December 2026 performance audit).
      */
     public static boolean superseded(Active a, java.util.Set<Piece> by, long now) {
+        if (!anyPlaying(by)) return false;
         for (Active o : ACTIVE)
-            if (o != a && o.start >= a.start && by.contains(o.piece) && (o.piece != a.piece || o.age(0) >= 2)
-                    && (a.entity >= 0 ? o.entity == a.entity : o.origin.equals(a.origin) && o.target.equals(a.target))) return true;
+            if (o != a && o.start >= a.start && by.contains(o.piece) && replaces(o, a)) return true;
         return false;
+    }
+
+    /** As {@link #superseded(Active, java.util.Set, long)} with one piece, so callers need not build a set each frame. */
+    public static boolean superseded(Active a, Piece by, long now) {
+        if (!playing(by)) return false;
+        for (Active o : ACTIVE)
+            if (o != a && o.start >= a.start && o.piece == by && replaces(o, a)) return true;
+        return false;
+    }
+
+    /** {@code o}, a later piece of the right kind, takes {@code a}'s place: same body, or (unbound) same place. */
+    private static boolean replaces(Active o, Active a) {
+        return (o.piece != a.piece || o.age(0) >= 2)
+                && (a.entity >= 0 ? o.entity == a.entity : o.origin.equals(a.origin) && o.target.equals(a.target));
+    }
+
+    private static boolean anyPlaying(java.util.Set<Piece> pieces) {
+        for (Piece piece : pieces) if (playing(piece)) return true;
+        return false;
+    }
+
+    private static boolean playing(Piece piece) {
+        if (presentAt != ACTIVE.changes()) {
+            java.util.Arrays.fill(PRESENT, false);
+            for (Active o : ACTIVE) PRESENT[o.piece.ordinal()] = true;
+            presentAt = ACTIVE.changes();
+        }
+        return PRESENT[piece.ordinal()];
     }
 
     /** Stops everything playing, for previews. */
@@ -199,11 +240,17 @@ public final class SetPieceClient {
 
     /** Every running piece bound to {@code entity} (for drawing that entity's body differently, as {@code BodyCopies} does). */
     static List<Active> on(int entity) {
-        List<Active> out = new ArrayList<>();
-        if (world == null || Minecraft.getInstance().level != world || ACTIVE.isEmpty()) return out;
+        // Asked for every living body drawn (and every one culled, by BodyCopyBoundsMixin) each frame: read-only, and
+        // nothing allocated for the usual body that has no piece.
+        if (world == null || ACTIVE.isEmpty() || Minecraft.getInstance().level != world) return List.of();
         long now = world.getGameTime();
-        for (Active a : ACTIVE) if (a.entity == entity && now >= a.start && now - a.start <= a.piece.ticks) out.add(a);
-        return out;
+        List<Active> out = null;
+        for (Active a : ACTIVE)
+            if (a.entity == entity && now >= a.start && now - a.start <= a.piece.ticks) {
+                if (out == null) out = new ArrayList<>(2);
+                out.add(a);
+            }
+        return out == null ? List.of() : out;
     }
 
     /** Every copy of {@code piece} that has started and not yet ended. */
@@ -409,10 +456,10 @@ public final class SetPieceClient {
                 for (; i < c.sprites.size() && c.sprites.get(i).sheet().equals(sheet); i++) {
                     Canvas.Sprite s = c.sprites.get(i);
                     float[] p = s.corners();
-                    out.addVertex(c.m, p[0], p[1], p[2]).setUv(s.u0(), s.v1()).setColor(1, 1, 1, s.alpha());
-                    out.addVertex(c.m, p[3], p[4], p[5]).setUv(s.u1(), s.v1()).setColor(1, 1, 1, s.alpha());
-                    out.addVertex(c.m, p[6], p[7], p[8]).setUv(s.u1(), s.v0()).setColor(1, 1, 1, s.alpha());
-                    out.addVertex(c.m, p[9], p[10], p[11]).setUv(s.u0(), s.v0()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(p[0], p[1], p[2]).setUv(s.u0(), s.v1()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(p[3], p[4], p[5]).setUv(s.u1(), s.v1()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(p[6], p[7], p[8]).setUv(s.u1(), s.v0()).setColor(1, 1, 1, s.alpha());
+                    out.addVertex(p[9], p[10], p[11]).setUv(s.u0(), s.v0()).setColor(1, 1, 1, s.alpha());
                 }
                 MeshData cards = out.build();
                 if (cards != null) BufferUploader.drawWithShader(cards);

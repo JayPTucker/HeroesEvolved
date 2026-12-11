@@ -22,4 +22,14 @@ public final class FlightVisualSyncEvents {
             );
         }
     }
+
+    @SubscribeEvent
+    public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) FlightVisualSyncService.forget(player);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        FlightVisualSyncService.clear();
+    }
 }

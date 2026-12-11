@@ -22,7 +22,9 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 /**
  * The Wither's rolling shock: the real floor blocks rise in a ring that travels outward, each lifted by exactly the
  * height the server's hit uses ({@link WitherGeometry#lift}), and settle again behind the front. Drawn from the running
- * {@code WITHER_PULSE} pieces alone, so nothing is placed, removed or sent per block.
+ * {@code WITHER_PULSE} pieces alone, so nothing is placed, removed or sent per block. A piece whose seed has bit 12 set
+ * is a straight front instead (a fallen rib's aftershock): it rolls along z, the way its target points, and reaches
+ * the blocks in bits 13 and up to either side of its origin.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class WitherFloorWave {
@@ -50,9 +52,12 @@ public final class WitherFloorWave {
             int floorY = (int) Math.floor(c.y - .5);
             double outer = radius + WitherGeometry.WAVE_FRONT, inner = Math.max(0, radius - WitherGeometry.WAVE_FRONT);
             int r = (int) Math.ceil(outer);
-            for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+            boolean straight = (wave.seed() >> 12 & 1) == 1;
+            double way = Math.signum(wave.target().z - c.z);
+            int half = straight ? (wave.seed() >> 13) & 63 : r;
+            for (int x = -half; x <= half; x++) for (int z = -r; z <= r; z++) {
                 double bx = Math.floor(c.x) + x + .5, bz = Math.floor(c.z) + z + .5;
-                double d = Math.sqrt((bx - c.x) * (bx - c.x) + (bz - c.z) * (bz - c.z));
+                double d = straight ? (bz - c.z) * way : Math.sqrt((bx - c.x) * (bx - c.x) + (bz - c.z) * (bz - c.z));
                 if (d > outer || d < inner) continue;
                 float lift = WitherGeometry.lift(d - radius) * fade;
                 if (lift < .04F) continue;
@@ -60,7 +65,7 @@ public final class WitherFloorWave {
                 BlockState state = level.getBlockState(at);
                 if (state.isAir() || state.getRenderShape() != RenderShape.MODEL || !level.getBlockState(at.above()).isAir()) continue;
                 // Tipped away from the center, as a slab of floor shoved up from beneath would be.
-                double nx = (bx - c.x) / Math.max(d, .01), nz = (bz - c.z) / Math.max(d, .01);
+                double nx = straight ? 0 : (bx - c.x) / Math.max(d, .01), nz = straight ? way : (bz - c.z) / Math.max(d, .01);
                 float tip = lift * 18 * (float) Math.signum(d - radius + .3);
                 pose.pushPose();
                 pose.translate(at.getX() - cam.x + .5, at.getY() - cam.y + lift, at.getZ() - cam.z + .5);

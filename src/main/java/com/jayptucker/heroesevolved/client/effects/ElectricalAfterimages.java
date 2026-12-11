@@ -95,6 +95,7 @@ public final class ElectricalAfterimages {
         Minecraft mc = Minecraft.getInstance();
         if (world != mc.level) reset(mc.level);
         if (world == null) return;
+        if (SetPieceClient.idle()) { SNAPSHOTS.clear(); return; }
         var pieces = new ArrayList<>(SetPieceClient.running(Piece.ELECTRO_ARC_STEP));
         pieces.addAll(SetPieceClient.running(Piece.ELECTRO_DECOY));
         // Ride the Lightning: only its first segment is bound to the rider, and the facade stands where she left.

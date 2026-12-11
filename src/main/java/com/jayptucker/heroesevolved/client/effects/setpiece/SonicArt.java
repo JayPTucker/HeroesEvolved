@@ -79,7 +79,7 @@ final class SonicArt {
             case SONIC_NOTE -> note(c, at, t, size, clock);
             case SONIC_NOTE_BURST -> noteBurst(c, at, t, size, a.seed());
             case SONIC_WALL -> {
-                if (bound != null && SetPieceClient.superseded(a, Set.of(Piece.SONIC_WALL_PUSH), c.level.getGameTime())) return;
+                if (bound != null && SetPieceClient.superseded(a, Piece.SONIC_WALL_PUSH, c.level.getGameTime())) return;
                 stave(c, at, end.subtract(at).normalize(), size, clock, fade(t, life, 2, 2), 0);
             }
             case SONIC_WALL_PUSH -> {

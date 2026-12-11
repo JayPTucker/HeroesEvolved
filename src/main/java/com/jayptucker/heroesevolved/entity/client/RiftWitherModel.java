@@ -489,6 +489,59 @@ public final class RiftWitherModel extends HierarchicalModel<RiftWitherEntity> {
                 }
                 for (int i = 1; i < 3; i++) p.headPitch[i] += k(t, 0, 0, w - 4, -.35F, w + 12, 0);
             }
+            case UNDERTOW -> {
+                // It rears and screams at the room, then throws itself flat and drives both claws into the floor ahead
+                // of it, its back to the gap. While the tide runs it clings there, low as a lizard and shaking, its tail
+                // drawn out straight behind it toward the breach (as it was once dragged through one); it lets go as
+                // the pull dies.
+                float end = w + WitherGeometry.UNDERTOW_TICKS, rear = w * .4F, plant = w - 5;
+                float held = k(t, 0, 0, plant - 4, 0, plant, 1, end - 4, 1, end + 10, 0);
+                float strain = t > plant && t < end ? Mth.sin(t * 2.1F) * .04F + (t > w && (int) (t - w) % 6 == 0 ? .05F : 0) : 0;
+                p.chestX += k(t, 0, 0, rear, -.45F, plant, .95F, end - 4, .9F, end + 10, 0) + strain;
+                p.hipsY += k(t, 0, 0, rear, 3, plant, -12.5F, end - 4, -12, end + 10, 0);
+                p.open += k(t, 0, 0, rear, 1.0F, plant, .4F, end, .45F, end + 10, 0);
+                p.coreScale += k(t, 0, 0, rear, .5F, plant, .25F, end, .3F, end + 8, 0) + strain * 2;
+                for (int s = 0; s < 2; s++) {
+                    p.shoulderX[s] += k(t, 0, 0, rear, -2.4F, plant - 1, -2.0F, plant, -1.55F, end - 4, -1.5F, end + 10, 0);
+                    p.shoulderZ[s] += k(t, 0, 0, rear, .75F, plant, .4F, end + 10, 0);
+                    p.elbow[s] += k(t, 0, 0, rear, -.3F, plant, -.1F, end + 10, 0) - strain * 2;
+                    p.wrist[s] += k(t, 0, 0, plant - 2, 0, plant, .5F, end - 4, .5F, end + 10, 0);
+                    p.curl[s] += k(t, 0, 0, rear, -.7F, plant - 1, -.5F, plant, 1.4F, end - 4, 1.35F, end + 10, 0);
+                }
+                for (int i = 0; i < 3; i++) {
+                    p.headPitch[i] += k(t, 0, 0, rear, -.95F, plant, -.55F, end - 4, -.6F, end + 10, 0) + strain * 3;
+                    p.headUp[i] += k(t, 0, 0, rear, 3, plant, 1.5F, end + 10, 0);
+                    p.headFwd[i] += k(t, 0, 0, plant, 3, end - 4, 2.5F, end + 10, 0);
+                    p.headSway[i] *= 1 - held * .6F;
+                    p.jaw[i] = k(t, 0, .1F, rear, 1.2F, plant, .7F, w, 1.05F, end - 4, 1.0F, end + 8, .1F);
+                }
+                for (int i = 0; i < 4; i++) {
+                    tail[i].xRot -= (i == 0 ? 1.35F : .1F) * held;
+                    tail[i].yRot = tail[i].yRot * (1 - held) + Mth.sin(t * 1.7F - i * .9F) * .05F * held * (i + 1);
+                }
+            }
+            case VAULT -> {
+                // One claw goes up for the rib, open, the heads all following it; it closes on the thread, and the whole
+                // body hauls it down across its chest. It holds the haul until the last of the rib has landed.
+                float land = w + WitherGeometry.VAULT_DROP, grip = w * .5F;
+                float strain = t > grip && t < w ? Mth.sin(t * 2.4F) * .04F : 0;
+                p.chestX += k(t, 0, 0, grip, -.4F, w - 2, -.48F, w + 3, .5F, land, .45F, land + 14, 0) + strain;
+                p.chestY += k(t, 0, 0, grip, -.25F, w - 2, -.3F, w + 3, .35F, land + 14, 0);
+                p.hipsY += k(t, 0, 0, grip, 2.5F, w - 2, 3, w + 3, -3.5F, land, -3, land + 14, 0);
+                p.open += k(t, 0, 0, grip, .5F, w + 3, -.1F, land + 14, 0);
+                p.shoulderX[1] += k(t, 0, 0, grip, -2.95F, w - 2, -3.0F, w + 3, -.5F, land, -.55F, land + 14, 0) + strain;
+                p.shoulderZ[1] += k(t, 0, 0, grip, .2F, w + 3, -.25F, land + 14, 0);
+                p.elbow[1] += k(t, 0, 0, grip, .1F, w - 2, -.15F, w + 3, -1.5F, land, -1.4F, land + 14, 0);
+                p.curl[1] += k(t, 0, 0, grip - 4, -.7F, grip, 1.3F, land, 1.3F, land + 14, 0);
+                p.shoulderX[0] += k(t, 0, 0, grip, .35F, w + 3, -.6F, land + 14, 0);
+                p.shoulderZ[0] += k(t, 0, 0, grip, .75F, w + 3, .35F, land + 14, 0);
+                p.curl[0] += k(t, 0, 0, grip, -.4F, w + 3, .9F, land + 14, 0);
+                for (int i = 0; i < 3; i++) {
+                    p.headPitch[i] += k(t, 0, 0, grip, i == 0 ? -1.1F : -.8F, w - 2, i == 0 ? -1.15F : -.85F, w + 3, .4F, land, .3F, land + 14, 0) + strain * 3;
+                    p.headUp[i] += k(t, 0, 0, grip, 3, w + 3, -2, land + 14, 0);
+                    p.jaw[i] = k(t, 0, .1F, grip, .5F, w - 2, .7F, w + 2, 1.2F, land, 1.0F, land + 10, .1F);
+                }
+            }
             case HORIZON -> {
                 float tremble = t < w ? Mth.sin(t * 3.1F) * .05F * Math.min(1, t / w) : 0;
                 p.hipsY += k(t, 0, 0, w - 10, 5, w + 2, 3, w + 22, 0);

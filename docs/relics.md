@@ -31,7 +31,9 @@ Take it off and all of it ends at once.
 ## Hiro's sword
 
 A netherite-strength blade that never breaks. It is the sword Sylar carried on the Last Day
-([the-last-day.md](the-last-day.md)).
+([the-last-day.md](the-last-day.md)): a katana with a black cross-wrapped grip, a small gold mark of its own on both
+sides of it, a dark eight-sided guard between brass spacers, a brass collar, and a bright, gently curved blade with a
+temper line wandering along its edge.
 
 ## They can't be lost
 

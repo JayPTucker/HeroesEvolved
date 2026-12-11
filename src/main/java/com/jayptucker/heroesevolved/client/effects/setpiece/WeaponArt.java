@@ -86,7 +86,7 @@ final class WeaponArt {
     // ------------------------------------------------------------------
 
     private static void frost(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.GUN_FROST), c.level.getGameTime())) return;
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.GUN_FROST, c.level.getGameTime())) return;
         Vec3 at = muzzle(c, a.bound(c), a.origin());
         Vec3 end = a.target(), path = end.subtract(at);
         if (path.lengthSqr() < .01) return;

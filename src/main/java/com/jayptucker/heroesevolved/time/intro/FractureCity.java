@@ -70,14 +70,32 @@ public final class FractureCity extends SavedData {
         if (complete()) return;
         if (building != VERSION) { building = VERSION; unit = 0; }
         long start = System.nanoTime();
-        long budget = rush ? BUDGET_NANOS * 3 : BUDGET_NANOS;
+        long budget = budget(level.getServer().getAverageTickTimeNanos());
+        int before = unit;
         while (unit < ORDER.length && System.nanoTime() - start < budget) {
             int cx = ORDER[unit][0], cz = ORDER[unit][1];
             rebuild(level, cx << 4, cz << 4, (cx << 4) + 15, (cz << 4) + 15);
             unit++;
         }
+        spent = spent * .9 + (System.nanoTime() - start) * .1;
         if (unit >= ORDER.length) version = VERSION;
-        setDirty();
+        if (unit != before) setDirty();
+    }
+
+    /** What a tick of building has spent lately (nanoseconds, smoothed), so the rest of the server's tick can be told apart. */
+    private static double spent;
+    /** A tick's length to stay within, and the least a tick of building gets however busy the server is. */
+    private static final long TICK_NANOS = 45_000_000L, LEAST_NANOS = 2_000_000L;
+
+    /**
+     * Twelve milliseconds a tick (three times that while someone waits), but never more than the tick has spare: on a
+     * server already behind, a flat 12 to 36 ms on top of everything else for the whole build was a long lag (December
+     * 2026 performance audit). {@code average} is the server's own average tick, this build's share included.
+     */
+    private static long budget(long average) {
+        long wanted = rush ? BUDGET_NANOS * 3 : BUDGET_NANOS;
+        long others = Math.max(0, average - (long) spent);
+        return Math.max(LEAST_NANOS, Math.min(wanted, TICK_NANOS - others));
     }
 
     /** Puts a rectangle of columns back exactly as the plan draws it, whatever stands there now. */
