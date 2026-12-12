@@ -21,7 +21,8 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * The stamina bar, above the hunger bar, in the colour of your power.
+ * The stamina bar, above the hunger bar, in the colour of your power. It takes its row through NeoForge's shared
+ * status stack ({@link HudRoom#claimRight}), so air bubbles, a mount's hearts and other mods' bars stack above it.
  *
  * <ul>
  *   <li>Notches every 20 stamina, so a cost can be read off the bar.</li>
@@ -40,6 +41,11 @@ public final class EnergyHudOverlay {
     private static final int BAR_WIDTH = 81;
     private static final int BAR_HEIGHT = 5;
     private static final int NOTCH = 20;
+    /**
+     * The height the bar takes in the right-hand status stack: its numbers (7 above it), the bar, and the recovery line
+     * under it, so the row above starts clear of the numbers even while they show.
+     */
+    private static final int ROOM = 18;
     private static int idleTicks;
     private static float textAlpha = 1;
 
@@ -93,10 +99,9 @@ public final class EnergyHudOverlay {
         float clock = time + partial;
 
         int x = g.guiWidth() / 2 + 10;
-        int y = g.guiHeight() - 49;
-        // Air bubbles and a mount's hearts sit where the bar would; step over them.
-        if (mc.player.getAirSupply() < mc.player.getMaxAirSupply() || mc.player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)) y -= 10;
-        if (mc.player.getVehicle() instanceof net.minecraft.world.entity.LivingEntity) y -= 10;
+        // The first row above the hunger bar is ours: NeoForge's shared stack (gui/HudRoom) moves air bubbles, a mount's
+        // hearts, other mods' bars, the action bar and the held item's name up above the bar and its numbers.
+        int y = HudRoom.claimRight(g.guiHeight(), ROOM) + 2;
 
         // A refusal shakes the bar for half a second.
         int refused = ClientStamina.sinceRefusal();

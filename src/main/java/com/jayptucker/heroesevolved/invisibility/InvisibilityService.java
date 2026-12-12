@@ -74,6 +74,9 @@ public final class InvisibilityService {
         int sharing;
         double exposure, spent;
         Vec3 previous, lastSeen;
+        /** The optical state last sent to this player and when: unchanged, it is re-sent only as the client's heartbeat. */
+        OpticalStatePayload sent;
+        long sentAt = -1000;
         Fade(ServerPlayer player, long until, boolean drains) {
             this.player = player; this.level = player.serverLevel(); this.began = now(player.getServer());
             this.until = until; this.drains = drains;
@@ -189,8 +192,22 @@ public final class InvisibilityService {
             else p.removeEffect(MobEffects.INVISIBILITY);
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(p, new UnseenPayload(p.getId(), hidden));
         }
-        OpticalStatePayload.send(p, isFaded(p), hidden, exposure(p), sharing(p) > 0, squadActive(p));
+        boolean faded = isFaded(p), veil = sharing(p) > 0, ghost = squadActive(p);
+        int exposure = exposure(p);
+        Fade fade = FADES.get(p.getUUID());
+        if (fade != null) {
+            // Sent every 5 ticks while faded, changed or not (December 2026 performance audit). The client lets the
+            // fade lapse 25 ticks after the last one, so an unchanged state still goes out every OPTICAL_HEARTBEAT.
+            OpticalStatePayload state = new OpticalStatePayload(faded, hidden, Math.clamp(exposure, 0, 100), veil, ghost);
+            long now = now(p.getServer());
+            if (state.equals(fade.sent) && now - fade.sentAt >= 0 && now - fade.sentAt < OPTICAL_HEARTBEAT) return;
+            fade.sent = state;
+            fade.sentAt = now;
+        }
+        OpticalStatePayload.send(p, faded, hidden, exposure, veil, ghost);
     }
+    /** An unchanged optical state is sent again this often: well inside the client's 25-tick lapse. */
+    private static final int OPTICAL_HEARTBEAT = 15;
     private static void search(Mob mob, Entity hidden, Vec3 clue) {
         if (mob.level() != hidden.level()) return;
         mob.setTarget(null);

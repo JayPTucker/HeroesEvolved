@@ -79,6 +79,13 @@ public final class VibePreview {
     private static final boolean TRACES = Boolean.getBoolean("heroes.preview.vibe.traces");
     /** {@code -Ppunch}: a Level 15 viber running forward punches a breach open ahead of them and runs into it. */
     private static final boolean PUNCH = Boolean.getBoolean("heroes.preview.vibe.punch");
+    /**
+     * {@code -Pkit}: the kit's own moves filmed a frame a tick from the side in daylight, at foes that can be hurt, as
+     * {@code kit-<move>-NN.png} (NN = ticks since the key): the held blast (then from the viber's own eyes), a lance, a
+     * reverb, a breach channelled open, the guard catching three arrows and firing them back, Prism Lock and Rift Fall.
+     * {@code -Pkit=blast,guard} films only those.
+     */
+    private static final String KIT = System.getProperty("heroes.preview.vibe.kit", "");
     private static boolean started;
     private static int startup, age;
     private static String capture;
@@ -185,6 +192,90 @@ public final class VibePreview {
 
     private static void cast(ServerPlayer player, String action) {
         System.out.println("VIBE_PREVIEW " + action + " " + AbilityUseService.activateAction(player, action, false));
+    }
+
+    /** One filmed move: its name, how many ticks to film from the key, every how many, and whether from the viber's eyes. */
+    private record Take(String name, int ticks, int every, boolean firstPerson) {}
+
+    private static final List<Take> TAKES = List.of(new Take("blast", 34, 1, false), new Take("blastfp", 26, 2, true),
+            new Take("lance", 22, 1, false), new Take("reverb", 24, 1, false), new Take("breach", 30, 1, false),
+            new Take("guard", 46, 1, false), new Take("prism", 44, 2, false), new Take("rift", 64, 2, false));
+    private static int take = -1, takeStart;
+
+    private static void arrow(ServerPlayer p, double x) {
+        var arrow = EntityType.ARROW.create(p.serverLevel());
+        arrow.setPos(p.position().add(x, 1.25, 6.5));
+        arrow.setNoGravity(true);
+        arrow.setDeltaMovement(0, 0, -1.6);
+        p.serverLevel().addFreshEntity(arrow);
+    }
+
+    private static void kitScenes(Minecraft mc, int tick) {
+        if (take < 0 || tick > takeStart + 26 + TAKES.get(take).ticks() + 12) {
+            do take++; while (take < TAKES.size() && !KIT.equals("true") && !KIT.contains(TAKES.get(take).name()));
+            if (take >= TAKES.size()) {
+                com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+                PreviewQuiet.quit();
+                return;
+            }
+            takeStart = tick;
+        }
+        Take scene = TAKES.get(take);
+        int t = tick - takeStart - 26, x = 210 + take * 16;
+        String name = scene.name();
+        if (t == -25) {
+            mc.options.hideGui = true;
+            mc.options.setCameraType(scene.firstPerson() ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK);
+            server(mc, p -> {
+                reset(p, x, 0, name.equals("rift") || name.equals("prism") ? 14 : 0, 6000);
+                p.setYHeadRot(0);
+                for (double[] at : switch (name) {
+                    case "blast", "blastfp", "lance" -> new double[][] {{0, 7}};
+                    case "reverb" -> new double[][] {{-.6, 7}, {.9, 8.5}};
+                    case "guard" -> new double[][] {{0, 9}};
+                    case "prism", "rift" -> new double[][] {{0, 7}, {1.8, 8.5}, {-1.6, 6}};
+                    default -> new double[0][];
+                }) {
+                    Pillager foe = actor(p, at[0], at[1]);
+                    foe.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+                    foe.setHealth(500);
+                    foe.setYRot(180);
+                    foe.setYBodyRot(180);
+                    foe.setYHeadRot(180);
+                }
+            });
+        }
+        if (t == -20 && !scene.firstPerson()) {
+            // From the side, a little above eye height, far enough back to hold the viber and what they aim at.
+            double depth = name.equals("rift") || name.equals("prism") ? 13 : name.equals("breach") ? 6.5 : 9;
+            double middle = name.equals("breach") ? 1.4 : name.equals("guard") ? 3.5 : 3.8;
+            double height = name.equals("rift") ? -55 : -58.3;
+            com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(new Vec3(x + .5 - depth, height, middle),
+                    new Vec3(x + .5, name.equals("rift") ? -57 : -58.9, middle));
+        }
+        if (t == -20 && scene.firstPerson()) com.jayptucker.heroesevolved.client.effects.TempestCamera.fix(null, null);
+        if (t == 0) server(mc, p -> {
+            switch (name) {
+                case "blast", "blastfp" -> cast(p, AbilitySlot.PRIMARY);
+                case "lance" -> cast(p, "vibe_0_1");
+                case "reverb" -> cast(p, "vibe_reverb");
+                case "breach" -> aim(p);
+                case "guard" -> cast(p, AbilitySlot.QUATERNARY);
+                case "prism" -> cast(p, "vibe_prism_lock");
+                case "rift" -> cast(p, AbilitySlot.QUINARY);
+                default -> { }
+            }
+        });
+        if ((name.equals("blast") && t == 26) || (name.equals("blastfp") && t == 22))
+            server(mc, p -> AbilityUseService.releaseAssignedAction(p, AbilitySlot.PRIMARY));
+        if (name.equals("breach") && t == 28) server(mc, p -> AbilityUseService.releaseAssignedAction(p, AbilitySlot.SECONDARY));
+        if (name.equals("guard")) {
+            if (t == 8) server(mc, p -> arrow(p, .3));
+            if (t == 13) server(mc, p -> arrow(p, -.25));
+            if (t == 18) server(mc, p -> arrow(p, .05));
+            if (t == 28) server(mc, p -> cast(p, AbilitySlot.QUATERNARY));
+        }
+        if (t >= 0 && t <= scene.ticks() && t % scene.every() == 0) capture = String.format("kit-%s-%02d.png", name, t);
     }
 
     /**
@@ -457,6 +548,10 @@ public final class VibePreview {
         }
         if (PUNCH && age > 110) {
             punchScenes(mc, age);
+            return;
+        }
+        if (!KIT.isEmpty() && age > 130) {
+            kitScenes(mc, age);
             return;
         }
         switch (age) {

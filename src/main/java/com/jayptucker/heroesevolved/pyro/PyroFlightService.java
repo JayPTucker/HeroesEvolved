@@ -364,11 +364,29 @@ public final class PyroFlightService {
         }
         sync(player);
     }
-    public static void forget(ServerPlayer player) { stop(player, false); }
-    public static void clear() { for (Jets jets : List.copyOf(ACTIVE.values())) stop(jets.player, false); }
+    public static void forget(ServerPlayer player) { stop(player, false); STATE_SENT.remove(player.getUUID()); }
+    public static void clear() { for (Jets jets : List.copyOf(ACTIVE.values())) stop(jets.player, false); STATE_SENT.clear(); }
+
+    /** The heat and flight telemetry last sent to a player, and when. */
+    private record StateSent(ServerPlayer player, PyroStatePayload state, long at) {}
+    private static final Map<UUID, StateSent> STATE_SENT = new HashMap<>();
+    /**
+     * An unchanged state is sent again this often. A heated pyrokinetic, flying or not, was sent it every 5 ticks changed
+     * or not (December 2026 performance audit); the client lets it lapse 20 ticks after the last one.
+     */
+    private static final int STATE_HEARTBEAT = 10;
+
     public static void sync(ServerPlayer player) {
-        PyroStatePayload.send(player, PyroService.heated(player), isFlying(player), isDiving(player),
-                PyroService.heat(player), PyroService.isBlue(player));
+        boolean heated = PyroService.heated(player), flying = isFlying(player), diving = isDiving(player), blue = PyroService.isBlue(player);
+        int heat = PyroService.heat(player);
+        PyroStatePayload state = new PyroStatePayload(heated, flying, diving, heat, blue,
+                speedStep(player), (int) Math.round(momentum(player)), isBoosting(player));
+        long now = player.serverLevel().getGameTime();
+        StateSent last = STATE_SENT.get(player.getUUID());
+        if (last == null || last.player != player || !last.state.equals(state) || now - last.at < 0 || now - last.at >= STATE_HEARTBEAT) {
+            STATE_SENT.put(player.getUUID(), new StateSent(player, state, now));
+            PyroStatePayload.send(player, heated, flying, diving, heat, blue);
+        }
         FlightVisualSyncService.syncToTrackingPlayers(player);
     }
     private static void push(ServerPlayer player, Vec3 velocity) {

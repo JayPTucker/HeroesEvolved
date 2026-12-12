@@ -8,11 +8,11 @@ Cisco Ramon's power from *The Flash* uses dimensional vibrations for concussive 
 
 | Slot | Ability | In play |
 | --- | --- | --- |
-| 1 | **Vibe Blast** | **Hold** it, as Cisco does: a steady, crackling blue blast pours from your palm to the first enemy or wall in its way. Every 6 ticks it hits that enemy (1.2 + 0.35 per tier, more if they've been read) and shoves them back. It drains 9 stamina a second until you let go or run out (it costs 4 to start). |
-| 2 | **Breach** | **Hold** Breach, as Cisco does: a crackling vibe blast leaves your palm and a tear swirls slowly open at the end of it, angled to where you look and turning with you while it opens. **Tap** Breach to set a marker where you look (it lasts 15 seconds); a hold then opens to the marker. With no marker it goes to what you picked on the wheel (or where you look, if you haven't picked anything). **Shift + Breach** opens the frequency wheel: click a saved location, the centre for where you look, or (from Power Level 10) **Where You Fell** to pick it, then hold Breach. Both mouths show the world on the other side. Anyone can walk through either mouth: you, friends, foes and mobs. Press again to close the link for free. |
+| 1 | **Vibe Blast** | **Hold** it, as Cisco does: a steady blue blast pours from your palm to the first enemy or wall in its way, a humming string of standing waves. Every 6 ticks a ring leaves your palm and runs down it, and as that ring arrives it hits the enemy (1.2 + 0.35 per tier, more if they've been read) and shoves them back: the next tick at fighting range, about a second at the blast's full reach (a ring covers 2.4 blocks a tick). It drains 9 stamina a second until you let go or run out (it costs 4 to start). |
+| 2 | **Breach** | **Hold** Breach, as Cisco does: a vibe blast leaves your palm and a tear rings slowly open at the end of it, angled to where you look and turning with you while it opens. **Tap** Breach to set a marker where you look (it lasts 15 seconds); a hold then opens to the marker. With no marker it goes to what you picked on the wheel (or where you look, if you haven't picked anything). **Shift + Breach** opens the frequency wheel: click a saved location, the centre for where you look, or (from Power Level 10) **Where You Fell** to pick it, then hold Breach. Both mouths show the world on the other side. Anyone can walk through either mouth: you, friends, foes and mobs. Press again to close the link for free. |
 | 3 | **Read the Vibe** | Reach toward a nearby person, mob or scene. Touching a scene replays fights and powers used within 12 blocks of the spot; touching a person shows the powers they used. A power used, even one that hurt nobody (a fold, a flight, stopped time, a shield, a miss), replays as that person's ghost in the power's colour, throwing a hand out the way they aimed, and the line names the move. Combat leaves 25-second echoes, replayed as ghosts of the real creatures (in the armour they wore and holding what they held then, even if they have
 since logged out, died or wandered off): the attacker, see-through and cold violet, lunges at its victim, who flinches back flashing red, with a thread of light between them. Revealed aggressors get a blue ripple and take more damage from your blast and Rift Fall. Touching a spot also shows what other players did to its blocks in the last three days (see Block history). With your hand on something of another player's (their bed, chest or furnace, or their tamed animal), you get a vision of them instead; hold Shift to follow a trace (something of theirs in your hand, or blocks they changed) the same way (see Visions). |
-| 4 | **Breach Guard** | Open a moving iris in front of you. Arrows, TaCZ rounds and other incoming projectiles that cross the opening collapse into light. Press again to fire the stored impact for free, or hold Shift and press to close it. |
+| 4 | **Breach Guard** | Open a moving iris in front of you. Arrows, TaCZ rounds and other incoming projectiles that cross the opening collapse into light, and each one hangs in the mouth as one more ring, so you can count what you have banked. Press again to fire the stored impact for free (the rings fly to your palm first, three ticks, then the wave leaves), or hold Shift and press to close it. |
 | 5 | **Rift Fall** | Throw both hands up and a blast from each palm tears a great breach open in the sky (up to 15 blocks up) over a zone you aim at, five blocks round. A ring on the ground fills for a second: time to get out. Then a tear opens under every enemy still in it (up to 12), they drop through, and one after another they plummet out of the sky breach and slam down: 6 + 2 per tier (30% more if read), slowed, and a speedster knocked out of phase until the interference clears. Bosses and anything too big for a breach (or frozen, or held in stopped time) take the slam where they stand. |
 
 ## Opening a breach
@@ -21,8 +21,9 @@ An open breach hums: a low, crackling drone comes from each mouth while it stays
 fades as the tear shuts.
 
 A breach from the Breach key is channelled, the way it looks on the show. Hold the key for a quarter of a second and
-your arm locks out toward where you look: a blue blast crackles from your palm and, a couple of steps ahead, a tear
-opens from a spark into a full iris, its rim spitting little arcs. It opens faster with every Power Level:
+your arm locks out toward where you look: a blue blast hums from your palm and, a couple of steps ahead, a tear
+opens from a point into a full iris. Its rim is a standing wave: six lobes breathing in and out between still points
+of light, climbing from three as it opens. It opens faster with every Power Level:
 
 | Power Level | How it opens | Time to open |
 | --- | --- | --- |
@@ -265,7 +266,7 @@ With no weapon or tool in hand, a click throws the next strike and Movement (Lef
 
 | Move | What happens |
 | --- | --- |
-| Jab (lead and rear) | A vibrating palm. The pulse hits the first foe within 4.5 blocks and rings on through them into one standing behind. |
+| Jab (lead and rear) | A vibrating palm (the rear one starts with your wrists crossed and pulls them apart). The pulse hits the first foe within 4.5 blocks and rings on through them into one standing behind; your arm is kicked up and your body shivers as it rings down. |
 | Breach Kick (finisher, from level 2) | Your foot goes into a small tear at your side and comes out of one behind a foe up to 7 blocks away, kicking them toward you. |
 | Seam Sweep (crouch) | A palm on the ground cracks a seam six blocks forward; everyone on it is tripped up and slowed. |
 | Breach Hop (left or right) | A tear snaps open at your side, you dive into it, and a tenth of a second later you shoot out of a second tear six blocks along, still moving that way. Blows can't land on you while you're between them. With no room for the hop, you blink 3.6 blocks instead. |
@@ -274,15 +275,36 @@ With no weapon or tool in hand, a click throws the next strike and Movement (Lef
 
 ## Look and feel
 
-Your whole body moves with the frequency: light on your feet with a hand out, feeling for it, until a tear catches and
-pulls you with it. Tearing a breach winds you round your middle and pulls your hands apart, knocking you back a step;
-a lance through a tear leaves you knocked back with your arm still out on its edge; a lock lifts you up with it and
-drags you down as it collapses; Rift Fall stretches you up onto your toes into the sky and pulls you down hard when
-the ground opens. Seam Sweep puts a palm flat on the ground, Breach Kick leans you back from the kick, and loading a
-counter raises your forearms to feel the blow coming. Your awakening winds you up with one hand out, feeling for the
-frequency, then tears it open and knocks you back with that hand still holding the edge.
+**Everything Vibe does is a vibration, and looks like one.** There are no jagged bolts in it. Each effect goes
+through the same four beats, and your body goes through them with it:
 
-A held Breach locks the casting arm straight out at the tear, shaking with the blast, the other arm drawn back to brace. The blast is a white core with two jagged blue bolts re-struck every other tick and small fronts riding it into the tear, which grows from a spark into the iris with arcs jumping round its rim and a swirl turning inside. The palm winds up around a tightening pair of crescents. Each release sends a staggered train of blue fronts, each a lens of pressed air with a bright rim and two split crescents, leaving a fading tube of rings along the path and twisting filaments. Breaches stretch a vertical cut into a deep-blue iris, with a moving lip and inward-turning bands. They pinch shut into a flash. The guard's inner arcs brighten as it banks impacts. During a read, the fighters come back as see-through ghosts of their own models, one blow after another. A held Vibe Blast is a white core inside three jagged bolts with wave fronts riding it and a splash where it lands. Rift Fall's ring fills white while hairline tears flicker across the floor and light rises from its rim; the sky breach crackles at its edge, both palms feed it, and each body falls trailing light to a flash on the ground. Each core move has a first- and third-person pose, with original synthesized cues for the wave, breach, snap, vision and collapse.
+| Beat | What you see | What your body does |
+| --- | --- | --- |
+| Finding the note | A loose ring of two or three lobes on your palm, and a hair of light along the line the blast will take | Light on your feet and a little side-on, the lead hand out, swaying slowly |
+| The pitch climbs | The ring tightens and gains lobes | Wound round your middle behind that hand, the sway turning into a fast tremor |
+| It breaks | A train of lobed rings leaves the palm, the air bending round the first, and a standing wave hangs along the path behind them | Your hips twist open and the palm goes through |
+| It rings down | The rings left on the path slacken to fewer lobes and fade; what was hit shivers as two blurred doubles of itself, with a ring on it and the figure sand makes on a struck plate | Knocked back a step with the arm still out, shivering for a third of a second |
+
+How each move wears them:
+
+| Move | What it looks like |
+| --- | --- |
+| Vibe Blast, held | A string of standing waves from palm to target, still points of light along it. You lean right in behind the locked arm with the other hand gripping its wrist; a ring leaves the palm for every pulse, the arm kicks, and the face it reaches rings harder as the hit lands. |
+| Vibe Lance | The line is drawn like a bowstring: the lead hand stays on it while the other is drawn straight back along it and you lean back off it. On the sixth tick you let go and lunge down the line; two-lobed rings run the length of it. |
+| Reverb | Both hands out and crossed at the wrists while you wind right round your middle; on the sixth tick you pull them wide apart and five-lobed rings roll out. It throws you back a step. |
+| Breach, held | The arm locks out at the tear and the tremor climbs as it is forced open. From Level 10, one punch swung right through and stopped dead where the air cracks. |
+| The marker (a tap) | A flick of the lead hand at the spot. A Rift Beast is sent the same way. |
+| Breach Guard | Both palms flat on the breach, as on a door being forced, leaning into it. Every shot it swallows hangs in the mouth as one more ring. |
+| Return Fire | The banked rings fly out of the guard into your palm (three ticks), rocking you back as they land; then you throw them. |
+| Prism Lock | You sink wide over the floor with both palms pressed down while the floor's own figure stands on the zone, finer each third of the way as the pitch climbs. When it lets go the figure flares and lifts, rings rise off it, and you are thrown up onto your toes with it. |
+| Rift Fall | You stretch up onto your toes with a blast from each palm feeding the sky breach, trembling while the ring fills, and are dragged down hard when the ground opens. |
+| A breach | A rim that is a standing wave, with its swings ghosted either side and glints on the still points. It pinches shut into a flash. |
+| Read the Vibe | The hand out, sweeping slowly across what it reads, then rising to your eyes. The fighters come back as see-through ghosts of their own models, one blow after another. |
+| The fighting style | Seam Sweep puts a palm flat on the ground, Breach Kick leans you back from the kick, a hop throws you head first behind crossed forearms, and loading a counter puts both palms out to feel the blow coming. |
+
+Your awakening winds you up with one hand out, feeling for the frequency, the tremor climbing, then tears it open and
+knocks you back with that hand still holding the edge. Each core move has a first- and third-person pose, with
+original synthesized cues for the wave, breach, snap, vision and collapse.
 
 The awakening opens two flickering tears around the caster, then a breach opens flat in the ground under the one in danger. Alone, you drop through it and out of another breach overhead, at the first safe spot 16 to 28 blocks away from whatever was on you, which loses you. For a friend, they drop through and come out beside you. Whatever stood round them is knocked out of step as they go.
 

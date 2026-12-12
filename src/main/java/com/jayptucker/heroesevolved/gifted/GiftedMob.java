@@ -175,8 +175,11 @@ public final class GiftedMob {
 
     void tick() {
         if (!com.jayptucker.heroesevolved.time.TemporalMobTime.advances(mob)) return;
-        com.jayptucker.heroesevolved.time.TemporalMobTime.acting(mob, this::tickInTime);
+        com.jayptucker.heroesevolved.time.TemporalMobTime.acting(mob, inTime);
     }
+
+    /** Made once, not a new method reference every tick. */
+    private final Runnable inTime = this::tickInTime;
 
     private void tickInTime() {
         int now = now();
@@ -317,16 +320,38 @@ public final class GiftedMob {
         }
         if (own != null && own.distanceToSqr(mob) <= 28 * 28) return own;
         double reach = evil() ? 20 : 16;
-        LivingEntity best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (LivingEntity t : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
-                t -> MobMoves.foe(this, t) && mob.hasLineOfSight(t) && (wits == null || !wits.shuns(t)))) {
-            // Players first, for anyone hostile; guardians go for whatever is closest to their village's people.
-            double score = mob.distanceToSqr(t) - (evil() && t instanceof Player ? 400 : 0);
-            if (score < bestScore) { bestScore = score; best = t; }
+        // The search (a box of creatures and a line of sight to each foe in it) ran every tick for every gifted mob with
+        // no foe of its own, which a village's guardians never have (December 2026 performance audit): it now runs
+        // every few of the mob's own ticks, and what it found is kept between while it is still a foe in reach.
+        int now = now();
+        LivingEntity best;
+        if (now - soughtAt < SEEK_TICKS && (sought == null || stillFoe(sought, reach))) best = sought;
+        else {
+            best = null;
+            double bestScore = Double.MAX_VALUE;
+            for (LivingEntity t : mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(reach),
+                    t -> MobMoves.foe(this, t) && (wits == null || !wits.shuns(t)) && mob.hasLineOfSight(t))) {
+                // Players first, for anyone hostile; guardians go for whatever is closest to their village's people.
+                double score = mob.distanceToSqr(t) - (evil() && t instanceof Player ? 400 : 0);
+                if (score < bestScore) { bestScore = score; best = t; }
+            }
+            sought = best;
+            soughtAt = now;
         }
         if (best != null && !(mob instanceof AbstractVillager) && mob.getTarget() == null) mob.setTarget(best);
         return best;
+    }
+
+    /** Mob ticks between two searches for a foe when it has none of its own. */
+    static final int SEEK_TICKS = 5;
+    /** What the last search found (null for nothing), and the mob tick it ran on. */
+    private LivingEntity sought;
+    private int soughtAt = -1000;
+
+    /** Whether the foe a recent search found still counts: alive, here, a foe, not shunned, within reach of a search. */
+    private boolean stillFoe(LivingEntity t, double reach) {
+        return t.isAlive() && !t.isRemoved() && t.level() == mob.level() && t.distanceToSqr(mob) <= (reach + 2) * (reach + 2)
+                && MobMoves.foe(this, t) && (wits == null || !wits.shuns(t));
     }
 
     /** A mimic copies the power of whoever it fights. */

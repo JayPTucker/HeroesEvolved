@@ -28,6 +28,9 @@ public final class TimeSlowService {
     private static final Map<UUID, TimeSlowField> ACTIVE_FIELDS =
             new HashMap<>();
 
+    /** Whether any Between Seconds is running (or not yet cleared away): the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    public static boolean anyField() { return !ACTIVE_FIELDS.isEmpty(); }
+
     private TimeSlowService() {
     }
 

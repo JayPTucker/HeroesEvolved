@@ -174,6 +174,7 @@ public final class ModPayloads {
                 CameraShakePayload::handle
             )
             .playToClient(SetPiecePayload.TYPE, SetPiecePayload.STREAM_CODEC, SetPiecePayload::handle)
+            .playToClient(ImpulsePayload.TYPE, ImpulsePayload.STREAM_CODEC, ImpulsePayload::handle)
             .playToClient(SylarGripPayload.TYPE, SylarGripPayload.STREAM_CODEC, SylarGripPayload::handle)
             .playToClient(SpeedCyclonePayload.TYPE, SpeedCyclonePayload.STREAM_CODEC, SpeedCyclonePayload::handle)
             .playToClient(OverrunPayload.TYPE, OverrunPayload.STREAM_CODEC, OverrunPayload::handle)

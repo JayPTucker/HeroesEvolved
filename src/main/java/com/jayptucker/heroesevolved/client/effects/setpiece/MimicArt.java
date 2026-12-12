@@ -206,7 +206,7 @@ final class MimicArt {
      * voices are packed in the seed (five bits each, the count from bit 27). Bound to him; re-sent each second.
      */
     static void chorus(Canvas c, Active a, float t) {
-        if (SetPieceClient.superseded(a, java.util.Set.of(com.jayptucker.heroesevolved.styles.Piece.MIMIC_CHORUS), c.level.getGameTime())) return;
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.MIMIC_CHORUS, c.level.getGameTime())) return;
         Entity mimic = a.bound(c);
         if (mimic == null) return;
         int packed = a.seed(), n = Math.min(5, packed >>> 27 & 7);

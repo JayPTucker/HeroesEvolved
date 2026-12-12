@@ -347,5 +347,12 @@ public enum ArmPose {
      *  wide (Cast Off). Breath: arms open and low, palms up, chest lifted, drawing in (Stolen Breath). Press: a palm driven
      *  flat onto a foe's chest and held there (Nullify). Awaken: doubled over a hand clutching the heart while every power
      *  near pulls at it, then both arms thrown open, drawing it all in. */
-    ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS, ABSORB_AWAKEN
+    ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS, ABSORB_AWAKEN,
+    /** Vibe's casts on the note's four beats (vibe/VibeMotion: feeling, tuned, broke, rung). Blast: the lead hand out
+     *  finding the note with the body wound behind it, the hips thrown open as it breaks, knocked back and ringing.
+     *  Reverb: both hands out, crossed at the wrists, then pulled wide apart. Stream: the arm locked out at what the
+     *  held blast pours on, the other hand gripping its wrist, kicked by every pulse (held). Punch: a fist swung right
+     *  through and stopped dead where the air cracks into a breach. Return: the palm out catching what the guard banked,
+     *  rocked back, then throwing it. Mark: a flick of the lead hand at a spot. */
+    VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK
 }

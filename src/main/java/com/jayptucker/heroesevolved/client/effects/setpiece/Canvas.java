@@ -87,7 +87,46 @@ public final class Canvas {
     // ------------------------------------------------------------------
 
     void v(double x, double y, double z, float r, float g, float b, float a) {
-        out.addVertex(m, (float) (x - cx), (float) (y - cy), (float) (z - cz)).setColor(r, g, b, Math.min(1, Math.max(0, a)));
+        // Straight in: m is always the identity, and addVertex(Matrix4f, ...) allocates a Vector3f per vertex to multiply by it.
+        out.addVertex((float) (x - cx), (float) (y - cy), (float) (z - cz)).setColor(r, g, b, Math.min(1, Math.max(0, a)));
+        if (recording != null) recording.add(x, y, z, r, g, b, a);
+    }
+
+    /**
+     * Vertices kept to draw again unchanged: world positions, colours and alphas exactly as {@link #v} received them, so
+     * {@link #replay} sends the very same vertices from wherever the camera is now. For geometry that is the same frame to
+     * frame ({@code CryoConstructArt}'s solid cells), drawn once and replayed after.
+     */
+    static final class Recording {
+        private double[] at = new double[3 * 4096];
+        private float[] tint = new float[4 * 4096];
+        int size;
+
+        void add(double x, double y, double z, float r, float g, float b, float a) {
+            if ((size + 1) * 3 > at.length) {
+                at = java.util.Arrays.copyOf(at, at.length * 2);
+                tint = java.util.Arrays.copyOf(tint, tint.length * 2);
+            }
+            int i = size * 3, j = size * 4;
+            at[i] = x; at[i + 1] = y; at[i + 2] = z;
+            tint[j] = r; tint[j + 1] = g; tint[j + 2] = b; tint[j + 3] = a;
+            size++;
+        }
+
+        void clear() { size = 0; }
+    }
+
+    /** While set, {@link #v} also writes every vertex here. */
+    Recording recording;
+
+    /** Draws vertices {@code from} to {@code to} of {@code r} again, as they were first drawn. */
+    void replay(Recording r, int from, int to) {
+        double[] at = r.at;
+        float[] tint = r.tint;
+        for (int k = from; k < to; k++) {
+            int i = k * 3, j = k * 4;
+            v(at[i], at[i + 1], at[i + 2], tint[j], tint[j + 1], tint[j + 2], tint[j + 3]);
+        }
     }
 
     void v(double x, double y, double z, float[] c, float a) { v(x, y, z, c[0], c[1], c[2], a); }
@@ -99,6 +138,54 @@ public final class Canvas {
     private void quad(double[] p0, double[] p1, double[] p2, double[] p3, float[] c, float a0, float a1, float a2, float a3) {
         v(p0[0], p0[1], p0[2], c, a0); v(p1[0], p1[1], p1[2], c, a1); v(p2[0], p2[1], p2[2], c, a2);
         v(p0[0], p0[1], p0[2], c, a0); v(p2[0], p2[1], p2[2], c, a2); v(p3[0], p3[1], p3[2], c, a3);
+    }
+
+    private void quad(double x0, double y0, double z0, double x1, double y1, double z1, double x2, double y2, double z2,
+                      double x3, double y3, double z3, float[] c, float a0, float a1, float a2, float a3) {
+        v(x0, y0, z0, c, a0); v(x1, y1, z1, c, a1); v(x2, y2, z2, c, a2);
+        v(x0, y0, z0, c, a0); v(x2, y2, z2, c, a2); v(x3, y3, z3, c, a3);
+    }
+
+    // ------------------------------------------------------------------
+    // Scratch
+    // ------------------------------------------------------------------
+    // Shapes are drawn one at a time on the render thread, and each family below fills only its own scratch, so what a
+    // shape once built per point or per segment (thousands of small arrays a frame) is reused instead (December 2026
+    // performance audit). No shape that fills scratch calls another that fills the same scratch.
+
+    /** A band's edges ({@link #ribbon(double[], double[], double[], int, float[], float[], float[])} only). */
+    private double[] leftX = new double[32], leftY = new double[32], leftZ = new double[32];
+    private double[] rightX = new double[32], rightY = new double[32], rightZ = new double[32];
+    /** Points, alphas and widths handed to that ribbon by the shapes built on it (never written by it). */
+    private double[] pointX = new double[32], pointY = new double[32], pointZ = new double[32];
+    private float[] bandAlpha = new float[32], bandWidth = new float[32];
+    /** A shell's or revolved surface's grid of points and their alphas. */
+    private double[][] grid = new double[0][];
+    private float[] gridAlpha = new float[0];
+    /** Corners of the flat and solid shapes: a ring's segment, a disc's wedge, a tube's panel, a shard's side, a box. */
+    private final double[][] corner = {new double[3], new double[3], new double[3], new double[3],
+            new double[3], new double[3], new double[3], new double[3]};
+
+    private void fitPoints(int n) {
+        if (pointX.length >= n) return;
+        int size = Math.max(n, pointX.length * 2);
+        pointX = new double[size]; pointY = new double[size]; pointZ = new double[size];
+    }
+
+    private void fitBand(int n) {
+        if (bandAlpha.length >= n) return;
+        int size = Math.max(n, bandAlpha.length * 2);
+        bandAlpha = new float[size]; bandWidth = new float[size];
+    }
+
+    private double[][] grid(int size) {
+        if (grid.length < size) {
+            double[][] bigger = java.util.Arrays.copyOf(grid, size);
+            for (int k = grid.length; k < size; k++) bigger[k] = new double[3];
+            grid = bigger;
+            gridAlpha = new float[size];
+        }
+        return grid;
     }
 
     // ------------------------------------------------------------------
@@ -135,9 +222,21 @@ public final class Canvas {
      * fading to nothing at its edges. {@code alpha} and {@code width} are per point.
      */
     public void ribbon(double[] px, double[] py, double[] pz, float[] alpha, float[] width, float[] c) {
-        int n = px.length;
+        ribbon(px, py, pz, px.length, alpha, width, c);
+    }
+
+    /**
+     * As {@link #ribbon(double[], double[], double[], float[], float[], float[])}, through the first {@code n} points, so a
+     * drawer can hand over scratch arrays longer than its line.
+     */
+    void ribbon(double[] px, double[] py, double[] pz, int n, float[] alpha, float[] width, float[] c) {
         if (n < 2) return;
-        double[][] left = new double[n][], mid = new double[n][], right = new double[n][];
+        if (leftX.length < n) {
+            int size = Math.max(n, leftX.length * 2);
+            leftX = new double[size]; leftY = new double[size]; leftZ = new double[size];
+            rightX = new double[size]; rightY = new double[size]; rightZ = new double[size];
+        }
+        double[] lx = leftX, ly = leftY, lz = leftZ, rx = rightX, ry = rightY, rz = rightZ;
         for (int i = 0; i < n; i++) {
             int a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1);
             double tx = px[b] - px[a], ty = py[b] - py[a], tz = pz[b] - pz[a];
@@ -146,35 +245,45 @@ public final class Canvas {
             double l = Math.sqrt(sx * sx + sy * sy + sz * sz);
             if (l < 1e-6) { sx = 1; sy = 0; sz = 0; l = 1; }
             double w = width[i] / l;
-            mid[i] = new double[] {px[i], py[i], pz[i]};
-            left[i] = new double[] {px[i] - sx * w, py[i] - sy * w, pz[i] - sz * w};
-            right[i] = new double[] {px[i] + sx * w, py[i] + sy * w, pz[i] + sz * w};
+            lx[i] = px[i] - sx * w; ly[i] = py[i] - sy * w; lz[i] = pz[i] - sz * w;
+            rx[i] = px[i] + sx * w; ry[i] = py[i] + sy * w; rz[i] = pz[i] + sz * w;
         }
         for (int i = 0; i + 1 < n; i++) {
             if (alpha[i] <= 0.003F && alpha[i + 1] <= 0.003F) continue;
-            quad(left[i], mid[i], mid[i + 1], left[i + 1], c, 0, alpha[i], alpha[i + 1], 0);
-            quad(mid[i], right[i], right[i + 1], mid[i + 1], c, alpha[i], 0, 0, alpha[i + 1]);
+            int j = i + 1;
+            quad(lx[i], ly[i], lz[i], px[i], py[i], pz[i], px[j], py[j], pz[j], lx[j], ly[j], lz[j], c, 0, alpha[i], alpha[j], 0);
+            quad(px[i], py[i], pz[i], rx[i], ry[i], rz[i], rx[j], ry[j], rz[j], px[j], py[j], pz[j], c, alpha[i], 0, 0, alpha[j]);
         }
     }
 
     /** A ribbon of even width through points, its alpha from {@code from} at the start to {@code to} at the end. */
     public void ribbon(Vec3[] points, float width, float[] c, float from, float to) {
         int n = points.length;
-        float[] a = new float[n], w = new float[n];
+        fitPoints(n);
+        for (int i = 0; i < n; i++) {
+            pointX[i] = points[i].x; pointY[i] = points[i].y; pointZ[i] = points[i].z;
+        }
+        even(pointX, pointY, pointZ, n, width, c, from, to);
+    }
+
+    /** An even-width ribbon through the first {@code n} points, its alpha from {@code from} to {@code to}. */
+    private void even(double[] px, double[] py, double[] pz, int n, float width, float[] c, float from, float to) {
+        fitBand(n);
+        float[] a = bandAlpha, w = bandWidth;
         for (int i = 0; i < n; i++) {
             a[i] = Mth.lerp(n == 1 ? 0 : i / (float) (n - 1), from, to);
             w[i] = width;
         }
-        ribbon(points, w, c, a);
+        ribbon(px, py, pz, n, a, w, c);
     }
 
     public void ribbon(Vec3[] points, float[] width, float[] c, float[] alpha) {
         int n = points.length;
-        double[] x = new double[n], y = new double[n], z = new double[n];
+        fitPoints(n);
         for (int i = 0; i < n; i++) {
-            x[i] = points[i].x; y[i] = points[i].y; z[i] = points[i].z;
+            pointX[i] = points[i].x; pointY[i] = points[i].y; pointZ[i] = points[i].z;
         }
-        ribbon(x, y, z, alpha, width, c);
+        ribbon(pointX, pointY, pointZ, n, alpha, width, c);
     }
 
     public void line(Vec3 a, Vec3 b, float width, float[] c, float alphaA, float alphaB) {
@@ -189,26 +298,33 @@ public final class Canvas {
         if (side.lengthSqr() < 1e-6) side = new Vec3(1, 0, 0);
         side = side.normalize();
         Vec3 up = side.cross(d).normalize();
-        Vec3[] points = new Vec3[segments + 1];
+        int n = segments + 1;
+        fitPoints(n);
         for (int i = 0; i <= segments; i++) {
             float k = i / (float) segments, taper = Mth.sin(k * Mth.PI);
             float ox = (hash(seed, i * 2) - 0.5F) * 2 * jitter * taper, oy = (hash(seed, i * 2 + 1) - 0.5F) * 2 * jitter * taper;
-            points[i] = a.add(d.scale(k)).add(side.scale(ox)).add(up.scale(oy));
+            // a + d k + side ox + up oy, summed in the order Vec3.add chained it.
+            pointX[i] = a.x + d.x * k + side.x * ox + up.x * oy;
+            pointY[i] = a.y + d.y * k + side.y * ox + up.y * oy;
+            pointZ[i] = a.z + d.z * k + side.z * ox + up.z * oy;
         }
-        ribbon(points, width * 3, c, alpha * 0.35F, alpha * 0.35F);
-        ribbon(points, width, new float[] {Math.min(1, c[0] + 0.5F), Math.min(1, c[1] + 0.5F), Math.min(1, c[2] + 0.5F)}, alpha, alpha);
+        even(pointX, pointY, pointZ, n, width * 3, c, alpha * 0.35F, alpha * 0.35F);
+        even(pointX, pointY, pointZ, n, width, new float[] {Math.min(1, c[0] + 0.5F), Math.min(1, c[1] + 0.5F), Math.min(1, c[2] + 0.5F)}, alpha, alpha);
     }
 
     /** A spiral of {@code turns} round an upright axis from {@code base}, between two radii, as a ribbon. */
     public void helix(Vec3 base, float height, float r0, float r1, float turns, float phase, float width, float[] c, float alpha, int steps) {
-        double[] x = new double[steps + 1], y = new double[steps + 1], z = new double[steps + 1];
-        float[] a = new float[steps + 1], w = new float[steps + 1];
+        int n = steps + 1;
+        fitPoints(n);
+        fitBand(n);
+        double[] x = pointX, y = pointY, z = pointZ;
+        float[] a = bandAlpha, w = bandWidth;
         for (int i = 0; i <= steps; i++) {
             float k = i / (float) steps, ang = phase + k * turns * Mth.TWO_PI, r = Mth.lerp(k, r0, r1);
             x[i] = base.x + Mth.cos(ang) * r; y[i] = base.y + k * height; z[i] = base.z + Mth.sin(ang) * r;
             a[i] = alpha * Mth.sin(k * Mth.PI); w[i] = width;
         }
-        ribbon(x, y, z, a, w, c);
+        ribbon(x, y, z, n, a, w, c);
     }
 
     // ------------------------------------------------------------------
@@ -233,8 +349,8 @@ public final class Canvas {
         float in = Math.max(0, radius - width), outR = radius + width;
         for (int i = 0; i < n; i++) {
             float a0 = from + (to - from) * i / n, a1 = from + (to - from) * (i + 1) / n;
-            double[] i0 = on(at, b, a0, in), m0 = on(at, b, a0, radius), o0 = on(at, b, a0, outR);
-            double[] i1 = on(at, b, a1, in), m1 = on(at, b, a1, radius), o1 = on(at, b, a1, outR);
+            double[] i0 = on(at, b, a0, in, corner[0]), m0 = on(at, b, a0, radius, corner[1]), o0 = on(at, b, a0, outR, corner[2]);
+            double[] i1 = on(at, b, a1, in, corner[3]), m1 = on(at, b, a1, radius, corner[4]), o1 = on(at, b, a1, outR, corner[5]);
             quad(i0, m0, m1, i1, c, 0, alpha, alpha, 0);
             quad(m0, o0, o1, m1, c, alpha, 0, 0, alpha);
         }
@@ -243,8 +359,14 @@ public final class Canvas {
     public void ring(Vec3 at, float radius, float width, float[] c, float alpha) { ring(at, UP, radius, width, 0, Mth.TWO_PI, c, alpha); }
 
     private static double[] on(Vec3 at, Vec3[] b, float angle, float r) {
+        return on(at, b, angle, r, new double[3]);
+    }
+
+    /** As {@link #on(Vec3, Vec3[], float, float)}, written into {@code into}. */
+    private static double[] on(Vec3 at, Vec3[] b, float angle, float r, double[] into) {
         double cs = Mth.cos(angle) * r, sn = Mth.sin(angle) * r;
-        return new double[] {at.x + b[0].x * cs + b[1].x * sn, at.y + b[0].y * cs + b[1].y * sn, at.z + b[0].z * cs + b[1].z * sn};
+        into[0] = at.x + b[0].x * cs + b[1].x * sn; into[1] = at.y + b[0].y * cs + b[1].y * sn; into[2] = at.z + b[0].z * cs + b[1].z * sn;
+        return into;
     }
 
     /** A filled disc across {@code axis}: {@code centre} alpha in the middle to {@code edge} at the rim. */
@@ -253,7 +375,7 @@ public final class Canvas {
         Vec3[] b = basis(axis);
         int n = 32;
         for (int i = 0; i < n; i++) {
-            double[] p0 = on(at, b, i * Mth.TWO_PI / n, radius), p1 = on(at, b, (i + 1) * Mth.TWO_PI / n, radius);
+            double[] p0 = on(at, b, i * Mth.TWO_PI / n, radius, corner[0]), p1 = on(at, b, (i + 1) * Mth.TWO_PI / n, radius, corner[1]);
             v(at.x, at.y, at.z, c, centre); v(p0[0], p0[1], p0[2], c, edge); v(p1[0], p1[1], p1[2], c, edge);
         }
     }
@@ -292,8 +414,8 @@ public final class Canvas {
     public void shell(Vec3 at, float rx, float ry, float rz, float bottom, float[] c, float alpha, float face, Pattern pattern, float spin) {
         if (alpha <= 0.003F || rx <= 0) return;
         int rows = 16, cols = 36;
-        double[][] p = new double[(rows + 1) * (cols + 1)][];
-        float[] a = new float[p.length];
+        double[][] p = grid((rows + 1) * (cols + 1));
+        float[] a = gridAlpha;
         for (int i = 0; i <= rows; i++) {
             float phi = bottom * i / rows;
             for (int j = 0; j <= cols; j++) {
@@ -304,7 +426,7 @@ public final class Canvas {
                 float facing = (float) Math.abs((nx * vx + ny * vy + nz * vz) / l);
                 float rim = Mth.lerp(face, (1 - facing) * (1 - facing), 1);
                 int k = i * (cols + 1) + j;
-                p[k] = new double[] {x, y, z};
+                p[k][0] = x; p[k][1] = y; p[k][2] = z;
                 a[k] = alpha * Math.max(rim, 0.08F) * pattern.at(theta, phi);
             }
         }
@@ -325,10 +447,11 @@ public final class Canvas {
             for (int j = 0; j < cols; j++) {
                 float t0 = j * Mth.TWO_PI / cols + spin, t1 = (j + 1) * Mth.TWO_PI / cols + spin;
                 float h0 = i / (float) rows, h1 = (i + 1) / (float) rows;
-                double[] p0 = {base.x + Mth.cos(t0) * radius, base.y + h0 * height, base.z + Mth.sin(t0) * radius};
-                double[] p1 = {base.x + Mth.cos(t1) * radius, base.y + h0 * height, base.z + Mth.sin(t1) * radius};
-                double[] p2 = {base.x + Mth.cos(t1) * radius, base.y + h1 * height, base.z + Mth.sin(t1) * radius};
-                double[] p3 = {base.x + Mth.cos(t0) * radius, base.y + h1 * height, base.z + Mth.sin(t0) * radius};
+                double[] p0 = corner[0], p1 = corner[1], p2 = corner[2], p3 = corner[3];
+                p0[0] = base.x + Mth.cos(t0) * radius; p0[1] = base.y + h0 * height; p0[2] = base.z + Mth.sin(t0) * radius;
+                p1[0] = base.x + Mth.cos(t1) * radius; p1[1] = base.y + h0 * height; p1[2] = base.z + Mth.sin(t1) * radius;
+                p2[0] = base.x + Mth.cos(t1) * radius; p2[1] = base.y + h1 * height; p2[2] = base.z + Mth.sin(t1) * radius;
+                p3[0] = base.x + Mth.cos(t0) * radius; p3[1] = base.y + h1 * height; p3[2] = base.z + Mth.sin(t0) * radius;
                 float a0 = Mth.lerp(h0, low, high), a1 = Mth.lerp(h1, low, high);
                 quad(p0, p1, p2, p3, c, a0 * pattern.at(t0, h0), a0 * pattern.at(t1, h0), a1 * pattern.at(t1, h1), a1 * pattern.at(t0, h1));
             }
@@ -345,8 +468,8 @@ public final class Canvas {
     public void revolve(Vec3 base, float height, Profile profile, float[] c, float alpha, Pattern pattern) {
         if (alpha <= 0.003F || height <= 0) return;
         int rows = 22, cols = 40;
-        double[][] p = new double[(rows + 1) * (cols + 1)][];
-        float[] a = new float[p.length];
+        double[][] p = grid((rows + 1) * (cols + 1));
+        float[] a = gridAlpha;
         for (int i = 0; i <= rows; i++) {
             float u = i / (float) rows, r = profile.at(u);
             for (int j = 0; j <= cols; j++) {
@@ -355,7 +478,7 @@ public final class Canvas {
                 double vx = cx - x, vy = cy - y, vz = cz - z, l = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-6;
                 float facing = (float) Math.abs((nx * vx + nz * vz) / l);
                 int k = i * (cols + 1) + j;
-                p[k] = new double[] {x, y, z};
+                p[k][0] = x; p[k][1] = y; p[k][2] = z;
                 a[k] = alpha * Math.max((1 - facing) * (1 - facing), 0.12F) * pattern.at(theta, u);
             }
         }
@@ -388,10 +511,12 @@ public final class Canvas {
         if (axis.lengthSqr() < 1e-6 || radius <= 0) return;
         Vec3[] b = basis(axis);
         Vec3 waist = base.add(axis.scale(0.3));
+        double[] t = corner[2], s = corner[3];
+        t[0] = tip.x; t[1] = tip.y; t[2] = tip.z;
+        s[0] = base.x; s[1] = base.y; s[2] = base.z;
         for (int i = 0; i < sides; i++) {
             float a0 = twist + i * Mth.TWO_PI / sides, a1 = twist + (i + 1) * Mth.TWO_PI / sides;
-            double[] w0 = on(waist, b, a0, radius), w1 = on(waist, b, a1, radius);
-            double[] t = {tip.x, tip.y, tip.z}, s = {base.x, base.y, base.z};
+            double[] w0 = on(waist, b, a0, radius, corner[0]), w1 = on(waist, b, a1, radius, corner[1]);
             litFace(w0, w1, t, t, c, alpha);
             litFace(w1, w0, s, s, c, alpha);
         }
@@ -400,17 +525,18 @@ public final class Canvas {
     /** A box turned by {@code yaw} about the vertical and tipped by {@code pitch}: a rock, a slab, a panel. */
     public void box(Vec3 at, float sx, float sy, float sz, float yaw, float pitch, float roll, float[] c, float alpha) {
         float cy0 = Mth.cos(yaw), sy0 = Mth.sin(yaw), cp = Mth.cos(pitch), sp = Mth.sin(pitch), cr = Mth.cos(roll), sr = Mth.sin(roll);
-        double[][] corner = new double[8][];
+        double[][] corner = this.corner;
         for (int i = 0; i < 8; i++) {
             float x = (i & 1) == 0 ? -sx : sx, y = (i & 2) == 0 ? -sy : sy, z = (i & 4) == 0 ? -sz : sz;
             float x1 = x * cr - y * sr, y1 = x * sr + y * cr;
             float y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
             float x3 = x1 * cy0 - z2 * sy0, z3 = x1 * sy0 + z2 * cy0;
-            corner[i] = new double[] {at.x + x3, at.y + y2, at.z + z3};
+            corner[i][0] = at.x + x3; corner[i][1] = at.y + y2; corner[i][2] = at.z + z3;
         }
-        int[][] faces = {{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}};
-        for (int[] f : faces) litFace(corner[f[0]], corner[f[1]], corner[f[2]], corner[f[3]], c, alpha);
+        for (int[] f : BOX_FACES) litFace(corner[f[0]], corner[f[1]], corner[f[2]], corner[f[3]], c, alpha);
     }
+
+    private static final int[][] BOX_FACES = {{0, 2, 3, 1}, {4, 5, 7, 6}, {0, 1, 5, 4}, {2, 6, 7, 3}, {0, 4, 6, 2}, {1, 3, 7, 5}};
 
     // ------------------------------------------------------------------
     // Sprites

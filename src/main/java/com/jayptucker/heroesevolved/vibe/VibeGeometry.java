@@ -65,9 +65,48 @@ public final class VibeGeometry {
         return right.lengthSqr() < 1e-8 ? new Vec3(-1, 0, 0) : right.normalize();
     }
 
+    /**
+     * The rim of a breach is a standing wave: this many lobes swing in and out against each other round twice as many
+     * points that never move. {@code VibeArt.iris} draws the swing's two extremes and glints on the still points.
+     */
+    public static final int LIP_LOBES = 6;
+    private static final double LIP_SWING = .045, LIP_BEAT = .8;
+
     /** The moving inner edge shared by the iris and its cutout. */
     public static double lipScale(float angle, float time) {
-        return 1 + .043 * Math.sin(angle * 7 - time * .18) + .023 * Math.sin(angle * 11 + time * .29);
+        return 1 + LIP_SWING * Math.cos(angle * LIP_LOBES) * Math.cos(time * LIP_BEAT)
+                + .016 * Math.cos(angle * 10 + .7) * Math.cos(time * .53 + 1);
+    }
+
+    /** The furthest the rim swings at an angle: {@code sign} +1 one way, -1 the other. */
+    public static double lipExtreme(float angle, int sign) { return 1 + sign * LIP_SWING * Math.cos(angle * LIP_LOBES); }
+
+    /** The gather before a tapped blast leaves the palm: a palm blast's, a heavier one's, and one slung out of a breach. */
+    public static final int GATHER_PALM = 3, GATHER_HEAVY = 6, GATHER_SLUNG = 1;
+    /** A held blast: the ticks before its first pulse leaves the palm, and between pulses. */
+    public static final int STREAM_GATHER = 3, STREAM_PULSE = 6;
+    /**
+     * How fast a held blast's pulses fly, in blocks a tick. The client draws each pulse as a ring leaving the palm at
+     * this speed, and the server lands its hit when the ring arrives ({@link #pulseTicks}).
+     */
+    public static final double PULSE_SPEED = 2.4;
+    /** How far apart the still points of a blast's standing wave sit along it, in blocks. */
+    public static final double NODE_STEP = 1.2;
+    /** Return Fire: the ticks the banked rings take from the guard to the palm, before the wave leaves it. */
+    public static final int RETURN_TICKS = 3;
+    /** A struck body stands either side of itself for this long ({@link #shiver}). */
+    public static final int SHIVER_TICKS = 7;
+
+    /** The ticks a held blast's pulse takes to cross {@code distance} blocks. */
+    public static int pulseTicks(double distance) { return Math.max(1, (int) Math.round(distance / PULSE_SPEED)); }
+
+    /**
+     * How far to each side a struck body's two doubles stand at an age, in its own widths: wide at once, beating, and
+     * dying away as a struck bell's ring does.
+     */
+    public static double shiver(float age) {
+        if (age < 0 || age >= SHIVER_TICKS) return 0;
+        return .2 * (1 - age / SHIVER_TICKS) * (.6 + .4 * Math.cos(age * 2.4));
     }
 
     public static Vec3 hand(LivingEntity entity, Vec3 direction, float partial, boolean offHand) {

@@ -237,11 +237,19 @@ public final class CryoMeshVisuals {
         quad(out, pose, a, b, c, d, shade, alpha, 0xF000F0);
     }
     static void quad(VertexConsumer out,PoseStack.Pose pose,Vec3 a,Vec3 b,Vec3 c,Vec3 d,float shade,float alpha,int light) {
+        // Called thousands of times a frame: the corners go out one by one, with no arrays built per quad.
         Vec3 normal=b.subtract(a).cross(c.subtract(a)).normalize();
-        Vec3[] p={a,b,c,d};float[][] uv={{0,1},{1,1},{1,0},{0,0}};
-        for(int i=0;i<4;i++)out.addVertex(pose.pose(),(float)p[i].x,(float)p[i].y,(float)p[i].z)
-                .setColor(ICE_R*shade,ICE_G*shade,ICE_B*shade,alpha).setUv(uv[i][0],uv[i][1])
+        float nx=(float)normal.x,ny=(float)normal.y,nz=(float)normal.z;
+        corner(out,pose,a,0,1,shade,alpha,light,nx,ny,nz);
+        corner(out,pose,b,1,1,shade,alpha,light,nx,ny,nz);
+        corner(out,pose,c,1,0,shade,alpha,light,nx,ny,nz);
+        corner(out,pose,d,0,0,shade,alpha,light,nx,ny,nz);
+    }
+    private static void corner(VertexConsumer out,PoseStack.Pose pose,Vec3 p,float u,float v,float shade,float alpha,int light,
+                               float nx,float ny,float nz) {
+        out.addVertex(pose.pose(),(float)p.x,(float)p.y,(float)p.z)
+                .setColor(ICE_R*shade,ICE_G*shade,ICE_B*shade,alpha).setUv(u,v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
-                .setNormal(pose,(float)normal.x,(float)normal.y,(float)normal.z);
+                .setNormal(pose,nx,ny,nz);
     }
 }

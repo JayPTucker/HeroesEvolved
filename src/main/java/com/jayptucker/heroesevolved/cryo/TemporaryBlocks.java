@@ -110,7 +110,7 @@ public final class TemporaryBlocks {
             else forgetRecovery(level, pos);
             return false;
         }
-        PLACED.put(key, new Placed(level, pos.immutable(), saved, state, expires, true));
+        put(key, new Placed(level, pos.immutable(), saved, state, expires, true));
         return true;
     }
 
@@ -125,7 +125,7 @@ public final class TemporaryBlocks {
         if (placed == null || !level.hasChunkAt(pos) || !level.getBlockState(pos).equals(placed.placed)
                 || owner != null && !WorldMutationPolicy.canEdit(owner, level, pos)) return false;
         long expires = Math.max(placed.meltAt, level.getGameTime() + Math.max(1, duration));
-        PLACED.put(key, new Placed(level, key.pos, placed.original, placed.placed, expires, placed.effects));
+        put(key, new Placed(level, key.pos, placed.original, placed.placed, expires, placed.effects));
         remember(level, new FrostRecovery(key.pos, placed.original, placed.placed, expires));
         return true;
     }
@@ -141,7 +141,7 @@ public final class TemporaryBlocks {
         if (placed == null || !level.hasChunkAt(pos)) return;
         BlockState now = level.getBlockState(pos);
         if (now.equals(placed.placed) || !now.is(placed.placed.getBlock())) return;
-        PLACED.put(key, new Placed(level, key.pos, placed.original, now, placed.meltAt, placed.effects));
+        put(key, new Placed(level, key.pos, placed.original, now, placed.meltAt, placed.effects));
         remember(level, new FrostRecovery(key.pos, placed.original, now, placed.meltAt));
     }
 
@@ -205,7 +205,7 @@ public final class TemporaryBlocks {
         Placed previous = PLACED.get(key);
         BlockState original = level.getBlockState(pos);
         if (previous != null && original.equals(previous.placed)) {
-            PLACED.put(key, new Placed(level, key.pos, previous.original, previous.placed,
+            put(key, new Placed(level, key.pos, previous.original, previous.placed,
                     Math.max(previous.meltAt, level.getGameTime() + duration), previous.effects));
             remember(level, new FrostRecovery(key.pos, previous.original, previous.placed,
                     Math.max(previous.meltAt, level.getGameTime() + duration)));
@@ -224,21 +224,44 @@ public final class TemporaryBlocks {
                 new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(level, pos.immutable(), original, owner)).isCanceled()) return false;
         remember(level, new FrostRecovery(pos.immutable(), original, ice, level.getGameTime() + duration));
         if (!WorldMutationPolicy.place(owner, level, pos, ice)) { forgetRecovery(level, pos); return false; }
-        PLACED.put(key, new Placed(level, pos.immutable(), original, ice, level.getGameTime() + duration, false));
+        put(key, new Placed(level, pos.immutable(), original, ice, level.getGameTime() + duration, false));
         return true;
     }
 
     public static void tick(MinecraftServer server) {
+        int tick = server.getTickCount();
+        if (PLACED.isEmpty() || tick < nextWalk) return;
         Iterator<Placed> iterator = PLACED.values().iterator();
-        int melts = 0;
-        long deadline = System.nanoTime() + 2_000_000;
-        while (iterator.hasNext() && melts < MAX_MELTS_PER_TICK && System.nanoTime() < deadline) {
+        int melts = 0, walked = 0;
+        long deadline = System.nanoTime() + 2_000_000, soonest = Long.MAX_VALUE;
+        boolean finished = true;
+        while (iterator.hasNext()) {
+            if (melts >= MAX_MELTS_PER_TICK || (++walked & 31) == 0 && System.nanoTime() >= deadline) { finished = false; break; }
             Placed placed = iterator.next();
-            if (placed.level.getServer() == server && placed.level.getGameTime() >= placed.meltAt
-                    && placed.level.hasChunkAt(placed.pos)) {
+            if (placed.level.getServer() != server) continue;
+            long wait = placed.meltAt - placed.level.getGameTime();
+            if (wait <= 0 && placed.level.hasChunkAt(placed.pos)) {
                 melt(placed, placed.effects); iterator.remove(); melts++;
-            }
+            } else soonest = Math.min(soonest, wait <= 0 ? UNLOADED_RETRY_TICKS : wait);
         }
+        // A world's clock never runs ahead of the server's ticks, so nothing comes due before then; still, look again at
+        // least every ten seconds, in case another mod moves a world's clock on.
+        nextWalk = finished ? tick + (int) Math.min(soonest, LONGEST_WAIT_TICKS) : tick + 1;
+    }
+
+    /**
+     * The server tick before which nothing placed can be due. Thousands of blocks may stand (a holding camp is about
+     * 2,500), and walking them all every tick to melt none cost up to a millisecond a tick (December 2026 performance
+     * audit). Lowered by every {@link #put}; worked out again by each full walk.
+     */
+    private static int nextWalk;
+    /** How often a block that is due but stands in an unloaded chunk is looked at again. */
+    private static final int UNLOADED_RETRY_TICKS = 10, LONGEST_WAIT_TICKS = 200;
+
+    private static void put(Key key, Placed placed) {
+        PLACED.put(key, placed);
+        long wait = Math.max(0, placed.meltAt - placed.level.getGameTime());
+        nextWalk = (int) Math.min(nextWalk, Math.min((long) placed.level.getServer().getTickCount() + wait, Integer.MAX_VALUE));
     }
 
     /** Restores everything at once; called when the server stops. */
@@ -247,6 +270,7 @@ public final class TemporaryBlocks {
             if (placed.level.hasChunkAt(placed.pos)) melt(placed, false);
         }
         PLACED.clear();
+        nextWalk = 0;
     }
 
     private static void melt(Placed placed, boolean effects) {
@@ -302,10 +326,12 @@ public final class TemporaryBlocks {
         }
     }
     public static void recover(ServerLevel level, net.minecraft.world.level.chunk.LevelChunk chunk) {
+        // Asked on every chunk load: getData would attach (and later save) an empty list to every chunk in the world.
+        if (!chunk.hasData(com.jayptucker.heroesevolved.data.ModDataAttachments.FROST_RECOVERY)) return;
         for (FrostRecovery entry : chunk.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.FROST_RECOVERY)) {
             if (new net.minecraft.world.level.ChunkPos(entry.pos()).equals(chunk.getPos())
                     && chunk.getBlockState(entry.pos()).equals(entry.placed()))
-                PLACED.put(new Key(level, entry.pos()), new Placed(level, entry.pos(), entry.original(), entry.placed(), entry.expires(), false));
+                put(new Key(level, entry.pos()), new Placed(level, entry.pos(), entry.original(), entry.placed(), entry.expires(), false));
         }
     }
 }

@@ -80,6 +80,7 @@ public final class SylarProjectiles {
                 event.getProjectile().position(), event.getRayTraceResult().getLocation())) event.setCanceled(true);
     }
     @SubscribeEvent public static void cleanup(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        if (HELD.isEmpty()) return; // no copy a tick for nothing
         for (var entry : java.util.List.copyOf(HELD.entrySet())) if (entry.getKey().isRemoved()) {
             Caught caught = HELD.remove(entry.getKey());
             caught.boss.catching(HELD.values().stream().anyMatch(other -> other.boss == caught.boss));

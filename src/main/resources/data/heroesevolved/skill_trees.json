@@ -4021,7 +4021,7 @@
         {
           "id": "vibe_0_1",
           "name": "Vibe Lance",
-          "description": "Draw your off hand in and fire a narrow, hard-hitting wave up to 72 blocks.",
+          "description": "Draw your off hand back along the line like a bowstring and let go: a narrow, hard-hitting wave up to 72 blocks.",
           "icon": "minecraft:amethyst_shard",
           "level": 2,
           "cost": 2,
@@ -4054,7 +4054,7 @@
         {
           "id": "vibe_reverb",
           "name": "Reverb",
-          "description": "Fire a broad double-palm blast that hurls enemies farther.",
+          "description": "Cross your wrists and pull them apart: a broad double-palm blast that hurls enemies farther.",
           "icon": "minecraft:echo_shard",
           "level": 4,
           "cost": 2,
@@ -4080,7 +4080,7 @@
         {
           "id": "vibe_1_0",
           "name": "Slingshot",
-          "description": "For three seconds after you cross your own Breach, your next blast fires at once and hits 30% harder.",
+          "description": "For three seconds after you cross your own Breach, your next blast leaves your palm at once and hits 30% harder.",
           "icon": "minecraft:ender_pearl",
           "level": 1,
           "cost": 1,

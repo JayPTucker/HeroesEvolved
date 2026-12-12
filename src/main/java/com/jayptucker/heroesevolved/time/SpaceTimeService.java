@@ -76,6 +76,8 @@ public final class SpaceTimeService {
     private record Stasis(ServerPlayer owner, LivingEntity target, Vec3 position, long until) {}
     private static final Map<UUID, Deque<Moment>> HISTORY = new HashMap<>();
     private static final Map<UUID, Stasis> STASIS = new HashMap<>();
+    /** Whether Selective Stasis holds anyone: the cheap question {@link TemporalMobTime#anyoneHeld} asks. */
+    public static boolean anyStasis() { return !STASIS.isEmpty(); }
     private SpaceTimeService() {}
 
     /** The configured Fold Space range after the shared ranged-power multiplier. */

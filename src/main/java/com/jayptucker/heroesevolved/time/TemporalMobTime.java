@@ -29,8 +29,20 @@ public final class TemporalMobTime {
         return ModAbilities.SUPERSPEED_ID.equals(power) || ModAbilities.TIME_MANIPULATION_ID.equals(power);
     }
 
+    /**
+     * Whether any creature anywhere could be off the world's clock: a Still World or Between Seconds, a speedster's
+     * Perception, Selective Stasis, or a seal's hold. Every mob asks {@link #interval} each tick (its own tick,
+     * {@code MobTimeSync}, a gifted mob's moves), and it once looked up each one's gift first even with no field on the
+     * server (December 2026 performance audit), so this is asked before anything else.
+     */
+    public static boolean anyoneHeld() {
+        return TimeStopService.anyField() || TimeSlowService.anyField() || SpaceTimeService.anyStasis()
+                || SpaceTimeSkills.anyHold() || AdvancedTechniques.anyPerception();
+    }
+
     /** Zero means stopped, one normal, otherwise one tick per interval. */
     public static int interval(Entity mob) {
+        if (!anyoneHeld()) return 1;
         if (perceives(mob)) return 1;
         if (TimeStopService.isStopped(mob)) return 0;
         int interval = Math.max(TimeSlowService.mobInterval(mob), AdvancedTechniques.perceptionInterval(mob));
@@ -45,11 +57,14 @@ public final class TemporalMobTime {
     }
 
     public static LivingEntity target(Mob mob, LivingEntity target) {
+        // Called from mixins on every getTarget and line-of-sight check: nothing to change unless a veil is live.
+        if (target == null || !TimeVeil.veiling()) return target;
         if (perceives(mob) || TemporalSharing.shared(mob)) return target;
         return TimeVeil.perceivedTarget(mob, target);
     }
 
     public static void brain(Mob mob) {
+        if (!TimeVeil.veiling()) return; // target() would hand back the same creature
         var brain = mob.getBrain();
         if (!brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) return;
         LivingEntity actual = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);

@@ -246,11 +246,12 @@ public final class VibeKitGameTests {
                     "Vibe Blast fires");
             h.assertFalse(VibeService.primed(p), "The blast spends the prime");
         }));
-        // A normal blast gathers for three ticks; a slung one lands at once, 30% harder.
-        h.runAfterDelay(15, () -> finish(h, cleanup, () -> {
+        // A normal blast gathers for three ticks; a slung one's first ring leaves the palm at once and lands 30% harder
+        // as it arrives (a tick's flight at three blocks), well before a gathered one could have left.
+        h.runAfterDelay(14 + VibeGeometry.pulseTicks(3) + 1, () -> finish(h, cleanup, () -> {
             float hit = VibeService.streamDamage(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
             h.assertTrue(behind[0].getHealth() <= 24 - hit * 1.29F,
-                    "Slingshot's blast lands at once and 30% harder: " + behind[0].getHealth());
+                    "Slingshot's blast leaves at once and lands 30% harder: " + behind[0].getHealth());
         }));
     }
 

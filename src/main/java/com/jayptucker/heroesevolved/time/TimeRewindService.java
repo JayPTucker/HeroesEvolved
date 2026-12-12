@@ -309,6 +309,7 @@ public final class TimeRewindService {
         if (samples != null) samples.clear();
         TimeRewindBlocks.forget(player.getUUID());
         TimeRewindEntities.forget(player.getUUID());
+        TimeRewindContainers.forget(player.getUUID());
         MasteryService.markPowerUse(player, ModAbilities.TIME_MANIPULATION_ID);
         TemporalStoryService.reach(player, TemporalStoryService.REWRITE);
         return true;
@@ -322,6 +323,7 @@ public final class TimeRewindService {
         HISTORY.remove(player.getUUID());
         TimeRewindBlocks.forget(player.getUUID());
         TimeRewindEntities.forget(player.getUUID());
+        TimeRewindContainers.forget(player.getUUID());
     }
 
     public static void clear() {
@@ -333,6 +335,7 @@ public final class TimeRewindService {
         PENDING_DEATH_REWINDS.clear();
         TimeRewindBlocks.clear();
         TimeRewindEntities.clear();
+        TimeRewindContainers.clear();
     }
 
     /** Use the same clock for recording and selecting history, in every dimension. */
