@@ -823,7 +823,7 @@ public final class VibeBreaches {
             // where they are running, so they can keep going straight into it.
             gate.keyed = gate.punch = true;
             gate.look = player.getLookAngle();
-            gate.channel = VibeGeometry.punchTicks(PlayerProgressionService.getPowerLevel(player));
+            gate.channel = VibeGeometry.punchTicks(com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID));
             lead(gate);
             punch(gate);
             return true;
