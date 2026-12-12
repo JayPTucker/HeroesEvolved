@@ -48,6 +48,12 @@ The `/heroesevolved` commands and the admin menu need operator permission (level
 a server as anywhere else: `/heroesevolved power remove <player>` frees a power for someone else, and giving a player a
 different power frees the one they had for anyone.
 
+## Players online, in Discord
+
+A bot you make yourself can show your Discord server how many people are on, as its status and, if you like, as a
+voice channel's name. It runs inside the Minecraft server; set it up in `config/heroesevolved-discord.toml`. See
+[Players online, in Discord](discord.md).
+
 ## Hosting with Essential or Open to LAN
 
 A hosted world is the host's own game acting as the server. Friends need the same mods as for a server (above); the

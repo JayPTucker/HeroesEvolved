@@ -57,7 +57,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Player guidance, the Guide (the book *Activating Evolution*, its Gifts), the Journal's Objectives (and FTB Quests), contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md), [admin-menu.md](docs/admin-menu.md) |
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
-| Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu | [servers.md](docs/agents/servers.md), [multiplayer.md](docs/multiplayer.md) |
+| Dedicated servers, hosted worlds (LAN, Essential), packets and codecs, other mods' mixins, Essential, FancyMenu, the Discord link | [servers.md](docs/agents/servers.md), [multiplayer.md](docs/multiplayer.md), [discord.md](docs/discord.md) |
 | Shader packs (Iris), render stages, the shaders or RenderTypes world effects draw with | [shaders.md](docs/agents/shaders.md) |
 | Writing, running or fixing game tests, or the effect geometry check | [testing.md](docs/agents/testing.md) |
 | Screenshots of anything in game | [previews.md](docs/agents/previews.md) |

@@ -291,7 +291,10 @@ public final class AdminPreview {
             case 760 -> click(mc, "Merge now");
             case 775 -> { onServer(mc, AdminService::open); }
             case 790 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.TOWNS, false); shot("28-towns-merged"); }
-            case 800 -> PreviewQuiet.quit();
+            // The Discord link with no token: NOT CONNECTED, where the token goes, its buttons off.
+            case 800 -> { AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.DISCORD); onServer(mc, AdminService::open); }
+            case 815 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.DISCORD, false); shot("29-discord-link"); }
+            case 830 -> PreviewQuiet.quit();
             default -> { }
         }
     }

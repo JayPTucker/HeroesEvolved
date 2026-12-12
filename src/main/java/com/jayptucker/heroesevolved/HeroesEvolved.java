@@ -26,6 +26,9 @@ public final class HeroesEvolved {
 
         modContainer.registerConfig(ModConfig.Type.COMMON, HeroesEvolvedConfig.COMMON_SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, com.jayptucker.heroesevolved.config.ClientVisualSettings.SPEC);
+        // The Discord link's bot token lives in its own COMMON file: never a SERVER config, which goes to every player.
+        modContainer.registerConfig(ModConfig.Type.COMMON, com.jayptucker.heroesevolved.discord.DiscordSettings.SPEC,
+                com.jayptucker.heroesevolved.discord.DiscordSettings.FILE);
         AbilityRegistry.register(modEventBus);
         ModAbilities.register(modEventBus);
         com.jayptucker.heroesevolved.assembly.AssemblyBlocks.register(modEventBus);

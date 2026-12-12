@@ -338,6 +338,42 @@ All the Mods 10 + Aeronautics (ATM10A, about 450 mods, December 2026) found two 
   clears an open field first and puts the player back in its middle before each power, and the client holds its clock
   while "Loading terrain" is up, since a big pack takes seconds to load the world the prologue skip sends you to.
 
+## The Discord link (players online)
+
+`discord/DiscordLink` shows the player count in Discord through a bot the server's owner makes (December 2026; player
+page [discord.md](../discord.md)): the bot's status, and optionally a voice channel's name. It is built into the mod,
+not a separate bot program, because the user's worlds are also hosted from someone's game (LAN, Essential), where
+there is no address for an outside bot to ask and nowhere to keep one running.
+
+- **A secret never goes in a SERVER config.** NeoForge sends SERVER configs to every player who joins, token and all.
+  The token lives in its own COMMON file, `config/heroesevolved-discord.toml` (`DiscordSettings`), registered with
+  `registerConfig(COMMON, spec, fileName)`: FML takes several configs of one type as long as the file names differ.
+  NeoForge watches the file, so a token pasted in while the server runs is used within seconds. `Values.toString`
+  hides the token, and nothing logs it.
+- **No network on the server thread.** The server thread reads the settings and counts players once a second and
+  posts a `Snapshot` record; one daemon thread (`DiscordLink.Worker`) owns the connection and every call, and compares
+  snapshots, so nothing is sent unless something changed. With no token there is no thread at all.
+- **No library: the JDK's own `java.net.http`.** The gateway is a `WebSocket`; `DiscordGateway` is the protocol alone
+  (hello → identify with zero intents and the status already in it, heartbeats with the last sequence number, op 3
+  status changes, op 7/9 reconnects, close codes that mean "never retry" in `refusal`), with no socket or clock, so
+  tests feed it Discord's messages as strings. Three traps: a `WebSocket` takes one message at a time (queue each send
+  behind the last); text frames can arrive in parts (`onText`'s `last`); and the first message can beat
+  `buildAsync`'s completion, so the socket is taken from `onOpen`, which the listener always calls first. A
+  generation number makes callbacks from an old connection harmless.
+- **Discord's limits shape it.** A channel may be renamed twice every ten minutes, so renames are at least
+  `RENAME_GAP` (five minutes) apart and catch up with the latest count; a 429's `retry_after` is obeyed. The status
+  changes freely. Failures back off from 5 s to 5 min; a refused token (4004, REST 401) or missing permission stops
+  trying until the settings change or an operator presses Reconnect.
+- **A single-player world never reports itself.** It reports on a dedicated server, or once an integrated server is
+  published (Open to LAN, Essential); the game-test server is neither, so the suite never connects.
+- **Stopping:** the worker names the channel offline and closes the socket with 1000, so Discord shows the bot offline
+  at once rather than after its heartbeat lapses; the server thread waits at most a few seconds for it.
+- **Tests** (`DiscordLinkGameTests`) never reach the internet: the gateway is fed strings, renames go to a local
+  `com.sun.net.httpserver.HttpServer` with `DiscordLink.api` pointed at it, and the real worker is run with the status
+  off. To check against the real Discord, run the worker once with a fake token: the gateway must close with 4004
+  (not 4002, which would mean our identify didn't decode) and REST must answer 401. That passed in December 2026; a
+  real token's status and rename were not seen by us, only by the user.
+
 ## The checks
 
 | Command | What it proves |

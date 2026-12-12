@@ -47,11 +47,20 @@ public final class AdminEvents {
     /** The row that finds villages made into two towns and folds them into one (village/Towns): a tool, not an event. */
     public static final String TOWNS = "towns";
 
+    /** The row of the Discord link (discord/DiscordLink): a tool whose state is connected or not. */
+    public static final String DISCORD = "discord";
+
     /** Whether {@code id} is a row of settings rather than an event. */
     public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
-    public static boolean tool(String id) { return TOWNS.equals(id); }
+    public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id); }
+
+    /** How a tool row's state reads in the console. */
+    public static String toolState(String id, boolean active) {
+        if (DISCORD.equals(id)) return active ? "CONNECTED" : "NOT CONNECTED";
+        return active ? "FOUND" : "ALL CLEAR";
+    }
 
     public static List<EventEntry> describe(MinecraftServer server, ServerPlayer target) {
         boolean player = target != null;
@@ -126,6 +135,12 @@ public final class AdminEvents {
         out.add(new EventEntry(TOWNS, "Duplicate towns", false, "Every remembered village in the Overworld",
                 com.jayptucker.heroesevolved.village.Towns.status(server), com.jayptucker.heroesevolved.village.Towns.any(server), true,
                 List.of("Merge now")));
+        out.add(new EventEntry(DISCORD, "Discord link", false,
+                "Entire server; settings in config/" + com.jayptucker.heroesevolved.discord.DiscordSettings.FILE,
+                com.jayptucker.heroesevolved.discord.DiscordLink.status()
+                        + " Update now sends the count again; Reconnect logs in afresh after you fix the token or the bot's permissions.",
+                com.jayptucker.heroesevolved.discord.DiscordLink.connected(),
+                com.jayptucker.heroesevolved.discord.DiscordLink.enabled(), List.of("Update now", "Reconnect")));
         out.add(entry("travellers", "Travellers on the road", false, near + " / cancel: every party on the server",
                 com.jayptucker.heroesevolved.travel.Travellers.describe()
                         + " Each start sets a party on a road near the player, headed for the nearest village (refugees and a"
@@ -541,6 +556,8 @@ public final class AdminEvents {
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
             case TOWNS -> com.jayptucker.heroesevolved.village.Towns.mergeNow(server);
+            case DISCORD -> variant == 0 ? com.jayptucker.heroesevolved.discord.DiscordLink.update()
+                    : com.jayptucker.heroesevolved.discord.DiscordLink.reconnect();
             default -> "Unknown event.";
         };
     }
@@ -645,6 +662,8 @@ public final class AdminEvents {
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
             case TOWNS -> "Nothing to cancel: folding towns together happens at once and can't be undone.";
+            case DISCORD -> "Nothing to cancel: the link runs while the server does. Empty botToken in config/"
+                    + com.jayptucker.heroesevolved.discord.DiscordSettings.FILE + " to switch it off.";
             default -> "Unknown event.";
         };
     }

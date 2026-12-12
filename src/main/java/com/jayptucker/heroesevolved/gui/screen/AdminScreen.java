@@ -313,7 +313,7 @@ public final class AdminScreen extends Screen {
         // A row of upkeep tools (AdminEvents.tool) has nothing running to cancel: it reads as found or all clear.
         boolean tool = com.jayptucker.heroesevolved.admin.AdminEvents.tool(event.id());
         at = wrap(dx, at, dw, settings ? event.active() ? "CHANGED FROM DEFAULTS" : "DEFAULTS"
-                : tool ? event.active() ? "FOUND" : "ALL CLEAR"
+                : tool ? com.jayptucker.heroesevolved.admin.AdminEvents.toolState(event.id(), event.active())
                 : event.active() ? "ACTIVE / QUEUED" : "IDLE", event.active() ? TEAL : MUTED) + 8;
         at = wrap(dx, at, dw, event.scope(), MUTED) + 10;
         at = wrap(dx, at, dw, event.status(), TEXT) + 12;
