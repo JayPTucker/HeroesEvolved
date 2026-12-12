@@ -714,7 +714,7 @@ public final class SonicService {
         if (diving(player)) return true;
         Long until = CUSHION.remove(player.getUUID());
         if (until == null || player.level().getGameTime() > until) return false;
-        if (distance > 2.5F) shockwave(player, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player), 4, 1);
+        if (distance > 2.5F) shockwave(player, com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SONIC_RESONANCE_ID), 4, 1);
         return true;
     }
 

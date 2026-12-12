@@ -165,7 +165,7 @@ public final class TimeRewindService {
      * is unlocked and ready and the spot is more than a couple of blocks away.
      */
     private static void showMarker(ServerPlayer player) {
-        if (!player.isAlive() || com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player) < 4
+        if (!player.isAlive() || com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID) < 4
                 || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
                 || TimeRewindDial.dialing(player)) return;
         Sample target = findTarget(HISTORY.get(player.getUUID()), player.getServer().overworld().getGameTime(), player.level().dimension(), false, REWIND_TICKS);

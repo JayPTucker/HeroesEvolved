@@ -61,7 +61,7 @@ public final class ShapeshiftBlocks {
     /** Why {@code player} can't learn this block (a message key), or null if they can. */
     static @Nullable String refusal(ServerPlayer player, BlockPos pos, BlockState state) {
         if (!learnable(player.level(), pos, state)) return "block_unfit";
-        return PlayerProgressionService.getPowerLevel(player) < ShapeshiftForms.COMMON ? "too_big" : null;
+        return com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID) < ShapeshiftForms.COMMON ? "too_big" : null;
     }
 
     /** The block the player is looking at within {@code reach}, or null. */

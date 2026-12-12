@@ -216,7 +216,7 @@ public final class FlightService {
                 || FlightSkillService.isRolling(player) || FlightSkillService.isChanneling(player)
                 || EclipseService.arePowersSuppressed(player)
                 || !isFlightAuthorized(player)) return;
-        int level = PlayerProgressionService.getLevel(player);
+        int level = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.FLIGHT_ID);
         int step = FlightSpeedControl.adjust(data.speedStep(), direction, level);
         player.setData(ModDataAttachments.PLAYER_FLIGHT.get(), data.withSpeedStep(step));
         if (!FlightDynamicsService.isBursting(player)) {
@@ -230,7 +230,7 @@ public final class FlightService {
 
     private static void refreshSpeedState(ServerPlayer player) {
         PlayerFlightData data = player.getData(ModDataAttachments.PLAYER_FLIGHT.get());
-        int step = Math.min(data.speedStep(), FlightSpeedControl.maximumStep(PlayerProgressionService.getLevel(player)));
+        int step = Math.min(data.speedStep(), FlightSpeedControl.maximumStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.FLIGHT_ID)));
         boolean active = data.movingForward() && step > 0 && !player.onGround() && data.launchTicksRemaining() == 0
                 && !FlightDynamicsService.isCharging(player) && !FlightSkillService.isRolling(player)
                 && !FlightSkillService.isChanneling(player);

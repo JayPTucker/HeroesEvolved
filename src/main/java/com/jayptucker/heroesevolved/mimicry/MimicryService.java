@@ -173,6 +173,8 @@ public final class MimicryService {
     private static final Map<UUID, Borrowing> BORROWING = new HashMap<>();
     // Authorization exists only within an actual Echo call, or for the Flight session it started.
     private static final Map<UUID, ResourceLocation> INVOKING = new HashMap<>();
+    /** The context of the borrowed cast running right now, so a service it starts can ask its tier ({@link #workingTier}). */
+    private static final Map<UUID, AbilityUseContext> CASTING = new HashMap<>();
     /** Which of the source power's slots each Echo performs. */
     private static final Map<ResourceLocation, AbilitySlot> ECHO_SLOTS = new HashMap<>();
     private static final class Attune { UUID source; int ticks; }
@@ -776,8 +778,12 @@ public final class MimicryService {
     private static <T> T invoke(EchoCast cast, Supplier<T> operation) {
         UUID id = cast.context.player().getUUID();
         ResourceLocation previous = INVOKING.put(id, cast.context.abilityId());
+        AbilityUseContext previousCast = CASTING.put(id, cast.context);
         try { return operation.get(); }
-        finally { if (previous == null) INVOKING.remove(id); else INVOKING.put(id, previous); }
+        finally {
+            if (previous == null) INVOKING.remove(id); else INVOKING.put(id, previous);
+            if (previousCast == null) CASTING.remove(id); else CASTING.put(id, previousCast);
+        }
     }
 
     private static EchoCast selected(AbilityUseContext c, AbilitySlot slot) {
@@ -826,6 +832,52 @@ public final class MimicryService {
      */
     public static int borrowTier(ServerPlayer player, ResourceLocation power) {
         return isMimic(player) ? MimicSets.tier(player, power) : PlayerProgressionService.getLevel(player);
+    }
+
+    /** Whether {@code power} is {@code player}'s own, awakened. */
+    private static boolean ownsPower(ServerPlayer player, ResourceLocation power) {
+        return power != null && com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower()
+                .filter(e -> e.getKey().equals(power) && e.getValue().isUnlocked()).isPresent();
+    }
+
+    /**
+     * The Power Level that opens {@code power}'s "from Level N" features for {@code player} (December 2026): its owner's
+     * own Level; for an empath, the set's Set Level, as the Echo keys themselves open ({@link #echoLock}). What a move
+     * opens follows the set, how strong it runs follows {@link #workingTier}. A borrowed Between Seconds read the
+     * borrowed tier here, so its speeds and Freeze opened a whole tier late.
+     */
+    public static int unlockLevel(ServerPlayer player, ResourceLocation power) {
+        if (ownsPower(player, power) || !isMimic(player)) return PlayerProgressionService.getPowerLevel(player);
+        return MimicSets.level(player, power);
+    }
+
+    /** The tier {@link #unlockLevel} reaches. */
+    public static int unlockTier(ServerPlayer player, ResourceLocation power) {
+        return com.jayptucker.heroesevolved.progression.PowerLevels.tierFor(unlockLevel(player, power));
+    }
+
+    /**
+     * The tier {@code power} works at for {@code player}, for anything that scales with it (December 2026): its owner's
+     * own; for a borrower, the tier of the Echo being cast or the last one cast (one below the set's, or the set's own
+     * when overcharged), so a held borrowed move keeps the strength it began with and is never stronger than the set
+     * allows. Services that once read {@code PlayerProgressionService.getLevel} for a move an Echo can start ask this.
+     */
+    public static int workingTier(ServerPlayer player, ResourceLocation power) {
+        if (ownsPower(player, power) || !borrower(player)) return PlayerProgressionService.getLevel(player);
+        UUID id = player.getUUID();
+        AbilityUseContext now = CASTING.get(id);
+        if (now != null && power.equals(now.abilityId())) return now.abilityLevel();
+        Borrowing state = BORROWING.get(id);
+        AbilityUseContext last = state == null ? null : state.used.get(power);
+        if (last != null) return last.abilityLevel();
+        int tier = borrowTier(player, power);
+        return isMimic(player) && !fullStrength(player) ? Math.max(1, tier - 1) : tier;
+    }
+
+    /** {@link #workingTier} as a Power Level (an owner's own; a borrower's, the first Level of their working tier). */
+    public static int workingLevel(ServerPlayer player, ResourceLocation power) {
+        if (ownsPower(player, power) || !borrower(player)) return PlayerProgressionService.getPowerLevel(player);
+        return com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(workingTier(player, power));
     }
 
     /**

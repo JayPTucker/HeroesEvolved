@@ -269,7 +269,7 @@ public final class CryoService {
         FROZEN.put(target.getUUID(), state);
         if (old != null) return true;
         if (target instanceof ServerPlayer frozenPlayer) {
-            int tier = caster == null ? 1 : com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(caster);
+            int tier = caster == null ? 1 : com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(caster, com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID);
             SHELLS.put(target.getUUID(), new Shell(4 + Math.clamp(tier, 1, 5), level.getGameTime()));
             com.jayptucker.heroesevolved.network.CryoShellStatePayload.send(frozenPlayer, 0, true);
         }

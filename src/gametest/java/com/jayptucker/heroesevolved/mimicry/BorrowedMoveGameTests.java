@@ -135,6 +135,71 @@ public final class BorrowedMoveGameTests {
         } finally { TimeSlowService.stop(p); MimicryService.forget(p); unregister(p); }
     }
 
+    /**
+     * What a borrowed Between Seconds opens follows the set's Set Level, as its Echo keys do (a tester at Level 8 couldn't
+     * turn the wheel or Freeze): Slower from Set Level 3, Slowest from 5, Freeze (Shift) from 6. It used to read the
+     * borrowed tier, a whole tier late. {Power Level, Set Level, speeds, Freeze open}.
+     */
+    @GameTest(template = "rewind_empty", batch = "borrowed.time_speeds")
+    public static void aBorrowedBetweenSecondsOpensItsSpeedsAndFreezeBySetLevel(GameTestHelper h) {
+        ServerPlayer p = empath(h, ModAbilities.TIME_MANIPULATION_ID);
+        register(p);
+        try {
+            int[][] cases = {{8, 2, 1, 0}, {8, 3, 2, 0}, {8, 5, 3, 0}, {8, 6, 3, 1}, {12, 8, 3, 1}};
+            for (int[] c : cases) {
+                PlayerProgressionService.setPowerLevel(p, c[0]); PlayerEnergyService.restore(p, 999);
+                MimicSets.setLevel(p, ModAbilities.TIME_MANIPULATION_ID, c[1]);
+                String at = "Power Level " + c[0] + ", Set Level " + c[1] + ": ";
+                AbilityAction slow = tap(h, p, AbilitySlot.SECONDARY);
+                h.assertTrue(TimeSlowService.speeds(p) == c[2], at + "the borrowed field has " + c[2] + " speeds, not " + TimeSlowService.speeds(p));
+                h.assertTrue(TimeSlowService.speed(p) == c[2] - 1, at + "it starts at the slowest speed open");
+                h.assertTrue(TimeSlowService.shift(p, -1) == (c[2] > 1), at + "the wheel turns only with two speeds or more");
+                h.assertTrue(slow.deactivateOnPress(context(p)) && slow.deactivate(context(p)), at + "a second press ends it");
+                com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                PlayerEnergyService.restore(p, 999);
+                AbilityAction echo = echo(AbilitySlot.SECONDARY);
+                boolean froze = echo.canUse(context(p, true)) && echo.activate(context(p, true)) == AbilityActivationResult.SUCCESS
+                        && TimeStopService.hasActiveField(p);
+                h.assertTrue(froze == (c[3] == 1), at + (c[3] == 1 ? "Shift freezes time" : "Shift doesn't freeze yet, it slows"));
+                TimeStopService.stop(p); TimeSlowService.stop(p); MimicryService.forget(p);
+                com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            }
+            h.succeed();
+        } finally { TimeSlowService.stop(p); TimeStopService.stop(p); MimicryService.forget(p); unregister(p); }
+    }
+
+    /** A borrowed move runs one tier below the set, whatever the empath's own Level: a run's top speed follows the copy. */
+    @GameTest(template = "rewind_empty", batch = "borrowed.working_tier")
+    public static void aBorrowedRunsTopSpeedFollowsTheSetNotTheEmpath(GameTestHelper h) {
+        ServerPlayer p = empath(h, ModAbilities.SUPERSPEED_ID);
+        try {
+            PlayerProgressionService.setPowerLevel(p, 15);
+            MimicSets.setLevel(p, ModAbilities.SUPERSPEED_ID, 3);
+            h.assertTrue(MimicryService.workingTier(p, ModAbilities.SUPERSPEED_ID) == 1,
+                    "A Set Level 3 copy (tier 2) runs one tier below it, at tier 1, though the empath is Level 15");
+            h.assertTrue(SpeedService.maximumSpeedStep(p) == 2,
+                    "Its top speed is tier 1's (step 2), not the empath's own tier 5's (step 6)");
+            h.assertTrue(MimicryService.unlockLevel(p, ModAbilities.SUPERSPEED_ID) == 3, "What it opens follows the Set Level");
+            MimicryService.overcharge(p);
+            h.assertTrue(MimicryService.workingTier(p, ModAbilities.SUPERSPEED_ID) == 2, "Overcharged, it runs at the set's own tier");
+            h.succeed();
+        } finally { SpeedService.forget(p); MimicryService.forget(p); }
+    }
+
+    /** An empath carrying Hydrokinesis fills Water beside open water, as its owner does (it stayed empty for good). */
+    @GameTest(template = "rewind_empty", batch = "borrowed.water")
+    public static void aBorrowedReservoirFillsNearWater(GameTestHelper h) {
+        ServerPlayer p = empath(h, ModAbilities.HYDROKINESIS_ID);
+        h.setBlock(new BlockPos(4, 2, 3), net.minecraft.world.level.block.Blocks.WATER);
+        try {
+            h.assertTrue(PowerResources.borrowed(p, PowerResources.Resource.WATER), "Their Water is a borrowed reservoir");
+            int before = com.jayptucker.heroesevolved.hydro.HydroService.water(p);
+            for (int i = 0; i < 60; i++) { p.tickCount++; com.jayptucker.heroesevolved.hydro.HydroService.borrowedTick(p); }
+            h.assertTrue(com.jayptucker.heroesevolved.hydro.HydroService.water(p) > before, "Water beside them filled the borrowed reservoir");
+            h.succeed();
+        } finally { MimicryService.forget(p); }
+    }
+
     @GameTest(template = "rewind_empty", batch = "borrowed.rewind", timeoutTicks = 80)
     public static void anEmpathCarryingSpaceTimeKeepsAHistoryToRewind(GameTestHelper h) {
         ServerPlayer p = empath(h, ModAbilities.TIME_MANIPULATION_ID);
@@ -193,5 +258,50 @@ public final class BorrowedMoveGameTests {
                     "A pick from the form wheel an Echo opened takes the form (it was refused: the owner alone could pick)");
             h.succeed();
         } finally { ShapeshiftService.forget(p); MimicryService.forget(p); }
+    }
+
+    /**
+     * How many shapes an empath remembers goes by their own Level, not the copy's Set Level, and the shapes are still
+     * there after channeling another set, after the copy is let go, and on the wheel when Shapeshifting is channeled again.
+     */
+    @GameTest(template = "rewind_empty", batch = "borrowed.form_library")
+    public static void anEmpathsShapesStayThroughSwitchingSets(GameTestHelper h) {
+        ServerPlayer p = empath(h, ModAbilities.SHAPESHIFTING_ID);
+        try {
+            PlayerProgressionService.setPowerLevel(p, 10);
+            MimicSets.setLevel(p, ModAbilities.SHAPESHIFTING_ID, 1);
+            List<EntityType<?>> mobs = List.of(EntityType.PIG, EntityType.COW, EntityType.SHEEP, EntityType.CHICKEN, EntityType.RABBIT,
+                    EntityType.FOX, EntityType.CAT, EntityType.WOLF, EntityType.BAT, EntityType.PARROT, EntityType.SQUID);
+            int own = com.jayptucker.heroesevolved.shapeshift.ShapeshiftForms.capacity(PlayerProgressionService.getLevel(p), false);
+            h.assertTrue(own == mobs.size() && ShapeshiftService.capacity(p) == own,
+                    "A Level 10 empath with a Set Level 1 copy remembers " + own + " shapes, not " + ShapeshiftService.capacity(p));
+            for (EntityType<?> mob : mobs) ShapeshiftService.learn(p, mob);
+            h.assertTrue(ShapeshiftService.library(p).equals(mobs), "None is forgotten to fit the Set Level: " + ShapeshiftService.library(p));
+
+            ShapeshiftForm pig = ShapeshiftForm.of(EntityType.PIG);
+            tap(h, p, AbilitySlot.PRIMARY, true);
+            h.assertTrue(ShapeshiftService.choose(p, pig.key()), "The pig is worn before the switch");
+            MimicryService.remember(p, ModAbilities.SUPERSPEED_ID, 1);
+            h.assertTrue(!ModAbilities.SHAPESHIFTING_ID.equals(channeled(p)), "Another set is channeled");
+            h.assertTrue(ShapeshiftService.library(p).equals(mobs), "Channeling another set forgets no shape");
+
+            for (int i = 0; i < 4 && !ModAbilities.SHAPESHIFTING_ID.equals(channeled(p)); i++) MimicryService.recall(p, 1);
+            h.assertTrue(ModAbilities.SHAPESHIFTING_ID.equals(channeled(p)), "Shapeshifting is channeled again");
+            h.assertTrue(ShapeshiftService.capacity(p) == own && ShapeshiftService.library(p).equals(mobs), "Every shape is still there");
+            ShapeshiftService.forget(p);
+            tap(h, p, AbilitySlot.PRIMARY, true);
+            h.runAfterDelay(12, () -> {
+                try {
+                    h.assertTrue(ShapeshiftService.choose(p, pig.key()) && pig.equals(ShapeshiftService.worn(p)),
+                            "The wheel still gives the oldest shape after the switch");
+                    MimicryService.forgetSlot(p, MimicryService.memory(p).selectedSlot());
+                    h.assertTrue(ShapeshiftService.library(p).equals(mobs), "Letting the copy go forgets no shape either");
+                    h.succeed();
+                } finally { ShapeshiftService.forget(p); MimicryService.forget(p); }
+            });
+        } catch (RuntimeException e) { ShapeshiftService.forget(p); MimicryService.forget(p); throw e; }
+    }
+    private static ResourceLocation channeled(ServerPlayer p) {
+        return MimicryService.memory(p).current();
     }
 }

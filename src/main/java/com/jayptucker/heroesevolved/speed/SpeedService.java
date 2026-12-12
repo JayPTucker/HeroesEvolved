@@ -78,7 +78,7 @@ public final class SpeedService {
         Vec3 heading = Vec3.ZERO;
         Runner(ServerPlayer p) {
             player = p; level = p.level(); previous = p.position(); trailPrevious = previous;
-            speedStep = maximumSpeedStep(PlayerProgressionService.getLevel(p));
+            speedStep = maximumSpeedStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUPERSPEED_ID));
         }
     }
     private record Flurry(ServerPlayer player, LivingEntity target, int damage, long start) {}
@@ -117,7 +117,7 @@ public final class SpeedService {
     public static void changeSpeed(ServerPlayer p, int direction) {
         Runner r = RUNNERS.get(p.getUUID());
         if (direction == 0 || r == null || r.level != p.level() || !SpeedMovement.canAdjustSpeed(p)) return;
-        int maximum = maximumSpeedStep(PlayerProgressionService.getLevel(p));
+        int maximum = maximumSpeedStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUPERSPEED_ID));
         r.speedStep = Math.clamp(Math.min(r.speedStep, maximum) + Integer.signum(direction), 1, maximum);
         syncState(p, r, maximum);
     }
@@ -332,7 +332,7 @@ public final class SpeedService {
             r.heading = horizontal(p.position().subtract(r.previous));
         }
         if (!runs(p) || !PowerRules.canAct(p) || p.isPassenger() || p.level() != r.level || p.isFallFlying()) { stop(p); return; }
-        int level = PlayerProgressionService.getLevel(p);
+        int level = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUPERSPEED_ID);
         int maximum = maximumSpeedStep(level);
         r.speedStep = Math.min(r.speedStep, maximum);
         // Running up a wall is running: the client drops the sprint against it, but the run, its stride, its cost and its
@@ -725,7 +725,7 @@ public final class SpeedService {
         return r != null ? Math.min(r.speedStep, maximumSpeedStep(p)) : maximumSpeedStep(p);
     }
     /** The fastest run-speed setting this speedster has unlocked (tier + 1). */
-    public static int maximumSpeedStep(ServerPlayer p) { return maximumSpeedStep(PlayerProgressionService.getLevel(p)); }
+    public static int maximumSpeedStep(ServerPlayer p) { return maximumSpeedStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUPERSPEED_ID)); }
     /** Raises banked Momentum to at least {@code amount} while running (Late Thunder's reward); the runner's next tick tells the HUD. */
     public static void atLeastMomentum(ServerPlayer p, int amount) { Runner r = RUNNERS.get(p.getUUID()); if (r != null && r.momentum < amount) r.momentum = Math.min(100, amount); }
     /** Spends all Momentum if at least {@code minimum} is banked; returns the amount spent, or 0. */

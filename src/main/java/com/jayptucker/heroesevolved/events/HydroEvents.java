@@ -24,7 +24,10 @@ public final class HydroEvents {
 
     @SubscribeEvent
     public static void playerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && HydroService.isHydrokinetic(player)) HydroService.playerTick(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (HydroService.isHydrokinetic(player)) HydroService.playerTick(player);
+        else if (com.jayptucker.heroesevolved.ability.PowerResources.borrowed(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.WATER))
+            HydroService.borrowedTick(player);
     }
 
     /** Octopus Form's shell takes a third off every blow. */

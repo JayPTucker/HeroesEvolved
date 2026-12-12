@@ -86,7 +86,7 @@ public final class PossessionService {
             Session s=victim(p);
             if (s==null || in.nonce()!=s.nonce || now(p)-s.lastPress<5 || in.cue()<0 || in.cue()>3) return;
             s.lastPress=now(p);
-            if(in.cue()==s.cue) s.resistance=Math.min(100,s.resistance+MentalContest.gain(PlayerProgressionService.getPowerLevel(s.owner),PlayerProgressionService.getPowerLevel(p)));
+            if(in.cue()==s.cue) s.resistance=Math.min(100,s.resistance+MentalContest.gain(com.jayptucker.heroesevolved.mimicry.MimicryService.workingLevel(s.owner,com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEPATHY_ID),PlayerProgressionService.getPowerLevel(p)));
             else s.resistance=Math.max(0,s.resistance-5);
             s.cue=(s.cue+1+p.getRandom().nextInt(3))%4; s.nonce++;
             if(s.resistance>=100) end(s.owner,"The mind thread snaps. You are free."); else sync(s);
@@ -227,7 +227,7 @@ public final class PossessionService {
                 }
                 // Held for as long as it is paid for: stamina a second (less with practice), recovery held meanwhile.
                 if(!s.sight) com.jayptucker.heroesevolved.energy.StaminaDrain.start(s.owner,DRAIN,
-                        drainPerSecond(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(s.owner)),true,
+                        drainPerSecond(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(s.owner,com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEPATHY_ID)),true,
                         ()->{ if(SESSIONS.get(s.owner.getUUID())==s) end(s.owner,"Your stamina gives out. You wake in your own body."); });
                 // At once, so the controller's view flies in and their client starts walking the body now.
                 sync(s);

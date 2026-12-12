@@ -280,7 +280,7 @@ public final class TimeManipulationAbility implements Ability {
 
             // Group Teleport: from Level 3, Shift folds everyone you'd take along (SpaceTimeService.takes) with you,
             // each landing where they stood beside you, or round you when that is blocked.
-            List<LivingEntity> company = context.abilityLevel() >= 2 && context.modifierHeld()
+            List<LivingEntity> company = openedTier(context) >= 2 && context.modifierHeld()
                     ? SpaceTimeService.company(player) : List.of();
 
             Vec3 leftBehind = player.position();
@@ -350,8 +350,29 @@ public final class TimeManipulationAbility implements Ability {
     }
 
     /**
+     * The Power Level that opens Space-Time's "from Level N" features (Group Teleport, the speeds, Freeze): the
+     * traveller's own; for an empath, the copy's Set Level ({@code MimicryService.unlockLevel}), as the Echo keys open,
+     * never the borrowed tier the move runs at. Scenes and tests that start a move at a tier get that tier's first Level.
+     * (December 2026: a borrowed Between Seconds read the borrowed tier, so its speeds and Freeze opened a tier late.)
+     */
+    static int openedLevel(AbilityUseContext context) {
+        int floor = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(context.abilityLevel());
+        ServerPlayer player = context.player();
+        boolean own = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower()
+                .map(e -> e.getKey().equals(context.abilityId())).orElse(false);
+        if (own) return Math.max(floor, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(player));
+        return com.jayptucker.heroesevolved.mimicry.MimicryService.borrower(player)
+                ? Math.max(floor, com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, context.abilityId())) : floor;
+    }
+
+    /** The tier {@link #openedLevel} reaches. */
+    static int openedTier(AbilityUseContext context) {
+        return com.jayptucker.heroesevolved.progression.PowerLevels.tierFor(openedLevel(context));
+    }
+
+    /**
      * H (Trello #271): one key for slowed and stopped time. A press slows time at the slowest speed the traveller has
-     * (Slow 1/5 from Level 1, Slower 1/10 from 3, Slowest 1/20 from 5; the mouse wheel moves between them while it holds,
+     * (Slow 1/5 from Level 1, Slower 1/10 from 3, Slowest 1/20 from 5, an empath's by Set Level; the mouse wheel moves between them while it holds,
      * {@link TimeSlowService#shift}); Shift + H from Level 6 is Freeze, Still World, always taking one companion touching
      * you, at Still World's own price and recovery ({@link #balanceId}). Shift + H while slowed stops time outright;
      * H again lets time run on, whichever it is. The id stays {@code time_slow} so loadouts, ranks and configs match.
@@ -374,25 +395,14 @@ public final class TimeManipulationAbility implements Ability {
             return DEFINITION;
         }
 
-        /** Freeze is open from Still World's own tier (Level 6). */
+        /** Freeze is open from Still World's own tier (Level 6; an empath's Set Level 6). */
         private static boolean freezeOpen(AbilityUseContext context) {
-            return TIME_STOP.definition().isUnlockedAt(context.abilityLevel());
+            return TIME_STOP.definition().isUnlockedAt(openedTier(context));
         }
 
         /** This press is a Freeze: Shift held, Freeze open, and time not already still. */
         private static boolean freezing(AbilityUseContext context) {
             return context.modifierHeld() && freezeOpen(context) && !TimeStopService.hasActiveField(context.player());
-        }
-
-        /**
-         * The Power Level the speeds open by: the traveller's own, or for a borrowed Space-Time (an Echo, a taken move)
-         * the first Level of the tier it is borrowed at.
-         */
-        private static int powerLevel(AbilityUseContext context) {
-            int floor = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(context.abilityLevel());
-            boolean own = com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(context.player()).assignedPower()
-                    .map(e -> e.getKey().equals(context.abilityId())).orElse(false);
-            return own ? Math.max(floor, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(context.player())) : floor;
         }
 
         /** A Freeze is priced as Still World always was: its row, its practice from Level 6, its rank, its recovery. */
@@ -477,7 +487,7 @@ public final class TimeManipulationAbility implements Ability {
                 freeze(player, context.abilityLevel());
             } else {
                 // At the slowest speed you have; the wheel moves between the rest while it holds.
-                int speeds = com.jayptucker.heroesevolved.time.TimeGeometry.speeds(powerLevel(context));
+                int speeds = com.jayptucker.heroesevolved.time.TimeGeometry.speeds(openedLevel(context));
                 TimeStopService.stop(player);
                 TimeSlowService.hold(player, speeds - 1, speeds);
             }

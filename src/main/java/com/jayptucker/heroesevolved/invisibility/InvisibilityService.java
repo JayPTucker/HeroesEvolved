@@ -325,7 +325,7 @@ public final class InvisibilityService {
             if (fade.drains && time % 10 == 0) share(p, fade);
             double distance = p.position().distanceTo(fade.previous);
             fade.previous = p.position();
-            int level = Math.clamp(PlayerProgressionService.getLevel(p), 1, 5);
+            int level = Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.INVISIBILITY_ID), 1, 5);
             boolean moving = distance > .02 && distance < 4;
             if (fade.drains) {
                 double cost = upkeep(p, moving, fade.sharing) / 20;

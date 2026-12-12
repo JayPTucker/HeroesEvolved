@@ -220,7 +220,7 @@ public final class ShapeshiftService {
         if (target instanceof Player person && operator(player.getServer(), person.getGameProfile())) return "operator";
         int needed = ShapeshiftForms.requiredLevel(target);
         if (needed == ShapeshiftForms.NEVER) return "impossible";
-        return PlayerProgressionService.getPowerLevel(player) < needed ? "too_big" : null;
+        return com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID) < needed ? "too_big" : null;
     }
 
     /**
@@ -269,6 +269,15 @@ public final class ShapeshiftService {
         return forms(player).stream().<EntityType<?>>map(ShapeshiftForm::type).toList();
     }
 
+    /**
+     * How many forms {@code player} can remember: by their own Power Level, an empath's too, never by the copy's Set
+     * Level, so a young copy never makes them forget shapes. The library is the player's, not the set's: it stays through
+     * switching sets, letting the copy go and death.
+     */
+    public static int capacity(ServerPlayer player) {
+        return ShapeshiftForms.capacity(PlayerProgressionService.getLevel(player), PlayerProgressionService.evolved(player));
+    }
+
     private static void save(ServerPlayer player, List<ShapeshiftForm> forms) {
         var persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         ListTag list = new ListTag();
@@ -283,7 +292,7 @@ public final class ShapeshiftService {
     public static boolean learn(ServerPlayer player, ShapeshiftForm form) {
         List<ShapeshiftForm> forms = new ArrayList<>(forms(player));
         if (forms.stream().anyMatch(f -> f.key().equals(form.key()))) return false;
-        int capacity = ShapeshiftForms.capacity(PlayerProgressionService.getLevel(player), PlayerProgressionService.evolved(player));
+        int capacity = capacity(player);
         while (forms.size() >= capacity && !forms.isEmpty()) {
             ShapeshiftForm forgotten = forms.remove(0);
             tell(player, forgotten.person() ? "forgot_person" : "forgot", forgotten.description());
@@ -355,8 +364,7 @@ public final class ShapeshiftService {
         if (forms.isEmpty()) { tell(player, "empty"); return false; }
         ShapeshiftForm current = worn(player);
         PacketDistributor.sendToPlayer(player, new FormLibraryPayload(forms, current == null ? "" : current.key(),
-                ShapeshiftForms.capacity(PlayerProgressionService.getLevel(player), PlayerProgressionService.evolved(player)),
-                PlayerProgressionService.getPowerLevel(player)));
+                capacity(player), PlayerProgressionService.getPowerLevel(player)));
         return true;
     }
 
@@ -453,14 +461,14 @@ public final class ShapeshiftService {
             kin = ShapeshiftForms.kin(example);
             traits.addAll(ShapeshiftTraits.of(example));
             // A bat's or a parrot's flutter is real flight, so it waits for Level 6.
-            if (PlayerProgressionService.getPowerLevel(player) < ShapeshiftForms.ODD) traits.remove(ShapeshiftTraits.Trait.FLUTTER);
+            if (com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID) < ShapeshiftForms.ODD) traits.remove(ShapeshiftTraits.Trait.FLUTTER);
             hands = ShapeshiftGeometry.handed(example);
         }
         if (!fits(player, MorphBodies.dimensions(type, Pose.STANDING))) { tell(player, "no_room"); return false; }
         if (pay && !PlayerEnergyService.tryConsume(player, size.cost)) { tell(player, "no_stamina", size.cost); return false; }
 
         float fraction = health(player);
-        int tier = PlayerProgressionService.getLevel(player);
+        int tier = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID);
         boolean evolved = PlayerProgressionService.evolved(player);
         apply(player, body, ShapeshiftForms.healthCap(tier, evolved) + ShapeshiftSkills.healthBonus(player),
                 ShapeshiftForms.attackCap(tier, evolved), hands);
@@ -581,7 +589,7 @@ public final class ShapeshiftService {
     /** Keeps the same share of health across a change, so nobody heals or dies by changing shape. */
     /** A form's blow as this shapeshifter strikes it: the creature's attack, capped by tier ({@link ShapeshiftForms#attackCap}). */
     public static float blow(ServerPlayer player, double attack) {
-        return (float) Math.min(attack, ShapeshiftForms.attackCap(PlayerProgressionService.getLevel(player), PlayerProgressionService.evolved(player)));
+        return (float) Math.min(attack, ShapeshiftForms.attackCap(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID), PlayerProgressionService.evolved(player)));
     }
 
     private static void restore(ServerPlayer player, float fraction) {
@@ -746,6 +754,8 @@ public final class ShapeshiftService {
     }
 
     private static void tell(ServerPlayer player, String key, Object... args) {
+        // What a copy can become follows its Set Level, so that is the Level to name.
+        if (key.equals("too_big") && !owns(player) && com.jayptucker.heroesevolved.mimicry.MimicryService.isMimic(player)) key = "too_big_copy";
         player.displayClientMessage(Component.translatable("shapeshift.heroesevolved." + key, args), true);
     }
 

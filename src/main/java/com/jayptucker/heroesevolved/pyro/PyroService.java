@@ -905,7 +905,7 @@ public final class PyroService {
     private static void erupt(Mine mine, List<Mine> remaining, long now) {
         ServerPlayer player = mine.owner;
         double radius = mineRadius(player);
-        int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player);
+        int level = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID);
         boolean blue = isBlue(player);
         WARNINGS.remove(mine);
         for (LivingEntity target : enemies(player, mine.position, radius)) {

@@ -38,7 +38,7 @@ public final class Matter {
 
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
 
-    public static int capacity(ServerPlayer p) { return PlayerProgressionService.getLevel(p) >= 5 ? TIER_FIVE_CAPACITY : CAPACITY; }
+    public static int capacity(ServerPlayer p) { return com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.MATTER_ASSEMBLY_ID) >= 5 ? TIER_FIVE_CAPACITY : CAPACITY; }
 
     private static Pool pool(ServerPlayer p) {
         Pool pool = POOLS.get(p.getUUID());

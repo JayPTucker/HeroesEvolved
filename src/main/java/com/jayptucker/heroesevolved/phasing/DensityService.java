@@ -216,7 +216,7 @@ public final class DensityService {
     }
     public static float breath(ServerPlayer p) { State s = STATES.get(p.getUUID()); return s == null ? BREATH : s.breath; }
 
-    static int tier(ServerPlayer p) { return Math.max(1, PlayerProgressionService.getLevel(p)); }
+    static int tier(ServerPlayer p) { return Math.max(1, com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PHASING_ID)); }
 
     // ------------------------------------------------------------------
     // Earth Stamp

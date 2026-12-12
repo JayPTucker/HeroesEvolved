@@ -166,9 +166,8 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   on), and **Rewind's history records while an empath carries Space-Time** (`MimicryService.carries`, the question
   `PowerResources.holds` also asks), or a borrowed Rewind never had anything to fold back. A new power with a held
   state: give its tick the owner-or-borrowing gate and add a test to `mimicry/BorrowedMoveGameTests` that runs the
-  Echo and then the power's real tick. Known and left for the per-set levels: services that read
-  `PlayerProgressionService.getLevel` instead of the context's level (Superspeed's top speed and water run, Flame
-  Flight's jets) give an Echo the empath's own tier, not one below.
+  Echo and then the power's real tick. Services that read
+  `PlayerProgressionService.getLevel` instead of the context's level now ask `MimicryService.workingTier` (below).
 - **Set Levels: each copied power levels on its own (December 2026, 1.2, approved by the user).** The report: copies
   gave every move at once, with no class, and the Build page had nothing for them. `mimicry/MimicSets` holds it all,
   saved in the `MIMIC_SETS` attachment (`Data(sets by power id, recalled day, version)`, each `Entry(mastery, build)`):
@@ -213,8 +212,38 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
     page (`AdminScreen.mimicSets`), and chat: `/heroesevolved player <name> mimic_set_level <power> <level>`,
     `mimic_set_reset <power>`, `mimic_set_reset_tree <power>`.
   - **Known limit.** A copied passive whose event handler first asks "is this the owner?" stays off even when the set
-    learned it; give it the owner-or-borrowing gate (as above) when one is wanted. Superspeed's top speed and water run
-    and Flame Flight's jets still read the empath's own tier.
+    learned it; give it the owner-or-borrowing gate (as above) when one is wanted. What level a borrowed move reads:
+    `unlockLevel` and `workingTier` (below).
+- **Two questions for a borrowed move's level: what it opens, and how strong it runs (December 2026, 1.5).** A tester
+  at Level 8 with Space-Time copied couldn't turn Between Seconds' wheel or Freeze. `TimeSlowAction` opened its speeds
+  and Freeze by the Echo's context tier, which is the set's tier **less one**, so every "from Level N" inside a move
+  opened a whole tier late for an empath, while the Echo key itself opens by the set's tier (`echoLock`). And many
+  services ignored the context and read `PlayerProgressionService.getLevel(player)`, so a Level 15 empath with a Set
+  Level 3 copy ran, flew, rode and shielded at tier 5. Now:
+  - **`MimicryService.unlockLevel(player, power)` / `unlockTier`** answer what opens: the owner's Power Level, an
+    empath's **Set Level** (an absorber's own Level). Ask it for any "from Level N" gate inside a move (Space-Time's
+    speeds, Freeze and Group Teleport via `TimeManipulationAbility.openedLevel`, Cryo's ride, Backdraft, Rewind's ghost,
+    Shapeshift's sizes, Vibe's quick punch and channel). **Not a store the player keeps:** the form library's size
+    (`ShapeshiftService.capacity`) reads the empath's own Level, because learning past a Set Level's smaller limit
+    deleted shapes they already had (the user asked for this). The library lives on the player, not on the set, so
+    switching sets never touches it (`BorrowedMoveGameTests.anEmpathsShapesStayThroughSwitchingSets`).
+  - **`MimicryService.workingTier(player, power)` / `workingLevel`** answer how strong: the owner's tier; a borrower's
+    tier of the Echo being cast (`CASTING`, set in `invoke`) or last cast (`Borrowing.used`), else the set's tier less
+    one (the set's own while overcharged). Every service that scaled a move an Echo can start by `getLevel` asks it
+    now (Superspeed's top speed, Flight's and Backdraft's speed steps, Cryo's ride and shells, Pyro's mines, Sonic's
+    landing, Telekinesis's skills, Geokinesis, force fields and fades, Matter's capacity, Shapeshift's caps, Vibe's
+    aim, a possession's contest and drain). For an owner both answer exactly what `getLevel` did. **A new service that
+    scales with level asks `workingTier`; never `getLevel` for a move an Echo can start.** Fighting styles (`PyroCombat`,
+    `ElectroCombat`, `HydroCombat`, `QuakeStyle`) still use the empath's own level: they are the empath's own fists.
+  - **A borrowed resource's upkeep runs for the copy too.** Hydrokinesis's Water refilled only in the owner's player
+    tick, so an empath's reservoir stayed empty and every Echo out of water came out thin. `HydroEvents.playerTick`
+    runs `HydroService.borrowedTick` (the reservoir only; healing and breathing stay the owner's) for
+    `PowerResources.borrowed(player, WATER)`, and `sync` shows it (`carriesWater`). A new copied resource's refill
+    goes the same way.
+  - **One differential test checks every move:** `mimicry/EchoParityGameTests` presses all 190 keys (each slot, with and
+    without Shift) for an owner and then for an overcharged Set Level 15 empath, and fails on any move that starts or
+    holds for the owner but not for the Echo. 25 need a situation the empty room lacks (airborne, a run, an ally, a past
+    to rewind) and are checked by reading. Tests for the two questions and the reservoir are in `BorrowedMoveGameTests`.
 - **The take is quiet unless it is a choice** (December 2026: the user found the old take, a colour bloom and a
   full-volume ding on every attunement, too loud for early play). `MimicVisuals.imprint` adds `SUBTLE` (0.5) to the
   piece's scale for every passive take and for touches below `FULL_LEVEL` (10); `MimicArt.glow` draws it (faint

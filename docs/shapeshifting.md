@@ -72,7 +72,8 @@ A **form** is a shape you have learned: an entity type plus, for a player, their
 form by **studying** it, either by touching it with an empty hand or by watching it for a moment (see Morph
 below). Learned forms go into your **library**, saved in `Player.PERSISTED_NBT_TAG` so they survive death.
 The library holds 3 forms, plus 2 per tier, up to 15 when Evolved. When it is full, learning a new form
-forgets the oldest one you haven't used.
+forgets the oldest one you haven't used. An empath with Shapeshifting copied has a library too: its size goes by their
+own Power Level, and it keeps its forms while they channel another set.
 
 Your level decides which forms you can learn:
 

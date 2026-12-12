@@ -116,7 +116,7 @@ public final class CryoRideService {
                 || MimicryService.isBorrowingCryokinesis(p);
     }
     public static boolean canStart(ServerPlayer p) {
-        return authorized(p) && PlayerProgressionService.getLevel(p) >= 3 && PowerRules.canAct(p)
+        return authorized(p) && com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID) >= 3 && PowerRules.canAct(p)
                 && !p.isPassenger() && !p.isFallFlying() && !p.isInLava();
     }
     public static boolean toggle(ServerPlayer p, int level) {
@@ -159,7 +159,7 @@ public final class CryoRideService {
         Ride r = RIDES.get(p.getUUID());
         if (r == null || !canStart(p) || direction == 0) return;
         r.speedStep = Math.clamp(r.speedStep + Integer.signum(direction), 1,
-                Math.clamp(PlayerProgressionService.getLevel(p) - 2, 1, 3));
+                Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID) - 2, 1, 3));
         sync(p);
     }
     /** The selected step's speed, plus what momentum adds, in blocks a tick. */
@@ -288,7 +288,7 @@ public final class CryoRideService {
         if (r.level != p.level() || !canStart(p)) { stop(p, true); return; }
         r.age++;
         if (r.level.getGameTime() - r.inputAt > 10) { r.forward = r.strafe = 0; r.rise = r.descend = r.sprint = false; }
-        int level = PlayerProgressionService.getLevel(p);
+        int level = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.CRYOKINESIS_ID);
         r.speedStep = Math.min(r.speedStep, Math.clamp(level - 2, 1, 3));
         boolean steady = SkillTreeService.has(p, "cryokinesis_1_0");
         Vec3 desiredDirection = horizontal(p).add(Vec3.directionFromRotation(0, p.getYRot() - 90).scale(r.strafe * .65));

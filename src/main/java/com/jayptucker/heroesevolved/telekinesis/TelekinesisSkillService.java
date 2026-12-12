@@ -689,7 +689,7 @@ public final class TelekinesisSkillService {
                 .getType() == HitResult.Type.MISS;
     }
 
-    private static int tier(ServerPlayer player) { return Math.clamp(PlayerProgressionService.getLevel(player), 1, 5); }
+    private static int tier(ServerPlayer player) { return Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.TELEKINESIS_ID), 1, 5); }
 
     public static void move(Entity entity, Vec3 velocity) { TelekinesisService.setVelocity(entity, velocity); }
     private static State state(ServerPlayer player) { return STATES.computeIfAbsent(player.getUUID(), id -> new State(player)); }

@@ -713,7 +713,7 @@ public final class VibeBreaches {
 
     /** Early aimed breaches reach 30 blocks. Higher tiers use the corresponding configured Fold Space range. */
     static int aimRange(ServerPlayer player) {
-        int tier = PlayerProgressionService.getLevel(player);
+        int tier = com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID);
         return tier >= 4 ? SpaceTimeService.blinkRange(tier) : 30;
     }
 
@@ -818,7 +818,7 @@ public final class VibeBreaches {
         VibeFrequencies.cancelPending(player);
         GATES.put(player.getUUID(), gate);
         gate.ticket(true);
-        if (keyed && !HURRIED.contains(player.getUUID()) && VibeGeometry.punches(PlayerProgressionService.getPowerLevel(player))) {
+        if (keyed && !HURRIED.contains(player.getUUID()) && VibeGeometry.punches(com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID))) {
             // A practised viber doesn't stand and channel: one quick punch cracks the air open, and it opens ahead of
             // where they are running, so they can keep going straight into it.
             gate.keyed = gate.punch = true;
@@ -834,7 +834,7 @@ public final class VibeBreaches {
             gate.held = holding(player);
             gate.look = player.getLookAngle();
             gate.channel = HURRIED.contains(player.getUUID()) ? VibeGeometry.BREACH_OPEN_TICKS
-                    : VibeGeometry.channelTicks(PlayerProgressionService.getPowerLevel(player));
+                    : VibeGeometry.channelTicks(com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.VIBE_ID));
             ArmPosePayload.show(player, ArmPose.VIBE_CHANNEL, 6);
             channel(gate, gate.started);
             StyleOps.sound(gate.entry.level(), gate.entry.center(), ModSounds.VIBE_BREACH.get(), .85F,

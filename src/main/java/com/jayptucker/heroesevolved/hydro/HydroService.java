@@ -135,6 +135,33 @@ public final class HydroService {
     // Who bends, and the reservoir
     // ------------------------------------------------------------------
 
+    /** Water, rain and nearby water fill the reservoir (every 10 ticks); the Nether boils it away. */
+    private static void gather(ServerPlayer player) {
+        boolean inWater = player.isInWaterOrBubble(), rain = !inWater && player.isInWaterRainOrBubble();
+        float gain = inWater ? 5 : rain ? 2.5F : 0;
+        if (gain == 0 && player.tickCount % 20 == 0 && nearWater(player)) gain = 2;
+        if (player.level().dimensionType().ultraWarm()) gain = -.5F;
+        if (gain != 0) fill(player, gain);
+    }
+
+    /**
+     * An empath carrying Hydrokinesis fills their Water as its owner does (December 2026: only owners ever filled, so a
+     * borrowed reservoir stayed empty and every Echo out of water came out thin). The owner's own gifts, healing in
+     * water and breathing under it, stay theirs.
+     */
+    public static void borrowedTick(ServerPlayer player) {
+        if (EclipseService.arePowersSuppressed(player)) return;
+        if (player.tickCount % 10 == 0) gather(player);
+        sync(player, false);
+    }
+
+    /** Whether {@code player} carries Water they can see: a bender's, or an empath's borrowed reservoir. */
+    private static boolean carriesWater(ServerPlayer player) {
+        return isHydrokinetic(player) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingHydrokinesis(player)
+                || com.jayptucker.heroesevolved.ability.PowerResources.borrowed(player, com.jayptucker.heroesevolved.ability.PowerResources.Resource.WATER)
+                && !EclipseService.arePowersSuppressed(player);
+    }
+
     public static boolean isHydrokinetic(ServerPlayer player) {
         return PlayerAbilityService.getData(player).assignedPower()
                 .filter(entry -> entry.getKey().equals(ModAbilities.HYDROKINESIS_ID) && entry.getValue().isUnlocked())
@@ -860,10 +887,7 @@ public final class HydroService {
         if (player.tickCount % 10 == 0) {
             boolean inWater = player.isInWaterOrBubble(), rain = !inWater && player.isInWaterRainOrBubble();
             boolean blessing = SkillTreeService.has(player, "hydro_2_0");
-            float gain = inWater ? 5 : rain ? 2.5F : 0;
-            if (gain == 0 && player.tickCount % 20 == 0 && nearWater(player)) gain = 2;
-            if (player.level().dimensionType().ultraWarm()) gain = -.5F;
-            if (gain != 0) fill(player, gain);
+            gather(player);
             if (inWater) {
                 player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 60, 0, true, false, true));
                 player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 60, 0, true, false, true));
@@ -930,7 +954,7 @@ public final class HydroService {
     public static void sync(ServerPlayer player, boolean force) {
         Tide tide = tide(player);
         // Someone who no longer bends water (a respec, a revoked power) shows none, whatever their old reservoir held.
-        boolean bends = isHydrokinetic(player) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingHydrokinesis(player);
+        boolean bends = carriesWater(player);
         int water = bends ? (int) tide.water : 0, flags = bends ? flags(player, tide) : 0;
         long now = now(player);
         // Small changes wait, but reaching full or empty is sent at once, so the HUD ring agrees with "Your water is full".

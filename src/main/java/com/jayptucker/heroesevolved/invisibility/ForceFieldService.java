@@ -179,7 +179,7 @@ public final class ForceFieldService {
 
     private static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
     private static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
-    private static int level(ServerPlayer p) { return Math.clamp(PlayerProgressionService.getLevel(p), 1, 5); }
+    private static int level(ServerPlayer p) { return Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.INVISIBILITY_ID), 1, 5); }
 
     // ---------------------------------------------------------------- friend and foe
 

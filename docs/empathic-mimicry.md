@@ -34,7 +34,17 @@ Each opens at your own Power Levels **1, 3, 6, 10 and 15** and, since December 2
 a set you have channeled for a long time gives you all of it. A locked Echo shows a padlock and the Set Level that
 opens it, and pressing it says so.
 
-- Echoes run one tier below the set's own (the Overcharge skill makes the next one full strength).
+- **What opens follows the Set Level; strength runs a tier below.** Anything a copied move gains at a later Level
+  opens at that **Set Level**, as the Echo keys do: Between Seconds' Slower speed at Set Level 3, Slowest at 5 and
+  Freeze (Shift) at 6, Group Teleport at 3, a shapeshifter's bigger forms, a viber's quick punch. But every borrowed
+  move **runs one tier below the set's own**: its damage, reach, top speed, flight and ride speeds, shells and fields
+  (the Overcharge skill makes the next one full strength). Your own Power Level never makes a copy stronger.
+- **Your remembered shapes are yours.** With Shapeshifting copied, how many shapes you can remember follows **your own
+  Power Level**, as it does for a shapeshifter (5 at Level 1, up to 15 when Evolved), not the Set Level. They stay when
+  you switch to another set, let the copy go or die, so the form wheel has them all when you channel Shapeshifting
+  again. Which creatures you can learn still follows the Set Level.
+- **Borrowed Water fills as its owner's does.** Carrying Hydrokinesis, your Water fills in water, in rain and beside
+  open water, so its Echoes aren't drawn thin. Healing in water and breathing under it stay the hydrokinetic's own.
 - **The copy tax.** An Echo costs the copied ability's stamina plus **a fifth** (×1.2), and waits **1.5×** its
   cooldown. Light Heart halves the extra (×1.1), Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
   set from; an Echo you overcharge with Twin Echo waits only as long as its owner's move. So an Echo never costs less

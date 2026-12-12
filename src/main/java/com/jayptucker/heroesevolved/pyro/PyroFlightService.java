@@ -95,13 +95,13 @@ public final class PyroFlightService {
     public static void changeSpeed(ServerPlayer player, int direction) {
         Jets jets = ACTIVE.get(player.getUUID());
         if (jets == null || direction == 0 || !canStart(player) || player.onGround() || jets.diving) return;
-        int step = FlightSpeedControl.adjust(jets.speedStep, direction, PlayerProgressionService.getLevel(player));
+        int step = FlightSpeedControl.adjust(jets.speedStep, direction, com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID));
         if (step == jets.speedStep) return;
         jets.speedStep = step;
         if (step == 0) push(player, player.getDeltaMovement().scale(.25));
         sync(player);
         player.displayClientMessage(Component.translatable("message.heroesevolved.flight_speed", step + 1,
-                FlightSpeedControl.maximumStep(PlayerProgressionService.getLevel(player)) + 1), true);
+                FlightSpeedControl.maximumStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID)) + 1), true);
     }
     public static boolean isContainingFire(ServerPlayer player) {
         Jets jets = ACTIVE.get(player.getUUID());
@@ -122,7 +122,7 @@ public final class PyroFlightService {
     public static boolean canStart(ServerPlayer player) {
         // An Echo of Backdraft flies too (December 2026: it was refused, the owner alone could take off).
         return (PyroService.isPyrokinetic(player) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowingPyrokinesis(player))
-                && PlayerProgressionService.getLevel(player) >= 3
+                && com.jayptucker.heroesevolved.mimicry.MimicryService.unlockTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID) >= 3
                 && PowerRules.canAct(player) && !player.isPassenger() && !player.isInWaterRainOrBubble()
                 && !player.isFallFlying();
     }
@@ -132,7 +132,7 @@ public final class PyroFlightService {
         if (!canStart(player)) return false;
         var attribute = player.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (attribute == null) return false;
-        Jets jets = new Jets(player, Math.clamp(PlayerProgressionService.getLevel(player), 1, 5));
+        Jets jets = new Jets(player, Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID), 1, 5));
         ACTIVE.put(player.getUUID(), jets);
         attribute.addTransientModifier(new AttributeModifier(PERMISSION, 1, AttributeModifier.Operation.ADD_VALUE));
         player.getAbilities().flying = true;
@@ -207,7 +207,7 @@ public final class PyroFlightService {
         if (jets.diving) { tickDive(jets); return; }
         if (!player.onGround()) jets.airborne = true;
         else if (jets.airborne && jets.takeoffTicks == 0) { stop(player, true); return; }
-        jets.speedStep = Math.min(jets.speedStep, FlightSpeedControl.maximumStep(PlayerProgressionService.getLevel(player)));
+        jets.speedStep = Math.min(jets.speedStep, FlightSpeedControl.maximumStep(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID)));
         if (jets.takeoffTicks > 0) {
             jets.takeoffTicks--;
             push(player, new Vec3(0, Math.min(.7, COMMON.flightAscentSpeed.get()), 0));
@@ -268,7 +268,7 @@ public final class PyroFlightService {
         Vec3 desired = direction.scale(speed).add(0, vertical * (pillar ? .65 : .5), 0);
         if (!moving) {
             // Inexperienced jets hunt gently around equilibrium; level five holds steady.
-            double instability = Math.clamp(5 - PlayerProgressionService.getLevel(player), 0, 2) / 2.0;
+            double instability = Math.clamp(5 - com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID), 0, 2) / 2.0;
             double phase = jets.age * 0.10 + (player.getUUID().hashCode() & 255) * 0.025;
             desired = desired.add(Math.sin(phase) * 0.075 * instability,
                     Math.sin(phase * 1.4) * 0.035 * instability,
