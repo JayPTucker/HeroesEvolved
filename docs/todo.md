@@ -2,19 +2,17 @@
 
 Things decided but not built yet. Take a line off when it's done.
 
-## More actives per power (branch `worktree-more-actives`, December 2026)
+## More actives per power (December 2026)
 
 Every power but Empathic Mimicry gets 15 moves: three passives become Rank III rewards and three new tree actives take
 their slots. The recipe is in [kit-design.md](agents/kit-design.md), "More actives: rank rewards and new tree actives".
-Done, merged and tested on the branch (17 of 19): Space-Time, Cryokinesis, Flight, Quake, Electrokinesis, Telekinesis,
+Done and tested (17 of 19): Space-Time, Cryokinesis, Flight, Quake, Electrokinesis, Telekinesis,
 Telepathy, Sonic Resonance, Regeneration, Induced Radioactivity, Pyrokinesis, Superspeed, Invisibility, Geokinesis,
 Vibe, Matter Assembly, Shapeshifting. Each has `tools/rank-rewards/<power>.json` and a `<power>/...ActivesGameTests`.
 
-- **Hydrokinesis:** not built. A builder got as far as its docs before it was stopped; its unfinished, untested work
-  may still be in `.claude/worktrees/agent-a6894ba1be69d6335` (uncommitted, made on top of the Space-Time pilot only).
-- **Power Amplification:** not built. Same state, in `.claude/worktrees/agent-ad47e4c088ad7afc8`.
-- **Power Absorption:** not built. Its builder had only started reading (`.claude/worktrees/agent-a6e2d930a3d3b7ec4`).
-  Check first that its tree has passives that fit the recipe.
+- **Hydrokinesis, Power Amplification and Power Absorption:** not built; start each from the recipe. (Unfinished
+  attempts at the first two were discarded with their worktrees.) For Power Absorption, check first that its tree has
+  passives that fit the recipe.
 - **Tighten the tree test:** once every power is done, `SkillTreeGameTests` should require exactly three rank rewards
   (and 9 tree actives) for every power except Empathic Mimicry; today it allows up to three.
 - **Run the whole suite** (`python3 tools/test.py --all`). Only each power's own package, the new tests and the rank
