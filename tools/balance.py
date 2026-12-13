@@ -57,6 +57,16 @@ DOC = ROOT / "docs/stamina-balance.md"
 PORTAL_TUNING = ROOT / "src/main/resources/data/heroesevolved/end_portal_ritual.json"
 END_BATTLE_TUNING = ROOT / "src/main/resources/data/heroesevolved/end_battle_ritual.json"
 END_BATTLE = dict(channel_ticks=60, drain_per_second=8)
+WAY_BACK_HOLD_TUNING = ROOT / "src/main/resources/data/heroesevolved/way_back_hold.json"
+# The way back's hold (docs/time-travel-plan.md, "The holder"): a share of the holder's own bar, so a full bar holds the
+# same time at any Power Level. Recovery stops while time is held. The grip slips each time the bar falls past another
+# share, and on each touch of a past self; each slip brings the frozen blast's dust that many blocks nearer.
+# In Sylar's second fight (step 5): every stagger and crash gives back stagger_refund of the bar; his line landing on
+# the holder takes wrench_share at once; on the avenue within pressed_reach blocks of them, the hold drains
+# pressed_multiplier times as fast.
+WAY_BACK_HOLD = dict(kneeling_seconds=90, standing_multiplier=2.5, kneel_after_ticks=20, kneel_reach=10,
+                     touch_share=0.2, slip_every=0.2, creep_per_slip=1.0, creep_max=5.0, lost_ticks=40,
+                     stagger_refund=0.08, wrench_share=0.2, pressed_multiplier=1.5, pressed_reach=24)
 # A world ritual pays an exact bar, rather than an action discounted by rank or Supercharge.
 # The first offering can be remembered while a lone player recovers and moves to its neighbor.
 END_PORTAL = dict(minimum_power_level=16, channel_ticks=160, memory_ticks=2400,
@@ -1545,6 +1555,24 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
       "Recovery pauses while channeling; release, movement, damage or suppression ends the channel. "
       "These values generate `end_battle_ritual.json`; see [The Living Seal](the-living-seal.md).")
     w("")
+    w("## The way back's hold")
+    w("")
+    h = WAY_BACK_HOLD
+    w(f"After the stab the Space-Time owner holds the moment still. Kneeling still within {h['kneel_reach']:g} blocks of "
+      f"the breach, a full bar lasts {h['kneeling_seconds']:g} seconds at any Power Level; on their feet it drains "
+      f"{h['standing_multiplier']:g} times as fast ({h['kneeling_seconds'] / h['standing_multiplier']:g} seconds). They "
+      f"kneel again after {h['kneel_after_ticks'] / 20:g} second still. Recovery stops while time is held, and past an "
+      "empty bar the body over-exerts as any held power does; when it gives out, time runs and everyone goes home.")
+    w(f"Touching your own past self takes {h['touch_share']:.0%} of the bar at once. The grip slips each time the bar "
+      f"falls past another {h['slip_every']:.0%}, and on each touch; each slip brings the frozen dust "
+      f"{h['creep_per_slip']:g} block nearer, {h['creep_max']:g} at most. These values generate `way_back_hold.json`; "
+      "see [the plan](time-travel-plan.md), \"The holder\".")
+    w("")
+    w(f"In Sylar's second fight every stagger and crash he suffers gives the holder back {h['stagger_refund']:.0%} of the bar; "
+      f"his Reach for the Holder, if nobody cuts it, takes {h['wrench_share']:.0%} at once and slips the grip; and while he "
+      f"is on the avenue within {h['pressed_reach']:g} blocks of the holder, the hold drains {h['pressed_multiplier']:g} "
+      "times as fast. See [the fight](time-travel-plan.md), \"The fight as designed for step 5\".")
+    w("")
     return "\n".join(lines)
 
 
@@ -1565,7 +1593,9 @@ def main():
     doc_text = doc(rows, dump, skill_changes, reviews, trees, late) + "\n"
     portal_text = json.dumps(END_PORTAL, indent=2) + "\n"
     end_battle_text = json.dumps(END_BATTLE, indent=2) + "\n"
-    stale = [p for p, t in ((TABLE, table), (TREES, trees_text), (LANG, language_text), (DOC, doc_text), (PORTAL_TUNING, portal_text), (END_BATTLE_TUNING, end_battle_text))
+    hold_text = json.dumps(WAY_BACK_HOLD, indent=2) + "\n"
+    stale = [p for p, t in ((TABLE, table), (TREES, trees_text), (LANG, language_text), (DOC, doc_text), (PORTAL_TUNING, portal_text), (END_BATTLE_TUNING, end_battle_text),
+                            (WAY_BACK_HOLD_TUNING, hold_text))
              if not p.exists() or p.read_text(encoding="utf-8") != t]
     if check:
         for p in stale:
@@ -1577,6 +1607,7 @@ def main():
     DOC.write_text(doc_text, encoding="utf-8")
     PORTAL_TUNING.write_text(portal_text, encoding="utf-8")
     END_BATTLE_TUNING.write_text(end_battle_text, encoding="utf-8")
+    WAY_BACK_HOLD_TUNING.write_text(hold_text, encoding="utf-8")
     for r in rows:
         if r.get("role") not in ("style", "combo", "kit", "switch"):
             print(f"{r['action']:34} T{r['unlock']}  {r['energy']:>4}  {r.get('cooldown', 0) / 20:>6g}s")

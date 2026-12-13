@@ -34,7 +34,7 @@ public final class Gestures {
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_AWAKEN, ArmPose.RAD_AWAKEN, ArmPose.WATER_PUSH,
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
-            ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN);
+            ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -97,7 +97,7 @@ public final class Gestures {
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
                     TIME_CRUSH, TIME_BLINK,
-                    TIME_STILL, TIME_SPLIT -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
+                    TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
                     EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,

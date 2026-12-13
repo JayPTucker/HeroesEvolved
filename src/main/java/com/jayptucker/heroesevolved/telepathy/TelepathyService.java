@@ -102,7 +102,7 @@ public final class TelepathyService {
     /** A creature's surface thoughts, as Matt might hear them. */
     public static String thoughtsOf(LivingEntity target, ServerPlayer reader) {
         if (target instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity sylar) {
-            return sylar.fighting() ? sylar.mindLine()
+            return sylar.fighting() || sylar.frozenCity() ? sylar.mindLine()
                     : "A watchmaker counting heartbeats. He knows you are different. He wants to understand why.";
         }
         int health = Math.round(100.0F * target.getHealth() / target.getMaxHealth());

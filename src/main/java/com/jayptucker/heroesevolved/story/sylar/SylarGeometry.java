@@ -164,8 +164,11 @@ public final class SylarGeometry {
     public static final int SHOVE_EVERY = 30;
 
     /** The Second Hand's angle {@code age} ticks into its sweep, from {@code start}. */
-    public static double handAngle(double start, double age) {
-        return start + HAND_SWEEP * Math.min(1, Math.max(0, age / HAND_TICKS));
+    public static double handAngle(double start, double age) { return handAngle(start, age, HAND_SWEEP); }
+
+    /** As {@link #handAngle(double, double)}, for a hand that turns {@code sweep} in the same time (the street's half turn). */
+    public static double handAngle(double start, double age, double sweep) {
+        return start + sweep * Math.min(1, Math.max(0, age / HAND_TICKS));
     }
 
     /** Resonance's radius {@code age} ticks after it leaves his feet. */

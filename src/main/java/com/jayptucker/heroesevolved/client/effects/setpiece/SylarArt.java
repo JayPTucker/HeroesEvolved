@@ -84,6 +84,14 @@ final class SylarArt {
             case SYLAR_DEATH -> death(c, a, t);
             case SYLAR_DUEL_RING -> duelRing(c, a, t);
             case SYLAR_STUDY -> study(c, a, t);
+            case SYLAR_BLADE_MARK -> bladeMark(c, a, t);
+            case SYLAR_BLADE -> blade(c, a, t);
+            case SYLAR_SMOKE -> smoke(c, a, t);
+            case SYLAR_SHELL -> shell(c, a, t);
+            case SYLAR_REACH_MARK -> reachMark(c, a, t);
+            case SYLAR_THROW_MARK -> assembleLine(c, a.origin(), a.target(), a.scale(), Mth.clamp(t / a.piece().ticks, 0, 1), TK, fade(t, a.piece().ticks, 1, 1));
+            case SYLAR_WRECK -> wreck(c, a, t);
+            case SYLAR_LIFT -> lift(c, a, t);
             case GIFT_LANDING_MARK -> ringMark(c, a, t);
             case GIFT_LANE_MARK -> lineMark(c, a, t, a.scale());
             default -> {}
@@ -580,7 +588,9 @@ final class SylarArt {
     private static void ring(Canvas c, Active a, float t) {
         float life = a.piece().ticks, f = fade(t, life, 1, 6);
         float r = (float) SylarGeometry.ringRadius(t);
-        if (r > SylarGeometry.FLOOR_R + 1.5) return;
+        // The hall's ring runs to the wall; the street's (scale: how far it rolls) stops where the server stops it.
+        float max = a.scale() > 1.5F ? a.scale() + 0.5F : (float) SylarGeometry.FLOOR_R + 1.5F;
+        if (r > max) return;
         float[] gold = colour(MimicColors.index("sonic_resonance"));
         Vec3 base = a.origin().add(0, 0.02, 0);
         if (c.glow()) {
@@ -598,36 +608,50 @@ final class SylarArt {
         Vec3 inner = at(centre, g0, SylarGeometry.HAND_INNER);
         assembleLine(c, inner, a.target(), SylarGeometry.HAND_REACH, k, FIRE, f);
         if (!c.glow()) return;
-        double sweep = a.scale();
+        double sweep = a.scale(), mid = (SylarGeometry.HAND_INNER + handOuter(a)) / 2;
+        // The street's half turn (the frozen city) is read on asphalt and in brown dust, where the hall's thin dashes
+        // vanish: there the dashes are wider and the lane's inner and outer edges are drawn too.
+        boolean street = sweep > SylarGeometry.HAND_SWEEP + 0.1;
         int dashes = 12;
         for (int i = 0; i < dashes; i++) {
             if (i * 1F / dashes > k) break;
             double ga = g0 + sweep * i / dashes, gb = g0 + sweep * (i + 0.55) / dashes;
-            arc3(c, centre.add(0, 0.07, 0), 12.5, ga, gb, 0.08F, f * 0.8F);
+            arc3(c, centre.add(0, 0.07, 0), mid, ga, gb, street ? 0.2F : 0.08F, f * 0.8F);
+            if (street) {
+                arc3(c, centre.add(0, 0.06, 0), SylarGeometry.HAND_INNER, ga, gb, 0.1F, f * 0.65F);
+                arc3(c, centre.add(0, 0.06, 0), handOuter(a), ga, gb, 0.1F, f * 0.65F);
+            }
         }
-        Vec3 tip = at(centre, g0 + sweep * k, 12.5).add(0, 0.07, 0);
+        Vec3 tip = at(centre, g0 + sweep * k, mid).add(0, 0.07, 0);
         c.glow(tip, 0.5F, FIRE_GOLD, f * k);
     }
 
-    /** The hand of fire sweeping its quarter turn at the server's rate, a fading wake of embers behind it. */
+    /**
+     * The hand of fire sweeping its turn ({@code scale}: a quarter in the hall, a half in the street) at the server's
+     * rate, a fading wake of embers behind it.
+     */
     private static void hand(Canvas c, Active a, float t) {
         float life = a.piece().ticks;
         Vec3 centre = a.origin();
-        double g0 = SylarGeometry.angleOf(a.target().x - centre.x, a.target().z - centre.z);
-        double g = SylarGeometry.handAngle(g0, t);
+        double g0 = SylarGeometry.angleOf(a.target().x - centre.x, a.target().z - centre.z), outer = handOuter(a);
         float f = fade(t, life + 6, 0.5F, 6);
         if (c.glow()) {
             for (int trail = 0; trail < 6; trail++) {
-                double gt = SylarGeometry.handAngle(g0, Math.max(0, t - trail * 1.5F));
+                double gt = SylarGeometry.handAngle(g0, Math.max(0, t - trail * 1.5F), a.scale());
                 float fa = f * (1 - trail / 6F);
-                sheet(c, centre, gt, trail == 0 ? 1.15F : 0.8F - trail * 0.1F, fa);
+                sheet(c, centre, gt, trail == 0 ? 1.15F : 0.8F - trail * 0.1F, fa, outer);
             }
         }
     }
 
-    /** A low sheet of flame along the radius at angle {@code g}, from the dais's edge to the wall. */
-    private static void sheet(Canvas c, Vec3 centre, double g, float height, float alpha) {
-        double r0 = SylarGeometry.HAND_INNER, r1 = SylarGeometry.FLOOR_R;
+    /** How far out the hand reaches: to where its target lies (the hall's wall, or twelve blocks in the street). */
+    private static double handOuter(Active a) {
+        return Math.max(SylarGeometry.HAND_INNER + 1, Math.hypot(a.target().x - a.origin().x, a.target().z - a.origin().z));
+    }
+
+    /** A low sheet of flame along the radius at angle {@code g}, from the dais's edge out to {@code r1}. */
+    private static void sheet(Canvas c, Vec3 centre, double g, float height, float alpha, double r1) {
+        double r0 = SylarGeometry.HAND_INNER;
         int n = 14;
         for (int i = 0; i < n; i++) {
             double ra = r0 + (r1 - r0) * i / n, rb = r0 + (r1 - r0) * (i + 1) / n;
@@ -724,7 +748,8 @@ final class SylarArt {
         c.glow(eye, sunR * 2.2F, SUN, f * (0.4F + 0.4F * k) * (1 - broken));
         c.glow(eye, sunR, LIGHT, f * 0.9F * (1 - broken));
         int rays = minimal() ? 24 : 48;
-        Vec3 centre = SylarGeometry.center();
+        // The ground it lights round: the hall's middle, or where he rose in the street (the fireball's ground zero).
+        Vec3 centre = a.origin();
         for (int i = 0; i < rays; i++) {
             double g = i * TWO_PI / rays;
             Vec3 end = at(centre, g, SylarGeometry.FLOOR_R).add(0, 0.8, 0);
@@ -757,7 +782,7 @@ final class SylarArt {
         c.glow(eye, 3 + 10 * grow, LIGHT, f * 0.9F);
         c.glow(eye, 6 + 18 * grow, SUN, f * 0.45F);
         c.sphere(eye, 1.2F + 2.5F * grow, LIGHT, f * 0.5F);
-        Vec3 centre = SylarGeometry.center();
+        Vec3 centre = a.target();
         int rays = minimal() ? 24 : 48;
         for (int i = 0; i < rays; i++) {
             Vec3 end = at(centre, i * TWO_PI / rays, SylarGeometry.FLOOR_R).add(0, 0.8, 0);
@@ -967,7 +992,9 @@ final class SylarArt {
             c.ring(at.add(0, 0.6 + i * 0.4, 0), UP, r, 0.12F, 0, TWO_PI, TK, f * (1 - k * 0.5F));
         }
         float[] col = a.scale() >= 3 ? GILT : RED;
-        c.ring(SylarGeometry.center().add(0, 0.05, 0), UP, (float) SylarGeometry.FLOOR_R * k, 0.4F, 0, TWO_PI, col, f * 0.5F);
+        Entity e = a.bound(c);
+        Vec3 ground = e instanceof SylarEntity s && s.frozenCity() ? a.target() : SylarGeometry.center();
+        c.ring(ground.add(0, 0.05, 0), UP, (float) SylarGeometry.FLOOR_R * k, 0.4F, 0, TWO_PI, col, f * 0.5F);
     }
 
     /** The pillars rise: a brass outline on the floor first, then a frame climbing with the stone. */
@@ -1031,6 +1058,181 @@ final class SylarArt {
                 if (p.y > body.y - 1.1) c.line(p, p.add(Mth.cos(ang + 1) * 0.5, 0.1, Mth.sin(ang + 1) * 0.5), 0.06F, BRASS, f, f);
             }
             if (t > life - 10) c.glow(body, 4 * smooth(life - 10, life - 4, t), GILT, (1 - smooth(life - 4, life, t)) * 0.8F);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The frozen city (his second fight, story/sylar/FrozenCityFight)
+    // ------------------------------------------------------------------
+
+    /** Whether the Sylar {@code a} is bound to has stopped winding up (broken off): its mark goes with it. */
+    private static boolean brokenOff(Canvas c, Active a, float t) {
+        return t > 2 && a.bound(c) instanceof SylarEntity s && !s.is(SylarEntity.CASTING);
+    }
+
+    /**
+     * Hiro's Blade: a wedge of the road in front of him, its arcs and edges sliding in from outside and seating as the
+     * slash comes ({@code scale}: the half angle; {@code seed}: the windup, shorter straight out of the smoke).
+     */
+    private static void bladeMark(Canvas c, Active a, float t) {
+        if (!c.glow() || brokenOff(c, a, t)) return;
+        float life = a.seed() > 0 && a.seed() <= a.piece().ticks ? a.seed() : a.piece().ticks;
+        if (t > life + 1) return;
+        float k = Mth.clamp(t / life, 0, 1), f = fade(t, life + 1, 1, 1);
+        Vec3 o = a.origin().add(0, 0.06, 0);
+        double r = Math.hypot(a.target().x - o.x, a.target().z - o.z), half = a.scale();
+        double g0 = SylarGeometry.angleOf(a.target().x - o.x, a.target().z - o.z);
+        for (int i = 0; i < 5; i++) {
+            float s = seat(k, i, 5), off = 1 - s;
+            double ga = g0 - half + 2 * half * i / 5 + 0.03, gb = g0 - half + 2 * half * (i + 1) / 5 - 0.03;
+            arc3(c, o.add(0, off * 1.1, 0), r * (1 + off * 0.4), ga, gb, 0.07F, f * (0.25F + 0.75F * s));
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            float s = seat(k, side < 0 ? 0 : 1, 2);
+            double g = g0 + side * half;
+            beam(c, at(o, g, 0.4 + (1 - s) * r * 0.5), at(o, g, r), 0.06F, DEEP, BRASS, GILT, f * (0.3F + 0.7F * s));
+        }
+        // The wedge fills red as it nears.
+        int n = 8;
+        float fill = f * 0.3F * k * k;
+        for (int i = 0; i < n; i++) {
+            double ga = g0 - half + 2 * half * i / n, gb = g0 - half + 2 * half * (i + 1) / n;
+            c.tri(o, at(o, ga, r), at(o, gb, r), RED, fill, fill, fill);
+        }
+        if (k > 0.94F) arc3(c, o, r, g0 - half, g0 + half, 0.14F, f * (k - 0.94F) / 0.06F);
+    }
+
+    /** The slash: a bright crescent sweeping across the wedge at waist height, then a fading wake. */
+    private static void blade(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float f = fade(t, a.piece().ticks, 0.3F, 6);
+        Vec3 o = a.origin().add(0, 1.1, 0);
+        double r = Math.hypot(a.target().x - o.x, a.target().z - o.z), half = a.scale();
+        double g0 = SylarGeometry.angleOf(a.target().x - o.x, a.target().z - o.z);
+        float k = smooth(0, 4, t);
+        double from = g0 + half, to = from - 2 * half * k;
+        Vec3[] outer = arc(o, r * 0.85, to, from), inner = arc(o, r * 0.55, to, from);
+        c.ribbon(outer, 0.5F, rgb(0xD8E4F0), f * 0.35F, f * 0.05F);
+        c.ribbon(outer, 0.12F, WHITE, f, f * 0.2F);
+        c.ribbon(inner, 0.08F, GILT, f * 0.6F, f * 0.1F);
+        c.glow(at(o, to, r * 0.75), 0.6F, WHITE, f * (1 - k * 0.5F));
+    }
+
+    /**
+     * Black smoke: a column of soot gathering in on itself where he will step out (or where he stepped from), a few
+     * brass sparks in it. {@code scale} 2 is a phase's arrival: wider and taller.
+     */
+    private static void smoke(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, f = fade(t, life, 2, 6);
+        boolean big = a.scale() >= 1.5F;
+        float size = big ? 1.8F : 1;
+        Vec3 at = a.origin();
+        float gather = 1 - 0.6F * smooth(0, life * 0.7F, t);
+        int n = minimal() ? 8 : 18;
+        if (c.soft()) {
+            for (int i = 0; i < n; i++) {
+                float ang = TWO_PI * hash(a.seed(), i) + t * (0.18F + 0.1F * hash(a.seed(), 30 + i));
+                float rad = (0.4F + 0.9F * hash(a.seed(), 60 + i)) * gather * size;
+                float h = (0.1F + 2.3F * hash(a.seed(), 90 + i)) * size + 0.03F * t;
+                c.sphere(at.add(Mth.cos(ang) * rad, h, Mth.sin(ang) * rad), (0.35F + 0.3F * hash(a.seed(), 120 + i)) * size, SOOT, f * 0.55F);
+            }
+        }
+        if (c.glow()) {
+            for (int i = 0; i < 5; i++) {
+                float ang = TWO_PI * hash(a.seed(), 200 + i) - t * 0.3F, rad = 0.7F * gather * size;
+                Vec3 p = at.add(Mth.cos(ang) * rad, (0.4 + 1.6 * hash(a.seed(), 210 + i)) * size, Mth.sin(ang) * rad);
+                c.glow(p, 0.12F, GILT, f * 0.8F);
+            }
+            c.ring(at.add(0, 0.05, 0), UP, 1.1F * size * gather, 0.06F, 0, TWO_PI, BRASS, f * 0.5F);
+        }
+    }
+
+    /**
+     * The debris shell: violet bands of his telekinesis round his waist and chest binding the slabs that circle him (the
+     * slabs themselves are real blocks in the air), a brass ring at his feet. It goes when the shell does.
+     */
+    private static void shell(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        if (!(a.bound(c) instanceof SylarEntity s) || !s.shelled() && t > 4) return;
+        float f = fade(t, a.piece().ticks, 4, 6), now = clock(c, t);
+        Vec3 feet = s.getPosition(c.partial);
+        float r = (float) com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.SHELL_RADIUS;
+        for (int i = 0; i < 3; i++) {
+            float h = 0.7F + 0.45F * i, spin = now * (0.08F + 0.03F * i) * (i % 2 == 0 ? 1 : -1);
+            c.ring(feet.add(0, h, 0), UP, r, 0.05F, spin, spin + TWO_PI * 0.8F, TK, f * 0.55F);
+        }
+        c.ring(feet.add(0, 0.06, 0), UP, r + 0.3F, 0.07F, 0, TWO_PI, BRASS, f * 0.6F);
+        c.glow(feet.add(0, 1.1, 0), r * 1.1F, TK, f * 0.12F);
+    }
+
+    /**
+     * Reach for the Holder: a line of brass segments with a violet core, seating one after another from his hand out to
+     * the holder over its three seconds, and a ring closing round them. Cut, it goes.
+     */
+    private static void reachMark(Canvas c, Active a, float t) {
+        if (!c.glow() || brokenOff(c, a, t)) return;
+        Entity e = a.bound(c);
+        float life = a.piece().ticks, k = Mth.clamp(t / life, 0, 1), f = fade(t, life, 2, 1);
+        Vec3 from = e != null ? handOf(e, c.partial) : a.origin(), to = a.target();
+        double length = from.distanceTo(to);
+        if (length < 0.5) return;
+        Vec3 d = to.subtract(from);
+        int n = Math.max(3, (int) (length / 1.2));
+        for (int i = 0; i < n; i++) {
+            float s = seat(k, i, n), off = 1 - s;
+            if (s <= 0.01F) continue;
+            Vec3 lift = new Vec3(0, off * 1.4 * (i % 2 == 0 ? 1 : -1), 0);
+            Vec3 p0 = from.add(d.scale((i + 0.1) / n)).add(lift), p1 = from.add(d.scale((i + 0.9) / n)).add(lift);
+            beam(c, p0, p1, 0.06F, DEEP, BRASS, GILT, f * (0.3F + 0.7F * s));
+            c.line(p0, p1, 0.03F, TK_CORE, f * s, f * s);
+        }
+        float ring = 1.5F - 0.9F * k;
+        for (int i = 0; i < 4; i++) {
+            float g0 = i * TWO_PI / 4 + t * 0.05F;
+            c.ring(to, UP, ring, 0.06F, g0, g0 + TWO_PI / 4 - 0.25F, TK, f * (0.4F + 0.6F * k));
+        }
+        c.glow(to, 0.6F + 0.6F * k, TK, f * 0.4F * k);
+    }
+
+    /**
+     * The hanging wreckage: a violet outline round the slab, trembling, a dashed line down to the ring it would fall in,
+     * and how near it is to falling as a gilt arc round that ring; to anyone whose power can bring it down (seed 1), a gilt
+     * glint on the slab.
+     */
+    private static void wreck(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float life = a.piece().ticks, f = fade(t, life, 3, 3), now = clock(c, t);
+        Vec3 at = a.origin();
+        Vec3 shake = new Vec3(Mth.sin(now * 1.7F) * 0.03, 0, Mth.cos(now * 1.3F) * 0.03);
+        double hx = 1.6, hy = 0.6, hz = 1.1;
+        Vec3[] v = new Vec3[8];
+        for (int i = 0; i < 8; i++) v[i] = at.add(shake).add((i & 1) == 0 ? -hx : hx, (i & 2) == 0 ? -hy : hy, (i & 4) == 0 ? -hz : hz);
+        int[][] edges = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+        for (int[] e : edges) c.line(v[e[0]], v[e[1]], 0.04F, TK, f * 0.7F, f * 0.7F);
+        Vec3 ground = a.target().add(0, 0.06, 0);
+        for (int i = 0; i < 8; i += 2) c.line(at.lerp(ground, i / 8.0), at.lerp(ground, (i + 1) / 8.0), 0.03F, TK, f * 0.5F, f * 0.5F);
+        float r = (float) com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.WRECK_UNDER;
+        c.ring(ground, UP, r, 0.05F, 0, TWO_PI, TK, f * 0.4F);
+        if (a.scale() > 0.01F) c.ring(ground, UP, r, 0.12F, 0, TWO_PI * Math.min(1, a.scale()), GILT, f * 0.8F);
+        if (a.seed() == 1) {
+            float wink = 0.5F + 0.5F * Mth.sin(now * 0.25F);
+            c.glow(at.add(hx * 0.7, hy, -hz * 0.6), 0.25F + 0.25F * wink, GILT, f * (0.4F + 0.6F * wink));
+        }
+    }
+
+    /** Lifting a friend: a violet ring at their feet, the share lifted filling it in gilt, and a flash when they stand. */
+    private static void lift(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float life = a.piece().ticks, f = fade(t, life, 1, 4);
+        Entity e = a.bound(c);
+        Vec3 feet = (e != null ? e.getPosition(c.partial) : a.origin()).add(0, 0.06, 0);
+        float share = Mth.clamp(a.scale(), 0, 1);
+        c.ring(feet, UP, 0.95F, 0.05F, 0, TWO_PI, TK, f * 0.6F);
+        if (share > 0.01F) c.ring(feet, UP, 0.95F, 0.11F, 0, TWO_PI * share, GILT, f);
+        if (share >= 0.999F) {
+            float k = smooth(0, life, t);
+            c.ring(feet.add(0, 0.3 + 1.4 * k, 0), UP, 0.9F + 0.5F * k, 0.06F, 0, TWO_PI, GILT, f * (1 - k));
+            c.glow(feet.add(0, 1, 0), 1.2F, GILT, 0.5F * (1 - k));
         }
     }
 }

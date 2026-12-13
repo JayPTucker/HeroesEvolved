@@ -120,6 +120,9 @@ public final class VibeVisions {
         boolean inside, hologram;
         /** The last spot inside the leash they stood on: where a watcher who walks too far is put back. */
         Vec3 lastInside;
+        /** A staged vision ({@link #staged}): where the watcher stands, and what runs as they arrive and as it ends. */
+        @Nullable Vec3 feet;
+        @Nullable Runnable entered, ended;
 
         Vision(ServerPlayer player, Sight sight, long started) {
             this.player = player;
@@ -167,6 +170,8 @@ public final class VibeVisions {
     private static volatile Map<UUID, Set<UUID>> watchers = Map.of();
     /** True while a double is being added, before the vision holds it. */
     private static boolean spawning;
+    /** True while a vision moves its viber between worlds ({@link #crossing()}). */
+    private static boolean crossing;
 
     private VibeVisions() {}
 
@@ -178,7 +183,12 @@ public final class VibeVisions {
     }
 
     private static boolean eligible(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && VibeService.nativePower(player) && VibeService.active(player)
+        return VibeService.nativePower(player) && VibeService.active(player) && free(player);
+    }
+
+    /** Free to leave their body now, Vibe or not (the admin's staged vision skips Vibe itself). */
+    private static boolean free(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator()
                 && !player.isPassenger() && !player.isVehicle() && !PowerIntroService.isActive(player)
                 // Not in the middle of a combo or a Super: leaving the body would break it after both had paid.
                 && !com.jayptucker.heroesevolved.combat.PowerCombos.running(player)
@@ -419,7 +429,24 @@ public final class VibeVisions {
         return true;
     }
 
-    private static void begin(ServerPlayer player, Sight sight) {
+    /**
+     * A vision of the future set somewhere chosen (the way back's vision of the trip, {@code time/wayback/WayBackVision}):
+     * the viber leaves their body for the usual ten seconds and walks unseen at {@code feet}, leashed round {@code center},
+     * in {@code level} (another dimension is fine). {@code entered} runs as they arrive, {@code ended} as it ends (in place
+     * of the breach a vision usually leaves). {@code anyone} (the admin console) shows it to a player without Vibe too.
+     * Returns false if this player can't have a vision now.
+     */
+    public static boolean staged(ServerPlayer player, ServerLevel level, Vec3 center, Vec3 feet, Component what,
+                                 boolean anyone, Runnable entered, Runnable ended) {
+        if (!(anyone ? free(player) : eligible(player))) return false;
+        Vision vision = begin(player, new Sight(Kind.FUTURE, level, center, null, what));
+        vision.feet = feet;
+        vision.entered = entered;
+        vision.ended = ended;
+        return true;
+    }
+
+    private static Vision begin(ServerPlayer player, Sight sight) {
         Vision vision = new Vision(player, sight, player.serverLevel().getGameTime());
         VISIONS.put(player.getUUID(), vision);
         VibeBreaches.dropPress(player);
@@ -427,6 +454,7 @@ public final class VibeVisions {
         ArmPosePayload.show(player, ArmPose.VIBE_READ, FLICKER + 6);
         StyleOps.sound(player.serverLevel(), player.getEyePosition(), ModSounds.VIBE_ECHO.get(), .9F, .62F);
         player.sendSystemMessage(sight.what().copy().withStyle(ChatFormatting.AQUA, ChatFormatting.ITALIC));
+        return vision;
     }
 
     private static void step(Vision vision) {
@@ -491,16 +519,17 @@ public final class VibeVisions {
         Vec3 from = vision.at.subtract(center).multiply(1, 0, 1);
         from = from.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : from.normalize();
         boolean person = vision.sight.kind() == Kind.ALLY || vision.sight.kind() == Kind.TOUCH;
-        Vec3 feet = stand(vision.sight.level(), center, from, person);
+        Vec3 feet = vision.feet != null ? vision.feet : stand(vision.sight.level(), center, from, person);
         Vec3 look = center.add(0, 1, 0).subtract(feet.add(0, player.getEyeHeight(), 0));
         float yaw = VibeGeometry.yaw(look), pitch = VibeGeometry.pitch(look);
-        player.teleportTo(vision.sight.level(), feet.x, feet.y, feet.z, yaw, pitch);
+        cross(() -> player.teleportTo(vision.sight.level(), feet.x, feet.y, feet.z, yaw, pitch));
         // A game-test player's connection ignores teleports.
         player.absMoveTo(feet.x, feet.y, feet.z, yaw, pitch);
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
         vision.lastInside = feet;
         player.sendSystemMessage(Component.translatable("vibe.heroesevolved.vision.walk").withStyle(ChatFormatting.GRAY));
+        if (vision.entered != null) vision.entered.run();
         if (PlayerProgressionService.getPowerLevel(player) >= HOLOGRAM_LEVEL && vision.sight.kind() != Kind.FUTURE)
             player.sendSystemMessage(Component.translatable("vibe.heroesevolved.vision.hint").withStyle(ChatFormatting.GRAY));
         return true;
@@ -603,7 +632,7 @@ public final class VibeVisions {
             if (player.gameMode.getGameModeForPlayer() == WATCHING && vision.mode != WATCHING) player.setGameMode(vision.mode);
             player.gameMode.getGameModeForPlayer().updatePlayerAbilities(player.getAbilities());
             player.onUpdateAbilities();
-            player.teleportTo(vision.home, vision.at.x, vision.at.y, vision.at.z, vision.yaw, vision.pitch);
+            cross(() -> player.teleportTo(vision.home, vision.at.x, vision.at.y, vision.at.z, vision.yaw, vision.pitch));
             player.absMoveTo(vision.at.x, vision.at.y, vision.at.z, vision.yaw, vision.pitch);
             player.resetFallDistance();
             player.setDeltaMovement(Vec3.ZERO);
@@ -612,13 +641,14 @@ public final class VibeVisions {
             if (vision.body != null) vision.body.discard();
             clearSave(player);
             StyleOps.sound(vision.home, player.getEyePosition(), ModSounds.VIBE_SHUT.get(), .7F, .7F);
-            if (player.isAlive() && !player.hasDisconnected()) {
+            if (player.isAlive() && !player.hasDisconnected() && vision.ended == null) {
                 Vec3 center = vision.sight.center();
                 Vec3 toward = vision.at.subtract(center).multiply(1, 0, 1);
                 afterward(player, vision.sight.level(), center, toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize());
             }
         }
         if (!player.hasDisconnected()) PacketDistributor.sendToPlayer(player, VibeVisionPayload.end());
+        if (vision.ended != null) vision.ended.run();
     }
 
     /**
@@ -716,6 +746,21 @@ public final class VibeVisions {
 
     /** True while a vision holds this player: their power keys go to {@link #press}, not their powers. */
     public static boolean watching(ServerPlayer player) { return VISIONS.containsKey(player.getUUID()); }
+
+    /**
+     * Whether a vision is carrying its viber into or out of another world just now (a staged vision of Odessa). Vibe forgets
+     * a player who changes worlds (VibeEvents.dimension), and that once ended the way back's vision the tick it began.
+     */
+    public static boolean crossing() { return crossing; }
+
+    private static void cross(Runnable move) {
+        crossing = true;
+        try {
+            move.run();
+        } finally {
+            crossing = false;
+        }
+    }
 
     /** A power key during a vision: appear to the people there, or fade from their sight. True if it did something. */
     public static boolean press(ServerPlayer player) { return press(player, false); }

@@ -98,6 +98,29 @@ public final class IntroDirector {
                 TimeIntroCaption.show(TimeIntroPayload.ARRIVAL);
                 instruct("vision_sword", -1);
             }
+            case TimeIntroPayload.PAST_HELD -> {
+                // The way back (and Vibe's vision of it): the same held frame, only to watch.
+                clear();
+                IntroScene.active = IntroScene.vision = true;
+                IntroScene.watchOnly = true;
+                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decode(players, 0);
+                IntroScene.still = players.size() > 7 ? players.get(7) / 10F : com.jayptucker.heroesevolved.time.intro.VisionGeometry.STILL;
+                IntroScene.moment = players.size() > 8 && players.get(8) == 1;
+                held = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.14F, 0.5F));
+            }
+            // The way back: the sword goes in anyway, and the held film runs on through the thrust.
+            case TimeIntroPayload.PAST_STAB -> { if (IntroScene.inMoment()) IntroScene.stabAt = now; }
+            // The hold: each slip brings the frozen dust nearer, and it shudders as it comes.
+            case TimeIntroPayload.PAST_GRIP -> {
+                if (!IntroScene.inMoment() || players.size() < 2) break;
+                IntroScene.creptFrom = IntroScene.creep(0);
+                IntroScene.crept = players.get(1) / 100F;
+                IntroScene.slipAt = players.get(0) > 0 ? now : -1;
+            }
+            // The hold is lost: time runs, and the blast comes on down the avenue.
+            case TimeIntroPayload.PAST_LOST -> { if (IntroScene.inMoment()) IntroScene.lostAt = now; }
+            // Sylar's second fight: the real Sylar takes the film's place, and Peter lies where he fell.
+            case TimeIntroPayload.PAST_FIGHT -> { if (IntroScene.inMoment()) IntroScene.fightAt = now; }
             case TimeIntroPayload.VISION_GRAB -> {
                 // Hands on the sword: time spins back, the held film running backwards under the whirl.
                 IntroScene.stillSpun = now;

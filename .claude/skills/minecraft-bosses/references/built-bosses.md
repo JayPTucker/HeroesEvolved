@@ -545,6 +545,43 @@ your things) "silly": too fast, too often, and a death you couldn't walk back fr
   listed players at their third sighting; one where he was beaten keeps its winners' duel won and its gifts given back,
   and lets him out again unless the End is already won.
 
+## Sylar's second fight, in the frozen city (December 2026)
+
+A boss fought in a story scene's own world, not a pocket arena: the way back's frozen city (`story/sylar/
+FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`; player doc [sylar.md](../../../../docs/sylar.md), "The
+second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md), "Sylar's second fight").
+
+- **A second fight for an existing boss is a mode on its entity and a fight class of its own.** `SylarEntity` gained a
+  `FROZEN_CITY` flag: its own AI step returns early and `hurt` hands every blow to the fight class, which owns the bar,
+  the caps, the locks and the moves. The hall's code was left alone; nothing branches on "which fight" except those two
+  doors. Copy this for any re-use of a boss in a new place.
+- **A fight in a story's world borrows the story's rules instead of an arena's.** No pocket dimension to rebuild: the
+  places are three grounds in one geometry class (`ground`, `anchor`, `within`), a leash per phase steps him back
+  through smoke, and every block his blows break is remembered and put back with the city's own rebuild when everyone
+  goes home.
+- **Bound a story world by its hazard, not a box.** The first build kept the party in a box and fought phases 2 and 3
+  inside the held blast; the user wanted the whole city open and the blast off limits. The world's edge is now only the
+  drawn city, and the blast's dust burns, shoves back and sets back anyone past its drawn edge (`WayBackDust`, edge from
+  `WayBackMoment.dustEdge`, one number for server and drawing); the grounds sit outside it and the leash steps him out
+  of it too. A boss's long-range move that fell on "ground zero" now names where its blow lands (`anchor(3)`) and counts
+  sight, not distance.
+- **Phases that move the fight move the party too.** At each change everyone on their feet is taken through smoke to a
+  ring round him at the next ground (`FrozenCityGeometry.ring`), mid-transition, while nothing can hurt him; anyone who
+  must stay (the holder) stays.
+- **Down, not dead, needs three rules:** a grace before "everyone down" ends it (`ALL_DOWN_TICKS`), the one who could
+  lift counting as up while lifting, and the boss going for whoever is lifting (a lift is a risk, not a free reset).
+  Lifting by holding use arrives as repeated interact events: count the gaps between them and start over past a gap
+  (`LIFT_GAP`).
+- **A shared resource the boss can drain and the party can refund makes every opening matter to everyone.** Every
+  stagger and crash refunds the holder's bar (`WayBackHold.refund`); his Reach wrenches a share of it away
+  (`wrenched`); his nearness drains it faster (`pressure`). All four numbers live in `tools/balance.py`.
+- **A lock on a thing in the world is a `Lockable` the aimed-power check can find.** The hanging wreckage answers
+  `BossLocks.used` through `FrozenCityFight.lockables`; a glint is sent only to players whose power can answer it (one
+  packet per viewer, `seed` 1 or 0), so the room tells each player what their own power can do.
+- **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
+  toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
+  blocks away, which a plain "teleport beside them" test would have taken for a broken move.
+
 ## Lives, the last light and the Asylum: reusable patterns (December 2026, Trello #257)
 
 Each player has three lives against the Wither and three in the finale, ever (`combat/BossLives`, a `Lost` attachment

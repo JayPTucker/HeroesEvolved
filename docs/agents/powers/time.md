@@ -6,7 +6,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## How the body moves (December 4, 2026, on the shared rig)
 
-- **`time/TimeMotion`** bends all 13 gestures. A precise conductor, in the hands, exact: the body turns slowly
+- **`time/TimeMotion`** bends all 16 gestures. A precise conductor, in the hands, exact: the body turns slowly
   against the gesture, one crisp movement is stopped dead, and after it the body is held exactly still while the world
   moves. Unlike Telepathy there is no breath and no sway once it stops: the stillness is the point. Families: the wrist
   (snap, wind, turn, recall: a watch held at the chest, the head bowed over it), the hand thrown at the world (halt,
@@ -21,6 +21,11 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   and the body snapped open at `TORN`, held to `TORN_HELD`, square again by `SPLIT_DONE`.
 - **`ONE_HAND` is gone from `ArmPose`:** Space-Time was the last power to show it. `ArmPosePayload.clear` now sends a
   zero-length `TWO_HANDS`, which drops any pose just the same.
+- **The way back's hold** (December 2026) kneels with `TIME_KNEEL` (sagging, then dropped onto the knee at `DROPPED`,
+  settled by `KNELT`), holds with `TIME_KNELT` (dead still) and slips with `TIME_SLIP` (pitched forward onto the free
+  hand by `SLIPPED`, shaking until `CAUGHT`, back on the knee by `SLIP_DONE`). Players have no knees, so the kneel is a
+  long stance (`stand(2, -9.5, 2, 8)`) with the hips dropped to it; the motion strips crop at the hips, so judge the
+  legs from the way-back preview's side shot (`13b-the-holder-kneels`).
 - **Space-Time has no awakening gesture of its own:** its awakening is the Odessa vision (`TimeIntroService`), a
   scene, not a `Spec` pose.
 
@@ -612,3 +617,172 @@ is [kit-design.md](../kit-design.md), "More actives"); their slots hold three ne
   ticks (place, yaw, health, helpful effects); the cast restores the sample `BACK_TICKS` old, or the oldest kept.
   Game-test players aren't in the player list, so a test registers one with `watchFor`. A lost foe's blows are cancelled
   in `blows` and its target cleared each tick until `BACK_LOST`.
+
+## The way back: time travel as a story event (December 2026)
+
+The plan, and every decision behind it, is [docs/time-travel-plan.md](../../time-travel-plan.md); build step 1 (the
+trigger, the gather, the warning, return tickets, admin), step 2 (the frozen moment), step 3 (the Vibe vision) and step 4
+(the hold) live in `time/wayback`.
+
+- **The sword takes Freeze through `followUp`, not a new key.** `TimeStopAction.followUp` and `TimeSlowAction.followUp`
+  ask `WayBack.freeze(player)` first; true means the sword took the press, and `AbilityUseService` treats a true
+  `followUp` as SUCCESS with nothing charged. The first trip in a world pulls on the press itself. After that a press
+  starts a hold (`WayBack.HOLDS`, server clock) and returns false, so Freeze runs as usual; `release` (sent on key up)
+  drops the hold, and at `HOLD_TICKS` the hold stops Freeze, refunds `TimeStopService.energyCostForLevel` and begins the
+  trip. Copy this for any "tap is the power, hold is something else" key: never make the tap wait.
+- **Odessa's city is shared by four scenes,** and each asks the others before starting: `TimeIntroService.sceneRunning`,
+  `AvenueService.running`, `PrologueService.running` and `WayBack.usingCity` (true from the gather on, and while
+  `WayBackVision` is staging). A fifth scene adds its own question to all of them; `WayBack.cityFree` is the one place
+  that lists them for the trip. Releasing the city's force-load checks the same list.
+- **`TimeGather` takes a `Landing`.** The awakening's gather (fold to each target in 30 ticks, capture `TimeIntroVisit`
+  origins, land) now ends in whatever lambda the caller passes; `TimeIntroService::enqueue` is the old one,
+  `WayBack::arrive` the trip's. If the city is taken while gathering, `arrive` sends everyone back to their origins.
+- **Return tickets are saved before the crossing** (`ModDataAttachments.WAY_BACK_VISIT`, copied on death, then
+  `TimeIntroService.persist`). `WayBack.recover` runs on login before the city's own fallback; `home` lands companions
+  in a ring round the Space-Time owner's ticket only when an open, floored spot exists in the same dimension, else on
+  their own ticket. Server stop runs `home`, so nobody wakes in the city.
+- **Travellers are exempt from the city's guards** that would cancel them: `blocksPowers`, `cancelVision`, and
+  `TimeGather.fetchable` (nobody is fetched out of a trip). A traveller about to die in the city is spared in
+  `TimeIntroEvents` (`WayBack.spare`), like the avenue's knock-out.
+- **Watch-only held film: `TimeIntroPayload.PAST_HELD` (59).** It is VISION_SWORD's frame (finale + still) with
+  `IntroScene.watchOnly` set, which `VisionReach.held` reads so no grab prompt, glow or caption appears. `CANCEL` (4)
+  clears it. Reuse it for any scene that should show the Last Day's ending held still.
+- **A vision set somewhere chosen: `VibeVisions.staged(player, level, center, feet, what, entered, ended)`.** It is one
+  of Vibe's own visions (FUTURE tint, leash, unseen, Shift + key to leave) with the watcher's feet given, a callback as
+  they arrive (the trip's vision sends `PAST_HELD` then) and one as it ends, which replaces the breach a vision usually
+  leaves. `WayBackVision` spawns doubles (`StoryActorEntity.doubleOf`) of the viber, the Space-Time owner (remembered in
+  `WayBackData` from login, so known offline) and one ally, tagged so a crash's leftovers are cleared.
+- **A press the sword can't act on must stay Freeze.** `WayBack.freeze` first returned true whenever the sword was in
+  hand, so a pull `begin` refused (the owner still waking in the bunker, the city busy) swallowed the press: nothing
+  happened at all. It now returns `begin(...) == null`, and checks `TimeGather.fetchable` first, so a refused pull
+  leaves Freeze as Freeze (`aPullThatCantHappenLeavesFreezeAsFreeze`). That test refuses by putting the owner in
+  mid-air: "the city isn't built" holds alone but not in a full run, where a pull that really began fetched other
+  tests' players into the city and failed them.
+- **Odessa's city turns away every creature that isn't in a scene** (`TimeIntroEvents.spawn` cancels any `Mob` joining
+  it). A new scene's actors need a branch there (`WayBackVision.isFigure`, by tag, since the tag is set before
+  `addFreshEntity`); without one, `StoryActorEntity.spawn` returns null and the vision showed Sylar facing no one.
+- **A staged vision in another world must survive its own crossing.** `VibeEvents.dimension` forgets a player who
+  changes worlds (`VibeService.forget`, which ends any vision), so the trip's vision ended the tick it began, before
+  anything was drawn. `VibeVisions.enter` and `end` now move the viber inside `cross(...)`, and the event skips
+  `VibeVisions.crossing()`. Same-world visions never hit this; any future cross-world move a power makes on purpose
+  needs the same exemption.
+- **A game-test player that changes worlds needs a channel** (`changeDimension` sends real packets: a null
+  `Connection.channel` throws in `PlayerList.sendLevelInfo`) **and a place in the player list** (so code that finds
+  players by id finds it): `WayBackGameTests.crosser`, like `AvenueGameTests.runner`.
+- **The frozen moment has one clock, two readers.** `WayBackMoment` holds its beats in ticks since arrival (`APPEAR`,
+  `REACH`, `TOUCH`, `LURCH`, `STABBED`) and its places (the party's landing, the earlier visit's path round the breach
+  to `VisionGeometry.GRAB_RING`, the film tick `filmTick(m)`); `WayBackPast` runs it on the server and the client reads
+  the same numbers. The server moves the earlier visit's doubles every tick (`StoryActorEntity.glide`, turned by hand:
+  a step under 0.2 blocks is too small for `glide` to turn them) and sends `PAST_STAB` (60) at the lurch; the client
+  runs the held film on from `IntroScene.stabAt` to `STAB_HELD` and holds (`IntroScene.stillAt`, `stabbing`), which
+  `LastDayCinematic.held` reads so bodies animate only while it runs. `PAST_HELD` carries a ninth int, 1 for the trip
+  (`IntroScene.moment`), 0 for Vibe's vision of it.
+- **The Last Day's breach works again for a scripted scene.** `WayBackPast.views` sends both mouths' views as
+  `LastDayBreach.views` does (that class and its `watching`, `facing` and `actors` are public now), and
+  `LastDayCinematic.opening` and `throughStreet`/`throughHall` read the drawn tick (`drawn`), not the film's own clock,
+  so a held frame shows the hall through the street's mouth. **The street's mouth is drawn a block above the road**
+  (the film's places are at `STREET_Y + 1`, the road's top at `STREET_Y`), so a crossing at the waist alone passes
+  under it: `WayBackPast.through` tests the waist and the chest. **It shows the hall but lets nobody through** (the
+  user, December 2026): `WayBackPast.cross` puts whoever walks into the street's mouth back where they stood, with a
+  line in chat, and `FrozenCityFight.tick` does the same to Sylar. Both ask `WayBackPast.throughBreach`, which ignores a
+  step longer than 3.9 blocks: a phase change's smoke or a console's teleport across the mouth is a placing, and turning
+  it back once left Sylar out from under the wreckage a test had put him beneath. The hall's mouth still lets anyone the
+  console put in the hall out.
+- **Anything a moment needs south of the city must be held loaded.** The stasis hall (`PastBunker.bounds`, z about 145
+  to 181) lies outside `TimeIntroService.forceCity` (z up to 127): `WayBackPast.force` holds those chunks and the
+  breach snapshot's reach, and lets go only the ones it took. The hall is put back as it was that evening
+  (`PrologueService.restoreBunker`), since the Last Day's film quake leaves rubble down the aisle.
+- **A beat skipped by the console must run its own tick.** `WayBackPast.next` first ticked while `m < to`, which stops
+  the tick before the beat fires (`tick` acts on `m` then increments it), so Next beat skipped to the earlier visit
+  and nobody appeared. It ticks while `m <= to`.
+- **The hold is a held drain on the holder's own bar** (`WayBackHold`, started by `WayBackPast.tick` at `STABBED`,
+  ticked after it, ended by `WayBackPast.end`). It runs through `StaminaDrain.start(holder, "way_back_hold", rate, true,
+  true, onEmpty)`: recovery held, over-exertion past an empty bar, and `onEmpty` (the body gave out) loses the hold. The
+  rate is a share of the bar (`max / kneeling_seconds`, times `standing_multiplier` on their feet), restarted only when
+  it changes; every number is in `tools/balance.py` (`WAY_BACK_HOLD`, which writes `way_back_hold.json` and a section of
+  stamina-balance.md, and `--check` covers it). Kneeling is still for `kneel_after_ticks`, on the ground, not swinging,
+  within `kneel_reach` of the street mouth and not in the hall. A killing blow on the holder (`WayBack.spare`) loses it
+  too; `WayBack.home(server, Ending.LOST)` sends everyone home with the plan's loss line `lost_ticks` later, and a
+  Freeze hold can't override a loss.
+- **Count a bar's shares from the top.** The grip slips each time the bar falls into a lower share (`band`). It first
+  used `floor(fraction / share)`, so only an exactly full bar was in the top share and the first tick of drain slipped
+  the grip; `ceil(fraction / share)` slips at 80%, 60%, 40%, 20% and empty. A touch of a past self takes its share with
+  `PlayerEnergyService.spend` and slips once itself, then resets `band`, so the share it crossed doesn't count twice.
+- **The grip is drawn by moving the blast's own clock.** `PAST_GRIP` (61) carries the slips and the creep in hundredths
+  of a block; `IntroScene.creep` eases to it over 4 ticks with a dying shudder, and `IntroScene.t` asks
+  `Finale.blastTime(c, ahead)`, the tick at which the front stands that much further on, so the 3D wall, fireball,
+  cloud and dusty fog all come nearer together, as does the wall seen through the hall's mouth
+  (`LastDayCinematic.blastThrough` takes the edge). `PAST_LOST` (62) adds the film's own after-`RESUMES` speed, eased in,
+  so the dust comes down the avenue over everyone before they go home. **Behind the wall the film's fog is thin:**
+  `BlastRenderer.atmosphere` thins the dust for the film because its cameras are always ahead of the wall, so a camera
+  the lost hold's dust had passed saw a nearly clear avenue. While `IntroScene.lostAt` is set and the wall has passed
+  the camera, the fog closes to a brown-out; nothing else in the Last Day changes. **What hangs in stopped air trembles on the
+  world's clock:** `TimeMote.render` offsets itself by `IntroScene.tremble`, timed by `level.getGameTime()`, since a
+  particle's own age stands still in stopped time.
+- **A held pose that a one-shot interrupts needs its own held twin.** A held gesture keeps its age only while it is
+  the one playing; after the slip (`TIME_SLIP`) plays, sending the kneel again would start it at age 0 and replay the
+  drop. So the drop (`TIME_KNEEL`) and the slip are one-shots that end on the kneel, and `TIME_KNELT` (in
+  `Gestures.HELD`) is the kneel itself, sent by `WayBackHold.keepKneeling` once either has played to where they match
+  (`KNELT`, `SLIP_DONE`) and every ten ticks after.
+- **Sylar's second fight (step 5) is a fight class beside the moment, not a mode of his hall** (`story/sylar/
+  FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`). `WayBackPast` begins it at `STABBED` (after the hold
+  starts), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a
+  `FROZEN_CITY` mode: `customServerAiStep` returns early, and `hurt` hands every blow to `FrozenCityFight.hurt` (locks,
+  windows, caps, falloff, the pin); `frozenCityDamage` is the plain `super.hurt` the fight calls. He carries
+  `WayBackPast.TAG` so the city lets him in and the moment's clean-up clears him. The trip's own rules ask the fight:
+  `WayBack.spare` knocks a non-holder down, `Downed.downed`
+  asks `FrozenCityFight.kneeling`, `BossLocks.used` asks `FrozenCityFight.lockables` (the wreckage), and Trade Places
+  calls `tradedPlaces`. The holder pays more while he is near on the avenue (`FrozenCityFight.pressure`, read by
+  `WayBackHold.pay`), and every stagger or crash calls `WayBackHold.refund` (`stagger_refund`, `wrench_share`,
+  `pressed_multiplier` and `pressed_reach` are in `tools/balance.py`'s `WAY_BACK_HOLD`).
+- **A move's name can shadow a damage constant.** Inside `FrozenCityMoves`, `HURL` is the Move, so `HURL * 0.7F` failed
+  to compile; the blows are `FrozenCityGeometry.HURL` and so on. Qualify every damage constant there.
+- **Share a hall drawing with the street by its piece's numbers, not a second art.** The Second Hand, the rings and the
+  Light reuse the hall's set pieces: the hand's outer radius is the distance from origin to target and its sweep is
+  `scale` (a quarter turn in the hall, a half in the street, `SylarGeometry.handAngle(start, age, sweep)`); the ring
+  stops at `scale` when it is over 1.5; the Light lights round its own origin and target, and the phase ring centres on
+  the target when the bound Sylar is in the city. A mark whose windup is shorter than its piece (the blade out of the
+  smoke) sends its windup as the seed, and every bound mark stops drawing when its Sylar stops casting (`brokenOff`).
+- **The held blast is a wall, not a place: it burns, and the fight runs away from it.** The fight first went up the
+  avenue into the blast to Kirby Plaza, where the film's cloud (a stem 17 blocks round on the plaza, a surge of 17 to
+  21 block lumps round it) stood on the street; clearing the cloud there made a haze to fight in, but the user wanted
+  the blast off limits (December 2026: "move around the city. just not into the explosion, it will start to burn").
+  Now the trip keeps nobody in a box: `WayBack.keepInside` holds them only to the drawn city and its outskirts, and
+  `WayBackDust` burns anyone past the dust's edge (a hazard damage type, `frozen_blast`, not fire, so a fire-proof body
+  is no way in), shoves them out and sets them back at 2.5 blocks in. The edge is the film's visible one
+  (`WayBackMoment.dustEdge`: `Finale.edge` at the moment's film tick, plus the grip's creep), which is where the drawing
+  holds the blast's billows, so what burns is what is drawn. The phases moved south of it (`FrozenCityGeometry.ground`:
+  the crossroads, the avenue between the walk-ups and the pre-war blocks, the T before Primatech), his leash also steps
+  him out of the dust, and the fireball's breath now falls on Primatech's forecourt from over ground zero (only line of
+  sight counts, not distance). The party lands at the corner the user chose (`WayBackMoment.LANDING`), a walk from the
+  breach, side by side across the way they face (spread along x, facing west, they stood in single file), so the holder catches the hold on their feet unless they have come up to kneel (`caught_standing`). The
+  hall's Second Hand dashes vanished on asphalt, so the street's half turn draws them wider with the lane's inner and
+  outer edges (`SylarArt.handMark`, by its `scale`).
+- **Photograph the city's fight from the party's side.** Cameras set on Sylar's far side stood in walls or the held
+  dust: `WayBackPreview.clearView` takes the first of several spots with a clear line to its subject. Fake friends there are
+  never ticked: set them on the ground or no kneel is planted (`BodyRig.standing`), and move them with `moveTo`, since
+  their `teleportTo` goes to a network handler that drops it. Shoot a kneel low and from in front: the rig has no
+  knees, so `TIME_KNELT` (a wide lunge, `TimeMotion.ON_KNEE`) reads as a stride from behind.
+- **Everyone down needs a grace, and a lifting holder is up.** A holder kneeling at the breach doesn't count as a
+  fighter, so in a party of two the friend dropping ended the trip on the next tick, before the holder could get up and
+  lift them. Everyone down must last `ALL_DOWN_TICKS` (3 s), and a holder lifting someone (`lifting`) counts as up.
+- **Tests for a boss in a shared dimension clean up before the timeout.** `FrozenCityGameTests` run whole trips in the
+  one city: a step that throws is retried until the timeout, so each test schedules `cleanUp` at `timeout - 2`
+  (`h.runAtTickTime`), or one failure strands every later test waiting for the city. They quiet him (`rest` huge) and
+  drive moves with `FrozenCityMoves.start`; the breach's frame hides the holder from some spots two blocks away, so a
+  test that needs his line of sight looks for a spot that has it (`inSight`).
+- **Tests:** `WayBackGameTests` (party rule, sword rule, a refused pull, saved data, ticket recovery, the admin row, the
+  vision's figures and its watcher in the city, and the moment beat by beat: landing at the corner, the past self in the
+  hall, the walk, the reach, the touch, the stab, the breach turning you back, touching your past self, nothing left
+  behind; the open city and the dust's burn, shove, set-back and creep; the hold: walking up to the breach and
+  kneeling at the stab, the drain kneeling and standing, kneeling again, slips at a share and on a touch, the body giving
+  out and everyone going home, a killing blow) and `FrozenCityGameTests` (the stab, caps, phases and the pin, kneeling
+  and lifting, everyone down, the refunds, the wreckage, the shell, the line and the wrench). Admin: the "wayback" row in
+  `AdminEvents` and `time/wayback/WayBackCommands` (`/heroesevolved wayback ...`, `next` moves the moment on a beat,
+  `slip` and `lose` work the hold, `sylar phase|stagger|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
+  buttons do all but `cast`).
+- **Photographs:** `tools/way-back-preview.init.gradle` (`uitest/.../time/wayback/WayBackPreview`, flag
+  `heroes.preview.timetrip`). Space-Time's Freeze is key 2 (H, `time_slow` with Shift), not key 1: find it with
+  `Loadout.onKey` rather than assuming. A press made by calling `AbilityUseService.activateKey` skips the key
+  handler's `PowerFeedback.report`, so a refusal shows in chat only if the driver reports it. The console's story
+  rows run past the fold at preview size: scroll the detail panel (`mouseScrolled`) before clicking a start button.

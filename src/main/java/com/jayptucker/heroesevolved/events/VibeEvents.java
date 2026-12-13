@@ -190,7 +190,9 @@ public final class VibeEvents {
     }
 
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) VibeService.forget(player);
+        // A vision's own crossing (into Odessa and home) is not leaving: it would end the vision as it began.
+        if (event.getEntity() instanceof ServerPlayer player && !com.jayptucker.heroesevolved.vibe.VibeVisions.crossing())
+            VibeService.forget(player);
     }
 
     @SubscribeEvent public static void death(LivingDeathEvent event) {

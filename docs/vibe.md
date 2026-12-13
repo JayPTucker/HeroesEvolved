@@ -114,6 +114,12 @@ flickers and blurs around them when, within twelve chunks (192 blocks):
   vision about half the times they could.
 - **a village is about to be:** a village being prepared for an incident (an awakening, a renegade, a meltdown) shows
   in a vision before it starts, tinted a little violet. This is seeing the future.
+- **a trip into the past is coming:** once, about three minutes after a viber logs in, while nobody has yet gone back
+  to the Last Day in that world and someone owns Space-Time Manipulation, they see it: Odessa's last evening held still,
+  Peter on one knee holding the blast, Sylar at his back with the sword drawn, and three people facing Sylar: the viber,
+  the owner of Space-Time and one more. It is violet, like every vision of the future, and it comes only once. A viber
+  who awakens after that trip has happened never sees it ([space-time-manipulation.md](space-time-manipulation.md),
+  "Going back").
 
 After a vision, a viber can't have another for ten minutes (`vibeVisionMinutes` in the common config; 0 turns visions
 off). The wait is saved on the player, so logging out and back in doesn't reset it.

@@ -193,6 +193,13 @@ public final class ModDataAttachments {
                     .builder(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit::empty)
                     .serialize(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit.CODEC)
                     .copyOnDeath().build());
+
+    /** Where a traveller into the past goes home to ({@code time/wayback/WayBack}); saved before crossing. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.intro.TimeIntroVisit>>
+            WAY_BACK_VISIT = ATTACHMENTS.register("way_back_visit", () -> AttachmentType
+                    .builder(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit::empty)
+                    .serialize(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit.CODEC)
+                    .copyOnDeath().build());
     
     
     /** Lives lost in the Wither's fight and the End's finale, ever (combat/BossLives, Trello #257). */

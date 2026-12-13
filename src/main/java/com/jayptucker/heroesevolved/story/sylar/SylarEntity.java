@@ -62,7 +62,7 @@ import java.util.*;
  * party) and a death scene before the drop. Whether he reached Pod 14 on Night Three or saw the light at 6:14 decides
  * whether his Regeneration and Radiation cases are full ({@link SylarData#holds}).</p>
  */
-public final class SylarEntity extends PathfinderMob implements Enemy {
+public final class SylarEntity extends PathfinderMob implements Enemy, com.jayptucker.heroesevolved.combat.BossLocks.Lockable {
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CASES = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STOLEN = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
@@ -78,6 +78,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
      * shape he wears. A decoy is one of the copies he leaves in the duel: no glint, and gone at a touch.
      */
     public static final int STALKING = 1024, DECOY = 2048;
+    /**
+     * His second fight, in the frozen city of the way back ({@link FrozenCityFight}): driven from outside, as the End's
+     * Inheritance is. SHELLED: slabs torn from the air orbit him (the debris shell); PERCHED: up on a roof.
+     */
+    public static final int FROZEN_CITY = 4096, SHELLED = 8192, PERCHED = 16384;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
     public enum Pose { NONE, ONE_HAND, TWO_HANDS, RAISED, CROUCH, STAGGER, HOLD, KNEEL, RUPTURE }
@@ -213,6 +218,25 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
         entityData.set(FLAGS,512|FIGHTING|(casting?CASTING:0)|(dying?DYING:0)|HOVERING);
     }
     public boolean inheritanceDamage(DamageSource source,float amount) { return super.hurt(source,amount); }
+    /** In the frozen city of the way back ({@link FrozenCityFight}). */
+    public boolean frozenCity() { return is(FROZEN_CITY); }
+    /** In the frozen city: the debris shell orbits him; he is up on a roof. */
+    public boolean shelled() { return is(SHELLED); }
+    public boolean perched() { return is(PERCHED); }
+    /** Becomes the frozen city's Sylar: fought, but every move, hit and death goes through the fight. */
+    public void beginFrozenCity() {
+        actor = false; dueling = false;
+        entityData.set(FLAGS, FROZEN_CITY | FIGHTING); entityData.set(CASES, 0); entityData.set(PHASE, 1);
+        getNavigation().stop();
+        // A hard enough blow moves him, so he can be knocked into a wall (FrozenCityFight's crash).
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.5);
+    }
+    /** The frozen city's fight sets what the client draws: his phase, his pose, and its flags (CASTING, STAGGERED...). */
+    public void frozenCityState(int phase, Pose pose, int flags) {
+        entityData.set(PHASE, phase); scenePose(pose); entityData.set(FLAGS, FROZEN_CITY | FIGHTING | flags);
+    }
+    /** For the frozen city's rules: the hit as the entity's own (past the fight's caps). */
+    boolean frozenCityDamage(DamageSource source, float amount) { return super.hurt(source, amount); }
     public void inheritanceDeath(DamageSource source) { entityData.set(FLAGS,512|DYING);super.die(source); }
     /** The cases that hold something and stand whole, a bit per hour. */
     public int cases() { return entityData.get(CASES); }
@@ -246,6 +270,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
      */
     public String mindLine() {
         if(inheritance())return com.jayptucker.heroesevolved.endgame.EndBattle.mindLine();
+        if (frozenCity()) return FrozenCityFight.mindLine();
         int h = drawing();
         if (h >= 0) {
             ResourceLocation power = stolenPower[h] != null ? stolenPower[h] : SylarGeometry.CASES.get(h);
@@ -425,6 +450,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
     @Override protected void customServerAiStep() {
         super.customServerAiStep();
         if(inheritance()){getNavigation().stop();setDeltaMovement(Vec3.ZERO);fallDistance=0;return;}
+        if (frozenCity()) { fallDistance = 0; return; }
         if (dueling && level() instanceof ServerLevel duelLevel) { SylarDuel.tick(this, duelLevel); return; }
         // Come for someone's Levels (SylarDrain): the scene walks him, so his actor's stillness doesn't hold him.
         if (SylarDrain.actor() == this) return;
@@ -762,6 +788,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
 
     @Override public boolean hurt(DamageSource source, float amount) {
         if(inheritance())return com.jayptucker.heroesevolved.endgame.EndBattle.sylarHit(this,source,amount);
+        if (frozenCity()) return level().isClientSide ? false : FrozenCityFight.hurt(this, source, amount);
         if (!level().isClientSide && dueling) return SylarDuel.hurt(this, source, amount);
         if (!level().isClientSide && (stalking() || decoy()) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             SylarSightings.struck(this, source);
@@ -928,7 +955,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
 
     @Override public void die(DamageSource source) {
         super.die(source);
-        if(inheritance())return;
+        if(inheritance()||frozenCity())return;
         if (!level().isClientSide && fighting() && level() instanceof ServerLevel level)
             CollectionArena.defeated(level.getServer(), this, killer != null ? killer
                     : source.getEntity() instanceof Player p ? p.getUUID() : null);
@@ -1083,4 +1110,16 @@ public final class SylarEntity extends PathfinderMob implements Enemy {
 
     /** For tests: make hour {@code h}'s case hold its power again, as if the story had given it to him. */
     public void fill(int h, boolean full) { entityData.set(CASES, full ? cases() | 1 << h : cases() & ~(1 << h)); }
+
+    // ------------------------------------------------------------------
+    // A lock an aimed power can answer (the frozen city's shell, the line to the holder, the rooftops)
+    // ------------------------------------------------------------------
+
+    @Override public com.jayptucker.heroesevolved.combat.BossLocks.Lock lock() {
+        return frozenCity() && !level().isClientSide ? FrozenCityFight.lockOn(this) : null;
+    }
+    @Override public Vec3 aimPoint() { return getBoundingBox().getCenter(); }
+    @Override public void answered(ServerPlayer player, com.jayptucker.heroesevolved.combat.BossLocks.Key key) {
+        if (frozenCity()) FrozenCityFight.answered(this, player, key);
+    }
 }

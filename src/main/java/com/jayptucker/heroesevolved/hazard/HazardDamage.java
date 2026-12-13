@@ -23,6 +23,11 @@ public final class HazardDamage {
     public static final ResourceKey<DamageType> OVERLOAD = key("overload");
     /** A meteor landing ({@code meteor/Meteors}): an explosion, so blast protection and armor count. */
     public static final ResourceKey<DamageType> METEOR = key("meteor");
+    /**
+     * Ted's blast, held still in the way back, still burning: its dust sears anyone who walks into it
+     * ({@code time/wayback/WayBackDust}). Not fire, so a fire-proof body is no way through.
+     */
+    public static final ResourceKey<DamageType> FROZEN_BLAST = key("frozen_blast");
 
     private static ResourceKey<DamageType> key(String path) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path));

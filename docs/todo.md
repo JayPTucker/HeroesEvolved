@@ -31,3 +31,10 @@ Vibe, Matter Assembly, Shapeshifting. Each has `tools/rank-rewards/<power>.json`
   Harmonist and Telekinesis capstones now require the new actives but their text doesn't mention them; new `Piece`
   entries were inserted mid-enum, so consider bumping the network version in `VersionMismatch`; the effect geometry
   check (`tools/verify-effect-geometry.ps1`) is Windows-only and hasn't been run on the new pieces.
+
+## Time travel
+
+- Time travel as a story event (the trip, the hold and the second Sylar fight are built): the pin and the vote, the choice to let Peter die
+  or bring him home, the chapter it leads to (Claire caged with the Wither, then home with you, pointing to the End),
+  Peter and Claire following you and fighting beside you, and the Dragon's Eclipse light let loose after the End. What
+  is decided, what is proposed and what is still open: [time-travel-plan.md](time-travel-plan.md).

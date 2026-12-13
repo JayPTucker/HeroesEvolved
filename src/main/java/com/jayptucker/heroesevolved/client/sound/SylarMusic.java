@@ -20,7 +20,8 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
  * Sylar's theme, as the game's own music (it follows the music slider and replaces the vanilla track): while a fighter is
  * in the Collection, the loop for his phase plays (Viewing Hours, Unlocked, the Masterwork; tools/generate-sylar-music.py),
  * a stinger marks each phase change, and when he dies the music ends on his last chord and then silence. Only those in
- * the hall hear it.
+ * the hall hear it. His second fight, in the frozen city of the way back, plays the same: his phase's loop, the stinger at
+ * each change, and the last chord when he is down to one hit.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class SylarMusic {
@@ -37,32 +38,47 @@ public final class SylarMusic {
 
     private static Music loop(String name) { return new Music(Holder.direct(event(name)), 0, 0, true); }
 
-    /** The fighting Sylar in the local player's hall, if they are in it. */
+    /** Where his music plays: his hall, and the frozen city while his second fight runs there. */
+    private static boolean here(Minecraft mc) {
+        return mc.level != null && (mc.level.dimension().equals(SylarGeometry.DIMENSION)
+                || mc.level.dimension().equals(com.jayptucker.heroesevolved.time.intro.TimeIntroService.DIMENSION));
+    }
+
+    /** The fighting Sylar near the local player, in his hall or the frozen city. */
     private static SylarEntity boss(Minecraft mc) {
-        if (mc.level == null || mc.player == null || !mc.level.dimension().equals(SylarGeometry.DIMENSION)) return null;
-        return mc.level.getEntitiesOfClass(SylarEntity.class, new AABB(mc.player.blockPosition()).inflate(64), SylarEntity::fighting)
+        if (!here(mc) || mc.player == null) return null;
+        boolean city = !mc.level.dimension().equals(SylarGeometry.DIMENSION);
+        return mc.level.getEntitiesOfClass(SylarEntity.class, new AABB(mc.player.blockPosition()).inflate(city ? 128 : 64),
+                        s -> s.fighting() && (!city || s.frozenCity()))
                 .stream().findFirst().orElse(null);
+    }
+
+    /** He is finished: dying in his hall, or down on one knee with one hit left in the city. */
+    private static boolean over(SylarEntity sylar) {
+        return sylar.is(SylarEntity.DYING) || sylar.frozenCity() && sylar.castPose() == SylarEntity.Pose.KNEEL;
     }
 
     @SubscribeEvent public static void select(SelectMusicEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !mc.level.dimension().equals(SylarGeometry.DIMENSION)) return;
+        if (!here(mc)) return;
         SylarEntity sylar = boss(mc);
+        // The frozen city keeps its own silence until he turns on everyone.
+        if (sylar == null && !mc.level.dimension().equals(SylarGeometry.DIMENSION)) return;
         // In his hall the only music is his: silence before he wakes and after his last chord.
-        event.setMusic(sylar == null || ended || sylar.is(SylarEntity.DYING) ? null : LOOPS[Math.clamp(sylar.phase(), 1, 3) - 1]);
+        event.setMusic(sylar == null || ended || over(sylar) ? null : LOOPS[Math.clamp(sylar.phase(), 1, 3) - 1]);
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         SylarEntity sylar = boss(mc);
         if (sylar == null) {
-            if (mc.level == null || !mc.level.dimension().equals(SylarGeometry.DIMENSION)) { lastPhase = 0; ended = false; }
+            if (!here(mc) || !mc.level.dimension().equals(SylarGeometry.DIMENSION)) { lastPhase = 0; ended = false; }
             return;
         }
         int phase = sylar.phase();
         if (lastPhase != 0 && phase > lastPhase) mc.getSoundManager().play(SimpleSoundInstance.forMusic(STINGER));
         lastPhase = phase;
-        if (sylar.is(SylarEntity.DYING) && !ended) {
+        if (over(sylar) && !ended) {
             ended = true;
             mc.getMusicManager().stopPlaying();
             mc.getSoundManager().play(SimpleSoundInstance.forMusic(LAST_CHORD));

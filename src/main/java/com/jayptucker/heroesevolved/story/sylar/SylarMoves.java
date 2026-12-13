@@ -852,7 +852,7 @@ final class SylarMoves {
     }
 
     /** A block in flight: vanilla's display entity, never saved. */
-    private static final class Debris extends Display.BlockDisplay {
+    static final class Debris extends Display.BlockDisplay {
         Debris(ServerLevel level, BlockState state) {
             super(EntityType.BLOCK_DISPLAY, level);
             CompoundTag tag = new CompoundTag();

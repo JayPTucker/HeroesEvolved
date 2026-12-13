@@ -44,6 +44,24 @@ public final class IntroScene {
      * back (-1 before), after which it runs back toward Peter taking hold of the blast over {@link #SPIN_BACK} ticks.
      */
     static float still = -1;
+    /** The held frame is only watched (the way back, Vibe's vision of it): nothing to reach for. */
+    static boolean watchOnly;
+    /**
+     * The way back's own frozen moment (not Vibe's vision of it): when the stab began to run the film on from the still
+     * (-1 before), toward {@code WayBackMoment.STAB_HELD}, where it holds again.
+     */
+    static boolean moment;
+    static long stabAt = -1;
+    /**
+     * The way back's hold ({@code time/wayback/WayBackHold}): blocks the frozen dust has come nearer as the grip slipped,
+     * where it came from on the last slip, when that was (-1 before any), and when the hold was lost (-1 while held).
+     */
+    static float crept, creptFrom;
+    static long slipAt = -1, lostAt = -1;
+    /** When Sylar's second fight began (the film's Sylar stands down, Peter lies in the road), or -1. */
+    public static long fightAt = -1;
+    /** Ticks a slip's shudder lasts, and blocks it swings at first. */
+    static final float SHUDDER = 14, SHUDDER_SWING = 0.55F;
     static long stillSpun = -1;
     static final float SPIN_BACK = 24;
     /** Act two: when Ted's wave went out (-1 before) and the ticks from it to the light. */
@@ -68,11 +86,50 @@ public final class IntroScene {
         finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.NONE;
         frozenAt = 0;
         still = -1;
+        watchOnly = false;
+        moment = false;
+        stabAt = -1;
+        crept = creptFrom = 0;
+        slipAt = lostAt = fightAt = -1;
         stillSpun = wave = -1;
         waveLead = 30;
         rewind = IntroBlast.REWIND_TICKS;
         beginning = false;
     }
+
+    /** Whether the held film is moving now (the way back's stab running on), rather than held dead still. */
+    static boolean stabbing(float partial) {
+        return stabAt >= 0 && stillAt(partial) < com.jayptucker.heroesevolved.time.wayback.WayBackMoment.STAB_HELD;
+    }
+
+    /**
+     * Blocks the frozen blast has come nearer than the film holds it: eased in over a few ticks after each slip and
+     * shuddering as it settles; once the hold is lost, time runs and it comes on at the film's own speed when time
+     * resumes ({@code Finale.edge} after {@code RESUMES}), gathering pace over its first ticks.
+     */
+    public static float creep(float partial) {
+        if (!inMoment()) return 0;
+        float now = now(partial), at = crept;
+        if (slipAt >= 0) {
+            float k = now - slipAt, in = Mth.clamp(k / 4, 0, 1);
+            at = Mth.lerp(in * in * (3 - 2 * in), creptFrom, crept) + tremble(partial) * Mth.sin(k * 2.4F);
+        }
+        if (lostAt >= 0) {
+            float k = Math.max(0, now - lostAt);
+            at += IntroBlast.SPEED * 1.6F * k * k / (k + 8);
+        }
+        return at;
+    }
+
+    /** How hard what hangs in the frozen air is shaking now, in blocks: a slip's shudder dying away, 0 otherwise. */
+    public static float tremble(float partial) {
+        if (!inMoment() || slipAt < 0) return 0;
+        float k = now(partial) - slipAt;
+        return k < 0 || k > SHUDDER ? 0 : SHUDDER_SWING * (1 - k / SHUDDER);
+    }
+
+    /** Whether this is the way back's frozen moment (not the awakening, nor Vibe's vision of it). */
+    public static boolean inMoment() { return active && moment && still >= 0; }
 
     /** Whether the vision's first act is showing the Last Day's film held still (or spinning back from it). */
     public static boolean isStill() { return active && still >= 0; }
@@ -80,6 +137,8 @@ public final class IntroScene {
     /** The held film's tick this frame: the still, or running back toward the blast being taken hold of after the grab. */
     static float stillAt(float partial) {
         if (!active || still < 0) return -1;
+        // The way back: the frame lurches and the film runs on at its own pace to just past the thrust, and holds.
+        if (stabAt >= 0) return Math.min(com.jayptucker.heroesevolved.time.wayback.WayBackMoment.STAB_HELD, still + Math.max(0, now(partial) - stabAt));
         if (stillSpun < 0) return still;
         float k = Mth.clamp((now(partial) - stillSpun) / SPIN_BACK, 0, 1);
         return Mth.lerp(k * k * (3 - 2 * k), still, com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.HOLD);
@@ -113,8 +172,9 @@ public final class IntroScene {
             if (finale.playing(since) || finale.on() && since >= finale.start()) return finale.blastTime(finale.c(since));
             return NEVER;
         }
-        // The vision's first act: the film's blast, held where it was when Sylar appeared.
-        if (still >= 0) return finale.blastTime(stillAt(partial));
+        // The vision's first act: the film's blast, held where it was when Sylar appeared (in the way back, as near as the
+        // holder's grip has let it come).
+        if (still >= 0) return finale.blastTime(stillAt(partial), creep(partial));
         // It has all run back: long before the light.
         if (vision && beginning) return -10000;
         float now = now(partial);

@@ -48,6 +48,25 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
     /** Joining the Last Day: the black card that says to turn the music up, while Odessa loads (client/effects/intro/MusicCard). */
     public static final int PROLOGUE_MUSIC_CARD = 58;
     /**
+     * The way back (time/wayback) and the Vibe owner's vision of it: the Last Day's ending held still at the awakening's
+     * frame ({@code players} as VISION_SWORD's), only to watch: no caption, no instructions, no sword to grab.
+     */
+    public static final int PAST_HELD = 59;
+    /** The way back: the frame lurches and the held film runs on through the thrust (time/wayback/WayBackMoment). */
+    public static final int PAST_STAB = 60;
+    /**
+     * The way back's hold (time/wayback/WayBackHold): the grip as it stands ({@code players}: the slips so far, and how
+     * many hundredths of a block the frozen dust has come nearer), sent when the stab is caught and on every slip.
+     */
+    public static final int PAST_GRIP = 61;
+    /** The hold is lost: time runs, and the frozen blast comes down the avenue until everyone is home. */
+    public static final int PAST_LOST = 62;
+    /**
+     * Sylar's second fight has begun in the way back (story/sylar/FrozenCityFight): the film's Sylar stands down for the real
+     * one, who has drawn the sword out of Peter, and Peter lies in the road where he fell.
+     */
+    public static final int PAST_FIGHT = 63;
+    /**
      * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
      * get to the stair; and before the doors open, go down to the lobby.
      */

@@ -55,6 +55,7 @@ public final class AdminScreen extends Screen {
     public static void showDebug() { tab = Tab.DEBUG; }
     public static void showCommands() { tab = Tab.COMMANDS; }
     public static void showStory() { tab = Tab.STORY; selectedEvent = "sylar"; }
+    public static void showStory(String id) { tab = Tab.STORY; selectedEvent = id; }
     public static void showEvent(String id) { selectedEvent = id; tab = Tab.EVENTS; }
     public void onStateUpdated() {
         boolean editing = commandSearch != null && getFocused() == commandSearch;

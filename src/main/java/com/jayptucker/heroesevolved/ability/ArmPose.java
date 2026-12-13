@@ -354,5 +354,10 @@ public enum ArmPose {
      *  held blast pours on, the other hand gripping its wrist, kicked by every pulse (held). Punch: a fist swung right
      *  through and stopped dead where the air cracks into a breach. Return: the palm out catching what the guard banked,
      *  rocked back, then throwing it. Mark: a flick of the lead hand at a spot. */
-    VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK
+    VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK,
+    /** Space-Time's hold in the way back (time/TimeMotion, time/wayback/WayBackHold). Kneel: Peter's hold breaks onto
+     *  them, and they drop onto one knee by the breach, the sword fist drawn in to the chest and the other hand slapped
+     *  onto the forward knee. Knelt: held there, dead still (held). Slip: the grip slips: pitched forward and down, the
+     *  free hand thrown at the ground to catch it, shaking; then hauled back up onto the knee. */
+    TIME_KNEEL, TIME_KNELT, TIME_SLIP
 }

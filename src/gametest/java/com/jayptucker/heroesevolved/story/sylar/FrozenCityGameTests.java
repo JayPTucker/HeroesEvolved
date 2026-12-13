@@ -1,0 +1,401 @@
+package com.jayptucker.heroesevolved.story.sylar;
+
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.capture.Downed;
+import com.jayptucker.heroesevolved.combat.BossLocks;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
+import com.jayptucker.heroesevolved.time.wayback.WayBack;
+import com.jayptucker.heroesevolved.time.wayback.WayBackHold;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Sylar's second fight, in the frozen city after the stab (docs/time-travel-plan.md, step 5): it begins with the hold, his
+ * caps hold, the phases move it up the city, a friend who would die kneels and is lifted, every opening refunds the holder,
+ * and the locks (the shell, the line, the wreckage) break him.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class FrozenCityGameTests {
+    /** A test player that can cross into the city (a channel for its packets) and is listed so the trip can find it. */
+    private static FakePlayer crosser(GameTestHelper h, String name, BlockPos at, boolean spaceTime) {
+        var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
+        p.moveTo(h.absolutePos(at).getBottomCenter(), 180, 0);
+        p.setOnGround(true);
+        p.setGameMode(GameType.SURVIVAL);
+        if (spaceTime) {
+            var time = ModAbilities.TIME_MANIPULATION_ID;
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(time).unlock(time));
+        }
+        h.getLevel().addNewPlayer(p);
+        try {
+            Connection connection = p.connection.getConnection();
+            if (connection.channel() == null) {
+                Field channel = Connection.class.getDeclaredField("channel");
+                channel.setAccessible(true);
+                channel.set(connection, new EmbeddedChannel());
+            }
+            listed(p, true);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+        return p;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void listed(ServerPlayer p, boolean on) throws ReflectiveOperationException {
+        PlayerList list = p.getServer().getPlayerList();
+        Field players = PlayerList.class.getDeclaredField("players"), byId = PlayerList.class.getDeclaredField("playersByUUID");
+        players.setAccessible(true);
+        byId.setAccessible(true);
+        if (on) {
+            ((List<ServerPlayer>) players.get(list)).add(p);
+            ((Map<UUID, ServerPlayer>) byId.get(list)).put(p.getUUID(), p);
+        } else {
+            ((List<ServerPlayer>) players.get(list)).remove(p);
+            ((Map<UUID, ServerPlayer>) byId.get(list)).remove(p.getUUID());
+        }
+    }
+
+    /** Home, unlisted and gone, whatever happened. */
+    private static void cleanUp(MinecraftServer server, FakePlayer... players) {
+        WayBack.cancel(server);
+        for (FakePlayer p : players) {
+            if (p == null) continue;
+            try { listed(p, false); } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+            p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+        }
+    }
+
+    /** Skips the moment on past the stab with the console's Next beat: the owner holds it, and the fight is on. */
+    private static void toTheFight(MinecraftServer server) {
+        while (!WayBack.next(server).startsWith("The moment is already")) { }
+    }
+
+    /** Keeps him from choosing moves of his own, so a test decides what he does. */
+    private static void quiet() {
+        FrozenCityFight.Fight f = FrozenCityFight.state();
+        if (f != null) f.rest = 100_000;
+    }
+
+    private static double bar(ServerPlayer p) { return PlayerEnergyService.getStamina(p); }
+    private static double full(ServerPlayer p) { return PlayerEnergyService.getMaximumEnergy(p); }
+
+    private static final BossLocks.Key STRONG_SHIELD = new BossLocks.Key(BossLocks.Lock.SHIELD, BossLocks.Role.BREAK,
+            BossLocks.Strength.STRONG, BossLocks.Channel.AIMED);
+
+    /** Begins a trip for a Space-Time owner and one friend, and runs it to the fight. */
+    private static net.minecraft.gametest.framework.GameTestSequence toTheStab(GameTestHelper h, FakePlayer[] owner, FakePlayer[] friend,
+                                                                             String name, int timeout) {
+        MinecraftServer server = h.getLevel().getServer();
+        // A step that throws is retried until the timeout: clean up just before it, so a failure never strands the next test.
+        h.runAtTickTime(timeout - 2, () -> cleanUp(server, owner[0], friend[0]));
+        return h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
+                .thenExecute(() -> {
+                    owner[0] = crosser(h, name + "-owner", new BlockPos(3, 2, 3), true);
+                    friend[0] = crosser(h, name + "-friend", new BlockPos(5, 2, 3), false);
+                    h.assertTrue(WayBack.begin(owner[0], true) == null, "The console starts the trip");
+                })
+                .thenWaitUntil(() -> h.assertTrue(WayBack.stage() == WayBack.Stage.THERE, "Waiting to arrive"))
+                .thenExecute(() -> {
+                    // The holder walks up to the breach before the stab, to kneel there.
+                    com.jayptucker.heroesevolved.time.wayback.WayBackGameTests.toTheBreach(owner[0]);
+                    PlayerEnergyService.restore(owner[0], full(owner[0]));
+                    h.assertTrue(WayBack.travellers(server).contains(friend[0]), "The friend came along");
+                    h.assertTrue(!FrozenCityFight.running(), "Before the stab there is no fight");
+                    toTheFight(server);
+                    quiet();
+                });
+    }
+
+    @GameTest(template = "rewind_empty", batch = "frozencity.begin", timeoutTicks = 1400)
+    public static void atTheStabSylarTurnsOnTheTravellersAndHisCapsHold(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        float[] mark = new float[1];
+        toTheStab(h, owner, friend, "fc-begin", 1400)
+                    .thenExecute(() -> {
+                        SylarEntity s = FrozenCityFight.sylar();
+                        h.assertTrue(FrozenCityFight.running() && s != null && s.frozenCity() && FrozenCityFight.phase() == 1,
+                                "At the stab the real Sylar turns, in his frozen-city mode, in phase one");
+                        h.assertTrue(WayBackHold.holding(owner[0]), "And the owner holds the moment as before");
+                        FrozenCityFight.Fight f = FrozenCityFight.state();
+                        h.assertTrue(f.bar.getPlayers().contains(owner[0]) && f.bar.getPlayers().contains(friend[0]), "Both see his bar");
+                        h.assertTrue(s.getMaxHealth() >= FrozenCityGeometry.BASE_HEALTH * 0.7 - 0.01, "His health is sized for the party: " + s.getMaxHealth());
+                        h.assertTrue(!f.wrecks.isEmpty(), "Wreckage hangs over the first ground");
+                        h.assertTrue(FrozenCityFight.status().startsWith("Sylar: phase 1"), "The console reads it: " + FrozenCityFight.status());
+                        h.assertTrue(WayBack.status(server).contains("Sylar: phase 1"), "And the trip's status carries it");
+                        // One plain blow from beside him: plain weapons do less, and no blow takes more than the per-hit cap.
+                        friend[0].moveTo(s.getX() + 2, s.getY(), s.getZ());
+                        float before = s.getHealth(), cap = Math.max(SylarEntity.HIT_FLOOR, s.getMaxHealth() * SylarEntity.HIT_CAP);
+                        h.assertTrue(s.hurt(s.damageSources().playerAttack(friend[0]), 1000), "A blow lands");
+                        float first = before - s.getHealth();
+                        h.assertTrue(first > 0 && first <= cap + 0.01F, "One blow is capped at " + cap + ": " + first);
+                        s.hurt(s.damageSources().playerAttack(friend[0]), 1000);
+                        h.assertTrue(before - s.getHealth() <= Math.max(cap, s.getMaxHealth() * SylarEntity.SECOND_CAP) + 0.01F,
+                                "A second blow in the same second is held to the per-second cap: " + (before - s.getHealth()));
+                        h.assertTrue(!s.hurt(s.damageSources().fall(), 50), "Falls don't hurt him");
+                        mark[0] = s.getHealth();
+                    })
+                    .thenIdle(22)
+                    .thenExecute(() -> {
+                        SylarEntity s = FrozenCityFight.sylar();
+                        s.hurt(s.damageSources().generic(), 50);
+                        h.assertTrue(mark[0] - s.getHealth() <= SylarEntity.NON_PLAYER_CAP + 0.01F,
+                                "Anything but a player chips at most " + SylarEntity.NON_PLAYER_CAP + ": " + (mark[0] - s.getHealth()));
+                        h.assertTrue(FrozenCityFight.knockDown(friend[0]) && FrozenCityFight.kneeling(friend[0]), "The friend drops to one knee");
+                        float was = s.getHealth();
+                        h.assertTrue(!s.hurt(s.damageSources().playerAttack(friend[0]), 10) && s.getHealth() == was,
+                                "Someone on one knee can't fight");
+                        h.assertTrue(FrozenCityFight.mindLine().length() > 0, "A telepath reads something in him");
+                        WayBack.cancel(server);
+                        h.assertTrue(!FrozenCityFight.running() && s.isRemoved(), "Home: the fight and he are gone");
+                        h.assertTrue(!FrozenCityFight.kneeling(friend[0]) && !Downed.downed(friend[0]), "And nobody is left kneeling");
+                        cleanUp(server, owner[0], friend[0]);
+                    })
+                    .thenSucceed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "frozencity.phases", timeoutTicks = 1800)
+    public static void thePhasesTakeTheFightUpTheCityAndOneHitLeftPutsHimOnAKnee(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        toTheStab(h, owner, friend, "fc-phases", 1800)
+                .thenExecute(() -> {
+                    h.assertTrue(FrozenCityFight.nextPhase().startsWith("Sylar goes to phase 2"), "The console moves him on");
+                    SylarEntity s = FrozenCityFight.sylar();
+                    float was = s.getHealth();
+                    h.assertTrue(!s.hurt(s.damageSources().playerAttack(friend[0]), 10) && s.getHealth() == was,
+                            "Nothing hurts him while the phase changes");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.phase() == 2, "Waiting for the avenue"))
+                .thenExecute(() -> {
+                    quiet();
+                    SylarEntity s = FrozenCityFight.sylar();
+                    h.assertTrue(FrozenCityGeometry.within(2, s.position(), FrozenCityGeometry.LEASH + 1), "He took the fight down the avenue");
+                    h.assertTrue(FrozenCityGeometry.within(2, friend[0].position(), FrozenCityGeometry.LEASH + 4),
+                            "And the friend came through the smoke with him: " + friend[0].position());
+                    h.assertTrue(WayBackHold.holding(owner[0]), "The holder stays at the breach, holding");
+                    // Where he presses toward the holder (the avenue's north end), he can see them: the Reach can find them.
+                    Vec3 holder = owner[0].position();
+                    Vec3 edge = FrozenCityGeometry.edgeToward(2, holder);
+                    Vec3 end = new Vec3(edge.x, FrozenCityGeometry.stand(s.level(), edge.x, holder.y + 3, edge.z), edge.z);
+                    h.assertTrue(!com.jayptucker.heroesevolved.time.wayback.WayBackDust.inside(end, 2), "The avenue's end is clear of the dust");
+                    h.assertTrue(end.distanceTo(holder) <= FrozenCityGeometry.LINE_REACH, "The avenue's end is within the Reach of the breach: " + end.distanceTo(holder));
+                    h.assertTrue(FrozenCityFight.seen(FrozenCityFight.state().level, end.add(0, s.getEyeHeight(), 0), owner[0].getEyePosition(), s),
+                            "From the avenue's end he can see the holder at " + holder + " (from " + end + ")");
+                    // On the avenue, near the holder, he presses the hold: it drains faster.
+                    s.teleportTo(holder.x + 3, holder.y, holder.z);
+                    h.assertTrue(FrozenCityFight.pressure(owner[0]) == WayBackHold.PRESSED, "Near the holder the hold drains faster");
+                    s.teleportTo(holder.x + WayBackHold.PRESSED_REACH + 6, holder.y, holder.z);
+                    h.assertTrue(FrozenCityFight.pressure(owner[0]) == 1, "Far off it doesn't");
+                    h.assertTrue(FrozenCityFight.nextPhase().startsWith("Sylar goes to phase 3"), "The console moves him on again");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.phase() == 3, "Waiting for Primatech"))
+                .thenExecute(() -> {
+                    quiet();
+                    SylarEntity s = FrozenCityFight.sylar();
+                    h.assertTrue(FrozenCityGeometry.within(3, s.position(), FrozenCityGeometry.LEASH + 1), "He took it to Primatech's forecourt");
+                    h.assertTrue(FrozenCityFight.pressure(owner[0]) == 1, "Off the avenue he no longer presses the hold");
+                    h.assertTrue(FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "The console pins him");
+                    h.assertTrue(Math.abs(s.getHealth() - s.getMaxHealth() * FrozenCityGeometry.PIN) < 1, "One hit left: " + s.getHealth());
+                    float was = s.getHealth();
+                    h.assertTrue(!s.hurt(s.damageSources().playerAttack(friend[0]), 30) && s.getHealth() == was,
+                            "His health stops falling there");
+                    h.assertTrue(FrozenCityFight.status().contains("beaten"), "The console says so: " + FrozenCityFight.status());
+                })
+                .thenWaitUntil(() -> h.assertTrue(!WayBack.running(), "Waiting for the moment to let everyone go"))
+                .thenExecute(() -> {
+                    h.assertTrue(!FrozenCityFight.running(), "The fight is over");
+                    h.assertTrue(!TimeIntroService.isCity(owner[0].level()) && !TimeIntroService.isCity(friend[0].level()), "Everyone is home");
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "frozencity.kneel", timeoutTicks = 1800)
+    public static void aFriendWhoWouldDieKneelsAndIsLiftedByAHeldHandOrTradePlaces(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        toTheStab(h, owner, friend, "fc-kneel", 1800)
+                .thenExecute(() -> {
+                    Vec3 at = owner[0].position();
+                    friend[0].moveTo(at.x + 1.5, at.y, at.z);
+                    friend[0].setHealth(1);
+                    h.assertTrue(WayBack.spare(friend[0]), "Nobody dies in the past");
+                    h.assertTrue(FrozenCityFight.kneeling(friend[0]) && Downed.downed(friend[0]),
+                            "A friend who would die drops to one knee, and counts as downed (no hands, no power)");
+                    h.assertTrue(!FrozenCityFight.knockDown(owner[0]) && !FrozenCityFight.kneeling(owner[0]),
+                            "The holder never kneels this way (a killing blow on them loses the hold)");
+                    h.assertTrue(WayBack.running(), "Down isn't gone: there is time for the holder to come and lift them");
+                })
+                // The holder holds use on them: each repeat of the held key is one call.
+                .thenExecuteFor(30, () -> FrozenCityFight.help(friend[0], owner[0]))
+                .thenExecute(() -> h.assertTrue(FrozenCityFight.kneeling(friend[0]), "Half the lift isn't enough"))
+                .thenIdle(FrozenCityGeometry.LIFT_GAP + 4)
+                .thenExecute(() -> {
+                    FrozenCityFight.Kneel k = FrozenCityFight.state().kneeling.get(friend[0].getUUID());
+                    h.assertTrue(k != null && k.lifted == 0 && k.lifter == null, "Letting go starts it over");
+                })
+                .thenExecuteFor(FrozenCityGeometry.LIFT_TICKS + 6, () -> FrozenCityFight.help(friend[0], owner[0]))
+                .thenExecute(() -> {
+                    h.assertTrue(!FrozenCityFight.kneeling(friend[0]) && !Downed.downed(friend[0]), "Three seconds held lifts them");
+                    h.assertTrue(friend[0].getHealth() >= friend[0].getMaxHealth() * FrozenCityGeometry.LIFTED - 0.01F,
+                            "On their feet with a quarter of their health: " + friend[0].getHealth());
+                    // Down again: the holder's Trade Places pulls them clear at once.
+                    h.assertTrue(FrozenCityFight.knockDown(friend[0]), "Down again");
+                    FrozenCityFight.tradedPlaces(owner[0], friend[0]);
+                    h.assertTrue(!FrozenCityFight.kneeling(friend[0]), "Trade Places lifts them at once");
+                    h.assertTrue(FrozenCityFight.knockDownAll().startsWith("1 fighter"), "The console knocks the friend down");
+                    h.assertTrue(FrozenCityFight.liftAll().startsWith("1 lifted"), "And lifts them");
+                    owner[0].setOnGround(true);
+                })
+                .thenIdle(WayBackHold.KNEEL_AFTER + 2)
+                .thenExecute(() -> {
+                    h.assertTrue(WayBackHold.kneeling(), "The holder kneels at the breach");
+                    // Everyone who fights down, with the holder kneeling: the moment lets everyone go.
+                    h.assertTrue(FrozenCityFight.knockDown(friend[0]), "The friend goes down");
+                })
+                .thenIdle(FrozenCityGeometry.ALL_DOWN_TICKS / 2)
+                .thenExecute(() -> h.assertTrue(WayBack.running(), "Everyone down takes a moment to send everyone home"))
+                .thenWaitUntil(() -> h.assertTrue(!WayBack.running(), "Waiting for everyone down to send everyone home"))
+                .thenExecute(() -> {
+                    h.assertTrue(!FrozenCityFight.running() && !FrozenCityFight.kneeling(friend[0]), "Home, nobody kneels");
+                    h.assertTrue(!TimeIntroService.isCity(friend[0].level()), "Everyone is home");
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
+    /** A spot on the road a few blocks from the holder where he can see them (the breach's frame hides some). */
+    private static Vec3 inSight(FrozenCityFight.Fight f, ServerPlayer holder) {
+        Vec3 eye = holder.getEyePosition();
+        for (int r = 3; r <= 9; r += 2)
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI / 4;
+                double x = holder.getX() + Math.cos(a) * r, z = holder.getZ() + Math.sin(a) * r;
+                double y = FrozenCityGeometry.stand(f.level, x, holder.getY() + 3, z);
+                Vec3 at = new Vec3(x, y, z);
+                if (Math.abs(y - holder.getY()) < 2 && FrozenCityFight.seen(f.level, at.add(0, f.sylar.getEyeHeight(), 0), eye, f.sylar)) return at;
+            }
+        return holder.position().add(0, 0, -3);
+    }
+
+    private static final BossLocks.Key STRONG_REACH = new BossLocks.Key(BossLocks.Lock.ROOM_WEAPON, BossLocks.Role.REACH,
+            BossLocks.Strength.STRONG, BossLocks.Channel.AIMED);
+
+    @GameTest(template = "rewind_empty", batch = "frozencity.windows", timeoutTicks = 2400)
+    public static void everyOpeningRefundsTheHolderAndTheWreckageTheShellAndTheLineBreakHim(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        double[] mark = new double[1];
+        int[] slips = new int[1];
+        float[] health = new float[1];
+        Vec3[] reach = new Vec3[1];
+        toTheStab(h, owner, friend, "fc-windows", 2400)
+                .thenExecute(() -> {
+                    ServerPlayer o = owner[0];
+                    PlayerEnergyService.spend(o, bar(o) - full(o) * 0.5);
+                    mark[0] = bar(o);
+                    h.assertTrue(FrozenCityFight.staggerNow().startsWith("Sylar staggers"), "The console staggers him");
+                    double back = bar(o) - mark[0], want = WayBackHold.STAGGER_REFUND * full(o);
+                    h.assertTrue(Math.abs(back - want) < 0.5, "A stagger gives the holder a share of the bar back ("
+                            + String.format("%.2f", back) + ", want " + String.format("%.2f", want) + ")");
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(f.stagger > 0, "He reels");
+                    // The hanging wreckage over the first ground: brought down on him by a power that can reach it.
+                    FrozenCityFight.Wreck w = f.wrecks.getFirst();
+                    h.assertTrue(FrozenCityFight.lockables(f.level, new AABB(w.at, w.at).inflate(1)).contains(w),
+                            "An aimed power finds the wreckage as something it can answer");
+                    f.stagger = f.spent = f.crash = 0;
+                    SylarEntity s = f.sylar;
+                    s.teleportTo(w.at.x, FrozenCityGeometry.stand(f.level, w.at.x, w.at.y, w.at.z), w.at.z);
+                    for (int i = 0; i < 3; i++) w.answered(friend[0], STRONG_REACH);
+                    health[0] = s.getHealth();
+                    mark[0] = bar(o);
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().crash > 0, "Waiting for the wreckage to come down on him"))
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    float lost = health[0] - f.sylar.getHealth(), want = f.sylar.getMaxHealth() * FrozenCityGeometry.CRASH_SHARE;
+                    h.assertTrue(Math.abs(lost - want) < 1, "A crash takes a tenth of him, through the caps: " + lost + " (want " + want + ")");
+                    h.assertTrue(bar(owner[0]) > mark[0], "And the holder gets some bar back");
+                    h.assertTrue(f.wrecks.getFirst().slab.displays.isEmpty(), "The wreckage is spent");
+                    h.assertTrue(FrozenCityFight.castNow("nonsense").startsWith("No move"), "The console names his moves");
+                    h.assertTrue(FrozenCityFight.castNow("torn").startsWith("Sylar winds up torn"), "The console makes him tear the city loose");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().shellAge >= 0, "Waiting for the shell"))
+                .thenExecute(() -> {
+                    SylarEntity s = FrozenCityFight.sylar();
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(f.shell.size() == FrozenCityGeometry.SHELL_PIECES && s.shelled(), "Slabs of the city circle him");
+                    friend[0].moveTo(s.getX() + 2, s.getY(), s.getZ());
+                    float before = s.getHealth();
+                    s.hurt(s.damageSources().playerAttack(friend[0]), 20);
+                    h.assertTrue(before - s.getHealth() < 20 * FrozenCityGeometry.PLAIN * 0.5F, "The shell takes most of a blow: " + (before - s.getHealth()));
+                    mark[0] = bar(owner[0]);
+                    // A power that breaks shields, aimed at him: three strong ones break it.
+                    for (int i = 0; i < 3; i++) FrozenCityFight.answered(s, friend[0], STRONG_SHIELD);
+                    h.assertTrue(f.shellAge < 0 && f.shell.isEmpty(), "The shell breaks");
+                    h.assertTrue(f.stagger > 0 && bar(owner[0]) > mark[0], "He reels, and the holder gets some bar back");
+                    h.assertTrue(FrozenCityFight.nextPhase().startsWith("Sylar goes to phase 2"), "On to the avenue");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.phase() == 2, "Waiting for the avenue"))
+                .thenExecute(() -> {
+                    quiet();
+                    SylarEntity s = FrozenCityFight.sylar();
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    Vec3 holder = owner[0].position();
+                    f.stagger = f.spent = f.crash = 0;
+                    reach[0] = inSight(f, owner[0]);
+                    s.teleportTo(reach[0].x, reach[0].y, reach[0].z);
+                    boolean started = FrozenCityMoves.start(f, FrozenCityMoves.REACH, owner[0]);
+                    h.assertTrue(started && f.reaching, "He reaches for the holder (started " + started + ", holder " + WayBackHold.holder()
+                            + ", at " + holder + ", he is at " + s.position() + ", sees " + FrozenCityFight.seen(f.level, s.getEyePosition(), owner[0].getEyePosition(), s)
+                            + ", casting " + (f.casting == null ? null : f.casting.id()) + ")");
+                    mark[0] = bar(owner[0]);
+                    for (int i = 0; i < 3; i++) FrozenCityFight.answered(s, friend[0], STRONG_SHIELD);
+                    h.assertTrue(!f.reaching && f.casting == null && f.stagger > 0, "Cut, the line snaps and he reels");
+                    h.assertTrue(bar(owner[0]) > mark[0], "And the holder gets some bar back");
+                    // Again, and this time nobody cuts it.
+                    f.stagger = f.spent = f.crash = 0;
+                    s.teleportTo(reach[0].x, reach[0].y, reach[0].z);
+                    h.assertTrue(FrozenCityMoves.start(f, FrozenCityMoves.REACH, owner[0]), "He reaches again");
+                    PlayerEnergyService.spend(owner[0], Math.max(0, bar(owner[0]) - full(owner[0]) * 0.6));
+                    mark[0] = bar(owner[0]);
+                    slips[0] = WayBackHold.slips();
+                })
+                .thenIdle(FrozenCityGeometry.REACH_WINDUP + 3)
+                .thenExecute(() -> {
+                    double taken = mark[0] - bar(owner[0]);
+                    h.assertTrue(taken >= WayBackHold.WRENCH_SHARE * full(owner[0]) - 0.5, "The line reaches: a share of the bar is wrenched away ("
+                            + String.format("%.2f", taken) + ")");
+                    h.assertTrue(WayBackHold.slips() > slips[0], "And the grip slips");
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+}

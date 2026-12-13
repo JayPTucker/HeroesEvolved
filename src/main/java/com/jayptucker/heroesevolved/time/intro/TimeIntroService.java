@@ -218,6 +218,8 @@ public final class TimeIntroService {
 
     /** Called only after an unlocked assignment has actually been saved. */
     public static void acquired(ServerPlayer player, ResourceLocation ability) {
+        // The Vibe owner's vision of the way back shows whoever owns Space-Time, known from now (time/wayback).
+        if (POWER.equals(ability)) com.jayptucker.heroesevolved.time.wayback.WayBack.seen(player);
         if (!POWER.equals(ability) || player.getData(ModDataAttachments.TIME_INTRO_SEEN)) return;
         if (scene != null && scene.visitors.contains(player.getUUID())) {
             player.setData(ModDataAttachments.TIME_INTRO_SEEN, true);
@@ -251,6 +253,8 @@ public final class TimeIntroService {
             com.jayptucker.heroesevolved.time.TemporalStoryService.reach(player, com.jayptucker.heroesevolved.time.TemporalStoryService.VISION);
         // An avenue runner goes home by their own ticket, before the vision's fallback below.
         AvenueService.recover(player);
+        // So does a traveller into the past, by the trip's own ticket.
+        com.jayptucker.heroesevolved.time.wayback.WayBack.recover(player);
         if (isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player)) {
             returnHome(player, false);
         }
@@ -274,7 +278,7 @@ public final class TimeIntroService {
         cityData.tickBuild(city);
         if (scene == null) {
             // A vision waits for an evening on the avenue to end; they share the city.
-            if (cityData.ready() && !AvenueService.running()
+            if (cityData.ready() && !AvenueService.running() && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()
                     && !com.jayptucker.heroesevolved.story.prologue.PrologueService.running()) startNext(server, city);
             return;
         }
@@ -802,7 +806,8 @@ public final class TimeIntroService {
         return new TimeIntroPayload(TimeIntroPayload.VISION_SWORD, List.copyOf(data));
     }
 
-    private static void suspendPowers(ServerPlayer player) {
+    /** Ends whatever a player was holding (a field, a flight, a carry) before they cross into the city. */
+    public static void suspendPowers(ServerPlayer player) {
         TimeSlowService.stop(player);
         TimeStopService.stop(player);
         com.jayptucker.heroesevolved.flight.FlightService.stopForPowerRemoval(player);
@@ -928,7 +933,8 @@ public final class TimeIntroService {
         if (scene != null && city != null) finish(server, city, false);
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
             if (isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player)
-                    && !PrologueService.isMember(player)) returnHome(player, false);
+                    && !PrologueService.isMember(player) && !com.jayptucker.heroesevolved.time.wayback.WayBack.travelling(player))
+                returnHome(player, false);
         }
         QUEUE.clear();
         scene = null;
@@ -968,7 +974,8 @@ public final class TimeIntroService {
         PacketDistributor.sendToPlayer(player, new TimeIntroPayload(stage));
     }
 
-    private static void persist(ServerPlayer player) {
+    /** Saves the player now, so a crash after crossing still finds their return ticket. */
+    public static void persist(ServerPlayer player) {
         if (!player.isFakePlayer()) {
             ((com.jayptucker.heroesevolved.mixin.PlayerListSaveAccess) player.getServer().getPlayerList())
                     .heroesEvolved$savePlayer(player);

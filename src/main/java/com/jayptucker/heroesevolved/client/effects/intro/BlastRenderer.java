@@ -113,6 +113,17 @@ final class BlastRenderer {
             FOG[2] = Mth.lerp(near * 0.85F, FOG[2], 0.26F);
         }
         dusty = gap < 90 ? (float) Mth.clamp(1 - gap / 90, 0, 1) * (film ? 0.45F : 1) : 0;
+        if (IntroScene.lostAt >= 0 && gap < 0) {
+            // The way back's hold gave out and the wall has come over the watcher: the film's thin dust is for cameras
+            // kept ahead of it, and this one is inside it now, so it browns out until they are home.
+            float inside = (float) Mth.clamp(-gap / 8, 0, 1);
+            start = Mth.lerp(inside, start, 0.5F);
+            end = Mth.lerp(inside, end, 6);
+            FOG[0] = Mth.lerp(inside, FOG[0], 0.42F);
+            FOG[1] = Mth.lerp(inside, FOG[1], 0.33F);
+            FOG[2] = Mth.lerp(inside, FOG[2], 0.26F);
+            dusty = Math.max(dusty, inside);
+        }
         if (film && LastDayCinematic.aerial()) {
             // The film's shot from high over the city, the ground up to 260 blocks below: the haze only beyond it, so the
             // streets and the whole spread of the blast show (IntroDirector lets this fog run past the render distance).

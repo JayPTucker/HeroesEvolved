@@ -109,7 +109,7 @@ public final class VibeService {
 
     private VibeService() {}
 
-    static boolean nativePower(ServerPlayer player) {
+    public static boolean nativePower(ServerPlayer player) {
         return PlayerAbilityService.getData(player).assignedPower()
                 .filter(entry -> entry.getKey().equals(ModAbilities.VIBE_ID) && entry.getValue().isUnlocked()).isPresent();
     }

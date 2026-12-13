@@ -293,6 +293,12 @@ public final class AdminEvents {
                         : com.jayptucker.heroesevolved.story.future.FutureWarningData.get(server).pendingCount() > 0,
                 player && !com.jayptucker.heroesevolved.story.future.FutureWarning.active(target),
                 "Omen, then one day", "Warning now", "Reset encounter"));
+        out.add(entry("wayback", "The way back (time travel)", true, near + " / cancel: everyone in the past and any vision of it",
+                com.jayptucker.heroesevolved.time.wayback.WayBack.status(server),
+                com.jayptucker.heroesevolved.time.wayback.WayBack.running()
+                        || com.jayptucker.heroesevolved.time.wayback.WayBackVision.staging(), player,
+                "Start trip", "Vibe vision", "Reset", "Next beat", "Slip the grip", "Lose the hold",
+                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone"));
         return List.copyOf(out);
     }
 
@@ -531,6 +537,27 @@ public final class AdminEvents {
             case "night" -> NightThreeService.enter(target, true) ? "Entered Night Three." : "Night Three entry refused: scene busy or player unavailable.";
             case "vision" -> variant == 1 ? TimeIntroService.advance(server)
                     : TimeIntroService.replay(target) ? "Queued the Odessa vision for this player." : "This player is already in a scene or queued for a vision.";
+            case "wayback" -> switch (variant) {
+                case 0 -> {
+                    String refused = com.jayptucker.heroesevolved.time.wayback.WayBack.begin(target, true);
+                    yield refused != null ? refused : "Started the trip for " + target.getName().getString()
+                            + ": everyone going is warned for three seconds, then gathered and taken into the past.";
+                }
+                case 1 -> {
+                    String refused = com.jayptucker.heroesevolved.time.wayback.WayBackVision.show(target, true);
+                    yield refused != null ? refused : "Showing " + target.getName().getString() + " the Vibe vision of the trip.";
+                }
+                case 3 -> com.jayptucker.heroesevolved.time.wayback.WayBack.next(server);
+                case 4 -> com.jayptucker.heroesevolved.time.wayback.WayBack.slip(server);
+                case 5 -> com.jayptucker.heroesevolved.time.wayback.WayBack.lose(server);
+                // Sylar's second fight (from the stab on): story/sylar/FrozenCityFight.
+                case 6 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.nextPhase();
+                case 7 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.staggerNow();
+                case 8 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.pinNow();
+                case 9 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.knockDownAll();
+                case 10 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.liftAll();
+                default -> com.jayptucker.heroesevolved.time.wayback.WayBack.reset(server, target);
+            };
             case "futurewarning" -> {
                 if (variant == 2) {
                     com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, true);
@@ -643,6 +670,7 @@ public final class AdminEvents {
             case "avenue" -> { AvenueService.shutdown(server); yield "Cancelled the avenue; all runners return home."; }
             case "night" -> { NightThreeService.shutdown(server); yield "Cancelled Night Three; all runners return home."; }
             case "vision" -> { TimeIntroService.cancelVision(server); yield "Cancelled the vision and pending gathers; viewers return home."; }
+            case "wayback" -> com.jayptucker.heroesevolved.time.wayback.WayBack.cancel(server);
             case "futurewarning" -> {
                 if (target == null) com.jayptucker.heroesevolved.story.future.FutureWarning.cancelAll(server);
                 else com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, false);

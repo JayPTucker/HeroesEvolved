@@ -558,6 +558,88 @@ Forget record, and Cancel).
 picks up three sightings in, a day later; if he had been beaten in his Collection before the End, he is out again,
 the people he emptied keep their gifts, and whoever beat him counts as having won the duel.
 
+## The second fight: the frozen city
+
+When the owner of Space-Time takes everyone back to the last seconds of the Last Day with Hiro's sword
+([the way back](time-travel-plan.md), and the Guide's *Gear & machines* page), the sword goes into Peter. Then the real
+Sylar turns from him, sword in hand, and fights everyone who came, while the owner of Space-Time holds the moment on one
+knee by the breach. Peter lies in the road. His bar shows to every traveller, and his theme plays.
+
+He takes the fight with him through black smoke at each change: everyone on their feet steps out of the smoke round him
+at the next place. The holder stays at the breach, holding. You can go anywhere in the city but north of the breach,
+where Ted's blast hangs still: walk into its dust and it sets you alight and shoves you back out, so the fight runs the
+other way, south down the avenue to Primatech Paper, where the evening began. The breach shows the hall but lets nobody
+through, him included.
+
+| Phase | Health | Bar | Where | What changes |
+| --- | --- | --- | --- | --- |
+| 1 | 100% to 67% | purple, *Sylar* | the breach and the crossroads south of it | the debris shell, rings of sound, and wreckage hanging over the street |
+| 2 | 67% to 33% | red, *Sylar, for the holder* | down the avenue and over its rooftops | he goes for the holder: a brass line from his hand to them, leaps onto roofs, sheets of fire, dashes, throws through walls; near the holder the hold drains half again as fast |
+| 3 | 33% to one hit | white, *Sylar, cornered* | Primatech Paper's forecourt, at the avenue's end | the shell and the wreckage again, the Light (or the fireball's breath), shorter rests and moves chained two at a time |
+
+**Every move is drawn on the ground in brass before it lands, and the mark fills exactly as it lands.** Step out of it.
+
+| Move | When | The mark | What it does |
+| --- | --- | --- | --- |
+| Hiro's Blade | you're close | a brass wedge in front of him (0.7 s) | a slash across it: 10 |
+| Black Smoke | you hit him twice in a second, stand still, or lift a friend | smoke gathers behind you (0.8 s) | he steps out behind you, and the wedge follows at once (0.5 s) |
+| Torn from the Air | phases 1 and 3 | slabs fly in out of the air (1.5 s) | they circle him: he takes a quarter damage until it breaks; unbroken after 10 s, he throws them at everyone |
+| Hurl | you're far | a ring at each fighter's feet (1.2 s) | a slab drops out of the air on each ring: 9 |
+| Reel In | you're high up or very far | rings closing round you (0.6 s) | pulled down in front of him: 4, slowed |
+| Arc Lattice | mid to far | a line through each fighter (1.2 s) | lightning down it: 7 |
+| Icefall | anywhere | a ring at each fighter (1.4 s) | ice bursts up: 7, slowed |
+| Fault Line | mid | a crack toward you (1 s) | the road heaves: 8, thrown up |
+| Resonance | close to mid | rings at his feet (1 s) | a ring rolls out 12 blocks: 6 (jump it, or use your power just before it reaches you) |
+| Reach for the Holder | phase 2 | a brass line from his hand to the holder, seating over 3 s | if it reaches, the holder's grip slips and a fifth of their bar is torn away |
+| Up on the Roofs | phase 2 | he crouches (1 s) | he leaps onto a roof and fights from up there for up to 8 s |
+| The Second Hand | close to mid | the hand's schematic, and the lane it will sweep marked in dashes along its inner, middle and outer edges (1.5 s) | a sheet of fire sweeps a half turn round him, 4 to 12 blocks out: 7, burning |
+| Blur | mid to far | three dashes (1.2 s) | three dashes through fighters: 6 each |
+| Through the Wall | mid | a line from him through you (1 s) | thrown 14 blocks along it: 6, and 8 more if a wall stops you; the wall bursts |
+| The Light at 6:14 | phase 3 | light rising round him (3 s) | everyone who can see him at the end is burned: 16 and a twentieth of their health |
+| The Fireball's Breath | phase 3, if he never took Ted's light | the frozen fireball brightens (3 s) | its glare comes down the avenue onto the forecourt: everyone there who can see the fireball is burned the same; any wall between you and it is cover |
+
+Around 30% of every blow goes through armour, and his blows land harder each phase.
+
+**How to turn it round.** Plain weapons do 60%; powers are what hurt him.
+
+| Window | What to do | What it pays |
+| --- | --- | --- |
+| Break his concentration | a charged hit while he winds up | the move is gone and he reels for 2.25 s: every hit does a quarter more |
+| Spent | after Torn from the Air, Through the Wall, the Reach and the Light | 2 s of hits doing half again |
+| Break the shell | hit him (shield-breaking powers count far more), or aim such a power at him | he reels |
+| Cut the line | hit him while he reaches, aim a power at him, put a building between him and the holder, or drag him over 40 blocks away | he reels |
+| Bring him down off a roof | reach him (flight, jets, speed, Skywalk) or aim a power that brings fliers down | he falls and crashes |
+| The hanging wreckage | lure him under it and bring it down: hit him under it with a power that can (a gilt glint shows on the slab if yours can), or aim at the slab | it shatters on him: a crash |
+| Throw him into a wall | knock him hard into one | a crash |
+| An Ability Dampener round | switches his gifts off for 5 s | only the sword and his telekinesis |
+| Read Mind (Telepathy) | read him | the move he means next |
+
+**A crash** puts him down for 2.75 s and takes a tenth of his health, past the caps. **Every stagger and crash gives the
+holder back 8% of their bar,** with a chime: every opening the party makes buys time.
+
+**Down on one knee.** Anyone but the holder who would die drops to one knee instead: they can't fight or use powers, and
+nothing hurts them. Stand beside them and hold use on them for three seconds to lift them (a violet ring fills in gilt
+round them, and he goes for whoever is lifting), or the holder's Trade Places pulls them clear at once. They stand with
+a quarter of their health. A killing blow on the holder loses the hold instead. If everyone who fights stays down for
+three seconds (a holder kneeling at the breach doesn't count, unless they are lifting someone), the moment lets
+everyone go.
+
+**He knows you.** He meets you with a line for your own power, punishes the same trick landed three times in ten
+seconds, and warns, gloats and reels in chat; anything you must act on now goes to the action bar.
+
+**Numbers.** 600 health for one fighter at Power Level 20, scaled by the party's strength (70% to three times); no hit
+takes more than 6% of it, nor more than 4% in a second; full damage within 24 blocks, none past 36; anything but a
+player chips at most 3; he heals once nobody has hurt him for 10 seconds and nobody is within 48 blocks, never past the
+top of his phase.
+
+| How it ends | What happens |
+| --- | --- |
+| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, and the moment lets everyone go home (what you do with him there comes later) |
+| Everyone down | *All of you, on your knees.* Everyone goes home |
+| The hold is lost | the holder's body gives out, or a killing blow lands on them: time runs, the dust comes, everyone goes home |
+
+Whatever he broke of the city is put back when everyone goes home.
+
 ## Elsewhere in the story
 
 Sylar is still the actor in the story's scenes: the Last Day's fight with Peter, the avenue at 6:14 (keep him from the
@@ -578,6 +660,11 @@ claim, the clockwork and its bar, undoing it, the last seconds, the blast and a 
 `./gradlew runClient --init-script tools/sylar-preview.init.gradle` photographs the ticket, the hall, every telegraph
 while it assembles and as it lands, each phase, the backfire, Appraisal, the pillars and the great movement, Every
 Hour, the light, Claire's case, his death and the drop, into `build/sylar-preview/screenshots/`.
+
+`py -3 tools/test.py FrozenCityGameTests` runs the second fight's tests: the stab turning him on the travellers, his
+caps, the phases moving up the city and one hit left sending everyone home, a friend kneeling and being lifted by a
+held hand or Trade Places, everyone down, and every opening (a stagger, the wreckage, the shell, the line) refunding
+the holder, and the Reach wrenching the grip. `tools/way-back-preview.init.gradle` photographs it.
 
 `./gradlew runGameTestServer --init-script tools/sylar-gametest.init.gradle` runs `SylarCollectionGameTests`: the hall's
 markers against its geometry; the ticket taking its holder and friends in and everyone home; a killing blow in the

@@ -95,7 +95,9 @@ public final class LastDayCinematic {
     public static boolean showing() { return drawn(0) >= 0; }
 
     /** Held dead still (the vision's moment before the grab spins it back): the bodies are drawn at a whole tick. */
-    private static boolean held() { return c(0) < 0 && IntroScene.isStill() && IntroScene.stillSpun < 0; }
+    private static boolean held() {
+        return c(0) < 0 && IntroScene.isStill() && IntroScene.stillSpun < 0 && !IntroScene.stabbing(0);
+    }
 
     /** The film's clock in ticks ({@code Finale}'s {@code c}), or -1 when it isn't playing (for its music, FinaleMusic). */
     public static float clock() { return c(0); }
@@ -649,6 +651,15 @@ public final class LastDayCinematic {
      */
     private static void street(Finale f, float c, Vec3 eye, Vec3 mouth, float partial, PoseStack pose, MultiBufferSource buffers,
                                ClientLevel level) {
+        if (IntroScene.inMoment() && IntroScene.fightAt >= 0) {
+            // Sylar's second fight (the way back): the real Sylar drew the sword out of him and turned on everyone, so the
+            // film's Sylar is gone, and Peter lies in the road where he slid off the blade.
+            Vec3 at = grounded(level, f.peter(Finale.THRUST));
+            place(peter, at, f.peterLook(Finale.THRUST), StoryActorEntity.Pose.DEAD, c);
+            if (beyond(eye, mouth, at)) draw(peter, eye, partial, pose, buffers, level);
+            wound = null;
+            return;
+        }
         // Sylar first: from his thrust on the sword is drawn from where his palm really is, through Peter, and Peter is put
         // on it. In his hand the sword lies square across the fist, as any held sword does, which can't run anyone through.
         // Both on the road: the film's places are a block above it (Odessa's road blocks lie under STREET_Y).
@@ -784,6 +795,8 @@ public final class LastDayCinematic {
 
     /** How open Peter's breach is now, 0 to 1: torn open in the rescue, shut as time comes back in the film. */
     static float opening(float partial) {
+        // The way back's held frame: open, as it was the instant the blade went in.
+        if (IntroScene.inMoment()) return finale().open(IntroScene.stillAt(partial));
         if (!IntroScene.prologue) return 0;
         float since = IntroScene.sinceLight(partial);
         Finale f = finale();
@@ -793,7 +806,7 @@ public final class LastDayCinematic {
 
     /** Through the street's mouth, whose far side is the hall: Claire and Noah while the film plays (the real ones stand down). */
     private static void throughStreet(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 eye, float partial) {
-        float c = c(partial);
+        float c = drawn(partial);
         ClientLevel level = Minecraft.getInstance().level;
         if (c < 0 || level == null) return;
         cast(level);
@@ -808,13 +821,14 @@ public final class LastDayCinematic {
     private static void throughHall(PoseStack pose, MultiBufferSource.BufferSource buffers, Vec3 eye, float partial) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
-        float c = c(partial);
+        float c = drawn(partial);
         if (c < 0) { LastDayArt.farPeter(eye, partial, pose, buffers); return; }
         cast(level);
         Finale f = finale();
         Vec3 mouth = LastDayFinale.mouth(f.entry());
         street(f, c, eye, mouth, partial, pose, buffers, level);
-        blastThrough(f, c, eye, mouth, pose, buffers);
+        // As near as the way back's slipping grip has let it come (0 in the film).
+        blastThrough(f, c, f.edge(c) + IntroScene.creep(partial), eye, mouth, pose, buffers);
     }
 
     private static final ResourceLocation SMOKE = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "textures/effects/nuclear_smoke.png");
@@ -824,10 +838,9 @@ public final class LastDayCinematic {
      * wall of dust across the avenue at its visible edge, rolling smoke on its face; once it has reached the street mouth,
      * nothing but the blast in the opening, whitening as it shuts.
      */
-    private static void blastThrough(Finale f, float c, Vec3 eye, Vec3 mouth, PoseStack pose, MultiBufferSource.BufferSource buffers) {
+    private static void blastThrough(Finale f, float c, float edge, Vec3 eye, Vec3 mouth, PoseStack pose, MultiBufferSource.BufferSource buffers) {
         if (c < Finale.DETONATE) return;
         double cx = com.jayptucker.heroesevolved.time.intro.IntroBlast.CENTER.x, cz = com.jayptucker.heroesevolved.time.intro.IntroBlast.CENTER.z;
-        float edge = f.edge(c);
         double gap = com.jayptucker.heroesevolved.time.intro.IntroBlast.distance(mouth.x, mouth.z) - edge;
         org.joml.Matrix4f m = pose.last().pose();
         if (gap < 0.4) {

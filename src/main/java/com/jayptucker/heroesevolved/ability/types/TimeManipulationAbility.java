@@ -451,6 +451,13 @@ public final class TimeManipulationAbility implements Ability {
         @Override
         public boolean followUp(AbilityUseContext context) {
             ServerPlayer player = context.player();
+            // Freeze with Hiro's sword in hand: the sword may pull its owner into the past instead (time/wayback),
+            // and then nothing is charged.
+            if (context.modifierHeld() && freezeOpen(context) && !TimeStopService.hasActiveField(player)
+                    && com.jayptucker.heroesevolved.time.wayback.WayBack.freeze(player)) {
+                TimeSlowService.stop(player);
+                return true;
+            }
             if (!context.modifierHeld() || !freezeOpen(context) || !TimeSlowService.hasActiveField(player)
                     || TimeStopService.hasActiveField(player)) return false;
             ResourceLocation stop = TIME_STOP.cooldownId(context);
@@ -471,6 +478,12 @@ public final class TimeManipulationAbility implements Ability {
             if (cooldown > 0) com.jayptucker.heroesevolved.cooldown.CooldownService.startCooldown(player, stop, cooldown);
             MasteryService.markPowerUse(player, context.abilityId());
             return true;
+        }
+
+        /** A Freeze held with the sword that is let go early was only a tap (time/wayback). */
+        @Override
+        public void release(AbilityUseContext context) {
+            com.jayptucker.heroesevolved.time.wayback.WayBack.release(context.player());
         }
 
         /** Freeze: the slow gives way to Still World, which always takes one companion touching you. */
@@ -533,6 +546,18 @@ public final class TimeManipulationAbility implements Ability {
         public boolean canUse(AbilityUseContext context) {
             return !context.player().isPassenger()
                     && !TimeStopService.hasActiveField(context.player());
+        }
+
+        /** With Hiro's sword in hand, the sword may take the press and pull its owner into the past (time/wayback). */
+        @Override
+        public boolean followUp(AbilityUseContext context) {
+            return !TimeStopService.hasActiveField(context.player())
+                    && com.jayptucker.heroesevolved.time.wayback.WayBack.freeze(context.player());
+        }
+
+        @Override
+        public void release(AbilityUseContext context) {
+            com.jayptucker.heroesevolved.time.wayback.WayBack.release(context.player());
         }
 
         // Held for as long as it is paid for: pressing the key again lets time run on.
@@ -693,6 +718,8 @@ public final class TimeManipulationAbility implements Ability {
             // Another mod's fake player (or a test's) has a connection that ignores teleports: move it ourselves.
             if (player.position().distanceToSqr(theirs) > 1e-6) player.moveTo(theirs.x, theirs.y, theirs.z, face[0], face[1]);
             player.resetFallDistance();
+            // In Sylar's second fight the holder's trade pulls a kneeling friend clear: they are on their feet at once.
+            com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.tradedPlaces(player, target);
             player.setDeltaMovement(Vec3.ZERO);
             player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
 

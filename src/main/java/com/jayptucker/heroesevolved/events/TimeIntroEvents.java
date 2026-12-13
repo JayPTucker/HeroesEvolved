@@ -32,14 +32,20 @@ public final class TimeIntroEvents {
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         TimeIntroService.tick(event.getServer());
         com.jayptucker.heroesevolved.story.prologue.PrologueService.tick(event.getServer());
+        com.jayptucker.heroesevolved.time.wayback.WayBack.tick(event.getServer());
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) TimeIntroService.login(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            TimeIntroService.login(player);
+            com.jayptucker.heroesevolved.time.wayback.WayBack.seen(player);
+        }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.jayptucker.heroesevolved.story.prologue.PrologueService.logout(player);
             TimeIntroService.logout(player);
+            com.jayptucker.heroesevolved.time.wayback.WayBack.release(player);
+            com.jayptucker.heroesevolved.time.wayback.WayBackVision.logout(player);
         }
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
@@ -47,6 +53,7 @@ public final class TimeIntroEvents {
     }
     @SubscribeEvent public static void stopping(ServerStoppingEvent event) {
         com.jayptucker.heroesevolved.story.prologue.PrologueService.shutdown(event.getServer());
+        com.jayptucker.heroesevolved.time.wayback.WayBack.shutdown(event.getServer());
         TimeIntroService.shutdown(event.getServer());
     }
 
@@ -68,6 +75,10 @@ public final class TimeIntroEvents {
             event.setCanceled(true);
             player.setHealth(Math.max(1, player.getHealth()));
             AvenueService.knockOut(player);
+        } else if (event.getEntity() instanceof ServerPlayer player
+                && com.jayptucker.heroesevolved.time.wayback.WayBack.spare(player)) {
+            // Nobody dies in the past (time/wayback).
+            event.setCanceled(true);
         }
     }
     /** "ready" typed in chat in the Last Day's lobby says you're ready to go out (the message still goes to chat). */
@@ -103,7 +114,17 @@ public final class TimeIntroEvents {
         // scene tags nor the vision's crowd, so it would turn away everyone on the avenue and in the vision.
         if (!event.getLevel().isClientSide() && TimeIntroService.isCity(event.getLevel()) && event.getEntity() instanceof Mob
                 && !TimeIntroService.isCurrentCrowd(event.getEntity()) && !com.jayptucker.heroesevolved.story.prologue.PrologueService.isScene(event.getEntity())
-                && !(AvenueService.running() && AvenueService.isScene(event.getEntity()))) event.setCanceled(true);
+                && !(AvenueService.running() && AvenueService.isScene(event.getEntity()))
+                && !com.jayptucker.heroesevolved.time.wayback.WayBackVision.isFigure(event.getEntity())
+                && !com.jayptucker.heroesevolved.time.wayback.WayBackPast.isFigure(event.getEntity())) event.setCanceled(true);
+    }
+    /** In the way back, a hand laid on your own past self (the hall, or the earlier visit walking up) shakes the frozen city. */
+    @SubscribeEvent public static void touch(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (event.getEntity() instanceof ServerPlayer player && TimeIntroService.isCity(player.level())
+                && com.jayptucker.heroesevolved.time.wayback.WayBackPast.touched(player, event.getTarget())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
     }
     @SubscribeEvent public static void breaking(BlockEvent.BreakEvent event) {
         if (!TimeIntroService.isCity(event.getPlayer().level())) return;

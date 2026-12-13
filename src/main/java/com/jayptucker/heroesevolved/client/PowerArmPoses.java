@@ -566,7 +566,7 @@ public final class PowerArmPoses {
                     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT ->
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP ->
                     time(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
@@ -1719,6 +1719,26 @@ public final class PowerArmPoses {
                 set(main, Mth.lerp(reach, -1.1F * in, -.5F) + shake, Mth.lerp(reach, inward * .7F * in, 0),
                         Mth.lerp(reach, inward * .1F * in, -inward * 1.0F));
                 set(off, -.25F * in + .1F * reach, -inward * .1F * in, inward * (.15F * in + .2F * reach));
+            }
+            case TIME_KNEEL -> {
+                // Dropped onto the knee: the sword fist drawn in to the chest, the other hand slapped onto the forward
+                // knee a little past it and settling.
+                float down = move(age, 0, TimeMotion.DROPPED, Ease.SNAP), settle = move(age, TimeMotion.DROPPED, TimeMotion.KNELT, Ease.SMOOTH);
+                set(main, -.95F * down, inward * .45F * down, inward * .15F * down);
+                set(off, Mth.lerp(down, .1F, -.4F) + .12F * settle, -inward * .05F * down, -inward * .06F * down);
+            }
+            case TIME_KNELT -> {
+                // Held on the knee, dead still: the sword fist at the chest, the other hand braced on the forward knee.
+                set(main, -.95F, inward * .45F, inward * .15F);
+                set(off, -.28F, -inward * .05F, -inward * .06F);
+            }
+            case TIME_SLIP -> {
+                // Jolted forward: the free hand thrown down at the ground ahead to catch it, the sword fist shaking at the
+                // chest; then both back as they were on the knee.
+                float slip = move(age, 0, TimeMotion.SLIPPED, Ease.SNAP) * (1 - move(age, TimeMotion.CAUGHT, TimeMotion.SLIP_DONE, Ease.SMOOTH));
+                float shake = Mth.sin(age * 2.9F) * .06F * slip * (1 - .6F * Beats.between(age, TimeMotion.SLIPPED, TimeMotion.CAUGHT));
+                set(main, -.95F + .25F * slip + shake, inward * .45F, inward * .15F);
+                set(off, Mth.lerp(slip, -.28F, .3F) - shake, -inward * .05F, -inward * (.06F + .08F * slip));
             }
             default -> { }
         }

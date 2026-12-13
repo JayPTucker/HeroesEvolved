@@ -233,6 +233,8 @@ public final class BossLocks {
         targets.addAll(com.jayptucker.heroesevolved.meteor.Meteors.bodies(level));
         // A renegade's ward stands on a vanilla illager, which can't be a Lockable itself.
         targets.addAll(com.jayptucker.heroesevolved.gifted.RenegadeFight.lockables(level, around));
+        // The hanging wreckage of Sylar's second fight is block displays, not lock entities.
+        targets.addAll(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.lockables(level, around));
         for (Lockable target : targets) {
             Entity e = target.body();
             Lock lock = target.lock();

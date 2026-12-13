@@ -486,7 +486,8 @@ public final class PrologueService {
         holdWaiting(server, cityData);
         if (run == null) {
             silenced = Set.of();
-            if (!WAITING.isEmpty() && cityData.ready() && !TimeIntroService.sceneRunning() && !AvenueService.running()) {
+            if (!WAITING.isEmpty() && cityData.ready() && !TimeIntroService.sceneRunning() && !AvenueService.running()
+                    && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()) {
                 start(server, city);
                 if (podsNext && run != null) skipTo(server, "pods", 0);
                 podsNext = false;
@@ -1855,6 +1856,18 @@ public final class PrologueService {
     // ------------------------------------------------------------------
     // The bunker under Primatech
     // ------------------------------------------------------------------
+
+    /** The past bunker's floor under Primatech's lobby (its stasis hall is where the Last Day's breach comes out). */
+    public static BlockPos bunkerOrigin() { return LastDayData.origin(); }
+
+    /**
+     * Puts the past bunker back as it was that evening (the film's quake leaves rubble down the hall's aisle until the
+     * next Last Day): the way back stands everyone's past self in that hall, before the blast came through.
+     */
+    public static void restoreBunker(ServerLevel city) {
+        LastDayData data = LastDayData.get(city);
+        if (data.layout == LastDayData.LAYOUT) data.reset(city);
+    }
 
     /** Whether the past bunker under Primatech has been built, saved with the city. */
     static final class LastDayData extends SavedData {

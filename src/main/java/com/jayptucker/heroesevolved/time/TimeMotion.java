@@ -10,8 +10,8 @@ import com.jayptucker.heroesevolved.motion.BodyPose;
  * movement is stopped dead, and after it the body is held exactly still while the world moves (no breath, no sway: the
  * stillness is the point). Three families: the wrist (snap, wind, turn, recall: a watch held at the chest), the hand
  * thrown at the world (halt, plant, throw, crush, the blink) and the blade (draw, cut), plus holding time itself
- * (still, frame). The arms are in {@code PowerArmPoses} and {@code FirstPersonArmGeometry}, on the beats below. Shapes
- * come from the animation skill's references/shapes.md.
+ * (still, frame), and the way back's hold (kneel, knelt, slip). The arms are in {@code PowerArmPoses} and
+ * {@code FirstPersonArmGeometry}, on the beats below. Shapes come from the animation skill's references/shapes.md.
  */
 public final class TimeMotion {
     /** Halt: the palm is thrust out by here, then drawn back into a fist between these. */
@@ -43,6 +43,12 @@ public final class TimeMotion {
      * torn open sideways (the other self slides out of you) by here; held until here, then square again by here.
      */
     public static final float PRESSED_IN = 2, SHUDDERED = 8, TORN = 10, TORN_HELD = 20, SPLIT_DONE = 26;
+    /**
+     * The hold (the way back, time/wayback/WayBackHold): dropped onto one knee by here, the forward hand slapped onto
+     * the knee, and settled by here; then held dead still. A slip: pitched forward onto the free hand by here, shaking
+     * until here, back up on the knee by here (the held kneel takes over from here, where the two are the same pose).
+     */
+    public static final float DROPPED = 3, KNELT = 8, SLIPPED = 2, CAUGHT = 10, SLIP_DONE = 18;
 
     /** Where every move comes back to: upright, square, the hands low. Nothing moves until the next gesture. */
     private static final BodyPose SQUARE = BodyPose.torso(2, 0, 0).stand(1.5, -3.5, 1.5, 3);
@@ -152,6 +158,27 @@ public final class TimeMotion {
             .hold(TORN_HELD)
             .to(SPLIT_DONE, SQUARE, Ease.SMOOTH);
 
+    // Holding the moment: the way back's hold, on one knee by the breach.
+
+    /**
+     * On one knee: the back knee down (players have no knees, so a long stance with the hips dropped to it), upright over
+     * it with the weight between the feet, the head up on what is held.
+     */
+    private static final BodyPose ON_KNEE = BodyPose.torso(22, 4, 0).hips(0, -.5).stand(2, -9.5, 2, 8).head(2, .4);
+
+    /** Peter's hold breaks onto them: sagging under it, then dropped onto the knee and folded past it, then settled. */
+    private static final Beats KNEEL = Beats
+            .from(BodyPose.torso(10, 0, 0).hips(0, -.2).stand(1.5, -4.5, 1.5, 4).head(14, .2))
+            .to(DROPPED, BodyPose.torso(32, 4, 2).hips(0, -.6).stand(2, -9.5, 2, 8).head(18, .2), Ease.SNAP)
+            .to(KNELT, ON_KNEE, Ease.SMOOTH);
+
+    /** The grip slips: pitched forward and down onto the free hand, head dropped; up again, then back onto the knee. */
+    private static final Beats SLIP = Beats
+            .from(ON_KNEE)
+            .to(SLIPPED, BodyPose.torso(42, 6, 6).hips(0, -.2).stand(2, -9.5, 2, 8).head(20, .1), Ease.SNAP)
+            .to(CAUGHT, BodyPose.torso(36, 4, 4).hips(0, -.3).stand(2, -9.5, 2, 8).head(0, .3), Ease.SMOOTH)
+            .to(SLIP_DONE, ON_KNEE, Ease.SMOOTH);
+
     private TimeMotion() {}
 
     /** The body for one of these gestures at an age in ticks. */
@@ -179,6 +206,14 @@ public final class TimeMotion {
                 // Shuddering while the hand presses in (two bodies in one), stopped dead the moment it tears.
                 double shake = 1.6 * Beats.between(age, 0, PRESSED_IN) * (1 - Beats.between(age, SHUDDERED, TORN));
                 yield SPLIT.at(age).sway(Beats.wave(age, 1.3F, shake), Beats.wave(age, 1.9F, shake * .8), Beats.wave(age, 2.1F, shake * .5), 0, 0);
+            }
+            case TIME_KNEEL -> KNEEL.at(age);
+            // Held dead still: the world is stopped, and so is the one holding it.
+            case TIME_KNELT -> ON_KNEE;
+            case TIME_SLIP -> {
+                // Shaking from the jolt until it is caught; still again on the knee.
+                double shake = 1.6 * Beats.between(age, 0, SLIPPED) * (1 - Beats.between(age, SLIPPED, CAUGHT));
+                yield SLIP.at(age).sway(Beats.wave(age, 1.3F, shake), Beats.wave(age, 1.9F, shake * .7), Beats.wave(age, 2.1F, shake * .5), 0, 0);
             }
             default -> BodyPose.NONE;
         };

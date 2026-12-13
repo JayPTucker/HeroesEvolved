@@ -37,16 +37,24 @@ public final class TimeGather {
     /** Ticks between folds: long enough to see who was taken and hear the blink, short enough to keep moving. */
     static final int HOP_TICKS = 30;
 
+    /** Where a finished gather takes its group: the awakening vision's queue, or the trip into the past. */
+    @FunctionalInterface
+    public interface Landing {
+        void land(ServerPlayer owner, List<UUID> group, Map<UUID, TimeIntroVisit> origins);
+    }
+
     private static final class Run {
         final UUID owner;
         final ArrayDeque<UUID> ahead;
         final List<UUID> group = new ArrayList<>();
         final Map<UUID, TimeIntroVisit> origins = new LinkedHashMap<>();
+        final Landing landing;
         int wait = 6;
 
-        Run(UUID owner, List<UUID> ahead) {
+        Run(UUID owner, List<UUID> ahead, Landing landing) {
             this.owner = owner;
             this.ahead = new ArrayDeque<>(ahead);
+            this.landing = landing;
         }
     }
 
@@ -75,10 +83,12 @@ public final class TimeGather {
         return ordered;
     }
 
-    private static boolean fetchable(ServerPlayer player) {
+    /** Whether {@code player} may be taken along now (also asked by the trip into the past, {@code time/wayback/WayBack}). */
+    public static boolean fetchable(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && "minecraft".equals(player.level().dimension().location().getNamespace())
                 && !TimeIntroService.isVisiting(player) && !TimeIntroService.isCity(player.level()) && !AvenueService.isRunner(player)
                 && !gathering(player) && !com.jayptucker.heroesevolved.story.prologue.PrologueService.isWaiting(player)
+                && !com.jayptucker.heroesevolved.time.wayback.WayBack.travelling(player)
                 && !com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(player);
     }
 
@@ -92,7 +102,12 @@ public final class TimeGather {
      * travels with them from the start. When the last one is taken, the group is queued for the vision.
      */
     static void begin(ServerPlayer owner, List<ServerPlayer> targets, List<UUID> audience) {
-        Run run = new Run(owner.getUUID(), targets.stream().map(ServerPlayer::getUUID).toList());
+        begin(owner, targets, audience, TimeIntroService::enqueue);
+    }
+
+    /** As above, but the gathered group goes to {@code landing} instead of the vision's queue. */
+    public static void begin(ServerPlayer owner, List<ServerPlayer> targets, List<UUID> audience, Landing landing) {
+        Run run = new Run(owner.getUUID(), targets.stream().map(ServerPlayer::getUUID).toList(), landing);
         for (UUID id : audience) {
             ServerPlayer member = owner.getServer().getPlayerList().getPlayer(id);
             if (member == null && !id.equals(owner.getUUID())) continue;
@@ -137,7 +152,7 @@ public final class TimeGather {
             }
             if (next == null) {
                 iterator.remove();
-                TimeIntroService.enqueue(owner, run.group, run.origins);
+                run.landing.land(owner, run.group, run.origins);
                 continue;
             }
             fold(server, run, owner, next);

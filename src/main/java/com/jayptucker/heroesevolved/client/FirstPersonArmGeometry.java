@@ -88,7 +88,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT -> true;
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -423,7 +423,8 @@ public final class FirstPersonArmGeometry {
         var player = net.minecraft.client.Minecraft.getInstance().player;
         boolean main = player == null ? arm == HumanoidArm.RIGHT : arm == player.getMainArm();
         float x = .35F, y = -.39F, z = -.41F, pitch = -86, yaw = 0, roll = 0;
-        boolean both = pose == ArmPose.TIME_FRAME || pose == ArmPose.TIME_WIND || pose == ArmPose.TIME_STILL;
+        boolean both = pose == ArmPose.TIME_FRAME || pose == ArmPose.TIME_WIND || pose == ArmPose.TIME_STILL
+                || pose == ArmPose.TIME_KNEEL || pose == ArmPose.TIME_KNELT || pose == ArmPose.TIME_SLIP;
         if (!main && !both) {
             // The idle hand drops out of view.
             y -= .5F; pitch += 55;
@@ -526,6 +527,42 @@ public final class FirstPersonArmGeometry {
                 pitch = Mth.lerp(reach, -86 + 26 * in, -70);
                 roll = Mth.lerp(reach, 60 * in, -35);
                 yaw = -20 * reach;
+            }
+            case TIME_KNEEL, TIME_KNELT -> {
+                // The sword fist drawn in at the bottom corner, locked; the other hand down on the knee, just in view at
+                // the other. The drop jolts both down a touch as the knee lands.
+                boolean held = pose == ArmPose.TIME_KNELT;
+                float down = held ? 1 : Beats.move(age, 0, TimeMotion.DROPPED, Ease.SNAP);
+                float jolt = held ? 0 : Mth.sin(Beats.between(age, 0, TimeMotion.KNELT) * Mth.PI) * .06F;
+                if (main) {
+                    x = .3F - .06F * down;
+                    y = -.42F - .05F * down - jolt;
+                    pitch = -80 + 8 * down;
+                    roll = 18 * down;
+                } else {
+                    x = .4F;
+                    y = -.39F - .2F * down - jolt;
+                    pitch = -86 + 30 * down;
+                    roll = -8 * down;
+                }
+            }
+            case TIME_SLIP -> {
+                // Both jerked down as the body pitches forward, shaking; the free hand reaching down for the ground; then
+                // back where they were on the knee.
+                float slip = Beats.move(age, 0, TimeMotion.SLIPPED, Ease.SNAP)
+                        * (1 - Beats.move(age, TimeMotion.CAUGHT, TimeMotion.SLIP_DONE, Ease.SMOOTH));
+                float shake = Mth.sin(clock * 3.3F) * .012F * slip;
+                if (main) {
+                    x = .24F + shake;
+                    y = -.47F - .1F * slip + shake;
+                    pitch = -72 + 10 * slip;
+                    roll = 18;
+                } else {
+                    x = .4F - .04F * slip;
+                    y = -.59F - .08F * slip - shake;
+                    pitch = -56 + 25 * slip;
+                    roll = -8;
+                }
             }
             default -> { }
         }

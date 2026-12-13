@@ -37,7 +37,7 @@ import java.util.function.Consumer;
  * he opens into the stasis hall and who crosses it, and the cinematic once the last of them is through: everyone held
  * still for it, the shockwave through the breach throwing them against the walls, and the dark.
  */
-final class LastDayBreach {
+public final class LastDayBreach {
     Rescue rescue = Rescue.NONE;
     Finale finale = Finale.NONE;
     /** Where each traveler was last tick, for the crossing test. */
@@ -171,13 +171,13 @@ final class LastDayBreach {
      * its mouth (the burst reaches {@link Finale#BURST} before the cut to their eyes, so they must stand well beyond it),
      * the rest a row further back.
      */
-    static Vec3 watching(Vec3 exit, int i) {
+    public static Vec3 watching(Vec3 exit, int i) {
         double side = i % 2 == 0 ? -4.5 : 4.5, back = 5 + 1.5 * (i / 2 % 4);
         return new Vec3(exit.x + side, exit.y, exit.z + back);
     }
 
     /** The yaw and pitch that look from {@code eye} at {@code at}. */
-    static float[] facing(Vec3 eye, Vec3 at) {
+    public static float[] facing(Vec3 eye, Vec3 at) {
         Vec3 d = at.subtract(eye);
         return new float[] {(float) (Math.atan2(-d.x, d.z) * 180 / Math.PI),
                 (float) (-Math.atan2(d.y, d.horizontalDistance()) * 180 / Math.PI)};
@@ -320,7 +320,7 @@ final class LastDayBreach {
     }
 
     /** Who stands near a mouth's far side, for everyone looking through it (both sides of it, as a viber's breach shares them). */
-    private static void actors(ServerLevel city, int view, Vec3 far, List<ServerPlayer> members) {
+    public static void actors(ServerLevel city, int view, Vec3 far, List<ServerPlayer> members) {
         if (members.isEmpty()) return;
         double reach = BreachSnapshot.REACH;
         List<Entity> near = city.getEntities((Entity) null, new AABB(far, far).inflate(reach),

@@ -39,5 +39,6 @@ public final class HiroSwordItem extends SwordItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.heroesevolved.hiro_sword.lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         lines.add(Component.translatable("item.heroesevolved.hiro_sword.one").withStyle(ChatFormatting.DARK_GRAY));
+        lines.add(Component.translatable("item.heroesevolved.hiro_sword.wayback").withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

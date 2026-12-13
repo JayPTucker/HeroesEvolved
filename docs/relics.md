@@ -35,6 +35,9 @@ A netherite-strength blade that never breaks. It is the sword Sylar carried on t
 sides of it, a dark eight-sided guard between brass spacers, a brass collar, and a bright, gently curved blade with a
 temper line wandering along its edge.
 
+In the hands of whoever owns Space-Time Manipulation, the sword won't let time stop: it pulls them into the past
+instead ([space-time-manipulation.md](space-time-manipulation.md), "Going back"). Its tooltip says so in violet.
+
 ## They can't be lost
 
 Dropped on the ground, a relic can't be burned, blown up or cut, and it never despawns. One that falls out of the world

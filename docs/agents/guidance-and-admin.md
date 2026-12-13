@@ -189,6 +189,10 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   gift (`isUnlockedAt`, `ProgressionReworkGameTests.aLockedCoreMoveCannotBePutOnAKeyUntilItsLevel`); keys 1 to 5 still
   start on the five core moves. A new page or tooltip that shows an ability must ask the same questions, never its
   own. Photographed by `tools/locked-preview.init.gradle`.
+- **A refusal is one short line: about 60 characters at most.** `PowerFeedback.explain` and `reject` show it on the
+  action bar, which never wraps; the way back's "powers rest" line ran 95 characters and spilled off both edges of the
+  screen (seen only in a photograph). Put the how-to in chat, where lines wrap, and keep the action bar to what
+  happened and the one thing to do.
 - **No ability wheel (December 2026).** The user removed it once the Key clash pop-up made binding keys painless:
   every move is cast from keys 1 to 8 or the Super key, and a newly learned active skill goes on the first empty key
   (`SkillTreeService.purchase`). Old saves' "wheel" field is ignored by the codec. Don't add a cast-by-pick screen

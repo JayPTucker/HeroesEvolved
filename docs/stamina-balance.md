@@ -1200,3 +1200,10 @@ See [the End portal](end-portal.md). These world-ritual values also generate `en
 
 An altar overload takes 3 seconds of one person's channeling at 8 stamina per second. Partners share the charge and pay for their own held time. Recovery pauses while channeling; release, movement, damage or suppression ends the channel. These values generate `end_battle_ritual.json`; see [The Living Seal](the-living-seal.md).
 
+## The way back's hold
+
+After the stab the Space-Time owner holds the moment still. Kneeling still within 10 blocks of the breach, a full bar lasts 90 seconds at any Power Level; on their feet it drains 2.5 times as fast (36 seconds). They kneel again after 1 second still. Recovery stops while time is held, and past an empty bar the body over-exerts as any held power does; when it gives out, time runs and everyone goes home.
+Touching your own past self takes 20% of the bar at once. The grip slips each time the bar falls past another 20%, and on each touch; each slip brings the frozen dust 1 block nearer, 5 at most. These values generate `way_back_hold.json`; see [the plan](time-travel-plan.md), "The holder".
+
+In Sylar's second fight every stagger and crash he suffers gives the holder back 8% of the bar; his Reach for the Holder, if nobody cuts it, takes 20% at once and slips the grip; and while he is on the avenue within 24 blocks of the holder, the hold drains 1.5 times as fast. See [the fight](time-travel-plan.md), "The fight as designed for step 5".
+

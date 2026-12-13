@@ -66,7 +66,7 @@ public final class VisionReach {
     }
 
     /** Whether the held moment is showing, before the grab. */
-    private static boolean held() { return IntroScene.isStill() && IntroScene.stillSpun < 0 && !taken; }
+    private static boolean held() { return IntroScene.isStill() && IntroScene.stillSpun < 0 && !taken && !IntroScene.watchOnly; }
 
     /** Sylar glints (the film draws him into the outline) while you're within sight of reaching him. */
     static boolean swordGlows() {
@@ -125,6 +125,8 @@ public final class VisionReach {
         aimed = beat(mc);
         // The nearer the held moment, the more it swims; and everything swims as time spins back.
         float fuzz = held() ? VisionGeometry.blur(flat(mc.player.position(), VisionGeometry.sylar())) : 0;
+        // The way back: two of you in one moment. Near your own past self (in the hall, or walking up) it swims faintly.
+        if (IntroScene.inMoment()) fuzz = Math.max(fuzz, echo(mc));
         DazeView.fuzzy = Math.max(fuzz, VisionSpin.blur(0));
         // The hand in Ted's light: the edges of sight burn, worst as it is thrown back.
         float heat = 0;
@@ -134,6 +136,16 @@ public final class VisionReach {
             else heat = Mth.clamp(age / 12, 0, 1) * Mth.clamp((BURN_TICKS + 20 - age) / 24, 0, 1);
         }
         DazeView.heat = heat;
+    }
+
+    /** How much the world swims for being near your own past self ({@code WayBackMoment.echo}). */
+    private static float echo(Minecraft mc) {
+        double reach = com.jayptucker.heroesevolved.time.wayback.WayBackMoment.ECHO_FROM, nearest = Double.MAX_VALUE;
+        java.util.UUID me = mc.player.getUUID();
+        for (var self : mc.level.getEntitiesOfClass(com.jayptucker.heroesevolved.story.actor.StoryActorEntity.class,
+                mc.player.getBoundingBox().inflate(reach), a -> a.doubleOf().filter(me::equals).isPresent()))
+            nearest = Math.min(nearest, self.distanceTo(mc.player));
+        return nearest == Double.MAX_VALUE ? 0 : com.jayptucker.heroesevolved.time.wayback.WayBackMoment.echo(nearest);
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { reset(); }

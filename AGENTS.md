@@ -81,7 +81,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Regeneration | [powers/regeneration.md](docs/agents/powers/regeneration.md) | [regeneration.md](docs/regeneration.md) |
 | Shapeshifting | [powers/shapeshifting.md](docs/agents/powers/shapeshifting.md) | [shapeshifting.md](docs/shapeshifting.md) |
 | Sonic Resonance | [powers/sonic.md](docs/agents/powers/sonic.md) | [sonic-resonance.md](docs/sonic-resonance.md) |
-| Space-Time Manipulation, slowed time | [powers/time.md](docs/agents/powers/time.md) | [space-time-manipulation.md](docs/space-time-manipulation.md), [time-manipulation-intro.md](docs/time-manipulation-intro.md), [future-self-warning.md](docs/future-self-warning.md) |
+| Space-Time Manipulation, slowed time, the way back (time travel) | [powers/time.md](docs/agents/powers/time.md) | [space-time-manipulation.md](docs/space-time-manipulation.md), [time-travel-plan.md](docs/time-travel-plan.md), [time-manipulation-intro.md](docs/time-manipulation-intro.md), [future-self-warning.md](docs/future-self-warning.md) |
 | Superspeed | [powers/superspeed.md](docs/agents/powers/superspeed.md) | [superspeed.md](docs/superspeed.md) |
 | Telepathy | [powers/telepathy.md](docs/agents/powers/telepathy.md) | [telepathy.md](docs/telepathy.md) |
 | Vibe | [powers/vibe.md](docs/agents/powers/vibe.md) | [vibe.md](docs/vibe.md) |

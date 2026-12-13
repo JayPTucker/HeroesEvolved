@@ -345,9 +345,13 @@ public final class LastDayFinale {
         public static final float BURN = 3.5F;
 
         /** The blast's own clock at {@code c}: the tick at which its front is {@link #front} (for the 3D blast's drawing). */
-        public float blastTime(float c) {
+        public float blastTime(float c) { return blastTime(c, 0); }
+
+        /** As {@link #blastTime(float)}, with the front {@code ahead} blocks further on (the way back's slipping grip). */
+        public float blastTime(float c, float ahead) {
             float want = front(c);
             if (want < 0) return Float.NEGATIVE_INFINITY;
+            want += ahead;
             float lo = 0, hi = 400;
             for (int i = 0; i < 30; i++) {
                 float mid = (lo + hi) / 2;

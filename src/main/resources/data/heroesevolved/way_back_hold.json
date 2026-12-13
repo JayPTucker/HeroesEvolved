@@ -1,0 +1,15 @@
+{
+  "kneeling_seconds": 90,
+  "standing_multiplier": 2.5,
+  "kneel_after_ticks": 20,
+  "kneel_reach": 10,
+  "touch_share": 0.2,
+  "slip_every": 0.2,
+  "creep_per_slip": 1.0,
+  "creep_max": 5.0,
+  "lost_ticks": 40,
+  "stagger_refund": 0.08,
+  "wrench_share": 0.2,
+  "pressed_multiplier": 1.5,
+  "pressed_reach": 24
+}

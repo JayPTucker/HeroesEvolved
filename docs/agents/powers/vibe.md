@@ -86,6 +86,11 @@ down** (fewer lobes again, fading). These are my defaults; the user has not conf
 
 ## Reusable patterns from Vibe
 
+- **A vision in another world must not be forgotten by its own crossing.** `VibeEvents.dimension` forgets a player who
+  changes worlds, which ends any vision; a staged vision (`VibeVisions.staged`, the way back's vision of Odessa) ended
+  the tick it began. Moves the vision makes itself go through `VibeVisions.cross`, and the event skips while
+  `VibeVisions.crossing()` is true ([time.md](time.md), "The way back").
+
 - **A memory carries how its people looked (Trello #287).** Ghosts read gear off the live body (`Likeness.gear`), so
   anyone unloaded, logged out or dead came back bare, and a player as a nameless default skin. `VibeSight.Trace` and
   `Use` now keep a `Look` (profile and the six equipment slots, copied when the memory is made), sent privately as

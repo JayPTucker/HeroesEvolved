@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.core.BlockPos;
@@ -37,6 +39,28 @@ public final class TimeMote extends TerrainParticle {
     }
 
     boolean ambient() { return ambient; }
+
+    /**
+     * In the way back's held moment, a slip of the holder's grip shakes everything hanging in the frozen air
+     * ({@code IntroScene.tremble}): each chip on its own small, quick swing, dying away. Only where it is drawn.
+     */
+    @Override
+    public void render(VertexConsumer buffer, Camera camera, float partial) {
+        float swing = com.jayptucker.heroesevolved.client.effects.intro.IntroScene.tremble(partial);
+        if (swing <= 0) {
+            super.render(buffer, camera, partial);
+            return;
+        }
+        // On the world's clock: the particle's own age stands still in stopped time.
+        float phase = (System.identityHashCode(this) & 1023) * 0.37F, t = ((level.getGameTime() % 100000) + partial) * 2.1F + phase;
+        double dx = swing * 0.35 * Mth.sin(t), dy = swing * 0.2 * Mth.sin(t * 1.3F + 1), dz = swing * 0.35 * Mth.cos(t * 0.9F);
+        x += dx; xo += dx; y += dy; yo += dy; z += dz; zo += dz;
+        try {
+            super.render(buffer, camera, partial);
+        } finally {
+            x -= dx; xo -= dx; y -= dy; yo -= dy; z -= dz; zo -= dz;
+        }
+    }
 
     /** Time runs again: whatever hung in the air drops. */
     void settle() {

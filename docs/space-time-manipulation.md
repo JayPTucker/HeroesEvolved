@@ -426,6 +426,86 @@ The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [T
 4. **The Butterfly Effect** — successfully rewrite fifteen seconds.
 5. **The Road Not Taken** — there were two of you, and you took both roads: swap into your other self (or wake in it).
 
+### Going back
+
+Whoever owns Space-Time and holds **Hiro's sword** (either hand) can go back to the Last Day's ending: the instant
+before Sylar runs Peter through, held still. Time travel is a story event, not a power you can spend.
+
+| When | What to do | What happens |
+| --- | --- | --- |
+| The first time in the world | Press **Freeze** (Shift + H) with the sword in hand, in a quiet moment (not mid-fight) | Time doesn't stop: the sword pulls you back. The press costs nothing. |
+| Every time after | **Hold** Freeze two seconds with the sword in hand | A tap is still Freeze. Held, chimes rise; at two seconds Freeze gives way to the pull and what it cost comes back. |
+| In the past | **Hold** Freeze two seconds with the sword in hand | Everyone in the past comes home. |
+
+**Who comes.** Your allies online (your team), or if you are on no team, up to two other players at random. Nobody
+else has to be there: you can go alone. Everyone being taken is warned three seconds ahead in chat, with a violet seam
+behind them and a chime. **Crouch** during the warning to stay behind. Then you fold to each of them in turn, the way the
+awakening's gather does, and land together.
+
+**There.** You land at a street corner a block east of the avenue, south of the City Market. Up the cross street is
+the Last Day's ending, frozen: Peter a stumble from his breach, Sylar at his back with the sword drawn, and beyond them
+the wall of Ted's blast, held still. You only watch it, for now. Your powers rest and nothing there can kill you. You
+can walk anywhere in Odessa, except into the blast (below); walk up to the breach to see the stab close. Then the
+moment plays:
+
+| When | What you see |
+| --- | --- |
+| After 3 seconds | Up the avenue, out of a violet fold: **you**, the first time you came here (the awakening vision), with the friends on your team who are with you now. Your earlier selves walk up the road's edge, round the breach, to Sylar's elbow. |
+| About 10 seconds in | They close round his sword hand. A flash, and they are gone, thrown back to Ted's side, where the awakening's second act began. |
+| About 15 seconds in | The frame lurches, and the sword goes in anyway: Sylar runs Peter through, and Claire screams in Noah's arms. Then it holds again. |
+| Straight after | Peter's hold breaks, and the Space-Time owner catches it: from now on **they hold the moment** (below). If they have come up to the breach they drop to one knee at once; anywhere else they hold it on their feet until they get there. |
+
+**The breach is open, but not to you.** Through it you can see the stasis hall under Primatech, where everyone watched
+that evening, and **your own past self** in it, frozen in the rows down the aisle, watching the breach (each of you has
+one). You can't go through: walk into it and it turns you back onto the street, because the other side is a night you
+have already lived. The nearer you come to your own past self as your earlier visit walks up the avenue, the more the
+world swims: two of you are in one moment. **Don't touch your past self:** a hand on it (right click) makes the whole
+frozen city lurch, with a warning in chat, and once the moment is held it costs the holder a large piece of their grip.
+
+**The held blast still burns.** North of the breach, Ted's blast hangs still over the city. Walk into its dust and it
+sets you alight and sears you every half second, harder the deeper you go, while its heat shoves you back out; nobody
+gets more than two and a half blocks in. It burns everyone alike, fire-proof or not, friend or foe.
+
+**Holding the moment.** From the stab on, the Space-Time owner keeps the moment still, down on one knee the way Peter
+knelt to hold the blast back, the sword fist drawn in to the chest and the other hand on the forward knee. Holding it
+drains their stamina the whole time, and nothing comes back while time is held. The numbers are set in
+[stamina-balance.md](stamina-balance.md), "The way back's hold".
+
+| What the holder does | What it costs |
+| --- | --- |
+| **Kneels still** near the breach (they kneel by themselves after a second without moving) | The slowest drain: a full bar lasts about a minute and a half, at any Power Level |
+| **Stands up** (moves, jumps, swings), or holds it anywhere but near the breach | About two and a half times as fast |
+| Anyone touches their own past self | A fifth of the bar at once, and the grip slips |
+| The bar empties | The body over-exerts, as with any held power (a heart and a half at a time) |
+
+**The grip slips** each time the bar falls past another fifth, and on each touch of a past self: the whole frozen city
+lurches, the wall of dust and the fireball over ground zero shudder and come a block nearer, and everything hanging in
+the frozen air trembles. The holder is jolted forward and catches themself on one hand. A full bar slips five times on
+its way down, and by the last the dust has reached Peter, and its burning edge with it: a holder kneeling right at the
+breach may have to shuffle back.
+
+**When the hold gives out** (the holder's body gives out, or a blow that would kill them lands), time runs: the dust
+comes down the avenue, over the breach and everyone in it, and two seconds later everyone is home, with *Not this
+time... have to go back and try again...* in chat. Holding Freeze with the sword before then still takes everyone home
+the gentle way.
+
+**Coming home**, the Space-Time owner lands where they left and everyone else beside them (or where they
+were taken from, if that was somewhere else). Logging out in the past, or the server stopping, brings you home the
+same way. If the Space-Time owner leaves, everyone comes home.
+
+It never starts while another scene (the awakening vision, the Last Day, the avenue) is in Odessa's city, mid-fight or
+mid-combo; the pull simply doesn't come and Freeze works as usual. A viber may have seen the trip coming before anyone
+went ([vibe.md](vibe.md), "Visions").
+
+**At the stab, Sylar turns on everyone.** While the owner of Space-Time holds the moment, the real Sylar fights the
+others across the frozen city, from the breach down the avenue to Primatech Paper ([sylar.md](sylar.md), "The second fight").
+It touches the hold three ways: every time he reels or crashes, the holder gets 8% of their bar back with a chime; on
+the avenue he reaches for the holder with a brass line, and if nobody cuts it a fifth of the bar is torn away and the
+grip slips; and while he is on the avenue within 24 blocks of the holder, the hold drains half again as fast. The holder
+never drops to one knee in the fight's sense: a killing blow on them still loses the hold. Their Trade Places on a
+friend who is down lifts that friend at once. What happens with Sylar and Peter after the fight comes later
+([time-travel-plan.md](time-travel-plan.md)).
+
 Milestones can be earned out of order and survive death and relogging. Existing witnesses of the city receive its milestone on login. The bunker receiver offers directions to the Overworld relay ruins.
 
 Future missions can query `TemporalStoryService.has(player, milestone)` to branch dialogue, gate evidence, or choose a mission stage. Flags are independent from telepathy's existing memory sequence and do not reset it. Suggested continuation: a telepath identifies a survivor's memory, the traveller records the meeting place, and the group revisits that record to discover who triggered the disaster. Existing successful power activations still attract Sylar's attention.

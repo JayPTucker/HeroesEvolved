@@ -892,7 +892,18 @@ public enum Piece {
     // to the viber; origin the palm, target a step along the aim). RETURN: Return Fire's banked rings flying from the
     // guard (origin) into the palm over VibeGeometry.RETURN_TICKS, when the wave leaves it (bound; scale the shots
     // banked, target where the wave ends).
-    VIBE_FLARE(8), VIBE_RETURN(com.jayptucker.heroesevolved.vibe.VibeGeometry.RETURN_TICKS + 5);
+    VIBE_FLARE(8), VIBE_RETURN(com.jayptucker.heroesevolved.vibe.VibeGeometry.RETURN_TICKS + 5),
+    // Sylar's second fight, in the frozen city of the way back (story/sylar/FrozenCityMoves; SylarArt draws them; their
+    // windups are these lifetimes). BLADE_MARK: Hiro's Blade's brass wedge (origin his feet, target the wedge's far middle,
+    // scale its half angle in radians). BLADE: the slash. SMOKE: black smoke gathering where he steps out (origin its foot;
+    // scale 2 for his arrival at a phase change, bigger). SHELL: slabs torn from the air orbiting him, ringed in brass
+    // (bound to him; drawn while he holds the shell). REACH_MARK: the line from his hand to the holder (origin his hand,
+    // bound to the holder; scale how much of it has been cut, 0 to 1, sent again as it is). THROW_MARK: Through the Wall's
+    // line (origin his feet, target its end; scale its half width). WRECK: hanging wreckage trembling (origin the slab's
+    // middle; scale how near it is to falling; seed 1 for a viewer whose power answers it). LIFT: the violet ring round a
+    // kneeling fighter filling as a friend lifts them (bound to them; scale the share lifted).
+    SYLAR_BLADE_MARK(14), SYLAR_BLADE(10), SYLAR_SMOKE(16), SYLAR_SHELL(com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.SHELL_TICKS + 30),
+    SYLAR_REACH_MARK(60), SYLAR_THROW_MARK(20), SYLAR_WRECK(24), SYLAR_LIFT(12);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

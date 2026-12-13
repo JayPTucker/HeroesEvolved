@@ -59,11 +59,14 @@ public final class Downed {
     /** On a client: the ids of the downed players it can see (itself included). */
     public static final java.util.Set<Integer> CLIENT = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
-    /** The one question: whether {@code entity} is a downed player. */
+    /**
+     * The one question: whether {@code entity} is a downed player. A traveller down on one knee in Sylar's second fight
+     * ({@code FrozenCityFight.kneeling}) is down too: no power, no gun, no hands, until a friend lifts them.
+     */
     public static boolean downed(Entity entity) {
         if (!(entity instanceof Player p)) return false;
         if (p.level().isClientSide) return CLIENT.contains(p.getId());
-        return DOWN.containsKey(p.getUUID());
+        return DOWN.containsKey(p.getUUID()) || com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.kneeling(p);
     }
 
     /** The agent who downed {@code player} (to come and cuff them), or null. */
@@ -149,6 +152,13 @@ public final class Downed {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void help(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer friend) || !(event.getTarget() instanceof ServerPlayer p) || !downed(p)) return;
+        if (com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.kneeling(p)) {
+            // In Sylar's second fight a friend lifts them by holding use on them (each repeat of the held key counts).
+            com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.help(p, friend);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+            return;
+        }
         if (downed(friend) || Cuffs.cuffed(friend) || !friend.isShiftKeyDown() || !friend.getItemInHand(event.getHand()).isEmpty()) return;
         revive(p, friend);
         event.setCanceled(true);
