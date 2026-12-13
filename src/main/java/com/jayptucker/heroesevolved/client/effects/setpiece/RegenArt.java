@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.combo.GroundZero;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
@@ -380,6 +381,175 @@ final class RegenArt {
             float ang = i * TWO_PI / 6 + .3F;
             fan(c, feet.add(0, 1, 0), new Vec3(cos(ang), .35, sin(ang)), t, a.seed() + i);
         }
+    }
+
+    // ------------------------------------------------------------------ The December 2026 actives
+
+    /** Where a body's chest is drawn: the same height the server aims at ({@code PassItOn.chest}). */
+    private static Vec3 chest(Entity e, float partial) { return e.getPosition(partial).add(0, e.getBbHeight() * .62, 0); }
+
+    /** Her hand, as it is seen: the first-person hand from your own eyes, the body's otherwise. */
+    private static Vec3 palm(Canvas c, Entity her, Vec3 fallback) {
+        return her instanceof LivingEntity body ? ConjureArt.hand(c, body, true) : fallback;
+    }
+
+    /**
+     * In Harm's Way ({@code regeneration/InHarmsWay}): the first sending draws her leap, a streak of blood thrown on an arc
+     * from where she stood to where she lands, and a heartbeat ring as she comes down between them and the enemy. While it
+     * lasts, a cord of blood runs from her chest to theirs, pulsing with her heart, a gold band round their chest says they
+     * are covered, and a ring on the ground round them marks how far she may go ({@code InHarmsWay.REACH}, the scale). Out
+     * of it, the cord goes thin and the ring burns bright. Re-sent every second; the newer sending takes its place.
+     */
+    static void cover(Canvas c, Active a, float t) {
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.REGEN_COVER, a.start() + (long) t)) return;
+        Entity friend = a.bound(c), her = c.level.getEntity(a.seed());
+        boolean first = a.origin().distanceToSqr(a.target()) > .25;
+        float life = a.piece().ticks, f = fade(t, life, first ? 0 : 2, 6), reach = Math.max(1, a.scale());
+        float clock = c.tick() % 2400 + c.tickPartial(), pulse = Math.max(0, 1 - (clock % 20) / 4);
+        if (first && t < 16) {
+            // The leap: a streak of blood on an arc, its head bright, then the landing's lub-dub on the ground.
+            float k = smooth(0, 6, t), gone = 1 - smooth(6, 14, t);
+            arc(c, a.origin(), a.target(), .9F, Math.max(0, k - .4F), k, .07F, gone);
+            if (c.glow() && k < 1) c.glow(arcPoint(a.origin(), a.target(), .9F, k), .25F, BRIGHT, .8F);
+            beat(c, a.target().add(0, -.94, 0), UP, 1.4F, t - 6, gone);
+        }
+        if (friend == null) return;
+        Vec3 feet = friend.getPosition(c.partial), heart = chest(friend, c.partial);
+        boolean close = her != null && her.distanceTo(friend) <= reach;
+        float hold = close ? 1 : .3F;
+        if (her != null) strand(c, chest(her, c.partial), heart, clock * .3F, (.03F + .02F * pulse) * (close ? 1 : .5F), f * .75F * hold, .25F);
+        if (c.glow()) {
+            float r = Math.max(.45F, friend.getBbWidth() * .9F);
+            c.ring(heart, UP, r, .04F + .02F * pulse, 0, TWO_PI, LIFE, f * .55F * hold);
+            c.ring(heart, UP, r, .012F, 0, TWO_PI, CORE, f * .5F * hold);
+            c.ring(feet.add(0, .07, 0), UP, reach, .03F, 0, TWO_PI, BRIGHT, f * (close ? .22F : .6F));
+        }
+        if (c.soft()) c.ring(feet.add(0, .05, 0), UP, reach, .14F, 0, TWO_PI, CLOT, f * .25F);
+    }
+
+    /**
+     * A blow meant for a friend, taken (In Harm's Way): where it would have landed on them, a gold flash and a ring on the
+     * plane facing her (it never lands); the wound torn out of them and drawn across in a cord of blood with beads running
+     * ahead; then a gash opening across her chest, her heart answering, and the gash closing. Bigger for a bigger wound.
+     */
+    static void taken(Canvas c, Active a, float t) {
+        Entity her = a.bound(c), friend = c.level.getEntity(a.seed());
+        Vec3 from = friend != null ? chest(friend, c.partial) : a.origin(), to = her != null ? chest(her, c.partial) : a.target();
+        float life = a.piece().ticks, f = fade(t, life, 0, 6), wound = clamp(a.scale() / 10, .3F, 2);
+        Vec3 axis = to.subtract(from);
+        axis = axis.lengthSqr() < 1e-4 ? UP : axis.normalize();
+        // Spared: the blow's flash turns gold on them, a ring on its plane, a few beads thrown off toward her.
+        if (t < 8) {
+            float k = t / 8;
+            if (c.glow()) { c.glow(from, .7F * (1 - k), CORE, f); c.ring(from, axis, .3F + .6F * k, .05F, 0, TWO_PI, LIFE, f * (1 - k)); }
+        }
+        float pull = smooth(0, 5, t), gone = 1 - smooth(5, 9, t);
+        strand(c, from.lerp(to, Math.max(0, pull - .55F)), from.lerp(to, pull), t * .2F, .05F + .03F * wound, f * gone, .12F);
+        drops(c, from, to, pull * .95F, minimal() ? 2 : 4, .06F, f * gone, .12F);
+        if (t < 5) return;
+        // Hers now: a gash across her chest that opens and closes, and her heart answering.
+        Vec3 across = axis.cross(UP);
+        across = across.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : across.normalize();
+        float open = smooth(5, 7, t) * (1 - smooth(9, life, t)) * (.18F + .1F * wound);
+        if (open > .01F) gash(c, to.subtract(across.scale(open)).add(0, .05, 0), to.add(across.scale(open)).add(0, -.05, 0), a.seed(), .045F, f);
+        beat(c, to, UP, .6F + .35F * wound, t - 5, f);
+        if (c.glow() && t < 9) c.glow(to, .4F * (1 - (t - 5) / 4), BRIGHT, f);
+    }
+
+    /**
+     * No Holding Back ({@code regeneration/NoHoldingBack}): the haymaker drawn from her fist to the struck face as a hot
+     * streak, arriving when the pose's fist does ({@code RegenMotion.ARRIVED}); then the face answers: a white flash, a
+     * heartbeat ring on its plane, cracks run out across it and a fan of blood thrown out the far side. Her arm pays: chips
+     * of bone burst back from the fist and fall.
+     */
+    static void shatter(Canvas c, Active a, float t) {
+        Entity her = c.level.getEntity(a.seed());
+        Vec3 fist = palm(c, her, a.origin()), face = a.target();
+        Vec3 drive = face.subtract(a.origin());
+        drive = drive.lengthSqr() < 1e-4 ? UP : drive.normalize();
+        float arrive = com.jayptucker.heroesevolved.regeneration.RegenMotion.ARRIVED, size = Math.max(.8F, a.scale());
+        int seed = a.seed() * 31 + 7;
+        if (t < arrive + 2) {
+            float k = clamp(t / arrive, 0, 1), tail = Math.max(0, k - .5F);
+            if (c.glow()) {
+                c.line(fist.lerp(face, tail), fist.lerp(face, k), .09F, BRIGHT, .2F, .9F);
+                c.line(fist.lerp(face, tail), fist.lerp(face, k), .03F, CORE, .2F, .9F);
+            }
+        }
+        float age = t - arrive;
+        if (age < 0) return;
+        float f = fade(age, a.piece().ticks - arrive, 0, 10);
+        if (c.glow() && age < 4) { c.glow(face, 1.1F * (1 - age / 4), BRIGHT, f); c.glow(face, .5F * (1 - age / 4), CORE, f); }
+        beat(c, face, drive, .7F + .25F * size, age, f);
+        Vec3 side = Math.abs(drive.y) > .9 ? new Vec3(1, 0, 0) : drive.cross(UP).normalize(), up = side.cross(drive).normalize();
+        float open = 1 - (float) Math.pow(1 - clamp(age / 4, 0, 1), 3);
+        for (int i = 0; i < 6; i++) {
+            double ang = i * TWO_PI / 6 + hash(seed, i) * .7;
+            Vec3 d = side.scale(Math.cos(ang)).add(up.scale(Math.sin(ang)));
+            gash(c, face, face.add(d.scale((.25 + .35 * hash(seed, i + 6)) * size * open)), seed + i, .05F, f);
+        }
+        fan(c, face, drive.scale(2.5), age, seed);
+        // Her arm: bone thrown back from the fist, tumbling down.
+        if (c.soft() && age < 14) for (int i = 0; i < (minimal() ? 3 : 6); i++) {
+            Vec3 out = drive.scale(-.6).add(side.scale(hash(seed, i + 20) - .5)).add(up.scale(hash(seed, i + 30) * .8)).normalize();
+            Vec3 p = fist.add(out.scale(age * .09)).add(0, -.012 * age * age, 0);
+            c.shard(p, p.add(out.scale(.1)), .025F, 3, age * .8F + i, BONE, f * (1 - age / 14));
+        }
+        if (c.glow() && age < 5) c.glow(fist, .3F * (1 - age / 5), BONE, f);
+    }
+
+    /**
+     * One run of Pass It On ({@code regeneration/PassItOn}). The plan first: a faint gold thread along the whole arc. Then
+     * the blood: a cord thrown from her hand (the first run) or the last friend's chest along a low arc, its head hot,
+     * arriving in exactly the run's travel (the scale) as the server heals them; then a heartbeat ring and a flash of gold on
+     * them. The last run comes home to her and lands red and gold: her Regrowth.
+     */
+    static void pass(Canvas c, Active a, float t) {
+        int herId = a.seed() >> 3, hop = a.seed() & 7;
+        Entity her = c.level.getEntity(herId), to = a.bound(c);
+        Vec3 from = hop == 0 ? palm(c, her, a.origin()) : a.origin(), end = to != null ? chest(to, c.partial) : a.target();
+        boolean home = to != null && to.getId() == herId;
+        float travel = Math.max(1, a.scale()), life = a.piece().ticks, f = fade(t, life, 0, 8);
+        float lift = (float) Math.min(1.6, .25 + .06 * from.distanceTo(end));
+        float u = clamp(t / travel, 0, 1), k = 1 - (1 - u) * (1 - u);
+        if (c.glow() && u < 1) arcLine(c, from, end, lift, k, 1, .012F, LIFE, .35F * smooth(0, 2, t));
+        float gone = 1 - smooth(travel, travel + 6, t);
+        arc(c, from, end, lift, Math.max(0, k - .35F), k, .06F, f * gone);
+        Vec3 head = arcPoint(from, end, lift, k);
+        if (c.glow() && u < 1) { c.glow(head, .22F, BRIGHT, f); c.glow(head, .1F, CORE, f); }
+        if (t < travel) return;
+        float age = t - travel;
+        beat(c, end, UP, home ? .8F : 1.1F, age, f);
+        if (c.glow() && age < 6) c.glow(end, (home ? .5F : .8F) * (1 - age / 6), home ? BRIGHT : LIFE, f);
+        if (c.glow() && home && age < 6) c.glow(end, .3F * (1 - age / 6), LIFE, f);
+    }
+
+    /** A point on a low arc from {@code from} to {@code to}, raised {@code lift} at its middle. */
+    private static Vec3 arcPoint(Vec3 from, Vec3 to, float lift, float u) {
+        return from.lerp(to, u).add(0, lift * 4 * u * (1 - u), 0);
+    }
+
+    /** A length of blood along that arc, from {@code u0} to {@code u1}, with its wet line glowing. */
+    private static void arc(Canvas c, Vec3 from, Vec3 to, float lift, float u0, float u1, float width, float alpha) {
+        if (alpha < .01F || u1 - u0 < 1e-3F) return;
+        if (c.soft()) arcLine(c, from, to, lift, u0, u1, width, BLOOD, alpha * .85F);
+        if (c.glow()) arcLine(c, from, to, lift, u0, u1, width * .3F, BRIGHT, alpha * .6F);
+    }
+
+    private static void arcLine(Canvas c, Vec3 from, Vec3 to, float lift, float u0, float u1, float width, float[] col, float alpha) {
+        int n = 16;
+        Vec3[] pts = new Vec3[n + 1];
+        float[] w = new float[n + 1], al = new float[n + 1];
+        Vec3 eye = c.camera();
+        for (int i = 0; i <= n; i++) {
+            float u = u0 + (u1 - u0) * i / n;
+            pts[i] = arcPoint(from, to, lift, u);
+            // The tail thins out behind the head, and nothing fills the screen as it passes the camera.
+            float near = (float) clamp((pts[i].distanceTo(eye) - .8) / 1.6, 0, 1);
+            w[i] = width * (.35F + .65F * i / n);
+            al[i] = alpha * near * (.3F + .7F * i / n);
+        }
+        c.ribbon(pts, w, col, al);
     }
 
     // ------------------------------------------------------------------

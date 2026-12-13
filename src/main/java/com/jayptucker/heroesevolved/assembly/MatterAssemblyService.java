@@ -62,6 +62,9 @@ import java.util.*;
  *   airborne foes first.</li>
  * </ul>
  *
+ * Three tree actives keep their own classes and are routed from here: {@link FelledSpan}, {@link RoundTrip} and
+ * {@link Breakaway} (they took the slots of Buttressed Corners, Recall Angle and Clean Exit, now Rank III rewards).
+ * <p>
  * Every cell is a leased block ({@link AssemblyTerrain}) that gives no loot and vanishes safely; all geometry and swept
  * hits are server-owned and shared with the drawing through {@link AssemblyGeometry}.
  */
@@ -145,10 +148,10 @@ public final class MatterAssemblyService {
                 && e.getKey().equals(ModAbilities.MATTER_ASSEMBLY_ID)).isPresent()
                 || MimicryService.isBorrowingMatterAssembly(p);
     }
-    private static boolean valid(ServerPlayer p, ServerLevel level) {
+    static boolean valid(ServerPlayer p, ServerLevel level) {
         return !p.isRemoved() && p.serverLevel() == level && PowerRules.canAct(p) && authorized(p);
     }
-    private static boolean has(ServerPlayer p, String skill) { return SkillTreeService.has(p, "matter_assembly_" + skill); }
+    static boolean has(ServerPlayer p, String skill) { return SkillTreeService.has(p, "matter_assembly_" + skill); }
     private static String canonical(String mechanic) {
         return switch (mechanic) {
             case "matter_assembly_0_1" -> "switchback";
@@ -165,14 +168,16 @@ public final class MatterAssemblyService {
     public static boolean canUse(AbilityUseContext c, String mechanic) {
         ServerPlayer p = c.player(); String action = canonical(mechanic);
         if (!valid(p, p.serverLevel()) || !c.abilityId().equals(ModAbilities.MATTER_ASSEMBLY_ID)) return false;
-        if (Set.of("switchback", "drawbridge", "scattershot", "kaleidoscope", "shelter", "cradle").contains(action)
-                && !has(p, node(action))) return false;
+        if (Set.of("switchback", "drawbridge", "scattershot", "kaleidoscope", "shelter", "cradle",
+                "felled_span", "round_trip", "breakaway").contains(action) && !has(p, node(action))) return false;
         int tier = switch (action) { case "causeway" -> 2; case "cage" -> 3; case "cathedral" -> 5; default -> 1; };
         if (c.abilityLevel() < tier) return false;
         if (action.equals("drawbridge") && CROSSINGS.containsKey(p.getUUID())) return true;
         if (action.equals("causeway") && SKYWALKS.containsKey(p.getUUID())) return false;
+        // One wall falling and one disc in the air at a time (the disc is called home by pressing again: followUp).
+        if (action.equals("felled_span") && FelledSpan.running(p) || action.equals("round_trip") && RoundTrip.out(p)) return false;
         return Set.of("barricade", "shard_lance", "causeway", "cage", "cathedral", "switchback",
-                "drawbridge", "scattershot", "kaleidoscope", "shelter", "cradle").contains(action)
+                "drawbridge", "scattershot", "kaleidoscope", "shelter", "cradle", "felled_span", "round_trip", "breakaway").contains(action)
                 && SHARDS.size() + NEW_SHARDS.size() < MAX_SHARDS - 6
                 // Panels are capped at three of their own; other builds run two at a time.
                 && JOBS.size() < MAX_JOBS && JOBS.stream().filter(j -> j.owner == p && !j.type.equals("panel")).count() < 2;
@@ -192,8 +197,16 @@ public final class MatterAssemblyService {
             case "kaleidoscope" -> kaleidoscope(p);
             case "shelter" -> begin(p, shelter(p), 260, action);
             case "cradle" -> cradle(p);
+            case "felled_span" -> FelledSpan.cast(p, c.abilityLevel());
+            case "round_trip" -> RoundTrip.cast(p, c.abilityLevel());
+            case "breakaway" -> Breakaway.cast(p, c.abilityLevel());
             default -> false;
         };
+    }
+
+    /** A second press while a move is still out: Round Trip's disc turns and flies home. Nothing is spent. */
+    public static boolean followUp(AbilityUseContext c, String mechanic) {
+        return canonical(mechanic).equals("round_trip") && RoundTrip.recall(c.player());
     }
 
     // ------------------------------------------------------------------ building
@@ -224,7 +237,7 @@ public final class MatterAssemblyService {
         SetPiecePayload.send(p.serverLevel(), Piece.MATTER_RISE, center, p.position(), (float) Math.max(1.5, size + .5), p);
     }
 
-    private static Vec3 centroid(Collection<BlockPos> cells) {
+    static Vec3 centroid(Collection<BlockPos> cells) {
         double x = 0, y = 0, z = 0;
         for (BlockPos pos : cells) { x += pos.getX() + .5; y += pos.getY() + .5; z += pos.getZ() + .5; }
         int n = Math.max(1, cells.size());
@@ -560,7 +573,7 @@ public final class MatterAssemblyService {
     }
 
     /** Where a Shard forms: just ahead of the casting hand. */
-    private static Vec3 hand(ServerPlayer p) {
+    static Vec3 hand(ServerPlayer p) {
         Vec3 look = p.getLookAngle(), right = look.cross(new Vec3(0, 1, 0));
         if (right.lengthSqr() < 1e-4) right = new Vec3(1, 0, 0);
         return p.getEyePosition().add(look.scale(.55)).add(right.normalize().scale(.3)).subtract(0, .2, 0);
@@ -582,7 +595,7 @@ public final class MatterAssemblyService {
         ArrayDeque<Construct> panels = PANELS.get(p.getUUID());
         return panels == null ? 0 : (int) panels.stream().filter(c -> JOBS.contains(c.job) || standing(p, c)).count();
     }
-    private static boolean canHarm(ServerPlayer p, LivingEntity target) {
+    static boolean canHarm(ServerPlayer p, LivingEntity target) {
         if (target == p || !target.isAlive() || target.isSpectator() || com.jayptucker.heroesevolved.team.Allies.shielded(p, target)) return false;
         if (target instanceof Player other && (other.isCreative() || !p.server.isPvpAllowed() || !p.canHarmPlayer(other))) return false;
         if (target instanceof TamableAnimal pet && pet.isOwnedBy(p)) return false;
@@ -600,8 +613,8 @@ public final class MatterAssemblyService {
         return p.serverLevel().clip(new ClipContext(from, target.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
     }
-    private static LivingEntity aimEnemy(ServerPlayer p, double range) { return aimed(p, range, false); }
-    private static LivingEntity aimAlly(ServerPlayer p, double range) { return aimed(p, range, true); }
+    static LivingEntity aimEnemy(ServerPlayer p, double range) { return aimed(p, range, false); }
+    static LivingEntity aimAlly(ServerPlayer p, double range) { return aimed(p, range, true); }
     private static LivingEntity aimed(ServerPlayer p, double range, boolean ally) {
         Vec3 start = p.getEyePosition(), end = start.add(p.getLookAngle().scale(range));
         HitResult terrain = p.serverLevel().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
@@ -730,6 +743,8 @@ public final class MatterAssemblyService {
     public static boolean dismantle(ServerPlayer p) {
         if (!valid(p, p.serverLevel())) return false;
         List<BlockPos> cells = cells(p); boolean had = !cells.isEmpty() || pendingCells(p) > 0 || pads(p) > 0;
+        // A wall still standing, a disc in the air and plates on a friend all come home too.
+        had |= FelledSpan.cancel(p) | RoundTrip.callHome(p) | Breakaway.release(p);
         JOBS.removeIf(j -> j.owner == p); CROSSINGS.remove(p.getUUID()); FORTRESSES.remove(p.getUUID()); SKYWALKS.remove(p.getUUID());
         PANELS.remove(p.getUUID()); KALEIDOS.remove(p.getUUID());
         ArrayDeque<Pad> pads = PADS.remove(p.getUUID());
@@ -830,6 +845,7 @@ public final class MatterAssemblyService {
             }
             if (pads.isEmpty()) PADS.remove(entry.getKey());
         }
+        FelledSpan.tick(); RoundTrip.tick(); Breakaway.tick();
         KALEIDOS.values().removeIf(k -> k.until <= k.level.getGameTime());
         for (Kaleido k : KALEIDOS.values()) if (k.level.getGameTime() <= k.closes) hold(k);
         for (Fortress fort : List.copyOf(FORTRESSES.values())) {
@@ -924,6 +940,7 @@ public final class MatterAssemblyService {
         JOBS.removeIf(j -> j.owner == p); SHARDS.removeIf(s -> s.owner == p); NEW_SHARDS.removeIf(s -> s.owner == p);
         CROSSINGS.remove(p.getUUID()); FORTRESSES.remove(p.getUUID()); VALVES.remove(p.getUUID()); SKYWALKS.remove(p.getUUID());
         PANELS.remove(p.getUUID()); PADS.remove(p.getUUID()); KALEIDOS.remove(p.getUUID()); EXPIRED.remove(p.getUUID());
+        FelledSpan.forget(p); RoundTrip.forget(p); Breakaway.forget(p);
         for (ServerLevel level : p.server.getAllLevels()) AssemblyTerrain.get(level).clearOwner(level, p.getUUID());
         Matter.forget(p);
     }
@@ -936,10 +953,11 @@ public final class MatterAssemblyService {
         for (ServerPlayer p : List.copyOf(event.getServer().getPlayerList().getPlayers())) forget(p);
         JOBS.clear(); SHARDS.clear(); NEW_SHARDS.clear(); CROSSINGS.clear(); FORTRESSES.clear(); VALVES.clear(); FOUNDATIONS.clear(); SKYWALKS.clear();
         PANELS.clear(); PADS.clear(); KALEIDOS.clear(); AIRBORNE.clear(); CUSHIONED.clear(); REARM.clear(); EXPIRED.clear();
+        FelledSpan.clear(); RoundTrip.clear(); Breakaway.clear();
         Matter.clear();
     }
-    private static void message(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
-    private static void sound(ServerPlayer p, SoundEvent sound, float volume, float pitch) {
+    static void message(ServerPlayer p, String text) { p.displayClientMessage(Component.literal(text), true); }
+    static void sound(ServerPlayer p, SoundEvent sound, float volume, float pitch) {
         p.serverLevel().playSound(null, p.blockPosition(), sound, SoundSource.PLAYERS, volume, pitch);
     }
 }

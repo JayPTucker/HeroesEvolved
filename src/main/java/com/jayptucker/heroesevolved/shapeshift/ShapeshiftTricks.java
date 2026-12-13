@@ -246,7 +246,8 @@ public final class ShapeshiftTricks {
     }
 
     private static void giveBack(Borrowed b) {
-        if (!b.who.isRemoved())
+        // A creature made a chicken meanwhile (Pecking Order) keeps that shape; it gets nothing back until that ends.
+        if (!b.who.isRemoved() && !PeckingOrder.pecked(b.who))
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntity(b.who,
                     new com.jayptucker.heroesevolved.network.MorphStatePayload(b.who.getId(), java.util.Optional.empty(), true, 0));
     }
@@ -345,6 +346,15 @@ public final class ShapeshiftTricks {
             SetPiecePayload.send(level, Piece.SHIFT_DAZE, who.position(), who.position().add(0, who.getBbHeight(), 0), ticks, who);
     }
 
+    /**
+     * Cowed without the daze drawn over its head: no target and no blows that land, for {@code ticks}, and a mob stops
+     * where it is (Pecking Order, whose creature is drawn as something else).
+     */
+    static void hush(LivingEntity who, int ticks) {
+        cow(who, ticks, null);
+        if (who instanceof Mob mob) mob.getNavigation().stop();
+    }
+
     /** Frightened: as confused, and a mob runs from {@code from}. */
     public static void frighten(LivingEntity who, Vec3 from, int ticks) { cow(who, ticks, from); }
 
@@ -379,7 +389,7 @@ public final class ShapeshiftTricks {
     /** A viewer who comes into range of a creature wearing a borrowed face is told what it looks like. */
     @SubscribeEvent public static void tracking(net.neoforged.neoforge.event.entity.player.PlayerEvent.StartTracking event) {
         Borrowed b = BORROWED.get(event.getTarget().getUUID());
-        if (b != null && event.getEntity() instanceof ServerPlayer viewer)
+        if (b != null && event.getEntity() instanceof ServerPlayer viewer && !(event.getTarget() instanceof LivingEntity l && PeckingOrder.pecked(l)))
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(viewer,
                     new com.jayptucker.heroesevolved.network.MorphStatePayload(b.who.getId(), java.util.Optional.of(b.face), false, 0));
     }

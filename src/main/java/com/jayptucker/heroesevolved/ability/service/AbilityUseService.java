@@ -130,6 +130,12 @@ public final class AbilityUseService {
             PlayerPowerSyncService.sync(player);
             return AbilityUseResult.SUCCESS;
         }
+        // Outside time (Stopped Clock) any power key lets time catch up; nothing else can be done there.
+        if (com.jayptucker.heroesevolved.time.StoppedClock.outside(player)) {
+            com.jayptucker.heroesevolved.time.StoppedClock.pressed(player);
+            PlayerPowerSyncService.sync(player);
+            return AbilityUseResult.SUCCESS;
+        }
         // A preserved caster can open only their own learned cocoon; other actions stay locked.
         if (com.jayptucker.heroesevolved.cryo.CryoTechniqueService.canReleaseCocoon(player)) {
             var assignment = PlayerAbilityService.getData(player).assignedPower();

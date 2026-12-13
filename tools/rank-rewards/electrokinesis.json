@@ -1,0 +1,41 @@
+[
+  {
+    "power": "electrokinesis",
+    "perk": "electrokinesis_live_wire",
+    "move": "electrokinesis_circuit_thread",
+    "active": {
+      "id": "electrokinesis_opposites_attract",
+      "name": "Opposites Attract",
+      "description": "Flick a spark at the enemy you aim at, up to 20 blocks away, and charge it. Press again within four seconds to give the opposite charge to a second enemy, or to the ground or a wall you aim at, and the two are drawn together in a third of a second: each takes 3 + level and is slowed to a crawl for a second. A boss holds its ground, and the other is drawn to it.",
+      "mechanic": "opposites_attract",
+      "energy": 24,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "electrokinesis",
+    "perk": "electrokinesis_insulated_roots",
+    "move": "electrokinesis_ground_sink",
+    "active": {
+      "id": "electrokinesis_circuit_breaker",
+      "name": "Circuit Breaker",
+      "description": "Close a breaker round yourself for a second and a half. The first blow or shot an enemy lands on you, or on a friend within 4 blocks of you, trips it: the blow does nothing, a shot falls dead, its force becomes Charge, and the current runs back into whoever dealt it, up to 16 blocks away, for 4 + level and Weakness for four seconds. A creature it reaches forgets who it was after.",
+      "mechanic": "circuit_breaker",
+      "energy": 22,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "electrokinesis",
+    "perk": "electrokinesis_closed_circuit",
+    "move": "electrokinesis_arc_lattice",
+    "active": {
+      "id": "electrokinesis_blue_jet",
+      "name": "Blue Jet",
+      "description": "Go up as a jet of lightning, up to 8 blocks, and hang there for two seconds. Press again to dive at the ground you aim at, up to 20 blocks away: a leader steps down to the spot, and a third of a second later you land on it as the stroke, dealing 4 + level to every enemy within 3 blocks and throwing them back (a boss holds its ground). You take no fall damage either way.",
+      "mechanic": "blue_jet",
+      "energy": 24,
+      "cooldown": 200
+    }
+  }
+]

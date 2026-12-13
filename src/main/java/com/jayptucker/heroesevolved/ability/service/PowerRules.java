@@ -46,7 +46,9 @@ public final class PowerRules {
                 && !com.jayptucker.heroesevolved.story.sylar.CollectionArena.stolen(player)
                 && !com.jayptucker.heroesevolved.story.sylar.SylarDrain.held(player)
                 && !com.jayptucker.heroesevolved.regeneration.BodyService.isDowned(player)
-                && !com.jayptucker.heroesevolved.energy.OverexertionService.collapsed(player);
+                && !com.jayptucker.heroesevolved.energy.OverexertionService.collapsed(player)
+                // Outside time (Stopped Clock) you can't act; its own key lets time catch up (AbilityUseService).
+                && !com.jayptucker.heroesevolved.time.StoppedClock.outside(player);
     }
     public static void rewinding(ServerPlayer player, boolean active) {
         if (active) REWINDING.add(player.getUUID()); else REWINDING.remove(player.getUUID());

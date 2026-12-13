@@ -1,0 +1,41 @@
+[
+  {
+    "power": "radiation",
+    "perk": "radiation_0_2",
+    "move": "radiation_meltdown_beam",
+    "active": {
+      "id": "radiation_blowback",
+      "name": "Blowback",
+      "description": "Throw a blast of white heat from both palms along your aim: enemies within 6 blocks in front take 2 + level damage, catch fire and are thrown away, and the blowback hurls you about 9 blocks the other way. Aim at the ground to be thrown up instead. You take no fall damage from it.",
+      "mechanic": "blowback",
+      "energy": 24,
+      "cooldown": 160
+    }
+  },
+  {
+    "power": "radiation",
+    "perk": "radiation_power_transfer",
+    "move": "radiation_reactor_core",
+    "active": {
+      "id": "radiation_fuel_rod",
+      "name": "Fuel Rod",
+      "description": "Draw a white-hot fuel rod out of your chest and throw it along your aim, up to 32 blocks. It carries up to 15 Core out of you and sticks in the first enemy it strikes (2 + level damage), or in the ground. For eight seconds it radiates: every second, enemies within 3 blocks of it take Radiation Sickness, the one it is stuck in too. Press again to call it home: it tears free (1 + half a level damage) and gives you back the Core it carried. Left to burn out, that Core is spent.",
+      "mechanic": "fuel_rod",
+      "energy": 26,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "radiation",
+    "perk": "radiation_2_2",
+    "move": "radiation_pulse",
+    "active": {
+      "id": "radiation_quarantine",
+      "name": "Quarantine",
+      "description": "Point at the ground up to 16 blocks away and a green ring 8 blocks across marks it. A moment later it closes into a fence of sickly light for five seconds, and the ground inside is contaminated. An enemy that tries to cross the fence, in or out, is thrown back, and burned for 2 + half a level the first time. A boss is burned but walks through.",
+      "mechanic": "quarantine",
+      "energy": 28,
+      "cooldown": 320
+    }
+  }
+]

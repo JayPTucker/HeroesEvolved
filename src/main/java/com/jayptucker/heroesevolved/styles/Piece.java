@@ -34,11 +34,27 @@ public enum Piece {
     FLIGHT_RELEASE(24), FLIGHT_IMPACT(26), FLIGHT_RESCUE(24), FLIGHT_SHELTER(10),
     FLIGHT_CURRENT(10), FLIGHT_THERMAL_MARK(8), FLIGHT_THERMAL_RISE(19), FLIGHT_INTERCEPT(13),
     FLIGHT_SKYBURST(30),
+    // Flight's actives added December 2026 (flight/Windbreak, flight/Cutback, flight/WindShear). FLIGHT_WINDBREAK: the
+    // sheet of wind across your front (bound to you; target sets the way it faces; scale its radius). FLIGHT_CUTBACK: one
+    // pass (bound to you; origin where it began, target where it ends, at the body's middle; scale the pass, 1 to 3).
+    // FLIGHT_SHEAR: Wind Shear (bound to you; origin the hand, target where its way ends; seed 0 the plan at the press,
+    // seed 1 the crescent from its release). FLIGHT_STRUCK: something cut, or turned on the sheet (origin where, target
+    // one block along the way it went; scale 2 for Cutback's throw).
+    FLIGHT_WINDBREAK(36), FLIGHT_CUTBACK(24), FLIGHT_SHEAR(22), FLIGHT_STRUCK(16),
     // Pyrokinesis uses the same tongues of flame for every cast and its blue-hot variant.
     PYRO_FORGE(7), PYRO_SPEAR(14), PYRO_BREATH(8), PYRO_FIRESTORM_PRIME(12), PYRO_FIRESTORM(14),
     PYRO_COLLAPSE(8), PYRO_BURST(24), PYRO_SUN_CHARGE(7), PYRO_SUN_DROP(12), PYRO_LASH(6),
     PYRO_MANTLE(8), PYRO_CAUTERIZE(26), PYRO_MINE_ARM(24), PYRO_MINE_WARN(8), PYRO_LANCE(9),
     PYRO_SHEPHERD(16), PYRO_TAKEOFF(20), PYRO_PHOENIX(3), PYRO_WAKE(12),
+    // Pyrokinesis's actives added December 2026 (pyro/Flashover, SearingGlare, Wingbeat; BLUE_SCALE added for blue fire).
+    // PYRO_FLASHOVER: one marked foe, origin the casting hand, target where it stood (fixed): an ember thrown there by
+    // FLASHOVER_THROWN, then a ring (scale its radius) filling until it bursts on FLASHOVER_WARNING (the burst is PYRO_BURST).
+    // PYRO_GLARE: Searing Glare, bound to the caster, origin the hand, target the cone's far end along the fixed aim (scale its
+    // reach): a point of fire gathering between the palms for GLARE_WINDUP, then the white flash down the cone.
+    // PYRO_GLARE_HIT: a seared foe (bound to it; origin its eyes, target the light; scale its height). PYRO_WINGBEAT: bound to
+    // the caster, origin the marked ground, target a step along the aim; scale the ring's radius (0: the wings only).
+    PYRO_FLASHOVER(com.jayptucker.heroesevolved.pyro.PyroGeometry.FLASHOVER_WARNING + 2),
+    PYRO_GLARE(com.jayptucker.heroesevolved.pyro.PyroGeometry.GLARE_WINDUP + 10), PYRO_GLARE_HIT(14), PYRO_WINGBEAT(18),
     // Induced Radioactivity: the heat cone, Fission Leap's launch and slam, contaminated ground, the EMP, the beam
     // (re-sent while held) and Critical Mass building
     RAD_HEAT(14), RAD_LEAP(26), RAD_SLAM(34), RAD_ZONE(12), RAD_EMP(22), RAD_BEAM(4), RAD_CHARGE(64),
@@ -52,6 +68,17 @@ public enum Piece {
     FORCE_SHIELD(12), FORCE_PUSH(18), FORCE_FORM(10), FORCE_BRIDGE(12), FORCE_WALL(12), FORCE_BUBBLE(12), FORCE_CRUSH(10),
     FORCE_BEAD(9), FORCE_NOVA_CHARGE(22), FORCE_NOVA(30), FORCE_DISC(12), FORCE_VANISH(18), FORCE_NET(16),
     FORCE_SHATTER(18), FORCE_RIPPLE(8),
+    // Invisibility's actives of December 2026 (invisibility/Blindfold, SkippingLens, PressureMine; ForceArt, on ForceGeometry's
+    // ticks). FORCE_BLINDFOLD: a band of bent light over a foe's eyes (bound to the foe; origin the caster's hand, target its
+    // eyes; scale 1 on the first sending, which flies from the hand and wraps, 0.5 on the re-sends each second).
+    // FORCE_BLIND_STEP: the step into its blind spot (bound to the caster; origin where they stood, target where they step
+    // out). FORCE_SKIP: one leg of the Skipping Lens (bound to the foe it flies at; origin where it leaves, target that foe's
+    // middle; scale the leg's ticks; the seed the thrower's entity id on the first leg, negative after).
+    // FORCE_SKIP_HOME: the lens flying home (bound to the thrower; origin where it leaves; scale the leg's ticks). FORCE_MINE: an armed Pressure Mine (origin its spot;
+    // target the hand it left on the first sending, the spot itself on the re-sends each second; scale its blast radius).
+    // FORCE_MINE_FUSE: lit, its reach flaring on the ground for MINE_FUSE ticks, then the burst (origin its spot; scale the
+    // blast radius).
+    FORCE_BLINDFOLD(24), FORCE_BLIND_STEP(16), FORCE_SKIP(30), FORCE_SKIP_HOME(34), FORCE_MINE(24), FORCE_MINE_FUSE(28),
     // A speedster burning away on a containment run
     SPEED_DISINTEGRATE(104),
     // A shield-maker's shield holding against a nuclear blast, then keeping the fallout off
@@ -98,6 +125,9 @@ public enum Piece {
     // (both re-sent while the lattice stands)
     ELECTRO_LANCE(16), ELECTRO_THREAD(16), ELECTRO_WATER(26), ELECTRO_OVERCHARGE(18), ELECTRO_SINK(12), ELECTRO_SINK_BURST(24),
     ELECTRO_ANCHOR(12), ELECTRO_WIRE(12),
+    // The tree actives of December 2026: Opposites Attract's charge on a body (re-sent while it waits) and the two drawn
+    // together, Circuit Breaker's shell round you and the blow it trips, and Blue Jet's climb and its dive
+    ELECTRO_POLE(12), ELECTRO_ATTRACT(14), ELECTRO_BREAKER(32), ELECTRO_TRIP(14), ELECTRO_JET(14), ELECTRO_DIVE(18),
     // Empathic Mimicry: the thread of an attunement (re-sent as it builds), the moment a set is taken, and a switch
     MIMIC_ATTUNE(12), MIMIC_IMPRINT(28), MIMIC_SHIFT(18),
     // Sonic Resonance, all drawn by SonicArt: the cry and the held scream (re-sent while it lasts), a Note playing
@@ -108,11 +138,31 @@ public enum Piece {
     SONIC_CRY(22), SONIC_SCREAM(5), SONIC_NOTE(12), SONIC_NOTE_BURST(26), SONIC_WALL(12), SONIC_WALL_PUSH(18),
     SONIC_VAULT(16), SONIC_DIVE(5), SONIC_LANDING(28), SONIC_GATHER(8), SONIC_CRESCENDO(40), SONIC_SHRIEK(18),
     SONIC_RING(12), SONIC_SHATTER(20), SONIC_DISSONANCE(22), SONIC_ECHO(40), SONIC_GUARD(12), SONIC_QUIET(12),
+    // Sonic's actives added December 2026 (sonic/Supersonic, Slapback, Counterpoint). SONIC_SUPERSONIC: the launch, the
+    // trail of held air and the boom running down it (origin where she left, target where she stops, both at chest
+    // height; bound to her). SONIC_SLAPBACK: one leg of the bouncing note (origin to target; sent with the delay it
+    // starts after, scale 1 + the bounces before it, seed's low 3 bits the face it ends on, 7 for none, the next 4 the
+    // sixteenths of a tick it started late; the first leg bound to her). SONIC_COUNTERPOINT: the held note (bound to her,
+    // re-sent every 10 ticks; scale the reach it covers friends to). SONIC_COUNTER_ANSWER: the answer, from the body that
+    // was struck to whoever struck it (bound to the singer).
+    SONIC_SUPERSONIC(32), SONIC_SLAPBACK(26), SONIC_COUNTERPOINT(12), SONIC_COUNTER_ANSWER(18),
     // Quake, drawn by QuakeArt: a bullet shaken to dust, a Resonate collapsing, Seismic Lance's column, the Vibration Shell
     // (re-sent; scale is its radius), Counterforce's brace (re-sent, bound; scale is how much is stored), Pressure Step,
     // Surgical Fracture's cracks on a wall, and one step of a written fault (scale is its fuse in ticks)
     QUAKE_DUST(14), QUAKE_SHATTER(16), QUAKE_LANCE(24), QUAKE_SHELL(12), QUAKE_BRACE(12), QUAKE_DASH(14), QUAKE_SEAM(30),
     QUAKE_TRACE(40),
+    // Quake's actives added December 2026 (quake/Liquefaction, ShakeLoose, SkippingStone). QUAKE_LIQUEFY: the zone, from
+    // the warning ring to the slurry (origin its centre on the ground, target her feet where she stamped; scale its
+    // radius), replaced by QUAKE_LIQUEFY_SET as it sets (same origin and target; scale its radius, or under 1 when it
+    // only firms up because she let go). QUAKE_MIRE: slurry round one caught body's legs (bound; re-sent; scale its
+    // width). QUAKE_LOOSE: the frequency found in a weapon hand (bound to the foe; origin her palm; seed her entity id).
+    // QUAKE_LOOSE_SNAP: the weapon tearing loose and the arm left shaking (bound; origin the hand, target along the throw;
+    // scale the body's height). QUAKE_SKIP: one tick of the pellet's flight (origin to target; scale 1 + its skips; bound
+    // to her on the first step, which leaves her palm). QUAKE_SKIP_HIT: a skip off a face or the strike on a body (origin
+    // the point, target along the face's normal; scale 1 + skips off a wall, 10 + skips on a body, 0.5 spent).
+    QUAKE_LIQUEFY(com.jayptucker.heroesevolved.quake.QuakeGeometry.LIQUEFY_DELAY + com.jayptucker.heroesevolved.quake.QuakeGeometry.LIQUEFY_TICKS + 10),
+    QUAKE_LIQUEFY_SET(26), QUAKE_MIRE(12), QUAKE_LOOSE(com.jayptucker.heroesevolved.quake.QuakeGeometry.LOOSE_TUNE + 2),
+    QUAKE_LOOSE_SNAP(30), QUAKE_SKIP(6), QUAKE_SKIP_HIT(16),
     // Regeneration, drawn by RegenArt: Blood Stream's flow (re-sent while held, bound to Claire), Bloodletting's fan, a
     // Freefall landing, Pay It Back's burst, Play Dead's slowing heartbeat (re-sent, bound) and Revive's compressions
     REGEN_STREAM(5), REGEN_FAN(16), REGEN_IMPACT(24), REGEN_PAYBACK(24), REGEN_FEIGN(12), REGEN_CPR(20),
@@ -124,6 +174,15 @@ public enum Piece {
     // inside your head (Mind Network)
     TELE_COMMAND(14), TELE_LISTEN(12), TELE_VOICE(12), TELE_WEAVE(22), TELE_PERSUADE(40), TELE_WON(12), TELE_RECALL(18),
     TELE_MEMORY(200), TELE_ECHO(200), TELE_LOST(12), TELE_FRIGHT(18), TELE_HIVE_LINK(26), TELE_HALO(12), TELE_PROJECT(12),
+    // Telepathy's actives added December 2026. TELE_SEIZE: one Own Worst Enemy blow (telepathy/OwnWorstEnemy), origin the
+    // hand and target the foe's eyes, bound to the telepath with the foe's id in the seed; scale the blow's number, +10 on
+    // the last, which leaves it reeling. TELE_FORESIGHT: Saw It Coming's open mind (telepathy/SawItComing; bound to the
+    // telepath). TELE_FORESEEN: the blow it read, origin where it would have landed and target the striker's eyes, bound
+    // to the telepath with the striker's id in the seed; scale 2 when the striker is left off balance. TELE_DREAM: a
+    // Daydream planted or spreading (telepathy/Daydream), origin the hand or the dreamer it spread from, bound to the new
+    // dreamer with the telepath's id in the seed; scale 1 from the hand, 2 when spread. TELE_DREAMING: a dreamer (bound;
+    // re-sent every second; scale its height). TELE_WAKE: a dreamer woken (bound; scale 2 when a blow woke it).
+    TELE_SEIZE(24), TELE_FORESIGHT(40), TELE_FORESEEN(20), TELE_DREAM(24), TELE_DREAMING(24), TELE_WAKE(14),
     // Vibe: split blue wave fronts, two-sided breaches, combat echoes and collapsing interference bands.
     VIBE_GATHER(9), VIBE_WAVE(34), VIBE_CROSSWAVE(34), VIBE_HIT(14), VIBE_BREACH_SEED(14),
     VIBE_BREACH_OPEN(12), VIBE_BREACH_ARRIVE(16), VIBE_BREACH_CLOSE(10), VIBE_TRANSIT(18),
@@ -151,6 +210,18 @@ public enum Piece {
     // VibeGeometry.MARKER_TICKS, the time the server keeps it. VIBE_MARKER_END: the outline let go (bound to the viber;
     // scale 2 when the breach it planned opens into it, 1 when it lapses or is replaced).
     VIBE_MARKER(com.jayptucker.heroesevolved.vibe.VibeGeometry.MARKER_TICKS), VIBE_MARKER_END(12),
+    // Vibe's actives of December 2026 (vibe/Kickback, WrongDoor, SameWavelength). KICKBACK: the recoil's wake, lobed
+    // rings left hanging in the air behind the viber as their own blast throws them (bound to the viber; origin where
+    // they were thrown from, target a step along the throw; scale 1 the first kick, 2 the free second). DOOR: Wrong
+    // Door's tear standing round a foe while it holds it (bound to the foe; origin its centre, target a step toward the
+    // viber). DOOR_OUT: the foe sent through, the tear round it swallowing it and a second one opening where it drops
+    // out (bound to the foe, so it ends DOOR; origin where it was, target the exit; scale 0 when the tear only lets go).
+    // TUNED: Same Wavelength's string between two foes (bound to the first, the second's id in the seed; re-sent every
+    // second). TUNED_PULSE: a blow ringing down the string (origin the struck foe, target the other, bound to the other,
+    // which feels it as the ring arrives on VibeGeometry.pulseTicks). TUNED_PLUCK: the string plucked and broken (bound
+    // to the first, the second's id in the seed; both are struck on VibeGeometry.PLUCK_TICKS).
+    VIBE_KICKBACK(16), VIBE_DOOR(com.jayptucker.heroesevolved.vibe.VibeGeometry.DOOR_HOLD + 4), VIBE_DOOR_OUT(18), VIBE_TUNED(22),
+    VIBE_TUNED_PULSE(14), VIBE_TUNED_PLUCK(com.jayptucker.heroesevolved.vibe.VibeGeometry.PLUCK_TICKS + 14),
     // Space-Time's skill tree, drawn by TimeArt (clockwork made of light): Selective Stasis's cage (re-sent, bound to the
     // target) and the release when its stored blows land (scale is how many), a Spatial Anchor planted (target holds the
     // hands' time of day), Second Chance's arrival, Stasis Seal's sphere (re-sent; scale is its radius) and its throw, one
@@ -159,6 +230,13 @@ public enum Piece {
     // on an enemy, 33 on a friend, 16 + radius for growth)
     TIME_STASIS(12), TIME_RELEASE(18), TIME_ANCHOR(30), TIME_SECOND(20), TIME_SEAL(12), TIME_SEAL_BREAK(16), TIME_CUT(12),
     TIME_SNAP(14), TIME_MARK(12), TIME_FORWARD(24),
+    // Space-Time's actives added December 2026 (time/StoppedClock, time/Shortcut, time/TakeItBack). TIME_CLOCK: the shell
+    // of stopped time round you (bound to you, re-sent every second; scale is its radius). TIME_CLOCK_BREAK: time catching
+    // up as it ends (bound; scale is how many shots it gives back). TIME_FOLD: one Shortcut strike, origin your hand and
+    // target the fold beside the foe (bound to the foe; scale 1 to 3, the strike's number, +10 on the last, which folds the
+    // foe to you). TIME_BACK: Take It Back, origin where the foe stood four seconds ago and target where it was wound back
+    // from (bound to the foe).
+    TIME_CLOCK(24), TIME_CLOCK_BREAK(16), TIME_FOLD(14), TIME_BACK(22),
     // Geokinesis's older (phasing) skill tree, drawn by DensityArt. Since the earthbending rework only Harden (Stone Skin),
     // Rebound, the Pile Driver root, Sinkhole (Quicksand), Entombed, Uproot and Grasp from Below are still sent; the rest
     // keep their places because pieces go over the network by ordinal. Pass Through's wake through
@@ -195,6 +273,16 @@ public enum Piece {
     SHIFT_DECOY(240), SHIFT_DECOY_BURST(22), SHIFT_REFLECT(20), SHIFT_NIGHTMARE(36), SHIFT_EXPOSED(24), SHIFT_DAZE(40),
     // Plate Mail: plates locked flat over the body, re-sent every ten ticks while it lasts (bound to the wearer; scale its width)
     SHIFT_PLATES(12),
+    // Shapeshifting's actives of December 2026 (shapeshift/EmptySkin, FeralHand, PeckingOrder; drawn by ShapeSkillArt).
+    // SHIFT_SKIN: the skin hanging loose while Empty Skin waits (bound to the shifter; scale its width). SHIFT_SKIN_SLIP:
+    // the empty skin a blow struck, caving in, and the shifter closing up where they stepped out (bound to them; origin
+    // where they stood, target where they stepped out, scale their height). SHIFT_FERAL: one Feral Hand strike (bound to
+    // the shifter; origin the shoulder, target the struck point; scale 1 the claw, 2 the horn, 3 the jaw). SHIFT_PECK:
+    // Pecking Order's plates flying from the hand and landing (bound to the creature; origin the hand, target its middle;
+    // scale 1 when it becomes a chicken, 2 when they only daze it).
+    SHIFT_SKIN(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SKIN_TICKS),
+    SHIFT_SKIN_SLIP(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SKIN_SLIP_TICKS), SHIFT_FERAL(16),
+    SHIFT_PECK(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.PECK_FLIGHT + 12),
     // Electrokinesis's fighting style, drawn by ElectroArt (bound to the fighter unless said): a spark from fist to end
     // (scale 1 on a hit, .7 on a miss, + CHAINED when Ground Out loaded it), a Thunderclap's fan (origin the palms, target
     // its far middle; scale its reach), a Grounding Strike's ring (origin the feet, target a block ahead; scale its
@@ -267,6 +355,18 @@ public enum Piece {
     EARTH_PILLAR(14), EARTH_WALL(14), EARTH_SHOVE(10), EARTH_MOUNTAIN_MARK(15), EARTH_MOUNTAIN(12), EARTH_MOUNTAIN_SLAM(30),
     EARTH_GAUNTLET(16), EARTH_AVALANCHE(20), EARTH_TENT(20), EARTH_SURF(12), EARTH_STOMP(24), EARTH_LISTEN(12), EARTH_CLAW(8),
     EARTH_SLAB(12), EARTH_SPIKES(16), EARTH_SLIDE(14),
+    // Geokinesis's tree actives of December 2026 (phasing/Rockfall, Landslip, BurrowingFang), timed by EarthGeometry, every
+    // one with the ground's block id in its seed. EARTH_ROCKFALL_MARK: where the boulder will land, for as long as it flies
+    // (origin the landing spot, target the point over the head it is thrown from; scale the radius, +10 for each step down
+    // EarthGeometry.ROCKFALL_PEAKS the arc took). EARTH_ROCKFALL: its impact (scale the radius). EARTH_SLIP_MARK: Landslip's
+    // warning (scale the radius). EARTH_SLIP: the bowl, as long as it can stay open, and EARTH_SLIP_HEAVE: the heave, which
+    // supersedes it (both: origin the middle, target a block above it; scale the radius). EARTH_FANG_RUN: one step of a
+    // Burrowing Fang through the ground (origin where it was, target where it is; scale 1, or .5 where it runs under a wall).
+    // EARTH_FANG: a fang bursting up (origin the ground, target a block above it; scale 1 on a hit, .6 empty).
+    EARTH_ROCKFALL_MARK(com.jayptucker.heroesevolved.phasing.EarthGeometry.ROCKFALL_LANDS), EARTH_ROCKFALL(30),
+    EARTH_SLIP_MARK(com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_WARN),
+    EARTH_SLIP(com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_PULL + com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_OPEN
+            + com.jayptucker.heroesevolved.phasing.EarthGeometry.SLIP_CLOSE), EARTH_SLIP_HEAVE(22), EARTH_FANG_RUN(12), EARTH_FANG(22),
     // Overloads (village/overload), drawn by OverloadArt: a wildfire's ember (origin above the eye, target where it lands;
     // its ring glows OverloadGeometry.EMBER_WARNING ticks, then it burns EMBER_BURN; scale its radius), the Firestorm's wall
     // rushing out (scale its reach), and the Deep Freeze's white wave (scale its reach).
@@ -338,6 +438,13 @@ public enum Piece {
     // normal); Matter flying home (scale how many, bound to the owner).
     MATTER_PANEL(22), MATTER_PLATE(14), MATTER_PAD(12), MATTER_PAD_PLACE(18), MATTER_LAUNCH(16), MATTER_KALEIDO(140),
     MATTER_SHARD(4), MATTER_BOUNCE(10), MATTER_RETURN(24),
+    // Matter Assembly's actives added December 2026 (assembly/FelledSpan, RoundTrip, Breakaway; beats in AssemblyGeometry).
+    // SPAN: Felled Span's wall from blueprint to landing (origin its base cell's foot, target a step along the way it
+    // falls, scale its rows, under 1 when it was called off; bound to the builder). DISC: one server step of Round Trip's
+    // disc (scale 1 out, 2 flying home). BRACE: Breakaway's plates on the body they guard (bound to it, origin the
+    // builder's hand at the cast; re-sent each second and when one breaks; seed bits 0-3 the plates on, from bit 4 the
+    // ticks since the cast).
+    MATTER_SPAN(com.jayptucker.heroesevolved.assembly.AssemblyGeometry.SPAN_LAND + 16), MATTER_DISC(4), MATTER_BRACE(26),
     // The Living Seal (endgame/SealFight, drawn by SealArt; numbers in SealGeometry): a warning on the ground or in the
     // air (seed: the move, bit 5 the landing flash, the ticks its fill runs from bit 6; scale a radius); an aimed power
     // reaching a knot or dragging it down, and Riftbrand's thread (origin the hand or the branded, target the lock; seed
@@ -370,16 +477,39 @@ public enum Piece {
     KINETIC_STORM(65), KINETIC_SLAM(22), KINETIC_PIN(14), KINETIC_BECKON(18), KINETIC_ROUND_UP(14), KINETIC_POP(12),
     KINETIC_STEP(14), KINETIC_LEVITATE(14), KINETIC_CUSHION(18), KINETIC_SKYFALL(56), KINETIC_CLENCH(44),
     KINETIC_WARD(160), KINETIC_GATHER(34),
+    // Telekinesis's actives added December 2026 (telekinesis/Flick, KnockHeads, HandOverHand). FLICK: a ripple to the foe
+    // and a cocked fingertip that snaps open on it (origin the hand, target the struck point, bound to the foe; scale the
+    // ticks the flick takes, KineticGeometry.flickTravel, +10 for a head flick). KNOCK: one body's half of Knock Heads, two
+    // sent (bound to the body; origin the hand, target where the two meet; scale 1 driven, 2 a boss held as the anvil).
+    // HAUL: the far hand gripping a block face or a foe with a rope of bent air to the caster (origin the grip, target
+    // grip + the face's normal; bound to the foe, else to the caster; re-sent while held; scale 2 the let-go).
+    KINETIC_FLICK(18), KINETIC_KNOCK(17), KINETIC_HAUL(14),
     // Cryokinesis in one art class (CryoArt). FX: what the older short CRYO_* effects draw now, started on the client
     // (client/effects/CryoEffects) with the effect's ordinal in the seed's high bits. ZERO: Absolute Zero round its caster
     // (bound to them, scale the radius): the cold gathering for the channel, then the freezing wave. EMBER: one foe's
     // warmth drawn out along a thread to the caster's palms while frost creeps over it (bound to the foe, seed the caster).
     CRYO_FX(30), CRYO_ZERO(64), CRYO_EMBER(34),
+    // Cryokinesis's actives added December 2026 (cryo/FrostWheel, FloeStep, Permafrost). WHEEL_FORGE: the wheel forged
+    // on the palm (bound to the caster, the throw's seed). WHEEL: one tick of the thrown wheel (origin and target the
+    // segment it crossed, bound to the caster, the throw's seed); its scale says what: 1 out, 2 home, 3 the catch, 4 it
+    // breaking up, 5 a cut (origin the struck face, target along the wheel's way). FLOE: a floe stepped off (origin where
+    // it formed, target along the throw, scale the step's number). PERMAFROST: the frost racing from the caster to the
+    // ring and the ring closing (origin its centre, target the caster's feet, bound to the caster, scale its radius).
+    // FETTER: ice round a rooted foe's feet (bound to it, scale how many ticks it holds).
+    CRYO_WHEEL_FORGE(14), CRYO_WHEEL(18), CRYO_FLOE(22), CRYO_PERMAFROST(40), CRYO_FETTER(64),
     // Regeneration in one art class (RegenArt). FX: what the older short REGEN_* effects draw now, started on the client
     // (client/effects/RegenerationEffects) with the effect's ordinal in the seed's high bits. STAND: Last One Standing
     // round Claire (bound, re-sent while it lasts). TAUNT: a cord of blood from a foe she has drawn to her (bound to the
     // foe, seed her id, re-sent). RELEASE: the banked wounds let go (origin her feet, scale the radius).
     REGEN_FX(32), REGEN_STAND(14), REGEN_TAUNT(14), REGEN_RELEASE(30),
+    // Regeneration's actives added December 2026 (regeneration/InHarmsWay, NoHoldingBack, PassItOn). COVER: In Harm's Way's
+    // tether from Claire to the friend she covers (bound to the friend, seed her id, scale the leash; re-sent every second;
+    // the first also draws her leap, origin where she stood and target where she lands). TAKEN: a blow meant for them drawn
+    // into her (origin their middle, target her chest, bound to her; seed their id, scale the wound). SHATTER: No Holding
+    // Back's blow, origin her fist and target the struck face (bound to the foe; seed her id, scale its height). PASS: one
+    // run of Pass It On's blood (bound to whoever it runs to; scale its travel in ticks; seed her id × 8 + the run's
+    // number, 0 leaving her hand).
+    REGEN_COVER(24), REGEN_TAKEN(16), REGEN_SHATTER(24), REGEN_PASS(44),
     // The signatures run by expansion/Signatures, each drawn by its power's own art class. QUAKE_EPICENTER: the faults,
     // the heave and the drop (origin the centre). FLIGHT_MICROBURST: the lid, the column, the outflow (origin the ground,
     // target the lid). TELEPATHY_STRINGS / SNIP: a marionette's cross over a strung foe, and the strings cut (bound to the
@@ -407,6 +537,14 @@ public enum Piece {
     // second in the seed) and SPEED_ULT_DODGE one sidestep's afterimage (origin where it stood, target where it went).
     // SPEED_ULT_RESCUE: Rescue Run's route (origin the speedster, target one friend, seed the friend's order).
     SPEED_ULT_WORLD(140), SPEED_ULT_HEART(24), SPEED_ULT_DODGE(14), SPEED_ULT_RESCUE(40),
+    // Superspeed's tree actives (speed/SpeedActives). SPEED_DELIVERY: Special Delivery's carry (origin where the foe was
+    // seized, target where it was dropped, scale its height; seed 1 if a wall ended the run). SPEED_TAG: one of Delayed
+    // Reaction's marks (bound to the foe; origin its feet then, target the struck point; scale its height, seed the
+    // strike's count on it), gone when SPEED_TAG_LAND (bound to it; origin its centre, target where the blows came from;
+    // seed how many) lands them. SPEED_WATCH: Close Call's ring (bound to the ward, re-sent each second; origin the
+    // speedster, seed 0 the first sending to a friend, which draws a lane from them), gone when SPEED_CLOSE_CALL (bound
+    // to the ward; origin where it stood, target where it was pulled, scale its height, seed the threat's yaw in degrees).
+    SPEED_DELIVERY(26), SPEED_TAG(40), SPEED_TAG_LAND(16), SPEED_WATCH(26), SPEED_CLOSE_CALL(20),
     // Pyrokinesis. PYRO_ULT_SUN: Rising Sun, the whole sequence (bound to the firebender, the foe's id in the seed; target
     // the foe). PYRO_ULT_FLAME: Living Flame held (re-sent each second, the second in the seed); PYRO_ULT_FLARE a jet at an
     // attacker (seed 0) or a shot burned up (seed 1); PYRO_ULT_NOVA its end (scale the radius). PYRO_ULT_BONFIRE: Bonfire
@@ -489,6 +627,17 @@ public enum Piece {
     // Return (bound to him, the foe's id in the seed). RAD_ULT_LEAD: Lead Heart's dome (bound; re-sent each second; -1 the
     // panels blown out; scale its radius). RAD_ULT_HEARTH: the Cherenkov Hearth (re-sent each second; scale its reach).
     RAD_PULSE(16), RAD_DOSE(16), RAD_CHAIN(18), RAD_FALLOUT(60), RAD_ULT_POINT(120), RAD_ULT_LEAD(24), RAD_ULT_HEARTH(24),
+    // Induced Radioactivity's actives added December 2026 (radiation/Blowback, FuelRod, Quarantine; numbers in
+    // RadiationGeometry). RAD_BLOWBACK: the blast from both palms (bound to the caster; origin the palms, target the end of
+    // its reach, scale how many it struck). RAD_ROD: the rod drawn from the chest and thrown (bound to the thrower; origin
+    // the hand, target where it sticks, scale its flight in ticks, the Core it carries in the seed). RAD_ROD_HELD: the rod
+    // radiating where it stuck (re-sent; bound to the foe it is in, if any; target a step along its axis, scale its reach).
+    // RAD_ROD_HOME: the rod flying home (bound to the thrower; origin where it was, scale the ticks home, the Core in the
+    // seed). RAD_QUARANTINE_MARK: the warning ring, filling over the windup (scale its radius). RAD_QUARANTINE: the fence
+    // (re-sent each second, the second in the seed; target its top, scale its radius). RAD_QUARANTINE_HIT: a foe thrown
+    // back off it (origin the spot on the fence, target a step outward, scale the foe's height).
+    RAD_BLOWBACK(14), RAD_ROD(16), RAD_ROD_HELD(12), RAD_ROD_HOME(12), RAD_QUARANTINE_MARK(16), RAD_QUARANTINE(24),
+    RAD_QUARANTINE_HIT(10),
     // Empathic Mimicry's own skills (mimicry/MimicSkills; MimicArt), all bound to the empath unless said. MIMIC_LASH:
     // Borrowed Strike (origin the hand, target the foe, the foe's id in the seed, scale the channelled power's index).
     // MIMIC_SURGE: Empathic Surge's heartbeat (seed 0, scale its reach) and a thread to each friend (bound to the friend,

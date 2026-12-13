@@ -1,0 +1,41 @@
+[
+  {
+    "power": "cryokinesis",
+    "perk": "cryokinesis_double_weave",
+    "move": "cryokinesis_rime_loom",
+    "active": {
+      "id": "cryokinesis_frost_wheel",
+      "name": "Frost Wheel",
+      "description": "Forge a wheel of ice on your palm for 0.6 seconds, then throw it. It spins out up to 16 blocks, cutting every enemy it passes, and wheels back to your hand, cutting them again on the way. Press again while it flies to call it back at once; a wall turns it back early. Each cut deals 2 + half a point per level and builds Frost, and a frozen enemy shatters.",
+      "mechanic": "frost_wheel",
+      "energy": 24,
+      "cooldown": 160
+    }
+  },
+  {
+    "power": "cryokinesis",
+    "perk": "cryokinesis_sterile_ice",
+    "move": "cryokinesis_stillheart",
+    "active": {
+      "id": "cryokinesis_floe_step",
+      "name": "Floe Step",
+      "description": "A floe of ice forms under your feet and throws you about four blocks up. Press again in the air, up to twice, each within two and a half seconds of the last, to kick off a new floe toward where you look. Each floe shatters as you leave it and chills enemies below it, and you land without fall damage.",
+      "mechanic": "floe_step",
+      "energy": 16,
+      "cooldown": 160
+    }
+  },
+  {
+    "power": "cryokinesis",
+    "perk": "cryokinesis_long_winter",
+    "move": "cryokinesis_brittle_constellation",
+    "active": {
+      "id": "cryokinesis_permafrost",
+      "name": "Permafrost",
+      "description": "Press a palm to the ground and send frost racing to where you aim, up to 20 blocks away: a ring of rime closes there over 0.7 seconds, so enemies can still step out. Every enemy inside when it closes is frozen to the ground by the feet for three seconds (two for a player): it can't walk or jump, but can still strike what it reaches. Each takes 3 damage and gains Frost. A boss is only chilled.",
+      "mechanic": "permafrost",
+      "energy": 26,
+      "cooldown": 240
+    }
+  }
+]

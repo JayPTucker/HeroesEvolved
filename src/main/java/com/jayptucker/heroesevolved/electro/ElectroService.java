@@ -1201,6 +1201,10 @@ public final class ElectroService {
         // Watchers drop the field, and the owner's meter empties.
         if (CHARGE.remove(id) != null) sendCharge(player, -1, 0);
         ElectroMachines.forget(player);
+        // The tree actives of December 2026: a waiting charge, a closed breaker, a jet in the air.
+        OppositesAttract.forget(player);
+        CircuitBreaker.forget(player);
+        BlueJet.forget(player);
     }
 
     /** Server stopping: put out every lightning flash and drop all state. */
@@ -1327,7 +1331,7 @@ public final class ElectroService {
      * A real flash: an invisible light block for a few ticks where the lightning is, so a strike lights
      * up a dark cave or the bunker. Only ever placed in empty air, and always removed again.
      */
-    private static void flashLight(ServerLevel level, Vec3 at, int ticks) {
+    static void flashLight(ServerLevel level, Vec3 at, int ticks) {
         BlockPos pos = BlockPos.containing(at);
         if (!level.isLoaded(pos) || level.isOutsideBuildHeight(pos)) return;
         Map<BlockPos, Long> lights = LIGHTS.computeIfAbsent(level, ignored -> new HashMap<>());

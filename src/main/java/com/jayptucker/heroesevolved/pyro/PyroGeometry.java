@@ -39,6 +39,59 @@ public final class PyroGeometry {
     /** Scale added to a jab for a Counterflame-loaded fist (as BLUE_SCALE is for blue fire). */
     public static final float BLAZING = 2;
 
+    // ------------------------------------------------------------------
+    // The tree's actives of December 2026 (pyro/Flashover, SearingGlare, Wingbeat)
+    // ------------------------------------------------------------------
+
+    /** Flashover: how far it finds burning foes, how many it marks, and each ring's radius. */
+    public static final double FLASHOVER_RANGE = 16, FLASHOVER_RADIUS = 2;
+    /**
+     * Flashover's warning, in ticks: the arms sweep open on it ({@code PyroMotion.SWEPT}) and every ring bursts on it.
+     * The ember thrown from the hand reaches its ring by {@code FLASHOVER_THROWN}.
+     */
+    public static final int FLASHOVER_SPOTS = 8, FLASHOVER_WARNING = 12, FLASHOVER_BURN_BONUS = 4, FLASHOVER_BURN = 3;
+    public static final float FLASHOVER_THROWN = 4;
+
+    /** Searing Glare: its reach, the cone's half-angle in degrees, and how squarely a foe must face you (a dot). */
+    public static final double GLARE_REACH = 12, GLARE_HALF_ANGLE = 55, GLARE_FACING = .2;
+    /**
+     * Searing Glare's windup (cupped palms feeding a point of fire, then thrown open {@code GLARE_OPEN} ticks before the
+     * flash), how long a creature stays lost (a boss {@code GLARE_BOSS}), and its burn in seconds.
+     */
+    public static final int GLARE_WINDUP = 8, GLARE_OPEN = 2, GLARE_LOST = 60, GLARE_BOSS = 20, GLARE_BURN = 2;
+
+    /** Wingbeat: the first beat's lift and forward push, the second's, the ring's radius, Pillar of Flame's extra lift. */
+    public static final double WING_LIFT = .95, WING_PUSH = .3, WING_AGAIN_LIFT = .7, WING_AGAIN_PUSH = .6, WING_RADIUS = 3.5,
+            WING_PILLAR = 1.2;
+    /**
+     * Wingbeat's ring bursts {@code WING_WARNING} ticks after the beat; the drift (and the second beat's window) lasts
+     * {@code WING_DRIFT}; the ground is looked for up to {@code WING_GROUND} blocks below; the burn is in seconds.
+     */
+    public static final int WING_WARNING = 8, WING_DRIFT = 50, WING_GROUND = 6, WING_BURN = 3;
+
+    /** A Flashover ring: 2 + tier, plus a point for each second the foe had left to burn, up to four. */
+    public static float flashoverDamage(int tier, int fireTicks) {
+        return 2 + tier + Math.min(FLASHOVER_BURN_BONUS, Math.max(0, fireTicks) / 20);
+    }
+
+    public static float glareDamage(int tier) { return 2 + .5F * tier; }
+
+    public static float wingDamage(int tier) { return 2 + .5F * tier; }
+
+    /** Whether {@code point} lies in Searing Glare's cone from {@code origin} along {@code aim} (a unit vector). */
+    public static boolean inGlare(Vec3 origin, Vec3 aim, Vec3 point, double slack) {
+        Vec3 delta = point.subtract(origin);
+        double distance = delta.length();
+        if (distance > GLARE_REACH + slack) return false;
+        return distance < 1 || delta.scale(1 / distance).dot(aim) >= Math.cos(Math.toRadians(GLARE_HALF_ANGLE));
+    }
+
+    /** Whether a creature whose eyes are at {@code eye}, looking along {@code look}, faces {@code light}. */
+    public static boolean facing(Vec3 eye, Vec3 look, Vec3 light) {
+        Vec3 toward = light.subtract(eye);
+        return toward.lengthSqr() < 1e-4 || look.normalize().dot(toward.normalize()) > GLARE_FACING;
+    }
+
     /** A hand reaching along the look: {@code main} for the main arm, otherwise the other one. */
     public static Vec3 hand(Player player, float partial, boolean main) {
         return BodyAnchors.mainShoulder(player, partial, main).add(player.getViewVector(partial).scale(.64));

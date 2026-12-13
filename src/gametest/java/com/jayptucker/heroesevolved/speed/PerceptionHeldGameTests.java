@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyData;
@@ -121,7 +122,11 @@ public final class PerceptionHeldGameTests {
 
     @GameTest(template = "rewind_empty", batch = "speed.perception_held_long")
     public static void longPerceptionCostsLessToHold(GameTestHelper h) {
-        ServerPlayer p = runner(h, "superspeed_long_perception");
+        ServerPlayer p = runner(h);
+        // Long Perception is Perception's Rank III reward now (December 2026): earned at 75 uses, not bought.
+        h.assertTrue(AdvancedTechniques.perceptionDrain(p) == AdvancedTechniques.PERCEPTION_DRAIN, "Before Rank III, Perception costs 3 a second");
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                .withUses("superspeed", PERCEPTION_ID, AbilityRanks.RANK_THREE));
         try {
             h.assertTrue(AdvancedTechniques.perceptionDrain(p) == AdvancedTechniques.LONG_PERCEPTION_DRAIN, "Long Perception costs 2 a second");
             AdvancedTechniques.startPerception(p);

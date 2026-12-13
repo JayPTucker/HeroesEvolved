@@ -4,7 +4,12 @@ import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
+import com.jayptucker.heroesevolved.quake.QuakeGeometry;
+import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import static com.jayptucker.heroesevolved.client.effects.setpiece.Canvas.*;
@@ -18,11 +23,12 @@ import static net.minecraft.util.Mth.*;
  *   <li>{@link #crack}: a dark jagged fracture, drawn with normal blending so black shows;</li>
  *   <li>{@link #grit}: flecks of dust and stone thrown out and falling.</li>
  * </ul>
- * Palette: {@code CFE6FF} wave, {@code FFFFFF} core, {@code 7FA8D8} deep, {@code A8946E} dust, {@code 2A2622} crack.
+ * Palette: {@code CFE6FF} wave, {@code FFFFFF} core, {@code 7FA8D8} deep, {@code A8946E} dust, {@code 2A2622} crack,
+ * and {@code 5A4A36} mud for Liquefaction's slurry.
  */
 final class QuakeArt {
     private static final float[] WAVE = rgb(0xCFE6FF), CORE = rgb(0xFFFFFF), DEEP = rgb(0x7FA8D8), DUST = rgb(0xA8946E),
-            CRACK = rgb(0x2A2622), STONE = rgb(0x6E675E);
+            CRACK = rgb(0x2A2622), STONE = rgb(0x6E675E), MUD = rgb(0x5A4A36);
     private static final Vec3 UP = new Vec3(0, 1, 0);
 
     private QuakeArt() {}
@@ -82,6 +88,19 @@ final class QuakeArt {
                     c.line(a0.add(0, 0.03, 0), b0.add(0, 0.03, 0), 0.06F, CORE, alpha * pulse, alpha * pulse);
                 }
             }
+            case QUAKE_LIQUEFY -> {
+                if (!SetPieceClient.superseded(a, Piece.QUAKE_LIQUEFY_SET, c.tick())) liquefy(c, at, end, size, t, life, seed);
+            }
+            case QUAKE_LIQUEFY_SET -> liquefySet(c, at, size, t, life, seed);
+            case QUAKE_MIRE -> {
+                if (bound != null && !SetPieceClient.superseded(a, Piece.QUAKE_MIRE, c.tick())) mire(c, bound, size, t, life);
+            }
+            case QUAKE_LOOSE -> {
+                if (!SetPieceClient.superseded(a, Piece.QUAKE_LOOSE_SNAP, c.tick())) loose(c, bound, at, end, t, life, seed);
+            }
+            case QUAKE_LOOSE_SNAP -> looseSnap(c, bound, at, end, t, life, seed);
+            case QUAKE_SKIP -> skip(c, bound, at, end, size, t, life, seed);
+            case QUAKE_SKIP_HIT -> skipHit(c, at, end, size, t, life, seed);
             default -> { }
         }
     }
@@ -166,6 +185,245 @@ final class QuakeArt {
             crack(c, mid, mid.add(branch.scale(reach * 0.45)), seed + i + 50, 0.035F, alpha * 0.8F);
         }
         grit(c, face, normal.scale(0.4), minimal() ? 4 : 10, 0.4F * size, t, 16, seed);
+    }
+
+    // ------------------------------------------------------------------
+    // The actives of December 2026 (quake/Liquefaction, ShakeLoose, SkippingStone)
+    // ------------------------------------------------------------------
+
+    /** Her palm as the viewer sees it: the visible hand in her own first-person view, the model's otherwise. */
+    private static Vec3 palm(Canvas c, Entity who, Vec3 fallback) {
+        if (!(who instanceof Player p)) return fallback;
+        Minecraft mc = Minecraft.getInstance();
+        if (p == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            Vec3 look = p.getViewVector(c.partial), right = Vec3.directionFromRotation(0, p.getViewYRot(c.partial) + 90);
+            Vec3 up = right.cross(look).normalize();
+            return c.camera().add(look.scale(.73)).add(right.scale(p.getMainArm() == HumanoidArm.RIGHT ? .39 : -.39)).subtract(up.scale(.43));
+        }
+        return QuakeGeometry.palm(p, c.partial, false, .6);
+    }
+
+    /**
+     * Liquefaction's zone (origin its centre on the ground, target her feet, scale its radius). The stamp rings out at her
+     * foot and a pulse runs through the ground to the spot; the plan of the ring is drawn there at once, in dashes that
+     * close up and brighten until the ground turns. Then a pool of slurry: slow muddy waves, the vibration shimmering
+     * over them, bubbles, and stones sinking.
+     */
+    private static void liquefy(Canvas c, Vec3 centre, Vec3 feet, float r, float t, float life, int seed) {
+        int delay = QuakeGeometry.LIQUEFY_DELAY, stamp = QuakeGeometry.LIQUEFY_STAMP;
+        Vec3 floor = centre.add(0, .04, 0), foot = feet.add(0, .06, 0);
+        float out = clamp((life - t) / 8, 0, 1);
+        // The stamp at her foot, and the pulse running out along the ground to the spot.
+        float s = t - stamp, run = delay - stamp;
+        if (s >= 0 && s < 12) pressure(c, foot, UP, .4F + 1.6F * s / 12, .07F, (1 - s / 12) * .8F, .08F, t);
+        if (s >= 0 && s <= run) {
+            float k = s / run;
+            Vec3 head = foot.lerp(floor, k);
+            pressure(c, head.add(0, .04, 0), UP, .45F, .06F, .9F, .15F, t * 2);
+            crack(c, foot.lerp(floor, Math.max(0, k - .4F)), head, seed + (int) s, .05F, .6F);
+        }
+        if (t < delay) {
+            // The plan: twelve dashes round the rim, drawn in one by one, closing up and brightening to the turn.
+            float warn = t / delay, alpha = .35F + .55F * warn;
+            if (c.glow()) for (int i = 0; i < 12; i++) {
+                float show = clamp(t * 2.4F - i * .5F, 0, 1), a0 = i * TWO_PI / 12, span = TWO_PI / 12 * (.45F + .5F * warn);
+                c.ring(floor, UP, r, .035F, a0, a0 + span * show, WAVE, alpha);
+                c.ring(floor, UP, r, .012F, a0, a0 + span * show, CORE, alpha);
+            }
+            pressure(c, floor.add(0, .03, 0), UP, r + 1.2F * (1 - warn), .05F, warn * .7F, .06F, t);
+            if (c.soft()) c.disc(floor, UP, r, DEEP, .06F + .1F * warn, .02F);
+            return;
+        }
+        float age = t - delay, f = smooth(0, 4, age) * out;
+        if (c.soft()) {
+            c.disc(floor, UP, r, MUD, .6F * f, .4F * f);
+            c.ring(floor.add(0, .01, 0), UP, r, .08F, 0, TWO_PI, CRACK, .75F * f);
+            // Slow waves rolling out across the slurry, and bubbles rising and popping in it.
+            for (int i = 0; i < 3; i++) {
+                float q = frac(age / 24F + i / 3F);
+                c.ring(floor.add(0, .015, 0), UP, .3F + (r - .4F) * q, .07F, 0, TWO_PI, DUST, .45F * f * sin(q * PI));
+            }
+            for (int i = 0; i < (minimal() ? 3 : 7); i++) {
+                float q = frac(age / 14F + hash(seed, i + 40)), ang = hash(seed, i) * TWO_PI, d = sqrt(hash(seed, i + 20)) * r * .85F;
+                Vec3 at = floor.add(cos(ang) * d, .02, sin(ang) * d);
+                c.ring(at, UP, .05F + .18F * q, .025F, 0, TWO_PI, q > .8F ? DUST : STONE, .7F * f * (1 - q));
+            }
+        }
+        // The vibration that keeps it liquid, shimmering over it.
+        for (int i = 0; i < 2; i++)
+            pressure(c, floor.add(0, .05, 0), UP, r * (.55F + .4F * i) + .08F * sin(age * .9F + i), .04F, .3F * f, .05F, age * 1.3F + i * 3);
+        if (c.solid()) for (int i = 0; i < (minimal() ? 3 : 6); i++) {
+            // Stones caught in it, bobbing as they sink.
+            float ang = hash(seed, i + 60) * TWO_PI, d = sqrt(hash(seed, i + 70)) * r * .8F;
+            float sink = clamp(age / QuakeGeometry.LIQUEFY_TICKS, 0, 1);
+            float y = .06F - .28F * sink + .03F * sin(age * .5F + i);
+            c.box(floor.add(cos(ang) * d, y, sin(ang) * d), .1F + .06F * hash(seed, i + 80), .07F, .09F,
+                    ang + age * .02F, .2F * sin(age * .3F + i), .15F * i, STONE, 1);
+        }
+    }
+
+    /**
+     * Liquefaction setting (origin its centre, scale its radius; under 1 when it only firms up without a blow). The
+     * slurry darkens to a crust; on a real set, rings fall in on the rim, a flash, a ring out and cracks across the crust.
+     */
+    private static void liquefySet(Canvas c, Vec3 centre, float size, float t, float life, int seed) {
+        Vec3 floor = centre.add(0, .04, 0);
+        boolean blow = size >= 1;
+        float r = blow ? size : (float) QuakeGeometry.LIQUEFY_RADIUS, f = fade(t, life, .5F, 12), wet = 1 - smooth(0, 6, t);
+        if (c.soft()) {
+            c.disc(floor, UP, r, MUD, .6F * wet * f, .4F * wet * f);
+            c.disc(floor.add(0, .005, 0), UP, r, STONE, .5F * (1 - wet) * f, .3F * (1 - wet) * f);
+            c.ring(floor.add(0, .01, 0), UP, r, .08F, 0, TWO_PI, CRACK, .75F * f);
+        }
+        if (!blow) return;
+        if (t < 3) {
+            for (int i = 0; i < 3; i++)
+                pressure(c, floor.add(0, .1 + i * .3 * (1 - t / 3), 0), UP, r + 1.4F * (1 - t / 3) + i * .2F, .08F, .9F, .06F, t + i);
+            return;
+        }
+        float s = t - 3, p = clamp(s / 10, 0, 1), g = clamp(s / 4, 0, 1), grow = 1 - (1 - g) * (1 - g);
+        if (c.glow() && s < 4) c.glow(floor.add(0, .3, 0), r * .9F, CORE, .7F * (1 - s / 4));
+        pressure(c, floor.add(0, .08, 0), UP, r + 2.5F * (1 - (1 - p) * (1 - p)), .1F, (1 - p) * .9F, .05F, t);
+        int spokes = minimal() ? 5 : 9;
+        for (int i = 0; i < spokes; i++) {
+            float yaw = i * TWO_PI / spokes + hash(seed, i) * .5F;
+            Vec3 d = new Vec3(cos(yaw), 0, sin(yaw));
+            crack(c, floor.add(d.scale(.2)), floor.add(d.scale(r * (.6F + .4F * hash(seed, i + 9)) * grow)), seed + i, .06F, f);
+        }
+        int slabs = minimal() ? 4 : 8;
+        if (c.solid()) for (int i = 0; i < slabs; i++) {
+            // Slabs of the crust heaved up round the rim as it locks, settling back.
+            float yaw = (i + hash(seed, i + 30)) * TWO_PI / slabs, lift = sin(clamp(s / 14, 0, 1) * PI) * .35F;
+            if (lift <= .01F) continue;
+            c.box(floor.add(cos(yaw) * r * .92, lift * .5 - .05, sin(yaw) * r * .92), .28F, .07F, .2F, -yaw, lift * .9F, 0, STONE, 1);
+        }
+        grit(c, floor, UP.scale(.9), minimal() ? 8 : 22, r * .6F, s, 16, seed);
+    }
+
+    /** Slurry round one caught body's legs (bound, scale its width): a muddy collar lapping up its shins as it sinks. */
+    private static void mire(Canvas c, Entity body, float width, float t, float life) {
+        Vec3 feet = body.getPosition(c.partial).add(0, .05, 0);
+        float f = fade(t, life, 2, 2), w = Math.max(.35F, width * .75F);
+        if (c.soft()) {
+            c.disc(feet, UP, w + .3F, MUD, .6F * f, .2F * f);
+            for (int i = 0; i < 3; i++)
+                c.ring(feet.add(0, .08 + i * .14 + .03 * sin(t * .8F + i), 0), UP, w * (1 - .12F * i) + .03F * sin(t + i * 2),
+                        .05F, 0, TWO_PI, i == 0 ? MUD : DUST, .55F * f * (1 - i * .25F));
+        }
+        pressure(c, feet, UP, w + .35F + .08F * sin(t * 1.3F), .035F, .3F * f, .1F, t * 1.5F);
+    }
+
+    /**
+     * Shake Loose, the plan (bound to the foe, origin her palm, seed her entity id): a trembling line of pressure from her
+     * palm into the hand that holds the weapon, pulses running down it, and rings tightening on that hand until it tears.
+     */
+    private static void loose(Canvas c, Entity bound, Vec3 origin, Vec3 target, float t, float life, int seed) {
+        Vec3 hand = bound instanceof LivingEntity body ? QuakeGeometry.weaponHand(body, c.partial) : target;
+        Vec3 from = palm(c, c.level.getEntity(seed), origin);
+        float k = clamp(t / QuakeGeometry.LOOSE_TUNE, 0, 1), f = fade(t, life, 1.5F, 2);
+        Vec3 dir = hand.subtract(from);
+        dir = dir.lengthSqr() < 1.0E-4 ? UP : dir.normalize();
+        if (c.glow()) {
+            c.bolt(from, hand, seed + (int) (t * 3), .05F + .06F * k, .03F, WAVE, f * (.35F + .45F * k));
+            c.line(from, hand, .012F, CORE, f * .4F * k, f * .6F * k);
+            for (int i = 0; i < 3; i++) {
+                float q = frac(t * .22F + i / 3F);
+                c.glow(from.lerp(hand, q), .12F + .08F * k, WAVE, f * .7F * sin(q * PI));
+            }
+            c.glow(hand, .2F + .25F * k, CORE, f * (.25F + .5F * k));
+        }
+        for (int i = 0; i < 3; i++) {
+            float q = frac(t * .18F + i / 3F);
+            pressure(c, hand, dir, .7F - .55F * q, .035F, f * q * (.4F + .5F * k), .1F + .1F * k, t * 3 + i);
+        }
+        pressure(c, from, dir, .14F + .03F * sin(t * 2.5F), .025F, f * .6F, .1F, t * 2);
+    }
+
+    /**
+     * Shake Loose, the tear (bound to the foe, origin the hand, target along the throw): a flash in the hand, a ring on the
+     * plane it was thrown across, chips flung after the weapon, then the empty hand left shaking.
+     */
+    private static void looseSnap(Canvas c, Entity bound, Vec3 hand, Vec3 target, float t, float life, int seed) {
+        Vec3 away = target.subtract(hand);
+        away = away.lengthSqr() < 1.0E-4 ? UP : away.normalize();
+        if (c.glow() && t < 4) c.glow(hand, .6F, CORE, .9F * (1 - t / 4));
+        float p = clamp(t / 7, 0, 1);
+        pressure(c, hand, away, .15F + 1.1F * (1 - (1 - p) * (1 - p)), .05F, (1 - p) * .9F, .12F, t);
+        pressure(c, hand, UP, .1F + .7F * p, .04F, (1 - p) * .6F, .12F, t + 3);
+        if (c.solid() && t < 14) for (int i = 0; i < (minimal() ? 3 : 6); i++) {
+            Vec3 d = away.scale(.6 + hash(seed, i) * .6).add((hash(seed, i + 7) - .5) * .8, .3 + hash(seed, i + 13) * .5, (hash(seed, i + 19) - .5) * .8);
+            c.box(hand.add(d.scale(t * .18)).add(0, -.012 * t * t, 0), .04F, .03F, .035F, i + t * .5F, t * .4F, i, i % 2 == 0 ? STONE : DUST, 1);
+        }
+        grit(c, hand, away.scale(.6), minimal() ? 5 : 12, .35F, t, 12, seed);
+        if (bound instanceof LivingEntity body && body.isAlive()) {
+            // The numb arm: small rings jittering round the empty hand.
+            Vec3 now = QuakeGeometry.weaponHand(body, c.partial);
+            float f = fade(t, life, 3, 10);
+            for (int i = 0; i < 2; i++) {
+                Vec3 shake = new Vec3(sin(t * 5.3F + i) * .04, cos(t * 4.1F + i * 2) * .04, sin(t * 6.1F + i * 3) * .04);
+                pressure(c, now.add(shake).add(0, (i - .5) * .15, 0), UP, .18F + .05F * i, .025F, f * .5F, .2F, t * 4 + i);
+            }
+        }
+    }
+
+    /**
+     * Skipping Stone, one tick of flight (origin to target; scale 1 + its skips; seed the step; bound to her on the first
+     * step, which leaves her visible palm with a release ring): the bright head crosses the step in its tick, and a tail
+     * is left fading behind it, so the steps join into one streak that bends where it skipped.
+     */
+    private static void skip(Canvas c, Entity bound, Vec3 from, Vec3 to, float size, float t, float life, int step) {
+        if (bound != null) from = palm(c, bound, from);
+        Vec3 dir = to.subtract(from);
+        if (dir.lengthSqr() < 1.0E-6) return;
+        dir = dir.normalize();
+        float k = clamp(t, 0, 1), heat = Math.min(1.4F, .6F + .2F * size), tail = 1 - clamp((t - 1) / (life - 1), 0, 1);
+        Vec3 head = from.lerp(to, k);
+        if (c.glow()) {
+            c.line(from, head, .09F * heat, DEEP, .15F * tail, .5F * tail);
+            c.line(from, head, .035F, CORE, .2F * tail, .8F * tail);
+        }
+        if (t <= 1.05F) {
+            if (c.glow()) c.glow(head, .2F + .06F * size, CORE, .9F);
+            pressure(c, head, dir, .14F + .03F * size, .03F, .9F, .1F, t * 4 + step);
+        }
+        if (bound != null && t < 5) pressure(c, from, dir, .12F + .4F * t / 5, .04F, 1 - t / 5, .1F, t);
+    }
+
+    /**
+     * Skipping Stone striking (origin the point, target along the face's normal). Off a wall (scale 1 + skips): a flash on
+     * the face, a ring on its plane, chips and a short star of cracks. On a body (scale 10 + skips): a bigger flash and a
+     * ring more for every skip it took. Spent (scale under 1): a last puff.
+     */
+    private static void skipHit(Canvas c, Vec3 at, Vec3 toward, float size, float t, float life, int seed) {
+        Vec3 n = toward.subtract(at);
+        n = n.lengthSqr() < 1.0E-6 ? UP : n.normalize();
+        if (size < 1) {
+            float p = clamp(t / 6, 0, 1);
+            pressure(c, at, n, .1F + .5F * p, .03F, (1 - p) * .6F, .1F, t);
+            grit(c, at, n.scale(.3), minimal() ? 3 : 6, .2F, t, 10, seed);
+            return;
+        }
+        boolean body = size >= 10;
+        int skips = (int) (body ? size - 10 : size - 1);
+        float big = body ? 1.3F + .25F * skips : .8F + .2F * skips;
+        Vec3 face = at.add(n.scale(.03));
+        if (c.glow() && t < 4) c.glow(face, .5F * big, CORE, .9F * (1 - t / 4));
+        float p = clamp(t / 8, 0, 1);
+        pressure(c, face, n, (.15F + .9F * (1 - (1 - p) * (1 - p))) * big, .05F, (1 - p) * .9F, .1F, t);
+        if (body) {
+            for (int i = 0; i < skips; i++) {
+                float q = clamp((t - 1 - i * 1.5F) / 8, 0, 1);
+                if (q > 0) pressure(c, face, n, (.2F + 1.3F * q) * big, .04F, (1 - q) * .7F, .1F, t + i);
+            }
+        } else if (c.soft()) {
+            Vec3 u = Math.abs(n.y) > .9 ? new Vec3(1, 0, 0) : n.cross(UP).normalize(), v = u.cross(n).normalize();
+            float alpha = fade(t, life, .5F, 8), grow = clamp(t / 3, 0, 1);
+            for (int i = 0; i < (minimal() ? 3 : 5); i++) {
+                float ang = i * TWO_PI / 5 + hash(seed, i) * .7F, reach = (.25F + hash(seed, i + 30) * .35F) * big * grow;
+                crack(c, face, face.add(u.scale(cos(ang) * reach)).add(v.scale(sin(ang) * reach)), seed + i, .035F, alpha);
+            }
+        }
+        grit(c, face, n.scale(body ? .5 : .6), minimal() ? 5 : 12, .3F * big, t, 14, seed);
     }
 
     // ------------------------------------------------------------------

@@ -180,3 +180,31 @@ still match (each node slot now holds its earthbending node).
 - **Test gotchas.** `rewind_empty` is 12 × 6 × 12 with a barrier lid, so anything above y = 5 (a pillar's throw, the
   mountain) needs `skyAccess = true`. No-AI mobs never land: set `setOnGround(true)` for anything that checks `onGround()`.
   Fill stone under the arena's floor before burying anything there. The arena's own floor is not earth: tests lay stone.
+
+## Three actives in place of three passives (December 2026)
+
+Shatterpoint, Set in Stone and Uproot are the Rank III rewards of Rock Strike, Earth Shackle and Tunnel (the recipe is
+[kit-design.md](../kit-design.md), "More actives"; their ids and every `SkillTreeService.has` check are unchanged, so
+`Stones`, `DensityService` and `DensitySkills` read them as before). Their slots hold three new actives, each its own
+class reading `EarthGeometry`'s `ROCKFALL_*`, `SLIP_*`/`HEAVE_*` and `FANG_*`, routed through `DensitySkills.technique`
+(and `ExpansionSkills.activate`'s phasing case), ticked from `DensitySkills.tick`, and let go in `DensitySkills.drop`/
+`forgetActives` (also on a change of dimension) and `clear`:
+
+- **`phasing/Rockfall`** (Boulder): a `BlockDebris` boulder moved every tick along `EarthGeometry.rockfallAt`, which the
+  drawing (`EARTH_ROCKFALL_MARK`) also traces as its dashed plan, so the warning ring fills as it lands. The arc is the
+  highest of `ROCKFALL_PEAKS` whose sixteen sampled segments clip nothing; the step taken rides in the mark's scale (+10
+  each). The aim at a wall lands in front of the face that was hit (`hit.getBlockPos().relative(hit.getDirection())`),
+  not on top of the wall.
+- **`phasing/Landslip`** (Mountain): one run per player, keeping its `ServerPlayer`. Warning, then bodies slide down
+  their own line (`slipAt`, swept with `SpeedService.swept`, set on the ground, moved with `Earthworks.carry`). The heave
+  is the free second press: `DensitySkills.followUp` now answers `mechanic.equals("landslip")` before its branch cases.
+  A heave asked during the warning or slide waits for the slide to end. `EARTH_SLIP_HEAVE` has the bowl's exact origin
+  and target, so `SetPieceClient.superseded` stops the bowl the moment it heaves.
+- **`phasing/BurrowingFang`** (Listener): fangs follow their foe a step a tick, each step its own short
+  `EARTH_FANG_RUN` piece (the run is always where the server has it; scale .5 under a wall draws nothing). `surface`
+  only follows level ground, one step up or an open drop of three: a plain search downward for "air on solid" would go
+  through the floor under a wall and put the fang in a cave below. The fang that bursts is a tall `BlockDebris` (squash `FANG_STRETCH`) on `fangRise`.
+
+Nothing here places or breaks a block, and every hit is `thrown` (never `playerAttack`, which Pile Driver and Set in
+Stone would take for a punch). Tests: `GeokinesisActivesGameTests`. The arena's lid is at y = 6: a test foe "in the air"
+must stay below it (one placed at y = 6 was hurt by the lid and failed the "untouched" check).

@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.shapeshift;
 
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.grid.GridGameTests;
 import com.jayptucker.heroesevolved.progression.EvolutionTrials;
@@ -32,6 +33,13 @@ public final class ShapeshiftSkillsGameTests {
         return p;
     }
 
+    /** Uses enough of {@code moves} to reach Rank III, which brings their rank rewards (Hollow Crowd, Apex, Long Con). */
+    private static void ranked(ServerPlayer p, String... moves) {
+        for (String move : moves)
+            p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                    .withUses("shapeshifting", move, AbilityRanks.RANK_THREE));
+    }
+
     private static <T extends Mob> T mob(GameTestHelper h, EntityType<T> type, int x, int z) {
         T mob = type.create(h.getLevel());
         mob.setNoAi(true);
@@ -49,7 +57,7 @@ public final class ShapeshiftSkillsGameTests {
     public static void theTreeHasEighteenNodesASignatureAndThreeClasses(GameTestHelper h) {
         var nodes = SkillCatalog.nodes("shapeshifting");
         h.assertTrue(nodes.stream().filter(n -> !n.signature()).count() == 18, "Eighteen nodes");
-        h.assertTrue(nodes.stream().filter(n -> !n.signature() && n.active()).count() == 6, "Six active skills");
+        h.assertTrue(nodes.stream().filter(n -> !n.signature() && n.active()).count() == 9, "Nine active skills");
         h.assertTrue(nodes.stream().filter(SkillCatalog.Node::signature).map(SkillCatalog.Node::id).toList().equals(List.of(ShapeshiftSkills.APEX_FORM)),
                 "Apex Form is the signature");
         h.assertTrue(SkillCatalog.styles("shapeshifting").stream().map(SkillCatalog.Node::id).toList().equals(List.of(
@@ -91,7 +99,9 @@ public final class ShapeshiftSkillsGameTests {
 
     @GameTest(template = "rewind_empty", batch = "shapeshift.apex")
     public static void apexFormGrowsTheShapeAndSlams(GameTestHelper h) {
-        ServerPlayer p = shifter(h, 4, ShapeshiftSkills.APEX, ShapeshiftSkills.APEX_FORM);
+        // Apex Form sits under Feral Hand; Apex itself is Morph's Rank III reward now.
+        ServerPlayer p = shifter(h, 4, ShapeshiftSkills.FERAL_HAND, ShapeshiftSkills.APEX_FORM);
+        ranked(p, "shapeshift_morph");
         var pillager = mob(h, EntityType.PILLAGER, 3, 6);
         try {
             h.assertTrue(!ShapeshiftSkills.apexForm(p), "Apex Form needs a creature's shape");
@@ -151,9 +161,10 @@ public final class ShapeshiftSkillsGameTests {
     @GameTest(template = "rewind_empty", batch = "shapeshift.passives")
     public static void passivesChangeTheCoreWhereItDecides(GameTestHelper h) {
         ServerPlayer plain = shifter(h, 4);
-        ServerPlayer skilled = shifter(h, 4, ShapeshiftSkills.BLEND_IN, ShapeshiftSkills.SECOND_SKIN, ShapeshiftSkills.HOLLOW_CROWD,
-                ShapeshiftSkills.NATURAL_WEAPONS, ShapeshiftSkills.APEX, ShapeshiftSkills.AMBUSH, ShapeshiftSkills.LONG_CON,
-                ShapeshiftSkills.PRACTISED, ShapeshiftSkills.SOCIAL);
+        ServerPlayer skilled = shifter(h, 4, ShapeshiftSkills.BLEND_IN, ShapeshiftSkills.SECOND_SKIN,
+                ShapeshiftSkills.NATURAL_WEAPONS, ShapeshiftSkills.AMBUSH, ShapeshiftSkills.PRACTISED, ShapeshiftSkills.SOCIAL);
+        // Hollow Crowd, Apex and Long Con are rank rewards now: Decoy's and Morph's Rank III.
+        ranked(skilled, "shapeshift_decoy", "shapeshift_morph");
         try {
             close(ShapeshiftSkills.suspicionGain(plain, 40, false), 40, "Plain Suspicion", h);
             close(ShapeshiftSkills.suspicionGain(skilled, 40, false), 28, "Blend In: 30% slower", h);

@@ -168,3 +168,43 @@ when the channel starts (`foes`), slowed and put out while it runs, and frozen w
 (bosses take `coldHit` only). Stamina comes back with `PlayerEnergyService.restore`. Pieces: `CRYO_ZERO` round the
 caster, one `CRYO_EMBER` per foe (bound to it, the caster's id in the seed). Tests: `cryo/AbsoluteZeroGameTests`.
 Photographs: `tools/cryoart-preview.init.gradle` (`uitest/CryoArtPreview`, flag `heroes.preview.cryoart`).
+
+## Three actives in place of three passives (December 2026)
+
+Double Weave, Sterile Ice and Long Winter are the Rank III rewards of Rime Loom, Stillheart and Brittle Constellation
+(the recipe is [kit-design.md](../kit-design.md), "More actives"; data in `tools/rank-rewards/cryokinesis.json`). The
+code that reads them (`CryoTechniqueService`, `CryoRideService.platform`) did not change: `SkillTreeService.has` answers
+from `RankPerks`. Double Weave also widens Glacier Ride's ribbon, so that now needs Rime Loom at Rank III. Their slots
+hold three actives, each its own class with its numbers, routed through `ExpansionSkills.canUse`/`activate` and
+`CryoTechniqueService.activate`/`followUp`/`tick`/`forget`/`clear`:
+
+- **`cryo/FrostWheel`** (Sculptor): forged on the palm for `FORGE` (= `CryoCombatSkills.LANCE_FORGED`, so the
+  `CRYO_LANCE` pose lets go on the throw), then a server-stepped flight out to `RANGE` and home to
+  `hand(player)` (the right palm from `CryoBlastGeometry.palm`, or the eyes if the palm is in a wall). Each foe is cut
+  once per pass (separate sets out and back). A wall turns it back (`TerrainFrost.projectile` rimes the face: a cast,
+  not a fighting strike); a wall on the way home breaks it. The free second press (`recall`) turns it home.
+  **The server keeps the drawing's schedule:** one `CRYO_WHEEL` piece a tick carries the segment it crossed, so the
+  drawn wheel is always where the cuts are; the scale says out, home, caught, broken or a cut.
+- **`cryo/FloeStep`** (Glacier): `StyleMotion.push` and `StyleMotion.cushion` (the fighting styles' fall hook), as
+  Glacier Ride's hops do; up to `STEPS` floes, each free press within `WINDOW` of the last. The run keeps its
+  `ServerPlayer` and refreshes the cushion every tick until it lands, or `MAX_RUN`. Not while riding, flying or mounted.
+- **`cryo/Permafrost`** (Winterbinder): the spot (an aimed foe's feet, else the block aimed at, dropped to the first
+  solid top within six blocks) is fixed on the press and the `CRYO_PERMAFROST` ring shows it at once; it closes
+  `CLOSE` ticks later. The root is `DensityService`'s pin: transient `ADD_MULTIPLIED_TOTAL -1` modifiers on movement
+  speed, jump strength and flying speed (native, synced attributes, so a player's own client stops too), with mob
+  navigation stopped each tick. Bosses (`Signatures.boss`) are struck and chilled, never held. Modifiers come off at the
+  end, on death or unload, in `forget` (the caster's and anyone rooted who leaves) and on server stop.
+
+Lessons:
+
+- **The game-test arena has barrier walls.** `rewind_empty` is 12 blocks across with barriers round it, so a
+  projectile with a longer reach turns or stops at the wall; place foes inside, and use the wall (Frost Wheel's test
+  checks that it turns the wheel back early).
+- **Exact damage in tests works for `coldHit`** on a 100-health `NoAi` Pillager (`FrostWheel.damage(5)` per cut,
+  `Permafrost.DAMAGE`), as long as each hit clears `invulnerableTime` first, as both classes do.
+
+Pieces (appended to cryo's group in `Piece`): `CRYO_WHEEL_FORGE`, `CRYO_WHEEL`, `CRYO_FLOE`, `CRYO_PERMAFROST`,
+`CRYO_FETTER`, drawn in `CryoArt` (`wheelForge`, `wheel`, `floe`, `permafrost`, `fetter`) from hexagons, shards and
+crystals: a plan, pieces snapping in with seams, a sheen, and a flash, ring and chips on every cut. Poses reuse
+`CRYO_LANCE` (forge and throw), `CRYO_JAB` (the catch), `CRYO_SHATTER` (each floe) and `CRYO_GROUND` (Permafrost).
+Tests: `cryo/CryoActivesGameTests`. Not yet photographed (no client run was allowed when they were built).

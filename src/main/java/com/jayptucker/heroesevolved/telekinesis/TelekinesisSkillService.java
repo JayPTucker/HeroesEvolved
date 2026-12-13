@@ -57,16 +57,21 @@ import static com.jayptucker.heroesevolved.telekinesis.TelekinesisService.show;
 /**
  * The far hand's skill tree (node IDs kept from the first kit; names and meanings reworked so nothing here borrows
  * another power's idea). Fine Hands: Soft Landing (placed friends float down; the hand catches a long fall), Pin (Sylar's:
- * drive a body back into what it meets and hold it there), Pinned Together, Beckon, Long Reach, Retrieve. Collision:
- * Bowling (thrown bodies hurt what they hit), Round Up, Carom, Juggle, Five at Once, Spike, and the signature Skyfall.
- * Levitation: Grounding, Vector Step, Second Step, Levitate, Raise the Party, Still Air.
+ * drive a body back into what it meets and hold it there), Flick, Beckon, Long Reach, Retrieve. Collision:
+ * Bowling (thrown bodies hurt what they hit), Round Up, Carom, Juggle, Knock Heads, Spike, and the signature Skyfall.
+ * Levitation: Grounding, Vector Step, Second Step, Levitate, Hand over Hand, Still Air.
+ *
+ * <p>December 2026: Pinned Together, Five at Once and Raise the Party became Rank III rewards of Pin, Juggle and Levitate
+ * (their ids kept, so {@link #has} still answers them); their slots hold three actives with classes of their own:
+ * {@link Flick}, {@link KnockHeads} and {@link HandOverHand}, routed, ticked and forgotten from here.
  */
 public final class TelekinesisSkillService {
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final ResourceLocation LEVITATE_FLIGHT = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "kinetic_levitate");
     public static final String PIN = "telekinesis_0_1", BECKON = "telekinesis_remote_hand", ROUND_UP = "telekinesis_1_1",
             JUGGLE = "telekinesis_kinetic_volley", STEP = "telekinesis_2_1", LEVITATE = "telekinesis_force_bubble",
-            SKYFALL = "telekinesis_skyfall";
+            SKYFALL = "telekinesis_skyfall", FLICK = "telekinesis_flick", KNOCK_HEADS = "telekinesis_knock_heads",
+            HAUL = "telekinesis_hand_over_hand";
     private TelekinesisSkillService() {}
 
     public static AbilityAction action(SkillCatalog.Node node) {
@@ -106,6 +111,9 @@ public final class TelekinesisSkillService {
             case LEVITATE -> !player.isFallFlying() && !player.isInWaterOrBubble()
                     && !com.jayptucker.heroesevolved.pyro.PyroFlightService.isFlying(player);
             case SKYFALL -> (state == null || state.skyfall == null) && skyfallTarget(player) != null;
+            case FLICK -> Flick.canUse(player);
+            case KNOCK_HEADS -> KnockHeads.canUse(player);
+            case HAUL -> HandOverHand.canUse(player);
             default -> false;
         };
     }
@@ -120,14 +128,18 @@ public final class TelekinesisSkillService {
             case STEP -> step(player, modifier);
             case LEVITATE -> levitate(player);
             case SKYFALL -> skyfall(player);
+            case FLICK -> Flick.cast(player, tier(player));
+            case KNOCK_HEADS -> KnockHeads.start(player, tier(player));
+            case HAUL -> HandOverHand.start(player, tier(player));
             default -> false;
         };
         if (done) MasteryService.markPowerUse(player, ModAbilities.TELEKINESIS_ID);
         return done;
     }
 
-    /** Free second presses: Spike (a juggle in the air), and Second Step (a vault in the air). */
+    /** Free second presses: Spike (a juggle in the air), Second Step (a vault in the air), Hand over Hand's spring. */
     private static boolean followUp(ServerPlayer player, String id) {
+        if (id.equals(HAUL)) return eligible(player) && HandOverHand.vault(player);
         State state = STATES.get(player.getUUID());
         if (state == null || !eligible(player)) return false;
         if (id.equals(JUGGLE) && has(player, "iron_rain") && !state.juggled.isEmpty()) return spike(player, state);
@@ -621,6 +633,7 @@ public final class TelekinesisSkillService {
 
     /** Is this body held by one of the tree's techniques (pinned, juggled or hauled)? */
     public static boolean holds(Entity entity) {
+        if (KnockHeads.holds(entity)) return true;
         for (State state : STATES.values()) {
             if (state.skyfall != null && state.skyfall.target == entity) return true;
             for (Pinned pin : state.pins) if (pin.target == entity || pin.carried.contains(entity)) return true;
@@ -671,6 +684,10 @@ public final class TelekinesisSkillService {
             }
             if (state.idle() && state.age > state.nextCatch && state.age > 240) STATES.remove(player.getUUID());
         }
+        // December 2026's three actives keep their own state (each keeps its ServerPlayer) and tick here.
+        Flick.tick();
+        KnockHeads.tick();
+        HandOverHand.tick();
     }
 
     public static boolean hostile(ServerPlayer player, LivingEntity target) {
@@ -697,18 +714,28 @@ public final class TelekinesisSkillService {
     public static void forget(ServerPlayer player) {
         State state = STATES.remove(player.getUUID());
         if (state != null && state.levitate != null) stopLevitate(player, state);
+        Flick.forget(player);
+        KnockHeads.forget(player);
+        HandOverHand.forget(player);
     }
 
     public static void clear() {
         for (State state : List.copyOf(STATES.values())) forget(state.owner);
         STATES.clear();
+        Flick.clear();
+        KnockHeads.clear();
+        HandOverHand.clear();
     }
 
     /** What the admin console shows about a telekinetic's techniques. */
     public static String status(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
-        if (state == null) return "idle";
         List<String> parts = new ArrayList<>();
+        if (Flick.pending(player)) parts.add("a flick on its way");
+        if (KnockHeads.running(player)) parts.add("knocking two heads together");
+        if (HandOverHand.clinging(player)) parts.add("clinging where the hand hauled them");
+        else if (HandOverHand.hauling(player)) parts.add("hauled hand over hand");
+        if (state == null) return parts.isEmpty() ? "idle" : String.join(", ", parts);
         if (state.levitate != null) parts.add("levitating " + state.levitate.age / 20 + "s");
         if (!state.pins.isEmpty()) parts.add(state.pins.size() + " pinned");
         if (!state.juggled.isEmpty()) parts.add(state.juggled.size() + " juggled");

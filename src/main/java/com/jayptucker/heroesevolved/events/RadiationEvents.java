@@ -32,7 +32,8 @@ public final class RadiationEvents {
         }
     }
     @SubscribeEvent public static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.radiation.RadiationLeap.cushioned(player)) {
+        if (event.getEntity() instanceof ServerPlayer player && (com.jayptucker.heroesevolved.radiation.RadiationLeap.cushioned(player)
+                || com.jayptucker.heroesevolved.radiation.Blowback.cushioned(player))) {
             event.setDistance(0);
             event.setDamageMultiplier(0);
         }

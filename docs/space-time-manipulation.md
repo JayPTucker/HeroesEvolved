@@ -346,6 +346,17 @@ nodes remain. Node IDs, points and key assignments carry over from the old tree.
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Foreknowledge opens at Level 3 with Second Chance. Still Point works with Between Seconds, so Stillness opens at Level 1.
 
+**Rank rewards.** Held Volley, Long Edge and Wider Era are no longer on the tree (December 2026): each only made one
+move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three new
+actives: Stopped Clock, Shortcut and Take It Back. A save that had bought one gets its point back. The move's card says
+what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Held Volley** | Stasis Seal | Your own shots wait in the seal too, and it reaches five blocks from its centre instead of three. Fill it with arrows, then throw them all at once. |
+| **Long Edge** | Moment's Edge | Moment's Edge reaches 20 blocks and five enemies. |
+| **Wider Era** | Fast Forward | Fast Forward also reaches every creature within 4 blocks of the one you aim at, each as friend or foe, and grows plants five blocks round you instead of three. |
+
 One rule runs through it: **anything you hold in stopped time stores your blows.** A creature in your Still World,
 your Selective Stasis, your Stasis Seal or your Moment's Edge doesn't feel your hits until it is let go, and then
 feels them all at once.
@@ -358,8 +369,8 @@ feels them all at once.
 | **Selective Stasis** | Active (21 stamina, 8 s) | Stop one creature you can see within 20 blocks for 4 to 5.5 seconds. Your blows on it wait and land together when time resumes. **Press again** to snap your fingers and let it go early (free). One creature at a time. |
 | **Compound Interest** | Passive | Stored blows grow as they pile up: each adds a tenth to them all (up to 60% more), and a creature holds half again as much. |
 | **Stasis Seal** | Technique (24 stamina, 10 s) | Frame a point up to 24 blocks away and seal it in stopped time for eight seconds. Shots that fly in hang there; enemies that walk in stop for two seconds (once each), and your blows on them wait. **Press again** to throw everything inside where you look (free). A seal that runs out lets its shots go on as they were. |
-| **Held Volley** | Upgrade | Your own shots wait in the seal too, and it reaches five blocks from its centre instead of three. Fill it with arrows, then throw them all at once. |
-| **Return to Sender** | Capstone | Shots you throw from the seal become yours, fly half again as fast and curve onto the enemy nearest your aim for two seconds. |
+| **Stopped Clock** | Active (23 stamina, 18 s) | Step out of time for up to three seconds. A shell of stopped clocks closes round you: nothing can hurt, push or touch you, and you can't move, strike or use anything. Shots that reach the shell hang in the air round you, and whatever strikes it is stopped for a second. **Press any power key**, or wait, and time catches up: the shell breaks and every hanging shot flies back the way it came, yours now. Only the void and /kill reach you inside. |
+| **Return to Sender** | Capstone | Shots you throw from the seal, or that Stopped Clock gives back, become yours, fly half again as fast and curve onto the enemy nearest your aim for two seconds. |
 
 ### Wayfinder (folding space)
 
@@ -369,7 +380,7 @@ feels them all at once.
 | **Spatial Anchor** | Active (16 stamina, 3.25 s) | Shift + key plants a gold clock on safe ground. Press normally to return to it within 512 blocks, bringing up to three companions beside you (the same ones Fold Space's Group Teleport takes), each in the same place beside you. **Each world keeps its own anchor:** one in the Overworld stays set while you are in the Nether or the End, and planting one there doesn't replace it. Pressed in a world with no anchor, it tells you which world yours is in. The destination survives relogging and death, and works however far off it is within the 512 blocks, loaded or not; it must be clear. |
 | **Snap Shut** | Passive | The hole Fold Space leaves behind snaps shut: enemies within 3 blocks of where you stood are dragged into it, take 3 damage and are slowed. The **Singularity** hangs from this node. |
 | **Moment's Edge** | Technique (27 stamina, 12 s) | Time stops for a heartbeat. You fold from enemy to enemy, up to three within 12 blocks (nearest first, then nearest to that one), cutting each for 2 + level and landing behind the last. They feel every cut at once when time resumes. |
-| **Long Edge** | Upgrade | Moment's Edge reaches 20 blocks and five enemies. |
+| **Shortcut** | Active (24 stamina, 10 s) | Fold the space in front of your hand and strike the enemy you aim at, up to 20 blocks away, through it: a ring opens at your fist and another beside them, and the blow comes out of it. **Press again** twice within three seconds (free) to strike from the other side, then from above; the third strike also folds it to your feet (a boss is struck but stays where it is). Each strike deals 2 + half a point per level. |
 | **Thousand Cuts** | Capstone | Moment's Edge cuts each enemy twice, and they stay stopped for two seconds after the last cut: every blow you add waits and lands with the rest. |
 
 ### Historian (undoing and hurrying time)
@@ -380,7 +391,7 @@ feels them all at once.
 | **Second Chance** | Active (26 stamina, 20 s) | Turn your own clock back five seconds: where you stood, the health you lost and your fire. Inventories, blocks and everyone else stay as they are. Needs five seconds of history, and uses it up. |
 | **Shared Hour** | Passive | Second Chance takes friends within 6 blocks (teammates, or players crouching) back through their own five seconds too: where they stood, the health they lost and their fire. |
 | **Fast Forward** | Technique (21 stamina, 12 s) | Wind a creature's clock five seconds ahead (up to 20 blocks). An enemy suffers its next five seconds of burning, poison and wither at once, its effects run five seconds down, and it is left weary (Slowness II, Weakness); if you hold it in stopped time, its stored blows land now. A friend's harmful effects and fire run down instead, without hurting them, and the next five seconds of their Regeneration arrive at once. Aimed at nothing, crops, saplings and young animals within three blocks grow up. |
-| **Wider Era** | Upgrade | Fast Forward also reaches every creature within 4 blocks of the one you aim at, each as friend or foe, and grows plants five blocks round you. |
+| **Take It Back** | Active (21 stamina, 14 s) | Wind one enemy you aim at, up to 24 blocks away, back four seconds. It stands where it stood then, the health it has won back since is lost again, and the helpful effects it found since wear off (harmful ones stay). It also loses its place: for two seconds it forgets its target, is slowed, and its blows don't land. A boss keeps its ground and its health and only loses its place, for one second. |
 | **Era's End** | Capstone | Fast Forward on an enemy brings back every blow you landed on it in the last five seconds, at half strength, all at once. |
 
 ### Combos worth learning
@@ -389,8 +400,12 @@ feels them all at once.
   hard (they are held in stopped time). Every blow lands when the Still World ends.
 - **Selective Stasis → hits → Fast Forward.** Pile blows on the frozen target (Compound Interest grows them), then Fast
   Forward it: the stored blows land now, along with its poison and burning.
-- **Stasis Seal + Held Volley + Return to Sender.** Fire a quiver of arrows into your own seal, then throw them all at
+- **Stasis Seal (Rank III) + Return to Sender.** Fire a quiver of arrows into your own seal, then throw them all at
   one enemy.
+- **Stopped Clock + Return to Sender.** Step out of time in front of an archer's volley; when time catches up every
+  arrow curves back into the enemy nearest your aim.
+- **Take It Back after a heal.** An enemy that drinks a potion or regenerates loses it again, and is put back where it
+  stood four seconds ago, out of reach of the friend it was chasing.
 - **Second Chance + Foreknowledge + Shared Hour.** Pull your group out of a bad five seconds, then punish whoever caused it.
 
 ### Signature: Singularity

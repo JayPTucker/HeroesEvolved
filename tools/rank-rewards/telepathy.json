@@ -1,0 +1,42 @@
+[
+  {
+    "power": "telepathy",
+    "perk": "telepathy_silver_tongue",
+    "move": "telepathy_persuasion",
+    "active": {
+      "id": "telepathy_own_worst_enemy",
+      "name": "Own Worst Enemy",
+      "description": "Seize the arm of an enemy you aim at, up to 16 blocks away, and it strikes itself: 2 + half a point per level. Press again twice within three seconds and it strikes itself again, each blow threading its mind 10 Focus deeper; the third leaves it reeling, slowed hard for two seconds. A boss takes the blows but never reels.",
+      "mechanic": "own_worst_enemy",
+      "energy": 24,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "telepathy",
+    "perk": "telepathy_deep_read",
+    "move": "telepathy_memory_walk",
+    "active": {
+      "id": "telepathy_saw_it_coming",
+      "name": "Saw It Coming",
+      "description": "Open your mind to the enemies round you for two seconds. The first blow or shot one of them throws at you is read before it lands and goes wide, and whoever threw it is read to the bone: a 60-Focus thread, and a second off balance, unable to strike. A boss is read but never off balance.",
+      "mechanic": "saw_it_coming",
+      "energy": 18,
+      "cooldown": 280
+    }
+  },
+  {
+    "power": "telepathy",
+    "perk": "telepathy_shared_senses",
+    "move": "telepathy_hive_link",
+    "perk_description": "Whatever hunts a mind in your Hive Link glows for the whole link, and a whisper tells each of you what it is and where.",
+    "active": {
+      "id": "telepathy_daydream",
+      "name": "Daydream",
+      "description": "Breathe a dream into an enemy you aim at, up to 16 blocks away. For four seconds it stands lost in it, unable to move or fight, and an enemy that comes within 3 blocks of a dreamer drifts into the same dream (four minds at most). Any hurt wakes a dreamer, and a blow that wakes one lands 4 harder. A player dreams for two seconds, slowed almost to a stop; a boss for one, and its dream doesn't spread.",
+      "mechanic": "daydream",
+      "energy": 24,
+      "cooldown": 300
+    }
+  }
+]

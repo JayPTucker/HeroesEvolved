@@ -126,4 +126,52 @@ public final class ForceGeometry {
         float k = Mth.clamp(age / ticks, 0, 1);
         return 1 - 0.65 * (1 - (1 - k) * (1 - k));
     }
+
+    // ------------------------------------------------------------------ the actives of December 2026
+
+    /**
+     * Blindfold: how far it reaches, how long a foe is blind (a boss only {@code BLIND_BOSS_TICKS}), and how often its
+     * band is re-sent while it holds. The band flies from the hand and wraps the eyes in {@code BLIND_WRAP} ticks.
+     */
+    public static final double BLIND_RANGE = 20;
+    public static final int BLIND_TICKS = 120, BLIND_BOSS_TICKS = 40, BLIND_RESEND = 20, BLIND_WRAP = 5;
+    /** How far behind a foe's back the step into its blind spot puts you, beyond the two bodies' half-widths. */
+    public static final double BLIND_STEP_GAP = 0.7;
+
+    /**
+     * The spot behind {@code body}'s back for a walker {@code width} wide, turned {@code turn} radians round from straight
+     * behind (0 is its back, {@code PI} its face). The step tries straight behind first, then round either side.
+     */
+    public static Vec3 blindSpot(Entity body, double width, double turn) {
+        double yaw = Math.toRadians(body.getYRot()) + turn;
+        // Minecraft's forward is (-sin yaw, cos yaw); behind is its opposite.
+        double reach = body.getBbWidth() * 0.5 + width * 0.5 + BLIND_STEP_GAP;
+        return body.position().add(Math.sin(yaw) * reach, 0, -Math.cos(yaw) * reach);
+    }
+
+    /**
+     * Skipping Lens: its first reach, how far it skips from one foe to the next, how many it strikes (each once), its
+     * speed, and the lens's radius. Each leg is flown in {@link #skipTicks} ticks, and the strike lands on that tick,
+     * as the drawing arrives.
+     */
+    public static final double SKIP_RANGE = 20, SKIP_REACH = 8, SKIP_SPEED = 1.8, SKIP_LENS = 0.45;
+    public static final int SKIP_STRIKES = 4, SKIP_LEG_MAX = 20, SKIP_HOME_MAX = 26;
+    /** The ticks one leg of the Skipping Lens takes over {@code distance} blocks (two at least, a long throw no more than 20). */
+    public static int skipTicks(double distance) { return Math.clamp((int) Math.ceil(distance / SKIP_SPEED), 2, SKIP_LEG_MAX); }
+    /** The ticks the lens takes to fly home: as fast as a leg, but never longer than {@link #SKIP_HOME_MAX}. */
+    public static int homeTicks(double distance) { return Math.clamp((int) Math.ceil(distance / SKIP_SPEED), 2, SKIP_HOME_MAX); }
+    /** One strike of the Skipping Lens at {@code tier}: 4 + half a point a tier. */
+    public static float skipDamage(int tier) { return 4 + 0.5F * tier; }
+
+    /**
+     * Pressure Mine: where it can be pressed in, how long it waits, how near a foe sets it off (across and up), the fuse
+     * and its blast. The bead flies from the hand into the ground in {@code MINE_PLANT} ticks and the knot is armed then;
+     * once lit it bursts exactly {@code MINE_FUSE} ticks later, at the spot fixed when it was pressed in.
+     */
+    public static final double MINE_RANGE = 20, MINE_TRIGGER = 1.6, MINE_TRIGGER_HEIGHT = 2, MINE_RADIUS = 4;
+    public static final int MINE_TICKS = 600, MINE_PLANT = 4, MINE_FUSE = 10, MINE_RESEND = 20;
+    /** The Pressure Mine's blast at {@code tier}: 5 + tier, less toward its edge. */
+    public static float mineDamage(int tier, double distance) {
+        return (float) ((5 + tier) * (1 - 0.35 * Mth.clamp(distance / MINE_RADIUS, 0, 1)));
+    }
 }

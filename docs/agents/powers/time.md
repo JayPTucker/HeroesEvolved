@@ -593,3 +593,22 @@ H (`time_slow`) holds three speeds and Freeze; Z (TERTIARY) became Trade Places 
   husk skating past (photographed), so `SnapBodyPayload.send` follows it and `ClientSnap` places the body at once. Group
   Teleport's companions still use the plain packet; copy the snap there if their slide ever reads wrong. Game-test players are not in the level's entity lists, so a look can't find one; tests trade
   with a villager.
+
+## Three actives in place of three passives (December 2026)
+
+Held Volley, Long Edge and Wider Era are the Rank III rewards of Stasis Seal, Moment's Edge and Fast Forward (the recipe
+is [kit-design.md](../kit-design.md), "More actives"); their slots hold three new actives, each its own class reading
+`TimeGeometry`'s `CLOCK_*`, `SHORT_*` and `BACK_*`, all routed through `SpaceTimeSkills.technique`/`followUp`:
+
+- **`time/StoppedClock`** (Stillness): out of time for `CLOCK_TICKS`. `outside(player)` is one more question in
+  `PowerRules.canActHeldInTime`, and `AbilityUseService` lets any power key end it before that refusal. Damage is
+  cancelled at HIGHEST priority (only `BYPASSES_INVULNERABILITY` lands), the body is re-anchored each tick, and
+  `TimeHeld.OUTSIDE` (3) freezes the client's input as stopped time does, with no note. Shots inside the shell are kept
+  with the motion they came in with and thrown back reversed (Return to Sender: faster, homing with `SpaceTimeSkills.home`).
+  The shell is re-sent each second; `CLOCK_FIRST` added to the first sending's scale makes only that one play the build.
+- **`time/Shortcut`** (Wayfinder): three strikes through folded space, `TimeGeometry.foldSide` picks right, left, above;
+  the third pulls the foe to `SHORT_PULL` in front of you unless it is a boss or held in stopped time.
+- **`time/TakeItBack`** (Historian): foes within 32 blocks of anyone who has learned it are sampled every `BACK_SAMPLE`
+  ticks (place, yaw, health, helpful effects); the cast restores the sample `BACK_TICKS` old, or the oldest kept.
+  Game-test players aren't in the player list, so a test registers one with `watchFor`. A lost foe's blows are cancelled
+  in `blows` and its target cleared each tick until `BACK_LOST`.

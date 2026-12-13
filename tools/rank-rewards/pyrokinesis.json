@@ -1,0 +1,41 @@
+[
+  {
+    "power": "pyrokinesis",
+    "perk": "pyrokinesis_long_fuse",
+    "move": "pyrokinesis_ember_mine",
+    "active": {
+      "id": "pyrokinesis_flashover",
+      "name": "Flashover",
+      "description": "Sweep your arms open and every burning enemy you can see within 16 blocks flares: a ring of flame marks where each one stands, and 0.6 seconds later each ring bursts, hitting everything within two blocks of it for 2 + level damage, plus 1 for every second that enemy had left to burn (up to 4 more), and leaving them burning for three seconds. Your armed Ember Mines in sight within 16 blocks go off too. Step out of a ring before it bursts to escape it.",
+      "mechanic": "flashover",
+      "energy": 28,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "pyrokinesis",
+    "perk": "pyrokinesis_1_2",
+    "move": "pyro_flame_palm",
+    "active": {
+      "id": "pyrokinesis_searing_glare",
+      "name": "Searing Glare",
+      "description": "Cup your palms round a point of fire, then throw them open: for an instant it burns white. Every enemy within 12 blocks in front of you that is facing you is seared for 2 + half a point per level damage, burns for two seconds and is blinded: a creature loses its target and can't find one for three seconds, and a player can't see for three seconds. Anyone who looks away in time is spared. A boss is dazzled for only one second.",
+      "mechanic": "searing_glare",
+      "energy": 26,
+      "cooldown": 280
+    }
+  },
+  {
+    "power": "pyrokinesis",
+    "perk": "pyrokinesis_thaw",
+    "move": "pyrokinesis_fire_shepherd",
+    "active": {
+      "id": "pyrokinesis_wingbeat",
+      "name": "Wingbeat",
+      "description": "Wings of flame burst from your back and beat once, throwing you about five blocks up, and you drift down slowly with your landing cushioned. The downbeat drives fire into the ground where you stood: within 3.5 blocks it is marked at once and bursts 0.4 seconds later, hitting enemies for 2 + half a point per level, burning them for three seconds and throwing them out (a boss stays where it is). Press again in the air within 2.5 seconds for a second beat that lifts you again and carries you forward.",
+      "mechanic": "wingbeat",
+      "energy": 26,
+      "cooldown": 220
+    }
+  }
+]

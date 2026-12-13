@@ -96,21 +96,33 @@ Three branches of six, built around the kit: every node changes how a move plays
 together, and none is a flat stat bonus. Purchases from the older tree carry over (the node IDs are
 unchanged). Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Fallout Boots opens at Level 3 with Fission Leap, and Focused Beam at 10 with Meltdown Beam.
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Fallout Boots opens at Level 3 with Fission Leap.
 
-| Branch | Passive | Active | Passive | Technique | Upgrade | Capstone |
+| Branch | Passive | Active | Third | Technique | Fifth | Capstone |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Meltdown** (heat and the beam) | **Searing Palms**: Radiant Heat reaches 11 blocks and throws harder; three or more enemies in one cone build twice the Core. | **Gamma Lance**: a lance pierces everything on a line up to 80 blocks for 4 + 0.5 per level and a stage of sickness. With 15 Core it spends it and hits twice as hard with two stages. | **Focused Beam**: Meltdown Beam deals 30% more damage. | **Heat Vent**: dump up to 30 Core into a roaring 9-block cone that burns harder the more you vent, ignites and throws. | **Chain Vent**: every sick enemy Heat Vent hits bursts as if it had died, spreading the sickness. | **Supercritical**: while Critical, every enemy you kill bursts in a small blast and feeds you 5 Core. |
-| **Reactor** (running Core) | **Hot Start**: Core cools half as fast while you rest. | **Lead Skin**: Resistance II for 8 seconds, and melee attackers are dosed. | **Safe Venting**: EMP vents 40 Core and turns half into stamina; each Meltdown Beam pulse restores a point of stamina. | **Reactor Core**: turn up to 20 Core into stamina and give friends within 6 blocks a burst. | **Power Transfer**: up to 40 Core, and friends you power dig faster. | **Breeder Reactor**: once a minute, reaching 100 Core gives ten seconds of **Overdrive** (radiation hits twice as hard) instead of failing. Vent before it ends. |
-| **Fallout** (the leap and contaminated ground) | **Fallout Boots**: Fission Leap's launch contaminates the ground you left for 5 seconds. | **Decontaminate**: purge harmful effects and flames from you and friends within 8 blocks, then Fire Resistance. | **Second Leap**: Fission Leap can launch once more in mid-air before you slam. | **Glowing Path**: for 8 seconds you leave contaminated ground wherever you walk. | **Half-Life**: your contaminated ground lasts twice as long and doses two stages at a time. | **Catastrophe**: a slam into ground you contaminated sets it off, 60% wider and half again as strong, leaving a bigger patch. |
+| **Meltdown** (heat and the beam) | **Searing Palms**: Radiant Heat reaches 11 blocks and throws harder; three or more enemies in one cone build twice the Core. | **Gamma Lance**: a lance pierces everything on a line up to 80 blocks for 4 + 0.5 per level and a stage of sickness. With 15 Core it spends it and hits twice as hard with two stages. | **Blowback** (active, 24 stamina, 8 s): both palms throw a blast of white heat along your aim. Enemies within 6 blocks in front take 2 + level, catch fire and are thrown away, and the blowback hurls you about 9 blocks the other way; aim at the ground to be thrown straight up. No fall damage until you land. +5 Core. | **Heat Vent**: dump up to 30 Core into a roaring 9-block cone that burns harder the more you vent, ignites and throws. | **Chain Vent**: every sick enemy Heat Vent hits bursts as if it had died, spreading the sickness. | **Supercritical**: while Critical, every enemy you kill bursts in a small blast and feeds you 5 Core. |
+| **Reactor** (running Core) | **Hot Start**: Core cools half as fast while you rest. | **Lead Skin**: Resistance II for 8 seconds, and melee attackers are dosed. | **Safe Venting**: EMP vents 40 Core and turns half into stamina; each Meltdown Beam pulse restores a point of stamina. | **Reactor Core**: turn up to 20 Core into stamina and give friends within 6 blocks a burst. | **Fuel Rod** (active, 25 stamina, 12 s): draw a white-hot rod out of your chest and throw it up to 32 blocks. It carries up to 15 Core out of you and sticks in the first enemy (2 + level) or in the ground, and for 8 seconds every enemy within 3 blocks of it is dosed each second. **Press again** (free) to call it home: it tears free (1 + half a level) and gives the Core back as it reaches your hand. Left to burn out, that Core is spent. | **Breeder Reactor**: once a minute, reaching 100 Core gives ten seconds of **Overdrive** (radiation hits twice as hard) instead of failing. Vent before it ends. |
+| **Fallout** (the leap and contaminated ground) | **Fallout Boots**: Fission Leap's launch contaminates the ground you left for 5 seconds. | **Decontaminate**: purge harmful effects and flames from you and friends within 8 blocks, then Fire Resistance. | **Quarantine** (active, 27 stamina, 16 s): point at the ground up to 16 blocks away and a green ring 8 blocks across marks it, filling as a warning. Then it closes into a fence of sickly light for 5 seconds and the ground inside is contaminated. An enemy that tries to cross it, in or out, is thrown back, and burned for 2 + half a level the first time. A boss is burned but walks through; you and your friends cross freely. | **Glowing Path**: for 8 seconds you leave contaminated ground wherever you walk. | **Half-Life**: your contaminated ground lasts twice as long and doses two stages at a time. | **Catastrophe**: a slam into ground you contaminated sets it off, 60% wider and half again as strong, leaving a bigger patch. |
 
-Builds to try: **Fallout** for a leap-and-slam brawler (Fallout Boots → Second Leap → slam into your own
-patch for a Catastrophe); **Meltdown** for running Critical and chaining kills (Heat Vent the sick, then
-Supercritical bursts); **Reactor** to live at 100 Core in Overdrive and vent it into stamina.
+**Rank rewards.** Focused Beam, Power Transfer and Second Leap are no longer on the tree (December 2026): each only
+made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
+hold three new actives: Blowback, Fuel Rod and Quarantine. A save that had bought one gets its point back. The move's
+card says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Focused Beam** | Meltdown Beam | Meltdown Beam deals 30% more damage. |
+| **Power Transfer** | Reactor Core | Reactor Core converts up to 40 Core, and the friends you power dig faster. |
+| **Second Leap** | Fission Leap | Fission Leap can launch you once more in mid-air before you slam. |
+
+Builds to try: **Fallout** for a leap-and-slam brawler (Fallout Boots, Fission Leap used to Rank III for Second Leap,
+then a slam into your own patch for a Catastrophe; a Quarantine keeps them standing in it); **Meltdown** for running
+Critical and chaining kills (Heat Vent the sick, then Supercritical bursts; Blowback gets you out when they close in);
+**Reactor** to live at 100 Core in Overdrive and vent it into stamina, parking Core in a Fuel Rod until you want it back.
 
 ### Signature: Fission Star
 
-Under Meltdown, after Focused Beam. Cup your hands and a **white-hot core grows between them** for a
+Under Meltdown, after Blowback. Cup your hands and a **white-hot core grows between them** for a
 second and a half, rings of heat falling in on it, then you throw it. It **drifts out slowly**, a ring on the ground beneath
 it showing what it will cover, and goes off when it touches a wall, the ground or a foe, after 27 blocks, or when you
 **press again**: a white sphere bursts, and everyone within **5 blocks** with a clear line to it takes **8 + tier**, is
@@ -122,7 +134,8 @@ You are holding back something that wants out. Holding the core folds you tight 
 it; letting it go throws your chest open and your head back, and afterwards you sag forward, spent. A Fission Leap
 crouches you over the blast and throws you up out of it, arms flung down behind; the slam folds you over both fists
 on the way down. Your awakening folds you tighter and tighter for thirty seconds, shaking harder, until your arms are
-thrown wide as the core goes.
+thrown wide as the core goes. Blowback throws both palms open at the foe as the recoil carries you back; a Fuel Rod is
+thrown from a pointing hand and caught again in a grip; a Quarantine is pointed onto the ground.
 
 ## Look and feel
 
@@ -298,8 +311,13 @@ Critical Core hits harder and burns, doses stack and the caster is immune, a sic
 the sickness, Fission Leap's launch throws and doses what is close and cushions the caster, a slam lands
 in a blast that leaves contaminated ground dosing latecomers, the held beam drains Core and stops on
 release, a hard enough hit breaks a voluntary charge, and the tree: Gamma Lance pierces a line and hits twice as hard
-with Core to spend, Chain Vent bursts the sick, Fallout Boots, Second Leap and Catastrophe change the leap,
-Breeder Reactor runs in Overdrive instead of melting down, and Supercritical kills burst and feed Core, and EMP vents Core, staggers enemies and shoves them away. Photograph every power with
+with Core to spend, Chain Vent bursts the sick, Fallout Boots, Second Leap (earned by Fission Leap's Rank III) and
+Catastrophe change the leap, Breeder Reactor runs in Overdrive instead of melting down, and Supercritical kills burst and
+feed Core, and EMP vents Core, staggers enemies and shoves them away. `RadiationActivesGameTests` covers the three
+actives of December 2026: Blowback burns and throws what is in front (nothing behind) and hurls the caster back, or
+straight up when aimed down; a Fuel Rod carries 15 Core out, sticks in the first foe, doses what is near it and not
+what is far, tears free on the second press and brings the Core home; a Quarantine is only a warning until it fills,
+then puts a foe trying to walk out back inside and one trying to walk in back outside, burning both. Photograph every power with
 `./gradlew runClient --init-script tools/radiation-preview.init.gradle`
 (screenshots in `build/radiation-preview/screenshots/`, including the blast frame by frame as
 `radiation-8-blast-*.png`).
@@ -342,4 +360,6 @@ carved all at once when the wave reaches its edge, five ticks after the blast.
 
 ## Damage and stamina
 
-Heat Vent hits for 1.5 + Core vented / 30 and burns for four seconds. Lead Skin gives an uninfected melee attacker first-stage sickness; repeated hits neither stack nor refresh that dose. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+Heat Vent hits for 1.5 + Core vented / 30 and burns for four seconds. Blowback hits for 2 + tier and burns for three
+seconds; a Fuel Rod for 2 + tier where it sticks and 1 + tier / 2 when it tears free, its doses first-stage only; a
+Quarantine burns a foe that tries to cross for 2 + tier / 2, once, and two seconds of fire. Lead Skin gives an uninfected melee attacker first-stage sickness; repeated hits neither stack nor refresh that dose. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

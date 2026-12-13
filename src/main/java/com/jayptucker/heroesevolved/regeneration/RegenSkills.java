@@ -48,14 +48,16 @@ import java.util.UUID;
  * Regeneration's new moves and skill tree. The core's follow-ups live here (Blood Stream, the held Blood Gift; Freefall,
  * Indestructible's leap), with the three branch actives and the passive nodes that need their own hooks. Branches:
  * <ul>
- *   <li><b>Martyr</b> (other people's pain): Shared Blood, Bloodletting, Scar Tissue, Take the Wound → Martyr's Grace →
+ *   <li><b>Martyr</b> (other people's pain): Shared Blood, Bloodletting, Scar Tissue, Take the Wound → In Harm's Way →
  *   Martyr.</li>
- *   <li><b>Adaptation</b> (a body that learns): Reckless Abandon, Adrenal Rush, Callus, Adaptation → Thick Skin → Perfect
- *   Adaptation.</li>
- *   <li><b>Recovery</b> (getting back up): Back on Your Feet, Play Dead, Quick Recovery, Revive → Field Medic → Second
+ *   <li><b>Adaptation</b> (a body that learns): Reckless Abandon, Adrenal Rush, Callus, Adaptation → No Holding Back →
+ *   Perfect Adaptation.</li>
+ *   <li><b>Recovery</b> (getting back up): Back on Your Feet, Play Dead, Quick Recovery, Revive → Pass It On → Second
  *   Wind.</li>
  * </ul>
- * Node ids are kept from the older tree, so purchases and prerequisites carry over.
+ * Node ids are kept from the older tree, so purchases and prerequisites carry over. Martyr's Grace, Thick Skin and Field
+ * Medic are Rank III rewards of Take the Wound, Adaptation and Revive now ({@code SkillTreeService.has} still answers
+ * them); their slots hold {@link InHarmsWay}, {@link NoHoldingBack} and {@link PassItOn}, routed by {@link #technique}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class RegenSkills {
@@ -231,6 +233,32 @@ public final class RegenSkills {
         };
         if (done) MasteryService.markPowerUse(p, ModAbilities.REGENERATION_ID);
         return done;
+    }
+
+    /**
+     * The tree actives added in December 2026, one per branch, each in its own class: In Harm's Way (Martyr), No Holding
+     * Back (Adaptation) and Pass It On (Recovery). Routed here from {@code AdvancedTechniques}.
+     */
+    public static boolean technique(AbilityUseContext c, String mechanic) {
+        ServerPlayer p = c.player();
+        boolean done = switch (mechanic) {
+            case "in_harms_way" -> InHarmsWay.cover(p);
+            case "no_holding_back" -> NoHoldingBack.strike(p, c.abilityLevel());
+            case "pass_it_on" -> PassItOn.pass(p, c.abilityLevel());
+            default -> false;
+        };
+        if (done) MasteryService.markPowerUse(p, ModAbilities.REGENERATION_ID);
+        return done;
+    }
+
+    /** Whether one of those can start now; each says why not, so a refused press costs nothing. */
+    public static boolean canTechnique(ServerPlayer p, String mechanic) {
+        return switch (mechanic) {
+            case "in_harms_way" -> InHarmsWay.canUse(p);
+            case "no_holding_back" -> NoHoldingBack.canUse(p);
+            case "pass_it_on" -> PassItOn.canUse(p);
+            default -> true;
+        };
     }
 
     /** Play Dead's follow-up: pressed again while lying still, she gets up (free). */
@@ -409,6 +437,8 @@ public final class RegenSkills {
     public static void forget(ServerPlayer p) {
         UUID id = p.getUUID();
         HOLDS.remove(id); STREAMS.remove(id); FALLS.remove(id); LEAPT.remove(id); AMBUSH.remove(id);
+        InHarmsWay.forget(p);
+        PassItOn.forget(p);
         if (FEIGNING.remove(id) != null) {
             var speed = p.getAttribute(Attributes.MOVEMENT_SPEED);
             if (speed != null) speed.removeModifier(FEIGN_SPEED);

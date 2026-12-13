@@ -28,6 +28,38 @@ public final class SonicGeometry {
     /** Echo Map's ring sweeps out at this many blocks a tick. */
     public static final float ECHO_SPEED = 0.8F;
 
+    // The three actives added in December 2026 (rank rewards took the passives' places). The server and SonicArt both
+    // read these, so the trail, the boom, the bouncing note and the answer are drawn exactly where and when they land.
+
+    /**
+     * Supersonic ({@link Supersonic}): how far the dash flings her and over how many ticks, how wide the boom is round
+     * her path, the tick (after the press) it sets off from where she left, and how fast it runs down the path.
+     */
+    public static final double SUPERSONIC_REACH = 10, SUPERSONIC_WIDTH = 1.8, SUPERSONIC_BOOM_SPEED = 2.5;
+    public static final int SUPERSONIC_TICKS = 6, SUPERSONIC_BOOM = 8;
+    /** The tick (after the press) the boom reaches a point {@code along} blocks down her path. */
+    public static float supersonicBoomAt(double along) { return SUPERSONIC_BOOM + (float) (along / SUPERSONIC_BOOM_SPEED); }
+    public static float supersonicDamage(int tier) { return 3 + tier; }
+
+    /**
+     * Slapback ({@link Slapback}): how far the note flies in all, how many surfaces it bounces off, how fast it goes,
+     * how close it must pass a foe to strike it, and how long a struck foe glows for the singer.
+     */
+    public static final double SLAPBACK_LENGTH = 40, SLAPBACK_SPEED = 4, SLAPBACK_WIDTH = 1.2;
+    public static final int SLAPBACK_BOUNCES = 4, SLAPBACK_GLOW = 100;
+    /** A strike after {@code bounces} bounces: louder each time it echoes. */
+    public static float slapbackDamage(int tier, int bounces) { return 4 + tier + 2 * bounces; }
+    /** The tick (after the throw) the note reaches a point {@code distance} blocks along its path. */
+    public static int slapbackAt(double distance) { return (int) Math.ceil(distance / SLAPBACK_SPEED); }
+
+    /**
+     * Counterpoint ({@link Counterpoint}): how long the note is held, how far round her it covers a friend, and how far
+     * away a shot's thrower can still be answered.
+     */
+    public static final int COUNTER_TICKS = 40;
+    public static final double COUNTER_RADIUS = 5, COUNTER_REACH = 24;
+    public static float counterDamage(int tier) { return 4 + tier; }
+
     private SonicGeometry() {}
 
     /** Just in front of the mouth: where every cry starts. It moves with her chest and head as a gesture bends them. */

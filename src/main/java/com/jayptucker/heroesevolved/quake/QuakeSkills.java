@@ -42,12 +42,14 @@ import java.util.UUID;
 /**
  * Quake's skill tree, built around the kit rather than stat bonuses. Three branches:
  * <ul>
- *   <li><b>Faultwright</b> (the ground): Live Fault, Seismic Lance, Deep Roots, Fault Script → Short Fuse → Undertow.</li>
+ *   <li><b>Faultwright</b> (the ground): Live Fault, Seismic Lance, Deep Roots, Fault Script → Liquefaction → Undertow.</li>
  *   <li><b>Counterforce</b> (taking hits apart): Pressure Skin, Vibration Shell, Kinetic Sink, Counterforce →
- *   Counter Balance → Stolen Thunder.</li>
- *   <li><b>Seamfinder</b> (precision): Sympathetic Frequency, Pressure Step, Read the Pulse, Surgical Fracture → Wider
- *   Incision → Master Incision.</li>
+ *   Shake Loose → Stolen Thunder.</li>
+ *   <li><b>Seamfinder</b> (precision): Sympathetic Frequency, Pressure Step, Read the Pulse, Surgical Fracture →
+ *   Skipping Stone → Master Incision.</li>
  * </ul>
+ * Short Fuse, Counter Balance and Wider Incision, which each only made one technique bigger, are that technique's Rank
+ * III rewards since December 2026 ({@code skills/RankPerks}); the code still asks for them by their ids.
  * The passive nodes are read where the kit runs ({@link QuakeKit}, {@link QuakeService}, {@link QuakeKinetics}); this
  * class holds the three branch actives and the passives that need their own hooks. Node ids are kept from the older
  * tree, so purchases and prerequisites carry over.
@@ -253,10 +255,46 @@ public final class QuakeSkills {
             QuakeGeometry.show(level, Piece.QUAKE_SHELL, p.position(), p.position(), r, p);
     }
 
+    // ------------------------------------------------------------------
+    // The actives added in December 2026, each in its own class
+    // ------------------------------------------------------------------
+
+    /** Liquefaction, Shake Loose and Skipping Stone (the slots Short Fuse, Counter Balance and Wider Incision left). */
+    public static boolean technique(AbilityUseContext c, String mechanic) {
+        ServerPlayer p = c.player();
+        boolean done = switch (mechanic) {
+            case "liquefaction" -> Liquefaction.start(p, c.abilityLevel());
+            case "shake_loose" -> ShakeLoose.start(p, c.abilityLevel());
+            case "skipping_stone" -> SkippingStone.start(p, c.abilityLevel());
+            default -> false;
+        };
+        if (done) MasteryService.markPowerUse(p, ModAbilities.QUAKE_ID);
+        return done;
+    }
+
+    /** Whether one of those can be cast now. */
+    public static boolean canTechnique(AbilityUseContext c, String mechanic) {
+        ServerPlayer p = c.player();
+        return switch (mechanic) {
+            case "liquefaction" -> Liquefaction.canUse(p);
+            case "shake_loose" -> ShakeLoose.canUse(p);
+            case "skipping_stone" -> SkippingStone.canUse(p);
+            default -> true;
+        };
+    }
+
+    /** Free second presses of the tree's named moves, checked before cooldown and stamina: Liquefaction sets hard. */
+    public static boolean followUp(AbilityUseContext c, String mechanic) {
+        return mechanic.equals("liquefaction") && Liquefaction.press(c.player());
+    }
+
     public static void forget(ServerPlayer p) {
         SHELLS.remove(p.getUUID());
         LANCES.removeIf(l -> l.owner == p);
         FELT.values().removeIf(pulse -> pulse.owner.equals(p.getUUID()));
+        Liquefaction.forget(p);
+        ShakeLoose.forget(p);
+        SkippingStone.forget(p);
     }
 
     @SubscribeEvent

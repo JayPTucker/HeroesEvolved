@@ -53,7 +53,7 @@ import static com.jayptucker.heroesevolved.telekinesis.TelekinesisSkillService.*
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class TelekinesisFarHandGameTests {
-    private static final Set<String> ACTIVES = Set.of(PIN, ROUND_UP, STEP, BECKON, JUGGLE, LEVITATE);
+    private static final Set<String> ACTIVES = Set.of(PIN, ROUND_UP, STEP, BECKON, JUGGLE, LEVITATE, FLICK, KNOCK_HEADS, HAUL);
 
     private static ServerPlayer player(GameTestHelper h) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "far-hand"));
@@ -144,7 +144,7 @@ public final class TelekinesisFarHandGameTests {
         var nodes = SkillCatalog.nodes("telekinesis");
         var tree = nodes.stream().filter(n -> !n.signature()).toList();
         h.assertTrue(tree.size() == 18 && tree.stream().filter(SkillCatalog.Node::active).map(SkillCatalog.Node::id)
-                .collect(Collectors.toSet()).equals(ACTIVES), "Eighteen nodes keep their six saved action IDs");
+                .collect(Collectors.toSet()).equals(ACTIVES), "Eighteen nodes: the six saved action IDs and the three new actives");
         var skyfall = nodes.stream().filter(SkillCatalog.Node::signature).toList();
         h.assertTrue(skyfall.size() == 1 && skyfall.getFirst().id().equals(SKYFALL) && skyfall.getFirst().active(),
                 "One signature, Skyfall, sits on the Collision branch");
@@ -197,7 +197,10 @@ public final class TelekinesisFarHandGameTests {
 
     @GameTest(template = "rewind_empty", batch = "kinetic.far_pin_together", timeoutTicks = 60)
     public static void pinnedTogetherCarriesTheFoeBehindAlong(GameTestHelper h) {
-        var p = player(h); learn(p, "0_2");
+        var p = player(h); learn(p);
+        // Pinned Together is Pin's Rank III reward now (December 2026): earned by using Pin, not bought.
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                .withUses("telekinesis", PIN, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
         Vec3 first = p.position().add(0, 0, 3), second = p.position().add(0, 0, 5);
         var blocks = floor(h, first.add(0, 0, 1), 3);
         blocks.addAll(wall(h, p.blockPosition().offset(0, 0, 8), 2, 4));

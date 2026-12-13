@@ -317,6 +317,9 @@ final class KineticArt {
             case KINETIC_CLENCH -> clench(c, a, t);
             case KINETIC_WARD -> ward(c, a, t);
             case KINETIC_GATHER -> gather(c, a, t);
+            case KINETIC_FLICK -> flick(c, a, t);
+            case KINETIC_KNOCK -> knock(c, a, t);
+            case KINETIC_HAUL -> haul(c, a, t);
             case STYLE_TK_PALM -> swat(c, a, t);
             case STYLE_TK_GRASP -> grasp(c, a, t);
             default -> { }
@@ -769,6 +772,133 @@ final class KineticArt {
         if (t < 11) stroke(c, new Vec3[]{a.origin().add(0, .3, 0), a.origin().lerp(a.target(), .5).add(0, 1.4, 0), a.target().add(0, .3, 0)},
                 .05F, alpha * .5F * (1 - smooth(8, 11, t)), alpha * .5F * smooth(0, 10, t));
         dent(c, a.target().add(0, .05, 0), UP, 1.2F, smooth(10, 24, t), alpha * smooth(9, 10, t));
+    }
+
+    // ----------------------------------------------------------------------------- December 2026's actives
+
+    /**
+     * Flick: a lens of bent air leaves the visible hand and crosses the gap in exactly the ticks the server waits
+     * ({@link KineticGeometry#flickTravel}, the scale; +10 for a head flick). As it nears, a small hand blooms beside the
+     * struck point, a fingertip cocked against the thumb; on the arrival tick it snaps open into the foe, and the struck
+     * point answers with a flash, rings on the face turned to the caster and, on a head flick, grit and a second ring.
+     */
+    private static void flick(Canvas c, Active a, float t) {
+        Entity body = a.bound(c);
+        boolean head = a.scale() >= 10;
+        float travel = Math.max(1, head ? a.scale() - 10 : a.scale()), life = a.piece().ticks, clock = clock(c);
+        Vec3 struck = body != null && body.isAlive()
+                ? body.getPosition(c.partial).add(0, body.getBbHeight() * (head ? .86 : .55), 0) : a.target();
+        Vec3 from = source(c, a, a.origin());
+        Vec3 way = struck.subtract(from);
+        if (way.lengthSqr() < 1e-3) return;
+        Vec3 dir = way.normalize();
+        float u = clamp(t / travel, 0, 1), alpha = fade(t, life, .5F, 6);
+        ripple(c, from, struck, u, alpha * (1 - smooth(travel, travel + 2, t)));
+        if (t < travel) streaks(c, from.add(way.scale(u)), dir, 1.4F, .12F, alpha * .7F, a.seed());
+        // The far fingertip: cocked against the thumb beside the struck point, then snapping through it.
+        float w = body != null ? body.getBbWidth() : .6F, size = head ? .7F : .6F;
+        float bloom = smooth(travel * .35F, travel, t), snap = smooth(travel - .5F, travel + 1, t);
+        Vec3 side = perpendicular(dir);
+        Vec3 wrist = struck.subtract(dir.scale(w * .5 + .55 - .35 * snap)).add(side.scale(.18 * size)).subtract(UP.scale(.2 * size));
+        Vec3 along = dir.scale(.55 + .45 * snap).add(UP.scale(.45 * (1 - snap))).normalize();
+        hand(c, wrist, along, dir.add(UP.scale(.4)).normalize(), size, .85F * (1 - snap) + .05F, .15F + .35F * snap,
+                alpha * bloom * (1 - smooth(travel + 3, travel + 8, t)), clock);
+        if (t < travel - .5F) return;
+        float k = smooth(travel, life, t);
+        dent(c, struck.subtract(dir.scale(w * .5)), dir.reverse(), head ? .9F : .65F, k, alpha);
+        if (head) {
+            dent(c, struck.subtract(dir.scale(w * .5)), dir.reverse(), .45F, smooth(travel + 1, life, t), alpha * .8F);
+            grit(c, struck, dir.reverse(), .6F, t - travel, alpha, a.seed() ^ 77);
+        }
+        if (body != null && body.isAlive()) {
+            Vec3 motion = body.getDeltaMovement();
+            if (motion.lengthSqr() > .04) streaks(c, struck, motion, 1.5F, w * .6F + .2F, alpha * (1 - k), body.getId());
+        }
+    }
+
+    /**
+     * Knock Heads, one body's half (two are sent): a ripple leaves the visible hand and a claw closes over the body in
+     * {@link KineticGeometry#KNOCK_REACH} ticks, a thread back to the hand; the claw drags the body along
+     * {@link KineticGeometry#knockDrive} to the meeting point while a ring there fills to the hit (the telegraph); a boss
+     * (scale 2) is only held, the anvil. The clash itself is a {@code KINETIC_IMPACT} the server sends on the hit.
+     */
+    private static void knock(Canvas c, Active a, float t) {
+        Entity body = a.bound(c);
+        if (body == null || !body.isAlive()) return;
+        float life = a.piece().ticks, clock = clock(c), reach = KineticGeometry.KNOCK_REACH, hit = KineticGeometry.KNOCK_HIT;
+        float alpha = fade(t, life, .5F, 5);
+        boolean anvil = a.scale() >= 1.5F;
+        Vec3 feet = body.getPosition(c.partial), contact = a.target();
+        float h = body.getBbHeight(), w = body.getBbWidth();
+        Vec3 crown = feet.add(0, h + .5, 0), from = source(c, a, a.origin());
+        ripple(c, from, crown, smooth(0, reach, t), alpha * (1 - smooth(reach, reach + 2, t)));
+        float close = smooth(1, reach, t), open = smooth(hit, hit + 4, t);
+        claw(c, feet, h, w, close * (1 - open), anvil ? .35F : .2F + .3F * smooth(reach, hit, t), alpha, clock, body.getId());
+        if (t < hit) stroke(c, new Vec3[]{from, from.lerp(crown, .5).add(0, .4, 0), crown}, .04F, alpha * .12F * close, alpha * .4F * close);
+        // The meeting point: a ring on the plane between the two, filling as the drive runs (both halves draw it, each at half).
+        Vec3 axis = flat(contact.subtract(feet));
+        if (t < hit + 1 && c.glow()) {
+            float fill = smooth(reach - 2, hit, t);
+            c.ring(contact, axis, .55F, .05F, 0, TWO_PI, DEEP, alpha * .2F);
+            c.ring(contact, axis, .55F, .022F, 0, TWO_PI * fill, BLUSH, alpha * .45F);
+        }
+        if (!anvil && t > reach && t < hit + 1) {
+            Vec3 motion = body.getPosition(c.partial).subtract(body.getPosition(c.partial - 1));
+            if (motion.lengthSqr() > .01) streaks(c, feet.add(0, h * .6, 0), motion, (float) Math.min(3, motion.length() * 3), w * .6F + .25F, alpha, body.getId());
+        }
+    }
+
+    /**
+     * Hand over Hand: the far hand grips a block face (palm to it, fingers curled over) or a foe (closing on its body),
+     * and a rope of bent air runs back to the caster's visible hand, taut while it hauls and sagging as it clings
+     * (scale 1, re-sent while held). Scale 2 is the let-go: the hand opens off the grip and the rope snaps home.
+     */
+    private static void haul(Canvas c, Active a, float t) {
+        boolean letGo = a.scale() >= 1.5F;
+        if (!letGo && SetPieceClient.superseded(a, Piece.KINETIC_HAUL, c.level.getGameTime())) return;
+        Entity bound = a.bound(c);
+        Player p = caster(c, a);
+        boolean foe = bound != null && bound != p;
+        Vec3 grip = foe && bound.isAlive() ? bound.getPosition(c.partial).add(0, bound.getBbHeight() * .5, 0) : a.origin();
+        Vec3 normal = a.target().subtract(a.origin());
+        normal = normal.lengthSqr() < 1e-4 ? UP : normal.normalize();
+        float life = a.piece().ticks, clock = clock(c);
+        float alpha = letGo ? fade(t, life, .5F, 8) : held(a, t), open = letGo ? smooth(0, 5, t) : 0;
+        Vec3 home = p != null ? hand(c, p, .62) : grip.add(normal.scale(3));
+        Vec3 toHome = home.subtract(grip);
+        Vec3 out = toHome.lengthSqr() < 1e-4 ? normal : toHome.normalize();
+        float size = foe ? Math.max(.9F, KineticGeometry.handScale(bound.getBbWidth(), bound.getBbHeight())) : .95F;
+        Vec3 wrist, along, palm;
+        if (foe) {
+            // A fist in the foe's middle, as if grabbing a collar: palm toward the body, fingers closing round it.
+            palm = out.reverse();
+            along = perpendicular(palm).cross(palm).normalize();
+            if (along.y < 0) along = along.reverse();
+            wrist = grip.add(out.scale(bound.getBbWidth() * .5 + .15)).subtract(along.scale(.4 * size));
+        } else {
+            // Palm flat to the face, fingers hooked over it (up a wall, or toward the caster on a floor or ceiling).
+            palm = normal.reverse();
+            Vec3 up = Math.abs(normal.y) > .7 ? flat(out).reverse() : UP;
+            along = up.subtract(normal.scale(up.dot(normal))).normalize();
+            wrist = grip.add(normal.scale(.12 + .3 * open)).subtract(along.scale(.45 * size));
+        }
+        hand(c, wrist, along, palm, size, (foe ? .7F : .55F) * (1 - open), .35F + .4F * open, alpha * (1 - smooth(3, 8, t) * (letGo ? 1 : 0)), clock);
+        if (!letGo && c.glow() && !foe) c.ring(grip.add(normal.scale(.03)), normal, .55F + .05F * sin(clock * .8F), .03F, 0, TWO_PI, ORCHID, alpha * .45F);
+        // The rope: taut and humming while it hauls, a slack curve as it clings, snapping home on the let-go.
+        Vec3 near = wrist;
+        Vec3 far = letGo ? near.lerp(home, smooth(0, 4, t)) : near;
+        double length = home.distanceTo(far);
+        boolean moving = p != null && p.getDeltaMovement().lengthSqr() > .04;
+        double sag = letGo ? 0 : moving ? .05 * Math.sin(clock * 1.3) : Math.min(.9, length * .08);
+        int n = 7;
+        Vec3[] rope = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            float u = i / (n - 1F);
+            rope[i] = home.lerp(far, u).subtract(0, sag * 4 * u * (1 - u), 0);
+        }
+        stroke(c, rope, .045F, alpha * .55F, alpha * .3F);
+        if (p != null && moving && !letGo) streaks(c, p.getPosition(c.partial).add(0, 1, 0), p.getDeltaMovement(), 1.8F, .45F, alpha, p.getId());
+        if (letGo && t < 6 && !foe) dent(c, grip, normal, .7F, smooth(0, 6, t), alpha);
     }
 
     // ----------------------------------------------------------------------------- the Puppeteer

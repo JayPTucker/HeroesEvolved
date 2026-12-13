@@ -17,6 +17,11 @@ import java.util.UUID;
 public final class TimeHeld {
     public static final int FREE = 0, SLOWED = 1, STOPPED = 2;
     /**
+     * Standing outside time by your own hand (Stopped Clock): held as stopped time holds a body, but no note (nobody is
+     * messing with your time; you chose it).
+     */
+    public static final int OUTSIDE = 3;
+    /**
      * Added to {@link #SLOWED} or {@link #STOPPED} for a time user who could join the time that holds them with their own
      * slow or stop ({@link TemporalSharing#mayJoin}): their note says so.
      */
@@ -41,6 +46,7 @@ public final class TimeHeld {
     /** Stopped, slowed (and not a runner wading through it, who moves in time), or free. */
     static int held(ServerPlayer player, int slowInterval, double drag) {
         if (!player.isAlive() || player.isSpectator()) return FREE;
+        if (StoppedClock.outside(player)) return OUTSIDE;
         int state = TimeStopService.isStopped(player) ? STOPPED : slowInterval > 1 && drag >= 1 ? SLOWED : FREE;
         return state != FREE && TemporalSharing.mayJoin(player) ? state | JOIN : state;
     }

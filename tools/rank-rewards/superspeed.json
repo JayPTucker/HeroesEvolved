@@ -1,0 +1,42 @@
+[
+  {
+    "power": "superspeed",
+    "perk": "superspeed_lingering_mirage",
+    "move": "superspeed_mirage",
+    "active": {
+      "id": "superspeed_special_delivery",
+      "name": "Special Delivery",
+      "description": "Seize the enemy you look at, up to 12 blocks away, and run it up to 16 blocks the way you face, along a clear path for you both. You drop it there for 4 + half a point per tier, slowed and weakened for a second and a half. If a wall ends the run, it is slammed into the wall for 2 + half a point per tier more. A boss can't be carried: it only takes the blow.",
+      "mechanic": "special_delivery",
+      "energy": 24,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "superspeed",
+    "perk": "superspeed_charged_throw",
+    "move": "superspeed_lightning_throw",
+    "active": {
+      "id": "superspeed_delayed_reaction",
+      "name": "Delayed Reaction",
+      "description": "Strike the enemy you look at, up to 16 blocks away, so fast the blows haven't landed yet: you are back where you stood before it notices, and gold marks glow where you hit it. Press again to strike twice more, the same enemy or others. A second and a half after the first strike (or just after the third) every blow lands at once: 2 + half a point per tier for each strike, and each enemy is knocked away from you (a boss keeps its feet).",
+      "mechanic": "delayed_reaction",
+      "energy": 24,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "superspeed",
+    "perk": "superspeed_long_perception",
+    "move": "superspeed_perception",
+    "perk_description": "Perception costs a third less stamina a second to hold, so it lasts half as long again.",
+    "active": {
+      "id": "superspeed_close_call",
+      "name": "Close Call",
+      "description": "Watch over the friend you look at, up to 24 blocks away, or yourself if you look at no one, for eight seconds. The first blow, shot or blast that would reach them misses: you are there first and pull them a couple of blocks aside, and shove whoever swung back. You need a clear line to them when it comes.",
+      "mechanic": "close_call",
+      "energy": 22,
+      "cooldown": 320
+    }
+  }
+]

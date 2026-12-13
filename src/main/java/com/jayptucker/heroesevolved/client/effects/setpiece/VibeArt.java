@@ -45,6 +45,8 @@ public final class VibeArt {
     private static final Set<Piece> CHANNEL = Set.of(Piece.VIBE_BREACH_CHANNEL);
     private static final Set<Piece> STREAM = Set.of(Piece.VIBE_STREAM);
     private static final Set<Piece> MARKER = Set.of(Piece.VIBE_MARKER, Piece.VIBE_MARKER_END);
+    private static final Set<Piece> DOOR_OUT = Set.of(Piece.VIBE_DOOR_OUT);
+    private static final Set<Piece> TUNED_NEXT = Set.of(Piece.VIBE_TUNED, Piece.VIBE_TUNED_PLUCK);
 
     private VibeArt() {}
 
@@ -98,6 +100,12 @@ public final class VibeArt {
             case VIBE_MARKER_END -> markerEnd(c, a, t);
             case VIBE_FLARE -> flare(c, a, t);
             case VIBE_RETURN -> returned(c, a, t);
+            case VIBE_KICKBACK -> kickback(c, a, t);
+            case VIBE_DOOR -> door(c, a, t);
+            case VIBE_DOOR_OUT -> doorOut(c, a, t);
+            case VIBE_TUNED -> tuned(c, a, t);
+            case VIBE_TUNED_PULSE -> tunedPulse(c, a, t);
+            case VIBE_TUNED_PLUCK -> tunedPluck(c, a, t);
             default -> { }
         }
     }
@@ -180,9 +188,13 @@ public final class VibeArt {
      * far off, so a marker 200 blocks away is still a shape and not a speck.
      */
     private static void outline(Canvas c, Vec3 at, Vec3 normal, float size, float alpha, float clock, float thick, float[] tint) {
+        outline(c, at, normal, VibeGeometry.PORTAL_WIDTH * size, VibeGeometry.PORTAL_HEIGHT * size, alpha, clock, thick, tint);
+    }
+
+    /** {@link #outline} of a mouth {@code x} by {@code y} (half-sizes): Wrong Door's tear, sized to the body it holds. */
+    private static void outline(Canvas c, Vec3 at, Vec3 normal, double x, double y, float alpha, float clock, float thick, float[] tint) {
         if (alpha <= .005F) return;
         Vec3 side = VibeGeometry.side(normal), up = side.cross(normal).normalize();
-        double x = VibeGeometry.PORTAL_WIDTH * size, y = VibeGeometry.PORTAL_HEIGHT * size;
         int dashes = 14;
         for (int d = 0; d < dashes; d++) {
             float start = clock * .012F + Mth.TWO_PI * d / dashes, span = Mth.TWO_PI / dashes * .62F;
@@ -1024,6 +1036,232 @@ public final class VibeArt {
     /** A thread between two points: the kit's standing wave, its still points most of a block apart. */
     private static void filament(Canvas c, Vec3 from, Vec3 to, float drift, float t, float alpha, float[] color) {
         string(c, from, to, Math.max(2, (int) Math.round(from.distanceTo(to) / .8)), drift * .7F, t, .027F, alpha, color, 1);
+    }
+
+    // ------------------------------------------------------------------
+    // The actives of December 2026 (vibe/Kickback, WrongDoor, SameWavelength)
+    // ------------------------------------------------------------------
+
+    /** A body's middle as drawn this frame, or {@code fallback} when it is not here. */
+    private static Vec3 middle(Canvas c, net.minecraft.world.entity.Entity body, Vec3 fallback) {
+        return body == null ? fallback : body.getPosition(c.partial).add(0, body.getBbHeight() * .5, 0);
+    }
+
+    private static Vec3 level(Vec3 direction, Vec3 fallback) {
+        Vec3 flat = direction.multiply(1, 0, 1);
+        return flat.lengthSqr() < 1e-4 ? fallback : flat.normalize();
+    }
+
+    /**
+     * Kickback: the viber's own blast throws them, and the air they pushed off still rings. Where they left from, the
+     * struck air answers as a struck face does (a white flash, the plate's figure, a wide lobed ring, chips and a pop
+     * of bent air); rings hang along the throw, each opening as the body passes it; and a thread of standing wave runs
+     * from the launch point to the body, slackening as it flies. {@code origin} is where they were thrown from,
+     * {@code target} a step along the throw; scale 2 is the free second kick, smaller.
+     */
+    private static void kickback(Canvas c, SetPieceClient.Active a, float t) {
+        boolean second = a.scale() >= 1.5F;
+        float size = second ? .72F : 1, alpha = fade(t, 16, 0, 8);
+        if (alpha <= .005F) return;
+        Vec3 along = facing(a), launch = a.origin().add(0, .9, 0);
+        Vec3 body = a.bound(c) instanceof LivingEntity owner ? middle(c, owner, launch) : launch.add(along.scale(smooth(0, 10, t) * 6));
+        float p = smooth(0, 10, t), time = clock(a, t);
+        // The struck air: it was struck facing back the way the blast went.
+        Vec3 face = launch.subtract(along.scale(.25));
+        Refraction.halo(c, face, (.35F + 1.25F * p) * size, .15F + .1F * p, .8F, .6F, .3F, alpha * (1 - p));
+        mode(c, face, along, (.3F + .95F * p) * size, (.3F + .95F * p) * size, t < 4 ? 5 : t < 8 ? 3 : 2,
+                .05F + .16F * (1 - p), time * 1.2F, .04F, alpha, t < 3 ? WHITE : ICE);
+        // Rings left hanging along the throw, one for each stride the body has passed.
+        double stride = 1.4 * size;
+        int rings = second ? 2 : 3;
+        for (int k = 1; k <= rings; k++) {
+            float age = t - k * (float) stride / (float) (VibeGeometry.KICK_SPEED * size) * 1.15F;
+            float ring = fade(age, 11, 1, 7);
+            if (ring <= .005F) continue;
+            float r = (.22F + .45F * smooth(0, 9, age)) * size;
+            mode(c, launch.add(along.scale(k * stride)), along, r, r, 3 + k, .12F + .1F * (1 - smooth(0, 9, age)),
+                    time + k * 1.7F, .032F, alpha * ring * (1 - .15F * k), k % 2 == 0 ? WHITE : ICE);
+        }
+        if (!c.glow()) return;
+        if (t < 3) c.glow(face, (.55F - .12F * t) * size, WHITE, (1 - t / 3) * near(c, face));
+        figure(c, face, along, (.45F + .4F * p) * size, t < 3 ? 6 : t < 7 ? 3 : 0, alpha * (t < 3 ? 1 : .7F), t < 3 ? WHITE : ICE, .03F);
+        fragments(c, a, face, along.reverse(), t, 14, .8F * size);
+        // The thread from the push-off to the body, stopping short of it so it never runs into the viber's own eyes.
+        Vec3 path = body.subtract(launch);
+        double length = path.length();
+        if (length > 1.2) {
+            Vec3 end = launch.add(path.scale((length - .9) / length));
+            string(c, launch, end, Math.max(2, (int) Math.round(length / 1.1)), .1F * (1 - p) + .02F, time, .022F,
+                    alpha * .7F * (1 - .6F * p), ICE, 1);
+        }
+    }
+
+    /**
+     * Wrong Door holding a foe: first the plan, the tear's thin outline standing round the body; then the tear opens
+     * round it, its rim the breach's own standing wave with the middle left clear so the foe is seen caught in it, and
+     * three lobed bands close round the body at its feet, waist and head. The bands climb in pitch as the hold runs out
+     * (three lobes to six), so the viber can see when the tear will throw it. Bound to the foe; {@code target} is a step
+     * toward the viber, so the tear faces them.
+     */
+    private static void door(Canvas c, SetPieceClient.Active a, float t) {
+        if (SetPieceClient.superseded(a, DOOR_OUT, a.start() + (long) t)) return;
+        float hold = VibeGeometry.DOOR_HOLD, alpha = fade(t, hold + 4, 0, 4);
+        if (alpha <= .005F) return;
+        LivingEntity body = a.bound(c) instanceof LivingEntity e ? e : null;
+        double w = body == null ? .6 : body.getBbWidth(), h = body == null ? 1.8 : body.getBbHeight();
+        Vec3 center = middle(c, body, a.origin()), feet = center.subtract(0, h * .5, 0);
+        Vec3 normal = level(facing(a), new Vec3(0, 0, 1));
+        double dw = VibeGeometry.doorWidth(w), dh = VibeGeometry.doorHeight(h);
+        float time = clock(a, t), open = smooth(2, 7, t);
+        // The plan: the full tear's outline, there before it opens, fading as the tear fills it.
+        outline(c, center, normal, dw, dh, alpha * (1 - .75F * open), time, 1, ICE);
+        iris(c, center, normal, dw * open + .05, dh, Math.max(.05F, open), alpha, time, false, 0, true);
+        float run = Mth.clamp(t / hold, 0, 1);
+        int lobes = 3 + (int) (run * 3.99F);
+        for (int band = 0; band < 3; band++) {
+            float in = smooth(3 + band, 8 + band, t);
+            float r = (float) (w * (.95 - .2 * in) + .2);
+            mode(c, feet.add(0, h * (.14 + .36 * band), 0), VibeGeometry.UP, r, r, lobes, .08F + .12F * run,
+                    time * (band % 2 == 0 ? 1 : -1) + band * 1.3F, .03F, alpha * in, band == 1 ? ICE : run > .8F ? WHITE : BLUE);
+        }
+        if (t < 10) fragments(c, a, center, normal, t, 10, (float) dw);
+        if (c.glow()) c.glow(center, (float) (w * .8 + .2), BLUE, alpha * .22F);
+    }
+
+    /**
+     * Wrong Door sending its foe: the tear round it swallows it and folds shut, a thread runs to where it comes out with
+     * a ring racing along it, and a second tear tears open there facing back, the body dropping out of its clear middle
+     * with a struck figure, chips and a pop of bent air. Bound to the foe; {@code origin} where it was, {@code target}
+     * where it comes out. Scale 0 when the tear only lets go: then it just folds shut.
+     */
+    private static void doorOut(Canvas c, SetPieceClient.Active a, float t) {
+        Vec3 from = a.origin(), to = a.target();
+        LivingEntity body = a.bound(c) instanceof LivingEntity e ? e : null;
+        double w = body == null ? .6 : body.getBbWidth(), h = body == null ? 1.8 : body.getBbHeight();
+        double dw = VibeGeometry.doorWidth(w), dh = VibeGeometry.doorHeight(h);
+        Vec3 line = to.subtract(from);
+        Vec3 normal = level(line, level(a.facing(), new Vec3(0, 0, 1)));
+        float time = clock(a, t);
+        // The near tear swallows it and folds shut.
+        float shut = 1 - smooth(0, 6, t);
+        iris(c, from, normal, dw, dh, shut, fade(t, 9, 0, 3), time, false, 0, false);
+        if (c.glow() && t > 4 && t < 10) c.glow(from, .55F * (1 - (t - 4) / 6), ICE, .7F * fade(t, 10, 0, 3));
+        if (a.scale() < .5F || line.lengthSqr() < .25) return;
+        // The way it went: a thread, and a ring racing along it.
+        float run = smooth(0, 4, t);
+        if (c.glow()) string(c, from, to, Math.max(2, (int) Math.round(line.length() / 1.6)), .06F, time, .02F,
+                fade(t, 12, 0, 6) * .65F, GHOST, run);
+        if (t < 5) mode(c, from.lerp(to, run), line.normalize(), .3F, .3F, 3, .16F, time * 1.5F, .036F, 1 - smooth(3, 5, t), WHITE);
+        // The far tear opens facing back the way the body came, and it drops out.
+        Vec3 out = normal.reverse();
+        float alpha = fade(t, 18, 0, 6), open = smooth(2, 5, t) * (1 - smooth(11, 17, t));
+        outline(c, to, out, dw, dh, alpha * (1 - smooth(2, 5, t)), time, 1, ICE);
+        iris(c, to, out, dw, dh, Math.max(.05F, open), alpha, time + 3, false, 0, true);
+        float landed = t - 3;
+        if (landed < 0) return;
+        float p = smooth(0, 10, landed);
+        Refraction.halo(c, to, (.4F + 1.1F * p) * (float) dw, .15F, .75F, .6F, .3F, alpha * (1 - p));
+        if (!c.glow()) return;
+        if (landed < 3) c.glow(to, .6F - .12F * landed, WHITE, (1 - landed / 3) * near(c, to));
+        figure(c, to.add(out.scale(.1)), out, (float) dw * (.6F + .3F * p), landed < 3 ? 5 : 2, alpha * .8F, landed < 3 ? WHITE : ICE, .03F);
+        fragments(c, a, to, out, landed, 14, (float) dw);
+    }
+
+    /**
+     * Same Wavelength: two foes ringing one note. A string runs between them, its lobes a body and a half long, and a
+     * ring of three lobes stands round each, both breathing in the same phase (one clock), in the violet of what the
+     * viber reads. The first copy draws the plan (a straight hairline) and the string runs out along it; later copies,
+     * re-sent each second, carry on. Bound to the first; the second's id in the seed.
+     */
+    private static void tuned(Canvas c, SetPieceClient.Active a, float t) {
+        if (SetPieceClient.superseded(a, TUNED_NEXT, a.start() + (long) t)) return;
+        boolean first = a.scale() < 1.5F;
+        float alpha = fade(t, 22, first ? 3 : 0, 2);
+        if (alpha <= .005F) return;
+        var one = a.bound(c);
+        var two = c.level.getEntity(a.seed());
+        Vec3 from = middle(c, one, a.origin()), to = middle(c, two, a.target());
+        float time = clock(a, t), reach = first ? smooth(1, 6, t) : 1;
+        for (int k = 0; k < 2; k++) {
+            var body = k == 0 ? one : two;
+            Vec3 at = k == 0 ? from : to;
+            float r = (float) ((body == null ? .6 : body.getBbWidth()) * .8 + .25);
+            float shown = k == 0 ? 1 : first ? smooth(4, 7, t) : 1;
+            mode(c, at, VibeGeometry.UP, r, r, VibeGeometry.TUNE_LOBES, .14F, time, .03F, alpha * shown, GHOST);
+        }
+        if (!c.glow()) return;
+        if (first && t < 8) c.line(from, to, .01F, GHOST, alpha * .6F * (1 - smooth(4, 8, t)), alpha * .6F * (1 - smooth(4, 8, t)));
+        double distance = from.distanceTo(to);
+        string(c, from, to, Math.max(2, (int) Math.round(distance / 1.6)), .12F, time, .028F, alpha * .85F, GHOST, reach);
+        c.glow(from, .3F, GHOST, alpha * .35F * near(c, from));
+        if (reach >= 1) c.glow(to, .3F, GHOST, alpha * .35F * near(c, to));
+    }
+
+    /**
+     * A blow ringing down the string: a ring opens round the one struck, a bright ring races down the string to the
+     * other, arriving on {@code VibeGeometry.pulseTicks} (the server lands the shared blow then), and flashes there.
+     * {@code origin} is the struck one, bound to the other.
+     */
+    private static void tunedPulse(Canvas c, SetPieceClient.Active a, float t) {
+        Vec3 from = a.origin(), to = middle(c, a.bound(c), a.target());
+        Vec3 line = to.subtract(from);
+        if (line.lengthSqr() < .01) return;
+        Vec3 normal = line.normalize();
+        float arrive = VibeGeometry.pulseTicks(from.distanceTo(a.target())), time = clock(a, t);
+        float struck = fade(t, 8, 0, 5), swell = .28F + .4F * smooth(0, 6, t);
+        mode(c, from, normal, swell, swell, 4, .12F, time, .034F, struck, t < 2 ? WHITE : GHOST);
+        if (t < arrive) {
+            Vec3 ring = from.lerp(to, Mth.clamp(t / arrive, 0, 1));
+            mode(c, ring, normal, .22F, .22F, 3, .18F, time * 1.5F, .04F, 1, WHITE);
+            if (c.glow()) c.glow(ring, .22F, GHOST, .8F * near(c, ring));
+            return;
+        }
+        float k = 1 - smooth(arrive, arrive + 6, t);
+        mode(c, to, normal, .25F + .55F * (1 - k), .25F + .55F * (1 - k), 5, .1F, time, .034F, k, ICE);
+        if (c.glow()) c.glow(to, .4F * k, WHITE, k * near(c, to));
+    }
+
+    /**
+     * Same Wavelength plucked, or gone slack. Plucked (scale 1): the string is drawn into one great bow as Reverb's
+     * hands come apart, its rings tightening, and on {@code VibeGeometry.PLUCK_TICKS} (when the server strikes both) it
+     * snaps: each half whips back into its body and the air between them bends. Slack (scale 0): it sags and fades.
+     * Bound to the first; the second's id in the seed.
+     */
+    private static void tunedPluck(Canvas c, SetPieceClient.Active a, float t) {
+        var one = a.bound(c);
+        var two = c.level.getEntity(a.seed());
+        Vec3 from = middle(c, one, a.origin()), to = middle(c, two, a.target());
+        double distance = from.distanceTo(to);
+        if (distance < .1) return;
+        float time = clock(a, t);
+        if (a.scale() < .5F) {
+            float alpha = fade(t, 12, 0, 8), sag = smooth(0, 10, t);
+            if (!c.glow() || alpha <= .005F) return;
+            Vec3 mid = from.lerp(to, .5).subtract(0, .6 * sag * Math.min(1, distance / 4), 0);
+            string(c, from, mid, 2, .04F * (1 - sag), time, .02F, alpha * .6F, GHOST, 1);
+            string(c, mid, to, 2, .04F * (1 - sag), time, .02F, alpha * .6F, GHOST, 1);
+            return;
+        }
+        float snap = VibeGeometry.PLUCK_TICKS;
+        if (t < snap) {
+            float pull = smooth(0, snap, t);
+            for (int k = 0; k < 2; k++) {
+                var body = k == 0 ? one : two;
+                float r = (float) ((body == null ? .6 : body.getBbWidth()) * (.8 - .3 * pull) + .25);
+                mode(c, k == 0 ? from : to, VibeGeometry.UP, r, r, VibeGeometry.TUNE_LOBES + (int) (pull * 2.99F), .14F + .12F * pull,
+                        time, .03F + .01F * pull, 1, pull > .7F ? WHITE : GHOST);
+            }
+            if (c.glow()) string(c, from, to, 1, (float) Math.min(1.2, .1 + .14 * distance) * pull + .1F, time * .5F,
+                    .03F + .016F * pull, 1, t > snap - 2 ? WHITE : GHOST, 1);
+            return;
+        }
+        float after = t - snap, k = smooth(0, 6, after), alpha = fade(after, 14, 0, 8);
+        Refraction.streak(c, from, to, .12F, .12F, .7F, .5F, .3F, alpha * (1 - k));
+        if (!c.glow() || alpha <= .005F) return;
+        Vec3 mid = from.lerp(to, .5);
+        string(c, from, from.lerp(mid, 1 - k), 2, .22F * (1 - k), time * 2, .03F, alpha, ICE, 1);
+        string(c, to, to.lerp(mid, 1 - k), 2, .22F * (1 - k), time * 2, .03F, alpha, ICE, 1);
+        if (after < 3) c.glow(mid, .6F - .15F * after, WHITE, (1 - after / 3) * near(c, mid));
     }
 
     // ------------------------------------------------------------------

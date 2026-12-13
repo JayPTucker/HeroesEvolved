@@ -412,3 +412,33 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   `heroes.preview.vibevision`; `-Pcramped` jumps to the vision from a nook, from age 1000, and keeps chat on screen
   for its last line). A player just released from the bunker has a darkness effect for a few seconds: clear
   effects before the first shot. Tests: `py -3 tools/test.py vibe grid` runs only the Vibe (and grid) tests.
+
+## Three actives in place of three passives (December 2026)
+
+Backscatter, Wayfarer and Deep Read are the Rank III rewards of Breach Guard, Breach and Read the Vibe (the recipe is
+[kit-design.md](../kit-design.md), "More actives"); the code that asks `SkillTreeService.has` for them is unchanged,
+since `RankPerks` answers it. Branch 1 had no passive that only made one move bigger (World Frequency changes two and
+carries Rift Beast), so Wayfarer, which only adds to crossing a Breach, was the closest fit. Deep Read also widens
+Co-Vibe, which is the same read shared. Their slots hold three actives, each its own class reading `VibeGeometry`'s
+`KICK_*`, `DOOR_*` and `TUNE_*`, all routed through `VibeSkills.action` (`canUse`, `followUp`, `activate`) and forgotten
+and ticked from `VibeService.forget`/`clear`/`tick`:
+
+- **`vibe/Kickback`** (Concussion): the aim is fixed at the press; after `GATHER_PALM` the kit's heavy wave
+  (`VibeService.shortWave`, one strike list) runs `KICK_REACH` from the palm and `VibeGeometry.recoil` throws the viber
+  the other way with `StyleOps.push` and `StyleMotion.cushion`. The free air kick is the follow-up; a press during the
+  gather is swallowed. Pieces `VIBE_KICKBACK` (struck air, rings hung along the throw, a thread to the body that stops
+  short of the eyes) and `VIBE_FLARE` for the second kick.
+- **`vibe/WrongDoor`** (Breaching): holds a foe (re-anchored every tick it strays) for `DOOR_HOLD`; the free second
+  press drops it out where you look (`aimedExit`: on a floor, in front of a wall, or falling from the air, lifted up to
+  two blocks until the body fits), otherwise `away` throws it `DOOR_AWAY` from the viber on the ground. Mobs move with
+  `teleportTo` plus a `ClientboundTeleportEntityPacket`, players with `teleportTo(level, ..., Set.of(), ...)`. Bosses
+  and anything in stopped time are only desynced. Pieces `VIBE_DOOR` (outline first, then the rim with a clear middle
+  and three bands that climb from three lobes to six as the hold runs out) and `VIBE_DOOR_OUT` (it supersedes the hold).
+- **`vibe/SameWavelength`** (Dimensional Sight): two foes, the aimed one and the nearest within `TUNE_SPAN`, marked for
+  `TUNE_TICKS`. Vibe's own `LivingDamageEvent.Post` hook (`events/VibeEvents`) calls `struck`, which queues the shared
+  half to land on `pulseTicks` as the `VIBE_TUNED_PULSE` ring arrives; a static `sharing` flag keeps a shared blow (and
+  the pluck) from being shared back. The pluck lands on `PLUCK_TICKS`, Reverb's pose break. `VIBE_TUNED` is re-sent
+  every second (scale 1 draws the plan, 2 carries on) with the second foe's id in the seed; `VIBE_TUNED_PLUCK` scale 1
+  is the pluck, 0 the string going slack.
+- Tests: `VibeActivesGameTests`. Game-test players are not ticked, so Kickback's throw is checked on
+  `getDeltaMovement` and Wrong Door's exit on the pillager's position the tick the second press lands.

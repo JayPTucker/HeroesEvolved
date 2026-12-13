@@ -43,7 +43,8 @@
 > - **Clues:** all of those listed under [Clues anyone can check](#clues-anyone-can-check) work, with Sound Sight's
 >   clue as described there.
 > - **Skills and classes:** see [Skills](#skills-eighteen-nodes) and [Class abilities](#class-abilities). Decoy,
->   Reflection and Nightmare raise Suspicion when your kind sees them; the tree's skills and the classes don't yet.
+>   Reflection, Nightmare, Empty Skin, Feral Hand and Pecking Order raise Suspicion when your kind sees them; the
+>   tree's other skills and the classes don't yet.
 > - **Already here:** a dampener round, a Suppressor or an Eclipse drops the form at once.
 
 Shapeshifting is the infiltration power. In *Heroes* it belongs to James Martin, and later Sylar. You study a creature or a person, ripple
@@ -280,10 +281,21 @@ Other details:
 
 The tree has three branches: Infiltrator, Beast and Identity. As in the other reworks, each passive changes a core
 move where it already decides something (`shapeshift/ShapeshiftSkills`), and Shapeshifting is on
-`SkillTreeService.bonus`'s no-stat-bonus list. Positions 1 and 4 of each branch are the active skills; 5 is the
-capstone.
+`SkillTreeService.bonus`'s no-stat-bonus list. Each branch has three active skills (positions 1 and 4, and the
+December 2026 active at 3, or 2 in Beast); 5 is the capstone.
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Natural Weapons opens at Level 3 with Instinct.
+
+**Rank rewards.** Hollow Crowd, Apex and Long Con are no longer on the tree (December 2026): each only made one move
+bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three new
+actives: Empty Skin, Feral Hand and Pecking Order. A save that had bought one gets its point back. The move's card says
+what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Hollow Crowd** | Decoy | Your Decoys stand for twelve seconds, and their burst confuses every foe within four blocks, not just the striker. |
+| **Apex** | Morph | Every shape's health cap rises by 20, and large and boss shapes cost half as much stamina to hold. |
+| **Long Con** | Morph | You can study a person from 12 blocks away, not 6. |
 
 **Infiltrator: never be noticed.**
 - **Blend In** (root): Suspicion rises 30% slower, and hunters lose you after one second out of sight instead of two.
@@ -291,8 +303,11 @@ capstone.
   Every mob hunting you loses you as you change.
 - **Second Skin** (mastery): a blow must be worth half your form's health to break it, not 30%. Whoever you reflect is
   set upon by its own kind for five seconds.
-- **Hollow Crowd**: your Decoys stand for twelve seconds, and their burst confuses every foe within four blocks, not
-  just the striker.
+- **Empty Skin** (active, 20 stamina, 14 s): for a second and a half your skin hangs loose, a hull of plates standing
+  off your body. The next blow or shot an enemy lands strikes only that empty skin: it bursts and caves in where you
+  stood, the attacker is confused for two seconds (a boss for one), every creature hunting you loses you, and you step
+  out behind the attacker, facing it (from a shot fired from more than eight blocks off, three blocks aside instead).
+  Nothing that ignores armour and invulnerability (the void, /kill) is fooled. Reflection still answers the blow.
 - **Shed** (active): slip out of a zombie's grab, a cobweb, Slowness or a mount. You leave a Decoy where you stood and
   step three blocks back.
 - **Faceless** (capstone): among three or more of your shape's kind, Suspicion can't rise, and shots from farther than
@@ -303,13 +318,17 @@ capstone.
 - **Hybrid** (active): keep your own body for twenty seconds but take the gifts of the last creature you wore: its
   fire immunity, its flight, its breath under water, its slow fall. It never takes a weakness, or wall climbing and
   the glowing senses, which only a client draws.
-- **Apex** (mastery): your health cap rises by 20, and large and boss shapes cost half as much stamina to hold.
+- **Feral Hand** (active, 24 stamina, 10 s): your hand becomes a beast's. It rakes the enemy you aim at, up to four
+  blocks away, with three brass talons. **Press again** within two seconds (free) to gore it with a horn that throws
+  it back, and again to bite with a jaw that holds it for a second (slowed to a stop). Each strike deals 2 + half a
+  point per level. A boss is struck but never thrown or held. If the first foe falls or leaves your reach, the next
+  press strikes whoever you aim at.
 - **Ambush Shift**: the first Instinct within two seconds of changing shape hits 50% harder. In mid-air, studying takes
   no time at all.
 - **Chimera** (active): for twenty seconds your Instinct is the attack of the shape you wore before this one.
 - **Pack Leader** (capstone): in a creature's shape, every wolf near you joins in on whatever you strike, and as a
   raider so does every raider.
-- **Signature, Apex Form** (tier 4, 3 points, under Apex): grow to two and a half times your shape's size for twelve
+- **Signature, Apex Form** (tier 4, 3 points, under Feral Hand): grow to two and a half times your shape's size for twelve
   seconds, with a boss's health (up to 100) and twice its strength. Your Instinct becomes a ground slam that throws
   everything within five blocks (10 + 2 per tier). The growth uses the player's `SCALE` attribute, so it reaches every
   client by itself.
@@ -320,7 +339,11 @@ capstone.
   yours (drawn as your double on every client), and its own kind turn on it.
 - **Practised Manner** (mastery): in a person's shape, people watching you raise Suspicion half as fast, and it fades
   twice as fast.
-- **Long Con**: you can study a person from 12 blocks away, not 6.
+- **Pecking Order** (active, 23 stamina, 16 s): throw a handful of plates from your hand at the enemy you aim at, up
+  to ten blocks away. A ring tightens round it as they fly; as they land they close over it and it comes out a
+  chicken. For five seconds it can't attack or pick a target (it keeps its own size, so it can still be struck where
+  it stands), and Jade names it a chicken. Any hurt bursts the plates off and it is itself again. A player is never
+  changed, only confused for two seconds, and a boss for one.
 - **Doppelganger** (active): a copy of your shape walks on ahead for eight seconds. Every mob hunting you follows it
   instead, and it bursts on the first blow.
 - **Social Engineering** (capstone): taking a person's shape calls their pets to you at once (Familiar), and Familiar
@@ -333,7 +356,9 @@ capstone.
   off.
 - **The Doppelganger** walks but doesn't speak. **Shed** frees you from what the server can see holding you, not
   from other powers' holds.
-- **Chimera** became an active skill and **Pack Leader** the capstone, so each branch has two actives.
+- **Chimera** became an active skill and **Pack Leader** the capstone, so each branch had two actives.
+- **December 2026:** Hollow Crowd, Apex and Long Con became Rank III rewards of Decoy and Morph, and Empty Skin,
+  Feral Hand and Pecking Order took their places, so each branch has three actives.
 
 ## Class abilities
 

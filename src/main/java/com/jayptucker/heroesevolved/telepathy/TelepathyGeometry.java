@@ -49,6 +49,36 @@ public final class TelepathyGeometry {
     public static final int PROJECT_FOCUS = 30;
 
     /**
+     * Own Worst Enemy (Puppet Master, December 2026): how far you can seize an arm, how long the next blow waits for its
+     * press, how many blows, how much Focus each threads, and how long the last leaves its target reeling.
+     */
+    public static final double SEIZE_RANGE = 16;
+    public static final int SEIZE_WINDOW = 60, SEIZE_BLOWS = 3, SEIZE_FOCUS = 10, SEIZE_REEL = 40;
+    /** The tick the drawing's hauled fist reaches the face: the server lands the blow then, not at the press. */
+    public static final int SEIZE_LAND = 5;
+    /** Added to the last blow's scale, so the art draws the reel. */
+    public static final float SEIZE_LAST = 10;
+    /** One Own Worst Enemy blow at a tier: 2 + half a point a tier. */
+    public static float seizeDamage(int tier) { return 2 + .5F * tier; }
+    /**
+     * Saw It Coming (Mind Reader, December 2026): how long your mind stays open, the thread it leaves to whoever struck,
+     * and how long they are off balance.
+     */
+    public static final int FORESIGHT_TICKS = 40, FORESIGHT_FOCUS = 60, OFF_BALANCE = 20;
+    /**
+     * Daydream (Dreamweaver, December 2026): how far you can reach, how near another mind must come to a dreamer to catch
+     * the dream (the ring the art draws round each one), how long a dream lasts (a player's and a boss's are shorter),
+     * how many minds one dream can hold, and what the blow that wakes a dreamer adds.
+     */
+    public static final double DREAM_RANGE = 16, DREAM_SPREAD = 3;
+    public static final int DREAM_TICKS = 80, DREAM_PLAYER = 40, DREAM_BOSS = 20, DREAM_MINDS = 4;
+    public static final float WAKE_DAMAGE = 4;
+    /** The tick a drifting dream reaches its dreamer in the drawing: the dreamer's own piece starts then. */
+    public static final int DREAM_ARRIVE = 5;
+    /** Added to a dreamer's piece's scale (its height) when its dream doesn't spread (a boss): no ring on the ground. */
+    public static final float DREAM_ALONE = 30;
+
+    /**
      * Flags carried in a piece's scale (the client clamps a scale to 64): a memory trail segment where its mind was hurt,
      * a Hive halo whose friend is speaking or in danger.
      */
@@ -77,6 +107,11 @@ public final class TelepathyGeometry {
     /** Shows a piece to everyone close enough. */
     public static void show(ServerLevel level, Piece piece, Vec3 from, Vec3 to, double size, Entity bound) {
         SetPiecePayload.send(level, piece, from, to, (float) size, bound);
+    }
+
+    /** As {@link #show}, with a second body's id in the seed (the telepath, or the mind a piece reaches). */
+    public static void show(ServerLevel level, Piece piece, Vec3 from, Vec3 to, double size, Entity bound, Entity other) {
+        SetPiecePayload.sendSeeded(level, piece, from, to, (float) size, bound, 0, other == null ? -1 : other.getId());
     }
 
     /** Shows a piece to one player only: what a telepath sees inside a mind, or a voice only they hear. */

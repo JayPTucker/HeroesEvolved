@@ -69,11 +69,29 @@ public final class ExpansionSkills {
         // Signature abilities: one of each at a time.
         return switch (mechanic) {
             case "blackout", "circuit_thread", "ground_sink", "arc_lattice" -> ElectroService.canStartCast(c.player());
+            case "opposites_attract", "circuit_breaker", "blue_jet" -> com.jayptucker.heroesevolved.electro.ElectroActives.canUse(c.player(), mechanic);
             case "singularity" -> !com.jayptucker.heroesevolved.time.SingularityService.active(c.player());
             case "shared_blink" -> com.jayptucker.heroesevolved.time.SpaceTimeSkills.canEdge(c.player());
+            case "stopped_clock" -> com.jayptucker.heroesevolved.time.StoppedClock.canUse(c.player());
+            case "blindfold", "skipping_lens", "pressure_mine" -> com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.canUse(c.player(), mechanic);
+            case "shortcut" -> com.jayptucker.heroesevolved.time.Shortcut.canUse(c.player());
+            case "take_it_back" -> com.jayptucker.heroesevolved.time.TakeItBack.canUse(c.player());
+            case "liquefaction", "shake_loose", "skipping_stone" -> com.jayptucker.heroesevolved.quake.QuakeSkills.canTechnique(c, mechanic);
+            case "saw_it_coming" -> com.jayptucker.heroesevolved.telepathy.SawItComing.canUse(c.player());
+            case "supersonic" -> com.jayptucker.heroesevolved.sonic.Supersonic.canUse(c.player());
+            case "counterpoint" -> com.jayptucker.heroesevolved.sonic.Counterpoint.canUse(c.player());
+            case "blowback", "fuel_rod", "quarantine" -> com.jayptucker.heroesevolved.radiation.RadiationSkills.canUse(c.player(), mechanic);
+            case "special_delivery", "delayed_reaction", "close_call" -> com.jayptucker.heroesevolved.speed.SpeedActives.canUse(c.player(), mechanic);
             case "phoenix" -> !com.jayptucker.heroesevolved.pyro.PhoenixService.active(c.player()) && !c.player().isInWaterOrBubble();
             case "absolute_zero" -> com.jayptucker.heroesevolved.cryo.AbsoluteZero.canUse(c.player());
+            case "frost_wheel" -> com.jayptucker.heroesevolved.cryo.FrostWheel.canUse(c.player());
+            case "floe_step" -> com.jayptucker.heroesevolved.cryo.FloeStep.canUse(c.player());
+            case "permafrost" -> com.jayptucker.heroesevolved.cryo.Permafrost.canUse(c.player());
             case "last_one_standing" -> com.jayptucker.heroesevolved.regeneration.LastOneStanding.canUse(c.player());
+            case "in_harms_way", "no_holding_back", "pass_it_on" -> com.jayptucker.heroesevolved.regeneration.RegenSkills.canTechnique(c.player(), mechanic);
+            case "flashover" -> com.jayptucker.heroesevolved.pyro.Flashover.canUse(c.player());
+            case "searing_glare" -> com.jayptucker.heroesevolved.pyro.SearingGlare.canUse(c.player());
+            case "wingbeat" -> com.jayptucker.heroesevolved.pyro.Wingbeat.canUse(c.player());
             default -> true;
         };
     }
@@ -90,10 +108,12 @@ public final class ExpansionSkills {
     public static boolean activate(AbilityUseContext c, String mechanic) {
         switch (mechanic) {
             case "blackout" -> { return com.jayptucker.heroesevolved.electro.BlackoutService.activate(c.player(), c.abilityLevel()); }
+            case "opposites_attract", "circuit_breaker", "blue_jet" -> { return com.jayptucker.heroesevolved.electro.ElectroActives.activate(c, mechanic); }
             case "singularity" -> { return com.jayptucker.heroesevolved.time.SingularityService.activate(c.player(), c.abilityLevel()); }
             case "phoenix" -> { return com.jayptucker.heroesevolved.pyro.PhoenixService.activate(c.player(), c.abilityLevel()); }
             case "absolute_zero" -> { return com.jayptucker.heroesevolved.cryo.AbsoluteZero.activate(c.player(), c.abilityLevel()); }
             case "last_one_standing" -> { return com.jayptucker.heroesevolved.regeneration.LastOneStanding.activate(c.player(), c.abilityLevel()); }
+            case "flashover", "searing_glare", "wingbeat" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
             default -> { }
         }
         ServerPlayer p = c.player(); BlockPos target = aim(p);
@@ -153,7 +173,7 @@ public final class ExpansionSkills {
                         maximum > 6 ? 1.5 : 1, null);
                 ArmPosePayload.show(p, ArmPose.QUAKE_TOUCH, 14);
             }
-            case "rime_loom", "stillheart", "brittle_constellation" -> { return CryoTechniqueService.activate(c, mechanic); }
+            case "rime_loom", "stillheart", "brittle_constellation", "frost_wheel", "floe_step", "permafrost" -> { return CryoTechniqueService.activate(c, mechanic); }
             case "circuit_thread" -> {
                 List<BlockPos> circuit = conductorNetwork(p.serverLevel(), target, has(p, "electrokinesis_copper_choir"));
                 if (circuit.isEmpty()) { message(p, "Aim at iron, copper, a lightning rod, or a chain. Connected conductors carry the thread."); return false; }
@@ -214,10 +234,12 @@ public final class ExpansionSkills {
                 FacilityService.technique(p, target, "current");
             }
             case "ember_mine", "blue_lance", "fire_shepherd" -> { return com.jayptucker.heroesevolved.pyro.PyroService.technique(c, mechanic); }
-            case "smoke_and_mirrors", "pickpocket", "cloak_field" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.technique(c, mechanic); }
-            case "phase_carry", "phase_lock", "phase_fall" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.technique(c, mechanic); }
+            case "smoke_and_mirrors", "pickpocket", "cloak_field", "blindfold", "skipping_lens", "pressure_mine" -> { return com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.technique(c, mechanic); }
+            case "phase_carry", "phase_lock", "phase_fall", "rockfall", "landslip", "burrowing_fang" -> { return com.jayptucker.heroesevolved.phasing.DensitySkills.technique(c, mechanic); }
             case "sense_powers", "overcharge", "absorb_pain" -> { return com.jayptucker.heroesevolved.mimicry.MimicryService.technique(c, mechanic); }
-            case "persuasion", "memory_walk", "hive_link" -> { return com.jayptucker.heroesevolved.telepathy.TelepathySkills.technique(c, mechanic); }
+            case "persuasion", "memory_walk", "hive_link", "own_worst_enemy", "saw_it_coming", "daydream" -> {
+                return com.jayptucker.heroesevolved.telepathy.TelepathySkills.technique(c, mechanic);
+            }
             default -> { return AdvancedTechniques.activate(c, mechanic); }
         }
         return true;

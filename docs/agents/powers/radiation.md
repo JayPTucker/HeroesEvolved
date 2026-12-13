@@ -91,3 +91,43 @@ to be more fun: a mobility move, punchier hits, faster blasts. What the player s
     techniques (`AdvancedTechniques` or `ExpansionSkills`) to the power's own class;
   - keep the node IDs so purchases and prerequisites carry over, and check `name`/`description` against
     `en_us.json` with `python tools/verify-skill-content.py`.
+
+## Three actives in place of three passives (December 2026)
+
+Focused Beam (`radiation_0_2`), Power Transfer (`radiation_power_transfer`) and Second Leap (`radiation_2_2`) are the
+Rank III rewards of Meltdown Beam, Reactor Core and Fission Leap (the recipe is [kit-design.md](../kit-design.md), "More
+actives"; spec in `tools/rank-rewards/radiation.json`). Their ids are kept, so `RadiationSkills.has` in
+`RadiationService`, `RadiationSkills.reactorCore` and `RadiationLeap.relaunch` answer them unchanged. Their slots hold
+three actives, each its own class reading `RadiationGeometry`'s `BLOWBACK_*`, `ROD_*` and `QUARANTINE_*`, routed by
+mechanic through `AdvancedTechniques` to `RadiationSkills.technique(AbilityUseContext, mechanic)` (it needs the tier),
+`ExpansionSkills.canUse` to `RadiationSkills.canUse(player, mechanic)`, and one radiation line in `SkillCatalog`'s
+follow-up chain to `RadiationSkills.followUp`. Each keeps its `ServerPlayer`, ticks from `RadiationSkills.tick` and is
+forgotten in `RadiationSkills.forget`/`clear`:
+
+- **`radiation/Blowback`** (Meltdown): a point-blank cone from `RadiationGeometry.palms` that burns and throws along the
+  aim, and `RadiationGeometry.blowback(look)` throws the caster the other way (its lift clamped, so aiming down is a
+  launch). Under 3.9 blocks a tick, so a plain motion packet does. `RadiationEvents.onFall` asks `Blowback.cushioned`
+  beside `RadiationLeap.cushioned`; the cushion ends the tick after the caster has been airborne and lands (the fall
+  event has run by then) or after `CUSHION` ticks.
+- **`radiation/FuelRod`** (Reactor): the rod lands at `rodFlight(distance)` ticks, the same number the `RAD_ROD` drawing
+  flies it over; the foe it sticks in is chosen at the throw (a sweep of the eye line clipped at the first block). It
+  radiates every `PULSE` ticks at stage I only (`DOSE_CAP` 0): at stage II it priced far over its band. The recall is a
+  free follow-up that returns false once the rod is on its way home, and the Core comes back the tick `RAD_ROD_HOME`
+  reaches the hand. A throw at nothing is refused before it costs anything (`ACTIVATION_REJECTED` with a reason).
+- **`radiation/Quarantine`** (Fallout): the spot is fixed at the press and `RAD_QUARANTINE_MARK` lives exactly
+  `QUARANTINE_WINDUP` ticks, so its sweep closes as the fence stands. Each foe's side is taken at closing (or when it
+  first comes within `WATCH` of the fence); a crossing puts it back just clear of the fence on its side and throws it
+  away from it. A boss is burned but its side is updated, so it walks through. The inside is contaminated with
+  `RadiationService.contaminate`, so Half-Life and Catastrophe read it like any patch.
+
+What was learned:
+
+- **Price the ground before you give it away.** Quarantine's 5-second patch is worth about what Fission Star's is (util
+  6 in `balance.py`); with that and the fence's soft control its burn had to stay small (2 + tier / 2, once per foe).
+- **A stuck thing follows its body, not its throw.** `RAD_ROD_HELD` is bound to the foe it is in and drawn at the body's
+  middle, re-sent every 10 ticks; a newer homing rod near it (`RadiationArt.recalled`) stops the stuck one drawing, or
+  two rods show for half a second after a recall.
+- **First-person hands for a radiation drawing** are `ConjureArt.hand` (camera space); `RadiationArt.palm` and `chest`
+  pick those in first person and `RadiationGeometry`'s in third, so a rod or blast leaves the hands the viewer sees.
+- Not photographed yet (no client in this pass): `RadiationTreePreview` buys the new ids and ranks Fission Leap so its
+  Second Leap shot still works, but has no shots of the three new moves.

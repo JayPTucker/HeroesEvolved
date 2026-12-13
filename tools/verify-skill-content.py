@@ -30,6 +30,20 @@ for tree in trees:
                 # An innate dodge (Barrel Roll) may have no cooldown: only one under way blocks the next.
                 shortest = 0 if node.get("innate") else 20
                 assert 0 < node["energy"] <= 100 and shortest <= node["cooldown"] <= 1200, key
+# Rank rewards (December 2026): a passive that only made one move bigger, earned by using that move to its Rank. It
+# names an active tree node or a core move, keeps a name and description, and its id is no node's.
+perks = 0
+node_ids = {node.get("id", f'{tree["power"]}_{b}_{i}') for tree in trees for b, lane in enumerate(tree["branches"]) for i, node in enumerate(lane)}
+for tree in trees:
+    actives_here = {node.get("id", f'{tree["power"]}_{b}_{i}') for b, lane in enumerate(tree["branches"])
+                    for i, node in enumerate(lane) if node.get("active", i == 1) and not node.get("innate")}
+    for perk in tree.get("rank_perks", []):
+        perks += 1
+        assert perk["name"] and perk["description"] and perk["id"] not in node_ids, perk["id"]
+        assert perk.get("rank", 3) in (2, 3), perk["id"]
+        move = perk["move"]
+        assert move in actives_here or move not in node_ids, f'{perk["id"]} rewards {move}, which is not an active'
+        assert move in actives_here or f"action.heroesevolved.{move}" in lang, f'{perk["id"]} rewards {move}, which no move is'
 for name in ("foretold", "revised"):
     assert len((assets / f"paintings/{name}.map").read_bytes()) == 16384
 for event, definition in sounds.items():
@@ -68,6 +82,8 @@ assert "No recordings" in credits and "generate-sonic-audio.py" in credits, "Son
 # Every skill lookup in the code must name a node that exists, or buying that node silently does nothing.
 import re
 ids = {node.get("id", f'{tree["power"]}_{b}_{i}') for tree in trees for b, lane in enumerate(tree["branches"]) for i, node in enumerate(lane)}
+# A rank reward is asked for with has() as a node is (RankPerks answers it from the move's Rank).
+ids |= {perk["id"] for tree in trees for perk in tree.get("rank_perks", [])}
 source = pathlib.Path(__file__).resolve().parents[1] / "src/main/java"
 lookups = 0
 for java in source.rglob("*.java"):
@@ -87,4 +103,4 @@ valid = re.compile(r"[a-z0-9/._-]+")
 bad = [str(path.relative_to(resources)) for kind in ("assets", "data") for namespace in (resources / kind).iterdir()
        for path in namespace.rglob("*") if path.is_file() and not valid.fullmatch(path.relative_to(namespace).as_posix())]
 assert not bad, f"Resource paths Minecraft rejects (use lowercase letters, digits, / . _ -): {bad}"
-print(f"PASS: {nodes} skill nodes, {actives} optional actions, {lookups} skill lookups, all custom sound files/subtitles and voice provenance; every resource path is valid.")
+print(f"PASS: {nodes} skill nodes, {actives} optional actions, {perks} rank rewards, {lookups} skill lookups, all custom sound files/subtitles and voice provenance; every resource path is valid.")

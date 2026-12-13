@@ -168,12 +168,23 @@ is created. A false shelter is a fixed small layout, not a copy of an arbitrary 
 
 ## The skill tree
 
-Eighteen nodes in three branches, each one changing a move or tying two together. There are no generic
-stat nodes any more. Node IDs are unchanged, so earlier purchases carry over; the old Implanted Command
+Eighteen nodes in three branches: three moves of their own in each branch, and three that change a move or
+tie two together. There are no generic stat nodes any more. Node IDs are unchanged, so earlier purchases carry over; the old Implanted Command
 and Shared Sight copied the core's Suggestion and Mind Link, so their slots now hold Drop It and Far
 Hearing.
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Whispered Orders opens at Level 3 with Suggestion, and Strings Attached at 10 with Puppet. Shared Burden opens at Level 3, when Strain starts with Suggestion: a friend within 8 blocks is enough, and a Mind Link or Hive Link works from anywhere.
+
+**Rank rewards.** Silver Tongue, Deep Read and Shared Senses are no longer on the tree (December 2026): each only
+changed one move, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
+three new actives: Own Worst Enemy, Saw It Coming and Daydream. A save that had bought one gets its point back. The
+move's card says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Silver Tongue** | Persuasion | Persuasion reaches 24 blocks and takes one second. Enemies within eight blocks of a persuaded mob turn on it instead of you. |
+| **Deep Read** | Memory Walk | Memory Walk reaches back a whole minute, and walking a mind leaves you a 40-Focus thread to it. |
+| **Shared Senses** | Hive Link | Whatever hunts a mind in your Hive Link glows for the whole link, and a whisper tells each of you what it is and where. |
 
 | Branch | Node | What it does |
 | --- | --- | --- |
@@ -181,19 +192,19 @@ Hearing.
 | | **Drop It** (active) | Two fingers, one word, up to 20 blocks. A mob forgets its target and can't attack or shoot for 4 s (with a 60+ thread it drops its weapon); a player can't attack or use items for 2 s. Bosses are disarmed for 1 s and keep their weapons. |
 | | Strings Attached | A possessed mob you let go fights for you for 15 s; a possessed player you let go is slowed and can't strike you for 3 s. |
 | | **Persuasion** (level 4) | A two-second talk-down, up to 16 blocks: rose petals of thought close round the mind's head and everyone can see them. Keep it in sight to win it: a mob follows you and fights your enemies for 30 s, a villager gives Hero of the Village, a hostile player can't strike you for 6 s. A 60+ thread turns at once. |
-| | Silver Tongue | 24 blocks and one second. Enemies within 8 blocks of a persuaded mob turn on it instead of you. |
+| | **Own Worst Enemy** (active, 24 stamina, 10 s) | Two fingers flick a thread onto the arm of an enemy you aim at, up to 16 blocks away; the way the arm will go is drawn first, then it is hauled round into the enemy's own face: it strikes itself for 2 + half a point per level. **Press again** twice within three seconds (free) and it strikes itself again, one arm and then the other; each blow threads its mind 10 Focus deeper, and the third leaves it reeling, slowed hard for two seconds. A boss takes the blows but never reels. The blows are yours, so friends and PvP rules hold. |
 | | Eden's Voice | Persuasion reaches every mind you hold a 30+ thread to (up to four more); a persuaded player can't strike you for 10 s. |
 | **Mind Reader** | Open Book | Hits on a mind you've read land 20% harder at 30 Focus, 40% at 60. |
 | | **Far Hearing** (active) | Fingers at both temples. For 30 s you hear every voice within 160 blocks (see [Voices](#voices)); with no one talking, things hunting within 48 blocks whisper where they are. Press again to stop. |
 | | Eavesdropper | Far Hearing reaches 320 blocks, and facing a voice threads its speaker (up to 30 Focus). |
 | | **Memory Walk** | A palm passed before the eyes. The mind's last 30 s show for you alone as footsteps that unspool backward in time, red where it was hurt, with a pale echo where the memory began, and you're told who hurt it. Aim at the ground instead to see the trails of up to four creatures that passed within 6 blocks. |
-| | Deep Read | Memory Walk reaches back a minute and leaves a 40-Focus thread. |
+| | **Saw It Coming** (active, 20 stamina, 14 s) | Fingers to both temples: for two seconds your mind lies open to the enemies round you, and a thin ring lies on the ground round you while it does. The first blow or shot one of them throws at you is read before it lands and goes wide (no harm, no knockback). Whoever threw it is read to the bone, a 60-Focus thread, and left off balance for a second: a mob loses its target and can't strike, a player's hands won't obey. A boss is read but never off balance. A fall, fire or anything else nobody threw isn't read and doesn't use it up. |
 | | Lost in Thought | An enemy you walk relives it: a mob wanders back along its own trail for 6 s and can't take a target; a player is slowed and their sight clouded for 4 s. |
 | **Dreamweaver** | Shared Burden | While you share a Mind Link or Hive Link, or a friend stands within 8 blocks, Strain falls twice as fast and looking through a friend's eyes builds it half as fast. |
 | | Dream Double (active) | Unchanged: a private clone, zombie, creeper, chest or shelter. The hands now weave while you choose, and you see the threads spin into the victim's head. |
 | | Waking Fright | A mind that walks into or touches your illusion (Nightmare's double too) is thrown back, slowed and Shaken: your next hit on it deals 6 more. |
 | | **Hive Link** | A Mind Link that lasts: up to six willing friends within 24 blocks (teammates, or anyone crouching to volunteer) for ten minutes, through deaths and other dimensions. Linked minds hear each other's voices from anywhere, see each other through walls, and see a small halo over each other's heads that swells while they speak and flares red below a third of their health. Anyone in it who holds Shift while they talk is heard only inside the linked minds. |
-| | Shared Senses | Whatever hunts a linked mind glows for the whole link, and each of you is told what it is and where. |
+| | **Daydream** (active, 24 stamina, 15 s) | The hands weave, and a dream drifts from them to an enemy you aim at, up to 16 blocks away. A crescent moon settles over its head: for four seconds it stands where it was, can't take a target and lands no blow. A dashed ring on the ground round each dreamer shows how far the dream reaches: an enemy (a monster, a player, or anything hunting) that comes within 3 blocks of a dreamer drifts into the same dream, four minds at most. Any hurt wakes a dreamer (fire and poison too), and a blow that wakes one lands 4 harder. A player dreams for two seconds, slowed almost to a stop, their sight clouded, unable to attack or use items. A boss dreams for one second, isn't held in place, and its dream doesn't spread. A new Daydream ends your last. |
 | | Mind Network | Your voice reaches inside the head of every player you hold a 30+ thread to, anywhere in the world, and theirs comes back to you; no link or consent needed. With your inner voice on, or while you hold Shift as you talk (them too), only they hear you. |
 
 The classes' Ultimates ([Classes](classes.md)): **Mindbreak** (two fingers to the temple; the world goes dark round
@@ -278,7 +289,9 @@ borrowed power costs, private delivery, and cleanup, and (`TelepathyReworkGameTe
 node: Drop It, the talk-down and breaking it with cover, Eden's Voice, Strings Attached, Whispered
 Orders, Far Hearing's routes and marks, Memory Walk on a mind and a place, Lost in Thought, Open Book,
 Hive Link's and Mind Network's routes, Shared Burden and Waking Fright, a one-to-one Mind Link's voices,
-the inner voice (it reaches a linked friend standing beside you and nobody listening from afar), holding
+the inner voice (it reaches a linked friend standing beside you and nobody listening from afar), the actives of
+December 2026 (`TelepathyActivesGameTests`: Own Worst Enemy's three self-blows landing as the drawing arrives,
+Saw It Coming reading only the first enemy blow, Daydream holding, spreading to a neighbour and waking harder), holding
 Shift to speak in thought (`holdingShiftWhileTalking...`: a linked friend and the telepath each, nobody
 overhearing, and a crouching stranger unaffected) and the
 distortion itself (changed, about as loud, silent after a pause), and (`PuppetGameTests`, December 2026)

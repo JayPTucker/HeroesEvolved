@@ -90,11 +90,17 @@ public final class CryoTechniqueService {
             case "rime_loom" -> startLoom(c.player());
             case "stillheart" -> startCocoon(c);
             case "brittle_constellation" -> startStars(c.player());
+            // The three actives of December 2026, each in its own class.
+            case "frost_wheel" -> FrostWheel.start(c.player(),c.abilityLevel());
+            case "floe_step" -> FloeStep.start(c.player());
+            case "permafrost" -> Permafrost.start(c.player());
             default -> false;
         };
     }
     public static boolean followUp(AbilityUseContext c,String mechanic) {
         if(mechanic.equals("stillheart"))return releaseCocoon(c.player());
+        if(mechanic.equals("frost_wheel"))return FrostWheel.recall(c.player());
+        if(mechanic.equals("floe_step"))return FloeStep.next(c.player());
         if(!mechanic.equals("rime_loom"))return false;
         Loom loom=LOOMS.get(c.player().getUUID());
         if(loom==null||loom.steps>=loom.length||!valid(loom.owner,loom.level))return false;
@@ -253,6 +259,7 @@ public final class CryoTechniqueService {
         }
     }
     public static void tick(MinecraftServer server) {
+        FrostWheel.tick(server);FloeStep.tick(server);Permafrost.tick(server);
         for(Loom loom:List.copyOf(LOOMS.values())) {
             long now=loom.level.getGameTime();
             if(!valid(loom.owner,loom.level)||now>=loom.expires){remove(loom);continue;}
@@ -299,6 +306,8 @@ public final class CryoTechniqueService {
         Loom loom=LOOMS.get(p.getUUID());if(loom!=null)remove(loom);
         for(Cocoon c:List.copyOf(COCOONS.values()))if(c.owner==p||c.target==p)open(c,false);
         STARS.remove(p.getUUID());CHAINS.removeIf(c->c.owner==p);
+        FrostWheel.forget(p);FloeStep.forget(p);Permafrost.forget(p);
     }
-    public static void clear(){for(Loom l:List.copyOf(LOOMS.values()))remove(l);for(Cocoon c:List.copyOf(COCOONS.values()))open(c,false);STARS.clear();CHAINS.clear();sharing=false;}
+    public static void clear(){for(Loom l:List.copyOf(LOOMS.values()))remove(l);for(Cocoon c:List.copyOf(COCOONS.values()))open(c,false);STARS.clear();CHAINS.clear();sharing=false;
+        FrostWheel.clear();FloeStep.clear();Permafrost.clear();}
 }

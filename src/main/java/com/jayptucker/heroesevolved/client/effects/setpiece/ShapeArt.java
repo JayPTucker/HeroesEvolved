@@ -336,6 +336,10 @@ final class ShapeArt {
             case SHIFT_EXPOSED -> ShapeTrickArt.exposed(c, a, t, bound);
             case SHIFT_DAZE -> { if (bound != null) ShapeTrickArt.daze(c, a, t, bound); }
             case SHIFT_PLATES -> { if (bound != null) ShapeTrickArt.plates(c, a, t, bound); }
+            case SHIFT_SKIN -> { if (bound != null) ShapeSkillArt.skin(c, a, t, bound); }
+            case SHIFT_SKIN_SLIP -> ShapeSkillArt.slip(c, a, t, bound);
+            case SHIFT_FERAL -> ShapeSkillArt.feral(c, a, t, bound);
+            case SHIFT_PECK -> ShapeSkillArt.peck(c, a, t, bound);
             default -> { }
         }
     }

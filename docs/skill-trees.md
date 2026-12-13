@@ -25,7 +25,9 @@ and Build):
     a row whose skills open at two Levels, such as capstones beside the Signature, shows both, one over
     the other (**Lv 10** over **Lv 18**). Lines light up as you learn.
   - Click a hex to see it in the **card** down the right: what it is, its cost, the Level it opens
-    at, the skill it needs first, its stamina and cooldown, and its whole description. Skills you can
+    at, the skill it needs first, its stamina and cooldown, and its whole description. An active's card
+    ends with its **rank reward**, if it has one: the upgrade it earns at Rank III by use, which points
+    can't buy ([Ability ranks](progression.md#ability-ranks)). Skills you can
     learn now pulse. Click **LEARN** (or click the selected hex again) to spend the points.
     **RESPEC** refunds your skills and keeps your class; it needs ten seconds out of combat.
   - Two marks sit on the hexes, in the same colours for every power: a **gold ✦** on a **capstone**

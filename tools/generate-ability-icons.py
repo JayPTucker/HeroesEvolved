@@ -175,6 +175,9 @@ def catalog():
                 entries[node.get("id", f"{power}_{branch}_{tier}")] = power
         for node in tree["styles"]:
             entries[node["id"]] = power
+        # A rank reward (a passive that became a move's Rank III upgrade) keeps the icon it had on the tree.
+        for perk in tree.get("rank_perks", []):
+            entries[perk["id"]] = power
     balance = json.loads((DATA / "power_balance.json").read_text(encoding="utf-8"))
     for action in balance:
         # Fighting-style moves and combos have no ability icon: neither sits on a key, the wheel or a tree.

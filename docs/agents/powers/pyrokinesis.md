@@ -99,3 +99,37 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
   a wall or a slow is kept. It is cleared whenever something else sets the velocity (takeoff, a jet step), and goes
   with the `Jets` on stop, logout and server stop. Cruise also asks `FlightService.heldToLoadedWorld`, so the faster
   real cruise never outruns chunk loading. `PyroPreview` checks the real client's afterburner against the asked speed.
+
+## Three actives in place of three passives (December 2026)
+
+Long Fuse, Furnace and Thaw are the Rank III rewards of Ember Mine, Dragon's Breath (`pyro_flame_palm`) and Fire
+Shepherd (the recipe is [kit-design.md](../kit-design.md), "More actives"; the spec is `tools/rank-rewards/pyrokinesis.json`).
+Code that asks `SkillTreeService.has(p, "pyrokinesis_long_fuse")` and the rest still works: the rank answers it. Their
+slots hold three new actives, each its own class in `pyro` reading `PyroGeometry`'s `FLASHOVER_*`, `GLARE_*` and
+`WING_*` (and `flashoverDamage`, `glareDamage`, `wingDamage`, `inGlare`, `facing`), routed by `ExpansionSkills`
+(`canUse`, and the first `activate` switch, since none needs the aimed block) to `PyroService.technique`, with
+`PyroService.followUp` for second presses (one line in `SkillCatalog`'s follow-up chain). Each keeps its `ServerPlayer`,
+ticks from `PyroService.tick`, and is dropped in `PyroService.forget` and `clear`.
+
+- **`pyro/Flashover`** (Kindler): marks up to `FLASHOVER_SPOTS` burning hostile foes in line of sight; each spot's
+  place and damage are fixed at the cast (the damage reads the foe's remaining fire ticks then), drawn as
+  `PYRO_FLASHOVER` (an ember thrown from the hand, then a ring whose fuse closes exactly on `FLASHOVER_WARNING`) and
+  burst as `PYRO_BURST`. Spots burst strongest first and a `Set<UUID>` hits each foe once. It also touches off armed
+  Ember Mines in sight through `PyroService.touchOffMines`, which only calls the mine's own `warn`, so a mine keeps
+  its public warning and eruption. The refusal (nothing burning, no mine armed) happens in `cast`, so `activate`
+  returns false and nothing is spent; `canUse` only refuses a second Flashover while one is pending.
+- **`pyro/SearingGlare`** (Blue Flame): the cone's origin (the casting hand) and aim are fixed at the press; the flash
+  comes `GLARE_WINDUP` ticks later (`FIRE_FORGE`, then `FIRE_RELEASE` `GLARE_OPEN` ticks before). A foe is struck
+  only if it is in `inGlare`, faces the light (`facing`, its view vector against the hand) and the hand can see its
+  eyes. Dazzled creatures are this class's one question, `dazzled`: their target and `ATTACK_TARGET` memory are
+  cleared each tick, and `LivingChangeTargetEvent` is cancelled for them (NeoForge's `Mob.setTarget` posts it), so a
+  dazzled mob can't take a new target. Players get Blindness; a boss is dazzled for `GLARE_BOSS` only.
+- **`pyro/Wingbeat`** (Phoenix): one `StyleMotion.push` (not a `dash`, so the fighting style's dodges stay free, and
+  `StyleMotion.dashing` stays false), Slow Falling and `StyleMotion.cushion` for the drift. The ring is on
+  `FlightService.ground` under the caster at the press, so a beat from a ledge marks the floor below (up to
+  `WING_GROUND`), or nothing if there is none; it bursts on `WING_WARNING`. `again` is the free second beat (airborne,
+  within `WING_DRIFT`, once), and `PYRO_WINGBEAT` with scale 0 draws the wings alone. Pillar of Flame multiplies the
+  first lift by `WING_PILLAR`. Not while `PyroFlightService.isFlying` (its jets set the velocity every tick).
+- **Testing them.** `PyroActivesGameTests` calls each class's package-private `tick(now + warning)` instead of
+  waiting, which fires the burst on the spot. A pyrokinetic's own control blow can set the target alight, so a test
+  that needs a foe not burning calls `clearFire()` after it.

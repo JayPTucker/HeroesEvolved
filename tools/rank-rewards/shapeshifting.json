@@ -1,0 +1,45 @@
+[
+  {
+    "power": "shapeshifting",
+    "perk": "shapeshifting_hollow_crowd",
+    "move": "shapeshift_decoy",
+    "active": {
+      "id": "shapeshifting_empty_skin",
+      "name": "Empty Skin",
+      "description": "For a second and a half your skin hangs loose. The next blow or shot an enemy lands on you strikes only an empty skin: it bursts, the attacker is left confused for two seconds (a boss for one), and you step out behind it, or aside from a shot fired from far off. Every creature hunting you loses you.",
+      "mechanic": "empty_skin",
+      "energy": 18,
+      "cooldown": 280,
+      "icon": "minecraft:leather"
+    }
+  },
+  {
+    "power": "shapeshifting",
+    "perk": "shapeshifting_1_2",
+    "move": "shapeshift_morph",
+    "perk_description": "Every shape's health cap rises by 20, and large and boss shapes cost half as much stamina to hold.",
+    "active": {
+      "id": "shapeshifting_feral_hand",
+      "name": "Feral Hand",
+      "description": "Your hand becomes a beast's. Rake the enemy you aim at, up to four blocks away, with claws; press again within two seconds to gore it with a horn that throws it back, and again to bite with a jaw that holds it for a second (a boss is never thrown or held). Each strike deals 2 + half a point per level.",
+      "mechanic": "feral_hand",
+      "energy": 24,
+      "cooldown": 200,
+      "icon": "minecraft:goat_horn"
+    }
+  },
+  {
+    "power": "shapeshifting",
+    "perk": "shapeshifting_long_con",
+    "move": "shapeshift_morph",
+    "active": {
+      "id": "shapeshifting_pecking_order",
+      "name": "Pecking Order",
+      "description": "Throw a handful of plates at the enemy you aim at, up to ten blocks away: they close over it, and it comes out a chicken. For five seconds it can't attack or pick a target. Any hurt breaks the shape early. A player isn't changed, only confused for two seconds, and a boss for one.",
+      "mechanic": "pecking_order",
+      "energy": 22,
+      "cooldown": 320,
+      "icon": "minecraft:feather"
+    }
+  }
+]

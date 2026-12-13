@@ -1,0 +1,41 @@
+[
+  {
+    "power": "time_manipulation",
+    "perk": "time_manipulation_wider_seal",
+    "move": "time_manipulation_stasis_seal",
+    "active": {
+      "id": "time_manipulation_stopped_clock",
+      "name": "Stopped Clock",
+      "description": "Step out of time for up to three seconds: nothing can hurt, push or touch you, and you can't act. Shots that reach you hang in the air round you, and whoever strikes you is stopped for a second. Press again, or wait, and time catches up: the hanging shots fly back the way they came, yours now.",
+      "mechanic": "stopped_clock",
+      "energy": 22,
+      "cooldown": 360
+    }
+  },
+  {
+    "power": "time_manipulation",
+    "perk": "time_manipulation_far_fold",
+    "move": "time_manipulation_shared_blink",
+    "active": {
+      "id": "time_manipulation_shortcut",
+      "name": "Shortcut",
+      "description": "Fold the space in front of your hand and strike the enemy you aim at, up to 20 blocks away, through it. Press again twice within three seconds to strike from new sides; the last strike folds it to your feet (a boss stays where it is). Each strike deals 2 + half a point per level.",
+      "mechanic": "shortcut",
+      "energy": 24,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "time_manipulation",
+    "perk": "time_manipulation_era_radius",
+    "move": "time_manipulation_accelerate",
+    "active": {
+      "id": "time_manipulation_take_it_back",
+      "name": "Take It Back",
+      "description": "Wind one enemy you aim at, up to 24 blocks away, back four seconds: it stands where it stood then, the health it has won back since is lost again, the help it found since wears off, and it loses its place: for two seconds it has no target and its blows don't land. A boss only loses its place, for one second.",
+      "mechanic": "take_it_back",
+      "energy": 20,
+      "cooldown": 280
+    }
+  }
+]

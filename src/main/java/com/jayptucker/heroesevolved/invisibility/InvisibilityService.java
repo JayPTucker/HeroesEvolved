@@ -404,6 +404,8 @@ public final class InvisibilityService {
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
     @SubscribeEvent public static void target(LivingChangeTargetEvent event) {
         LivingEntity next = event.getNewAboutToBeSetTarget();
+        // Blindfolded against its caster and their friends: it can't take one of them, however close.
+        if (Blindfold.cannotSee(event.getEntity(), next)) { event.setNewAboutToBeSetTarget(null); return; }
         if (next == null || event.getEntity().distanceToSqr(next) <= 4) return;
         if (next instanceof ServerPlayer p && isUnseen(p)) {
             if (event.getEntity() instanceof Mob mob) search(mob, p, FADES.get(p.getUUID()).lastSeen);
@@ -413,7 +415,9 @@ public final class InvisibilityService {
         event.setNewAboutToBeSetTarget(null);
     }
     @SubscribeEvent public static void visibility(LivingEvent.LivingVisibilityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && isInvisibilityOwner(p)) event.modifyVisibility(isUnseen(p) ? .05 : .6);
+        // A blindfolded creature looks past its caster and their friends to whoever else is there.
+        if (event.getLookingEntity() instanceof LivingEntity looker && Blindfold.cannotSee(looker, event.getEntity())) event.modifyVisibility(0);
+        else if (event.getEntity() instanceof ServerPlayer p && isInvisibilityOwner(p)) event.modifyVisibility(isUnseen(p) ? .05 : .6);
         else if (isHidden(event.getEntity())) event.modifyVisibility(.05);
     }
     private static void attack(ServerPlayer p) { if (isFaded(p)) { addExposure(p, 55); reveal(p, 20); } }

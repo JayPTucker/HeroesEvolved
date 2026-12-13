@@ -85,6 +85,17 @@ Node IDs are unchanged, so earlier purchases carry over.
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Perfect Pitch opens at Level 3 with Resonant Note. Harmonist (Sympathetic Strings, then Resonant Guard) opens at Level 3: friends' shots pass through Resonant Guard's shell, and through the Wall of Sound once it comes at 6.
 
+**Rank rewards.** Wider Shatter, Siren Song and Long Silence are no longer on the tree (December 2026): each only made
+one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
+three new actives: Supersonic, Slapback and Counterpoint. A save that had bought one gets its point back. The move's
+card says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Wider Shatter** | Shatter Note | Shatter Note breaks a 5×5×5 area, and a Shatter Note near your own Note breaks it harmonic, for free. |
+| **Siren Song** | Resonant Note | The Note lures from 24 blocks, draws bigger creatures (up to 200 health) and plays four seconds longer. |
+| **Long Silence** | Quiet Zone | The Quiet Zone lasts fifteen seconds. |
+
 ### Resonant Breaker (the voice as force)
 
 | Node | What it does |
@@ -93,7 +104,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 | **Focused Shriek** (active) | A hand cupped at the mouth and the whole voice through one point, up to 40 blocks: 9 + level damage and a shove, and the target is left Ringing. |
 | **Feedback Loop** | A Cry or Crescendo through your own Wall of Sound comes out amplified: the Cry half again as hard and 12 blocks longer, the Crescendo 30% harder and 8 blocks longer. The wall rings out where it crosses. |
 | **Shatter Note** (technique) | A finger-snap at a point up to 24 blocks away: glass, ice and leaves around it shatter, and enemies there take 4 and are left Ringing. |
-| **Wider Shatter** | Shatter Note breaks a 5×5×5 area, and a Shatter Note near your own Note breaks it harmonic, for free. |
+| **Supersonic** (active, 25 stamina, 12 s) | Throw a scream behind you and outrun it: you're flung up to 10 blocks along your aim (as far as there is room) and land without fall damage. The way you went is left as a **trail of held air**, rings that brighten as the boom comes. From the eighth tick the **boom** runs down the trail from where you left: everything still on it takes **3 + level**, is thrown aside (a boss is struck but not moved) and is left Ringing. Step off the trail before the boom reaches you and it misses. *Pose:* the dive's body, laid level. |
 | **Resonant Breaker** | Shatter Note also breaks stone, dirt and wood (hardness up to 3), and stuns enemies that were already Ringing for a second. |
 
 ### Echo Cartographer (listening and luring)
@@ -102,7 +113,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 | --- | --- |
 | **Perfect Pitch** | Enemies your Note lures glow for you through walls, and come to it faster. |
 | **Dissonant Wave** (active) | A howl of clashing notes: visible enemies within 8 blocks take 3 damage, Weakness II and a strong slow. Enemies gathered at your Note take it twice and are thrown into the note. |
-| **Siren Song** | The Note lures from 24 blocks, draws bigger creatures (up to 200 health) and plays four seconds longer. |
+| **Slapback** (active, 24 stamina, 8 s) | One hard note from the mouth that echoes: it flies 40 blocks in all at 80 blocks a second, bouncing off up to four walls, floors or ceilings like light off a mirror, and strikes every enemy it passes within about a block once for **4 + level, plus 2 for every bounce before it**. Bank it off a wall to reach a foe behind cover. Every bounce rings a little higher. What it strikes **glows for you through walls** for five seconds and is nudged along the note. *Pose:* the Cry. |
 | **Echo Map** (technique) | A hand to the ear and a sonar sweep only you see: ores within 12 blocks glimmer for you. |
 | **Deep Echo** | Echo Map reaches 20 blocks, and every enemy its sweep passes is left Ringing. |
 | **Cartographer** | Echo Map also outlines every creature within 32 blocks and exposes the unseen. |
@@ -115,7 +126,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 | **Resonant Guard** (active) | Arms crossed, a low hum: Resistance for 5 seconds and a shell of standing waves 7 blocks across that turns incoming shots back (4 Resonance each). |
 | **Sustain** | The Wall of Sound and Resonant Guard last half again as long, and Resonance doesn't fade while either stands. |
 | **Quiet Zone** (technique) | A finger to the lips: a field of silence 6 blocks across for ten seconds. Mobs inside lose their targets and can't pick new ones. |
-| **Long Silence** | The Quiet Zone lasts fifteen seconds. |
+| **Counterpoint** (active, 23 stamina, 12 s) | Hum one held note for two seconds (a note over your head, a stave round your waist, a faint ring on the ground five blocks out). The **first blow or shot** in that time that reaches you, or a friend within five blocks of you, **doesn't land**: your note answers it, striking whoever threw it (up to 24 blocks off, with a clear line) for **4 + level**, leaving it Ringing, and throwing it back if it is within four and a half blocks (never a boss). Then the note is spent. Falls, the void and anything that passes every guard still land. *Pose:* arms crossed for the hum; the Cry as it answers. |
 | **Harmonist** | Friends inside the Quiet Zone slowly heal. |
 
 The three classes' Ultimates ([Classes](classes.md)) have their own poses and drawings: **Final Movement** (a stave
@@ -158,7 +169,8 @@ shares are in [power-combos.md](power-combos.md).
 
 ## For developers
 
-- `sonic/SonicService` runs the kit; `sonic/SonicSkills` runs the branch actives and techniques;
+- `sonic/SonicService` runs the kit; `sonic/SonicSkills` runs the branch actives and techniques, and routes the
+  December 2026 actives to their own classes: `sonic/Supersonic`, `sonic/Slapback` and `sonic/Counterpoint`;
   `sonic/SonicGeometry` holds the numbers and body anchors the server and the art share (the mouth, the
   hand, where a shoved wall is after *n* ticks).
 - Every move is drawn by `client/effects/setpiece/SonicArt` from four primitives (`front`, `trace`,
@@ -173,6 +185,10 @@ shares are in [power-combos.md](power-combos.md).
 
 ## Verification
 
+`SonicActivesGameTests` cover Supersonic (the path planned at once, nothing struck before the boom, the foe on the
+trail struck for 3 + level and Ringing, the one off it spared), Slapback (a note banked off a wall strikes a foe behind
+cover 2 harder for its bounce; a foe nowhere on its path is spared) and Counterpoint (the first blow on you, then on your
+wolf, doesn't land and its striker is answered; the note is then spent).
 `SonicGameTests` cover tap versus hold, recoil, the Note's lure, burst and harmonic, the Wall reflecting a
 shot, the landing shockwave, Crescendo's direction, damage, Resonance and auto-release, and the trial; and
 from the rework: a Cry breaking the Note for free, the scream feeding it, Shift moving it once, the shoved

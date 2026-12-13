@@ -83,6 +83,30 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   flash on its face. `MatterAssemblyService` itself no longer sends them: the awakening, Pressure Valve and Second
   Foundation send `MATTER_RISE`/`MATTER_BOUNCE` pieces directly.
 
+## Three actives in place of three passives (December 2026)
+
+Buttressed Corners, Recall Angle and Clean Exit are the Rank III rewards of Panel, Shard Lance and Folded Shelter (the
+recipe is [kit-design.md](../kit-design.md), "More actives"; the spec is `tools/rank-rewards/matter_assembly.json`). The
+code still asks `has(p, "buttress")` and the rest, which `SkillTreeService.has` now answers from the move's uses. Recall
+Angle steers every Shard (Scattershot's, turrets', Unstable Lattice's), not only Shard Lance's: earned by Shard Lance
+because that is the move that throws Shards on purpose. Their slots hold three actives, each its own class reading
+`AssemblyGeometry`'s `SPAN_*`, `DISC_*` and `BRACE_*`, routed through `MatterAssemblyService.canUse`/`activate`/`followUp`
+(the tree builder in `SkillCatalog` now passes `followUp`), and ticked, forgotten and dismantled from it:
+
+- **`assembly/FelledSpan`** (Architecture): the standing wall is drawn only (`MATTER_SPAN`), never real blocks. Its
+  strip is fixed at the cast (`spanStrike`); the hit lands on `SPAN_LAND`, the tick `AssemblyArt.span` shows it
+  landing (`spanTilt` is shared), and the cells are laid at `FelledSpan.LAY`, three ticks later, so a struck body
+  that is thrown is out of its cell first (a cell still filled sends its Matter home). The drawing's fallen boxes are
+  `spanCell` rotated about the far foot of the base, which lands exactly on `spanFallen`.
+- **`assembly/RoundTrip`** (Ballistics): a server-stepped disc, sent each tick as `MATTER_DISC` like a Shard's step.
+  Two identity hit sets (out, home) so each foe is cut once a way; `Signatures.hit` resets i-frames so both land.
+  `DISC_LIFE` brings it home as Matter if it is never caught.
+- **`assembly/Breakaway`** (Refuge): its own `LivingDamageEvent.Pre` subscriber (after armour; Second Foundation, at
+  LOWEST, sees the halved blow). The spall hit is guarded by a `spalling` flag. **Two copies of one bound piece sent
+  in the same tick hide each other** (`SetPieceClient.superseded` lets an equal-start copy replace another once it is
+  two ticks old, both ways), so the brace is only ever sent from `tick`, at most once a tick (`dirty`), and a recast on
+  the same body sends no stop piece.
+
 ## Previewing
 
 `tools/assembly-preview.init.gradle` (`uitest/AssemblyPreview`, flag `heroes.preview.assembly`) photographs 25

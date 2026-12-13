@@ -195,7 +195,7 @@ public final class PowersScreen extends HeroScreen {
             String id = entry == null ? action.definition().id().getPath() : entry.path();
             String nameKey = entry == null ? action.definition().displayNameKey() : entry.nameKey();
             Component description = com.jayptucker.heroesevolved.ability.ConfiguredText.translatable(nameKey + ".desc");
-            list.add(new Ability(key, Component.translatable(nameKey), description,
+            list.add(new Ability(key, Component.translatable(nameKey), withPerks(description, path, id, entry == null ? 0 : entry.rank()),
                     roleOf("", description.getString()), "Core ability", entry != null ? entry.unlocked() : awake && power.level() >= action.definition().unlockLevel(),
                     entry != null ? entry.unlockLevel() : PowerLevels.levelForTier(action.definition().unlockLevel()),
                     entry != null ? entry.energy() : action.energyCost(Math.max(1, power.level())),
@@ -224,7 +224,8 @@ public final class PowersScreen extends HeroScreen {
         if (channeled != null) for (SkillCatalog.Node node : SkillCatalog.nodes(channeled.power())) {
             if (!node.active() || node.innate() || !channeled.learned().contains(node.id())) continue;
             LoadoutPayload.Entry entry = ClientLoadout.entry(node.id());
-            list.add(new Ability(node.id(), Component.literal(node.name()), Component.literal(node.description()),
+            list.add(new Ability(node.id(), Component.literal(node.name()),
+                    withPerks(Component.literal(node.description()), channeled.power(), node.id(), entry == null ? 0 : entry.rank()),
                     roleOf(node.role(), node.description()), "Set skill · " + setName(channeled), awake, node.opensAt(),
                     entry != null ? entry.energy() : node.energy(), entry != null ? entry.cooldownTicks() : node.cooldown(),
                     entry == null ? "" : rank(entry), node.id(), false));
@@ -239,7 +240,8 @@ public final class PowersScreen extends HeroScreen {
         for (SkillCatalog.Node node : SkillCatalog.nodes(path)) {
             if (!node.active() || node.innate() || !learned.contains(node.id())) continue;
             LoadoutPayload.Entry entry = ClientLoadout.entry(node.id());
-            list.add(new Ability(node.id(), Component.literal(node.name()), Component.literal(node.description()),
+            list.add(new Ability(node.id(), Component.literal(node.name()),
+                    withPerks(Component.literal(node.description()), path, node.id(), entry == null ? 0 : entry.rank()),
                     roleOf(node.role(), node.description()), node.signature() ? "Signature skill" : "Learned skill",
                     awake, node.opensAt(), entry != null ? entry.energy() : node.energy(),
                     entry != null ? entry.cooldownTicks() : node.cooldown(), entry == null ? "" : rank(entry), node.id(), false));
@@ -255,6 +257,12 @@ public final class PowersScreen extends HeroScreen {
 
     private static String setName(MimicMemoryPayload.Slot set) {
         return Component.translatable("ability.heroesevolved." + set.power()).getString();
+    }
+
+    /** A move's description with its rank rewards after it ({@link SkillCatalog#perkText}), for the Loadout card. */
+    private static Component withPerks(Component description, String power, String move, int rank) {
+        String perks = SkillCatalog.perkText(power, move, rank);
+        return perks.isEmpty() ? description : description.copy().append(" " + perks);
     }
 
     private static String rank(LoadoutPayload.Entry entry) {
@@ -922,6 +930,11 @@ public final class PowersScreen extends HeroScreen {
                 .append(" Level ").append(SuperMeter.UNLOCK)
                 .append(": what it is stays hidden until then. It then grows through five Super Levels as you climb to 20 and cast it.");
         else about.append(n.description());
+        // Its rank rewards: what using it earns (passives that left the tree, December 2026).
+        if (n.active() && !n.style()) {
+            String perks = SkillCatalog.perkText(path, n.id(), learned.contains(n.id()) ? rankOf(n.id()) : 0);
+            if (!perks.isEmpty()) about.append(' ').append(perks);
+        }
         if (n.style() && superOpen()) about.append(" Super Levels: each needs a Power Level (15 to 20) and casts of this Super, and adds damage, healing, guard and meter speed.");
         if (n.signature()) about.append(" ★ ").append(SIGNATURE_MEANS);
         if (n.capstone()) about.append(" ✦ ").append(CAPSTONE_MEANS);

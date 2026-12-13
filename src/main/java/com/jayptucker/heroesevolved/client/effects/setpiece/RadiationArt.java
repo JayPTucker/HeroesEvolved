@@ -875,4 +875,360 @@ final class RadiationArt {
         c.ring(head, UP, mouth * (1 + 2.2F * out(since / 8)), .1F, 0, TWO_PI, WHITE_HOT, .8F * vent);
         c.glow(head, mouth + 1, HEAT, .4F * vent);
     }
+
+    // ------------------------------------------------------------------
+    // The actives added December 2026: Blowback, Fuel Rod, Quarantine (numbers in RadiationGeometry)
+    // ------------------------------------------------------------------
+
+    /** The rod's lead-grey casing, between the bands of light. */
+    private static final float[] LEAD = rgb(0x5E6668);
+
+    static void actives(Canvas c, Active a, float t) {
+        switch (a.piece()) {
+            case RAD_BLOWBACK -> blowback(c, a, t);
+            case RAD_ROD -> rodThrown(c, a, t);
+            case RAD_ROD_HELD -> rodHeld(c, a, t);
+            case RAD_ROD_HOME -> rodHome(c, a, t);
+            case RAD_QUARANTINE_MARK -> quarantineMark(c, a, t);
+            case RAD_QUARANTINE -> quarantine(c, a, t);
+            case RAD_QUARANTINE_HIT -> quarantineHit(c, a, t);
+            default -> { }
+        }
+    }
+
+    /** Your own first-person view? */
+    private static boolean firstPerson(Entity e) {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        return e == mc.player && mc.options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON;
+    }
+
+    /** A palm as the viewer sees it: low at the side of the view in first person, {@code RadiationGeometry}'s otherwise. */
+    private static Vec3 palm(Canvas c, Entity e, boolean main) {
+        if (!(e instanceof LivingEntity l)) return e.getPosition(c.partial).add(0, 1.2, 0);
+        if (firstPerson(e)) return ConjureArt.hand(c, l, main);
+        return main ? com.jayptucker.heroesevolved.radiation.RadiationGeometry.hand(l, c.partial)
+                : com.jayptucker.heroesevolved.radiation.RadiationGeometry.offHand(l, c.partial);
+    }
+
+    /** The reactor in the chest, or (in first person) just under the view, where the hands draw from. */
+    private static Vec3 chest(Canvas c, Entity e) {
+        if (firstPerson(e)) return c.camera().add(e.getViewVector(c.partial).scale(.4)).add(0, -.55, 0);
+        if (e instanceof LivingEntity l) return com.jayptucker.heroesevolved.radiation.RadiationGeometry.core(l, c.partial);
+        return e.getPosition(c.partial).add(0, 1.1, 0);
+    }
+
+    /**
+     * The fuel rod: a lead-grey casing {@code length} long along {@code dir}, three bands of green light round it and a
+     * white-hot core showing at both ends; {@code heat} brightens the light (1 fresh, 0 burnt out).
+     */
+    private static void rod(Canvas c, Vec3 mid, Vec3 dir, float length, float heat, float spin, float alpha) {
+        if (alpha < .01F || dir.lengthSqr() < 1e-6) return;
+        Vec3 d = dir.normalize(), half = d.scale(length / 2);
+        if (c.solid()) {
+            float yaw = (float) Mth.atan2(-d.x, d.z), pitch = (float) Math.asin(Mth.clamp(-d.y, -1, 1));
+            c.box(mid, .065F, .065F, length / 2, yaw, pitch, spin, LEAD, 1);
+        }
+        if (c.glow()) {
+            c.line(mid.subtract(half), mid.add(half), .2F, TOXIC, .3F * heat * alpha, .3F * heat * alpha);
+            for (int i = -1; i <= 1; i++)
+                c.ring(mid.add(d.scale(i * length * .3)), d, .085F, .035F, 0, TWO_PI, i == 0 ? WHITE_HOT : TOXIC, .9F * heat * alpha);
+            c.glow(mid.add(half), .22F, WHITE_HOT, .9F * heat * alpha);
+            c.glow(mid.subtract(half), .16F, TOXIC, .7F * heat * alpha);
+        }
+    }
+
+    /**
+     * Blowback: a white flash between the palms the viewer sees, then the blast driving out along the aim from where it
+     * was fired (origin; target the end of its reach): rings of heat racing and widening into a cone, a white-hot disc
+     * at its front, chips of slag thrown ahead and smoke left at its end. Behind, a wake of heat follows the caster as
+     * the recoil hurls them back (bound to them), with rings of thrust where they left.
+     */
+    private static void blowback(Canvas c, Active a, float t) {
+        Vec3 from = a.origin(), span = a.target().subtract(from);
+        float length = (float) span.length();
+        if (length < .1F) return;
+        Vec3 dir = span.scale(1 / length);
+        Vec3[] b = across(dir);
+        Entity e = a.bound(c);
+        float life = a.piece().ticks, f = Mth.clamp((life - t) / 5, 0, 1), struck = Math.min(3, a.scale());
+        int seed = a.seed();
+        if (c.glow()) {
+            // The palms the viewer sees flare white as it leaves them.
+            if (e != null && t < 4) {
+                Vec3 l = palm(c, e, true), r = palm(c, e, false), mid = l.add(r).scale(.5);
+                float k = 1 - t / 4;
+                c.glow(l, .35F * k + .1F, WHITE_HOT, k);
+                c.glow(r, .35F * k + .1F, WHITE_HOT, k);
+                c.line(mid, from.add(dir.scale(.4)), .3F * k, WHITE_HOT, .8F * k, .5F * k);
+            }
+            c.glow(from, 1.4F * (1 - smooth(0, 5, t)) + .2F, WHITE_HOT, .9F * (1 - smooth(0, 6, t)));
+            // The cone: rings racing out and widening, a white one leading.
+            for (int i = 0; i < 5; i++) {
+                float ti = t - i * .8F;
+                if (ti <= 0) continue;
+                float d = length * out(ti / 4), r = .3F + d * .55F, fade = (1 - smooth(3, 9, ti)) * f;
+                c.ring(from.add(dir.scale(d)), dir, r, .1F + d * .025F, 0, TWO_PI, i == 0 ? WHITE_HOT : HEAT, .8F * fade);
+                c.ring(from.add(dir.scale(d)), dir, r * 1.1F, .25F + d * .03F, 0, TWO_PI, EMBER, .3F * fade);
+            }
+            // The white-hot front: a disc pushed out to the end of its reach.
+            float front = length * out(t / 3), fr = .4F + front * .55F, hot = 1 - smooth(2, 8, t);
+            c.disc(from.add(dir.scale(front)), dir, fr, WHITE_HOT, .5F * hot, .1F * hot);
+            // Rays of heat along it.
+            for (int i = 0; i < 8; i++) {
+                float ang = hash(seed, i) * TWO_PI, reach = length * out(t / 3) * (.7F + .3F * hash(seed, i + 10));
+                Vec3 tip = from.add(dir.scale(reach)).add(b[0].scale(cos(ang) * reach * .45F)).add(b[1].scale(sin(ang) * reach * .45F));
+                c.line(from.add(dir.scale(.3)), tip, .06F, i % 3 == 0 ? WHITE_HOT : HEAT, .7F * hot, 0);
+            }
+            // It landed on someone: the far end flashes.
+            if (struck > 0 && t > 2) {
+                float k = smooth(2, 9, t);
+                c.glow(from.add(dir.scale(length * .7)), (1 + struck * .4F) * (1 - k) + .3F, HEAT, .7F * (1 - k));
+            }
+            // The recoil: rings of thrust behind where it was fired, and a wake of heat to the caster flying back.
+            for (int i = 0; i < 2; i++) {
+                float ti = t - i * 1.5F;
+                if (ti <= 0) continue;
+                float k = smooth(0, 6, ti);
+                c.ring(from.subtract(dir.scale(.6 + 1.4 * k)), dir, .3F + .8F * k, .07F, 0, TWO_PI, i == 0 ? HEAT : EMBER, .7F * (1 - k));
+            }
+            if (e != null && t < 10) {
+                Vec3 body = e.getPosition(c.partial).add(0, e.getBbHeight() * .55, 0);
+                float k = 1 - smooth(4, 10, t);
+                c.line(from, body, .45F, HEAT, .05F * k, .35F * k);
+                c.line(from, body, .12F, WHITE_HOT, .1F * k, .6F * k);
+            }
+        }
+        if (c.solid()) {
+            // Slag chips thrown ahead of the front.
+            for (int i = 0; i < 8; i++) {
+                float ang = hash(seed, i + 30) * TWO_PI, spread = .25F + .3F * hash(seed, i + 31);
+                float go = Math.min(length + 1.5F, t * (.9F + .5F * hash(seed, i + 32)));
+                Vec3 at = from.add(dir.scale(go)).add(b[0].scale(cos(ang) * go * spread)).add(b[1].scale(sin(ang) * go * spread))
+                        .add(0, -t * t * .012, 0);
+                c.box(at, .07F, .05F, .07F, i, t * .5F + i, i, DEBRIS[i % DEBRIS.length], f > .05F ? 1 : 0);
+            }
+        }
+        if (c.soft()) {
+            // Smoke left where the blast ran out.
+            for (int i = 0; i < 4; i++) {
+                float k = smooth(2, 14, t), d = length * (.6F + .12F * i);
+                float ang = hash(seed, i + 50) * TWO_PI, r = d * .35F;
+                Vec3 p = from.add(dir.scale(d)).add(b[0].scale(cos(ang) * r)).add(b[1].scale(sin(ang) * r)).add(0, k * .7, 0);
+                c.cloud(p, .5F + k * .6F, .35F + k * .4F, .5F + k * .6F, i, ang, .22F * k * f, Shades.smoke(c, SMOKE, .3F * (1 - k)));
+            }
+        }
+    }
+
+    /**
+     * Fuel Rod thrown: pulled out of the chest into the hand the viewer sees, then flying to where it sticks over the
+     * scale's ticks (the same {@code RadiationGeometry.rodFlight} the server lands it on), a hot tail behind it. Where it
+     * strikes: a flash, a green ring on the struck plane and chips thrown back off it. RAD_ROD_HELD draws it from there.
+     */
+    private static void rodThrown(Canvas c, Active a, float t) {
+        Entity e = a.bound(c);
+        Vec3 to = a.target(), from = a.origin();
+        float flight = Math.max(1, a.scale());
+        Vec3 hand = e != null ? palm(c, e, true) : from;
+        Vec3 dir = to.subtract(from).lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : to.subtract(from).normalize();
+        int seed = a.seed();
+        if (t < flight) {
+            float k = t / flight;
+            // The rod leaves the hand the viewer sees and joins the server's line as it goes.
+            Vec3 start = hand.lerp(from, smooth(0, .5F, k)), at = start.lerp(to, k);
+            rod(c, at, dir, 1.1F, 1, t * .6F, 1);
+            if (c.glow()) {
+                Vec3 tail = start.lerp(to, Math.max(0, k - 2.5F / flight * 1.2F));
+                c.line(tail, at, .22F, HEAT, 0, .55F);
+                c.line(tail, at, .07F, WHITE_HOT, 0, .9F);
+                if (e != null && t < 3) {
+                    // Drawn out of the chest: a bright seam from the reactor to the hand.
+                    float f = 1 - t / 3;
+                    c.line(chest(c, e), hand, .12F, WHITE_HOT, .8F * f, .9F * f);
+                    c.glow(chest(c, e), .4F * f + .1F, TOXIC, .8F * f);
+                }
+            }
+            return;
+        }
+        // The strike answers.
+        float since = t - flight, f = 1 - smooth(0, 6, since);
+        if (c.glow()) {
+            c.glow(to, .9F * f + .2F, WHITE_HOT, f);
+            c.glow(to, 1.8F * f, TOXIC, .5F * f);
+            c.ring(to, dir, .3F + 1.4F * out(since / 5), .07F, 0, TWO_PI, TOXIC, .85F * f);
+            c.ring(to, dir, .2F + .8F * out(since / 4), .04F, 0, TWO_PI, WHITE_HOT, .9F * f);
+        }
+        if (c.solid()) for (int i = 0; i < 6; i++) {
+            Vec3[] b = across(dir);
+            float ang = hash(seed, i) * TWO_PI, go = since * (.12F + .1F * hash(seed, i + 6));
+            Vec3 at = to.subtract(dir.scale(go)).add(b[0].scale(cos(ang) * go * 1.5)).add(b[1].scale(sin(ang) * go * 1.5)).add(0, -since * since * .01, 0);
+            c.box(at, .05F, .04F, .05F, i, since * .6F + i, i, DEBRIS[i % DEBRIS.length], f > .05F ? 1 : 0);
+        }
+    }
+
+    /** Is a homing rod leaving from about here, sent after this piece? Then the stuck rod is gone from it. */
+    private static boolean recalled(Active a, Vec3 at) {
+        for (Active o : SetPieceClient.running(com.jayptucker.heroesevolved.styles.Piece.RAD_ROD_HOME))
+            if (o.start() >= a.start() && o.origin().distanceToSqr(at) < 9) return true;
+        return false;
+    }
+
+    /**
+     * The rod where it stuck, radiating (re-sent; bound to the foe it is in): the rod standing out of the body along the
+     * line it came in on, its bands breathing, a faint green ring on the ground at its reach and pulses of sickness going
+     * out to it, motes rising off it.
+     */
+    private static void rodHeld(Canvas c, Active a, float t) {
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.RAD_ROD_HELD, c.level.getGameTime())) return;
+        Entity e = a.bound(c);
+        Vec3 dir = a.target().subtract(a.origin());
+        dir = dir.lengthSqr() < 1e-6 ? new Vec3(0, -1, 0) : dir.normalize();
+        Vec3 at = e != null ? e.getPosition(c.partial).add(0, e.getBbHeight() * .55, 0) : a.origin();
+        if (recalled(a, at)) return;
+        float f = Mth.clamp(t / 2 + .5F, 0, 1) * Mth.clamp((a.piece().ticks - t) / 2 + .3F, 0, 1), clock = now(c, t);
+        float breathe = .75F + .25F * sin(clock * .3F);
+        // Half of it buried: the rod stands back along the way it came.
+        rod(c, at.subtract(dir.scale(.35)), dir, 1.1F, breathe, 0, f);
+        float reach = Math.max(1, a.scale());
+        if (c.glow()) {
+            Vec3 ground = e != null ? e.getPosition(c.partial).add(0, .05, 0) : at.add(0, .05, 0);
+            c.ring(ground, UP, reach, .05F, clock * .04F, clock * .04F + 4.4F, TOXIC, .4F * f);
+            float pulse = (clock % 20) / 20;
+            c.ring(ground.add(0, .03, 0), UP, reach * out(pulse), .08F, 0, TWO_PI, TOXIC, .55F * f * (1 - pulse));
+            c.glow(at, 1.2F, TOXIC, .25F * f * breathe);
+            for (int i = 0; i < 5; i++) {
+                float k = (clock * .04F + hash(a.entity() + 11, i)) % 1, ang = hash(i, 5) * TWO_PI;
+                c.glow(at.add(cos(ang) * .3 * k, k * 1.4, sin(ang) * .3 * k), .06F, i % 2 == 0 ? TOXIC : WHITE_HOT, .7F * f * (1 - k));
+            }
+        }
+    }
+
+    /**
+     * The rod called home (bound to its thrower): it tears free with a flash and flies back along a low arc to the hand
+     * the viewer sees, over the scale's ticks ({@code RadiationGeometry.ROD_HOME}); as it lands, the Core it carried (the
+     * seed) runs up the arm into the chest as beads of light.
+     */
+    private static void rodHome(Canvas c, Active a, float t) {
+        Entity e = a.bound(c);
+        Vec3 from = a.origin();
+        float home = Math.max(1, a.scale());
+        Vec3 hand = e != null ? palm(c, e, true) : a.target();
+        if (c.glow() && t < 4) {
+            float k = 1 - t / 4;
+            c.glow(from, .7F * k + .2F, WHITE_HOT, k);
+            c.ring(from, hand.subtract(from).normalize(), .3F + .9F * (1 - k), .05F, 0, TWO_PI, TOXIC, .8F * k);
+        }
+        if (t < home) {
+            float k = smooth(0, 1, t / home);
+            Vec3 at = from.lerp(hand, k).add(0, sin(k * Mth.PI) * Math.min(2, from.distanceTo(hand) * .12), 0);
+            Vec3 next = from.lerp(hand, Math.min(1, k + .1F)).add(0, sin(Math.min(1, k + .1F) * Mth.PI) * Math.min(2, from.distanceTo(hand) * .12), 0);
+            Vec3 dir = next.subtract(at);
+            rod(c, at, dir.lengthSqr() < 1e-6 ? hand.subtract(from) : dir, 1.1F, .9F, t * .8F, 1);
+            if (c.glow()) {
+                Vec3 tail = from.lerp(hand, Math.max(0, k - .25F)).add(0, sin(Math.max(0, k - .25F) * Mth.PI) * Math.min(2, from.distanceTo(hand) * .12), 0);
+                c.line(tail, at, .16F, TOXIC, 0, .5F);
+            }
+            return;
+        }
+        // Home: the Core it carried runs into the chest.
+        if (!c.glow() || e == null) return;
+        float since = t - home, f = 1 - smooth(0, 4, since);
+        Vec3 heart = chest(c, e);
+        c.glow(hand, .5F * f + .1F, WHITE_HOT, f);
+        int beads = Math.max(1, Math.min(5, a.seed() / 3));
+        for (int i = 0; i < beads; i++) {
+            float k = Mth.clamp(since / 3 - i * .15F, 0, 1);
+            c.glow(hand.lerp(heart, out(k)), .1F, i % 2 == 0 ? HEAT : WHITE_HOT, f * (k < 1 ? 1 : 0));
+        }
+        c.glow(heart, .6F * smooth(1, 3, since) * f, HEAT, .7F * f);
+    }
+
+    /** A fence post's angle round the Quarantine ring. */
+    private static final int POSTS = 14;
+
+    /**
+     * Quarantine's warning (scale its radius): a thin ring on the ground at once, a bright arc sweeping round it that
+     * closes exactly as the fence stands ({@code RadiationGeometry.QUARANTINE_WINDUP}, this piece's life), the fence's
+     * posts drawn as faint blueprint lines rising, and the ground inside tinted.
+     */
+    private static void quarantineMark(Canvas c, Active a, float t) {
+        Vec3 o = a.origin().add(0, .05, 0);
+        float r = Math.max(1, a.scale()), k = Mth.clamp(t / com.jayptucker.heroesevolved.radiation.RadiationGeometry.QUARANTINE_WINDUP, 0, 1);
+        float height = (float) com.jayptucker.heroesevolved.radiation.RadiationGeometry.FENCE_HEIGHT;
+        if (c.glow()) {
+            c.ring(o, UP, r, .04F, 0, TWO_PI, TOXIC, .5F);
+            c.ring(o.add(0, .02, 0), UP, r, .12F, 0, TWO_PI * k, TOXIC, .85F);
+            c.ring(o.add(0, .03, 0), UP, r, .04F, 0, TWO_PI * k, WHITE_HOT, .9F);
+            // The sweep's bright head.
+            c.glow(o.add(cos(TWO_PI * k) * r, .1, sin(TWO_PI * k) * r), .35F, WHITE_HOT, .9F * (1 - k * .5F));
+            for (int i = 0; i < POSTS; i++) {
+                float ang = i * TWO_PI / POSTS;
+                if (ang > TWO_PI * k) break;
+                Vec3 foot = o.add(cos(ang) * r, 0, sin(ang) * r);
+                c.line(foot, foot.add(0, height * smooth(0, .4F, k - ang / TWO_PI + .2F), 0), .03F, TOXIC, .5F, .15F);
+            }
+        }
+        if (c.soft()) c.disc(o, UP, r, TOXIC_DEEP, .12F * k, .2F * k);
+    }
+
+    /**
+     * The Quarantine fence (re-sent each second, the second in the seed; target its top, scale its radius): lead posts
+     * round the ring with green rails of light between them and a thin curtain of light, brightest in bars. In its first
+     * second the posts snap up out of the ground in turn, each landing with a bright seam; in its last it fades.
+     */
+    private static void quarantine(Canvas c, Active a, float t) {
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.RAD_QUARANTINE, c.level.getGameTime())) return;
+        int second = a.seed();
+        boolean first = second <= 0, last = second >= com.jayptucker.heroesevolved.radiation.RadiationGeometry.QUARANTINE_TICKS / 20 - 1;
+        float f = Mth.clamp(t / 2 + (first ? 0 : .5F), 0, 1) * (last ? 1 - smooth(14, 22, t) : 1);
+        Vec3 o = a.origin();
+        float r = Math.max(1, a.scale()), height = (float) (a.target().y - o.y), clock = now(c, t);
+        for (int i = 0; i < POSTS; i++) {
+            float ang = i * TWO_PI / POSTS;
+            // First second: the posts snap up in turn round the ring.
+            float rise = first ? smooth(i * .5F, i * .5F + 3, t) : 1;
+            if (rise <= 0) continue;
+            Vec3 foot = o.add(cos(ang) * r, 0, sin(ang) * r);
+            float h = height * rise;
+            if (c.solid()) c.box(foot.add(0, h / 2, 0), .07F, h / 2, .07F, -ang, 0, 0, LEAD, f > .05F ? 1 : 0);
+            if (c.glow()) {
+                c.glow(foot.add(0, h, 0), .2F, TOXIC, .8F * f);
+                // The seam where it lands.
+                if (first) {
+                    float seam = smooth(i * .5F + 2.5F, i * .5F + 3, t) * (1 - smooth(i * .5F + 3, i * .5F + 7, t));
+                    c.glow(foot.add(0, .1, 0), .5F, WHITE_HOT, seam);
+                    c.ring(foot.add(0, .04, 0), UP, .2F + .4F * seam, .05F, 0, TWO_PI, WHITE_HOT, seam);
+                }
+            }
+        }
+        if (!c.glow()) return;
+        float build = first ? smooth(2, POSTS * .5F + 4, t) : 1;
+        // Rails of light round the ring, swept on as the posts stand.
+        for (int k = 0; k < 3; k++) {
+            float y = height * (.2F + .33F * k);
+            c.ring(o.add(0, y, 0), UP, r, .05F, 0, TWO_PI * build, k == 1 ? WHITE_HOT : TOXIC, .7F * f);
+        }
+        float flicker = .8F + .2F * sin(clock * .5F);
+        c.tube(o, r, height, TOXIC, .22F * f * build * flicker, .04F * f * build,
+                (theta, phi) -> .3F + .7F * (float) Math.pow(Math.abs(cos(theta * POSTS / 2F + clock * .02F)), 6), clock * .01F);
+        c.ring(o.add(0, .05, 0), UP, r, .1F, 0, TWO_PI, TOXIC, .6F * f);
+    }
+
+    /** A foe thrown back off the fence: a flash on it, a ring on its plane and chips of light thrown back off it. */
+    private static void quarantineHit(Canvas c, Active a, float t) {
+        Vec3 at = a.origin(), away = a.target().subtract(at);
+        away = away.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : away.normalize();
+        float h = Math.max(.6F, a.scale()), f = 1 - smooth(0, a.piece().ticks, t), k = out(t / 5);
+        int seed = a.seed();
+        if (c.glow()) {
+            c.glow(at, (.8F + h * .4F) * (1 - k) + .2F, WHITE_HOT, f);
+            c.ring(at, away, .3F + h * .8F * k, .06F, 0, TWO_PI, TOXIC, .9F * f);
+            c.bolt(at.add(0, -h / 2, 0), at.add(0, h / 2 + .6, 0), seed, .25F, .04F, TOXIC, .8F * f);
+            for (int i = 0; i < 6; i++) {
+                Vec3[] b = across(away);
+                float ang = hash(seed, i) * TWO_PI, go = t * (.15F + .1F * hash(seed, i + 6));
+                Vec3 p = at.add(b[0].scale(cos(ang) * go)).add(b[1].scale(sin(ang) * go)).add(away.scale(go * .6));
+                c.glow(p, .07F, i % 2 == 0 ? TOXIC : WHITE_HOT, f);
+            }
+        }
+    }
 }

@@ -59,6 +59,64 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | A power to act through a player for a while | `intro/Surge` | [awakenings.md](awakenings.md) |
 | A signature that plays out over seconds (windup, beats, a free second press) | a `Signatures.Run` keyed by mechanic and caster; the node routed in `Signatures.ROUTES` | below, "Signatures that play out" |
 
+### More actives: rank rewards and new tree actives (December 2026)
+
+The user wanted "maybe 15" moves per power and passives that come from using a move. For every power but Empathic
+Mimicry, each branch's cheap passive that only made **one** move bigger (a reach, a radius, a count, a duration) left
+the tree and became that move's **Rank III reward**; its slot holds a **new active**. That is 5 core moves plus 10 tree
+actives (9 plus the Signature). No active was removed. Space-Time was the first: Held Volley, Long Edge and Wider Era
+became rewards, and Stopped Clock, Shortcut and Take It Back took their places. To do another power:
+
+1. **Pick the three passives, one per branch:** a plain passive (not a capstone, Signature, innate node or row-0 opener)
+   that only enlarges one active, a tree active or a core move. One that changes several moves or adds a behaviour stays.
+2. **Write `tools/rank-rewards/<power>.json` and run `python3 tools/rank-reward.py` on it.** It moves the passive into
+   the tree's `"rank_perks"` (keeping its id, name, description and icon), puts the new active in the same slot (so every
+   other node keeps its row, Level and positional id), re-points whatever required the passive, and writes the lang
+   entries beside the move they came from. It refuses a name already used anywhere. **Never give a tree active a
+   `"role"`:** on a node that marks a class Super, and `balance.py` prices it by the Super meter.
+3. **Nothing in the power's code changes for the reward.** `SkillTreeService.has(player, id)` answers a reward id from
+   `skills/RankPerks.earned`: the power is theirs (or an empath channels its set), the move is held (a tree move must be
+   learned) and its uses reach the Rank. An old save that bought the passive is stripped and refunded in
+   `SkillCatalog.withoutInnate`. The card shows the reward (`SkillCatalog.perkText`), chat says when it comes
+   (`AbilityRanks.used`), and `/heroesevolved rank set <move> <1-3>` (`skills/RankCommands`) jumps a move's Rank.
+4. **Route the new mechanic** where the power's other tree actives go (`ExpansionSkills.canUse`/`activate` then
+   `AdvancedTechniques`, or the power's own skill class), with its free second press in the power's `followUp`. Give a
+   move of more than a few dozen lines its own class (`time/StoppedClock`, `Shortcut`, `TakeItBack`): numbers in the
+   power's geometry class, held state keeping its `ServerPlayer`, a `forget` hooked into the power's own forget/drop,
+   and a clear on `ServerStoppingEvent`. A move that leaves you unable to act adds its question to
+   `PowerRules.canActHeldInTime` and lets its own key end it in `AbilityUseService` before the refusal (Stopped Clock).
+5. **Draw it** with new `Piece`s beside the power's own (enum order is the wire format; add, never reorder), routed in
+   `PieceArt`, drawn in `<Power>Art` to the Matter Assembly bar, with a pose from the animation skill.
+6. **Review its damage in `tools/balance.py`** beside the power's other reviews (`reviewed` or `utility_reviews`), then
+   run `BalanceDumpGameTests` and `balance.py`: the band (late: 14 to 32 stamina) sets its price and the review must sit
+   within 30% of the damage that price implies.
+7. **Test each new active** in `<power>/...ActivesGameTests` (copy `time/SpaceTimeActivesGameTests`). A fake player
+   keeps the three seconds of spawn protection a real one ticks away, so clear `spawnInvulnerableTime` by reflection or
+   no blow lands on it (and a "nothing hurt you" check passes for the wrong reason: hurt it once first as a control).
+   Keep foes within about 9 blocks of `rewind_empty`'s player; one at 10 sat outside the aim. A test that bought a moved
+   passive now learns the move and sets `PowerJourney.withUses(power, move, AbilityRanks.RANK_THREE)`.
+8. **Docs:** the power's player page gets a "Rank rewards" table (reward, the move that earns it, what it does) and the
+   new actives' rows in place of the old passives'; its agent notes say what the new classes are.
+
+Lessons from doing 17 powers at once (what's left is in [todo.md](../todo.md)):
+
+- `rewind_empty` has barrier walls about 10 blocks ahead and a lid overhead (a foe at y=6 was hurt by it); keep test
+  foes close and low. Zombies burn in the daytime test world and spoil damage counts and "any hurt wakes it" checks:
+  use pillagers.
+- `rank-reward.py` now copies the slot's `level`/`power_level` onto the new active. Before that the game refused to
+  load the tree ("Invalid skill tree": the new node defaulted to a later tier than a node below it), and `balance.py`
+  could not run without a game-test dump to fix it.
+- `configured-text.py` reads `rank_perks` too, so a reward keeps its `ConfiguredText.fill` numbers
+  (`SkillCatalog.Perk.description()` fills them like a node's).
+- Pick honestly: several branches had no passive that enlarged only one move. The builders took the closest fit
+  (Sterile Ice, Safe Harbor, Shared Senses, Recall Angle, Wider Shatter); two rewards on one move is fine (Morph earns
+  Apex and Long Con).
+- Powers built in parallel collide in the same few lines: `ExpansionSkills.canUse`/`activate` case lists, the
+  follow-up chain in `SkillCatalog.Node.action()` (add a power's branch just before the telepathy line that ends it),
+  `PieceArt`'s case lists, `balance.py`'s `USES`, and the "Checked N tree actives" line of `docs/stamina-balance.md`
+  (re-run `balance.py` after merging rather than resolving it by hand). Keep both sides' lines; where both extended
+  the same existing case, merge the labels into one line or the switch has a duplicate label.
+
 ### Signatures that play out
 
 Thirteen signatures (Epicenter, Microburst, Puppeteer, Fission Star, Standing Wave, Lightning Round, Bastion, Mountain
@@ -85,7 +143,7 @@ Armor, Chorus, Ballista, Leviathan, Overdrive, Heartstrings) share one runner, `
   player's own tamed wolf, found when Overdrive's forks struck the wolf it had just linked; it now spares the caster's
   `OwnableEntity` pets and armor stands, as `StyleOps.isFoe` always did.
 - **Signature node ids follow the tree's own ids.** Matter Assembly, Hydrokinesis and Power Amplification name their nodes
-  (`matter_assembly_recall_angle`, `hydro_0_2`, `amp_1_2`); a `requires` of `power_1_2` that doesn't exist makes the
+  (`matter_assembly_round_trip`, `hydro_0_2`, `amp_1_2`); a `requires` of `power_1_2` that doesn't exist makes the
   whole tree invalid and every skill test fail.
 
 ## Rules, statuses and other powers

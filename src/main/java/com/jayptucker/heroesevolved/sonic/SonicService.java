@@ -74,6 +74,7 @@ public final class SonicService {
 
     // Skill nodes the core kit reads.
     static final String BRACED_VOICE = "sonic_resonance_0_0", FEEDBACK_LOOP = "sonic_resonance_0_2",
+            // Siren Song is the Resonant Note's Rank III reward since December 2026 (skills/RankPerks answers its id).
             PERFECT_PITCH = "sonic_resonance_1_0", SIREN_SONG = "sonic_resonance_1_2",
             SYMPATHETIC = "sonic_resonance_2_0", SUSTAIN = "sonic_resonance_2_2";
 

@@ -319,7 +319,7 @@ public final class PyroService {
                 .stream().limit(32).toList();
     }
 
-    private static boolean visibleFrom(ServerLevel level, Vec3 center, LivingEntity target) {
+    static boolean visibleFrom(ServerLevel level, Vec3 center, LivingEntity target) {
         return level.clip(new ClipContext(center.add(0, 0.5, 0), target.getBoundingBox().getCenter(),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target)).getType() == HitResult.Type.MISS;
     }
@@ -850,8 +850,43 @@ public final class PyroService {
             case "ember_mine" -> plantMine(player, context.abilityLevel());
             case "blue_lance" -> blueLance(player, context.abilityLevel());
             case "fire_shepherd" -> fireShepherd(player);
+            // December 2026: the actives that took Long Fuse's, Furnace's and Thaw's places (now Rank III rewards).
+            case "flashover" -> Flashover.cast(player, context.abilityLevel());
+            case "searing_glare" -> SearingGlare.cast(player, context.abilityLevel());
+            case "wingbeat" -> Wingbeat.cast(player, context.abilityLevel());
             default -> false;
         };
+    }
+
+    /** Free second presses of the tree's techniques, checked before cooldown and stamina: Wingbeat's second beat. */
+    public static boolean followUp(AbilityUseContext context, String mechanic) {
+        return mechanic.equals("wingbeat") && Wingbeat.again(context.player());
+    }
+
+    /** How many of this player's Ember Mines are armed and waiting (Flashover can touch them off). */
+    static int armedMines(ServerPlayer player) {
+        long now = player.getServer().overworld().getGameTime();
+        int armed = 0;
+        for (Mine mine : MINES.getOrDefault(player.getUUID(), List.of()))
+            if (mine.level == player.serverLevel() && armed(mine, now) && !WARNINGS.containsKey(mine)) armed++;
+        return armed;
+    }
+
+    /**
+     * Touches off this player's armed Ember Mines within {@code range} of {@code from} and in sight of it (Flashover):
+     * each gives its own public warning and erupts {@code MINE_WARNING} ticks later, as if a foe had stepped on it.
+     */
+    static int touchOffMines(ServerPlayer player, Vec3 from, double range) {
+        long now = player.getServer().overworld().getGameTime();
+        int lit = 0;
+        for (Mine mine : List.copyOf(MINES.getOrDefault(player.getUUID(), List.of()))) {
+            Vec3 ember = mine.position.add(0, .3, 0);
+            if (mine.level != player.serverLevel() || !armed(mine, now) || WARNINGS.containsKey(mine)
+                    || ember.distanceToSqr(from) > range * range || !exposed(player, from, ember)) continue;
+            warn(mine, now);
+            lit++;
+        }
+        return lit;
     }
 
     private static boolean plantMine(ServerPlayer player, int powerLevel) {
@@ -1177,6 +1212,10 @@ public final class PyroService {
 
         WARNINGS.keySet().removeIf(mine -> !MINES.getOrDefault(mine.owner.getUUID(), List.of()).contains(mine));
 
+        Flashover.tick(now);
+        SearingGlare.tick(now);
+        Wingbeat.tick(now);
+
         // Heat cools after three seconds without use: one point every half second.
         if (now % 10 == 0) {
             for (var entry : List.copyOf(HEAT.entrySet())) {
@@ -1191,7 +1230,7 @@ public final class PyroService {
         CUSHIONS.values().removeIf(until -> until < now);
     }
 
-    private static boolean canMaintain(ServerPlayer owner, ServerLevel level) {
+    static boolean canMaintain(ServerPlayer owner, ServerLevel level) {
         return owner.level() == level && owner.isAlive() && !owner.isRemoved() && PowerRules.canAct(owner) && canSustainFire(owner);
     }
 
@@ -1223,6 +1262,9 @@ public final class PyroService {
         MANTLES.remove(id);
         LASHES.remove(id);
         LANCES.remove(id);
+        Flashover.forget(player);
+        SearingGlare.forget(player);
+        Wingbeat.forget(player);
     }
 
     public static void forget(ServerPlayer player) {
@@ -1251,6 +1293,9 @@ public final class PyroService {
         WARNINGS.clear();
         MINES.clear();
         CUSHIONS.clear();
+        Flashover.clear();
+        SearingGlare.clear();
+        Wingbeat.clear();
         powerDamageDepth = 0;
         UNLANDED.clear();
     }

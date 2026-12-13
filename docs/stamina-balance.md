@@ -140,7 +140,6 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Pressure Skin (`quake_1_0`) | quake | 3 | Vibration Shell (3), Counterforce or Quake Blast |
 | Sympathetic Frequency (`quake_2_0`) | quake | 3 | Resonate (3) |
 | Fallout Boots (`radiation_2_0`) | radiation | 3 | Fission Leap (3) |
-| Focused Beam (`radiation_0_2`) | radiation | 10 | Meltdown Beam (10) |
 | Shared Blood (`regeneration_0_0`) | regeneration | 3 | Blood Gift (3) or Bloodletting |
 | Natural Weapons (`shapeshifting_1_0`) | shapeshifting | 3 | Instinct (3) |
 | Perfect Pitch (`sonic_resonance_1_0`) | sonic_resonance | 3 | Resonant Note (3) |
@@ -153,17 +152,24 @@ that would do nothing yet opens when its move does, with everything under it. Th
 | Through the Seam (`vibe_0_0`) | vibe | 3 | Breach (3) |
 | Slingshot (`vibe_1_0`) | vibe | 3 | Breach (3) |
 | Return Address (`vibe_0_2`) | vibe | 10 | Breach Guard (10) |
-| Backscatter (`vibe_backscatter`) | vibe | 10 | Breach Guard's Return Fire (10) |
+| Kickback (`vibe_kickback`) | vibe | 10 | Return Address, which waits for Breach Guard (10) |
 
 ## Damage that changed
 
 - **speed_cyclone**: Cyclone's wind: 2 + 0.5/tier every half second -> 1.2 + 0.3/tier (SpeedKit). It hit ultimate numbers (about 21 per target at Level 6) from a slot-4 key.
 - **quake_0_1**: 7+tier -> 10+tier; airborne x2. Weighted damage at unlock: 6.75 -> 9; budget 10 from 23 stamina. Code: `quake/QuakeSkills#land`.
+- **quake_liquefaction**: 2+tier to everyone in a 3.5-block zone as it sets, after 0.6 s of warning and up to 3 s of slurry. Weighted damage at unlock: 0 -> 4.5; budget 5.25 from 27 stamina. Code: `quake/Liquefaction#set`.
+- **quake_shake_loose**: 2+tier/2 as the weapon tears loose; 4 s disarmed, its blows and shots at half. Weighted damage at unlock: 0 -> 4; budget 4.75 from 21 stamina. Code: `quake/ShakeLoose#snap`.
+- **quake_skipping_stone**: 4+tier/2, half again per skip (two at most): 6 straight, 9 after one skip, 12 after two. Weighted damage at unlock: 1.5 -> 7.5; budget 8 from 16 stamina. Code: `quake/SkippingStone#strike`.
 - **flight_2_1**: 2 -> 6 on the single updraft; second pulse needs an upgrade. Weighted damage at unlock: 1.5 -> 4.5; budget 4.57 from 23 stamina. Code: `flight/FlightSkillService#tickThermal`.
 - **flight_thunderclap**: 4+Momentum*.05 -> 7+Momentum*.05. Weighted damage at unlock: 3 -> 5.25; budget 4.89 from 28 stamina. Code: `flight/FlightSkillService#tickVacuum`.
+- **flight_cutback**: three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Weighted damage at unlock: 0 -> 10.5; budget 9.75 from 24 stamina. Code: `flight/Cutback#cut`.
+- **flight_wind_shear**: 5+tier to each foe on a 22-block line, once; thrown aside. Weighted damage at unlock: 0 -> 8; budget 7.46 from 23 stamina. Code: `flight/WindShear#cut`.
 - **cryokinesis_0_1**: 6+tier -> 8+tier; one forged lance. Weighted damage at unlock: 6 -> 7.5; budget 9 from 24 stamina. Code: `cryo/CryoCombatSkills#tickForge`.
 - **cryokinesis_2_1**: 2 -> 5 in Cold Snap's single wave. Weighted damage at unlock: 1.5 -> 3.75; budget 3.89 from 26 stamina. Code: `cryo/CryoCombatSkills#tick`.
 - **cryokinesis_brittle_constellation**: 4 -> 6 per unique hop (strong: 7 -> 9). Weighted damage at unlock: 3.4 -> 5.1; budget 5.28 from 27 stamina. Code: `cryo/CryoTechniqueService#tickStars`.
+- **cryokinesis_frost_wheel**: two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each. Weighted damage at unlock: 0 -> 6; budget 5.56 from 24 stamina. Code: `cryo/FrostWheel#strike`.
+- **cryokinesis_permafrost**: 3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players). Weighted damage at unlock: 0 -> 3; budget 3.19 from 25 stamina. Code: `cryo/Permafrost#close`.
 - **regeneration_last_one_standing**: 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Weighted damage at unlock: 0 -> 8; budget 8.67 from 52 stamina. Code: `regeneration/LastOneStanding#release`.
 - **quake_epicenter**: 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; dragged in and slowed. Weighted damage at unlock: 0 -> 10; budget 10.3 from 52 stamina. Code: `quake/Epicenter#heave`.
 - **flight_microburst**: 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond. Weighted damage at unlock: 0 -> 10; budget 11.8 from 52 stamina. Code: `flight/Microburst#slam`.
@@ -180,18 +186,49 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **power_absorption_heartstrings**: five beads of 1+tier/4, then 4+tier when the strings tear, on up to 6 strung foes. Weighted damage at unlock: 0 -> 13.5; budget 11.4 from 55 stamina. Code: `absorption/Heartstrings#beads,tearAll`.
 - **cryokinesis_absolute_zero**: 4+tier cold hit on each drained foe (up to 16) after a 30-tick channel; 3 s solid freeze. Weighted damage at unlock: 0 -> 8; budget 7.32 from 52 stamina. Code: `cryo/AbsoluteZero#release`.
 - **electrokinesis_ground_sink**: 2+min(16,charge) -> 4+.5*min(16,charge). Weighted damage at unlock: 2 -> 4; budget 5.56 from 40 stamina. Code: `expansion/ExpansionSkills#activate`.
+- **electrokinesis_opposites_attract**: 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. Weighted damage at unlock: 0 -> 7; budget 7.07 from 24 stamina. Code: `electro/OppositesAttract#meet`.
+- **electrokinesis_circuit_breaker**: 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Weighted damage at unlock: 0 -> 8; budget 7.75 from 23 stamina. Code: `electro/CircuitBreaker#trip`.
+- **electrokinesis_blue_jet**: 4+tier within 3 of a dive spot fixed at the press and stepped down to over 6 ticks. Weighted damage at unlock: 0 -> 6; budget 5.14 from 24 stamina. Code: `electro/BlueJet#land`.
 - **telekinesis_0_1**: Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. Weighted damage at unlock: 10 -> 6; budget 7 from 23 stamina. Code: `telekinesis/TelekinesisSkillService#land`.
 - **telekinesis_kinetic_volley**: Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Weighted damage at unlock: 10.2 -> 5.1; budget 4.42 from 24 stamina. Code: `telekinesis/TelekinesisSkillService#tickJuggle`.
 - **telekinesis_skyfall**: 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks. Weighted damage at unlock: 6.4 -> 22.4; budget 23 from 52 stamina. Code: `telekinesis/TelekinesisSkillService#tickSkyfall`.
+- **telekinesis_flick**: 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Weighted damage at unlock: 0 -> 8; budget 9.25 from 20 stamina. Code: `telekinesis/Flick#land`.
+- **telekinesis_knock_heads**: 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Weighted damage at unlock: 0 -> 8; budget 7.43 from 25 stamina. Code: `telekinesis/KnockHeads#clash`.
+- **telekinesis_hand_over_hand**: moves the caster up to 24 blocks; 2+tier to a foe hauled to. Weighted damage at unlock: 0 -> 6; budget 5.3 from 21 stamina. Code: `telekinesis/HandOverHand#strike`.
+- **telepathy_own_worst_enemy**: three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `telepathy/OwnWorstEnemy#land`.
+- **regeneration_no_holding_back**: 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Weighted damage at unlock: 0 -> 12; budget 11.8 from 25 stamina. Code: `regeneration/NoHoldingBack#strike`.
 - **time_manipulation_shared_blink**: 6+tier -> 2+tier, one cut per target. Weighted damage at unlock: 9 -> 5; budget 4.58 from 27 stamina. Code: `time/SpaceTimeSkills#edge`.
 - **time_manipulation_singularity**: 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Weighted damage at unlock: 36 -> 9.15; budget 10.5 from 51 stamina. Code: `time/SingularityService#pull,collapse`.
+- **time_manipulation_shortcut**: three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Weighted damage at unlock: 0 -> 12; budget 11.2 from 24 stamina. Code: `time/Shortcut#strike`.
 - **radiation_0_1**: 8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5. Weighted damage at unlock: 12.1 -> 7.1; budget 6.79 from 19 stamina. Code: `radiation/RadiationSkills#lance`.
 - **radiation_heat_vent**: 3+vented/5 -> 1.5+vented/30; 4 s burning. Weighted damage at unlock: 5.4 -> 3.9; budget 3.93 from 14 stamina. Code: `radiation/RadiationSkills#heatVent`.
+- **radiation_blowback**: 2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back. Weighted damage at unlock: 1.8 -> 6.8; budget 6 from 24 stamina. Code: `radiation/Blowback#activate`.
+- **radiation_fuel_rod**: 2+tier where it sticks, 1+tier/2 torn free; 8 s of stage-I doses within 3. Weighted damage at unlock: 3.3 -> 7.8; budget 7.86 from 25 stamina. Code: `radiation/FuelRod#land,recall,radiate`.
+- **radiation_quarantine**: 2+tier/2 once to each foe that tries to cross; 2 s burning; a 5 s contaminated patch. Weighted damage at unlock: 1.2 -> 4.7; budget 4.33 from 27 stamina. Code: `radiation/Quarantine#hold`.
+- **sonic_resonance_supersonic**: 3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing. Weighted damage at unlock: 0 -> 7; budget 6.25 from 25 stamina. Code: `sonic/Supersonic#boom`.
+- **sonic_resonance_slapback**: 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s. Weighted damage at unlock: 0 -> 7.65; budget 7.86 from 24 stamina. Code: `sonic/Slapback#cast`.
+- **sonic_resonance_counterpoint**: 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Weighted damage at unlock: 0 -> 6; budget 6.5 from 23 stamina. Code: `sonic/Counterpoint#answer`.
+- **superspeed_special_delivery**: 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Weighted damage at unlock: 0 -> 6; budget 5.95 from 24 stamina. Code: `speed/SpecialDelivery#cast`.
+- **superspeed_delayed_reaction**: three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Weighted damage at unlock: 0 -> 12; budget 12 from 24 stamina. Code: `speed/DelayedReaction#land`.
 - **pyrokinesis_1_1**: 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning. Weighted damage at unlock: 13.2 -> 6.48; budget 6.43 from 26 stamina. Code: `pyro/PyroService#tickMantles`.
 - **pyrokinesis_blue_lance**: (8+tier)*1.5 + up to four 2.5 trails -> (3+.5*tier)*1.5 + up to four .5 trails; 6 s burn. Weighted damage at unlock: 30.1 -> 12.3; budget 10 from 28 stamina. Code: `pyro/PyroService#blueLance,tickLances`.
+- **pyrokinesis_flashover**: 2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn. Weighted damage at unlock: 1.8 -> 7.8; budget 7.5 from 27 stamina. Code: `pyro/Flashover#burst`.
+- **pyrokinesis_searing_glare**: 2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s). Weighted damage at unlock: 1.2 -> 4.7; budget 4.69 from 25 stamina. Code: `pyro/SearingGlare#flash`.
+- **pyrokinesis_wingbeat**: 2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out. Weighted damage at unlock: 1.8 -> 4.8; budget 5.06 from 25 stamina. Code: `pyro/Wingbeat#burst`.
 - **invisibility_cloak_field**: (6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s. Weighted damage at unlock: 12.4 -> 1.48; budget 1.86 from 28 stamina. Code: `invisibility/ForceFieldService#kineticShell,finishCrush`.
+- **invisibility_skipping_lens**: 4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home. Weighted damage at unlock: 0 -> 6; budget 6.67 from 24 stamina. Code: `invisibility/SkippingLens#strike`.
+- **invisibility_pressure_mine**: (5+tier)*(1-.35*d/4) within 4 after a 10-tick telegraph; thrown up and out. Weighted damage at unlock: 0 -> 4.95; budget 5.64 from 23 stamina. Code: `invisibility/PressureMine#burst`.
 - **phasing_phase_carry**: five*(5+tier) -> five*(.8+.2*tier). Weighted damage at unlock: 34 -> 5.95; budget 6.11 from 25 stamina. Code: `phasing/Stones#damage,avalanche`.
+- **phasing_rockfall**: 4+tier/2 to all within 3 of the marked spot; knocked back, 1.5 s Slowness II. Weighted damage at unlock: 0 -> 6; budget 6.19 from 25 stamina. Code: `phasing/Rockfall#land`.
+- **phasing_landslip**: slide into the bowl + 2 s Slowness II; free second press: 3+tier/2, thrown up. Weighted damage at unlock: 0 -> 5; budget 5.17 from 24 stamina. Code: `phasing/Landslip#heaveNow`.
+- **phasing_burrowing_fang**: 3+tier/2 per fang, one fang per felt foe (up to 3), thrown up. Weighted damage at unlock: 0 -> 5; budget 5.92 from 24 stamina. Code: `phasing/BurrowingFang#burst`.
+- **matter_assembly_felled_span**: 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. Weighted damage at unlock: 0 -> 5.25; budget 5.56 from 24 stamina. Code: `assembly/FelledSpan#strike`.
+- **matter_assembly_round_trip**: 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Weighted damage at unlock: 0 -> 6.75; budget 6.39 from 23 stamina. Code: `assembly/RoundTrip#cut`.
+- **matter_assembly_breakaway**: 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Weighted damage at unlock: 0 -> 3.5; budget 3.5 from 23 stamina. Code: `assembly/Breakaway#struck`.
 - **vibe_rift_beast**: 45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f)). Weighted damage at unlock: 125 -> 21.1; budget 21 from 52 stamina. Code: `vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget`.
+- **vibe_kickback**: 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. Weighted damage at unlock: 0 -> 5.1; budget 4.93 from 20 stamina. Code: `vibe/Kickback#release; vibe/VibeService#shortWave`.
+- **vibe_same_wavelength**: pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. Weighted damage at unlock: 0 -> 6; budget 6.07 from 23 stamina. Code: `vibe/SameWavelength#pluck,land`.
+- **shapeshifting_feral_hand**: three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Weighted damage at unlock: 0 -> 10.5; budget 10.5 from 24 stamina. Code: `shapeshift/FeralHand#strike`.
 - **hydro_pressure_jet**: 19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38. Weighted damage at unlock: 28.5 -> 12; budget 12.5 from 25 stamina. Code: `hydro/HydroSkills#tickJet`.
 - **amp_1_1**: 6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each. Weighted damage at unlock: 8 -> 0; budget 0 from 20 stamina. Code: `amplify/AmpSkills#vanFull`.
 - **amp_doorbuster**: 3 -> 1.5 around the broken door; three-second stun. Weighted damage at unlock: 3 -> 1.5; budget 1.5 from 18 stamina. Code: `amplify/AmpSkills#doorbuster`.
@@ -537,19 +574,25 @@ power's Offense Super deals less than its Signature or any of its skills.
 | --- | --- | --- | --- | --- |
 | quake | Seismic Lance | skill | 23 (was 24) | 4.5s |
 | quake | Fault Script | skill | 20 (was 18) | 4s |
+| quake | Liquefaction | skill | 27 (was 28) | 13s |
 | quake | Epicenter | skill | 52 | 35s |
 | quake | Vibration Shell | skill | 26 (was 30) | 12s |
 | quake | Counterforce | skill | 17 (was 14) | 3.5s (was 1s) |
+| quake | Shake Loose | skill | 21 (was 20) | 10s |
 | quake | Pressure Step | skill | 21 (was 22) | 5s |
 | quake | Surgical Fracture | skill | 21 (was 20) | 6s |
+| quake | Skipping Stone | skill | 16 (was 12) | 5s |
 | quake | Heartquake | super:offense | free | a full Super meter |
 | quake | Pressure Barrier | super:defense | free | a full Super meter |
 | quake | Groundswell | super:support | free | a full Super meter |
 | flight | Rescue Rush | skill | 20 | 6s |
 | flight | Wind Sanctuary | skill | 27 (was 28) | 12s |
+| flight | Windbreak | skill | 23 (was 22) | 12s |
 | flight | Barrel Roll | skill | 4 (was 18) | 0s (was 5s) |
+| flight | Cutback | skill | 24 | 10s |
 | flight | Jetstream | skill | 24 | 10s |
 | flight | Thermal Lance | skill | 23 (was 24) | 8s |
+| flight | Wind Shear | skill | 23 (was 22) | 8s |
 | flight | Vacuum Clap | skill | 28 (was 30) | 9s |
 | flight | Microburst | skill | 52 | 35s |
 | flight | Stratosphere | super:offense | free | a full Super meter |
@@ -557,121 +600,157 @@ power's Offense Super deals less than its Signature or any of its skills.
 | flight | Airlift | super:support | free | a full Super meter |
 | cryokinesis | Crystal Lance | skill | 24 (was 26) | 5s |
 | cryokinesis | Rime Loom | skill | 24 | 7s |
+| cryokinesis | Frost Wheel | skill | 24 | 8s |
 | cryokinesis | Frost Armor | skill | 26 (was 30) | 13s |
 | cryokinesis | Stillheart Cocoon | skill | 25 (was 26) | 12s |
+| cryokinesis | Floe Step | skill | 18 (was 16) | 8s |
 | cryokinesis | Cold Snap | skill | 26 (was 32) | 9s |
 | cryokinesis | Brittle Constellation | skill | 27 (was 28) | 9s |
+| cryokinesis | Permafrost | skill | 25 (was 26) | 12s |
 | cryokinesis | Absolute Zero | skill | 52 | 35s |
 | cryokinesis | Glacier Fall | super:offense | free | a full Super meter |
 | cryokinesis | Winter Citadel | super:defense | free | a full Super meter |
 | cryokinesis | Hibernation | super:support | free | a full Super meter |
 | electrokinesis | Arc Lance | skill | 26 (was 28) | 5.25s (was 5s) |
 | electrokinesis | Circuit Thread | skill | 23 (was 22) | 5s |
+| electrokinesis | Opposites Attract | skill | 24 | 12s |
 | electrokinesis | Static Screen | skill | 26 (was 28) | 11s |
 | electrokinesis | Ground Sink | skill | 20 (was 18) | 4s (was 2s) |
+| electrokinesis | Circuit Breaker | skill | 23 (was 22) | 12s |
 | electrokinesis | Blackout | skill | 47 (was 45) | 30s |
 | electrokinesis | Overcharge | skill | 24 (was 25) | 11s |
 | electrokinesis | Arc Lattice | skill | 14 (was 10) | 2.75s (was 1s) |
+| electrokinesis | Blue Jet | skill | 24 | 10s |
 | electrokinesis | Thunderhead | super:offense | free | a full Super meter |
 | electrokinesis | Storm Shell | super:defense | free | a full Super meter |
 | electrokinesis | Restart | super:support | free | a full Super meter |
 | telekinesis | Pin | skill | 23 (was 24) | 5s |
+| telekinesis | Flick | skill | 20 (was 18) | 6s |
 | telekinesis | Beckon | skill | 14 (was 8) | 2.75s (was 2s) |
 | telekinesis | Round Up | skill | 26 (was 35) | 12s |
 | telekinesis | Juggle | skill | 24 | 6s |
+| telekinesis | Knock Heads | skill | 25 (was 26) | 10s |
 | telekinesis | Skyfall | skill | 52 | 35s |
 | telekinesis | Vector Step | skill | 21 (was 22) | 8s |
 | telekinesis | Levitate | skill | 18 (was 16) | 5s |
+| telekinesis | Hand over Hand | skill | 21 (was 20) | 7s |
 | telekinesis | Wrecking Hand | super:offense | free | a full Super meter |
 | telekinesis | Stop Everything | super:defense | free | a full Super meter |
 | telekinesis | Cradle | super:support | free | a full Super meter |
 | telepathy | Drop It | skill | 21 (was 22) | 8s |
 | telepathy | Persuasion | skill | 32 (was 40) | 20s |
+| telepathy | Own Worst Enemy | skill | 24 | 10s |
 | telepathy | Puppeteer | skill | 52 | 35s |
 | telepathy | Far Hearing | skill | 19 (was 18) | 15.25s (was 20s) |
 | telepathy | Memory Walk | skill | 20 (was 18) | 10s |
+| telepathy | Saw It Coming | skill | 20 (was 18) | 14s |
 | telepathy | Dream Double | skill | 26 (was 32) | 9s |
 | telepathy | Hive Link | skill | 25 (was 26) | 20s (was 30s) |
+| telepathy | Daydream | skill | 24 | 15s |
 | telepathy | Mindbreak | super:offense | free | a full Super meter |
 | telepathy | Not Here | super:defense | free | a full Super meter |
 | telepathy | One Mind | super:support | free | a full Super meter |
 | regeneration | Bloodletting | skill | 23 (was 24) | 8s |
 | regeneration | Take the Wound | skill | 18 (was 16) | 8s |
+| regeneration | In Harm's Way | skill | 21 (was 20) | 14s |
 | regeneration | Adrenal Rush | skill | 26 (was 30) | 12s |
 | regeneration | Adaptation | skill | 21 (was 20) | 16.75s (was 30s) |
+| regeneration | No Holding Back | skill | 25 (was 26) | 12s |
 | regeneration | Last One Standing | skill | 52 | 35s |
 | regeneration | Play Dead | skill | 23 (was 24) | 15s |
 | regeneration | Revive | skill | 28 (was 30) | 20s |
+| regeneration | Pass It On | skill | 23 (was 22) | 12s |
 | regeneration | Can't Stop Me | super:offense | free | a full Super meter |
 | regeneration | Unkillable | super:defense | free | a full Super meter |
 | regeneration | Lifeblood | super:support | free | a full Super meter |
 | time_manipulation | Selective Stasis | skill | 21 (was 22) | 8s |
 | time_manipulation | Stasis Seal | skill | 24 | 10s |
+| time_manipulation | Stopped Clock | skill | 23 (was 22) | 18s |
 | time_manipulation | Spatial Anchor | skill | 16 (was 15) | 3.25s (was 3s) |
 | time_manipulation | Moment's Edge | skill | 27 (was 28) | 12s |
+| time_manipulation | Shortcut | skill | 24 | 10s |
 | time_manipulation | Singularity | skill | 51 (was 50) | 35s |
 | time_manipulation | Second Chance | skill | 26 (was 30) | 20s |
 | time_manipulation | Fast Forward | skill | 21 (was 20) | 12s |
+| time_manipulation | Take It Back | skill | 21 (was 20) | 14s |
 | time_manipulation | Ten Past Ten | super:offense | free | a full Super meter |
 | time_manipulation | Lifeline | super:defense | free | a full Super meter |
 | time_manipulation | Borrowed Hours | super:support | free | a full Super meter |
 | radiation | Gamma Lance | skill | 19 (was 18) | 5s |
+| radiation | Blowback | skill | 24 | 8s |
 | radiation | Heat Vent | skill | 14 (was 10) | 10s |
 | radiation | Fission Star | skill | 52 | 35s |
 | radiation | Lead Skin | skill | 23 (was 24) | 15s |
 | radiation | Reactor Core | skill | 14 (was 6) | 11.25s (was 15s) |
+| radiation | Fuel Rod | skill | 25 (was 26) | 12s |
 | radiation | Decontaminate | skill | 20 | 12s |
+| radiation | Quarantine | skill | 27 (was 28) | 16s |
 | radiation | Glowing Path | skill | 27 (was 28) | 20s |
 | radiation | Point of No Return | super:offense | free | a full Super meter |
 | radiation | Lead Heart | super:defense | free | a full Super meter |
 | radiation | Cherenkov Hearth | super:support | free | a full Super meter |
 | sonic_resonance | Focused Shriek | skill | 24 (was 26) | 5s |
 | sonic_resonance | Shatter Note | skill | 21 (was 20) | 6s |
+| sonic_resonance | Supersonic | skill | 25 (was 26) | 12s |
 | sonic_resonance | Standing Wave | skill | 52 | 35s |
 | sonic_resonance | Dissonant Wave | skill | 26 (was 30) | 9s |
+| sonic_resonance | Slapback | skill | 24 | 8s |
 | sonic_resonance | Echo Map | skill | 18 (was 16) | 14.5s (was 20s) |
 | sonic_resonance | Resonant Guard | skill | 26 (was 30) | 11s |
 | sonic_resonance | Quiet Zone | skill | 25 (was 26) | 20s |
+| sonic_resonance | Counterpoint | skill | 23 (was 22) | 12s |
 | sonic_resonance | Final Movement | super:offense | free | a full Super meter |
 | sonic_resonance | Dead Air | super:defense | free | a full Super meter |
 | sonic_resonance | Anthem | super:support | free | a full Super meter |
 | superspeed | Reflex Focus | skill | 20 | 8s |
 | superspeed | Speed Mirage | skill | 21 (was 20) | 12s |
+| superspeed | Special Delivery | skill | 24 | 12s |
 | superspeed | Momentum Strike | skill | 26 (was 28) | 9s |
 | superspeed | Lightning Throw | skill | 20 (was 18) | 5s |
+| superspeed | Delayed Reaction | skill | 24 | 10s |
 | superspeed | Lightning Round | skill | 52 | 35s |
 | superspeed | Slipstream Rescue | skill | 23 (was 24) | 6s |
 | superspeed | Perception | skill | 14 (was 22) | 3s (was 15s) |
+| superspeed | Close Call | skill | 23 (was 22) | 16s |
 | superspeed | Around the World | super:offense | free | a full Super meter |
 | superspeed | Between Heartbeats | super:defense | free | a full Super meter |
 | superspeed | Rescue Run | super:support | free | a full Super meter |
 | pyrokinesis | Ember Lash | skill | 21 (was 22) | 4.25s (was 4s) |
 | pyrokinesis | Ember Mine | skill | 21 (was 20) | 5s |
+| pyrokinesis | Flashover | skill | 27 (was 28) | 12s |
 | pyrokinesis | Heat Mantle | skill | 26 (was 28) | 12s |
+| pyrokinesis | Searing Glare | skill | 25 (was 26) | 14s |
 | pyrokinesis | Blue Lance | skill | 28 (was 30) | 8s |
 | pyrokinesis | Cauterizing Flame | skill | 23 (was 24) | 15s |
 | pyrokinesis | Fire Shepherd | skill | 14 (was 10) | 6s |
+| pyrokinesis | Wingbeat | skill | 25 (was 26) | 11s |
 | pyrokinesis | Phoenix | skill | 54 (was 55) | 30s |
 | pyrokinesis | Rising Sun | super:offense | free | a full Super meter |
 | pyrokinesis | Living Flame | super:defense | free | a full Super meter |
 | pyrokinesis | Bonfire Vigil | super:support | free | a full Super meter |
 | invisibility | Vanishing Touch | skill | 19 (was 18) | 10s |
 | invisibility | Vanishing Squad | skill | 28 (was 30) | 22.5s (was 30s) |
+| invisibility | Blindfold | skill | 21 (was 20) | 15s |
 | invisibility | Force Barrier | skill | 23 (was 24) | 15s |
 | invisibility | Force Disc | skill | 21 (was 20) | 15s |
+| invisibility | Skipping Lens | skill | 24 | 12s |
 | invisibility | Bastion | skill | 52 | 35s |
 | invisibility | Pinpoint | skill | 16 (was 14) | 6s |
+| invisibility | Pressure Mine | skill | 23 (was 22) | 12s |
 | invisibility | Kinetic Shell | skill | 28 (was 30) | 20s |
 | invisibility | Crush Box | super:offense | free | a full Super meter |
 | invisibility | Mirror Skin | super:defense | free | a full Super meter |
 | invisibility | Vanishing Act | super:support | free | a full Super meter |
 | phasing | Earth Gauntlet | skill | 21 (was 22) | 8s |
 | phasing | Avalanche | skill | 25 (was 26) | 10s |
+| phasing | Rockfall | skill | 25 (was 26) | 10s |
 | phasing | Stone Skin | skill | 20 | 15s |
 | phasing | Quicksand | skill | 27 (was 28) | 15s |
+| phasing | Landslip | skill | 24 | 12s |
 | phasing | Mountain Armor | skill | 52 | 35s |
 | phasing | Tunnel | skill | 19 (was 18) | 12s |
 | phasing | Earth Surf | skill | 23 (was 22) | 10s |
+| phasing | Burrowing Fang | skill | 24 | 9s |
 | phasing | Earth's Embrace | super:offense | free | a full Super meter |
 | phasing | Stone Fortress | super:defense | free | a full Super meter |
 | phasing | Mountain Hall | super:support | free | a full Super meter |
@@ -686,31 +765,40 @@ power's Offense Super deals less than its Signature or any of its skills.
 | empathic_mimicry | Mirror Soul | super:defense | free | a full Super meter |
 | empathic_mimicry | Shared Gift | super:support | free | a full Super meter |
 | matter_assembly | Switchback | skill | 20 | 6s |
+| matter_assembly | Felled Span | skill | 24 | 10s |
 | matter_assembly | Drawbridge | skill | 20 (was 18) | 4s (was 3s) |
 | matter_assembly | Scattershot | skill | 21 (was 22) | 5s |
+| matter_assembly | Round Trip | skill | 23 (was 22) | 7s |
 | matter_assembly | Kaleidoscope | skill | 27 (was 28) | 9s |
 | matter_assembly | Ballista | skill | 52 | 35s |
 | matter_assembly | Folded Shelter | skill | 21 (was 22) | 8s |
+| matter_assembly | Breakaway | skill | 23 (was 22) | 15s |
 | matter_assembly | Rescue Cradle | skill | 20 (was 18) | 6s |
 | matter_assembly | Grand Design | super:offense | free | a full Super meter |
 | matter_assembly | Shell of Twelve | super:defense | free | a full Super meter |
 | matter_assembly | Field Hospital | super:support | free | a full Super meter |
 | vibe | Vibe Lance | skill | 19 (was 18) | 4.25s |
+| vibe | Kickback | skill | 20 (was 18) | 8s |
 | vibe | Reverb | skill | 27 (was 29) | 7.25s |
 | vibe | Glimpse | skill | 12 (was 8) | 2.5s |
+| vibe | Wrong Door | skill | 21 (was 20) | 12s |
 | vibe | Flashstep | skill | 16 (was 13) | 4.25s |
 | vibe | Rift Beast | skill | 52 | 45s |
 | vibe | Co-Vibe | skill | 16 (was 14) | 5.25s |
+| vibe | Same Wavelength | skill | 23 (was 22) | 15s |
 | vibe | Prism Lock | skill | 31 (was 34) | 13s |
 | vibe | Dimension Drop | super:offense | free | a full Super meter |
 | vibe | Between Worlds | super:defense | free | a full Super meter |
 | vibe | Safe Harbor | super:support | free | a full Super meter |
 | shapeshifting | Quick Change | skill | 13 (was 10) | 3s |
+| shapeshifting | Empty Skin | skill | 20 (was 18) | 14s |
 | shapeshifting | Shed | skill | 17 (was 14) | 8s |
 | shapeshifting | Hybrid | skill | 17 (was 16) | 13.5s (was 20s) |
+| shapeshifting | Feral Hand | skill | 24 | 10s |
 | shapeshifting | Chimera | skill | 20 (was 18) | 16s (was 20s) |
 | shapeshifting | Apex Form | skill | 51 (was 50) | 45s |
 | shapeshifting | Borrowed Face | skill | 19 (was 18) | 15s |
+| shapeshifting | Pecking Order | skill | 23 (was 22) | 16s |
 | shapeshifting | Doppelganger | skill | 21 (was 20) | 15s |
 | shapeshifting | Apex Predator | super:offense | free | a full Super meter |
 | shapeshifting | Living Fortress | super:defense | free | a full Super meter |
@@ -748,7 +836,7 @@ power's Offense Super deals less than its Signature or any of its skills.
 
 ## Every damage review
 
-Checked 210 tree actives, signatures and Ultimates, and 77 fighting-style moves across all 20 powers.
+Checked 261 tree actives, signatures and Ultimates, and 77 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -769,18 +857,27 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `quake_2_1` | 2 | 21 | 2 | 0 | 3 / 6 blocks | 5 / 4.96 | within 30% | 4+tier/2 (`quake/QuakeSkills#step`) |
 | `quake_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vibration Shell deflects shots (`quake/QuakeSkills; expansion/ExpansionSkills`) |
 | `quake_seamfinder` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: fractures blocks, no creature damage (`quake/QuakeSkills; expansion/ExpansionSkills`) |
+| `quake_liquefaction` | 4 | 27 | 3 | 1.5 | 0 / 0 blocks | 4.5 / 5.25 | changed | 2+tier to everyone in a 3.5-block zone as it sets, after 0.6 s of warning and up to 3 s of slurry. Slurry is heavy Slowness and no jumping for 3 s, then held 1 s; telegraphed and fixed at the cast, so walking out beats it. Bosses take the blow only. (`quake/Liquefaction#set`) |
+| `quake_shake_loose` | 4 | 21 | 1 | 0.5 | 10 / 0 blocks | 4 / 4.75 | changed | 2+tier/2 as the weapon tears loose; 4 s disarmed, its blows and shots at half. A mob's weapon comes back after 4 s; players keep theirs and are only numbed; a boss keeps its weapon, numbed 2 s. (`quake/ShakeLoose#snap`) |
+| `quake_skipping_stone` | 4 | 16 | 1 | 0 | 0 / 0 blocks | 7.5 / 8 | changed | 4+tier/2, half again per skip (two at most): 6 straight, 9 after one skip, 12 after two. The extra counts one skip half the time: a banked shot is the move's point, but it needs a wall at the right angle. (`quake/SkippingStone#strike`) |
 | `flight_2_1` | 2 | 23 | 2 | 1 | 6 / 0 blocks | 4.5 / 4.57 | changed | 2 -> 6 on the single updraft; second pulse needs an upgrade (`flight/FlightSkillService#tickThermal`) |
 | `flight_thunderclap` | 3 | 28 | 3 | 1 | 5 / 0 blocks | 5.25 / 4.89 | changed | 4+Momentum*.05 -> 7+Momentum*.05 (`flight/FlightSkillService#tickVacuum`) |
 | `flight_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rush to and rescue a friend (`flight/FlightSkillService`) |
 | `flight_sky_catch` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Wind Sanctuary shields friends (`flight/FlightSkillService`) |
 | `flight_1_1` | 1 | 4 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Barrel Roll evades and redirects shots (`flight/FlightSkillService`) |
 | `flight_tailwind` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Jetstream carries friends and shoves foes, no damage (`flight/FlightSkillService`) |
+| `flight_windbreak` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Windbreak: 1.5 s sheet across your front; shots go back at their shooter, front blows on you or a friend behind are cancelled and the striker thrown back (`flight/Windbreak`) |
+| `flight_cutback` | 3 | 24 | 1 | 0.5 | 3 / 0 blocks | 10.5 / 9.75 | changed | three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away. Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown. (`flight/Cutback#cut`) |
+| `flight_wind_shear` | 3 | 23 | 2 | 0.5 | 0 / 0 blocks | 8 / 7.46 | changed | 5+tier to each foe on a 22-block line, once; thrown aside. A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown. (`flight/WindShear#cut`) |
 | `cryokinesis_0_1` | 2 | 24 | 1 | 0 | 6 / 0 blocks | 7.5 / 9 | changed | 6+tier -> 8+tier; one forged lance (`cryo/CryoCombatSkills#tickForge`) |
 | `cryokinesis_1_1` | 2 | 26 | 2 | 0 | 20 / 0 blocks | 2.25 / 2.14 | within 30% | six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability. Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional. (`cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit`) |
 | `cryokinesis_2_1` | 2 | 26 | 3 | 0 | 12 / 0 blocks | 3.75 / 3.89 | changed | 2 -> 5 in Cold Snap's single wave. Cold buildup has a utility reserve; a 2/3-second solid freeze requires existing frost. (`cryo/CryoCombatSkills#tick`) |
 | `cryokinesis_brittle_constellation` | 3 | 27 | 3 | 0 | 8 / 0 blocks | 5.1 / 5.28 | changed | 4 -> 6 per unique hop (strong: 7 -> 9) (`cryo/CryoTechniqueService#tickStars`) |
 | `cryokinesis_rime_loom` | 3 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: lays rime and chills; no direct hit (`cryo/CryoTechniqueService`) |
 | `cryokinesis_stillheart` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: heals and protects in a cocoon (`cryo/CryoTechniqueService`) |
+| `cryokinesis_frost_wheel` | 4 | 24 | 3 | 0 | 4 / 0 blocks | 6 / 5.56 | changed | two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each. Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early. (`cryo/FrostWheel#strike`) |
+| `cryokinesis_floe_step` | 4 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Floe Step: up to three floes to step off in the air, no fall damage; each floe chills foes below it (`cryo/FloeStep`) |
+| `cryokinesis_permafrost` | 4 | 25 | 3 | 2.5 | 0 / 0 blocks | 3 / 3.19 | changed | 3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players). The ring is fixed and shown on the press, so foes can step out; a boss is only chilled. (`cryo/Permafrost#close`) |
 | `regeneration_last_one_standing` | 4 | 52 | 3 | 2 | 10 / 0 blocks | 8 / 8.67 | changed | 4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16). Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional. (`regeneration/LastOneStanding#release`) |
 | `quake_epicenter` | 4 | 52 | 4 | 1 | 0 / 0 blocks | 10 / 10.3 | changed | 6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; dragged in and slowed (`quake/Epicenter#heave`) |
 | `flight_microburst` | 4 | 52 | 3 | 1 | 4 / 0 blocks | 10 / 11.8 | changed | 6+tier inside a 6-block ring after a 20-tick telegraph; 2 s pin; outflow shove beyond (`flight/Microburst#slam`) |
@@ -803,25 +900,37 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `electrokinesis_blackout` | 4 | 47 | 3 | 0 | 20 / 0 blocks | 6.75 / 7.5 | within 30% | 5+tier; one release after windup. Machines are shut down and Charge is gathered; darkness/slow are utility, not hard control. (`electro/BlackoutService#release`) |
 | `electrokinesis_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Static Screen reflects shots (`skills/SkillActionService#activate`) |
 | `electrokinesis_2_1` | 2 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Overcharge fills Charge and grants speed/haste (`skills/SkillActionService#activate`) |
-| `telekinesis_0_1` | 2 | 23 | 1 | 3 | 0 / 0 blocks | 6 / 7 | changed | Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. A foe that meets no wall is held 1.5 s and takes nothing; Pinned Together carries two more foes along for the same blow. (`telekinesis/TelekinesisSkillService#land`) |
-| `telekinesis_kinetic_volley` | 3 | 24 | 3 | 1.5 | 0 / 0 blocks | 5.1 / 4.42 | changed | Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Each foe spends about two seconds in the air. Five at Once adds two foes and a pop; Spike is a separate free slam. (`telekinesis/TelekinesisSkillService#tickJuggle`) |
+| `electrokinesis_opposites_attract` | 4 | 24 | 2 | 1 | 0 / 0 blocks | 7 / 7.07 | changed | 3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV. The second charge is a free press; on a block, one foe is dragged and shocked. A boss is shocked but never moved. (`electro/OppositesAttract#meet`) |
+| `electrokinesis_circuit_breaker` | 4 | 23 | 1 | 0.5 | 6 / 0 blocks | 8 / 7.75 | changed | 4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II. Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the Charge it gives, are the utility. (`electro/CircuitBreaker#trip`) |
+| `electrokinesis_blue_jet` | 4 | 24 | 3 | 0 | 0 / 10 blocks | 6 / 5.14 | changed | 4+tier within 3 of a dive spot fixed at the press and stepped down to over 6 ticks. The jet up (8 blocks) and the dive (up to 20) are the movement; the throw outward is not counted as control. (`electro/BlueJet#land`) |
+| `telekinesis_0_1` | 2 | 23 | 1 | 3 | 0 / 0 blocks | 6 / 7 | changed | Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held. A foe that meets no wall is held 1.5 s and takes nothing; at Rank III (Pinned Together) it carries two more foes along for the same blow. (`telekinesis/TelekinesisSkillService#land`) |
+| `telekinesis_kinetic_volley` | 3 | 24 | 3 | 1.5 | 0 / 0 blocks | 5.1 / 4.42 | changed | Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes. Each foe spends about two seconds in the air. At Rank III (Five at Once) it takes two more foes and a pop; Spike is a separate free slam. (`telekinesis/TelekinesisSkillService#tickJuggle`) |
 | `telekinesis_skyfall` | 4 | 52 | 1 | 2 | 0 / 0 blocks | 22.4 / 23 | changed | 12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks. Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area. (`telekinesis/TelekinesisSkillService#tickSkyfall`) |
 | `telekinesis_remote_hand` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Beckon works controls and fetches items (`telekinesis/TelekinesisSkillService`) |
 | `telekinesis_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Round Up gathers and tosses, no direct damage (`telekinesis/TelekinesisSkillService`) |
 | `telekinesis_2_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vector Step moves the caster (`telekinesis/TelekinesisSkillService`) |
-| `telekinesis_force_bubble` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Levitate hovers the caster (and friends with Raise the Party) (`telekinesis/TelekinesisSkillService`) |
+| `telekinesis_force_bubble` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Levitate hovers the caster (and friends at Rank III, Raise the Party) (`telekinesis/TelekinesisSkillService`) |
+| `telekinesis_flick` | 3 | 20 | 1 | 0.5 | 0 / 0 blocks | 8 / 9.25 | changed | 5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling. Lands when the ripple arrives (up to 6 ticks); the head flick needs the aim on the top quarter of the body. (`telekinesis/Flick#land`) |
+| `telekinesis_knock_heads` | 4 | 25 | 2 | 1 | 0 / 0 blocks | 8 / 7.43 | changed | 4+tier to each of two foes dashed together; both slowed and weakened 2 s. Both are held about half a second on the way in; a wall between them saves them. A boss is the anvil, never moved. (`telekinesis/KnockHeads#clash`) |
+| `telekinesis_hand_over_hand` | 4 | 21 | 1 | 0 | 0 / 24 blocks | 6 / 5.3 | changed | moves the caster up to 24 blocks; 2+tier to a foe hauled to. Mostly movement: a cling of 1 s on a wall and a free spring after it. The palm only lands when the haul ends at a foe. (`telekinesis/HandOverHand#strike`) |
 | `telepathy_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Drop It disarms (`telepathy/TelepathySkills`) |
 | `telepathy_persuasion` | 3 | 32 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: persuades or frightens one mind (`telepathy/TelepathySkills`) |
 | `telepathy_1_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Far Hearing relays voices (`telepathy/TelepathySkills`) |
 | `telepathy_memory_walk` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: replays a memory (`telepathy/TelepathySkills`) |
 | `telepathy_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Dream Double draws attention and frightens on contact (`telepathy/TelepathySkills`) |
 | `telepathy_hive_link` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: links willing voices (`telepathy/TelepathySkills`) |
+| `telepathy_own_worst_enemy` | 4 | 24 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.2 | changed | three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s. Each blow is a free press after the first and lands as the drawn fist arrives; a boss takes the blows but never reels. (`telepathy/OwnWorstEnemy#land`) |
+| `telepathy_saw_it_coming` | 4 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower gets a 60-Focus thread and 1 s off balance (`telepathy/SawItComing`) |
+| `telepathy_daydream` | 4 | 24 | 1 | 2 | 4 / 0 blocks | — | utility / conditional | 0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4. Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone. (`telepathy/Daydream#cast,spread`) |
 | `regeneration_0_1` | 2 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | within 30% | 4+tier to undead; same amount heals bonded friends (`regeneration/RegenSkills#bloodletting`) |
 | `regeneration_2_1` | 2 | 23 | 1 | 0 | 10 / 0 blocks | 6 / 6.5 | within 30% | AMBUSH_DAMAGE=6 on the next blow after standing. Only the added 6 is bought by Play Dead; the normal blow has its own cost. (`regeneration/RegenSkills#damage`) |
 | `regeneration_take_the_wound` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: takes a friend's wound (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
 | `regeneration_1_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Adrenal Rush heals and buffs (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
 | `regeneration_adaptation` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: learns damage types (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
 | `regeneration_revive` | 3 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: revives a downed friend (`regeneration/RegenSkills; expansion/AdvancedTechniques`) |
+| `regeneration_in_harms_way` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: In Harm's Way: a lunge to a friend, then 4 s of taking every blow meant for them (she is hurt, not the foe) (`regeneration/InHarmsWay; regeneration/PassItOn`) |
+| `regeneration_pass_it_on` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pass It On: heals up to four friends 3+tier each in a chain and brings 2 Regrowth home for each; costs 2 health (`regeneration/InHarmsWay; regeneration/PassItOn`) |
+| `regeneration_no_holding_back` | 4 | 25 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.8 | changed | 8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s. Her own punch (playerAttack), so Reckless and the Play Dead ambush add to it when they are earned; the throw is a short knockback. The broken arm is its price: two seconds with no swing and nothing held in that hand. (`regeneration/NoHoldingBack#strike`) |
 | `time_manipulation_shared_blink` | 3 | 27 | 3 | 0.8 | 0 / 12 blocks | 5 / 4.58 | changed | 6+tier -> 2+tier, one cut per target. EDGE_STEP=4; three targets are held for 16 ticks. Thousand Cuts adds a cut and linger after buying its upgrade. (`time/SpaceTimeSkills#edge`) |
 | `time_manipulation_singularity` | 4 | 51 | 3 | 1.5 | 5 / 0 blocks | 9.15 / 10.5 | changed | 9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier). Ticks 10..90: nine tears; tick 100 collapses. Pull is partial control (1.5 s equivalent), not a 5 s root; core falloff tops at 1. (`time/SingularityService#pull,collapse`) |
 | `time_manipulation_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Selective Stasis holds one body (`time/SpaceTimeSkills`) |
@@ -829,22 +938,34 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `time_manipulation_1_1` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Spatial Anchor saves a return point (`time/SpaceTimeSkills`) |
 | `time_manipulation_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Second Chance rewinds health/position (`time/SpaceTimeSkills`) |
 | `time_manipulation_accelerate` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fast Forward accelerates existing burns/poison; those were paid by their source, heals friends and ages mobs (`time/SpaceTimeSkills`) |
+| `time_manipulation_stopped_clock` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stopped Clock: three seconds untouchable and unable to act; caught shots fly back, a striker is held 1 s (`time/StoppedClock`) |
+| `time_manipulation_shortcut` | 4 | 24 | 1 | 0.5 | 0 / 0 blocks | 12 / 11.2 | changed | three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet. Each strike is a free press after the first; a boss is struck but not moved. (`time/Shortcut#strike`) |
+| `time_manipulation_take_it_back` | 4 | 21 | 1 | 2 | 0 / 0 blocks | — | utility / conditional | 0: winds one foe back 4 s (place, healing, buffs); 2 s lost: no target, no blows. Healing undone is only what it won back; losing its place is soft control (half as long on a boss). (`time/TakeItBack#cast`) |
 | `radiation_0_1` | 2 | 19 | 2 | 0 | 0 / 0 blocks | 7.1 / 6.79 | changed | 8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5. Venting 15 Core doubles the lance and adds another sickness stage; Core and existing sickness are conditional resources. (`radiation/RadiationSkills#lance`) |
 | `radiation_heat_vent` | 3 | 14 | 2 | 0 | 3 / 0 blocks | 3.9 / 3.93 | changed | 3+vented/5 -> 1.5+vented/30; 4 s burning. Core vented is additional payment; Chain Vent detonates a previously dosed foe. (`radiation/RadiationSkills#heatVent`) |
 | `radiation_reactor_core` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reactor Core toggles heat gain (`radiation/RadiationSkills`) |
 | `radiation_2_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Decontaminate cleans sickness/ground (`radiation/RadiationSkills`) |
+| `radiation_blowback` | 3 | 24 | 2 | 0.25 | 1 / 9 blocks | 6.8 / 6 | changed | 2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back. Foes are thrown along the aim (a boss is not); the caster's fall is cushioned until they land. (`radiation/Blowback#activate`) |
+| `radiation_fuel_rod` | 4 | 25 | 2 | 0 | 3 / 0 blocks | 7.8 / 7.86 | changed | 2+tier where it sticks, 1+tier/2 torn free; 8 s of stage-I doses within 3. Both blows land on the one foe it sticks in, counted here averaged over the two it reaches; every foe within 3 is dosed each second at stage I only (3 s tail). The 15 Core it carries out comes back only if it is recalled. (`radiation/FuelRod#land,recall,radiate`) |
+| `radiation_quarantine` | 3 | 27 | 3 | 1 | 6 / 0 blocks | 4.7 / 4.33 | changed | 2+tier/2 once to each foe that tries to cross; 2 s burning; a 5 s contaminated patch. A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); a boss is burned but walks through. Its patch is priced like Fission Star's. (`radiation/Quarantine#hold`) |
 | `sonic_resonance_0_1` | 2 | 24 | 1 | 0 | 2 / 0 blocks | 11 / 11 | within 30% | 9+tier, one target; leaves Ringing (`sonic/SonicSkills#focused`) |
 | `sonic_resonance_1_1` | 2 | 26 | 3 | 0 | 12 / 0 blocks | 3 / 3.89 | within 30% | 3 (6 on a foe already drawn by a separately paid Note) (`sonic/SonicSkills#dissonant`) |
 | `sonic_resonance_shatter_note` | 3 | 21 | 3 | 0 | 2 / 0 blocks | 4 / 5.28 | within 30% | 4; one burst (`sonic/SonicSkills#shatter`) |
 | `sonic_resonance_echo_map` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Echo Map locates entities (`sonic/SonicSkills`) |
 | `sonic_resonance_2_1` | 2 | 26 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Resonant Guard reflects shots (`sonic/SonicSkills`) |
 | `sonic_resonance_quiet_zone` | 3 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quiet Zone silences (`sonic/SonicSkills`) |
+| `sonic_resonance_supersonic` | 4 | 25 | 2 | 0 | 2 / 10 blocks | 7 / 6.25 | changed | 3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing. A dash of up to 10 blocks with a cushioned landing; the boom follows from tick 8, so a foe that steps off the trail is spared. A boss is struck, not moved. (`sonic/Supersonic#boom`) |
+| `sonic_resonance_slapback` | 3 | 24 | 2 | 0 | 2 / 0 blocks | 7.65 / 7.86 | changed | 4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s. One bounce assumed; a strike after four bounces is 4+tier+8, but only after a 40-block path through a room. (`sonic/Slapback#cast`) |
+| `sonic_resonance_counterpoint` | 4 | 23 | 1 | 0 | 10 / 0 blocks | 6 / 6.5 | changed | 0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing. Conditional: only the first blow or shot in 2 s on her or a friend within 5 blocks; the cancelled blow is the utility. (`sonic/Counterpoint#answer`) |
 | `superspeed_1_1` | 2 | 26 | 1 | 0 | 1 / 18.4 blocks | 8 / 8.28 | within 30% | 6+tier, plus a swept rush up to 18.4 blocks (`speed/SpeedService#skill`) |
-| `superspeed_lightning_throw` | 3 | 20 | 1 | 0 | 0 / 0 blocks | 9 / 10 | within 30% | 6+Momentum/10; requires at least 30 Momentum. Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops require another upgrade. (`expansion/AdvancedTechniques#activate`) |
+| `superspeed_lightning_throw` | 3 | 20 | 1 | 0 | 0 / 0 blocks | 9 / 10 | within 30% | 6+Momentum/10; requires at least 30 Momentum. Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops are its Rank III reward (75 throws). (`expansion/AdvancedTechniques#activate`) |
 | `superspeed_0_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Reflex Focus evades projectiles, each evasion pays again (`speed/SpeedService; expansion/AdvancedTechniques`) |
 | `superspeed_mirage` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade (`speed/SpeedService; expansion/AdvancedTechniques`) |
 | `superspeed_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Slipstream Rescue carries a friend (`speed/SpeedService; expansion/AdvancedTechniques`) |
-| `superspeed_perception` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Perception slows the world; held, 3 a second (2 with Long Perception), recovery waits (`speed/SpeedService; expansion/AdvancedTechniques`) |
+| `superspeed_perception` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Perception slows the world; held, 3 a second (2 with Long Perception, its Rank III reward), recovery waits (`speed/SpeedService; expansion/AdvancedTechniques`) |
+| `superspeed_special_delivery` | 4 | 24 | 1 | 1.5 | 0 / 16 blocks | 6 / 5.95 | changed | 4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry. Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow. (`speed/SpecialDelivery#cast`) |
+| `superspeed_delayed_reaction` | 4 | 24 | 1 | 0 | 0 / 0 blocks | 12 / 12 | changed | three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first. Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet. (`speed/DelayedReaction#land`) |
+| `superspeed_close_call` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back (`speed/CloseCall`) |
 | `pyrokinesis_0_1` | 2 | 21 | 1 | 0 | 0 / 0 blocks | 11 / 10.5 | within 30% | 6+tier plus 5 s burn; lash movement itself does no second hit (`pyro/PyroService#skill`) |
 | `pyrokinesis_ember_mine` | 3 | 21 | 2 | 0 | 0 / 0 blocks | 9.75 / 7.5 | within 30% | 6+tier plus 5 s burn; exactly 30% high, retained (`pyro/PyroService#detonate`) |
 | `pyrokinesis_1_1` | 2 | 26 | 2 | 0 | 8 / 0 blocks | 6.48 / 6.43 | changed | 8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning (`pyro/PyroService#tickMantles`) |
@@ -852,17 +973,26 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `pyrokinesis_phoenix` | 4 | 54 | 3 | 0 | 10 / 0 blocks | 11.8 / 12.2 | within 30% | 7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn. Hunts different UUIDs; cannot repeatedly strike one foe. Blue Heat multiplies direct damage by 1.25; return heals the owner. (`pyro/PhoenixService#strike,graze`) |
 | `pyrokinesis_2_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cauterizing Flame heals/cleanses (`pyro/PyroService`) |
 | `pyrokinesis_fire_shepherd` | 3 | 14 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Fire Shepherd retrieves existing fire as Heat (`pyro/PyroService`) |
+| `pyrokinesis_flashover` | 4 | 27 | 3 | 0 | 0 / 0 blocks | 7.8 / 7.5 | changed | 2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn. Needs foes already burning (Ember Lash, Ember Mine, Dragon's Breath): the bonus shown is a typical 2 of its 4. Each foe is hit once, by its largest ring; also touches off armed Ember Mines, which pay for themselves. (`pyro/Flashover#burst`) |
+| `pyrokinesis_searing_glare` | 3 | 25 | 3 | 1.5 | 0 / 0 blocks | 4.7 / 4.69 | changed | 2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s). Blinding is soft control: a creature loses its target and cannot take one, but still moves, and anyone who looks away is spared. (`pyro/SearingGlare#flash`) |
+| `pyrokinesis_wingbeat` | 4 | 25 | 3 | 0.5 | 0 / 6 blocks | 4.8 / 5.06 | changed | 2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out. Mostly movement: about five blocks up with a cushioned drift, and a free second beat in the air that carries you on. A boss is burned but never thrown. (`pyro/Wingbeat#burst`) |
 | `invisibility_2_1` | 2 | 16 | 1 | 0.5 | 0 / 0 blocks | 8 / 7.25 | within 30% | 6+tier; launches a foe (`invisibility/ForceFieldService#pinpoint`) |
 | `invisibility_cloak_field` | 3 | 28 | 4 | 3 | 0 / 0 blocks | 1.48 / 1.86 | changed | (6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s. Representative crush after 3 s; core Bubble keeps its own damage. Tight Seal and Unseen Force are optional multipliers. (`invisibility/ForceFieldService#kineticShell,finishCrush`) |
 | `invisibility_0_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vanishing Touch hides another body (`invisibility/InvisibilitySkills; invisibility/ForceFieldService; invisibility/InvisibilityService`) |
 | `invisibility_smoke_and_mirrors` | 3 | 28 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Vanishing Squad hides friends (`invisibility/InvisibilitySkills; invisibility/ForceFieldService; invisibility/InvisibilityService`) |
 | `invisibility_1_1` | 2 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Force Barrier builds a shield (`invisibility/InvisibilitySkills; invisibility/ForceFieldService; invisibility/InvisibilityService`) |
 | `invisibility_pickpocket` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Force Disc carries the caster (`invisibility/InvisibilitySkills; invisibility/ForceFieldService; invisibility/InvisibilityService`) |
+| `invisibility_blindfold` | 4 | 21 | 1 | 3 | 0 / 0 blocks | — | utility / conditional | 0: one foe can't see the caster or friends for 6 s (a boss 2 s); a free step behind it. A blind foe still moves and fights anyone else, so its 6 s count as half that of control; the step behind is free. (`invisibility/Blindfold#cast,step`) |
+| `invisibility_skipping_lens` | 4 | 24 | 3 | 0 | 0 / 0 blocks | 6 / 6.67 | changed | 4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home. One strike a foe, so a lone foe takes one; a boss is struck but not thrown. (`invisibility/SkippingLens#strike`) |
+| `invisibility_pressure_mine` | 3 | 23 | 3 | 0.5 | 0 / 0 blocks | 4.95 / 5.64 | changed | (5+tier)*(1-.35*d/4) within 4 after a 10-tick telegraph; thrown up and out. Damage at half its reach; the fuse flares for everyone, even with Unseen Constructs. (`invisibility/PressureMine#burst`) |
 | `phasing_0_1` | 2 | 21 | 1 | 2.5 | 0 / 0 blocks | 6 / 6.75 | within 30% | 4+tier; one gauntlet grabs or pins (`phasing/Stones#damage,gauntlet`) |
 | `phasing_phase_carry` | 3 | 25 | 3 | 0 | 3 / 0 blocks | 5.95 / 6.11 | changed | five*(5+tier) -> five*(.8+.2*tier). Five boulders have independent hit sets: one body can be hit five times. Root/material are conditional multipliers. (`phasing/Stones#damage,avalanche`) |
 | `phasing_1_1` | 2 | 20 | 2 | 0 | 8 / 0 blocks | 4 / 4.29 | within 30% | min(18,4+.6*stored); 4 before receiving blows. Stone Skin's stored damage is paid by receiving blows; its shield gets a utility reserve. (`phasing/DensitySkills#rebound`) |
 | `phasing_phase_fall` | 3 | 23 | 2 | 0 | 4 / 12 blocks | 4.5 / 4.57 | within 30% | 3+.5*tier once per UUID over the entire surf (`phasing/Earthworks#tickSurf`) |
 | `phasing_phase_lock` | 3 | 27 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quicksand roots; no direct hit (`phasing/DensitySkills; phasing/DensityService`) |
+| `phasing_rockfall` | 4 | 25 | 3 | 0.5 | 0 / 0 blocks | 6 / 6.19 | changed | 4+tier/2 to all within 3 of the marked spot; knocked back, 1.5 s Slowness II. Telegraphed for 1.3 s at a spot fixed at the press; moving off it beats it. Root and molten rock are conditional multipliers. (`phasing/Rockfall#land`) |
+| `phasing_landslip` | 4 | 24 | 3 | 1 | 0 / 0 blocks | 5 / 5.17 | changed | slide into the bowl + 2 s Slowness II; free second press: 3+tier/2, thrown up. 0.6 s warning at a fixed spot; a boss never slides. The heave hits only who is in the bowl's middle (2.6 blocks). (`phasing/Landslip#heaveNow`) |
+| `phasing_burrowing_fang` | 4 | 24 | 3 | 0.5 | 0 / 0 blocks | 5 / 5.92 | changed | 3+tier/2 per fang, one fang per felt foe (up to 3), thrown up. Each fang strikes one foe once; a foe off the ground when it arrives is missed. Root is a conditional multiplier. (`phasing/BurrowingFang#burst`) |
 | `empathic_mimicry_0_1` | 2 | 21 | 1 | 0 | 2 / 0 blocks | 8 / 9.5 | within 30% | 6+tier; one Borrowed Strike, plus the channelled power's touch (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider (`mimicry/MimicSkills#borrowedStrike`) |
 | `empathic_mimicry_sense_powers` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: detects powers (`mimicry/MimicSkills`) |
 | `empathic_mimicry_1_1` | 2 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empathic Surge: Strength for friends within 8 (`mimicry/MimicSkills`) |
@@ -875,6 +1005,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `matter_assembly_drawbridge` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: raises a bridge (`assembly/MatterAssemblyService`) |
 | `matter_assembly_shelter` | 2 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: builds shelter (`assembly/MatterAssemblyService`) |
 | `matter_assembly_cradle` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: rescues and supports a friend (`assembly/MatterAssemblyService`) |
+| `matter_assembly_felled_span` | 3 | 24 | 3 | 0 | 4 / 0 blocks | 5.25 / 5.56 | changed | 4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall. The fallen wall lies 10 s as a bridge; it spends a Matter a cell, and cells it can't lay fly home. (`assembly/FelledSpan#strike`) |
+| `matter_assembly_round_trip` | 3 | 23 | 3 | 0 | 0 / 0 blocks | 6.75 / 6.39 | changed | 3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw. Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home. (`assembly/RoundTrip#cut`) |
+| `matter_assembly_breakaway` | 3 | 23 | 1 | 0 | 16 / 0 blocks | 3.5 / 3.5 | changed | 2+tier/2 at the striker within 6 as a plate bursts; up to four plates. Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first. (`assembly/Breakaway#struck`) |
 | `vibe_0_1` | 2 | 19 | 1 | 0 | 2 / 0 blocks | 7.5 / 8.5 | within 30% | 7+1.5*tier; travelling narrow wave (`vibe/VibeService#release`) |
 | `vibe_reverb` | 4 | 27 | 2 | 0 | 0 / 0 blocks | 9.75 / 9.64 | within 30% | 7+1.5*tier; both palms SHARE the UUID hit set (`vibe/VibeService#release`) |
 | `vibe_prism_lock` | 4 | 31 | 3 | 1 | 0 / 0 blocks | 6 / 7.11 | within 30% | 4+tier; one Rift Fall; previously Read adds 4. Prism Lock's delay/slow has a control reserve; Read bonus needs a separate cast. (`vibe/VibeService#tickLock`) |
@@ -882,6 +1015,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `vibe_1_1` | 2 | 12 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Glimpse leaves the body to scout (`vibe/VibeBreaches; vibe/VibeSight`) |
 | `vibe_flashstep` | 4 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Flashstep travels through a breach (`vibe/VibeBreaches; vibe/VibeSight`) |
 | `vibe_2_1` | 2 | 16 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Co-Vibe shares a read (`vibe/VibeBreaches; vibe/VibeSight`) |
+| `vibe_kickback` | 3 | 20 | 2 | 0 | 0 / 12 blocks | 5.1 / 4.93 | changed | 3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more. The free second kick moves only; it deals nothing. Falls after either are cushioned. (`vibe/Kickback#release; vibe/VibeService#shortWave`) |
+| `vibe_wrong_door` | 3 | 21 | 1 | 2 | 0 / 0 blocks | — | utility / conditional | 0: holds a foe up to 2 s, then drops it out where you look (or 10 blocks away); slowed 1.2 s. No damage of its own: a drop, water or friends at the exit are the payoff, paid for by what is there. Bosses are only slowed. (`vibe/WrongDoor#open,send,tick`) |
+| `vibe_same_wavelength` | 3 | 23 | 2 | 0 | 6 / 0 blocks | 6 / 6.07 | changed | pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other. The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve. (`vibe/SameWavelength#pluck,land`) |
 | `shapeshifting_0_1` | 2 | 13 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Quick Change bypasses a form swap (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_shed` | 4 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Shed cleanses and drops a decoy (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_1_1` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hybrid borrows form traits; Instinct's attacks pay their own cost (`shapeshift/ShapeshiftSkills`) |
@@ -889,6 +1025,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `shapeshifting_apex_form` | 4 | 51 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Apex doubles attack attributes for its duration; base damage comes from the separately paid form/Instinct or weapon (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_2_1` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Borrowed Face disguises the caster (`shapeshift/ShapeshiftSkills`) |
 | `shapeshifting_doppelganger` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Doppelganger copies a body and hides the caster (`shapeshift/ShapeshiftSkills`) |
+| `shapeshifting_empty_skin` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Empty Skin: for 1.5 s the next enemy blow or shot is cancelled; the attacker is confused 2 s, hunters lose you, you step out behind it (`shapeshift/EmptySkin`) |
+| `shapeshifting_feral_hand` | 3 | 24 | 1 | 1 | 0 / 0 blocks | 10.5 / 10.5 | changed | three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s. Each strike after the first is a free press; a boss is struck but never thrown or held. (`shapeshift/FeralHand#strike`) |
+| `shapeshifting_pecking_order` | 3 | 23 | 1 | 2.5 | 0 / 0 blocks | — | utility / conditional | 0: one creature a chicken for 5 s: no target, no blows; any hurt ends it. A player is only confused 2 s and a boss 1 s; breaking on any hurt makes it soft control. (`shapeshift/PeckingOrder#land`) |
 | `hydro_0_1` | 2 | 20 | 2 | 0.75 | 0 / 0 blocks | 6 / 6.02 | within 30% | 6+tier; one marked Geyser (`hydro/HydroSkills#burst`) |
 | `hydro_pressure_jet` | 4 | 25 | 1 | 0 | 0 / 0 blocks | 12 / 12.5 | changed | 19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38. The 40-tick endpoint exits before hitting. Water depletion can weaken it; full water is the baseline. (`hydro/HydroSkills#tickJet`) |
 | `hydro_water_spout` | 4 | 24 | 2 | 0 | 2 / 8 blocks | 6.75 / 6.14 | within 30% | 5+tier on the landing; no damage from the rising pillar (`hydro/HydroSkills#tickSpout`) |

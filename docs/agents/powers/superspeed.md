@@ -97,7 +97,7 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
 - **Quick strokes, not set pieces.** Speed's effects are `AbilityEffects` kinds drawn with `LightningRenderer`:
   gold `FFC23A` ribbons, an amber `FF8A1E` halo and a hot `FFF6D8` core, with `bolt(...)` through them. Staged
   timing uses the stroke's `delay` (Lightning Throw's bolt leaves three ticks after the wind-up).
-- **A variant flag in the scale.** A Slipstream passenger and a Charged Throw hop send `scale + 10`, the same trick as
+- **A variant flag in the scale.** A Slipstream passenger and a Charged Throw hop (Rank III) send `scale + 10`, the same trick as
   Pyrokinesis's `BLUE_SCALE`: no new kind or payload field.
 - **Held states pulse.** The Mirage re-sends `SPEED_MIRAGE` every five ticks while it lasts; each pulse places a few
   afterimages by the game time (not the random source), so every viewer sees the same crowd.
@@ -105,7 +105,7 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   lightning burst off the body is `SPEED_PULSE`, sent once from `startPerception`. Perception used to hold
   `SPEED_STILL` for two seconds, which left the hands useless right when shots needed catching (Trello, November
   2026). A cast that the player fights through gets an effect, not a pose.
-- **Perception is held on stamina, like Between Seconds.** It was a fixed six seconds (ten with Long Perception), too
+- **Perception is held on stamina, like Between Seconds.** It was a fixed six seconds (ten with Long Perception, now its Rank III reward), too
   short for a speedster sharing their pace with friends (Trello, December 2026). `startPerception` now opens a field
   that outlasts any bar and starts a `StaminaDrain` under the node's id (`PERCEPTION_ID`, `perceptionDrain`: 3 a
   second, 2 with Long Perception, recovery held); `stopPerception` ends it with its closing sound, `endPerception`
@@ -227,3 +227,47 @@ every enemy within 32 blocks for twelve seconds, and run home at `HOME` (`speed/
   `SpeedIllusions.bodyNear` too, so `SPEED_DODGE`, `SPEED_ZIP` and `SPEED_MIRAGE` sent at a copy leave that copy's
   afterimage. The figure-of-light helper in `SpeedArt` is gone; nothing in the kit draws a stand-in that isn't the player.
 - **`ShapeDecoy`'s tracker interval is 2** (it was 5, which made a copy running two blocks a tick jump ten at a time).
+
+## Three actives in place of three passives (December 2026)
+
+Lingering Mirage, Charged Throw and Long Perception are the Rank III rewards of Speed Mirage, Lightning Throw and
+Perception (the recipe is [kit-design.md](../kit-design.md), "More actives"; `AdvancedTechniques` still asks
+`has(p, id)` and `RankPerks` answers from the move's uses). Their slots hold three tree actives, each its own class in
+`speed/`, routed by `speed/SpeedActives` from `ExpansionSkills.canUse`, `AdvancedTechniques.activate` and a
+`superspeed` branch in `SkillCatalog.Node.action`'s follow-up chain (Superspeed had none before). `SpeedService.forget`
+and `interrupt` call `SpeedActives.forget`.
+
+- **`speed/SpecialDelivery`** (Courier): a swept dash to just behind the foe, then both bodies are swept forward with
+  the same offset in quarter-block steps (Slipstream Rescue's carry, but for a foe) before either moves. The foe's next
+  step colliding with blocks (`level.noCollision`, not `safe`, so lava or an unloaded chunk ends the run without a
+  slam) is the wall. The runner moves with `SpeedService.move`; the foe with `SpecialDelivery.place` (teleport, a
+  `ClientboundTeleportEntityPacket` for mobs, `SnapBodyPayload`), so no motion payload is needed. A boss, a rider, a
+  mount or a body held in stopped time is not carried and takes only the drop's blow. Drawing: `Piece.SPEED_DELIVERY`.
+- **`speed/DelayedReaction`** (Momentum Fighter): the speedster never moves (the path to beside the foe is checked
+  with `swept`, then only a `SPEED_ZIP` there and back is drawn). Strikes are counted per foe in a run that lands on the
+  server tick, `LAND` ticks after the first or `SETTLE` after the third; one hit per foe of `damage × marks`, each
+  re-checked with `ExpansionSkills.hostile` at the landing. A follow-up press with nothing in aim is swallowed (with an
+  action-bar note), so it neither casts anew nor lands the run early. A new cast lands a waiting run first.
+  Drawing: `SPEED_TAG` (one per strike, bound to the foe) and `SPEED_TAG_LAND`, which supersedes the marks.
+- **`speed/CloseCall`** (Perception): one watch per speedster over a friend (`ExpansionSkills.friendly`, never an armor
+  stand) or themselves, for `TICKS`. The save is a `LivingIncomingDamageEvent` handler at **LOW** priority, so a
+  shield that already cancelled the blow (a force field, stopped time storing it) doesn't spend the watch. A blow needs
+  an entity behind it or to be a blast; a hit inside the hurt cooldown is ignored too (`LivingIncomingDamageEvent` fires
+  before vanilla's i-frame check, so without that the watch would be spent on a blow that would have missed anyway).
+  The ward is moved to whichever side leaves the threat farther (`getSourcePosition`), or back. Drawing: `SPEED_WATCH`
+  re-sent each second (the newer replaces the older through `SetPieceClient.superseded`; only the first sending fades
+  in, so the re-sends don't flicker) and `SPEED_CLOSE_CALL`.
+
+Reusable lessons:
+
+- **Reaches written on a card use `Targeting.livingEntityInRange`.** `livingEntityInSight` doubles its base range
+  (`AbilityRanges.ranged`), so a card that says "up to 12 blocks" must not use it with 12.
+- **A shorter-than-eye target needs a look down in tests.** A cow (1.4 tall) is under a level gaze from 1.62: tests
+  aiming at one set a pitch of 15.
+- **A passive the cast doesn't renew needs its own check of the dampener.** Close Call's save happens long after the
+  cast that `AbilityUseService` checked, so it asks `Dampening.dampened(owner)` itself.
+- **Moving a rank reward's text out of the tree loses its configured values.** `configured-text.py` reads only branch
+  and style nodes, so a `fill("<perk id>", ...)` in `ConfiguredText` fails the checks once the perk is in `rank_perks`.
+  Long Perception's wording dropped its two numbers ("a third less stamina a second") and its fill went.
+- Tests: `SpeedActivesGameTests` (the wall slam uses the arena's barrier, ten blocks ahead; the boss is a no-AI
+  Warden). `PerceptionHeldGameTests` earns Long Perception by setting Perception's uses to `AbilityRanks.RANK_THREE`.

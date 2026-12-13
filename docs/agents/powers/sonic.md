@@ -115,3 +115,33 @@ ringing ears and slightly dazed sight that depends on how long they were in the 
   `theRingingHoldsThenDrainsAndSparesCreativePlayers`. The preview's `d1`..`d4` shots photograph a foe in the scream,
   reeling, and your own dazed view, and check `Refraction.framesBent()`.
 
+
+## Three actives in place of three passives (December 2026)
+
+Wider Shatter, Siren Song and Long Silence are the Rank III rewards of Shatter Note, the Resonant Note (`sonic_note`)
+and Quiet Zone (the recipe is [kit-design.md](../kit-design.md), "More actives"). Their ids are unchanged, so
+`SonicService.has(p, id)` still asks for them and `skills/RankPerks` answers. Their slots hold three new actives, each
+its own class reading `SonicGeometry`'s `SUPERSONIC_*`, `SLAPBACK_*` and `COUNTER_*`, routed by
+`SonicSkills.technique(AbilityUseContext, mechanic)` (the overload passes the cast's tier; the old `technique(player,
+mechanic)` stays for the older techniques and their tests). `SonicSkills.tick`, `forget` and `clear` call each class's.
+
+- **`sonic/Supersonic`** (Resonant Breaker): the path is planned and fixed at the press with `SpeedService.sweptFrom`
+  (refused in `canUse` when there are under 2 blocks of room, before anything is paid); the body is moved by
+  `StyleMotion.dash` with a `cushion`, but the boom only reads the planned path, so a dash cut short by a wall changes
+  nothing a foe can see. The boom's timing is one function, `SonicGeometry.supersonicBoomAt(along)`, which the server
+  strikes by and `SonicArt.supersonic` draws the rings and the head by: that is what keeps the warning ring at each block
+  filling exactly as the boom gets there.
+- **`sonic/Slapback`**: the whole flight is planned at the throw (`path`: `level.clip`, reflect off `hit.getDirection()`,
+  restart 0.05 off the face). Each foe is struck by the earliest leg that passes it, at `SonicGeometry.slapbackAt`
+  ticks, and re-checked then (a foe that walked well off the line is missed). Each leg is its own `SONIC_SLAPBACK`
+  piece sent with `delay` = the whole ticks before it starts; the fraction of a tick (in sixteenths) and the face it
+  ends on are packed in the seed, so a 4-blocks-a-tick note doesn't jump a block at each bounce. Bounce sounds ride
+  the same schedule.
+- **`sonic/Counterpoint`**: a `LivingIncomingDamageEvent` at HIGH priority cancels the first blow whose source has a
+  living entity, on the singer or on anyone `Allies.allied` with her within `COUNTER_RADIUS`; a shot is answered at
+  its shooter (`source.getEntity()`). `BYPASSES_INVULNERABILITY` and entity-less damage land. The hum is removed
+  before the answer's own `SonicService.hit`, so the answer can't set off another. The held note is re-sent every 10
+  ticks and drawn from the newest copy only, and stops drawing at once when `SONIC_COUNTER_ANSWER` supersedes it.
+- Tests: `SonicActivesGameTests` (one per move; the wolf is tamed with `setTame` + `setOwnerUUID` rather than `tame(player)`,
+  so no advancement trigger runs for the fake player). Not photographed yet (this change had no client runs): the first preview
+  should look at the trail's rings from the side, a slapback leg's face ring on a wall, and the answer from a friend.

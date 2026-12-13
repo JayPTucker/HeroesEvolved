@@ -56,7 +56,7 @@ The Lens Shield and a shelter's shells are strong but not endless: each takes bl
 ### Holding a blast in
 
 A blast that goes off inside a bubble is held in if the bubble is strong enough. A bubble holds a blast of
-2 + tier blocks' radius, and Tight Seal adds one.
+2 + tier blocks' radius, and Tight Seal (Bubble's Rank III reward) adds one.
 
 | Blast | Radius | Held from |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ A blast that goes off inside a bubble is held in if the bubble is strong enough.
   blows up only blows up itself.
 - **Too big:** the blast bursts the bubble and goes on as if it weren't there.
 - **Sealing explosives.** Aim Bubble at primed TNT or a TNT minecart (up to 20 blocks) to seal it where it is
-  for 5 seconds (8 with Tight Seal). If it goes off in that time, it goes off inside.
+  for 5 seconds (8 with Tight Seal, Bubble's Rank III reward). If it goes off in that time, it goes off inside.
 - **Someone about to blow.** From tier 4 (Power Level 10), aim Bubble at a radioactive player in Critical Mass
   (or whose containment is failing) or a villager in meltdown, friend or not. The bubble holds their countdown
   back for as long as you keep paying 8 stamina a second and stay within 24 blocks, and nothing of their heat
@@ -113,13 +113,34 @@ Three branches of interactions, with no blanket stat bonuses (Invisibility is on
 
 | Branch | Opening → active → mastery | Technique → upgrade → capstone |
 | --- | --- | --- |
-| **Veil** (unseen people and things) | **Quiet Light** (`_0_0`): walking builds half the Exposure, and friends sharing your Fade build none → **Vanishing Touch** (`_0_1`): the friend, pet, villager or object under your aim (up to 16 blocks: a boat, a cart, a dropped item, an armour stand) is invisible for 20 s; hunters lose a hidden creature → **Unseen Constructs** (`_0_2`): your shield, bridges, barriers, bubbles and disc are drawn only for you and your friends | **Vanishing Squad** (`smoke_and_mirrors`): you and every friend, pet and companion within 8 blocks fade for 10 s → **Long Vanish** (`lingering_mirage`): Touch reaches 24 blocks for 40 s, Squad 12 blocks for 20 s → **Unseen Force** (`assassin`): force moves cast while fully unseen hit 40% harder and don't reveal you |
-| **Aegis** (shields and things to stand on) | **Wide Lens** (`_1_0`): the shield is half again as wide and lasts 5 s → **Force Barrier** (`_1_1`): a solid wall 7 wide and 4 tall where you aim (20 blocks) for 10 s → **Safety Net** (`_1_2`): a pad of force catches a fall of 6+ blocks, once every 10 s | **Force Disc** (`pickpocket`): ride a disc that glides where you look for 8 s; crouch to step off and drift down → **Steady Disc** (`light_fingers`): the disc lasts 16 s and bridges 20 s → **Rebound** (`phantom`): projectiles your shield, Push, barrier or shelter stops fly back at whoever fired them |
-| **Pressure** (blasts and containment) | **Hard Push** (`_2_0`): Push reaches 32 blocks and throws half again as hard → **Pinpoint** (`_2_1`): a bead of force at a foe up to 24 blocks: 6 + level damage and it pops them into the air → **Tight Seal** (`_2_2`): bubbles hold 8 s, crush for 50% more and hold in a blast one block bigger | **Kinetic Shell** (`cloak_field`): seal up to 4 foes within 6 blocks of where you aim for 3 s; one Crush closes them all, at 12% of a normal Crush's damage → **Pressure Chain** (`wider_cloak`): a crushed bubble bursts onto foes within 4 blocks for half the crush damage → **Implosion** (`claudes_lesson`): the Nova's wind-up pulls foes within 16 blocks inward and seals the six nearest, so the burst strikes them all double |
+| **Veil** (unseen people and things) | **Quiet Light** (`_0_0`): walking builds half the Exposure, and friends sharing your Fade build none → **Vanishing Touch** (`_0_1`): the friend, pet, villager or object under your aim (up to 16 blocks: a boat, a cart, a dropped item, an armour stand) is invisible for 20 s; hunters lose a hidden creature → **Unseen Constructs** (`_0_2`): your shield, bridges, barriers, bubbles and disc are drawn only for you and your friends | **Vanishing Squad** (`smoke_and_mirrors`): you and every friend, pet and companion within 8 blocks fade for 10 s → **Blindfold** (`blindfold`): the enemy you aim at (20 blocks) can't see you or your friends for 6 s (a boss 2 s); press again to step into its blind spot → **Unseen Force** (`assassin`): force moves cast while fully unseen hit 40% harder and don't reveal you |
+| **Aegis** (shields and things to stand on) | **Wide Lens** (`_1_0`): the shield is half again as wide and lasts 5 s → **Force Barrier** (`_1_1`): a solid wall 7 wide and 4 tall where you aim (20 blocks) for 10 s → **Safety Net** (`_1_2`): a pad of force catches a fall of 6+ blocks, once every 10 s | **Force Disc** (`pickpocket`): ride a disc that glides where you look for 8 s; crouch to step off and drift down → **Skipping Lens** (`skipping_lens`): a thrown lens strikes up to four enemies in turn, each once, then flies home → **Rebound** (`phantom`): projectiles your shield, Push, barrier or shelter stops fly back at whoever fired them |
+| **Pressure** (blasts and containment) | **Hard Push** (`_2_0`): Push reaches 32 blocks and throws half again as hard → **Pinpoint** (`_2_1`): a bead of force at a foe up to 24 blocks: 6 + level damage and it pops them into the air → **Pressure Mine** (`pressure_mine`): a knot of force pressed into the ground; an enemy stepping on it, or your second press, flares its reach and bursts it | **Kinetic Shell** (`cloak_field`): seal up to 4 foes within 6 blocks of where you aim for 3 s; one Crush closes them all, at 12% of a normal Crush's damage → **Pressure Chain** (`wider_cloak`): a crushed bubble bursts onto foes within 4 blocks for half the crush damage → **Implosion** (`claudes_lesson`): the Nova's wind-up pulls foes within 16 blocks inward and seals the six nearest, so the burst strikes them all double |
+
+**Rank rewards.** Long Vanish, Steady Disc and Tight Seal are no longer on the tree (December 2026): each only made one
+move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three new
+actives: Blindfold, Skipping Lens and Pressure Mine. A save that had bought one gets its point back. The move's card says
+what its Rank III brings, and chat tells you when it comes. (Tight Seal keeps its old id, `invisibility_2_2`.)
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Long Vanish** | Vanishing Squad | Vanishing Squad reaches 12 blocks and lasts 20 seconds, and Vanishing Touch reaches 24 blocks and lasts 40 seconds. |
+| **Steady Disc** | Force Disc | Force Disc lasts 16 seconds, and Force Bridges stand for 20 seconds instead of 10. |
+| **Tight Seal** | Bubble | Bubbles hold foes for 8 seconds instead of 5, crushing them deals 50% more damage, and they hold in a blast one block bigger. |
+
+### The three new actives
+
+| Skill | Branch, after | Stamina / cooldown | What it does |
+| --- | --- | --- | --- |
+| **Blindfold** | Veil, after Vanishing Squad (Level 4) | 21 / 15 s | Bend the light round the eyes of the enemy you aim at, up to 20 blocks away: for **6 seconds** it can't see you or your friends. A creature drops you as its target and can't take you or a friend again, however close (it still fights anyone else); a player is blinded. **Press again** while it lasts (free, once) to step into its blind spot: behind its back, facing it, or round its side if its back is in a wall. A boss is blinded for only **2 seconds**. |
+| **Skipping Lens** | Aegis, after Force Disc (Level 4) | 24 / 12 s | Throw a lens of force at the enemy you aim at, up to 20 blocks away. It strikes for **4 + half a point per level**, skips to the nearest other enemy within **8 blocks** that it can reach in a clear line and strikes again, up to **four enemies, each once**, then flies back to your hand. One lens at a time. A boss is struck but not thrown. |
+| **Pressure Mine** | Pressure, after Pinpoint (Level 3) | 23 / 12 s | Press a knot of force into the ground where you aim, or under the enemy you aim at, up to 20 blocks away; it lasts **30 seconds**. When an enemy steps onto it, or when you **press again** (free), its whole reach flares on the ground for **half a second**, everyone can see it, then it bursts: **5 + level** at its middle, falling to two thirds at its 4-block edge, enemies thrown up and out. Step out of the ring to dodge it. One mine at a time. |
 
 Good combinations: **Pinpoint → Bubble** holds a foe in mid-air; **Kinetic Shell → Push** rolls one bubble into
 the others; **Unseen Constructs + Force Barrier** builds a wall your foes cannot see; **Vanishing Squad →
-Implosion** brings the whole team in unseen for the finisher.
+Implosion** brings the whole team in unseen for the finisher; **Blindfold → step → Bubble** seals a hunter from
+behind before it sees you; **Force Push → Pressure Mine** throws a foe onto the mine; and **Skipping Lens** cast while
+fully unseen (with **Unseen Force**) strikes every foe in the chain 40% harder.
 
 ### Signature: Bastion
 
@@ -161,11 +182,25 @@ halo, `B6A2FF` violet sheen, `1E2A44` stress cracks (drawn with normal blending)
   dome sweeps out to its reach.
 - **Pinpoint**: a bead with a three-layer streak, then a small lens pop. **Force Disc**: a faceted disc under
   the feet shedding rings below. **Safety Net**: a lens that dips under the landing and ripples out.
+- **Blindfold**: a thread of light leaves your hand along an arc and reaches the foe's eyes; a band runs round its
+  head from the face to the back and snaps shut with a bright seam, and a small violet lens settles over its eyes,
+  turning, with a sheen across it. **The step**: where you stood a pane of light turns edge-on and folds shut, a
+  thin seam runs low to its back, and a second pane opens there as you step out of it.
+- **Skipping Lens**: a small lens leaves your hand spinning flat, tilted into its path, with a streak and two fading
+  ghosts; each foe it reaches flashes, a ring opens on the struck face and chips fly off it; it skips on, and comes
+  home smaller to your palm with a small flash.
+- **Pressure Mine**: a bead flies from your hand along an arc and is pressed flat into the ground with a bright seam
+  and a sheen: a faint faceted lens with three small rings turning round a bead above it, and a faint ring where a
+  foe sets it off. Lit, its whole 4-block reach flares on the ground in three layers while a second ring grows from
+  its middle to meet the edge exactly as it bursts: a flash, a low dome of force thrown out, a shock ring and facets
+  flung up. With **Unseen Constructs** your foes can't see the armed mine, but everyone sees it flare.
 
 Arm poses (third and first person): `FORCE_SHIELD` (palms up behind the lens), `FORCE_PUSH` (draw back and
 thrust), `FORCE_BUILD` (a low sweep), `FORCE_BUBBLE` (one hand aimed, sealing), `FORCE_CRUSH` (hands closing,
 trembling) and `FORCE_NOVA` (arms gathered, then flung wide). Fade, Touch and Squad use the older optical
-poses. The shield, bridges, bubbles and disc are re-sent as short set pieces every ten ticks while they last, each
+poses. Blindfold draws two fingers across (`OPTICAL_SPLIT`) and steps with `OPTICAL_VEIL`; Skipping Lens is thrown
+with the Push's thrust and caught with `FORCE_SHIELD`; Pressure Mine is pressed in with `FORCE_BUILD` and set off with
+`FORCE_CRUSH`. The shield, bridges, bubbles and disc are re-sent as short set pieces every ten ticks while they last, each
 fading in and out over two ticks.
 
 Sounds are re-pitched vanilla sounds: amethyst resonance and beacon tones for fields forming, the wind-charge
@@ -221,4 +256,6 @@ and tree ability 600+ blocks from spawn and saves screenshots to `build/invisibi
 
 ## Damage and stamina
 
-Kinetic Shell can hold four foes, so each of its bubbles crushes for 12% of the single-target Bubble formula. The ordinary Bubble retains its full crush. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+Kinetic Shell can hold four foes, so each of its bubbles crushes for 12% of the single-target Bubble formula. Skipping
+Lens strikes each foe once (4 + tier/2), so a lone foe takes one strike; Pressure Mine deals (5 + tier) at its middle,
+falling to 65% at 4 blocks. The ordinary Bubble retains its full crush. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

@@ -67,3 +67,31 @@ and 23 poses. What the player sees is in [docs/quake.md](../../../docs/quake.md)
   nodes.
 - **Photographs:** `tools/quake-kit-preview.init.gradle` (`uitest/QuakeKitPreview`) shoots every move, follow-up, skill and
   style into `build/quake-kit-preview/screenshots/`.
+
+## Three actives in place of three passives (December 2026)
+
+Short Fuse, Counter Balance and Wider Incision are the Rank III rewards of Fault Script, Counterforce and Surgical
+Fracture (the recipe is [kit-design.md](../kit-design.md), "More actives"); `ExpansionSkills` still asks for them by id
+and `skills/RankPerks` answers. Their slots hold three new actives, each its own class reading `QuakeGeometry`'s
+`LIQUEFY_*`, `LOOSE_*` and `SKIP_*`, all routed through `QuakeSkills.technique` (from `AdvancedTechniques`),
+`QuakeSkills.canTechnique` (from `ExpansionSkills.canUse`) and `QuakeSkills.followUp` (a Quake branch added to
+`SkillCatalog`'s follow-up chain; Quake had none before):
+
+- **`quake/Liquefaction`** (Faultwright): a ground zone aimed like Seismic Lance but at the floor (`aim` clips the look,
+  steps back off a wall's face, then `QuakeService.findSurface`). Its place is fixed at the cast and it only warns for
+  `LIQUEFY_DELAY`; then a server-ticked run re-applies Slowness and the Jump-200 no-jump trick every 10 ticks and damps a
+  mob's own push (a player's client obeys the Slowness). The free second press sets it (during the warning, it sets the
+  moment the ground turns). `QUAKE_LIQUEFY` is unbound with fixed origin and target so `QUAKE_LIQUEFY_SET` (same pair)
+  supersedes it; a zone that ends without a blow sends the set at scale 0.5, which draws only the crust.
+- **`quake/ShakeLoose`** (Counterforce): a disarm that never loses an item. The real stack stays in a map and on the
+  mob's persistent data (`KEPT`), while a never-saved `Display.ItemDisplay` subclass (`Shown`, fed through
+  `readAdditionalSaveData` because the setters are private) flies on a server-set arc. A real `ItemEntity` was rejected:
+  hoppers take items whatever their pickup delay. It goes back into its slot when time is up (dropped if the slot was
+  filled meanwhile), on `LivingDeathEvent` before drops are rolled, on server stop, and on `EntityJoinLevelEvent` for a mob
+  that unloaded while loose. Numbness is one map read in `LivingIncomingDamageEvent` by the source's entity, so arrows
+  count too. `QuakeGeometry.weaponHand` is where both the server throws from and the art shakes.
+- **`quake/SkippingStone`** (Seamfinder): a hand-flown pellet, not an entity. Each tick it clips blocks and inflated
+  hostile boxes along a `SKIP_SPEED` step and reflects off a face's normal (`QuakeGeometry.reflect`). Each step is drawn
+  as its own `QUAKE_SKIP` piece (the first bound to her so first person sees it leave the visible palm), so the drawing is
+  never ahead of the hit. A test that aims at the floor can only be hit by a skip, which proves the bounce without a
+  wall build.

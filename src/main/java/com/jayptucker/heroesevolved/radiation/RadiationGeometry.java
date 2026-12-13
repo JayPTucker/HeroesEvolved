@@ -41,4 +41,45 @@ public final class RadiationGeometry {
         double yaw = yaw(e, partial);
         return e.getPosition(partial).add(-Math.sin(yaw) * .12, e.getBbHeight() * .66, Math.cos(yaw) * .12);
     }
+
+    /** Between both palms pushed out along the look: where a two-handed blast leaves (Blowback). */
+    public static Vec3 palms(LivingEntity e, float partial) {
+        return hand(e, partial).add(offHand(e, partial)).scale(.5);
+    }
+
+    // ------------------------------------------------------------------
+    // December 2026: the actives in the places of Focused Beam, Power Transfer and Second Leap (now Rank III rewards)
+    // ------------------------------------------------------------------
+
+    /**
+     * Blowback ({@code radiation/Blowback}): how far in front the blast reaches, the cosine of its half-angle, and the
+     * caster's push the other way: its speed along the aim, the least lift that carries it (about nine blocks from level
+     * ground) and the most it can throw them up.
+     */
+    public static final double BLOWBACK_REACH = 6, BLOWBACK_CONE = .7, BLOWBACK_SPEED = 1.25, BLOWBACK_LIFT = .45, BLOWBACK_UP = 1.1;
+
+    /** The push Blowback gives its caster: the other way from {@code look}, lifted so it carries. Aimed down, it throws them up. */
+    public static Vec3 blowback(Vec3 look) {
+        Vec3 v = look.normalize().scale(-BLOWBACK_SPEED);
+        return new Vec3(v.x, Mth.clamp(v.y, BLOWBACK_LIFT, BLOWBACK_UP), v.z);
+    }
+
+    /**
+     * Fuel Rod ({@code radiation/FuelRod}): its reach and speed (blocks a tick), how far it radiates, the Core it carries
+     * out, how long it radiates once it lands, and how long it takes to fly home to the hand.
+     */
+    public static final double ROD_RANGE = 32, ROD_SPEED = 3.2, ROD_REACH = 3;
+    public static final int ROD_CORE = 15, ROD_TICKS = 160, ROD_HOME = 8, ROD_MAX_FLIGHT = 10;
+
+    /** Ticks the rod takes to fly {@code distance} blocks: the server lands it then, and the drawing arrives then. */
+    public static int rodFlight(double distance) {
+        return Mth.clamp((int) Math.ceil(distance / ROD_SPEED), 1, ROD_MAX_FLIGHT);
+    }
+
+    /**
+     * Quarantine ({@code radiation/Quarantine}): how far away it can be marked, the ring's radius, the fence's height,
+     * the ticks from the mark to the fence standing (the telegraph fills exactly then) and how long the fence stands.
+     */
+    public static final double QUARANTINE_RANGE = 16, QUARANTINE_RADIUS = 4, FENCE_HEIGHT = 3.5;
+    public static final int QUARANTINE_WINDUP = 16, QUARANTINE_TICKS = 100;
 }

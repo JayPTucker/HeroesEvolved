@@ -876,11 +876,12 @@ public final class InvisibilityGameTests {
         ServerPlayer p = player(h, 5, 3);
         try {
             var nodes = SkillCatalog.nodes("invisibility").stream().filter(n -> !n.signature()).toList();
-            h.assertTrue(nodes.size() == 18 && nodes.stream().filter(SkillCatalog.Node::active).count() == 6,
-                    "The three branches retain eighteen nodes and six active techniques");
+            // December 2026: Long Vanish, Steady Disc and Tight Seal became Rank III rewards; three actives took their places.
+            h.assertTrue(nodes.size() == 18 && nodes.stream().filter(SkillCatalog.Node::active).count() == 9,
+                    "The three branches retain eighteen nodes and nine active techniques");
             h.assertTrue(nodes.stream().anyMatch(n -> n.id().equals("invisibility_cloak_field") && n.name().equals("Kinetic Shell")),
                     "Kinetic Shell keeps the saved Cloak Field ID");
-            learn(p, "invisibility_0_0", "invisibility_0_2", "invisibility_1_0", "invisibility_1_2", "invisibility_2_0", "invisibility_2_2");
+            learn(p, "invisibility_0_0", "invisibility_0_2", "invisibility_1_0", "invisibility_1_2", "invisibility_2_0");
             for (int branch = 0; branch < 3; branch++) h.assertTrue(SkillTreeService.bonus(p, ModAbilities.INVISIBILITY_ID, branch) == 0,
                     "Named interaction passives must not silently retain the original blanket stat bonus");
             h.succeed();

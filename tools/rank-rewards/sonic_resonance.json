@@ -1,0 +1,41 @@
+[
+  {
+    "power": "sonic_resonance",
+    "perk": "sonic_resonance_wider_shatter",
+    "move": "sonic_resonance_shatter_note",
+    "active": {
+      "id": "sonic_resonance_supersonic",
+      "name": "Supersonic",
+      "description": "Throw a scream behind you and outrun it: you're flung up to ten blocks along your aim, and a trail of held air marks the way you went. Then the boom catches up along it: everything on your path takes 3 + level, is thrown aside and left Ringing. You land without fall damage.",
+      "mechanic": "supersonic",
+      "energy": 26,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "sonic_resonance",
+    "perk": "sonic_resonance_1_2",
+    "move": "sonic_note",
+    "active": {
+      "id": "sonic_resonance_slapback",
+      "name": "Slapback",
+      "description": "Throw one hard note and let it echo: it flies up to 40 blocks, bouncing off up to four walls, floors or ceilings, and strikes every enemy on its way once for 4 + level, 2 more for every bounce before it. What it strikes glows for you through walls for five seconds.",
+      "mechanic": "slapback",
+      "energy": 24,
+      "cooldown": 160
+    }
+  },
+  {
+    "power": "sonic_resonance",
+    "perk": "sonic_resonance_long_silence",
+    "move": "sonic_resonance_quiet_zone",
+    "active": {
+      "id": "sonic_resonance_counterpoint",
+      "name": "Counterpoint",
+      "description": "Hum one held note for two seconds. The first blow or shot that reaches you, or a friend within five blocks of you, doesn't land: your note answers it, striking whoever threw it for 4 + level and leaving it Ringing, and throwing it back if it is close.",
+      "mechanic": "counterpoint",
+      "energy": 22,
+      "cooldown": 240
+    }
+  }
+]

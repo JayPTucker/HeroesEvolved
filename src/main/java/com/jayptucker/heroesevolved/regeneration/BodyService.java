@@ -152,18 +152,36 @@ public final class BodyService {
         long start = now + STUMP_TICKS;
         if (body.downed()) start = Math.max(start, body.downedUntil - 20 - grow);
         body.limbs.put(limb, new Wound(start, grow));
+        torn(player, limb);
+        player.displayClientMessage(Component.literal(limb.arm() ? "Your arm is gone. It will grow back." : "Your leg is gone. It will grow back.")
+                .withStyle(ChatFormatting.RED), true);
+        return true;
+    }
+
+    /**
+     * No Holding Back: she breaks her own arm on a blow. It goes the way a severed limb does (a stump, then bone, muscle
+     * and skin), but on a fixed clock, {@code stump} ticks and then {@code grow}, whatever her Level, and it spends no
+     * Regrowth. Returns false if the limb is already gone or she is down.
+     */
+    public static boolean shatter(ServerPlayer player, Limb limb, int stump, int grow) {
+        Body body = body(player);
+        if (limb == null || body.limbs.containsKey(limb) || body.downed()) return false;
+        body.limbs.put(limb, new Wound(player.serverLevel().getGameTime() + stump, grow));
+        torn(player, limb);
+        return true;
+    }
+
+    /** What every lost limb shows and does: blood thrown from the stump, the crack, and the hand let go. */
+    private static void torn(ServerPlayer player, Limb limb) {
         ServerLevel level = player.serverLevel();
         Vec3 stump = stumpPosition(player, limb);
         AbilityEffects.send(level, Kind.REGEN_SEVER, stump, stump.add(stump.subtract(player.position().add(0, stump.y - player.getY(), 0)).normalize()), 1.0D);
         RegenerationService.bleed(player, 8);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 0.6F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS, 1.2F, 0.7F);
-        player.displayClientMessage(Component.literal(limb.arm() ? "Your arm is gone. It will grow back." : "Your leg is gone. It will grow back.")
-                .withStyle(ChatFormatting.RED), true);
         if (limb.arm() && !canUseHand(player, InteractionHand.MAIN_HAND)) player.stopUsingItem();
         handicaps(player);
         sync(player);
-        return true;
     }
 
     /** Rapid Mending: every missing limb grows back in a second. */

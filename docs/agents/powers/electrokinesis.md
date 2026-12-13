@@ -328,3 +328,35 @@ match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
 - **Game-test arenas are walled.** `rewind_empty` is 12 x 6 x 12 inside a barrier. A test round started outside it is
   rightly refused by the cover check; stage shots inside. Drive catch functions directly (as the Vibe and Quake tests
   do) rather than waiting for a bare TaCZ round to tick.
+
+## Three actives in place of three passives (December 2026)
+
+Live Wire, Insulated Roots and Closed Circuit are the Rank III rewards of Circuit Thread, Ground Sink and Arc Lattice
+(the recipe is [kit-design.md](../kit-design.md), "More actives"; `ExpansionSkills` still asks `has(p, id)` for them,
+which `RankPerks` now answers). Their slots hold three new actives, each its own class in `electro/` reading
+`ElectroGeometry`'s `POLE_*`, `BREAKER_*`, `JET_*` and `DIVE_*`. `electro/ElectroActives` routes them:
+`ExpansionSkills.canUse`/`activate` hand it the three mechanics, and the second press comes through an
+`electrokinesis` branch in `SkillCatalog.Node.action()`'s follow-up chain (Electrokinesis had none before). Each class
+is forgotten from `ElectroService.forget` and clears on `ServerStoppingEvent`; runs keep their `ServerPlayer`.
+
+- **`electro/OppositesAttract`** (Conductor): the first press charges the foe you aim at (`ELECTRO_POLE`, re-sent every
+  `POLE_RESEND` ticks while it waits; scale 1 or 2 is the sign, +2 the sending that lands it, 5 a block); a free second
+  press within `POLE_WINDOW` charges another foe or a block, and both are pulled to fixed goals over `POLE_PULL` ticks.
+  The pull moves a mob with `move(MoverType.SELF, (goal - pos) / ticksLeft)` each tick (a no-AI mob ignores velocity,
+  and the self-correcting share lands it on the meeting tick whatever collides); a player gets the same step as motion
+  with `hurtMarked`. A boss's goal is null: it holds, and the other's goal is moved to it. `ELECTRO_ATTRACT` is
+  bound to the first body with the second's id as its seed (0: a block), and flashes on `POLE_PULL`.
+- **`electro/CircuitBreaker`** (Groundkeeper): a closed breaker grounds the first hostile blow on you or an ally
+  (`Allies.allied`) within `BREAKER_REACH` in `LivingIncomingDamageEvent` (HIGH; never `BYPASSES_INVULNERABILITY`),
+  discards a projectile that carried it, turns twice its damage into Charge and `shock`s the attacker back if
+  `ElectroService.visible`. The attacker's own damage event from that shock is skipped (`attacker == owner`).
+  `ELECTRO_TRIP` is bound to the owner so it supersedes `ELECTRO_BREAKER` at once.
+- **`electro/BlueJet`** (Storm Geometry): up with `SpeedService.sweptFrom` (refused under `JET_LEAST` of room), Slow
+  Falling for `JET_WINDOW`; the free dive fixes its landing at the press (a wall's hit steps out along the face normal
+  and settles down), holds you still for `DIVE_TICKS` while `ELECTRO_DIVE`'s leader steps down, then teleports you and
+  lands the strike (`shock`, `Signatures.fling`, `Conduction.intoBlock`). Its own fall cushion map answers
+  `LivingFallEvent` as Counterweight's does, but the first landing spends it, so a cliff jumped off just after the jet
+  still hurts.
+- **Tests:** `ElectroActivesGameTests` (one per move). Its fake player overrides both `teleportTo`s with `absMoveTo`
+  (a fake connection drops teleports) and gets an `EmbeddedChannel`; foes stay within about 6 blocks, inside the arena's
+  barrier. `ElectroService.flashLight` is package-private now so the three can light the room as other strikes do.

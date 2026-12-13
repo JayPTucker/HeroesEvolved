@@ -30,9 +30,12 @@ public final class TimeHeldClient {
     private TimeHeldClient() {}
 
     public static void set(int next) {
-        if (next != 0) shown = next;
+        if (next != 0 && next != OUTSIDE) shown = next;
         state = next;
     }
+
+    /** The server's TimeHeld.OUTSIDE: outside time by your own Stopped Clock. Held, with no note. */
+    private static final int OUTSIDE = 3;
 
     /** What the server last said holds this player: 0 free, 1 slowed, 2 stopped (for previews). */
     public static int state() { return state & ~JOIN; }
@@ -41,20 +44,20 @@ public final class TimeHeldClient {
     private static final int JOIN = 4;
 
     /** Whether the note is on screen, even fading (field notes make way for it). */
-    public static boolean showing() { return fade > 0 && shown != 0; }
+    public static boolean showing() { return fade > 0 && shown != 0 && state != OUTSIDE; }
 
     /** How far the note has faded in, 0 to 1. */
     public static float alpha() { return fade / (float) FADE; }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
-        fade = Math.clamp(fade + (state != 0 ? 1 : -1), 0, FADE);
+        fade = Math.clamp(fade + (state != 0 && state != OUTSIDE ? 1 : -1), 0, FADE);
         if (fade == 0) drawnY = -1;
     }
 
     @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { state = shown = fade = 0; drawnY = -1; }
 
     /** Whether stopped time holds this player now (not only slows them). */
-    public static boolean stopped() { return state() == 2; }
+    public static boolean stopped() { return state() == 2 || state == OUTSIDE; }
 
     /**
      * Stopped time holds the body on this side too (Trello #292). The server refuses a frozen player's moves, hits and

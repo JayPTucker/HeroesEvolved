@@ -1,0 +1,42 @@
+[
+  {
+    "power": "invisibility",
+    "perk": "invisibility_lingering_mirage",
+    "move": "invisibility_smoke_and_mirrors",
+    "perk_description": "Vanishing Squad reaches 12 blocks and lasts 20 seconds, and Vanishing Touch reaches 24 blocks and lasts 40 seconds.",
+    "active": {
+      "id": "invisibility_blindfold",
+      "name": "Blindfold",
+      "description": "Bend the light round the eyes of the enemy you aim at, up to 20 blocks away: for 6 seconds it can't see you or your friends. A creature loses its target and can't take one of you; a player is blinded. Press again while it lasts to step into its blind spot, behind its back and facing it. A boss is blinded for only 2 seconds.",
+      "mechanic": "blindfold",
+      "energy": 20,
+      "cooldown": 300
+    }
+  },
+  {
+    "power": "invisibility",
+    "perk": "invisibility_light_fingers",
+    "move": "invisibility_pickpocket",
+    "active": {
+      "id": "invisibility_skipping_lens",
+      "name": "Skipping Lens",
+      "description": "Throw a lens of force at the enemy you aim at, up to 20 blocks away. It strikes for 4 + half a point per level, skips to the nearest other enemy within 8 blocks and strikes again, up to four enemies, each once, then flies back to your hand. A boss is struck but not thrown.",
+      "mechanic": "skipping_lens",
+      "energy": 24,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "invisibility",
+    "perk": "invisibility_2_2",
+    "move": "invisibility_shroud",
+    "active": {
+      "id": "invisibility_pressure_mine",
+      "name": "Pressure Mine",
+      "description": "Press a knot of force into the ground where you aim, or under the enemy you aim at, up to 20 blocks away, for 30 seconds. When an enemy steps onto it, or when you press again, its reach flares on the ground for half a second and it bursts: up to 5 + level to enemies within 4 blocks, thrown up and out. One at a time.",
+      "mechanic": "pressure_mine",
+      "energy": 22,
+      "cooldown": 240
+    }
+  }
+]

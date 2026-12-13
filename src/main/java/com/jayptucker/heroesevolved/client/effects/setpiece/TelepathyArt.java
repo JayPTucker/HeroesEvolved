@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -32,6 +33,9 @@ import static net.minecraft.util.Mth.*;
 final class TelepathyArt {
     private static final float[] SHADOW = rgb(0x241638), VIOLET = rgb(0x7A4BD6), LILAC = rgb(0xB794FF), PALE = rgb(0xE6D8FF),
             CORE = rgb(0xFFF7FF), ROSE = rgb(0xFF8FC0), FEAR = rgb(0xD23A5C);
+
+    /** A dreamer's piece gives way to its next sending, or to its waking. */
+    private static final java.util.Set<Piece> DREAM_ENDS = java.util.EnumSet.of(Piece.TELE_DREAMING, Piece.TELE_WAKE);
 
     private TelepathyArt() {}
 
@@ -57,6 +61,18 @@ final class TelepathyArt {
             case TELE_HIVE_LINK -> hiveLink(c, a, bound, t, clock);
             case TELE_HALO -> halo(c, a, bound, t, clock);
             case TELE_PROJECT -> project(c, a, bound, t, clock);
+            case TELE_SEIZE -> seize(c, a, bound instanceof Player p ? p : null, t, clock);
+            case TELE_FORESIGHT -> {
+                if (SetPieceClient.superseded(a, Piece.TELE_FORESEEN, c.level.getGameTime())) return;
+                foresight(c, a, bound, t, clock);
+            }
+            case TELE_FORESEEN -> foreseen(c, a, bound, t, clock);
+            case TELE_DREAM -> dream(c, a, bound, t, clock);
+            case TELE_DREAMING -> {
+                if (SetPieceClient.superseded(a, DREAM_ENDS, c.level.getGameTime())) return;
+                dreaming(c, a, bound, t, clock);
+            }
+            case TELE_WAKE -> wake(c, a, bound, t);
             default -> { }
         }
     }
@@ -439,6 +455,326 @@ final class TelepathyArt {
             float ang = clock * 3 + i * PI;
             c.glow(head.add(cos(ang) * (me ? .9 : .5), .1 * sin(clock * 5 + i), sin(ang) * (me ? .9 : .5)), .06F, CORE, f * .8F);
         }
+    }
+
+    // ------------------------------------------------------------------
+    // The actives that took three passives' places (December 2026)
+    // ------------------------------------------------------------------
+
+    /** Which way a body faces, level: by its body's turn, or toward the camera for a body we can't see. */
+    private static Vec3 facing(Canvas c, Entity body, Vec3 at) {
+        if (body == null) {
+            Vec3 d = c.camera().subtract(at).multiply(1, 0, 1);
+            return d.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : d.normalize();
+        }
+        float yaw = (body instanceof LivingEntity l ? l.yBodyRot : body.getYRot()) * DEG_TO_RAD;
+        return new Vec3(-sin(yaw), 0, cos(yaw));
+    }
+
+    /** Where a body's wrist hangs, {@code arm} 1 on one side and -1 on the other. */
+    private static Vec3 wrist(Canvas c, Entity body, float arm) {
+        Vec3 fwd = facing(c, body, Vec3.ZERO), side = new Vec3(-fwd.z, 0, fwd.x);
+        return body.getPosition(c.partial).add(side.scale(arm * Math.max(.28, body.getBbWidth() * .62))).add(fwd.scale(.15))
+                .add(0, body.getBbHeight() * .5, 0);
+    }
+
+    /** Chips thrown off a struck point: {@code n} small shards flung out round {@code out}, dropping as they fly. */
+    private static void chips(Canvas c, Vec3 at, Vec3 out, float t, int seed, float[] tint, int n, float alpha) {
+        if (!c.soft() || alpha < .01F || out.lengthSqr() < 1e-6) return;
+        Vec3 o = out.normalize();
+        Vec3[] b = across(o);
+        float fly = smooth(0, 10, t) * 1.1F;
+        for (int i = 0; i < n; i++) {
+            float ang = hash(seed, i) * TWO_PI, spread = .5F + hash(seed, i + 30) * .8F;
+            Vec3 dir = o.add(b[0].scale(cos(ang) * spread)).add(b[1].scale(sin(ang) * spread)).normalize();
+            Vec3 base = at.add(dir.scale(fly * (.7 + .5 * hash(seed, i + 60)))).add(0, -.35 * fly * fly, 0);
+            c.shard(base, base.add(dir.scale(.14)), .04F, 3, t * .4F + i, i % 3 == 0 ? PALE : tint, alpha);
+        }
+    }
+
+    /** A strike's answer on a face: a flash, a ring opening on the struck plane, and chips thrown back off it. */
+    private static void answer(Canvas c, Vec3 at, Vec3 in, float k, int seed, float[] tint, float size) {
+        if (k < 0) return;
+        if (c.glow()) {
+            if (k < 4) {
+                c.glow(at, .5F * size, CORE, (1 - k / 4) * .9F);
+                c.glow(at, .9F * size, tint, (1 - k / 4) * .35F);
+            }
+            float r = smooth(0, 6, k);
+            c.ring(at, in, (.15F + .6F * r) * size, .04F, 0, TWO_PI, tint, (1 - r) * .85F);
+            c.ring(at, in, (.15F + .6F * r) * size, .013F, 0, TWO_PI, CORE, 1 - r);
+        }
+        chips(c, at, in.scale(-1), k, seed, tint, (int) ((minimal() ? 4 : 8) * size), 1 - smooth(5, 12, k));
+    }
+
+    /**
+     * Own Worst Enemy ({@code telepathy/OwnWorstEnemy}): the way the arm will be hauled is laid first, a line of faint
+     * beads from the foe's wrist round into its face; a thread whips from the telepath's two fingers to that wrist and a cuff
+     * snaps tight round it with a bright seam; the arm is hauled along the line, a hot fist with a tail, and lands in the
+     * face at {@code SEIZE_LAND} (when the server lands the blow): a red flash, a ring on the face's plane and chips thrown
+     * back off it. Right wrist, then left, then right. The third (scale past {@code SEIZE_LAST}) leaves two dizzy rings
+     * wheeling round the head.
+     */
+    private static void seize(Canvas c, Active a, Player owner, float t, float clock) {
+        Entity foe = c.level.getEntity(a.seed());
+        float s = a.scale(), land = TelepathyGeometry.SEIZE_LAND, life = a.piece().ticks;
+        boolean last = s >= TelepathyGeometry.SEIZE_LAST;
+        int blow = Math.round(last ? s - TelepathyGeometry.SEIZE_LAST : s);
+        float f = 1 - smooth(life - 6, life, t);
+        Vec3 from = owner != null ? hand(c, owner, .55) : a.origin();
+        Vec3 head = foe != null ? foe.getEyePosition(c.partial) : a.target();
+        Vec3 fwd = facing(c, foe, head);
+        Vec3 wrist = foe != null ? wrist(c, foe, blow % 2 == 0 ? -1 : 1) : head.add(0, -.7, 0).add(fwd.scale(.2));
+        Vec3 face = head.add(fwd.scale((foe != null ? foe.getBbWidth() * .5 : .3) + .08));
+        Vec3 bend = wrist.lerp(face, .5).add(fwd.scale(.6)).add(0, .1, 0);
+        float haul = smooth(2, land, t);
+        Vec3 fist = bezier(wrist, bend, face, haul);
+        // The plan: beads along the haul, gone as the fist passes them.
+        if (c.glow() && t < land + 1) {
+            float g = smooth(0, 1, t) * (1 - smooth(land, land + 1, t));
+            for (int i = 1; i <= 7; i++) {
+                float k = i / 8F;
+                if (k > haul) c.glow(bezier(wrist, bend, face, k), .05F, PALE, g * .55F * near(c, face));
+            }
+        }
+        // The thread: whipped out to the wrist, taut on the fist while it hauls, slack and fading after.
+        float reach = smooth(0, 2, t), taut = 1 - smooth(land, land + 6, t);
+        thread(c, from, fist, new Vec3(0, .25 * (1 - reach) + .05, 0), reach, .022F, LILAC, f * .85F * taut, clock, 2);
+        if (c.glow() && t < 2) {
+            Vec3 tip = bezier(from, from.lerp(wrist, .5).add(0, .3, 0), wrist, reach);
+            c.glow(tip, .16F, PALE, (1 - smooth(1.5F, 2, t)) * near(c, tip));
+        }
+        // The cuff: a ring closing round the wrist with a bright seam, carried round with the fist.
+        if (t >= 1.5F && t < land + 1) {
+            float snap = smooth(1.5F, 2.5F, t), g = 1 - smooth(land, land + 1, t);
+            Vec3 along = bezier(wrist, bend, face, Math.min(1, haul + .1F)).subtract(fist);
+            Vec3 axis = along.lengthSqr() < 1e-4 ? fwd : along;
+            if (c.glow()) {
+                c.ring(fist, axis, lerp(snap, .34F, .12F), .035F, 0, TWO_PI, LILAC, g * .9F);
+                c.ring(fist, axis, lerp(snap, .34F, .12F), .012F, 0, TWO_PI, CORE, g);
+                if (t < 3.5F) c.glow(fist, .22F, CORE, (1 - smooth(2.5F, 3.5F, t)) * snap);
+            }
+        }
+        // The fist hauled round: a hot head with a tail.
+        if (c.glow() && haul > 0 && t < land + .5F) {
+            Vec3[] tail = new Vec3[7];
+            for (int i = 0; i < 7; i++) tail[i] = bezier(wrist, bend, face, Math.max(0, haul - .3F * (6 - i) / 6F));
+            c.ribbon(tail, .06F, mix(LILAC, FEAR, haul), 0, .8F);
+            c.ribbon(tail, .02F, CORE, 0, .9F);
+            c.glow(fist, .14F, PALE, .9F);
+        }
+        // The blow answers in the face.
+        Vec3 in = face.subtract(bezier(wrist, bend, face, .8F));
+        answer(c, face, in.lengthSqr() < 1e-4 ? fwd.scale(-1) : in, t - land, a.seed() * 31 + blow, FEAR, last ? 1.2F : 1);
+        // The last leaves it reeling: two lobed rings wheeling round its head, motes thrown round them.
+        if (last && t > land) {
+            float g = smooth(land, land + 3, t) * f;
+            Vec3 crown = head.add(0, .3, 0);
+            for (int i = 0; i < 2; i++) {
+                float spin = clock * 5 + i * PI, tilt = .45F;
+                Vec3 axis = new Vec3(sin(tilt) * cos(spin), cos(tilt), sin(tilt) * sin(spin));
+                ripple(c, crown, axis, .42F + .06F * i, .025F, i == 0 ? FEAR : LILAC, g * .7F, clock * 2 + i, 3);
+            }
+            if (c.glow()) for (int i = 0; i < 3; i++) {
+                float ang = clock * 6 + i * TWO_PI / 3;
+                c.glow(crown.add(cos(ang) * .45, .06 * sin(clock * 9 + i), sin(ang) * .45), .07F, PALE, g);
+            }
+        }
+    }
+
+    /**
+     * Saw It Coming ({@code telepathy/SawItComing}), the open mind: a thin ring is laid round the telepath on the ground,
+     * drawn round from the front; thought-waves go out from the body to it and fade; an iris turns over the head, looking
+     * every way in turn. In your own first-person view only the ring and the waves at your feet, nothing at the lens.
+     * Ended by the read (TELE_FORESEEN).
+     */
+    private static void foresight(Canvas c, Active a, Entity bound, float t, float clock) {
+        if (bound == null) return;
+        float life = a.piece().ticks, f = fade(t, life, 2, 6), r = 2.2F;
+        boolean me = firstPerson(bound);
+        Vec3 feet = bound.getPosition(c.partial).add(0, .06, 0);
+        Vec3 fwd = facing(c, bound, feet);
+        float lay = smooth(0, 5, t), start = (float) Math.atan2(fwd.z, fwd.x);
+        if (c.glow()) {
+            // Laid round from both sides of the front at once, meeting behind.
+            c.ring(feet, UP, r, .022F, start - PI * lay, start + PI * lay, LILAC, f * .55F);
+            c.ring(feet, UP, r, .008F, start - PI * lay, start + PI * lay, CORE, f * .6F);
+        }
+        if (c.soft()) c.disc(feet, UP, r, VIOLET, 0, .1F * f * lay);
+        Vec3 waist = me ? feet.add(0, .04, 0) : bound.getPosition(c.partial).add(0, bound.getBbHeight() * .5, 0);
+        for (int i = 0; i < 2; i++) {
+            float k = frac(clock * .8F + i * .5F);
+            ripple(c, waist, UP, lerp(k, .5F, r), .022F, PALE, f * lay * .45F * sin(PI * k), clock + i, 6);
+        }
+        if (me) return;
+        Vec3 crown = bound.getPosition(c.partial).add(0, bound.getBbHeight() + .35, 0);
+        float look = clock * 1.8F;
+        Vec3 axis = new Vec3(cos(look), .3, sin(look));
+        iris(c, crown, axis, .26F * smooth(1, 5, t), LILAC, f, clock * 2, .4F);
+        if (c.glow()) c.glow(crown, .3F, VIOLET, f * .3F);
+    }
+
+    /**
+     * A blow Saw It Coming read: its ghost comes in from the striker toward where it would have landed (the origin) and is
+     * turned wide just short of you; that spot answers with a flash, a ring and chips; then a thread goes from your temple
+     * into the mind that threw it, an iris closes hard on it, and (scale 2) a red ring wobbles over its head: off balance.
+     * Bound to the telepath, the striker's id in the seed.
+     */
+    private static void foreseen(Canvas c, Active a, Entity bound, float t, float clock) {
+        Entity striker = c.level.getEntity(a.seed());
+        float life = a.piece().ticks, f = 1 - smooth(life - 6, life, t);
+        Vec3 struck = a.origin(), to = striker != null ? striker.getEyePosition(c.partial) : a.target();
+        Vec3 in = struck.subtract(to);
+        Vec3 d = in.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : in.normalize(), side = across(d)[0];
+        // The ghost of the blow, bent wide.
+        if (c.glow() && t < 8) {
+            float k = smooth(0, 3, t), g = 1 - smooth(3, 8, t);
+            Vec3 start = struck.subtract(d.scale(1.8)), turn = struck.subtract(d.scale(.2)), wide = turn.add(side.scale(1.3)).add(d.scale(1.1));
+            Vec3[] p = new Vec3[10];
+            for (int i = 0; i < 10; i++) p[i] = bezier(start, turn, wide, k * i / 9F);
+            c.ribbon(p, .05F, PALE, 0, .8F * g * near(c, struck));
+            c.ribbon(p, .016F, CORE, 0, g * near(c, struck));
+        }
+        answer(c, struck, d, t - 2, a.seed() * 17, LILAC, .8F);
+        // The read: a thread from the temple, and an iris closing hard on the mind that gave itself away.
+        Vec3 temple = bound instanceof Player p ? templeOf(c, p) : struck;
+        thread(c, temple, to, new Vec3(0, .3, 0), smooth(2, 6, t), .022F, PALE, f * .8F, clock, 3);
+        if (t > 5) iris(c, to, c.camera().subtract(to), lerp(smooth(5, 10, t), .8F, .34F), LILAC, f * smooth(5, 7, t), -clock * 3, .6F);
+        if (a.scale() >= 2 && t > 6 && striker != null) {
+            float g = f * smooth(6, 8, t), spin = clock * 5;
+            Vec3 crown = striker.getPosition(c.partial).add(0, striker.getBbHeight() + .25, 0);
+            Vec3 axis = new Vec3(sin(.4F) * cos(spin), cos(.4F), sin(.4F) * sin(spin));
+            if (c.glow()) {
+                c.ring(crown, axis, .32F, .035F, 0, TWO_PI, FEAR, .8F * g);
+                c.ring(crown, axis, .32F, .012F, 0, TWO_PI, CORE, .7F * g);
+            }
+        }
+    }
+
+    /** A crescent moon of light facing the viewer over {@code at}, rocking: a mind lost in a dream. */
+    private static void crescent(Canvas c, Vec3 at, float r, float clock, float alpha) {
+        if (alpha < .01F) return;
+        Vec3 n = c.camera().subtract(at);
+        if (n.lengthSqr() < 1e-4) return;
+        n = n.normalize();
+        Vec3 up = UP.subtract(n.scale(UP.dot(n)));
+        up = up.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : up.normalize();
+        Vec3 right = n.cross(up).normalize();
+        float rock = .25F * sin(clock * 1.2F), span = 1.3F;
+        int m = 14;
+        Vec3[] p = new Vec3[m + 1];
+        float[] w = new float[m + 1], al = new float[m + 1];
+        for (int i = 0; i <= m; i++) {
+            float u = i / (float) m * 2 - 1, ang = PI + rock + u * span, thick = r * .42F * cos(u * HALF_PI);
+            float rr = r - thick * .5F;
+            p[i] = at.add(right.scale(cos(ang) * rr)).add(up.scale(sin(ang) * rr));
+            w[i] = Math.max(.01F, thick);
+            al[i] = alpha;
+        }
+        if (c.soft()) c.disc(at, n, r * 1.5F, VIOLET, .14F * alpha, 0);
+        if (!c.glow()) return;
+        c.ribbon(p, w, PALE, scaled(al, .85F));
+        c.ribbon(p, scaled(w, .4F), CORE, al);
+        for (int i = 0; i < 2; i++) {
+            float tw = .5F + .5F * sin(clock * 5 + i * 2.3F);
+            c.glow(at.add(right.scale(r * (.75 + .35 * i))).add(up.scale(r * (.55 - .9 * i))), .05F + .03F * tw, CORE, alpha * tw);
+        }
+    }
+
+    /**
+     * Daydream reaching a mind ({@code telepathy/Daydream}): the way it will drift is laid first as a line of faint motes,
+     * then the dream drifts down it (a soft lilac bloom with a pale tail, lazy, not a dart: from the telepath's weaving hand,
+     * scale 1, or from the dreamer it spread from, scale 2) and lands over the new dreamer's head at {@code DREAM_ARRIVE},
+     * a ring snapping shut there with a bright seam; the dreamer's own piece starts then. Bound to the new dreamer, the
+     * telepath's id in the seed.
+     */
+    private static void dream(Canvas c, Active a, Entity bound, float t, float clock) {
+        Entity owner = c.level.getEntity(a.seed());
+        boolean spread = a.scale() >= 2;
+        float arrive = TelepathyGeometry.DREAM_ARRIVE, life = a.piece().ticks, f = 1 - smooth(life - 8, life, t);
+        Vec3 from = !spread && owner instanceof Player p ? hand(c, p, .5) : a.origin();
+        Vec3 to = bound != null ? bound.getPosition(c.partial).add(0, bound.getBbHeight() + .3, 0) : a.target().add(0, .4, 0);
+        Vec3 mid = from.lerp(to, .5).add(0, spread ? .5 : .9, 0);
+        if (c.glow() && t < arrive + 2) {
+            float g = smooth(0, 1.5F, t) * (1 - smooth(arrive, arrive + 2, t));
+            for (int i = 1; i < 10; i++) {
+                Vec3 at = bezier(from, mid, to, i / 10F);
+                c.glow(at, .05F, PALE, g * .5F * near(c, at));
+            }
+        }
+        float k = smooth(.5F, arrive, t);
+        if (k > 0 && k < 1) {
+            Vec3 at = bezier(from, mid, to, k);
+            float seen = Math.max(.25F, near(c, at));
+            if (c.soft()) c.sphere(at, .17F, VIOLET, .18F * seen);
+            if (c.glow()) {
+                Vec3[] tail = new Vec3[8];
+                for (int i = 0; i < 8; i++) tail[i] = bezier(from, mid, to, Math.max(0, k - .3F * (7 - i) / 7F));
+                c.ribbon(tail, .08F, LILAC, 0, .6F * seen);
+                c.ribbon(tail, .025F, PALE, 0, .8F * seen);
+                c.glow(at, .22F, PALE, .8F * seen);
+                c.glow(at, .09F, CORE, seen);
+                for (int i = 0; i < 3; i++) {
+                    float ang = clock * 4 + i * TWO_PI / 3;
+                    c.glow(at.add(cos(ang) * .22, sin(clock * 3 + i) * .08, sin(ang) * .22), .04F, CORE, .8F * seen);
+                }
+            }
+        }
+        if (t >= arrive && c.glow()) {
+            float snap = smooth(arrive, arrive + 3, t);
+            c.ring(to, UP, lerp(snap, .7F, .3F), .035F, 0, TWO_PI, LILAC, f * (1 - smooth(arrive + 3, arrive + 10, t)));
+            if (t < arrive + 4) c.glow(to, .35F, CORE, (1 - (t - arrive) / 4) * .9F);
+        }
+    }
+
+    /**
+     * A dreamer (re-sent each second): a crescent moon rocking over its head in a soft fog of thought, motes rising from
+     * it, and (unless its dream can't spread, scale past {@code DREAM_ALONE}) a dashed ring on the ground at
+     * {@code DREAM_SPREAD}, slowly turning: an enemy that steps inside it drifts into the dream. A dreaming player's own
+     * view has only the ring (the tint on their screen says the rest). Ended by its next sending or its waking.
+     */
+    private static void dreaming(Canvas c, Active a, Entity bound, float t, float clock) {
+        if (bound == null) return;
+        float s = a.scale();
+        boolean alone = s >= TelepathyGeometry.DREAM_ALONE;
+        float h = alone ? s - TelepathyGeometry.DREAM_ALONE : s, f = fade(t, a.piece().ticks, 2, 4);
+        Vec3 feet = bound.getPosition(c.partial);
+        if (!alone) {
+            Vec3 ground = feet.add(0, .06, 0);
+            float r = (float) TelepathyGeometry.DREAM_SPREAD;
+            if (c.glow()) for (int i = 0; i < 12; i++) {
+                float from = i * TWO_PI / 12 + clock * .3F;
+                c.ring(ground, UP, r, .03F, from, from + TWO_PI / 22, LILAC, f * .55F);
+            }
+            if (c.soft()) c.disc(ground, UP, r, VIOLET, 0, .08F * f);
+        }
+        if (firstPerson(bound)) return;
+        Vec3 crown = feet.add(0, h + .32 + .05 * sin(clock * 2), 0);
+        crescent(c, crown, .2F + .02F * Math.min(h, 4), clock, f);
+        if (c.soft()) c.sphere(bound.getEyePosition(c.partial), .55F, VIOLET, .05F * f);
+        if (c.glow()) for (int i = 0; i < (minimal() ? 2 : 4); i++) {
+            float k = frac(clock * .35F + hash(a.seed(), i)), ang = hash(a.seed(), i + 9) * TWO_PI + clock * .5F;
+            c.glow(crown.add(cos(ang) * .3, -.3 + .8 * k, sin(ang) * .3), .05F, PALE, f * sin(PI * k) * .8F);
+        }
+    }
+
+    /**
+     * A dreamer woken: the crescent over its head bursts into shards that fly off, a ring goes out round the head, and a
+     * flash: red and bigger when a blow woke it (scale 2).
+     */
+    private static void wake(Canvas c, Active a, Entity bound, float t) {
+        boolean struck = a.scale() >= 2;
+        Vec3 crown = bound != null ? bound.getPosition(c.partial).add(0, bound.getBbHeight() + .32, 0) : a.origin().add(0, .5, 0);
+        float life = a.piece().ticks;
+        float[] tint = struck ? FEAR : LILAC;
+        if (c.glow()) {
+            if (t < 4) c.glow(crown, struck ? .6F : .4F, struck ? FEAR : CORE, (1 - t / 4) * .9F);
+            float r = smooth(0, 8, t);
+            Vec3 view = c.camera().subtract(crown);
+            c.ring(crown, view, .2F + (struck ? 1 : .7F) * r, .04F, 0, TWO_PI, tint, (1 - r) * .85F);
+            c.ring(crown, view, .2F + (struck ? 1 : .7F) * r, .013F, 0, TWO_PI, CORE, 1 - r);
+        }
+        chips(c, crown, UP, t, a.seed(), tint, minimal() ? 4 : (struck ? 10 : 7), 1 - smooth(6, life, t));
     }
 
     // ------------------------------------------------------------------

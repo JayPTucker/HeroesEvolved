@@ -39,14 +39,18 @@
           "design_cooldown": 80
         },
         {
-          "id": "quake_short_fuse",
-          "name": "Short Fuse",
-          "description": "Fault Script erupts after one second instead of two.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "quake_liquefaction",
+          "name": "Liquefaction",
+          "description": "Stamp, and the ground you aim at, up to 18 blocks away, shakes loose. A ring marks it at once; a moment later everything within 3.5 blocks of its centre turns to slurry for three seconds, and enemies standing in it sink, wade at a crawl and can't jump. Press again to set it hard (free), or it sets by itself as it ends: everyone still in it takes 2 + level and is held fast for a second. A boss takes the blow but is never slowed or held. +12 Strain.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "liquefaction",
+          "energy": 27,
+          "cooldown": 260,
           "requires": "quake_fault_script",
-          "mechanic": "short_fuse"
+          "level": 4,
+          "design_energy": 28,
+          "design_cooldown": 260
         },
         {
           "id": "quake_undertow",
@@ -56,7 +60,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "quake_short_fuse",
+          "requires": "quake_liquefaction",
           "mechanic": "undertow",
           "power_level": 18
         },
@@ -115,14 +119,18 @@
           "design_cooldown": 20
         },
         {
-          "id": "quake_counter_balance",
-          "name": "Counter Balance",
-          "description": "Counterforce absorbs 70% of incoming damage instead of 50%.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "quake_shake_loose",
+          "name": "Shake Loose",
+          "description": "Find the frequency of the hand an enemy holds its weapon in, up to 16 blocks away. Its arm shakes for a moment, then the weapon tears out of its grip and lands a few blocks off, out of its reach for four seconds. It takes 2 + half a point per level, and until it has its weapon back its blows and shots land at half strength. A player keeps what they hold but is numbed the same; a boss keeps its weapon and is numbed for two seconds. +8 Strain.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "shake_loose",
+          "energy": 21,
+          "cooldown": 200,
           "requires": "quake_counterforce",
-          "mechanic": "counter_balance"
+          "level": 4,
+          "design_energy": 20,
+          "design_cooldown": 200
         },
         {
           "id": "quake_stolen_thunder",
@@ -132,7 +140,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "quake_counter_balance",
+          "requires": "quake_shake_loose",
           "mechanic": "stolen_thunder",
           "power_level": 18
         }
@@ -175,14 +183,18 @@
           "design_cooldown": 120
         },
         {
-          "id": "quake_seam_sight",
-          "name": "Wider Incision",
-          "description": "Surgical Fracture examines twelve blocks instead of six.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "quake_skipping_stone",
+          "name": "Skipping Stone",
+          "description": "Flick a pellet of pressure from your palm along your aim. It skips off walls, floors and ceilings like a stone off water, up to twice, and strikes the first enemy it meets for 4 + half a point per level, half again for every skip before it: bank it round cover. It flies 36 blocks at most. +6 Strain.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "skipping_stone",
+          "energy": 16,
+          "cooldown": 100,
           "requires": "quake_seamfinder",
-          "mechanic": "seam_sight"
+          "level": 4,
+          "design_energy": 12,
+          "design_cooldown": 100
         },
         {
           "id": "quake_surgical_silence",
@@ -192,7 +204,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "quake_seam_sight",
+          "requires": "quake_skipping_stone",
           "mechanic": "surgical_silence",
           "power_level": 18
         }
@@ -246,6 +258,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "quake_short_fuse",
+        "move": "quake_fault_script",
+        "rank": 3,
+        "name": "Short Fuse",
+        "description": "Fault Script erupts after one second instead of two."
+      },
+      {
+        "id": "quake_counter_balance",
+        "move": "quake_counterforce",
+        "rank": 3,
+        "name": "Counter Balance",
+        "description": "Counterforce absorbs 70% of incoming damage instead of 50%."
+      },
+      {
+        "id": "quake_seam_sight",
+        "move": "quake_seamfinder",
+        "rank": 3,
+        "name": "Wider Incision",
+        "description": "Surgical Fracture examines twelve blocks instead of six."
+      }
     ]
   },
   {
@@ -293,15 +328,19 @@
           "design_cooldown": 240
         },
         {
-          "id": "flight_safe_harbor",
-          "name": "Safe Harbor",
-          "description": "Wind Sanctuary heals each friend one heart once per cast and grants Resistance I while they remain inside.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "flight_windbreak",
+          "name": "Windbreak",
+          "description": "Throw your hands up and a curved sheet of wind stands across your front for a second and a half. Hostile shots that reach it are thrown back at whoever loosed them, yours now. Blows struck from in front at you, or at a friend just behind you, are turned aside, and the attacker is thrown back and slowed. The first thing it turns banks 15 Momentum if you are flying.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "windbreak",
+          "energy": 23,
+          "cooldown": 240,
           "requires": "flight_sky_catch",
-          "mechanic": "safe_harbor",
-          "icon": "minecraft:glistering_melon_slice"
+          "icon": "minecraft:shield",
+          "level": 4,
+          "design_energy": 22,
+          "design_cooldown": 240
         },
         {
           "id": "flight_guardian_angel",
@@ -311,7 +350,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "flight_safe_harbor",
+          "requires": "flight_windbreak",
           "mechanic": "last_second_save",
           "icon": "minecraft:totem_of_undying",
           "power_level": 18
@@ -338,11 +377,19 @@
           "design_cooldown": 100
         },
         {
-          "name": "Vector Control",
-          "description": "Skyburst fully coils in 0.9 seconds instead of 1.5, letting you redirect your airspeed sooner.",
-          "icon": "minecraft:compass",
+          "id": "flight_cutback",
+          "name": "Cutback",
+          "description": "Dart through the enemy you aim at, up to 16 blocks away, cutting it as you pass, and come out 5 blocks beyond it turned to face it. Press again twice within three seconds to cut back through it; the third pass throws it up and away (a boss is cut but keeps its footing). Each pass deals 2 + half a point per level. On foot, the first pass lifts you into flight.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "cutback",
+          "energy": 24,
+          "cooldown": 200,
+          "requires": "flight_1_1",
+          "icon": "minecraft:feather",
           "level": 3,
-          "mechanic": "vector_control"
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "flight_tailwind",
@@ -404,11 +451,19 @@
           "design_cooldown": 160
         },
         {
-          "name": "Rising Pressure",
-          "description": "Thermal Lance sends a second lifting pulse 0.4 seconds after the first, holding enemies aloft for your follow-up.",
-          "icon": "minecraft:pointed_dripstone",
+          "id": "flight_wind_shear",
+          "name": "Wind Shear",
+          "description": "Slash an open hand across your aim and throw a crescent of wind skimming out up to 22 blocks. It cuts every enemy it passes through once, for 5 + level, and throws them aside; walls stop it. A thin line shows its path before it leaves your hand.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "wind_shear",
+          "energy": 23,
+          "cooldown": 160,
+          "requires": "flight_2_1",
+          "icon": "minecraft:breeze_rod",
           "level": 3,
-          "mechanic": "rising_pressure"
+          "design_energy": 22,
+          "design_cooldown": 160
         },
         {
           "id": "flight_thunderclap",
@@ -458,7 +513,7 @@
           "icon": "minecraft:wind_charge",
           "level": 4,
           "cost": 3,
-          "requires": "flight_2_2",
+          "requires": "flight_wind_shear",
           "mechanic": "microburst",
           "energy": 52,
           "cooldown": 700,
@@ -515,6 +570,32 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "flight_safe_harbor",
+        "move": "flight_sky_catch",
+        "rank": 3,
+        "name": "Safe Harbor",
+        "description": "Wind Sanctuary heals each friend one heart once per cast and grants Resistance I while they remain inside.",
+        "icon": "minecraft:glistering_melon_slice"
+      },
+      {
+        "id": "flight_1_2",
+        "move": "flight_launch",
+        "rank": 3,
+        "name": "Vector Control",
+        "description": "Skyburst fully coils in 0.9 seconds instead of 1.5, letting you redirect your airspeed sooner.",
+        "icon": "minecraft:compass"
+      },
+      {
+        "id": "flight_2_2",
+        "move": "flight_2_1",
+        "rank": 3,
+        "name": "Rising Pressure",
+        "description": "Thermal Lance sends a second lifting pulse 0.4 seconds after the first, holding enemies aloft for your follow-up.",
+        "icon": "minecraft:pointed_dripstone"
+      }
     ]
   },
   {
@@ -556,14 +637,18 @@
           "design_cooldown": 140
         },
         {
-          "id": "cryokinesis_double_weave",
-          "name": "Double Weave",
-          "description": "The growing Rime Loom is three blocks wide, and Glacier Ride lays a wider ribbon for companions.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "cryokinesis_frost_wheel",
+          "name": "Frost Wheel",
+          "description": "Forge a wheel of ice on your palm for 0.6 seconds, then throw it. It spins out up to 16 blocks, cutting every enemy it passes, and wheels back to your hand, cutting them again on the way. Press again while it flies to call it back at once; a wall turns it back early. Each cut deals 2 + half a point per level and builds Frost, and a frozen enemy shatters.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "frost_wheel",
+          "energy": 24,
+          "cooldown": 160,
           "requires": "cryokinesis_rime_loom",
-          "mechanic": "double_weave"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 160
         },
         {
           "id": "cryokinesis_suspension_stitch",
@@ -573,7 +658,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "cryokinesis_double_weave",
+          "requires": "cryokinesis_frost_wheel",
           "mechanic": "suspension_stitch",
           "power_level": 18
         }
@@ -614,14 +699,18 @@
           "design_cooldown": 240
         },
         {
-          "id": "cryokinesis_sterile_ice",
-          "name": "Sterile Ice",
-          "description": "A Stillheart Cocoon removes harmful status effects when its shell forms.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "cryokinesis_floe_step",
+          "name": "Floe Step",
+          "description": "A floe of ice forms under your feet and throws you about four blocks up. Press again in the air, up to twice, each within two and a half seconds of the last, to kick off a new floe toward where you look. Each floe shatters as you leave it and chills enemies below it, and you land without fall damage.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "floe_step",
+          "energy": 18,
+          "cooldown": 160,
           "requires": "cryokinesis_stillheart",
-          "mechanic": "sterile_ice"
+          "level": 4,
+          "design_energy": 16,
+          "design_cooldown": 160
         },
         {
           "id": "cryokinesis_second_spring",
@@ -631,7 +720,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "cryokinesis_sterile_ice",
+          "requires": "cryokinesis_floe_step",
           "mechanic": "second_spring",
           "power_level": 18
         }
@@ -672,14 +761,18 @@
           "design_cooldown": 180
         },
         {
-          "id": "cryokinesis_long_winter",
-          "name": "Long Winter",
-          "description": "The Frost-sharing crystal network lasts ten seconds instead of six.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "cryokinesis_permafrost",
+          "name": "Permafrost",
+          "description": "Press a palm to the ground and send frost racing to where you aim, up to 20 blocks away: a ring of rime closes there over 0.7 seconds, so enemies can still step out. Every enemy inside when it closes is frozen to the ground by the feet for three seconds (two for a player): it can't walk or jump, but can still strike what it reaches. Each takes 3 damage and gains Frost. A boss is only chilled.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "permafrost",
+          "energy": 25,
+          "cooldown": 240,
           "requires": "cryokinesis_brittle_constellation",
-          "mechanic": "long_winter"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 240
         },
         {
           "id": "cryokinesis_shattered_sky",
@@ -689,7 +782,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "cryokinesis_long_winter",
+          "requires": "cryokinesis_permafrost",
           "mechanic": "shattered_sky",
           "power_level": 18
         },
@@ -759,6 +852,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "cryokinesis_double_weave",
+        "move": "cryokinesis_rime_loom",
+        "rank": 3,
+        "name": "Double Weave",
+        "description": "The growing Rime Loom is three blocks wide, and Glacier Ride lays a wider ribbon for companions."
+      },
+      {
+        "id": "cryokinesis_sterile_ice",
+        "move": "cryokinesis_stillheart",
+        "rank": 3,
+        "name": "Sterile Ice",
+        "description": "A Stillheart Cocoon removes harmful status effects when its shell forms."
+      },
+      {
+        "id": "cryokinesis_long_winter",
+        "move": "cryokinesis_brittle_constellation",
+        "rank": 3,
+        "name": "Long Winter",
+        "description": "The Frost-sharing crystal network lasts ten seconds instead of six."
+      }
     ]
   },
   {
@@ -803,14 +919,18 @@
           "design_cooldown": 100
         },
         {
-          "id": "electrokinesis_live_wire",
-          "name": "Live Wire",
-          "description": "Circuit Thread reaches enemies within 2.5 blocks of its conductors instead of 1.5.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "electrokinesis_opposites_attract",
+          "name": "Opposites Attract",
+          "description": "Flick a spark at the enemy you aim at, up to 20 blocks away, and charge it. Press again within four seconds to give the opposite charge to a second enemy, or to the ground or a wall you aim at, and the two are drawn together in a third of a second: each takes 3 + level and is slowed to a crawl for a second. A boss holds its ground, and the other is drawn to it.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "opposites_attract",
+          "energy": 24,
+          "cooldown": 240,
           "requires": "electrokinesis_circuit_thread",
-          "mechanic": "live_wire"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 240
         },
         {
           "id": "electrokinesis_copper_choir",
@@ -820,7 +940,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "electrokinesis_live_wire",
+          "requires": "electrokinesis_opposites_attract",
           "mechanic": "copper_choir",
           "power_level": 18
         }
@@ -864,14 +984,18 @@
           "design_cooldown": 40
         },
         {
-          "id": "electrokinesis_insulated_roots",
-          "name": "Insulated Roots",
-          "description": "Ground Sink remains for twelve seconds instead of eight.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "electrokinesis_circuit_breaker",
+          "name": "Circuit Breaker",
+          "description": "Close a breaker round yourself for a second and a half. The first blow or shot an enemy lands on you, or on a friend within 4 blocks of you, trips it: the blow does nothing, a shot falls dead, its force becomes Charge, and the current runs back into whoever dealt it, up to 16 blocks away, for 4 + level and Weakness for four seconds. A creature it reaches forgets who it was after.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "circuit_breaker",
+          "energy": 23,
+          "cooldown": 240,
           "requires": "electrokinesis_ground_sink",
-          "mechanic": "insulated_roots"
+          "level": 4,
+          "design_energy": 22,
+          "design_cooldown": 240
         },
         {
           "id": "electrokinesis_faraday_garden",
@@ -881,7 +1005,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "electrokinesis_insulated_roots",
+          "requires": "electrokinesis_circuit_breaker",
           "mechanic": "faraday_garden",
           "power_level": 18
         },
@@ -943,14 +1067,18 @@
           "requires": "electrokinesis_arc_lattice"
         },
         {
-          "id": "electrokinesis_closed_circuit",
-          "name": "Closed Circuit",
-          "description": "Your lattice lasts fifteen seconds instead of nine.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "electrokinesis_blue_jet",
+          "name": "Blue Jet",
+          "description": "Go up as a jet of lightning, up to 8 blocks, and hang there for two seconds. Press again to dive at the ground you aim at, up to 20 blocks away: a leader steps down to the spot, and a third of a second later you land on it as the stroke, dealing 4 + level to every enemy within 3 blocks and throwing them back (a boss holds its ground). You take no fall damage either way.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "blue_jet",
+          "energy": 24,
+          "cooldown": 200,
           "requires": "electrokinesis_arc_lattice",
-          "mechanic": "closed_circuit"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "electrokinesis_storm_geometry",
@@ -960,7 +1088,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "electrokinesis_closed_circuit",
+          "requires": "electrokinesis_blue_jet",
           "mechanic": "storm_geometry",
           "power_level": 18
         }
@@ -1014,6 +1142,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "electrokinesis_live_wire",
+        "move": "electrokinesis_circuit_thread",
+        "rank": 3,
+        "name": "Live Wire",
+        "description": "Circuit Thread reaches enemies within 2.5 blocks of its conductors instead of 1.5."
+      },
+      {
+        "id": "electrokinesis_insulated_roots",
+        "move": "electrokinesis_ground_sink",
+        "rank": 3,
+        "name": "Insulated Roots",
+        "description": "Ground Sink remains for twelve seconds instead of eight."
+      },
+      {
+        "id": "electrokinesis_closed_circuit",
+        "move": "electrokinesis_arc_lattice",
+        "rank": 3,
+        "name": "Closed Circuit",
+        "description": "Your lattice lasts fifteen seconds instead of nine."
+      }
     ]
   },
   {
@@ -1035,9 +1186,18 @@
           "design_cooldown": 100
         },
         {
-          "name": "Pinned Together",
-          "description": "Pin carries up to two more foes standing in its path along with the first, and pins them beside it.",
-          "level": 3
+          "id": "telekinesis_flick",
+          "name": "Flick",
+          "description": "A fingertip of bent air flicks the foe in your crosshair (up to 32 blocks), landing as the ripple reaches it: 5 + tier, and it is knocked back along your aim (a boss only flinches). Aim at the head for a head flick: half again as hard, and the foe reels for a moment.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "flick",
+          "energy": 20,
+          "cooldown": 120,
+          "requires": "telekinesis_0_1",
+          "level": 3,
+          "design_energy": 18,
+          "design_cooldown": 120
         },
         {
           "id": "telekinesis_remote_hand",
@@ -1111,14 +1271,18 @@
           "design_cooldown": 120
         },
         {
-          "id": "telekinesis_five_fragments",
-          "name": "Five at Once",
-          "description": "Juggle takes five foes and pops each one four times.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "telekinesis_knock_heads",
+          "name": "Knock Heads",
+          "description": "Two far hands take the foe in your crosshair (up to 20 blocks) and the foe nearest it (within 8 blocks, nothing solid between them) and dash them into each other: 4 + tier to each, and both reel for two seconds. A boss is never moved: the other is dashed against it.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "knock_heads",
+          "energy": 25,
+          "cooldown": 200,
           "requires": "telekinesis_kinetic_volley",
-          "mechanic": "five_fragments"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 200
         },
         {
           "id": "telekinesis_iron_rain",
@@ -1128,7 +1292,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "telekinesis_five_fragments",
+          "requires": "telekinesis_knock_heads",
           "mechanic": "iron_rain",
           "power_level": 18
         },
@@ -1185,14 +1349,18 @@
           "design_cooldown": 100
         },
         {
-          "id": "telekinesis_wider_bubble",
-          "name": "Raise the Party",
-          "description": "Levitate lifts friends within 3 blocks with you and lets them down gently.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "telekinesis_hand_over_hand",
+          "name": "Hand over Hand",
+          "description": "The far hand grips the block or foe you aim at (up to 24 blocks) and hauls you to it. On a wall or under a ceiling you cling for a second (crouch to let go); at a foe you arrive with a palm: 2 + tier, and it is knocked on. Press again during the haul or just after it (free) to let go with a spring up and on.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "hand_over_hand",
+          "energy": 21,
+          "cooldown": 140,
           "requires": "telekinesis_force_bubble",
-          "mechanic": "wider_bubble"
+          "level": 4,
+          "design_energy": 20,
+          "design_cooldown": 140
         },
         {
           "id": "telekinesis_bastion",
@@ -1202,7 +1370,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "telekinesis_wider_bubble",
+          "requires": "telekinesis_hand_over_hand",
           "mechanic": "bastion",
           "power_level": 18
         }
@@ -1256,6 +1424,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "telekinesis_0_2",
+        "move": "telekinesis_0_1",
+        "rank": 3,
+        "name": "Pinned Together",
+        "description": "Pin carries up to two more foes standing in its path along with the first, and pins them beside it."
+      },
+      {
+        "id": "telekinesis_five_fragments",
+        "move": "telekinesis_kinetic_volley",
+        "rank": 3,
+        "name": "Five at Once",
+        "description": "Juggle takes five foes and pops each one four times."
+      },
+      {
+        "id": "telekinesis_wider_bubble",
+        "move": "telekinesis_force_bubble",
+        "rank": 3,
+        "name": "Raise the Party",
+        "description": "Levitate lifts friends within 3 blocks with you and lets them down gently."
+      }
     ]
   },
   {
@@ -1300,14 +1491,18 @@
           "design_cooldown": 400
         },
         {
-          "id": "telepathy_silver_tongue",
-          "name": "Silver Tongue",
-          "description": "Persuasion reaches 24 blocks and takes one second. Enemies within eight blocks of a persuaded mob turn on it instead of you.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "telepathy_own_worst_enemy",
+          "name": "Own Worst Enemy",
+          "description": "Seize the arm of an enemy you aim at, up to 16 blocks away, and it strikes itself: 2 + half a point per level. Press again twice within three seconds and it strikes itself again, each blow threading its mind 10 Focus deeper; the third leaves it reeling, slowed hard for two seconds. A boss takes the blows but never reels.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "own_worst_enemy",
+          "energy": 24,
+          "cooldown": 200,
           "requires": "telepathy_persuasion",
-          "mechanic": "silver_tongue"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "telepathy_edens_voice",
@@ -1317,7 +1512,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "telepathy_silver_tongue",
+          "requires": "telepathy_own_worst_enemy",
           "mechanic": "edens_voice",
           "power_level": 18
         },
@@ -1375,14 +1570,18 @@
           "design_cooldown": 200
         },
         {
-          "id": "telepathy_deep_read",
-          "name": "Deep Read",
-          "description": "Memory Walk reaches back a whole minute, and walking a mind leaves you a 40-Focus thread to it.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "telepathy_saw_it_coming",
+          "name": "Saw It Coming",
+          "description": "Open your mind to the enemies round you for two seconds. The first blow or shot one of them throws at you is read before it lands and goes wide, and whoever threw it is read to the bone: a 60-Focus thread, and a second off balance, unable to strike. A boss is read but never off balance.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "saw_it_coming",
+          "energy": 20,
+          "cooldown": 280,
           "requires": "telepathy_memory_walk",
-          "mechanic": "deep_read"
+          "level": 4,
+          "design_energy": 18,
+          "design_cooldown": 280
         },
         {
           "id": "telepathy_dreamweaver",
@@ -1392,7 +1591,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "telepathy_deep_read",
+          "requires": "telepathy_saw_it_coming",
           "mechanic": "lost_in_thought",
           "power_level": 18
         }
@@ -1435,14 +1634,18 @@
           "design_cooldown": 600
         },
         {
-          "id": "telepathy_shared_senses",
-          "name": "Shared Senses",
-          "description": "Whatever hunts a linked mind glows for the whole link, and a whisper tells each of you what it is and where.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "telepathy_daydream",
+          "name": "Daydream",
+          "description": "Breathe a dream into an enemy you aim at, up to 16 blocks away. For four seconds it stands lost in it, unable to move or fight, and an enemy that comes within 3 blocks of a dreamer drifts into the same dream (four minds at most). Any hurt wakes a dreamer, and a blow that wakes one lands 4 harder. A player dreams for two seconds, slowed almost to a stop; a boss for one, and its dream doesn't spread.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "daydream",
+          "energy": 24,
+          "cooldown": 300,
           "requires": "telepathy_hive_link",
-          "mechanic": "shared_senses"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 300
         },
         {
           "id": "telepathy_mind_network",
@@ -1452,7 +1655,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "telepathy_shared_senses",
+          "requires": "telepathy_daydream",
           "mechanic": "mind_network",
           "power_level": 18
         }
@@ -1506,6 +1709,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "telepathy_silver_tongue",
+        "move": "telepathy_persuasion",
+        "rank": 3,
+        "name": "Silver Tongue",
+        "description": "Persuasion reaches 24 blocks and takes one second. Enemies within eight blocks of a persuaded mob turn on it instead of you."
+      },
+      {
+        "id": "telepathy_deep_read",
+        "move": "telepathy_memory_walk",
+        "rank": 3,
+        "name": "Deep Read",
+        "description": "Memory Walk reaches back a whole minute, and walking a mind leaves you a 40-Focus thread to it."
+      },
+      {
+        "id": "telepathy_shared_senses",
+        "move": "telepathy_hive_link",
+        "rank": 3,
+        "name": "Shared Senses",
+        "description": "Whatever hunts a mind in your Hive Link glows for the whole link, and a whisper tells each of you what it is and where."
+      }
     ]
   },
   {
@@ -1530,7 +1756,7 @@
         },
         {
           "name": "Scar Tissue",
-          "description": "Every wound you take for someone else (Blood Bond, Shared Blood, Take the Wound, Martyr) gives twice the Regrowth.",
+          "description": "Every wound you take for someone else (Blood Bond, Shared Blood, Take the Wound, In Harm's Way, Martyr) gives twice the Regrowth.",
           "mechanic": "scar_tissue",
           "level": 3
         },
@@ -1549,14 +1775,18 @@
           "design_cooldown": 160
         },
         {
-          "id": "regeneration_martyrs_grace",
-          "name": "Martyr's Grace",
-          "description": "You take only a quarter of the wound.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "regeneration_in_harms_way",
+          "name": "In Harm's Way",
+          "description": "Throw yourself at a friend you aim at, up to 12 blocks away, and land between them and the nearest enemy. For four seconds, while you stay within 4 blocks of them, every blow meant for them lands on you instead.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "in_harms_way",
+          "energy": 21,
+          "cooldown": 280,
           "requires": "regeneration_take_the_wound",
-          "mechanic": "martyrs_grace"
+          "level": 4,
+          "design_energy": 20,
+          "design_cooldown": 280
         },
         {
           "id": "regeneration_martyr",
@@ -1566,7 +1796,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "regeneration_martyrs_grace",
+          "requires": "regeneration_in_harms_way",
           "mechanic": "martyr",
           "power_level": 18
         }
@@ -1610,14 +1840,18 @@
           "requires": "regeneration_adaptation"
         },
         {
-          "id": "regeneration_thick_skin",
-          "name": "Thick Skin",
-          "description": "Adaptation reduces repeated harm by 60%.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "regeneration_no_holding_back",
+          "name": "No Holding Back",
+          "description": "Throw everything into one punch at the enemy in front of you, up to 4 blocks away: 8 + level damage, and it is thrown back (a boss stands its ground). Your arm shatters on it and grows back over two seconds; until then that hand can't swing or hold anything.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "no_holding_back",
+          "energy": 25,
+          "cooldown": 240,
           "requires": "regeneration_adaptation",
-          "mechanic": "thick_skin"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 240
         },
         {
           "id": "regeneration_perfect_adaptation",
@@ -1627,7 +1861,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "regeneration_thick_skin",
+          "requires": "regeneration_no_holding_back",
           "mechanic": "perfect_adaptation",
           "power_level": 18
         },
@@ -1685,14 +1919,18 @@
           "design_cooldown": 400
         },
         {
-          "id": "regeneration_field_medic",
-          "name": "Field Medic",
-          "description": "Revive reaches 16 blocks.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "regeneration_pass_it_on",
+          "name": "Pass It On",
+          "description": "Cut your palm and send your blood to a friend you aim at, up to 16 blocks away. It runs on to the most hurt friend within 8 blocks of them, and on again, reaching up to four. Each heals 3 + level as it arrives; then it runs home to you with 2 Regrowth for each. Costs 2 health.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "pass_it_on",
+          "energy": 23,
+          "cooldown": 240,
           "requires": "regeneration_revive",
-          "mechanic": "field_medic"
+          "level": 4,
+          "design_energy": 22,
+          "design_cooldown": 240
         },
         {
           "id": "regeneration_second_wind",
@@ -1702,7 +1940,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "regeneration_field_medic",
+          "requires": "regeneration_pass_it_on",
           "mechanic": "second_wind",
           "power_level": 18
         }
@@ -1756,6 +1994,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "regeneration_martyrs_grace",
+        "move": "regeneration_take_the_wound",
+        "rank": 3,
+        "name": "Martyr's Grace",
+        "description": "You take only a quarter of the wound, not half."
+      },
+      {
+        "id": "regeneration_thick_skin",
+        "move": "regeneration_adaptation",
+        "rank": 3,
+        "name": "Thick Skin",
+        "description": "Each repeat of the same kind of harm hurts 60% less, not 40%."
+      },
+      {
+        "id": "regeneration_field_medic",
+        "move": "regeneration_revive",
+        "rank": 3,
+        "name": "Field Medic",
+        "description": "Revive reaches 16 blocks, not 8."
+      }
     ]
   },
   {
@@ -1798,24 +2059,28 @@
           "design_cooldown": 200
         },
         {
-          "id": "time_manipulation_wider_seal",
-          "name": "Held Volley",
-          "description": "Your own shots wait in the seal too, and it reaches five blocks from its centre instead of three: fill it, then throw them all at once.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "time_manipulation_stopped_clock",
+          "name": "Stopped Clock",
+          "description": "Step out of time for up to three seconds: nothing can hurt, push or touch you, and you can't act. Shots that reach you hang in the air round you, and whoever strikes you is stopped for a second. Press again, or wait, and time catches up: the hanging shots fly back the way they came, yours now.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "stopped_clock",
+          "energy": 23,
+          "cooldown": 360,
           "requires": "time_manipulation_stasis_seal",
-          "mechanic": "wider_seal"
+          "level": 4,
+          "design_energy": 22,
+          "design_cooldown": 360
         },
         {
           "id": "time_manipulation_return_to_sender",
           "name": "Return to Sender",
-          "description": "Shots you throw from the seal become yours, fly half again as fast and curve onto the enemy nearest your aim.",
+          "description": "Shots you throw from the seal, or that Stopped Clock gives back, become yours, fly half again as fast and curve onto the enemy nearest your aim.",
           "active": false,
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "time_manipulation_wider_seal",
+          "requires": "time_manipulation_stopped_clock",
           "mechanic": "return_to_sender",
           "power_level": 18
         }
@@ -1857,14 +2122,18 @@
           "design_cooldown": 240
         },
         {
-          "id": "time_manipulation_far_fold",
-          "name": "Long Edge",
-          "description": "Moment's Edge reaches 20 blocks and five enemies.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "time_manipulation_shortcut",
+          "name": "Shortcut",
+          "description": "Fold the space in front of your hand and strike the enemy you aim at, up to 20 blocks away, through it. Press again twice within three seconds to strike from new sides; the last strike folds it to your feet (a boss stays where it is). Each strike deals 2 + half a point per level.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "shortcut",
+          "energy": 24,
+          "cooldown": 200,
           "requires": "time_manipulation_shared_blink",
-          "mechanic": "far_fold"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "time_manipulation_wayfinder",
@@ -1874,7 +2143,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "time_manipulation_far_fold",
+          "requires": "time_manipulation_shortcut",
           "mechanic": "wayfinder",
           "power_level": 18
         },
@@ -1933,14 +2202,18 @@
           "design_cooldown": 240
         },
         {
-          "id": "time_manipulation_era_radius",
-          "name": "Wider Era",
-          "description": "Fast Forward also reaches every creature within 4 blocks of the one you aim at, each as friend or foe, and grows plants five blocks round you instead of three.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "time_manipulation_take_it_back",
+          "name": "Take It Back",
+          "description": "Wind one enemy you aim at, up to 24 blocks away, back four seconds: it stands where it stood then, the health it has won back since is lost again, the help it found since wears off, and it loses its place: for two seconds it has no target and its blows don't land. A boss only loses its place, for one second.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "take_it_back",
+          "energy": 21,
+          "cooldown": 280,
           "requires": "time_manipulation_accelerate",
-          "mechanic": "era_radius"
+          "level": 4,
+          "design_energy": 20,
+          "design_cooldown": 280
         },
         {
           "id": "time_manipulation_eras_end",
@@ -1950,7 +2223,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "time_manipulation_era_radius",
+          "requires": "time_manipulation_take_it_back",
           "mechanic": "eras_end",
           "power_level": 18
         }
@@ -2004,6 +2277,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "time_manipulation_wider_seal",
+        "move": "time_manipulation_stasis_seal",
+        "rank": 3,
+        "name": "Held Volley",
+        "description": "Your own shots wait in the seal too, and it reaches five blocks from its centre instead of three: fill it, then throw them all at once."
+      },
+      {
+        "id": "time_manipulation_far_fold",
+        "move": "time_manipulation_shared_blink",
+        "rank": 3,
+        "name": "Long Edge",
+        "description": "Moment's Edge reaches 20 blocks and five enemies."
+      },
+      {
+        "id": "time_manipulation_era_radius",
+        "move": "time_manipulation_accelerate",
+        "rank": 3,
+        "name": "Wider Era",
+        "description": "Fast Forward also reaches every creature within 4 blocks of the one you aim at, each as friend or foe, and grows plants five blocks round you instead of three."
+      }
     ]
   },
   {
@@ -2028,12 +2324,18 @@
           "design_cooldown": 100
         },
         {
-          "name": "Focused Beam",
-          "description": "Meltdown Beam deals 30% more damage.",
-          "icon": "minecraft:spyglass",
-          "mechanic": "focused_beam",
+          "id": "radiation_blowback",
+          "name": "Blowback",
+          "description": "Throw a blast of white heat from both palms along your aim: enemies within 6 blocks in front take 2 + level damage, catch fire and are thrown away, and the blowback hurls you about 9 blocks the other way. Aim at the ground to be thrown up instead. You take no fall damage from it.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "blowback",
+          "energy": 24,
+          "cooldown": 160,
+          "requires": "radiation_0_1",
           "level": 3,
-          "power_level": 10
+          "design_energy": 24,
+          "design_cooldown": 160
         },
         {
           "id": "radiation_heat_vent",
@@ -2080,7 +2382,7 @@
           "icon": "minecraft:magma_cream",
           "level": 4,
           "cost": 3,
-          "requires": "radiation_0_2",
+          "requires": "radiation_blowback",
           "mechanic": "fission_star",
           "energy": 52,
           "cooldown": 700,
@@ -2128,14 +2430,18 @@
           "design_cooldown": 300
         },
         {
-          "id": "radiation_power_transfer",
-          "name": "Power Transfer",
-          "description": "Reactor Core converts up to 40 Core, and the friends you power dig faster.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "radiation_fuel_rod",
+          "name": "Fuel Rod",
+          "description": "Draw a white-hot fuel rod out of your chest and throw it along your aim, up to 32 blocks. It carries up to 15 Core out of you and sticks in the first enemy it strikes (2 + level damage), or in the ground. For eight seconds it radiates: every second, enemies within 3 blocks of it take Radiation Sickness, the one it is stuck in too. Press again to call it home: it tears free (1 + half a level damage) and gives you back the Core it carried. Left to burn out, that Core is spent.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "fuel_rod",
+          "energy": 25,
+          "cooldown": 240,
           "requires": "radiation_reactor_core",
-          "mechanic": "power_transfer"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 240
         },
         {
           "id": "radiation_reactor",
@@ -2145,7 +2451,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "radiation_power_transfer",
+          "requires": "radiation_fuel_rod",
           "mechanic": "reactor",
           "power_level": 18
         }
@@ -2170,11 +2476,18 @@
           "design_cooldown": 240
         },
         {
-          "name": "Second Leap",
-          "description": "Fission Leap can launch you once more in mid-air before you slam.",
-          "icon": "minecraft:rabbit_foot",
-          "mechanic": "second_leap",
-          "level": 3
+          "id": "radiation_quarantine",
+          "name": "Quarantine",
+          "description": "Point at the ground up to 16 blocks away and a green ring 8 blocks across marks it. A moment later it closes into a fence of sickly light for five seconds, and the ground inside is contaminated. An enemy that tries to cross the fence, in or out, is thrown back, and burned for 2 + half a level the first time. A boss is burned but walks through.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "quarantine",
+          "energy": 27,
+          "cooldown": 320,
+          "requires": "radiation_2_1",
+          "level": 3,
+          "design_energy": 28,
+          "design_cooldown": 320
         },
         {
           "id": "radiation_glowing_path",
@@ -2262,6 +2575,31 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "radiation_0_2",
+        "move": "radiation_meltdown_beam",
+        "rank": 3,
+        "name": "Focused Beam",
+        "description": "Meltdown Beam deals 30% more damage.",
+        "icon": "minecraft:spyglass"
+      },
+      {
+        "id": "radiation_power_transfer",
+        "move": "radiation_reactor_core",
+        "rank": 3,
+        "name": "Power Transfer",
+        "description": "Reactor Core converts up to 40 Core, and the friends you power dig faster."
+      },
+      {
+        "id": "radiation_2_2",
+        "move": "radiation_pulse",
+        "rank": 3,
+        "name": "Second Leap",
+        "description": "Fission Leap can launch you once more in mid-air before you slam.",
+        "icon": "minecraft:rabbit_foot"
+      }
     ]
   },
   {
@@ -2304,14 +2642,18 @@
           "design_cooldown": 120
         },
         {
-          "id": "sonic_resonance_wider_shatter",
-          "name": "Wider Shatter",
-          "description": "Shatter Note breaks a 5x5x5 area, and a Shatter Note near your own Resonant Note breaks it harmonic, for free.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "sonic_resonance_supersonic",
+          "name": "Supersonic",
+          "description": "Throw a scream behind you and outrun it: you're flung up to ten blocks along your aim, and a trail of held air marks the way you went. Then the boom catches up along it: everything on your path takes 3 + level, is thrown aside and left Ringing. You land without fall damage.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "supersonic",
+          "energy": 25,
+          "cooldown": 240,
           "requires": "sonic_resonance_shatter_note",
-          "mechanic": "wider_shatter"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 240
         },
         {
           "id": "sonic_resonance_resonant_breaker",
@@ -2321,7 +2663,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "sonic_resonance_wider_shatter",
+          "requires": "sonic_resonance_supersonic",
           "mechanic": "resonant_breaker",
           "power_level": 18
         },
@@ -2360,10 +2702,18 @@
           "design_cooldown": 180
         },
         {
-          "name": "Siren Song",
-          "description": "Your Resonant Note lures from 24 blocks instead of 16, draws bigger creatures (up to 200 health) and plays four seconds longer.",
-          "mechanic": "siren_song",
-          "level": 3
+          "id": "sonic_resonance_slapback",
+          "name": "Slapback",
+          "description": "Throw one hard note and let it echo: it flies up to 40 blocks, bouncing off up to four walls, floors or ceilings, and strikes every enemy on its way once for 4 + level, 2 more for every bounce before it. What it strikes glows for you through walls for five seconds.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "slapback",
+          "energy": 24,
+          "cooldown": 160,
+          "requires": "sonic_resonance_1_1",
+          "level": 3,
+          "design_energy": 24,
+          "design_cooldown": 160
         },
         {
           "id": "sonic_resonance_echo_map",
@@ -2440,14 +2790,18 @@
           "design_cooldown": 400
         },
         {
-          "id": "sonic_resonance_long_silence",
-          "name": "Long Silence",
-          "description": "The Quiet Zone lasts fifteen seconds.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "sonic_resonance_counterpoint",
+          "name": "Counterpoint",
+          "description": "Hum one held note for two seconds. The first blow or shot that reaches you, or a friend within five blocks of you, doesn't land: your note answers it, striking whoever threw it for 4 + level and leaving it Ringing, and throwing it back if it is close.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "counterpoint",
+          "energy": 23,
+          "cooldown": 240,
           "requires": "sonic_resonance_quiet_zone",
-          "mechanic": "long_silence"
+          "level": 4,
+          "design_energy": 22,
+          "design_cooldown": 240
         },
         {
           "id": "sonic_resonance_harmonist",
@@ -2457,7 +2811,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "sonic_resonance_long_silence",
+          "requires": "sonic_resonance_counterpoint",
           "mechanic": "harmonist",
           "power_level": 18
         }
@@ -2511,6 +2865,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "sonic_resonance_wider_shatter",
+        "move": "sonic_resonance_shatter_note",
+        "rank": 3,
+        "name": "Wider Shatter",
+        "description": "Shatter Note breaks a 5x5x5 area, and a Shatter Note near your own Resonant Note breaks it harmonic, for free."
+      },
+      {
+        "id": "sonic_resonance_1_2",
+        "move": "sonic_note",
+        "rank": 3,
+        "name": "Siren Song",
+        "description": "Your Resonant Note lures from 24 blocks instead of 16, draws bigger creatures (up to 200 health) and plays four seconds longer."
+      },
+      {
+        "id": "sonic_resonance_long_silence",
+        "move": "sonic_resonance_quiet_zone",
+        "rank": 3,
+        "name": "Long Silence",
+        "description": "The Quiet Zone lasts fifteen seconds."
+      }
     ]
   },
   {
@@ -2551,14 +2928,18 @@
           "design_cooldown": 240
         },
         {
-          "id": "superspeed_lingering_mirage",
-          "name": "Lingering Mirage",
-          "description": "The mirage lasts ten seconds.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "superspeed_special_delivery",
+          "name": "Special Delivery",
+          "description": "Seize the enemy you look at, up to 12 blocks away, and run it up to 16 blocks the way you face, along a clear path for you both. You drop it there for 4 + half a point per tier, slowed and weakened for a second and a half. If a wall ends the run, it is slammed into the wall for 2 + half a point per tier more. A boss can't be carried: it only takes the blow.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "special_delivery",
+          "energy": 24,
+          "cooldown": 240,
           "requires": "superspeed_mirage",
-          "mechanic": "lingering_mirage"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 240
         },
         {
           "id": "superspeed_time_remnant",
@@ -2568,7 +2949,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "superspeed_lingering_mirage",
+          "requires": "superspeed_special_delivery",
           "mechanic": "time_remnant",
           "power_level": 18
         }
@@ -2608,14 +2989,18 @@
           "design_cooldown": 100
         },
         {
-          "id": "superspeed_charged_throw",
-          "name": "Charged Throw",
-          "description": "The bolt chains to two more enemies.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "superspeed_delayed_reaction",
+          "name": "Delayed Reaction",
+          "description": "Strike the enemy you look at, up to 16 blocks away, so fast the blows haven't landed yet: you are back where you stood before it notices, and gold marks glow where you hit it. Press again to strike twice more, the same enemy or others. A second and a half after the first strike (or just after the third) every blow lands at once: 2 + half a point per tier for each strike, and each enemy is knocked away from you (a boss keeps its feet).",
+          "active": true,
+          "cost": 2,
+          "mechanic": "delayed_reaction",
+          "energy": 24,
+          "cooldown": 200,
           "requires": "superspeed_lightning_throw",
-          "mechanic": "charged_throw"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "superspeed_infinite_mass",
@@ -2625,7 +3010,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "superspeed_charged_throw",
+          "requires": "superspeed_delayed_reaction",
           "mechanic": "infinite_mass",
           "power_level": 18
         },
@@ -2681,14 +3066,18 @@
           "design_cooldown": 300
         },
         {
-          "id": "superspeed_long_perception",
-          "name": "Long Perception",
-          "description": "Perception costs %s stamina a second to hold instead of %s, so it lasts half as long again.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "superspeed_close_call",
+          "name": "Close Call",
+          "description": "Watch over the friend you look at, up to 24 blocks away, or yourself if you look at no one, for eight seconds. The first blow, shot or blast that would reach them misses: you are there first and pull them a couple of blocks aside, and shove whoever swung back. You need a clear line to them when it comes.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "close_call",
+          "energy": 23,
+          "cooldown": 320,
           "requires": "superspeed_perception",
-          "mechanic": "long_perception"
+          "level": 4,
+          "design_energy": 22,
+          "design_cooldown": 320
         },
         {
           "id": "superspeed_flash_time",
@@ -2698,7 +3087,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "superspeed_long_perception",
+          "requires": "superspeed_close_call",
           "mechanic": "flash_time",
           "power_level": 18
         }
@@ -2752,6 +3141,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "superspeed_lingering_mirage",
+        "move": "superspeed_mirage",
+        "rank": 3,
+        "name": "Lingering Mirage",
+        "description": "The mirage lasts ten seconds."
+      },
+      {
+        "id": "superspeed_charged_throw",
+        "move": "superspeed_lightning_throw",
+        "rank": 3,
+        "name": "Charged Throw",
+        "description": "The bolt chains to two more enemies."
+      },
+      {
+        "id": "superspeed_long_perception",
+        "move": "superspeed_perception",
+        "rank": 3,
+        "name": "Long Perception",
+        "description": "Perception costs a third less stamina a second to hold, so it lasts half as long again."
+      }
     ]
   },
   {
@@ -2792,14 +3204,18 @@
           "design_cooldown": 100
         },
         {
-          "id": "pyrokinesis_long_fuse",
-          "name": "Long Fuse",
-          "description": "Keep three Ember Mines at once, and widen each eruption from 2.5 to 4 blocks.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "pyrokinesis_flashover",
+          "name": "Flashover",
+          "description": "Sweep your arms open and every burning enemy you can see within 16 blocks flares: a ring of flame marks where each one stands, and 0.6 seconds later each ring bursts, hitting everything within two blocks of it for 2 + level damage, plus 1 for every second that enemy had left to burn (up to 4 more), and leaving them burning for three seconds. Your armed Ember Mines in sight within 16 blocks go off too. Step out of a ring before it bursts to escape it.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "flashover",
+          "energy": 27,
+          "cooldown": 240,
           "requires": "pyrokinesis_ember_mine",
-          "mechanic": "long_fuse"
+          "level": 4,
+          "design_energy": 28,
+          "design_cooldown": 240
         },
         {
           "id": "pyrokinesis_wildfire",
@@ -2809,7 +3225,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "pyrokinesis_long_fuse",
+          "requires": "pyrokinesis_flashover",
           "mechanic": "wildfire",
           "power_level": 18
         }
@@ -2830,9 +3246,18 @@
           "design_cooldown": 240
         },
         {
-          "name": "Furnace",
-          "description": "Blue Dragon's Breath keeps a Firestorm fanned for 2.4 seconds instead of 1.2.",
-          "level": 3
+          "id": "pyrokinesis_searing_glare",
+          "name": "Searing Glare",
+          "description": "Cup your palms round a point of fire, then throw them open: for an instant it burns white. Every enemy within 12 blocks in front of you that is facing you is seared for 2 + half a point per level damage, burns for two seconds and is blinded: a creature loses its target and can't find one for three seconds, and a player can't see for three seconds. Anyone who looks away in time is spared. A boss is dazzled for only one second.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "searing_glare",
+          "energy": 25,
+          "cooldown": 280,
+          "requires": "pyrokinesis_1_1",
+          "level": 3,
+          "design_energy": 26,
+          "design_cooldown": 280
         },
         {
           "id": "pyrokinesis_blue_lance",
@@ -2894,7 +3319,7 @@
         {
           "id": "pyrokinesis_fire_shepherd",
           "name": "Fire Shepherd",
-          "description": "Draw in up to 32 nearby fires, restoring stamina and health plus 2 Heat per fire, up to 40 Heat. Extinguishes burning friends within five blocks and heals them for 2. Thaw also releases nearby friends from cold.",
+          "description": "Draw in up to 32 nearby fires, restoring stamina and health plus 2 Heat per fire, up to 40 Heat. Extinguishes burning friends within five blocks and heals them for 2.",
           "active": true,
           "level": 3,
           "cost": 2,
@@ -2906,24 +3331,28 @@
           "design_cooldown": 120
         },
         {
-          "id": "pyrokinesis_thaw",
-          "name": "Thaw",
-          "description": "Fire Shepherd also thaws frozen and chilled friends within five blocks.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "pyrokinesis_wingbeat",
+          "name": "Wingbeat",
+          "description": "Wings of flame burst from your back and beat once, throwing you about five blocks up, and you drift down slowly with your landing cushioned. The downbeat drives fire into the ground where you stood: within 3.5 blocks it is marked at once and bursts 0.4 seconds later, hitting enemies for 2 + half a point per level, burning them for three seconds and throwing them out (a boss stays where it is). Press again in the air within 2.5 seconds for a second beat that lifts you again and carries you forward.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "wingbeat",
+          "energy": 25,
+          "cooldown": 220,
           "requires": "pyrokinesis_fire_shepherd",
-          "mechanic": "thaw"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 220
         },
         {
           "id": "pyrokinesis_pillar_of_flame",
           "name": "Pillar of Flame",
-          "description": "Flame Flight ascends faster and hovering costs only four stamina per second.",
+          "description": "Flame Flight ascends faster, hovering costs only four stamina per second, and Wingbeat throws you higher.",
           "active": false,
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "pyrokinesis_thaw",
+          "requires": "pyrokinesis_wingbeat",
           "mechanic": "pillar_of_flame",
           "power_level": 18
         },
@@ -2993,6 +3422,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "pyrokinesis_long_fuse",
+        "move": "pyrokinesis_ember_mine",
+        "rank": 3,
+        "name": "Long Fuse",
+        "description": "Keep three Ember Mines at once, and widen each eruption from 2.5 to 4 blocks."
+      },
+      {
+        "id": "pyrokinesis_1_2",
+        "move": "pyro_flame_palm",
+        "rank": 3,
+        "name": "Furnace",
+        "description": "Blue Dragon's Breath keeps a Firestorm fanned for 2.4 seconds instead of 1.2."
+      },
+      {
+        "id": "pyrokinesis_thaw",
+        "move": "pyrokinesis_fire_shepherd",
+        "rank": 3,
+        "name": "Thaw",
+        "description": "Fire Shepherd also thaws frozen and chilled friends within five blocks."
+      }
     ]
   },
   {
@@ -3038,24 +3490,28 @@
           "design_cooldown": 600
         },
         {
-          "id": "invisibility_lingering_mirage",
-          "name": "Long Vanish",
-          "description": "Vanishing Touch reaches 24 blocks and lasts 40 seconds; Vanishing Squad reaches 12 blocks and lasts 20 seconds.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "invisibility_blindfold",
+          "name": "Blindfold",
+          "description": "Bend the light round the eyes of the enemy you aim at, up to 20 blocks away: for 6 seconds it can't see you or your friends. A creature loses its target and can't take one of you; a player is blinded. Press again while it lasts to step into its blind spot, behind its back and facing it. A boss is blinded for only 2 seconds.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "blindfold",
+          "energy": 21,
+          "cooldown": 300,
           "requires": "invisibility_smoke_and_mirrors",
-          "mechanic": "lingering_mirage"
+          "level": 4,
+          "design_energy": 20,
+          "design_cooldown": 300
         },
         {
           "id": "invisibility_assassin",
           "name": "Unseen Force",
-          "description": "Force Push, Bubble, Crush, Pinpoint, Kinetic Shell and Force Nova cast while you are fully unseen hit 40% harder and do not give you away.",
+          "description": "Force Push, Bubble, Crush, Pinpoint, Kinetic Shell, Skipping Lens, Pressure Mine and Force Nova cast while you are fully unseen hit 40% harder and do not give you away.",
           "active": false,
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "invisibility_lingering_mirage",
+          "requires": "invisibility_blindfold",
           "mechanic": "assassin",
           "power_level": 18
         }
@@ -3100,14 +3556,18 @@
           "design_cooldown": 300
         },
         {
-          "id": "invisibility_light_fingers",
-          "name": "Steady Disc",
-          "description": "Force Disc lasts 16 seconds, and Force Bridges stand for 20 seconds instead of 10.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "invisibility_skipping_lens",
+          "name": "Skipping Lens",
+          "description": "Throw a lens of force at the enemy you aim at, up to 20 blocks away. It strikes for 4 + half a point per level, skips to the nearest other enemy within 8 blocks and strikes again, up to four enemies, each once, then flies back to your hand. A boss is struck but not thrown.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "skipping_lens",
+          "energy": 24,
+          "cooldown": 240,
           "requires": "invisibility_pickpocket",
-          "mechanic": "light_fingers"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 240
         },
         {
           "id": "invisibility_phantom",
@@ -3117,7 +3577,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "invisibility_light_fingers",
+          "requires": "invisibility_skipping_lens",
           "mechanic": "phantom",
           "power_level": 18
         },
@@ -3157,11 +3617,18 @@
           "design_cooldown": 120
         },
         {
-          "name": "Tight Seal",
-          "description": "Bubbles hold foes for 8 seconds instead of 5, crushing them deals 50% more damage, and they hold in a blast one block bigger.",
-          "icon": "minecraft:iron_bars",
-          "mechanic": "tight_seal",
-          "level": 3
+          "id": "invisibility_pressure_mine",
+          "name": "Pressure Mine",
+          "description": "Press a knot of force into the ground where you aim, or under the enemy you aim at, up to 20 blocks away, for 30 seconds. When an enemy steps onto it, or when you press again, its reach flares on the ground for half a second and it bursts: up to 5 + level to enemies within 4 blocks, thrown up and out. One at a time.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "pressure_mine",
+          "energy": 23,
+          "cooldown": 240,
+          "requires": "invisibility_2_1",
+          "level": 3,
+          "design_energy": 22,
+          "design_cooldown": 240
         },
         {
           "id": "invisibility_cloak_field",
@@ -3249,6 +3716,30 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "invisibility_lingering_mirage",
+        "move": "invisibility_smoke_and_mirrors",
+        "rank": 3,
+        "name": "Long Vanish",
+        "description": "Vanishing Squad reaches 12 blocks and lasts 20 seconds, and Vanishing Touch reaches 24 blocks and lasts 40 seconds."
+      },
+      {
+        "id": "invisibility_light_fingers",
+        "move": "invisibility_pickpocket",
+        "rank": 3,
+        "name": "Steady Disc",
+        "description": "Force Disc lasts 16 seconds, and Force Bridges stand for 20 seconds instead of 10."
+      },
+      {
+        "id": "invisibility_2_2",
+        "move": "invisibility_shroud",
+        "rank": 3,
+        "name": "Tight Seal",
+        "description": "Bubbles hold foes for 8 seconds instead of 5, crushing them deals 50% more damage, and they hold in a blast one block bigger.",
+        "icon": "minecraft:iron_bars"
+      }
     ]
   },
   {
@@ -3291,14 +3782,18 @@
           "design_cooldown": 200
         },
         {
-          "id": "phasing_thicker_walls",
-          "name": "Shatterpoint",
-          "description": "A rock that breaks against a wall bursts into a fan of five stone shards that fly back off it, each hitting for about a third of the rock.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "phasing_rockfall",
+          "name": "Rockfall",
+          "description": "Heave a boulder out of the ground over your head and hurl it high at the spot you aim at, up to 24 blocks away (or where the enemy you look at stands). A ring fills on the ground while it flies; when it is full the boulder crashes down there, over walls and cover: 4 + half your level to everything within 3 blocks, knocked back and slowed for a second and a half.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "rockfall",
+          "energy": 25,
+          "cooldown": 200,
           "requires": "phasing_phase_carry",
-          "mechanic": "shatterpoint"
+          "level": 4,
+          "design_energy": 26,
+          "design_cooldown": 200
         },
         {
           "id": "phasing_ghost_network",
@@ -3308,7 +3803,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "phasing_thicker_walls",
+          "requires": "phasing_rockfall",
           "mechanic": "metalbending",
           "power_level": 18
         }
@@ -3350,14 +3845,18 @@
           "design_cooldown": 300
         },
         {
-          "id": "phasing_long_lock",
-          "name": "Set in Stone",
-          "description": "Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four).",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "phasing_landslip",
+          "name": "Landslip",
+          "description": "Press down on the ground you aim at, up to 16 blocks away (or under the enemy you look at). After a warning ring the ground there slumps into a bowl, and every enemy standing within 4.5 blocks slides down into the middle, slowed for two seconds. Press again before the bowl closes and it heaves back up: 3 + half your level to everyone in it, thrown into the air. A boss takes the blow but never slides or flies.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "landslip",
+          "energy": 24,
+          "cooldown": 240,
           "requires": "phasing_phase_lock",
-          "mechanic": "set_in_stone"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 240
         },
         {
           "id": "phasing_entombed",
@@ -3367,7 +3866,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "phasing_long_lock",
+          "requires": "phasing_landslip",
           "mechanic": "entombed",
           "power_level": 18
         },
@@ -3425,14 +3924,18 @@
           "design_cooldown": 200
         },
         {
-          "id": "phasing_deep_fall",
-          "name": "Uproot",
-          "description": "Surfacing from a tunnel under an enemy you hold in the ground tears them out of it: the uppercut deals double and throws them twice as high. Anyone you surface under can't heal for two seconds.",
-          "active": false,
-          "level": 4,
-          "cost": 1,
+          "id": "phasing_burrowing_fang",
+          "name": "Burrowing Fang",
+          "description": "Stamp, and fangs of rock burrow off through the ground after up to three enemies you feel standing on earth within 20 blocks (the one you look at first, then the nearest), behind walls too. A ridge of cracking earth runs at each, and its fang bursts up under it: 3 + half your level, thrown up. An enemy off the ground when its fang arrives is missed.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "burrowing_fang",
+          "energy": 24,
+          "cooldown": 180,
           "requires": "phasing_2_1",
-          "mechanic": "uproot"
+          "level": 4,
+          "design_energy": 24,
+          "design_cooldown": 180
         },
         {
           "id": "phasing_untouchable",
@@ -3442,7 +3945,7 @@
           "capstone": true,
           "level": 5,
           "cost": 3,
-          "requires": "phasing_deep_fall",
+          "requires": "phasing_burrowing_fang",
           "mechanic": "wait_and_listen",
           "power_level": 18
         }
@@ -3495,6 +3998,29 @@
         "icon": "minecraft:cobblestone",
         "design_energy": 0,
         "design_cooldown": 0
+      }
+    ],
+    "rank_perks": [
+      {
+        "id": "phasing_thicker_walls",
+        "move": "phasing_reach",
+        "rank": 3,
+        "name": "Shatterpoint",
+        "description": "A rock that breaks against a wall bursts into a fan of five stone shards that fly back off it, each hitting for about a third of the rock."
+      },
+      {
+        "id": "phasing_long_lock",
+        "move": "phasing_embed",
+        "rank": 3,
+        "name": "Set in Stone",
+        "description": "Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four)."
+      },
+      {
+        "id": "phasing_deep_fall",
+        "move": "phasing_2_1",
+        "rank": 3,
+        "name": "Uproot",
+        "description": "Surfacing from a tunnel under an enemy you hold in the ground tears them out of it: the uppercut deals double and throws them twice as high. Anyone you surface under can't heal for two seconds."
       }
     ]
   },
@@ -3771,12 +4297,18 @@
           "design_cooldown": 120
         },
         {
-          "id": "matter_assembly_buttress",
-          "name": "Buttressed Corners",
-          "description": "Standing Panels gain a wing folded back at each end, covering your flanks and giving your Shards a second angle to ricochet from.",
-          "active": false,
+          "id": "matter_assembly_felled_span",
+          "name": "Felled Span",
+          "description": "Fold a crystal wall three wide and four high where you aim, up to 16 blocks away. While it stands, the ground it will fall on glows; then it topples away from you, and everything under it as it lands takes 4 + level damage and is knocked away (a boss keeps its footing). The fallen wall lies there as a bridge for ten seconds. Each cell is one Matter: short of Matter, the wall is only as tall as you can pay for.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "felled_span",
+          "energy": 24,
+          "cooldown": 200,
+          "requires": "matter_assembly_switchback",
           "level": 3,
-          "cost": 2
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "matter_assembly_drawbridge",
@@ -3834,12 +4366,18 @@
           "design_cooldown": 100
         },
         {
-          "id": "matter_assembly_recall_angle",
-          "name": "Recall Angle",
-          "description": "After a ricochet, a Shard turns toward a visible enemy near where it bounced. Your Panels become a firing angle round corners.",
-          "active": false,
+          "id": "matter_assembly_round_trip",
+          "name": "Round Trip",
+          "description": "Throw a spinning crystal disc. It cuts every enemy along your aim for up to 16 blocks (a wall turns it early), then turns and flies home to your hand, cutting again on the way back. Each pass deals 3 + half a point per level, half again on a foe a Launch Pad threw. Press again to call it home at once. It carries 2 Matter, which rejoin your orbit when you catch it.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "round_trip",
+          "energy": 23,
+          "cooldown": 140,
+          "requires": "matter_assembly_scattershot",
           "level": 3,
-          "cost": 2
+          "design_energy": 22,
+          "design_cooldown": 140
         },
         {
           "id": "matter_assembly_faultline",
@@ -3882,7 +4420,7 @@
           "icon": "minecraft:crossbow",
           "level": 4,
           "cost": 3,
-          "requires": "matter_assembly_recall_angle",
+          "requires": "matter_assembly_round_trip",
           "mechanic": "ballista",
           "energy": 52,
           "cooldown": 700,
@@ -3913,12 +4451,18 @@
           "design_cooldown": 160
         },
         {
-          "id": "matter_assembly_clean_exit",
-          "name": "Clean Exit",
-          "description": "Shelters have a broad rear exit so your team can leave together; their front and roof remain closed.",
-          "active": false,
+          "id": "matter_assembly_breakaway",
+          "name": "Breakaway",
+          "description": "Fold four crystal plates onto the friend you aim at, or onto yourself, for twelve seconds. A blow or shot that reaches them breaks a plate instead: they take half of it, and the plate bursts at whoever struck from within 6 blocks for 2 + half a point per level, throwing them back. Plates still on when it ends fly home as Matter. One Matter a plate; a player outside your team must crouch to take them.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "breakaway",
+          "energy": 23,
+          "cooldown": 300,
+          "requires": "matter_assembly_shelter",
           "level": 3,
-          "cost": 2
+          "design_energy": 22,
+          "design_cooldown": 300
         },
         {
           "id": "matter_assembly_cradle",
@@ -3997,6 +4541,29 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "matter_assembly_buttress",
+        "move": "matter_assembly_barricade",
+        "rank": 3,
+        "name": "Buttressed Corners",
+        "description": "Standing Panels gain a wing folded back at each end, covering your flanks and giving your Shards a second angle to ricochet from."
+      },
+      {
+        "id": "matter_assembly_recall_angle",
+        "move": "matter_assembly_shard_lance",
+        "rank": 3,
+        "name": "Recall Angle",
+        "description": "After a ricochet, a Shard turns toward a visible enemy near where it bounced. Your Panels become a firing angle round corners."
+      },
+      {
+        "id": "matter_assembly_clean_exit",
+        "move": "matter_assembly_shelter",
+        "rank": 3,
+        "name": "Clean Exit",
+        "description": "Shelters have a broad rear exit so your team can leave together; their front and roof remain closed."
+      }
     ]
   },
   {
@@ -4042,13 +4609,18 @@
           "power_level": 10
         },
         {
-          "id": "vibe_backscatter",
-          "name": "Backscatter",
-          "description": "Each projectile stored in Breach Guard adds more damage to Return Fire.",
-          "icon": "minecraft:spectral_arrow",
+          "id": "vibe_kickback",
+          "name": "Kickback",
+          "description": "Blast the air at point-blank range: enemies in the first four blocks along your aim take 3 + 1 per tier and are thrown back, and the recoil throws you the other way, about seven blocks (aim down to leap, at an enemy to break away). Press again in the air within two seconds to kick off once more, free. You land soft.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "kickback",
+          "energy": 20,
+          "cooldown": 160,
+          "requires": "vibe_0_2",
           "level": 3,
-          "cost": 1,
-          "active": false,
+          "design_energy": 18,
+          "design_cooldown": 160,
           "power_level": 10
         },
         {
@@ -4110,13 +4682,18 @@
           "active": false
         },
         {
-          "id": "vibe_wayfarer",
-          "name": "Wayfarer",
-          "description": "Crossing your linked breach grants Speed for five seconds.",
-          "icon": "minecraft:rabbit_foot",
+          "id": "vibe_wrong_door",
+          "name": "Wrong Door",
+          "description": "A tear opens round the enemy you aim at, up to 20 blocks away, and holds it for up to two seconds. Press again, free, and it drops out of a second tear where you look, up to 24 blocks from you: over a drop, into water, among your friends. Left alone, the tear throws it out ten blocks farther from you. It comes out slowed. A boss is too big for the door and is only knocked out of step.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "wrong_door",
+          "energy": 21,
+          "cooldown": 240,
+          "requires": "vibe_world_frequency",
           "level": 3,
-          "cost": 1,
-          "active": false
+          "design_energy": 20,
+          "design_cooldown": 240
         },
         {
           "id": "vibe_flashstep",
@@ -4183,13 +4760,18 @@
           "design_cooldown": 105
         },
         {
-          "id": "vibe_deep_read",
-          "name": "Deep Read",
-          "description": "Vibe readings replay up to six impacts and mark enemies for longer.",
-          "icon": "minecraft:written_book",
+          "id": "vibe_same_wavelength",
+          "name": "Same Wavelength",
+          "description": "Tune the enemy you aim at, up to 24 blocks away, and the enemy nearest it, within 8 blocks, to one note for eight seconds. Both are marked as if you had read them, and half of every blow either takes (up to 4) rings down the string into the other. Press again, free, to pluck the string: both take 3 + 1 per tier and the note breaks.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "same_wavelength",
+          "energy": 23,
+          "cooldown": 300,
+          "requires": "vibe_2_1",
           "level": 3,
-          "cost": 1,
-          "active": false
+          "design_energy": 22,
+          "design_cooldown": 300
         },
         {
           "id": "vibe_afterimage",
@@ -4272,6 +4854,32 @@
         "design_energy": 0,
         "design_cooldown": 0
       }
+    ],
+    "rank_perks": [
+      {
+        "id": "vibe_backscatter",
+        "move": "vibe_breach_guard",
+        "rank": 3,
+        "name": "Backscatter",
+        "description": "Each shot Breach Guard banks adds 2.7 damage to Return Fire instead of 1.8.",
+        "icon": "minecraft:spectral_arrow"
+      },
+      {
+        "id": "vibe_wayfarer",
+        "move": "vibe_breach",
+        "rank": 3,
+        "name": "Wayfarer",
+        "description": "Crossing your linked breach grants Speed for five seconds.",
+        "icon": "minecraft:rabbit_foot"
+      },
+      {
+        "id": "vibe_deep_read",
+        "move": "vibe_read",
+        "rank": 3,
+        "name": "Deep Read",
+        "description": "Read the Vibe (and Co-Vibe, its shared read) replays up to six blows, powers used and block changes instead of three, and its marks last 11 seconds instead of 6.",
+        "icon": "minecraft:written_book"
+      }
     ]
   },
   {
@@ -4315,13 +4923,19 @@
           "active": false
         },
         {
-          "id": "shapeshifting_hollow_crowd",
-          "name": "Hollow Crowd",
-          "description": "Your Decoys stand for twelve seconds, and their burst confuses every foe within four blocks, not just the striker.",
-          "icon": "minecraft:armor_stand",
+          "id": "shapeshifting_empty_skin",
+          "name": "Empty Skin",
+          "description": "For a second and a half your skin hangs loose. The next blow or shot an enemy lands on you strikes only an empty skin: it bursts, the attacker is left confused for two seconds (a boss for one), and you step out behind it, or aside from a shot fired from far off. Every creature hunting you loses you.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "empty_skin",
+          "energy": 20,
+          "cooldown": 280,
+          "requires": "shapeshifting_0_2",
+          "icon": "minecraft:leather",
           "level": 3,
-          "cost": 1,
-          "active": false
+          "design_energy": 18,
+          "design_cooldown": 280
         },
         {
           "id": "shapeshifting_shed",
@@ -4373,13 +4987,19 @@
           "design_cooldown": 400
         },
         {
-          "id": "shapeshifting_1_2",
-          "name": "Apex",
-          "description": "Your health cap rises by 20, and large and boss shapes cost half as much stamina to hold.",
-          "icon": "minecraft:iron_block",
+          "id": "shapeshifting_feral_hand",
+          "name": "Feral Hand",
+          "description": "Your hand becomes a beast's. Rake the enemy you aim at, up to four blocks away, with claws; press again within two seconds to gore it with a horn that throws it back, and again to bite with a jaw that holds it for a second (a boss is never thrown or held). Each strike deals 2 + half a point per level.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "feral_hand",
+          "energy": 24,
+          "cooldown": 200,
+          "requires": "shapeshifting_1_1",
+          "icon": "minecraft:goat_horn",
           "level": 3,
-          "cost": 1,
-          "active": false
+          "design_energy": 24,
+          "design_cooldown": 200
         },
         {
           "id": "shapeshifting_ambush",
@@ -4423,7 +5043,7 @@
           "icon": "minecraft:heavy_core",
           "level": 4,
           "cost": 3,
-          "requires": "shapeshifting_1_2",
+          "requires": "shapeshifting_feral_hand",
           "energy": 51,
           "cooldown": 900,
           "design_energy": 50,
@@ -4463,13 +5083,19 @@
           "active": false
         },
         {
-          "id": "shapeshifting_long_con",
-          "name": "Long Con",
-          "description": "You can study a person from 12 blocks away, not 6.",
-          "icon": "minecraft:spyglass",
+          "id": "shapeshifting_pecking_order",
+          "name": "Pecking Order",
+          "description": "Throw a handful of plates at the enemy you aim at, up to ten blocks away: they close over it, and it comes out a chicken. For five seconds it can't attack or pick a target. Any hurt breaks the shape early. A player isn't changed, only confused for two seconds, and a boss for one.",
+          "active": true,
+          "cost": 2,
+          "mechanic": "pecking_order",
+          "energy": 23,
+          "cooldown": 320,
+          "requires": "shapeshifting_2_2",
+          "icon": "minecraft:feather",
           "level": 3,
-          "cost": 1,
-          "active": false
+          "design_energy": 22,
+          "design_cooldown": 320
         },
         {
           "id": "shapeshifting_doppelganger",
@@ -4542,6 +5168,32 @@
         "mechanic": "shapeshifting_masquerade",
         "design_energy": 0,
         "design_cooldown": 0
+      }
+    ],
+    "rank_perks": [
+      {
+        "id": "shapeshifting_hollow_crowd",
+        "move": "shapeshift_decoy",
+        "rank": 3,
+        "name": "Hollow Crowd",
+        "description": "Your Decoys stand for twelve seconds, and their burst confuses every foe within four blocks, not just the striker.",
+        "icon": "minecraft:armor_stand"
+      },
+      {
+        "id": "shapeshifting_1_2",
+        "move": "shapeshift_morph",
+        "rank": 3,
+        "name": "Apex",
+        "description": "Every shape's health cap rises by 20, and large and boss shapes cost half as much stamina to hold.",
+        "icon": "minecraft:iron_block"
+      },
+      {
+        "id": "shapeshifting_long_con",
+        "move": "shapeshift_morph",
+        "rank": 3,
+        "name": "Long Con",
+        "description": "You can study a person from 12 blocks away, not 6.",
+        "icon": "minecraft:spyglass"
       }
     ]
   },

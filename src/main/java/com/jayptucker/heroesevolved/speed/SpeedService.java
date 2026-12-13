@@ -916,7 +916,7 @@ public final class SpeedService {
         else if (!enabled) attribute.removeModifier(id);
     }
     public static void forget(ServerPlayer p) {
-        stop(p); FLURRIES.remove(p.getUUID()); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.forget(p);
+        stop(p); FLURRIES.remove(p.getUUID()); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.forget(p); SpeedActives.forget(p);
         MomentumPayload.clear(p);
     }
 
@@ -925,7 +925,7 @@ public final class SpeedService {
      * fast enough runner can still go back into it (undoing the death, or back through the portal).
      */
     public static void interrupt(ServerPlayer p) {
-        stop(p); FLURRIES.remove(p.getUUID()); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.interrupt(p);
+        stop(p); FLURRIES.remove(p.getUUID()); REFLEX.remove(p.getUUID()); DODGED.remove(p.getUUID()); SpeedKit.forget(p); SpeedOverrun.interrupt(p); SpeedActives.forget(p);
         MomentumPayload.clear(p);
     }
     public static void clear() { for (Runner r : List.copyOf(RUNNERS.values())) stop(r.player); FLURRIES.clear(); REFLEX.clear(); DODGED.clear(); BUFFETED.clear(); PENDING.clear(); SLAMS.clear(); IMPACTED.clear(); PUMMELED.clear(); LAST_PUNCH.clear(); CAUGHT.clear(); SpeedKit.clear(); SpeedOverrun.clear(); }

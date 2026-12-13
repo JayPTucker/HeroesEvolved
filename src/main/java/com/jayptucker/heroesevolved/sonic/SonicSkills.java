@@ -41,14 +41,18 @@ import java.util.UUID;
  * Sonic Resonance's skill tree, built around the kit rather than stat bonuses. Three branches:
  * <ul>
  *   <li><b>Resonant Breaker</b> (the voice as force): Braced Voice, Focused Shriek, Feedback Loop, Shatter Note →
- *   Wider Shatter → Resonant Breaker.</li>
- *   <li><b>Echo Cartographer</b> (listening and luring): Perfect Pitch, Dissonant Wave, Siren Song, Echo Map →
+ *   Supersonic → Resonant Breaker.</li>
+ *   <li><b>Echo Cartographer</b> (listening and luring): Perfect Pitch, Dissonant Wave, Slapback, Echo Map →
  *   Deep Echo → Cartographer.</li>
  *   <li><b>Harmonist</b> (holding the line): Sympathetic Strings, Resonant Guard, Sustain, Quiet Zone →
- *   Long Silence → Harmonist.</li>
+ *   Counterpoint → Harmonist.</li>
  * </ul>
  * The passive nodes are read where the kit runs ({@link SonicService}); this class holds the three branch actives
  * and the three techniques. Node ids are kept from the older tree, so purchases and prerequisites carry over.
+ * <p>December 2026: Wider Shatter, Siren Song and Long Silence became the Rank III rewards of Shatter Note, the
+ * Resonant Note and Quiet Zone (their ids unchanged, so {@code has} still asks for them; {@code skills/RankPerks}
+ * answers), and three actives took their places, each in its own class: {@link Supersonic}, {@link Slapback} and
+ * {@link Counterpoint}, routed by {@link #technique(AbilityUseContext, String)}.
  */
 public final class SonicSkills {
     static final String WIDER_SHATTER = "sonic_resonance_wider_shatter", RESONANT_BREAKER = "sonic_resonance_resonant_breaker",
@@ -156,6 +160,17 @@ public final class SonicSkills {
     // The techniques (Shatter Note, Echo Map, Quiet Zone)
     // ------------------------------------------------------------------
 
+    /** Every technique and tree active routed by mechanic: the December 2026 actives need the cast's tier. */
+    public static boolean technique(AbilityUseContext c, String mechanic) {
+        ServerPlayer p = c.player();
+        return switch (mechanic) {
+            case "supersonic" -> Supersonic.start(p, c.abilityLevel());
+            case "slapback" -> Slapback.cast(p, c.abilityLevel());
+            case "counterpoint" -> Counterpoint.start(p, c.abilityLevel());
+            default -> technique(p, mechanic);
+        };
+    }
+
     public static boolean technique(ServerPlayer p, String mechanic) {
         return switch (mechanic) {
             case "shatter_note" -> shatterNote(p);
@@ -167,8 +182,8 @@ public final class SonicSkills {
 
     /**
      * Shatter Note: a finger-snap at a point up to 24 blocks away. Glass, ice and leaves around it shatter (stone, dirt and
-     * wood too with Resonant Breaker), foes there take 4 and are left Ringing. With Wider Shatter, your own Note there
-     * breaks harmonic for free.
+     * wood too with Resonant Breaker), foes there take 4 and are left Ringing. With Wider Shatter (Shatter Note's Rank III
+     * reward since December 2026), your own Note there breaks harmonic for free.
      */
     static boolean shatterNote(ServerPlayer p) {
         ServerLevel level = p.serverLevel();
@@ -233,7 +248,8 @@ public final class SonicSkills {
     }
 
     /**
-     * Quiet Zone: a finger to the lips and a field of silence 6 blocks across for ten seconds (fifteen with Long Silence).
+     * Quiet Zone: a finger to the lips and a field of silence 6 blocks across for ten seconds (fifteen with Long Silence,
+     * the Quiet Zone's Rank III reward since December 2026).
      * Mobs inside lose their targets and can't pick new ones; with Harmonist, friends inside slowly heal.
      */
     static boolean quietZone(ServerPlayer p) {
@@ -252,6 +268,9 @@ public final class SonicSkills {
     // ------------------------------------------------------------------
 
     static void tick(MinecraftServer server, long now) {
+        Supersonic.tick(now);
+        Slapback.tick(now);
+        Counterpoint.tick(now);
         for (var entry : List.copyOf(GUARDS.entrySet())) {
             Field f = entry.getValue();
             if (now >= f.until || f.owner.isRemoved() || f.owner.level() != f.level) { GUARDS.remove(entry.getKey()); continue; }
@@ -299,9 +318,13 @@ public final class SonicSkills {
     static void forget(ServerPlayer p) {
         GUARDS.remove(p.getUUID());
         QUIETS.remove(p.getUUID());
+        Supersonic.forget(p);
+        Slapback.forget(p);
+        Counterpoint.forget(p);
     }
 
     static void clear() {
         GUARDS.clear(); QUIETS.clear(); HUSHED.clear();
+        Supersonic.clear(); Slapback.clear(); Counterpoint.clear();
     }
 }

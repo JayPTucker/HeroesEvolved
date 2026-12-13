@@ -134,10 +134,14 @@ public final class TelekinesisPreview {
                 p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.TELEKINESIS_ID));
                 PlayerProgressionService.setLevel(p, 5);
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.TELEKINESIS_ID.toString(),
-                        new SkillTreeData.Build(15, Set.of(TelekinesisSkillService.PIN, "telekinesis_0_2", TelekinesisSkillService.ROUND_UP,
+                        new SkillTreeData.Build(15, Set.of(TelekinesisSkillService.PIN, TelekinesisSkillService.ROUND_UP,
                                 TelekinesisSkillService.JUGGLE, "telekinesis_iron_rain", "telekinesis_1_0", "telekinesis_1_2",
-                                TelekinesisSkillService.SKYFALL, TelekinesisSkillService.LEVITATE, "telekinesis_wider_bubble",
+                                TelekinesisSkillService.SKYFALL, TelekinesisSkillService.LEVITATE,
                                 "telekinesis_bastion", TelekinesisSkillService.STEP), Map.of())));
+                // Pinned Together and Raise the Party are Rank III rewards of Pin and Levitate now (December 2026).
+                p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                        .withUses("telekinesis", TelekinesisSkillService.PIN, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE)
+                        .withUses("telekinesis", TelekinesisSkillService.LEVITATE, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
                 com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
                 place(p, 0, 0, 0, 5);
                 PreviewQuiet.report("KINETIC staged in " + p.level().dimension().location() + " on " + p.level().getBlockState(p.blockPosition().below()));

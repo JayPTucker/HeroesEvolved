@@ -131,3 +131,34 @@ Invisibility (`invisibility/`, art in `client/effects/setpiece/ForceArt`) became
   0.5 crouched or still and 2 sprinting, plus 1 per friend sharing, and the tick drains a twentieth of it every tick
   (mastery is paid in whole points from `Fade.spent`). Movement is measured once a tick (`moving`) and both the cost
   and Exposure read it. Test: `fadeCostsLeastCrouchedAndMostSprinting`.
+
+## Three actives in place of three passives (December 2026)
+
+Long Vanish, Steady Disc and Tight Seal are the Rank III rewards of Vanishing Squad, Force Disc and Bubble (the recipe
+is [kit-design.md](../kit-design.md), "More actives"; Tight Seal keeps `invisibility_2_2`, and `ForceFieldService.blastHold`
+still asks `has(TIGHT_SEAL)`, which `RankPerks.earned` answers). Their slots hold three new actives, each its own class
+reading `ForceGeometry`'s `BLIND_*`, `SKIP_*` and `MINE_*`, routed by `ExpansionSkills` to `InvisibilitySkills.technique`
+and, for their free second presses, `InvisibilitySkills.followUp` (one branch in `SkillCatalog.Node.action()`). All three
+tick on `ForceFieldService.tick`, keep their `ServerPlayer`, are dropped in `ForceFieldService.forget` and cleared on
+`ServerStoppingEvent`:
+
+- **`invisibility/Blindfold`** (Veil): `cannotSee(looker, seen)` is the one question; `InvisibilityService.target` and
+  `visibility` ask it first, so a blind creature can't take the caster or a friend however close (the Fade's two-block
+  rule doesn't apply) and looks past them. `lose` also clears `lastHurtByMob` and the brain's `ATTACK_TARGET` each tick,
+  so a brain mob (piglin, warden) lets go too. The step behind (`ForceGeometry.blindSpot`, turned up to ±1.8 rad and a
+  block up or down until the body fits on a floor in clear sight) teleports with `SnapBodyPayload`. A boss gets
+  `BLIND_BOSS_TICKS`; a player foe also gets vanilla Blindness.
+- **`invisibility/SkippingLens`** (Aegis): the server keeps the drawing's schedule: each leg's ticks
+  (`ForceGeometry.skipTicks`, capped so `FORCE_SKIP`'s life covers the flight and its answer) travel in the piece's
+  `scale`, and the strike lands on that tick. The first leg sends the thrower's id as the seed so the art leaves the
+  visible hand. Each foe once (`invulnerableTime = 0` before the hit, so a fresh i-frame never eats a leg).
+- **`invisibility/PressureMine`** (Pressure): armed after `MINE_PLANT` (the bead's flight), tripped within
+  `MINE_TRIGGER` across and `MINE_TRIGGER_HEIGHT` up; lit, it waits `MINE_FUSE` and bursts where it was pressed in, so
+  stepping out of the flare dodges it. The armed mine goes through `ForceFieldService.show(..., construct = true)`
+  (hidden from foes with Unseen Constructs), but `FORCE_MINE_FUSE` goes to everyone: the telegraph is never hidden. An
+  unloaded spot waits instead of bursting.
+
+Their drawings are in `ForceArt` (`blindfold`, `blindStep`, `skip`, `skipHome`, `mine`, `mineFuse`), built from the same
+`lens`/`pane`/`facet` shapes and palette; `fromHand` starts a piece at the caster's visible palm when the caster is near
+where the server said. Not photographed yet: the build ran without a game client, so take the side shots
+(`TempestCamera.fix`) with real foes before calling the art done. Tests: `InvisibilityActivesGameTests`.

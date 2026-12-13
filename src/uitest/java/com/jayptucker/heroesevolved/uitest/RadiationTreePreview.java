@@ -102,10 +102,13 @@ public final class RadiationTreePreview {
                         .assignDormant(ModAbilities.RADIATION_ID).unlock(ModAbilities.RADIATION_ID));
                 PlayerProgressionService.setLevel(p, 5);
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.RADIATION_ID.toString(),
-                        new SkillTreeData.Build(15, Set.of("radiation_0_0", "radiation_0_1", "radiation_0_2", "radiation_heat_vent",
+                        new SkillTreeData.Build(15, Set.of("radiation_0_0", "radiation_0_1", "radiation_blowback", "radiation_heat_vent",
                                 "radiation_clean_vent", "radiation_containment", "radiation_1_0", "radiation_1_1", "radiation_1_2",
-                                "radiation_reactor_core", "radiation_power_transfer", "radiation_reactor", "radiation_2_0", "radiation_2_1",
-                                "radiation_2_2", "radiation_glowing_path", "radiation_wider_path", "radiation_catastrophe"), Map.of())));
+                                "radiation_reactor_core", "radiation_fuel_rod", "radiation_reactor", "radiation_2_0", "radiation_2_1",
+                                "radiation_quarantine", "radiation_glowing_path", "radiation_wider_path", "radiation_catastrophe"), Map.of())));
+                // Second Leap is Fission Leap's Rank III reward now (December 2026): the leap shots below need it.
+                p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses(ModAbilities.RADIATION_ID.getPath(),
+                        "radiation_pulse", com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
                 p.getAbilities().invulnerable = true; p.onUpdateAbilities();
             });
             case 156 -> { mc.options.hideGui = true; mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); }

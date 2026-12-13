@@ -197,6 +197,26 @@ the bolt.
 **Static Screen** marks the area where it reflects projectiles. **Overcharge** fills Charge as well
 as granting Speed II and Haste II.
 
+**Rank rewards.** Live Wire, Insulated Roots and Closed Circuit are no longer on the tree (December 2026): each only
+made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
+hold three new actives: Opposites Attract, Circuit Breaker and Blue Jet. A save that had bought one gets its point
+back. The move's card says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Live Wire** | Circuit Thread | Circuit Thread reaches enemies within 2.5 blocks of its conductors instead of 1.5. |
+| **Insulated Roots** | Ground Sink | Ground Sink remains for twelve seconds instead of eight. |
+| **Closed Circuit** | Arc Lattice | Your lattice lasts fifteen seconds instead of nine. |
+
+The three new actives, one in each branch (Conductor, Groundkeeper, Storm Geometry), each under the move whose reward
+it replaced:
+
+| Skill | Branch | Kind | What it does |
+| --- | --- | --- | --- |
+| **Opposites Attract** | Conductor (under Circuit Thread) | Active (24 stamina, 12 s) | Flick a spark from two fingers at the enemy you aim at, up to 20 blocks away: a plus sign of current stands over its head and a ring turns round it. **Press again** within four seconds (free) at a second enemy, or at the ground or a wall, to put the opposite charge there, and the two are drawn together in a third of a second. They meet with a white flash: each takes 3 + level and is slowed to a crawl for a second. Aimed at a block, the first enemy is dragged against it. A boss holds its ground, and the other is drawn to it. Pressed again at nothing, it keeps waiting and tells you what it needs. |
+| **Circuit Breaker** | Groundkeeper (under Ground Sink) | Active (23 stamina, 12 s) | Close a breaker round yourself for a second and a half: rails of current stand round your body and its reach is traced on the floor. The first blow or shot an enemy lands on you, or on a friend within 4 blocks of you, trips it: the blow does nothing, a shot that carried it falls dead, its force becomes Charge (twice the blow, up to 30), and the current runs straight back into whoever dealt it, up to 16 blocks away if nothing is in the way, for 4 + level and Weakness II for four seconds. A creature it reaches forgets who it was after. One blow trips it; the void and /kill are never grounded. |
+| **Blue Jet** | Storm Geometry (under Arc Lattice) | Active (24 stamina, 10 s) | Go up as a jet of lightning, up to 8 blocks (a ceiling stops you sooner; with less than a block and a half of room it won't go), and hang there on slow falling for two seconds. **Press again** (free) to dive at the ground you aim at, up to 20 blocks away: the spot is fixed as you press, a leader steps down to it while the ground reaches up and scorches, and a third of a second later you land on it as the stroke, dealing 4 + level to every enemy within 3 blocks and throwing them back (a boss holds its ground). The current runs on into metal or water you land on. Aimed at a wall, you come down at its foot. Never dive, and you drift down. No fall damage either way. |
+
 How each skill looks:
 
 | Skill | What you see |
@@ -207,6 +227,9 @@ How each skill looks:
 | Circuit Thread | A flat palm laid toward the metal, trembling. Current crawls from it into the first conductor, then from block to block, and each block's edges light up as it arrives. |
 | Ground Sink | A hand raised overhead and driven down at the ground: a strike into the floor, and a rod of current left standing in grounding rings, its tip glowing brighter as it stores projectile energy. Cast again and the rod blows, forking into everything nearby. |
 | Arc Lattice | A two-finger flick sends a spark to the surface, where a small three-pronged pylon is planted. Anchors are joined by taut, slightly sagging wires with a bead of light running along them. |
+| Opposites Attract | Two fingers point and an arc snaps to the foe: a plus sign drawn in current hangs over its head, a broken ring turns round its chest, and the charge flashes on it. The second press puts a minus sign on the other (or on the face of the block), your fist yanks back on both, and two taut lines of current pull them in, beads running toward the middle, until they meet in a white flash with forks thrown off it. |
+| Circuit Breaker | Fists clenched at your sides as six rails of current rise round you from the feet to the shoulders, broken bands at the waist and the top, and the reach it covers traced on the floor. When a blow trips it, the struck body flashes, the blow runs down into the ground through a short bolt and a scorch, and a bolt snaps straight back into the attacker. |
+| Blue Jet | The arms fling back and you go up as the return stroke itself, racing up out of the floor, which scorches and crawls with current, and a cone of thin blue leaders fans up off the top. The dive: a stepped leader feels its way down from you to the spot while streamers reach up from the ground and the strike's reach is traced and scorched; then you arrive with the stroke as it races back up, and the current crawls out across the whole reach. |
 | Blackout | See below. |
 
 The class Ultimates have their own pieces too ([Classes](classes.md)): Thunderhead's storm cloud and colossal bolt, Storm Shell's crawling shell, and Restart's heartbeat running from friend to friend.

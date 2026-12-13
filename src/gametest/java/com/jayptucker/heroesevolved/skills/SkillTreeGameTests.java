@@ -63,9 +63,12 @@ public final class SkillTreeGameTests {
         for (String power : POWERS) {
             h.assertTrue(AbilityRegistry.ABILITIES.containsKey(id(power)), "Unregistered power in skill catalog");
             var nodes = SkillCatalog.nodes(power);
-            // Eighteen core nodes and six sub-abilities; signature abilities are showpieces on top of that.
+            // Eighteen core nodes and six sub-abilities; signature abilities are showpieces on top of that. Each passive
+            // that became a rank reward (December 2026) left an active in its place: nine, for every power but Mimicry.
             var core = nodes.stream().filter(n -> !n.signature()).toList();
-            h.assertTrue(core.size() == 18 && core.stream().filter(SkillCatalog.Node::active).count() == 6, "Missing nodes or sub-abilities: " + power);
+            int rewards = SkillCatalog.perks(power).size();
+            h.assertTrue(core.size() == 18 && core.stream().filter(SkillCatalog.Node::active).count() == 6 + rewards && rewards <= 3,
+                    "Missing nodes or sub-abilities: " + power);
             h.assertTrue(nodes.stream().filter(SkillCatalog.Node::signature).count() <= 1, "At most one signature ability per power: " + power);
             h.assertTrue(nodes.stream().map(SkillCatalog.Node::cost).mapToInt(Integer::intValue).sum() >= 15,
                     "Completing all branches must cost more than the eleven level-five points");

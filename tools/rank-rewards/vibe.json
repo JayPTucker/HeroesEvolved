@@ -1,0 +1,43 @@
+[
+  {
+    "power": "vibe",
+    "perk": "vibe_backscatter",
+    "move": "vibe_breach_guard",
+    "perk_description": "Each shot Breach Guard banks adds 2.7 damage to Return Fire instead of 1.8.",
+    "active": {
+      "id": "vibe_kickback",
+      "name": "Kickback",
+      "description": "Blast the air at point-blank range: enemies in the first four blocks along your aim take 3 + 1 per tier and are thrown back, and the recoil throws you the other way, about seven blocks (aim down to leap, at an enemy to break away). Press again in the air within two seconds to kick off once more, free. You land soft.",
+      "mechanic": "kickback",
+      "energy": 18,
+      "cooldown": 160
+    }
+  },
+  {
+    "power": "vibe",
+    "perk": "vibe_wayfarer",
+    "move": "vibe_breach",
+    "active": {
+      "id": "vibe_wrong_door",
+      "name": "Wrong Door",
+      "description": "A tear opens round the enemy you aim at, up to 20 blocks away, and holds it for up to two seconds. Press again, free, and it drops out of a second tear where you look, up to 24 blocks from you: over a drop, into water, among your friends. Left alone, the tear throws it out ten blocks farther from you. It comes out slowed. A boss is too big for the door and is only knocked out of step.",
+      "mechanic": "wrong_door",
+      "energy": 20,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "vibe",
+    "perk": "vibe_deep_read",
+    "move": "vibe_read",
+    "perk_description": "Read the Vibe (and Co-Vibe, its shared read) replays up to six blows, powers used and block changes instead of three, and its marks last 11 seconds instead of 6.",
+    "active": {
+      "id": "vibe_same_wavelength",
+      "name": "Same Wavelength",
+      "description": "Tune the enemy you aim at, up to 24 blocks away, and the enemy nearest it, within 8 blocks, to one note for eight seconds. Both are marked as if you had read them, and half of every blow either takes (up to 4) rings down the string into the other. Press again, free, to pluck the string: both take 3 + 1 per tier and the note breaks.",
+      "mechanic": "same_wavelength",
+      "energy": 22,
+      "cooldown": 300
+    }
+  }
+]

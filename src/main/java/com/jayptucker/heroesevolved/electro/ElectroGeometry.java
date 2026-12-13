@@ -73,6 +73,39 @@ public final class ElectroGeometry {
     /** The tick a surge reaches the metal {@code depth} blocks from where it entered (0: the block it entered). */
     public static int surgeArrives(int depth) { return depth / SURGE_BLOCKS_PER_TICK + SURGE_CRAWL; }
 
+    // ------------------------------------------------------------------
+    // The tree actives of December 2026 (electro/OppositesAttract, CircuitBreaker, BlueJet): the server lands every beat
+    // on these ticks and ElectroArt draws on the same ones
+    // ------------------------------------------------------------------
+
+    /** Opposites Attract: how far either charge reaches, and how long the first waits for its opposite. */
+    public static final double POLE_RANGE = 20;
+    public static final int POLE_WINDOW = 80;
+    /** The pull takes POLE_PULL ticks; the two meet, and the shock lands, on its last. A charge mark is re-sent this often. */
+    public static final int POLE_PULL = 6, POLE_RESEND = 10;
+    /** How hard the two charges meet: 3 + level to each. */
+    public static float poleDamage(int tier) { return 3 + tier; }
+
+    /** Circuit Breaker: how long it stays closed, how far from you a friend it covers may stand, how far the current runs back. */
+    public static final int BREAKER_TICKS = 30;
+    public static final double BREAKER_REACH = 4, BREAKER_RETURN = 16;
+    /** What the current that runs back into the attacker deals: 4 + level. A blow it grounds becomes twice its damage in Charge, up to this. */
+    public static float breakerDamage(int tier) { return 4 + tier; }
+    public static final int BREAKER_MOST_CHARGE = 30;
+
+    /** Blue Jet: how high the jet throws you (at least JET_LEAST, or there is no room), and how long you may hang there. */
+    public static final double JET_HEIGHT = 8, JET_LEAST = 1.5;
+    public static final int JET_WINDOW = 40;
+    /**
+     * The dive: how far it can be aimed, how long its leader takes to step down to the spot (you arrive with the return
+     * stroke, and the strike lands, on that tick: the palm is driven down by {@code ElectroMotion.DRIVEN}) and how wide
+     * the strike is.
+     */
+    public static final double DIVE_RANGE = 20, DIVE_RADIUS = 3;
+    public static final int DIVE_TICKS = 6;
+    /** The dive's strike: 4 + level. */
+    public static float diveDamage(int tier) { return 4 + tier; }
+
     /** The surge's damage {@code depth} blocks along the metal, from a hit of {@code damage}. */
     public static float surgeDamage(float damage, int depth) {
         return damage * SURGE_SHARE * Math.max(SURGE_FLOOR, 1 - SURGE_LOSS * depth);

@@ -354,8 +354,11 @@ public final class CryoPreview {
             }
             case 1071 -> server(mc,p->{
                 scene(p,2200.5,0,5);
+                // Double Weave is Rime Loom's Rank III reward (December 2026): the loom learned and used 75 times.
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.CRYOKINESIS_ID.toString(),
-                        new SkillTreeData.Build(15, Set.of("cryokinesis_double_weave"), Map.of())));
+                        new SkillTreeData.Build(15, Set.of("cryokinesis_rime_loom"), Map.of())));
+                p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                        .withUses("cryokinesis", "cryokinesis_rime_loom", com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
                 for (int x=-3;x<=3;x++) for (int z=2;z<=10;z++) for (int y=-62;y<=-61;y++)
                     p.serverLevel().setBlock(new BlockPos(2200+x,y,z),Blocks.AIR.defaultBlockState(),3);
             });

@@ -1,0 +1,41 @@
+[
+  {
+    "power": "matter_assembly",
+    "perk": "matter_assembly_buttress",
+    "move": "matter_assembly_barricade",
+    "active": {
+      "id": "matter_assembly_felled_span",
+      "name": "Felled Span",
+      "description": "Fold a crystal wall three wide and four high where you aim, up to 16 blocks away. While it stands, the ground it will fall on glows; then it topples away from you, and everything under it as it lands takes 4 + level damage and is knocked away (a boss keeps its footing). The fallen wall lies there as a bridge for ten seconds. Each cell is one Matter: short of Matter, the wall is only as tall as you can pay for.",
+      "mechanic": "felled_span",
+      "energy": 24,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "matter_assembly",
+    "perk": "matter_assembly_recall_angle",
+    "move": "matter_assembly_shard_lance",
+    "active": {
+      "id": "matter_assembly_round_trip",
+      "name": "Round Trip",
+      "description": "Throw a spinning crystal disc. It cuts every enemy along your aim for up to 16 blocks (a wall turns it early), then turns and flies home to your hand, cutting again on the way back. Each pass deals 3 + half a point per level, half again on a foe a Launch Pad threw. Press again to call it home at once. It carries 2 Matter, which rejoin your orbit when you catch it.",
+      "mechanic": "round_trip",
+      "energy": 22,
+      "cooldown": 140
+    }
+  },
+  {
+    "power": "matter_assembly",
+    "perk": "matter_assembly_clean_exit",
+    "move": "matter_assembly_shelter",
+    "active": {
+      "id": "matter_assembly_breakaway",
+      "name": "Breakaway",
+      "description": "Fold four crystal plates onto the friend you aim at, or onto yourself, for twelve seconds. A blow or shot that reaches them breaks a plate instead: they take half of it, and the plate bursts at whoever struck from within 6 blocks for 2 + half a point per level, throwing them back. Plates still on when it ends fly home as Matter. One Matter a plate; a player outside your team must crouch to take them.",
+      "mechanic": "breakaway",
+      "energy": 22,
+      "cooldown": 300
+    }
+  }
+]

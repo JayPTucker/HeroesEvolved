@@ -205,6 +205,10 @@ public final class PyroArt {
                 if (c.glow()) c.glow(body.add(0, 1.05, 0), 1.4F * (1 - smooth(0, 8, t)) + .2F, fire.gold, alpha * .45F);
                 sparks(c, body, 1.8F, t, alpha, fire, a.seed());
             }
+            case PYRO_FLASHOVER -> flashover(c, a, at, end, size, t, phase, fire);
+            case PYRO_GLARE -> glare(c, a, at, end, size, t, phase);
+            case PYRO_GLARE_HIT -> glareHit(c, a, at, end, size, t, phase);
+            case PYRO_WINGBEAT -> wingbeat(c, a, at, end, size, t, phase, fire);
             default -> { }
         }
     }
@@ -1093,6 +1097,207 @@ public final class PyroArt {
                 Vec3 at = PowerCombos.feet(foeBody, c.partial);
                 curtain(c, at, width * .5F + .15F, h * 1.1F, phase, gone * (1 - smooth(8, 14, age)), EMBER);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The tree's actives of December 2026 (pyro/Flashover, SearingGlare, Wingbeat)
+    // ------------------------------------------------------------------
+
+    private static boolean firstPerson(Player p) {
+        Minecraft mc = Minecraft.getInstance();
+        return p == mc.player && mc.options.getCameraType() == net.minecraft.client.CameraType.FIRST_PERSON;
+    }
+
+    /**
+     * A ring marked on the ground that fills until it bursts: its whole line at once, faint (the plan); from {@code from}
+     * a tongue of flame runs round it, closing the circle exactly on {@code until}, while low flames along it rise toward
+     * the burst. The burst itself is {@code PYRO_BURST}, which the server sends on that tick; the ring is gone with it.
+     */
+    private static void fuse(Canvas c, Vec3 at, float radius, float t, float from, float until, float phase, float alpha, Fire fire) {
+        float a = alpha * (1 - smooth(until - .5F, until + 1.5F, t));
+        if (a < .01F || radius < .05F) return;
+        float filled = clamp((t - from) / Math.max(.5F, until - from), 0, 1), lit = smooth(from - 1, from + .5F, t);
+        Vec3 floor = at.add(0, .05, 0);
+        float start = HALF_PI, head = start + TWO_PI * filled;
+        Vec3 tip = floor.add(cos(head) * radius, 0, sin(head) * radius);
+        if (c.glow()) {
+            c.ring(floor, radius, .035F, fire.gold, a * (.35F + .3F * lit));
+            if (filled > 0) c.ring(floor, UP, radius, .12F, start, head, fire.gold, a * .65F * lit);
+            c.glow(tip.add(0, .2, 0), .45F + .3F * filled, WHITE_HOT, a * .5F * lit);
+        }
+        if (c.soft()) {
+            c.ring(floor, radius, .1F, fire.edge, a * .45F);
+            if (filled > 0) c.ring(floor, UP, radius, .16F, start, head, fire.body, a * .55F * lit);
+            // The running head of the fuse, and the flames it leaves standing behind it, rising as the time runs out.
+            flame(c, tip, tip.add(0, .45 + .35 * filled, 0), .16F, phase * 1.4F, a * lit, fire);
+            if (!minimal()) {
+                int count = detail() ? 12 : 7;
+                for (int i = 0; i < count; i++) {
+                    float u = i / (float) count;
+                    if (u > filled) break;
+                    float angle = start + TWO_PI * u;
+                    Vec3 base = floor.add(cos(angle) * radius, 0, sin(angle) * radius);
+                    float rise = (.14F + .5F * filled) * (.7F + .3F * sin(phase * 1.7F + i * 2.3F));
+                    flame(c, base, base.add(0, rise, 0), .1F + .03F * radius, phase + i * 1.9F, a * lit * .8F, fire);
+                }
+            }
+        }
+    }
+
+    /**
+     * Flashover, one marked foe: an ember thrown from the visible hand along a low arc with a hot tail lands where the foe
+     * stood by {@code FLASHOVER_THROWN}, snapping its ring in with a bright seam, and the ring's fuse burns round until it
+     * bursts on {@code FLASHOVER_WARNING}. Origin the hand, target the fixed spot, scale the ring's radius.
+     */
+    private static void flashover(Canvas c, Active a, Vec3 at, Vec3 end, float radius, float t, float phase, Fire fire) {
+        float flight = PyroGeometry.FLASHOVER_THROWN, until = PyroGeometry.FLASHOVER_WARNING;
+        if (t < flight + 1) {
+            Vec3 hand = a.bound(c) instanceof Player p ? palm(c, p, .55) : at;
+            Vec3 land = end.add(0, .3, 0);
+            float arc = (float) hand.distanceTo(land) * .16F;
+            float u = clamp(t / flight, 0, 1), back = Math.max(0, u - .28F);
+            Vec3 head = hand.lerp(land, 1 - (1 - u) * (1 - u)).add(0, arc * sin(PI * u), 0);
+            Vec3 tail = hand.lerp(land, 1 - (1 - back) * (1 - back)).add(0, arc * sin(PI * back), 0);
+            float f = 1 - smooth(flight, flight + 1, t);
+            jet(c, head, tail, .1F, phase * 1.6F, f * .9F, fire, minimal() ? 1 : 2, .04F);
+            orb(c, head, .13F, phase, f, fire);
+        }
+        // The seam the ember lights as it lands: a bright ring thrown out to the fuse's line.
+        float seam = smooth(flight - .5F, flight + 2, t) * (1 - smooth(flight + 1.5F, flight + 4, t));
+        if (seam > .01F) {
+            float r = radius * (.2F + .8F * smooth(flight - .5F, flight + 1.5F, t));
+            if (c.glow()) c.ring(end.add(0, .07, 0), r, .09F, WHITE_HOT, seam * .8F);
+            if (c.soft()) c.ring(end.add(0, .06, 0), r, .14F, fire.gold, seam * .5F);
+            sparks(c, end, radius * .7F, t - flight, seam, fire, a.seed());
+        }
+        fuse(c, end, radius, t, flight, until, phase, 1, fire);
+    }
+
+    /**
+     * Searing Glare, the cast (bound to the caster): the cone's line faint from the press (the plan), a point of fire fed
+     * between the cupped palms that grows and whitens through {@code GLARE_WINDUP}, then the flash: a white heart at the
+     * palms, a ring thrown out across the aim, and rays running down the cone to its reach. Origin the hand at the press,
+     * target the cone's far end along the fixed aim, scale its reach.
+     */
+    private static void glare(Canvas c, Active a, Vec3 at, Vec3 end, float reach, float t, float phase) {
+        Fire fire = BLUE;
+        float windup = PyroGeometry.GLARE_WINDUP;
+        Vec3 aim = end.subtract(at);
+        if (aim.lengthSqr() < 1e-4) return;
+        aim = aim.normalize();
+        Player p = a.bound(c) instanceof Player b ? b : null;
+        boolean own = p != null && firstPerson(p);
+        Vec3 hand = p != null && t < windup + 1 ? palm(c, p, .42) : at;
+        // The plan: the cone's edges and its far arc, faint, fixed from the press.
+        float plan = smooth(0, 2, t) * (1 - smooth(windup, windup + 2, t));
+        if (plan > .01F && (c.glow() || c.soft())) {
+            Vec3 level = flat(aim), right = new Vec3(-level.z, 0, level.x);
+            float half = (float) Math.toRadians(PyroGeometry.GLARE_HALF_ANGLE), heading = (float) Math.atan2(level.z, level.x);
+            float[] color = c.glow() ? fire.gold : fire.edge;
+            for (int sign : new int[] {-1, 1}) {
+                Vec3 edge = level.scale(cos(half)).add(right.scale(sign * sin(half)));
+                c.line(at.add(edge.scale(.8)), at.add(edge.scale(reach)), .05F, color, plan * .35F, plan * .1F);
+            }
+            c.ring(at, UP, reach, .06F, heading - half, heading + half, color, plan * .3F);
+        }
+        if (t < windup) {
+            // Fire fed into a point between the palms: tongues drawn in from all round, the point growing and whitening.
+            float u = smooth(0, windup, t);
+            orb(c, hand, .05F + .13F * u, phase * 1.5F, .9F, fire);
+            if (c.soft() && !minimal()) for (int i = 0; i < 4; i++) {
+                float angle = i * HALF_PI + phase * .4F;
+                Vec3 out = new Vec3(cos(angle), .5 * sin(angle * 2), sin(angle)).normalize().scale(.45 * (1 - u) + .1);
+                flame(c, hand.add(out), hand, .07F, phase + i * 2, .7F * (1 - u * .5F), fire);
+            }
+            if (c.glow()) c.glow(hand, .12F + .3F * u, WHITE_HOT, .3F + .6F * u);
+            return;
+        }
+        // The flash: it burns white for an instant, then it is gone.
+        float age = t - windup, f = 1 - smooth(0, 5, age);
+        if (f < .01F) return;
+        if (c.glow()) {
+            c.glow(at, (own ? .9F : 2.8F) * (.6F + .4F * f), WHITE_HOT, f * (own ? .55F : .95F));
+            c.glow(at.add(aim.scale(2)), 1.6F * f, fire.gold, f * .35F);
+        }
+        Vec3 across = side(aim), over = aim.cross(across);
+        if (c.glow() || c.soft())
+            c.ring(at.add(aim.scale(.4)), aim, .2F + 1.6F * smooth(0, 3, age), .07F, 0, TWO_PI, c.glow() ? WHITE_HOT : fire.body, f * .7F);
+        int rays = minimal() ? 5 : detail() ? 13 : 9;
+        float half = (float) Math.toRadians(PyroGeometry.GLARE_HALF_ANGLE) * .9F, run = smooth(0, 2, age);
+        for (int i = 0; i < rays; i++) {
+            float spin = hash(a.seed(), i) * TWO_PI, open = half * sqrt(hash(a.seed(), i + rays));
+            Vec3 dir = aim.scale(cos(open)).add(across.scale(sin(open) * cos(spin))).add(over.scale(sin(open) * sin(spin)));
+            Vec3 from = at.add(dir.scale(own ? 1.2 : .4)), to = at.add(dir.scale(reach * (.55F + .45F * hash(a.seed(), i + 2 * rays)) * Math.max(.05F, run)));
+            if (c.glow()) c.line(from, to, .1F * f, WHITE_HOT, f * .7F, 0);
+            else if (c.soft()) c.line(from, to, .05F * f, fire.gold, f * .5F, 0);
+        }
+    }
+
+    /**
+     * Searing Glare, one seared foe (bound to it): a white flash on its face, a ring thrown out on the face's plane toward
+     * the light, chips of blue-white fire thrown off it, and a wisp of smoke after. Origin its eyes, target the light,
+     * scale its height.
+     */
+    private static void glareHit(Canvas c, Active a, Vec3 at, Vec3 light, float height, float t, float phase) {
+        Vec3 eyes = a.bound(c) instanceof net.minecraft.world.entity.LivingEntity e ? e.getEyePosition(c.partial) : at;
+        Vec3 toward = light.subtract(eyes);
+        toward = toward.lengthSqr() < 1e-4 ? UP : toward.normalize();
+        float scale = clamp(height / 1.8F, .5F, 3);
+        Vec3 face = eyes.add(toward.scale(.3 * scale));
+        float f = 1 - smooth(0, 5, t), ring = 1 - smooth(2, 9, t);
+        if (c.glow()) c.glow(face, (.5F + .35F * f) * scale, WHITE_HOT, f * .85F);
+        if (c.glow() || c.soft())
+            c.ring(face, toward, (.15F + .85F * smooth(0, 6, t)) * scale, .06F, 0, TWO_PI, c.glow() ? WHITE_HOT : BLUE.body, ring * .7F);
+        sparks(c, face.add(0, -.3, 0), .8F * scale, t, 1 - smooth(4, 13, t), BLUE, a.seed());
+        smoke(c, face.add(0, -.3, 0), t, .5F * (1 - smooth(7, 14, t)), a.seed());
+    }
+
+    /**
+     * Wingbeat (bound to the caster): wings of flame burst raised from the back and beat once, down and forward, then
+     * fold away as fire; a downdraft of flame is driven into the ground; the ring there, marked at once, fills until it
+     * bursts on {@code WING_WARNING}. In first person the wings are anchored at the camera and swept far enough forward
+     * that their tips cross the lower corners of the view. Origin the marked ground, target a step along the aim, scale
+     * the ring's radius (0 for the second beat: the wings alone).
+     */
+    private static void wingbeat(Canvas c, Active a, Vec3 at, Vec3 end, float radius, float t, float phase, Fire fire) {
+        Player p = a.bound(c) instanceof Player b ? b : null;
+        if (radius > .1F) {
+            fuse(c, at, radius, t, 0, PyroGeometry.WING_WARNING, phase, 1, fire);
+            if (p != null) {
+                float draft = smooth(0, 1.5F, t) * (1 - smooth(3, PyroGeometry.WING_WARNING, t));
+                Vec3 body = p.getPosition(c.partial).add(0, .8, 0);
+                if (body.y - at.y > .6) jet(c, body, at.add(0, .1, 0), .3F, -phase * 1.3F, draft * .8F, fire, minimal() ? 2 : 4, radius * .22F);
+            }
+        }
+        if (p == null) return;
+        float beat = smooth(0, 3, t), fold = 1 - smooth(5, 13, t);
+        if (fold < .01F) return;
+        boolean own = firstPerson(p);
+        Vec3 forward = Vec3.directionFromRotation(0, p.getViewYRot(c.partial)), right = new Vec3(-forward.z, 0, forward.x);
+        Vec3 root = own ? c.camera().add(0, -.25, 0).subtract(forward.scale(.1))
+                : p.getPosition(c.partial).add(0, 1.3, 0).subtract(forward.scale(.25));
+        float span = 2.5F, lift = lerp(beat, 1.0F, -.55F), sweep = lerp(beat, -.3F, own ? .95F : .45F);
+        int points = 6;
+        for (int sign : new int[] {-1, 1}) {
+            Vec3[] edge = new Vec3[points];
+            for (int k = 0; k < points; k++) {
+                float u = k / (points - 1F), l = lift * (.65F + .35F * u) + .1F * sin(phase * .9F + u * 3), s = sweep * (.4F + .6F * u);
+                Vec3 dir = right.scale(sign * cos(l) * cos(s)).add(forward.scale(cos(l) * sin(s))).add(UP.scale(sin(l)));
+                edge[k] = root.add(right.scale(sign * .18)).add(dir.scale(span * u));
+            }
+            // Feathers trail against the stroke: up and back on the downbeat, drooping as the wing folds.
+            Vec3 trail = UP.scale(beat < 1 ? .55 * (1 - beat) - .3 * beat : -.3).subtract(forward.scale(.35));
+            int first = own ? 2 : 1;
+            if (c.soft()) {
+                for (int k = first; k < points; k++) {
+                    Vec3 hang = edge[k].add(trail.scale(1.4 * (1 - .12 * k)));
+                    if (!own) c.tri(edge[k - 1], edge[k], hang, fire.body, fold * .5F, fold * .45F, 0);
+                    flame(c, edge[k], hang, .2F - .015F * k, phase + k * 1.3F + sign, fold * .9F, fire);
+                }
+                c.ribbon(java.util.Arrays.copyOfRange(edge, first - 1, points), .14F, fire.gold, fold * .8F, fold * .3F);
+            }
+            if (c.glow()) c.glow(edge[points - 1], .4F, fire.gold, fold * .4F);
         }
     }
 }

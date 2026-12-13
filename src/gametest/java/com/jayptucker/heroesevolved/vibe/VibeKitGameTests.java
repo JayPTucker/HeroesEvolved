@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.ability.service.AbilityUseService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -282,7 +283,10 @@ public final class VibeKitGameTests {
 
     @GameTest(template = "rewind_empty", batch = "vibe.kit")
     public static void walkingBackThroughTheExitComesOutBehindTheEntry(GameTestHelper h) {
-        ServerPlayer p = traveler(h, "vibe_wayfarer", "vibe_horizon");
+        ServerPlayer p = traveler(h, "vibe_horizon");
+        // Wayfarer is Breach's Rank III reward (December 2026): earned by using Breach, not bought.
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                .withUses("vibe", "vibe_breach", AbilityRanks.RANK_THREE));
         Vec3 start = p.position();
         p.setXRot(13);
         var cleanup = track(p);

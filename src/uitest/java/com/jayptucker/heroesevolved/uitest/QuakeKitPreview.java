@@ -248,7 +248,40 @@ public final class QuakeKitPreview {
             case 1054 -> onServer(mc, p -> check(ExpansionSkills.activate(context(p), "seamfinder"), "surgical fracture"));
             case 1057 -> pending = "k6-seam-touch.png";
             case 1064 -> pending = "k6-seam-cracks.png";
-            case 1100 -> PreviewQuiet.quit();
+            // ---------------- The actives of December 2026 ----------------
+            case 1100 -> {
+                camera(mc, CameraType.THIRD_PERSON_BACK);
+                onServer(mc, p -> { place(p, 2320, 0, 0, 13); mob(p, EntityType.PILLAGER, 2320, 7); });
+            }
+            case 1104 -> onServer(mc, p -> check(ExpansionSkills.activate(context(p), "liquefaction"), "liquefaction"));
+            case 1107 -> pending = "k7-liquefy-stamp.png";
+            case 1112 -> pending = "k7-liquefy-ring.png";
+            case 1126 -> pending = "k7-liquefy-slurry.png";
+            case 1136 -> onServer(mc, p -> check(QuakeSkills.followUp(context(p), "liquefaction"), "liquefaction set"));
+            case 1140 -> pending = "k7-liquefy-set.png";
+            case 1160 -> onServer(mc, p -> {
+                place(p, 2340, 0, 0, 3);
+                mob(p, EntityType.VINDICATOR, 2340, 7).setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+            });
+            case 1164 -> onServer(mc, p -> check(ExpansionSkills.activate(context(p), "shake_loose"), "shake loose"));
+            case 1169 -> pending = "k8-loose-tune.png";
+            case 1174 -> pending = "k8-loose-snap.png";
+            case 1180 -> pending = "k8-loose-thrown.png";
+            case 1200 -> { camera(mc, CameraType.FIRST_PERSON); onServer(mc, p -> { place(p, 2340, 0, 0, 3); ExpansionSkills.activate(context(p), "shake_loose"); }); }
+            case 1205 -> pending = "k8-loose-firstperson.png";
+            case 1230 -> {
+                camera(mc, CameraType.THIRD_PERSON_BACK);
+                // Aimed down at the floor: the pellet can only reach the pillager by skipping off it.
+                onServer(mc, p -> { place(p, 2360, 0, 0, 12); mob(p, EntityType.PILLAGER, 2360, 11); });
+            }
+            case 1234 -> onServer(mc, p -> check(ExpansionSkills.activate(context(p), "skipping_stone"), "skipping stone"));
+            case 1236 -> pending = "k9-skip-flight.png";
+            case 1238 -> pending = "k9-skip-bounce.png";
+            case 1240 -> pending = "k9-skip-hit.png";
+            case 1260 -> { camera(mc, CameraType.FIRST_PERSON); onServer(mc, p -> { place(p, 2360, 0, 0, 12); ExpansionSkills.activate(context(p), "skipping_stone"); }); }
+            case 1261 -> pending = "k9-skip-firstperson.png";
+            case 1300 -> PreviewQuiet.quit();
             default -> { }
         }
     }

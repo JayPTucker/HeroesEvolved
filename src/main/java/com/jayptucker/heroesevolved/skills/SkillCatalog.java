@@ -44,7 +44,8 @@ public final class SkillCatalog {
             if (power.equals("power_absorption")) return com.jayptucker.heroesevolved.absorption.AbsorptionSkills.action(this);
             if (power.equals("matter_assembly")) return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                     .canUse(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.canUse(c, mechanic.isEmpty() ? id : mechanic))
-                    .activate(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.activate(c, mechanic.isEmpty() ? id : mechanic)).build();
+                    .activate(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.activate(c, mechanic.isEmpty() ? id : mechanic))
+                    .followUp(c -> com.jayptucker.heroesevolved.assembly.MatterAssemblyService.followUp(c, mechanic.isEmpty() ? id : mechanic)).build();
             return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                     .canUse(c -> mechanic.isEmpty() ? SkillActionService.canUse(c, branch)
                             : com.jayptucker.heroesevolved.expansion.ExpansionSkills.canUse(c, mechanic))
@@ -55,6 +56,8 @@ public final class SkillCatalog {
                     .followUp(c -> power.equals("cryokinesis") ? (mechanic.isEmpty()
                             ? com.jayptucker.heroesevolved.cryo.CryoCombatSkills.followUp(c, branch)
                             : com.jayptucker.heroesevolved.cryo.CryoTechniqueService.followUp(c, mechanic))
+                            : power.equals("electrokinesis") && !mechanic.isEmpty()
+                            ? com.jayptucker.heroesevolved.electro.ElectroActives.followUp(c, mechanic)
                             : power.equals("regeneration") && mechanic.equals("last_one_standing")
                             ? com.jayptucker.heroesevolved.regeneration.LastOneStanding.followUp(c.player())
                             : power.equals("regeneration") && mechanic.isEmpty()
@@ -63,8 +66,17 @@ public final class SkillCatalog {
                             ? com.jayptucker.heroesevolved.time.SpaceTimeSkills.followUp(c, branch, mechanic)
                             : power.equals("phasing")
                             ? com.jayptucker.heroesevolved.phasing.DensitySkills.followUp(c, branch, mechanic)
-                            : power.equals("telepathy") && mechanic.isEmpty()
-                            && com.jayptucker.heroesevolved.telepathy.TelepathySkills.followUp(c, branch)).build();
+                            : power.equals("quake") && !mechanic.isEmpty()
+                            ? com.jayptucker.heroesevolved.quake.QuakeSkills.followUp(c, mechanic)
+                            : power.equals("radiation") ? com.jayptucker.heroesevolved.radiation.RadiationSkills.followUp(c, mechanic)
+                            : power.equals("pyrokinesis") && !mechanic.isEmpty()
+                            ? com.jayptucker.heroesevolved.pyro.PyroService.followUp(c, mechanic)
+                            : power.equals("superspeed")
+                            ? com.jayptucker.heroesevolved.speed.SpeedActives.followUp(c, mechanic)
+                            : power.equals("invisibility")
+                            ? com.jayptucker.heroesevolved.invisibility.InvisibilitySkills.followUp(c, mechanic)
+                            : power.equals("telepathy")
+                            && com.jayptucker.heroesevolved.telepathy.TelepathySkills.followUp(c, branch, mechanic)).build();
         }
     }
     private static final Map<String, List<String>> BRANCHES = new HashMap<>();
@@ -73,6 +85,20 @@ public final class SkillCatalog {
     private static final Map<String, List<Node>> STYLES = new HashMap<>();
     /** Each power's innate nodes: every holder has them, free, on an input of their own instead of a key. */
     private static final Map<String, Set<String>> INNATE = new HashMap<>();
+    /**
+     * A rank reward (December 2026): an upgrade that comes from using one move, not from a point in the tree. It keeps
+     * the id the passive had in the tree, so every {@code has(player, id)} that asked for that passive still works:
+     * {@link SkillTreeService#has} answers it from the move's Rank ({@link RankPerks}). {@code move} is the action id
+     * of the move it improves (a core move's, or a tree active's node id); {@code rank} the Rank that gives it.
+     */
+    public record Perk(String id, String power, String move, int rank, String name, String description, String icon) {
+        /** What the reward does, with any number the server configures put in ({@code ConfiguredText}). */
+        @Override public String description() {
+            return com.jayptucker.heroesevolved.ability.ConfiguredText.node(id, description);
+        }
+    }
+    private static final Map<String, List<Perk>> PERKS = new HashMap<>();
+    private static final Map<String, Perk> PERK_IDS = new HashMap<>();
     public static String branchName(String power, int branch) {
         return BRANCHES.getOrDefault(power, List.of("Control", "Force", "Survival")).get(branch);
     }
@@ -129,6 +155,22 @@ public final class SkillCatalog {
                         || styles.stream().anyMatch(sn -> nodes.stream().anyMatch(n -> n.id.equals(sn.id))))
                     throw new IllegalStateException("Invalid class abilities: " + power);
                 STYLES.put(power, List.copyOf(styles));
+                // Rank rewards: upgrades that come from using a move. A reward never shares an id with a node, names
+                // a move of this power (a tree active's node id is checked here, a core move's by the game tests) and
+                // comes at Rank II or III.
+                List<Perk> perks = new ArrayList<>();
+                if (object.has("rank_perks")) for (var item : object.getAsJsonArray("rank_perks")) {
+                    var n = item.getAsJsonObject();
+                    Perk perk = new Perk(n.get("id").getAsString(), power, n.get("move").getAsString(),
+                            n.has("rank") ? n.get("rank").getAsInt() : 3, n.get("name").getAsString(),
+                            n.get("description").getAsString(), n.has("icon") ? n.get("icon").getAsString() : "");
+                    boolean clash = nodes.stream().anyMatch(node -> node.id.equals(perk.id())) || styles.stream().anyMatch(s -> s.id.equals(perk.id()));
+                    if (clash || perk.rank() < 2 || perk.rank() > 3 || PERK_IDS.put(perk.id(), perk) != null
+                            || nodes.stream().anyMatch(node -> node.id.equals(perk.move()) && (!node.active || node.innate)))
+                        throw new IllegalStateException("Invalid rank reward: " + power + " " + perk.id());
+                    perks.add(perk);
+                }
+                PERKS.put(power, List.copyOf(perks));
                 INNATE.put(power, nodes.stream().filter(Node::innate).map(Node::id).collect(java.util.stream.Collectors.toUnmodifiableSet()));
                 if (branch != 3 || nodes.stream().map(Node::id).distinct().count() != nodes.size()
                         || nodes.stream().anyMatch(n -> n.cost < 1 || n.level < 1 || n.opensAt < com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.level)
@@ -188,6 +230,32 @@ public final class SkillCatalog {
         return all(power).stream().filter(n -> !n.innate && build.learned().contains(n.id)).mapToInt(Node::cost).sum();
     }
     public static boolean innate(String power, String id) { return INNATE.getOrDefault(power, Set.of()).contains(id); }
+    /** A power's rank rewards, in the tree's order. */
+    public static List<Perk> perks(String power) { return PERKS.getOrDefault(power, List.of()); }
+    /** The rank reward with this id, or null: one map lookup, since {@code SkillTreeService.has} asks it first. */
+    public static Perk perk(String id) { return PERK_IDS.get(id); }
+    /** The rank rewards one move earns: {@code move} is its action id (a core move's, or a tree active's node id). */
+    public static List<Perk> perksOf(String power, String move) {
+        List<Perk> all = perks(power);
+        if (all.isEmpty()) return List.of();
+        List<Perk> out = new ArrayList<>(1);
+        for (Perk p : all) if (p.move().equals(move)) out.add(p);
+        return out;
+    }
+    /**
+     * The words a move's card adds for its rank rewards: "Rank III: Held Volley. Your own shots..." or, once its
+     * Rank is reached, "Rank III ✔ Held Volley: ...". Empty when the move has none. Shared by both menu pages.
+     */
+    public static String perkText(String power, String move, int rank) {
+        StringBuilder out = new StringBuilder();
+        for (Perk p : perksOf(power, move)) {
+            String numeral = p.rank() >= 3 ? "III" : "II";
+            if (!out.isEmpty()) out.append(' ');
+            out.append(rank >= p.rank() ? "Rank " + numeral + " ✔ " + p.name() + ": " : "At Rank " + numeral + ", " + p.name() + ": ")
+                    .append(p.description());
+        }
+        return out.toString();
+    }
     /** Whether a node's parent is met. An innate parent is always owned, so the node above it is what counts. */
     public static boolean satisfied(String power, Set<String> learned, String prerequisite) {
         if (prerequisite.isEmpty() || learned.contains(prerequisite)) return true;
@@ -199,11 +267,16 @@ public final class SkillCatalog {
      * keys. Returns the same build when there is nothing to change.
      */
     public static SkillTreeData.Build withoutInnate(String power, SkillTreeData.Build build) {
+        // A passive that became a rank reward (December 2026) comes off the same way: its point comes back, and the
+        // reward is the move's Rank to earn.
         Set<String> innate = INNATE.getOrDefault(power, Set.of());
-        if (innate.isEmpty() || build.learned().stream().noneMatch(innate::contains)
-                && build.slots().values().stream().noneMatch(innate::contains)) return build;
+        boolean perks = false;
+        for (String id : build.learned()) if (PERK_IDS.containsKey(id)) { perks = true; break; }
+        if (!perks && (innate.isEmpty() || build.learned().stream().noneMatch(innate::contains)
+                && build.slots().values().stream().noneMatch(innate::contains))) return build;
         Set<String> learned = new HashSet<>(build.learned());
         learned.removeAll(innate);
+        learned.removeIf(PERK_IDS::containsKey);
         return new SkillTreeData.Build(build.highestLevel(), learned, Loadout.without(build.slots(), innate), build.training());
     }
     /**

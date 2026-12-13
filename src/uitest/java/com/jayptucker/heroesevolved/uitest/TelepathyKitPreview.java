@@ -161,7 +161,10 @@ public final class TelepathyKitPreview {
                     p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(id));
                     p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(id.toString(), new SkillTreeData.Build(15,
                             Set.of(TelepathySkills.DROP_IT, TelepathySkills.FAR_HEARING, TelepathySkills.PERSUASION, TelepathySkills.MEMORY_WALK,
-                                    TelepathySkills.DEEP_READ, TelepathySkills.LOST_IN_THOUGHT, TelepathySkills.HIVE_LINK), Map.of())));
+                                    TelepathySkills.SAW_IT_COMING, TelepathySkills.LOST_IN_THOUGHT, TelepathySkills.HIVE_LINK), Map.of())));
+                    // Deep Read is Memory Walk's Rank III reward now (December 2026).
+                    p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                            .withUses(id.getPath(), TelepathySkills.MEMORY_WALK, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
                     PlayerProgressionService.setLevel(p, 15);
                     // Survival: a creative player's hits ignore the targets' invulnerability.
                     p.setGameMode(GameType.SURVIVAL);

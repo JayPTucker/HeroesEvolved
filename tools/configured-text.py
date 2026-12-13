@@ -65,6 +65,7 @@ ALLOWED = {
     ("vibe_1_1", "awakening.combatWindowSeconds"): "a Breach window lasts its own ten seconds",
     ("sonic_vault", "flight.safeLandingSeconds"): "Sonic's own landing window (and safeLandingSeconds is unused)",
     ("hydro_rain_call", "time.stopLevel3DurationSeconds"): "the rain cloud's own twenty seconds ('stop burning')",
+    ("regeneration_no_holding_back", "regeneration.healIntervalTicks"): "the broken arm's own fixed regrowth (NoHoldingBack.STUMP + GROW)",
 }
 
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
@@ -181,6 +182,9 @@ def nodes():
                 out[node.get("id", f"{tree['power']}_{b}_{row}")] = node["description"]
         for node in tree.get("styles", []):
             out[node["id"]] = node["description"]
+        # A move's Rank reward keeps its old node id; SkillCatalog.Perk.description() fills it the same way.
+        for perk in tree.get("rank_perks", []):
+            out[perk["id"]] = perk["description"]
     return out
 
 

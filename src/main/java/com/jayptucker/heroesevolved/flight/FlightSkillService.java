@@ -47,7 +47,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Six distinct purchasable Flight techniques and their bounded, transient fields. */
+/**
+ * Flight's tree techniques and their bounded, transient fields. The three actives of December 2026 ({@link Windbreak},
+ * {@link Cutback}, {@link WindShear}) are their own classes, routed here; their state ticks on the server tick.
+ */
 public final class FlightSkillService {
     /** Barrel Roll: every flyer's passive, on Movement (Left Alt) with a strafe key. Its id is the old skill node's. */
     public static final String ROLL = "flight_1_1";
@@ -70,7 +73,9 @@ public final class FlightSkillService {
         return SimpleAction.builder(node.id(), node.level()).cost(node::energy, node::cooldown)
                 .canUse(c -> canUse(c.player(), node.id()))
                 .activate(c -> node.id().equals(ROLL) ? canUse(c.player(), ROLL) && roll(c.player(), rollSide)
-                        : activate(c.player(), node.id()))
+                        : activate(c.player(), node.id(), c.abilityLevel()))
+                // Cutback's next passes are free presses (a press mid-pass waits for the pass to end).
+                .followUp(c -> node.id().equals(Cutback.NODE) && Cutback.press(c.player()))
                 .deactivate(c -> cancel(c.player(), node.id())).build();
     }
 
@@ -103,13 +108,25 @@ public final class FlightSkillService {
             case "flight_tailwind" -> laneEnd(player, body(player), horizontal(player),
                     SkillTreeService.has(player, "flight_jetstream") ? 20 : 12).distanceToSqr(body(player)) >= 1;
             case "flight_thunderclap" -> !isLaunching(player);
+            // December 2026: the three actives that took the places of Safe Harbor, Vector Control and Rising Pressure.
+            case Windbreak.NODE -> Windbreak.canUse(player);
+            case Cutback.NODE -> !isLaunching(player) && Cutback.canUse(player);
+            case WindShear.NODE -> WindShear.canUse(player);
             default -> false;
         };
     }
 
     public static boolean activate(ServerPlayer player, String id) {
+        return activate(player, id, PlayerProgressionService.getLevel(player));
+    }
+
+    /** Casts a learned skill at {@code tier} (the moves whose numbers grow with it read it). */
+    public static boolean activate(ServerPlayer player, String id, int tier) {
         if (!canUse(player, id)) return false;
         return switch (id) {
+            case Windbreak.NODE -> Windbreak.start(player);
+            case Cutback.NODE -> Cutback.start(player, tier);
+            case WindShear.NODE -> WindShear.start(player, tier);
             case "flight_0_1" -> rescue(player);
             case "flight_sky_catch" -> sanctuary(player);
             case "flight_1_1" -> roll(player, 1);
@@ -121,6 +138,16 @@ public final class FlightSkillService {
     }
 
     public static boolean cancel(ServerPlayer player, String id) {
+        switch (id) {
+            case Windbreak.NODE -> { return Windbreak.lower(player); }
+            case Cutback.NODE -> {
+                boolean running = Cutback.running(player);
+                Cutback.forget(player);
+                return running;
+            }
+            case WindShear.NODE -> { return WindShear.cancel(player); }
+            default -> { }
+        }
         State state = STATES.get(player.getUUID());
         if (state == null) return false;
         return switch (id) {
@@ -273,6 +300,9 @@ public final class FlightSkillService {
     }
 
     public static void forget(ServerPlayer player) {
+        Windbreak.forget(player);
+        Cutback.forget(player);
+        WindShear.forget(player);
         State state = STATES.remove(player.getUUID());
         if (state != null && (state.roll != null || state.vacuum != null)) {
             ArmPosePayload.clear(player);
@@ -295,7 +325,8 @@ public final class FlightSkillService {
 
     private static boolean freeToManeuver(ServerPlayer player) {
         return !FlightDynamicsService.isCharging(player) && !DiveBombService.isDiving(player)
-                && !FlightService.isCycloneActive(player) && !isRolling(player) && !isChanneling(player);
+                && !FlightService.isCycloneActive(player) && !isRolling(player) && !isChanneling(player)
+                && !Cutback.passing(player);
     }
 
     private static State state(ServerPlayer player) {

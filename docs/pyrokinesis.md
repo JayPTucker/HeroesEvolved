@@ -197,14 +197,38 @@ shares are in [power-combos.md](power-combos.md).
 
 ## Skill tree (18 nodes)
 
-The six active techniques use distinct gestures and interact with Heat and the base kit. The opening
+The nine active techniques use distinct gestures and interact with Heat and the base kit. The opening
 and mastery nodes now improve specific maneuvers. Only one capstone can be learned at a time (two once Evolved), from Power Level 18.
 
 | Branch | Active skill | Technique → upgrade → capstone |
 | --- | --- | --- |
-| **Kindler** | **Ember Lash** sets a foe burning and reels them toward you until they reach three blocks or break cover. **Kindling** grants 4 extra Heat when a Cinder Spear hits. **Flashpoint** refunds 8 Heat per cast that detonates a burning enemy. | **Ember Mine** hides two embers. Foes, charged Cinder Spear and Blue Lance can prime them. **Long Fuse** raises the limit to three and radius to four. **Wildfire** leaves real fire and primes nearby mines in sight, each with its own warning. |
-| **Blue Flame** | **Heat Mantle** grants Resistance and burns exposed foes and hostile projectiles. Each consumed shot feeds 2 Heat, capped at 8 per pulse. **Stoke** grants 2 extra Heat per successful Breath pulse. **Furnace** doubles the time a blue Breath keeps Firestorm fanned. | **Blue Lance** pierces 96 blocks and leaves a brief damaging seam. It primes armed mines along its path. **White Heat** lowers the blue threshold to 60. **Flint's Fury** makes Sunfall blue and three blocks wider. |
-| **Phoenix** | **Cauterizing Flame** heals, cleanses and extinguishes a friend in sight or yourself. Spend Heat for absorption. **Warm Blood** generates 5 Heat per second in fire or lava. **Hearthkeeper** halves the absorption cost and banks Heat when Fire Shepherd rescues burning friends. | **Fire Shepherd** extinguishes nearby fires for stamina, health and Heat, and helps burning friends. **Thaw** clears nearby friends' cold effects. **Pillar of Flame** strengthens vertical flight thrust and reduces hover drain. |
+| **Kindler** | **Ember Lash** sets a foe burning and reels them toward you until they reach three blocks or break cover. **Kindling** grants 4 extra Heat when a Cinder Spear hits. **Flashpoint** refunds 8 Heat per cast that detonates a burning enemy. | **Ember Mine** hides two embers. Foes, charged Cinder Spear and Blue Lance can prime them. **Flashover** makes every burning foe in sight flare: a ring marks where each stands and bursts 0.6 seconds later, and your armed mines go off. **Wildfire** leaves real fire and primes nearby mines in sight, each with its own warning. |
+| **Blue Flame** | **Heat Mantle** grants Resistance and burns exposed foes and hostile projectiles. Each consumed shot feeds 2 Heat, capped at 8 per pulse. **Stoke** grants 2 extra Heat per successful Breath pulse. **Searing Glare** gathers a point of fire between your palms and lets it burn white: foes in front of you that face it are seared and blinded. | **Blue Lance** pierces 96 blocks and leaves a brief damaging seam. It primes armed mines along its path. **White Heat** lowers the blue threshold to 60. **Flint's Fury** makes Sunfall blue and three blocks wider. |
+| **Phoenix** | **Cauterizing Flame** heals, cleanses and extinguishes a friend in sight or yourself. Spend Heat for absorption. **Warm Blood** generates 5 Heat per second in fire or lava. **Hearthkeeper** halves the absorption cost and banks Heat when Fire Shepherd rescues burning friends. | **Fire Shepherd** extinguishes nearby fires for stamina, health and Heat, and helps burning friends. **Wingbeat** throws you up on wings of flame and bursts the ground you left; press again in the air to beat once more. **Pillar of Flame** strengthens vertical flight thrust, reduces hover drain and makes Wingbeat throw you higher. |
+
+### The new actives (December 2026)
+
+| Skill | Kind | What it does |
+| --- | --- | --- |
+| **Flashover** (Kindler, under Ember Mine) | Active (27 stamina, 12 s) | Sweep your arms open and every burning enemy you can see within 16 blocks flares. An ember flies from your hand to where each one stands and lights a ring of flame round it; a fuse of fire runs round the ring, and when it closes, 0.6 seconds after the cast, the ring bursts. Everything in it takes 2 + level fire damage, plus 1 for every second that enemy had left to burn (up to 4 more), and burns for three seconds; a foe caught by two rings is hit once, by the stronger. Your armed Ember Mines in sight within 16 blocks go off too, each with its own warning. **Step out of a ring before it closes** to escape it. With nothing burning in sight and no mine armed, it is refused and costs nothing. |
+| **Searing Glare** (Blue Flame, under Heat Mantle) | Active (25 stamina, 14 s) | Cup your palms round a point of fire for 0.4 seconds, then throw them open: it burns white for an instant. Every enemy within 12 blocks in front of you (a wide cone, drawn faintly while you gather it) that is **facing you** is seared for 2 + half a point per level, burns for two seconds and is blinded: a creature loses its target and can't find one for three seconds, and a player can't see for three seconds. Anyone who looks away in time is spared. A boss is dazzled for only one second. It is always blue fire. |
+| **Wingbeat** (Phoenix, under Fire Shepherd) | Active (25 stamina, 11 s) | Wings of flame burst from your back and beat once, throwing you about five blocks up, and you drift down slowly with your landing cushioned. The downbeat drives fire into the ground where you stood: a ring 3.5 blocks across is marked at once and bursts 0.4 seconds later, hitting enemies still in it for 2 + half a point per level, burning them for three seconds and throwing them out (a boss stays where it is). **Press again in the air** within 2.5 seconds (free) for a second beat that lifts you again and carries you forward. Not while Flame Flight carries you, nor in water. |
+
+**Rank rewards.** Long Fuse, Furnace and Thaw are no longer on the tree (December 2026): each only made one move
+bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold the three
+new actives above. A save that had bought one gets its point back. The move's card says what its Rank III brings, and
+chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Long Fuse** | Ember Mine | Keep three Ember Mines at once, and widen each eruption from 2.5 to 4 blocks. |
+| **Furnace** | Dragon's Breath | Blue Dragon's Breath keeps a Firestorm fanned for 2.4 seconds instead of 1.2. |
+| **Thaw** | Fire Shepherd | Fire Shepherd also thaws frozen and chilled friends within five blocks. |
+
+**Combos worth learning.** Ember Lash or Dragon's Breath first, then **Flashover**: the longer they have left to burn,
+the harder each ring bursts. **Searing Glare** before a Cinder Spear or Ember Lash: a blinded creature stands without a
+target while you line up the shot. **Wingbeat** out of a crowd closing in, then the second beat over their heads while
+the ring bursts behind you.
 
 Mines remain private while dormant; their warning and eruption become visible to everyone when
 triggered. Blue Lance's drilling seam stays on its original line rather than following a changing

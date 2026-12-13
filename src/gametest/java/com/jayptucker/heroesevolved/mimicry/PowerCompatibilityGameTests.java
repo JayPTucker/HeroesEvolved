@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.*;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.cryo.CryoService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -64,6 +65,10 @@ public final class PowerCompatibilityGameTests {
     private static void learn(ServerPlayer p, ResourceLocation power, String... ids) {
         p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(power.toString(),
                 new SkillTreeData.Build(5, Set.of(ids), Map.of(), 6)));
+    }
+    /** {@code move} used to Rank III, so the passive that is now its rank reward is earned (RankPerks). */
+    private static void rankThree(ServerPlayer p, ResourceLocation power, String move) {
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses(power.getPath(), move, AbilityRanks.RANK_THREE));
     }
     private static AbilityUseContext context(ServerPlayer p) { return new AbilityUseContext(p, ModAbilities.MIMICRY_ID, 5, false); }
     private static AbilityAction echo(AbilitySlot slot) { return AbilityRegistry.ABILITIES.get(ModAbilities.MIMICRY_ID).actions().get(slot); }
@@ -229,7 +234,9 @@ public final class PowerCompatibilityGameTests {
     @GameTest(template = "rewind_empty", batch = "compat.cryo_loom")
     public static void doubleWeaveAndSuspensionStitchChangeTheActualIceBridge(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.CRYOKINESIS_ID);
-        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_double_weave", "cryokinesis_suspension_stitch");
+        // Double Weave is Rime Loom's Rank III reward (December 2026).
+        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_rime_loom", "cryokinesis_suspension_stitch");
+        rankThree(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_rime_loom");
         p.setXRot(-30);
         for (int i = 1; i <= 24; i++) for (int side = -1; side <= 1; side++)
             h.getLevel().getChunkAt(BlockPos.containing(p.position().add(side, -1 + i / 4, i)));
@@ -256,7 +263,9 @@ public final class PowerCompatibilityGameTests {
     public static void sterileIceAndSecondSpringCleanseAndHealWhenTheCocoonOpens(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.CRYOKINESIS_ID); p.setShiftKeyDown(true); p.setHealth(10);
         LivingEntity friend = target(h, p.position().add(2, 0, 0), true); friend.setHealth(10);
-        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_sterile_ice", "cryokinesis_second_spring");
+        // Sterile Ice is Stillheart's Rank III reward.
+        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_stillheart", "cryokinesis_second_spring");
+        rankThree(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_stillheart");
         p.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
         h.assertTrue(ExpansionSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, true), "stillheart"), "The cocoon can shelter its owner");
         h.assertTrue(!p.hasEffect(MobEffects.POISON), "Sterile Ice removes harmful effects as the cocoon forms");
@@ -272,7 +281,9 @@ public final class PowerCompatibilityGameTests {
     public static void longWinterAndShatteredSkyKeepAndStrengthenTheFrozenLink(GameTestHelper h) {
         ServerPlayer p = player(h, ModAbilities.CRYOKINESIS_ID);
         LivingEntity first = target(h, p.position().add(0, 0, 6), false), second = target(h, p.position().add(2, 0, 7), false);
-        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_long_winter", "cryokinesis_shattered_sky");
+        // Long Winter is Brittle Constellation's Rank III reward.
+        learn(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_brittle_constellation", "cryokinesis_shattered_sky");
+        rankThree(p, ModAbilities.CRYOKINESIS_ID, "cryokinesis_brittle_constellation");
         h.assertTrue(ExpansionSkills.activate(new AbilityUseContext(p, ModAbilities.CRYOKINESIS_ID, 5, false), "brittle_constellation"), "The constellation records real nearby foes");
         h.runAfterDelay(130, () -> {
             try {

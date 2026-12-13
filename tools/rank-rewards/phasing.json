@@ -1,0 +1,41 @@
+[
+  {
+    "power": "phasing",
+    "perk": "phasing_thicker_walls",
+    "move": "phasing_reach",
+    "active": {
+      "id": "phasing_rockfall",
+      "name": "Rockfall",
+      "description": "Heave a boulder out of the ground over your head and hurl it high at the spot you aim at, up to 24 blocks away (or where the enemy you look at stands). A ring fills on the ground while it flies; when it is full the boulder crashes down there, over walls and cover: 4 + half your level to everything within 3 blocks, knocked back and slowed for a second and a half.",
+      "mechanic": "rockfall",
+      "energy": 26,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "phasing",
+    "perk": "phasing_long_lock",
+    "move": "phasing_embed",
+    "active": {
+      "id": "phasing_landslip",
+      "name": "Landslip",
+      "description": "Press down on the ground you aim at, up to 16 blocks away (or under the enemy you look at). After a warning ring the ground there slumps into a bowl, and every enemy standing within 4.5 blocks slides down into the middle, slowed for two seconds. Press again before the bowl closes and it heaves back up: 3 + half your level to everyone in it, thrown into the air. A boss takes the blow but never slides or flies.",
+      "mechanic": "landslip",
+      "energy": 24,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "phasing",
+    "perk": "phasing_deep_fall",
+    "move": "phasing_2_1",
+    "active": {
+      "id": "phasing_burrowing_fang",
+      "name": "Burrowing Fang",
+      "description": "Stamp, and fangs of rock burrow off through the ground after up to three enemies you feel standing on earth within 20 blocks (the one you look at first, then the nearest), behind walls too. A ridge of cracking earth runs at each, and its fang bursts up under it: 3 + half your level, thrown up. An enemy off the ground when its fang arrives is missed.",
+      "mechanic": "burrowing_fang",
+      "energy": 24,
+      "cooldown": 180
+    }
+  }
+]

@@ -223,3 +223,34 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   were invisible because only the generic action cooldown was synced. `AbilityAction.Recovery` (optional on
   `SimpleAction.Builder`) supplies the actual end and duration; `ShapeshiftService.recovery` includes exposure and
   wheel settling, and `ShapeshiftInstinct.recovery` reads the current form. Sync after a wheel choice or exposure.
+
+## Three actives in place of three passives (December 2026)
+
+Hollow Crowd, Apex and Long Con are the Rank III rewards of Decoy, Morph and Morph (the recipe is
+[kit-design.md](../kit-design.md), "More actives"); `ShapeshiftSkills.decoyLife`, `healthBonus`, `drainPeriod` and
+`personReach` still ask `has(player, id)` and `RankPerks` answers. Their slots hold three actives, each its own class
+reading `ShapeshiftGeometry`'s `SKIN_*`, `FERAL_*` and `PECK_*`, routed in `ShapeshiftSkills.action` (Feral Hand's
+free presses are that action's own `followUp`, so `SkillCatalog`'s chain needs no branch), forgotten in
+`ShapeshiftSkills.forget` and cleared on `ServerStoppingEvent`. Drawn by `client/effects/setpiece/ShapeSkillArt`
+(`SHIFT_SKIN`, `SHIFT_SKIN_SLIP`, `SHIFT_FERAL`, `SHIFT_PECK`); poses reuse `SHIFT_GUARD`, `SHIFT_SHED`, `SHIFT_LUNGE`,
+`SHIFT_SLAM` and `SHIFT_TOUCH`. All three raise Suspicion as Decoy does. Tests: `ShapeshiftActivesGameTests`.
+
+- **`shapeshift/EmptySkin`** (Infiltrator): `LivingIncomingDamageEvent` at HIGH cancels the next enemy blow or shot in
+  `SKIN_TICKS` (never one that `BYPASSES_INVULNERABILITY`, and only from a foe `ShapeshiftInstinct.hostile` allows, so
+  PvP holds). It still calls `ShapeshiftTricks.struck`, so Reflection answers a blow that found only skin. The step
+  out is behind the attacker (its back, else either side, each checked with `SpaceTimeService.safe` on
+  `StyleOps.ground`), or `SKIN_ASIDE` swept sideways when the attacker is past `SKIN_BEHIND_REACH`.
+- **`shapeshift/FeralHand`** (Beast): claw, horn, jaw on `Signatures.hit` (it clears hurt time, so a quick press lands)
+  with `mobAttack(player)`; the horn uses `ShapeshiftInstinct.knock`, the jaw Slowness VII for `FERAL_HOLD`; neither on
+  a `Signatures.boss`. The drawing's scale (1, 2, 3) names the strike. Apex Form now requires it.
+- **`shapeshift/PeckingOrder`** (Identity): the change waits `PECK_FLIGHT` ticks on the server, so it lands as the
+  drawn plates do. A creature's new look is only a `MorphStatePayload` for its id (the morph shell, and Jade's name via
+  `MorphClient.seenAs`, come free); a late viewer gets it from `PlayerEvent.StartTracking`. Its hitbox stays its own,
+  as Borrowed Face's does. While pecked it is cowed with no daze drawn (`ShapeshiftTricks.hush`). Any hurt above zero
+  (LOWEST priority, so cancelled blows don't count) breaks it with `SHIFT_EXPOSED`. `ShapeshiftTricks.giveBack` and its
+  tracking handler leave a pecked creature's chicken alone, and the peck ending gives back a Borrowed Face it still
+  wears. Players are never changed (their own client would disagree about their body), only confused.
+  `SHIFT_PECK` is seeded with the caster's id (`SetPiecePayload.sendSeeded`) so the plates leave the hand they see.
+- **Bootstrap trap:** `tools/rank-reward.py` writes the new node without `level`; `SkillCatalog` then defaults row 2 or
+  3 to tier 4 and the tree fails to load ("Invalid skill tree"), so the balance dump can't run before
+  `balance.py` sets it. Set the row's `LANE_LEVELS` value on the new node first (balance.py writes the same).

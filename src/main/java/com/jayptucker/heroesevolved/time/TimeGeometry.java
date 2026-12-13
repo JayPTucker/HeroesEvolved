@@ -28,6 +28,40 @@ public final class TimeGeometry {
     public static final int FORWARD_TICKS = 100, GROWTH_RADIUS = 3, GROWTH_WIDE = 5;
     /** Flags added to a piece's scale: a friend's Fast Forward, the growth version, a replayed blow (Era's End). */
     public static final float FRIEND = 32, GROWTH = 16, REPLAY = 10;
+    /**
+     * Stopped Clock (Stillness, December 2026): how long you can stand outside time, the shell's radius (shots that
+     * reach it hang), and how long a creature that strikes the shell is stopped.
+     */
+    public static final int CLOCK_TICKS = 60, CLOCK_HOLD = 20;
+    public static final double CLOCK_RADIUS = 1.6;
+    /** Added to the shell's first sending's scale, so only that one plays the build (the plan, then the faces). */
+    public static final float CLOCK_FIRST = 10;
+    /**
+     * Shortcut (Wayfinder, December 2026): how far you can strike through a fold, how long the next strike waits for
+     * its press, how many strikes, and how far in front of you the last one leaves its target.
+     */
+    public static final double SHORT_RANGE = 20, SHORT_PULL = 1.6;
+    public static final int SHORT_WINDOW = 60, SHORT_STRIKES = 3;
+    /** One Shortcut strike's damage at a tier: 2 + half a point a tier. */
+    public static float shortDamage(int tier) { return 2 + .5F * tier; }
+    /** Where Shortcut's fold opens beside its target for strike {@code index} (0, 1, 2): right, left, then above. */
+    public static Vec3 foldSide(Vec3 from, LivingEntity target, int index) {
+        Vec3 c = target.getBoundingBox().getCenter(), dir = c.subtract(from).multiply(1, 0, 1);
+        dir = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
+        Vec3 side = dir.cross(new Vec3(0, 1, 0)).normalize();
+        double out = target.getBbWidth() * .5 + .9;
+        return switch (index) {
+            case 0 -> c.add(side.scale(out)).add(dir.scale(-.3));
+            case 1 -> c.subtract(side.scale(out)).add(dir.scale(-.3));
+            default -> c.add(0, target.getBbHeight() * .5 + .9, 0).add(dir.scale(.4));
+        };
+    }
+    /**
+     * Take It Back (Historian, December 2026): how far you can aim, how far back a foe is wound (four seconds), how
+     * long it stays lost afterwards, and how often foes near a traveller who knows it are remembered.
+     */
+    public static final double BACK_RANGE = 24;
+    public static final int BACK_TICKS = 80, BACK_LOST = 40, BACK_SAMPLE = 4;
     /** Behind You: how far behind its target you land, and how long the strike waits. */
     public static final double BEHIND = 1.3;
     public static final int BEHIND_TICKS = 40;

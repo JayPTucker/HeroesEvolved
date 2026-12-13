@@ -263,11 +263,16 @@ public final class InvisibilityPreview {
             case 542 -> shot("09-nova-vanished");
             case 548 -> server(mc, p -> { clear(); InvisibilityService.unfade(p); ForceFieldService.forget(p);
                 learn(p, InvisibilitySkills.QUIET_LIGHT, InvisibilitySkills.UNSEEN_CONSTRUCTS, InvisibilitySkills.VANISHING_SQUAD,
-                        InvisibilitySkills.LONG_VANISH, InvisibilitySkills.UNSEEN_FORCE, InvisibilitySkills.WIDE_LENS,
-                        InvisibilitySkills.SAFETY_NET, InvisibilitySkills.FORCE_DISC, InvisibilitySkills.STEADY_DISC,
-                        InvisibilitySkills.REBOUND, InvisibilitySkills.HARD_PUSH, InvisibilitySkills.TIGHT_SEAL,
+                        InvisibilitySkills.BLINDFOLD, InvisibilitySkills.UNSEEN_FORCE, InvisibilitySkills.WIDE_LENS,
+                        InvisibilitySkills.SAFETY_NET, InvisibilitySkills.FORCE_DISC, InvisibilitySkills.SKIPPING_LENS,
+                        InvisibilitySkills.REBOUND, InvisibilitySkills.HARD_PUSH, InvisibilitySkills.PRESSURE_MINE,
                         InvisibilitySkills.KINETIC_SHELL, InvisibilitySkills.PRESSURE_CHAIN, InvisibilitySkills.IMPLOSION,
-                        "invisibility_0_1", "invisibility_1_1", "invisibility_2_1"); });
+                        "invisibility_0_1", "invisibility_1_1", "invisibility_2_1");
+                // Long Vanish, Steady Disc and Tight Seal are Rank III rewards now (December 2026): earned by use, not bought.
+                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_JOURNEY, p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_JOURNEY)
+                        .withUses("invisibility", InvisibilitySkills.VANISHING_SQUAD, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE)
+                        .withUses("invisibility", InvisibilitySkills.FORCE_DISC, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE)
+                        .withUses("invisibility", "invisibility_shroud", com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE)); });
 
             // Tree 1. Vanishing Touch on a villager.
             case 555 -> { camera(mc, CameraType.THIRD_PERSON_BACK); server(mc, p -> { place(p, 880, 0, 0, 8); spawn(p, EntityType.VILLAGER, 882, 5); }); }

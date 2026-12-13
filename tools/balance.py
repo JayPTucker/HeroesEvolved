@@ -346,10 +346,25 @@ reviewed("quake_counterforce", "expansion/ExpansionSkills#release", "min(16,stor
          note="Stored incoming damage is earned by bracing; it is not a flat 16 damage cast.")
 reviewed("quake_2_1", "quake/QuakeSkills#step", "4+tier/2", 5, n=2, blocks=6, util=3)
 utility_reviews("quake/QuakeSkills; expansion/ExpansionSkills", [("quake_1_1", "Vibration Shell deflects shots"), ("quake_seamfinder", "fractures blocks, no creature damage")])
+# December 2026: the three actives that took the places of Short Fuse, Counter Balance and Wider Incision (now Rank III rewards).
+reviewed("quake_liquefaction", "quake/Liquefaction#set", "2+tier to everyone in a 3.5-block zone as it sets, after 0.6 s of warning and up to 3 s of slurry",
+         0, 6, n=3, factor=.75, ctrl=1.5,
+         note="Slurry is heavy Slowness and no jumping for 3 s, then held 1 s; telegraphed and fixed at the cast, so walking out beats it. Bosses take the blow only.")
+reviewed("quake_shake_loose", "quake/ShakeLoose#snap", "2+tier/2 as the weapon tears loose; 4 s disarmed, its blows and shots at half",
+         0, 4, ctrl=.5, util=10, note="A mob's weapon comes back after 4 s; players keep theirs and are only numbed; a boss keeps its weapon, numbed 2 s.")
+reviewed("quake_skipping_stone", "quake/SkippingStone#strike", "4+tier/2, half again per skip (two at most): 6 straight, 9 after one skip, 12 after two",
+         0, 6, extra=1.5, note="The extra counts one skip half the time: a banked shot is the move's point, but it needs a wall at the right angle.")
 reviewed("flight_2_1", "flight/FlightSkillService#tickThermal", "2 -> 6 on the single updraft; second pulse needs an upgrade", 2, 6, n=2, factor=.75, ctrl=1, util=6)
 reviewed("flight_thunderclap", "flight/FlightSkillService#tickVacuum", "4+Momentum*.05 -> 7+Momentum*.05", 4, 7, n=3, factor=.75, ctrl=1, util=5)
 utility_reviews("flight/FlightSkillService", [("flight_0_1", "rush to and rescue a friend"), ("flight_sky_catch", "Wind Sanctuary shields friends"),
     ("flight_1_1", "Barrel Roll evades and redirects shots"), ("flight_tailwind", "Jetstream carries friends and shoves foes, no damage")])
+# December 2026: the three actives that took the places of Safe Harbor, Vector Control and Rising Pressure (now Rank III rewards).
+utility_reviews("flight/Windbreak", [("flight_windbreak",
+    "Windbreak: 1.5 s sheet across your front; shots go back at their shooter, front blows on you or a friend behind are cancelled and the striker thrown back")])
+reviewed("flight_cutback", "flight/Cutback#cut", "three passes of 2+tier/2 within 3 s of each other; the third throws the foe up and away",
+         0, 3 * (2 + .5 * 3), ctrl=.5, util=3, note="Each pass after the first is a free press; it moves you 21 blocks a pass. A boss is cut but not thrown.")
+reviewed("flight_wind_shear", "flight/WindShear#cut", "5+tier to each foe on a 22-block line, once; thrown aside", 0, 5 + 3, n=2, ctrl=.5,
+         note="A travelling crescent fixed at the press; a wall stops it, stepping off its line beats it. A boss is cut but not thrown.")
 reviewed("cryokinesis_0_1", "cryo/CryoCombatSkills#tickForge", "6+tier -> 8+tier; one forged lance", 8, 10, factor=.75, util=6)
 reviewed("cryokinesis_1_1", "cryo/CryoCombatSkills#release,impact; cryo/CryoService#coldHit", "six shards of 3+stored/8; equal simultaneous hits respect ordinary invulnerability", 3, n=2, factor=.75, util=20,
          note="Unlike StyleOps and HydroService, coldHit does NOT reset invulnerability: a close fan cannot deal 6*3 to one body. Stored incoming damage is conditional.")
@@ -357,6 +372,14 @@ reviewed("cryokinesis_2_1", "cryo/CryoCombatSkills#tick", "2 -> 5 in Cold Snap's
          note="Cold buildup has a utility reserve; a 2/3-second solid freeze requires existing frost.")
 reviewed("cryokinesis_brittle_constellation", "cryo/CryoTechniqueService#tickStars", "4 -> 6 per unique hop (strong: 7 -> 9)", 4, 6, n=3, factor=.85, util=8)
 utility_reviews("cryo/CryoTechniqueService", [("cryokinesis_rime_loom", "lays rime and chills; no direct hit"), ("cryokinesis_stillheart", "heals and protects in a cocoon")])
+# December 2026: the three actives that took the places of Double Weave, Sterile Ice and Long Winter (now Rank III rewards).
+reviewed("cryokinesis_frost_wheel", "cryo/FrostWheel#strike", "two cuts of 2+tier/2 (out and back) on each foe in its path, 30 Frost each",
+         0, 2 * (2 + .5 * 4), n=3, factor=.75, util=4,
+         note="Each foe is cut once each way; a frozen foe shatters (conditional). A wall turns it back early.")
+utility_reviews("cryo/FloeStep", [("cryokinesis_floe_step",
+    "Floe Step: up to three floes to step off in the air, no fall damage; each floe chills foes below it")])
+reviewed("cryokinesis_permafrost", "cryo/Permafrost#close", "3 to each foe in a ring of radius 3 after a 14-tick telegraph; feet frozen 3 s (2 s players)",
+         0, 3, n=3, ctrl=2.5, note="The ring is fixed and shown on the press, so foes can step out; a boss is only chilled.")
 reviewed("regeneration_last_one_standing", "regeneration/LastOneStanding#release", "4+tier to everyone within 8 after a 6 s stand; + half of what she banked (cap 16)", 0, 8,
          n=3, ctrl=2, util=10, note="Six seconds of drawing every foe onto herself is soft control; the half-strength brace is the utility. Banked damage is earned by taking hits, so it is conditional.")
 reviewed("quake_epicenter", "quake/Epicenter#heave", "6+tier to everyone standing in a 10-block ring after a 24-tick telegraph; dragged in and slowed", 0, 10, n=4, ctrl=1)
@@ -393,21 +416,49 @@ reviewed("electrokinesis_arc_lattice", "expansion/ExpansionSkills#tick", "6 once
 reviewed("electrokinesis_blackout", "electro/BlackoutService#release", "5+tier; one release after windup", 9, n=3, factor=.75, util=20,
          note="Machines are shut down and Charge is gathered; darkness/slow are utility, not hard control.")
 utility_reviews("skills/SkillActionService#activate", [("electrokinesis_1_1", "Static Screen reflects shots"), ("electrokinesis_2_1", "Overcharge fills Charge and grants speed/haste")])
+# December 2026: the three actives that took the places of Live Wire, Insulated Roots and Closed Circuit (now Rank III rewards).
+reviewed("electrokinesis_opposites_attract", "electro/OppositesAttract#meet", "3+tier to each of two charged foes when the pull brings them together; 1 s Slowness IV",
+         0, 3 + 4, n=2, ctrl=1, note="The second charge is a free press; on a block, one foe is dragged and shocked. A boss is shocked but never moved.")
+reviewed("electrokinesis_circuit_breaker", "electro/CircuitBreaker#trip", "4+tier back into the attacker when a blow on you or a friend within 4 trips it; 4 s Weakness II",
+         0, 4 + 4, ctrl=.5, util=6, note="Only if a blow comes within 1.5 s. Grounding that blow (any size) for you or a friend, and the Charge it gives, are the utility.")
+reviewed("electrokinesis_blue_jet", "electro/BlueJet#land", "4+tier within 3 of a dive spot fixed at the press and stepped down to over 6 ticks",
+         0, 4 + 4, n=3, factor=.75, blocks=10, note="The jet up (8 blocks) and the dive (up to 20) are the movement; the throw outward is not counted as control.")
 reviewed("telekinesis_0_1", "telekinesis/TelekinesisSkillService#land", "Vector Lance 10 -> Pin: 6 (+.5 per tier over 2) against the wall, then 3 s held", 10, 6, ctrl=3,
-         note="A foe that meets no wall is held 1.5 s and takes nothing; Pinned Together carries two more foes along for the same blow.")
+         note="A foe that meets no wall is held 1.5 s and takes nothing; at Rank III (Pinned Together) it carries two more foes along for the same blow.")
 reviewed("telekinesis_kinetic_volley", "telekinesis/TelekinesisSkillService#tickJuggle", "Kinetic Volley 3 shards*4 -> Juggle: 3 pops*2 on each of up to 3 foes", 12, 6,
-         factor=.85, n=3, ctrl=1.5, note="Each foe spends about two seconds in the air. Five at Once adds two foes and a pop; Spike is a separate free slam.")
+         factor=.85, n=3, ctrl=1.5, note="Each foe spends about two seconds in the air. At Rank III (Five at Once) it takes two more foes and a pop; Spike is a separate free slam.")
 reviewed("telekinesis_skyfall", "telekinesis/TelekinesisSkillService#tickSkyfall", "12+tier to the hauled foe after a 40-tick haul and drop; 6+tier/2 within 5 blocks",
          0, 16, extra=2*8*.4, ctrl=2, note="Two bystanders count at +40% each; the hauled foe is held for two seconds. The ring telegraphs the area.")
 utility_reviews("telekinesis/TelekinesisSkillService", [("telekinesis_remote_hand", "Beckon works controls and fetches items"), ("telekinesis_1_1", "Round Up gathers and tosses, no direct damage"),
-    ("telekinesis_2_1", "Vector Step moves the caster"), ("telekinesis_force_bubble", "Levitate hovers the caster (and friends with Raise the Party)")])
+    ("telekinesis_2_1", "Vector Step moves the caster"), ("telekinesis_force_bubble", "Levitate hovers the caster (and friends at Rank III, Raise the Party)")])
+# December 2026: the three actives that took the places of Pinned Together, Five at Once and Raise the Party (now Rank III rewards).
+reviewed("telekinesis_flick", "telekinesis/Flick#land", "5+tier to one foe up to 32 blocks off; a head flick 1.5x and 1.5 s reeling",
+         0, 5 + 3, ctrl=.5, note="Lands when the ripple arrives (up to 6 ticks); the head flick needs the aim on the top quarter of the body.")
+reviewed("telekinesis_knock_heads", "telekinesis/KnockHeads#clash", "4+tier to each of two foes dashed together; both slowed and weakened 2 s",
+         0, 4 + 4, n=2, ctrl=1, note="Both are held about half a second on the way in; a wall between them saves them. A boss is the anvil, never moved.")
+reviewed("telekinesis_hand_over_hand", "telekinesis/HandOverHand#strike", "moves the caster up to 24 blocks; 2+tier to a foe hauled to",
+         0, 2 + 4, blocks=24, note="Mostly movement: a cling of 1 s on a wall and a free spring after it. The palm only lands when the haul ends at a foe.")
 utility_reviews("telepathy/TelepathySkills", [("telepathy_0_1", "Drop It disarms"), ("telepathy_persuasion", "persuades or frightens one mind"),
     ("telepathy_1_1", "Far Hearing relays voices"), ("telepathy_memory_walk", "replays a memory"), ("telepathy_2_1", "Dream Double draws attention and frightens on contact"), ("telepathy_hive_link", "links willing voices")])
+# December 2026: the three actives that took the places of Silver Tongue, Deep Read and Shared Senses (now Rank III rewards).
+reviewed("telepathy_own_worst_enemy", "telepathy/OwnWorstEnemy#land", "three self-blows of 2+tier/2 within 3 s, each 10 Focus deeper; the last leaves it slowed 2 s",
+         0, 3 * (2 + .5 * 4), ctrl=.5, note="Each blow is a free press after the first and lands as the drawn fist arrives; a boss takes the blows but never reels.")
+utility_reviews("telepathy/SawItComing", [("telepathy_saw_it_coming",
+    "Saw It Coming: for 2 s the first enemy blow or shot goes wide; its thrower gets a 60-Focus thread and 1 s off balance")])
+reviewed("telepathy_daydream", "telepathy/Daydream#cast,spread", "0: one foe dreams 4 s (can't move or fight), spreading to up to 4 within 3 blocks; any hurt wakes it, the waking blow +4",
+         0, 0, ctrl=2, util=4, note="Any hurt ends a dream, so its 4 s are soft control; a player dreams 2 s, a boss 1 s and alone.")
 reviewed("regeneration_0_1", "regeneration/RegenSkills#bloodletting", "4+tier to undead; same amount heals bonded friends", 6, n=2, util=6)
 reviewed("regeneration_2_1", "regeneration/RegenSkills#damage", "AMBUSH_DAMAGE=6 on the next blow after standing", 6, util=10,
          note="Only the added 6 is bought by Play Dead; the normal blow has its own cost.")
 utility_reviews("regeneration/RegenSkills; expansion/AdvancedTechniques", [("regeneration_take_the_wound", "takes a friend's wound"), ("regeneration_1_1", "Adrenal Rush heals and buffs"),
     ("regeneration_adaptation", "learns damage types"), ("regeneration_revive", "revives a downed friend")])
+# December 2026: the three actives that took the places of Martyr's Grace, Thick Skin and Field Medic (now Rank III rewards).
+utility_reviews("regeneration/InHarmsWay; regeneration/PassItOn", [
+    ("regeneration_in_harms_way", "In Harm's Way: a lunge to a friend, then 4 s of taking every blow meant for them (she is hurt, not the foe)"),
+    ("regeneration_pass_it_on", "Pass It On: heals up to four friends 3+tier each in a chain and brings 2 Regrowth home for each; costs 2 health")])
+reviewed("regeneration_no_holding_back", "regeneration/NoHoldingBack#strike", "8+tier to one foe in front within 4; thrown back (a boss is not); her arm breaks for 2 s",
+         0, 8 + 4, ctrl=.5, note="Her own punch (playerAttack), so Reckless and the Play Dead ambush add to it when they are earned; "
+         "the throw is a short knockback. The broken arm is its price: two seconds with no swing and nothing held in that hand.")
 reviewed("time_manipulation_shared_blink", "time/SpaceTimeSkills#edge", "6+tier -> 2+tier, one cut per target", 9, 5, n=3, ctrl=.8, blocks=12,
          note="EDGE_STEP=4; three targets are held for 16 ticks. Thousand Cuts adds a cut and linger after buying its upgrade.")
 reviewed("time_manipulation_singularity", "time/SingularityService#pull,collapse", "9*(3+.5*tier) + (8+tier) collapse -> 9*(.6+.1*tier) + (3+.5*tier)",
@@ -416,21 +467,59 @@ reviewed("time_manipulation_singularity", "time/SingularityService#pull,collapse
 utility_reviews("time/SpaceTimeSkills", [("time_manipulation_0_1", "Selective Stasis holds one body"), ("time_manipulation_stasis_seal", "Stasis Seal holds/throws stopped time"),
     ("time_manipulation_1_1", "Spatial Anchor saves a return point"), ("time_manipulation_2_1", "Second Chance rewinds health/position"),
     ("time_manipulation_accelerate", "Fast Forward accelerates existing burns/poison; those were paid by their source, heals friends and ages mobs")])
+# December 2026: the three actives that took the places of Held Volley, Long Edge and Wider Era (now Rank III rewards).
+utility_reviews("time/StoppedClock", [("time_manipulation_stopped_clock",
+    "Stopped Clock: three seconds untouchable and unable to act; caught shots fly back, a striker is held 1 s")])
+reviewed("time_manipulation_shortcut", "time/Shortcut#strike", "three strikes of 2+tier/2 within 3 s; the last folds the foe to your feet",
+         0, 3 * (2 + .5 * 4), ctrl=.5, note="Each strike is a free press after the first; a boss is struck but not moved.")
+reviewed("time_manipulation_take_it_back", "time/TakeItBack#cast", "0: winds one foe back 4 s (place, healing, buffs); 2 s lost: no target, no blows",
+         0, 0, ctrl=2, note="Healing undone is only what it won back; losing its place is soft control (half as long on a boss).")
 reviewed("radiation_0_1", "radiation/RadiationSkills#lance", "8+tier -> 4+.5*tier; 7 s stage-I sickness adds 3.5", 10, 5, n=2, extra=3.5*.6,
          note="Venting 15 Core doubles the lance and adds another sickness stage; Core and existing sickness are conditional resources.")
 reviewed("radiation_heat_vent", "radiation/RadiationSkills#heatVent", "3+vented/5 -> 1.5+vented/30; 4 s burning", 3, 1.5, n=2, extra=4*.6, util=3,
          note="Core vented is additional payment; Chain Vent detonates a previously dosed foe.")
 utility_reviews("radiation/RadiationSkills", [("radiation_1_1", "Lead Skin reduces harm"), ("radiation_reactor_core", "Reactor Core toggles heat gain"),
     ("radiation_2_1", "Decontaminate cleans sickness/ground"), ("radiation_glowing_path", "Glowing Path lays fallout; see its ground tick in NuclearFallout (separate audit below)")])
+# December 2026: the three actives that took the places of Focused Beam, Power Transfer and Second Leap (now Rank III rewards).
+reviewed("radiation_blowback", "radiation/Blowback#activate", "2+tier to each foe within 6 in front; 3 s burning; the caster is thrown ~9 blocks back",
+         0, 2 + 3, n=2, extra=3*.6, ctrl=.25, util=1, blocks=9,
+         note="Foes are thrown along the aim (a boss is not); the caster's fall is cushioned until they land.")
+reviewed("radiation_fuel_rod", "radiation/FuelRod#land,recall,radiate", "2+tier where it sticks, 1+tier/2 torn free; 8 s of stage-I doses within 3",
+         0, (2 + 4 + 1 + 4 / 2) / 2, n=2, extra=(8 + 3) * .5 * .6, util=3,
+         note="Both blows land on the one foe it sticks in, counted here averaged over the two it reaches; every foe within 3 is "
+              "dosed each second at stage I only (3 s tail). The 15 Core it carries out comes back only if it is recalled.")
+reviewed("radiation_quarantine", "radiation/Quarantine#hold", "2+tier/2 once to each foe that tries to cross; 2 s burning; a 5 s contaminated patch",
+         0, 2 + 3 / 2, n=3, extra=2*.6, ctrl=1, util=6,
+         note="A 16-tick warning ring first. The fence holds foes in or out for 5 s without stopping them acting (soft control); "
+              "a boss is burned but walks through. Its patch is priced like Fission Star's.")
 reviewed("sonic_resonance_0_1", "sonic/SonicSkills#focused", "9+tier, one target; leaves Ringing", 11, util=2)
 reviewed("sonic_resonance_1_1", "sonic/SonicSkills#dissonant", "3 (6 on a foe already drawn by a separately paid Note)", 3, n=3, util=12)
 reviewed("sonic_resonance_shatter_note", "sonic/SonicSkills#shatter", "4; one burst", 4, n=3, util=2)
 utility_reviews("sonic/SonicSkills", [("sonic_resonance_echo_map", "Echo Map locates entities"), ("sonic_resonance_2_1", "Resonant Guard reflects shots"), ("sonic_resonance_quiet_zone", "Quiet Zone silences")])
+# December 2026: the three actives that took the places of Wider Shatter, Siren Song and Long Silence (now Rank III rewards).
+reviewed("sonic_resonance_supersonic", "sonic/Supersonic#boom", "3+tier to each foe on her planned path as the boom reaches it; thrown aside, left Ringing",
+         0, 3 + 4, n=2, blocks=10, util=2,
+         note="A dash of up to 10 blocks with a cushioned landing; the boom follows from tick 8, so a foe that steps off the trail is spared. A boss is struck, not moved.")
+reviewed("sonic_resonance_slapback", "sonic/Slapback#cast", "4+tier, +2 for every bounce before the strike (up to 4); once per foe; glows 5 s",
+         0, 4 + 3 + 2, n=2, factor=.85, util=2,
+         note="One bounce assumed; a strike after four bounces is 4+tier+8, but only after a 40-block path through a room.")
+reviewed("sonic_resonance_counterpoint", "sonic/Counterpoint#answer", "0 until struck; then the blow is cancelled and its thrower takes 4+tier and is left Ringing",
+         0, 4 + 4, factor=.75, util=10,
+         note="Conditional: only the first blow or shot in 2 s on her or a friend within 5 blocks; the cancelled blow is the utility.")
 reviewed("superspeed_1_1", "speed/SpeedService#skill", "6+tier, plus a swept rush up to 18.4 blocks", 8, blocks=18.4, util=1)
 reviewed("superspeed_lightning_throw", "expansion/AdvancedTechniques#activate", "6+Momentum/10; requires at least 30 Momentum", 9,
-         note="Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops require another upgrade.")
+         note="Spends ALL banked Momentum (30..100): 9..16 damage; Charged Throw's extra hops are its Rank III reward (75 throws).")
 utility_reviews("speed/SpeedService; expansion/AdvancedTechniques", [("superspeed_0_1", "Reflex Focus evades projectiles, each evasion pays again"), ("superspeed_mirage", "Speed Mirage distracts; Time Remnant damage is a separate purchased upgrade"),
-    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world; held, 3 a second (2 with Long Perception), recovery waits")])
+    ("superspeed_2_1", "Slipstream Rescue carries a friend"), ("superspeed_perception", "Perception slows the world; held, 3 a second (2 with Long Perception, its Rank III reward), recovery waits")])
+# December 2026: the three actives that took the places of Lingering Mirage, Charged Throw and Long Perception (now
+# Rank III rewards of Speed Mirage, Lightning Throw and Perception).
+reviewed("superspeed_special_delivery", "speed/SpecialDelivery#cast", "4+tier/2 when dropped; 2+tier/2 more if a wall ends the carry",
+         0, 4 + .5 * 4, ctrl=1.5, blocks=16,
+         note="Carries a foe up to 16 blocks (both bodies swept) and dazes it 1.5 s; the wall slam is conditional; a boss only takes the blow.")
+reviewed("superspeed_delayed_reaction", "speed/DelayedReaction#land", "three strikes of 2+tier/2 (one foe or several), all landing together 1.5 s after the first",
+         0, 3 * (2 + .5 * 4), note="Each strike after the first is a free press; nothing lands until the run does; a boss keeps its feet.")
+utility_reviews("speed/CloseCall", [("superspeed_close_call",
+    "Close Call: for 8 s the first blow, shot or blast on one friend (or you) misses; they are pulled aside and a close attacker shoved back")])
 reviewed("pyrokinesis_0_1", "pyro/PyroService#skill", "6+tier plus 5 s burn; lash movement itself does no second hit", 8, extra=5*.6)
 reviewed("pyrokinesis_ember_mine", "pyro/PyroService#detonate", "6+tier plus 5 s burn; exactly 30% high, retained", 9, n=2, factor=.75, extra=5*.6)
 reviewed("pyrokinesis_1_1", "pyro/PyroService#tickMantles", "8 pulses of 1.5 -> .1, plus up to 10 s of continually refreshed burning", 12, .8, n=2, factor=.6, extra=10*.6, util=8)
@@ -439,11 +528,28 @@ reviewed("pyrokinesis_blue_lance", "pyro/PyroService#blueLance,tickLances", "(8+
 reviewed("pyrokinesis_phoenix", "pyro/PhoenixService#strike,graze", "7+tier on up to 3 distinct hunted foes, 6 s burn; grazes are 3 + 3 s burn", 11, n=3, factor=.75, extra=6*.6, util=10,
          note="Hunts different UUIDs; cannot repeatedly strike one foe. Blue Heat multiplies direct damage by 1.25; return heals the owner.")
 utility_reviews("pyro/PyroService", [("pyrokinesis_2_1", "Cauterizing Flame heals/cleanses"), ("pyrokinesis_fire_shepherd", "Fire Shepherd retrieves existing fire as Heat")])
+# December 2026: the three actives that took the places of Long Fuse, Furnace and Thaw (now Rank III rewards).
+reviewed("pyrokinesis_flashover", "pyro/Flashover#burst", "2+tier plus 1 per second the foe had left to burn (up to 4), in a 2-block ring per burning foe; 3 s burn",
+         0, 2 + 4 + 2, n=3, factor=.75, extra=3*.6,
+         note="Needs foes already burning (Ember Lash, Ember Mine, Dragon's Breath): the bonus shown is a typical 2 of its 4. Each foe is hit once, by its largest ring; also touches off armed Ember Mines, which pay for themselves.")
+reviewed("pyrokinesis_searing_glare", "pyro/SearingGlare#flash", "2+tier/2 to foes in a 12-block cone that face you; 2 s burn; 3 s blinded (a boss 1 s)",
+         0, 2 + .5 * 3, n=3, extra=2*.6, ctrl=1.5,
+         note="Blinding is soft control: a creature loses its target and cannot take one, but still moves, and anyone who looks away is spared.")
+reviewed("pyrokinesis_wingbeat", "pyro/Wingbeat#burst", "2+tier/2 in a 3.5-block ring marked where you stood, bursting 0.4 s later; 3 s burn; thrown out",
+         0, 2 + .5 * 4, n=3, factor=.75, extra=3*.6, ctrl=.5, blocks=6,
+         note="Mostly movement: about five blocks up with a cushioned drift, and a free second beat in the air that carries you on. A boss is burned but never thrown.")
 reviewed("invisibility_2_1", "invisibility/ForceFieldService#pinpoint", "6+tier; launches a foe", 8, ctrl=.5)
 reviewed("invisibility_cloak_field", "invisibility/ForceFieldService#kineticShell,finishCrush", "(6+2*tier+1.5*held) -> same*.12 for Shell bubbles only; hold up to 3 s", 16.5, 1.98, n=4, factor=.75, ctrl=3,
          note="Representative crush after 3 s; core Bubble keeps its own damage. Tight Seal and Unseen Force are optional multipliers.")
 utility_reviews("invisibility/InvisibilitySkills; invisibility/ForceFieldService; invisibility/InvisibilityService", [("invisibility_0_1", "Vanishing Touch hides another body"), ("invisibility_smoke_and_mirrors", "Vanishing Squad hides friends"),
     ("invisibility_1_1", "Force Barrier builds a shield"), ("invisibility_pickpocket", "Force Disc carries the caster")])
+# December 2026: the three actives that took the places of Long Vanish, Steady Disc and Tight Seal (now Rank III rewards).
+reviewed("invisibility_blindfold", "invisibility/Blindfold#cast,step", "0: one foe can't see the caster or friends for 6 s (a boss 2 s); a free step behind it",
+         0, 0, ctrl=3, note="A blind foe still moves and fights anyone else, so its 6 s count as half that of control; the step behind is free.")
+reviewed("invisibility_skipping_lens", "invisibility/SkippingLens#strike", "4+tier/2 to each of up to 4 foes, each once, skipping up to 8 blocks; then home",
+         0, 4 + .5 * 4, n=3, note="One strike a foe, so a lone foe takes one; a boss is struck but not thrown.")
+reviewed("invisibility_pressure_mine", "invisibility/PressureMine#burst", "(5+tier)*(1-.35*d/4) within 4 after a 10-tick telegraph; thrown up and out",
+         0, (5 + 3) * (1 - .35 * .5), n=3, factor=.75, ctrl=.5, note="Damage at half its reach; the fuse flares for everyone, even with Unseen Constructs.")
 reviewed("phasing_0_1", "phasing/Stones#damage,gauntlet", "4+tier; one gauntlet grabs or pins", 6, ctrl=3)
 reviewed("phasing_phase_carry", "phasing/Stones#damage,avalanche", "five*(5+tier) -> five*(.8+.2*tier)", 40, 7, n=3, factor=.85, util=3,
          note="Five boulders have independent hit sets: one body can be hit five times. Root/material are conditional multipliers.")
@@ -451,6 +557,13 @@ reviewed("phasing_1_1", "phasing/DensitySkills#rebound", "min(18,4+.6*stored); 4
          note="Stone Skin's stored damage is paid by receiving blows; its shield gets a utility reserve.")
 reviewed("phasing_phase_fall", "phasing/Earthworks#tickSurf", "3+.5*tier once per UUID over the entire surf", 4.5, n=2, blocks=12, util=4)
 utility_reviews("phasing/DensitySkills; phasing/DensityService", [("phasing_phase_lock", "Quicksand roots; no direct hit"), ("phasing_2_1", "Tunnel moves underground; surface punch belongs to the same move")])
+# December 2026: the three actives that took the places of Shatterpoint, Set in Stone and Uproot (now Rank III rewards).
+reviewed("phasing_rockfall", "phasing/Rockfall#land", "4+tier/2 to all within 3 of the marked spot; knocked back, 1.5 s Slowness II", 0, 4 + .5 * 4, n=3, ctrl=.5,
+         note="Telegraphed for 1.3 s at a spot fixed at the press; moving off it beats it. Root and molten rock are conditional multipliers.")
+reviewed("phasing_landslip", "phasing/Landslip#heaveNow", "slide into the bowl + 2 s Slowness II; free second press: 3+tier/2, thrown up", 0, 3 + .5 * 4, n=3, ctrl=1,
+         note="0.6 s warning at a fixed spot; a boss never slides. The heave hits only who is in the bowl's middle (2.6 blocks).")
+reviewed("phasing_burrowing_fang", "phasing/BurrowingFang#burst", "3+tier/2 per fang, one fang per felt foe (up to 3), thrown up", 0, 3 + .5 * 4, n=3, ctrl=.5,
+         note="Each fang strikes one foe once; a foe off the ground when it arrives is missed. Root is a conditional multiplier.")
 reviewed("empathic_mimicry_0_1", "mimicry/MimicSkills#borrowedStrike", "6+tier; one Borrowed Strike, plus the channelled power's touch (Chorus.touch: burn, slow, sicken, shove, or half again on one foe nearby) as a conditional rider", 8, util=2)
 utility_reviews("mimicry/MimicSkills", [("empathic_mimicry_sense_powers", "detects powers"), ("empathic_mimicry_1_1", "Empathic Surge: Strength for friends within 8"),
     ("empathic_mimicry_overcharge", "strengthens a copied move, which still pays its own stamina"), ("empathic_mimicry_2_1", "Calm lifts harmful effects within 6"), ("empathic_mimicry_absorb_pain", "takes an ally's pain")])
@@ -459,6 +572,13 @@ reviewed("matter_assembly_scattershot", "assembly/MatterAssemblyService#activate
 utility_reviews("assembly/MatterAssemblyService", [("matter_assembly_faultline", "Kaleidoscope: a mirror ring that holds a foe; its damage is the Shards you fire in, each paid separately (a caught Shard rattles three bounces, x2.05 with Bank Shot)"),
     ("matter_assembly_switchback", "builds a route"), ("matter_assembly_drawbridge", "raises a bridge"),
     ("matter_assembly_shelter", "builds shelter"), ("matter_assembly_cradle", "rescues and supports a friend")])
+# Matter Assembly's actives of December 2026 (in the slots of Buttressed Corners, Recall Angle and Clean Exit).
+reviewed("matter_assembly_felled_span", "assembly/FelledSpan#strike", "4+tier to every body on the strip it lands on, fixed at the cast and lit for 26 ticks first; knocked along the fall",
+         0, 7, n=3, factor=.75, util=4, note="The fallen wall lies 10 s as a bridge; it spends a Matter a cell, and cells it can't lay fly home.")
+reviewed("matter_assembly_round_trip", "assembly/RoundTrip#cut", "3+tier/2 a pass, out and back, each foe once a way; x1.5 on a foe a Launch Pad threw",
+         0, 9, n=3, factor=.75, note="Both passes need the foe to stay on the line; the airborne bonus is a conditional reward for setup. Its 2 Matter come home.")
+reviewed("matter_assembly_breakaway", "assembly/Breakaway#struck", "2+tier/2 at the striker within 6 as a plate bursts; up to four plates",
+         0, 3.5, util=16, note="Twelve seconds of four plates that each halve a blow is the utility; each burst needs a foe to strike first.")
 reviewed("vibe_0_1", "vibe/VibeService#release", "7+1.5*tier; travelling narrow wave", 10, factor=.75, util=2)
 reviewed("vibe_reverb", "vibe/VibeService#release", "7+1.5*tier; both palms SHARE the UUID hit set", 13, n=2, factor=.75)
 reviewed("vibe_prism_lock", "vibe/VibeService#tickLock", "4+tier; one Rift Fall; previously Read adds 4", 8, n=3, factor=.75, ctrl=1,
@@ -466,10 +586,23 @@ reviewed("vibe_prism_lock", "vibe/VibeService#tickLock", "4+tier; one Rift Fall;
 reviewed("vibe_rift_beast", "vibe/VibeBeast#summon; vanilla HoglinBase#hurtAndThrowTarget", "45 s / 2 s attack interval; attack attribute 6+tier -> 1.8+.1*tier; random roll f/2+nextInt(int(f))", 22*9.5, 22*1.6, factor=.6, util=10,
          note="Unlock tier 4: 900 ticks, 22 complete 40-tick attack cycles; one continuously reachable foe, no baby bonus. Pet also tanks and commands.")
 utility_reviews("vibe/VibeBreaches; vibe/VibeSight", [("vibe_1_1", "Glimpse leaves the body to scout"), ("vibe_flashstep", "Flashstep travels through a breach"), ("vibe_2_1", "Co-Vibe shares a read")])
+reviewed("vibe_kickback", "vibe/Kickback#release; vibe/VibeService#shortWave", "3+tier in a 4-block heavy wave (one strike list); recoil throws the viber ~7 blocks, a free air kick ~5 more", 0, 6,
+         n=2, factor=.85, blocks=12, note="The free second kick moves only; it deals nothing. Falls after either are cushioned.")
+reviewed("vibe_wrong_door", "vibe/WrongDoor#open,send,tick", "0: holds a foe up to 2 s, then drops it out where you look (or 10 blocks away); slowed 1.2 s", 0, 0, ctrl=2,
+         note="No damage of its own: a drop, water or friends at the exit are the payoff, paid for by what is there. Bosses are only slowed.")
+reviewed("vibe_same_wavelength", "vibe/SameWavelength#pluck,land", "pluck 3+tier to both; meanwhile half of each blow on one (cap 4) rings into the other", 0, 6,
+         n=2, util=6, note="The shared half is paid by the blows that cause it; the 8 s marks and the link are the utility reserve.")
 utility_reviews("shapeshift/ShapeshiftSkills", [("shapeshifting_0_1", "Quick Change bypasses a form swap"), ("shapeshifting_shed", "Shed cleanses and drops a decoy"),
     ("shapeshifting_1_1", "Hybrid borrows form traits; Instinct's attacks pay their own cost"), ("shapeshifting_chimera", "Chimera borrows traits; Instinct pays separately"),
     ("shapeshifting_apex_form", "Apex doubles attack attributes for its duration; base damage comes from the separately paid form/Instinct or weapon"),
     ("shapeshifting_2_1", "Borrowed Face disguises the caster"), ("shapeshifting_doppelganger", "Doppelganger copies a body and hides the caster")])
+# December 2026: the three actives that took the places of Hollow Crowd, Apex and Long Con (now Rank III rewards).
+utility_reviews("shapeshift/EmptySkin", [("shapeshifting_empty_skin",
+    "Empty Skin: for 1.5 s the next enemy blow or shot is cancelled; the attacker is confused 2 s, hunters lose you, you step out behind it")])
+reviewed("shapeshifting_feral_hand", "shapeshift/FeralHand#strike", "three strikes of 2+tier/2 within 2 s each; the horn throws, the jaw holds 1 s",
+         0, 3 * (2 + .5 * 3), ctrl=1, note="Each strike after the first is a free press; a boss is struck but never thrown or held.")
+reviewed("shapeshifting_pecking_order", "shapeshift/PeckingOrder#land", "0: one creature a chicken for 5 s: no target, no blows; any hurt ends it",
+         0, 0, ctrl=2.5, note="A player is only confused 2 s and a boss 1 s; breaking on any hurt makes it soft control.")
 reviewed("hydro_0_1", "hydro/HydroSkills#burst", "6+tier; one marked Geyser", 8, n=2, factor=.75, ctrl=.75)
 reviewed("hydro_pressure_jet", "hydro/HydroSkills#tickJet", "19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38", 47.5, 19.95, n=1, factor=.6,
          note="The 40-tick endpoint exits before hitting. Water depletion can weaken it; full water is the baseline.")
@@ -814,7 +947,7 @@ CAPSTONE_POWER_LEVEL = 18
 POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
 # no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
-# start, then 3 a second (2 with Long Perception, in AdvancedTechniques) while recovery waits, like Between Seconds'
+# start, then 3 a second (2 with Long Perception, Perception's Rank III reward, in AdvancedTechniques) while recovery waits, like Between Seconds'
 # 10 + 5/s; its 3 seconds of cooldown only stop a restart straight after ending it (Trello, December 2026).
 SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60)}
 
@@ -944,16 +1077,14 @@ USES = {
     "telekinesis_2_0": ["telekinesis_2_1"],
     "telepathy_2_0": ["telepathy_suggestion|telepathy_2_1", "~telepathy_mind_link", "~telepathy_hive_link"],
     "regeneration_0_0": ["regeneration_blood_gift|regeneration_0_1|regeneration_second_life", "~regeneration_healing_aura"],
-    "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr"],
+    "regeneration_0_2": ["~regeneration_take_the_wound", "~regeneration_healing_aura", "~regeneration_martyr", "~regeneration_in_harms_way"],
     "time_manipulation_2_0": ["time_rewind|time_manipulation_2_1"],
     "radiation_1_2": ["radiation_emp|radiation_meltdown_beam"],
     "sonic_resonance_0_2": ["~sonic_crescendo"],
     "pyrokinesis_ember_mine": ["~pyrokinesis_blue_lance"],
     "pyrokinesis_blue_lance": ["~pyrokinesis_ember_mine"],
     "pyrokinesis_2_2": ["~pyrokinesis_fire_shepherd"],
-    "pyrokinesis_fire_shepherd": ["~pyrokinesis_thaw"],
-    "invisibility_lingering_mirage": ["~invisibility_0_1"],
-    "invisibility_assassin": ["~invisibility_cloak_field", "~invisibility_2_1"],
+    "invisibility_assassin": ["~invisibility_cloak_field", "~invisibility_2_1", "~invisibility_skipping_lens", "~invisibility_pressure_mine"],
     "invisibility_phantom": ["~invisibility_1_1"],
     "matter_assembly_rails": ["~matter_assembly_switchback"],
     "shapeshifting_0_2": ["~shapeshift_reflection"],
@@ -1001,14 +1132,13 @@ OPENS_LATE = {
     "telepathy_2_0": (3, "Suggestion (3), where Strain starts"),
     "regeneration_0_0": (3, "Blood Gift (3) or Bloodletting"),
     "time_manipulation_2_0": (3, "Second Chance (3) or Rewrite the Moment"),
-    "radiation_0_2": (10, "Meltdown Beam (10)"),
     "radiation_2_0": (3, "Fission Leap (3)"),
     "sonic_resonance_1_0": (3, "Resonant Note (3)"),
     "sonic_resonance_2_0": (3, "Resonant Guard (3, under it) or Wall of Sound"),
     "empathic_mimicry_2_0": (3, "Calm (3)"),
     "vibe_0_0": (3, "Breach (3)"),
     "vibe_0_2": (10, "Breach Guard (10)"),
-    "vibe_backscatter": (10, "Breach Guard's Return Fire (10)"),
+    "vibe_kickback": (10, "Return Address, which waits for Breach Guard (10)"),
     "vibe_1_0": (3, "Breach (3)"),
     "shapeshifting_1_0": (3, "Instinct (3)"),
     "amp_2_0": (3, "Shock Therapy (3)"),

@@ -1,0 +1,41 @@
+[
+  {
+    "power": "quake",
+    "perk": "quake_short_fuse",
+    "move": "quake_fault_script",
+    "active": {
+      "id": "quake_liquefaction",
+      "name": "Liquefaction",
+      "description": "Stamp, and the ground you aim at, up to 18 blocks away, shakes loose. A ring marks it at once; a moment later everything within 3.5 blocks of its centre turns to slurry for three seconds, and enemies standing in it sink, wade at a crawl and can't jump. Press again to set it hard (free), or it sets by itself as it ends: everyone still in it takes 2 + level and is held fast for a second. A boss takes the blow but is never slowed or held. +12 Strain.",
+      "mechanic": "liquefaction",
+      "energy": 28,
+      "cooldown": 260
+    }
+  },
+  {
+    "power": "quake",
+    "perk": "quake_counter_balance",
+    "move": "quake_counterforce",
+    "active": {
+      "id": "quake_shake_loose",
+      "name": "Shake Loose",
+      "description": "Find the frequency of the hand an enemy holds its weapon in, up to 16 blocks away. Its arm shakes for a moment, then the weapon tears out of its grip and lands a few blocks off, out of its reach for four seconds. It takes 2 + half a point per level, and until it has its weapon back its blows and shots land at half strength. A player keeps what they hold but is numbed the same; a boss keeps its weapon and is numbed for two seconds. +8 Strain.",
+      "mechanic": "shake_loose",
+      "energy": 20,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "quake",
+    "perk": "quake_seam_sight",
+    "move": "quake_seamfinder",
+    "active": {
+      "id": "quake_skipping_stone",
+      "name": "Skipping Stone",
+      "description": "Flick a pellet of pressure from your palm along your aim. It skips off walls, floors and ceilings like a stone off water, up to twice, and strikes the first enemy it meets for 4 + half a point per level, half again for every skip before it: bank it round cover. It flies 36 blocks at most. +6 Strain.",
+      "mechanic": "skipping_stone",
+      "energy": 12,
+      "cooldown": 100
+    }
+  }
+]

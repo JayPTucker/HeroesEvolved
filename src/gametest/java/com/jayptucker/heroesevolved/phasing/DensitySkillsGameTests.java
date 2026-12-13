@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.phasing;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -55,6 +56,14 @@ public final class DensitySkillsGameTests {
             grace.setInt(p, 0);
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
         return p;
+    }
+
+    /**
+     * {@code move} used often enough for Rank III, which earns its rank reward: Shatterpoint (Rock Strike), Set in Stone
+     * (Earth Shackle) and Uproot (Tunnel) are those rewards now, not nodes to buy.
+     */
+    private static void rankThree(ServerPlayer p, String move) {
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses("phasing", move, AbilityRanks.RANK_THREE));
     }
 
     /**
@@ -133,8 +142,10 @@ public final class DensitySkillsGameTests {
     public static void shatterpointBurstsARockIntoShrapnelOffAWall(GameTestHelper h) {
         floor(h, Blocks.STONE);
         fill(h, 2, 2, 8, 8, 4, 8, Blocks.STONE);
-        var p = bender(h, new BlockPos(5, 2, 2), DensitySkills.SHATTERPOINT);
+        var p = bender(h, new BlockPos(5, 2, 2));
+        rankThree(p, "phasing_reach");
         try {
+            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillTreeService.has(p, DensitySkills.SHATTERPOINT), "Rock Strike's Rank III earns Shatterpoint");
             p.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(h.absolutePos(new BlockPos(5, 3, 8))));
             h.assertTrue(Stones.lift(p, 5) && Stones.strike(context(p, 5)), "Thrown at the wall");
         } catch (RuntimeException e) { done(p); throw e; }
@@ -234,9 +245,11 @@ public final class DensitySkillsGameTests {
     public static void setInStoneHoldsAndEntombedClosesOverACrushedFoe(GameTestHelper h) {
         floor(h, Blocks.STONE);
         fill(h, 0, -2, 0, 11, -1, 11, Blocks.STONE);
-        var p = bender(h, new BlockPos(5, 2, 2), DensitySkills.SET_IN_STONE, DensitySkills.ENTOMBED);
+        var p = bender(h, new BlockPos(5, 2, 2), DensitySkills.ENTOMBED);
+        rankThree(p, "phasing_embed");
         var t = mob(h, EntityType.PILLAGER, new BlockPos(5, 2, 6));
         try {
+            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillTreeService.has(p, DensitySkills.SET_IN_STONE), "Earth Shackle's Rank III earns Set in Stone");
             look(p, t);
             h.assertTrue(DensityService.shackle(p, 5, 8), "Shackled");
             look(p, t);
@@ -262,9 +275,11 @@ public final class DensitySkillsGameTests {
     @GameTest(template = "rewind_empty", batch = "density.skills.tunnel")
     public static void graspFromBelowAndUprootTearAFoeOutOfTheGround(GameTestHelper h) {
         fill(h, 1, 1, 1, 6, 3, 6, Blocks.STONE);
-        var p = bender(h, new BlockPos(3, 4, 3), DensitySkills.TUNNEL, DensitySkills.GRASP, DensitySkills.UPROOT);
+        var p = bender(h, new BlockPos(3, 4, 3), DensitySkills.TUNNEL, DensitySkills.GRASP);
+        rankThree(p, DensitySkills.TUNNEL);
         var t = mob(h, EntityType.PILLAGER, new BlockPos(3, 4, 4));
         try {
+            h.assertTrue(com.jayptucker.heroesevolved.skills.SkillTreeService.has(p, DensitySkills.UPROOT), "Tunnel's Rank III earns Uproot");
             h.assertTrue(DensityService.sinkOrSurface(p, 5) && DensityService.sinking(p), "Into the ground");
             h.assertTrue(DensitySkills.grasp(p, 5) && DensityService.embedded(t), "Grasped by the ankles");
             float before = t.getHealth();

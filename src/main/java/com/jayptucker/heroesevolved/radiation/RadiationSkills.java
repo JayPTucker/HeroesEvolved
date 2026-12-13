@@ -36,14 +36,17 @@ import java.util.UUID;
 /**
  * Induced Radioactivity's skill tree, built around the kit rather than stat bonuses. Three branches:
  * <ul>
- *   <li><b>Meltdown</b> (heat and the beam): Searing Palms, Gamma Lance, Focused Beam, Heat Vent → Chain Vent →
+ *   <li><b>Meltdown</b> (heat and the beam): Searing Palms, Gamma Lance, Blowback, Heat Vent → Chain Vent →
  *   Supercritical.</li>
- *   <li><b>Reactor</b> (running Core): Hot Start, Lead Skin, Safe Venting, Reactor Core → Power Transfer →
+ *   <li><b>Reactor</b> (running Core): Hot Start, Lead Skin, Safe Venting, Reactor Core → Fuel Rod →
  *   Breeder Reactor.</li>
- *   <li><b>Fallout</b> (the leap and contaminated ground): Fallout Boots, Decontaminate, Second Leap, Glowing Path →
+ *   <li><b>Fallout</b> (the leap and contaminated ground): Fallout Boots, Decontaminate, Quarantine, Glowing Path →
  *   Half-Life → Catastrophe.</li>
  * </ul>
- * Node ids are kept from the older tree, so purchases and prerequisites carry over.
+ * Node ids are kept from the older tree, so purchases and prerequisites carry over. Since December 2026 three passives
+ * that only enlarged one move are that move's Rank III rewards ({@code "rank_perks"} in the tree; {@link #has} still
+ * answers them by id): Focused Beam (Meltdown Beam), Power Transfer (Reactor Core) and Second Leap (Fission Leap).
+ * Their places hold three actives with classes of their own: {@link Blowback}, {@link FuelRod} and {@link Quarantine}.
  */
 public final class RadiationSkills {
     // Meltdown
@@ -156,6 +159,36 @@ public final class RadiationSkills {
         };
     }
 
+    // ------------------------------------------------------------------
+    // The actives added in December 2026 (Blowback, Fuel Rod, Quarantine), in the places of three Rank III rewards
+    // ------------------------------------------------------------------
+
+    /** The named techniques that need the caster's tier; the older three go on to {@link #technique(ServerPlayer, String)}. */
+    public static boolean technique(AbilityUseContext c, String mechanic) {
+        ServerPlayer p = c.player();
+        return switch (mechanic) {
+            case "blowback" -> Blowback.activate(p, c.abilityLevel());
+            case "fuel_rod" -> FuelRod.activate(p, c.abilityLevel());
+            case "quarantine" -> Quarantine.activate(p, c.abilityLevel());
+            default -> technique(p, mechanic);
+        };
+    }
+
+    /** Whether a named technique may start now (asked by {@code ExpansionSkills.canUse}). */
+    public static boolean canUse(ServerPlayer p, String mechanic) {
+        return switch (mechanic) {
+            case "blowback" -> Blowback.canUse(p);
+            case "fuel_rod" -> FuelRod.canUse(p);
+            case "quarantine" -> Quarantine.canUse(p);
+            default -> true;
+        };
+    }
+
+    /** A free second press: Fuel Rod's recall. False when nothing waits for one, so the key casts as usual. */
+    public static boolean followUp(AbilityUseContext c, String mechanic) {
+        return mechanic.equals("fuel_rod") && FuelRod.recall(c.player());
+    }
+
     /**
      * Heat Vent: dump up to 30 Core into a roaring cone eight blocks ahead. Damage grows with what was vented, and it
      * throws enemies hard and sets them alight. With Chain Vent every sick enemy it hits bursts as if it had died.
@@ -185,7 +218,7 @@ public final class RadiationSkills {
         return true;
     }
 
-    /** Reactor Core: turn up to 20 Core (40 with Power Transfer) into stamina, and give friends within 6 blocks a burst. */
+    /** Reactor Core: turn up to 20 Core (40 with Power Transfer, its Rank III reward) into stamina, and give friends within 6 blocks a burst. */
     static boolean reactorCore(ServerPlayer p) {
         int vented = RadiationService.vent(p, has(p, POWER_TRANSFER) ? 40 : 20);
         PlayerEnergyService.restore(p, vented);
@@ -258,6 +291,9 @@ public final class RadiationSkills {
 
     /** Ticks the trails and the end of Overdrive. */
     static void tick(net.minecraft.server.MinecraftServer server) {
+        Blowback.tick(server);
+        FuelRod.tick(server);
+        Quarantine.tick(server);
         for (var e : List.copyOf(PATHS.entrySet())) {
             ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
             if (p == null || !p.isAlive() || now(p) > e.getValue()) { PATHS.remove(e.getKey()); continue; }
@@ -276,7 +312,11 @@ public final class RadiationSkills {
 
     public static void forget(ServerPlayer p) {
         LEAD_SKIN.remove(p.getUUID()); PATHS.remove(p.getUUID()); OVERDRIVE.remove(p.getUUID());
+        Blowback.forget(p); FuelRod.forget(p); Quarantine.forget(p);
     }
 
-    public static void clear() { LEAD_SKIN.clear(); PATHS.clear(); OVERDRIVE.clear(); OVERDRIVE_READY.clear(); }
+    public static void clear() {
+        LEAD_SKIN.clear(); PATHS.clear(); OVERDRIVE.clear(); OVERDRIVE_READY.clear();
+        Blowback.clear(); FuelRod.clear(); Quarantine.clear();
+    }
 }

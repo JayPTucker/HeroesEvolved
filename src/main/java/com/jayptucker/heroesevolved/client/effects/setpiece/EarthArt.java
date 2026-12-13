@@ -61,6 +61,15 @@ final class EarthArt {
             case EARTH_SLIDE -> slide(c, a, t);
             case EARTH_AWAKEN -> awaken(c, a, t);
             case EARTH_AWAKEN_SHELL -> shell(c, a, t);
+            case EARTH_ROCKFALL_MARK -> rockfallMark(c, a, t);
+            case EARTH_ROCKFALL -> rockfall(c, a, t);
+            case EARTH_SLIP_MARK -> slipMark(c, a, t);
+            case EARTH_SLIP -> {
+                if (!SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.EARTH_SLIP_HEAVE, c.level.getGameTime())) slip(c, a, t);
+            }
+            case EARTH_SLIP_HEAVE -> heave(c, a, t);
+            case EARTH_FANG_RUN -> fangRun(c, a, t);
+            case EARTH_FANG -> fang(c, a, t);
             default -> { }
         }
     }
@@ -737,6 +746,216 @@ final class EarthArt {
         if (c.glow() && age < 3) c.glow(feet.add(0, h * .5, 0), r * 2.2F, JADE_PALE, .7F * (1 - age / 3));
         dust(c, feet.add(0, h * .45, 0), r + age * .25F, .6F * f * (1 - smooth(4, 14, age)), a.seed() & 7);
         for (int i = 0; i < 8; i++) crack(c, feet, i * Mth.TWO_PI / 8 + hash(a.seed(), i), (r + 1.4F) * smooth(0, 4, age), a.seed() + i, .6F * (1 - k), f);
+    }
+
+    // ------------------------------------------------------------------
+    // The tree's actives of December 2026: Rockfall, Landslip, Burrowing Fang
+    // ------------------------------------------------------------------
+
+    /**
+     * Rockfall's warning, for as long as the boulder flies: a jade dial fills round the ring where it will land (full
+     * exactly as it lands), its shadow darkens and grows on the ground, and the plan of its flight hangs in the air as a
+     * dashed jade arc ({@link EarthGeometry#rockfallAt}), each dash going out as the boulder passes it.
+     */
+    private static void rockfallMark(Canvas c, Active a, float t) {
+        Vec3 at = a.origin().add(0, .05, 0);
+        int step = Mth.clamp((int) (a.scale() / 10), 0, EarthGeometry.ROCKFALL_PEAKS.length - 1);
+        float r = a.scale() - step * 10, life = a.piece().ticks, fill = Mth.clamp(t / life, 0, 1), f = fade(t, life + 1, 2, 0);
+        seam(c, at, UP, r, .05F, 0, Mth.TWO_PI, f * .35F);
+        seam(c, at, UP, r, .08F, -Mth.HALF_PI, -Mth.HALF_PI + fill * Mth.TWO_PI, f);
+        // The cross at the middle: where it comes down.
+        for (int i = 0; i < 4; i++) {
+            float ang = i * Mth.HALF_PI + Mth.PI / 4;
+            if (c.glow()) c.spoke(at, UP, ang, .25F, .7F, .04F, JADE, .7F * f);
+        }
+        // Its shadow, darker and wider as it falls.
+        float fall = smooth(EarthGeometry.ROCKFALL_RISE, life, t);
+        if (c.soft()) c.disc(at, UP, (.5F + .9F * fall) * EarthGeometry.ROCKFALL_SIZE * .6F, CRACK, (.15F + .5F * fall) * f, .05F * f);
+        // Late, the ground starts to give round the rim.
+        int n = minimal() ? 6 : 10;
+        float give = smooth(life * .55F, life, t);
+        for (int i = 0; i < n; i++)
+            crack(c, at.add(Mth.cos(i * Mth.TWO_PI / n) * r, 0, Mth.sin(i * Mth.TWO_PI / n) * r), i * Mth.TWO_PI / n + Mth.PI,
+                    r * .45F * give, a.seed() + i, .5F, f);
+        // The plan: the arc it flies, dashed, each dash gone once the boulder has passed it.
+        if (!c.glow()) return;
+        Vec3 over = a.target(), centre = a.origin().add(0, EarthGeometry.ROCKFALL_SIZE * .5, 0);
+        double peak = EarthGeometry.ROCKFALL_PEAKS[step];
+        float flown = Mth.clamp((t - EarthGeometry.ROCKFALL_RISE) / EarthGeometry.ROCKFALL_FLIGHT, 0, 1);
+        int dashes = 14;
+        for (int i = 0; i < dashes; i++) {
+            float s0 = i / (float) dashes, s1 = s0 + .55F / dashes;
+            if (s1 <= flown) continue;
+            Vec3 p0 = EarthGeometry.rockfallAt(over, over, centre, peak, EarthGeometry.ROCKFALL_RISE + Math.max(s0, flown) * EarthGeometry.ROCKFALL_FLIGHT);
+            Vec3 p1 = EarthGeometry.rockfallAt(over, over, centre, peak, EarthGeometry.ROCKFALL_RISE + s1 * EarthGeometry.ROCKFALL_FLIGHT);
+            float k = .45F + .35F * s0;
+            c.line(p0, p1, .035F, JADE, k * f * smooth(0, 4, t), k * f * smooth(0, 4, t));
+        }
+        // The boulder's hot tail of dust while it flies.
+        if (t > EarthGeometry.ROCKFALL_RISE && t < life) {
+            Vec3 now = EarthGeometry.rockfallAt(over, over, centre, peak, t), before = EarthGeometry.rockfallAt(over, over, centre, peak, Math.max(EarthGeometry.ROCKFALL_RISE, t - 2));
+            c.line(before, now, .5F, DUST, 0, .25F * f);
+        }
+    }
+
+    /** Rockfall lands: a jade flash, a shock ring out to the edge, a star of cracks, slabs heaved up round it, rubble thrown. */
+    private static void rockfall(Canvas c, Active a, float t) {
+        Vec3 at = a.origin();
+        float r = a.scale(), life = a.piece().ticks, f = fade(t, life, 0, 10);
+        Rock rock = rock(c, a.seed());
+        float k = smooth(0, 4, t), out = 1 - (float) Math.pow(1 - smooth(0, 7, t), 3), seal = smooth(12, 26, t);
+        if (c.glow() && t < 4) c.glow(at.add(0, .4, 0), r * .9F, JADE_PALE, .6F * (1 - t / 4));
+        seam(c, at.add(0, .06, 0), UP, .4F + (r - .4F) * out, .09F * (1 - .6F * out), 0, Mth.TWO_PI, f * (1 - out * .7F));
+        if (c.soft()) c.disc(at.add(0, .03, 0), UP, .9F * k, CRACK, .85F * f, .2F * f);
+        for (int i = 0; i < 9; i++)
+            crack(c, at, i * Mth.TWO_PI / 9 + hash(a.seed(), i), (r + .6F) * k, a.seed() + i, .7F * (1 - seal), f);
+        int slabs = minimal() ? 5 : 9;
+        for (int i = 0; i < slabs; i++) {
+            float ang = i * Mth.TWO_PI / slabs + hash(a.seed(), i + 30) * .3F, d = .9F + .5F * hash(a.seed(), i + 50);
+            Vec3 p = at.add(Mth.cos(ang) * d, .15 - .4 * seal, Mth.sin(ang) * d);
+            block(c, p, .32F, .09F, .24F, -ang, -(.8F * k) * (1 - seal), 0, rock);
+        }
+        burst(c, at.add(0, .5, 0), UP, minimal() ? 5 : 10, .2F, .26F, t, life * .7F, rock, a.seed());
+        for (int i = 0; i < 8; i++) {
+            float ang = i * Mth.TWO_PI / 8, d = .6F + r * smooth(0, 14, t);
+            dust(c, at.add(Mth.cos(ang) * d, .4, Mth.sin(ang) * d), .6F + .04F * t, .55F * f, i & 7);
+        }
+    }
+
+    /** Landslip's warning: a jade dial fills round the ring that will give, and dark cracks reach from it toward the middle. */
+    private static void slipMark(Canvas c, Active a, float t) {
+        Vec3 at = a.origin().add(0, .05, 0);
+        float r = a.scale(), life = a.piece().ticks, fill = Mth.clamp(t / life, 0, 1), f = fade(t, life + 1, 2, 0);
+        seam(c, at, UP, r, .05F, 0, Mth.TWO_PI, f * .35F);
+        seam(c, at, UP, r, .08F, -Mth.HALF_PI, -Mth.HALF_PI + fill * Mth.TWO_PI, f);
+        int n = minimal() ? 6 : 10;
+        for (int i = 0; i < n; i++) {
+            float ang = i * Mth.TWO_PI / n + hash(a.seed(), i) * .3F;
+            // Each crack runs in from the rim, pointing where the ground will carry them.
+            crack(c, at.add(Mth.cos(ang) * r, 0, Mth.sin(ang) * r), ang + Mth.PI, r * .8F * smooth(0, life, t), a.seed() + i, .6F * fill, f);
+        }
+        if (c.soft()) c.disc(at, UP, 1.2F * fill, CRACK, .4F * f, .05F * f);
+    }
+
+    /**
+     * Landslip's bowl: the ground breaks into plates that tip toward the middle, lumps and dust slide down them into a
+     * dark hollow, and a faint jade ring at the rim breathes while the heave is waiting. Unheaved, the plates settle flat
+     * over the last {@code SLIP_CLOSE} ticks; the heave ({@code EARTH_SLIP_HEAVE}) replaces it at once.
+     */
+    private static void slip(Canvas c, Active a, float t) {
+        Vec3 at = a.origin();
+        float r = a.scale(), life = a.piece().ticks;
+        float slump = (float) EarthGeometry.slipEase(t), close = smooth(life - EarthGeometry.SLIP_CLOSE, life, t), open = slump * (1 - close);
+        float f = fade(t, life, 0, 3);
+        Rock rock = rock(c, a.seed());
+        // The hollow, darkest in the middle, and the break round the rim.
+        if (c.soft()) c.disc(at.add(0, .03, 0), UP, r * .55F * (.4F + .6F * slump), MUD, .8F * open * f, .1F * open * f);
+        if (c.soft()) c.ring(at.add(0, .03, 0), r, .12F, CRACK, .7F * open * f);
+        for (int i = 0; i < 8; i++)
+            crack(c, at.add(Mth.cos(i * Mth.TWO_PI / 8) * r, 0, Mth.sin(i * Mth.TWO_PI / 8) * r), i * Mth.TWO_PI / 8 + Mth.PI,
+                    r * .85F * slump, a.seed() + i, 0, open * f);
+        // The plates, two rings of them, each tipping in toward the middle as the ground gives.
+        int outer = minimal() ? 6 : 10, inner = minimal() ? 4 : 6;
+        for (int ringI = 0; ringI < 2; ringI++) {
+            int n = ringI == 0 ? outer : inner;
+            float d = r * (ringI == 0 ? .8F : .48F), tilt = (ringI == 0 ? .55F : .35F) * open;
+            for (int i = 0; i < n; i++) {
+                float ang = (i + ringI * .5F) * Mth.TWO_PI / n + hash(a.seed(), i + ringI * 20) * .25F;
+                float dd = d - (ringI == 0 ? .35F : .25F) * slump;
+                Vec3 p = at.add(Mth.cos(ang) * dd, .06 + .12 * tilt, Mth.sin(ang) * dd);
+                block(c, p, .42F - ringI * .1F, .08F, .3F - ringI * .06F, -ang, -tilt, 0, rock);
+            }
+        }
+        // Rubble and dust sliding down to the middle, as the bodies do.
+        if (t <= EarthGeometry.SLIP_PULL + 4) {
+            int lumps = minimal() ? 4 : 8;
+            for (int i = 0; i < lumps; i++) {
+                float ang = hash(a.seed(), i + 70) * Mth.TWO_PI, d0 = r * (.6F + .35F * hash(a.seed(), i + 80));
+                float d = d0 + ((float) EarthGeometry.SLIP_GATHER * .5F - d0) * slump;
+                chunk(c, at.add(Mth.cos(ang) * d, .12, Mth.sin(ang) * d), .1F, ang + t * .4F, t * .3F, 0, rock, 1 - smooth(EarthGeometry.SLIP_PULL, EarthGeometry.SLIP_PULL + 4, t), a.seed() + i);
+            }
+            for (int i = 0; i < 6; i++) {
+                float ang = i * Mth.TWO_PI / 6 + .4F, d = r * (1 - .7F * slump);
+                dust(c, at.add(Mth.cos(ang) * d, .3, Mth.sin(ang) * d), .5F + .2F * slump, .45F * (1 - smooth(EarthGeometry.SLIP_PULL - 2, EarthGeometry.SLIP_PULL + 4, t)), i & 7);
+            }
+        }
+        // Held open: the bender's will at the rim, breathing, until it closes.
+        if (t > EarthGeometry.SLIP_PULL) {
+            float breathe = .6F + .4F * Mth.sin((c.tick() + c.tickPartial()) * .3F);
+            seam(c, at.add(0, .05, 0), UP, r * .55F, .03F, 0, Mth.TWO_PI, .55F * breathe * open * f);
+        }
+    }
+
+    /** The heave: the bowl snaps back up as a burst of rock spikes round the middle, rubble thrown high, a shock ring out. */
+    private static void heave(Canvas c, Active a, float t) {
+        Vec3 at = a.origin();
+        float r = a.scale(), reach = (float) EarthGeometry.HEAVE_REACH, life = a.piece().ticks, f = fade(t, life, 0, 8);
+        Rock rock = rock(c, a.seed());
+        float up = smooth(0, 2, t), down = smooth(life - 8, life, t);
+        if (c.glow() && t < 4) c.glow(at.add(0, .6, 0), reach * 1.2F, JADE_PALE, .65F * (1 - t / 4));
+        int n = minimal() ? 6 : 11;
+        for (int i = 0; i < n; i++) {
+            float ang = i * Mth.TWO_PI / n + hash(a.seed(), i) * .4F, d = .3F + (reach - .3F) * hash(a.seed(), i + 9);
+            float h = (.7F + .7F * hash(a.seed(), i + 20)) * up * (1 - down);
+            Vec3 base = at.add(Mth.cos(ang) * d, -.15, Mth.sin(ang) * d);
+            if (c.solid() && h > .02F) c.shard(base, base.add(Mth.cos(ang) * .3 * h, h, Mth.sin(ang) * .3 * h), .2F, 5, ang, rock.col(), 1);
+        }
+        // The plates of the bowl, thrown up and flat again.
+        int plates = minimal() ? 5 : 8;
+        for (int i = 0; i < plates; i++) {
+            float ang = i * Mth.TWO_PI / plates + .2F, d = r * .65F, hop = Mth.sin(Mth.clamp(t / 9, 0, 1) * Mth.PI);
+            block(c, at.add(Mth.cos(ang) * d, .06 + .35 * hop, Mth.sin(ang) * d), .38F, .08F, .28F, -ang, .5F * hop, 0, rock);
+        }
+        burst(c, at.add(0, .4, 0), UP, minimal() ? 5 : 10, .17F, .38F, t, life * .8F, rock, a.seed());
+        float out = 1 - (float) Math.pow(1 - smooth(0, 7, t), 3);
+        seam(c, at.add(0, .06, 0), UP, .4F + (r - .4F) * out, .08F * (1 - .6F * out), 0, Mth.TWO_PI, f * (1 - out * .7F));
+        for (int i = 0; i < 6; i++) crack(c, at, i * Mth.TWO_PI / 6 + hash(a.seed(), i + 40), reach * smooth(0, 3, t), a.seed() + i, .6F, f);
+        dust(c, at.add(0, .5, 0), reach * .6F + .05F * t, .55F * f, a.seed() & 7);
+    }
+
+    /**
+     * One step of a Burrowing Fang through the ground: the earth splits along it with jade in the crack, and a ridge of
+     * lumps heaves up where the fang is and settles behind it, dust puffing off. Under a wall (scale below 1) it shows
+     * nothing, as it is inside the rock.
+     */
+    private static void fangRun(Canvas c, Active a, float t) {
+        if (a.scale() < .9F) return;
+        Vec3 from = a.origin(), to = a.target();
+        Vec3 along = to.subtract(from).multiply(1, 0, 1);
+        float len = (float) along.length(), life = a.piece().ticks, f = fade(t, life, 0, 7);
+        if (len < .05F) return;
+        Rock rock = rock(c, a.seed());
+        // The seed is the ground's block, the same for every step: vary each step by where it is.
+        int seed = a.seed() * 31 + Mth.floor(from.x * 4) * 73 + Mth.floor(from.z * 4) * 151;
+        crack(c, from, (float) Math.atan2(along.z, along.x), len * smooth(0, 1, t), seed, .7F * (1 - smooth(2, 8, t)), f);
+        float hop = Mth.sin(Mth.clamp(t / 6, 0, 1) * Mth.PI);
+        for (int i = 0; i < 2; i++) {
+            Vec3 p = from.lerp(to, .3 + .5 * i).add((hash(seed, i) - .5) * .3, .02 + .16 * hop, (hash(seed, i + 4) - .5) * .3);
+            chunk(c, p, .13F, hash(seed, i + 8) * Mth.TWO_PI, .4F * hop, .3F * hop, rock, 1 - smooth(5, 9, t), seed + i);
+        }
+        if (hash(seed, 12) < .5F) dust(c, to.add(0, .2, 0), .25F + .03F * t, .35F * f, seed & 7);
+    }
+
+    /** A fang bursts up: a jade flash at its foot, a star of cracks, rubble thrown up and a small shock ring; a miss is smaller. */
+    private static void fang(Canvas c, Active a, float t) {
+        Vec3 at = a.origin();
+        float s = a.scale(), life = a.piece().ticks, f = fade(t, life, 0, 8);
+        Rock rock = rock(c, a.seed());
+        if (c.glow() && t < 3) c.glow(at.add(0, .5, 0), 1.3F * s, JADE_PALE, .6F * s * (1 - t / 3));
+        for (int i = 0; i < 6; i++) crack(c, at, i * Mth.TWO_PI / 6 + hash(a.seed(), i), 1.1F * s * smooth(0, 2, t), a.seed() + i, .6F, f);
+        float out = 1 - (float) Math.pow(1 - smooth(0, 6, t), 3);
+        seam(c, at.add(0, .05, 0), UP, .3F + 1.1F * s * out, .05F * (1 - .6F * out), 0, Mth.TWO_PI, f * (1 - out * .8F));
+        // A few small spikes round the fang, each up and gone again with it.
+        int n = minimal() ? 3 : 5;
+        float up = smooth(0, 2, t), down = smooth(EarthGeometry.FANG_RISE + EarthGeometry.FANG_HOLD, life, t);
+        for (int i = 0; i < n; i++) {
+            float ang = i * Mth.TWO_PI / n + hash(a.seed(), i + 30), d = .55F + .25F * hash(a.seed(), i + 40);
+            float h = (.35F + .3F * hash(a.seed(), i + 50)) * s * up * (1 - down);
+            Vec3 base = at.add(Mth.cos(ang) * d, -.05, Mth.sin(ang) * d);
+            if (c.solid() && h > .02F) c.shard(base, base.add(Mth.cos(ang) * .2 * h, h, Mth.sin(ang) * .2 * h), .1F, 5, ang, rock.col(), 1);
+        }
+        burst(c, at.add(0, .4, 0), UP, minimal() ? 3 : 6, .12F * s + .03F, .24F, t, life * .7F, rock, a.seed());
+        dust(c, at.add(0, .3, 0), .45F * s + .04F * t, .5F * f, a.seed() & 7);
     }
 
     // ------------------------------------------------------------------

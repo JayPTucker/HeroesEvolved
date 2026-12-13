@@ -95,15 +95,26 @@ Node IDs are unchanged, so earlier purchases carry over.
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Shared Blood opens at Level 3 with Blood Gift. Reckless Abandon works after Rapid Mending, so the Adaptation branch opens at Level 1. Callus sits under Adaptation, which it changes.
 
+**Rank rewards.** Martyr's Grace, Thick Skin and Field Medic are no longer on the tree (December 2026): each only made
+one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three
+new actives: In Harm's Way, No Holding Back and Pass It On. A save that had bought one gets its point back. The move's card
+says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Martyr's Grace** | Take the Wound | You take only a quarter of the wound, not half. |
+| **Thick Skin** | Adaptation | Each repeat of the same kind of harm hurts 60% less, not 40%. |
+| **Field Medic** | Revive | Revive reaches 16 blocks, not 8. |
+
 ### Martyr (other people's pain)
 
 | Node | What it does |
 | --- | --- |
 | **Shared Blood** | Friends you heal with Blood Gift, Blood Stream, Bloodletting or Second Life are bonded to you for six seconds, as if by Blood Bond: you take 35% of their wounds. |
 | **Bloodletting** (active, was Cauterize) | Cut your palm and fling a fan of blood six blocks ahead. Friends it splashes heal 4 + level and lose harmful effects (4 Regrowth each); the undead burn for the same. Costs 2 health. |
-| **Scar Tissue** | Every wound you take for someone else (Blood Bond, Shared Blood, Take the Wound, Martyr) gives twice the Regrowth. |
+| **Scar Tissue** | Every wound you take for someone else (Blood Bond, Shared Blood, Take the Wound, In Harm's Way, Martyr) gives twice the Regrowth. |
 | **Take the Wound** (technique) | A palm on a friend's wound draws it into you: heal them up to 8 and take half. |
-| **Martyr's Grace** | You take only a quarter. |
+| **In Harm's Way** (active, 21 stamina, 14 s) | Aim at a friend up to 12 blocks away (a teammate, a villager, an animal: anyone you would bond with) and throw yourself at them, shoulder first: you land between them and the nearest enemy. For four seconds, while you stay within 4 blocks of them, **every blow meant for them lands on you instead**, all of it, as a wound of your own (so Scar Tissue and Adaptation answer it). A blood cord runs from your chest to theirs and a ring on the ground shows how far you may go; step out of it and the cord goes thin and their blows are theirs again. Blows are harm someone or something dealt (strikes, shots, blasts); a fall, fire or poison stays theirs. |
 | **Martyr** | Once every two minutes, take a killing blow meant for a teammate within eight blocks. |
 
 ### Signature: Last One Standing
@@ -123,7 +134,7 @@ back. Line of sight is needed, so a wall still shelters a foe.
 | **Adrenal Rush** (active) | Spend up to 40 Regrowth: heal 4 plus one per 5 spent, with Speed II, Haste and Jump Boost for 8 seconds. |
 | **Adaptation** (technique) | For thirty seconds, each repeat of the same kind of harm hurts 40% less. |
 | **Callus** (under the technique) | Adaptation remembers the last three kinds of harm at once. |
-| **Thick Skin** | Repeated harm is cut by 60%. |
+| **No Holding Back** (active, 25 stamina, 12 s) | One haymaker at the enemy in front of you, up to 4 blocks away, with everything in it: **8 + level** damage, and it is thrown back (a boss stands its ground). It is your punch, so it is Reckless when your punches are (Indestructible, or just mended with Reckless Abandon) and it springs Play Dead's ambush. Your arm shatters on it: a stump, then bone, muscle and skin, whole again in two seconds. Until then that hand can't swing or hold anything, and No Holding Back waits for it. Needs your arm and an enemy in reach, or it doesn't start and costs nothing. |
 | **Perfect Adaptation** | Fire and wither can no longer hurt you. |
 
 ### Recovery (getting back up)
@@ -134,7 +145,7 @@ back. Line of sight is needed, so a wall still shelters a foe.
 | **Play Dead** (active, was Transfusion) | Drop as if dead for up to 4 seconds: you lie on your back, monsters within 16 blocks lose you and can't pick you again, and you heal 1 every half second. **Press again** (free) to get up: your next melee hit within 3 seconds lands 6 harder. Swinging also gets you up. |
 | **Quick Recovery** | Your time on the ground is a third shorter, and Rapid Mending is ready the moment you get up. |
 | **Revive** (technique) | Both hands on a friend's chest, pumping: pull a friend below 30% health back to 60%, with Regeneration II. |
-| **Field Medic** | Revive reaches 16 blocks. |
+| **Pass It On** (active, 23 stamina, 12 s) | Cut your palm (2 health) and send your blood to a friend you aim at, up to 16 blocks away. It runs on a low arc and heals them **3 + level** the moment it reaches them, then runs on to the **most hurt** friend within 8 blocks of them that they can see, and on again, reaching up to four friends (each once). Then it runs home to you with **2 Regrowth** for each friend it reached. A friend at full health still passes it on. Needs more than 3 health. |
 | **Second Wind** | Revive also clears harmful effects and grants strong absorption. |
 
 The three classes' Ultimates ([Classes](classes.md)) have their own poses: **Can't Stop Me** (walking into the blow,
@@ -178,6 +189,12 @@ landing cracks the ground dark red.
 - Play Dead lies the body down by marking it "downed" in `BodyStatePayload` (`BodyService.state`), which every client's
   `BodyVisuals` already draws; the server ignores the give-up key unless she is really down.
 - Branch skills get a free second press through `SkillCatalog`'s `followUp` (Regeneration's Play Dead, as Cryokinesis).
+- The December 2026 actives each have a class: `InHarmsWay` (the cover and its late damage hook), `NoHoldingBack` (the
+  punch; the arm goes through `BodyService.shatter`, a fixed-clock break) and `PassItOn` (the run of blood, healing on
+  the tick its drawing arrives). `RegenSkills.technique` routes them from `AdvancedTechniques`, and
+  `RegenSkills.canTechnique` answers `ExpansionSkills.canUse`. They are drawn by `RegenArt` (`REGEN_COVER`,
+  `REGEN_TAKEN`, `REGEN_SHATTER`, `REGEN_PASS`). Martyr's Grace, Thick Skin and Field Medic keep their ids as Rank III
+  rewards, so the `has(...)` checks in `AdvancedTechniques` still read them.
 - Regeneration is on the no-stat-bonus list in `SkillTreeService.bonus`.
 
 ## Previewing and tests
@@ -192,7 +209,7 @@ landing cracks the ground dark red.
 photograph every power at dusk, and each stage of a limb growing back plus the downed body, in
 `build/regeneration-preview/screenshots/` and `build/body-preview/screenshots/`. The first (`uitest/RegenArtPreview`)
 shoots the veins at three levels, Mending, Blood Gift and a Bond, Second Life, a revive, a reckless punch and Last One
-Standing at noon into `build/regenart-preview/screenshots/`; `LastOneStandingGameTests` checks the signature. `RegenReworkGameTests` checks Mending pushing arrows out, Blood Stream and the tapped gift, Freefall, Pay It Back, Shared Blood, Scar Tissue, Bloodletting, Adrenal Rush, Play Dead and its ambush, and Quick Recovery with Back on Your Feet. The kit preview photographs every action, follow-up, skill and style into `build/regen-kit-preview/screenshots/`. `RegenerationGameTests`
+Standing at noon into `build/regenart-preview/screenshots/`; `LastOneStandingGameTests` checks the signature. `RegenActivesGameTests` checks In Harm's Way (covered, the friend is untouched and she takes the whole blow; out of reach, or a fall, stays theirs; over after four seconds), No Holding Back (8 + level, thrown back, her arm broken and back in two seconds) and Pass It On (through the real routing: each friend heals as the blood arrives, the most hurt first, and it comes home with 2 Regrowth each). `RegenReworkGameTests` checks Mending pushing arrows out, Blood Stream and the tapped gift, Freefall, Pay It Back, Shared Blood, Scar Tissue, Bloodletting, Adrenal Rush, Play Dead and its ambush, and Quick Recovery with Back on Your Feet. The kit preview photographs every action, follow-up, skill and style into `build/regen-kit-preview/screenshots/`. `RegenerationGameTests`
 checks that wounds become Regrowth and Mending spends it (with overflow Absorption), that Blood Gift
 reaches eleven blocks and feeds Regrowth, Reckless punches and ejected arrows, Blood Bond's shared
 wounds, that Second Life saves a friend exactly once, and halved falls. It also checks that an axe

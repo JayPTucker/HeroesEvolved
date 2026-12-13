@@ -686,6 +686,12 @@ public final class RadiationGameTests {
                 new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(15, Set.of(ids), Map.of())));
     }
 
+    /** A move used to Rank III, which earns its reward (Second Leap is Fission Leap's since December 2026). */
+    private static void rank(ServerPlayer player, String move) {
+        player.setData(ModDataAttachments.POWER_JOURNEY, player.getData(ModDataAttachments.POWER_JOURNEY)
+                .withUses(ModAbilities.RADIATION_ID.getPath(), move, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "radiation.tree.lance")
     public static void gammaLancePiercesALineAndSpendsCoreToHitHarder(GameTestHelper helper) {
         ServerPlayer player = player(helper, 230, false);
@@ -728,7 +734,8 @@ public final class RadiationGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "radiation.tree.leap")
     public static void falloutUpgradesChangeTheLeap(GameTestHelper helper) {
         ServerPlayer player = player(helper, 290, false);
-        learn(player, "radiation_2_0", "radiation_2_2", "radiation_glowing_path", "radiation_wider_path", "radiation_catastrophe");
+        learn(player, "radiation_2_0", "radiation_glowing_path", "radiation_wider_path", "radiation_catastrophe");
+        rank(player, "radiation_pulse");
         // Out of reach of an ordinary slam (5 blocks at tier 2), inside a Catastrophe (8).
         Cow outer = mob(helper, EntityType.COW, player.position().add(7, 0, 0));
         try {
@@ -753,7 +760,7 @@ public final class RadiationGameTests {
     @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "radiation.tree.breeder")
     public static void breederReactorRunsHotInsteadOfFailing(GameTestHelper helper) {
         ServerPlayer player = player(helper, 305, false);
-        learn(player, "radiation_reactor_core", "radiation_power_transfer", "radiation_reactor");
+        learn(player, "radiation_reactor_core", "radiation_fuel_rod", "radiation_reactor");
         try {
             RadiationService.addMass(player, 100);
             helper.assertTrue(RadiationService.multiplier(player) == 2.0F, "Overdrive doubles radiation damage");

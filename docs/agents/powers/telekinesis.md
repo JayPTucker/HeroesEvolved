@@ -28,17 +28,48 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | `telekinesis_storm` | Telekinetic Storm | The gather touches nobody: it is the warning |
 | `telekinesis_0_0` | Soft Landing | Adds the fall catch (`catchFall`, 20 s per telekinetic) |
 | `telekinesis_0_1` | **Pin** (was Vector Lance) | Level drive (a slant meets the floor at once), landed at the swept position |
-| `telekinesis_0_2` | Pinned Together | Carried foes are found along the body's path, with line of sight from the body |
+| `telekinesis_0_2` | Pinned Together (Pin's Rank III reward) | Carried foes are found along the body's path, with line of sight from the body. Off the tree since December 2026; `has(player, "0_2")` still asks for it and `RankPerks` answers |
+| `telekinesis_flick` | **Flick** (new, in Pinned Together's slot) | `telekinesis/Flick`: lands on `KineticGeometry.flickTravel(distance)`, the ripple's own clock; head or body fixed by the aim at the cast |
 | `telekinesis_remote_hand` | **Beckon** | Renamed so it no longer shares Electrokinesis's Remote Hand name |
 | `telekinesis_1_0` | Bowling | The `Thrown` tracker: a moving body hurts what it hits for 70% |
 | `telekinesis_1_1` | Round Up (was Gravity Well) | Same mechanics, two cupped hands |
 | `telekinesis_1_2` | Carom (was Crossfire) | `TelekinesisService.rebound`, once per throw |
-| `telekinesis_kinetic_volley` | **Juggle** | Pops on the server tick; `five_fragments` = Five at Once; `iron_rain` = Spike, a free `followUp` |
+| `telekinesis_kinetic_volley` | **Juggle** | Pops on the server tick; `five_fragments` = Five at Once (Juggle's Rank III reward); `iron_rain` = Spike, a free `followUp` |
+| `telekinesis_knock_heads` | **Knock Heads** (new, in Five at Once's slot) | `telekinesis/KnockHeads`: reach, drive and hit on `KNOCK_REACH`/`knockDrive`/`KNOCK_HIT`; Spike now hangs from it |
 | `telekinesis_2_1`, `2_0`, `2_2` | Vector Step, Grounding, Second Step | Second Step is a `followUp` while airborne within 40 ticks |
 | `telekinesis_force_bubble` | **Levitate** | Creative-flight attribute modifier + slow flying speed, a `StaminaDrain`, a height cap over the ground |
-| `telekinesis_wider_bubble`, `bastion` | Raise the Party, Still Air | Still Air is a passive Bullet Catch (`TelekinesisService.stillAir`) that ends with the hover |
+| `telekinesis_wider_bubble`, `bastion` | Raise the Party (Levitate's Rank III reward), Still Air | Still Air is a passive Bullet Catch (`TelekinesisService.stillAir`) that ends with the hover |
+| `telekinesis_hand_over_hand` | **Hand over Hand** (new, in Raise the Party's slot) | `telekinesis/HandOverHand`: a motion packet a tick toward the grip; its spring is a free `followUp`; Still Air now hangs from it |
 | `telekinesis_skyfall` | **Skyfall** (signature) | Haul, hang, drop on one curve (`KineticGeometry.skyfallLift`); the ring fills on `skyfallWarning` |
 | classes `implosion`, `debris_halo`, `gathering_hand` | Clench, Warding Hands, Gathering Hand | Mechanics unchanged; drawn by `KINETIC_CLENCH`, `KINETIC_WARD`, `KINETIC_GATHER` |
+
+## Three actives in place of three passives (December 2026)
+
+Pinned Together, Five at Once and Raise the Party are the Rank III rewards of Pin, Juggle and Levitate (the recipe is
+[kit-design.md](../kit-design.md), "More actives"; the data is `tools/rank-rewards/telekinesis.json`). Their ids are kept,
+so every `has(player, "0_2" | "five_fragments" | "wider_bubble")` still works. Each new active is its own class with its
+own state (keeping its `ServerPlayer`), routed by node id in `TelekinesisSkillService` (`canUse`, `activate`, and
+`followUp` for the haul's spring), ticked from its `tick`, dropped in `forget`/`clear` (which `TelekinesisService.stopAll`
+already reaches on death, logout, a dimension change and `release`), and listed in `status`. Numbers live in
+`KineticGeometry` under `FLICK_*`, `KNOCK_*` and `HAUL_*`, with one timing function each that the art reads too.
+
+- **`Flick`** (`KINETIC_FLICK`): a per-cast countdown of `flickTravel(distance)` ticks, the same clock the drawing's
+  ripple uses (the scale carries it, +10 for a head flick), so the snap and the blow are one moment. Head or body is
+  fixed at the cast by where the look ray enters the box (`head`: the top `FLICK_HEAD_SHARE`), not by where the foe
+  is when it lands. Bowling makes a flicked body a thrown one.
+- **`KnockHeads`** (two `KINETIC_KNOCK`s, one bound to each body, and a `KINETIC_IMPACT` at the hit): the meeting point,
+  both ends and the axis are fixed at the cast; the bodies are driven from wherever they stand when the hands close
+  (`KNOCK_REACH`), along `knockDrive`, and the hit step sets each down at its end through `SpeedService.swept`, so a wall
+  between them keeps them apart and nothing lands. A boss is the anvil: its end is where it stands. `holds` answers
+  `TelekinesisService.isHeld`, so no other controller takes either body mid-drive.
+- **`HandOverHand`** (`KINETIC_HAUL`, re-sent every ten ticks while held; scale 2 is the let-go and supersedes it):
+  the player is moved with `TelekinesisService.setVelocity` (a motion packet, gravity made up in the motion) at
+  `haulSpeed(age)`, well under 3.9 blocks a tick, so the client's collision keeps them out of walls. Toward a top face
+  the steering point rises over the lip by `.4 x` the horizontal gap (up to 1.5) or the feet run into the block's side.
+  Clinging sends zero motion every tick (one packet per client tick keeps gravity from accumulating). A haul that
+  outlasts `haulTicks(distance)` lets go where it is, with Slow Falling.
+- **Tests** (`TelekinesisActivesGameTests`): fake players don't move from velocity, so the haul tests assert the motion
+  sent, then `setPos` the player where the haul would bring it and let the next tick arrive.
 
 ## How her body moves (December 3, 2026, on the shared rig)
 
@@ -94,8 +125,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## Tests and photographs
 
-- `TelekinesisBaseGameTests` (the core keys) and `TelekinesisFarHandGameTests` (the tree, Skyfall, swinging and
-  throwing, Disarm's fling, Levitate, the catch, cleanup):
+- `TelekinesisBaseGameTests` (the core keys), `TelekinesisFarHandGameTests` (the tree, Skyfall, swinging and
+  throwing, Disarm's fling, Levitate, the catch, cleanup) and `TelekinesisActivesGameTests` (Flick, Knock Heads, Hand
+  over Hand):
   `py -3 tools/test.py telekinesis`.
   The test area is twelve blocks across: a foe placed farther out sits in ground that doesn't tick, and a thrown thing
   freezes at its edge.

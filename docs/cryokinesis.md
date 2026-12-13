@@ -154,11 +154,22 @@ old blanket cost, damage or cooldown bonuses.
 
 | Branch | Opening → active → mastery | Technique → upgrade → capstone |
 | --- | --- | --- |
-| **Sculptor** | **Architectural Memory:** longer-lived sculpted ice → **Crystal Lance:** forge and launch a physical spear → **Fracture Lines:** collapsing constructed ice spreads Frost | **Rime Loom:** grow and guide a physical path → **Double Weave:** wider path and skating ribbon → **Suspension Stitch:** longer weave with bounded rising stairs |
-| **Glacier** | **Sure Footing:** your own sculpted ice quickens your step; steadier skating that keeps its speed through carves → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Sterile Ice:** cleanse harmful effects → **Second Spring:** stronger opening recovery and nearby healing |
-| **Winterbinder** | **Hoarfrost:** faster stream buildup → **Cold Snap:** expanding cold front → **Echoing Fracture:** deliberate prison shatters spread Frost | **Brittle Constellation:** share Frost through crystal stars → **Long Winter:** longer network → **Shattered Sky:** stronger staged fractures that refreeze prepared surviving mobs |
+| **Sculptor** | **Architectural Memory:** longer-lived sculpted ice → **Crystal Lance:** forge and launch a physical spear → **Fracture Lines:** collapsing constructed ice spreads Frost | **Rime Loom:** grow and guide a physical path → **Frost Wheel:** a thrown wheel of ice that cuts out and back → **Suspension Stitch:** longer weave with bounded rising stairs |
+| **Glacier** | **Sure Footing:** your own sculpted ice quickens your step; steadier skating that keeps its speed through carves → **Frost Armor:** six consumable plates and a countershot → **Cold Wake:** skating chills nearby enemies | **Stillheart Cocoon:** store impacts in a protective shell → **Floe Step:** step off floes of ice in the air → **Second Spring:** stronger opening recovery and nearby healing |
+| **Winterbinder** | **Hoarfrost:** faster stream buildup → **Cold Snap:** expanding cold front → **Echoing Fracture:** deliberate prison shatters spread Frost | **Brittle Constellation:** share Frost through crystal stars → **Permafrost:** a closing ring that freezes feet to the ground → **Shattered Sky:** stronger staged fractures that refreeze prepared surviving mobs |
 
-### Six active sub-abilities
+**Rank rewards.** Double Weave, Sterile Ice and Long Winter are no longer on the tree (December 2026): each only made
+one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
+three new actives: Frost Wheel, Floe Step and Permafrost. A save that had bought one gets its point back. The move's
+card says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Double Weave** | Rime Loom | The growing path is three blocks wide, and Glacier Ride lays a wider ribbon for companions. |
+| **Sterile Ice** | Stillheart Cocoon | The cocoon removes harmful effects as its shell forms. |
+| **Long Winter** | Brittle Constellation | The crystal network lasts ten seconds instead of six. |
+
+### Nine active sub-abilities
 
 These are separate learned actions and can be bound to any ability key. Their
 existing purchase IDs remain compatible with saved characters.
@@ -177,23 +188,33 @@ existing purchase IDs remain compatible with saved characters.
   shatter. The front respects cover, giving its position and timing a real combat role.
 - **Rime Loom:** A temporary path grows one physical segment every three ticks, filling inside
   corners so its turns stay walkable. **Aim and
-  press again while it grows** to bend its remaining course. Double Weave makes it three
-  blocks wide; Suspension Stitch extends it to twenty-four segments and permits bounded
+  press again while it grows** to bend its remaining course. At Rank III (Double Weave) it
+  grows three blocks wide; Suspension Stitch extends it to twenty-four segments and permits bounded
   half-block stairs. Each segment remembers its original terrain and lasts twelve seconds.
 - **Stillheart Cocoon:** Shelter yourself or a friendly/consenting creature in a layered
   pressure-bearing shell. It catches up to 80% of ordinary damage within a finite reservoir;
   an exhausted shell opens. **Press again** to open early, recover health and spend stored
   impacts in a Frost pulse that leaves allies unharmed. Players remain inside for at most
   three seconds and mobs six. Shift targets the caster. Stored pressure strengthens recovery;
-  Second Spring also heals nearby visible friends. Revocation or invalid cleanup grants no
+  Second Spring also heals nearby visible friends; at Rank III (Sterile Ice) the shell also
+  cleanses harmful effects as it forms. Revocation or invalid cleanup grants no
   healing. A self-preserved caster can open only this cocoon; other powers stay locked.
 - **Brittle Constellation:** Mark up to four visible enemies with rotating crystal stars.
   Formation adds a little Frost rather than an instant solid freeze. Further Frost applied
   to one star shares a bounded amount with its visible partners. Physically shattering a
   frozen star consumes the network and sends a staged fracture along its links, one hop
   every four ticks. Cover breaks the travelling chain, and it cannot recursively trigger
-  itself. Long Winter extends the network to ten seconds; Shattered Sky's stronger fractures
+  itself. At Rank III (Long Winter) the network lasts ten seconds; Shattered Sky's stronger fractures
   briefly refreeze prepared surviving mobs.
+
+
+The three actives of December 2026, each in the slot under its branch's technique:
+
+| Active | Branch | Stamina, cooldown | What it does |
+| --- | --- | --- | --- |
+| **Frost Wheel** | Sculptor (after Rime Loom) | 24, 8 s | A wheel of ice forms on your palm, edge by edge, for 0.6 seconds, then you throw it. It spins out up to 16 blocks, cutting every enemy it passes, and wheels back to your hand, cutting them again. **Press again** while it flies (free) to call it home at once; a wall turns it back early and leaves a little rime on it. Each cut deals 2 + half a point per level and builds Frost; a frozen enemy shatters. |
+| **Floe Step** | Glacier (after Stillheart Cocoon) | 18, 8 s | A floe of ice forms under your feet and throws you about four blocks up. **Press again** in the air, up to twice, each within two and a half seconds of the last (free), to kick off a new floe toward where you look. Each floe bursts as you leave it and chills enemies up to six blocks below it, and you land without fall damage. Not while riding Glacier Ride, flying or mounted. |
+| **Permafrost** | Winterbinder (after Brittle Constellation) | 25, 12 s | Press a palm to the ground: frost races to where you aim (an enemy, or the ground, up to 20 blocks), where a ring of rime six blocks across shows at once and closes over 0.7 seconds, so enemies can step out. Every enemy still inside takes 3 damage, gains Frost and is frozen to the ground by the feet for three seconds (two for a player): it can't walk or jump, but can still strike what it reaches. A boss is only struck and chilled. With nothing solid in reach, it won't cast. |
 
 Only one capstone may be learned at a time (two once Evolved), from Power Level 18.
 
@@ -316,4 +337,4 @@ shares are in [power-combos.md](power-combos.md).
 
 ## Damage and stamina
 
-Crystal Lance hits for 8 + tier, Cold Snap for 5, and Brittle Constellation fractures for 6 (9 with its stronger chain upgrade), before freezing and shattering bonuses. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).
+Crystal Lance hits for 8 + tier, Cold Snap for 5, and Brittle Constellation fractures for 6 (9 with its stronger chain upgrade), before freezing and shattering bonuses. Frost Wheel cuts each enemy twice (out and back) for 2 + tier/2 a cut, and Permafrost deals 3 to each enemy it closes on. Full formulas and unlock-tier comparisons are in [Stamina and balance](stamina-balance.md#every-damage-review).

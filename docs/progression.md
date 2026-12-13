@@ -176,6 +176,15 @@ power and survive death. Every move shows its rank as a small numeral badge, bro
 filling toward the next rank), beside it in the Loadout list and on its key slot, and at the foot of a learned skill's
 hex on Build. Hover the badge in the Loadout list, or read the card, for the uses still to go.
 
+**Rank rewards (December 2026).** Many moves also earn an upgrade at Rank III: a bigger reach, more targets, a longer
+hold. These used to be passives bought on the tree; each only made one move bigger, so now that move earns it by use,
+and a new active took its place on the tree (every power but Empathic Mimicry has three, so fifteen moves in all: five
+core abilities and ten on the tree). The move's card says what its reward is ("At Rank III, Held Volley: ...", then
+"Rank III ✔" once it is yours), chat says when it comes, and points can't buy it. A reward for a skill's move counts only
+while that skill is learned; a reward for a core ability needs nothing else. A save that had bought one of the old
+passives gets its point back. An empath channelling a set earns its rewards with the uses that set's moves have, as
+the power's own or as Mimicry's, whichever is more. Each power's page lists its rewards beside its tree.
+
 ## Evolved trials
 
 Level 20 needs the Mastery **and** a feat:

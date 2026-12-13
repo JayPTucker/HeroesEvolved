@@ -143,6 +143,15 @@ final class SonicArt {
                 if (c.soft()) c.disc(at.add(0, 0.04, 0), UP, size, TONES[3], 0.05F * alpha, 0);
             }
             case SONIC_QUIET -> hush(c, at, t, size, clock, life);
+            case SONIC_SUPERSONIC -> supersonic(c, owner, at, end, t, clock, a.seed(), life);
+            case SONIC_SLAPBACK -> slapback(c, owner, at, end, t, size, a.seed(), life);
+            case SONIC_COUNTERPOINT -> {
+                // Re-sent every ten ticks: only the newest copy draws, and none once the note has answered.
+                if (bound == null || SetPieceClient.boundTo(Piece.SONIC_COUNTERPOINT, bound.getId()) != a
+                        || SetPieceClient.superseded(a, Piece.SONIC_COUNTER_ANSWER, c.level.getGameTime())) return;
+                counterpoint(c, bound, t, size, clock, life);
+            }
+            case SONIC_COUNTER_ANSWER -> counterAnswer(c, at, end, t, clock, a.seed(), life);
             default -> { }
         }
     }
@@ -487,6 +496,173 @@ final class SonicArt {
             }
         }
         c.ring(floor, UP, radius, 0.05F, 0, TWO_PI, HUSH_EDGE, alpha * 0.5F);
+    }
+
+    /**
+     * Supersonic ({@code sonic/Supersonic}): she throws a scream behind her and outruns it. Shock fronts burst back from
+     * where she left, a cone of bent air rides her chest while she flies (the sound barrier), and the path she takes is
+     * left as a trail of held air: rings of the boom's own width at every block, filling brighter as the boom nears (the
+     * warning, fixed where she went). Then the boom runs down the trail at {@link SonicGeometry#SUPERSONIC_BOOM_SPEED},
+     * a white-hot front with dust torn up under it, each ring bursting outward as it reaches it, on the server's own
+     * timing ({@link SonicGeometry#supersonicBoomAt}); it ends in a ground shock where she stopped.
+     */
+    private static void supersonic(Canvas c, Player owner, Vec3 from, Vec3 to, float t, float clock, int seed, float life) {
+        Vec3 path = to.subtract(from);
+        float length = (float) path.length(), all = fade(t, life, 0.3F, 6);
+        Vec3 dir = length < 1e-3F ? new Vec3(1, 0, 0) : path.scale(1 / length);
+        float flight = SonicGeometry.SUPERSONIC_TICKS, width = (float) SonicGeometry.SUPERSONIC_WIDTH;
+        // The scream thrown back: fronts bursting out behind where she left, gone in a few ticks.
+        for (int i = 0; i < 4; i++) {
+            float s = t - i * 0.8F;
+            if (s < 0 || s > 9) continue;
+            float k = s / 9, d = 0.4F + s * 0.55F;
+            Vec3 p = from.subtract(dir.scale(d));
+            shock(c, p, dir.reverse(), 0.35F + d * 0.35F, 0.05F * i, (1 - k) * near(c, p), (1 - k) * 0.8F, 0.06F, s * 4 + i);
+        }
+        if (t < 6 && c.glow()) c.glow(from, 0.9F * (1 - t / 6), CORE, 0.7F * (1 - t / 6) * near(c, from));
+        // The sound barrier on her chest while she flies: a cone of bent air opening back along her path.
+        if (owner != null && t < flight + 2) {
+            Vec3 chest = owner.getPosition(c.partial).add(0, owner.getBbHeight() * 0.55, 0);
+            float k = fade(t, flight + 2, 0.5F, 2);
+            for (int i = 0; i < 3; i++) {
+                Vec3 ring = chest.subtract(dir.scale(0.3 + i * 0.45));
+                Refraction.band(c, ring, dir, 0.25F + i * 0.3F, 0.5F + i * 0.4F, 0.4F, 1, 0.9F, 0.5F, k * (0.9F - i * 0.2F));
+                front(c, ring, dir, 0.5F + i * 0.4F, 0.04F, 0.15F + i * 0.1F, k * (0.7F - i * 0.18F) * near(c, ring), 0.05F, clock * 30 + i);
+            }
+            speedLines(c, chest.subtract(dir.scale(4)), dir, 4, clock, 0.08F, k * 0.8F);
+        }
+        float head = Math.max(0, (t - SonicGeometry.SUPERSONIC_BOOM) * (float) SonicGeometry.SUPERSONIC_BOOM_SPEED);
+        // The trail of held air: one ring of the boom's width every block, shown once she has passed it.
+        for (float d = 0.5F; d < length; d += 1) {
+            float passed = d / Math.max(length, 1e-3F) * flight;
+            if (t < passed) break;
+            Vec3 p = from.add(dir.scale(d));
+            float arrive = SonicGeometry.supersonicBoomAt(d), s = t - arrive;
+            if (s < 0) {
+                float warn = smooth(passed, arrive, t);
+                float shiver = sin(clock * 50 + d) * 0.03F * warn;
+                front(c, p, dir, width * (0.92F + 0.08F * warn) + shiver, 0.03F + 0.03F * warn, 0.55F + d * 0.02F,
+                        all * (0.18F + 0.55F * warn) * near(c, p), 0.03F * warn, clock * 20 + d);
+                Refraction.band(c, p, dir, width * 0.6F, width, 0.3F, 0.6F, 0.4F, 0.3F, all * (0.3F + 0.4F * warn));
+            } else if (s < 10) {
+                // Reached: the ring bursts outward, white then gone, the air still shaking behind.
+                float k = s / 10, open = 1 - (1 - k) * (1 - k);
+                shock(c, p, dir, width * (0.8F + 0.9F * open), 0.1F + d * 0.03F, all * (1 - k) * near(c, p), all * (1 - k) * 0.7F, 0.08F, s * 3 + d);
+            }
+        }
+        if (t < SonicGeometry.SUPERSONIC_BOOM) return;
+        // The boom's head: a white-hot front of her width racing down the trail, a seam of squeezed air behind it.
+        if (head < length + 0.5F) {
+            Vec3 tip = from.add(dir.scale(Math.min(head, length)));
+            float bright = all * near(c, tip);
+            shock(c, tip, dir, width * 1.15F, 0.2F, bright, all, 0.1F, clock * 40);
+            shock(c, tip.subtract(dir.scale(0.8)), dir, width * 0.9F, 0.45F, bright * 0.6F, all * 0.6F, 0.08F, clock * 40 + 2);
+            core(c, from.add(dir.scale(Math.max(0, head - 4))), tip, 0.03F, 0.12F, all * 0.8F);
+            if (c.glow()) c.glow(tip, 1.1F, CORE, 0.45F * bright);
+        }
+        Vec3 headAt = from.add(dir.scale(Math.min(head, length)));
+        Refraction.streak(c, from, headAt, 0.2F, width * 0.7F, 0.8F, 0.7F, 0.4F, all * 0.7F);
+        dust(c, from, dir, Math.min(head, length), t - SonicGeometry.SUPERSONIC_BOOM, (float) SonicGeometry.SUPERSONIC_BOOM_SPEED, seed, 1.1F, width);
+        float end = t - SonicGeometry.supersonicBoomAt(length);
+        if (end >= 0) {
+            groundShock(c, to, 3.2F, end, seed, all, 0.9F);
+            impact(c, to, dir, end, 0.9F, seed, all);
+        }
+    }
+
+    /**
+     * Slapback ({@code sonic/Slapback}), one leg of the bouncing note: a note glyph rides the head of a narrow train of
+     * shock fronts at {@link SonicGeometry#SLAPBACK_SPEED}, a waveform and a white seam trailing it; each echo is a size
+     * bigger and a tone warmer. Where the leg ends on a face it answers: a flash, a ring flat on the face's plane and
+     * chips thrown back. The first leg leaves her mouth with a flash. Legs arrive with their server delay plus the
+     * sixteenths of a tick packed in the seed, so the drawing and the strikes keep one schedule.
+     */
+    private static void slapback(Canvas c, Player owner, Vec3 at, Vec3 end, float t, float size, int seed, float life) {
+        int faceId = seed & 7, bounce = Math.max(0, Math.round(size) - 1);
+        float u = t - ((seed >> 3) & 15) / 16F;
+        if (u < 0) return;
+        Vec3 from = owner != null && bounce == 0 && u < 3 ? mouth(c, owner) : at;
+        float length = (float) from.distanceTo(end), speed = (float) SonicGeometry.SLAPBACK_SPEED;
+        float reach = Math.min(length, u * speed), arrive = length / speed, all = fade(u, life, 0.2F, 6);
+        Vec3 dir = length < 1e-3F ? new Vec3(1, 0, 0) : end.subtract(from).scale(1 / length);
+        float grow = 1 + bounce * 0.15F, k = 0.25F + bounce * 0.18F;
+        if (bounce == 0) mouthFlash(c, from, dir, u, 0.7F);
+        Vec3 tip = from.add(dir.scale(reach));
+        // The wake: fronts left where the head passed, fading fast.
+        for (float d = 0.6F; d < reach; d += 0.9F) {
+            Vec3 p = from.add(dir.scale(d));
+            float since = u - d / speed;
+            shock(c, p, dir, (0.22F + 0.05F * bounce) * grow, k + d * 0.01F, all * (float) Math.exp(-since * 0.45F) * near(c, p),
+                    all * (float) Math.exp(-since * 0.25F) * 0.6F, 0.05F, d * 2 + u * 3);
+        }
+        Vec3 tail = from.add(dir.scale(Math.max(0, reach - 6)));
+        float trail = all * (float) Math.exp(-Math.max(0, u - arrive) * 0.5F);
+        trace(c, tail, tip, 0.02F, 0.12F * grow, (float) tail.distanceTo(tip) / 1.2F, u * 5, 0.035F * grow, k, trail, null);
+        core(c, tail, tip, 0.015F, 0.05F * grow, trail);
+        Refraction.streak(c, tail, tip, 0.06F, 0.18F * grow, 0.8F, 0.7F, 0.4F, trail * 0.8F);
+        if (u < arrive) {
+            // The note itself, riding the head.
+            shock(c, tip, dir, 0.45F * grow, k, all * near(c, tip), all, 0.06F, u * 6);
+            glyph(c, tip.add(0, 0.12, 0), 0.13F * grow, tone(k), all * near(c, tip), true);
+            return;
+        }
+        float s = u - arrive;
+        if (faceId == 7) {
+            // Out of reach in the open: the note thins away.
+            float p = clamp(s / 6, 0, 1);
+            front(c, end, dir, (0.45F + 0.8F * p) * grow, 0.04F, k, all * (1 - p), 0.06F, s * 4);
+            return;
+        }
+        Vec3 normal = Vec3.atLowerCornerOf(net.minecraft.core.Direction.values()[faceId].getNormal());
+        // The echo off the face: a ring flat on it, opening, a flash and chips.
+        float p = clamp(s / 10, 0, 1), open = 1 - (1 - p) * (1 - p) * (1 - p);
+        Vec3 onFace = end.add(normal.scale(0.03));
+        front(c, onFace, normal, (0.3F + 1.6F * open) * grow, 0.06F, k + 0.1F, all * (1 - p), 0.08F, s * 3);
+        front(c, onFace, normal, (0.2F + 0.9F * open) * grow, 0.04F, k + 0.3F, all * (1 - p) * 0.7F, 0.05F, s * 3 + 1);
+        impact(c, end, dir, s, 0.55F * grow, seed >>> 7, all);
+        glyph(c, end.add(normal.scale(0.25 + open * 0.4)).add(0, 0.1, 0), 0.13F * grow, tone(k), all * (1 - p), bounce % 2 == 0);
+    }
+
+    /**
+     * Counterpoint's held note ({@code sonic/Counterpoint}): a note held over her head, a stave circling her waist and
+     * breathing fronts round her chest, and a faint ring on the ground at the reach it covers her friends to. Drawn from
+     * one copy at a time on the game clock, so the copies hand over without a seam.
+     */
+    private static void counterpoint(Canvas c, Entity singer, float t, float radius, float clock, float life) {
+        float alpha = clamp((life - t) / 2.5F, 0, 1);
+        Vec3 feet = singer.getPosition(c.partial), chest = feet.add(0, singer.getBbHeight() * 0.55, 0);
+        Vec3 over = feet.add(0, singer.getBbHeight() + 0.45 + sin(clock * PI) * 0.05, 0);
+        glyph(c, over, 0.16F, tone(0.65F), alpha * 0.9F * near(c, over), false);
+        if (c.glow()) c.glow(over, 0.4F, tone(0.65F), 0.2F * alpha * near(c, over));
+        float turn = clock * 0.9F;
+        staff(c, feet.add(0, 0.75, 0), 0.75F, turn, turn + PI * 1.6F, 0.6F, alpha * 0.6F);
+        // The hum, breathing: two slow fronts round her chest.
+        for (int i = 0; i < 2; i++) {
+            float beat = frac(clock * 0.8F + i * 0.5F);
+            front(c, chest, UP, 0.45F + beat * 0.7F, 0.035F, 0.6F + i * 0.1F, alpha * 0.5F * (1 - beat) * near(c, chest), 0.03F, clock * 6 + i);
+        }
+        Refraction.halo(c, chest, 0.7F + 0.05F * sin(clock * 9), 0.15F, 0.4F, 0.4F, 0.2F, alpha * 0.6F);
+        // The reach it covers friends to, low on the ground.
+        Vec3 floor = feet.add(0, 0.06, 0);
+        front(c, floor, UP, radius, 0.035F, 0.62F, alpha * 0.4F, 0.015F, clock * 2);
+        if (c.soft()) c.disc(floor, UP, radius, TONES[3], 0.035F * alpha, 0);
+    }
+
+    /**
+     * Counterpoint's answer: the blow meets the note and doesn't land. A flash and a front snap open on the body that was
+     * struck, facing whoever struck it, and a needle of sound runs back down the line and rings the striker like a bell.
+     */
+    private static void counterAnswer(Canvas c, Vec3 at, Vec3 end, float t, float clock, int seed, float life) {
+        Vec3 dir = end.subtract(at);
+        dir = dir.lengthSqr() < 1e-4 ? UP : dir.normalize();
+        float p = clamp(t / 8, 0, 1), open = 1 - (1 - p) * (1 - p), alpha = fade(t, life, 0.3F, 6);
+        Vec3 face = at.add(dir.scale(0.45));
+        for (int i = 0; i < 2; i++)
+            front(c, face.add(dir.scale(i * 0.2)), dir, 0.35F + (1.1F - i * 0.3F) * open, 0.06F, 0.6F + i * 0.2F, alpha * (1 - p), 0.1F, t * 4 + i);
+        Refraction.halo(c, face, 0.4F + 1.2F * open, 0.25F, 0.9F, 0.8F, 0.5F, alpha * (1 - p));
+        if (c.glow() && t < 4) c.glow(face, 0.7F, CORE, alpha * (1 - t / 4) * near(c, face));
+        glyph(c, face.add(0, 0.3 + open * 0.4, 0), 0.15F, tone(0.65F), alpha * (1 - p), false);
+        if (at.distanceToSqr(end) > 0.5) shriek(c, null, face, end, t, clock, seed, life);
     }
 
     /** Resonance Cascade: standing waves stack up over the point, then fold in on themselves and burst. */

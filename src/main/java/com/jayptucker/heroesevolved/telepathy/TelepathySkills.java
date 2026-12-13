@@ -62,12 +62,15 @@ import static com.jayptucker.heroesevolved.telepathy.TelepathyGeometry.*;
  * Three branches:
  * <ul>
  *   <li><b>Puppet Master</b> (the voice that commands): Whispered Orders, Drop It, Strings Attached, Persuasion →
- *   Silver Tongue → Eden's Voice.</li>
- *   <li><b>Mind Reader</b> (listening): Open Book, Far Hearing, Eavesdropper, Memory Walk → Deep Read → Lost in
+ *   Own Worst Enemy → Eden's Voice.</li>
+ *   <li><b>Mind Reader</b> (listening): Open Book, Far Hearing, Eavesdropper, Memory Walk → Saw It Coming → Lost in
  *   Thought.</li>
  *   <li><b>Dreamweaver</b> (minds together, false worlds): Shared Burden, Dream Double, Waking Fright, Hive Link →
- *   Shared Senses → Mind Network.</li>
+ *   Daydream → Mind Network.</li>
  * </ul>
+ * Silver Tongue, Deep Read and Shared Senses are the Rank III rewards of Persuasion, Memory Walk and Hive Link
+ * (December 2026): {@link #has} still answers them, from the move's uses. Own Worst Enemy, Saw It Coming and Daydream
+ * took their places, each in its own class ({@link OwnWorstEnemy}, {@link SawItComing}, {@link Daydream}).
  * Far Hearing, Hive Link and Mind Network carry real voices over Simple Voice Chat ({@link MindVoiceRoutes},
  * {@link MindVoice}). Node ids are kept from the older tree, so purchases and prerequisites carry over.
  */
@@ -79,6 +82,9 @@ public final class TelepathySkills {
             MEMORY_WALK = "telepathy_memory_walk", DEEP_READ = "telepathy_deep_read", LOST_IN_THOUGHT = "telepathy_dreamweaver",
             SHARED_BURDEN = "telepathy_2_0", DREAM_DOUBLE = "telepathy_2_1", WAKING_FRIGHT = "telepathy_2_2",
             HIVE_LINK = "telepathy_hive_link", SHARED_SENSES = "telepathy_shared_senses", MIND_NETWORK = "telepathy_mind_network";
+    /** The actives that took the places of Silver Tongue, Deep Read and Shared Senses (December 2026). */
+    public static final String OWN_WORST_ENEMY = "telepathy_own_worst_enemy", SAW_IT_COMING = "telepathy_saw_it_coming",
+            DAYDREAM = "telepathy_daydream";
 
     /** A player whose hands won't obey ({@code hands}: no attacks or items at all) or who can't bring themselves to strike {@code by}. */
     private record Compulsion(UUID by, long until, boolean hands) {}
@@ -120,8 +126,13 @@ public final class TelepathySkills {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
-    private static boolean mind(LivingEntity t) {
+    static boolean mind(LivingEntity t) {
         return t.isAlive() && !t.isSpectator() && !com.jayptucker.heroesevolved.item.HaitianNecklaceItem.worn(t);
+    }
+
+    /** An enemy with a mind to reach: the tree's foe rule for the skills in their own classes (PvP and friends obeyed). */
+    static boolean foe(ServerPlayer p, LivingEntity t) {
+        return t != p && com.jayptucker.heroesevolved.expansion.ExpansionSkills.hostile(p, t) && mind(t);
     }
 
     /** Bosses keep their weapons and can't be talked round. */
@@ -153,6 +164,12 @@ public final class TelepathySkills {
         if (branch != 1 || !listening(c.player())) return false;
         stopListening(c.player(), true);
         return true;
+    }
+
+    /** Second presses, checked before cooldown and stamina: Far Hearing's stop, and Own Worst Enemy's next blows. */
+    public static boolean followUp(AbilityUseContext c, int branch, String mechanic) {
+        if (mechanic.isEmpty()) return followUp(c, branch);
+        return mechanic.equals("own_worst_enemy") && OwnWorstEnemy.next(c.player(), c.abilityLevel());
     }
 
     static LivingEntity dropTarget(ServerPlayer p) {
@@ -194,6 +211,24 @@ public final class TelepathySkills {
         ArmPosePayload.show(p, ArmPose.TELE_COMMAND, 14);
         sound(level, t.getEyePosition(), SoundEvents.ILLUSIONER_CAST_SPELL, 0.8F, 1.7F);
         return true;
+    }
+
+    /**
+     * Off balance for {@code ticks}: a mob loses its target and lands no blow, a player's hands won't obey (Drop It's
+     * hold, without its word). A longer hold already on them stays.
+     */
+    static void unsettle(ServerPlayer by, LivingEntity t, int ticks) {
+        long until = now(by) + ticks;
+        if (t instanceof ServerPlayer other) {
+            Compulsion old = COMPELLED.get(other.getUUID());
+            if (old == null || old.until < until) COMPELLED.put(other.getUUID(), new Compulsion(by.getUUID(), until, true));
+            other.stopUsingItem();
+        } else if (t instanceof Mob mob) {
+            mob.setTarget(null);
+            mob.getNavigation().stop();
+            DISARMED.merge(mob.getUUID(), until, Math::max);
+            if (mob instanceof Creeper creeper) creeper.setSwellDir(-1);
+        }
     }
 
     /** Whether a mob is under Drop It and can't fight. */
@@ -244,7 +279,7 @@ public final class TelepathySkills {
     }
 
     // ------------------------------------------------------------------
-    // The techniques (Persuasion, Memory Walk, Hive Link)
+    // The techniques (Persuasion, Memory Walk, Hive Link; Own Worst Enemy, Saw It Coming and Daydream in their classes)
     // ------------------------------------------------------------------
 
     public static boolean technique(AbilityUseContext c, String mechanic) {
@@ -253,6 +288,9 @@ public final class TelepathySkills {
             case "persuasion" -> persuasion(p);
             case "memory_walk" -> memoryWalk(p);
             case "hive_link" -> hiveLink(p);
+            case "own_worst_enemy" -> OwnWorstEnemy.start(p, c.abilityLevel());
+            case "saw_it_coming" -> SawItComing.cast(p);
+            case "daydream" -> Daydream.cast(p);
             default -> false;
         };
     }
@@ -1039,6 +1077,9 @@ public final class TelepathySkills {
         COMPELLED.values().removeIf(c -> c.by.equals(id));
         SHAKEN.remove(id);
         MindVoiceRoutes.drain(id);
+        OwnWorstEnemy.forget(p);
+        SawItComing.forget(p);
+        Daydream.forget(p);
     }
 
     /** Logging out leaves every link (a death or a dimension change doesn't: a link reaches anywhere). */

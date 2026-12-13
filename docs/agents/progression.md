@@ -29,6 +29,11 @@ wrong.
 
 ## Reusable patterns
 
+- **Rank rewards are asked like nodes (December 2026).** A passive that only made one move bigger is that move's Rank III
+  reward (`"rank_perks"` in `skill_trees.json`, `SkillCatalog.Perk`). It keeps its id, so `SkillTreeService.has` answers
+  it through `skills/RankPerks.earned` (the move held and its uses at the Rank) and no power's code changed. Don't add a
+  second question for it. The recipe for moving a passive and adding the active that replaces it is in
+  [kit-design.md](kit-design.md), "More actives".
 - **One badge for a move's Rank (Trello #270, December 2026).** `gui/RankBadge` draws Ranks I to III as serifed
   strokes on a dark tab (bronze, silver, gold: a numeral font at half scale was unreadable on a 20-pixel icon) and the
   one-pixel line toward the next Rank. The HUD's key tiles (`AbilitySlotHudOverlay.drawTile`, top-left of the icon),

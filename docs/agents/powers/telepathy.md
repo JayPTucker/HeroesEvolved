@@ -199,3 +199,39 @@ server, which moved the body with `travel` and sent it back three ticks late; th
   drives it live (`TELEPATHY_PUPPET_*` checks: a flat walk needs no correction, even steps, no frame jump over 1 block,
   the server agrees, a creeper swells only while held) and photographs it; the multiplayer check takes a zombie and
   sends it a shove, which must come back as the zombie's steps.
+
+## Three actives in place of three passives (December 2026)
+
+Silver Tongue, Deep Read and Shared Senses are the Rank III rewards of Persuasion, Memory Walk and Hive Link (the recipe
+is [kit-design.md](../kit-design.md), "More actives"; the spec is `tools/rank-rewards/telepathy.json`). `TelepathySkills.has`
+still answers them (through `SkillTreeService.has`), so their code is unchanged. Their slots hold three actives, each its
+own class reading `TelepathyGeometry`'s `SEIZE_*`, `FORESIGHT_*`/`OFF_BALANCE` and `DREAM_*`, routed through
+`TelepathySkills.technique` and `followUp(c, branch, mechanic)` (SkillCatalog now passes the mechanic for telepathy), and
+forgotten from `TelepathySkills.forget`. All three use `TelepathySkills.foe` (the tree's foe rule: `ExpansionSkills.hostile`
+plus `mind`, so the Haitian's necklace blocks them) and `TelepathySkills.boss`.
+
+- **`telepathy/OwnWorstEnemy`** (Puppet Master, pose `TELE_COMMAND`, piece `TELE_SEIZE`): three self-blows by free
+  follow-up presses within `SEIZE_WINDOW`. **The blow lands when the drawing's fist does:** the press sends the piece and
+  queues a `Landing` that the server tick lands `SEIZE_LAND` ticks later (`t.swing` broadcast, then
+  `Signatures.hit(indirectMagic(p, p))`, so PvP, teams and Open Book see the telepath). `TelepathyArt.seize` reads the same
+  constant: plan beads from wrist to face, thread, cuff with a seam, the haul, and `answer` (flash, ring on the face's plane,
+  chips) at `SEIZE_LAND`. Scale is the blow's number, `+SEIZE_LAST` on the third (the reel).
+- **`telepathy/SawItComing`** (Mind Reader, poses `TELE_LISTEN` then `TELE_READ`, pieces `TELE_FORESIGHT`/`TELE_FORESEEN`):
+  an open window read in a `LivingIncomingDamageEvent` at HIGH; only a blow whose `getEntity()` is a `foe` is read (falls
+  and fire pass and keep it open), and only what doesn't bypass invulnerability. The striker gets `deepen(.., 60, 60)` and,
+  unless a boss, `TelepathySkills.unsettle` (Drop It's `DISARMED` for a mob, a hands `Compulsion` for a player). **An
+  off-balance foe's own next blow is cancelled too** (`TelepathySkills.damage` cancels disarmed attackers), so a test of
+  "only the first blow is read" needs a second striker.
+- **`telepathy/Daydream`** (Dreamweaver, pose `TELE_WEAVE`, pieces `TELE_DREAM`/`TELE_DREAMING`/`TELE_WAKE`): one dream
+  per telepath; mobs are held in place (x/z re-anchored each tick, slowness VII, target and navigation cleared);
+  players get slowness V, a vignette and no attacks or item use; bosses are only kept from targeting, for `DREAM_BOSS`.
+  Spread every 5 ticks to `enemy` minds (a monster, a player or a mob with a target; a passing cow stays awake) within
+  `DREAM_SPREAD`. The dreamer's own piece is sent with `delay = DREAM_ARRIVE` so it starts as the drifting dream lands, and
+  carries `+DREAM_ALONE` when the dream can't spread (no ground ring). Waking is at LOW priority (after anything that
+  cancels a blow), +`WAKE_DAMAGE` only when the hurt has a living cause.
+- **Zombies burn in the game-test world's daylight.** The burn added 1 to Own Worst Enemy's measured blow and woke the
+  dreamer before it could spread; `TelepathyActivesGameTests` uses pillagers, as the Space-Time actives' tests do.
+- **Aimed at nothing, refuse in activation, not `canUse`.** `AbilityUseService` overwrites any reason `canUse` gives
+  with "can't be used right now"; an activation that returns false after its own `displayClientMessage` keeps its
+  message and costs nothing (`own_worst_enemy.none`, `daydream.none`), as Drop It does. `canUse` is kept for
+  "already running" (Saw It Coming).

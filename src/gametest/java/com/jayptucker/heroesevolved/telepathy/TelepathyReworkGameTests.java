@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.telepathy;
 
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.service.AbilityRanks;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -104,6 +105,12 @@ public final class TelepathyReworkGameTests {
     private static void learn(ServerPlayer p, String... ids) {
         p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.TELEPATHY_ID.toString(),
                 new SkillTreeData.Build(15, Set.of(ids), Map.of())));
+    }
+
+    /** A move used to Rank III: its reward (Silver Tongue, Deep Read, Shared Senses since December 2026) is earned. */
+    private static void rankThree(ServerPlayer p, String move) {
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                .withUses(ModAbilities.TELEPATHY_ID.getPath(), move, AbilityRanks.RANK_THREE));
     }
 
     private static AbilityUseContext context(ServerPlayer p) { return new AbilityUseContext(p, ModAbilities.TELEPATHY_ID, 5, false); }
@@ -220,7 +227,8 @@ public final class TelepathyReworkGameTests {
         var aside = mob(h, EntityType.ZOMBIE, a.player, 3);
         aside.setPos(a.player.position().add(3, 0, 3));
         try {
-            learn(a.player, TelepathySkills.PERSUASION, TelepathySkills.SILVER_TONGUE, TelepathySkills.EDENS_VOICE);
+            learn(a.player, TelepathySkills.PERSUASION, TelepathySkills.OWN_WORST_ENEMY, TelepathySkills.EDENS_VOICE);
+            rankThree(a.player, TelepathySkills.PERSUASION);
             TelepathyFocus.deepen(a.player, aimed, 60, 100);
             TelepathyFocus.deepen(a.player, aside, 60, 100);
             h.assertTrue(ExpansionSkills.activate(context(a.player), "persuasion"), "Persuasion speaks");
@@ -312,7 +320,8 @@ public final class TelepathyReworkGameTests {
         Actor a = telepath(h, 2, "walker");
         var zombie = mob(h, EntityType.ZOMBIE, a.player, 4);
         try {
-            learn(a.player, TelepathySkills.MEMORY_WALK, TelepathySkills.DEEP_READ);
+            learn(a.player, TelepathySkills.MEMORY_WALK);
+            rankThree(a.player, TelepathySkills.MEMORY_WALK);
             long now = h.getLevel().getGameTime();
             Vec3 here = zombie.position();
             MindMemory.remember(zombie, now - 400, here.add(6, 0, 0), null);
@@ -351,7 +360,8 @@ public final class TelepathyReworkGameTests {
         Actor a = telepath(h, 2, "lost");
         var zombie = mob(h, EntityType.ZOMBIE, a.player, 4);
         try {
-            learn(a.player, TelepathySkills.MEMORY_WALK, TelepathySkills.DEEP_READ, TelepathySkills.LOST_IN_THOUGHT);
+            learn(a.player, TelepathySkills.MEMORY_WALK, TelepathySkills.SAW_IT_COMING, TelepathySkills.LOST_IN_THOUGHT);
+            rankThree(a.player, TelepathySkills.MEMORY_WALK);
             MindMemory.remember(zombie, h.getLevel().getGameTime() - 100, zombie.position().add(4, 0, 0), null);
             h.assertTrue(ExpansionSkills.activate(context(a.player), "memory_walk"), "Memory Walk reads the aimed mind");
             h.assertTrue(TelepathySkills.lost(zombie), "An enemy relives what was walked");

@@ -34,6 +34,9 @@ public final class VibeEvents {
             VibeSight.record(event.getEntity(), attacker);
             VibeSight.wounded(event.getEntity(), attacker);
         }
+        // Same Wavelength: a blow on one of a tuned pair rings down the string into the other.
+        if (!event.getEntity().level().isClientSide())
+            com.jayptucker.heroesevolved.vibe.SameWavelength.struck(event.getEntity(), event.getNewDamage());
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

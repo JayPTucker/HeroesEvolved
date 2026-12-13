@@ -178,8 +178,10 @@ public final class ForceFieldService {
     private ForceFieldService() {}
 
     private static long now(ServerPlayer p) { return p.serverLevel().getGameTime(); }
+    /** The casting hand, where a bead or a thrown lens leaves from (as Pinpoint's). */
+    static Vec3 hand(ServerPlayer p) { return p.getEyePosition().add(p.getLookAngle().scale(.6)).add(0, -.3, 0); }
     private static boolean has(ServerPlayer p, String id) { return SkillTreeService.has(p, id); }
-    private static int level(ServerPlayer p) { return Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.INVISIBILITY_ID), 1, 5); }
+    static int level(ServerPlayer p) { return Math.clamp(com.jayptucker.heroesevolved.mimicry.MimicryService.workingTier(p, com.jayptucker.heroesevolved.ability.registry.ModAbilities.INVISIBILITY_ID), 1, 5); }
 
     // ---------------------------------------------------------------- friend and foe
 
@@ -224,7 +226,7 @@ public final class ForceFieldService {
      * Shows a construct. With Unseen Constructs, fields are drawn only for their maker and friends: foes walk into
      * walls they cannot see.
      */
-    private static void show(ServerPlayer p, Piece piece, Vec3 origin, Vec3 target, float scale, Entity bound, boolean construct) {
+    static void show(ServerPlayer p, Piece piece, Vec3 origin, Vec3 target, float scale, Entity bound, boolean construct) {
         if (!construct || !has(p, InvisibilitySkills.UNSEEN_CONSTRUCTS)) {
             SetPiecePayload.send(p.serverLevel(), piece, origin, target, scale, bound);
             return;
@@ -234,24 +236,24 @@ public final class ForceFieldService {
         for (ServerPlayer viewer : p.serverLevel().players())
             if (friend(p, viewer) && viewer.position().distanceToSqr(origin) < 128 * 128) PacketDistributor.sendToPlayer(viewer, payload);
     }
-    private static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
+    static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     // ---------------------------------------------------------------- damage
 
     /** Force moves cast from full concealment with Unseen Force hit 40% harder and do not give their caster away. */
-    private static boolean unseenCast(ServerPlayer p) {
+    static boolean unseenCast(ServerPlayer p) {
         return has(p, InvisibilitySkills.UNSEEN_FORCE) && InvisibilityService.isUnseen(p);
     }
-    private static void cast(ServerPlayer p, boolean unseen) { if (!unseen) InvisibilityService.forceAttack(p); }
-    private static void hurt(ServerPlayer p, LivingEntity t, float amount, boolean unseen) {
+    static void cast(ServerPlayer p, boolean unseen) { if (!unseen) InvisibilityService.forceAttack(p); }
+    static void hurt(ServerPlayer p, LivingEntity t, float amount, boolean unseen) {
         striking = true;
         try { t.hurt(p.damageSources().playerAttack(p), amount * (unseen ? 1.4F : 1)); }
         finally { striking = false; }
     }
     public static boolean striking() { return striking; }
-    private static void throwAway(LivingEntity t, Vec3 push) {
+    static void throwAway(LivingEntity t, Vec3 push) {
         double resist = 1 - Math.clamp(t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0, 1);
         t.setDeltaMovement(t.getDeltaMovement().scale(.3).add(push.scale(resist)));
         t.hurtMarked = true;
@@ -1062,6 +1064,10 @@ public final class ForceFieldService {
         tickSeals(time);
         tickNovas(time);
         tickDiscs(time);
+        // The actives of December 2026, each in its own class, on this one tick.
+        Blindfold.tick(time);
+        SkippingLens.tick(time);
+        PressureMine.tick(time);
         NET_READY.values().removeIf(t -> t <= time);
     }
     @SubscribeEvent public static void serverTick(ServerTickEvent.Post event) { tick(event.getServer()); }
@@ -1140,6 +1146,9 @@ public final class ForceFieldService {
         BUBBLES.values().removeIf(b -> b.owner == p || b.target == p);
         SEALS.values().removeIf(s -> s.owner == p);
         if (STEPPING.remove(p) && p.getAttribute(Attributes.STEP_HEIGHT) != null) p.getAttribute(Attributes.STEP_HEIGHT).removeModifier(STEP_ID);
+        Blindfold.forget(p);
+        SkippingLens.forget(p);
+        PressureMine.forget(p);
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }

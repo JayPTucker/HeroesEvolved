@@ -1,0 +1,44 @@
+[
+  {
+    "power": "flight",
+    "perk": "flight_safe_harbor",
+    "move": "flight_sky_catch",
+    "active": {
+      "id": "flight_windbreak",
+      "name": "Windbreak",
+      "description": "Throw your hands up and a curved sheet of wind stands across your front for a second and a half. Hostile shots that reach it are thrown back at whoever loosed them, yours now. Blows struck from in front at you, or at a friend just behind you, are turned aside, and the attacker is thrown back and slowed. The first thing it turns banks 15 Momentum if you are flying.",
+      "mechanic": "windbreak",
+      "energy": 22,
+      "cooldown": 240,
+      "icon": "minecraft:shield"
+    }
+  },
+  {
+    "power": "flight",
+    "perk": "flight_1_2",
+    "move": "flight_launch",
+    "active": {
+      "id": "flight_cutback",
+      "name": "Cutback",
+      "description": "Dart through the enemy you aim at, up to 16 blocks away, cutting it as you pass, and come out 5 blocks beyond it turned to face it. Press again twice within three seconds to cut back through it; the third pass throws it up and away (a boss is cut but keeps its footing). Each pass deals 2 + half a point per level. On foot, the first pass lifts you into flight.",
+      "mechanic": "cutback",
+      "energy": 24,
+      "cooldown": 200,
+      "icon": "minecraft:feather"
+    }
+  },
+  {
+    "power": "flight",
+    "perk": "flight_2_2",
+    "move": "flight_2_1",
+    "active": {
+      "id": "flight_wind_shear",
+      "name": "Wind Shear",
+      "description": "Slash an open hand across your aim and throw a crescent of wind skimming out up to 22 blocks. It cuts every enemy it passes through once, for 5 + level, and throws them aside; walls stop it. A thin line shows its path before it leaves your hand.",
+      "mechanic": "wind_shear",
+      "energy": 22,
+      "cooldown": 160,
+      "icon": "minecraft:breeze_rod"
+    }
+  }
+]

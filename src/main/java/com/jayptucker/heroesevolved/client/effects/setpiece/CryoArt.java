@@ -748,6 +748,275 @@ final class CryoArt {
     }
 
     // ------------------------------------------------------------------
+    // The actives of December 2026 (cryo/FrostWheel, FloeStep, Permafrost)
+    // ------------------------------------------------------------------
+
+    /** Two directions across a plane facing {@code normal}, and the normal itself. */
+    private static Vec3[] across(Vec3 normal) {
+        Vec3 n = normal.lengthSqr() < 1e-5 ? UP : normal.normalize();
+        Vec3 u = (Math.abs(n.y) > .9 ? new Vec3(1, 0, 0) : UP).cross(n).normalize();
+        return new Vec3[]{u, n.cross(u).normalize(), n};
+    }
+
+    /** A corner of a hexagon on the plane {@code b} (from {@link #across}). */
+    private static Vec3 corner(Vec3 at, Vec3[] b, float radius, float angle) {
+        return at.add(b[0].scale(Math.cos(angle) * radius)).add(b[1].scale(Math.sin(angle) * radius));
+    }
+
+    /**
+     * The wheel itself: a hexagon of clear ice with six spokes (a snowflake's), a bright rim and a tooth of ice raked
+     * back at each corner, spinning about {@code normal}. Faint ghost rims trail the spin when it is fast.
+     */
+    private static void wheelBody(Canvas c, Vec3 at, Vec3 normal, float r, float spin, float blur, float alpha) {
+        if (alpha < .01F) return;
+        Vec3[] b = across(normal);
+        Vec3[] k = new Vec3[6];
+        for (int i = 0; i < 6; i++) k[i] = corner(at, b, r, spin + i * TWO_PI / 6);
+        if (c.soft()) for (int i = 0; i < 6; i++) {
+            c.tri(at, k[i], k[(i + 1) % 6], ICE, alpha * .3F, alpha * .55F, alpha * .55F);
+            Vec3 radial = k[i].subtract(at).normalize(), tangent = b[2].cross(radial).normalize();
+            c.shard(k[i], k[i].add(radial.scale(r * .22)).add(tangent.scale(r * .38)), r * .1F, 4, spin + i, RIME, alpha * .75F);
+        }
+        for (int i = 0; i < 6; i++) {
+            frostLine(c, k[i], k[(i + 1) % 6], .022F, alpha, alpha);
+            frostLine(c, at, k[i], .012F, alpha * .6F, alpha * .9F);
+        }
+        if (c.glow()) {
+            c.glow(at, r * .45F, CORE, alpha * .6F);
+            for (int g = 1; g <= 2 && blur > 0; g++) {
+                float ghost = spin - g * .35F * blur;
+                for (int i = 0; i < 6; i++)
+                    c.line(corner(at, b, r, ghost + i * TWO_PI / 6), corner(at, b, r, ghost + (i + 1) * TWO_PI / 6), .02F, ICE,
+                            alpha * .25F / g, alpha * .25F / g);
+            }
+        }
+    }
+
+    /** A wheel segment's end near the caster's hand is drawn on the hand they see (camera space in first person). */
+    private static Vec3 atHand(Canvas c, Entity owner, Vec3 point) {
+        if (!(owner instanceof Player p)) return point;
+        Vec3 server = CryoBlastGeometry.palm(p, c.partial, 1);
+        return point.distanceToSqr(server) < 1.8 * 1.8 ? palm(c, p, 1) : point;
+    }
+
+    /**
+     * Frost Wheel forged on the palm ({@code CRYO_WHEEL_FORGE}, bound to the caster): the wheel's plan first, a thin
+     * hexagon; then its six edges one at a time, each a chip of rime flying in to the hand on a curve with a bright tail
+     * and snapping into place with a flash; a sheen round the rim just before the throw.
+     */
+    static void wheelForge(Canvas c, Active a, float t) {
+        if (!(a.bound(c) instanceof Player p)) return;
+        int forge = com.jayptucker.heroesevolved.cryo.FrostWheel.FORGE;
+        float alpha = fade(t, forge + 2, 1, 1.5F) * (1 - smooth(forge, forge + 1, t));
+        if (alpha < .01F) return;
+        Minecraft mc = Minecraft.getInstance();
+        boolean firstPerson = p == mc.player && mc.options.getCameraType().isFirstPerson();
+        Vec3 hand = palm(c, p, 1), aim = p.getViewVector(c.partial);
+        Vec3 normal = UP.add(aim.scale(-.45)).normalize();
+        float r = firstPerson ? .2F : .34F, spin = t * .18F + hash(a.seed(), 1) * TWO_PI;
+        Vec3[] b = across(normal);
+        // The plan.
+        hexRing(c, hand, normal, r, .008F, spin, alpha * .45F * smooth(0, 2, t));
+        float sheen = smooth(forge - 2, forge, t);
+        for (int i = 0; i < 6; i++) {
+            float lands = 2 + i * 1.5F, k = smooth(lands - 1.5F, lands, t);
+            Vec3 c0 = corner(hand, b, r, spin + i * TWO_PI / 6), c1 = corner(hand, b, r, spin + (i + 1) * TWO_PI / 6);
+            if (k <= 0) continue;
+            if (k < 1) {
+                // A chip of rime curving in from beside the hand, its tail behind it.
+                Vec3 from = hand.add(b[0].scale(Math.cos(i * 1.7) * r * 3)).add(b[1].scale(Math.sin(i * 1.7) * r * 3)).add(0, r * 1.4, 0);
+                Vec3 mid = c0.lerp(c1, .5);
+                float behind = Math.max(0, k - .25F);
+                Vec3 now = from.lerp(mid, k).add(0, Mth.sin(k * PI) * r * .8, 0);
+                Vec3 tail = from.lerp(mid, behind).add(0, Mth.sin(behind * PI) * r * .8, 0);
+                if (c.glow()) { c.line(tail, now, .03F, GLACIER, 0, alpha * .6F); c.glow(now, .07F, CORE, alpha); }
+                continue;
+            }
+            // Built: its edge and spoke, with a flash on the tick it snapped in.
+            frostLine(c, c0, c1, .018F, alpha, alpha);
+            frostLine(c, hand, c0, .01F, alpha * .5F, alpha * .8F);
+            if (c.soft()) c.tri(hand, c0, c1, ICE, alpha * .25F, alpha * .45F, alpha * .45F);
+            float seam = 1 - smooth(lands, lands + 2, t);
+            if (seam > 0 && c.glow()) c.glow(c0.lerp(c1, .5), .16F, CORE, alpha * seam);
+            if (sheen > 0 && sheen < 1 && c.glow()) {
+                float along = sheen * 6 - i;
+                if (along > 0 && along < 1) c.glow(c0.lerp(c1, along), .12F, CORE, alpha);
+            }
+        }
+        if (c.glow()) c.glow(hand, r * .6F, ICE, alpha * .3F * smooth(0, forge, t));
+    }
+
+    /**
+     * One tick of the thrown Frost Wheel ({@code CRYO_WHEEL}; its scale says which: out, home, caught, broken, a cut).
+     * In flight the wheel crosses the segment in the tick and leaves a fading trail of rime and snow; caught, it folds
+     * into the palm with a flash; broken, it bursts into chips and a hexagon of rime; a cut flashes on the struck face
+     * with a ring across the wheel's way and chips thrown on along it.
+     */
+    static void wheel(Canvas c, Active a, float t) {
+        int kind = Math.round(a.scale());
+        Entity owner = a.bound(c);
+        Vec3 o = a.origin(), to = a.target();
+        int seed = a.seed();
+        switch (kind) {
+            case 1, 2 -> {
+                if (kind == 2) to = atHand(c, owner, to);
+                else o = atHand(c, owner, o);
+                Vec3 path = to.subtract(o);
+                Vec3 at = o.lerp(to, Math.min(1, t));
+                float trail = 1 - smooth(0, 7, t);
+                if (c.glow() && trail > 0) {
+                    c.line(o, at, .09F, GLACIER, trail * .08F, trail * .22F);
+                    c.line(o, at, .025F, RIME, trail * .2F, trail * .6F);
+                    for (int i = 0; i < 3; i++) {
+                        Vec3 mote = o.lerp(at, (i + hash(seed, i + 7)) / 3).add(0, -.02 * t * t, 0);
+                        c.glow(mote, .045F, CORE, trail * .6F);
+                    }
+                }
+                if (t < 1.15F) {
+                    Vec3 dir = path.lengthSqr() < 1e-6 ? UP : path.normalize();
+                    float spin = (c.tick() % 2400 + c.tickPartial()) * 1.4F + hash(seed, 1) * TWO_PI;
+                    wheelBody(c, at, UP.add(dir.scale(-.2)), .42F, spin, 1, 1 - smooth(1, 1.15F, t));
+                }
+            }
+            case 3 -> {
+                Vec3 hand = owner instanceof Player p ? palm(c, p, 1) : o;
+                float k = smooth(0, 5, t), alpha = 1 - k;
+                Vec3 normal = owner instanceof Player p ? UP.add(p.getViewVector(c.partial).scale(-.45)) : UP;
+                wheelBody(c, hand, normal, .34F * (1 - k * .8F), (c.tick() % 2400 + c.tickPartial()) * .4F, 0, alpha);
+                if (c.glow()) c.glow(hand, .35F * (1 - k), CORE, alpha);
+            }
+            case 4 -> {
+                float alpha = fade(t, 16, 0, 8);
+                hexRing(c, o, UP, .42F + 1.4F * smooth(0, 8, t), .03F, hash(seed, 2), alpha * (1 - smooth(4, 12, t)));
+                chips(c, o, UP, 1.6F, t, alpha, seed);
+                if (c.glow() && t < 3) c.glow(o, .8F * (1 - t / 3), CORE, 1);
+            }
+            default -> {
+                // A cut: the flash on the struck face, a ring on its plane, chips thrown along the wheel's way.
+                Vec3 along = to.subtract(o);
+                float alpha = fade(t, 16, 0, 8);
+                if (c.glow() && t < 3) c.glow(o, .55F * (1 - t / 3), CORE, 1);
+                hexRing(c, o, along, .25F + .6F * smooth(0, 6, t), .025F, hash(seed, 3), alpha * (1 - smooth(3, 9, t)));
+                chips(c, o, along, 1.1F, t, alpha, seed + (int) (o.x * 7 + o.z * 13));
+            }
+        }
+    }
+
+    /**
+     * A floe stepped off ({@code CRYO_FLOE}): its plan flashes under the feet, the plate of ice snaps in, cracks feather
+     * across it from the kick, and it bursts: six wedges tumble down, chips fall on whatever is below, and a hexagon of
+     * rime runs out across the plane it lay in.
+     */
+    static void floe(Canvas c, Active a, float t) {
+        Vec3 at = a.origin().add(0, .02, 0);
+        int seed = a.seed();
+        float life = a.piece().ticks, alpha = fade(t, life, .5F, 10), r = .85F, spin = hash(seed, 4) * TWO_PI;
+        float built = smooth(0, 1.5F, t), burst = smooth(3, 5, t);
+        Vec3[] b = across(UP);
+        if (t < 2) hexRing(c, at, UP, r, .01F, spin, alpha * (1 - built) * .8F);
+        if (burst < 1) {
+            float plate = alpha * built * (1 - burst);
+            Vec3[] k = new Vec3[6];
+            for (int i = 0; i < 6; i++) k[i] = corner(at, b, r, spin + i * TWO_PI / 6);
+            if (c.soft()) for (int i = 0; i < 6; i++) c.tri(at, k[i], k[(i + 1) % 6], ICE, plate * .4F, plate * .6F, plate * .6F);
+            for (int i = 0; i < 6; i++) frostLine(c, k[i], k[(i + 1) % 6], .03F, plate, plate);
+            feather(c, at, UP, r * .9F, smooth(1.5F, 4, t), plate, seed);
+            if (c.glow()) c.glow(at, r * (1 - smooth(1, 3, t)), CORE, plate);
+        }
+        if (t >= 3.5F) {
+            float age = t - 3.5F;
+            for (int i = 0; i < (minimal() ? 3 : 6); i++) {
+                float ang = spin + (i + .5F) * TWO_PI / 6;
+                Vec3 out = new Vec3(cos(ang), 0, sin(ang));
+                Vec3 wedge = at.add(out.scale(r * .5 + .07 * age)).add(0, -.035 * age * age, 0);
+                if (c.soft()) c.shard(wedge, wedge.add(out.scale(.3)).add(0, -.05, 0), .1F, 3, age * .4F + i, ICE, alpha * .6F);
+            }
+            chips(c, at, new Vec3(0, -1, 0), 1.4F, age, alpha, seed);
+            hexRing(c, at, UP, r + 1.8F * smooth(0, 8, age), .03F, spin, alpha * (1 - smooth(3, 10, age)));
+        }
+    }
+
+    /**
+     * Permafrost ({@code CRYO_PERMAFROST}): frost pours from the palms to the ground and races to the ring with feathers
+     * growing off it; the ring's hexagon stands at its full size from the start (what to step out of), and rime closes
+     * in from its rim over {@code Permafrost.CLOSE} ticks; at the close a flash, teeth of ice snap up round the rim,
+     * chips fly and the rime lies white over the ground as it fades.
+     */
+    static void permafrost(Canvas c, Active a, float t) {
+        int close = com.jayptucker.heroesevolved.cryo.Permafrost.CLOSE;
+        Entity caster = a.bound(c);
+        float life = a.piece().ticks, alpha = fade(t, life, 1, 14), r = Math.max(1, a.scale());
+        Vec3 centre = a.origin().add(0, .04, 0), feet = a.target().add(0, .04, 0);
+        Vec3 toward = centre.subtract(feet).multiply(1, 0, 1);
+        Vec3 way = toward.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : toward.normalize();
+        Vec3 start = feet.add(way.scale(.7)), edge = centre.subtract(way.scale(r));
+        int seed = a.seed();
+        // From the palms to the ground, then along it to the ring.
+        if (caster instanceof Player p && t < close && c.glow()) {
+            float pour = 1 - smooth(close - 4, close, t);
+            for (int s = -1; s <= 1; s += 2) c.line(palm(c, p, s), start, .04F, ICE, alpha * pour * .7F, alpha * pour * .3F);
+        }
+        float reach = smooth(0, 6, t), line = alpha * (1 - smooth(close + 4, close + 16, t));
+        if (toward.lengthSqr() > (r + .7) * (r + .7)) {
+            frostLine(c, start, start.lerp(edge, reach), .05F, line, line);
+            int feathers = minimal() ? 3 : 6;
+            for (int i = 0; i < feathers; i++) {
+                float u = (i + .5F) / feathers;
+                if (u > reach) break;
+                feather(c, start.lerp(edge, u), UP, .45F, smooth(u * 6, u * 6 + 5, t), line * .7F, seed + i);
+            }
+        }
+        // The ring: its boundary, and the rime closing in from it.
+        float k = smooth(3, close, t), closed = smooth(close, close + 2, t), after = 1 - smooth(close + 8, life, t);
+        float pulse = .6F + .4F * Mth.sin((c.tick() % 2400 + c.tickPartial()) * .9F);
+        hexRing(c, centre, UP, r, .05F, 0, alpha * (t < close ? pulse : 1 - smooth(close, close + 8, t)));
+        if (c.soft() && k > 0) c.ring(centre, UP, r - r * k * .5F, r * k * .5F, 0, TWO_PI, RIME, alpha * .22F * (1 - closed * .4F));
+        for (int i = 0; i < 6 && k > 0; i++) {
+            Vec3 rim = centre.add(cos(i * TWO_PI / 6) * r * .92, 0, sin(i * TWO_PI / 6) * r * .92);
+            feather(c, rim, UP, r * .55F, k, alpha * after * .8F, seed + 10 + i);
+        }
+        if (t < close) return;
+        float age = t - close;
+        if (c.soft()) c.disc(centre, UP, r, RIME, alpha * .28F * after, alpha * .14F * after);
+        if (c.glow() && age < 4) c.glow(centre.add(0, .3, 0), r * (1 - age / 4), CORE, alpha);
+        hexRing(c, centre, UP, r + 1.2F * smooth(0, 8, age), .04F, .5F, alpha * (1 - smooth(3, 10, age)));
+        int teeth = minimal() ? 6 : 12;
+        for (int i = 0; i < teeth; i++) {
+            float ang = i * TWO_PI / teeth + hash(seed, i + 20) * .3F;
+            Vec3 root = centre.add(cos(ang) * r, 0, sin(ang) * r);
+            Vec3 tip = root.add(-cos(ang) * .25, .45 + .3 * hash(seed, i + 30), -sin(ang) * .25);
+            crystal(c, root, root.lerp(tip, Math.max(.05F, closed)), .07F, 4, ang, alpha * after);
+        }
+        chips(c, centre.add(0, .2, 0), UP, 2, age, alpha, seed);
+    }
+
+    /**
+     * A rooted foe's feet ({@code CRYO_FETTER}, bound; scale the ticks it holds): spikes of ice snap up round the ankles
+     * leaning in, with a flash as they close and a rim of frost at the feet, then crack and fall away as it lets go.
+     */
+    static void fetter(Canvas c, Active a, float t) {
+        Entity foe = a.bound(c);
+        if (foe == null) return;
+        float hold = Math.max(10, a.scale()), grow = smooth(0, 3, t);
+        float alpha = smooth(0, 1, t) * (1 - smooth(hold - 3, hold + 1, t));
+        Vec3 feet = foe.getPosition(c.partial);
+        float w = Math.max(.35F, foe.getBbWidth() * .6F), h = Math.min(.9F, Math.max(.4F, foe.getBbHeight() * .35F));
+        int seed = a.seed(), spikes = minimal() ? 4 : 6;
+        if (alpha > .01F) {
+            for (int i = 0; i < spikes; i++) {
+                float ang = i * TWO_PI / spikes + hash(seed, i) * .5F;
+                Vec3 root = feet.add(cos(ang) * w * 1.15, 0, sin(ang) * w * 1.15);
+                Vec3 tip = feet.add(cos(ang) * w * .5, h * (.8 + .4 * hash(seed, i + 9)), sin(ang) * w * .5);
+                crystal(c, root, root.lerp(tip, Math.max(.05F, grow)), .09F, 4, ang, alpha);
+            }
+            hexRing(c, feet.add(0, .05, 0), UP, w * 1.3F, .03F, hash(seed, 3), alpha * .7F);
+            if (c.soft()) c.disc(feet.add(0, .03, 0), UP, w * 1.3F, RIME, alpha * .25F, alpha * .1F);
+            if (c.glow() && t < 5) c.glow(feet.add(0, h * .4, 0), w * 1.6F * (1 - smooth(2, 5, t)), CORE, alpha);
+        }
+        if (t >= hold - 3) chips(c, feet.add(0, h * .5, 0), UP, 1.3F, t - (hold - 3), 1 - smooth(hold, hold + 12, t), seed);
+    }
+
+    // ------------------------------------------------------------------
     // Ultimates (cryo/CryoUltimates)
     // ------------------------------------------------------------------
 

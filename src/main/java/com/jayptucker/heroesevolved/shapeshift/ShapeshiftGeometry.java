@@ -48,6 +48,37 @@ public final class ShapeshiftGeometry {
     public static final double SONIC_RANGE = 15, GAZE_RANGE = 14;
 
     /**
+     * Empty Skin (Infiltrator, December 2026): how long the skin hangs loose waiting for a blow, how long the attacker is
+     * confused (a boss for {@code SKIN_BOSS_DAZE}), how close it must be for you to step out behind it (from farther, a
+     * shot, you step aside), and how far behind it and how far aside you step.
+     */
+    public static final int SKIN_TICKS = 30, SKIN_DAZE = 40, SKIN_BOSS_DAZE = 20;
+    public static final double SKIN_BEHIND_REACH = 8, SKIN_BEHIND = 1.2, SKIN_ASIDE = 3;
+    /** How long the empty skin a blow struck stays on the ground, caving in, while you close up where you stepped out. */
+    public static final int SKIN_SLIP_TICKS = 24;
+
+    /**
+     * Feral Hand (Beast, December 2026): how far the hand reaches, how long the next press waits, the three strikes
+     * (claw, horn, jaw), how hard the horn throws, and how long the jaw holds.
+     */
+    public static final double FERAL_REACH = 4, FERAL_THROW = 1.1;
+    public static final int FERAL_WINDOW = 40, FERAL_STRIKES = 3, FERAL_HOLD = 20;
+    /** Ticks the hand takes to reach its target (the drawing's arm, and the flash where it strikes). */
+    public static final int FERAL_REACHED = 2;
+    /** One Feral Hand strike's damage at a tier: 2 + half a point a tier. */
+    public static float feralDamage(int tier) { return 2 + .5F * tier; }
+
+    /**
+     * Pecking Order (Identity, December 2026): how far it reaches, how many ticks the plates fly from the hand before they
+     * close over the creature (the server changes it then, as the drawing lands), how long it stays a chicken, and how
+     * long a player (never changed) or a boss is only confused.
+     */
+    public static final double PECK_RANGE = 10;
+    public static final int PECK_FLIGHT = 6, PECK_TICKS = 100, PECK_PLAYER = 40, PECK_BOSS = 20;
+    /** How many plates a Pecking Order throws. */
+    public static final int PECK_PLATES = 9;
+
+    /**
      * The main arm's shoulder joint (1.375 up, 1.17 crouching, 0.3125 out from the body's yaw), for anything that leaves
      * the hand: a lengthening arm has to start where the arm is.
      */

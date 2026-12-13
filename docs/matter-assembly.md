@@ -39,7 +39,8 @@ The table uses ability tiers 1–5: tier 1 opens at Power Level 1, tier 2 at 3, 
 | 3 | **Launch Pad** | 19 / 5.75 s | A crystal pad where you aim on the ground (or hanging in the air when there is no ground in reach). **Friends and you** are thrown along the way you faced and land without fall damage; **foes** are thrown straight up and are **airborne** for two seconds (a reticle turns round them): your Shards hit them half again as hard and your turrets shoot them first. You keep two. Lasts 20 s. 4 Matter, returned when it ends. |
 | 5 | **Sentinel Engine** | 70 / 52 s | Three crystal turrets rise round you. For twenty seconds each finds the nearest enemy it can see within 32 blocks, **airborne ones first**, and shoots Shards at it that ricochet off your constructs like yours. 6 Matter. |
 
-**Shift plus any of your keys** takes all your constructs and pads apart and calls their Matter home. Drawbridge's
+**Shift plus any of your keys** takes all your constructs and pads apart and calls their Matter home (a Felled Span
+still standing, a Round Trip disc in the air and Breakaway's plates too). Drawbridge's
 second cast retracts that crossing. Ordinary mining and explosions can break constructs but give no items (and
 that Matter is lost).
 
@@ -48,6 +49,8 @@ that Matter is lost).
 - **Trick shots.** A Panel at an angle turns a Shard round a corner, and every bounce adds damage. Bank Shot makes it
   four bounces and +35% each.
 - **Juggle.** Launch Pad a foe, then hit it in the air: half again from every Shard, and your Sentinels switch to it.
+  Round Trip's disc cuts a thrown foe half again too, on both passes.
+- **Wall and bridge.** Felled Span on a crowd strikes them all, and the wall it leaves lies as a crossing for ten seconds.
 - **Jump pads.** A pad hanging in the air catches you as you fall and throws you on. Chain it with Skywalk and Panel
   floors to cross what no one else can.
 - **Kaleidoscope** (Ballistics) closes mirrors round a foe and holds it still while they close; a Shard that strikes
@@ -72,18 +75,37 @@ Shard, rising pings for each ricochet, a wind-charge burst for a throw, and chim
 
 ## Choices in the skill tree
 
-The three branches each have six nodes: six optional actives and three mutually exclusive capstones, using the
+The three branches each have six nodes: nine optional actives and three mutually exclusive capstones, using the
 normal server-validated purchase and loadout system. Explicit IDs and mechanics are in the shared
 [skill catalog](../src/main/resources/data/heroesevolved/skill_trees.json).
 
+**Rank rewards.** Buttressed Corners, Recall Angle and Clean Exit are no longer on the tree (December 2026): each only
+made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
+three new actives: Felled Span, Round Trip and Breakaway. A save that had bought one gets its point back. The move's card
+says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Buttressed Corners** | Panel | Standing Panels gain a wing folded back at each end, covering your flanks and giving your Shards a second angle to ricochet from. |
+| **Recall Angle** | Shard Lance | After a ricochet, a Shard (any of yours: Scattershot's and your turrets' too) turns toward a visible enemy near where it bounced. Your Panels become a firing angle round corners. |
+| **Clean Exit** | Folded Shelter | Shelters have a broad rear exit so your team can leave together; their front and roof stay closed. |
+
+The new actives, each in the slot its reward left:
+
+| Skill | Branch | Kind | What it does |
+| --- | --- | --- | --- |
+| **Felled Span** | Architecture | Active (24 stamina, 10 s) | A crystal wall three wide and up to four high folds together where you aim, up to 16 blocks away; aimed at an enemy, it stands just in front of them. Its blueprint comes first, then its cells fly from your hand, bottom row first. The strip it will fall on **glows on the ground from the moment you cast** (a little over a second's warning, faster as it nears), then it topples away from you like a felled tree. Everything on that strip takes **4 + level** damage and is knocked along the fall (a boss keeps its footing). The fallen wall lies there as a **bridge for ten seconds**. A Matter a cell: short of Matter, the wall is as tall as you can pay for, and a cell something still stands in flies home instead. One wall at a time. |
+| **Round Trip** | Ballistics | Active (23 stamina, 7 s) | Throw a **spinning crystal disc** carrying 2 Matter. It cuts every enemy along your aim for up to 16 blocks (a wall turns it early, with a flash on the face), then flies home to your hand through anything in its way, cutting again: **3 + half a point per level** a pass, each enemy once a way, half again on a foe a Launch Pad threw. **Press again** (free) to call it home at once. Catch it and its Matter rejoins your orbit; if it is out too long it comes home as Matter anyway. |
+| **Breakaway** | Refuge | Active (23 stamina, 15 s) | Fold **four crystal plates** onto the friend you aim at (a teammate, or a player outside your team who crouches), or onto yourself, for twelve seconds: chest, right, back and left, flying from your hand and snapping on one by one. A blow or shot from anyone else breaks the plate facing it best: **they take half**, and the plate bursts at whoever struck, if within 6 blocks, for **2 + half a point per level**, throwing them back (never a boss). Plates still on when it ends fly home as Matter. A Matter a plate. |
+
 **Architecture:** Load-Bearing absorbs falls onto your constructs. Switchback folds a narrow staircase through
-a right angle; the bend follows which side of the nearest compass direction you aim. Buttressed Corners gives a
-standing Panel a wing folded back at each end. Drawbridge projects a narrow twenty-block crossing and can retract it. Snap Rails adds guard
+a right angle; the bend follows which side of the nearest compass direction you aim. Felled Span topples a crystal
+wall onto the strip ahead and leaves it as a bridge. Drawbridge projects a narrow twenty-block crossing and can retract it. Snap Rails adds guard
 posts along Switchback and Drawbridge. Living Blueprint rebuilds a broken Sentinel Engine turret cell every
 half-second while you stay near.
 
 **Ballistics:** Bank Shot raises your ricochets from two to four, at +35% a bounce instead of +25%. Scattershot fans
-five individually colliding Shards. Recall Angle turns a Shard toward a visible enemy near where it bounced.
+five individually colliding Shards. Round Trip throws a disc that cuts out and back and comes home to your hand.
 **Kaleidoscope** (it kept Faultline's place) snaps a ring of crystal mirrors, two high and open to the sky, round
 the foe you aim at for seven seconds. The foe is pulled to the middle and held still until the last mirror lands
 (half a second), so it can't walk out before the ring closes; bosses are never held. Your own Shards that strike the
@@ -95,8 +117,8 @@ six cells as Shards when you take constructs apart (that Matter is spent, not re
 direct Shard hit into up to two fragments aimed at different visible enemies; fragments never divide again.
 
 **Refuge:** Secret Threshold lets an empty hand open a two-block doorway in your matter, respecting build
-permissions. Folded Shelter raises a snug, roofed three-by-three hut round you with a doorway behind. Clean Exit
-opens the whole back wall for the team. Rescue Cradle builds a three-by-three floor two blocks below you or an
+permissions. Folded Shelter raises a snug, roofed three-by-three hut round you with a doorway behind (at Rank III,
+Clean Exit opens the whole back wall for the team). Breakaway plates a friend, or you, against four blows. Rescue Cradle builds a three-by-three floor two blocks below you or an
 aimed ally; a non-team player must crouch to consent. Pressure Valve ejects a melee attacker when you are beside
 your matter, once per two seconds. Second Foundation can turn a fatal hit into a one-health escape once per
 minute by raising an emergency shelter round you; it needs space for at least four cells. It checks damage
@@ -105,7 +127,7 @@ rescue. It is not immunity to later hits.
 
 ### Signature: Ballista
 
-Under Ballistics, after Recall Angle. Spend **6 Matter** to fold a **crystal ballista** together on a
+Under Ballistics, after Round Trip. Spend **6 Matter** to fold a **crystal ballista** together on a
 spot up to 12 blocks away (or just ahead of you): its blueprint is drawn in seams of light first, then its nine parts
 fly from your hand along arcs and **snap in one by one**, and it only starts shooting once the drawing has finished it.
 For **six seconds** it turns on the nearest foe within 18 blocks and looses **a bolt every second, 2 + tier/2** each,

@@ -209,6 +209,9 @@ public final class SkillTreeService {
      * whole tree on every call (December 2026 performance audit).
      */
     public static boolean has(ServerPlayer player, String id) {
+        // A rank reward is earned by using its move, never bought (RankPerks); an old save's purchase of it doesn't count.
+        SkillCatalog.Perk perk = SkillCatalog.perk(id);
+        if (perk != null) return RankPerks.earned(player, perk);
         return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
                 .map(e -> SkillCatalog.innate(e.getKey().getPath(), id)
                         || player.getData(ModDataAttachments.SKILL_TREES).build(e.getKey().toString()).learned().contains(id))

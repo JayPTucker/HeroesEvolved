@@ -175,22 +175,38 @@ public final class AdvancedTechniques {
                         friend.getBbHeight(), friend);
                 ArmPosePayload.show(p, ArmPose.REGEN_COMPRESS, 20);
             }
+            // Regeneration's newer tree actives live with the power.
+            case "in_harms_way", "no_holding_back", "pass_it_on" -> {
+                return com.jayptucker.heroesevolved.regeneration.RegenSkills.technique(c, mechanic);
+            }
             // ---------------- Space-Time ----------------
             // Space-Time's techniques live with the power.
-            case "stasis_seal", "shared_blink", "accelerate" -> {
+            case "stasis_seal", "shared_blink", "accelerate", "stopped_clock", "shortcut", "take_it_back" -> {
                 return com.jayptucker.heroesevolved.time.SpaceTimeSkills.technique(c, mechanic);
+            }
+            // ---------------- Quake ----------------
+            // The actives added in December 2026 live with the power (Fault Script and the rest stay in ExpansionSkills).
+            case "liquefaction", "shake_loose", "skipping_stone" -> {
+                return com.jayptucker.heroesevolved.quake.QuakeSkills.technique(c, mechanic);
             }
             // ---------------- Radiation ----------------
             // Induced Radioactivity's techniques live with the power.
             case "heat_vent", "reactor_core", "glowing_path" -> {
                 return com.jayptucker.heroesevolved.radiation.RadiationSkills.technique(p, mechanic);
             }
+            case "blowback", "fuel_rod", "quarantine" -> {
+                return com.jayptucker.heroesevolved.radiation.RadiationSkills.technique(c, mechanic);
+            }
             // ---------------- Sonic Resonance ----------------
             // Sonic Resonance's techniques live with the power.
-            case "shatter_note", "echo_map", "quiet_zone" -> {
-                return com.jayptucker.heroesevolved.sonic.SonicSkills.technique(p, mechanic);
+            case "shatter_note", "echo_map", "quiet_zone", "supersonic", "slapback", "counterpoint" -> {
+                return com.jayptucker.heroesevolved.sonic.SonicSkills.technique(c, mechanic);
             }
             // ---------------- Superspeed ----------------
+            // The tree actives of December 2026 live with the power.
+            case "special_delivery", "delayed_reaction", "close_call" -> {
+                return com.jayptucker.heroesevolved.speed.SpeedActives.technique(c, mechanic);
+            }
             case "mirage" -> {
                 Mirage old = MIRAGES.remove(p.getUUID());
                 if (old != null) old.copies.forEach(Entity::discard);

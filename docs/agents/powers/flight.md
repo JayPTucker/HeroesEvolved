@@ -420,3 +420,30 @@ allies). `flight/CruiseStrikes` holds all four and their numbers, which `FlightA
   dive land a few blocks past the line of the look: stage previews round where it really lands.
 - **Tests:** `flight/CruiseStrikeGameTests` (one per strike, each with a cow that must be left alone; the dive test
   also checks the ceiling against `DiveBombService.impactRadius(1, 0)`).
+
+## Three actives in place of three passives (December 2026)
+
+Safe Harbor, Vector Control and Rising Pressure are the Rank III rewards of Wind Sanctuary, Skyburst (`flight_launch`)
+and Thermal Lance (the recipe is [kit-design.md](../kit-design.md), "More actives"); nothing in their code changed, since
+`SkillTreeService.has` answers their ids from `RankPerks`. Their slots hold three new actives, routed through
+`FlightSkillService.canUse`/`activate(player, id, tier)`/`cancel`, with Cutback's free presses in the action's
+`followUp`. Each is its own class whose public numbers `FlightArt` reads; each keeps its `ServerPlayer`, ticks on the
+server tick, is dropped by `FlightSkillService.forget` and cleared on `ServerStoppingEvent`:
+
+- **`flight/Windbreak`** (Sky Guard): a sheet wrapped round your front at `RADIUS`, `SPAN` radians either side of the
+  facing fixed at the press, following you for `TICKS`. Shots inside `ahead(...)` heading in are turned at their
+  shooter (owner set to you); `LivingIncomingDamageEvent` cancels a front blow on you or a covered friend (`covers`) and
+  throws the striker with `Signatures.fling`, and catches a shot the tick missed. Pose `FLIGHT_BRACE`.
+- **`flight/Cutback`** (Jetstream): a pass is flown, not blinked: velocity set each tick along a line fixed at the pass's
+  start (`SPEED` 2.6, under the vanilla motion packet's 3.9), swept by `SpeedService.swept`, with
+  `FlightDynamicsService.beginBurst` so cruise doesn't steer you; `endBurst` at the end, then a rotation-only teleport
+  turns you to face the foe (copied from Stratosphere's `look`). The cut lands on the tick the line reaches the foe, if
+  it is still within `REACH` of the line. `passing` joins `FlightSkillService.freeToManeuver`. Tests fly a pass by
+  calling `Cutback.tick` and `p.move(MoverType.SELF, p.getDeltaMovement())`, as a client would move a real player.
+- **`flight/WindShear`** (Stormbreaker): the way is fixed at the press; the crescent leaves `WindShear.hand` (the shared
+  `BodyAnchors` shoulder, so the server's hand follows the `FLIGHT_CAST` sweep) at `RELEASE`, and the server cuts the
+  segment the drawing's `front` covers that tick. `FLIGHT_SHEAR` is sent twice (seed 0 the plan at the press, seed 1 the
+  flight at the release), so the crescent leaves from where the hand is then even for a flyer moving fast.
+
+`FLIGHT_STRUCK` is the one hit answer all three send (a flash, a ring across the way the thing went, chips). Wind Shear
+and Cutback's cuts are `playerAttack`, so PvP and teams apply; Microburst now hangs from Wind Shear.

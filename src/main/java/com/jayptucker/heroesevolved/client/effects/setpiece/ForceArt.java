@@ -59,6 +59,12 @@ final class ForceArt {
             case FORCE_NET -> net(c, a, t);
             case FORCE_SHATTER -> shatter(c, a, t);
             case FORCE_RIPPLE -> ripple(c, a, t);
+            case FORCE_BLINDFOLD -> blindfold(c, a, t);
+            case FORCE_BLIND_STEP -> blindStep(c, a, t);
+            case FORCE_SKIP -> skip(c, a, t);
+            case FORCE_SKIP_HOME -> skipHome(c, a, t);
+            case FORCE_MINE -> mine(c, a, t);
+            case FORCE_MINE_FUSE -> mineFuse(c, a, t);
             default -> { }
         }
     }
@@ -696,6 +702,286 @@ final class ForceArt {
         if (c.glow()) {
             c.ring(at, UP, radius * 1.02F, 0.05F, 0, TWO_PI, SHEEN, alpha * 0.8F);
             c.glow(at, radius * (1 - k) + 0.1F, EDGE, 0.35F * alpha * (1 - k));
+        }
+    }
+
+    // ==================================================================
+    // The actives of December 2026: Blindfold, Skipping Lens, Pressure Mine
+    // ==================================================================
+
+    /** The hand a piece leaves from: the caster's visible hand when it is near where the server said, else that point. */
+    private static Vec3 fromHand(Canvas c, Entity owner, Vec3 origin) {
+        if (owner instanceof Player p && p.getEyePosition(c.partial).distanceToSqr(origin) < 6.25) return palm(c, p);
+        return origin;
+    }
+
+    /** A point a fraction {@code u} along a throw from {@code from} to {@code to}, lifted into a shallow arc. */
+    private static Vec3 thrown(Vec3 from, Vec3 to, float u, float lift) { return from.lerp(to, u).add(0, sin(u * PI) * lift, 0); }
+
+    /**
+     * Blindfold ({@code invisibility/Blindfold}): the light bent round a foe's eyes. On the first sending (scale 1) a
+     * thread of light leaves the caster's visible hand along an arc and reaches the eyes in {@link ForceGeometry#BLIND_WRAP}
+     * ticks; there a band runs round the head from the face to the back, snaps shut with a bright seam, and a small
+     * violet lens settles over the eyes, its facets turning, with a sheen across it once. The re-sends each second (scale
+     * 0.5) hold the band and the lens. Bound to the foe.
+     */
+    private static void blindfold(Canvas c, Active a, float t) {
+        if (gone(c, a, Piece.FORCE_BLINDFOLD)) return;
+        Entity e = a.bound(c);
+        if (e == null || !c.glow()) return;
+        boolean first = a.scale() > 0.75F;
+        float life = a.piece().ticks, wrap = ForceGeometry.BLIND_WRAP;
+        float fade = Mth.clamp((life - t) / 4, 0, 1) * (first ? 1 : Mth.clamp(t / 1.5F + 0.6F, 0, 1));
+        Vec3 eyes = e.getEyePosition(c.partial), face = e.getViewVector(c.partial);
+        Vec3 level = new Vec3(face.x, 0, face.z);
+        level = level.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : level.normalize();
+        float head = Math.max(0.28F, e.getBbWidth() * 0.55F);
+        float arrive = first ? smooth(0, wrap, t) : 1;
+        if (first && t < wrap + 3) {
+            // The thread: out of the hand, along an arc, a hot head and a fading tail.
+            Vec3 hand = fromHand(c, Minecraft.getInstance().player, a.origin());
+            float lift = (float) hand.distanceTo(eyes) * 0.08F;
+            float head0 = Math.min(1, t / wrap), tail = Math.max(0, head0 - 0.4F) + smooth(wrap, wrap + 3, t) * 0.6F;
+            int n = 10;
+            Vec3[] p = new Vec3[n + 1];
+            for (int i = 0; i <= n; i++) p[i] = thrown(hand, eyes, Mth.lerp(i / (float) n, tail, head0), lift);
+            line3(c, p, 0.04F, 0.9F * (1 - smooth(wrap, wrap + 3, t)));
+            c.glow(p[n], 0.22F, EDGE, 0.9F * (1 - smooth(wrap, wrap + 3, t)));
+        }
+        if (arrive <= 0) return;
+        // The band: from the face round both sides to the back of the head, then shut.
+        float spread = first ? smooth(wrap - 1, wrap + 4, t) : 1;
+        float start = (float) Math.atan2(level.z, level.x);
+        if (spread > 0) {
+            Vec3 band = eyes.add(0, 0.02, 0);
+            float half = PI * spread;
+            c.ring(band, UP, head, 0.09F, start - half, start + half, DEEP, 0.35F * fade);
+            c.ring(band, UP, head, 0.035F, start - half, start + half, FIELD, 0.85F * fade);
+            c.ring(band, UP, head, 0.012F, start - half, start + half, EDGE, fade);
+            // The seam where the two ends meet behind the head flashes as it shuts.
+            if (first && t >= wrap + 3 && t < wrap + 9) {
+                Vec3 back = band.subtract(level.scale(head));
+                c.glow(back, 0.3F * (1 - smooth(wrap + 3, wrap + 9, t)) + 0.05F, EDGE, 0.9F * fade);
+            }
+        }
+        // The lens over the eyes: bent light, violet, facets turning; a sheen crosses it once as it settles.
+        float settle = first ? smooth(wrap, wrap + 5, t) : 1;
+        if (settle > 0) {
+            Vec3 front = eyes.add(level.scale(head * 0.95));
+            float spin = clock(c, t) * 0.05F;
+            lens(c, front, level, head * 0.85F * (0.5F + 0.5F * settle), 0.08F, spin, 0.8F * fade * settle, first ? 1 - smooth(wrap, wrap + 8, t) : 0.2F);
+            c.ring(front, level, head * 0.8F, 0.025F, 0, TWO_PI, SHEEN, 0.7F * fade * settle);
+            if (first && t >= wrap + 2 && t < wrap + 10) {
+                float u = smooth(wrap + 2, wrap + 10, t), y = -1 + 2 * u;
+                Vec3 side = level.cross(UP).normalize();
+                Vec3 across = front.add(0, y * head * 0.75, 0);
+                c.line(across.subtract(side.scale(head * 0.7)), across.add(side.scale(head * 0.7)), 0.03F, SHEEN, 0.6F * sin(u * PI), 0.6F * sin(u * PI));
+            }
+        }
+    }
+
+    /**
+     * The step into a blind spot: where you stood, a tall pane of light turns edge-on and folds shut (you are drawn in
+     * small and gone); a thin seam runs low to where you step out, and there a second pane opens from a line, flashes and
+     * fades as you step through it. Origin where you stood, target where you stepped out (feet); bound to you.
+     */
+    private static void blindStep(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        Vec3 from = a.origin(), to = a.target(), way = to.subtract(from).multiply(1, 0, 1);
+        way = way.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : way.normalize();
+        Vec3 side = way.cross(UP).normalize();
+        float life = a.piece().ticks, tall = 1.9F, wide = 0.75F;
+        // Folding shut where you were.
+        float shut = smooth(0, 5, t), gone = 1 - smooth(4, 8, t);
+        if (gone > 0) {
+            float w = wide * (1 - shut) + 0.02F;
+            pane(c, from.subtract(side.scale(w)), side.scale(2 * w), new Vec3(0, tall, 0), gone, 0.35F, true);
+            c.glow(from.add(0, tall * 0.5, 0), 0.5F * shut, EDGE, 0.6F * gone);
+        }
+        // The seam between, low and quick.
+        float run = smooth(2, 6, t), seam = 1 - smooth(6, 11, t);
+        if (run > 0 && seam > 0) {
+            Vec3 a0 = from.add(0, 1, 0), a1 = from.lerp(to, run).add(0, 1, 0);
+            line3(c, new Vec3[] {a0, a1}, 0.025F, 0.7F * seam);
+        }
+        // Opening where you step out.
+        float open = smooth(4, 8, t), fade = 1 - smooth(9, life, t);
+        if (open > 0 && fade > 0) {
+            float w = wide * open + 0.02F;
+            pane(c, to.subtract(side.scale(w)), side.scale(2 * w), new Vec3(0, tall, 0), fade, 0.35F, true);
+            c.glow(to.add(0, tall * 0.5, 0), 0.8F * (1 - smooth(6, 10, t)), EDGE, 0.6F * fade);
+        }
+        if (!minimal())
+            for (int i = 0; i < 6; i++) facet(c, from.add(0, 1, 0), a.seed(), i, 0.3F, t, 0.06F, 0.5F * gone);
+    }
+
+    /**
+     * One leg of the Skipping Lens ({@code invisibility/SkippingLens}): a small lens spinning flat as it flies, tilted
+     * into its path, with a three-layer tail and two fading ghosts. It leaves the thrower's visible hand on the first
+     * leg (the thrower's id in the seed) and arrives on the bound foe exactly when the server strikes ({@code scale}
+     * ticks); there the hit answers: a flash on the struck face, a ring on its plane and chips thrown off it.
+     */
+    private static void skip(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        Entity foe = a.bound(c), thrower = c.level == null ? null : c.level.getEntity(a.seed());
+        float legs = Math.max(1, a.scale());
+        Vec3 from = fromHand(c, thrower, a.origin());
+        Vec3 to = foe == null ? a.target() : foe.getPosition(c.partial).add(0, foe.getBbHeight() * 0.5, 0);
+        Vec3 dir = to.subtract(from);
+        dir = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
+        float lift = (float) from.distanceTo(to) * 0.05F;
+        if (t < legs) {
+            float u = t / legs;
+            Vec3 at = thrown(from, to, u, lift);
+            Vec3 tilt = UP.scale(0.85).add(dir.scale(0.4)).normalize();
+            float radius = (float) ForceGeometry.SKIP_LENS * Mth.clamp(t * 2 + 0.3F, 0, 1);
+            lens(c, at, tilt, radius, 0.1F, t * 0.9F, 0.95F, 0.35F);
+            for (int g = 1; g <= (minimal() ? 0 : 2); g++) {
+                float ug = (t - g * 0.7F) / legs;
+                if (ug <= 0) continue;
+                lens(c, thrown(from, to, ug, lift), tilt, radius * 0.9F, 0.1F, (t - g) * 0.9F, 0.3F / g, 0);
+            }
+            Vec3[] tail = new Vec3[6];
+            for (int i = 0; i < 6; i++) tail[i] = thrown(from, to, Math.max(0, u - 0.35F * (5 - i) / 5F / Math.max(1, legs / 6F)), lift);
+            line3(c, tail, 0.05F, 0.7F);
+            c.glow(at, 0.4F, EDGE, 0.5F);
+            return;
+        }
+        // The strike answers on the face it met.
+        float age = t - legs, k = smooth(0, 7, age), fade = 1 - k;
+        if (fade <= 0) return;
+        Vec3 struck = foe == null ? to : to.subtract(dir.scale(foe.getBbWidth() * 0.5));
+        c.glow(struck, 0.7F * fade + 0.05F, EDGE, 0.9F * fade);
+        c.ring(struck, dir, 0.2F + 0.8F * k, 0.05F * fade + 0.01F, 0, TWO_PI, EDGE, 0.9F * fade);
+        c.ring(struck, dir, 0.15F + 0.6F * k, 0.03F, 0, TWO_PI, SHEEN, 0.6F * fade);
+        lens(c, struck, dir.reverse(), 0.3F + 0.3F * k, 0.12F, age * 0.2F, 0.6F * fade, 1);
+        if (!minimal())
+            for (int i = 0; i < 7; i++) {
+                float ang = hash(a.seed() + (int) legs, i) * TWO_PI;
+                Vec3 s = dir.cross(UP);
+                s = s.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : s.normalize();
+                Vec3 up = s.cross(dir).normalize();
+                Vec3 out = s.scale(cos(ang)).add(up.scale(sin(ang))).add(dir.scale(-0.7)).normalize();
+                facet(c, struck.add(out.scale(0.1 + age * 0.12)), a.seed(), i + 30, 0.02F, age, 0.02F, 0.8F * fade);
+            }
+    }
+
+    /**
+     * The Skipping Lens flying home: from the last foe (origin) to the thrower's visible hand, arriving in {@code scale}
+     * ticks, where it is caught with a small flash and a ring. Bound to the thrower.
+     */
+    private static void skipHome(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        Entity owner = a.bound(c);
+        float legs = Math.max(1, a.scale());
+        Vec3 from = a.origin();
+        Vec3 to = owner instanceof Player p ? palm(c, p) : owner == null ? a.target() : owner.getEyePosition(c.partial);
+        Vec3 dir = to.subtract(from);
+        dir = dir.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : dir.normalize();
+        float lift = (float) from.distanceTo(to) * 0.04F;
+        if (t < legs) {
+            float u = t / legs, near = Mth.clamp((legs - t) / 3, 0, 1);
+            Vec3 at = thrown(from, to, u, lift);
+            Vec3 tilt = UP.scale(0.85).add(dir.scale(0.4)).normalize();
+            // Smaller as it comes in, so it never fills the view at the hand.
+            float radius = (float) ForceGeometry.SKIP_LENS * (0.45F + 0.55F * near);
+            lens(c, at, tilt, radius, 0.1F, t * 0.9F, 0.9F, 0.2F);
+            Vec3[] tail = new Vec3[5];
+            for (int i = 0; i < 5; i++) tail[i] = thrown(from, to, Math.max(0, u - 0.25F * (4 - i) / 4F), lift);
+            line3(c, tail, 0.04F, 0.6F * (0.4F + 0.6F * near));
+            return;
+        }
+        float age = t - legs, fade = 1 - smooth(0, 6, age);
+        if (fade <= 0) return;
+        c.glow(to, 0.35F * fade + 0.05F, EDGE, 0.8F * fade);
+        c.ring(to, dir, 0.1F + 0.35F * smooth(0, 6, age), 0.02F, 0, TWO_PI, FIELD, 0.7F * fade);
+    }
+
+    /**
+     * An armed Pressure Mine ({@code invisibility/PressureMine}): a knot of force on the ground, three small rings turning
+     * round a bright bead over a flat faceted lens, and a faint ring at the reach a foe sets it off from. On the first
+     * sending (its target the hand it left) a bead flies from the visible hand along an arc and lands on
+     * {@link ForceGeometry#MINE_PLANT}, when the server arms it: the lens snaps flat with a bright seam and a sheen
+     * crosses it. Re-sent each second (target the spot itself); it stops the moment it is lit.
+     */
+    private static void mine(Canvas c, Active a, float t) {
+        if (gone(c, a, Piece.FORCE_MINE, Piece.FORCE_MINE_FUSE) || !c.glow()) return;
+        Vec3 at = a.origin().add(0, 0.04, 0);
+        boolean first = a.target().distanceToSqr(a.origin()) > 0.01;
+        float land = first ? ForceGeometry.MINE_PLANT : 0, life = a.piece().ticks;
+        float fade = Mth.clamp((life - t) / 3, 0, 1);
+        if (first && t < land + 1) {
+            Vec3 hand = fromHand(c, Minecraft.getInstance().player, a.target());
+            float u = Math.min(1, t / land), lift = (float) hand.distanceTo(at) * 0.12F;
+            Vec3 bead = thrown(hand, at, u, lift);
+            Vec3[] tail = new Vec3[6];
+            for (int i = 0; i < 6; i++) tail[i] = thrown(hand, at, Math.max(0, u - 0.4F * (5 - i) / 5F), lift);
+            line3(c, tail, 0.045F, 0.9F);
+            c.shell(bead, 0.14F, 0.14F, 0.14F, PI, FIELD, 0.9F, 0.2F, Canvas.PLAIN, 0);
+            c.glow(bead, 0.32F, EDGE, 0.8F);
+            if (t < land) return;
+        }
+        float age = t - land, snap = first ? smooth(0, 3, age) : 1;
+        float trigger = (float) ForceGeometry.MINE_TRIGGER, time = clock(c, t);
+        float pulse = 0.5F + 0.5F * sin(time * 0.35F);
+        // The flat lens it is pressed into, snapping out to the trigger's reach.
+        lens(c, at, UP, trigger * 0.75F * (0.3F + 0.7F * snap), -0.05F, time * 0.02F, 0.6F * fade, first ? 1 - smooth(0, 6, age) : 0.15F);
+        c.ring(at, UP, trigger, 0.02F, 0, TWO_PI, FIELD, (0.25F + 0.15F * pulse) * fade * snap);
+        // The knot: three small rings turning round a bright bead.
+        Vec3 knot = at.add(0, 0.22, 0);
+        for (int i = 0; i < 3; i++) {
+            float yaw = i * PI / 3 + time * 0.08F, tilt = 1.1F;
+            Vec3 axis = UP.scale(cos(tilt)).add(new Vec3(cos(yaw), 0, sin(yaw)).scale(sin(tilt)));
+            c.ring(knot, axis, 0.2F, 0.018F, 0, TWO_PI, i == 0 ? SHEEN : EDGE, 0.8F * fade * snap);
+        }
+        c.glow(knot, 0.18F + 0.08F * pulse, EDGE, 0.7F * fade * snap);
+        // Pressed in: a bright seam round its rim, and a sheen across it once.
+        if (first && age < 8) {
+            float k = smooth(0, 8, age);
+            c.ring(at, UP, trigger * 0.75F, 0.05F * (1 - k) + 0.01F, 0, TWO_PI, EDGE, (1 - k) * fade);
+            float x = -1 + 2 * k;
+            Vec3 side = new Vec3(1, 0, 0), across = new Vec3(0, 0, 1);
+            float half = trigger * 0.75F * Mth.sqrt(Math.max(0, 1 - x * x));
+            Vec3 mid = at.add(side.scale(x * trigger * 0.75F));
+            c.line(mid.subtract(across.scale(half)), mid.add(across.scale(half)), 0.04F, SHEEN, 0.6F * sin(k * PI), 0.6F * sin(k * PI));
+        }
+    }
+
+    /**
+     * A Pressure Mine lit and bursting: for {@link ForceGeometry#MINE_FUSE} ticks its whole reach flares on the ground in
+     * three layers and a second ring grows from its middle to meet it exactly as the server bursts, while the knot draws
+     * tight and white; then a flash, a dome of force thrown out to the reach, a shock ring along the ground and facets
+     * flung up. Seen by everyone. Origin its spot, scale the blast radius.
+     */
+    private static void mineFuse(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        Vec3 at = a.origin().add(0, 0.05, 0);
+        float reach = a.scale(), fuse = ForceGeometry.MINE_FUSE, life = a.piece().ticks;
+        if (t < fuse) {
+            float k = t / fuse, show = Mth.clamp(t / 2, 0, 1);
+            c.ring(at, UP, reach, 0.25F, 0, TWO_PI, DEEP, 0.35F * show);
+            c.ring(at, UP, reach, 0.07F + 0.06F * (1 - k), 0, TWO_PI, FIELD, 0.7F * show);
+            c.ring(at, UP, reach, 0.02F, 0, TWO_PI, EDGE, show);
+            c.ring(at, UP, reach * k, 0.04F, 0, TWO_PI, SHEEN, 0.8F * show);
+            c.disc(at, UP, reach, FIELD, 0.05F * k, 0.12F * k);
+            Vec3 knot = at.add(0, 0.22, 0);
+            for (int i = 0; i < 3; i++) {
+                float yaw = i * PI / 3 + t * 0.4F, tilt = 1.1F;
+                Vec3 axis = UP.scale(cos(tilt)).add(new Vec3(cos(yaw), 0, sin(yaw)).scale(sin(tilt)));
+                c.ring(knot, axis, 0.2F * (1 - 0.6F * k), 0.02F, 0, TWO_PI, EDGE, 0.9F);
+            }
+            c.glow(knot, 0.2F + 0.5F * k, EDGE, 0.6F + 0.4F * k);
+            return;
+        }
+        float age = t - fuse, out = out(age / 5), fade = 1 - smooth(3, life - fuse, age);
+        c.glow(at.add(0, 0.6, 0), (1.2F + reach * 0.3F) * (1 - smooth(0, 4, age)), EDGE, 0.7F * (1 - smooth(0, 5, age)));
+        c.shell(at, reach * out, reach * out * 0.7F, reach * out, PI / 2, FIELD, 0.4F * fade, 0.03F, Canvas.hexes(9, 0.05F, 0.25F), age * 0.03F);
+        c.ring(at, UP, reach * out, 0.4F, 0, TWO_PI, DEEP, 0.3F * fade);
+        c.ring(at, UP, reach * out, 0.13F, 0, TWO_PI, FIELD, 0.7F * fade);
+        c.ring(at, UP, reach * out, 0.04F, 0, TWO_PI, EDGE, fade);
+        if (!minimal()) {
+            int n = detail() ? 18 : 10;
+            for (int i = 0; i < n; i++) facet(c, at.add(0, 0.3, 0), a.seed(), i, 0.3F + reach * 0.4F * out, age, 0.08F, 0.8F * fade);
         }
     }
 

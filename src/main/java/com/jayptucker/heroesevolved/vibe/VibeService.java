@@ -329,6 +329,11 @@ public final class VibeService {
         wave(player, hand, end, scale, damage, heavy, offHand, struck, offHand ? 2 : 0);
     }
 
+    /** Kickback's blast: the kit's heavy wave from {@code hand} to {@code end}, striking each foe on it once and throwing it. */
+    static void shortWave(ServerPlayer player, Vec3 hand, Vec3 end, float scale, float damage) {
+        wave(player, hand, end, scale, damage, true, false, new HashSet<>());
+    }
+
     private static void wave(ServerPlayer player, Vec3 hand, Vec3 end, float scale, float damage, boolean heavy,
                              boolean offHand, Set<UUID> struck, int delay) {
         ServerLevel level = player.serverLevel();
@@ -588,6 +593,9 @@ public final class VibeService {
         VibeBeast.tick(server);
         VibeSight.tick(server);
         VibeVisions.tick(server);
+        Kickback.tick(server);
+        WrongDoor.tick(server);
+        SameWavelength.tick(server);
     }
 
     public static void forget(ServerPlayer player) {
@@ -605,6 +613,9 @@ public final class VibeService {
         VibeSight.forget(player);
         VibeVisions.forget(player);
         RiftFall.forget(player);
+        Kickback.forget(player);
+        WrongDoor.forget(player);
+        SameWavelength.forget(player);
     }
 
     public static void clear() {
@@ -621,5 +632,8 @@ public final class VibeService {
         RiftFall.clear();
         VibeBeast.clear();
         VibeBreaches.clear();
+        Kickback.clear();
+        WrongDoor.clear();
+        SameWavelength.clear();
     }
 }

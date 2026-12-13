@@ -51,7 +51,9 @@ import java.util.stream.Collectors;
 public final class FlightSkillGameTests {
     private static final String RESCUE = "flight_0_1", SANCTUARY = "flight_sky_catch",
             ROLL = "flight_1_1", JETSTREAM = "flight_tailwind", LANCE = "flight_2_1", CLAP = "flight_thunderclap";
-    private static final Set<String> ACTIVES = Set.of(RESCUE, SANCTUARY, ROLL, JETSTREAM, LANCE, CLAP);
+    /** December 2026: the actives in the places of Safe Harbor, Vector Control and Rising Pressure (now rank rewards). */
+    private static final String WINDBREAK = Windbreak.NODE, CUTBACK = Cutback.NODE, SHEAR = WindShear.NODE;
+    private static final Set<String> ACTIVES = Set.of(RESCUE, SANCTUARY, ROLL, JETSTREAM, LANCE, CLAP, WINDBREAK, CUTBACK, SHEAR);
 
     private static ServerPlayer player(GameTestHelper h) {
         ServerPlayer p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "flight-skills")) {
@@ -80,6 +82,12 @@ public final class FlightSkillGameTests {
         ids.addAll(Set.of(upgrades));
         p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.FLIGHT_ID.toString(),
                 new SkillTreeData.Build(5, ids, Map.of(), 6)));
+    }
+
+    /** A rank reward's move used to Rank III, which is how its reward is earned now (it can't be bought). */
+    private static void rank(ServerPlayer p, String move) {
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY)
+                .withUses(ModAbilities.FLIGHT_ID.getPath(), move, com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
     }
 
     private static void cleanup(ServerPlayer p, Entity... targets) {
@@ -151,7 +159,7 @@ public final class FlightSkillGameTests {
         var nodes = SkillCatalog.nodes("flight").stream().filter(n -> !n.signature()).toList();
         h.assertTrue(nodes.size() == 18 && nodes.stream().filter(SkillCatalog.Node::active)
                         .map(SkillCatalog.Node::id).collect(Collectors.toSet()).equals(ACTIVES),
-                "The redesign must retain all eighteen nodes and the six existing loadout IDs");
+                "The tree keeps eighteen nodes: the six existing loadout IDs and the three actives of December 2026");
         for (int branch = 0; branch < 3; branch++) {
             ServerPlayer p = player(h);
             try {
@@ -221,7 +229,7 @@ public final class FlightSkillGameTests {
 
     @GameTest(template = "rewind_empty", batch = "flight.sanctuary")
     public static void sanctuaryHealsOnceAndDeflectsOnlyHostileShots(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_safe_harbor");
+        ServerPlayer p = player(h); learn(p); rank(p, SANCTUARY); // Safe Harbor: Wind Sanctuary's Rank III reward
         Vec3 center = ground(h, p);
         LivingEntity friend = target(h, center.add(1, 0, 0)); friend.setHealth(10);
         LivingEntity enemy = target(h, center.add(-1, 0, 0));
@@ -308,9 +316,9 @@ public final class FlightSkillGameTests {
                     "With no cooldown, the next roll goes as soon as the last one ends");
             PlayerProgressionService.setLevel(p, 5);
             com.jayptucker.heroesevolved.skills.ClassTestSupport.chooseClass(h, p);
-            h.assertTrue(!SkillTreeService.purchase(p, "flight_1_2"), "Vector Control still needs Ram Air, above the innate roll");
-            h.assertTrue(SkillTreeService.purchase(p, "flight_1_0") && SkillTreeService.purchase(p, "flight_1_2"),
-                    "With Ram Air bought, the innate roll counts as Vector Control's parent");
+            h.assertTrue(!SkillTreeService.purchase(p, CUTBACK), "Cutback still needs Ram Air, above the innate roll");
+            h.assertTrue(SkillTreeService.purchase(p, "flight_1_0") && SkillTreeService.purchase(p, CUTBACK),
+                    "With Ram Air bought, the innate roll counts as Cutback's parent");
             h.succeed();
         } finally { cleanup(p); }
     }
@@ -531,7 +539,7 @@ public final class FlightSkillGameTests {
         String power = ModAbilities.FLIGHT_ID.toString();
         try {
             // Key 1 holds the roll, and key 1's own ability was moved to key 6.
-            var old = new SkillTreeData.Build(5, Set.of("flight_1_0", ROLL, "flight_1_2"),
+            var old = new SkillTreeData.Build(5, Set.of("flight_1_0", ROLL, CUTBACK),
                     Map.of("PRIMARY", ROLL, "KEY6", "base:PRIMARY"), 6);
             int spentBefore = SkillCatalog.nodes("flight").stream().filter(n -> old.learned().contains(n.id()))
                     .mapToInt(SkillCatalog.Node::cost).sum();
@@ -542,7 +550,7 @@ public final class FlightSkillGameTests {
             encoded.getAsJsonObject().getAsJsonObject(power).add("wheel", wheel);
             p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow());
             var build = SkillTreeService.build(p, ModAbilities.FLIGHT_ID);
-            h.assertTrue(build.learned().equals(Set.of("flight_1_0", "flight_1_2")), "The purchase comes off, the others stay");
+            h.assertTrue(build.learned().equals(Set.of("flight_1_0", CUTBACK)), "The purchase comes off, the others stay");
             h.assertTrue(SkillCatalog.spent("flight", build) == spentBefore - 2, "Its two points come back");
             h.assertTrue(p.getData(ModDataAttachments.SKILL_TREES).build(power).equals(build), "The cleaned build is saved");
             h.assertTrue(Loadout.binding(build, 1).isEmpty() && Loadout.keyOf(build, "base:PRIMARY") == 6,
@@ -586,7 +594,7 @@ public final class FlightSkillGameTests {
 
     @GameTest(template = "rewind_empty", batch = "flight.thermal")
     public static void thermalLanceWarnsThenLiftsAndRisingPressureRepeats(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_2_2");
+        ServerPlayer p = player(h); learn(p); rank(p, LANCE); // Rising Pressure: Thermal Lance's Rank III reward
         Vec3 center = ground(h, p);
         LivingEntity enemy = target(h, center);
         try {
@@ -617,7 +625,7 @@ public final class FlightSkillGameTests {
 
     @GameTest(template = "rewind_empty", batch = "flight.thermal_ride")
     public static void flyingCasterCanRideThermalOncePerCast(GameTestHelper h) {
-        ServerPlayer p = player(h); learn(p, "flight_2_2");
+        ServerPlayer p = player(h); learn(p); rank(p, LANCE); // Rising Pressure: Thermal Lance's Rank III reward
         Vec3 center = ground(h, p);
         try {
             FlightService.toggleFlight(p);
@@ -691,7 +699,7 @@ public final class FlightSkillGameTests {
     @GameTest(template = "rewind_empty", batch = "flight.aerodynamic_upgrades")
     public static void ramAirBuildsMoreMomentumAndVectorControlChargesFaster(GameTestHelper h) {
         ServerPlayer baseline = player(h); learn(baseline);
-        ServerPlayer upgraded = player(h); learn(upgraded, "flight_1_0", "flight_1_2");
+        ServerPlayer upgraded = player(h); learn(upgraded, "flight_1_0"); rank(upgraded, "flight_launch"); // Vector Control: Skyburst's
         try {
             for (ServerPlayer p : new ServerPlayer[]{baseline, upgraded}) {
                 FlightService.toggleFlight(p); FlightService.setForwardInput(p, true); FlightService.changeSpeed(p, 1);

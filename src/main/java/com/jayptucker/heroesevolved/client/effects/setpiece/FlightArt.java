@@ -2,10 +2,13 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.flight.CruiseStrikes;
+import com.jayptucker.heroesevolved.flight.Cutback;
 import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.flight.FlightUltimates.Stratosphere;
 import com.jayptucker.heroesevolved.flight.FlightVisualGeometry;
 import com.jayptucker.heroesevolved.flight.SoundBarrier;
+import com.jayptucker.heroesevolved.flight.WindShear;
+import com.jayptucker.heroesevolved.flight.Windbreak;
 import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import com.jayptucker.heroesevolved.speed.TornadoShape;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
@@ -1086,5 +1089,177 @@ public final class FlightArt {
             float k = age / 4, r = 1.8F * (1 - k) + .3F;
             c.glow(feet.add(0, r, 0), r, CORE, f * (1 - k));
         }
+    }
+
+    // ------------------------------------------------------------------
+    // December 2026: Windbreak, Cutback and Wind Shear (flight/Windbreak, flight/Cutback, flight/WindShear)
+    // ------------------------------------------------------------------
+
+    /**
+     * Windbreak ({@code flight/Windbreak}): a curved sheet of compressed air wrapped round the flyer's front. It opens from
+     * the hands held out in front ({@code Windbreak.spread}): first a hairline at each edge as it spreads, then folds of air
+     * stacked up the sheet, running out across it from the middle and curling at its edges. Bound to the flyer, who it
+     * follows; it faces the way it was raised (origin to target); scale its radius. Thinner when the camera is inside it.
+     */
+    static void windbreak(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        net.minecraft.world.entity.Entity body = a.bound(c);
+        Vec3 feet = body != null ? body.getPosition(c.partial) : a.origin(), facing = a.facing();
+        float life = a.piece().ticks, f = fade(t, life, 1, 6);
+        if (f < .003F) return;
+        float r = Math.max(.6F, a.scale()), spread = (float) Windbreak.spread(t), open = smooth(0, Windbreak.OPEN, t);
+        Vec3 axis = Windbreak.axis(feet);
+        float mid = (float) Math.atan2(facing.x, facing.z), time = c.time();
+        float clear = .45F + .55F * smooth(1.2F, 3, (float) c.camera().distanceTo(axis.add(facing.scale(r))));
+        float pivot = (float) FlightVisualGeometry.PIVOT_HEIGHT;
+        float low = (float) Windbreak.LOW - pivot, high = (float) Windbreak.HIGH - pivot;
+        // From the hands (about chest height, just ahead) out to the sheet's full height.
+        float hands = 1.15F - pivot;
+        int layers = minimal() ? 3 : 6;
+        for (int i = 0; i < layers; i++) {
+            float k = i / (float) (layers - 1);
+            float h = lerp(open, hands, lerp(k, low + .25F, high - .3F));
+            float sway = .06F * sin(time * .4F + i * 1.3F);
+            float width = spread * (1 - .18F * abs(k - .5F) * 2);
+            arc(c, axis.add(0, h, 0), UP, r + sway, .2F, mid - width, 2 * width, f * clear * (.75F + .25F * open));
+        }
+        // Air running out across it from the middle: short crests sliding to either edge.
+        if (c.soft() && !minimal()) for (int i = 0; i < 6; i++) {
+            float u = (time * .09F + i / 6F) % 1, side = i % 2 == 0 ? 1 : -1;
+            float h = lerp(hash(i, 3), low + .4F, high - .5F);
+            crest(c, axis.add(0, lerp(open, hands, h), 0), UP, r * 1.04F, .16F, mid + side * u * spread - .25F, .5F,
+                    CONDENSATION, f * clear * .45F * sin(u * PI));
+        }
+        // The plan: a hairline at each edge while it spreads, gone once it has.
+        if (c.glow() && t < Windbreak.OPEN + 3) {
+            float g = (1 - smooth(Windbreak.OPEN, Windbreak.OPEN + 3, t)) * f * .7F;
+            for (int s = -1; s <= 1; s += 2) {
+                float ang = mid + s * spread;
+                Vec3 edge = axis.add(sin(ang) * r, 0, cos(ang) * r);
+                c.line(edge.add(0, lerp(open, hands, low), 0), edge.add(0, lerp(open, hands, high), 0), .035F, CORE, g, g);
+            }
+        }
+    }
+
+    /**
+     * Cutback, one pass ({@code flight/Cutback}): a ring shed where the pass began, the twisting wake of the flyer along
+     * the line as far as the body has flown, and a shock collar round the body while it flies, gone near the camera.
+     * Bound to the flyer; origin where the pass began, target where it ends (both at the body's middle); scale the pass
+     * (1 to 3). The pace is {@code Cutback.flown}.
+     */
+    static void cutback(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Vec3 from = a.origin(), way = a.target().subtract(from);
+        double length = way.length();
+        if (length < .2) return;
+        way = way.scale(1 / length);
+        float life = a.piece().ticks, f = fade(t, life, .5F, 8);
+        if (f < .003F) return;
+        float ticks = (float) (length / Cutback.SPEED), pass = Math.max(1, a.scale());
+        net.minecraft.world.entity.Entity body = a.bound(c);
+        double flown = body != null
+                ? Mth.clamp(FlightVisualGeometry.bodyCenter(body.getPosition(c.partial)).subtract(from).dot(way), 0, length)
+                : Math.min(length, Cutback.flown(t));
+        Vec3 head = from.add(way.scale(flown));
+        float flying = 1 - smooth(ticks, ticks + 3, t), wake = 1 - smooth(ticks + 2, life, t), phase = pass * 2.1F;
+        if (flown > .3) {
+            float turns = (float) (flown / 5);
+            spiral(c, from, way, (float) flown, .14F, .55F, phase - t * .3F, turns * TWO_PI, .11F, f * wake);
+            if (!minimal()) spiral(c, from, way, (float) flown, .14F, .55F, phase + PI - t * .3F, turns * TWO_PI, .08F, f * wake * .7F);
+        }
+        // Shed where it began.
+        float shed = smooth(0, 10, t);
+        arc(c, from, way, .35F + 1.1F * shed, .1F * (1 - .5F * shed), phase, TWO_PI, f * (1 - smooth(4, 14, t)));
+        // The collar round the body.
+        float clear = smooth(.85F, 2.6F, (float) c.camera().distanceTo(head));
+        if (flying > 0) {
+            arc(c, head.add(way.scale(.45)), way, .62F, .13F, phase + t * .4F, TWO_PI, f * flying * clear);
+            if (c.glow()) c.line(head.subtract(way.scale(Math.min(flown, 3.2))), head, .06F, CORE, 0, .55F * f * flying * clear);
+        }
+    }
+
+    /**
+     * Wind Shear ({@code flight/WindShear}). Seed 0, the plan: a hairline drawn out from the caster's visible hand along
+     * the way while the hand sweeps, a ring where the way ends, both gone as it leaves. Seed 1, the crescent: a flat blade
+     * of air bowed forward, leaving the visible hand and flying the way at {@code WindShear.front}, a lip of condensation
+     * on its edge and a streak behind; it thins out at the end of its way. Bound to the caster; origin the hand, target
+     * where the way ends.
+     */
+    static void shear(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Vec3 from = a.origin(), way = a.target().subtract(from);
+        float length = (float) way.length();
+        if (length < .2F) return;
+        way = way.scale(1 / length);
+        net.minecraft.world.entity.Entity owner = a.bound(c);
+        Vec3 hand = owner != null ? palm(c, owner, way) : from;
+        if (a.seed() == 0) {
+            float g = 1 - smooth(WindShear.RELEASE, WindShear.RELEASE + 2, t);
+            if (g <= 0) return;
+            float draw = smooth(0, WindShear.RELEASE, t);
+            Vec3 tip = hand.add(way.scale(length * draw));
+            if (c.glow()) c.line(hand, tip, .03F, CORE, .55F * g, .15F * g);
+            if (c.soft()) c.line(hand, tip, .08F, VAPOR, .22F * g, .05F * g);
+            arc(c, a.target(), way, .55F, .05F, t * .2F, TWO_PI, g * draw * .7F);
+            return;
+        }
+        float arrive = length / (float) WindShear.SPEED, d = (float) Math.min(length, WindShear.front(t));
+        float f = fade(t, a.piece().ticks, .3F, 6) * (1 - smooth(arrive, arrive + 4, t));
+        if (f < .003F) return;
+        // Out of the hand you see, onto the server's line over its first three blocks.
+        Vec3 onLine = from.add(way.scale(d));
+        Vec3 at = onLine.add(hand.add(way.scale(d)).subtract(onLine).scale(Math.max(0, 1 - d / 3)));
+        Vec3 side = new Vec3(-way.z, 0, way.x);
+        side = side.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 normal = way.cross(side).normalize(), right = transverse(normal), up = normal.cross(right);
+        float mid = (float) Math.atan2(way.dot(up), way.dot(right));
+        float r = (float) WindShear.HALF_WIDTH * (.35F + .65F * smooth(0, 2, t));
+        float clear = .4F + .6F * smooth(.9F, 2.4F, (float) c.camera().distanceTo(at));
+        arc(c, at.subtract(way.scale(r)), normal, r, .22F, mid - 1.15F, 2.3F, f * clear);
+        if (c.soft() && !minimal())
+            crest(c, at.subtract(way.scale(r * .92F)), normal, r * .97F, .12F, mid - .95F, 1.9F, CONDENSATION, f * clear * .55F);
+        if (c.glow()) {
+            float back = Math.min(d, 3.5F);
+            c.line(at.subtract(way.scale(back)), at, .05F, CORE, 0, .6F * f * clear);
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 tip = at.subtract(way.scale(r * .45F)).add(side.scale(s * r * .82F));
+                c.line(tip.subtract(way.scale(back * .7F)), tip, .03F, CORE, 0, .35F * f * clear);
+            }
+        }
+    }
+
+    /**
+     * Something cut, or turned on Windbreak's sheet: a white flash where, a ring on the plane across the way it went,
+     * and chips of air thrown off along it. Origin where; target one block along the way; scale 2 for Cutback's throw.
+     */
+    static void struck(Canvas c, Active a, float t) {
+        if (c.solid()) return;
+        Vec3 at = a.origin(), way = a.target().subtract(at);
+        way = way.lengthSqr() < 1e-4 ? UP : way.normalize();
+        float big = a.scale() >= 2 ? 1.6F : 1, f = fade(t, a.piece().ticks, .5F, 8);
+        if (f < .003F) return;
+        flash(c, at, t, 1.3F * big);
+        float p = smooth(0, 9, t);
+        arc(c, at.add(way.scale(.1 + p * .45)), way, (.25F + p * 1.05F) * big, .075F * big, t * .2F + a.seed() % 7, TWO_PI, f * .9F);
+        if (minimal()) return;
+        Vec3 side = transverse(way), lift = way.cross(side);
+        for (int i = 0; i < 6; i++) {
+            float ang = (i + hash(a.seed(), i) * .6F) * TWO_PI / 6, go = p * (1 + hash(a.seed(), i + 6));
+            Vec3 out = side.scale(cos(ang)).add(lift.scale(sin(ang)));
+            Vec3 chip = at.add(way.scale(go * 1.2)).add(out.scale((.3F + go * 1.1F) * big));
+            Vec3 tail = chip.subtract(way.scale(.3)).subtract(out.scale(.25));
+            if (c.glow()) c.line(tail, chip, .045F, CORE, 0, .7F * f * (1 - p));
+            else if (c.soft()) c.line(tail, chip, .09F, VAPOR, 0, .5F * f * (1 - p));
+        }
+    }
+
+    /** The hand a cast leaves: in camera space for your own first-person view, else the drawn hand along the aim. */
+    private static Vec3 palm(Canvas c, net.minecraft.world.entity.Entity owner, Vec3 aim) {
+        Minecraft mc = Minecraft.getInstance();
+        if (owner == mc.player && mc.options.getCameraType().isFirstPerson()) {
+            Vec3 look = owner.getViewVector(c.partial), right = Vec3.directionFromRotation(0, owner.getViewYRot(c.partial) + 90);
+            return c.camera().add(look.scale(.7)).add(right.scale(.38)).subtract(right.cross(look).scale(.35));
+        }
+        return owner instanceof net.minecraft.world.entity.LivingEntity body ? WindShear.hand(body, aim, c.partial) : owner.getEyePosition(c.partial);
     }
 }

@@ -150,10 +150,22 @@ shoulder through as you cast.
 ## Purchasable skills
 
 All eighteen nodes have been redesigned. Seventeen are bought; Barrel Roll is free and shown
-in the tree as innate. The five purchasable active techniques can replace any of your
+in the tree as innate. The eight purchasable active techniques can replace any of your
 five ability keys. Purchases retain their saved IDs and point costs. Each branch has its own
 play loop; opening and mastery nodes no longer grant blanket cost, damage or cooldown bonuses.
 The normal capstone rules apply: capstones open at Power Level 18, and a build holds one (two once Evolved). The Level column below is the tier (1 to 5; see [progression](progression.md)).
+
+**Rank rewards.** Safe Harbor, Vector Control and Rising Pressure are no longer on the tree (December 2026): each only
+made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
+hold three new actives: Windbreak, Cutback and Wind Shear. A save that had bought one gets its point back. The move's
+card says what its Rank III brings, and chat tells you when it comes. A reward for Wind Sanctuary or Thermal Lance
+counts only while that skill is learned; Vector Control, Skyburst's, needs nothing else.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Safe Harbor** | Wind Sanctuary | Wind Sanctuary heals each friend one heart once per cast and grants Resistance I while they remain inside. |
+| **Vector Control** | Skyburst | Skyburst fully coils in 0.9 seconds instead of 1.5, letting you redirect your airspeed sooner. |
+| **Rising Pressure** | Thermal Lance | Thermal Lance sends a second lifting pulse 0.4 seconds after the first, holding enemies aloft for your follow-up. |
 
 ### Sky Guard
 
@@ -163,7 +175,7 @@ The normal capstone rules apply: capstones open at Power Level 18, and a build h
 | **Rescue Rush** | Active | 2 / 2 | Rush to a visible teammate or your tamed pet within 18 blocks, reset their fall and grant 8 seconds of Slow Falling plus two hearts of absorption. |
 | **Tandem Lift** | Passive | 3 / 2 | Rescue Rush lifts both of you on an upward gust and banks 15 Momentum for your next maneuver. |
 | **Wind Sanctuary** | Active | 2 / 2 | Aim at solid ground within 20 blocks to shelter a 5-block area for 6 seconds. Friends land softly; incoming hostile projectiles slow and turn outward once. Shift + key dismisses it. |
-| **Safe Harbor** | Passive | 3 / 1 | Wind Sanctuary heals each friend one heart once per cast and grants Resistance I while they remain inside. |
+| **Windbreak** | Active (23 stamina, 12 s) | 4 / 2 | Throw your hands up and a curved sheet of wind stands across your front for a second and a half, wrapped round you. Hostile shots that reach it are thrown back at whoever loosed them, yours now. Blows struck from in front at you, or at a friend just behind you (within 3.5 blocks), are turned aside, and the attacker is thrown back and slowed (a boss is only slowed). The first thing it turns banks 15 Momentum if you are flying. Shift + key lowers it. |
 | **Last-Second Save** | Capstone | 5 / 3 | Once every 45 seconds, catch a visible teammate within 18 blocks after a fall over 10 blocks. Negate their landing damage and grant 5 seconds of Slow Falling. Bank 25 Momentum if you are flying. |
 
 ### Jetstream
@@ -172,7 +184,7 @@ The normal capstone rules apply: capstones open at Power Level 18, and a build h
 | --- | --- | --- | --- |
 | **Ram Air** | Passive | 1 / 1 | Build Momentum 30% faster during real forward flight at a faster wheel setting. |
 | **Barrel Roll** | Innate | 1 / free | Every flyer has it: Movement (Left Alt) + Strafe Left or Right while flying, or + Back to backflip. See [Barrel Roll](#barrel-roll). |
-| **Vector Control** | Passive | 3 / 2 | Needs Ram Air. Skyburst fully coils in 0.9 seconds instead of 1.5, letting you redirect your airspeed sooner. |
+| **Cutback** | Active (24 stamina, 10 s) | 3 / 2 | Needs Ram Air. Dart through the enemy you aim at, up to 16 blocks away, cutting it as you pass, and come out 5 blocks beyond it turned to face it. **Press again** twice (free) within three seconds of a pass ending to cut back through it from the far side; a press during a pass waits for it to end. The third pass throws it up and away (a boss is cut but keeps its footing). Each pass deals 2 + half a point per tier. Walls stop a pass; an enemy that steps off your line isn't cut. On foot, the first pass lifts you into flight. Shift + key stops it. |
 | **Jetstream** | Active | 2 / 2 | Lay a 12-block wind lane for 8 seconds. Friends gain Speed II, Jump Boost and Slow Falling; enemies are carried along it. Solid terrain clips its reach. Shift + key dismisses it. |
 | **Draft Rider** | Passive | 3 / 1 | Jetstream reaches 20 blocks. While you are flying, the first friend other than you to ride a current banks 20 Momentum for you, once per cast. |
 | **Slipstream Echo** | Capstone | 5 / 3 | A Skyburst that spends at least 50 Momentum leaves an 8-block wind lane for 4 seconds, letting friends follow your launch. |
@@ -183,7 +195,7 @@ The normal capstone rules apply: capstones open at Power Level 18, and a build h
 | --- | --- | --- | --- |
 | **Pressure Tap** | Passive | 1 / 1 | A successful airborne melee hit during Flight banks 5 Momentum, at most once every half second. Power damage and friendly hits do not count. |
 | **Thermal Lance** | Active | 2 / 2 | Aim at solid ground within 20 blocks. After 0.4 seconds, a 3.5-block-radius updraft damages and lifts enemies and cushions allies. Fly into your own column to gain a lift and 20 Momentum once per cast. Shift + key cancels the warning. |
-| **Rising Pressure** | Passive | 3 / 2 | Thermal Lance sends a second lifting pulse 0.4 seconds after the first, holding enemies aloft for your follow-up. |
+| **Wind Shear** | Active (23 stamina, 8 s) | 3 / 2 | Slash an open hand across your aim: a thin line shows the way first, then a crescent of wind leaves your hand at the end of the sweep and skims out along it, up to 22 blocks. It cuts every enemy it passes through once, for 5 + tier, and throws them aside (a boss is cut but not thrown). Walls stop it; stepping off its line dodges it. Shift + key before it leaves your hand cancels it. |
 | **Vacuum Clap** | Active | 2 / 2 | Draw visible enemies inward for 0.4 seconds, then clap out a 6-block pressure wave. Release spends stored Momentum for a harder burst. Shift + key cancels before release and keeps Momentum. |
 | **Dead Calm** | Passive | 3 / 1 | Vacuum Clap reaches 9 blocks and brakes incoming hostile projectiles during its wind-up. |
 | **Sonic Bloom** | Capstone | 5 / 3 | Meteor Drop and Vacuum Clap echo once after 0.6 seconds: a second pressure wave deals half damage within 90% of the original radius. |
@@ -191,14 +203,16 @@ The normal capstone rules apply: capstones open at Power Level 18, and a build h
 Projectile defenses leave friendly shots alone and act once per incoming projectile per cast.
 Walls clip movement, shelter and damage.
 
-Try **Thermal Lance → Rising Pressure → Meteor Drop → Sonic Bloom** for an aerial crowd-control
-build, or **Rescue Rush → Tandem Lift → Wind Sanctuary** to bring a friend back safely.
+Try **Thermal Lance (Rank III: Rising Pressure) → Meteor Drop → Sonic Bloom** for an aerial crowd-control
+build, or **Rescue Rush → Tandem Lift → Wind Sanctuary** to bring a friend back safely. **Wind Shear** catches a
+line of enemies coming at you, **Cutback** carves one apart from three sides, and **Windbreak** answers an archer
+or a charge in front of you (and of the friend behind you).
 **Ram Air → charged Skyburst → Slipstream Echo → Jetstream** turns your flight path into a
 route the team can follow.
 
 ### Signature: Microburst
 
-Under Stormbreaker, after Rising Pressure. Sweep a hand down at a spot up to 24 blocks away. A
+Under Stormbreaker, after Wind Shear. Sweep a hand down at a spot up to 24 blocks away. A
 **lid of cloud gathers** over it while a ring of wind turns on the ground beneath, drawing tighter. After a second the
 **column slams down**: everyone inside the 6-block ring takes **6 + tier** and is **pinned** (barely able to move) for two
 seconds, and anything flying there is driven into the ground. Then the air spills out along the ground in curling sheets

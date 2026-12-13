@@ -1453,6 +1453,206 @@ public final class SpeedArt {
     }
 
     // ------------------------------------------------------------------
+    // The tree actives of December 2026 (speed/SpeedActives)
+    // ------------------------------------------------------------------
+
+    private static final java.util.Set<com.jayptucker.heroesevolved.styles.Piece> WATCH_ENDS = java.util.EnumSet.of(
+            com.jayptucker.heroesevolved.styles.Piece.SPEED_WATCH, com.jayptucker.heroesevolved.styles.Piece.SPEED_CLOSE_CALL);
+
+    /**
+     * Special Delivery's carry: a gold lane along the ground from where the foe was seized to where it was dropped,
+     * burning out from the tail, a pale wake at its body's height and a brief grey afterimage of it left behind. At
+     * the drop, a wall (seed 1) answers with a flash, a ring on the wall's face, cracks and chips thrown back; open
+     * ground with a flash, a ring on the ground and skid lines.
+     */
+    static void delivery(Canvas c, Active a, float t) {
+        Vec3 from = a.origin(), to = a.target();
+        float life = a.piece().ticks, h = Math.max(.5F, a.scale()), f = Canvas.fade(t, life, 0, 10);
+        boolean walled = a.seed() == 1;
+        Vec3 run = to.subtract(from).multiply(1, 0, 1);
+        Vec3 dir = run.lengthSqr() < 1e-4 ? a.facing() : run.normalize(), side = new Vec3(-dir.z, 0, dir.x);
+        int seed = (int) (from.x * 31 + from.z * 17);
+        // The lane, eaten from the tail; the wake of a body dragged at a run.
+        float burn = smooth(0, life * .7F, t);
+        if (run.lengthSqr() > .04) {
+            Vec3 tail = from.lerp(to, burn);
+            triple(c, new Vec3[] {tail.add(0, .3, 0), to.add(0, .3, 0)}, .07F, f);
+            if (c.glow()) c.bolt(tail.add(0, h * .55, 0), to.add(0, h * .55, 0), seed, .25F, .025F, HOT, f * (1 - burn));
+            if (c.soft()) {
+                c.ribbon(new Vec3[] {tail.add(0, h * .6, 0), to.add(0, h * .6, 0)}, .3F * h, WIND, 0, .35F * f * (1 - burn));
+                for (int i = 0; i < 5; i++) streak(c, from, dir, side, seed, i, t + 2, .25F, life + 2, WIND, f * .4F);
+            }
+            // Where it was seized: its outline, grey, gone in a few ticks.
+            float ghost = 1 - smooth(0, 8, t);
+            if (ghost > .01F) {
+                Vec3 body = from.add(0, h * .5, 0).add(dir.scale(.25 * (1 - ghost)));
+                if (c.soft()) c.shell(body, .32F, h * .5F, .32F, PI, WIND, .22F * ghost, .5F, Canvas.PLAIN, 0);
+                if (c.glow()) c.shell(body, .34F, h * .52F, .34F, PI, GOLD, .25F * ghost, 0, Canvas.PLAIN, 0);
+            }
+        }
+        float k = smooth(0, 7, t);
+        if (walled) {
+            Vec3 face = to.add(0, h * .5, 0).add(dir.scale(.4)), back = dir.reverse();
+            if (c.glow()) {
+                if (t < 4) c.glow(face, .9F * h, HOT, .9F * (1 - t / 4));
+                c.ring(face, back, .2F + 1.1F * k * h, .07F, 0, TWO_PI, GOLD, f * (1 - k));
+                c.ring(face, back, .15F + .8F * k * h, .03F, 0, TWO_PI, HOT, f * (1 - k));
+            }
+            if (c.soft())
+                for (int i = 0; i < 7; i++) {
+                    float ang = (i + hash(seed, i) * .6F) / 7 * TWO_PI;
+                    c.spoke(face.add(dir.scale(.02)), back, ang, .15F, .45F + .5F * hash(seed, i + 9) * h, .035F, DUST_DARK, .8F * f);
+                }
+            if (c.solid())
+                for (int i = 0; i < 9; i++) {
+                    float ang = hash(seed, i + 20) * TWO_PI, s = .5F + hash(seed, i + 40);
+                    Vec3 out = back.scale(.8 + .6 * hash(seed, i + 60)).add(side.scale(cos(ang) * .9)).add(0, .6 + sin(ang) * .5, 0);
+                    float u = Math.min(t, 14) / 14F;
+                    Vec3 p = face.add(out.scale(u * 1.6 * s)).add(0, -1.4 * u * u, 0);
+                    float size = .05F + .04F * hash(seed, i + 80);
+                    c.box(p, size, size * .7F, size, ang * 2 + t * .3F, t * .2F + i, i, i % 2 == 0 ? DUST : DUST_DARK, Mth.clamp((life - t) / 6, 0, 1));
+                }
+        } else {
+            if (c.glow()) {
+                if (t < 3) c.glow(to.add(0, h * .5, 0), .7F * h, HOT, .8F * (1 - t / 3));
+                c.ring(to.add(0, .06, 0), UP, .3F + 1.6F * k, .08F, 0, TWO_PI, GOLD, .8F * f * (1 - k));
+            }
+            if (c.soft())
+                for (int i = 0; i < 4; i++) {
+                    Vec3 s0 = to.add(side.scale((i - 1.5) * .22)).add(0, .04, 0);
+                    c.line(s0.subtract(dir.scale(1.2)), s0.add(dir.scale(.2 + .3 * k)), .05F, DUST, 0, .6F * f);
+                }
+        }
+    }
+
+    /**
+     * One of Delayed Reaction's marks: a small gold ring on the struck face with a hot centre, pulsing and tightening
+     * while the blow waits to land, and a flash as it is struck. It rides the foe, and goes when the landing comes.
+     */
+    static void tag(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        if (SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.SPEED_TAG_LAND, c.level.getGameTime())) return;
+        float life = a.piece().ticks, h = Math.max(.5F, a.scale()), f = Canvas.fade(t, life, 1, 6);
+        Vec3 offset = a.target().subtract(a.origin()), mark = a.at(c).add(offset);
+        Vec3 normal = offset.subtract(0, h * .5, 0).multiply(1, 0, 1);
+        normal = normal.lengthSqr() < 1e-4 ? new Vec3(0, 0, -1) : normal.normalize();
+        if (t < 3) c.glow(mark, .45F, HOT, .9F * (1 - t / 3));
+        float pulse = .7F + .3F * sin(c.time() * .7F + a.seed() * 2.1F), tight = smooth(0, 30, t);
+        float r = .2F + .04F * a.seed() - .07F * tight;
+        Vec3 face = mark.add(normal.scale(.02));
+        c.ring(face, normal, r, .035F, 0, TWO_PI, GOLD, f * pulse);
+        c.ring(face, normal, r * .55F, .02F, 0, TWO_PI, HOT, f * pulse * (.5F + .5F * tight));
+        c.glow(face, .16F, HOT, f * (.4F + .4F * tight));
+        // A tick round the ring for each blow it carries.
+        for (int i = 0; i < a.seed(); i++)
+            c.spoke(face, normal, c.time() * .15F + i * TWO_PI / Math.max(1, a.seed()), r + .03F, r + .11F, .025F, HOT, f * pulse);
+    }
+
+    /**
+     * Delayed Reaction landing on one foe: a flash on the body, as many rings as blows rippling across the line they
+     * came along (one after another, a beat apart), and sparks and chips thrown out the far side.
+     */
+    static void tagLand(Canvas c, Active a, float t) {
+        float life = a.piece().ticks, h = Math.max(.6F, a.scale()), f = Mth.clamp((life - t) / 5, 0, 1);
+        int n = Math.max(1, Math.min(3, a.seed()));
+        Vec3 at = a.at(c).add(0, h * .5, 0), from = a.target();
+        Vec3 axis = at.subtract(from);
+        axis = axis.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : axis.normalize();
+        Vec3 up = Math.abs(axis.y) > .9 ? new Vec3(1, 0, 0) : UP;
+        Vec3 u = axis.cross(up).normalize(), v = axis.cross(u).normalize();
+        if (c.glow()) {
+            if (t < 3) c.glow(at, (.6F + .2F * n) * h, HOT, .95F * (1 - t / 3));
+            for (int i = 0; i < n; i++) {
+                float k = smooth(i * 1.5F, i * 1.5F + 6, t);
+                if (k <= 0 || k >= 1) continue;
+                Vec3 o = at.add(axis.scale(.15 * i));
+                c.ring(o, axis, .2F + (.8F + .25F * i) * k * h, .06F, 0, TWO_PI, GOLD, f * (1 - k));
+                c.ring(o, axis, .15F + (.6F + .2F * i) * k * h, .025F, 0, TWO_PI, HOT, f * (1 - k));
+            }
+            float k = smooth(0, 6, t);
+            for (int i = 0; i < 6 + 3 * n; i++) {
+                float ang = hash(a.seed() * 7 + 50, i) * TWO_PI;
+                Vec3 d = u.scale(cos(ang)).add(v.scale(sin(ang))).add(axis.scale(.7)).normalize();
+                Vec3 p = at.add(d.scale(.3 + 1.3 * k));
+                c.line(p, p.add(d.scale(.35)), .03F, i % 2 == 0 ? HOT : GOLD, 0, f * (1 - k));
+            }
+        }
+        if (c.solid() && t < 12)
+            for (int i = 0; i < 2 + 2 * n; i++) {
+                float ang = hash(a.seed() * 7 + 90, i) * TWO_PI, u2 = t / 12;
+                Vec3 d = u.scale(cos(ang) * .8).add(v.scale(sin(ang) * .8)).add(axis);
+                Vec3 p = at.add(d.scale(u2 * 1.4)).add(0, -u2 * u2, 0);
+                c.box(p, .04F, .03F, .04F, ang + t * .4F, t * .3F, i, AMBER, 1 - u2);
+            }
+    }
+
+    /**
+     * Close Call keeping watch: a thin gold ring at the ward's feet with a watch face's ticks, a bright hand sweeping
+     * round it, and (when it is cast on a friend, seed 0) a lane drawn out to them from the speedster. Re-sent each
+     * second, each sending replacing the last; gone at once when the save comes.
+     */
+    static void watch(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        if (SetPieceClient.superseded(a, WATCH_ENDS, c.level.getGameTime())) return;
+        float life = a.piece().ticks, h = Math.max(.6F, a.scale()), f = Canvas.fade(t, life, a.seed() <= 1 ? 4 : 0, 6);
+        Vec3 feet = a.at(c).add(0, .06, 0);
+        float r = Math.max(.65F, h * .45F), now = c.time();
+        c.ring(feet, UP, r, .03F, 0, TWO_PI, GOLD, .55F * f);
+        for (int i = 0; i < 12; i++)
+            c.spoke(feet, UP, i * TWO_PI / 12, r + .04F, r + (i % 3 == 0 ? .2F : .1F), .025F, GOLD, .5F * f);
+        float hand = now * .12F;
+        c.ring(feet, UP, r, .06F, hand, hand + .7F, HOT, .85F * f);
+        c.ring(feet, UP, r, .12F, hand - .4F, hand + .7F, AMBER, .25F * f);
+        if (a.seed() == 0 && t < 12) {
+            Vec3 o = a.origin().add(0, .9, 0), w = feet.add(0, .85, 0);
+            float head = smooth(0, 4, t), gone = smooth(4, 12, t);
+            triple(c, new Vec3[] {o.lerp(w, gone), o.lerp(w, head)}, .05F, f * (1 - gone));
+        }
+    }
+
+    /**
+     * Close Call's save: the ward's pale afterimage left where the blow was aimed, the blow slashing through it from the
+     * threat's side (seed its yaw), the gold lane they were pulled along, bowed outward, and a ring where they land.
+     */
+    static void closeCall(Canvas c, Active a, float t) {
+        Vec3 from = a.origin(), to = a.target();
+        float life = a.piece().ticks, h = Math.max(.6F, a.scale()), f = Canvas.fade(t, life, 0, 8);
+        float yaw = a.seed() * Mth.DEG_TO_RAD;
+        Vec3 threat = new Vec3(cos(yaw), 0, sin(yaw));
+        float ghost = 1 - smooth(0, 12, t);
+        Vec3 body = from.add(0, h * .5, 0);
+        if (ghost > .01F) {
+            if (c.soft()) c.shell(body, .33F, h * .5F, .33F, PI, WIND, .3F * ghost, .5F, Canvas.PLAIN, 0);
+            if (c.glow()) c.shell(body, .35F, h * .52F, .35F, PI, GOLD, .4F * ghost, 0, Canvas.PLAIN, 0);
+        }
+        if (c.glow() && t < 7) {
+            // The blow that missed: through where they stood, from the threat's side.
+            float k = smooth(0, 3, t), gone = smooth(3, 7, t);
+            Vec3 s0 = body.add(threat.scale(1.6)).add(0, h * .15, 0), s1 = body.subtract(threat.scale(1.3)).add(0, -h * .1, 0);
+            c.line(s0.lerp(s1, gone), s0.lerp(s1, k), .06F, AMBER, .2F * (1 - gone), .7F * (1 - gone));
+            c.line(s0.lerp(s1, gone), s0.lerp(s1, k), .02F, HOT, .3F * (1 - gone), 1 - gone);
+        }
+        Vec3 d = to.subtract(from).multiply(1, 0, 1);
+        if (d.lengthSqr() > .25) {
+            Vec3 bow = d.normalize().cross(UP).scale(-.35);
+            if (bow.dot(threat) > 0) bow = bow.reverse();
+            int n = 10;
+            Vec3[] p = new Vec3[n + 1];
+            float burn = smooth(2, life * .8F, t);
+            for (int i = 0; i <= n; i++) {
+                float k = burn + (1 - burn) * i / n;
+                p[i] = from.lerp(to, k).add(bow.scale(sin(k * PI))).add(0, h * .45, 0);
+            }
+            triple(c, p, .06F, f);
+            if (c.glow()) {
+                float k = smooth(0, 8, t);
+                if (t < 4) c.glow(to.add(0, h * .5, 0), .6F * h, HOT, .7F * (1 - t / 4));
+                c.ring(to.add(0, .06, 0), UP, .3F + 1.2F * k, .06F, 0, TWO_PI, GOLD, .8F * f * (1 - k));
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
     // Many Doors (combo/ManyDoors)
     // ------------------------------------------------------------------
 

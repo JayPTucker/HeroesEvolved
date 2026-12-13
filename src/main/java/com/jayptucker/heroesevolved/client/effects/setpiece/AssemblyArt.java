@@ -428,6 +428,196 @@ final class AssemblyArt {
         }
     }
 
+    // ------------------------------------------------------------------ Felled Span (assembly/FelledSpan)
+
+    /**
+     * A felled wall's cell, across {@code x} and up {@code row}, tipped {@code tilt} radians about the far foot of its base
+     * ({@code pivot}): the cell's middle. Standing it is the cell above the base; lying, the cell {@code row + 1} out, as
+     * {@code AssemblyGeometry.spanFallen} lays it.
+     */
+    private static Vec3 spanCell(Vec3 pivot, Vec3 along, Vec3 side, int x, int row, float tilt) {
+        double w = -.5, u = row + .5, cos = Math.cos(tilt), sin = Math.sin(tilt);
+        return pivot.add(side.scale(x)).add(along.scale(w * cos + u * sin)).add(0, u * cos - w * sin, 0);
+    }
+
+    /**
+     * Felled Span: the strip it will fall on glows from the cast to the landing (the telegraph, fixed where it was aimed),
+     * quickening as the moment nears. The standing wall's blueprint is drawn first, then its cells fly from the hand,
+     * bottom row first, and snap in on {@code AssemblyGeometry.spanArrival}; a sheen runs up it. At {@code SPAN_TOPPLE} it
+     * tips away from the builder about the far foot of its base, faster as it goes, and at {@code SPAN_LAND} it lies on
+     * the strip: a flash and a ring along it, chips thrown off it, and the fallen cells' seams flaring as the real ones
+     * appear. Origin the base cell's foot, target a step along the fall, scale its rows (under 1: called off, which stops
+     * an earlier copy at once); bound to the builder.
+     */
+    static void span(Canvas c, Active a, float t) {
+        int rows = Math.round(a.scale());
+        if (rows < 1 || SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.MATTER_SPAN, c.tick())) return;
+        rows = Math.min(rows, AssemblyGeometry.SPAN_ROWS);
+        Vec3 n = a.target().subtract(a.origin());
+        Direction facing = Direction.getNearest(n.x, 0, n.z), sideDir = facing.getClockWise();
+        Vec3 along = Vec3.atLowerCornerOf(facing.getNormal()), side = Vec3.atLowerCornerOf(sideDir.getNormal());
+        BlockPos base = BlockPos.containing(a.origin().add(0, .1, 0));
+        Vec3 pivot = Vec3.atBottomCenterOf(base).add(along.scale(.5));
+        int land = AssemblyGeometry.SPAN_LAND, topple = AssemblyGeometry.SPAN_TOPPLE, cells = rows * AssemblyGeometry.SPAN_WIDTH;
+        float f = Canvas.fade(t, a.piece().ticks, 0, 6);
+        float yaw = (float) Mth.atan2(-along.x, along.z);
+        // The telegraph: the strip it will land on, outlined on the ground and filling in, pulsing faster as it comes.
+        if (t < land + 2) {
+            float warn = smooth(0, 3, t) * (1 - smooth(land, land + 2, t));
+            float pulse = .55F + .45F * Mth.sin(t * (.35F + .9F * Math.min(1, t / land)));
+            Vec3 floor = Vec3.atLowerCornerOf(base).add(.5, .03, .5);
+            Vec3 near = floor.add(along.scale(.5)), far = floor.add(along.scale(.5 + rows));
+            Vec3 l = side.scale(-1.5), r = side.scale(1.5);
+            if (c.soft()) {
+                float fill = warn * (.1F + .22F * smooth(0, land, t)) * pulse;
+                c.tri(near.add(l), near.add(r), far.add(r), AMBER, fill, fill, fill);
+                c.tri(near.add(l), far.add(r), far.add(l), AMBER, fill, fill, fill);
+            }
+            seam(c, near.add(l), near.add(r), .02F, warn * .8F);
+            seam(c, far.add(l), far.add(r), .02F, warn * .8F);
+            seam(c, near.add(l), far.add(l), .02F, warn * .8F);
+            seam(c, near.add(r), far.add(r), .02F, warn * .8F);
+            for (int row = 1; row < rows; row++)
+                seam(c, near.add(along.scale(row)).add(l), near.add(along.scale(row)).add(r), .01F, warn * .45F * pulse);
+        }
+        List<BlockPos> standing = AssemblyGeometry.spanStanding(base, facing, rows);
+        Vec3 from = source(c, a, a.origin());
+        if (t < land) {
+            // The blueprint: every cell of the standing wall outlined before the Matter arrives.
+            float plan = smooth(0, 2, t) * (1 - smooth(AssemblyGeometry.spanArrival(cells - 1), topple, t));
+            float tilt = AssemblyGeometry.spanTilt(t);
+            for (int i = 0; i < cells; i++) {
+                BlockPos cell = standing.get(i);
+                int x = i % 3 - 1, row = i / 3;
+                float arrive = AssemblyGeometry.spanArrival(i);
+                if (t < arrive) {
+                    edges(c, cell, .014F, SEAM, .45F * plan * f);
+                    flight(c, from, Vec3.atCenterOf(cell), Mth.clamp((t - arrive + 4) / 4, 0, 1), .7F, .1F, i, f);
+                    continue;
+                }
+                // Snapped in: a slab of crystal, its seams flaring as it locks; it tips with the rest.
+                Vec3 at = spanCell(pivot, along, side, x, row, tilt);
+                builtBox(c, at, .49F, .49F, .49F, yaw, tilt, f, 1 - smooth(arrive, arrive + 6, t));
+            }
+            // The sheen up the finished wall.
+            float built = AssemblyGeometry.spanArrival(cells - 1) + 1, wipe = smooth(built, topple, t);
+            if (wipe > 0 && wipe < 1 && c.glow()) {
+                Vec3 face = Vec3.atBottomCenterOf(base).add(along.scale(-.52)).add(0, rows * wipe, 0);
+                c.line(face.add(side.scale(-1.5)), face.add(side.scale(1.5)), .09F, SEAM, .7F * f, .7F * f);
+                c.line(face.add(side.scale(-1.5)), face.add(side.scale(1.5)), .03F, CORE, f, f);
+            }
+            // As it falls, its top edge draws an arc behind it.
+            if (t > topple && c.glow()) {
+                float back = AssemblyGeometry.spanTilt(Math.max(topple, t - 2.5F));
+                for (int x = -1; x <= 1; x += 2) {
+                    Vec3 top = spanCell(pivot, along, side, x, rows - 1, tilt).add(0, 0, 0), trail = spanCell(pivot, along, side, x, rows - 1, back);
+                    c.line(trail, top, .12F, AMBER, 0, .5F * f);
+                }
+            }
+            return;
+        }
+        // Landed: the wall lies on the strip (real cells now). Its seams flare once, a flash runs down the strip, a ring
+        // spreads on the ground and chips fly off it.
+        float age = t - land, k = smooth(0, 10, age);
+        List<BlockPos> fallen = AssemblyGeometry.spanFallen(base, facing, rows);
+        for (int i = 0; i < fallen.size(); i++) {
+            BlockPos cell = fallen.get(i);
+            if (age < 3) builtBox(c, Vec3.atCenterOf(cell), .49F, .49F, .49F, yaw, Mth.HALF_PI, f * (1 - age / 3), 1);
+            edges(c, cell, .03F, CORE, f * (1 - smooth(0, 8, age)));
+        }
+        Vec3 middle = Vec3.atBottomCenterOf(base).add(along.scale(.5 + rows * .5)).add(0, .1, 0);
+        if (c.glow()) {
+            if (age < 4) c.glow(middle, 1.2F + rows * .4F, CORE, f * (1 - age / 4));
+            c.ring(middle, UP, .8F + (1.6F + rows * .6F) * k, .08F, 0, Mth.TWO_PI, HONEY, f * (1 - k));
+        }
+        int chips = minimal() ? 4 : 10;
+        for (int i = 0; i < chips; i++) {
+            float g = hash(a.seed(), i) * Mth.TWO_PI;
+            Vec3 dir = new Vec3(Mth.cos(g), .5 + hash(a.seed(), i + 30), Mth.sin(g));
+            Vec3 start = middle.add(along.scale((hash(a.seed(), i + 60) - .5) * rows)).add(side.scale((hash(a.seed(), i + 90) - .5) * 2.6));
+            fragment(c, start.add(dir.scale(age * .2)).add(0, -.012 * age * age, 0), dir, .07F, i + age, f * (1 - k));
+        }
+    }
+
+    // ------------------------------------------------------------------ Round Trip (assembly/RoundTrip)
+
+    /**
+     * One server step of Round Trip's disc, as a Shard's step is drawn: a wheel of six crystal blades round a bright hub
+     * crosses the step in a tick, turning fast (on the world clock, so one step's spin runs on into the next), its rim a
+     * ring of light, a wide amber blur and a hot line behind it that thin over the next ticks. Origin and target the
+     * step's ends; scale 1 going out, 2 flying home (its line honey).
+     */
+    static void disc(Canvas c, Active a, float t) {
+        Vec3 from = a.origin(), to = a.target(), d = to.subtract(from);
+        Vec3 dir = d.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : d.normalize();
+        boolean home = a.scale() >= 1.5F;
+        float u = Mth.clamp(t, 0, 1), fadeOut = 1 - smooth(0, 4, t);
+        Vec3 head = from.lerp(to, u);
+        float r = (float) AssemblyGeometry.DISC_RADIUS, spin = (c.tick() % 2400 + c.tickPartial()) * 1.3F;
+        // It flies nearly flat, tipped a little into the throw.
+        Vec3 normal = UP.add(dir.scale(.25)).normalize();
+        Vec3 e1 = dir.subtract(normal.scale(dir.dot(normal)));
+        e1 = e1.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : e1.normalize();
+        Vec3 e2 = normal.cross(e1).normalize();
+        if (t < 1.05F) {
+            if (c.solid()) for (int k = 0; k < 6; k++) {
+                float ang = spin + k * Mth.TWO_PI / 6;
+                Vec3 out = e1.scale(Mth.cos(ang)).add(e2.scale(Mth.sin(ang))), back = e1.scale(-Mth.sin(ang)).add(e2.scale(Mth.cos(ang)));
+                // A blade swept back from the hub, like a saw's tooth.
+                c.shard(head.add(out.scale(r * .2)), head.add(out.scale(r)).subtract(back.scale(r * .38)), .075F, 4, ang, k % 2 == 0 ? CRYSTAL : AMBER, 1);
+            }
+            if (c.glow()) {
+                c.ring(head, normal, r * .95F, .035F, 0, Mth.TWO_PI, SEAM, .8F);
+                c.glow(head, .2F, CORE, .9F);
+                c.glow(head, r * 1.3F, AMBER, .3F);
+            }
+        }
+        if (c.glow() && fadeOut > 0) {
+            c.line(from, head, r * .85F, AMBER, .04F * fadeOut, .28F * fadeOut);
+            c.line(from, head, .03F, home ? HONEY : CORE, .1F * fadeOut, .85F * fadeOut);
+        }
+    }
+
+    // ------------------------------------------------------------------ Breakaway (assembly/Breakaway)
+
+    /**
+     * Breakaway's plates on the body they guard, turned with it: a slab of crystal on its chest, its right side, its
+     * back and its left, at {@code AssemblyGeometry.plateAt}. Bound to that body and re-sent every second (and at once
+     * when a plate breaks), so the newest copy replaces the last. Seed bits 0-3 are the plates still on and, from bit 4,
+     * the ticks since the cast when this copy was sent: a plate not yet landed is drawn as its plan and as fragments
+     * flying from the builder's hand (the origin), snapping on at {@code braceArrival}. In first person a wearer's own
+     * plates fade near the view.
+     */
+    static void brace(Canvas c, Active a, float t) {
+        Entity body = a.bound(c);
+        int mask = a.seed() & 15;
+        if (mask == 0 || body == null || !body.isAlive()
+                || SetPieceClient.superseded(a, com.jayptucker.heroesevolved.styles.Piece.MATTER_BRACE, c.tick())) return;
+        float age = t + (a.seed() >>> 4), f = Canvas.fade(t, a.piece().ticks, 0, 3);
+        float yaw = body instanceof net.minecraft.world.entity.LivingEntity l ? Mth.rotLerp(c.partial, l.yBodyRotO, l.yBodyRot) : body.getYRot();
+        Vec3 feet = body.getPosition(c.partial);
+        float w = body.getBbWidth(), h = body.getBbHeight();
+        Minecraft mc = Minecraft.getInstance();
+        boolean self = body == mc.player && mc.options.getCameraType() == CameraType.FIRST_PERSON;
+        float hx = Mth.clamp(w * .4F, .16F, .6F), hy = Mth.clamp(h * .17F, .14F, .5F);
+        for (int i = 0; i < AssemblyGeometry.BRACE_PLATES; i++) {
+            if ((mask & 1 << i) == 0) continue;
+            Vec3 out = AssemblyGeometry.plateFacing(i, yaw), at = AssemblyGeometry.plateAt(feet, w, h, out);
+            float land = AssemblyGeometry.braceArrival(i);
+            float near = self ? smooth(.45F, 1, (float) at.distanceTo(c.camera())) : 1;
+            float plateYaw = (float) Mth.atan2(-out.x, out.z);
+            if (age < land) {
+                // The plan of the plate, then its fragments on their way from the hand.
+                for (Vec3[] e : boxEdges(at, hx, hy, .04, plateYaw, 0)) seam(c, e[0], e[1], .008F, .5F * smooth(0, 2, age) * near);
+                for (int j = 0; j < (minimal() ? 1 : 2); j++)
+                    flight(c, a.origin(), at.add(out.scale(.05 * j)), (age - (land - 5) + j * .6F) / 5, .5F, .08F, i * 3 + j, f * near);
+                continue;
+            }
+            builtBox(c, at, hx, hy, .04F, plateYaw, 0, f * near, 1 - smooth(land, land + 5, age));
+            if (c.glow() && near > .05F) c.glow(at.add(out.scale(.06)), .14F, HONEY, .35F * f * near);
+        }
+    }
+
     // ------------------------------------------------------------------ Ballista
 
     /** One part of the ballista: a shard (a to b, radius r), a box (centre a, half-sizes in b, turned by yaw/pitch) or a string. */

@@ -86,7 +86,18 @@ Every Tiger and Crane blow is a quarter harder at full Root.
 Every node changes a move or ties two together; none is a plain stat bonus. Node ids are unchanged from the older tree,
 so anything already bought stays bought (each slot now holds its earthbending node).
 
-**When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Uproot sits under Tunnel, since it changes surfacing from one (Wait and Listen follows it).
+**When they open.** A skill never opens before the move it changes, and what sits under it waits with it.
+
+**Rank rewards.** Shatterpoint, Set in Stone and Uproot are no longer on the tree (December 2026): each only made one
+move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold three
+new actives: Rockfall, Landslip and Burrowing Fang. A save that had bought one gets its point back. The move's card says
+what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Shatterpoint** | Rock Strike | A rock that breaks against a wall bursts into a fan of five stone shards that fly back off it, each about a third of the rock. |
+| **Set in Stone** | Earth Shackle | Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four). |
+| **Uproot** | Tunnel | Surfacing from a tunnel under an enemy you hold in the ground tears it out: the uppercut deals double and throws twice as high. Anyone you surface under can't heal for two seconds. |
 
 ### Boulder (Hung Gar's tiger, and Bolin)
 
@@ -96,7 +107,7 @@ so anything already bought stays bought (each slot now holds its earthbending no
 | **Earth Gauntlet** | Active | A glove of stone flies at the enemy you look at within 18 blocks: 4 + level, and it grabs them. With a wall within four blocks behind them it **pins** them to it for two and a half seconds; otherwise it **drags** them back to you. A boss takes the hit, but the glove breaks on it instead of gripping it. |
 | **Know Your Stone** | Passive | Sand blinds for two seconds; gravel bursts off your fist as three pellets; deepslate, basalt and obsidian hit 40% harder but fly slower; mud and clay slow what they hit. |
 | **Avalanche** | Active | Five boulders tear out of the ground in a line ahead of you, one after another, and roll on over the ground for 16 blocks: 0.8 + 0.2 per level to everything in the way, thrown forward and up. |
-| **Shatterpoint** | Passive | A rock that breaks against a wall bursts into a fan of five stone shards that fly back off it, each about a third of the rock. |
+| **Rockfall** | Active (25 stamina, 10 s) | Heave a boulder out of the ground over your head and hurl it high at the spot you aim at, up to 24 blocks away (or where the enemy you look at stands). A jade ring fills on the ground there while it flies, with the arc it will take drawn in the air; when the ring is full the boulder crashes down, over walls and cover: 4 + half your level to everything within 3 blocks, knocked back and slowed for a second and a half. The spot is fixed when you throw, so a foe who moves off it is missed. It needs ground underfoot and room over your head, and a clear arc (a roof over the spot refuses it, free). |
 | **Metalbending** | Capstone | Iron, copper and gold count as earth to stand on and bend; iron doors and trapdoors open to your bare hand; your rocks hit an armored foe 1 harder for each piece of armor it wears. |
 
 ### Mountain (the root)
@@ -107,7 +118,7 @@ so anything already bought stays bought (each slot now holds its earthbending no
 | **Stone Skin → Rebound** | Active | Plates of ground climb onto you for six seconds: +6 armor and +2 toughness, nothing knocks you back, and they bank the weight of every blow you take. Your feet stay quick. Press again: it all comes back out of the ground as a shockwave (radius 3 to 6, 4 to 18 damage). The plates fall away when it ends. |
 | **Pile Driver** | Passive | At a full Root a punch drives a standing enemy knee-deep for a second and a half (each enemy once every 8 s), and your shockwaves (Rebound, the mountain's rim) root what they hit instead of throwing it. |
 | **Quicksand** | Active | Press down on a point up to 16 blocks away (or under the foe you look at): after half a second's warning ring the earth there turns to quicksand for three seconds, and every enemy in it, or who walks in, sinks waist-deep for two. |
-| **Set in Stone** | Passive | Enemies you hold in the ground can't struggle free, and each blow you land on one holds it a second longer (up to four). |
+| **Landslip** | Active (24 stamina, 12 s) | Press down on the ground you aim at, up to 16 blocks away (or under the enemy you look at). After a warning ring (just over half a second) the ground there slumps into a bowl, and every enemy standing within 4.5 blocks slides down into the middle, slowed for two seconds. **Press again** (free) before the bowl closes, two seconds later, and it heaves back up: 3 + half your level to everyone in its middle, thrown into the air. A boss takes the heave but never slides or flies. |
 | **Entombed** | Capstone | Press Earth Shackle again at an enemy you have already crushed: the ground closes right over it for three seconds (damage every second), then throws it back up. |
 
 ### Listener (Toph)
@@ -118,7 +129,7 @@ so anything already bought stays bought (each slot now holds its earthbending no
 | **Tunnel** | Active | Drop into the ground and move through it, feeling the footsteps above. Breath runs out in about ten seconds (sixteen at tier 5); run out and the ground throws you out, hurt. Press it again (free, whatever its cooldown) or press Earth Stamp to surface, with an uppercut (3 + level, thrown up) for anyone standing over you. Coming out into a cave or off a cliff ends it on its own. |
 | **Grasp from Below** | Passive | Rock Strike while you tunnel grabs the nearest enemy standing above you by the ankles: waist-deep for two seconds, no healing. |
 | **Earth Surf** | Active | A wave of ground carries you along at speed for six seconds and climbs a block at a step; anyone in your way is bowled over for 3 + half your level. |
-| **Uproot** | Passive | Surfacing from a tunnel under an enemy you hold in the ground tears it out: the uppercut deals double and throws twice as high. Anyone you surface under can't heal for two seconds. |
+| **Burrowing Fang** | Active (24 stamina, 9 s) | Stamp, and fangs of rock burrow off through the ground after up to three enemies you feel standing on earth within 20 blocks (the one you look at first, then the nearest), behind walls too. A ridge of cracking earth runs at each, following it, and its fang bursts up under it: 3 + half your level, thrown up. An enemy off the ground (jumping, flying, swimming) when its fang arrives is missed. With no one to feel it is refused, free. |
 | **Wait and Listen** | Capstone | Stand still on earth for a second and a half and you are **listening**: the next blow aimed at you never lands, a pillar answers it under the attacker, your Root fills, and your next blow lands half again as hard (once every ten seconds). |
 
 ### Combos
@@ -130,7 +141,10 @@ so anything already bought stays bought (each slot now holds its earthbending no
   them.
 - **Wait and Listen → Rock Strike.** The heard blow fills your Root, and the boulder you throw next lands half again as
   hard on top of it.
-- **Tunnel → Grasp from Below → Uproot.** Pull an enemy down from underneath, then surface under it.
+- **Tunnel → Grasp from Below → Uproot** (Tunnel's Rank III). Pull an enemy down from underneath, then surface under it.
+- **Landslip → Rising Mountain or Rockfall.** Gather a crowd in the bowl, then drop the mountain (or a boulder) on the
+  middle before they climb out; or heave them up and Rock Strike them in the air.
+- **Seismic Sense → Burrowing Fang.** The foes you see through the wall are the ones the fangs hunt.
 
 ### Signature: Mountain Armor
 
@@ -215,6 +229,10 @@ and so do gifted villagers and illagers who carry it: see [Sylar](sylar.md) and 
 lift, the free punch, the damage), the boulder and the pebble, Earth Shackle and Crush, a pillar that carries and throws a
 foe and crumbles back, a wall and its shove, the Rising Mountain's lift and slam, tunnelling and the
 trial. `DensitySkillsGameTests` covers every lane: Stacked Stones, Know Your Stone, the Earth Gauntlet's pin, Avalanche,
-Shatterpoint, Metalbending's footing, Sei Ping Ma, Stone Skin and Rebound with Pile Driver, a punch at full Root, Quicksand,
-Set in Stone and Entombed, Seismic Stomp, Grasp from Below and Uproot, Earth Surf and Wait and Listen. The preview
-photographs every move from behind, the side, the front and first person into `build/earth-preview/screenshots/`.
+Shatterpoint (earned by Rock Strike's Rank III), Metalbending's footing, Sei Ping Ma, Stone Skin and Rebound with Pile
+Driver, a punch at full Root, Quicksand, Set in Stone (Earth Shackle's) and Entombed, Seismic Stomp, Grasp from Below and
+Uproot (Tunnel's), Earth Surf and Wait and Listen. `GeokinesisActivesGameTests` covers the three actives of December 2026:
+Rockfall landing on its marked spot over cover (and refusing under a roof or in the air), Landslip drawing foes into the
+bowl and the free heave throwing them, and Burrowing Fang finding foes behind a wall and missing one in the air. The
+preview photographs every move from behind, the side, the front and first person into `build/earth-preview/screenshots/`
+(the three new actives are not in it yet).

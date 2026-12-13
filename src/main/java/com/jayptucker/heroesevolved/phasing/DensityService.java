@@ -756,7 +756,7 @@ public final class DensityService {
     }
 
     @SubscribeEvent public static void changed(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) { Stones.forget(player); Earthworks.forget(player); }
+        if (event.getEntity() instanceof ServerPlayer player) { Stones.forget(player); Earthworks.forget(player); DensitySkills.forgetActives(player); }
     }
 
     @SubscribeEvent public static void death(LivingDeathEvent event) {

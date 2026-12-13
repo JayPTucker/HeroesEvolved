@@ -85,6 +85,11 @@ public final class AbilityRanks {
                     .append(Component.literal(now == 3 ? " reached Rank III: 20% faster recovery, 10% less stamina."
                             : " reached Rank II: 10% faster recovery."))
                     .withStyle(ChatFormatting.GOLD), false);
+            // Its rank rewards (passives that came out of the tree, December 2026), one line each.
+            for (var perk : com.jayptucker.heroesevolved.skills.SkillCatalog.perksOf(power.getPath(), action.definition().id().getPath()))
+                if (perk.rank() == now) player.displayClientMessage(Component.literal("Rank reward: " + perk.name() + ". ")
+                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+                        .append(Component.literal(perk.description()).withStyle(ChatFormatting.YELLOW)), false);
             player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.6F);
         }
     }

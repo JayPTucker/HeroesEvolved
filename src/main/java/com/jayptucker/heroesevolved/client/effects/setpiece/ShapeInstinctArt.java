@@ -182,7 +182,7 @@ final class ShapeInstinctArt {
     }
 
     /** Where your own empty hand sits in first person: low and to the side of the camera, a little ahead of it. */
-    private static Vec3 viewHand(Canvas c, Player self) {
+    static Vec3 viewHand(Canvas c, Player self) {
         Vec3 look = self.getViewVector(c.partial);
         Vec3 right = Vec3.directionFromRotation(0, self.getViewYRot(c.partial) + 90);
         Vec3 up = right.cross(look).normalize();

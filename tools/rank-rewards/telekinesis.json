@@ -1,0 +1,41 @@
+[
+  {
+    "power": "telekinesis",
+    "perk": "telekinesis_0_2",
+    "move": "telekinesis_0_1",
+    "active": {
+      "id": "telekinesis_flick",
+      "name": "Flick",
+      "description": "A fingertip of bent air flicks the foe in your crosshair (up to 32 blocks), landing as the ripple reaches it: 5 + tier, and it is knocked back along your aim (a boss only flinches). Aim at the head for a head flick: half again as hard, and the foe reels for a moment.",
+      "mechanic": "flick",
+      "energy": 18,
+      "cooldown": 120
+    }
+  },
+  {
+    "power": "telekinesis",
+    "perk": "telekinesis_five_fragments",
+    "move": "telekinesis_kinetic_volley",
+    "active": {
+      "id": "telekinesis_knock_heads",
+      "name": "Knock Heads",
+      "description": "Two far hands take the foe in your crosshair (up to 20 blocks) and the foe nearest it (within 8 blocks, nothing solid between them) and dash them into each other: 4 + tier to each, and both reel for two seconds. A boss is never moved: the other is dashed against it.",
+      "mechanic": "knock_heads",
+      "energy": 26,
+      "cooldown": 200
+    }
+  },
+  {
+    "power": "telekinesis",
+    "perk": "telekinesis_wider_bubble",
+    "move": "telekinesis_force_bubble",
+    "active": {
+      "id": "telekinesis_hand_over_hand",
+      "name": "Hand over Hand",
+      "description": "The far hand grips the block or foe you aim at (up to 24 blocks) and hauls you to it. On a wall or under a ceiling you cling for a second (crouch to let go); at a foe you arrive with a palm: 2 + tier, and it is knocked on. Press again during the haul or just after it (free) to let go with a spring up and on.",
+      "mechanic": "hand_over_hand",
+      "energy": 20,
+      "cooldown": 140
+    }
+  }
+]

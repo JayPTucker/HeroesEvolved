@@ -128,7 +128,6 @@ public final class ConfiguredText {
         fill("action.heroesevolved.time_second_self.desc", SECOND_SELF_TIME);
         fill("action.heroesevolved.superspeed_perception.desc", PERCEPTION_DRAIN, PERCEPTION_REACH);
         fill("superspeed_perception", PERCEPTION_DRAIN, PERCEPTION_REACH);
-        fill("superspeed_long_perception", LONG_PERCEPTION_DRAIN, PERCEPTION_DRAIN);
         fill("action.heroesevolved.flight_cyclone.desc", TEMPEST_DRAIN);
         fill("action.heroesevolved.hydro_maelstrom.desc", MAELSTROM_DRAIN);
         fill("action.heroesevolved.speed_cyclone.desc", SPEED_CYCLONE_DRAIN);

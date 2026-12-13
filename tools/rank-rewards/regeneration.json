@@ -1,0 +1,44 @@
+[
+  {
+    "power": "regeneration",
+    "perk": "regeneration_martyrs_grace",
+    "move": "regeneration_take_the_wound",
+    "perk_description": "You take only a quarter of the wound, not half.",
+    "active": {
+      "id": "regeneration_in_harms_way",
+      "name": "In Harm's Way",
+      "description": "Throw yourself at a friend you aim at, up to 12 blocks away, and land between them and the nearest enemy. For four seconds, while you stay within 4 blocks of them, every blow meant for them lands on you instead.",
+      "mechanic": "in_harms_way",
+      "energy": 20,
+      "cooldown": 280
+    }
+  },
+  {
+    "power": "regeneration",
+    "perk": "regeneration_thick_skin",
+    "move": "regeneration_adaptation",
+    "perk_description": "Each repeat of the same kind of harm hurts 60% less, not 40%.",
+    "active": {
+      "id": "regeneration_no_holding_back",
+      "name": "No Holding Back",
+      "description": "Throw everything into one punch at the enemy in front of you, up to 4 blocks away: 8 + level damage, and it is thrown back (a boss stands its ground). Your arm shatters on it and grows back over two seconds; until then that hand can't swing or hold anything.",
+      "mechanic": "no_holding_back",
+      "energy": 26,
+      "cooldown": 240
+    }
+  },
+  {
+    "power": "regeneration",
+    "perk": "regeneration_field_medic",
+    "move": "regeneration_revive",
+    "perk_description": "Revive reaches 16 blocks, not 8.",
+    "active": {
+      "id": "regeneration_pass_it_on",
+      "name": "Pass It On",
+      "description": "Cut your palm and send your blood to a friend you aim at, up to 16 blocks away. It runs on to the most hurt friend within 8 blocks of them, and on again, reaching up to four. Each heals 3 + level as it arrives; then it runs home to you with 2 Regrowth for each. Costs 2 health.",
+      "mechanic": "pass_it_on",
+      "energy": 22,
+      "cooldown": 240
+    }
+  }
+]

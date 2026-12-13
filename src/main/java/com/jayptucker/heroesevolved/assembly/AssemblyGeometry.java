@@ -69,7 +69,7 @@ public final class AssemblyGeometry {
 
     /**
      * A panel's cells. Standing, it is three wide and two high across {@code facing}, its lowest middle cell at
-     * {@code base}; Buttressed Corners adds a wing folded back at each end. Flat, it is a three-by-three floor
+     * {@code base}; Buttressed Corners (Panel's Rank III reward) adds a wing folded back at each end. Flat, it is a three-by-three floor
      * centred on {@code base}.
      */
     public static List<BlockPos> panel(BlockPos base, Direction facing, boolean flat, boolean wings) {
@@ -118,4 +118,94 @@ public final class AssemblyGeometry {
 
     /** The damage multiplier a Shard has earned after {@code bounces} ricochets. */
     public static float bounced(int bounces, boolean bankShot) { return 1 + bounces * (bankShot ? BANK_SHOT_BONUS : BOUNCE_BONUS); }
+
+    // ------------------------------------------------------------------ the actives of December 2026
+
+    /**
+     * Felled Span ({@code FelledSpan}): how far you can aim it, the wall's width and its tallest (in cells), and how long
+     * the fallen wall lies as a bridge.
+     */
+    public static final double SPAN_RANGE = 16;
+    public static final int SPAN_WIDTH = 3, SPAN_ROWS = 4, SPAN_TICKS = 200;
+    /**
+     * Its beats, in ticks from the cast: the blueprint, then one cell a tick from {@code SPAN_RISE} (the bottom row
+     * first); it tips over at {@code SPAN_TOPPLE} and lands at {@code SPAN_LAND}, when the server strikes and lays it.
+     */
+    public static final int SPAN_RISE = 3, SPAN_TOPPLE = 18, SPAN_LAND = 26;
+    /** How hard a body under it is knocked away along the fall. */
+    public static final double SPAN_KNOCK = .8;
+
+    /** When cell {@code index} of the standing wall lands (rows bottom up, three a row). */
+    public static float spanArrival(int index) { return SPAN_RISE + index; }
+
+    /** The angle in radians the wall has tipped through at age {@code t}: 0 standing, a right angle lying. It falls like a felled tree, faster as it goes. */
+    public static float spanTilt(float t) {
+        float u = Math.clamp((t - SPAN_TOPPLE) / (float) (SPAN_LAND - SPAN_TOPPLE), 0, 1);
+        return u * u * (float) Math.PI / 2;
+    }
+
+    /** The damage the falling wall deals at an ability tier. */
+    public static float spanDamage(int tier) { return 4 + tier; }
+
+    /** The standing wall's cells: three across {@code facing}, {@code rows} high, bottom row first. */
+    public static List<BlockPos> spanStanding(BlockPos base, Direction facing, int rows) {
+        Direction side = facing.getClockWise();
+        List<BlockPos> cells = new ArrayList<>();
+        for (int row = 0; row < rows; row++) for (int x = -1; x <= 1; x++) cells.add(base.relative(side, x).above(row));
+        return cells;
+    }
+
+    /**
+     * Where the wall lies once it has fallen: tipped about the far foot of its base, its row {@code j} lands {@code j + 1}
+     * blocks out along {@code facing}, at the base's own height. The drawing's last frame is exactly these cells.
+     */
+    public static List<BlockPos> spanFallen(BlockPos base, Direction facing, int rows) {
+        Direction side = facing.getClockWise();
+        List<BlockPos> cells = new ArrayList<>();
+        for (int row = 0; row < rows; row++) for (int x = -1; x <= 1; x++) cells.add(base.relative(side, x).relative(facing, row + 1));
+        return cells;
+    }
+
+    /** What the falling wall strikes: any body standing on the strip it lands on. */
+    public static AABB spanStrike(BlockPos base, Direction facing, int rows) {
+        AABB box = null;
+        for (BlockPos cell : spanFallen(base, facing, rows)) box = box == null ? new AABB(cell) : box.minmax(new AABB(cell));
+        return box.setMinY(base.getY() - .25).setMaxY(base.getY() + 2);
+    }
+
+    /**
+     * Round Trip ({@code RoundTrip}): how far the disc flies out, its speed out and home (blocks a tick), how near the
+     * hand counts as caught, how wide it cuts, the Matter it carries, and the longest it flies before coming home anyway.
+     */
+    public static final double DISC_RANGE = 16, DISC_SPEED = 1.6, DISC_HOME_SPEED = 1.9, DISC_CATCH = 1.2, DISC_RADIUS = .55;
+    public static final int DISC_MATTER = 2, DISC_LIFE = 80;
+
+    /** The damage one pass of the disc deals at an ability tier. */
+    public static float discDamage(int tier) { return 3 + tier * .5F; }
+
+    /**
+     * Breakaway ({@code Breakaway}): plates, how long they stay on, when each lands after the cast, how much of a blow
+     * still reaches the body behind a plate, how far you can aim it at a friend, and how near a striker must be for the
+     * plate to burst at it.
+     */
+    public static final int BRACE_PLATES = 4, BRACE_TICKS = 240, BRACE_DELAY = 3, BRACE_GAP = 2;
+    public static final float BRACE_TAKEN = .5F;
+    public static final double BRACE_RANGE = 24, BRACE_SPALL = 6;
+
+    /** When plate {@code plate} lands on the body: the chest first, then its right, back and left. */
+    public static float braceArrival(int plate) { return BRACE_DELAY + plate * BRACE_GAP; }
+
+    /** The damage a bursting plate deals its striker at an ability tier. */
+    public static float spallDamage(int tier) { return 2 + tier * .5F; }
+
+    /** Which way plate {@code plate} faces from a body turned {@code bodyYaw} degrees: 0 its chest, 1 its right, 2 its back, 3 its left. */
+    public static Vec3 plateFacing(int plate, float bodyYaw) {
+        double yaw = Math.toRadians(bodyYaw + plate * 90);
+        return new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+    }
+
+    /** The middle of a plate facing {@code facing} on a body {@code width} wide and {@code height} tall standing at {@code feet}. */
+    public static Vec3 plateAt(Vec3 feet, float width, float height, Vec3 facing) {
+        return feet.add(0, height * .56, 0).add(facing.scale(width * .5 + .09));
+    }
 }

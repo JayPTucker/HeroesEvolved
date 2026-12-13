@@ -44,13 +44,16 @@ import static com.jayptucker.heroesevolved.phasing.DensityGeometry.*;
  * Geokinesis's earthbending tree, built from interactions with the kit rather than stat bonuses. Three lanes:
  * <ul>
  *   <li><b>Boulder</b> (Hung Gar's tiger, and Bolin): Stacked Stones, Earth Gauntlet, Know Your Stone, Avalanche →
- *   Shatterpoint → Metalbending.</li>
- *   <li><b>Mountain</b> (the root): Sei Ping Ma, Stone Skin → Rebound, Pile Driver, Quicksand → Set in Stone →
+ *   Rockfall → Metalbending.</li>
+ *   <li><b>Mountain</b> (the root): Sei Ping Ma, Stone Skin → Rebound, Pile Driver, Quicksand → Landslip →
  *   Entombed.</li>
- *   <li><b>Listener</b> (Toph): Seismic Sense, Tunnel, Grasp from Below, Earth Surf → Uproot → Wait and Listen.</li>
+ *   <li><b>Listener</b> (Toph): Seismic Sense, Tunnel, Grasp from Below, Earth Surf → Burrowing Fang → Wait and Listen.</li>
  * </ul>
  * Node ids are kept from the older tree (each slot now means its earthbending node), so purchases and prerequisites
- * carry over and the tree's shape is unchanged.
+ * carry over and the tree's shape is unchanged. In December 2026 three passives that only made one move bigger became
+ * that move's Rank III reward ({@code skills/RankPerks}; their ids and {@code has} checks are unchanged): Shatterpoint
+ * (Rock Strike's), Set in Stone (Earth Shackle's) and Uproot (Tunnel's). Their slots hold {@link Rockfall},
+ * {@link Landslip} and {@link BurrowingFang}, each in its own class, routed through {@link #technique}.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class DensitySkills {
@@ -60,6 +63,8 @@ public final class DensitySkills {
             SINKHOLE = "phasing_phase_lock", SET_IN_STONE = "phasing_long_lock", ENTOMBED = "phasing_entombed",
             SEISMIC = "phasing_2_0", TUNNEL = "phasing_2_1", GRASP = "phasing_2_2",
             SURF = "phasing_phase_fall", UPROOT = "phasing_deep_fall", LISTEN = "phasing_untouchable";
+    /** December 2026's actives, in the slots Shatterpoint, Set in Stone and Uproot left (those are Rank III rewards now). */
+    public static final String ROCKFALL = "phasing_rockfall", LANDSLIP = "phasing_landslip", BURROWING_FANG = "phasing_burrowing_fang";
 
     /** Seismic Stomp's sight lasts this long; Wait and Listen needs this long standing still; and rests this long after. */
     public static final int STOMP_TICKS = 80, LISTEN_STILL = 30, LISTEN_REST = 200;
@@ -114,12 +119,20 @@ public final class DensitySkills {
             case "phase_carry" -> Stones.avalanche(p, c.abilityLevel());
             case "phase_lock" -> sinkhole(p);
             case "phase_fall" -> Earthworks.surf(p, c.abilityLevel());
+            // December 2026's actives, in the slots of the passives that became Rank III rewards.
+            case "rockfall" -> Rockfall.cast(p, c.abilityLevel());
+            case "landslip" -> Landslip.cast(p, c.abilityLevel());
+            case "burrowing_fang" -> BurrowingFang.cast(p, c.abilityLevel());
             default -> false;
         };
     }
 
-    /** The second press of a branch active (free, ignoring the cooldown): Stone Skin's Rebound, or up out of a Tunnel. */
+    /**
+     * The second press of a branch active (free, ignoring the cooldown): Stone Skin's Rebound, or up out of a Tunnel;
+     * and of a technique: Landslip's heave.
+     */
     public static boolean followUp(AbilityUseContext c, int branch, String mechanic) {
+        if (mechanic.equals("landslip")) return Landslip.heave(c.player());
         if (!mechanic.isEmpty()) return false;
         if (branch == 2 && DensityService.sinking(c.player())) return DensityService.surface(c.player(), true);
         return branch == 1 && rebound(c.player());
@@ -378,6 +391,9 @@ public final class DensitySkills {
         long now = server.overworld().getGameTime();
         tickHarden(now);
         tickSinkholes(now);
+        Rockfall.tick(server);
+        Landslip.tick(server);
+        BurrowingFang.tick(server);
         for (ServerPlayer p : List.copyOf(STOMPERS.values())) {
             if (p.isRemoved() || !sensing(p)) { STOMPERS.remove(p.getUUID()); continue; }
             if ((STOMPS.get(p.getUUID()) - now) % 10 == 0) DensityService.feel(p, STOMP_RADIUS, 6, p.getY() - 8);
@@ -431,10 +447,21 @@ public final class DensitySkills {
         UUID id = p.getUUID();
         HARDENS.remove(id); STOMPS.remove(id); STOMPERS.remove(id); STILL.remove(id); PRIMED.remove(id);
         SINKHOLES.removeIf(s -> s.owner == p);
+        forgetActives(p);
+    }
+
+    /** December 2026's actives let go of a bender (also on a change of dimension, with the rocks and constructs). */
+    static void forgetActives(ServerPlayer p) {
+        Rockfall.forget(p);
+        Landslip.forget(p);
+        BurrowingFang.forget(p);
     }
 
     static void clear() {
         PILED.clear(); STOMPS.clear(); STOMPERS.clear(); LISTEN_READY.clear(); PRIMED.clear();
         HARDENS.clear(); SINKHOLES.clear(); STILL.clear();
+        Rockfall.clear();
+        Landslip.clear();
+        BurrowingFang.clear();
     }
 }

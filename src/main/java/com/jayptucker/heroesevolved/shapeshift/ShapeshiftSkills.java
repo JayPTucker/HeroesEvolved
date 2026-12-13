@@ -55,6 +55,12 @@ public final class ShapeshiftSkills {
             PERFECT_COPY = "shapeshifting_2_0", BORROWED_FACE = "shapeshifting_2_1", PRACTISED = "shapeshifting_2_2",
             LONG_CON = "shapeshifting_long_con", DOPPELGANGER = "shapeshifting_doppelganger", SOCIAL = "shapeshifting_social_engineering",
             MANY_HANDS = "shapeshifting_many_hands", PLATE_MAIL = "shapeshifting_plate_mail", MASQUERADE = "shapeshifting_masquerade";
+    /**
+     * The actives of December 2026, in the slots Hollow Crowd, Apex and Long Con left: those three are now rank rewards
+     * (Decoy's and Morph's Rank III; {@code skills/RankPerks}), still asked for by their ids below.
+     */
+    public static final String EMPTY_SKIN = "shapeshifting_empty_skin", FERAL_HAND = "shapeshifting_feral_hand",
+            PECKING_ORDER = "shapeshifting_pecking_order";
 
     public static final int HYBRID_TICKS = 400, CHIMERA_TICKS = 400, APEX_TICKS = 240, BORROW_TICKS = 160, AMBUSH_WINDOW = 40;
     public static final double APEX_SCALE = 2.5, PACK_RANGE = 12, FACELESS_CROWD = 8, FACELESS_REACH = 4;
@@ -92,8 +98,13 @@ public final class ShapeshiftSkills {
                     case APEX_FORM -> apexForm(c.player());
                     case BORROWED_FACE -> ShapeshiftTricks.borrowFace(c.player());
                     case DOPPELGANGER -> ShapeshiftTricks.doppelganger(c.player());
+                    case EMPTY_SKIN -> EmptySkin.start(c.player());
+                    case FERAL_HAND -> FeralHand.start(c.player(), c.abilityLevel());
+                    case PECKING_ORDER -> PeckingOrder.cast(c.player());
                     default -> false;
-                }).build();
+                })
+                // Feral Hand's horn and jaw: free presses within two seconds of the strike before.
+                .followUp(c -> node.id().equals(FERAL_HAND) && FeralHand.next(c.player(), c.abilityLevel())).build();
     }
 
     // ---- Infiltrator ----
@@ -299,6 +310,8 @@ public final class ShapeshiftSkills {
         endHybrid(player);
         CHIMERAS.remove(player.getUUID());
         endApex(player);
+        EmptySkin.forget(player);
+        FeralHand.forget(player);
     }
 
     static void clear() {

@@ -119,7 +119,10 @@ public final class AssemblyPreview {
                 p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(ModAbilities.MATTER_ASSEMBLY_ID));
                 PlayerProgressionService.setLevel(p, 5);
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.MATTER_ASSEMBLY_ID.toString(),
-                        new SkillTreeData.Build(15, Set.of("matter_assembly_bank_shot", "matter_assembly_faultline", "matter_assembly_buttress"), Map.of())));
+                        new SkillTreeData.Build(15, Set.of("matter_assembly_bank_shot", "matter_assembly_faultline"), Map.of())));
+                // Buttressed Corners (the panel's wings) is Panel's Rank III reward now: earned by using Panel, not bought.
+                p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses("matter_assembly",
+                        "matter_assembly_barricade", com.jayptucker.heroesevolved.ability.service.AbilityRanks.RANK_THREE));
                 place(p, 0, 0, 0, 8);
                 Matter.fill(p);
             });

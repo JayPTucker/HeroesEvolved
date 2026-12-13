@@ -72,3 +72,32 @@ What the player sees is in [docs/regeneration.md](../../../docs/regeneration.md)
   it directly. Its release uses an explosion damage source, not `playerAttack`, so it never counts as a reckless punch.
 - **Photographs:** `tools/regenart-preview.init.gradle` (`uitest/RegenArtPreview`) shoots the veins, Mending, Blood Gift
   and a Bond, Second Life, revive, reckless and eject, and Last One Standing into `build/regenart-preview/screenshots/`.
+
+## Three actives in place of three passives (December 2026)
+
+Martyr's Grace, Thick Skin and Field Medic are the Rank III rewards of Take the Wound, Adaptation and Revive (the recipe
+is [kit-design.md](../kit-design.md), "More actives"; the `has(...)` checks in `AdvancedTechniques` still read the ids).
+Their slots hold three actives, each its own class in `regeneration/`, routed by `RegenSkills.technique` (from
+`AdvancedTechniques`) and `RegenSkills.canTechnique` (from `ExpansionSkills.canUse`), with no second press:
+
+- **`InHarmsWay`** (Martyr): a `StyleMotion.dash` lunge to land `STAND` in front of the aimed friend, toward the nearest
+  threat, then a cover for `TICKS` held by her `ServerPlayer` and the friend's body. Blows are redirected in a
+  `LivingIncomingDamageEvent` hook at **LOW** priority, on purpose: after a dodge (`FightingStyles`, HIGH), Stopped Clock
+  (HIGHEST) and `MobScaling` (NORMAL), so she takes what would really have landed; Blood Bond's share (NORMAL) runs
+  first. Only harm with an attacker or a direct entity counts (a fall stays theirs), a blow the friend's own hurt
+  cooldown would stop is left alone, and a `taking` counter stops a redirected wound being redirected again (two
+  Claires covering each other). She takes it as `magic()`, like Take the Wound, then `scar` and `awardRescue`.
+- **`NoHoldingBack`** (Adaptation): its damage type is `playerAttack` with her as the direct entity, chosen because it
+  *is* her punch: Reckless (`recklessBlow`) and Play Dead's ambush add to it. Her arm breaks through
+  `BodyService.shatter(player, limb, stump, grow)`, a fixed-clock break that spends no Regrowth and shares `torn` (the
+  stump's blood, sounds and the hand let go) with `sever`. It lands on the press, as `RegenStyle`'s swings do;
+  `RegenArt.shatter` starts the impact at `RegenMotion.ARRIVED`, when the haymaker's fist arrives.
+- **`PassItOn`** (Recovery): the server keeps the drawing's schedule. Each run of blood is one `REGEN_PASS` piece whose
+  scale is `PassItOn.travel(distance)` in ticks (clamped `SHORTEST`..`LONGEST`, so the piece's fixed 44-tick life
+  covers the longest run and its arrival), and the friend heals on exactly that tick; the next friend is chosen on
+  arrival (most health missing, within `HOP`, in the last one's sight). The seed packs her id × 8 + the run's number,
+  so the first run leaves her visible hand (`ConjureArt.hand`) and the art knows the run home.
+- **A friend is `RegenerationService.bonded`** for all three (as Blood Bond), not `ExpansionSkills.friendly`: villagers
+  and animals count, hostile players don't.
+- **Tests:** `RegenActivesGameTests` (players in the player list, so `BodyService.tick` regrows the arm). The FakePlayer
+  never moves on its own, so the cover test checks the lunge with `StyleMotion.dashing` and moves her into reach itself.

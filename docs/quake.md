@@ -81,6 +81,17 @@ Node IDs are unchanged, so earlier purchases carry over.
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Live Fault works with Shockwave, so Faultwright opens at Level 1. Pressure Skin opens at Level 3 with Vibration Shell, and Sympathetic Frequency at 3 with Resonate.
 
+**Rank rewards.** Short Fuse, Counter Balance and Wider Incision are no longer on the tree (December 2026): each only made
+one technique bigger, so that technique earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places
+hold three new actives: Liquefaction, Shake Loose and Skipping Stone. A save that had bought one gets its point back. The
+technique's card says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Short Fuse** | Fault Script | Fault Script erupts after one second instead of two. |
+| **Counter Balance** | Counterforce | Counterforce absorbs 70% of incoming damage instead of 50%. |
+| **Wider Incision** | Surgical Fracture | Surgical Fracture examines twelve blocks instead of six. |
+
 ### Faultwright (the ground)
 
 | Node | What it does |
@@ -89,7 +100,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 | **Seismic Lance** (active) | An uppercut, and a moment later a column of earth bursts up under one enemy within 24 blocks (a ring marks its feet first): 10 + level, thrown straight up. An enemy already in the air is smashed back down instead, for double. |
 | **Deep Roots** | Earthquake's fissures run half again as far, and Fault Lines climb one-block steps and cross deeper drops instead of stopping. |
 | **Fault Script** (technique) | Trail a hand along the ground and write a twelve-step fault ahead of you. It glows brighter until it erupts two seconds later, hitting each enemy once. A Shockwave fired along it sets it off at once. |
-| **Short Fuse** | Fault Script erupts after one second. |
+| **Liquefaction** (active, 27 stamina, 13 s) | Stamp, and the ground you aim at, up to 18 blocks away, shakes loose. A ring of dashes marks it at once, closing up and brightening for a little over half a second; then everything within 3.5 blocks of its centre turns to slurry for three seconds. Enemies standing in it sink to the shins, wade at a crawl and can't jump out. **Press again** (free) to set it hard, or it sets by itself as it ends: everyone still in it takes 2 + level and is held fast for a second. The ring stays where you aimed, so an enemy who sees it can walk out. A boss takes the blow but is never slowed or held. +12 Strain. |
 | **Undertow** | The written fault returns for a second pass, dragging what it hits back toward you. |
 
 ### Counterforce (taking hits apart)
@@ -100,7 +111,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 | **Vibration Shell** (active) | Arms crossed, then flung out: the air round you shakes into a shell 3 blocks across for 4 seconds. Bullets that reach it shake apart, explosives go off outside it, other shots turn back, and enemies who push in are thrown out. |
 | **Kinetic Sink** | Every bullet, shot or explosive your blasts and shell break, turn back or set off bleeds 3 Strain away. |
 | **Counterforce** (technique) | Forearms crossed: brace for five seconds, absorbing half of incoming damage into a counterwave. Cast again to release it as a double-palm push, or **throw a Shockwave to pour it out through the blast**. |
-| **Counter Balance** | Counterforce absorbs 70%. |
+| **Shake Loose** (active, 21 stamina, 10 s) | Find the frequency of the hand an enemy holds its weapon in, up to 16 blocks away: a trembling line runs from your palm into its hand and rings tighten on it for a moment. Then the weapon tears out of its grip (2 + half a point per level) and lands a few blocks off; it snatches it back four seconds later, and until then its blows and shots land at half strength. The weapon is never lost: it goes back into the hand it came from, or drops as usual if the creature dies. A player keeps what they hold but is numbed the same; a boss keeps its weapon and is numbed for two seconds. +8 Strain. |
 | **Stolen Thunder** | The counterwave can release up to 24, and stored force kicks you opposite your aim. |
 
 ### Seamfinder (precision)
@@ -111,7 +122,7 @@ Node IDs are unchanged, so earlier purchases carry over.
 | **Pressure Step** (active) | Palms flung back at the air behind you: you shoot about eight blocks along your aim, and a ring goes off where you left, hitting and shoving back anyone there. The landing is cushioned. |
 | **Read the Pulse** | Every hostile heartbeat Tremor Sense lets you feel is marked for five seconds: your next quake on it lands 25% harder. |
 | **Surgical Fracture** (technique) | A palm on a wall up to 24 blocks away opens a small seam, cracks running out from your hand. Hardness 2 or less; containers are spared. |
-| **Wider Incision** | Surgical Fracture examines twelve blocks. |
+| **Skipping Stone** (active, 16 stamina, 5 s) | Flick a pellet of pressure from your palm along your aim. It skips off walls, floors and ceilings like a stone off water, up to twice, and strikes the first enemy it meets for 4 + half a point per level, **half again for every skip** before it: bank it off the floor or round a corner. The third surface it meets, or 36 blocks of flight, spends it. +6 Strain. |
 | **Master Incision** | Surgical Fracture reaches hardness 4 and adds no fresh Sylar attention. |
 
 The three classes' Ultimates ([Classes](classes.md)) have their own poses: **Heartquake** (feet planted, both palms
@@ -206,6 +217,9 @@ and his new **Shockwave** move is Daisy's palm blast: a ring tube, and you are t
   (`PowerWeapons.isBullet` and `bulletExplosion`, which reads the round's private explosion fields by reflection).
 - `QuakeSkills` holds Seismic Lance, the Vibration Shell, Pressure Step and the passive hooks (Pressure Skin, Read the
   Pulse); `QuakeGeometry` holds the shared numbers and the palm anchor.
+- The actives of December 2026 each have a class: `Liquefaction`, `ShakeLoose` and `SkippingStone`, routed through
+  `QuakeSkills.technique` (and `QuakeSkills.followUp` for Liquefaction's free second press). Their numbers, and where a
+  body holds its weapon (`weaponHand`), live in `QuakeGeometry`, which `QuakeArt` draws from too.
 - `QuakeKit` holds Strain, Resonate (and Shatter), Fault Line (and Upheaval) and passive Tremor Sense. `QuakeService` keeps the
   blast, beam, slam, earthquake and debris, and now multiplies its damage by Strain.
 - `QuakeBlockPressure` keeps each player's cracks. The beam and the Earthquake's fissures call
@@ -227,6 +241,10 @@ caffeinate -u -d -t 400 ./gradlew runClient --init-script tools/quake-preview.in
 ./gradlew runClient --init-script tools/quake-kit-preview.init.gradle
 ```
 
+`QuakeActivesGameTests` covers Liquefaction (only a warning at first; then whoever stands in it is slowed and can't jump
+while whoever stands clear is not; the second press hits only those inside and holds them), Shake Loose (the tear's
+damage, the weapon out of the hand and lying nearby, a numbed blow at half beside a plain one, and the weapon back after
+four seconds) and Skipping Stone (a straight shot's damage, and a shot skipped off the floor hitting half again as hard).
 `QuakeReworkGameTests` covers bullets shaken to dust (and one flying away left alone), explosives set off (an explosive round, primed TNT, a creeper's fuse), the beam's every-tick screen, Double Tap, Shatter, Upheaval, the Vibration Shell, Seismic Lance, Pressure Step, Pressure Skin, Kinetic Sink and Live Fault. `QuakeKitGameTests` covers Strain and the fracture (including the lock on her powers), rest, Resonate
 (damage through armor, armor wear, staggering), a Fault Line hitting enemies on its line but not one
 beside it and being stopped by a wall, and the trial. `QuakeBlockBreakGameTests` covers a held Quake

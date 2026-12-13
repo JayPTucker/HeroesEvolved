@@ -109,6 +109,56 @@ public final class VibeGeometry {
         return .2 * (1 - age / SHIVER_TICKS) * (.6 + .4 * Math.cos(age * 2.4));
     }
 
+    // ------------------------------------------------------------------
+    // The actives of December 2026 (vibe/Kickback, WrongDoor, SameWavelength): the server and VibeArt read these.
+    // ------------------------------------------------------------------
+
+    /**
+     * Kickback: its blast reaches this far from the palm along the aim; the recoil throws the viber the other way at
+     * {@link #KICK_SPEED} blocks a tick, with {@link #KICK_LIFT} added upward and the climb held under
+     * {@link #KICK_RISE_MAX} (about seven blocks across, or eight up). The free second kick, in the air within
+     * {@link #KICK_WINDOW} ticks of the first, throws {@link #KICK_SECOND} as hard. Falls are cushioned for
+     * {@link #KICK_CUSHION} ticks after each kick.
+     */
+    public static final double KICK_REACH = 4, KICK_SPEED = 1.0, KICK_LIFT = .32, KICK_RISE_MAX = 1.25, KICK_SECOND = .75;
+    public static final int KICK_WINDOW = 40, KICK_CUSHION = 50;
+
+    /** Kickback's blast at a tier: 3 + 1 per tier. */
+    public static float kickDamage(int tier) { return 3 + Math.clamp(tier, 1, 5); }
+
+    /** The recoil of a kick aimed along {@code aim}: the other way, lifted, the climb capped. */
+    public static Vec3 recoil(Vec3 aim, double scale) {
+        Vec3 push = aim.normalize().reverse().scale(KICK_SPEED * scale).add(0, KICK_LIFT * scale, 0);
+        return new Vec3(push.x, Math.min(push.y, KICK_RISE_MAX * scale), push.z);
+    }
+
+    /**
+     * Wrong Door: the foe may be this far off; the tear holds it for {@link #DOOR_HOLD} ticks waiting for the second
+     * press; the exit may be {@link #DOOR_EXIT_RANGE} from the viber; a foe left alone is thrown {@link #DOOR_AWAY}
+     * blocks farther from them. It comes out slowed for {@link #DOOR_DAZE} ticks; a boss is only slowed that long.
+     */
+    public static final double DOOR_RANGE = 20, DOOR_EXIT_RANGE = 24, DOOR_AWAY = 10;
+    public static final int DOOR_HOLD = 40, DOOR_DAZE = 24;
+
+    /** The tear that holds a body: a little wider and taller than it, so it reads as a door round the body. */
+    public static double doorWidth(double bodyWidth) { return Math.max(PORTAL_WIDTH * .8, bodyWidth * .9 + .25); }
+
+    public static double doorHeight(double bodyHeight) { return Math.max(PORTAL_HEIGHT * .8, bodyHeight * .62 + .15); }
+
+    /**
+     * Same Wavelength: the first foe may be {@link #TUNE_RANGE} off, the second within {@link #TUNE_SPAN} of it; they
+     * stay tuned {@link #TUNE_TICKS} ticks, or until {@link #TUNE_BREAK} blocks apart. {@link #TUNE_SHARE} of a blow
+     * on one rings down the string into the other (at most {@link #TUNE_CAP}), arriving after a held blast's pulse
+     * would ({@link #pulseTicks}). The free pluck lands {@link #PLUCK_TICKS} ticks after the press, when Reverb's
+     * gesture pulls the hands apart.
+     */
+    public static final double TUNE_RANGE = 24, TUNE_SPAN = 8, TUNE_BREAK = 20;
+    public static final int TUNE_TICKS = 160, PLUCK_TICKS = GATHER_HEAVY, TUNE_LOBES = 3;
+    public static final float TUNE_SHARE = .5F, TUNE_CAP = 4;
+
+    /** The pluck at a tier, to each of the two: 3 + 1 per tier. */
+    public static float pluckDamage(int tier) { return 3 + Math.clamp(tier, 1, 5); }
+
     public static Vec3 hand(LivingEntity entity, Vec3 direction, float partial, boolean offHand) {
         return BodyAnchors.mainShoulder(entity, partial, !offHand).add(direction.scale(.69));
     }

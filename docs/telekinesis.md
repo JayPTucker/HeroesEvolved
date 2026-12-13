@@ -35,11 +35,22 @@ Node IDs are kept from the first kit, so old builds and loadouts load; names and
 
 **When they open.** A skill never opens before the move it changes, and what sits under it waits with it. Grounding opens at Level 3 with Vector Step.
 
+**Rank rewards.** Pinned Together, Five at Once and Raise the Party are no longer on the tree (December 2026): each only
+made one move bigger, so that move earns it by use, at **Rank III** (75 uses), and points can't buy it. Their places hold
+three new actives: Flick, Knock Heads and Hand over Hand. A save that had bought one gets its point back. The move's card
+says what its Rank III brings, and chat tells you when it comes.
+
+| Rank reward (Rank III) | Earned by | What it does |
+| --- | --- | --- |
+| **Pinned Together** | Pin | Pin carries up to two more foes standing in its path along with the first, and pins them beside it. |
+| **Five at Once** | Juggle | Juggle takes five foes and pops each one four times. |
+| **Raise the Party** | Levitate | Levitate lifts friends within 3 blocks with you and lets them down gently. |
+
 | Branch | Node | What it does |
 | --- | --- | --- |
 | Fine Hands | Soft Landing | Friends you set down float to the ground. Once every twenty seconds the far hand **catches** you or a friend within 16 blocks at the end of a fall of five blocks or more. |
 | Fine Hands | **Pin** (active) | Sylar's pin: the far hand drives the creature in your crosshair (24 blocks) back along your aim until it meets a wall, then holds it there helpless for three seconds (6 damage on the wall, a little more at higher tiers). **Shift** pins it to the ground. A foe that meets nothing hangs in the air for a second and a half. |
-| Fine Hands | Pinned Together | Pin carries up to two more foes standing in its path along with the first. |
+| Fine Hands | **Flick** (active, 20 stamina, 6 s) | The far hand's smallest gesture and its longest reach: a fingertip of bent air, cocked against a thumb beside the foe in your crosshair (up to 32 blocks), flicks it as the ripple from your hand arrives: 5 + tier, and it is knocked back along your aim (a boss only flinches). **Aim at the head** (the top quarter of the body) for a head flick: half again as hard, and the foe reels for a moment. |
 | Fine Hands | **Beckon** (active) | A small far hand works a lever, button, door, trapdoor, gate or bell up to 24 blocks away, or brings a loose item to you. |
 | Fine Hands | Long Reach | Beckon reaches 48 blocks; Grip reaches eight blocks farther. |
 | Fine Hands | Retrieve | Beckon pulls one real stack out of a container you can edit; it flies back to you and can be intercepted. |
@@ -47,14 +58,14 @@ Node IDs are kept from the first kit, so old builds and loadouts load; names and
 | Collision | **Round Up** (active) | Two far hands cup the spot you aim at for five seconds, dragging foes into a knot. **Press again** to toss them all up. |
 | Collision | Carom | A body you throw that strikes a wall rebounds once at the nearest other foe and hits it. |
 | Collision | **Juggle** (active) | Up to three foes near where you aim are popped into the air one after another, and popped again each time they come down (three pops, 2 damage each). |
-| Collision | Five at Once | Juggle takes five foes, four pops each. |
+| Collision | **Knock Heads** (active, 25 stamina, 10 s) | Two far hands take the foe in your crosshair (up to 20 blocks) and the foe nearest it (within 8 blocks, nothing solid between them) and dash them into each other: a ring fills where they will meet, and when it is full their heads meet, 4 + tier to each, and both reel (slowed and weakened) for two seconds. A boss is never moved: the other foe is dashed against it. A wall between them saves them. |
 | Collision | Spike | **Press Juggle again** (free) while they're up to drive every juggled foe into the ground. |
 | Collision | **Skyfall** (signature) | See below. |
 | Levitation | Grounding | Vector Step stores one safe landing for five seconds. |
 | Levitation | **Vector Step** (active) | Your own far hand throws you forward and up; Shift throws you back. |
 | Levitation | Second Step | Press Vector Step again in the air within two seconds for a second throw, free. |
 | Levitation | **Levitate** (active) | Lift yourself on the far hand and hover up to six blocks up, drifting where you steer (jump and crouch rise and sink), for as long as you pay (5 stamina a second). Loose items float up round you. Press again, or run dry, to come down gently. |
-| Levitation | Raise the Party | Levitate lifts friends within 3 blocks with you. |
+| Levitation | **Hand over Hand** (active, 21 stamina, 7 s) | The far hand grips the block or the foe you aim at (up to 24 blocks) and hauls you to it, a rope of bent air running back to your hand. On a wall or under a ceiling you cling there for a second (**crouch** to let go); on a top face you land; at a foe you arrive with a palm, 2 + tier, and it is knocked on (a boss stands). **Press again** during the haul or just after it (free) to let go with a spring up and on: over the ledge you were hauled to. You come down gently either way. |
 | Levitation | Still Air | While you levitate, shots that reach you stop in a slow ring round you (up to six). Press Bullet Catch to send them where you aim. |
 
 ### Signature: Skyfall
@@ -73,6 +84,10 @@ it out of the air instead.
 - **Disarm, then fling.** Steal a vindicator's axe and send it into the evoker behind it.
 - **Bowling and Carom** turn every throw into a chain: the body hits a wall, rebounds into a second foe, and knocks it on.
 - **Levitate with Still Air** over a skeleton camp: their arrows hang round you, and Bullet Catch sends them all back.
+- **Round Up, then Knock Heads.** With a crowd in a knot, every foe has a partner right beside it.
+- **Knock Heads with Bowling.** The two bounce apart as thrown bodies and knock on whatever stands behind them.
+- **Hand over Hand up a wall, then spring.** Haul yourself to the lip of a cliff, press again, and you are over it.
+- **Flick the archer on the wall.** At 32 blocks it is the farthest thing the far hand does; aim at the head and it reels.
 
 ## Classes
 
@@ -103,6 +118,12 @@ halo (`8A2C6E`), orchid body (`D65AA8`), blush rim (`FFB3DE`), a pale core (`FFF
   then a palm drives it down in a column of streaks; a ring bursts over the ground, dust rolls, grit flies.
 - **Every hit answers**: rings open on the struck face's plane, a flash, and chips thrown off it.
 - **Levitate**: two hands under your feet, palms up, cradling you; a slow ring beneath.
+- **Flick**: a lens of bent air leaves your hand; a small far hand blooms beside the foe with a fingertip cocked against
+  its thumb and snaps it open just as the ripple arrives; rings open on the struck face (a head flick throws grit).
+- **Knock Heads**: a claw closes over each foe, a thread back to your hand, while a ring fills on the plane where they
+  will meet; the claws drag them together and the clash bursts in rings, a flash and chips.
+- **Hand over Hand**: a far hand grips the wall's face, fingers hooked over it (or a foe's middle), and a rope of bent
+  air runs back to your hand, taut while it hauls and sagging while you cling; on the let-go it snaps home.
 
 ## Admin
 

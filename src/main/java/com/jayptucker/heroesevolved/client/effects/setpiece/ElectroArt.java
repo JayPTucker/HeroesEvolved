@@ -11,6 +11,7 @@ import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleStatus;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -227,6 +228,28 @@ final class ElectroArt {
             }
             case ELECTRO_ANCHOR -> anchor(c, at, clock, fade(t, a.piece().ticks, 2, 2), seed);
             case ELECTRO_WIRE -> wire(c, at, end, clock, fade(t, a.piece().ticks, 2, 2), seed);
+            case ELECTRO_POLE -> pole(c, a, at, end, size, t, clock, seed);
+            case ELECTRO_ATTRACT -> attract(c, a, at, end, t, clock, seed);
+            case ELECTRO_BREAKER -> {
+                // Circuit Breaker, closed: a cage of current round the body, its rails rising from the feet as it closes,
+                // and the reach it covers traced on the floor. A blow that trips it (ELECTRO_TRIP) ends it at once.
+                if (owner == null || SetPieceClient.superseded(a, Piece.ELECTRO_TRIP, c.tick())) break;
+                breaker(c, owner, feet, size, t, fade(t, a.piece().ticks, 1.5F, 3), clock, seed);
+            }
+            case ELECTRO_TRIP -> {
+                // The breaker trips: the blow flashes on the body it was aimed at, goes to ground through it, and (seed 1)
+                // the current runs straight back into whoever dealt it.
+                Vec3 back = end.subtract(at);
+                Vec3 toward = back.lengthSqr() < .01 ? UP : back.normalize();
+                int shape = (int) (at.x * 31 + at.y * 7 + at.z * 17);
+                contact(c, at, toward, Math.max(.6F, size * 1.4F), t, fade(t, a.piece().ticks, 0, 4), shape);
+                Vec3 ground = at.subtract(0, .9, 0);
+                bolt(c, at, ground, t, .07F, fade(t, a.piece().ticks, 0, 5), shape * 11 + 5, 0, 1, 1, false);
+                scorch(c, ground.add(0, .04, 0), .5F * smooth(0, 3, t), alpha * .7F, shape);
+                if (seed == 1) bolt(c, at, end, t, .1F, fade(t, a.piece().ticks, 0, 6), shape * 3 + 1, 0, 2, 2, false);
+            }
+            case ELECTRO_JET -> jet(c, at, end, size, t, alpha, clock, seed);
+            case ELECTRO_DIVE -> dive(c, at, end, size, t, seed);
             case ELECTRO_DEVICE -> device(c, at, t, a.piece().ticks, size >= 1.5F);
             case ELECTRO_JAM -> jam(c, a.bound(c), t, a.piece().ticks, clock, seed);
             case ELECTRO_HAUL -> {
@@ -856,6 +879,151 @@ final class ElectroArt {
             ring(c, chest, UP, .4F + 2.1F * burst, .07F, 0, TWO_PI, alpha * (1 - burst));
             if (c.glow()) c.glow(chest, .9F * (1 - burst) + .1F, CORE, alpha * (1 - burst));
         }
+    }
+
+    // ------------------------------------------------------------------
+    // The tree actives of December 2026: Opposites Attract, Circuit Breaker, Blue Jet
+    // ------------------------------------------------------------------
+
+    /**
+     * Opposites Attract's charge on a body (scale 1 positive, 2 negative; 3 and 4 the sending that puts it there) or on a
+     * block (scale 5): a sign drawn in current floating over the head and facing the viewer, a broken ring turning round
+     * the chest (the two charges turn opposite ways), and, as it lands, a flash on the body. Re-sent while it waits, so it
+     * rides the body; a newer copy takes over from an older one.
+     */
+    private static void pole(Canvas c, Active a, Vec3 at, Vec3 end, float size, float t, float clock, int seed) {
+        if (SetPieceClient.superseded(a, Piece.ELECTRO_POLE, c.tick())) return;
+        float alpha = fade(t, a.piece().ticks, 1, 2);
+        if (size > 4.5F) {
+            // On a block: the sign on the face it was put on, a ring round it on that plane, and the flash.
+            Vec3 n = end.subtract(at);
+            n = n.lengthSqr() < 1e-4 ? UP : n.normalize();
+            Vec3 face = at.add(n.scale(.06));
+            sign(c, face, n, .32F, false, alpha, seed);
+            ring(c, face, n, .55F, .045F, -clock, TWO_PI, alpha * .8F);
+            contact(c, at, n, .8F, t, alpha * (1 - smooth(0, 6, t)), seed);
+            return;
+        }
+        boolean first = size > 2.5F, positive = (first ? size - 2 : size) < 1.5F;
+        Entity body = a.bound(c);
+        if (body == null) return;
+        Vec3 feet = body.getPosition(c.partial);
+        float w = body.getBbWidth();
+        Vec3 chest = feet.add(0, body.getBbHeight() * .6, 0), crown = feet.add(0, body.getBbHeight() + .45, 0);
+        Vec3 view = c.camera().subtract(crown).multiply(1, 0, 1);
+        view = view.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : view.normalize();
+        sign(c, crown, view, .24F, positive, alpha, seed);
+        ring(c, chest, UP, w * .8F + .25F, .045F, positive ? clock : -clock, TWO_PI, alpha * .7F);
+        if (first) contact(c, chest, view, Math.max(.6F, w), t, alpha * (1 - smooth(0, 6, t)), seed);
+    }
+
+    /** A plus or a minus drawn in current on the plane facing {@code normal}, re-struck every two ticks. */
+    private static void sign(Canvas c, Vec3 center, Vec3 normal, float r, boolean plus, float alpha, int seed) {
+        if (alpha < .01F) return;
+        Vec3 u = side(normal), v = normal.cross(u);
+        int s = seed + (int) (c.tick() / 2) * 13;
+        fork(c, center.subtract(u.scale(r)), center.add(u.scale(r)), .05F, alpha, s, 0);
+        if (plus) fork(c, center.subtract(v.scale(r)), center.add(v.scale(r)), .05F, alpha, s + 7, 0);
+        if (c.glow()) c.glow(center, r * 1.4F, plus ? ION : BLUE, alpha * .4F);
+    }
+
+    /**
+     * Opposites Attract's pull: from each charged body a line of current pulled taut to where the two will meet, beads
+     * running in along both, over {@code ElectroGeometry.POLE_PULL} ticks; on that tick they meet (the server shocks
+     * both then) and a white flash bursts where they touch, forks thrown off it and a broken ring opening round it. The
+     * seed is the second body (0: the charge went on a block, at {@code struck}).
+     */
+    private static void attract(Canvas c, Active a, Vec3 meet, Vec3 struck, float t, float clock, int seed) {
+        Entity first = a.bound(c);
+        Entity second = seed > 0 && c.level != null ? c.level.getEntity(seed) : null;
+        float pull = ElectroGeometry.POLE_PULL;
+        if (t < pull && first != null) {
+            Vec3 from = first.getPosition(c.partial).add(0, first.getBbHeight() * .55, 0);
+            Vec3 to = second != null ? second.getPosition(c.partial).add(0, second.getBbHeight() * .55, 0) : struck;
+            float f = smooth(0, 1, t);
+            taut(c, from, meet, f, clock * 1.6F, seed + 3);
+            taut(c, to, meet, f, clock * 1.6F, seed + 7);
+            fork(c, from, to, .035F, f * .45F, seed + (int) c.tick() * 5, 1);
+        }
+        float since = t - pull;
+        if (since < -.5F) return;
+        float flash = 1 - smooth(0, 6, Math.max(0, since));
+        if (flash < .01F) return;
+        if (c.glow()) {
+            c.glow(meet, 1.6F * flash + .1F, ION, flash * .45F);
+            c.glow(meet, .7F * flash + .05F, CORE, flash);
+        }
+        int forks = minimal() ? 3 : 7;
+        for (int i = 0; i < forks; i++) {
+            int s = seed * 31 + i * 41;
+            float angle = (i + hash(s, 1) * .6F) * TWO_PI / forks;
+            Vec3 out = meet.add(cos(angle) * (1 + .6 * hash(s, 2)), (hash(s, 3) - .35) * 1.2, sin(angle) * (1 + .6 * hash(s, 2)));
+            bolt(c, meet, out, Math.max(0, since), .055F, flash, s, 0, 1, 0, false);
+        }
+        ring(c, meet, UP, .4F + 1.6F * smooth(0, 4, Math.max(0, since)), .06F, hash(seed, 5) * TWO_PI, TWO_PI, flash * .8F);
+    }
+
+    /**
+     * Circuit Breaker, closed: rails of current standing round the body from the feet to the shoulders (below the eyes,
+     * so a first-person view sees them when it looks down), rising as it closes and re-struck every two ticks, a broken
+     * band at the waist and one at the top, and the reach it covers (friends inside it are covered too) traced on the floor.
+     */
+    private static void breaker(Canvas c, Player owner, Vec3 feet, float reach, float t, float alpha, float clock, int seed) {
+        float close = smooth(0, 4, t), height = .2F + 1.15F * close;
+        float r = Math.max(.55F, owner.getBbWidth() * .95F);
+        int rails = minimal() ? 3 : 6, beat = (int) (c.tick() / 2);
+        for (int i = 0; i < rails; i++) {
+            float angle = i * TWO_PI / rails + clock * .35F;
+            Vec3 low = feet.add(cos(angle) * r, .05, sin(angle) * r);
+            Vec3 high = feet.add(cos(angle + .25F) * r, height, sin(angle + .25F) * r);
+            fork(c, low, high, .04F, alpha * (.65F + .35F * hash(seed + beat, i)), seed + i * 29 + beat, 1);
+        }
+        ring(c, feet.add(0, height * .55, 0), UP, r, .05F, clock, TWO_PI, alpha * .7F);
+        ring(c, feet.add(0, height, 0), UP, r * .9F, .045F, -clock, TWO_PI, alpha * .6F * close);
+        ring(c, feet.add(0, .06, 0), UP, reach * (.3F + .7F * close), .04F, clock * .2F, TWO_PI, alpha * .35F);
+    }
+
+    /**
+     * Blue Jet's climb: you go up as upward lightning, the bright part of a real bolt, which races up out of the ground.
+     * The return stroke runs from where you stood to where you arrive in under a tick and re-strikes, the floor you left
+     * answers with a crawl, and a cone of thin blue leaders fans up off the top (a blue jet is a cone, not a bolt).
+     */
+    private static void jet(Canvas c, Vec3 from, Vec3 to, float height, float t, float alpha, float clock, int seed) {
+        strike(c, from.add(0, .05, 0), to.add(0, 1, 0), t, .5F, seed);
+        float spread = smooth(0, 3, t), live = alpha * (1 - smooth(6, 12, t));
+        if (live < .01F) return;
+        Vec3 crown = to.add(0, 2, 0);
+        int fans = minimal() ? 3 : 7;
+        for (int i = 0; i < fans; i++) {
+            int s = seed + i * 31;
+            float angle = (i + hash(s, 1) * .6F) * TWO_PI / fans, lean = .25F + .3F * hash(s, 2), rise = 1.4F + 1.4F * hash(s, 3);
+            Vec3 tip = crown.add(cos(angle) * lean * rise, rise, sin(angle) * lean * rise);
+            leader(c, channel(crown, tip, s, 1.3F), spread, .035F, live * (.6F + .4F * hash(s, 4)), s, 1);
+        }
+        if (c.glow()) c.glow(crown.add(0, .9, 0), 1.2F * spread + .1F, BLUE, live * .35F);
+    }
+
+    /**
+     * Blue Jet's dive: the plan, then the strike. A stepped leader feels its way down from you to the spot over
+     * {@code ElectroGeometry.DIVE_TICKS} while streamers rise to meet it from the ground it will hit, the strike's reach
+     * scorching darker and traced in broken arcs; on that tick you arrive as the return stroke, which races up out of
+     * the ground, and the current crawls out over the whole reach.
+     */
+    private static void dive(Canvas c, Vec3 sky, Vec3 floor, float radius, float t, int seed) {
+        float lead = ElectroGeometry.DIVE_TICKS;
+        Vec3 ground = floor.add(0, .045, 0);
+        if (t < lead) {
+            float build = smooth(0, lead - .5F, t), alpha = smooth(0, 1, t);
+            leader(c, channel(sky, floor.add(0, .35, 0), seed, 1.2F), build * .97F, .1F, alpha, seed, minimal() ? 2 : 4);
+            streamers(c, ground, radius * .7F, minimal() ? 3 : 6, 1.6F, build, alpha, seed, t);
+            scorch(c, ground, radius * (.3F + .7F * build), alpha * .8F * build, seed);
+            ring(c, ground.add(0, .02, 0), UP, radius, .045F, 0, TWO_PI, alpha * .55F * build);
+            return;
+        }
+        float since = t - lead;
+        // The strike's own crawl runs out to 2.8 times its size: the dive's reach exactly.
+        strike(c, floor, sky, since, radius / 2.8F, seed);
+        scorch(c, ground, radius, .8F * (1 - smooth(6, 12, since)), seed);
     }
 
     /** Ground Sink: a rod of current stood in the ground with grounding rings round its foot. Its charge glows at the tip. */

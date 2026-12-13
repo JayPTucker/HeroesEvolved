@@ -101,6 +101,83 @@ public final class EarthGeometry {
     public static final int SHELL_TICKS = 100, SHELL_CLOSE = 8, SHELL_WARN = 14;
     public static final double SHELL_BURST = 7;
 
+    // ------------------------------------------------------------------ The tree's actives of December 2026
+    /**
+     * Rockfall (Boulder, {@code phasing/Rockfall}): a boulder tears up in front of the bender and rises over the head in
+     * {@link #ROCKFALL_RISE} ticks, then flies {@link #ROCKFALL_FLIGHT} more on a high arc to the spot fixed at the press
+     * ({@link #rockfallAt}, which the server moves the boulder along and the drawing traces as its plan). It lands at
+     * {@link #ROCKFALL_LANDS}, exactly as the warning ring fills: {@code ROCKFALL_DAMAGE + tier / 2} (times the Root it
+     * was thrown with) to everything within {@link #ROCKFALL_RADIUS}, knocked back and slowed for {@link #ROCKFALL_SLOW}.
+     * The arc is the highest of {@link #ROCKFALL_PEAKS} that clears everything between.
+     */
+    public static final double ROCKFALL_RANGE = 24, ROCKFALL_RADIUS = 3, ROCKFALL_OVERHEAD = 2.9;
+    public static final double[] ROCKFALL_PEAKS = {7, 4, 2};
+    public static final int ROCKFALL_RISE = 8, ROCKFALL_FLIGHT = 18, ROCKFALL_LANDS = ROCKFALL_RISE + ROCKFALL_FLIGHT,
+            ROCKFALL_SLOW = 30;
+    public static final float ROCKFALL_SIZE = 1.4F, ROCKFALL_DAMAGE = 4;
+
+    /**
+     * Where Rockfall's boulder is {@code t} ticks after the press: climbing from {@code from} (torn out of the ground)
+     * to {@code over} (above the head), then on a parabola {@code peak} blocks above the straight line to {@code to}
+     * (its centre on landing), arriving at {@link #ROCKFALL_LANDS}.
+     */
+    public static Vec3 rockfallAt(Vec3 from, Vec3 over, Vec3 to, double peak, float t) {
+        if (t <= ROCKFALL_RISE) {
+            double k = Mth.clamp(t / ROCKFALL_RISE, 0, 1);
+            return from.lerp(over, 1 - (1 - k) * (1 - k));
+        }
+        double s = Mth.clamp((t - ROCKFALL_RISE) / ROCKFALL_FLIGHT, 0, 1);
+        return over.lerp(to, s).add(0, 4 * peak * s * (1 - s), 0);
+    }
+
+    /**
+     * Landslip (Mountain, {@code phasing/Landslip}): a ring warns for {@link #SLIP_WARN} ticks at the spot fixed at the
+     * press, then the ground within {@link #SLIP_RADIUS} slumps into a bowl over {@link #SLIP_PULL} ticks and every foe
+     * on it slides down its own line to {@link #SLIP_GATHER} from the middle ({@link #slipAt}), slowed for
+     * {@link #SLIP_SLOW}. The bowl stays open {@link #SLIP_OPEN} ticks for the free second press, the heave:
+     * {@code HEAVE_DAMAGE + tier / 2} to everyone within {@link #HEAVE_REACH} of the middle, thrown up at
+     * {@link #HEAVE_LIFT}. Unheaved, the bowl closes over its last {@link #SLIP_CLOSE} ticks.
+     */
+    public static final double SLIP_RANGE = 16, SLIP_RADIUS = 4.5, SLIP_GATHER = 1.2, SLIP_DEPTH = .7, HEAVE_REACH = 2.6,
+            HEAVE_LIFT = 1.0;
+    public static final int SLIP_WARN = 12, SLIP_PULL = 8, SLIP_OPEN = 40, SLIP_CLOSE = 8, SLIP_SLOW = 40;
+    public static final float HEAVE_DAMAGE = 3;
+
+    /** How far into its slide ({@code 0} to {@code 1}) a body is {@code t} ticks after the ground gives: slow, then fast. */
+    public static double slipEase(float t) {
+        double k = Mth.clamp(t / SLIP_PULL, 0, 1);
+        return k * k * (3 - 2 * k);
+    }
+
+    /** Where a body that stood at {@code start} is {@code t} ticks into the slide: drawn down its own line to the middle. */
+    public static Vec3 slipAt(Vec3 centre, Vec3 start, float t) {
+        Vec3 off = start.subtract(centre).multiply(1, 0, 1);
+        double d = off.length();
+        if (d <= SLIP_GATHER) return start;
+        double to = d + (SLIP_GATHER - d) * slipEase(t);
+        return new Vec3(centre.x + off.x / d * to, start.y, centre.z + off.z / d * to);
+    }
+
+    /**
+     * Burrowing Fang (Listener, {@code phasing/BurrowingFang}): up to {@link #FANG_COUNT} fangs leave the bender's feet
+     * {@link #FANG_EVERY} ticks apart, each running through the ground at {@link #FANG_SPEED} blocks a tick after one foe
+     * felt within {@link #FANG_REACH} (and bursting empty after {@link #FANG_LIFE} ticks). Within {@link #FANG_HIT} of its
+     * foe it bursts up ({@link #fangRise}): {@code FANG_DAMAGE + tier / 2} (times Root) and a throw of {@link #FANG_LIFT},
+     * if the foe still stands on the ground there.
+     */
+    public static final double FANG_REACH = 20, FANG_SPEED = 1.1, FANG_HIT = .8, FANG_LIFT = .85;
+    public static final int FANG_COUNT = 3, FANG_EVERY = 3, FANG_LIFE = 40, FANG_RISE = 3, FANG_HOLD = 12, FANG_SINK = 6;
+    public static final float FANG_DAMAGE = 3, FANG_SIZE = .6F, FANG_STRETCH = 2.6F;
+
+    /** How high a burst fang's centre stands above the ground {@code t} ticks after it bursts: up at once, held, then down. */
+    public static double fangRise(float t) {
+        double tall = FANG_SIZE * FANG_STRETCH, under = -tall * .5 - .1, up = tall * .5 - .15;
+        if (t <= FANG_RISE) { double k = Mth.clamp(t / FANG_RISE, 0, 1); return under + (up - under) * (1 - (1 - k) * (1 - k)); }
+        if (t <= FANG_RISE + FANG_HOLD) return up;
+        double k = Mth.clamp((t - FANG_RISE - FANG_HOLD) / FANG_SINK, 0, 1);
+        return up + (under - up) * k * k;
+    }
+
     /** How wide the shell round {@code body} is: a little more than half its height, so it closes over the head. */
     public static double shellRadius(Entity body) {
         return Math.max(1.3, Math.max(body.getBbWidth(), body.getBbHeight()) * .5 + .7);

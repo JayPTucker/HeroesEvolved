@@ -113,6 +113,15 @@ public final class SpaceTimeSkills {
         return ExpansionSkills.hostile(p, t);
     }
 
+    /** The tree's one foe rule, for the skills that live in their own classes (Stopped Clock, Shortcut, Take It Back). */
+    static boolean hostileTo(ServerPlayer p, LivingEntity t) { return hostile(p, t); }
+
+    /** Holds a creature in stopped time for {@code ticks}: the shared hold, for the skills in their own classes. */
+    static void holdFor(ServerPlayer owner, LivingEntity target, int ticks) { hold(owner, target, ticks); }
+
+    /** A shot that curves onto {@code mark} for two seconds (Return to Sender's homing). */
+    static void home(ServerPlayer owner, Projectile shot, LivingEntity mark) { HOMING.add(new Homing(owner, shot, mark, now(owner) + 40)); }
+
     // ------------------------------------------------------------------
     // Held creatures: the one rule every stop shares
     // ------------------------------------------------------------------
@@ -551,13 +560,16 @@ public final class SpaceTimeSkills {
     // Routing
     // ------------------------------------------------------------------
 
-    /** The three named techniques. */
+    /** The named techniques: the three of 2026's tree, and the three actives added in December 2026. */
     public static boolean technique(AbilityUseContext c, String mechanic) {
         ServerPlayer p = c.player();
         boolean done = switch (mechanic) {
             case "stasis_seal" -> seal(p);
             case "shared_blink" -> edge(p, c.abilityLevel());
             case "accelerate" -> fastForward(p, c.abilityLevel());
+            case "stopped_clock" -> StoppedClock.start(p);
+            case "shortcut" -> Shortcut.start(p, c.abilityLevel());
+            case "take_it_back" -> TakeItBack.cast(p);
             default -> false;
         };
         if (done) MasteryService.markPowerUse(p, ModAbilities.TIME_MANIPULATION_ID);
@@ -567,7 +579,12 @@ public final class SpaceTimeSkills {
     /** Second presses, checked before cooldown and stamina: Selective Stasis lets go early; a Stasis Seal is thrown. */
     public static boolean followUp(AbilityUseContext c, int branch, String mechanic) {
         if (mechanic.isEmpty()) return branch == 0 && SpaceTimeService.releaseStasis(c.player());
-        return mechanic.equals("stasis_seal") && throwSeal(c.player());
+        return switch (mechanic) {
+            case "stasis_seal" -> throwSeal(c.player());
+            case "stopped_clock" -> StoppedClock.resume(c.player());
+            case "shortcut" -> Shortcut.next(c.player(), c.abilityLevel());
+            default -> false;
+        };
     }
 
     // ------------------------------------------------------------------
@@ -680,6 +697,8 @@ public final class SpaceTimeSkills {
         }
         HELD.remove(id);
         HOMING.removeIf(h -> h.owner == p);
+        StoppedClock.forget(p);
+        Shortcut.forget(p);
         if (server != null) for (UUID held : freed) freeOne(server, id, held);
     }
 

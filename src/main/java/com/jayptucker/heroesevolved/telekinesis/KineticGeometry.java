@@ -128,4 +128,51 @@ public final class KineticGeometry {
     // ---- Soft Landing's catch
     public static final double CATCH_FALL = 5, CATCH_REACH = 16;
     public static final int CATCH_COOLDOWN = 400;
+
+    // ---- Flick (Fine Hands, December 2026): a fingertip of bent air flicked at one foe far off
+    /** Flick's reach in base power range (thirty-two blocks). */
+    public static final double FLICK_BASE_RANGE = 16;
+    /** How fast the flick crosses the gap (blocks a tick), and the most ticks it may take on the way. */
+    public static final double FLICK_SPEED = 6;
+    public static final int FLICK_MAX_TRAVEL = 6;
+    /** 5 + tier to the body; a flick whose aim crossed the top quarter of the body is a head flick, half again as hard. */
+    public static final float FLICK_DAMAGE = 5, FLICK_HEAD = 1.5F;
+    public static final double FLICK_HEAD_SHARE = .75, FLICK_PUSH = 1.3;
+    /** How long a flick to the head leaves the foe reeling. */
+    public static final int FLICK_DAZE = 30;
+
+    /** The tick (after the cast) a flick reaches a foe {@code distance} blocks away; the drawn ripple arrives on it. */
+    public static int flickTravel(double distance) {
+        return Mth.clamp((int) Math.ceil(distance / FLICK_SPEED), 1, FLICK_MAX_TRAVEL);
+    }
+
+    // ---- Knock Heads (Collision, December 2026): two hands take two foes and dash them into each other
+    /** The first foe's reach in base power range (twenty blocks), and how near it the second must stand. */
+    public static final double KNOCK_BASE_RANGE = 10, KNOCK_PARTNER = 8;
+    /** Ticks for the two hands to reach the bodies and close; then the drive; the hit lands at {@link #KNOCK_HIT}. */
+    public static final int KNOCK_REACH = 5, KNOCK_DRIVE = 6, KNOCK_HIT = KNOCK_REACH + KNOCK_DRIVE;
+    /** 4 + tier to each, and both dazed for two seconds. */
+    public static final float KNOCK_DAMAGE = 4;
+    public static final int KNOCK_DAZE = 40;
+
+    /** How far along its way to the meeting point a driven body is {@code t} ticks after the cast: 0 until the hands close, 1 on the hit. */
+    public static double knockDrive(float t) {
+        float u = Mth.clamp((t - KNOCK_REACH) / KNOCK_DRIVE, 0, 1);
+        return u * u;
+    }
+
+    // ---- Hand over Hand (Levitation, December 2026): the far hand grips a far point and hauls you to it
+    /** How far the hand reaches for a block (real blocks; a foe is found at half this in base range), and the nearest grip worth a haul. */
+    public static final double HAUL_RANGE = 24, HAUL_MIN = 3;
+    /** Your speed on the haul (blocks a tick, well under a motion payload's 3.9), reached over {@link #HAUL_EASE} ticks. */
+    public static final double HAUL_SPEED = 1.3, HAUL_ARRIVE = 1.1, HAUL_STRIKE_REACH = 1.6;
+    public static final int HAUL_EASE = 3, HAUL_CLING = 20, HAUL_VAULT_WINDOW = 20;
+    /** 2 + tier to a foe you are hauled to, as you arrive. */
+    public static final float HAUL_DAMAGE = 2;
+
+    /** The haul's speed {@code age} ticks in: it takes up the slack before it pulls at full speed. */
+    public static double haulSpeed(int age) { return HAUL_SPEED * Mth.clamp((age + 1) / (double) HAUL_EASE, .34, 1); }
+
+    /** The longest a haul of {@code distance} blocks may take before the hand lets go wherever you are. */
+    public static int haulTicks(double distance) { return (int) Math.ceil(distance / HAUL_SPEED) + HAUL_EASE + 6; }
 }
