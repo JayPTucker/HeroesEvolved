@@ -60,6 +60,8 @@ great landing in a forest hamlet, into `build/meteor-impact-preview/screenshots/
   climbing out of the middle, spray rolling out under the ring, rings of foam running over the surface and a column of
   steam. It digs no crater and throws no rubble; its meteorite sinks to the bottom (the bed is scorched to stone, never
   magma, so swimmers aren't dragged down), and the water boils over it while it is hot.
+  A frozen lake counts as water: the ice breaks where it strikes and it sinks the same way. Rubble from a landing on
+  dry ground never comes down on water or on the ice over it, so nothing is left floating when the ice thaws.
 
 ## Heard and felt
 

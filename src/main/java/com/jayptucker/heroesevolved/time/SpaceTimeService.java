@@ -42,23 +42,28 @@ public final class SpaceTimeService {
      * Every Spatial Anchor a traveller has planted, one per world (keyed by the world's id). There was one anchor until
      * December 2026: planting one in the Nether replaced the Overworld's, and the recall refused any other world, so going
      * through a portal read as the destination being wiped (Discord). A save from then holds a single anchor; it is read
-     * as that one world's.
+     * as that one world's. {@code newest} is the world of the anchor planted last (December 2026): from
+     * {@link TimeGeometry#ANCHOR_WORLDS_LEVEL} the recall goes there from any world. Saves from before have none.
      */
-    public record Anchors(Map<String, Anchor> worlds) {
+    public record Anchors(Map<String, Anchor> worlds, String newest) {
         private static final Codec<Anchors> LISTED = RecordCodecBuilder.create(i -> i.group(
-                Codec.unboundedMap(Codec.STRING, Anchor.CODEC).fieldOf("worlds").forGetter(Anchors::worlds)).apply(i, Anchors::new));
+                Codec.unboundedMap(Codec.STRING, Anchor.CODEC).fieldOf("worlds").forGetter(Anchors::worlds),
+                Codec.STRING.optionalFieldOf("newest", "").forGetter(Anchors::newest)).apply(i, Anchors::new));
         public static final Codec<Anchors> CODEC = Codec.withAlternative(LISTED, Anchor.CODEC.xmap(Anchors::of,
                 anchors -> anchors.worlds.values().stream().findFirst().orElse(Anchor.empty())));
-        public Anchors { worlds = Map.copyOf(worlds); }
+        public Anchors { worlds = Map.copyOf(worlds); newest = newest == null ? "" : newest; }
+        public Anchors(Map<String, Anchor> worlds) { this(worlds, ""); }
         public static Anchors empty() { return new Anchors(Map.of()); }
-        static Anchors of(Anchor anchor) { return anchor.set() ? new Anchors(Map.of(anchor.dimension(), anchor)) : empty(); }
+        static Anchors of(Anchor anchor) { return anchor.set() ? new Anchors(Map.of(anchor.dimension(), anchor), anchor.dimension()) : empty(); }
+        /** The anchor planted last, in whatever world (empty if none is known). */
+        public Anchor latest() { return in(newest); }
         /** The anchor planted in {@code world}, or an empty one. */
         public Anchor in(String world) { return worlds.getOrDefault(world, Anchor.empty()); }
         /** These anchors with {@code anchor} planted in its own world, replacing only the one there. */
         public Anchors with(Anchor anchor) {
             Map<String, Anchor> next = new HashMap<>(worlds);
             next.put(anchor.dimension(), anchor);
-            return new Anchors(next);
+            return new Anchors(next, anchor.set() ? anchor.dimension() : newest);
         }
         public boolean any() { return worlds.values().stream().anyMatch(Anchor::set); }
     }
@@ -172,12 +177,16 @@ public final class SpaceTimeService {
         // A palm pressed to the ground plants a gold clock face there, its hands set to the hour.
         plant(p, p.position());
         com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.TIME_PLANT, 16);
-        cue(p); message(p, "anchor_set");
+        cue(p); p.displayClientMessage(Component.translatable(crossesWorlds(p) ? "time.heroesevolved.anchor_set_any" : "time.heroesevolved.anchor_set",
+                anchorRange(p)), true);
         TemporalStoryService.reach(p, TemporalStoryService.ANCHOR);
         return true;
     }
     public static boolean recall(ServerPlayer p) {
         Anchor a = anchor(p);
+        // From Level 10 the newest anchor calls you, from whatever world it was planted in (December 2026).
+        Anchor latest = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR).latest();
+        if (crossesWorlds(p) && latest.set()) a = latest;
         if (!a.set()) {
             // Planted in another world: it is still there, waiting for them to come back to that world.
             Anchor elsewhere = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR).worlds().values().stream().filter(Anchor::set).findFirst().orElse(null);
@@ -185,8 +194,13 @@ public final class SpaceTimeService {
             p.displayClientMessage(Component.translatable("time.heroesevolved.anchor_elsewhere", worldName(elsewhere.dimension())), true);
             return false;
         }
+        if (!a.dimension().equals(p.level().dimension().location().toString())) return recallAcross(p, a);
         // Fixed budget: no chunk generation and no tickets retained by travel.
-        if (p.position().distanceToSqr(a.position()) > 512 * 512) return message(p, "anchor_blocked");
+        int range = anchorRange(p);
+        if (p.position().distanceToSqr(a.position()) > (double) range * range) {
+            p.displayClientMessage(Component.translatable("time.heroesevolved.anchor_far", range), true);
+            return false;
+        }
         warm(p.serverLevel(), a.position());
         if (!safe(p, a.position())) return message(p, "anchor_blocked");
         // Friends beside you come back with you, each in the same place beside you.
@@ -197,6 +211,54 @@ public final class SpaceTimeService {
         if (bringAll(p, friends, from, a.position()) > 0) TemporalStoryService.reach(p, TemporalStoryService.RESCUE);
         plant(p, a.position());
         return true;
+    }
+
+    /** Whether this player's Spatial Anchor reaches into other worlds: from {@link TimeGeometry#ANCHOR_WORLDS_LEVEL}. */
+    public static boolean crossesWorlds(ServerPlayer p) {
+        return com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) >= TimeGeometry.ANCHOR_WORLDS_LEVEL;
+    }
+
+    /**
+     * Home to an anchor in another world (Level 10 and up, the newest anchor). No distance limit, since worlds don't
+     * share one. The mod's own story worlds stay sealed both ways, as they are to Vibe's breaches. Company comes too:
+     * each is moved into the anchor's world, then set down beside the traveller as on a recall within one world.
+     */
+    private static boolean recallAcross(ServerPlayer p, Anchor a) {
+        ServerLevel to = p.getServer().getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
+                net.minecraft.resources.ResourceLocation.parse(a.dimension())));
+        if (to == null || !openWorld(p.serverLevel()) || !openWorld(to)
+                || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isVisiting(p)) return message(p, "anchor_sealed");
+        warm(to, a.position());
+        if (!safe(p, to, a.position())) return message(p, "anchor_blocked");
+        List<LivingEntity> friends = company(p);
+        Vec3 from = p.position();
+        com.jayptucker.heroesevolved.network.ArmPosePayload.show(p, com.jayptucker.heroesevolved.ability.ArmPose.TIME_RECALL, 16);
+        AbilityEffects.send(p.serverLevel(), Kind.TEMPORAL_BURST, from, from.add(0, 1, 0), 2);
+        p.teleportTo(to, a.x, a.y, a.z, a.yaw, a.pitch);
+        p.setDeltaMovement(Vec3.ZERO); p.resetFallDistance();
+        p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
+        AbilityEffects.at(p, Kind.TEMPORAL_BURST, 2); cue(p);
+        TemporalStoryService.reach(p, TemporalStoryService.ANCHOR);
+        List<LivingEntity> moved = new ArrayList<>();
+        for (LivingEntity friend : friends) {
+            // Across worlds a creature arrives as a new copy of itself (changeDimension returns it), as through Vibe's
+            // breaches; a player is moved as the traveller was.
+            if (friend instanceof ServerPlayer other) {
+                other.teleportTo(to, a.x, a.y, a.z, other.getYRot(), other.getXRot());
+                if (other.level() == to) moved.add(other);
+            } else if (friend.canChangeDimensions(friend.level(), to)
+                    && friend.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(to, a.position(), Vec3.ZERO,
+                    friend.getYRot(), friend.getXRot(), net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)) instanceof LivingEntity there)
+                moved.add(there);
+        }
+        if (bringAll(p, moved, a.position(), a.position()) > 0) TemporalStoryService.reach(p, TemporalStoryService.RESCUE);
+        plant(p, a.position());
+        return true;
+    }
+
+    /** Whether a world may be left or reached by the anchor: any but the mod's own story worlds. */
+    static boolean openWorld(ServerLevel level) {
+        return !level.dimension().location().getNamespace().equals(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID);
     }
 
     /**
@@ -286,7 +348,12 @@ public final class SpaceTimeService {
      * nothing under the sea, where every spot along the aim is water (Discord: "intentional?"); a swimmer folds through it.
      */
     public static boolean safe(Entity entity, Vec3 position) {
-        if (!(entity.level() instanceof ServerLevel level) || !Double.isFinite(position.lengthSqr())) return false;
+        return entity.level() instanceof ServerLevel level && safe(entity, level, position);
+    }
+
+    /** {@link #safe(Entity, Vec3)} in a given world: whether {@code entity} could arrive at {@code position} in it. */
+    public static boolean safe(Entity entity, ServerLevel level, Vec3 position) {
+        if (!Double.isFinite(position.lengthSqr())) return false;
         var box = entity.getBoundingBox().move(position.subtract(entity.position()));
         if (box.minY < level.getMinBuildHeight() || box.maxY >= level.getMaxBuildHeight() || !level.getWorldBorder().isWithinBounds(box)) return false;
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
@@ -417,5 +484,10 @@ public final class SpaceTimeService {
             default -> Component.literal(id.substring(id.indexOf(':') + 1).replace('_', ' '));
         };
     }
+    /** How far this player's Spatial Anchor reaches, by their Power Level ({@link TimeGeometry#anchorRange}). */
+    public static int anchorRange(ServerPlayer p) {
+        return TimeGeometry.anchorRange(com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p));
+    }
+
     private static boolean message(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable("time.heroesevolved." + key), true); return false; }
 }

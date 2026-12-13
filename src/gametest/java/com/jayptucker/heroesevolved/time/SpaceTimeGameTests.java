@@ -45,6 +45,27 @@ public final class SpaceTimeGameTests {
         h.getLevel().setBlockAndUpdate(p.blockPosition().below(), Blocks.STONE.defaultBlockState());
         return p;
     }
+    /**
+     * A player who can change worlds: a real {@code ServerPlayer} on a connection that sends nothing, as
+     * {@code VibeGameTests} uses (a {@code FakePlayer} has no channel and fails in {@code changeDimension}).
+     */
+    private static ServerPlayer travellingPlayer(GameTestHelper h) {
+        var profile = new GameProfile(UUID.randomUUID(), "time-across");
+        var connection = new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
+        new io.netty.channel.embedded.EmbeddedChannel(connection);
+        var p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
+        p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) { }
+        };
+        p.moveTo(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(3, 2, 3))));
+        h.getLevel().addNewPlayer(p);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(ModAbilities.TIME_MANIPULATION_ID).unlock(ModAbilities.TIME_MANIPULATION_ID));
+        p.setOnGround(true);
+        h.getLevel().setBlockAndUpdate(p.blockPosition().below(), Blocks.STONE.defaultBlockState());
+        return p;
+    }
+
     private static void clear(ServerPlayer p) { SpaceTimeService.forget(p); TimeStopService.stop(p); TimeSlowService.stop(p); }
 
     @GameTest(template="rewind_empty", batch="time.redesign.anchor")
@@ -72,6 +93,8 @@ public final class SpaceTimeGameTests {
     @GameTest(template="rewind_empty", batch="time.redesign.anchorworlds")
     public static void eachWorldKeepsItsOwnAnchor(GameTestHelper h) {
         var p = player(h);
+        // Below Level 10, where each world's anchor calls only within it (fromLevelTenTheNewestAnchorCallsYouAcrossWorlds).
+        PlayerProgressionService.setPowerLevel(p, 9);
         try {
             Vec3 home = p.position();
             String here = h.getLevel().dimension().location().toString();
@@ -149,6 +172,93 @@ public final class SpaceTimeGameTests {
                 clear(p);
             });
         } catch (RuntimeException e) { clear(p); throw e; }
+    }
+    /** Spatial Anchor reaches further as the Power Level grows: 512 blocks to start, 2,048 at Level 20 (December 2026). */
+    @GameTest(template="rewind_empty", batch="time.redesign.anchorrange")
+    public static void anAnchorReachesFurtherAtHigherLevels(GameTestHelper h) {
+        h.assertTrue(TimeGeometry.anchorRange(1) == 512 && TimeGeometry.anchorRange(5) == 512 && TimeGeometry.anchorRange(6) == 768
+                && TimeGeometry.anchorRange(10) == 1024 && TimeGeometry.anchorRange(15) == 1536 && TimeGeometry.anchorRange(20) == 2048,
+                "512, then 768 from 6, 1,024 from 10, 1,536 from 15, 2,048 at 20");
+        var p = player(h);
+        try {
+            var level = h.getLevel();
+            Vec3 far = new Vec3(p.getX() + 900.5, p.getY() + 20, p.getZ() + 0.5);
+            level.getChunk(BlockPos.containing(far).getX() >> 4, BlockPos.containing(far).getZ() >> 4);
+            SpaceTimeService.keep(p, new SpaceTimeService.Anchor(true, level.dimension().location().toString(), far.x, far.y, far.z, 0, 0));
+            com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 1);
+            h.assertTrue(!SpaceTimeService.recall(p), "At Level 1 an anchor 900 blocks off is out of reach");
+            com.jayptucker.heroesevolved.progression.PlayerProgressionService.setPowerLevel(p, 10);
+            h.assertTrue(SpaceTimeService.recall(p) && p.position().distanceToSqr(far) < .01, "At Level 10 it takes you home");
+            h.succeed();
+        } finally { clear(p); }
+    }
+    /**
+     * From Level 10 the anchor crosses worlds (December 2026, the user: "Nether to End", "nether to overworld"): the
+     * recall goes to the newest anchor, wherever it is, and a pet beside you comes along. Below 10 it stays in its world.
+     */
+    @GameTest(template="rewind_empty", batch="time.redesign.anchoracross", timeoutTicks = 60)
+    public static void fromLevelTenTheNewestAnchorCallsYouAcrossWorlds(GameTestHelper h) {
+        var nether = h.getLevel().getServer().getLevel(Level.NETHER);
+        h.assertTrue(nether != null, "Test requires a Nether");
+        BlockPos spot = new BlockPos(8, 128, 8);
+        var chunk = new net.minecraft.world.level.ChunkPos(spot);
+        boolean wasForced = nether.getForcedChunks().contains(chunk.toLong());
+        nether.setChunkForced(chunk.x, chunk.z, true);
+        // Full chunks round it, or a creature arriving there is kept hidden until they load (as the Vibe test does).
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++) nether.getChunk(chunk.x + x, chunk.z + z);
+        for (int x = -2; x <= 2; x++)
+            for (int z = -2; z <= 2; z++) {
+                nether.setBlockAndUpdate(spot.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                for (int y = 0; y < 3; y++) nether.setBlockAndUpdate(spot.offset(x, y, z), Blocks.AIR.defaultBlockState());
+            }
+        var p = travellingPlayer(h);
+        var wolf = EntityType.WOLF.create(h.getLevel());
+        UUID wolfId = wolf.getUUID();
+        try {
+            Vec3 home = p.position();
+            Vec3 there = Vec3.atBottomCenterOf(spot);
+            h.assertTrue(SpaceTimeService.remember(p), "An anchor is planted here");
+            SpaceTimeService.keep(p, new SpaceTimeService.Anchor(true, "minecraft:the_nether", there.x, there.y, there.z, 0, 0));
+            var all = p.getData(ModDataAttachments.SPACE_TIME_ANCHOR);
+            h.assertTrue("minecraft:the_nether".equals(all.newest()), "The Nether's is the newest: " + all.newest());
+            var read = SpaceTimeService.Anchors.CODEC.parse(JsonOps.INSTANCE, SpaceTimeService.Anchors.CODEC.encodeStart(JsonOps.INSTANCE, all).getOrThrow()).getOrThrow();
+            h.assertTrue(read.equals(all), "Which is newest is saved: " + read);
+            // Below Level 10: this world's anchor, as before.
+            PlayerProgressionService.setPowerLevel(p, 9);
+            p.setPos(home.add(3, 0, 0));
+            h.assertTrue(SpaceTimeService.recall(p) && p.level() == h.getLevel() && p.position().distanceToSqr(home) < .01,
+                    "At Level 9 the recall stays in this world");
+            // Level 10: the newest, in the Nether, with the pet beside you.
+            PlayerProgressionService.setPowerLevel(p, 10);
+            p.setPos(home.add(3, 0, 0));
+            wolf.moveTo(home.add(4, 0, 0));
+            wolf.tame(p);
+            h.getLevel().addFreshEntity(wolf);
+            h.assertTrue(SpaceTimeService.company(p).contains(wolf), "The pet beside you is company");
+            h.assertTrue(SpaceTimeService.recall(p), "At Level 10 the recall goes");
+            h.assertTrue(p.level() == nether && p.position().distanceToSqr(there) < .01, "into the Nether, to the newest anchor: " + p.level().dimension().location() + " " + p.position());
+            Runnable cleanup = () -> {
+                clear(p);
+                for (var w : nether.getEntitiesOfClass(net.minecraft.world.entity.animal.Wolf.class, p.getBoundingBox().inflate(8))) w.discard();
+                if (h.getLevel().getEntity(wolfId) != null) h.getLevel().getEntity(wolfId).discard();
+                ((net.minecraft.server.level.ServerLevel) p.level()).removePlayerImmediately(p, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                if (!wasForced) nether.setChunkForced(chunk.x, chunk.z, false);
+            };
+            h.runAfterDelay(5, () -> {
+                try {
+                    var came = nether.getEntitiesOfClass(net.minecraft.world.entity.animal.Wolf.class, p.getBoundingBox().inflate(6));
+                    h.assertTrue(came.size() == 1 && came.getFirst().isOwnedBy(p), "and the pet beside you came too: " + came);
+                    h.succeed();
+                } finally { cleanup.run(); }
+            });
+        } catch (RuntimeException e) {
+            clear(p);
+            if (h.getLevel().getEntity(wolfId) != null) h.getLevel().getEntity(wolfId).discard();
+            ((net.minecraft.server.level.ServerLevel) p.level()).removePlayerImmediately(p, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            if (!wasForced) nether.setChunkForced(chunk.x, chunk.z, false);
+            throw e;
+        }
     }
     @GameTest(template="rewind_empty", batch="time.redesign.history")
     public static void secondChanceRestoresOnlyPersonalStateAndConsumesHistory(GameTestHelper h) {

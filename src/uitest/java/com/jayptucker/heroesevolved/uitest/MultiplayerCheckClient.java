@@ -191,7 +191,10 @@ public final class MultiplayerCheckClient {
             try {
                 var scroll = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
                 scroll.setAccessible(true);
-                scroll.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0D, 1D);
+                // Shift + wheel is slowed time's speed (a plain scroll is the hotbar's).
+                mc.options.keyShift.setDown(true);
+                try { scroll.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0D, 1D); }
+                finally { mc.options.keyShift.setDown(false); }
             } catch (ReflectiveOperationException e) { end("MULTIPLAYER_CHECK FAIL could not turn the wheel: " + e); }
         }
         // Lives and the Asylum (-PcheckOnly=lives): the heads' packet, then the Asylum's dimension with Hiro in it.

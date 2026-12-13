@@ -84,10 +84,10 @@ public final class CaptureCommands {
         if (Camp.holding(p) != null) return name(p) + " is already held in a camp.";
         Vec3 look = p.getLookAngle().multiply(1, 0, 1);
         look = look.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : look.normalize();
-        Vec3 at = CompanyOps.ground(p.serverLevel(), p.getX() + look.x * 20, p.getZ() + look.z * 20, p.getY());
+        BlockPos at = Camp.land(p.serverLevel(), (int) Math.floor(p.getX() + look.x * 20), (int) Math.floor(p.getZ() + look.z * 20), p.getY());
         Downed.end(p);
         if (!Cuffs.cuffed(p)) Cuffs.cuff(p, true);
-        Camp camp = Camp.hold(p.serverLevel(), p, BlockPos.containing(at), p.position());
+        Camp camp = Camp.hold(p.serverLevel(), p, at, p.position());
         if (camp == null) { Cuffs.release(p, false); return "Couldn't pitch a camp there (not loaded, or no room)."; }
         return name(p) + " is held in a camp at " + camp.center().toShortString() + "; treatment in " + Camp.INJECT_AT / 20 + " s.";
     }

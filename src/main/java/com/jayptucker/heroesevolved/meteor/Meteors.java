@@ -116,11 +116,32 @@ public final class Meteors {
         return drop(level, land, true, fall, level.random.nextDouble() * Math.PI * 2, null);
     }
 
+    /** How far down through ice and snow a landing looks for the water under them. */
+    public static final int ICE_DEPTH = 4;
+
     /** Whether {@code at} (a landing, on the surface) is in water: it splashes down and boils off instead of digging in. */
     public static boolean wet(ServerLevel level, Vec3 at) {
-        BlockPos p = BlockPos.containing(at);
-        return level.hasChunkAt(p) && (level.getFluidState(p.below()).is(net.minecraft.tags.FluidTags.WATER)
-                || level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER));
+        return wet(level, BlockPos.containing(at));
+    }
+
+    /**
+     * Whether {@code p} is water, or stands on water, or on ice and snow over water within {@link #ICE_DEPTH}: a frozen
+     * lake is still a lake. Asked by the server and by the drawing ({@code MeteorArt}) alike. Before December 2026 only
+     * open water counted, so a meteor dug a crater into a frozen lake and heaped dirt on the ice, which was left
+     * floating on the water when the ice melted.
+     */
+    public static boolean wet(net.minecraft.world.level.Level level, BlockPos p) {
+        if (!level.hasChunkAt(p)) return false;
+        if (level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) return true;
+        BlockPos.MutableBlockPos q = p.below().mutable();
+        for (int i = 0; i < ICE_DEPTH; i++, q.move(net.minecraft.core.Direction.DOWN)) {
+            if (!level.hasChunkAt(q)) return false;
+            if (level.getFluidState(q).is(net.minecraft.tags.FluidTags.WATER)) return true;
+            BlockState s = level.getBlockState(q);
+            // Only the first block counts as the landing's floor; under it, only ice and snow lead on down.
+            if (!s.is(net.minecraft.tags.BlockTags.ICE) && !s.is(net.minecraft.tags.BlockTags.SNOW)) return false;
+        }
+        return false;
     }
 
     /**

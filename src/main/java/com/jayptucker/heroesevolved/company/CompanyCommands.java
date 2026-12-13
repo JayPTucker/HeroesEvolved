@@ -144,7 +144,8 @@ public final class CompanyCommands {
         if (person == null) return Taken.all(level).isEmpty()
                 ? "The Company has taken nobody to hold (a convoy or a home raid takes someone)."
                 : "Everyone the Company took is already held in a camp.";
-        BlockPos ground = BlockPos.containing(ahead(p, 20));
+        Vec3 ahead = ahead(p, 20);
+        BlockPos ground = Camp.land(level, (int) Math.floor(ahead.x), (int) Math.floor(ahead.z), p.getY());
         Camp camp = Camp.pitch(level, person, ground, p.position());
         return camp == null ? "Couldn't pitch a camp there (not loaded, or no room)."
                 : "The Company pitched a holding camp for " + person.name() + " at " + ground.toShortString() + ".";

@@ -276,7 +276,7 @@ public final class Camp extends CompanyOps.Op {
                 else VillageTickets.hold(p.level, at, p.key);
                 continue;
             }
-            BlockPos ground = BlockPos.containing(CompanyOps.ground(p.level, at.getX() + .5, at.getZ() + .5, at.getY()));
+            BlockPos ground = land(p.level, at.getX(), at.getZ(), at.getY());
             if (!suitable(p.level, ground) && ++p.attempt[0] < 6) {
                 VillageTickets.release(p.key);
                 p.candidate[0] = null;
@@ -295,6 +295,23 @@ public final class Camp extends CompanyOps.Op {
         double a = level.random.nextDouble() * Math.PI * 2 + attempt * Math.PI / 3;
         double d = NEAREST + level.random.nextDouble() * (FURTHEST - NEAREST);
         return new Vec3(taken.x + Math.cos(a) * d, taken.y, taken.z + Math.sin(a) * d);
+    }
+
+    /**
+     * The land at a column: its surface under any tree, never the canopy. {@link CompanyOps#ground} finds the first
+     * place to stand near a height, and searched from where someone was taken that was often the top of a wood's
+     * leaves, so camps were pitched on the treetops. A world with a ceiling has no sky to measure from, so it keeps
+     * the old search.
+     */
+    public static BlockPos land(ServerLevel level, int x, int z, double nearY) {
+        if (level.dimensionType().hasCeiling())
+            return BlockPos.containing(CompanyOps.ground(level, x + .5, z + .5, nearY));
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1, z);
+        // The heightmap without leaves still stops on a trunk: walk down it to the soil.
+        while (p.getY() > level.getMinBuildHeight() && (level.getBlockState(p).is(net.minecraft.tags.BlockTags.LOGS)
+                || level.getBlockState(p).is(net.minecraft.tags.BlockTags.LEAVES)))
+            p.move(0, -1, 0);
+        return p.above().immutable();
     }
 
     /** How far the ground under the fence may rise and fall: the camp levels it, and more would show raw cuts. */
@@ -318,6 +335,9 @@ public final class Camp extends CompanyOps.Op {
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockState top = level.getBlockState(new BlockPos(x, y - 1, z));
                 if (top.is(net.minecraft.tags.BlockTags.LOGS) || !top.getFluidState().isEmpty() || level.getBlockEntity(new BlockPos(x, y - 1, z)) != null)
+                    return false;
+                // A canopy over the yard is a tree in it too: the camp builds round leaves, so it would stand under them.
+                if (Math.abs(dx) <= R && Math.abs(dz) <= R && level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) > y)
                     return false;
                 lo = Math.min(lo, y);
                 hi = Math.max(hi, y);

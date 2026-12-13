@@ -375,8 +375,8 @@ final class MeteorArt {
     private static boolean wet(Vec3 o) {
         var level = Minecraft.getInstance().level;
         if (level == null) return false;
-        BlockPos p = BlockPos.containing(o);
-        return level.getFluidState(p.below()).is(FluidTags.WATER) || level.getFluidState(p).is(FluidTags.WATER);
+        // The server's own question, so a frozen lake splashes in the drawing as it does in the world.
+        return com.jayptucker.heroesevolved.meteor.Meteors.wet(level, BlockPos.containing(o));
     }
 
     /**

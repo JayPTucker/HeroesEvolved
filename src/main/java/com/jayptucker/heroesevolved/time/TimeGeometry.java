@@ -94,6 +94,27 @@ public final class TimeGeometry {
     public static final double[] SPEED_DRAINS = {3, 4, 5};
     public static final String[] SPEED_NAMES = {"slow", "slower", "slowest"};
 
+    /**
+     * How far Spatial Anchor reaches home, by Power Level (December 2026, the user: "higher levels should have further
+     * teleport ranges than 512"): 512 blocks from the start, then 768 from Level 6, 1,024 from 10, 1,536 from 15 and
+     * 2,048 at 20, a step at each stage. An anchor was planted on ground someone stood on, so however far it is, the
+     * jump only loads chunks from disk and never generates them.
+     */
+    public static final int[] ANCHOR_RANGES = {512, 768, 1024, 1536, 2048}, ANCHOR_LEVELS = {1, 6, 10, 15, 20};
+
+    /**
+     * From this Power Level the recall goes to the newest anchor in any world, Nether to End or back (December 2026, the
+     * user: "higher level space-time users ... should also be able to go across dimensions").
+     */
+    public static final int ANCHOR_WORLDS_LEVEL = 10;
+
+    /** Spatial Anchor's reach at a Power Level, in blocks. */
+    public static int anchorRange(int powerLevel) {
+        int range = ANCHOR_RANGES[0];
+        for (int i = 1; i < ANCHOR_LEVELS.length; i++) if (powerLevel >= ANCHOR_LEVELS[i]) range = ANCHOR_RANGES[i];
+        return range;
+    }
+
     /** How many speeds a Power Level has opened (at least Slow). */
     public static int speeds(int powerLevel) {
         int n = 1;

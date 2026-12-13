@@ -1177,6 +1177,41 @@ public final class MeteorGameTests {
         });
     }
 
+    /**
+     * A frozen lake is still a lake (December 2026, the user: meteors on iced-over water "spread dirt all over the
+     * surface, leaving random blocks on top of the water when the ice melts"): the ice breaks, the meteorite sinks, and
+     * nothing is dug, thrown or heaped on the ice.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "meteor.ice", skyAccess = true)
+    public static void aFallingStarBreaksThroughTheIceAndLeavesNothingOnIt(GameTestHelper helper) {
+        pool(helper, 4, 3);
+        var level = helper.getLevel();
+        BlockPos mid = helper.absolutePos(new BlockPos(5, 2, 5));
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dz = -4; dz <= 4; dz++) level.setBlockAndUpdate(mid.offset(dx, 2, dz), Blocks.ICE.defaultBlockState());
+        Vec3 bed = floor(helper, 0, 0), land = Meteors.ground(level, bed);
+        helper.assertTrue(level.getBlockState(BlockPos.containing(land).below()).is(Blocks.ICE) && Meteors.wet(level, land),
+                "It comes down on ice over water, which counts as water: " + column(helper, land));
+        helper.assertTrue(!Meteors.wet(level, BlockPos.containing(Meteors.ground(level, floor(helper, 6, 0)))), "and the stone shore is dry");
+        Meteor m = Meteors.drop(level, land, false, 20, 1.2, null);
+        helper.runAfterDelay(36, () -> {
+            try {
+                Impact impact = Impact.last();
+                helper.assertTrue(impact != null && impact.wet() && impact.done(), "It came down in water: " + (impact == null ? null : impact.describe()));
+                helper.assertTrue(level.getFluidState(mid.above(2)).is(net.minecraft.tags.FluidTags.WATER), "The ice where it struck is broken: " + column(helper, land));
+                helper.assertTrue(meteoriteNear(helper, bed, 2), "Its meteorite lies on the bottom: " + column(helper, bed));
+                for (int dx = -5; dx <= 5; dx++)
+                    for (int dz = -5; dz <= 5; dz++)
+                        for (int dy = 3; dy <= 4; dy++) {
+                            BlockPos over = mid.offset(dx, dy, dz);
+                            helper.assertTrue(level.getBlockState(over).isAir() || level.getBlockState(over).is(ModBlocks.HELIXITE_METEORITE.get()),
+                                    "Nothing is left on the ice or the shore: " + level.getBlockState(over) + " at " + over);
+                        }
+                helper.succeed();
+            } finally { cleanup(m); }
+        });
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "meteor.find", skyAccess = true)
     public static void theSeaIsDeepOpenWater(GameTestHelper helper) {
         pool(helper, 3, 3);

@@ -46,6 +46,14 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   they exist) under vanilla's short `POST_TELEPORT` ticket before asking `safe`. Test it by waiting for the chunk to
   unload (`SpaceTimeGameTests.aFarAnchorWorksWhenItsChunkIsNotLoaded`), and keep the test spot within the range in 3D:
   an anchor 258 blocks up was out of range, not unloaded.
+  Its refusals say which: `anchor_far` past its reach (`TimeGeometry.anchorRange`: 512 blocks, rising with
+  Power Level to 2,048 at 20; the messages take the number), `anchor_blocked` when `safe` says no. The one message once
+  still listed "unloaded" after loading stopped being a reason (December 2026).
+- **Across worlds the anchor goes to the newest one** (`Anchors.newest`, an optional field so older saves read; from
+  `TimeGeometry.ANCHOR_WORLDS_LEVEL`, 10). `recallAcross` warms the far world's chunks, asks `safe(entity, level, pos)`
+  in that world, moves the player with `teleportTo(level, ...)` and each companion with `Entity.teleportTo(level, ...)`,
+  which makes a creature a new copy: find it again by UUID in the new world before `bringAll` sets it down. The mod's
+  own worlds stay sealed (`openWorld`, the same rule as `VibeBreaches.travelWorld`).
 Space-Time Manipulation's tree (`time/SpaceTimeSkills`, numbers in `time/TimeGeometry`, art in
 `client/effects/setpiece/TimeArt`) was rebuilt in November 2026: Stillness, Wayfinder and Historian, eighteen interaction
 nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-manipulation.md](../../../docs/space-time-manipulation.md).
@@ -573,8 +581,10 @@ H (`time_slow`) holds three speeds and Freeze; Z (TERTIARY) became Trade Places 
   previews and the awakening reflex didn't change. A test that relied on the old tier-1 rate of 7 now starts the speed
   it needs.
 - **The wheel rides on the stamina flags.** `StaminaPayload.timeSpeed(speed, speeds)` packs the held speed and how
-  many are open. `ClientTimeSpeed` cancels `MouseScrollingEvent` only while a field is held with two or more speeds and
-  no screen is open, and sends `TimeSpeedInputPayload(±1)`. `TimeSlowService.shift` then clamps the speed, sets the
+  many are open. `ClientTimeSpeed` cancels `MouseScrollingEvent` only while a field is held with two or more speeds, no
+  screen is open and the sneak key (`options.keyShift`) is down, and sends `TimeSpeedInputPayload(±1)`. A plain scroll
+  was the speed until December 2026; players scrolling the hotbar in slowed time kept changing it, so it moved to
+  Shift. Drivers that turn the wheel hold `keyShift` round the scroll (`SlowTimePreview.wheel`). `TimeSlowService.shift` then clamps the speed, sets the
   field's interval, restarts the drain, and calls `TimeFlow.regather()` so every caught body and the clients change
   rate at once. Copy this for any held move with modes picked by the wheel. Never read a key's state on the client to
   decide it.

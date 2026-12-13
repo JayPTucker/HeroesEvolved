@@ -126,6 +126,40 @@ public final class CampGameTests {
         platform(h, ground, false);
     }
 
+    /**
+     * A camp stands on the land under a wood, never on its canopy: searched from above the leaves, the old search
+     * stood on the treetops, and that is where camps were pitched.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "company.camp.land")
+    public static void aCampStandsOnTheLandUnderTreesNotOnTheirLeaves(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos ground = ground(h);
+        platform(h, ground, true);
+        try {
+            h.assertTrue(Camp.suitable(level, ground), "Open, level grass is fit for a camp (control)");
+            // A tree in the yard: a trunk five high under a wide crown of leaves.
+            BlockPos trunk = ground.offset(4, 0, 3);
+            for (int y = 0; y < 5; y++) level.setBlockAndUpdate(trunk.above(y), Blocks.OAK_LOG.defaultBlockState());
+            for (BlockPos b : BlockPos.betweenClosed(trunk.offset(-3, 3, -3), trunk.offset(3, 6, 3)))
+                if (level.getBlockState(b).isAir()) level.setBlockAndUpdate(b, Blocks.OAK_LEAVES.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+            BlockPos under = trunk.offset(2, 0, 1);
+            BlockPos canopy = BlockPos.containing(CompanyOps.ground(level, under.getX() + .5, under.getZ() + .5, ground.getY() + 8));
+            h.assertTrue(canopy.getY() > ground.getY() + 3, "Searched from above the leaves, the old way stands on the crown (the bug): " + canopy);
+            h.assertTrue(Camp.land(level, under.getX(), under.getZ(), ground.getY() + 8).equals(under),
+                    "Under the leaves, the land is the grass: " + Camp.land(level, under.getX(), under.getZ(), ground.getY() + 8));
+            h.assertTrue(Camp.land(level, trunk.getX(), trunk.getZ(), ground.getY() + 8).equals(trunk),
+                    "At the trunk, the land is where it stands: " + Camp.land(level, trunk.getX(), trunk.getZ(), ground.getY() + 8));
+            h.assertTrue(!Camp.suitable(level, ground), "A tree in the yard makes it no place for a camp");
+            // Only the crown left, hanging over the yard: still a tree in the way.
+            for (int y = 0; y < 5; y++) level.setBlockAndUpdate(trunk.above(y), Blocks.AIR.defaultBlockState());
+            h.assertTrue(!Camp.suitable(level, ground), "A canopy over the yard makes it no place for a camp");
+            h.succeed();
+        } finally {
+            platform(h, ground, false);
+        }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "company.camp.pitch")
     public static void aCampHoldsThemAndPacksUpLeavingTheGroundAsItWas(GameTestHelper h) {
         BlockPos ground = ground(h);

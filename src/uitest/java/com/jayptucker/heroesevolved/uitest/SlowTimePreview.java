@@ -244,12 +244,17 @@ public final class SlowTimePreview {
     private static int slot;
 
     /** A wheel notch through the game's own scroll handler, so ClientTimeSpeed sees exactly what a player's would. */
-    private static void wheel(Minecraft mc, double notches) {
+    private static void wheel(Minecraft mc, double notches) { wheel(mc, notches, false); }
+
+    /** The same, with the sneak key held through it when {@code shift}: Shift + wheel is slowed time's speed. */
+    private static void wheel(Minecraft mc, double notches, boolean shift) {
+        if (shift) mc.options.keyShift.setDown(true);
         try {
             var scroll = net.minecraft.client.MouseHandler.class.getDeclaredMethod("onScroll", long.class, double.class, double.class);
             scroll.setAccessible(true);
             scroll.invoke(mc.mouseHandler, mc.getWindow().getWindow(), 0D, notches);
         } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        finally { if (shift) mc.options.keyShift.setDown(false); }
     }
 
     private static com.jayptucker.heroesevolved.ability.AbilityUseResult key(ServerPlayer p, com.jayptucker.heroesevolved.ability.AbilitySlot slot, boolean shift) {
@@ -292,18 +297,25 @@ public final class SlowTimePreview {
             case 200 -> server(p -> PreviewQuiet.check("TIME_SPEEDS", key(p, H, false) == com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS && TimeSlowService.speed(p) == 2
                     && TimeSlowService.speeds(p) == 3, "H at Level 15 starts Slowest, with three speeds"));
             case 230 -> capture = "s1-slowest.png";
-            case 234 -> { slot = mc.player.getInventory().selected; wheel(mc, 1); }
+            case 234 -> {
+                slot = mc.player.getInventory().selected;
+                wheel(mc, 1);
+                PreviewQuiet.check("TIME_SPEEDS", mc.player.getInventory().selected != slot, "A plain scroll turns the hotbar while time is slowed");
+                server(p -> PreviewQuiet.check("TIME_SPEEDS", TimeSlowService.speed(p) == 2, "A plain scroll leaves the speed alone"));
+                slot = mc.player.getInventory().selected;
+                wheel(mc, 1, true);
+            }
             case 244 -> {
-                PreviewQuiet.check("TIME_SPEEDS", mc.player.getInventory().selected == slot, "The wheel leaves the hotbar alone while time is slowed");
+                PreviewQuiet.check("TIME_SPEEDS", mc.player.getInventory().selected == slot, "Shift + wheel leaves the hotbar alone while time is slowed");
                 server(p -> PreviewQuiet.check("TIME_SPEEDS", TimeSlowService.speed(p) == 1, "Wheel up: Slower"));
                 capture = "s2-slower.png";
             }
-            case 250 -> wheel(mc, 1);
+            case 250 -> wheel(mc, 1, true);
             case 262 -> {
                 server(p -> PreviewQuiet.check("TIME_SPEEDS", TimeSlowService.speed(p) == 0, "Wheel up again: Slow"));
                 capture = "s3-slow.png";
             }
-            case 266 -> wheel(mc, -1);
+            case 266 -> wheel(mc, -1, true);
             case 276 -> server(p -> PreviewQuiet.check("TIME_SPEEDS", TimeSlowService.speed(p) == 1, "Wheel down: Slower again"));
             case 280 -> server(p -> PreviewQuiet.check("TIME_SPEEDS", key(p, H, true) == com.jayptucker.heroesevolved.ability.AbilityUseResult.SUCCESS && com.jayptucker.heroesevolved.time.TimeStopService.hasActiveField(p)
                     && !TimeSlowService.hasActiveField(p) && !com.jayptucker.heroesevolved.time.TimeStopService.isStopped(friend)

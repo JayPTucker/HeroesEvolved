@@ -221,7 +221,11 @@ players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity
   own by `MeteorArt` (the client's fluid at the set piece's origin), so no payload changed. Wet: no crater, no rubble, no
   lip, no scar, the meteorite seated on the bed (`floorUnder` down to `SEABED`) and the bed scorched to stone, never
   magma (its bubbles drag swimmers down). `MOTION_BLOCKING_NO_LEAVES` counts fluids, so a landing in water sits on the
-  surface. The drawing: a lit surface of revolution for the crown and the jet (`MeteorArt.water`: Hydrokinesis's colours,
+  surface. **Ice over water is water** (`Meteors.wet(Level, BlockPos)` walks down `ICE_DEPTH` through ice and snow, and
+  `MeteorArt` asks the same method): before December 2026 a frozen lake was dry land, so a crater was dug into it and
+  rubble and the lip were left on the ice, floating once it thawed. A wet landing breaks the ice over water where it
+  struck (`Impact.breakIce`), and thrown rubble and the lip skip any spot `wet` says yes to.
+  The drawing: a lit surface of revolution for the crown and the jet (`MeteorArt.water`: Hydrokinesis's colours,
   normal blending), streaks for drops, rings and a disc of foam, steam through the dust column's code with a steam tint.
   What read wrong in the first photographs: grey steam looked like smoke (it is near-white and fainter than dust);
   dust-thick skirt puffs on the sea looked like floating rocks (wet, they are thin flat sheets that fade in seconds);
@@ -1016,7 +1020,13 @@ paintings (`foretold/`). What the player sees: [company-notices.md](../company-n
 - **Level the pad, ease its edge, keep each column's soil.** `Camp.level` brings every column inside the fence to the
   camp's floor and eases the next `CampLayout.FEATHER` blocks out to the land (a rounded lerp), filling with the
   column's own soil under its own surface, or cutting from the top and putting the surface back; it skips water, logs,
-  leaves and block entities, and `Camp.suitable` refuses ground rougher than `ROUGH`. Blueprint columns past the fence
+  leaves and block entities, and `Camp.suitable` refuses ground rougher than `ROUGH`, a trunk in the fence, or leaves
+  over the yard.
+- **Find a site's floor with `Camp.land`, not `CompanyOps.ground`.** `ground` finds the first place to stand near a
+  height; searched from where someone was taken, in a wood that was the canopy, and after six refused tries the camp
+  was pitched there anyway, on the treetops (December 2026). `land` takes the surface without leaves and walks down
+  any trunk to the soil. The automatic search and both admin commands use it; tests that place a camp on a chosen spot
+  call `Camp.pitch` with that spot (`aCampStandsOnTheLandUnderTreesNotOnTheirLeaves`). Blueprint columns past the fence
   ride the eased ground, so the ruts outside the gate sit on the slope.
 - **Clear plants quietly before building over them.** Flowers are `BushBlock`s, not `canBeReplaced`, so a flower left
   on a column that was cut popped as an item and was never recorded; and taking one half of tall grass away with

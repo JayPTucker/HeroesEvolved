@@ -136,6 +136,7 @@ public final class Impact {
             impact.clearByCrater();
             impact.plan();
         }
+        if (griefing && impact.wet) impact.breakIce();
         RUNNING.add(impact);
         last = impact;
         // The landing's blast tears the clouds over it; a great one shoves them into a ring.
@@ -287,6 +288,33 @@ public final class Impact {
     }
 
     /**
+     * Into a frozen lake: the ice (and snow on it) over the water breaks where it struck, so the meteorite sinks to the
+     * bed and the splash is open water. Only ice with water under it breaks, never a player's.
+     */
+    private void breakIce() {
+        int r = Math.max(2, crater);
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                if (dx * dx + dz * dz > r * r + r) continue;
+                List<BlockPos> crust = new ArrayList<>();
+                BlockPos.MutableBlockPos p = center.offset(dx, 1, dz).mutable();
+                for (int i = 0; i < Meteors.ICE_DEPTH + 2; i++, p.move(Direction.DOWN)) {
+                    if (!level.hasChunkAt(p)) { crust.clear(); break; }
+                    BlockState s = level.getBlockState(p);
+                    if (s.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) break;
+                    if (s.isAir() && crust.isEmpty()) continue;
+                    if ((s.is(BlockTags.ICE) || s.is(BlockTags.SNOW)) && !PlayerBuilt.is(level, p)) { crust.add(p.immutable()); continue; }
+                    crust.clear();
+                    break;
+                }
+                // Reached water through nothing but ice and snow: the ice becomes the water it was, snow is gone.
+                if (crust.isEmpty() || !level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER)) continue;
+                for (BlockPos c : crust)
+                    level.setBlockAndUpdate(c, (level.getBlockState(c).is(BlockTags.ICE) ? Blocks.WATER : Blocks.AIR).defaultBlockState());
+            }
+    }
+
+    /**
      * Rubble thrown out of the crater while it is dug: real falling blocks of its own ground and scorched rock, landing
      * between its rim and a little past the blast (nearer more often), and dropping nothing where they can't land.
      */
@@ -302,6 +330,9 @@ public final class Impact {
             double vh = reach * 0.02 / (1 - Math.pow(0.98, flight));
             double from = random.nextDouble() * crater * 0.4;
             BlockPos start = BlockPos.containing(at.x + Math.cos(a) * from, at.y + 1 + random.nextInt(2), at.z + Math.sin(a) * from);
+            // Never onto water, nor onto ice over it: a frozen lake would keep the rubble floating once it thawed.
+            Vec3 lands = Meteors.ground(level, new Vec3(at.x + Math.cos(a) * (from + reach), at.y, at.z + Math.sin(a) * (from + reach)));
+            if (Meteors.wet(level, lands)) continue;
             // Thrown from open air only: a falling block replaces whatever it starts in.
             if (!level.hasChunkAt(start) || !level.getBlockState(start).isAir()) continue;
             FallingBlockEntity piece = FallingBlockEntity.fall(level, start, piece());
@@ -356,6 +387,7 @@ public final class Impact {
             if (under == null || !level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) continue;
             BlockPos top = under.above();
             if (!level.getBlockState(top).canBeReplaced() || !level.getBlockState(top).getFluidState().isEmpty()) continue;
+            if (Meteors.wet(level, top)) continue;
             float roll = random.nextFloat();
             level.setBlockAndUpdate(top, (roll < 0.45F ? Blocks.COARSE_DIRT : roll < 0.75F ? Blocks.COBBLED_DEEPSLATE : Blocks.BLACKSTONE).defaultBlockState());
         }
