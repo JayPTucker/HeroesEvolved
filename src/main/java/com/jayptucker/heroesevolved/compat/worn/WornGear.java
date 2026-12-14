@@ -19,7 +19,8 @@ import java.util.Optional;
 /**
  * What a player wears beyond vanilla's slots: Curios and Accessories ("baubles"), and a Traveler's Backpack on the back.
  * The Company takes all of it with the rest of a captured player's gear ({@code capture/Capture}) and gives it back from
- * the same slots. None of these mods is needed: each is reached by reflection, every call is caught, and a mod whose
+ * the same slots, and Rewind puts back what was worn at the moment it returns to ({@link #snapshot}, {@link #restore}).
+ * None of these mods is needed: each is reached by reflection, every call is caught, and a mod whose
  * API has changed is marked broken and skipped (its gear then stays on the player rather than being lost).
  */
 public final class WornGear {
@@ -95,6 +96,78 @@ public final class WornGear {
             if (!back) loose.add(stack);
         }
         return loose;
+    }
+
+    /**
+     * A copy of everything {@code p} wears in other mods' slots, in {@link #take}'s form, taking nothing off. Null when
+     * none of those mods is loaded (or all have broken), so a rewind then leaves those slots alone. Rewind records this
+     * with each moment ({@code time/TimeRewindEntities.tag}) and puts it back with {@link #restore}.
+     */
+    public static ListTag snapshot(Player p, HolderLookup.Provider registries) {
+        ListTag out = new ListTag();
+        boolean any = false;
+        if (!curiosBroken && ModList.get().isLoaded("curios")) {
+            try {
+                List<Container> boxes = curios(p);
+                for (int i = 0; i < boxes.size(); i++) copy(boxes.get(i), i, "curios", out, registries);
+                any = true;
+            } catch (Throwable t) { curiosBroken = broke("Curios", t); }
+        }
+        if (!accessoriesBroken && ModList.get().isLoaded("accessories")) {
+            try {
+                List<Container> boxes = accessories(p);
+                for (int i = 0; i < boxes.size(); i++) copy(boxes.get(i), i, "accessories", out, registries);
+                any = true;
+            } catch (Throwable t) { accessoriesBroken = broke("Accessories", t); }
+        }
+        if (!backpackBroken && ModList.get().isLoaded("travelersbackpack")) {
+            try {
+                ItemStack pack = backpack(p);
+                if (!pack.isEmpty()) {
+                    CompoundTag e = new CompoundTag();
+                    e.putString("Kind", "backpack");
+                    e.put("Item", pack.copy().save(registries));
+                    out.add(e);
+                }
+                any = true;
+            } catch (Throwable t) { backpackBroken = broke("Traveler's Backpack", t); }
+        }
+        return any ? out : null;
+    }
+
+    /**
+     * Makes {@code p} wear exactly what {@link #snapshot} recorded: every slot of those mods is emptied first, then each
+     * piece goes back where it was. What has nowhere to go (a slot that no longer exists) is returned, to be given loose.
+     * A mod that has broken since is left alone rather than emptied.
+     */
+    public static List<ItemStack> restore(Player p, ListTag worn, HolderLookup.Provider registries) {
+        if (!curiosBroken && ModList.get().isLoaded("curios")) {
+            try { for (Container c : curios(p)) c.clearContent(); }
+            catch (Throwable t) { curiosBroken = broke("Curios", t); }
+        }
+        if (!accessoriesBroken && ModList.get().isLoaded("accessories")) {
+            try { for (Container c : accessories(p)) { c.clearContent(); c.setChanged(); } }
+            catch (Throwable t) { accessoriesBroken = broke("Accessories", t); }
+        }
+        if (!backpackBroken && ModList.get().isLoaded("travelersbackpack")) {
+            try {
+                if (!backpack(p).isEmpty()) { call(attachment(p), "removeWearable"); sync(p); }
+            } catch (Throwable t) { backpackBroken = broke("Traveler's Backpack", t); }
+        }
+        return give(p, worn, registries);
+    }
+
+    private static void copy(Container c, int box, String kind, ListTag out, HolderLookup.Provider registries) {
+        for (int slot = 0; slot < c.getContainerSize(); slot++) {
+            ItemStack stack = c.getItem(slot);
+            if (stack.isEmpty()) continue;
+            CompoundTag e = new CompoundTag();
+            e.putString("Kind", kind);
+            e.putInt("Box", box);
+            e.putInt("Slot", slot);
+            e.put("Item", stack.copy().save(registries));
+            out.add(e);
+        }
     }
 
     private static boolean put(List<Container> boxes, int box, int slot, ItemStack stack) {

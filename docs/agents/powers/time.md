@@ -213,6 +213,16 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   Each journal keeps a per-world box round its anchors (`Journal.rebound`, called whenever anchors are added or pruned),
   and `covers` rejects a change outside it before walking up to 256 anchors; `viewers` allocates nothing when no one is
   watching (December 2026 performance audit).
+- **Rewind puts worn gear back from its own copy** (December 2026, the user: baubles must go back to their place).
+  A player's save keeps Curios and Accessories slots (and a Traveler's Backpack) in those mods' attachments, which
+  `TimeRewindEntities.restorePlayer` never read, so baubles stayed as they were now. `TimeRewindEntities.tag` now
+  adds `WornGear.snapshot` (a copy, under `HeroesWorn`) to a player's tag, and `restorePlayer` calls `WornGear.restore`:
+  every such slot emptied, then each piece put back where it was; anything with no slot left goes to the inventory.
+  Without any of those mods the key is never written and the slots are never touched. Every path records through
+  `tag` and lands through `restorePlayer` (the dial, Overrun's trip, deaths, offline players), so one change covers all.
+  Test: `RewindWornGameTests`, with real Curios via `py -3 tools/test.py RewindWornGameTests -- -Pcurios` (the
+  build pins Curios 9.5.1: 9.6 needs a newer NeoForge than ours) and a test-only ring slot in
+  `src/gametest/resources/data/heroesevolved/curios`.
 - **Container captures re-save only what changed.** `TimeRewindContainers.capture` (every 5 ticks per time user, every
   20 per Overrun speedster) once saved every block entity within 64 blocks each time. It now keeps each one's last
   save per player and saves again only when `Level.blockEntityChanged` fired for it (`mixin/BlockEntityChangedMixin`,

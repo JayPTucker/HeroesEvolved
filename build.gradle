@@ -161,6 +161,10 @@ dependencies {
     compileOnly "maven.modrinth:minecraft-comes-alive-reborn:${mca_version}"
     if (project.hasProperty('mca')) localRuntime "maven.modrinth:minecraft-comes-alive-reborn:${mca_version}"
 
+    // Optional mod: Curios (bauble slots). Only compat/worn/WornGear touches it, by reflection, so nothing compiles
+    // against it; dev runs and tests leave it out unless -Pcurios asks (RewindWornGameTests wears a ring in it).
+    if (project.hasProperty('curios')) localRuntime "maven.modrinth:curios:${curios_version}"
+
     // Optional mod: Create: Sky (LockBoss; big 3D clouds you can fly through, from CurseForge). Holes in the clouds
     // (sky/CloudHoles) are cut in its clouds by compat/createsky and mixins the mixin plugin applies only when it is
     // installed. All rights reserved, so it is never bundled; dev runs leave it out unless -PcreateSky asks.

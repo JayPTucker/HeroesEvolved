@@ -303,6 +303,10 @@ puts the world back at once, then sends back everyone it reaches, one by one:
   controls do nothing, nothing can hurt them, and a violet trail streams along the way they came. Echoes
   of them appear along the path, newest first. Then they land as they were, with the flash and sound
   Rewind has always ended with.
+- **What you wear goes back too.** Baubles in Curios or Accessories slots, and a Traveler's Backpack on your
+  back, are put back in the slots they were in at that moment, the same as your inventory. Something worn now
+  that you didn't have then is gone again, so nothing is duplicated. If a slot no longer exists, what was in it
+  goes into your inventory (or at your feet if that is full).
 - **Across worlds.** History is kept through portals. If the path went through one, the trip goes back
   through it into the other world and on to where they were. Someone who logs out mid-trip lands first.
 

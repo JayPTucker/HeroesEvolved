@@ -64,13 +64,21 @@ public final class TimeRewindEntities {
         }
     }
 
-    /** What a rewind keeps of an entity: everything but its passengers (and a player's radiation stress). */
+    /** Where a player's tag keeps what they wore in other mods' slots ({@code compat/worn/WornGear.snapshot}). */
+    public static final String WORN = "HeroesWorn";
+
+    /** What a rewind keeps of an entity: everything but its passengers (plus a player's radiation stress and worn gear). */
     static CompoundTag tag(Entity entity) {
         CompoundTag tag = entity.saveWithoutId(new CompoundTag());
         tag.putString("id", EntityType.getKey(entity.getType()).toString());
         tag.remove("Passengers");
-        if (entity instanceof ServerPlayer player)
+        if (entity instanceof ServerPlayer player) {
             tag.putInt("HeroesRadiationStress", player.getData(ModDataAttachments.PLAYER_RADIATION_STRESS));
+            // What they wear in other mods' slots (Curios, Accessories, a Traveler's Backpack): the player's own save keeps
+            // it in those mods' attachments, which restorePlayer never reads, so the rewind keeps its own copy.
+            ListTag worn = com.jayptucker.heroesevolved.compat.worn.WornGear.snapshot(player, player.registryAccess());
+            if (worn != null) tag.put(WORN, worn);
+        }
         return tag;
     }
 
@@ -155,6 +163,10 @@ public final class TimeRewindEntities {
         player.setHealth(Math.clamp(tag.getFloat("Health"), 1, player.getMaxHealth()));
         player.setAbsorptionAmount(Math.max(0, tag.getFloat("AbsorptionAmount")));
         player.getInventory().load(tag.getList("Inventory", 10));
+        // Baubles back in the slots they were in then; anything with no slot left goes to the inventory, or at their feet.
+        if (tag.contains(WORN, net.minecraft.nbt.Tag.TAG_LIST))
+            for (var loose : com.jayptucker.heroesevolved.compat.worn.WornGear.restore(player, tag.getList(WORN, net.minecraft.nbt.Tag.TAG_COMPOUND), player.registryAccess()))
+                if (!player.getInventory().add(loose)) player.drop(loose, false);
         player.getFoodData().readAdditionalSaveData(tag);
         player.experienceLevel = tag.getInt("XpLevel"); player.totalExperience = tag.getInt("XpTotal"); player.experienceProgress = tag.getFloat("XpP");
         player.removeAllEffects();

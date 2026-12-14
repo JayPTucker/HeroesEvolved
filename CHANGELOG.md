@@ -1,5 +1,28 @@
 # Heroes Evolved changelog
 
+## 1.6.1 (December 14, 2026)
+
+A 1.6 client can't join a 1.6.1 server (or the other way round): update both.
+
+### The way back
+
+- **Peter.** Beat Sylar and he folds away; the hold stops draining, and a thread of light leads everyone to Peter in
+  the road. The one holding time right-clicks him to bring him in, everyone is drawn in to hear him, and he talks in
+  the dialogue box. Then everyone votes in the box, with a 20-second clock: **Let Peter die** (his last words say where
+  to look for Claire) or **Take Peter with you**. A tie goes to the holder.
+- **Peter at home.** Taken, he comes home with you: one per world, saved, and never lost. Right-click him to talk at
+  any time. Those who took him (and their teams) can tell him to follow, wait, go home or take a bed as his home, and
+  he fights hostile mobs beside whoever he follows. The console can find him, bring him, send him home or reset him.
+
+### Powers
+
+- **Rewind puts back what you wear.** Baubles in Curios or Accessories slots, and a Traveler's Backpack, go back to
+  the slots they were in at that moment, like the rest of your inventory. Anything worn since is gone again.
+
+### Interface
+
+- **Long replies wrap** in the dialogue box instead of running under the portrait.
+
 ## 1.6 (December 13, 2026)
 
 Everything that changed since 1.5. A 1.5 client can't join a 1.6 server (or the other way round): update both.
@@ -49,13 +72,6 @@ Everything that changed since 1.5. A 1.5 client can't join a 1.6 server (or the 
   it lands. He goes for the holder with a brass line you can cut, fights from the rooftops, and can be crashed into
   walls or under hanging wreckage. Each time he reels, the holder gets 8% of their bar back. Fallen players drop to
   one knee and can be lifted by a friend. Whatever he breaks in the city is put back afterwards.
-- **Peter.** Beat Sylar and he folds away; the hold stops draining, and a thread of light leads everyone to Peter in
-  the road. The one holding time right-clicks him to bring him in, everyone is drawn in to hear him, and he talks in
-  the dialogue box. Then everyone votes in the box, with a 20-second clock: **Let Peter die** (his last words say where
-  to look for Claire) or **Take Peter with you**. A tie goes to the holder.
-- **Peter at home.** Taken, he comes home with you: one per world, saved, and never lost. Right-click him to talk at
-  any time. Those who took him (and their teams) can tell him to follow, wait, go home or take a bed as his home, and
-  he fights hostile mobs beside whoever he follows. The console can find him, bring him, send him home or reset him.
 - Logging out, the server stopping or the Space-Time owner leaving brings everyone home safely.
 - **Powers work in the Sylar fight.** Everyone's powers, the holder's included, work from the moment Sylar turns on you;
   only slowing or stopping time is off, since time is already stopped. Before that, while the moment plays, powers rest.
