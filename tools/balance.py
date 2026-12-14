@@ -64,7 +64,10 @@ WAY_BACK_HOLD_TUNING = ROOT / "src/main/resources/data/heroesevolved/way_back_ho
 # In Sylar's second fight (step 5): every stagger and crash gives back stagger_refund of the bar; his line landing on
 # the holder takes wrench_share at once; on the avenue within pressed_reach blocks of them, the hold drains
 # pressed_multiplier times as fast.
-WAY_BACK_HOLD = dict(kneeling_seconds=90, standing_multiplier=2.5, kneel_after_ticks=20, kneel_reach=10,
+# December 2026 (the user): the holder fights too. On their feet the hold drains a full bar in standing_seconds; down
+# on one knee, anywhere, it refills an empty bar in recover_seconds instead (it used to drain kneeling too, so the bar
+# only ever fell and the holder ended over-exerted: weak, and unable to heal or eat it back).
+WAY_BACK_HOLD = dict(standing_seconds=36, recover_seconds=30, kneel_after_ticks=20, kneel_reach=10,
                      touch_share=0.2, slip_every=0.2, creep_per_slip=1.0, creep_max=5.0, lost_ticks=40,
                      stagger_refund=0.08, wrench_share=0.2, pressed_multiplier=1.5, pressed_reach=24)
 # A world ritual pays an exact bar, rather than an action discounted by rank or Supercharge.
@@ -1558,11 +1561,12 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("## The way back's hold")
     w("")
     h = WAY_BACK_HOLD
-    w(f"After the stab the Space-Time owner holds the moment still. Kneeling still within {h['kneel_reach']:g} blocks of "
-      f"the breach, a full bar lasts {h['kneeling_seconds']:g} seconds at any Power Level; on their feet it drains "
-      f"{h['standing_multiplier']:g} times as fast ({h['kneeling_seconds'] / h['standing_multiplier']:g} seconds). They "
-      f"kneel again after {h['kneel_after_ticks'] / 20:g} second still. Recovery stops while time is held, and past an "
-      "empty bar the body over-exerts as any held power does; when it gives out, time runs and everyone goes home.")
+    w(f"After the stab the Space-Time owner holds the moment still, and fights in Sylar's second fight like anyone else "
+      f"(powers cost stamina from the same bar). On their feet the hold drains a full bar in {h['standing_seconds']:g} "
+      f"seconds at any Power Level. Down on one knee, anywhere, it refills an empty bar in {h['recover_seconds']:g} "
+      f"seconds instead; they kneel by themselves after {h['kneel_after_ticks'] / 20:g} second standing still on the "
+      "ground. Ordinary recovery stops while time is held, and past an empty bar on their feet the body over-exerts as "
+      "any held power does; when it gives out, time runs and everyone goes home.")
     w(f"Touching your own past self takes {h['touch_share']:.0%} of the bar at once. The grip slips each time the bar "
       f"falls past another {h['slip_every']:.0%}, and on each touch; each slip brings the frozen dust "
       f"{h['creep_per_slip']:g} block nearer, {h['creep_max']:g} at most. These values generate `way_back_hold.json`; "
@@ -1570,7 +1574,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("")
     w(f"In Sylar's second fight every stagger and crash he suffers gives the holder back {h['stagger_refund']:.0%} of the bar; "
       f"his Reach for the Holder, if nobody cuts it, takes {h['wrench_share']:.0%} at once and slips the grip; and while he "
-      f"is on the avenue within {h['pressed_reach']:g} blocks of the holder, the hold drains {h['pressed_multiplier']:g} "
+      f"is on the avenue within {h['pressed_reach']:g} blocks of the holder, a standing holder's bar drains {h['pressed_multiplier']:g} "
       "times as fast. See [the fight](time-travel-plan.md), \"The fight as designed for step 5\".")
     w("")
     return "\n".join(lines)

@@ -40,7 +40,7 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class FrozenCityGameTests {
     /** A test player that can cross into the city (a channel for its packets) and is listed so the trip can find it. */
-    private static FakePlayer crosser(GameTestHelper h, String name, BlockPos at, boolean spaceTime) {
+    public static FakePlayer crosser(GameTestHelper h, String name, BlockPos at, boolean spaceTime) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
         p.moveTo(h.absolutePos(at).getBottomCenter(), 180, 0);
         p.setOnGround(true);
@@ -80,7 +80,7 @@ public final class FrozenCityGameTests {
     }
 
     /** Home, unlisted and gone, whatever happened. */
-    private static void cleanUp(MinecraftServer server, FakePlayer... players) {
+    public static void cleanUp(MinecraftServer server, FakePlayer... players) {
         WayBack.cancel(server);
         for (FakePlayer p : players) {
             if (p == null) continue;
@@ -95,7 +95,7 @@ public final class FrozenCityGameTests {
     }
 
     /** Keeps him from choosing moves of his own, so a test decides what he does. */
-    private static void quiet() {
+    public static void quiet() {
         FrozenCityFight.Fight f = FrozenCityFight.state();
         if (f != null) f.rest = 100_000;
     }
@@ -107,7 +107,7 @@ public final class FrozenCityGameTests {
             BossLocks.Strength.STRONG, BossLocks.Channel.AIMED);
 
     /** Begins a trip for a Space-Time owner and one friend, and runs it to the fight. */
-    private static net.minecraft.gametest.framework.GameTestSequence toTheStab(GameTestHelper h, FakePlayer[] owner, FakePlayer[] friend,
+    public static net.minecraft.gametest.framework.GameTestSequence toTheStab(GameTestHelper h, FakePlayer[] owner, FakePlayer[] friend,
                                                                              String name, int timeout) {
         MinecraftServer server = h.getLevel().getServer();
         // A step that throws is retried until the timeout: clean up just before it, so a failure never strands the next test.
@@ -227,10 +227,12 @@ public final class FrozenCityGameTests {
                             "His health stops falling there");
                     h.assertTrue(FrozenCityFight.status().contains("beaten"), "The console says so: " + FrozenCityFight.status());
                 })
-                .thenWaitUntil(() -> h.assertTrue(!WayBack.running(), "Waiting for the moment to let everyone go"))
+                .thenWaitUntil(() -> h.assertTrue(com.jayptucker.heroesevolved.time.wayback.WayBackPeter.running(), "Waiting for him to fold away"))
                 .thenExecute(() -> {
                     h.assertTrue(!FrozenCityFight.running(), "The fight is over");
-                    h.assertTrue(!TimeIntroService.isCity(owner[0].level()) && !TimeIntroService.isCity(friend[0].level()), "Everyone is home");
+                    h.assertTrue(WayBack.running() && TimeIntroService.isCity(owner[0].level()), "Nobody goes home yet: Peter is next");
+                    WayBack.cancel(server);
+                    h.assertTrue(!TimeIntroService.isCity(owner[0].level()) && !TimeIntroService.isCity(friend[0].level()), "Cancelled, everyone is home");
                     cleanUp(server, owner[0], friend[0]);
                 })
                 .thenSucceed();
@@ -390,7 +392,9 @@ public final class FrozenCityGameTests {
                 })
                 .thenIdle(FrozenCityGeometry.REACH_WINDUP + 3)
                 .thenExecute(() -> {
-                    double taken = mark[0] - bar(owner[0]);
+                    // A kneeling holder's bar refills while he winds up (December 2026), so count that back in.
+                    double refilled = WayBackHold.kneeling() ? WayBackHold.recovery(full(owner[0])) / 20 * (FrozenCityGeometry.REACH_WINDUP + 3) : 0;
+                    double taken = mark[0] - bar(owner[0]) + refilled;
                     h.assertTrue(taken >= WayBackHold.WRENCH_SHARE * full(owner[0]) - 0.5, "The line reaches: a share of the bar is wrenched away ("
                             + String.format("%.2f", taken) + ")");
                     h.assertTrue(WayBackHold.slips() > slips[0], "And the grip slips");

@@ -70,6 +70,8 @@ public final class FrozenCityFight {
 
     /** Why everyone went home: for the trip's line (WayBack). */
     public enum Outcome { EVERYONE_DOWN, BEATEN }
+    /** How long he kneels, beaten, before he folds away and the Peter scene begins. */
+    public static final int BEATEN_TICKS = 80;
 
     /** Someone down on one knee: who is lifting them, how far, and when the lifter last held use on them. */
     static final class Kneel {
@@ -369,8 +371,13 @@ public final class FrozenCityFight {
         if (f.beatenAt >= 0) {
             f.sylar.getNavigation().stop();
             f.sylar.frozenCityState(f.phase, Pose.KNEEL, 0);
-            if (f.ticks - f.beatenAt >= 80 && city.getServer() != null) WayBack.home(city.getServer(), WayBack.Ending.BEATEN);
             updateBar(f);
+            if (f.ticks - f.beatenAt >= BEATEN_TICKS) {
+                // Until step 6's pin and vote: he folds away, and everyone goes to Peter (time/wayback/WayBackPeter).
+                f.sylar.foldAway();
+                end(city);
+                com.jayptucker.heroesevolved.time.wayback.WayBackPeter.begin(city, travellers);
+            }
             return;
         }
         f.allDown = everyoneDown(f) ? f.allDown + 1 : 0;
@@ -506,12 +513,21 @@ public final class FrozenCityFight {
         for (ServerPlayer p : f.party) SylarVoice.sayNow(p, "story.heroesevolved.sylar.city.phase" + next);
     }
 
+    /**
+     * Whether {@code p} stays where they are when the fight moves on: only a holder down on one knee catching their
+     * breath. A holder on their feet fights, so the smoke takes them along (December 2026; it used to leave the holder
+     * at the breach always).
+     */
+    private static boolean stays(Fight f, ServerPlayer p) {
+        return p == f.holder() && WayBackHold.kneeling();
+    }
+
     /** The phase change plays out: at its middle everyone is taken through the smoke to the next place. */
     private static void tickTransition(Fight f) {
         f.sylar.getNavigation().stop();
         int age = FrozenCityGeometry.TRANSITION_TICKS - f.transition;
         if (age == 18) {
-            for (ServerPlayer p : f.party) if (p != f.holder() && p.level() == f.level)
+            for (ServerPlayer p : f.party) if (!stays(f, p) && p.level() == f.level)
                 SetPiecePayload.send(f.level, Piece.SYLAR_SMOKE, p.position(), p.position().add(0, 2, 0), 1, null);
             SetPiecePayload.send(f.level, Piece.SYLAR_SMOKE, f.sylar.position(), f.sylar.position().add(0, 2, 0), 2, null);
         }
@@ -523,7 +539,7 @@ public final class FrozenCityFight {
             SetPiecePayload.send(f.level, Piece.SYLAR_SMOKE, middle, middle.add(0, 2, 0), 2, null);
             List<ServerPlayer> taken = new ArrayList<>();
             for (ServerPlayer p : f.party)
-                if (p != f.holder() && p.level() == f.level && !p.isSpectator()) taken.add(p);
+                if (!stays(f, p) && p.level() == f.level && !p.isSpectator()) taken.add(p);
             for (int i = 0; i < taken.size(); i++) {
                 ServerPlayer p = taken.get(i);
                 Vec3 to = FrozenCityGeometry.ring(next, i, taken.size());

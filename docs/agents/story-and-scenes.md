@@ -523,6 +523,17 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
     the evening's call-over waiting `RESUME` = 300 ticks; the vision's Peter and Ted wait `TimeIntroService.TALK_AGAIN`
     (60 ticks) and then talk to whoever comes up (Ted's reset also takes back the reach cue). A talk on the story's
     clock (the fireworks line, Peter's rescue talk, Sylar's) has no `again`: the scene goes on without it.
+  - *A vote is the one page everyone answers* (December 2026, Peter's vote; the user: buttons in the box, nothing in
+    chat). `Script.vote(text, onShow, ticks, option...)` makes a page (flag `DialoguePayload.VOTE`) that any viewer
+    may click, and may click again to change their vote. Each vote goes to every viewer in `DialogueVotePayload`
+    (counts, your own pick, ticks left, who has voted), which the box draws as a tick by your pick, counts on the
+    right and a countdown in the footer. It settles once everyone left has voted, when its time runs out, or when a
+    voter leaves and everyone remaining has voted: most votes win, a tie goes to the leader's pick if it is among the
+    tied, else the first tied option (so make the first option the safe default). The winning option's pages play as
+    an ordinary reply, led as before. `Talk.voting()`, `tally()` and `decided()` are for tests and the console.
+  - *Replies wrap* (December 2026): a long reply (Peter's loophole line) ran under the portrait. Each reply now wraps
+    to the text's width and its row grows (`DialogueScreen.optionTops` keeps the rows for hovering), so write replies
+    as long as they need to be.
   - Tests: `story/dialogue/DialogueGameTests` (leader-only, hand-off, a non-leader leaving by Escape/death/logout,
     the leader leaving by Escape/logout/death, everyone taken at once, alone); `PrologueGameTests` walks out of
     Guynorman's hello and right-clicks him to start it over. Its players are `FakePlayer`s that keep their chat lines

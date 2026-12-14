@@ -1,0 +1,146 @@
+package com.jayptucker.heroesevolved.story.companion;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * What the world remembers of Peter after the way back: whether he was left on the street or taken home (or neither
+ * yet), who took him, which entity he is (one Peter per world), and where he was last seen and where home is, so the
+ * console can say where he is with his chunk unloaded and {@link PeterHome} can bring him back if he is ever killed.
+ */
+public final class PeterData extends SavedData {
+    public enum Fate { NONE, LEFT, TAKEN }
+
+    private Fate fate = Fate.NONE;
+    private final List<UUID> savers = new ArrayList<>();
+    private @Nullable UUID peter;
+    private ResourceKey<Level> world = Level.OVERWORLD, homeWorld = Level.OVERWORLD;
+    private @Nullable BlockPos at, home;
+    private boolean bed;
+    private String order = "";
+    private @Nullable UUID leader;
+    /** Killed (only /kill and the like can): he is brought back at home. */
+    private boolean dead;
+
+    public static PeterData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(PeterData::new, PeterData::load), "heroesevolved_peter");
+    }
+
+    /** The data for the world {@code entity} is in; a client-side or serverless entity gets a throwaway copy. */
+    static PeterData of(Entity entity) {
+        MinecraftServer server = entity.getServer();
+        return server == null ? new PeterData() : get(server);
+    }
+
+    public Fate fate() { return fate; }
+    public List<UUID> savers() { return List.copyOf(savers); }
+    public @Nullable UUID peter() { return peter; }
+    public ResourceKey<Level> world() { return world; }
+    public @Nullable BlockPos at() { return at; }
+    public ResourceKey<Level> homeWorld() { return homeWorld; }
+    public @Nullable BlockPos home() { return home; }
+    public boolean hasBed() { return bed; }
+    public String order() { return order; }
+    public @Nullable UUID leader() { return leader; }
+    boolean dead() { return dead; }
+
+    /** Left on the street, as he asked (a taken Peter stays taken). */
+    void left() {
+        if (fate == Fate.TAKEN) return;
+        fate = Fate.LEFT;
+        setDirty();
+    }
+
+    /** Taken home by {@code by}, as {@code entity}. */
+    void taken(List<UUID> by, UUID entity) {
+        fate = Fate.TAKEN;
+        savers.clear();
+        savers.addAll(by);
+        peter = entity;
+        dead = false;
+        setDirty();
+    }
+
+    /** {@code c} moved, was ordered, or was given a bed: remembered for the console. */
+    void changed(CompanionEntity c) {
+        if (peter != null && !peter.equals(c.getUUID())) return;
+        world = c.level().dimension();
+        at = c.blockPosition();
+        homeWorld = c.homeWorld();
+        home = c.home();
+        bed = c.bed() != null;
+        order = c.order().name();
+        leader = c.leader();
+        setDirty();
+    }
+
+    void died() { dead = true; setDirty(); }
+    void respawned(UUID entity) { peter = entity; dead = false; setDirty(); }
+
+    /** The console's reset: no Peter, as if the way back had never reached him. */
+    void reset() {
+        fate = Fate.NONE;
+        savers.clear();
+        peter = null;
+        at = home = null;
+        bed = false;
+        order = "";
+        leader = null;
+        dead = false;
+        setDirty();
+    }
+
+    public static PeterData load(CompoundTag tag, HolderLookup.Provider registries) {
+        PeterData d = new PeterData();
+        try { d.fate = Fate.valueOf(tag.getString("fate")); } catch (IllegalArgumentException e) { d.fate = Fate.NONE; }
+        for (Tag t : tag.getList("savers", Tag.TAG_INT_ARRAY)) d.savers.add(NbtUtils.loadUUID(t));
+        if (tag.hasUUID("peter")) d.peter = tag.getUUID("peter");
+        d.world = world(tag.getString("world"));
+        d.homeWorld = world(tag.getString("home_world"));
+        d.at = NbtUtils.readBlockPos(tag, "at").orElse(null);
+        d.home = NbtUtils.readBlockPos(tag, "home").orElse(null);
+        d.bed = tag.getBoolean("bed");
+        d.order = tag.getString("order");
+        if (tag.hasUUID("leader")) d.leader = tag.getUUID("leader");
+        d.dead = tag.getBoolean("dead");
+        return d;
+    }
+
+    private static ResourceKey<Level> world(String id) {
+        ResourceLocation r = ResourceLocation.tryParse(id);
+        return r == null || id.isEmpty() ? Level.OVERWORLD : ResourceKey.create(Registries.DIMENSION, r);
+    }
+
+    @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putString("fate", fate.name());
+        ListTag list = new ListTag();
+        for (UUID id : savers) list.add(NbtUtils.createUUID(id));
+        tag.put("savers", list);
+        if (peter != null) tag.putUUID("peter", peter);
+        tag.putString("world", world.location().toString());
+        tag.putString("home_world", homeWorld.location().toString());
+        if (at != null) tag.put("at", NbtUtils.writeBlockPos(at));
+        if (home != null) tag.put("home", NbtUtils.writeBlockPos(home));
+        tag.putBoolean("bed", bed);
+        tag.putString("order", order);
+        if (leader != null) tag.putUUID("leader", leader);
+        tag.putBoolean("dead", dead);
+        return tag;
+    }
+}

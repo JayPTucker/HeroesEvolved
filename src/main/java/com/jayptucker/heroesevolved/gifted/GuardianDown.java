@@ -58,6 +58,15 @@ public final class GuardianDown {
 
     public static boolean down(Entity entity) { return entity.getPersistentData().contains(TAG); }
 
+    /**
+     * Whether a good gift heals from a killing blow: Regeneration's, and Peter's (story/companion/CompanionEntity), who
+     * picked up Claire's ability as an empath whatever he is copying now.
+     */
+    static boolean heals(GiftedMob g) {
+        return g.gift.power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.REGENERATION_ID)
+                || g.mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity;
+    }
+
     /** Ticks left on the ground (0 standing). */
     public static long left(Mob mob) {
         return down(mob) ? Math.max(0, mob.getPersistentData().getCompound(TAG).getLong("Until") - mob.level().getGameTime()) : 0;
@@ -66,8 +75,7 @@ public final class GuardianDown {
     /** A killing blow on a guardian with Regeneration: down instead of dead. False if this blow really kills them. */
     static boolean goDown(GiftedMob g, DamageSource source) {
         Mob mob = g.mob;
-        if (g.evil() || !g.gift.power().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.REGENERATION_ID)
-                || !(mob.level() instanceof ServerLevel level) || trulyKills(mob, source)) return false;
+        if (g.evil() || !heals(g) || !(mob.level() instanceof ServerLevel level) || trulyKills(mob, source)) return false;
         mob.setHealth(1);
         if (down(mob)) return true;
         int ticks = BodyService.recoveryTicks(level(g.gift.rarity()), 0);
@@ -129,6 +137,8 @@ public final class GuardianDown {
         GiftedMob g = GiftedMobs.of(mob);
         if (g != null) for (ServerPlayer p : g.near(32))
             p.sendSystemMessage(Component.literal(g.gift.name() + " gets back up.").withStyle(ChatFormatting.GREEN));
+        // Peter goes home to mend, as a player respawns.
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) c.gotUp();
     }
 
     /** Ends the wait now (the admin's revive, and tests). */

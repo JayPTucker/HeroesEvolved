@@ -34,6 +34,7 @@ public final class GenerateStoryActorTextures {
         write(claire(), "claire_bennet.png");
         write(peter(), "peter_petrelli.png");
         write(peterWorn(), "peter_worn.png");
+        write(peterBandaged(), "peter_bandaged.png");
         write(sylar(), "sylar.png");
         write(ted(), "ted_sprague.png");
         write(tedGlow(), "ted_sprague_glow.png");
@@ -715,6 +716,41 @@ public final class GenerateStoryActorTextures {
                     int b = (int) ((under & 255) * (1 - k) + (c & 255) * k);
                     image.setRGB(x, y, (under & 0xFF000000) | r << 16 | g << 8 | b);
                 }
+        return image;
+    }
+
+    /**
+     * Peter at home, after the way back: his own look, a shade paler, the tee torn open where the sword went through (low
+     * on the front, and its way out on the back of the jacket), and under the tears the bandage wrapped round his middle:
+     * off-white bands with grey edges between them and one dull mark where the wound is.
+     */
+    private static BufferedImage peterBandaged() {
+        BufferedImage image = peter();
+        // Pale: the skin a little whiter and greyer (only skin-toned pixels: the face, the neck, the hands).
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++) {
+                int c = image.getRGB(x, y);
+                if ((c >>> 24) == 0) continue;
+                int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255;
+                if (r < 170 || r - b < 30) continue;
+                r = (int) (r * 0.9 + 236 * 0.1); g = (int) (g * 0.86 + 226 * 0.14); b = (int) (b * 0.84 + 222 * 0.16);
+                image.setRGB(x, y, (c & 0xFF000000) | r << 16 | g << 8 | b);
+            }
+        int band = rgb(226, 220, 204), edge = rgb(168, 162, 150), mark = rgb(146, 70, 62), torn = rgb(26, 26, 30);
+        // The front: a ragged tear across the lower tee, the bandage showing through in three bands.
+        int[][] front = {{22, 25, 25, 29}, {21, 26, 26, 28}};
+        for (int[] r : front) fill(image, r[0], r[1], r[2], r[3], band);
+        for (int x = 21; x <= 26; x++) { image.setRGB(x, 27, edge); }
+        image.setRGB(22, 25, torn); image.setRGB(25, 29, torn); image.setRGB(21, 26, torn); image.setRGB(26, 28, torn);
+        image.setRGB(24, 26, mark); image.setRGB(23, 27, shade(mark, -10));
+        // The sides: the wrap goes round under the jacket, a band showing at each side's hem.
+        fill(image, 16, 27, 19, 28, band); fill(image, 28, 27, 31, 28, band);
+        fill(image, 16, 28, 19, 28, edge); fill(image, 28, 28, 31, 28, edge);
+        // The back: where the blade came out, a smaller tear in the jacket and the bandage under it.
+        fill(image, 35, 25, 37, 28, band);
+        fill(image, 35, 26, 37, 26, edge);
+        image.setRGB(35, 25, torn); image.setRGB(37, 28, torn);
+        image.setRGB(36, 27, mark);
         return image;
     }
 

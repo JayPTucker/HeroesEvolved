@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
@@ -61,6 +62,9 @@ public final class DialogueScreen extends Screen {
 
     /** Who is in the group conversation and who leads it (the last the server sent), and what just happened in it. */
     private static DialogueGroupPayload party;
+    /** The tally of the vote showing (the last the server sent), and the client tick it came. */
+    private static com.jayptucker.heroesevolved.network.DialogueVotePayload tally;
+    private static long tallyAt;
     private static Component notice = Component.empty();
     private static long noticeAt = -1;
     /** Which conversation the notice is about: a new one never shows an old one's. */
@@ -79,6 +83,8 @@ public final class DialogueScreen extends Screen {
     private float shake;
     /** What was last drawn, for the mouse. */
     private int optionsX, optionsY, optionsW;
+    /** Where each reply's row starts below {@link #optionsY}, and one past the last: a long reply wraps onto more lines. */
+    private int[] optionTops = new int[0];
     /** The hand-over names last drawn: x, y, width, height, and whose. */
     private final List<int[]> chips = new ArrayList<>();
     private final List<java.util.UUID> chipIds = new ArrayList<>();
@@ -103,6 +109,31 @@ public final class DialogueScreen extends Screen {
         if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) { box.show(payload); return; }
         if (mc.screen instanceof DialogueScreen box) box.closedByServer = true;
         mc.setScreen(new DialogueScreen(payload));
+    }
+
+    /** A vote's tally, from the server: the counts beside each reply, this player's pick and the time left. */
+    public static void vote(com.jayptucker.heroesevolved.network.DialogueVotePayload payload) {
+        tally = payload;
+        tallyAt = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime();
+    }
+
+    /** The tally for the page showing, or null. */
+    private com.jayptucker.heroesevolved.network.DialogueVotePayload tally() {
+        return voting() && tally != null && tally.talk() == page.talk() && tally.page() == page.page() ? tally : null;
+    }
+
+    /** Whether the page showing is a vote: everyone picks, not only the leader. */
+    private boolean voting() { return page != null && (page.flags() & DialoguePayload.VOTE) != 0; }
+
+    /** Whether this player may pick a reply on the page showing. */
+    private boolean picks() { return voting() || leading(); }
+
+    /** Seconds left on the vote, counted down here between tallies. */
+    private int secondsLeft() {
+        var t = tally();
+        if (t == null) return 0;
+        long now = minecraft == null || minecraft.level == null ? tallyAt : minecraft.level.getGameTime();
+        return (int) Math.ceil(Math.max(0, t.ticksLeft() - (now - tallyAt)) / 20.0);
     }
 
     /** Who is in a group conversation and who leads it, from the server: the box updates at once. */
@@ -214,7 +245,7 @@ public final class DialogueScreen extends Screen {
     private void act() {
         if (waiting) return;
         if (!typedOut) { finishTyping(); return; }
-        if (!leading()) return;
+        if (!picks()) return;
         if (!page.options().isEmpty()) { choose(selected); return; }
         if ((page.flags() & DialoguePayload.HELD) != 0) return;
         send(Dialogue.CONTINUE);
@@ -226,9 +257,11 @@ public final class DialogueScreen extends Screen {
     }
 
     private void choose(int k) {
-        if (waiting || !typedOut || !leading() || k < 0 || k >= page.options().size()) return;
+        if (waiting || !typedOut || !picks() || k < 0 || k >= page.options().size()) return;
         selected = k;
         send(k);
+        // A vote can be changed until it is settled.
+        if (voting()) waiting = false;
     }
 
     private void send(int choice) {
@@ -241,7 +274,7 @@ public final class DialogueScreen extends Screen {
         if (key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER
                 || minecraft != null && minecraft.options.keyInventory.matches(key, scan)) { act(); return true; }
         int n = page.options().size();
-        if (n > 0 && typedOut && leading()) {
+        if (n > 0 && typedOut && picks()) {
             if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_W) { selected = (selected + n - 1) % n; return true; }
             if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_S) { selected = (selected + 1) % n; return true; }
             if (key >= GLFW.GLFW_KEY_1 && key < GLFW.GLFW_KEY_1 + n) { choose(key - GLFW.GLFW_KEY_1); return true; }
@@ -265,9 +298,11 @@ public final class DialogueScreen extends Screen {
     }
 
     private int hovered(double x, double y) {
-        if (!typedOut || !leading() || page.options().isEmpty() || x < optionsX || x >= optionsX + optionsW || y < optionsY) return -1;
-        int k = (int) ((y - optionsY) / ROW);
-        return k < page.options().size() ? k : -1;
+        if (!typedOut || !picks() || page.options().isEmpty() || x < optionsX || x >= optionsX + optionsW || y < optionsY) return -1;
+        int dy = (int) (y - optionsY);
+        for (int k = 0; k + 1 < optionTops.length && k < page.options().size(); k++)
+            if (dy >= optionTops[k] && dy < optionTops[k + 1]) return k;
+        return -1;
     }
 
     /** Which hand-over name is under the mouse, or -1. */
@@ -322,10 +357,21 @@ public final class DialogueScreen extends Screen {
         List<String> lines = new ArrayList<>();
         for (FormattedText line : font.getSplitter().splitLines(text, textW, style)) lines.add(line.getString());
         List<Component> options = page.options();
-        int optionsH = typedOut && !options.isEmpty() ? 6 + options.size() * ROW : 0;
         DialogueGroupPayload group = party();
-        boolean leads = leading();
-        int foot = group != null ? FOOT : 0;
+        boolean leads = leading(), picks = picks();
+        var votes = tally();
+        // Each reply wraps to the text's width (less its number, and the count on a vote), and its row grows with it.
+        int optionW = textW - 24 - (votes != null ? font.width("00") + 10 : 4);
+        List<List<FormattedCharSequence>> wrapped = new ArrayList<>();
+        optionTops = new int[options.size() + 1];
+        for (int k = 0; k < options.size(); k++) {
+            boolean mine = votes != null && votes.mine() == k;
+            List<FormattedCharSequence> rows = font.split(mine ? Component.literal("\u2714 ").append(options.get(k)) : options.get(k), optionW);
+            wrapped.add(rows);
+            optionTops[k + 1] = optionTops[k] + ROW + Math.max(0, rows.size() - 1) * LINE;
+        }
+        int optionsH = typedOut && !options.isEmpty() ? 6 + optionTops[options.size()] : 0;
+        int foot = group != null || votes != null ? FOOT : 0;
         int boxH = Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
         float jolt = shake * 5;
         int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
@@ -358,13 +404,20 @@ public final class DialogueScreen extends Screen {
         optionsY = boxY + PAD + lines.size() * LINE + 6;
         if (typedOut && !options.isEmpty()) {
             for (int k = 0; k < options.size(); k++) {
-                int ry = optionsY + k * ROW;
-                // Only the leader picks: everyone else sees the replies greyed out, with nothing to choose.
-                boolean on = leads && k == selected;
-                if (on) g.fill(tx - 4, ry - 2, tx + textW, ry + ROW - 3, HOVER);
+                int ry = optionsY + optionTops[k], rh = optionTops[k + 1] - optionTops[k];
+                // Only the leader picks: everyone else sees the replies greyed out, with nothing to choose. On a vote everyone does.
+                boolean on = picks && k == selected;
+                if (on) g.fill(tx - 4, ry - 2, tx + textW, ry + rh - 3, HOVER);
                 g.drawString(font, (k + 1) + ".", tx + 10, ry, on ? ACCENT : NARRATION, false);
                 if (on) arrowRight(g, tx, ry + 1);
-                g.drawString(font, options.get(k), tx + 24, ry, leads ? INK : MUTED, false);
+                boolean mine = votes != null && votes.mine() == k;
+                List<FormattedCharSequence> rows = wrapped.get(k);
+                for (int r = 0; r < rows.size(); r++)
+                    g.drawString(font, rows.get(r), tx + 24, ry + r * LINE, mine ? ACCENT : picks ? INK : MUTED, false);
+                if (votes != null && k < votes.counts().size()) {
+                    String count = I18n("dialogue.heroesevolved.votes", votes.counts().get(k));
+                    g.drawString(font, count, tx + textW - font.width(count) - 4, ry, NARRATION, false);
+                }
             }
         } else if (typedOut && !waiting && leads && (page.flags() & DialoguePayload.HELD) == 0) {
             // Go on: a small arrow bobbing in the corner.
@@ -375,13 +428,18 @@ public final class DialogueScreen extends Screen {
         // Together: who leads, along the bottom of the text.
         chips.clear();
         chipIds.clear();
-        if (group != null) footer(g, group, leads, tx, boxY + boxH - FOOT - 1, textW, mouseX, mouseY);
+        if (votes != null && typedOut) {
+            // A vote: the time left and who has voted, where the lead row would be.
+            int fy = boxY + boxH - FOOT - 1;
+            g.fill(tx - 2, fy - 3, tx + textW, fy - 2, PAPER_SHADE);
+            g.drawString(font, I18n("dialogue.heroesevolved.vote_clock", secondsLeft(), votes.voted(), votes.voters()), tx, fy + 3, NARRATION, false);
+        } else if (group != null) footer(g, group, leads, tx, boxY + boxH - FOOT - 1, textW, mouseX, mouseY);
 
         if (portrait) portrait(g, speaker, boxX + boxW - PAD - PORTRAIT, boxY + 9, partial);
 
         // How to use it, just above the box.
         boolean choosing = !options.isEmpty() && typedOut;
-        String help = group == null ? I18n(choosing ? "dialogue.heroesevolved.help_choose" : "dialogue.heroesevolved.help")
+        String help = voting() && choosing ? I18n("dialogue.heroesevolved.help_vote") : group == null ? I18n(choosing ? "dialogue.heroesevolved.help_choose" : "dialogue.heroesevolved.help")
                 : leads ? I18n(choosing ? "dialogue.heroesevolved.help_lead_choose" : "dialogue.heroesevolved.help_lead")
                 : I18n("dialogue.heroesevolved.help_follow");
         g.drawString(font, help, boxX + boxW - font.width(help), boxY - 14, 0xFFE9E0CF, true);
@@ -439,6 +497,7 @@ public final class DialogueScreen extends Screen {
     }
 
     private static String I18n(String key) { return Component.translatable(key).getString(); }
+    private static String I18n(String key, Object... args) { return Component.translatable(key, args).getString(); }
 
     private static Entity standIn(int id) {
         var source = STAND_INS.get(id);

@@ -28,10 +28,12 @@ import java.util.List;
  * The hold ({@code docs/time-travel-plan.md}, "The holder"). Peter's hold breaks at the stab, and the Space-Time owner
  * drops to one knee by the breach and catches it. From then on the moment is theirs to keep still:
  * <ul>
- *   <li><b>The drain.</b> Their stamina drains the whole time, a share of their own bar so a full one lasts
- *   {@link #KNEELING_SECONDS} at any Power Level, kneeling still within {@link #KNEEL_REACH} blocks of the breach. On
- *   their feet it drains {@link #STANDING} times as fast; they kneel again after {@link #KNEEL_AFTER} ticks still. It is
- *   a held drain ({@link StaminaDrain}): recovery stops while time is held, and past an empty bar the body over-exerts.</li>
+ *   <li><b>The drain.</b> On their feet their stamina drains, a share of their own bar so a full one lasts
+ *   {@link #STANDING_SECONDS} at any Power Level. Down on one knee, anywhere on the ground, it refills instead, an empty
+ *   bar in {@link #RECOVER_SECONDS}; they kneel after {@link #KNEEL_AFTER} ticks still. So the holder fights in Sylar's
+ *   second fight like anyone (December 2026: the bar used to drain kneeling too, so it only fell, and the holder ended
+ *   over-exerted, weak and unable to heal), and kneels to catch their breath. It is a held drain ({@link StaminaDrain}):
+ *   ordinary recovery stops while time is held, and past an empty bar on their feet the body over-exerts.</li>
  *   <li><b>The grip.</b> It slips each time the bar falls past another {@link #SLIP_EVERY}, and on each touch of a past
  *   self (which also takes {@link #TOUCH_SHARE} of the bar). A slip lurches the city for everyone and brings the frozen
  *   blast's dust {@link #CREEP_PER_SLIP} blocks nearer ({@link TimeIntroPayload#PAST_GRIP}).</li>
@@ -43,8 +45,8 @@ import java.util.List;
  */
 public final class WayBackHold {
     static final String DRAIN = "way_back_hold";
-    /** Seconds a full bar holds, kneeling; how many times faster standing drains; the share a touch takes; the share per slip. */
-    public static final double KNEELING_SECONDS, STANDING, TOUCH_SHARE, SLIP_EVERY;
+    /** Seconds a full bar lasts standing; seconds kneeling refills an empty one; the share a touch takes; the share per slip. */
+    public static final double STANDING_SECONDS, RECOVER_SECONDS, TOUCH_SHARE, SLIP_EVERY;
     /** Blocks the frozen dust comes nearer per slip, and at most; how far from the breach's street mouth kneeling counts. */
     public static final double CREEP_PER_SLIP, CREEP_MAX, KNEEL_REACH;
     /** Ticks still before the holder kneels again; ticks from losing the hold to everyone home. */
@@ -58,8 +60,8 @@ public final class WayBackHold {
         try (var stream = WayBackHold.class.getResourceAsStream("/data/heroesevolved/way_back_hold.json")) {
             if (stream == null) throw new IllegalStateException("Missing generated way back hold tuning");
             var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-            KNEELING_SECONDS = json.get("kneeling_seconds").getAsDouble();
-            STANDING = json.get("standing_multiplier").getAsDouble();
+            STANDING_SECONDS = json.get("standing_seconds").getAsDouble();
+            RECOVER_SECONDS = json.get("recover_seconds").getAsDouble();
             KNEEL_AFTER = json.get("kneel_after_ticks").getAsInt();
             KNEEL_REACH = json.get("kneel_reach").getAsDouble();
             TOUCH_SHARE = json.get("touch_share").getAsDouble();
@@ -91,6 +93,12 @@ public final class WayBackHold {
         /** Stamina a second the drain runs at now (-1 before it starts). */
         double rate = -1;
         int lostAt = -1;
+        /** Told the bar is low (on the action bar) since they last knelt. */
+        boolean warned;
+        /** Sylar is gone (the Peter scene): nothing drains, nothing slips, and the holder is spent and slow. */
+        boolean calm;
+        /** How the trip ends once the hold is let go: lost, or Peter left behind. */
+        WayBack.Ending ending = WayBack.Ending.LOST;
 
         Hold(ServerPlayer holder) { this.holder = holder; }
     }
@@ -122,8 +130,14 @@ public final class WayBackHold {
     /** Blocks the frozen dust has come nearer: {@link #CREEP_PER_SLIP} a slip, never past {@link #CREEP_MAX}. */
     public static double creep(int slips) { return Math.min(CREEP_MAX, slips * CREEP_PER_SLIP); }
 
-    /** Stamina a second the hold takes from a bar of {@code max}: kneeling, or on their feet. */
-    public static double rate(double max, boolean kneeling) { return max / KNEELING_SECONDS * (kneeling ? 1 : STANDING); }
+    /** Stamina a second the hold takes from a bar of {@code max} on their feet (kneeling, it takes none). */
+    public static double rate(double max, boolean kneeling) { return kneeling ? 0 : max / STANDING_SECONDS; }
+
+    /** Stamina a second kneeling gives back to a bar of {@code max}. */
+    public static double recovery(double max) { return max / RECOVER_SECONDS; }
+
+    /** Below this share of the bar a standing holder is told to kneel. */
+    static final double LOW = 0.2;
 
     /** Whether {@code at} is close enough to the breach to kneel and hold it: the street's side, near its mouth. */
     static boolean nearBreach(Vec3 at) {
@@ -175,20 +189,37 @@ public final class WayBackHold {
         h.ticks++;
         if (h.lostAt >= 0) {
             // Time runs: the dust comes on, and then everyone is home.
-            if (h.ticks - h.lostAt >= LOST_TICKS) WayBack.home(server, WayBack.Ending.LOST);
+            if (h.ticks - h.lostAt >= LOST_TICKS) WayBack.home(server, h.ending);
             return;
         }
         ServerPlayer p = h.holder;
         if (!p.isAlive()) return; // The trip sends everyone home without them.
+        if (h.calm) {
+            // Spent: slow on their feet, and nothing comes back until they are home (the drain at nothing holds recovery).
+            if (h.ticks % 20 == 0) p.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                    net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, SPENT_SLOWNESS, false, false, true));
+            return;
+        }
         Vec3 at = p.position();
         double moved = h.last == null ? 0 : Math.hypot(at.x - h.last.x, at.z - h.last.z) + Math.abs(at.y - h.last.y);
         h.last = at;
         boolean steady = moved < STILL && p.onGround() && !p.swinging;
         h.still = steady ? h.still + 1 : 0;
-        boolean kneel = nearBreach(at) && (h.kneeling ? steady : h.still >= KNEEL_AFTER);
+        // Anywhere on the ground: the holder fights where the fight is, and kneels where they stand to catch their breath.
+        boolean kneel = h.kneeling ? steady : h.still >= KNEEL_AFTER;
         if (kneel != h.kneeling) kneel(h, kneel);
         else if (kneel) keepKneeling(p);
         pay(h);
+        double max = PlayerEnergyService.getMaximumEnergy(p);
+        if (h.kneeling) {
+            double give = Math.min(max - PlayerEnergyService.getStamina(p), recovery(max) / 20);
+            if (give > 0) PlayerEnergyService.restore(p, give);
+            h.warned = false;
+        } else if (!h.warned && max > 0 && PlayerEnergyService.getStamina(p) < LOW * max) {
+            h.warned = true;
+            p.displayClientMessage(Component.translatable("wayback.heroesevolved.kneel_to_recover")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        }
         int band = band(p);
         if (band < h.band) slip(h, travellers, false);
         h.band = band;
@@ -220,13 +251,21 @@ public final class WayBackHold {
         if (over) ArmPosePayload.show(p, ArmPose.TIME_KNELT, 30);
     }
 
-    /** The drain at the rate the holder's posture asks for (restarted only when the rate changes). */
+    /**
+     * The drain at the rate the holder's posture asks for (restarted only when the rate changes). Kneeling it runs at
+     * nothing, so ordinary recovery stays stopped while {@link #tick} gives the bar back at the hold's own pace.
+     */
     private static void pay(Hold h) {
-        double want = rate(PlayerEnergyService.getMaximumEnergy(h.holder), h.kneeling)
+        double want = h.calm ? 0 : rate(PlayerEnergyService.getMaximumEnergy(h.holder), h.kneeling)
                 * com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.pressure(h.holder);
         if (Math.abs(want - h.rate) < 1e-6 && StaminaDrain.active(h.holder, DRAIN)) return;
         h.rate = want;
         ServerPlayer holder = h.holder;
+        if (h.calm) {
+            // Sylar is gone: a drain at nothing holds recovery until home, and an empty bar can't give out under it.
+            StaminaDrain.start(holder, DRAIN, 0, true, false, () -> {});
+            return;
+        }
         // The world is stopped, so recovery is too; past an empty bar the body pays, and when it gives out, time runs.
         StaminaDrain.start(holder, DRAIN, want, true, true, () -> {
             if (holder.getServer() != null) lose(holder.getServer());
@@ -306,10 +345,36 @@ public final class WayBackHold {
         h.holder.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8F, 1.4F);
     }
 
+    /** How slow the spent holder walks (a Slowness amplifier) while the hold is calm. */
+    static final int SPENT_SLOWNESS = 1;
+
+    /**
+     * Sylar is gone (the Peter scene, story/WayBackPeter): the hold stops draining and slipping, the holder gets up off
+     * the knee, spent and slow, and walks to Peter. Recovery stays stopped (the drain runs at nothing) until home.
+     */
+    static void calm() {
+        Hold h = hold;
+        if (h == null || h.lostAt >= 0 || h.calm) return;
+        h.calm = true;
+        h.kneeling = false;
+        unkneel(h.holder);
+        pay(h);
+    }
+
+    /** Whether the hold is calm (Sylar gone). */
+    public static boolean calmed() { return hold != null && hold.calm; }
+
     /** The hold is lost: time runs, the dust comes down the avenue, and in {@link #LOST_TICKS} everyone is home. */
-    static void lose(MinecraftServer server) {
+    static void lose(MinecraftServer server) { release(server, WayBack.Ending.LOST, "wayback.heroesevolved.lost"); }
+
+    /**
+     * The holder lets go of the moment: time runs, the dust comes down the avenue, {@code line} goes to everyone, and in
+     * {@link #LOST_TICKS} everyone is home with {@code ending}'s line. The hold lost, or Peter left as he asked.
+     */
+    static void release(MinecraftServer server, WayBack.Ending ending, String line) {
         Hold h = hold;
         if (h == null || h.lostAt >= 0) return;
+        h.ending = ending;
         h.lostAt = h.ticks;
         StaminaDrain.stop(h.holder, DRAIN);
         unkneel(h.holder);
@@ -319,7 +384,7 @@ public final class WayBackHold {
             ScreenTintPayload.send(p, 0xB0A08A74, LOST_TICKS, ScreenTintPayload.Style.FLASH);
             p.playNotifySound(ModSounds.TIME_UNSLOW.get(), SoundSource.PLAYERS, 1, 0.5F);
             p.playNotifySound(SoundEvents.GENERIC_EXPLODE.value(), SoundSource.AMBIENT, 1, 0.4F);
-            p.sendSystemMessage(Component.translatable("wayback.heroesevolved.lost").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+            p.sendSystemMessage(Component.translatable(line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
     }
 
@@ -331,7 +396,8 @@ public final class WayBackHold {
     static String status() {
         Hold h = hold;
         if (h == null) return "";
-        if (h.lostAt >= 0) return "the hold is lost, time runs";
+        if (h.lostAt >= 0) return "the hold is let go, time runs";
+        if (h.calm) return h.holder.getName().getString() + " holds it, spent (Sylar is gone; nothing drains)";
         double max = PlayerEnergyService.getMaximumEnergy(h.holder);
         int share = max <= 0 ? 0 : (int) Math.round(100 * PlayerEnergyService.getStamina(h.holder) / max);
         return h.holder.getName().getString() + " holds it " + (h.kneeling ? "kneeling" : "standing") + ", " + share

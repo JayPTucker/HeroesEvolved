@@ -1,0 +1,226 @@
+package com.jayptucker.heroesevolved.story.companion;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.gifted.Gift;
+import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.gifted.Rarity;
+import com.jayptucker.heroesevolved.network.ScreenTintPayload;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Peter in the present: he lands with the party when they take him (time/wayback/WayBackPeter), one per world
+ * ({@link PeterData}); a second copy (an old save, a console summon) goes; he carries Empathic Mimicry as a good gift
+ * (gifted/GiftedMobs); and if he is ever killed (only /kill and its like can) he is back at home a few seconds later.
+ * The console's controls live here too ({@link #status}, {@link #summon}, {@link #sendHome}, {@link #reset}).
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class PeterHome {
+    /** How long he lies where he landed before he gets up (the short fade). */
+    public static final int LANDING_TICKS = 60;
+    /** How long after he is killed he is back at home. */
+    static final int BACK_TICKS = 100;
+
+    private PeterHome() {}
+
+    // ------------------------------------------------------------------
+    // The way back's endings
+    // ------------------------------------------------------------------
+
+    /** Left on the street, as he asked. */
+    public static void left(@Nullable MinecraftServer server, List<ServerPlayer> heard) {
+        if (server != null) PeterData.get(server).left();
+    }
+
+    /**
+     * Taken: everyone is home, and Peter lands beside the Space-Time owner ({@code owner}, who held him through the jump and
+     * leads him first). He goes down as they land, and after a short fade he is on his feet. {@code savers} are everyone
+     * who was there: they and their allies give him orders.
+     */
+    public static @Nullable CompanionEntity arrive(MinecraftServer server, @Nullable ServerPlayer owner, List<UUID> savers) {
+        ServerLevel level = owner != null && owner.level() instanceof ServerLevel l ? l : server.overworld();
+        Vec3 base = owner != null ? owner.position() : Vec3.atBottomCenterOf(level.getSharedSpawnPos());
+        CompanionEntity c = place(level, base, owner, savers);
+        if (c == null) return null;
+        c.land(LANDING_TICKS);
+        for (UUID id : savers) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p == null && owner != null && owner.getUUID().equals(id)) p = owner;
+            if (p == null) continue;
+            ScreenTintPayload.send(p, 0xC0000000, LANDING_TICKS, ScreenTintPayload.Style.FLASH);
+            p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.landed").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+        }
+        return c;
+    }
+
+    /** A new Peter beside {@code base} (any old one goes: there is one per world), led by {@code leader}. */
+    private static @Nullable CompanionEntity place(ServerLevel level, Vec3 base, @Nullable ServerPlayer leader, List<UUID> savers) {
+        MinecraftServer server = level.getServer();
+        Entity old = find(server);
+        if (old != null) old.discard();
+        Vec3 at = beside(level, base);
+        float yaw = leader == null ? 0 : leader.getYRot() + 180;
+        CompanionEntity c = CompanionEntity.make(level, CompanionEntity.Role.PETER, at, yaw, savers, leader);
+        if (c == null) return null;
+        PeterData data = PeterData.get(server);
+        data.taken(savers, c.getUUID());
+        if (!level.addFreshEntity(c)) return null;
+        data.changed(c);
+        return c;
+    }
+
+    /** An open spot to stand a block and a half from {@code base}, or {@code base} itself. */
+    private static Vec3 beside(ServerLevel level, Vec3 base) {
+        for (int i = 0; i < 8; i++) {
+            double angle = Math.PI * 2 * (i + .5) / 8;
+            Vec3 at = base.add(Math.cos(angle) * 1.6, 0, Math.sin(angle) * 1.6);
+            var box = net.minecraft.world.phys.AABB.ofSize(at.add(0, .9, 0), .6, 1.8, .6);
+            if (level.hasChunkAt(BlockPos.containing(at)) && level.noCollision(box)
+                    && !level.noCollision(box.move(0, -.6, 0))) return at;
+        }
+        return base;
+    }
+
+    /** His gift: Empathic Mimicry, good, his own name. */
+    static void gift(CompanionEntity c) {
+        if (Gift.read(c) != null) return;
+        GiftedMobs.bestow(c, ModAbilities.MIMICRY_ID, Rarity.EPIC, false, Gift.Origin.GUARDIAN, null, c.role().display);
+        // The gift names him in its rarity's colour; he keeps his own.
+        c.setCustomName(Component.literal(c.role().display).withStyle(c.role().color));
+    }
+
+    // ------------------------------------------------------------------
+    // One per world, never lost
+    // ------------------------------------------------------------------
+
+    @SubscribeEvent
+    public static void joined(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof CompanionEntity c) || c.role() != CompanionEntity.Role.PETER) return;
+        PeterData data = PeterData.get(c.getServer());
+        // Another Peter than the world's own: an old copy, or one left by a reset.
+        if (data.fate() != PeterData.Fate.TAKEN || data.peter() != null && !data.peter().equals(c.getUUID())) { event.setCanceled(true); return; }
+        gift(c);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void died(LivingDeathEvent event) {
+        if (event.isCanceled() || !(event.getEntity() instanceof CompanionEntity c) || c.level().isClientSide()) return;
+        PeterData data = PeterData.get(c.getServer());
+        if (c.getUUID().equals(data.peter())) data.died();
+        diedAt = c.getServer().getTickCount();
+    }
+
+    private static int diedAt = -1000;
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 20 != 0) return;
+        PeterData data = PeterData.get(server);
+        if (data.fate() != PeterData.Fate.TAKEN || !data.dead() || server.getTickCount() - diedAt < BACK_TICKS) return;
+        respawn(server, data);
+    }
+
+    /** Back at home after being killed: a new body, the same savers, at home and waiting there. */
+    private static @Nullable CompanionEntity respawn(MinecraftServer server, PeterData data) {
+        ServerLevel level = server.getLevel(data.homeWorld());
+        if (level == null) level = server.overworld();
+        BlockPos home = data.home() != null ? data.home() : level.getSharedSpawnPos();
+        level.getChunk(home.getX() >> 4, home.getZ() >> 4);
+        Entity old = find(server);
+        if (old != null) old.discard();
+        CompanionEntity c = CompanionEntity.make(level, CompanionEntity.Role.PETER, Vec3.atBottomCenterOf(data.hasBed() ? home.above() : home), 0, data.savers(), null);
+        if (c == null) return null;
+        data.respawned(c.getUUID());
+        if (!level.addFreshEntity(c)) return null;
+        data.changed(c);
+        return c;
+    }
+
+    // ------------------------------------------------------------------
+    // Finding him
+    // ------------------------------------------------------------------
+
+    /** The world's Peter if he is loaded anywhere, or null. */
+    public static @Nullable CompanionEntity find(MinecraftServer server) {
+        UUID id = PeterData.get(server).peter();
+        if (id == null) return null;
+        for (ServerLevel level : server.getAllLevels())
+            if (level.getEntity(id) instanceof CompanionEntity c && !c.isRemoved()) return c;
+        return null;
+    }
+
+    // ------------------------------------------------------------------
+    // The console
+    // ------------------------------------------------------------------
+
+    public static String status(MinecraftServer server) {
+        PeterData data = PeterData.get(server);
+        return switch (data.fate()) {
+            case NONE -> "Not met yet: the way back hasn't reached him";
+            case LEFT -> "Left on the street, as he asked";
+            case TAKEN -> {
+                CompanionEntity c = find(server);
+                BlockPos at = c != null ? c.blockPosition() : data.at();
+                String where = at == null ? "somewhere" : at.getX() + " " + at.getY() + " " + at.getZ() + " in "
+                        + (c != null ? c.level().dimension() : data.world()).location().getPath();
+                String doing = c == null ? (data.dead() ? "coming back home" : "his chunk is unloaded") : switch (c.order()) {
+                    case FOLLOW -> "following " + name(server, c.leader());
+                    case WAIT -> "waiting where he was told";
+                    case HOME -> "at home" + (c.bed() != null ? " (his bed)" : " (where he landed)");
+                };
+                yield "Taken home: " + where + ", " + doing;
+            }
+        };
+    }
+
+    private static String name(MinecraftServer server, @Nullable UUID id) {
+        if (id == null) return "nobody";
+        ServerPlayer p = server.getPlayerList().getPlayer(id);
+        return p != null ? p.getGameProfile().getName() : id.toString().substring(0, 8);
+    }
+
+    /** The console's Bring Peter here: a taken Peter beside {@code player}, following them (taken by them if nobody did). */
+    public static String summon(ServerPlayer player) {
+        MinecraftServer server = player.server;
+        PeterData data = PeterData.get(server);
+        List<UUID> savers = new ArrayList<>(data.fate() == PeterData.Fate.TAKEN ? data.savers() : List.of());
+        if (!savers.contains(player.getUUID()) && savers.isEmpty()) savers.add(player.getUUID());
+        CompanionEntity c = place((ServerLevel) player.level(), player.position(), player, savers);
+        return c == null ? "Peter couldn't be placed here." : "Peter is here, following " + player.getGameProfile().getName() + ".";
+    }
+
+    /** The console's Send Peter home. */
+    public static String sendHome(MinecraftServer server) {
+        CompanionEntity c = find(server);
+        if (c == null) return PeterData.get(server).fate() == PeterData.Fate.TAKEN ? "Peter isn't loaded (he is at home or near it)." : "There is no Peter at home.";
+        c.sendHome();
+        return "Peter is sent home.";
+    }
+
+    /** The console's Reset Peter: no Peter in the present, and the way back can reach him again. */
+    public static String reset(MinecraftServer server) {
+        CompanionEntity c = find(server);
+        if (c != null) c.discard();
+        PeterData.get(server).reset();
+        return "Peter is reset: nobody has met him on the way back.";
+    }
+}

@@ -29,9 +29,9 @@ import java.util.UUID;
  * player's route is a walk downhill on it from where they stand, sent as its corners ({@link LastDayGuidePayload}).
  * A map is kept until the street changes under it ({@link #forget}).
  */
-final class LastDayGuide {
+public final class LastDayGuide {
     /** Where someone should be heading, and the box the way there lies in. */
-    record Goal(BlockPos at, BoundingBox box) {}
+    public record Goal(BlockPos at, BoundingBox box) {}
 
     private static final class Field {
         final BlockPos goal;
@@ -59,13 +59,13 @@ final class LastDayGuide {
     private int floods;
 
     /** The street changed (rubble came down, a door opened): every map is drawn again when next asked for. */
-    void forget() { fields.clear(); }
+    public void forget() { fields.clear(); }
 
     /** A new tick: another map may be flooded. */
-    void tick() { floods = 0; }
+    public void tick() { floods = 0; }
 
     /** Sends {@code player} the way to {@code goal} (or clears their thread, for null). */
-    void guide(ServerLevel city, ServerPlayer player, Goal goal) {
+    public void guide(ServerLevel city, ServerPlayer player, Goal goal) {
         List<Vec3> route = goal == null ? List.of() : route(city, goal, player.position());
         if (route == null) return;   // Its map waits for a later tick.
         List<Vec3> last = sent.get(player.getUUID());
@@ -75,7 +75,7 @@ final class LastDayGuide {
     }
 
     /** Clears everyone's thread. */
-    void clear(List<ServerPlayer> players) {
+    public void clear(List<ServerPlayer> players) {
         for (ServerPlayer p : players) if (!List.of().equals(sent.get(p.getUUID()))) PacketDistributor.sendToPlayer(p, new LastDayGuidePayload(List.of()));
         sent.clear();
     }

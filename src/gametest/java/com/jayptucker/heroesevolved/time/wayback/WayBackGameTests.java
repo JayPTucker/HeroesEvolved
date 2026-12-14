@@ -221,7 +221,7 @@ public final class WayBackGameTests {
                     .filter(e -> e.id().equals("wayback")).findFirst().orElse(null);
             h.assertTrue(entry != null && entry.story() && entry.starts().equals(List.of("Start trip", "Vibe vision", "Reset", "Next beat",
                             "Slip the grip", "Lose the hold", "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left",
-                            "Knock fighters down", "Lift everyone")), "The way back has its own row with its starts, Sylar's second fight's too");
+                            "Knock fighters down", "Lift everyone", "Touch Peter")), "The way back has its own row with its starts, Sylar's second fight's and Peter's too");
             for (int variant = 6; variant <= 10; variant++)
                 h.assertTrue(AdminEvents.start(h.getLevel().getServer(), target, "wayback", variant).startsWith("Sylar's second fight isn't running"),
                         "With no fight, the fight's buttons say so (" + variant + ")");
@@ -362,6 +362,88 @@ public final class WayBackGameTests {
         while (!WayBack.next(server).startsWith("The moment is already")) { }
     }
 
+    /**
+     * After a trip, the owner can go back and try again: told how on coming home, and holding Freeze two seconds with the
+     * sword pulls again. A hold that can't pull says why (December 2026: it used to do nothing, silently).
+     */
+    @GameTest(template = "rewind_empty", batch = "wayback.again", timeoutTicks = 1200)
+    public static void afterATripHoldingFreezeWithTheSwordGoesBackAgain(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1];
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
+                .thenExecute(() -> {
+                    owner[0] = crosser(h, "wb-again", new BlockPos(3, 2, 3), true);
+                    h.assertTrue(WayBack.begin(owner[0], true) == null, "The console starts the first trip");
+                })
+                .thenWaitUntil(() -> h.assertTrue(WayBack.stage() == WayBack.Stage.THERE, "Waiting to arrive"))
+                .thenExecute(() -> {
+                    h.assertTrue(WayBackData.get(server).travelled(), "Once gone, the world remembers");
+                    WayBack.home(server, WayBack.Ending.LOST);
+                })
+                .thenWaitUntil(() -> h.assertTrue(!WayBack.running() && WayBack.cityFree(server), "Waiting to be home and the city free"))
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));
+                    // Off their feet the hold says why, and nothing starts.
+                    p.setOnGround(false);
+                    h.assertTrue(WayBack.pullRefused(server, p).equals("wayback.heroesevolved.not_now"), "Off their feet, not now");
+                    p.setOnGround(true);
+                    h.assertTrue(WayBack.pullRefused(server, p) == null, "On the ground, home, it can pull: " + WayBack.pullRefused(server, p));
+                    h.assertFalse(WayBack.freeze(p), "A press is a tap of Freeze until it is held");
+                })
+                .thenIdle(WayBack.HOLD_TICKS + 5)
+                .thenExecute(() -> {
+                    h.assertTrue(WayBack.running(), "Held two seconds, the sword takes them back again");
+                    WayBack.cancel(server);
+                })
+                .thenWaitUntil(() -> h.assertTrue(!WayBack.running(), "Waiting for the trip to end"))
+                .thenExecute(() -> {
+                    unlist(owner[0]);
+                    remove(owner[0]);
+                })
+                .thenSucceed();
+    }
+
+    /** A power key pressed in the past, as {@code AbilityUseService} asks: true taken, false refused, null goes on. */
+    private static Boolean press(ServerPlayer p, String action) {
+        return WayBack.pressInPast(p, power -> {
+            var ability = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(power);
+            return ability == null ? null : ability.actions().values().stream()
+                    .filter(a -> a.definition().id().getPath().equals(action)).findFirst().orElse(null);
+        }, false);
+    }
+
+    /**
+     * A team of three or more goes back three strong or not at all (December 2026, the user): with only the owner of
+     * the three online, the sword's pull is refused; a team of two needs only the owner.
+     */
+    @GameTest(template = "rewind_empty", batch = "wayback.team", timeoutTicks = 400)
+    public static void aTeamOfThreeGoesBackThreeStrongOrNotAtAll(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        var scoreboard = server.getScoreboard();
+        String name = "wb_team_" + h.getLevel().random.nextInt(100000);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
+                .thenExecute(() -> {
+                    FakePlayer owner = crosser(h, "wb-team", new BlockPos(3, 2, 3), true);
+                    var team = scoreboard.addPlayerTeam(name);
+                    guarded(() -> {
+                        scoreboard.addPlayerToTeam(owner.getScoreboardName(), team);
+                        scoreboard.addPlayerToTeam("wb-away-1", team);
+                        h.assertTrue(WayBack.needed(owner) == 1, "A team of two needs only the owner");
+                        scoreboard.addPlayerToTeam("wb-away-2", team);
+                        h.assertTrue(WayBack.needed(owner) == WayBack.TEAM_NEEDED, "A team of three needs three");
+                        String refused = WayBack.begin(owner, false);
+                        h.assertTrue(refused != null && refused.startsWith("A team of 3") && !WayBack.running(),
+                                "With only the owner online the pull is refused: " + refused);
+                    }, owner);
+                    scoreboard.removePlayerTeam(team);
+                })
+                .thenWaitUntil(() -> h.assertTrue(!WayBack.running(), "Waiting for the trip to end"))
+                .thenSucceed();
+    }
+
     private static double bar(ServerPlayer p) { return com.jayptucker.heroesevolved.energy.PlayerEnergyService.getStamina(p); }
     private static double full(ServerPlayer p) { return com.jayptucker.heroesevolved.energy.PlayerEnergyService.getMaximumEnergy(p); }
 
@@ -387,19 +469,27 @@ public final class WayBackGameTests {
                     // They walk up beside where Peter kneels before the stab.
                     toTheBreach(p);
                     h.assertTrue(WayBack.slip(server).startsWith("Nobody"), "Before the stab nobody holds the moment, and the console says so");
+                    h.assertTrue(Boolean.FALSE.equals(press(p, "time_blink")), "Before the stab, while the moment only plays, powers rest");
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, full(p));
                     toTheHold(server);
+                    // Sylar's fight is on: powers work (null: the press goes on as anywhere), but time can't be slowed or stopped.
+                    h.assertTrue(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running(), "At the stab Sylar's fight begins");
+                    h.assertTrue(press(p, "time_blink") == null, "In the fight, powers work");
+                    h.assertTrue(Boolean.FALSE.equals(press(p, "time_slow")), "but time, held already, can't be slowed");
                     h.assertTrue(WayBackHold.running() && WayBackHold.holding(p), "At the stab the Space-Time owner holds the moment");
                     h.assertTrue(WayBackHold.kneeling(), "Down on one knee where they stood, by the breach");
-                    h.assertTrue(com.jayptucker.heroesevolved.energy.StaminaDrain.holdsRecovery(p), "Time is held, and so is recovery");
+                    h.assertTrue(com.jayptucker.heroesevolved.energy.StaminaDrain.holdsRecovery(p), "Time is held, and so is ordinary recovery");
+                    // A tenth of the bar spent (fighting, say; within the first fifth, so the grip holds): kneeling gives
+                    // it back at the hold's own pace.
+                    com.jayptucker.heroesevolved.energy.PlayerEnergyService.spend(p, full(p) / 10);
                     mark[0] = bar(p);
                 })
                 .thenIdle(40)
                 .thenExecute(() -> {
                     FakePlayer p = owner[0];
-                    double spent = mark[0] - bar(p), want = 2 * full(p) / WayBackHold.KNEELING_SECONDS;
-                    h.assertTrue(Math.abs(spent - want) < want * 0.15, "Kneeling, a full bar lasts the tuned time (spent "
-                            + String.format("%.2f", spent) + " in two seconds, want " + String.format("%.2f", want) + ")");
+                    double gained = bar(p) - mark[0], want = 2 * full(p) / WayBackHold.RECOVER_SECONDS;
+                    h.assertTrue(Math.abs(gained - want) < want * 0.15, "Kneeling, the bar refills at the tuned pace (gained "
+                            + String.format("%.2f", gained) + " in two seconds, want " + String.format("%.2f", want) + ")");
                     // Up on their feet: a step away, and it drains faster.
                     p.moveTo(p.getX() - 1, p.getY(), p.getZ(), p.getYRot(), 0);
                 })
@@ -411,8 +501,8 @@ public final class WayBackGameTests {
                 .thenIdle(10)
                 .thenExecute(() -> {
                     FakePlayer p = owner[0];
-                    double spent = mark[0] - bar(p), want = 0.5 * full(p) / WayBackHold.KNEELING_SECONDS * WayBackHold.STANDING;
-                    h.assertTrue(Math.abs(spent - want) < want * 0.25, "Standing drains faster (spent " + String.format("%.2f", spent)
+                    double spent = mark[0] - bar(p), want = 0.5 * full(p) / WayBackHold.STANDING_SECONDS;
+                    h.assertTrue(Math.abs(spent - want) < want * 0.25, "Standing drains (spent " + String.format("%.2f", spent)
                             + " in half a second, want " + String.format("%.2f", want) + ")");
                 })
                 .thenIdle(WayBackHold.KNEEL_AFTER + 2)
@@ -529,6 +619,24 @@ public final class WayBackGameTests {
                     h.assertTrue(WayBack.slip(server).startsWith("The grip slipped"), "The console slips the grip");
                     h.assertTrue(Math.abs(WayBackDust.edge() - edge[0] - WayBackHold.CREEP_PER_SLIP) < 1e-6,
                             "A slip brings the dust " + WayBackHold.CREEP_PER_SLIP + " nearer: " + (WayBackDust.edge() - edge[0]));
+                    // In Sylar's fight the city is as open, and the dust burns as it did.
+                    h.assertTrue(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running(), "Sylar's fight is on");
+                    p.moveTo(westInDust(1), p.getY(), 35.5, 0, 0);
+                    health[0] = p.getHealth();
+                    p.invulnerableTime = 0; // past the moment of grace after the last sear
+                })
+                .thenIdle(WayBackDust.EVERY + 2)
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
+                    h.assertTrue(p.isOnFire() && p.getHealth() < health[0], "Mid-fight the dust still burns (fire " + p.isOnFire() + ", " + health[0] + " to " + p.getHealth() + ", depth " + WayBackDust.depth(p.position()) + ", at " + p.position() + ")");
+                    p.clearFire();
+                    p.moveTo(-60.5, CityGrid.STREET_Y, 100.5, 0, 0);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
+                    h.assertTrue(Math.abs(p.getX() + 60.5) < 0.01 && Math.abs(p.getZ() - 100.5) < 0.01,
+                            "Mid-fight they can run anywhere in the city: " + p.position());
                     WayBack.cancel(server);
                     h.assertTrue(!TimeIntroService.isCity(p.level()), "Home");
                     unlist(p);
@@ -553,11 +661,15 @@ public final class WayBackGameTests {
                     p.setOnGround(true);
                     toTheHold(server);
                     h.assertTrue(WayBackHold.holding(p), "The owner holds the moment");
-                    // An empty bar and little left in the body: the hold over-exerts it until it gives out.
+                    // An empty bar and little left in the body: standing, the hold over-exerts it until it gives out.
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.spend(p, bar(p));
                     p.setHealth(com.jayptucker.heroesevolved.energy.OverexertionService.FLOOR + 1);
                 })
-                .thenWaitUntil(() -> h.assertTrue(WayBackHold.lost(), "Waiting for the body to give out"))
+                // On their feet, fighting (kneeling refills the bar instead, so only a holder who never stops gives out).
+                .thenWaitUntil(() -> {
+                    if (!WayBackHold.lost()) owner[0].swinging = true;
+                    h.assertTrue(WayBackHold.lost(), "Waiting for the body to give out");
+                })
                 .thenExecute(() -> {
                     FakePlayer p = owner[0];
                     h.assertTrue(com.jayptucker.heroesevolved.energy.OverexertionService.collapsed(p), "The body gave out");

@@ -242,6 +242,8 @@ public final class GiftedMobs {
         // And Sylar, who takes his from other people (story/sylar/SylarDuel bestows them; he never rolls one).
         return entity instanceof AbstractVillager || entity instanceof net.minecraft.world.entity.monster.AbstractIllager
                 || entity instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
+                // And Peter (and later Claire), brought home from the way back with their own gifts (story/companion).
+                || entity instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity
                 || entity instanceof Mob && entity.getPersistentData().getBoolean(TOUCHED);
     }
 

@@ -566,7 +566,8 @@ Sylar turns from him, sword in hand, and fights everyone who came, while the own
 knee by the breach. Peter lies in the road. His bar shows to every traveller, and his theme plays.
 
 He takes the fight with him through black smoke at each change: everyone on their feet steps out of the smoke round him
-at the next place. The holder stays at the breach, holding. You can go anywhere in the city but north of the breach,
+at the next place, the holder too unless they are down on one knee catching their breath. Everyone's powers work in
+this fight (time can't be slowed or stopped: it already is). You can go anywhere in the city but north of the breach,
 where Ted's blast hangs still: walk into its dust and it sets you alight and shoves you back out, so the fight runs the
 other way, south down the avenue to Primatech Paper, where the evening began. The breach shows the hall but lets nobody
 through, him included.
@@ -634,7 +635,7 @@ top of his phase.
 
 | How it ends | What happens |
 | --- | --- |
-| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, and the moment lets everyone go home (what you do with him there comes later) |
+| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, then folds away; everyone goes to Peter ([peter.md](peter.md)). What you do with Sylar himself comes later |
 | Everyone down | *All of you, on your knees.* Everyone goes home |
 | The hold is lost | the holder's body gives out, or a killing blow lands on them: time runs, the dust comes, everyone goes home |
 
@@ -662,7 +663,7 @@ while it assembles and as it lands, each phase, the backfire, Appraisal, the pil
 Hour, the light, Claire's case, his death and the drop, into `build/sylar-preview/screenshots/`.
 
 `py -3 tools/test.py FrozenCityGameTests` runs the second fight's tests: the stab turning him on the travellers, his
-caps, the phases moving up the city and one hit left sending everyone home, a friend kneeling and being lifted by a
+caps, the phases moving up the city and one hit left sending everyone to Peter, a friend kneeling and being lifted by a
 held hand or Trade Places, everyone down, and every opening (a stagger, the wreckage, the shell, the line) refunding
 the holder, and the Reach wrenching the grip. `tools/way-back-preview.init.gradle` photographs it.
 

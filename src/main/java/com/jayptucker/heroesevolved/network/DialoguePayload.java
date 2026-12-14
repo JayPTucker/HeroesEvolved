@@ -24,6 +24,8 @@ public record DialoguePayload(int talk, int page, int speaker, Component name, C
     public static final int SHOUT = 1, SHAKE = 2, NARRATION = 4, CLOSE = 8;
     /** The page can't be clicked past: the story moves it on by itself. */
     public static final int HELD = 16;
+    /** A vote: everyone in the conversation picks a reply, not only its leader (with a {@link DialogueVotePayload} tally). */
+    public static final int VOTE = 32;
 
     public static final Type<DialoguePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "dialogue"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DialoguePayload> STREAM_CODEC = StreamCodec.ofMember(DialoguePayload::write, DialoguePayload::read);

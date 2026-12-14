@@ -1,9 +1,62 @@
 # Time travel as a story event: the plan so far
 
-**Status: being built (December 2026). Build steps 1 to 4 are built (see "Build order"); the rest is not.** **Decided** means the user chose it. **Decided in
+**Status: being built (December 2026). Build steps 1 to 5 are built (see "Build order"); the rest is not. The next
+thing to build is Peter ("Next to build: Peter", just below).** **Decided** means the user chose it. **Decided in
 detail** was proposed and then approved by the user as a whole (December 11, 2026). Lines marked as drafts can still
 be reworded. **Open** is not decided yet. When something is built, move it into the player doc and the agent notes,
 and take its line off [todo.md](todo.md).
+
+## Peter (built, December 13, 2026)
+
+**Built** (`time/wayback/WayBackPeter`, `story/companion/`; the player's page is [peter.md](peter.md)). Sylar kneels
+and folds away, the hold goes calm, the thread leads to Peter, the holder's touch starts his talk with the loophole,
+everyone votes in the box, and a taken Peter comes home, talks like a townsperson, follows, waits, goes home, takes a
+bed and fights beside his leader. Still to come from steps 9 and 10 below: guarding his bed, sleeping, crossing
+portals, his bed as a spawn point, and Claire's lead (step 11). The scope as it was decided, kept for reference:
+
+- **All it needs:** Peter's talk in the dialogue box, the vote to leave him (as he asks) or take him anyway, and, if he
+  is taken, Peter at home as an NPC you can talk to and who follows one of you.
+- **Where it hooks in:** where Sylar is beaten today. Instead of going home, everyone goes to Peter at the breach
+  ("Peter" below: the thread of light, bringing him in by touch). Sylar's pin, his talk and vote, the kill loop and the
+  half-bar cost (build steps 6 to 8) stay later; until they are built, Sylar kneels and fades as he does now, and the
+  Peter scene follows.
+- **The talk:** Peter asks who they are and tells them not to save him: everything after would change, a butterfly
+  effect (as in "Peter" below). **The players answer with the loophole:** taking him changes nothing, because between
+  this night and the present he doesn't exist anywhere. He died here; nobody in all those years ever saw him alive.
+  Lift him out of this second and no one downstream ever misses him. The Space-Time owner picks that reply; Peter
+  weighs it (a draft):
+  1. *"You don't understand. If I leave this street, everything after it..."*
+  2. (You) **"Nothing after it has you in it. You died here. Nobody saw you again, ever. Take you out of this second and
+     nothing downstream ever notices."**
+  3. *"...A loophole. You came all this way for a loophole."*
+  4. *"I still think you should leave me. But it's your call. It was always going to be."*
+- **The vote:** everyone in the party gets **Let Peter die** (do as he asked) and **Take Peter with you** (the
+  loophole). Twenty seconds; most votes win; a tie goes to the Space-Time owner. Left, he gives his last words about
+  Claire ("Peter's lines" below), the holder lets go and everyone goes home ahead of the dust. Taken, everyone goes
+  home together with him.
+- **Why he lives:** Peter has Claire's ability (he picked it up from her, as an empath), so the sword wound heals. What
+  he could never come back from is the blast itself: had the dust reached him there would be nothing left to heal,
+  which is why he has to be pulled out of that second, not just patched up there. He lands pale and bandaged, on his
+  feet after a short fade.
+- **Peter at home, like a townsperson in a big RPG:** right-click him at any time and the dialogue box opens (never
+  chat). Anyone can say hello; **the allies who helped him** (the party that took him, and players allied to any of
+  them, `Allies.allied`) get the full talk: how he is, that night, Claire (and where she is: the drawing, the bone room,
+  the second page), and **Follow me / Wait here / Go home**. He follows one of them at a time, whoever asked last;
+  first, the Space-Time owner who held him through the jump.
+- **He can't be lost:** a saved entity, one per world, never despawns; beaten, he heals (Claire's ability) and gets up
+  again rather than dying. His home and bed, guarding it, fighting beside you and crossing portals (steps 10, 15 and
+  16 below) can come in this build or after it; the talk and following can't wait.
+- **Settled for this build (the user, December 13, 2026):**
+  - **The vote is in the dialogue box:** when the talk ends, every player's box shows **Let Peter die** and **Take
+    Peter with you**, with the twenty-second countdown and the tally. Nothing goes to chat.
+  - **A simple home:** **Follow me / Wait here / Go home**. Until someone shows him a bed, home is where he landed.
+    Once they do, the bed is home. Beaten or left alone, he goes back there. Guarding it, sleeping at night and
+    crossing portals wait for step 10.
+  - **Basic fighting:** a guardian's AI that goes for hostile mobs near his leader with a few gifted-mob casts. Step
+    16 (Mimicry picking by `BossLocks.key` and `Danger.answers`) reworks it later.
+- **Done when:** the scene plays after Sylar kneels, both votes work in multiplayer, a taken Peter follows and talks in
+  the Overworld through the dialogue box, with the Guide, the admin console (where he is, who leads him, send home,
+  reset), JEI and Jade, game tests and photographs.
 
 ## Why
 
@@ -444,11 +497,16 @@ In the dialogue box with his portrait, each line moving on by itself or clicked 
 - **His look:** his own skin, patched up: bandages wrapped round his chest, the shirt torn where the sword went
   through. Skins come from `tools/GenerateStoryActorTextures.java`.
 - **He asks for a player's bed.** He follows whoever took him, as the Last Signal's sleepers do, until they show him
-  one. He claims it, as a villager claims a bed: it is his home, and his spawn point.
+  one. "Whoever took him" is the Space-Time owner, who held him through the jump (decided, December 13, 2026: he must
+  follow the right player); if they are offline, the next of the party who voted to take him, and he waits by the
+  landing spot if none is on. He claims it, as a villager claims a bed: it is his home, and his spawn point.
 - **He guards it:** he stays within about 24 blocks of it and fights hostile mobs and raiders that come near, the way
   he fights anywhere ("In a fight" below).
 - **He lives there:** he sleeps in his bed at night. Right-click him and the dialogue box opens with things to ask him
-  (lines below), Claire among them. Anyone can talk to him, not only the party.
+  (lines below), Claire among them. Anyone can talk to him, not only the party. **Everything he says in the Overworld is
+  in the dialogue box** (`story/dialogue/Dialogue`, his portrait, replies to pick), as a face-to-face talk is; never
+  lines in chat (decided, December 13, 2026). Only a line he calls out to someone not facing him (a warning in a
+  fight) may go to chat.
 - **He can't be lost:** beaten, he wakes again in his bed, as a player respawns. He never despawns. There is one Peter
   per world.
 - **If his bed is broken,** he asks to be led to another. He leaves players' blocks alone.
@@ -773,6 +831,10 @@ Nothing is open.
    on one knee and lifting a friend (or Trade Places), lines that know you, his theme in the city, every stagger
    and crash refunding the holder, the hold pressed while he is near on the avenue, the console's controls and the
    Guide's page. At one hit left he kneels and everyone goes home until step 6.
+**Peter (steps 9 and 10, cut down to "Peter" at the top) is built (December 13, 2026): the scene after Sylar kneels,
+the vote, and Peter at home following, waiting, going home and taking a bed. Guarding, sleeping and portals wait.
+Next: steps 6 to 8.**
+
 6. **The pin and the vote:** health that stops at one hit, the Space-Time owner's prompt and free fold, the cutscene
    and Sylar's talk, the vote, and letting him live (his reading of the Space-Time owner and his escape).
 7. **Kill him: the loop:** the stroke, friends coming apart and spectating the Space-Time owner, the forced run back

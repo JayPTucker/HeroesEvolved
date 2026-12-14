@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.admin.AdminService;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.gui.screen.AdminScreen;
 import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -71,7 +72,7 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class WayBackPreview {
     private static final String TAG = "WAY_BACK_PREVIEW";
-    private static final int LIMIT = 20 * 60 * 10, PHOTOS = 45;
+    private static final int LIMIT = 20 * 60 * 10, PHOTOS = 54;
     private static final Vec3 HOME = new Vec3(210.5, -60, 0.5);
 
     private static boolean started, staged, asked;
@@ -583,6 +584,8 @@ public final class WayBackPreview {
             act(NEXT, 2, onServer(p -> {
                 ServerPlayer claire = fake("Claire");
                 claire.clearFire();
+                // The flames drawn on her were set by hand (nothing ticks her), so take them off by hand too.
+                claire.setSharedFlagOnFire(false);
                 Vec3 at = beside(1);
                 claire.moveTo(at.x, WayBackPast.stand(p.serverLevel(), at), at.z, 180, 0);
                 Vec3 entry = VisionGeometry.finale().entry();
@@ -694,7 +697,135 @@ public final class WayBackPreview {
             act(NEXT, 6, upTheAvenue(), "25-time-runs"),
             act(NEXT, 12, plain(CameraType.FIRST_PERSON, true), "26-inside-the-dust"),
             act(() -> !WayBack.running(), 10, mc -> server(mc, p -> check(p.level().dimension() == Level.OVERWORLD,
-                    "the dust took them home (" + where(p) + ")")), "27-not-this-time")));
+                    "the dust took them home (" + where(p) + ")")), "27-not-this-time"),
+            // ------------------------------------------------------------ a third trip: Sylar beaten, and Peter
+            act(NEXT, 30, mc -> server(mc, p -> {
+                com.jayptucker.heroesevolved.story.companion.PeterHome.reset(p.getServer());
+                for (String name : List.of("Matt", "Mohinder")) fake(name).setShiftKeyDown(true);
+                String refused = WayBack.begin(p, true);
+                check(refused == null, "a third trip starts (" + refused + ")");
+            }), null),
+            act(() -> stage(WayBack.Stage.THERE), 30, mc -> server(mc, p -> {
+                for (String name : List.of("Matt", "Mohinder")) fake(name).setShiftKeyDown(false);
+                while (!WayBack.next(p.getServer()).startsWith("The moment is already")) { }
+            }), null),
+            act(FrozenCityFight::running, 20, mc -> server(mc, p -> {
+                PlayerEnergyService.restore(p, PlayerEnergyService.getMaximumEnergy(p));
+                check(FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "the console pins Sylar");
+                mc.execute(() -> mc.gui.getChat().clearMessages(false));
+            }), null),
+            // Low across the road: Peter where the film had him, the breach behind, the thread of light leading to him.
+            act(() -> WayBackPeter.running() && WayBackPeter.peter() != null, 40, mc -> {
+                Vec3 at = WayBackPeter.peter().position();
+                clearView(mc, at.add(0, 0.4, 0), at.add(3.4, 1.6, 2.2), at.add(-3.4, 1.6, 2.2), at.add(2.6, 1.4, -2.6), at.add(0, 2.4, 3.6));
+                server(mc, p -> check(WayBackHold.calmed() && WayBack.status(p.getServer()).contains("going to Peter"),
+                        "Sylar is gone, the hold is calm and everyone goes to Peter (" + WayBack.status(p.getServer()) + ")"));
+            }, "28-peter-in-the-road"),
+            act(NEXT, 2, mc -> {
+                server(mc, p -> {
+                    Vec3 at = WayBackPeter.peter().position();
+                    // On the side away from the held blast, out of its dust.
+                    Vec3 off = at.subtract(IntroBlast.CENTER).multiply(1, 0, 1).normalize().scale(2.4), to = at.add(off);
+                    p.teleportTo(p.serverLevel(), to.x, WayBackPast.stand(p.serverLevel(), to), to.z, p.getYRot(), 20);
+                    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, WayBackPeter.peter().getEyePosition());
+                    System.out.println(TAG + " touch: " + WayBack.touchPeter(p.getServer()));
+                    for (ServerPlayer t : WayBack.travellers(p.getServer()))
+                        System.out.println(TAG + " gathered " + t.getName().getString() + " " + String.format("%.2f", t.distanceTo(WayBackPeter.peter()))
+                                + " from Peter, dust depth " + String.format("%.2f", WayBackDust.depth(t.position())) + ", on fire " + t.isOnFire());
+                });
+            }, null),
+            // Over the holder's shoulder, the box open: he drags in a breath and comes up on one knee.
+            act(() -> mc().screen instanceof com.jayptucker.heroesevolved.gui.screen.DialogueScreen, 10, mc -> server(mc, p -> {
+                check(WayBackPeter.stage() == WayBackPeter.Stage.TALKING, "the holder's touch brings him in");
+                Dialogue.advance(p);
+            }), null),
+            act(NEXT, 70, mc -> {
+                Vec3 at = WayBackPeter.peter().position(), me = mc.player.position();
+                Vec3 back = me.subtract(at).multiply(1, 0, 1).normalize();
+                TempestCamera.fix(me.add(back.scale(2.2)).add(0, 2.0, 0), at.add(0, 0.9, 0));
+                mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                mc.options.hideGui = false;
+            }, "29-he-comes-to"),
+            act(NEXT, 2, mc -> server(mc, p -> {
+                for (int guard = 0; guard < 20; guard++) {
+                    Dialogue.Talk talk = Dialogue.of(p);
+                    if (talk == null || talk.line().startsWith("You don't understand")) break;
+                    if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
+                }
+                Dialogue.Talk talk = Dialogue.of(p);
+                check(talk != null && talk.asking() && talk.line().startsWith("You don't understand"), "the talk reaches the loophole");
+            }), null),
+            act(NEXT, 90, mc -> {}, "30-the-loophole"),
+            act(NEXT, 2, mc -> server(mc, p -> {
+                for (int guard = 0; guard < 20; guard++) {
+                    Dialogue.Talk talk = Dialogue.of(p);
+                    if (talk == null || talk.voting()) break;
+                    if (talk.asking()) Dialogue.choose(p, 0); else Dialogue.advance(p);
+                }
+                Dialogue.Talk talk = Dialogue.of(p);
+                check(talk != null && talk.voting(), "everyone votes");
+                check(Dialogue.choose(fake("Claire"), 1) && talk.voting(), "Claire votes to take him");
+            }), null),
+            act(NEXT, 50, mc -> {}, "31-the-vote"),
+            act(NEXT, 2, mc -> server(mc, p -> {
+                Dialogue.Talk talk = Dialogue.of(p);
+                check(talk != null && Dialogue.choose(p, 1) && talk.decided() == 1, "both vote to take him");
+                Dialogue.finish(p);
+            }), null),
+            act(() -> !WayBack.running() && mc().player.level().dimension() == Level.OVERWORLD, 20, mc -> {
+                Vec3 me = mc.player.position();
+                camera(me.add(3.6, 2.2, 3.6), me.add(0, 0.6, 0)).accept(mc);
+                server(mc, p -> {
+                    var c = com.jayptucker.heroesevolved.story.companion.PeterHome.find(p.getServer());
+                    check(c != null && c.distanceTo(p) < 4 && p.getUUID().equals(c.leader()), "Peter came home beside the holder, following them");
+                });
+            }, "32-home-with-peter"),
+            act(() -> {
+                var server = mc().getSingleplayerServer();
+                var c = server == null ? null : com.jayptucker.heroesevolved.story.companion.PeterHome.find(server);
+                return c != null && c.landing() <= 0;
+            }, 30, mc -> {
+                plain(CameraType.FIRST_PERSON, true).accept(mc);
+                mc.gui.getChat().clearMessages(false);
+                server(mc, p -> {
+                    var c = com.jayptucker.heroesevolved.story.companion.PeterHome.find(p.getServer());
+                    p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, c.getEyePosition());
+                    com.jayptucker.heroesevolved.story.companion.PeterTalks.open(p, c);
+                });
+            }, null),
+            act(() -> mc().screen instanceof com.jayptucker.heroesevolved.gui.screen.DialogueScreen, 70, mc -> {}, "33-peter-at-home-talks"),
+            act(NEXT, 2, mc -> server(mc, p -> {
+                for (int guard = 0; guard < 6; guard++) {
+                    Dialogue.Talk talk = Dialogue.of(p);
+                    if (talk == null || talk.asking() && talk.line().startsWith("What do you need")) break;
+                    if (talk.asking()) Dialogue.choose(p, 4); else Dialogue.advance(p);
+                }
+                Dialogue.Talk talk = Dialogue.of(p);
+                check(talk != null && talk.line().startsWith("What do you need"), "his orders (" + (talk == null ? "no talk" : talk.line()) + ")");
+            }), null),
+            act(NEXT, 40, mc -> {}, "34-peter-orders"),
+            act(NEXT, 2, mc -> server(mc, p -> {
+                Dialogue.finish(p);
+                p.teleportTo(p.serverLevel(), p.getX() + 8, p.getY(), p.getZ() + 3, p.getYRot(), 0);
+            }), null),
+            // He walks after them.
+            act(NEXT, 60, mc -> {
+                mc.setScreen(null);
+                Vec3 me = mc.player.position();
+                camera(me.add(-2.5, 2.0, 5.5), me.add(-4, 0.8, -1.5)).accept(mc);
+                server(mc, p -> {
+                    var c = com.jayptucker.heroesevolved.story.companion.PeterHome.find(p.getServer());
+                    check(c != null && c.distanceTo(p) < 6, "he follows (" + (c == null ? "gone" : String.format("%.1f", c.distanceTo(p))) + " away)");
+                });
+            }, "35-peter-follows"),
+            act(NEXT, 4, mc -> {
+                TempestCamera.fix(null, null);
+                mc.options.setCameraType(CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+                AdminScreen.showStory("peter");
+                server(mc, AdminService::open);
+            }, null),
+            act(NEXT, 20, mc -> {}, "36-console-peter")));
 
     private static Minecraft mc() { return Minecraft.getInstance(); }
 

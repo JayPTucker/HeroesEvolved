@@ -16,8 +16,8 @@ alongside the Essential mod, and in modpacks.
 | FancyMenu | not needed | optional |
 
 A player whose Heroes Evolved doesn't match the server's is turned away when they join, with a message that says so
-and names both versions, for example: "Heroes Evolved on this server doesn't match yours (server 1.4 build 193, you
-1.5 build 206). This version may not be the right one: check for a more up-to-date version of Heroes Evolved."
+and names both versions, for example: "Heroes Evolved on this server doesn't match yours (server 1.5 build 206, you
+1.6 build 210). This version may not be the right one: check for a more up-to-date version of Heroes Evolved."
 Update both to the same version. A player without Heroes Evolved is told the server runs it, and a player who has it
 but joins a server without it is told that too. If another mod also doesn't match, NeoForge's list of mismatched mods
 shows instead, with Heroes Evolved as one line in it.

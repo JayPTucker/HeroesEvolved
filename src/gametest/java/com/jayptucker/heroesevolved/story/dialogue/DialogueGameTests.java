@@ -305,4 +305,70 @@ public final class DialogueGameTests {
         cleanup(h, s, all);
         h.succeed();
     }
+
+    /** A line, then a vote of two replies for {@code ticks}, each with its own answer. */
+    private static Dialogue.Script vote(int ticks) {
+        return new Dialogue.Script()
+                .say("Listen.")
+                .vote("Decide.", null, ticks, Dialogue.option("Leave.", t -> t.say("Left.")), Dialogue.option("Take.", t -> t.say("Taken.")));
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.vote")
+    public static void everyoneVotesMostVotesWinAndATieGoesToTheLeader(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben"), c = player(h, 2, "Cal");
+        ServerPlayer[] all = {a, b, c};
+        guarded(h, s, all, () -> {
+            Dialogue.Talk talk = Dialogue.group(a, List.of(a, b, c), s, Component.literal("Speaker"), 0, vote(400), null);
+            h.assertTrue(Dialogue.advance(a) && talk.voting(), "The leader goes on to the vote");
+            h.assertTrue(!Dialogue.advance(a), "Nobody clicks past a vote");
+            // Everyone votes, not only the leader; a vote can change until it's settled.
+            h.assertTrue(Dialogue.choose(b, 0) && Dialogue.choose(b, 1) && talk.tally()[1] == 1 && talk.tally()[0] == 0,
+                    "Ben votes, and changes his mind: " + java.util.Arrays.toString(talk.tally()));
+            Dialogue.reply(c, talk.id, talk.page, 1);
+            h.assertTrue(talk.voting() && talk.tally()[1] == 2, "Cal votes from the box, and it waits for Ana");
+            h.assertTrue(Dialogue.choose(a, 0) && !talk.voting() && talk.decided() == 1 && talk.line().equals("Taken."),
+                    "Two to one: most votes win, whatever the leader picked: " + talk.line());
+            Dialogue.end(talk);
+
+            Dialogue.Talk tie = Dialogue.group(a, List.of(a, b), s, Component.literal("Speaker"), 0, vote(400), null);
+            Dialogue.advance(a);
+            Dialogue.choose(b, 1);
+            Dialogue.choose(a, 0);
+            h.assertTrue(tie.decided() == 0 && tie.line().equals("Left."), "One each: the tie goes to the leader's pick: " + tie.line());
+            Dialogue.end(tie);
+
+            Dialogue.Talk left = Dialogue.group(a, List.of(a, b, c), s, Component.literal("Speaker"), 0, vote(400), null);
+            Dialogue.advance(a);
+            Dialogue.choose(a, 1);
+            Dialogue.choose(b, 0);
+            h.assertTrue(left.voting(), "Waiting for Cal");
+            Dialogue.quit(c);
+            h.assertTrue(!left.voting() && left.decided() == 1, "Cal walks out: the two left have voted, one each, and the leader's pick wins");
+            h.assertTrue(!a.heard.stream().anyMatch(m -> m.getString().contains("vote")), "Voting says nothing in chat");
+        });
+        cleanup(h, s, all);
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "dialogue.vote", timeoutTicks = 80)
+    public static void aVoteSettlesWhenItsTimeIsUp(GameTestHelper h) {
+        Entity s = speaker(h);
+        Listener a = player(h, 0, "Ana"), b = player(h, 1, "Ben");
+        ServerPlayer[] all = {a, b};
+        Dialogue.Talk[] talk = new Dialogue.Talk[1];
+        guarded(h, s, all, () -> {
+            talk[0] = Dialogue.group(a, List.of(a, b), s, Component.literal("Speaker"), 0, vote(20), null);
+            Dialogue.advance(a);
+            Dialogue.choose(b, 1);
+            h.assertTrue(talk[0].voting(), "Ana hasn't voted");
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(!talk[0].voting(), "Waiting for the time to run out"))
+                .thenExecute(() -> {
+                    h.assertTrue(talk[0].decided() == 1 && talk[0].line().equals("Taken."), "Time's up: Ben's one vote wins: " + talk[0].line());
+                    cleanup(h, s, all);
+                })
+                .thenSucceed();
+    }
 }

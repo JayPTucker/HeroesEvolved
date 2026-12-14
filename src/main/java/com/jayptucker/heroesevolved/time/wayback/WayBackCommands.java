@@ -24,6 +24,8 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  *     <li>{@code wayback next}: moves the frozen moment on to its next beat (the earlier visit, the reach, the stab).</li>
  *     <li>{@code wayback slip}: the holder's grip slips once (after the stab); {@code wayback lose}: the hold gives out,
  *     time runs and everyone goes home.</li>
+ *     <li>{@code wayback peter}: once Sylar is beaten and Peter lies in the road, the holder's touch brings him in and he
+ *     talks (then everyone votes in the box).</li>
  * </ul>
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
@@ -40,6 +42,8 @@ public final class WayBackCommands {
                         .then(Commands.literal("next").executes(c -> reply(c.getSource(), WayBack.next(c.getSource().getServer()))))
                         .then(Commands.literal("slip").executes(c -> reply(c.getSource(), WayBack.slip(c.getSource().getServer()))))
                         .then(Commands.literal("lose").executes(c -> reply(c.getSource(), WayBack.lose(c.getSource().getServer()))))
+                        // The Peter scene, once Sylar is beaten (WayBackPeter): the holder's touch, wherever they stand.
+                        .then(Commands.literal("peter").executes(c -> reply(c.getSource(), WayBack.touchPeter(c.getSource().getServer()))))
                         // Sylar's second fight, from the stab on (story/sylar/FrozenCityFight).
                         .then(Commands.literal("sylar")
                                 .then(Commands.literal("phase").executes(c -> reply(c.getSource(), FrozenCityFight.nextPhase())))

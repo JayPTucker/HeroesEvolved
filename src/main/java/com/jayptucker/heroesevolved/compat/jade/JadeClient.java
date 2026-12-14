@@ -73,6 +73,8 @@ final class JadeClient {
         HeroesJadePlugin.guard("meltdown", () -> registration.registerEntityComponent(Meltdown.INSTANCE, Villager.class));
         HeroesJadePlugin.guard("clockwork", () -> registration.registerEntityComponent(Clockwork.INSTANCE,
                 com.jayptucker.heroesevolved.story.sylar.ClockworkCharge.class));
+        HeroesJadePlugin.guard("companion", () -> registration.registerEntityComponent(Companion.INSTANCE,
+                com.jayptucker.heroesevolved.story.companion.CompanionEntity.class));
         HeroesJadePlugin.guard("toughened", () -> registration.registerEntityComponent(JadeProviders.Toughened.INSTANCE, net.minecraft.world.entity.Mob.class));
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
         HeroesJadePlugin.guard("eclipse calendar", () -> registration.registerBlockComponent(JadeProviders.Calendar.INSTANCE,
@@ -199,6 +201,29 @@ final class JadeClient {
                     tooltip.add(Component.translatable("jade.heroesevolved.meltdown").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("meltdown tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /** Peter at home: following someone, waiting where he was told, at home, or down and mending. */
+    private enum Companion implements IEntityComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("companion");
+
+        @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
+            try {
+                if (!(accessor.getEntity() instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c)) return;
+                String key = c.getPose() == net.minecraft.world.entity.Pose.SLEEPING ? "mending" : switch (c.order()) {
+                    case FOLLOW -> "following";
+                    case WAIT -> "waiting";
+                    case HOME -> "home";
+                };
+                tooltip.add(Component.translatable("jade.heroesevolved.companion." + key).withStyle(ChatFormatting.AQUA));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("companion tooltip", t);
             }
         }
 

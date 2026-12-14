@@ -75,11 +75,15 @@ public final class WayBack {
 
     /**
      * How a trip ends: taken home with the sword, cut short (the console, the owner gone), the hold lost, everyone down in
-     * Sylar's second fight, or Sylar beaten down to one hit (until step 6's pin takes it from there).
+     * Sylar's second fight, or (after Sylar is beaten, the Peter scene) Peter left as he asked, or taken home with them.
      */
     public enum Ending {
         HOME("wayback.heroesevolved.home"), EARLY("wayback.heroesevolved.home_early"), LOST("wayback.heroesevolved.home_lost"),
-        DOWN("wayback.heroesevolved.home_down"), BEATEN("wayback.heroesevolved.home_beaten");
+        DOWN("wayback.heroesevolved.home_down"), BEATEN("wayback.heroesevolved.home_beaten"),
+        PETER_LEFT("wayback.heroesevolved.home_peter_left"), PETER_TAKEN("wayback.heroesevolved.home_peter_taken");
+
+        /** Whether Sylar was beaten on this trip: nobody is told to go back and try again. */
+        boolean won() { return this == BEATEN || this == PETER_LEFT || this == PETER_TAKEN; }
 
         final String line;
 
@@ -136,20 +140,25 @@ public final class WayBack {
     }
 
     /**
-     * A power key pressed in the past. Powers rest there; only Freeze (the Still World key, or Shift with the slow key),
-     * pressed by the Space-Time owner with the sword in hand, answers: it starts the hold that takes everyone home.
+     * A power key pressed in the past. Freeze (the Still World key, or Shift with the slow key), pressed by the Space-Time
+     * owner with the sword in hand, starts the hold that takes everyone home. While the moment only plays, before the
+     * stab, powers rest. Once Sylar's second fight is on, powers work for everyone (December 2026: they rested the whole
+     * trip, so nobody could fight him with them), but time can't be slowed or stopped: it already is.
+     *
+     * @return true if the press was taken here, false if it was refused here, or null to let it go on as anywhere else
      */
-    public static boolean pressInPast(ServerPlayer player,
-                                      java.util.function.Function<net.minecraft.resources.ResourceLocation,
-                                              com.jayptucker.heroesevolved.ability.AbilityAction> chooser, boolean modifier) {
-        if (SpaceTimeService.awakened(player)) {
-            var action = chooser.apply(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
-            String path = action == null ? "" : action.definition().id().getPath();
-            if ((path.equals("time_stop") || path.equals("time_slow") && modifier) && freeze(player)) return true;
-        }
-        com.jayptucker.heroesevolved.ability.service.PowerFeedback.explain(player,
-                Component.translatable(trip != null && trip.owner.equals(player.getUUID())
-                        ? "wayback.heroesevolved.rest_owner" : "wayback.heroesevolved.rest"));
+    public static @Nullable Boolean pressInPast(ServerPlayer player,
+                                                java.util.function.Function<net.minecraft.resources.ResourceLocation,
+                                                        com.jayptucker.heroesevolved.ability.AbilityAction> chooser, boolean modifier) {
+        var action = chooser.apply(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
+        String path = action == null ? "" : action.definition().id().getPath();
+        boolean timeKey = path.equals("time_stop") || path.equals("time_slow");
+        if (SpaceTimeService.awakened(player) && (path.equals("time_stop") || path.equals("time_slow") && modifier) && freeze(player)) return true;
+        boolean fighting = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running();
+        if (fighting && !timeKey) return null;
+        String key = fighting ? "wayback.heroesevolved.time_held"
+                : trip != null && trip.owner.equals(player.getUUID()) ? "wayback.heroesevolved.rest_owner" : "wayback.heroesevolved.rest";
+        com.jayptucker.heroesevolved.ability.service.PowerFeedback.explain(player, Component.translatable(key));
         return false;
     }
 
@@ -183,6 +192,26 @@ public final class WayBack {
         return List.copyOf(others.subList(0, Math.min(RANDOM_COMPANIONS, others.size())));
     }
 
+    /**
+     * How many must go (the Space-Time owner included) for a trip to start: on a team of {@link #TEAM_NEEDED} or more,
+     * that many (December 2026, the user: "if there are more than 2 allies on a team ... 3 are required to be online for
+     * this fight to happen"); otherwise just the owner.
+     */
+    public static int needed(ServerPlayer owner) {
+        return teamSize(owner) >= TEAM_NEEDED ? TEAM_NEEDED : 1;
+    }
+
+    /** The trip's floor for a big team: the owner and two allies. */
+    public static final int TEAM_NEEDED = 3;
+
+    /** How many are on the owner's team (a hero team, else a scoreboard team), the owner included; 1 on none. */
+    static int teamSize(ServerPlayer owner) {
+        MinecraftServer server = owner.getServer();
+        var team = server == null ? null : HeroTeams.teamOf(server, owner.getUUID());
+        if (team != null) return team.members().size();
+        return owner.getTeam() != null ? owner.getTeam().getPlayers().size() : 1;
+    }
+
     private static boolean onTeam(ServerPlayer owner) {
         return owner.getServer() != null && HeroTeams.teamOf(owner.getServer(), owner.getUUID()) != null || owner.getTeam() != null;
     }
@@ -207,12 +236,21 @@ public final class WayBack {
             player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, .8F, .7F);
             return true;
         }
-        if (current != null || !FutureWarning.eligible(player) || !cityFree(server) || !TimeGather.fetchable(player)) return false;
+        if (current != null) return false;
         // The first time, the press itself pulls; if the pull is refused after all, it was only Freeze.
-        if (!WayBackData.get(server).travelled()) return begin(player, false) == null;
-        // A tap is Freeze; held two seconds, the sword takes it (and gives back what it cost).
+        if (!WayBackData.get(server).travelled())
+            return FutureWarning.eligible(player) && cityFree(server) && TimeGather.fetchable(player) && begin(player, false) == null;
+        // After that (to go back and try again): a tap is Freeze; held two seconds, the sword takes it (and gives back
+        // what it cost), or says why it can't yet ({@link #holds}). December 2026: a refused hold used to be silent.
         HOLDS.putIfAbsent(player.getUUID(), clock);
         return false;
+    }
+
+    /** Why the sword can't pull {@code player} back now (a lang key), or null if it can. */
+    static @Nullable String pullRefused(MinecraftServer server, ServerPlayer player) {
+        if (!cityFree(server)) return "wayback.heroesevolved.city_busy";
+        if (!FutureWarning.eligible(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
+        return null;
     }
 
     /** Freeze was let go: a hold that hadn't finished is only a tap. */
@@ -239,7 +277,14 @@ public final class WayBack {
         // The player list holds only players at a connection; other mods' fake players are never in it.
         List<ServerPlayer> candidates = server.getPlayerList().getPlayers().stream()
                 .filter(other -> other != owner && TimeGather.fetchable(other)).toList();
-        for (ServerPlayer other : party(owner, candidates, owner.getRandom())) next.asked.add(other.getUUID());
+        List<ServerPlayer> party = party(owner, candidates, owner.getRandom());
+        int needed = needed(owner);
+        if (!operator && party.size() + 1 < needed) {
+            owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.too_few", needed, party.size() + 1)
+                    .withStyle(ChatFormatting.GRAY));
+            return "A team of " + teamSize(owner) + " needs " + needed + " online and free to go; " + (party.size() + 1) + " are.";
+        }
+        for (ServerPlayer other : party) next.asked.add(other.getUUID());
         trip = next;
         HOLDS.remove(owner.getUUID());
         TimeStopService.stop(owner);
@@ -304,6 +349,14 @@ public final class WayBack {
         for (UUID id : current.asked) {
             ServerPlayer other = server.getPlayerList().getPlayer(id);
             if (other != null && !current.stayed.contains(id) && TimeGather.fetchable(other)) going.add(other);
+        }
+        int needed = needed(owner);
+        if (!current.operator && going.size() + 1 < needed) {
+            // Too many crouched to stay: a big team goes three strong or not at all.
+            for (ServerPlayer p : going) p.sendSystemMessage(Component.translatable("wayback.heroesevolved.too_few_stayed", needed).withStyle(ChatFormatting.GRAY));
+            owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.too_few_stayed", needed).withStyle(ChatFormatting.GRAY));
+            trip = null;
+            return;
         }
         current.stage = Stage.GATHERING;
         if (going.isEmpty()) {
@@ -441,13 +494,18 @@ public final class WayBack {
             if (current != null && current.stage == Stage.THERE && current.owner.equals(player.getUUID())) {
                 // Once the hold is lost, time is already running: the dust takes them home, not the sword.
                 if (!WayBackHold.lost()) home(server, true);
-            } else if (current == null && FutureWarning.eligible(player) && cityFree(server) && TimeGather.fetchable(player)) {
+            } else if (current == null) {
+                String refused = pullRefused(server, player);
+                if (refused != null) {
+                    player.sendSystemMessage(Component.translatable(refused).withStyle(ChatFormatting.GRAY));
+                    continue;
+                }
                 // The Freeze the tap began gives way to the pull, and what it cost comes back (only if it ran).
                 boolean froze = TimeStopService.hasActiveField(player);
                 TimeStopService.stop(player);
                 if (froze) PlayerEnergyService.restore(player,
                         TimeStopService.energyCostForLevel(PlayerProgressionService.getLevel(player)));
-                begin(player, false);
+                begin(player, false); // A refusal there (a team too few) speaks for itself.
             }
         }
     }
@@ -492,7 +550,12 @@ public final class WayBack {
             member.playNotifySound(ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, 1.1F);
             member.sendSystemMessage(Component.translatable(ending.line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
+        // Sylar still stands: the owner may go back and try again, and is told how.
+        if (owner != null && !ending.won())
+            owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.try_again").withStyle(ChatFormatting.GRAY));
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
+        // Taken, Peter lands with them, beside the Space-Time owner; left, the scene's only memory is what he said.
+        WayBackPeter.home(server, owner, ending);
         WayBackPast.end(city);
         if (city != null && !TimeIntroService.sceneRunning() && !AvenueService.running() && !PrologueService.running()
                 && !WayBackVision.staging()) TimeIntroService.forceCity(city, false);
@@ -620,6 +683,9 @@ public final class WayBack {
 
     /** The console's Lose the hold: the holder's body gives out, time runs, and everyone goes home. */
     public static String lose(MinecraftServer server) { return WayBackHold.loseNow(server); }
+
+    /** The console's Touch Peter (after Sylar is beaten): the holder brings him into the stopped time. */
+    public static String touchPeter(MinecraftServer server) { return WayBackPeter.touchNow(server); }
 
     /** Ends any trip (everyone home) and any vision of one. */
     public static String cancel(MinecraftServer server) {

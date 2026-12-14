@@ -63,7 +63,9 @@ public final class Dialogue {
     public record Option(String label, Consumer<Script> then) {}
 
     /** One page: a line (null for an action with no line), its flags, what happens as it shows, and its replies. */
-    record Page(Component text, int flags, Runnable onShow, List<Option> options, int auto) {}
+    record Page(Component text, int flags, Runnable onShow, List<Option> options, int auto) {
+        boolean vote() { return (flags & DialoguePayload.VOTE) != 0; }
+    }
 
     /** A conversation's pages, in order. */
     public static final class Script {
@@ -88,6 +90,16 @@ public final class Dialogue {
         }
         /** A question, answered by picking one of {@code options}. */
         public Script ask(String text, Runnable onShow, Option... options) { return page(Component.literal(text), 0, onShow, List.of(options)); }
+        /**
+         * A question everyone in the conversation answers, not only its leader: each picks one of {@code options} (and may
+         * change their mind) while the box counts down {@code ticks} and shows the tally. Most votes win once everyone has
+         * voted or the time is up; a tie goes to the leader's vote, and with no vote of theirs among the tied, to the
+         * first of them. The winner's pages play as a reply's would.
+         */
+        public Script vote(String text, Runnable onShow, int ticks, Option... options) {
+            pages.add(new Page(Component.literal(text), DialoguePayload.VOTE, onShow, List.of(options), ticks));
+            return this;
+        }
         /** Something that happens between pages, with nothing said. */
         public Script then(Runnable action) { return page(null, 0, action, List.of()); }
 
@@ -151,6 +163,10 @@ public final class Dialogue {
         int page;
         long shownAt;
         boolean over;
+        /** On a vote page: each voter's pick, in the order they first voted. */
+        final Map<UUID, Integer> votes = new LinkedHashMap<>();
+        /** The reply the last vote settled on (-1 before any). */
+        int decided = -1;
 
         Talk(int id, ServerPlayer player, Entity speaker, int portrait, Component name, int voice, Runnable onEnd) {
             this.id = id; this.player = player; this.speaker = speaker; this.portrait = portrait; this.name = name; this.voice = voice;
@@ -168,6 +184,19 @@ public final class Dialogue {
 
         /** Whether it ended because its leader left the group (see {@link #again}). */
         public boolean abandoned() { return abandoned; }
+
+        /** Whether the page showing is a vote everyone answers. */
+        public boolean voting() { return current != null && current.vote(); }
+
+        /** On a vote: how many picked each reply. */
+        public int[] tally() {
+            int[] counts = new int[current == null ? 0 : current.options.size()];
+            for (int k : votes.values()) if (k >= 0 && k < counts.length) counts[k]++;
+            return counts;
+        }
+
+        /** The reply the last vote in it settled on, or -1. */
+        public int decided() { return decided; }
 
         /** The last chat line about someone leaving it, or null. */
         public Component notice() { return notice; }
@@ -239,6 +268,7 @@ public final class Dialogue {
         if (talk.viewers.size() <= 1) { end(talk); return; }
         if (viewer == talk.player) { abandon(talk); return; }
         talk.viewers.remove(viewer);
+        talk.votes.remove(viewer.getUUID());
         TALKS.remove(viewer.getUUID(), talk);
         PacketDistributor.sendToPlayer(viewer, DialoguePayload.close(talk.id));
         Component line = Component.translatable("dialogue.heroesevolved.left", who(viewer), talk.name.copy())
@@ -248,6 +278,8 @@ public final class Dialogue {
         for (ServerPlayer other : talk.viewers) other.sendSystemMessage(line);
         // Chat is hidden behind the box: the box says it too.
         sync(talk, line);
+        // Everyone left has voted: it is settled.
+        if (talk.voting()) { tally(talk); if (talk.votes.size() >= talk.viewers.size()) settle(talk); }
     }
 
     /**
@@ -353,9 +385,46 @@ public final class Dialogue {
         if (talk == null || talk.id != talkId || talk.over) return;
         if (choice == SKIP) { leave(talk, player); return; }
         if (talk.page != page) return;
+        if (talk.voting()) { vote(talk, player, choice); return; }
         // Only its leader goes on or picks a reply.
         if (player != talk.player) return;
         answer(talk, choice);
+    }
+
+    /** {@code player}'s vote on the page showing: counted, shown to everyone, and settled once all have voted. */
+    private static void vote(Talk talk, ServerPlayer player, int choice) {
+        if (choice < 0 || choice >= talk.current.options.size() || !talk.viewers.contains(player)) return;
+        talk.votes.put(player.getUUID(), choice);
+        tally(talk);
+        if (talk.votes.size() >= talk.viewers.size()) settle(talk);
+    }
+
+    /** The count so far, and each viewer's own pick, to every box. */
+    private static void tally(Talk talk) {
+        if (talk.over || !talk.voting()) return;
+        int[] counts = talk.tally();
+        List<Integer> list = new ArrayList<>();
+        for (int c : counts) list.add(c);
+        long now = talk.player.server.getTickCount();
+        int left = (int) Math.max(0, talk.current.auto - (now - talk.shownAt));
+        for (ServerPlayer viewer : talk.viewers)
+            PacketDistributor.sendToPlayer(viewer, new com.jayptucker.heroesevolved.network.DialogueVotePayload(talk.id, talk.page,
+                    list, talk.votes.getOrDefault(viewer.getUUID(), -1), left, talk.votes.size(), talk.viewers.size()));
+    }
+
+    /** The vote is over: most votes win, a tie goes to the leader's pick, else the first of the tied. */
+    private static void settle(Talk talk) {
+        if (talk.over || !talk.voting()) return;
+        int[] counts = talk.tally();
+        int best = 0;
+        for (int c : counts) best = Math.max(best, c);
+        Integer lead = talk.votes.get(talk.player.getUUID());
+        int winner = -1;
+        if (lead != null && counts[lead] == best) winner = lead;
+        else for (int k = 0; k < counts.length; k++) if (counts[k] == best) { winner = k; break; }
+        talk.votes.clear();
+        talk.decided = winner;
+        answer(talk, winner);
     }
 
     private static void answer(Talk talk, int choice) {
@@ -385,6 +454,7 @@ public final class Dialogue {
                 continue;
             }
             talk.current = p;
+            talk.votes.clear();
             talk.page++;
             talk.shownAt = talk.player.server.getTickCount();
             if (p.onShow != null) p.onShow.run();
@@ -395,6 +465,7 @@ public final class Dialogue {
             DialoguePayload payload = new DialoguePayload(talk.id, talk.page, narration ? -1 : talk.portrait,
                     talk.name, p.text, options, p.flags, narration ? 0 : talk.voice);
             for (ServerPlayer viewer : talk.viewers) PacketDistributor.sendToPlayer(viewer, payload);
+            if (p.vote()) tally(talk);
             return;
         }
     }
@@ -425,6 +496,7 @@ public final class Dialogue {
             if (gone.contains(talk.player)) leave(talk, talk.player);
             if (talk.over) continue;
             Page c = talk.current;
+            if (c != null && c.vote()) { if (now - talk.shownAt >= c.auto) settle(talk); continue; }
             if (c != null && c.auto > 0 && now - talk.shownAt >= c.auto) next(talk);
         }
     }
@@ -448,9 +520,10 @@ public final class Dialogue {
         return talk.over || talk.page != page;
     }
 
-    /** Picks reply {@code k} (0 up) on the question {@code player} is reading. True if it was taken. */
+    /** Picks reply {@code k} (0 up) on the question {@code player} is reading (any of them, on a vote). True if it was taken. */
     public static boolean choose(ServerPlayer player, int k) {
         Talk talk = of(player);
+        if (talk != null && talk.voting() && k >= 0 && k < talk.current.options.size()) { vote(talk, player, k); return true; }
         if (talk == null || !talk.asking() || k < 0 || k >= talk.current.options.size() || player != talk.player) return false;
         answer(talk, k);
         return true;
@@ -463,7 +536,8 @@ public final class Dialogue {
             Talk talk = of(player);
             if (talk == null || talk != first) return;
             ServerPlayer lead = talk.player;
-            if (talk.asking()) choose(lead, 0);
+            if (talk.voting()) for (ServerPlayer p : List.copyOf(talk.viewers)) { if (of(p) == talk && talk.voting()) choose(p, 0); }
+            else if (talk.asking()) choose(lead, 0);
             else if (!advance(lead)) { end(talk); return; }
         }
     }

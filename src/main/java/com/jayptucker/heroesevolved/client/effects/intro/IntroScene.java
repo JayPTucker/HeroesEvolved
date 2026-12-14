@@ -60,6 +60,8 @@ public final class IntroScene {
     static long slipAt = -1, lostAt = -1;
     /** When Sylar's second fight began (the film's Sylar stands down, Peter lies in the road), or -1. */
     public static long fightAt = -1;
+    /** When the real Peter took the film's Peter's place in the road (the way back's Peter scene), or -1. */
+    public static long peterAt = -1;
     /** Ticks a slip's shudder lasts, and blocks it swings at first. */
     static final float SHUDDER = 14, SHUDDER_SWING = 0.55F;
     static long stillSpun = -1;
@@ -90,7 +92,7 @@ public final class IntroScene {
         moment = false;
         stabAt = -1;
         crept = creptFrom = 0;
-        slipAt = lostAt = fightAt = -1;
+        slipAt = lostAt = fightAt = peterAt = -1;
         stillSpun = wave = -1;
         waveLead = 30;
         rewind = IntroBlast.REWIND_TICKS;

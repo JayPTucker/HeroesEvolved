@@ -123,11 +123,12 @@ public final class AbilityUseService {
         // Out of their body in a vision, a viber's power keys only make them appear (or fade) there; with Shift they come back.
         if (com.jayptucker.heroesevolved.vibe.VibeVisions.watching(player))
             return com.jayptucker.heroesevolved.vibe.VibeVisions.press(player, allowOverexertion) ? AbilityUseResult.SUCCESS : AbilityUseResult.CANNOT_USE;
-        // In the past (time/wayback) powers rest: only Freeze, by the one holding Hiro's sword, answers (held, it takes
-        // everyone home).
-        if (com.jayptucker.heroesevolved.time.wayback.WayBack.inPast(player))
-            return com.jayptucker.heroesevolved.time.wayback.WayBack.pressInPast(player, chooser, allowOverexertion)
-                    ? AbilityUseResult.SUCCESS : AbilityUseResult.CANNOT_USE;
+        // In the past (time/wayback) powers rest until Sylar's second fight, and time can't be slowed or stopped there;
+        // Freeze, by the one holding Hiro's sword, answers (held, it takes everyone home).
+        if (com.jayptucker.heroesevolved.time.wayback.WayBack.inPast(player)) {
+            Boolean past = com.jayptucker.heroesevolved.time.wayback.WayBack.pressInPast(player, chooser, allowOverexertion);
+            if (past != null) return past ? AbilityUseResult.SUCCESS : AbilityUseResult.CANNOT_USE;
+        }
         if (EclipseService.arePowersSuppressed(player)) return AbilityUseResult.POWER_SUPPRESSED;
         // A time user held in someone else's slowed or stopped time presses their own slow or stop to move in it (or,
         // joined, to leave it). Even frozen: so it comes before the refusal below.

@@ -654,10 +654,12 @@ public final class LastDayCinematic {
         if (IntroScene.inMoment() && IntroScene.fightAt >= 0) {
             // Sylar's second fight (the way back): the real Sylar drew the sword out of him and turned on everyone, so the
             // film's Sylar is gone, and Peter lies in the road where he slid off the blade.
+            wound = null;
+            // Once Sylar is gone a real Peter lies there (time/wayback/WayBackPeter), and is drawn as any entity is.
+            if (IntroScene.peterAt >= 0) return;
             Vec3 at = grounded(level, f.peter(Finale.THRUST));
             place(peter, at, f.peterLook(Finale.THRUST), StoryActorEntity.Pose.DEAD, c);
             if (beyond(eye, mouth, at)) draw(peter, eye, partial, pose, buffers, level);
-            wound = null;
             return;
         }
         // Sylar first: from his thrust on the sword is drawn from where his palm really is, through Peter, and Peter is put

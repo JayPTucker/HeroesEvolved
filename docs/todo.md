@@ -34,7 +34,10 @@ Vibe, Matter Assembly, Shapeshifting. Each has `tools/rank-rewards/<power>.json`
 
 ## Time travel
 
-- Time travel as a story event (the trip, the hold and the second Sylar fight are built): the pin and the vote, the choice to let Peter die
+- Peter at home, the rest of step 10 (the scene, the vote, following, waiting, going home, a bed and basic fighting
+  are built): guarding his bed within 24 blocks, sleeping at night, crossing portals with his leader, his bed as a
+  spawn point, and Claire's lead flag (step 11). [time-travel-plan.md](time-travel-plan.md).
+- Time travel as a story event (the trip, the hold, the second Sylar fight and Peter's scene are built): the pin and the vote, the choice to let Peter die
   or bring him home, the chapter it leads to (Claire caged with the Wither, then home with you, pointing to the End),
   Peter and Claire following you and fighting beside you, and the Dragon's Eclipse light let loose after the End. What
   is decided, what is proposed and what is still open: [time-travel-plan.md](time-travel-plan.md).

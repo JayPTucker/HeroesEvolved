@@ -121,6 +121,8 @@ public final class IntroDirector {
             case TimeIntroPayload.PAST_LOST -> { if (IntroScene.inMoment()) IntroScene.lostAt = now; }
             // Sylar's second fight: the real Sylar takes the film's place, and Peter lies where he fell.
             case TimeIntroPayload.PAST_FIGHT -> { if (IntroScene.inMoment()) IntroScene.fightAt = now; }
+            // Sylar is gone: the real Peter lies where the film's did, and the film's stands down.
+            case TimeIntroPayload.PAST_PETER -> { if (IntroScene.inMoment()) IntroScene.peterAt = now; }
             case TimeIntroPayload.VISION_GRAB -> {
                 // Hands on the sword: time spins back, the held film running backwards under the whirl.
                 IntroScene.stillSpun = now;

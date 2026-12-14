@@ -129,6 +129,7 @@ public final class WayBackPast {
         Moment current = moment;
         moment = null;
         com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.end(city);
+        WayBackPeter.end();
         WayBackHold.end();
         WayBackDust.clear();
         if (current == null) return;
@@ -213,6 +214,7 @@ public final class WayBackPast {
         if (m >= WayBackMoment.STABBED) {
             WayBackHold.tick(city.getServer(), travellers);
             com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.tick(city, travellers);
+            WayBackPeter.tick(city, travellers);
         }
         // The past selves never move: time is stopped round them.
         for (StoryActorEntity self : current.hall.values()) {
@@ -241,9 +243,10 @@ public final class WayBackPast {
     static String status() {
         Moment current = moment;
         if (current == null) return "";
-        String hold = WayBackHold.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status();
+        String hold = WayBackHold.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status(),
+                peter = WayBackPeter.status();
         return WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold)
-                + (fight.isEmpty() ? "" : "; " + fight);
+                + (fight.isEmpty() ? "" : "; " + fight) + (peter.isEmpty() ? "" : "; " + peter);
     }
 
     // ------------------------------------------------------------------

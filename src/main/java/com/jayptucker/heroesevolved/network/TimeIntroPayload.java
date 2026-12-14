@@ -67,6 +67,11 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      */
     public static final int PAST_FIGHT = 63;
     /**
+     * Sylar is beaten and gone (time/wayback/WayBackPeter): a real Peter now lies in the road where the film drew him, so
+     * the film's Peter stands down.
+     */
+    public static final int PAST_PETER = 64;
+    /**
      * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
      * get to the stair; and before the doors open, go down to the lobby.
      */

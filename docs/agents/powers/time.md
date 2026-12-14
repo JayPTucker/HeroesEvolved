@@ -49,6 +49,38 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   Its refusals say which: `anchor_far` past its reach (`TimeGeometry.anchorRange`: 512 blocks, rising with
   Power Level to 2,048 at 20; the messages take the number), `anchor_blocked` when `safe` says no. The one message once
   still listed "unloaded" after loading stopped being a reason (December 2026).
+- **Peter's scene and Peter at home** (built December 13, 2026; [peter.md](../../peter.md)). `FrozenCityFight` no
+  longer sends everyone home when Sylar is beaten: after `BEATEN_TICKS` he folds away and `WayBackPeter.begin` lays a
+  `StoryActorEntity` (`PETER_WORN`, pose DEAD) at `WayBackPeter.spot`, where the film had him (the film stops drawing
+  its own once `TimeIntroPayload.PAST_PETER` arrives). `WayBackHold.calm()` stops the drain (`StaminaDrain` at rate 0
+  with a no-op `onEmpty`, so an empty bar can't give out) and keeps the holder slow. The holder's right-click
+  (`WayBackPeter.touch`, also the console's Touch Peter) gathers everyone farther than `GATHER` into a half ring round
+  **Peter** (not round the holder: a group talk breaks off past `Dialogue.REACH`), then opens a group talk the holder
+  leads, ending in a vote page (`Dialogue.Script.vote`). Left: `WayBackHold.release(PETER_LEFT)`, and the dust
+  sends everyone home. Taken: `WayBack.home(PETER_TAKEN)` and `PeterHome.arrive` lands a saved `CompanionEntity`
+  (`story/companion`) beside the owner. `PeterData` keeps his fate, savers, home, bed, order and leader; `PeterHome`
+  keeps one per world (a duplicate is cancelled on join), gifts him Mimicry as a good guardian, and respawns him at
+  home if he is killed. `GuardianDown` puts him down instead (`heals` counts him) and `gotUp` sends him home.
+  - **The city cancels every touch.** `TimeIntroEvents.interact` (priority HIGH) cancels all entity interactions in
+    the city, so a scene that wants a right-click there needs `EventPriority.HIGHEST`, as `WayBackPeter.interact` has.
+    A HIGH or normal handler is never called and the click silently does nothing.
+  - **A failed check in a game-test step stops that step and retries it each tick,** and the run reports only the
+    last failure, often a later "Waiting..." that says nothing. `WayBackPeterGameTests.check` logs every failed check
+    to the run log; grep it there.
+  - **`PlayerEnergyService.restore` with a negative amount does nothing.** To set a bar lower in a test, `spend` the
+    difference.
+  - **`GiftedMobs.powerOf` is the power a gifted mob uses,** and a Mimicry gift uses what it copies (Telekinesis by
+    default). To ask what gift it carries, read `Gift.read(mob).power()`.
+- **The holder fights; kneeling refills** (December 2026, the user: the holder was "fatigued" and couldn't fight or
+  eat). The hold drained kneeling too, so the bar only fell and the holder ended over-exerted (Weakness, no healing).
+  Now `WayBackHold.rate` is zero kneeling and `tick` restores `recovery(max)` a second while the drain (rate 0) keeps
+  ordinary recovery stopped; kneeling works anywhere on the ground. `FrozenCityFight.stays` keeps only a kneeling holder
+  out of the smoke's moves. Powers: `WayBack.pressInPast` returns null (go on as anywhere) once
+  `FrozenCityFight.running()`, except the slow and stop keys; before the stab they rest. A team of `TEAM_NEEDED` or
+  more needs that many going (`WayBack.needed`, at `begin` and again after the crouch-to-stay warning).
+  Going again: after the first trip `WayBack.freeze` always starts the two-second hold and `holds` explains a refusal
+  (`pullRefused`); `home` tells the owner how unless Sylar was beaten. Game tests that hurt a player twice must reset
+  `invulnerableTime`, or the second hurt is swallowed (it looked like the dust stopped burning mid-fight).
 - **Across worlds the anchor goes to the newest one** (`Anchors.newest`, an optional field so older saves read; from
   `TimeGeometry.ANCHOR_WORLDS_LEVEL`, 10). `recallAcross` warms the far world's chunks, asks `safe(entity, level, pos)`
   in that world, moves the player with `teleportTo(level, ...)` and each companion with `Entity.teleportTo(level, ...)`,

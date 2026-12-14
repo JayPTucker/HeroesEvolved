@@ -1,6 +1,6 @@
 {
-  "kneeling_seconds": 90,
-  "standing_multiplier": 2.5,
+  "standing_seconds": 36,
+  "recover_seconds": 30,
   "kneel_after_ticks": 20,
   "kneel_reach": 10,
   "touch_share": 0.2,
