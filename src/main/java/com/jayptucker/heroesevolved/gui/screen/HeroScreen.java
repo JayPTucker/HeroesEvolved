@@ -119,10 +119,10 @@ public abstract class HeroScreen extends Screen {
         renderTooltips(g, mouseX, mouseY);
     }
 
-    /** The menu's colours for the power the player holds, awake or dormant; the gold book with none. */
+    /** The menu's colours for the player's awake power; the gold book before it wakes, so a dormant gift stays hidden. */
     public static MenuTheme theme() {
         AbilitySnapshot power = power();
-        return MenuTheme.of(power == null ? null : power.abilityId().getPath());
+        return MenuTheme.of(power == null || !power.unlocked() ? null : power.abilityId().getPath());
     }
 
     /** Hover text drawn last, over everything. */
@@ -131,23 +131,20 @@ public abstract class HeroScreen extends Screen {
     private void renderHeader(GuiGraphics g, int mouseX, int mouseY) {
         AbilitySnapshot power = power();
         int x = contentLeft();
-        if (power != null) {
+        if (power != null && power.unlocked()) {
             String path = power.abilityId().getPath();
             g.renderFakeItem(PowerIcons.emblem(path), x, 5);
             g.drawString(font, Component.translatable("ability." + power.abilityId().getNamespace() + "." + path).withStyle(ChatFormatting.BOLD), x + 20, 5, theme.accent(), true);
             LoadoutPayload loadout = ClientLoadout.get();
-            int level = power.unlocked() ? loadout.level() : 1;
-            String stage = power.unlocked() ? "Level " + level + " · " + PowerLevels.stage(level).title : "Dormant: it has not woken yet";
-            g.drawString(font, stage, x + 20, 16, theme.muted(), false);
+            int level = loadout.level();
+            g.drawString(font, "Level " + level + " · " + PowerLevels.stage(level).title, x + 20, 16, theme.muted(), false);
             int points = headerPoints();
-            if (power.unlocked()) {
-                String label = points + (points == 1 ? " point" : " points");
-                int w = font.width(label) + 14, px = contentRight() - w - 18;
-                g.fill(px, 6, px + w, 20, points > 0 ? theme.chipFill() : (theme.buttonOff() & 0x00FFFFFF) | 0x66000000);
-                g.renderOutline(px, 6, w, 14, points > 0 ? theme.accent() : theme.line());
-                g.drawString(font, "◆", px + 3, 9, theme.accent(), false);
-                g.drawString(font, label, px + 11, 9, points > 0 ? theme.accent() : theme.muted(), false);
-            }
+            String label = points + (points == 1 ? " point" : " points");
+            int w = font.width(label) + 14, px = contentRight() - w - 18;
+            g.fill(px, 6, px + w, 20, points > 0 ? theme.chipFill() : (theme.buttonOff() & 0x00FFFFFF) | 0x66000000);
+            g.renderOutline(px, 6, w, 14, points > 0 ? theme.accent() : theme.line());
+            g.drawString(font, "◆", px + 3, 9, theme.accent(), false);
+            g.drawString(font, label, px + 11, 9, points > 0 ? theme.accent() : theme.muted(), false);
         } else {
             g.drawString(font, Component.literal("Heroes Evolved").withStyle(ChatFormatting.BOLD), x, 8, theme.accent(), true);
         }

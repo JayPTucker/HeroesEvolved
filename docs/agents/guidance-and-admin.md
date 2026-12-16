@@ -127,8 +127,9 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 ## The hero menu's colours
 
 - **Every page of the hero menu draws from `HeroScreen.theme`, a `gui/MenuTheme` (December 2026).** It is made from
-  `PowerUiColors.fill(power)`, the stamina bar's colour, for the power the player holds (dormant too), and
-  `MenuTheme.CLASSIC` (the old gold book) with none. `HeroScreen.render` sets the field once a frame; pages read
+  `PowerUiColors.fill(power)`, the stamina bar's colour, for the player's awake power, and
+  `MenuTheme.CLASSIC` (the old gold book) with none or a dormant one: the Journal opens before awakening, and its
+  header and colours once named the dormant gift (fixed 2026-12-16), so a dormant power is never shown in the frame. `HeroScreen.render` sets the field once a frame; pages read
   `theme.accent()`, `text()`, `muted()`, `dim()`, `line()`, the button and row fills, `wire()` for lit tree lines.
   `EffectsSettingsScreen` (the Settings tab) calls `HeroScreen.theme()` for its panel. Never write a gold or brown
   literal on a menu page again: add a field to `MenuTheme` (and its `CLASSIC` value) instead. Colours with a meaning

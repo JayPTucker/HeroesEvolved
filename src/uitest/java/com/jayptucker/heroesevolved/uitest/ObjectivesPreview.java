@@ -42,7 +42,7 @@ import java.util.function.Consumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ObjectivesPreview {
-    private static final int PHOTOS = 13;
+    private static final int PHOTOS = 14;
     private static boolean started, failed;
     private static int startup, age, photos;
     private static String capture;
@@ -107,10 +107,25 @@ public final class ObjectivesPreview {
                 p.teleportTo(p.serverLevel(), 180.5, -60, 120.5, 200, 10);
                 p.connection.teleport(180.5, -60, 120.5, 200, 10);
                 Objectives.reset(p);
-                PlayerAbilityService.grantAbility(p, ModAbilities.PYROKINESIS_ID);
-                // Its awakening scene would hold the camera and hide the HUD (and ring the field with fire).
-                com.jayptucker.heroesevolved.intro.PowerIntroService.cancel(p);
+                check(PlayerAbilityService.assignDormantAbility(p, ModAbilities.PYROKINESIS_ID), "a dormant gift is assigned");
             });
+            // The Journal opens before awakening; its frame must not name the dormant gift or wear its colours.
+            case 135 -> JournalScreen.open(null);
+            case 147 -> {
+                var power = com.jayptucker.heroesevolved.gui.screen.HeroScreen.power();
+                check(power != null && !power.unlocked(), "the gift is dormant on the client");
+                check(com.jayptucker.heroesevolved.gui.screen.HeroScreen.theme() == com.jayptucker.heroesevolved.gui.MenuTheme.CLASSIC,
+                        "a dormant gift leaves the gold book's colours");
+                capture = "00-journal-dormant.png";
+            }
+            case 152 -> {
+                mc.setScreen(null);
+                server(p -> {
+                    PlayerAbilityService.unlockAbility(p, ModAbilities.PYROKINESIS_ID);
+                    // Its awakening scene would hold the camera and hide the HUD (and ring the field with fire).
+                    com.jayptucker.heroesevolved.intro.PowerIntroService.cancel(p);
+                });
+            }
             // The book: Field Notes on its first chapter's last page (the new line on the two parts), then The Gifts.
             case 160 -> mc.setScreen(new GuideScreen(null).topic("start").last());
             case 172 -> capture = "01-book-field-notes.png";
