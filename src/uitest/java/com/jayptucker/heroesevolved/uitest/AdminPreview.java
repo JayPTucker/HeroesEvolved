@@ -40,6 +40,7 @@ public final class AdminPreview {
     private static boolean started;
     private static int ticks, worldTicks;
     private static String pending;
+    private static int objectivesBefore = -1;
 
     private static void onServer(Minecraft mc, Consumer<ServerPlayer> action) {
         var server = mc.getSingleplayerServer();
@@ -294,7 +295,27 @@ public final class AdminPreview {
             // The Discord link with no token: NOT CONNECTED, where the token goes, its buttons off.
             case 800 -> { AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.DISCORD); onServer(mc, AdminService::open); }
             case 815 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.DISCORD, false); shot("29-discord-link"); }
-            case 830 -> PreviewQuiet.quit();
+            // The Players page's objectives (December 2026): pick one, Complete, and it shows as done in the live status.
+            case 825 -> { AdminScreen.showPlayer(); onServer(mc, AdminService::open); }
+            case 835 -> click(mc, mc.player.getName().getString());
+            case 845 -> {
+                var me = mine(mc);
+                objectivesBefore = me == null ? -1 : me.objectives().size();
+                boolean shown = reveal(mc, "Complete") && reveal(mc, "Complete all");
+                PreviewQuiet.report("ADMIN_OBJECTIVES " + (shown && objectivesBefore >= 0 ? "PASS" : "FAIL")
+                        + ": the Players page offers Complete and Complete all (" + objectivesBefore + " done)");
+                shot("30-objectives");
+            }
+            case 850 -> click(mc, "Complete");
+            case 870 -> {
+                var me = mine(mc);
+                int after = me == null ? -1 : me.objectives().size();
+                PreviewQuiet.report("ADMIN_OBJECTIVES " + (after == objectivesBefore + 1 ? "PASS" : "FAIL")
+                        + ": Complete marks one objective done in the live status (" + objectivesBefore + " -> " + after + ")");
+                reveal(mc, "Complete all");
+                shot("31-objective-completed");
+            }
+            case 880 -> PreviewQuiet.quit();
             default -> { }
         }
     }

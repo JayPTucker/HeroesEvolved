@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 import com.jayptucker.heroesevolved.network.NuclearCloudPayload;
@@ -223,7 +224,7 @@ public final class NuclearFallout {
             if (com.jayptucker.heroesevolved.hazard.Suits.sealed(target)) { com.jayptucker.heroesevolved.hazard.Suits.wear(target, 2); continue; }
             RadiationService.irradiate(target, 60);
             RadiationDeaths.mark(target);
-            target.hurt(blast.level.damageSources().indirectMagic(blast.owner, blast.owner),
+            target.hurt(PowerDamage.of(blast.owner),
                     2 * (1 - com.jayptucker.heroesevolved.hazard.Suits.radiation(target)));
         }
     }

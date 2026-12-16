@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.AbilityRanges;
@@ -206,7 +208,7 @@ public final class RadiationService {
         float multiplier = multiplier(player);
         boolean hot = mass(player) >= HOT, critical = mass(player) >= CRITICAL;
         for (LivingEntity target : targets) {
-            target.hurt(player.damageSources().indirectMagic(player, player), (3.0F + powerLevel) * multiplier);
+            target.hurt(PowerDamage.of(player), (3.0F + powerLevel) * multiplier);
             irradiate(target, player, critical ? 2 : 1, 120 + powerLevel * 20);
             if (hot) target.igniteForSeconds(critical ? 5.0F : 3.0F);
             // The heat throws them back along the cone, harder the closer they stood.
@@ -321,7 +323,7 @@ public final class RadiationService {
         if (grid.machines() > 0) player.displayClientMessage(Component.literal(grid.machines() == 1 ? "A machine dies in the pulse."
                 : grid.machines() + " machines die in the pulse.").withStyle(ChatFormatting.AQUA), false);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(10.0D),
-                entity -> hostile(player, entity) && entity.distanceToSqr(player) <= 100)) {
+                entity -> hostile(player, entity) && Targeting.reachSqr(entity, player) <= 100)) {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
@@ -448,7 +450,7 @@ public final class RadiationService {
                     || level.clip(new ClipContext(eye, living.getBoundingBox().getCenter(),
                             ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) continue;
             living.invulnerableTime = 0;
-            living.hurt(player.damageSources().indirectMagic(player, player), damage);
+            living.hurt(PowerDamage.of(player), damage);
             living.igniteForSeconds(3.0F);
             if (level.getGameTime() % 12 == 0) irradiate(living, player, 1, 100);
         }
@@ -767,7 +769,7 @@ public final class RadiationService {
             ServerPlayer owner = server.getPlayerList().getPlayer(zone.owner);
             for (LivingEntity target : zone.level.getEntitiesOfClass(LivingEntity.class, new AABB(zone.center, zone.center).inflate(zone.radius, 2, zone.radius),
                     entity -> (owner == null ? !RadiationSickness.immune(entity) : hostile(owner, entity))
-                            && entity.position().distanceToSqr(zone.center) <= zone.radius * zone.radius + 4)) {
+                            && Targeting.reachSqr(entity, zone.center) <= zone.radius * zone.radius + 4)) {
                 RadiationSickness.dose(target, owner, RadiationSkills.zoneStages(owner), 100, owner != null && RadiationSkills.zoneStages(owner) > 1 ? 3 : 2);
             }
             zone.level.playSound(null, zone.center.x, zone.center.y, zone.center.z, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 0.3F, 1.9F);

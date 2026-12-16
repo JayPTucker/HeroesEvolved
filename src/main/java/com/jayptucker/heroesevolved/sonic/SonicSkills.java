@@ -117,7 +117,7 @@ public final class SonicSkills {
         Vec3 note = SonicService.notePosition(p);
         int struck = 0;
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(DISSONANCE_RADIUS),
-                t -> SonicService.canHit(p, t) && t.distanceToSqr(p) <= DISSONANCE_RADIUS * DISSONANCE_RADIUS && p.hasLineOfSight(t))) {
+                t -> SonicService.canHit(p, t) && Targeting.reachSqr(t, p) <= DISSONANCE_RADIUS * DISSONANCE_RADIUS && p.hasLineOfSight(t))) {
             if (++struck > 32) break;
             boolean drawn = note != null && SonicService.luredBy(t, p);
             SonicService.hit(p, t, drawn ? 6 : 3);
@@ -234,7 +234,7 @@ public final class SonicSkills {
             if (++shown >= 96) break;
         }
         if (deep) for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(radius),
-                t -> SonicService.canHit(p, t) && t.distanceToSqr(p) <= radius * radius)) SonicService.ring(p, t);
+                t -> SonicService.canHit(p, t) && Targeting.reachSqr(t, p) <= radius * radius)) SonicService.ring(p, t);
         if (SonicService.has(p, CARTOGRAPHER)) {
             InvisibilityService.revealAround(level, p.position(), 32, 200);
             for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(32), t -> t != p)) PrivateGlow.glow(p, t, 160);
@@ -285,7 +285,7 @@ public final class SonicSkills {
             if (now % 5 != 0) continue;
             AABB area = new AABB(f.center, f.center).inflate(QUIET_RADIUS);
             for (Mob mob : f.level.getEntitiesOfClass(Mob.class, area, m -> SonicService.canHit(f.owner, m)
-                    && m.distanceToSqr(f.center) <= QUIET_RADIUS * QUIET_RADIUS)) {
+                    && Targeting.reachSqr(m, f.center) <= QUIET_RADIUS * QUIET_RADIUS)) {
                 mob.setTarget(null);
                 HUSHED.put(mob.getUUID(), now + 6);
             }

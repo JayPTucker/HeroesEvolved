@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combo;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
@@ -124,7 +125,7 @@ public final class BottledSun implements PowerCombos.Combo {
         // The blast is the radioactive player's; the wind that held it on the foe the speedster's. Every foe inside the
         // funnel takes it, and the sickness; nothing outside the wall does.
         PowerCombos.strike(run, rad, damage -> {
-            run.target.hurt(rad.damageSources().indirectMagic(rad, rad), damage * .6F);
+            run.target.hurt(PowerDamage.of(rad), damage * .6F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
             StyleHits.hurt(speed, run.target, damage * .4F);
             RadiationService.irradiate(run.target, rad, 2, 200);
@@ -132,7 +133,7 @@ public final class BottledSun implements PowerCombos.Combo {
         double ring = Firewhirl.ring(run.width());
         for (LivingEntity other : PowerCombos.others(run, rad, ring, PowerCombos.SPLASH_COUNT)) {
             other.invulnerableTime = 0;
-            other.hurt(rad.damageSources().indirectMagic(rad, rad), run.damage * PowerCombos.SPLASH);
+            other.hurt(PowerDamage.of(rad), run.damage * PowerCombos.SPLASH);
             RadiationService.irradiate(other, rad, 1, 120);
         }
         Vec3 top = foot(run).add(0, Firewhirl.HEIGHT, 0);

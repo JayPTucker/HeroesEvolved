@@ -67,6 +67,45 @@ public final class VillageGrowthGameTests {
         }
     }
 
+    /**
+     * December 2026: a tree or a berry bush on a site is cut down, not a reason there's no room. The heightmap stops at a
+     * trunk, so a village in a wood found nowhere to build and its board said "Finding room" for good.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "growth.trees")
+    public static void aTreeOnTheSiteIsCutDownNotInTheWay(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos corner = h.absolutePos(new BlockPos(2, 0, 2)).atY(290);
+        var size = new net.minecraft.core.Vec3i(5, 6, 5);
+        BlockPos bell = corner.offset(-1, 1, -1);
+        try {
+            for (int dx = -2; dx <= 7; dx++) for (int dz = -2; dz <= 7; dz++)
+                level.setBlock(corner.offset(dx, 0, dz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            BlockPos trunk = corner.offset(2, 1, 2);
+            for (int y = 0; y < 8; y++) level.setBlock(trunk.above(y), Blocks.OAK_LOG.defaultBlockState(), 2);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+                level.setBlock(trunk.above(8).offset(dx, 0, dz), Blocks.OAK_LEAVES.defaultBlockState(), 2);
+            level.setBlock(corner.offset(4, 1, 1), Blocks.SWEET_BERRY_BUSH.defaultBlockState(), 2);
+
+            BlockPos fit = Growth.fits(level, corner.getX(), corner.getZ(), size, 1);
+            h.assertTrue(fit != null && fit.getY() == corner.getY(), "A wooded site fits, on its ground: " + fit);
+            var v = VillageMemory.of(level, bell(h, bell));
+            List<BlockPos> dig = new ArrayList<>(), fill = new ArrayList<>();
+            List<BlockState> fillStates = new ArrayList<>();
+            Growth.grade(level, v, fit, size, dig, fill, fillStates);
+            for (int y = 0; y < 8; y++) h.assertTrue(dig.contains(trunk.above(y)), "The whole trunk is cut down: " + trunk.above(y) + " in " + dig);
+            h.assertTrue(dig.contains(corner.offset(4, 1, 1)), "and the bush");
+
+            level.setBlock(corner.offset(5, 1, 5), Blocks.COBBLESTONE.defaultBlockState(), 2);
+            PlayerBuilt.mark(level, corner.offset(5, 1, 5));
+            h.assertTrue(Growth.fits(level, corner.getX(), corner.getZ(), size, 1) == null, "What a player built still keeps a site clear");
+            h.succeed();
+        } finally {
+            for (BlockPos p : BlockPos.betweenClosed(corner.offset(-3, 0, -3), corner.offset(8, 12, 8)))
+                if (!level.getBlockState(p).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+            VillageMemory.forget(level, bell);
+        }
+    }
+
     @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "growth.house")
     public static void aThrivingVillageBuildsOneOfItsOwnHouses(GameTestHelper h) {
         var level = h.getLevel();

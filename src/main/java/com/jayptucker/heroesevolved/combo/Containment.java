@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combo;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
@@ -96,7 +97,7 @@ public final class Containment implements PowerCombos.Combo {
         // The blast (the radioactive player's) and the sphere slamming it into the foe (the field-maker's): every foe takes
         // the slam. The sickness stays. Nothing round it is hurt: the sphere sends it all up.
         PowerCombos.strike(run, rad, damage -> {
-            run.target.hurt(rad.damageSources().indirectMagic(rad, rad), damage * .6F);
+            run.target.hurt(PowerDamage.of(rad), damage * .6F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
             StyleHits.hurt(field, run.target, damage * .4F);
             RadiationService.irradiate(run.target, rad, 2, 200);

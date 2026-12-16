@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -178,7 +179,7 @@ public final class RadiationLeap {
             if (d > radius + e.getBbWidth() / 2) continue;
             double k = 1 - 0.5 * Math.min(1, d / radius);
             e.invulnerableTime = 0;
-            e.hurt(p.damageSources().indirectMagic(p, p), (float) (damage * k));
+            e.hurt(PowerDamage.of(p), (float) (damage * k));
             RadiationService.irradiate(e, p, stages, 140);
             Vec3 out = new Vec3(rel.x, 0, rel.z);
             out = out.lengthSqr() < 1e-4 ? p.getLookAngle().multiply(1, 0, 1) : out.normalize();

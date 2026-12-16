@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combo;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
@@ -103,7 +104,7 @@ public final class Overclock implements PowerCombos.Combo {
         PowerCombos.strike(run, speed, damage -> {
             StyleHits.hurt(speed, run.target, damage * .7F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
-            StyleHits.hurt(run.target, amp.damageSources().indirectMagic(amp, amp), damage * .3F);
+            StyleHits.hurt(run.target, PowerDamage.of(amp), damage * .3F);
         });
         PowerCombos.sound(run.level(), run.foe(), SoundEvents.PLAYER_ATTACK_CRIT, 1.4F, .8F);
         PowerCombos.sound(run.level(), run.foe(), SoundEvents.LIGHTNING_BOLT_IMPACT, .8F, 1.3F);

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.hydro;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -96,7 +97,7 @@ public final class Leviathan {
             float damage = 4 + tier / 2F;
             for (LivingEntity foe : Signatures.foes(player, spot.add(0, .8, 0), BITE + .6, false)) {
                 if (Math.abs(foe.getY() - spot.y) > 2.5) continue;
-                Signatures.hit(foe, player.damageSources().indirectMagic(player, player), damage);
+                Signatures.hit(foe, PowerDamage.of(player), damage);
                 if (foe.isOnFire()) foe.clearFire();
                 Vec3 in = pool.subtract(foe.position()).multiply(1, 0, 1);
                 if (in.lengthSqr() > 1) Signatures.fling(foe, in.normalize().scale(.6).add(0, .35, 0));

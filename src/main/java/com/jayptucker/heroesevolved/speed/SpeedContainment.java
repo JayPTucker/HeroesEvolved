@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.speed;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
@@ -135,7 +136,7 @@ public final class SpeedContainment {
                                 && (e instanceof ServerPlayer p ? radioactive(p)
                                         && (RadiationService.critical(p) || RadiationService.mass(p) >= RadiationService.HOT)
                                         : VillagerMeltdown.critical(e))
-                                && e.distanceToSqr(runner) <= REACH * REACH && runner.hasLineOfSight(e))
+                                && Targeting.reachSqr(e, runner) <= REACH * REACH && runner.hasLineOfSight(e))
                 .stream().min(Comparator.comparingDouble(runner::distanceToSqr)).orElse(null);
     }
 

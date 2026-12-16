@@ -71,8 +71,8 @@ public final class PyroCombat {
         }
         @Override public int strike(ServerPlayer player) { return PyroCombat.strike(player); }
         @Override public boolean canStrike(ServerPlayer player, LivingEntity target) {
-            return PyroService.hostile(player, target) && !target.fireImmune()
-                    && !target.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE);
+            // Fire Resistance doesn't stop a pyrokinetic's flames (docs/pyrokinesis.md); only a creature made of fire does.
+            return PyroService.hostile(player, target) && !PyroService.fireborn(target);
         }
         @Override public boolean dodge(ServerPlayer player, Dodge dodge) { return PyroCombat.dodge(player, dodge); }
         @Override public void counter(ServerPlayer player, net.minecraft.world.damagesource.DamageSource source) { counterflame(player); }

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.mimicry;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -107,7 +108,7 @@ public final class Chorus {
         void sing(String power, LivingEntity foe, float damage) {
             Vec3 chest = player.position().add(0, 1.3, 0);
             SetPiecePayload.sendSeeded(level, Piece.MIMIC_VOICE, chest, foe.getBoundingBox().getCenter(), MimicColors.index(power), player, 0, fired);
-            Signatures.hit(foe, player.damageSources().indirectMagic(player, player), damage);
+            Signatures.hit(foe, PowerDamage.of(player), damage);
             touch(player, power, foe, damage, fired);
             level.playSound(null, foe.blockPosition(), SoundEvents.AMETHYST_CLUSTER_HIT, SoundSource.PLAYERS, 1.2F, .8F + fired * .07F % .8F);
             fired++;
@@ -135,7 +136,7 @@ public final class Chorus {
                     if (near == foe) continue;
                     SetPiecePayload.sendSeeded(player.serverLevel(), Piece.MIMIC_VOICE, foe.getBoundingBox().getCenter(), near.getBoundingBox().getCenter(),
                             MimicColors.index(power), null, 0, seed + 100);
-                    Signatures.hit(near, player.damageSources().indirectMagic(player, player), damage * .5F);
+                    Signatures.hit(near, PowerDamage.of(player), damage * .5F);
                     break;
                 }
             }

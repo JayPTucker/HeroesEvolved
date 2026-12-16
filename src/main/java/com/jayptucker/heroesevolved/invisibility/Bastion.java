@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.invisibility;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
@@ -120,7 +121,7 @@ public final class Bastion {
         void burst() {
             float damage = 3 + tier;
             for (LivingEntity foe : Signatures.foes(player, centre.add(0, 1, 0), BURST, false)) {
-                Signatures.hit(foe, player.damageSources().indirectMagic(player, player), damage);
+                Signatures.hit(foe, PowerDamage.of(player), damage);
                 Vec3 out = foe.position().subtract(centre).multiply(1, 0, 1);
                 Signatures.fling(foe, (out.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : out.normalize()).scale(1.4).add(0, .4, 0));
             }

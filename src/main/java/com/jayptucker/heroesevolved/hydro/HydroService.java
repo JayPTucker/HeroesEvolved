@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.hydro;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
@@ -316,7 +317,7 @@ public final class HydroService {
 
     static List<LivingEntity> enemies(ServerPlayer player, Vec3 center, double radius) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                        target -> target != player && hostile(player, target) && target.position().distanceToSqr(center) <= radius * radius)
+                        target -> target != player && hostile(player, target) && Targeting.reachSqr(target, center) <= radius * radius)
                 .stream().limit(32).toList();
     }
 

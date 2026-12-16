@@ -650,7 +650,7 @@ public final class ElectroService {
         // It curves gently toward the nearest foe ahead of it.
         Vec3 heading = orb.velocity.normalize();
         LivingEntity prey = level.getEntitiesOfClass(LivingEntity.class, new AABB(orb.position, orb.position).inflate(6.0D),
-                        entity -> hostile(owner, entity) && entity.distanceToSqr(orb.position) <= 36
+                        entity -> hostile(owner, entity) && Targeting.reachSqr(entity, orb.position) <= 36
                                 && entity.getBoundingBox().getCenter().subtract(orb.position).normalize().dot(heading) > .3
                                 && visible(owner, orb.position, entity.getBoundingBox().getCenter()))
                 .stream().min(Comparator.comparingDouble(entity -> entity.distanceToSqr(orb.position))).orElse(null);
@@ -688,7 +688,7 @@ public final class ElectroService {
             show(level, Piece.ELECTRO_ORB, next, next.add(orb.velocity), orb.empowered ? .68 : .47, null);
         if (orb.ageTicks % 4 == 0) {
             List<LivingEntity> nearest = level.getEntitiesOfClass(LivingEntity.class, new AABB(next, next).inflate(4.0D),
-                            entity -> hostile(owner, entity) && entity.distanceToSqr(next) <= 16
+                            entity -> hostile(owner, entity) && Targeting.reachSqr(entity, next) <= 16
                                     && visible(owner, next, entity.getBoundingBox().getCenter()))
                     .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(next)))
                     .limit(orb.empowered ? 2 : 1).toList();
@@ -811,7 +811,7 @@ public final class ElectroService {
         float damage = 4.0F + strike.powerLevel * 2.0F;
         Set<UUID> hit = new HashSet<>();
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(impact, impact).inflate(STRIKE_RADIUS),
-                entity -> entity != owner && entity.isAlive() && entity.position().distanceToSqr(impact) <= STRIKE_RADIUS * STRIKE_RADIUS
+                entity -> entity != owner && entity.isAlive() && Targeting.reachSqr(entity, impact) <= STRIKE_RADIUS * STRIKE_RADIUS
                         && visible(owner, contact, entity.getBoundingBox().getCenter()))) {
             if (!hostile(owner, entity)) continue;
             // Vanilla's lightning reactions: charged creepers, witches, zombified piglins and the rest.
@@ -1027,7 +1027,7 @@ public final class ElectroService {
         RandomSource random = level.getRandom();
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                        entity -> hostile(player, entity) && entity.distanceToSqr(player) <= radius * radius
+                        entity -> hostile(player, entity) && Targeting.reachSqr(entity, player) <= radius * radius
                                 && visible(player, center, entity.getBoundingBox().getCenter()))
                 .stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(24).toList();
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
@@ -1116,7 +1116,7 @@ public final class ElectroService {
         Vec3 center = player.position().add(0.0D, 1.0D, 0.0D);
         drainCharge(player);
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5.0D),
-                entity -> hostile(player, entity) && entity.distanceToSqr(player) <= 25
+                entity -> hostile(player, entity) && Targeting.reachSqr(entity, player) <= 25
                         && visible(player, center, entity.getBoundingBox().getCenter()))) {
             drawArc(level, center, entity.getBoundingBox().getCenter(), level.getRandom());
             entity.hurt(backfire(player), 3.0F);

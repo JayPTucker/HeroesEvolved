@@ -163,10 +163,20 @@ public final class Likeness {
         hand(body, gear, HumanoidArm.LEFT, pose, buffers, light);
     }
 
-    /** A buffer source that draws everything as {@code type} (glints left off), coloured {@code tint} at {@code alpha}. */
+    /**
+     * A buffer source that draws everything as {@code type} (glints left off), coloured {@code tint} at {@code alpha}.
+     * Only what is written the way {@code type} is (the same vertex elements, drawn the same way) can be redrawn as it;
+     * anything else is left off. A coat's glow (plain coloured quads) once went into an entity buffer, left every vertex
+     * without its texture, light and normal, and crashed the game at the next flush (December 2026).
+     */
     public static MultiBufferSource as(MultiBufferSource buffers, RenderType type, float alpha, int tint) {
-        return asked -> glint(asked) ? Nowhere.INSTANCE
+        return asked -> glint(asked) || !redrawable(asked, type) ? Nowhere.INSTANCE
                 : new Fade(buffers.getBuffer(type), alpha, (tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F);
+    }
+
+    /** True when what is written for {@code asked} can be sent to {@code into} as it is: one vertex format, one mode. */
+    static boolean redrawable(RenderType asked, RenderType into) {
+        return asked.format().equals(into.format()) && asked.mode() == into.mode();
     }
 
     /** Drops the baked armour meshes, so they are baked again from the current resources. */

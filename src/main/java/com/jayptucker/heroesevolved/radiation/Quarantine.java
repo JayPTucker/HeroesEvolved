@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PowerFeedback;
@@ -138,7 +139,7 @@ public final class Quarantine {
             Boolean side = fence.sides.putIfAbsent(t.getUUID(), in);
             if (side == null || side == in) continue;
             if (fence.burned.add(t.getUUID())) {
-                Signatures.hit(t, p.damageSources().indirectMagic(p, p), (2 + fence.tier / 2F) * RadiationService.multiplier(p));
+                Signatures.hit(t, PowerDamage.of(p), (2 + fence.tier / 2F) * RadiationService.multiplier(p));
                 t.igniteForSeconds(2);
             }
             Vec3 out = t.position().subtract(fence.center).multiply(1, 0, 1);

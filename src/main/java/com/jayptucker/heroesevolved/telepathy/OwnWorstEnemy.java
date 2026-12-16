@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.telepathy;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
@@ -122,7 +123,7 @@ public final class OwnWorstEnemy {
         if (p.isRemoved() || !p.isAlive() || !t.isAlive() || t.level() != p.level()) return;
         ServerLevel level = p.serverLevel();
         t.swing(InteractionHand.MAIN_HAND, true);
-        Signatures.hit(t, p.damageSources().indirectMagic(p, p), seizeDamage(l.tier));
+        Signatures.hit(t, PowerDamage.of(p), seizeDamage(l.tier));
         TelepathyFocus.deepen(p, t, SEIZE_FOCUS, 100);
         level.playSound(null, t.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, .9F, .8F + .1F * l.index);
         if (!l.last || !t.isAlive() || TelepathySkills.boss(t)) return;

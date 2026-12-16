@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.phasing;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -414,7 +415,7 @@ public final class DensityService {
             else if (!(t instanceof ServerPlayer) && now % 20 == 0 && t.getRandom().nextInt(4) == 0) e.until -= 10;
             hold(t, e.at);
             if (e.entombed && now % 20 == 0 && t.level() instanceof ServerLevel)
-                t.hurt(e.owner instanceof LivingEntity owner ? t.damageSources().indirectMagic(owner, owner) : t.damageSources().magic(), 2);
+                t.hurt(e.owner instanceof LivingEntity owner ? PowerDamage.of(owner) : t.damageSources().magic(), 2);
             if (now % 10 == 0 && t.level() instanceof ServerLevel level && e.depth < t.getBbHeight()) {
                 Vec3 ground = e.at.add(0, e.depth, 0);
                 AbilityEffects.send(level, Kind.DENSITY_EMBED, ground, ground.add(0, 1, 0), t.getBbWidth());
@@ -536,7 +537,7 @@ public final class DensityService {
             int tier = tier(p);
             boolean uproot = SkillTreeService.has(p, DensitySkills.UPROOT);
             for (LivingEntity above : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(2.5, 2.5, 2.5),
-                    t -> ExpansionSkills.hostile(p, t) && t.position().distanceToSqr(landing) < 2.5 * 2.5)) {
+                    t -> ExpansionSkills.hostile(p, t) && Targeting.reachSqr(t, landing) < 2.5 * 2.5)) {
                 // Uproot: a body you hold in the ground is torn out of it, twice as hard and twice as high.
                 boolean torn = uproot && embedded(above);
                 if (torn) release(above);

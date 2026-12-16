@@ -476,7 +476,7 @@ public final class TelekinesisService {
         cancelGrip(player);
         List<Lifted> targets = player.serverLevel().getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(STORM_RADIUS), target -> hostile(player, target)
-                        && !isHeld(target) && eligibleTarget(player, target) && target.distanceToSqr(player) <= STORM_RADIUS * STORM_RADIUS
+                        && !isHeld(target) && eligibleTarget(player, target) && Targeting.reachSqr(target, player) <= STORM_RADIUS * STORM_RADIUS
                         && player.hasLineOfSight(target)).stream()
                 .sorted(Comparator.comparingDouble(target -> target.distanceToSqr(player))).limit(16)
                 .map(target -> new Lifted(target, target.getY() + STORM_HEIGHT)).toList();
@@ -820,11 +820,22 @@ public final class TelekinesisService {
             target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0));
     }
 
+    /**
+     * What the far hand can take. Riders and mounts count (a jockey, a ravager's illager, a mob in a boat or on a seat, a
+     * villager wearing a speech bubble): a rider is pulled off its mount the moment the force moves it ({@link #unseat}),
+     * and a mount carries its riders along. Both were once refused, which left every rider and mount out of every move
+     * (December 2026). The caster's own mount or rider is not taken, nor a body someone is carrying.
+     */
     static boolean eligibleTarget(ServerPlayer player, LivingEntity target) {
         return target != player && target.isAlive() && !target.isRemoved() && !target.isSpectator()
                 && target.level() == player.level() && !target.noPhysics
-                && !target.isPassenger() && target.getPassengers().isEmpty()
+                && !target.hasIndirectPassenger(player) && !player.hasIndirectPassenger(target)
                 && !EntityCarryService.isBeingCarried(target);
+    }
+
+    /** A creature the force moves leaves whatever it was riding, or its mount would hold it in place. */
+    static void unseat(Entity entity) {
+        if (entity instanceof LivingEntity && entity.isPassenger() && !EntityCarryService.isBeingCarried(entity)) entity.stopRiding();
     }
 
     static boolean friendly(ServerPlayer player, LivingEntity target) {
@@ -832,8 +843,7 @@ public final class TelekinesisService {
     }
 
     static boolean hostile(ServerPlayer player, LivingEntity target) {
-        return eligibleTarget(player, target) && !com.jayptucker.heroesevolved.team.Allies.shielded(player, target)
-                && (!(target instanceof ServerPlayer other) || player.getServer().isPvpAllowed() && player.canHarmPlayer(other));
+        return eligibleTarget(player, target) && com.jayptucker.heroesevolved.team.Allies.foe(player, target);
     }
 
     private static boolean hostileProjectile(ServerPlayer player, Projectile projectile) {
@@ -876,10 +886,12 @@ public final class TelekinesisService {
         SetPiecePayload.sendSeeded(level, piece, origin, target, scale, bound, 0, caster);
     }
     static void teleport(Entity entity, Vec3 at) {
+        unseat(entity);
         if (entity instanceof ServerPlayer player) player.teleportTo(player.serverLevel(), at.x, at.y, at.z, player.getYRot(), player.getXRot());
         else entity.teleportTo(at.x, at.y, at.z);
     }
     static void setVelocity(Entity entity, Vec3 velocity) {
+        unseat(entity);
         boolean changed = entity.getDeltaMovement().distanceToSqr(velocity) > .0001;
         entity.setDeltaMovement(velocity);
         entity.hurtMarked = true;

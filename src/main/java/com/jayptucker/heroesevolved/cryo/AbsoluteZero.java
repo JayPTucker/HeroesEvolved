@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.cryo;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -82,7 +83,7 @@ public final class AbsoluteZero {
 
     static List<LivingEntity> foes(ServerPlayer player) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
-                        t -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.hostile(player, t) && t.distanceToSqr(player) <= RADIUS * RADIUS && player.hasLineOfSight(t))
+                        t -> com.jayptucker.heroesevolved.expansion.ExpansionSkills.hostile(player, t) && Targeting.reachSqr(t, player) <= RADIUS * RADIUS && player.hasLineOfSight(t))
                 .stream().sorted(java.util.Comparator.comparingDouble(t -> t.distanceToSqr(player))).limit(MAX_FOES).toList();
     }
 

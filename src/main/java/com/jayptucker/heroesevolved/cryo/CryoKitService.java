@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.cryo;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.*;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
@@ -61,7 +62,7 @@ public final class CryoKitService {
     private static boolean valid(ServerPlayer p,ServerLevel level) {return p.level()==level&&!p.isRemoved()&&PowerRules.canAct(p)&&authorized(p);}
     private static List<LivingEntity> enemies(ServerPlayer p,Vec3 center,double radius) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class,new AABB(center,center).inflate(radius),
-                e->ExpansionSkills.hostile(p,e)&&e.position().distanceToSqr(center)<=radius*radius).stream().limit(32).toList();
+                e->ExpansionSkills.hostile(p,e)&&Targeting.reachSqr(e, center)<=radius*radius).stream().limit(32).toList();
     }
     private static boolean visible(ServerLevel level,Vec3 point,LivingEntity target) {
         return level.clip(new ClipContext(point,target.getBoundingBox().getCenter(),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,target)).getType()==HitResult.Type.MISS;

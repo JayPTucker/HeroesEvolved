@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combo;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
@@ -103,7 +104,7 @@ public final class WarHorn implements PowerCombos.Combo {
         PowerCombos.strike(run, sonic, damage -> {
             SonicService.hit(sonic, run.target, damage * .65F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
-            StyleHits.hurt(run.target, amp.damageSources().indirectMagic(amp, amp), damage * .35F);
+            StyleHits.hurt(run.target, PowerDamage.of(amp), damage * .35F);
         });
         PowerCombos.splash(run, sonic, (other, damage) -> SonicService.hit(sonic, other, damage));
         PowerCombos.sound(run.level(), run.foe(), ModSounds.SONIC_SCREAM.get(), 1.4F, .8F);

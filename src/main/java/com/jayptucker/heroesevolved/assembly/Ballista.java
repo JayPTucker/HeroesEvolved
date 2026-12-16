@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.assembly;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -104,7 +105,7 @@ public final class Ballista {
                 if (age < b.lands()) continue;
                 bolts.remove(b);
                 if (b.target().isAlive()) {
-                    Signatures.hit(b.target(), player.damageSources().indirectMagic(player, player), 2 + tier / 2F);
+                    Signatures.hit(b.target(), PowerDamage.of(player), 2 + tier / 2F);
                     Vec3 push = b.target().position().subtract(base).multiply(1, 0, 1);
                     if (push.lengthSqr() > 1e-4) Signatures.fling(b.target(), b.target().getDeltaMovement().add(push.normalize().scale(.35)).add(0, .15, 0));
                     SetPiecePayload.send(level, Piece.MATTER_BOUNCE, b.target().getBoundingBox().getCenter(), muzzle(), 2, null);

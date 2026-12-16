@@ -42,12 +42,11 @@ public final class SkillActionService {
     }
     private SkillActionService() {}
     private static boolean hostile(ServerPlayer source, LivingEntity target) {
-        return target != source && target.isAlive() && !target.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(source, target)
-                && (!(target instanceof ServerPlayer other) || source.getServer().isPvpAllowed() && source.canHarmPlayer(other));
+        return com.jayptucker.heroesevolved.team.Allies.foe(source, target);
     }
     private static List<LivingEntity> nearby(ServerPlayer player, double radius) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                target -> hostile(player, target) && target.distanceToSqr(player) <= radius * radius && player.hasLineOfSight(target))
+                target -> hostile(player, target) && Targeting.reachSqr(target, player) <= radius * radius && player.hasLineOfSight(target))
                 .stream().limit(64).toList();
     }
     private static LivingEntity aimed(ServerPlayer player, boolean healing) {
@@ -99,7 +98,7 @@ public final class SkillActionService {
                     hit(p, target, 8 + level); effect(target, MobEffects.MOVEMENT_SLOWDOWN, 50, 3);
                     int hop = 0;
                     for (var t : levelAtCast.getEntitiesOfClass(LivingEntity.class, primary.getBoundingBox().inflate(6),
-                            t -> t != primary && ElectroService.hostile(p, t) && t.distanceToSqr(primary) <= 36 && primary.hasLineOfSight(t))
+                            t -> t != primary && ElectroService.hostile(p, t) && Targeting.reachSqr(t, primary) <= 36 && primary.hasLineOfSight(t))
                             .stream().sorted(Comparator.comparingDouble(primary::distanceToSqr)).limit(2).toList()) {
                         hit(p, t, 4);
                         ElectroGeometry.show(levelAtCast, Piece.ELECTRO_ARC, contact, t.getBoundingBox().getCenter(), .8, null, 3 + hop++);

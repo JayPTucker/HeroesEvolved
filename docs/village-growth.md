@@ -171,8 +171,10 @@ and it keeps looking. When it's done, a newcomer moves in for each bed (up to tw
 new house up by the east road. Welcome the Hallorans."), and the next morning the board posts the next project. A village
 builds (or rebuilds) up to 16 things in all.
 
-A building never goes where anything was built, on water, or on ground more than three blocks out of level. Boards and
-buildings only appear where `mobGriefing` allows.
+A building never goes where anything was built, on water, or on ground more than three blocks out of level. Trees,
+bushes, flowers and other wild growth don't stop it: the builders cut them down first. If a village's own design still
+finds no room after a day, it builds one of its small houses instead, so the board never stays on "Finding room".
+Boards and buildings only appear where `mobGriefing` allows.
 
 ### Watching them build
 

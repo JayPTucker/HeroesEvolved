@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.pyro;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -329,7 +330,7 @@ public final class PyroFlightService {
         float damage = (float) (5 + jets.tier + heat * .06 + jets.diveMomentum * .04);
         for (LivingEntity target : jets.level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius), e -> PyroService.hostile(player, e)
-                        && e.distanceToSqr(player) <= radius * radius && player.hasLineOfSight(e)).stream().limit(32).toList()) {
+                        && Targeting.reachSqr(e, player) <= radius * radius && player.hasLineOfSight(e)).stream().limit(32).toList()) {
             PyroService.burn(player, target, damage * (blue ? 1.5F : 1), 5);
             Vec3 away = target.position().subtract(center).multiply(1, 0, 1).normalize();
             target.setDeltaMovement(away.scale(.9).add(0, .45, 0));

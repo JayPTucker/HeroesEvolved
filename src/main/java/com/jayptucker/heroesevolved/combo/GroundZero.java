@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combo;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
@@ -121,13 +122,13 @@ public final class GroundZero implements PowerCombos.Combo {
         // The blast (the radioactive player's) and the grip that held the foe in it (the regenerator's). Every foe in reach
         // takes the splash and the sickness; the regenerator, at its heart, takes nothing.
         PowerCombos.strike(run, rad, damage -> {
-            run.target.hurt(rad.damageSources().indirectMagic(rad, rad), damage * .7F);
+            run.target.hurt(PowerDamage.of(rad), damage * .7F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
             StyleHits.hurt(regen, run.target, damage * .3F);
             RadiationService.irradiate(run.target, rad, 2, 200);
         });
         PowerCombos.splash(run, rad, (other, damage) -> {
-            other.hurt(rad.damageSources().indirectMagic(rad, rad), damage);
+            other.hurt(PowerDamage.of(rad), damage);
             RadiationService.irradiate(other, rad, 1, 120);
         });
         Vec3 at = core(run.ground, run.height());

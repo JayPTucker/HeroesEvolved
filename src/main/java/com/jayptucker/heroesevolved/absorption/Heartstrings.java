@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.absorption;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.dampener.Dampening;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -127,7 +128,7 @@ public final class Heartstrings {
             pulses++;
             float healed = 0;
             for (LivingEntity foe : foes) {
-                Signatures.hit(foe, player.damageSources().indirectMagic(player, player), bite(tier));
+                Signatures.hit(foe, PowerDamage.of(player), bite(tier));
                 if (!Signatures.boss(foe)) foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, HELD, 1));
                 if (com.jayptucker.heroesevolved.mimicry.MimicryService.imprintOf(player, foe) != null) Dampening.quiet(player, foe, HELD);
                 healed += HEAL;
@@ -159,7 +160,7 @@ public final class Heartstrings {
             for (LivingEntity foe : foes) {
                 Vec3 chest = MimicGeometry.chest(foe, 1);
                 SetPiecePayload.sendSeeded(level, Piece.ABSORB_TEAR, chest, heart, 1, player, 0, foe.getId());
-                Signatures.hit(foe, player.damageSources().indirectMagic(player, player), tear(tier));
+                Signatures.hit(foe, PowerDamage.of(player), tear(tier));
                 Vec3 toward = player.position().subtract(foe.position());
                 Vec3 pull = toward.lengthSqr() < 1e-4 ? Vec3.ZERO : toward.normalize().scale(.7);
                 Signatures.fling(foe, new Vec3(pull.x, .35, pull.z));

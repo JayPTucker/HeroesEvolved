@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
@@ -51,7 +53,7 @@ public final class RadiationSickness extends MobEffect {
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
         if (!(entity.level() instanceof ServerLevel level) || immune(entity)) return true;
         ServerPlayer source = source(level, entity);
-        DamageSource damage = source != null ? level.damageSources().indirectMagic(source, source) : level.damageSources().magic();
+        DamageSource damage = source != null ? PowerDamage.of(source) : level.damageSources().magic();
         float shield = com.jayptucker.heroesevolved.hazard.Suits.radiation(entity);
         if (shield > 0) com.jayptucker.heroesevolved.hazard.Suits.wear(entity, shield);
         RadiationDeaths.mark(entity);
@@ -127,10 +129,10 @@ public final class RadiationSickness extends MobEffect {
         var center = dead.getBoundingBox().getCenter();
         int spread = 0;
         for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                e -> e != dead && e.isAlive() && e.distanceToSqr(center) <= radius * radius
+                e -> e != dead && e.isAlive() && Targeting.reachSqr(e, center) <= radius * radius
                         && (caster == null ? !immune(e) : ExpansionSkills.hostile(caster, e)))) {
             if (++spread > 12) break;
-            near.hurt(caster != null ? level.damageSources().indirectMagic(caster, caster) : level.damageSources().magic(), 2 + stage);
+            near.hurt(caster != null ? PowerDamage.of(caster) : level.damageSources().magic(), 2 + stage);
             dose(near, caster, 1, 120, stage);
         }
         AbilityEffects.send(level, Kind.RADIATION_CHAIN, center, center.add(0, 1, 0), radius);

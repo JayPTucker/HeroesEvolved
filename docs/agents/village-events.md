@@ -850,6 +850,15 @@ Villages doing well or badly (`village/Growth`), building with `Rebuild`. Built 
 - **Decline is gentle and reversible:** a few panes, cobwebs and moss every two days, someone unseen leaving every three
   (never someone gifted, never below three), and it stops once the score climbs back to steady.
 
+- **Ground under wild growth is the ground (December 2026).** `Growth.fits` once took the heightmap's top block as the
+  ground, so a tree trunk was "not natural" and a wooded village found no room anywhere: its board said "Finding room"
+  for good. `Growth.surface` walks down past `Growth.wild` (logs, leaves, saplings, flowers, bushes, cane, bamboo,
+  cactus, vines; never a block with fluid, never `PlayerBuilt`), `fits` lets wild growth stand in the way, and `grade`
+  digs every wild block in the footprint and its margin, top first (leaves left to decay). A village's own project that
+  still finds no room for `Projects.NO_ROOM_DAYS` (1) builds one of its small houses instead
+  (`Project.noRoomSince`, saved; a save from before starts counting at the next try). Test:
+  `VillageGrowthGameTests.aTreeOnTheSiteIsCutDownNotInTheWay`.
+
 ## Reusable patterns from homes, markets and what players build
 
 A home of your own (`village/Homes`), market days (`village/Markets`) and leaving players' blocks alone

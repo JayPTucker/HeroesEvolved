@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.shapeshift;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -315,7 +316,7 @@ public final class ShapeshiftTricks {
     public static boolean nightmare(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
         List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(NIGHTMARE_RANGE),
-                e -> ShapeshiftInstinct.hostile(player, e) && !(e instanceof ShapeDecoy) && e.distanceToSqr(player) <= NIGHTMARE_RANGE * NIGHTMARE_RANGE
+                e -> ShapeshiftInstinct.hostile(player, e) && !(e instanceof ShapeDecoy) && Targeting.reachSqr(e, player) <= NIGHTMARE_RANGE * NIGHTMARE_RANGE
                         && e.hasLineOfSight(player));
         if (foes.isEmpty()) { ShapeshiftService.say(player, "nightmare_none"); return false; }
         ShapeshiftSuspicion.power(player);

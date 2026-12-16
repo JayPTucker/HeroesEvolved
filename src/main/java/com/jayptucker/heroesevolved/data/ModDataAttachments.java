@@ -112,11 +112,13 @@ public final class ModDataAttachments {
         ATTACHMENTS.register("player_god_mode", () -> AttachmentType.<Boolean>builder(() -> false)
                 .serialize(Codec.BOOL).copyOnDeath().build());
 
-    // Operator-controlled test state, saved with the player between relogs.
+    // Operator-controlled test state, saved with the player between relogs and kept through death, as god mode is
+    // (it once switched itself off at the first death, December 2026).
     public static final Supplier<AttachmentType<Boolean>> PLAYER_UNLIMITED_ENERGY =
         ATTACHMENTS.register("player_unlimited_energy", () ->
             AttachmentType.<Boolean>builder(() -> false)
                 .serialize(Codec.BOOL)
+                .copyOnDeath()
                 .build()
         );
 

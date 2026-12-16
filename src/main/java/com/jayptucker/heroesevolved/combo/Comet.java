@@ -135,9 +135,9 @@ public final class Comet implements PowerCombos.Combo {
 
     @Override public void land(Run run) {
         ServerPlayer tk = run.first, pyro = run.second;
-        // The impact is the telekinetic's (a slam); the fire is the pyrokinetic's share. A fire-immune foe (the Wither, the
-        // Warden, a blaze) takes all of it as the impact, or the combo would do nothing to it.
-        float fire = run.target.fireImmune() ? 0 : FIRE_SHARE;
+        // The impact is the telekinetic's (a slam); the fire is the pyrokinetic's share. A creature made of fire
+        // (PyroService.fireborn: a blaze) takes all of it as the impact, or the combo would do nothing to it.
+        float fire = PyroService.fireborn(run.target) ? 0 : FIRE_SHARE;
         PowerCombos.strike(run, tk, damage -> {
             StyleHits.hurt(tk, run.target, damage * (1 - fire));
             if (fire > 0) PyroService.burn(pyro, run.target, damage * fire, 5);

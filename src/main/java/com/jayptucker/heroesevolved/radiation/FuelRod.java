@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PowerFeedback;
@@ -122,7 +123,7 @@ public final class FuelRod {
         long now = level.getGameTime();
         if (rod.landed < 0) rod.at = rod.from.lerp(rod.to, Math.min(1, (now - rod.thrown) / (double) rod.flight));
         if (rod.landed >= 0 && rod.stuck != null && rod.stuck.isAlive()) {
-            Signatures.hit(rod.stuck, p.damageSources().indirectMagic(p, p), (1 + rod.tier / 2F) * RadiationService.multiplier(p));
+            Signatures.hit(rod.stuck, PowerDamage.of(p), (1 + rod.tier / 2F) * RadiationService.multiplier(p));
             SetPiecePayload.send(level, Piece.RAD_DOSE, rod.at, rod.at.add(0, 1, 0), rod.stuck.getBbWidth(), null);
         }
         rod.stuck = null;
@@ -179,7 +180,7 @@ public final class FuelRod {
         rod.at = rod.to;
         if (rod.stuck != null && rod.stuck.isAlive()) {
             rod.at = rod.stuck.position().add(rod.offset);
-            Signatures.hit(rod.stuck, p.damageSources().indirectMagic(p, p), (2 + rod.tier) * RadiationService.multiplier(p));
+            Signatures.hit(rod.stuck, PowerDamage.of(p), (2 + rod.tier) * RadiationService.multiplier(p));
             level.playSound(null, rod.at.x, rod.at.y, rod.at.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.0F, .7F);
         } else {
             rod.stuck = null;

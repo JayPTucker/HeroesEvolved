@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.shapeshift;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
@@ -168,7 +169,7 @@ public final class ShapeshiftInstinct {
 
     /** Anything alive that isn't a friend (yourself, allies, your pets, and players when PvP is off). */
     static boolean hostile(ServerPlayer player, Entity e) {
-        return e instanceof LivingEntity living && e != player && living.isAlive() && !living.isSpectator()
+        return e instanceof LivingEntity living && com.jayptucker.heroesevolved.team.Allies.foe(player, living)
                 && !StyleOps.isFriend(player, living);
     }
 
@@ -481,7 +482,7 @@ public final class ShapeshiftInstinct {
         boolean elder = ShapeshiftService.example(player) instanceof ElderGuardian;
         later(player, ShapeshiftGeometry.GAZE_WINDUP, () -> {
             if (!target.isAlive() || target.distanceTo(player) > ShapeshiftGeometry.GAZE_RANGE + 4 || !player.hasLineOfSight(target)) return;
-            target.hurt(player.damageSources().indirectMagic(player, player), 6 + tier(player));
+            target.hurt(PowerDamage.of(player), 6 + tier(player));
             if (elder) target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 600, 2));
         });
         return true;
@@ -588,7 +589,7 @@ public final class ShapeshiftInstinct {
         ServerLevel level = player.serverLevel();
         Vec3 feet = player.position();
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5), e -> hostile(player, e)
-                && !(e instanceof ShapeDecoy) && e.distanceToSqr(player) <= 36)) {
+                && !(e instanceof ShapeDecoy) && Targeting.reachSqr(e, player) <= 36)) {
             Vec3 away = victim.position().subtract(feet).multiply(1, 0, 1);
             away = away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize();
             hit(player, victim, 10 + 2 * tier(player), away.scale(.9).add(0, .7, 0));

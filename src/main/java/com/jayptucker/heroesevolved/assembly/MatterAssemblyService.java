@@ -211,8 +211,29 @@ public final class MatterAssemblyService {
 
     // ------------------------------------------------------------------ building
 
+    /** Every builder's jobs share {@link #MAX_JOBS}; when they are all taken, the builder is told so (it once did nothing). */
+    private static boolean busy(ServerPlayer p) {
+        if (JOBS.size() < MAX_JOBS) return false;
+        message(p, "Too much is being built at once nearby: wait a moment for a construct to finish.");
+        return true;
+    }
+
+    /**
+     * Whether any cell of {@code shape} can take Matter, asked without breaking anything: the real break event is posted
+     * by the job, only when a cell lands (a probe that posts one records echoes and mirrors breaks into snapshots). Tells
+     * the builder why when none can.
+     */
+    private static boolean buildable(ServerPlayer p, ServerLevel level, AssemblyTerrain terrain, List<BlockPos> shape) {
+        List<BlockPos> open = shape.stream().filter(pos -> terrain.available(p, pos)).toList();
+        if (open.stream().anyMatch(pos -> WorldMutationPolicy.mayAffect(p, level, pos))) return true;
+        if (open.isEmpty()) message(p, "No room to build there.");
+        else WorldMutationPolicy.tell(p, level, open.get(0));
+        return false;
+    }
+
     private static boolean begin(ServerPlayer p, List<BlockPos> shape, int duration, String type) {
-        if (shape.isEmpty() || JOBS.size() >= MAX_JOBS) return false;
+        if (shape.isEmpty()) return false;
+        if (busy(p)) return false;
         Job job = new Job(p, shape, duration, type, false);
         // A denied, occupied or Matter-less shape is refused before stamina is charged; never leave an unstarted job.
         build(job, 4, 48);
@@ -276,7 +297,7 @@ public final class MatterAssemblyService {
         List<BlockPos> shape = AssemblyGeometry.panel(base, facing, flat, wings);
         AssemblyTerrain terrain = AssemblyTerrain.get(level);
         if (Matter.of(p) <= 0) { message(p, "Out of Matter: take a construct apart, or wait a moment for it to regrow."); return false; }
-        if (shape.stream().noneMatch(pos -> terrain.available(p, pos) && WorldMutationPolicy.canEdit(p, level, pos)) || JOBS.size() >= MAX_JOBS) return false;
+        if (busy(p) || !buildable(p, level, terrain, shape)) return false;
         ArrayDeque<Construct> panels = PANELS.computeIfAbsent(p.getUUID(), id -> new ArrayDeque<>());
         panels.removeIf(c -> !JOBS.contains(c.job) && !standing(p, c));
         if (panels.size() >= AssemblyGeometry.PANELS) takeApart(p, panels.removeFirst());
@@ -469,8 +490,7 @@ public final class MatterAssemblyService {
         BlockPos center = target.blockPosition();
         List<BlockPos> shape = AssemblyGeometry.kaleidoscope(center);
         AssemblyTerrain terrain = AssemblyTerrain.get(p.serverLevel());
-        if (JOBS.size() >= MAX_JOBS
-                || shape.stream().noneMatch(pos -> terrain.available(p, pos) && WorldMutationPolicy.canEdit(p, p.serverLevel(), pos))) return false;
+        if (busy(p) || !buildable(p, p.serverLevel(), terrain, shape)) return false;
         long now = p.serverLevel().getGameTime();
         Kaleido ring = new Kaleido(p.serverLevel(), new HashSet<>(shape), center, target,
                 now + (long) Math.ceil(AssemblyGeometry.kaleidoArrival(shape.size())) + 1, now + AssemblyGeometry.KALEIDO_TICKS);

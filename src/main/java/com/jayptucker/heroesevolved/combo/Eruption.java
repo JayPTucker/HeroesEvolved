@@ -115,7 +115,7 @@ public final class Eruption implements PowerCombos.Combo {
 
     @Override public void land(Run run) {
         ServerPlayer geo = run.first, pyro = run.second;
-        float fire = run.target.fireImmune() ? 0 : FIRE_SHARE;
+        float fire = PyroService.fireborn(run.target) ? 0 : FIRE_SHARE;
         // The stone is the geokinetic's, the blast of flame the pyrokinetic's.
         PowerCombos.strike(run, geo, damage -> {
             StyleHits.hurt(geo, run.target, damage * (1 - fire));

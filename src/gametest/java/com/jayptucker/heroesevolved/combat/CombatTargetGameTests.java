@@ -115,7 +115,18 @@ public final class CombatTargetGameTests {
         ServerPlayer p = fighter(h, ModAbilities.PYROKINESIS_ID);
         var zombie = target(h, p, EntityType.ZOMBIE);
         zombie.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200));
-        try { punch(h, p, zombie); h.succeed(); }
+        try {
+            // Pyro's fire isn't ordinary fire (docs/pyrokinesis.md), so since December 2026 Fire Resistance no longer
+            // drops a firebender to a plain punch: the style's own strike lands, and it may spend style stamina.
+            h.assertTrue(com.jayptucker.heroesevolved.pyro.PyroCombat.STYLE.canStrike(p, zombie),
+                    "Fire Resistance doesn't turn firebending away");
+            float health = zombie.getHealth();
+            FightingStyles.strikeInput(p, zombie.getId());
+            // (A second click in the same tick waits for the strike's recovery, so the kill check of the plain punch
+            // doesn't apply here.)
+            h.assertTrue(zombie.getHealth() < health, "A direct click must hurt a zombie with Fire Resistance");
+            h.succeed();
+        }
         finally { FightingStyles.forget(p); zombie.discard(); }
     }
 

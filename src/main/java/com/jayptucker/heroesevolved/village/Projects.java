@@ -88,6 +88,8 @@ public final class Projects {
     static final int TELL = 10;
     /** How often a village with no board looks for room for one, and a ready project for room to build (ticks). */
     static final int RETRY = 1200;
+    /** Days a village looks for room for its project's own design before it builds a small house of its kind instead. */
+    static final int NO_ROOM_DAYS = 1;
     /** How wide a line on a sign may be (the game's own limit, in font pixels). */
     static final int SIGN_WIDTH = 90;
 
@@ -416,6 +418,8 @@ public final class Projects {
         long lastTry = -1000;
         /** It has everything but nowhere to build yet. */
         boolean noRoom;
+        /** The day it first found no room ({@link #start}), or -1. */
+        long noRoomSince = -1;
         /** The home it rebuilds bigger, or null for a new building. */
         Home upgrade;
         /** Who it is a home for (village/Homes), or null: a home for a player is built with nothing to gather. */
@@ -467,6 +471,7 @@ public final class Projects {
             t.putLong("posted", posted);
             t.putLong("finished", finished);
             t.putBoolean("no_room", noRoom);
+            t.putLong("no_room_since", noRoomSince);
             if (upgrade != null) t.put("upgrade", upgrade.save());
             if (owner != null) t.putUUID("owner", owner);
             t.putLong("gathered", gathered);
@@ -495,6 +500,8 @@ public final class Projects {
             p.posted = t.getLong("posted");
             p.finished = t.getLong("finished");
             p.noRoom = t.getBoolean("no_room");
+            // Saved before the day was kept: it starts counting now.
+            p.noRoomSince = t.contains("no_room_since") ? t.getLong("no_room_since") : -1;
             if (t.contains("upgrade")) p.upgrade = Home.load(t.getCompound("upgrade"));
             if (t.hasUUID("owner")) p.owner = t.getUUID("owner");
             p.gathered = t.contains("gathered") ? t.getLong("gathered") : -1;
@@ -922,14 +929,22 @@ public final class Projects {
         }
         if (site == null && p.upgrade == null) site = Growth.grow(level, v, p.template);
         // A home for a player has no house to fall back on; if its design has no room, any small house of the kind will do.
+        // So will the village's own project once it has looked for room for a day and found none: a big design that fits
+        // nowhere once left the board on "Finding room" for good (December 2026).
         if (site == null && p.owner != null) site = Growth.grow(level, v);
-        if (site != null && p.owner != null && site.home() != null) p.template = site.home().template();
+        if (site == null && p.owner == null && p.noRoom && p.noRoomSince >= 0 && Days.today(level) - p.noRoomSince >= NO_ROOM_DAYS) {
+            site = Growth.grow(level, v);
+            if (site != null) HeroesEvolved.LOGGER.info("{} found no room for {} in {} days; it builds a small house instead", v.name, p.template, NO_ROOM_DAYS);
+        }
+        if (site != null && (p.owner != null || p.noRoom) && site.home() != null) p.template = site.home().template();
         if (site == null) {
+            if (!p.noRoom || p.noRoomSince < 0) p.noRoomSince = Days.today(level);
             p.noRoom = true;
             VillageMemory.get(level).setDirty();
             return false;
         }
         p.noRoom = false;
+        p.noRoomSince = -1;
         p.stage = Stage.BUILDING;
         VillageMemory.get(level).setDirty();
         signs(level, v);

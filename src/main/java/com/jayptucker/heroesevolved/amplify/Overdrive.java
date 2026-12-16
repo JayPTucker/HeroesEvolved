@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.amplify;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -35,7 +37,7 @@ public final class Overdrive {
         List<LivingEntity> out = new ArrayList<>();
         out.add(p);
         for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(LINK),
-                e -> e != p && e.isAlive() && e.distanceToSqr(p) <= LINK * LINK && AmpService.ally(p, e)))
+                e -> e != p && e.isAlive() && Targeting.reachSqr(e, p) <= LINK * LINK && AmpService.ally(p, e)))
             if (out.size() < 8) out.add(e);
         return out;
     }
@@ -94,7 +96,7 @@ public final class Overdrive {
                 if (foes.isEmpty()) continue;
                 LivingEntity foe = foes.get(Math.min(foes.size() - 1, from == player ? n : 0));
                 SetPiecePayload.sendSeeded(level, Piece.AMP_DISCHARGE, from.getBoundingBox().getCenter(), foe.getBoundingBox().getCenter(), 1, null, 0, n * 17 + 5);
-                Signatures.hit(foe, player.damageSources().indirectMagic(player, player), damage);
+                Signatures.hit(foe, PowerDamage.of(player), damage);
                 AmpService.stun(foe, 10);
                 forks++;
                 n++;

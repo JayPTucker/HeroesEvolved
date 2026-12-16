@@ -239,5 +239,10 @@ public final class Elements {
     }
 
     @SubscribeEvent
-    public static void stopping(ServerStoppingEvent event) { LAST_FIZZLE.clear(); SNUFFED.clear(); }
+    public static void stopping(ServerStoppingEvent event) {
+        LAST_FIZZLE.clear(); SNUFFED.clear();
+        // The rewind lock (PowerRules.rewinding) must not outlive the world: in one game session the next world's player
+        // has the same id (its clear() was never called before December 2026).
+        PowerRules.clear();
+    }
 }

@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.styles;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -30,9 +32,7 @@ public final class StyleOps {
     private StyleOps() {}
 
     public static boolean isFoe(ServerPlayer source, LivingEntity target) {
-        return target != source && target.isAlive() && !target.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(source, target)
-                && !(target instanceof net.minecraft.world.entity.decoration.ArmorStand)
-                && (!(target instanceof ServerPlayer other) || source.getServer().isPvpAllowed() && source.canHarmPlayer(other));
+        return com.jayptucker.heroesevolved.team.Allies.foe(source, target);
     }
 
     public static boolean isFriend(ServerPlayer source, LivingEntity target) {
@@ -45,7 +45,7 @@ public final class StyleOps {
     /** Foes within {@code radius} of a point, nearest first, at most 32. */
     public static List<LivingEntity> foes(ServerPlayer p, Vec3 center, double radius) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                        e -> isFoe(p, e) && e.position().distanceToSqr(center) <= radius * radius).stream()
+                        e -> isFoe(p, e) && Targeting.reachSqr(e, center) <= radius * radius).stream()
                 .sorted(Comparator.comparingDouble(e -> e.position().distanceToSqr(center))).limit(32).toList();
     }
 
@@ -56,7 +56,7 @@ public final class StyleOps {
     public static List<LivingEntity> friends(ServerPlayer p, Vec3 center, double radius) {
         List<LivingEntity> list = new ArrayList<>(p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
                 e -> e != p && e.isAlive() && !e.isSpectator() && !(e instanceof com.jayptucker.heroesevolved.shapeshift.ShapeDecoy)
-                        && isFriend(p, e) && e.position().distanceToSqr(center) <= radius * radius).stream().limit(15).toList());
+                        && isFriend(p, e) && Targeting.reachSqr(e, center) <= radius * radius).stream().limit(15).toList());
         list.addFirst(p);
         return list;
     }
@@ -68,7 +68,7 @@ public final class StyleOps {
 
     public static void magic(ServerPlayer p, LivingEntity target, float damage) {
         target.invulnerableTime = 0;
-        target.hurt(p.damageSources().indirectMagic(p, p), damage);
+        target.hurt(PowerDamage.of(p), damage);
     }
 
     public static void effect(LivingEntity target, Holder<MobEffect> effect, int ticks, int amplifier) {

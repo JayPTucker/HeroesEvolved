@@ -696,7 +696,7 @@ public final class TelekinesisSkillService {
 
     public static List<LivingEntity> enemies(ServerPlayer player, Vec3 center, double radius) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                        target -> hostile(player, target) && target.position().distanceToSqr(center) <= radius * radius
+                        target -> hostile(player, target) && Targeting.reachSqr(target, center) <= radius * radius
                                 && clear(player, center, target.getBoundingBox().getCenter()))
                 .stream().sorted(Comparator.comparingDouble(target -> target.position().distanceToSqr(center))).limit(32).toList();
     }

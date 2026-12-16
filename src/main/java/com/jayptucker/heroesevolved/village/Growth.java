@@ -493,8 +493,8 @@ public final class Growth {
             for (int dz = -1; dz <= size.getZ(); dz++) {
                 BlockPos column = new BlockPos(x0 + dx, 0, z0 + dz);
                 if (!level.hasChunkAt(column)) return null;
-                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-                BlockPos ground = top.below();
+                BlockPos ground = surface(level, column);
+                BlockPos top = ground.above();
                 BlockState g = level.getBlockState(ground);
                 if (!natural(g) || !level.getFluidState(ground).isEmpty() || !level.getFluidState(top).isEmpty() || PlayerBuilt.is(level, ground)) return null;
                 low = Math.min(low, ground.getY());
@@ -504,16 +504,17 @@ public final class Growth {
             }
         java.util.Collections.sort(heights);
         int base = slope <= 1 ? low : heights.get(heights.size() / 2);
-        // Clear all the way up: nothing but air, grass, flowers or snow above the ground, and only natural ground (never
-        // anything a player put down) between it and the floor where the builders dig.
+        // Clear all the way up: nothing but air, grass, flowers, snow or wild growth the builders cut down (a tree, a
+        // bush) above the ground, and only natural ground (never anything a player put down) between it and the floor
+        // where the builders dig.
         for (int dx = -1; dx <= size.getX(); dx++)
             for (int dz = -1; dz <= size.getZ(); dz++) {
-                int ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x0 + dx, 0, z0 + dz)).getY() - 1;
+                int ground = surface(level, new BlockPos(x0 + dx, 0, z0 + dz)).getY();
                 for (int y = base + 1; y <= base + size.getY(); y++) {
                     BlockPos p = new BlockPos(x0 + dx, y, z0 + dz);
                     BlockState s = level.getBlockState(p);
                     if (PlayerBuilt.is(level, p)) return null;
-                    if (y <= ground ? !natural(s) : !s.isAir() && !(s.canBeReplaced() && s.getFluidState().isEmpty())) return null;
+                    if (y <= ground ? !natural(s) : !s.isAir() && !(s.canBeReplaced() && s.getFluidState().isEmpty()) && !wild(s)) return null;
                 }
             }
         return new BlockPos(x0, base, z0);
@@ -531,8 +532,12 @@ public final class Growth {
         for (int dx = -1; dx <= size.getX(); dx++)
             for (int dz = -1; dz <= size.getZ(); dz++) {
                 int x = corner.getX() + dx, z = corner.getZ() + dz;
-                int ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).getY() - 1;
+                // A tree or bush standing here is cut down first, top first (its leaves fall on their own).
+                int ground = surface(level, new BlockPos(x, 0, z)).getY();
+                int highest = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)).getY() - 1;
+                for (int y = highest; y > ground + 1; y--) if (wild(level.getBlockState(new BlockPos(x, y, z)))) dig.add(new BlockPos(x, y, z));
                 if (ground > base && !level.getBlockState(new BlockPos(x, ground + 1, z)).isAir()) dig.add(new BlockPos(x, ground + 1, z));
+                else if (ground <= base && wild(level.getBlockState(new BlockPos(x, ground + 1, z)))) dig.add(new BlockPos(x, ground + 1, z));
                 for (int y = ground; y > base; y--) dig.add(new BlockPos(x, y, z));
                 // Dug down: the ground's own top (grass, snow, sand) goes back on, not bare earth.
                 BlockState top = level.getBlockState(new BlockPos(x, ground, z));
@@ -541,6 +546,31 @@ public final class Growth {
                 if (inside) for (int y = ground + 1; y < base; y++) { fill.add(new BlockPos(x, y, z)); fillStates.add(foundation); }
             }
         dig.sort(Comparator.<BlockPos>comparingInt(BlockPos::getY).reversed());
+    }
+
+    /**
+     * The top of the ground in column {@code column} (its x and z), under any wild growth standing on it ({@link #wild}):
+     * a tree trunk is not ground. The heightmap alone stops at a trunk, so a village in a wood once found no room for
+     * anything and its board said "Finding room" for good (December 2026).
+     */
+    static BlockPos surface(ServerLevel level, BlockPos column) {
+        BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
+        int floor = level.getMinBuildHeight();
+        while (at.getY() > floor && wild(level.getBlockState(at)) && !PlayerBuilt.is(level, at)) at = at.below();
+        return at;
+    }
+
+    /**
+     * Wild growth the builders cut down to make room: trees (logs, leaves, mushroom caps), saplings, flowers, bushes,
+     * bamboo, cane and cactus, and what grows on them. Never anything with a fluid in it, and never what a player built
+     * ({@link PlayerBuilt}, asked by the caller).
+     */
+    static boolean wild(BlockState s) {
+        if (!s.getFluidState().isEmpty()) return false;
+        return s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(BlockTags.SAPLINGS) || s.is(BlockTags.FLOWERS)
+                || s.is(BlockTags.REPLACEABLE_BY_TREES) || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.BROWN_MUSHROOM_BLOCK)
+                || s.is(Blocks.RED_MUSHROOM_BLOCK) || s.is(Blocks.SWEET_BERRY_BUSH) || s.is(Blocks.BAMBOO) || s.is(Blocks.CACTUS)
+                || s.is(Blocks.SUGAR_CANE) || s.is(Blocks.VINE) || s.is(Blocks.COCOA) || s.is(Blocks.BEE_NEST);
     }
 
     /** Ground a house may stand on (and replace its top with): soil, sand, snow or stone, not a path or anything built. */

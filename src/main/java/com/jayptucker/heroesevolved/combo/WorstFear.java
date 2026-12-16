@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combo;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
@@ -176,7 +177,7 @@ public final class WorstFear implements PowerCombos.Combo {
         PowerCombos.strike(run, shifter, damage -> {
             StyleHits.hurt(shifter, run.target, damage * .65F);
             run.target.invulnerableTime = 0; // two hits on one tick: both land whole
-            run.target.hurt(tele.damageSources().indirectMagic(tele, tele), damage * .35F);
+            run.target.hurt(PowerDamage.of(tele), damage * .35F);
         });
         PowerCombos.sound(run.level(), run.foe(), SoundEvents.PLAYER_ATTACK_STRONG, 1.2F, .7F);
         PowerCombos.sound(run.level(), run.foe(), voice(fear(run.target.getType())), 1.5F, .9F);

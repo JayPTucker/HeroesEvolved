@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.sonic;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
@@ -119,8 +120,7 @@ public final class SonicService {
     static boolean has(ServerPlayer p, String node) { return SkillTreeService.has(p, node); }
 
     static boolean canHit(ServerPlayer player, LivingEntity target) {
-        return target != player && target.isAlive() && !target.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(player, target)
-                && (!(target instanceof ServerPlayer other) || player.getServer().isPvpAllowed() && player.canHarmPlayer(other));
+        return com.jayptucker.heroesevolved.team.Allies.foe(player, target);
     }
 
     /**
@@ -722,7 +722,7 @@ public final class SonicService {
     private static void shockwave(ServerPlayer player, int tier, double radius, float scale) {
         var level = player.serverLevel();
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                t -> canHit(player, t) && t.distanceToSqr(player) <= radius * radius)) {
+                t -> canHit(player, t) && Targeting.reachSqr(t, player) <= radius * radius)) {
             hit(player, target, (3 + tier) * scale);
             Vec3 away = target.position().subtract(player.position()).multiply(1, 0, 1);
             push(target, (away.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : away.normalize()).scale(0.9 * scale).add(0, 0.35, 0));

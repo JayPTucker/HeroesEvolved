@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.combat.PowerCombos;
 import com.jayptucker.heroesevolved.combat.Ultimates.Run;
@@ -39,7 +40,7 @@ public final class RadiationUltimates {
 
     private static void heat(ServerPlayer p, LivingEntity t, float damage) {
         t.invulnerableTime = 0;
-        t.hurt(p.damageSources().indirectMagic(p, p), damage);
+        t.hurt(PowerDamage.of(p), damage);
     }
 
     // ------------------------------------------------------------------

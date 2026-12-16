@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.regeneration;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
 
@@ -259,7 +260,7 @@ public final class RegenerationService {
         ServerLevel level = player.serverLevel();
         float potency = 6.0F + 2.0F * powerLevel + regrowth(player) / 10.0F;
         if (target.isInvertedHealAndHarm()) {
-            target.hurt(player.damageSources().indirectMagic(player, player),
+            target.hurt(PowerDamage.of(player),
                     potency);
             level.sendParticles(ParticleTypes.SMOKE, target.getX(),
                     target.getY() + target.getBbHeight() / 2, target.getZ(),
@@ -449,10 +450,10 @@ public final class RegenerationService {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(AURA_RADIUS),
                 entity -> entity.isAlive()
-                        && entity.distanceToSqr(player) <= AURA_RADIUS * AURA_RADIUS)) {
+                        && Targeting.reachSqr(entity, player) <= AURA_RADIUS * AURA_RADIUS)) {
             if (entity.isInvertedHealAndHarm()) {
                 // The undead burn in it, unless one is an ally in an undead form.
-                if (!com.jayptucker.heroesevolved.team.Allies.spares(player, entity)) entity.hurt(player.damageSources().indirectMagic(player, player), potency);
+                if (!com.jayptucker.heroesevolved.team.Allies.spares(player, entity)) entity.hurt(PowerDamage.of(player), potency);
             } else if (entity == player || bonded(player, entity)) {
                 // Allies and peaceful creatures only: monsters, and players she is fighting, are not healed.
                 entity.heal(potency);
@@ -497,7 +498,7 @@ public final class RegenerationService {
         if (aura == null) return false;
         ServerLevel level = claire.serverLevel();
         List<LivingEntity> friends = level.getEntitiesOfClass(LivingEntity.class, claire.getBoundingBox().inflate(AURA_RADIUS),
-                e -> e != claire && e.isAlive() && e.distanceToSqr(claire) <= AURA_RADIUS * AURA_RADIUS && bonded(claire, e));
+                e -> e != claire && e.isAlive() && Targeting.reachSqr(e, claire) <= AURA_RADIUS * AURA_RADIUS && bonded(claire, e));
         float pool = Math.min(20, aura.taken + 2 * aura.powerLevel);
         if (!friends.isEmpty()) {
             float each = pool / friends.size();

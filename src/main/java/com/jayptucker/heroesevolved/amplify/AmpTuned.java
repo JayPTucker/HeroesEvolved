@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.amplify;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.network.AmpSightPayload;
@@ -262,7 +263,7 @@ final class AmpTuned {
     private static void sight(ServerPlayer p) {
         List<Integer> ids = new ArrayList<>();
         for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(TELEPATH_RANGE),
-                e -> e != p && e.isAlive() && e.distanceToSqr(p) <= TELEPATH_RANGE * TELEPATH_RANGE)) {
+                e -> e != p && e.isAlive() && Targeting.reachSqr(e, p) <= TELEPATH_RANGE * TELEPATH_RANGE)) {
             ids.add(e.getId());
             if (ids.size() >= 128) break;
         }

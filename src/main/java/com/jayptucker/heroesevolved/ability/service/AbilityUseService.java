@@ -118,6 +118,7 @@ public final class AbilityUseService {
             Function<ResourceLocation, AbilityAction> chooser,
             boolean allowOverexertion
     ) {
+        PowerFeedback.pressed(player);
         // A move can lift its user; the floating kick on servers must not count the air time (Airborne).
         com.jayptucker.heroesevolved.ability.Airborne.moved(player);
         // Out of their body in a vision, a viber's power keys only make them appear (or fade) there; with Shift they come back.

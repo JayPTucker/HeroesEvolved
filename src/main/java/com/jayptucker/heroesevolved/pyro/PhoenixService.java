@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.pyro;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -207,7 +208,7 @@ public final class PhoenixService {
         if (bird.struck.size() >= bird.strikes) return null;
         return bird.level.getEntitiesOfClass(LivingEntity.class, new AABB(bird.position, bird.position).inflate(SEEK_RANGE),
                         target -> PyroService.hostile(bird.owner, target) && !bird.struck.contains(target.getUUID())
-                                && !target.fireImmune() && target.distanceToSqr(bird.owner) <= SEEK_RANGE * SEEK_RANGE && sees(bird, target))
+                                && !PyroService.fireborn(target) && Targeting.reachSqr(target, bird.owner) <= SEEK_RANGE * SEEK_RANGE && sees(bird, target))
                 .stream().min(Comparator.comparingDouble(target -> target.distanceToSqr(bird.position)
                         * (target.isOnFire() ? .55 : 1))).orElse(null);
     }

@@ -120,6 +120,18 @@ public final class PyroGameTests {
             PyroService.burn(p, blaze, 3, 0);
             h.assertTrue(blaze.getHealth() == blazeBefore, "A creature made of fire still shrugs Pyro off");
 
+            // Fire-immune is not made of fire: vanilla's fireImmune() also covers these, and once spared them all.
+            for (EntityType<? extends net.minecraft.world.entity.Mob> type : java.util.List.of(EntityType.WITHER_SKELETON, EntityType.WARDEN, EntityType.ZOMBIFIED_PIGLIN)) {
+                var mob = type.create(h.getLevel());
+                mob.setNoAi(true); mob.moveTo(p.getX() - 3, p.getY(), p.getZ() + 2, 0, 0);
+                h.getLevel().addFreshEntity(mob);
+                float mobBefore = mob.getHealth();
+                PyroService.burn(p, mob, 3, 0);
+                h.assertTrue(mob.getHealth() < mobBefore, type.getDescription().getString() + " is fire-immune, not made of fire: Pyro burns it");
+                h.assertTrue(PyroCombat.STYLE.canStrike(p, mob), "Firebending can strike a " + type.getDescription().getString());
+                mob.discard();
+            }
+
             var pillager = target(h, p, 4);
             float pillagerBefore = pillager.getHealth();
             PyroService.burn(p, pillager, 3, 0);

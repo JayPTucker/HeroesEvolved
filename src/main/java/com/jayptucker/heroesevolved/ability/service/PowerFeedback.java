@@ -18,9 +18,10 @@ import java.util.WeakHashMap;
  * <p>The activation path records the specific reason ({@link #explain})
  * where the numbers are known: seconds of cooldown left, stamina needed,
  * the unlock level. The input handler then reports it once ({@link #report}).
- * When an action rejects activation itself, it has already told the
- * player why (no target, nothing to vent...), so nothing is added that
- * would overwrite that message.</p>
+ * When an action rejects activation itself, it has usually told the
+ * player why (no target, nothing to vent...), so no generic message is added
+ * that would overwrite it; a reason it recorded with {@link #explain} is
+ * shown (it was once dropped, and the press did nothing visible).</p>
  */
 public final class PowerFeedback {
     private static final int THROTTLE_TICKS = 10;
@@ -28,6 +29,8 @@ public final class PowerFeedback {
     private static final Map<UUID, Component> PENDING = new HashMap<>();
     // The last refusal shown to each player; read by the gameplay tests.
     private static final Map<UUID, String> LAST_MESSAGE = new HashMap<>();
+    // When each player last pressed a power key: background effects explain nothing unless the player just acted.
+    private static final WeakHashMap<ServerPlayer, Long> PRESSED = new WeakHashMap<>();
 
     private PowerFeedback() {
     }
@@ -41,8 +44,8 @@ public final class PowerFeedback {
     public static void report(ServerPlayer player, AbilityUseResult result) {
         Component pending = PENDING.remove(player.getUUID());
         if (result == AbilityUseResult.SUCCESS || result == AbilityUseResult.OVEREXERTED_SUCCESS
-                // The action explained itself; don't overwrite its message.
-                || result == AbilityUseResult.ACTIVATION_REJECTED) {
+                // The action explained itself; don't overwrite its message with a generic one.
+                || result == AbilityUseResult.ACTIVATION_REJECTED && pending == null) {
             return;
         }
         reject(player, pending != null ? pending : Component.literal(generic(result)));
@@ -61,6 +64,18 @@ public final class PowerFeedback {
         LAST_MESSAGE.put(player.getUUID(), reason.getString());
         player.displayClientMessage(reason.copy().withStyle(ChatFormatting.GRAY), true);
         player.playNotifySound(SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.25F, 1.6F);
+    }
+
+    /** A power key was pressed: from now, for a moment, a refusal found while the press works itself out is worth telling. */
+    public static void pressed(ServerPlayer player) {
+        PRESSED.put(player, player.level().getGameTime());
+    }
+
+    /** Whether {@code player} pressed a power key within the last {@code ticks} ticks. */
+    public static boolean pressedWithin(ServerPlayer player, int ticks) {
+        Long at = PRESSED.get(player);
+        long since = at == null ? -1 : player.level().getGameTime() - at;
+        return since >= 0 && since <= ticks;
     }
 
     /** The last refusal message shown to a player, or null. */

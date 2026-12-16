@@ -38,6 +38,14 @@ Player doc: [docs/teams.md](../teams.md). Package `team`: `TeamData` (saved data
   asking `allied`, so heals and carries still reach a sparring teammate. Pets are never sparring. A new harm check asks
   `shielded`; a new help check asks `allied`.
 - **`StyleOps.isFriend` keeps the PvP-off rule:** any player is a friend unless both are on different teams.
+- **`Allies.foe(caster, target)` is the whole "may a harmful power strike this" question (December 2026):** not the
+  caster, alive, not a spectator, not `spares`, not an armour stand, not a body someone is carrying. About twenty powers
+  each kept a copy, and they disagreed: armour stands soaked chain and homing slots for Electro, Pyro, Hydro and Flight
+  (and AoE knocked the armour off displays), only Flight-based checks spared a carried body, and Shapeshifting's
+  instinct skipped the PvP test. `FlightSkillService.hostile`, `StyleOps.isFoe`, `ExpansionSkills.hostile`,
+  `SkillActionService.hostile`, `SonicService.canHit`, `SpeedService.canHit`, `TelekinesisService.hostile` and
+  `ShapeshiftInstinct.hostile` are now this, narrowed where a power means it (Pyrokinesis, Hydrokinesis and the
+  fighting styles also spare villagers; Telekinesis also needs `eligibleTarget`). A new foe test starts from it.
 
 ## Reusable patterns
 

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.expansion.Signatures;
@@ -62,7 +63,7 @@ public final class Blowback {
         for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(BLOWBACK_REACH + 1),
                 e -> RadiationService.hostile(p, e))) {
             if (!inBlast(palms, look, t) || !Signatures.clear(level, palms, t.getBoundingBox().getCenter())) continue;
-            Signatures.hit(t, p.damageSources().indirectMagic(p, p), damage);
+            Signatures.hit(t, PowerDamage.of(p), damage);
             t.igniteForSeconds(3);
             double resist = Math.max(.2, 1 - t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             Signatures.fling(t, new Vec3(look.x, Math.max(look.y, 0), look.z).normalize().scale(1.1 * resist).add(0, .3 * resist, 0));

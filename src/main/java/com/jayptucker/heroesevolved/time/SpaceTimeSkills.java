@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.time;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -325,7 +326,7 @@ public final class SpaceTimeSkills {
         double range = longEdge ? TimeGeometry.EDGE_LONG_RANGE : TimeGeometry.EDGE_RANGE;
         int count = longEdge ? TimeGeometry.EDGE_LONG_TARGETS : TimeGeometry.EDGE_TARGETS;
         List<LivingEntity> pool = new ArrayList<>(p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(range),
-                t -> hostile(p, t) && t.distanceToSqr(p) <= range * range && p.hasLineOfSight(t)));
+                t -> hostile(p, t) && Targeting.reachSqr(t, p) <= range * range && p.hasLineOfSight(t)));
         // A chain: the nearest to you, then the nearest to that one, and so on.
         List<LivingEntity> chain = new ArrayList<>();
         Vec3 at = p.position();
@@ -450,7 +451,7 @@ public final class SpaceTimeSkills {
         if (aimed == null) return grow(p);
         List<LivingEntity> reached = new ArrayList<>(List.of(aimed));
         if (has(p, WIDER_ERA)) reached.addAll(level.getEntitiesOfClass(LivingEntity.class, aimed.getBoundingBox().inflate(TimeGeometry.ERA_SPREAD),
-                t -> t != aimed && t != p && t.isAlive() && t.distanceToSqr(aimed) <= TimeGeometry.ERA_SPREAD * TimeGeometry.ERA_SPREAD).stream().limit(12).toList());
+                t -> t != aimed && t != p && t.isAlive() && Targeting.reachSqr(t, aimed) <= TimeGeometry.ERA_SPREAD * TimeGeometry.ERA_SPREAD).stream().limit(12).toList());
         int done = 0;
         for (LivingEntity t : reached) {
             if (hostile(p, t)) { forwardEnemy(p, t); done++; }
@@ -475,7 +476,7 @@ public final class SpaceTimeSkills {
             replaying = true;
             try {
                 t.invulnerableTime = 0;
-                t.hurt(p.damageSources().indirectMagic(p, p), burn + rot);
+                t.hurt(PowerDamage.of(p), burn + rot);
             } finally { replaying = false; }
         }
         // A creature held in stopped time takes its stored blows now.

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.electro;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -139,7 +140,7 @@ public final class BlackoutService {
         int struck = 0;
         float damage = 5.0F + powerLevel;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(ENEMY_RADIUS),
-                target -> ElectroService.hostile(player, target) && target.distanceToSqr(player) <= ENEMY_RADIUS * ENEMY_RADIUS
+                target -> ElectroService.hostile(player, target) && Targeting.reachSqr(target, player) <= ENEMY_RADIUS * ENEMY_RADIUS
                         && player.hasLineOfSight(target))) {
             if (struck++ >= 24) break;
             com.jayptucker.heroesevolved.expansion.PowerReactions.electric(player, target);

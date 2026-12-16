@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.vibe;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
@@ -217,7 +218,7 @@ public final class RiftFall {
         foe.setDeltaMovement(Vec3.ZERO);
         boolean read = VibeSight.marked(owner, foe);
         float damage = (6 + 2 * cast.tier) * (read ? 1.3F : 1) * (fell ? 1 : .8F);
-        foe.hurt(owner.damageSources().indirectMagic(owner, owner), damage);
+        foe.hurt(PowerDamage.of(owner), damage);
         int duration = read && SkillTreeService.has(owner, "vibe_fixed_point") ? 100 : 55;
         VibeService.desync(foe, duration);
         Vec3 away = foe.position().subtract(cast.center).multiply(1, 0, 1);

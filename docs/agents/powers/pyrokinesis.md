@@ -58,7 +58,7 @@ sees is in [docs/pyrokinesis.md](../../../docs/pyrokinesis.md).
   is in `heroesevolved:fiery` (with all vanilla fire) and `no_knockback` (as `in_fire` is). Our own fire rules (a
   cryokinetic's weakness, Phoenix, Ember Shroud, Perfect Adaptation, a fire-proof form, a frost suit's wear, meteors,
   awakening peril) ask `PyroService.fiery(source)`; Pyro's passive immunity alone asks vanilla `IS_FIRE`, so two
-  pyrokinetics can fight. Creatures fire-immune by kind still get `IN_FIRE` (`PyroService.fire(player, target)`).
+  pyrokinetics can fight. Only creatures made of fire (`#heroesevolved:fireborn`: blaze, magma cube, strider; `PyroService.fireborn`) still get `IN_FIRE` (`PyroService.fire(player, target)`). **Never ask vanilla `fireImmune()`:** it also covers the Warden, wither skeletons, ghasts, zombified piglins, shulkers, vexes and many modded bosses, and once made every one of them immune to Pyro, punches included (December 2026).
   A new fire rule asks `fiery`, never `IS_FIRE`. Test: `PyroGameTests.pyroHitsLandWhateverStopsFire`.
 - **A hit that does nothing is logged once, with why.** `PyroService.unlanded` names the target and the reason
   (invulnerable, refused before the event, cancelled at `LivingIncomingDamageEvent`, seen last by

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.cryo;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -347,7 +348,7 @@ public final class CryoRideService {
         ram(r, velocity);
         if (r.age % 10 == 0 && travel > .08 && SkillTreeService.has(p, "cryokinesis_1_2")) {
             for (LivingEntity enemy : r.level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(2.5),
-                    e -> ExpansionSkills.hostile(p, e) && e.distanceToSqr(p) < 6.25 && p.hasLineOfSight(e)).stream().limit(12).toList())
+                    e -> ExpansionSkills.hostile(p, e) && Targeting.reachSqr(e, p) < 6.25 && p.hasLineOfSight(e)).stream().limit(12).toList())
                 CryoService.chill(enemy, 20, p);
         }
         if (r.age % 5 == 0) sync(p);

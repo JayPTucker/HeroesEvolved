@@ -127,7 +127,8 @@ public final class AdminService {
             AdminActionPayload.Action.MIMIC_SET_RESET, AdminActionPayload.Action.MIMIC_SET_RESET_TREE,
             AdminActionPayload.Action.RESET_FORMULA, AdminActionPayload.Action.SHANTI_INFECT,
             AdminActionPayload.Action.SHANTI_CURE, AdminActionPayload.Action.SHANTI_WORSEN,
-            AdminActionPayload.Action.ABSORPTION_RETURN, AdminActionPayload.Action.FRESH_DAY);
+            AdminActionPayload.Action.ABSORPTION_RETURN, AdminActionPayload.Action.FRESH_DAY,
+            AdminActionPayload.Action.COMPLETE_OBJECTIVE);
 
     /** An edit for a player who isn't online: queued for their login, done now if it needs no body, or refused. */
     private static String offline(MinecraftServer server, String by, AdminActionPayload request) {
@@ -154,6 +155,10 @@ public final class AdminService {
             }
             case SET_CLASS -> {
                 if (!com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES.contains(argument)) return "Unknown class: " + argument;
+            }
+            case COMPLETE_OBJECTIVE -> {
+                if (!argument.equals("all") && com.jayptucker.heroesevolved.journal.Objectives.find(argument) == null)
+                    return "No objective called " + argument + ".";
             }
             case RESET_SKILL_TREE -> {
                 argument = treeScope(argument);
@@ -214,6 +219,12 @@ public final class AdminService {
         return perform(target.getServer(), null, target, new AdminActionPayload(action, target.getUUID(), edit.argument(), edit.value()));
     }
 
+    /** An objective's English title, for labels; its id if it has none. */
+    private static String objectiveName(String id) {
+        var objective = com.jayptucker.heroesevolved.journal.Objectives.find(id);
+        return objective == null ? id : objective.title().getString();
+    }
+
     /** What the menu calls an edit, for the waiting list and feedback. */
     public static String label(AdminActionPayload.Action action, String argument, int value) {
         return switch (action) {
@@ -224,6 +235,7 @@ public final class AdminService {
             case SET_LEVEL -> "Set Level " + value;
             case ADD_MASTERY -> "+" + value + " Mastery";
             case FRESH_DAY -> "Fresh day of Mastery";
+            case COMPLETE_OBJECTIVE -> argument.equals("all") ? "Complete every objective" : "Complete objective: " + objectiveName(argument);
             case RESET_PROGRESS -> "Reset progress";
             case REFILL_ENERGY -> "Refill stamina";
             case TOGGLE_UNLIMITED_ENERGY -> "Free stamina " + (value == 1 ? "on" : value == 2 ? "off" : "toggle");
@@ -355,6 +367,7 @@ public final class AdminService {
                 MasteryService.grantMastery(target, amount);
                 yield "Gave " + name + " " + amount + " Mastery.";
             }
+            case COMPLETE_OBJECTIVE -> com.jayptucker.heroesevolved.journal.ObjectiveCommands.complete(target, request.argument());
             case FRESH_DAY -> {
                 MasteryService.freshDay(target);
                 yield "Gave " + name + " a fresh day: " + MasteryService.todayStatus(target) + ".";
@@ -805,7 +818,9 @@ public final class AdminService {
                 online ? OfflineEdits.applied(player.getUUID()) : List.of(),
                 trees(player, assignment),
                 mimicSets(player),
-                MasteryService.todayStatus(player)
+                MasteryService.todayStatus(player),
+                com.jayptucker.heroesevolved.journal.Objectives.ALL.stream().map(com.jayptucker.heroesevolved.journal.Objectives.Objective::id)
+                        .filter(com.jayptucker.heroesevolved.journal.Objectives.progress(player).done()::contains).toList()
         );
     }
 

@@ -37,6 +37,8 @@ public final class AdminScreen extends Screen {
     private static UUID resetFor;
     /** The empath's copied set the Mimicry sets controls act on (an index into the player's sets). */
     private static int setIndex;
+    /** The Journal objective the Objectives controls act on (an index into {@code Objectives.ALL}). */
+    private static int objectiveIndex;
     private final int[] scroll = new int[Tab.values().length];
     private String commandFilter = "";
     /** The player search, sent with every refresh: the server lists offline players matching it. */
@@ -193,6 +195,7 @@ public final class AdminScreen extends Screen {
         at += 32;
         at = reset(p, at);
         at = mimicSets(p, at);
+        at = objectives(p, at);
         heading(at, "RECOVERY & TRAVEL"); at += 16;
         row(at, spec("Refill stamina", Action.REFILL_ENERGY, true, "Fill stamina."), spec("Full heal", Action.FULL_HEAL, true, "Restore health and food; clear effects and fire.")); at += 25;
         boolean other = minecraft != null && minecraft.player != null && !minecraft.player.getUUID().equals(p.id());
@@ -240,6 +243,34 @@ public final class AdminScreen extends Screen {
                 waits(Action.MIMIC_SET_RESET), "This set back to Set Level 1, with an empty tree and no class.");
         at += 25;
         return wrap(x(), at, w(), "A copied set earns the Mastery its empath earns while channeled, on a curve half as long, and never passes their own Level.", MUTED) + 8;
+    }
+
+    /**
+     * The Journal's objectives, which the FTB Quests chapter mirrors quest for quest: how many are done, then pick one and
+     * mark it done as if earned (toast, quest and all), or every open one. Rewards wait to be claimed, paid once.
+     */
+    private int objectives(PlayerEntry p, int at) {
+        var all = com.jayptucker.heroesevolved.journal.Objectives.ALL;
+        if (all.isEmpty()) return at;
+        heading(at, "OBJECTIVES / QUESTS"); at += 16;
+        int done = (int) all.stream().filter(o -> p.objectives().contains(o.id())).count();
+        at = wrap(x(), at, w(), done + " of " + all.size() + " done. Completing one ticks its quest in the FTB Quests chapter too;"
+                + " its reward waits in the Journal (or the quest book) and is paid once.", MUTED) + 5;
+        objectiveIndex = Math.floorMod(objectiveIndex, all.size());
+        var objective = all.get(objectiveIndex);
+        boolean finished = p.objectives().contains(objective.id());
+        int each = (w() - 8) / 3;
+        String name = (finished ? "✓ " : "") + objective.title().getString();
+        body(font.plainSubstrByWidth(name, each - 18) + " ›", x(), at, each, () -> { objectiveIndex++; rebuildWidgets(); }, true,
+                (objectiveIndex + 1) + " / " + all.size() + ": " + objective.title().getString() + (finished ? " (done)" : "") + "\n"
+                        + objective.hint().getString() + "\nClick to cycle.");
+        body("Complete", x() + each + 4, at, each, () -> { send(Action.COMPLETE_OBJECTIVE, objective.id(), 0); rebuildWidgets(); },
+                waits(Action.COMPLETE_OBJECTIVE) && !finished, "Mark \"" + objective.title().getString() + "\" done as if earned."
+                        + (p.online() ? "" : "\nOffline: waits for their login."));
+        body("Complete all", x() + 2 * (each + 4), at, each, () -> { send(Action.COMPLETE_OBJECTIVE, "all", 0); rebuildWidgets(); },
+                waits(Action.COMPLETE_OBJECTIVE) && done < all.size(), "Mark every open objective done, with one toast."
+                        + (p.online() ? "" : "\nOffline: waits for their login."));
+        return at + 32;
     }
 
     /** What the reset can act on: each tree they have, then all of them. An empty id is the power they hold. */

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.combat;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.flight.FlightSkillService;
 import com.jayptucker.heroesevolved.motion.BodyAnchors;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +37,7 @@ public final class StyleHits {
 
     public static List<LivingEntity> foes(ServerPlayer player, Vec3 center, double radius) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                t -> hostile(player, t) && t.position().distanceToSqr(center) <= radius * radius).stream().limit(32).toList();
+                t -> hostile(player, t) && Targeting.reachSqr(t, center) <= radius * radius).stream().limit(32).toList();
     }
 
     /** Only solid blocks give cover. */

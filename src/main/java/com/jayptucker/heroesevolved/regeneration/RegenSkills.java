@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.regeneration;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -155,7 +156,7 @@ public final class RegenSkills {
         float amount = 2 + s.tier * 0.5F + RegenerationService.regrowth(p) / 25F;
         if (t.isInvertedHealAndHarm()) {
             t.invulnerableTime = 0;
-            t.hurt(p.damageSources().indirectMagic(p, p), amount);
+            t.hurt(PowerDamage.of(p), amount);
         } else {
             t.heal(amount);
             for (Holder<MobEffect> toxin : List.of(MobEffects.POISON, MobEffects.WITHER)) t.removeEffect(toxin);
@@ -281,7 +282,7 @@ public final class RegenSkills {
             if (t.isInvertedHealAndHarm()) {
                 if (com.jayptucker.heroesevolved.team.Allies.spares(p, t)) continue;
                 t.invulnerableTime = 0;
-                t.hurt(p.damageSources().indirectMagic(p, p), amount);
+                t.hurt(PowerDamage.of(p), amount);
             } else if (RegenerationService.bonded(p, t)) {
                 t.heal(amount);
                 for (MobEffectInstance e : List.copyOf(t.getActiveEffects()))

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.weapons;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.electro.ElectroService;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -53,7 +54,7 @@ public final class EmpGrenade {
         BlockPos center = BlockPos.containing(at);
         GridDisruption.Pulse pulse = GridDisruption.emp(source, level, center, RADIUS, DURATION);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center).inflate(RADIUS),
-                t -> t.isAlive() && t != owner && t.distanceToSqr(at) <= RADIUS * RADIUS && !friend(owner, t))) {
+                t -> t.isAlive() && t != owner && Targeting.reachSqr(t, at) <= RADIUS * RADIUS && !friend(owner, t))) {
             target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60, 0, false, false, true));
             if (target instanceof Mob mob) mob.getNavigation().stop();
             if (target instanceof ServerPlayer player) {

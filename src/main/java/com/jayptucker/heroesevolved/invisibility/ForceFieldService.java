@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.invisibility;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.PowerBalance;
@@ -551,7 +552,7 @@ public final class ForceFieldService {
             Vec3 away = threat.position().subtract(b.target.position()).multiply(1, 0, 1);
             away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
             threat.invulnerableTime = 0;
-            threat.hurt(b.owner.damageSources().indirectMagic(b.owner, b.owner), AWAKEN_BURST_DAMAGE);
+            threat.hurt(PowerDamage.of(b.owner), AWAKEN_BURST_DAMAGE);
             threat.setDeltaMovement(away.scale(1.5).add(0, .5, 0));
             threat.hurtMarked = true;
         }

@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.vibe;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
@@ -171,7 +172,7 @@ public final class SameWavelength {
             for (LivingEntity target : ring.targets) {
                 if (!alive(target, ring.level)) continue;
                 target.invulnerableTime = 0;
-                if (!target.hurt(ring.owner.damageSources().indirectMagic(ring.owner, ring.owner), ring.damage)) continue;
+                if (!target.hurt(PowerDamage.of(ring.owner), ring.damage)) continue;
                 Vec3 at = center(target);
                 SetPiecePayload.send(ring.level, Piece.VIBE_HIT, at, at.add(0, 1, 0), ring.targets.size() > 1 ? 1.1F : .7F, target);
             }

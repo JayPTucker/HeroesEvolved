@@ -184,6 +184,14 @@ public final class Objectives {
         return true;
     }
 
+    /** Marks every open one of {@code ids} done at once (one toast for them all); how many were open. */
+    public static int complete(ServerPlayer player, List<String> ids) {
+        Set<String> done = progress(player).done();
+        List<String> open = ids.stream().filter(id -> find(id) != null && !done.contains(id)).distinct().toList();
+        if (!open.isEmpty()) mark(player, open);
+        return open.size();
+    }
+
     private static void mark(ServerPlayer player, List<String> ids) {
         Progress progress = progress(player);
         Set<String> done = new LinkedHashSet<>(progress.done());

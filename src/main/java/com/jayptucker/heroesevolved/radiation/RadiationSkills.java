@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.radiation;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -106,7 +107,7 @@ public final class RadiationSkills {
             if (along < 0 || along > eye.distanceTo(end) || to.subtract(look.scale(along)).length() > 0.8 + t.getBbWidth() / 2
                     || level.clip(new ClipContext(eye, t.getBoundingBox().getCenter(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() != HitResult.Type.MISS) continue;
             t.invulnerableTime = 0;
-            t.hurt(p.damageSources().indirectMagic(p, p), damage);
+            t.hurt(PowerDamage.of(p), damage);
             RadiationService.irradiate(t, p, charged ? 2 : 1, 140);
             struck++;
         }
@@ -202,7 +203,7 @@ public final class RadiationSkills {
             Vec3 to = t.getBoundingBox().getCenter().subtract(eye);
             if (to.length() > 9 || to.length() > 1.2 && to.normalize().dot(aim) < 0.6) continue;
             t.invulnerableTime = 0;
-            t.hurt(p.damageSources().indirectMagic(p, p), 1.5F + vented / 30F);
+            t.hurt(PowerDamage.of(p), 1.5F + vented / 30F);
             t.igniteForSeconds(4);
             double resist = Math.max(0.2, 1 - t.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             t.setDeltaMovement(new Vec3(aim.x, 0, aim.z).normalize().scale((0.6 + vented / 30.0) * resist).add(0, 0.35 * resist, 0));

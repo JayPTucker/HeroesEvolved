@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.grid;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
@@ -225,7 +226,7 @@ public final class GridDisruption {
         if (COMMON.gridAffectCarriedItems.get() && source != null) {
             Vec3 middle = Vec3.atCenterOf(center);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(center).inflate(radius),
-                    target -> target != source && target.isAlive() && target.distanceToSqr(middle) <= (double) radius * radius
+                    target -> target != source && target.isAlive() && Targeting.reachSqr(target, middle) <= (double) radius * radius
                             && com.jayptucker.heroesevolved.expansion.ExpansionSkills.hostile(source, target))) {
                 long drained = drainCarried(target, COMMON.gridMaxDrainPerMachine.get());
                 if (drained > 0) { items++; field.drained += drained; }

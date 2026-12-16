@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.phasing;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -322,7 +323,7 @@ public final class DensitySkills {
             if (!DensityService.embed(t, p, GRASP_TICKS + tier * 4, false, .5)) continue;
             DensityService.seal(t, GRASP_TICKS);
             t.invulnerableTime = 0;
-            t.hurt(p.damageSources().indirectMagic(p, p), 2 + tier * .5F);
+            t.hurt(PowerDamage.of(p), 2 + tier * .5F);
             Vec3 ground = DensityService.surfaceOf(t);
             show(level, Piece.DENSITY_GRASP, ground, ground, t.getBbWidth(), null);
             level.playSound(null, t.blockPosition(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1, .5F);

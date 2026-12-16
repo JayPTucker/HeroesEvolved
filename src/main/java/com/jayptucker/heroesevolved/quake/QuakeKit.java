@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.quake;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.Targeting;
@@ -257,7 +258,7 @@ public final class QuakeKit {
             if (age % 10 == 5) {
                 // Bones: a deep ache armour does nothing for.
                 t.invulnerableTime = 0;
-                if (t.hurt(r.owner.damageSources().indirectMagic(r.owner, r.owner), r.damage)) landed(r.owner, t);
+                if (t.hurt(PowerDamage.of(r.owner), r.damage)) landed(r.owner, t);
                 // Armour: every worn piece shakes itself apart a little.
                 for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                     var worn = t.getItemBySlot(slot);
@@ -319,7 +320,7 @@ public final class QuakeKit {
         int pulses = Math.max(1, (int) ((r.until - now) / 10));
         float burst = r.damage * pulses * 1.5F + 2;
         t.invulnerableTime = 0;
-        if (t.hurt(r.owner.damageSources().indirectMagic(r.owner, r.owner), burst)) landed(r.owner, t);
+        if (t.hurt(PowerDamage.of(r.owner), burst)) landed(r.owner, t);
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             var worn = t.getItemBySlot(slot);
             if (!worn.isEmpty() && worn.isDamageableItem()) worn.hurtAndBreak(12, t, slot);
@@ -480,7 +481,7 @@ public final class QuakeKit {
     /** A pulse at every heart she can feel, seen only by her: red where one is hostile or hurt. */
     static void heartbeats(ServerPlayer p, double radius) {
         for (LivingEntity t : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(radius),
-                t -> t != p && t.isAlive() && !t.isSpectator() && t.distanceToSqr(p) <= radius * radius)) {
+                t -> t != p && t.isAlive() && !t.isSpectator() && Targeting.reachSqr(t, p) <= radius * radius)) {
             boolean danger = t instanceof Enemy || t.getHealth() < t.getMaxHealth() * 0.5F;
             QuakeSkills.felt(p, t);
             Vec3 heart = t.position().add(0, t.getBbHeight() * 0.62, 0);

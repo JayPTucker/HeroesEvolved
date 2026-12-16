@@ -69,7 +69,7 @@ public final class ObjectiveCommands {
         if (id.equals("all")) {
             var done = Objectives.progress(player).done();
             var open = Objectives.ALL.stream().map(Objectives.Objective::id).filter(o -> !done.contains(o)).toList();
-            for (String o : open) Objectives.complete(player, o);
+            Objectives.complete(player, open);
             return open.size() + " objective(s) done. " + Objectives.describe(player);
         }
         if (Objectives.find(id) == null) return "No objective called " + id + ".";

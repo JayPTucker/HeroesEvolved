@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.amplify;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -177,7 +178,7 @@ public final class AmpSkills {
         int hit = 0;
         for (LivingEntity e : StyleOps.foes(p, p.position(), VAN_RADIUS)) {
             float dealt = lethal ? damage : Math.min(damage, e.getHealth() - 1);
-            if (dealt > 0) StyleHits.hurt(e, p.damageSources().indirectMagic(p, p), dealt);
+            if (dealt > 0) StyleHits.hurt(e, PowerDamage.of(p), dealt);
             AmpService.stun(e, lethal ? 40 : 100);
             StyleOps.shove(e, p.position(), enclosed ? .5 : .9, .25);
             hit++;
@@ -266,7 +267,7 @@ public final class AmpSkills {
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(2.5), e -> e != p && e.isAlive())) {
             if (StyleOps.isFoe(p, e)) {
                 e.invulnerableTime = 0;
-                e.hurt(p.damageSources().indirectMagic(p, p), 1.5F);
+                e.hurt(PowerDamage.of(p), 1.5F);
             }
             AmpService.stun(e, 60);
             StyleOps.shove(e, p.position(), .7, .2);

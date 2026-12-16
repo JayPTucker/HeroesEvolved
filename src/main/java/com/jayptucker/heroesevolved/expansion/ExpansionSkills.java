@@ -45,18 +45,15 @@ public final class ExpansionSkills {
     private ExpansionSkills() {}
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     public static boolean hostile(ServerPlayer p, LivingEntity t) {
-        return t != p && t.isAlive() && !t.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.shielded(p, t)
-                // Your own pets are never foes (as StyleOps.isFoe), nor are armor stands.
-                && !(t instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwner() == p)
-                && !(t instanceof net.minecraft.world.entity.decoration.ArmorStand)
-                && (!(t instanceof ServerPlayer other) || p.getServer().isPvpAllowed() && p.canHarmPlayer(other));
+        // Your own pets are allied (Allies.side), so never foes; nor are armor stands.
+        return com.jayptucker.heroesevolved.team.Allies.foe(p, t);
     }
     public static boolean friendly(ServerPlayer p, LivingEntity t) {
         return t == p || !(t instanceof Enemy) && (!(t instanceof ServerPlayer other) || p.isAlliedTo(other) || other.isShiftKeyDown());
     }
     public static List<LivingEntity> enemies(ServerPlayer p, Vec3 point, double radius) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(point, point).inflate(radius),
-                t -> hostile(p, t) && t.position().distanceToSqr(point) <= radius * radius && p.hasLineOfSight(t))
+                t -> hostile(p, t) && Targeting.reachSqr(t, point) <= radius * radius && p.hasLineOfSight(t))
                 .stream().sorted(Comparator.comparingDouble(t -> t.position().distanceToSqr(point))).limit(24).toList();
     }
     public static BlockPos aim(ServerPlayer p) {

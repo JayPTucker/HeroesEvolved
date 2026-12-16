@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.intro;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
@@ -535,7 +536,7 @@ public final class PowerIntroService {
                 // The first scream isn't aimed and isn't held back: it hurts whatever was close, and every hostile
                 // thing it reaches reels.
                 for (LivingEntity threat : threats(player, SONIC_REACH)) {
-                    if (threat.distanceToSqr(player) <= 64) threat.hurt(player.damageSources().indirectMagic(player, player), 6);
+                    if (threat.distanceToSqr(player) <= 64) threat.hurt(PowerDamage.of(player), 6);
                     threat.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0));
                 }
                 repelEnemies(player, SONIC_REACH, 0, 1.4);
@@ -701,7 +702,7 @@ public final class PowerIntroService {
                         // Whatever was attacking them is thrown, hard; everything else is only set aside.
                         if (entity instanceof LivingEntity living && threats.contains(living)) {
                             velocity(entity, away.scale(1.9).add(0, 0.55, 0));
-                            living.hurt(player.damageSources().indirectMagic(player, player), 5);
+                            living.hurt(PowerDamage.of(player), 5);
                         } else {
                             velocity(entity, away.scale(0.65).add(0, 0.15, 0));
                             if (entity instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100));
@@ -838,7 +839,7 @@ public final class PowerIntroService {
                     if (burned.contains(threat)) continue;
                     burned.add(threat);
                     RadiationService.irradiate(threat, 80);
-                    threat.hurt(player.damageSources().indirectMagic(player, player), 3);
+                    threat.hurt(PowerDamage.of(player), 3);
                     AbilityEffects.send(player.serverLevel(), Kind.NUCLEAR_CHARGE, threat.position(), threat.getEyePosition(), 0.4);
                 }
             }

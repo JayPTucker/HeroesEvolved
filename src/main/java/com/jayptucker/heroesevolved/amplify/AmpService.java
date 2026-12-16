@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.amplify;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -381,7 +382,7 @@ public final class AmpService {
         if (AmpSkills.has(p, AmpSkills.BURN_THROUGH) && target instanceof ServerPlayer shielded
                 && com.jayptucker.heroesevolved.invisibility.ForceFieldService.shielding(shielded)) damage *= 2;
         if (!lethal) damage = Math.min(damage, target.getHealth() - 1);
-        if (damage > 0) StyleHits.hurt(target, p.damageSources().indirectMagic(p, p), damage);
+        if (damage > 0) StyleHits.hurt(target, PowerDamage.of(p), damage);
         stun(target, stun);
     }
 
@@ -588,7 +589,7 @@ public final class AmpService {
         a.thousandAt = -1;
         int count = 0;
         for (LivingEntity e : p.serverLevel().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(THOUSAND_RADIUS),
-                e -> ally(p, e) && e.distanceToSqr(p) <= THOUSAND_RADIUS * THOUSAND_RADIUS)) {
+                e -> ally(p, e) && Targeting.reachSqr(e, p) <= THOUSAND_RADIUS * THOUSAND_RADIUS)) {
             Amplification.overcharge(p, e, true);
             zap(p, e, 1.8F);
             count++;
@@ -641,7 +642,7 @@ public final class AmpService {
         for (LivingEntity t : threats) {
             if (!t.isAlive()) continue;
             t.invulnerableTime = 0;
-            t.hurt(p.damageSources().indirectMagic(p, p), 4);
+            t.hurt(PowerDamage.of(p), 4);
             StyleOps.shove(t, p.position(), 1.2, .45);
             stun(t, 40);
         }

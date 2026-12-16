@@ -1,5 +1,7 @@
 package com.jayptucker.heroesevolved.absorption;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
@@ -173,7 +175,7 @@ public final class AbsorptionSkills {
         SetPiecePayload.sendSeeded(level, Piece.ABSORB_SENSE, heart, p.position(), (float) SENSE_RANGE, p, 0, 0);
         int found = 0;
         for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(SENSE_RANGE),
-                e -> e != p && e.distanceToSqr(p) <= SENSE_RANGE * SENSE_RANGE && MimicryService.imprintOf(p, e) != null)) {
+                e -> e != p && Targeting.reachSqr(e, p) <= SENSE_RANGE * SENSE_RANGE && MimicryService.imprintOf(p, e) != null)) {
             PrivateGlow.glow(p, other, 160);
             MimicryService.Imprint imprint = MimicryService.imprintOf(p, other);
             if (found < MOST_SENSED && imprint != null && p.connection != null)
@@ -203,7 +205,7 @@ public final class AbsorptionSkills {
         sound(p, foe.position(), SoundEvents.SCULK_CATALYST_BLOOM, 1, .5F);
         later(p, AbsorbGeometry.GRIP_LAND, () -> {
             if (!foe.isAlive() || foe.level() != p.level()) return;
-            StyleHits.hurt(foe, p.damageSources().indirectMagic(p, p), 6 + tier);
+            StyleHits.hurt(foe, PowerDamage.of(p), 6 + tier);
             foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, AbsorbGeometry.GRIP_SLOW_TICKS, 3));
             if (has(p, LINGERING_GRIP) && MimicryService.imprintOf(p, foe) != null)
                 Dampening.quiet(p, foe, AbsorbGeometry.LINGER_QUIET_TICKS);
@@ -243,7 +245,7 @@ public final class AbsorptionSkills {
             if (p.hasLineOfSight(t)) { foe = t; break; }
         if (foe == null) return;
         SetPiecePayload.sendSeeded(p.serverLevel(), Piece.ABSORB_SIPHON, MimicGeometry.chest(foe, 1), MimicGeometry.heart(p, 1), 1, p, 0, colour(p));
-        StyleHits.hurt(foe, p.damageSources().indirectMagic(p, p), s.heal);
+        StyleHits.hurt(foe, PowerDamage.of(p), s.heal);
         sound(p, foe.position(), SoundEvents.SCULK_CATALYST_BLOOM, .6F, 1.2F);
         float heal = s.heal;
         later(p, AbsorbGeometry.BEAD_TRAVEL, () -> StyleOps.heal(p, heal));
@@ -270,7 +272,7 @@ public final class AbsorptionSkills {
         float damage = 7 + tier;
         later(p, thrown + arrives, () -> {
             if (!foe.isAlive() || foe.level() != p.level()) return;
-            StyleHits.hurt(foe, p.damageSources().indirectMagic(p, p), damage);
+            StyleHits.hurt(foe, PowerDamage.of(p), damage);
             touch(p, foe, power);
             sound(p, foe.position(), SoundEvents.GENERIC_EXPLODE.value(), .5F, 1.5F);
             if (!has(p, RICOCHET)) return;
@@ -283,7 +285,7 @@ public final class AbsorptionSkills {
             SetPiecePayload.sendSeeded(p.serverLevel(), Piece.ABSORB_HURL, MimicGeometry.chest(foe, 1), MimicGeometry.chest(second, 1), hop, second, 0, tint);
             later(p, hop, () -> {
                 if (!second.isAlive() || second.level() != p.level()) return;
-                StyleHits.hurt(second, p.damageSources().indirectMagic(p, p), damage / 2);
+                StyleHits.hurt(second, PowerDamage.of(p), damage / 2);
                 touch(p, second, power);
             });
         });
@@ -324,7 +326,7 @@ public final class AbsorptionSkills {
         sound(p, at, SoundEvents.WARDEN_SONIC_CHARGE, .6F, 1.3F);
         later(p, AbsorbGeometry.CAST_OFF_LAND, () -> {
             for (LivingEntity t : StyleOps.foes(p, at, AbsorbGeometry.CAST_OFF_RADIUS)) {
-                StyleHits.hurt(t, p.damageSources().indirectMagic(p, p), 6 + tier);
+                StyleHits.hurt(t, PowerDamage.of(p), 6 + tier);
                 StyleOps.shove(t, at, 1.2, .45);
             }
             sound(p, at, SoundEvents.WARDEN_SONIC_BOOM, .6F, 1.4F);
@@ -395,7 +397,7 @@ public final class AbsorptionSkills {
         later(p, AbsorbGeometry.NULLIFY_LAND, () -> {
             if (!foe.isAlive() || foe.level() != p.level()) return;
             boolean powered = MimicryService.imprintOf(p, foe) != null;
-            StyleHits.hurt(foe, p.damageSources().indirectMagic(p, p), 4 + tier);
+            StyleHits.hurt(foe, PowerDamage.of(p), 4 + tier);
             foe.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
             if (powered) Dampening.quiet(p, foe, AbsorbGeometry.NULLIFY_TICKS);
             sound(p, foe.position(), SoundEvents.BEACON_DEACTIVATE, 1, 1.5F);
@@ -462,7 +464,7 @@ public final class AbsorptionSkills {
             if (!t.isAlive()) continue;
             SetPiecePayload.sendSeeded(level, Piece.ABSORB_AWAKEN, MimicGeometry.chest(t, 1), heart, 1, p, 0, hit);
             t.invulnerableTime = 0;
-            t.hurt(p.damageSources().indirectMagic(p, p), 4);
+            t.hurt(PowerDamage.of(p), 4);
             t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 1));
             t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 2));
             hit++;

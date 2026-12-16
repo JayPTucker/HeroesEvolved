@@ -155,7 +155,7 @@ public final class Firewhirl implements PowerCombos.Combo {
 
     @Override public void land(Run run) {
         ServerPlayer speed = run.first, pyro = run.second;
-        float fire = run.target.fireImmune() ? 0 : FIRE_SHARE;
+        float fire = PyroService.fireborn(run.target) ? 0 : FIRE_SHARE;
         // The fling is the speedster's wind; the burning is the pyrokinetic's.
         PowerCombos.strike(run, speed, damage -> {
             StyleHits.hurt(speed, run.target, damage * (1 - fire));
@@ -163,7 +163,7 @@ public final class Firewhirl implements PowerCombos.Combo {
             if (fire > 0) PyroService.burn(pyro, run.target, damage * fire, 4);
         });
         PowerCombos.splash(run, pyro, (other, damage) -> {
-            if (other.fireImmune()) StyleHits.hurt(speed, other, damage);
+            if (PyroService.fireborn(other)) StyleHits.hurt(speed, other, damage);
             else PyroService.burn(pyro, other, damage, 2);
         });
         Vec3 down = run.foe();

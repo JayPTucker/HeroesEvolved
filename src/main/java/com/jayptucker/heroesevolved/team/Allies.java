@@ -3,7 +3,9 @@ package com.jayptucker.heroesevolved.team;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.UUID;
@@ -20,6 +22,8 @@ import java.util.UUID;
  *     off, or the scoreboard's friendly fire). Area effects that otherwise reach everything near (a blizzard, a quake,
  *     a shove, a pull) ask this before they push, freeze, hold or curse anyone. Damage itself is also refused by
  *     vanilla ({@code ServerPlayer.hurt} asks {@code canHarmPlayer}), but a push, a freeze or a slow is not damage.</li>
+ *     <li>{@link #foe}: whether a harmful power may strike a creature at all: alive, not spared, not an armour stand,
+ *     not in someone's arms. Every power's own foe test starts from it (and may narrow it: Pyrokinesis spares villagers).</li>
  * </ul>
  *
  * <p>Support (heals, shields, carries, shared jumps, boosts) asks the friend questions that already exist
@@ -64,6 +68,19 @@ public final class Allies {
         if (target == null || target == caster) return false;
         if (shielded(caster, target)) return true;
         return target instanceof Player other && (caster.getServer() != null && !caster.getServer().isPvpAllowed() || !caster.canHarmPlayer(other));
+    }
+
+    /**
+     * Whether a harmful power cast by {@code caster} may strike {@code target}: the one foe question. Not the caster, alive
+     * and not watching, not {@link #spares spared}, not an armour stand (a stand is furniture: a blast once knocked over
+     * the armour on display), and not a body someone is carrying (it is in their arms). About twenty powers each kept their
+     * own copy, and they disagreed on stands, carried bodies and PvP (December 2026); ask this, then narrow it.
+     */
+    public static boolean foe(ServerPlayer caster, LivingEntity target) {
+        return target != null && target != caster && target.isAlive() && !target.isSpectator()
+                && !(target instanceof ArmorStand)
+                && !com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(target)
+                && !spares(caster, target);
     }
 
     /** Whose side a creature is on: its owner's, if it has one, otherwise its own. */

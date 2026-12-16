@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.pyro;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
@@ -45,7 +46,7 @@ public final class Flashover {
         Vec3 o = p.position();
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(o, o).inflate(PyroGeometry.FLASHOVER_RANGE),
                         t -> t.isOnFire() && PyroService.hostile(p, t)
-                                && t.position().distanceToSqr(o) <= PyroGeometry.FLASHOVER_RANGE * PyroGeometry.FLASHOVER_RANGE
+                                && Targeting.reachSqr(t, o) <= PyroGeometry.FLASHOVER_RANGE * PyroGeometry.FLASHOVER_RANGE
                                 && p.hasLineOfSight(t))
                 .stream().sorted(Comparator.comparingDouble(t -> t.distanceToSqr(p))).limit(PyroGeometry.FLASHOVER_SPOTS).toList();
     }

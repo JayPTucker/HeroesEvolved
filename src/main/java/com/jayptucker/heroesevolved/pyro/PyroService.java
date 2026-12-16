@@ -241,14 +241,27 @@ public final class PyroService {
         return !friendly(player, target) && FlightSkillService.hostile(player, target);
     }
 
+    /** Creatures made of fire, which shrug off a pyrokinetic's flames: {@code #heroesevolved:fireborn}. */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> FIREBORN = net.minecraft.tags.TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "fireborn"));
+
     /**
-     * The source of a pyrokinetic hit on {@code target}: Pyrokinesis's own (armor applies). A creature made of fire (a
-     * blaze, a strider, a magma cube: fire-immune by kind) still shrugs it off as vanilla fire; never a player, whatever
-     * another mod has made them immune to. Falls back to vanilla fire if a datapack removed our type.
+     * Is {@code target} made of fire (a blaze, a magma cube, a strider, or what a datapack adds to
+     * {@code #heroesevolved:fireborn})? The one place Pyrokinesis asks. Never vanilla's {@code fireImmune()}: that also
+     * covers the Warden, wither skeletons, ghasts, zombified piglins, shulkers, vexes and many modded bosses, and once
+     * made every one of them take nothing from Pyrokinesis (December 2026). Never a player.
+     */
+    public static boolean fireborn(LivingEntity target) {
+        return !(target instanceof net.minecraft.world.entity.player.Player) && target.getType().is(FIREBORN);
+    }
+
+    /**
+     * The source of a pyrokinetic hit on {@code target}: Pyrokinesis's own (armor applies). A creature made of fire
+     * ({@link #fireborn}) still shrugs it off as vanilla fire. Falls back to vanilla fire if a datapack removed our type.
      */
     static DamageSource fire(ServerPlayer player, LivingEntity target) {
         var types = player.serverLevel().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
-        boolean fireborn = !(target instanceof net.minecraft.world.entity.player.Player) && target.getType().fireImmune();
+        boolean fireborn = fireborn(target);
         var own = fireborn ? java.util.Optional.<net.minecraft.core.Holder.Reference<net.minecraft.world.damagesource.DamageType>>empty() : types.getHolder(PYROKINESIS);
         return new DamageSource(own.isPresent() ? own.get() : types.getHolderOrThrow(DamageTypes.IN_FIRE), player);
     }
@@ -315,7 +328,7 @@ public final class PyroService {
 
     static List<LivingEntity> enemies(ServerPlayer player, Vec3 center, double radius) {
         return player.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                        target -> hostile(player, target) && target.position().distanceToSqr(center) <= radius * radius)
+                        target -> hostile(player, target) && Targeting.reachSqr(target, center) <= radius * radius)
                 .stream().limit(32).toList();
     }
 

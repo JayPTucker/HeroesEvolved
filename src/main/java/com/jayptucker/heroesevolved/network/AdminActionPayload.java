@@ -101,7 +101,12 @@ public record AdminActionPayload(
         /** Lets the one-of-a-kind relics (item/Relics: Hiro's sword, the Haitian's necklace) be found again. */
         RESET_RELICS,
         // Today's everyday Mastery counts in full again (progression/MasteryService.freshDay).
-        FRESH_DAY
+        FRESH_DAY,
+        /**
+         * Marks a Journal objective done as if earned (its FTB Quests quest with it): {@code argument} is its id, or "all".
+         * The reward waits to be claimed in the Journal or the quest book.
+         */
+        COMPLETE_OBJECTIVE
     }
 
     public static final Type<AdminActionPayload> TYPE =

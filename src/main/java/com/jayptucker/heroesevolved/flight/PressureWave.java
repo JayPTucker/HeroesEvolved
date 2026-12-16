@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.flight;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
@@ -46,7 +47,7 @@ public final class PressureWave {
         ServerLevel level = player.serverLevel();
         List<LivingEntity> hit = level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
                 target -> who.test(target)
-                        && target.distanceToSqr(center) <= radius * radius && player.hasLineOfSight(target));
+                        && Targeting.reachSqr(target, center) <= radius * radius && player.hasLineOfSight(target));
         for (LivingEntity target : hit) {
             target.hurt(source, damage);
             Vec3 away = target.position().subtract(center).multiply(1, 0, 1);

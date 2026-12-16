@@ -297,6 +297,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **Journal objectives** (events page): complete the player's next objective or all of them, pay every waiting
   reward, hide or show their tracker; cancel forgets every objective. The same as
   `/heroesevolved objectives list|complete|claim|track|reset`.
+- **Objectives on the Players page (December 2026).** The user asked to force-complete quests from the console. The
+  Players page's **OBJECTIVES / QUESTS** picks one objective and sends `COMPLETE_OBJECTIVE` (argument: its id, or
+  "all"), which is `ObjectiveCommands.complete`, so the FTB chapter's advancement task ticks with it and the reward
+  waits to be claimed (never paid here). It is in `AdminService.WAITS`, so it queues for an offline player. Live status
+  is `PlayerEntry.objectives` (the ids done, in the Journal's order; `VersionMismatch.NETWORK` 212). "All" goes through
+  `Objectives.complete(player, ids)`, one mark and one toast, not one per objective. Test:
+  `admin/ObjectiveAdminGameTests`.
 
 ## Verification
 

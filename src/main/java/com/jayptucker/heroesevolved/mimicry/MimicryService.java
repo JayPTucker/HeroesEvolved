@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.mimicry;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.*;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
@@ -345,7 +346,7 @@ public final class MimicryService {
         Imprint found = null;
         double best = range * range;
         for (LivingEntity other : player.serverLevel().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range),
-                e -> e != player && e.distanceToSqr(player) <= range * range && (quick || player.hasLineOfSight(e)))) {
+                e -> e != player && Targeting.reachSqr(e, player) <= range * range && (quick || player.hasLineOfSight(e)))) {
             double distance = other.distanceToSqr(player);
             if (distance >= best) continue;
             Imprint imprint = imprintOf(player, other);
@@ -611,7 +612,7 @@ public final class MimicryService {
         if (own >= MimicSets.PICK_LEVEL) {
             double range = MimicSets.PICK_RANGE;
             List<LivingEntity> near = new ArrayList<>(player.serverLevel().getEntitiesOfClass(LivingEntity.class,
-                    player.getBoundingBox().inflate(range), e -> e != player && e.distanceToSqr(player) <= range * range));
+                    player.getBoundingBox().inflate(range), e -> e != player && Targeting.reachSqr(e, player) <= range * range));
             near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)));
             for (LivingEntity other : near) {
                 if (others.size() >= 8) break;

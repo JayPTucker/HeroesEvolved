@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.vibe;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -271,7 +272,7 @@ public final class VibeService {
             boolean read = VibeSight.marked(player, target);
             // Each hit of a held blast lands, though they come faster than a mob's usual moment of invulnerability.
             target.invulnerableTime = 0;
-            if (!target.hurt(player.damageSources().indirectMagic(player, player),
+            if (!target.hurt(PowerDamage.of(player),
                     streamDamage(stream.tier) * stream.boost * (read ? 1.3F : 1))) continue;
             Vec3 direction = leg.to().subtract(leg.from()).normalize();
             double resistance = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
@@ -385,7 +386,7 @@ public final class VibeService {
                     || target.getBoundingBox().inflate(radius).clip(hand, end).isEmpty()
                     || VibeGeometry.clip(player, hand, center).distanceToSqr(center) > .01) continue;
             boolean read = VibeSight.marked(player, target);
-            if (!target.hurt(player.damageSources().indirectMagic(player, player), wave.damage() * (read ? 1.3F : 1))) continue;
+            if (!target.hurt(PowerDamage.of(player), wave.damage() * (read ? 1.3F : 1))) continue;
             wave.struck().add(target.getUUID());
             Vec3 push = line.normalize().multiply(1, 0, 1).scale(wave.heavy() ? 1.2 : .8);
             double resistance = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
@@ -519,7 +520,7 @@ public final class VibeService {
             Vec3 body = target.getBoundingBox().getCenter();
             if (!hostile(player, target) || VibeGeometry.clip(player, center.add(0, .65, 0), body).distanceToSqr(body) > .01) continue;
             boolean read = VibeSight.marked(player, target);
-            if (!target.hurt(player.damageSources().indirectMagic(player, player), 4 + lock.tier() + (read ? 4 : 0))) continue;
+            if (!target.hurt(PowerDamage.of(player), 4 + lock.tier() + (read ? 4 : 0))) continue;
             int duration = read && SkillTreeService.has(player, "vibe_fixed_point") ? 100 : lock.prism() ? 80 : 55;
             desync(target, duration);
             SetPiecePayload.send(lock.level(), Piece.VIBE_HIT, body, body.add(0, 1, 0), 1, target);

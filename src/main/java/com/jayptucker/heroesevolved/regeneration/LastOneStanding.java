@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.regeneration;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
@@ -91,7 +92,7 @@ public final class LastOneStanding {
         ServerPlayer player = stand.player;
         stand.taunted.removeIf(m -> !m.isAlive() || m.level() != stand.level);
         for (LivingEntity e : stand.level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
-                t -> t instanceof Mob && ExpansionSkills.hostile(player, t) && t.distanceToSqr(player) <= RADIUS * RADIUS)) {
+                t -> t instanceof Mob && ExpansionSkills.hostile(player, t) && Targeting.reachSqr(t, player) <= RADIUS * RADIUS)) {
             Mob mob = (Mob) e;
             if (!stand.taunted.contains(mob)) {
                 if (stand.taunted.size() >= MAX_TAUNTED) continue;
@@ -156,7 +157,7 @@ public final class LastOneStanding {
         float damage = 4 + stand.tier + Math.min(BANKED_CAP, stand.banked * BANKED_SHARE);
         Vec3 feet = player.position();
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RELEASE_RADIUS),
-                t -> ExpansionSkills.hostile(player, t) && t.distanceToSqr(player) <= RELEASE_RADIUS * RELEASE_RADIUS && player.hasLineOfSight(t))) {
+                t -> ExpansionSkills.hostile(player, t) && Targeting.reachSqr(t, player) <= RELEASE_RADIUS * RELEASE_RADIUS && player.hasLineOfSight(t))) {
             target.invulnerableTime = 0;
             target.hurt(player.damageSources().explosion(player, player), damage);
             Vec3 out = target.position().subtract(feet).multiply(1, 0, 1);

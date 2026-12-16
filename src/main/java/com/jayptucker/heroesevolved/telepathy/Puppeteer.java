@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.telepathy;
 
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
@@ -116,7 +117,7 @@ public final class Puppeteer {
             float damage = 3 + tier;
             for (Mob m : puppets) {
                 if (!m.isAlive()) continue;
-                Signatures.hit(m, player.damageSources().indirectMagic(player, player), damage);
+                Signatures.hit(m, PowerDamage.of(player), damage);
                 m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1), player);
                 m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 0), player);
                 SetPiecePayload.sendSeeded(level, Piece.TELEPATHY_SNIP, m.position(), player.position(), m.getBbHeight(), m, 0, player.getId());

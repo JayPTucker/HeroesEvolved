@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.quake;
 
+import com.jayptucker.heroesevolved.ability.Targeting;
 import com.jayptucker.heroesevolved.ability.ProjectileRanges;
 
 import com.jayptucker.heroesevolved.ability.ArmPose;
@@ -530,7 +531,7 @@ public final class QuakeService {
                     player.getBoundingBox().inflate(sense.radius),
                     entity -> entity != player && entity.isAlive()
                             && !entity.isSpectator()
-                            && entity.distanceToSqr(player)
+                            && Targeting.reachSqr(entity, player)
                             <= sense.radius * sense.radius
             );
 
@@ -717,7 +718,7 @@ public final class QuakeService {
                 LivingEntity.class, area,
                 entity -> entity != owner && entity.isAlive()
                         && !entity.isSpectator() && !com.jayptucker.heroesevolved.team.Allies.spares(owner, entity)
-                        && entity.position().distanceToSqr(quake.center)
+                        && Targeting.reachSqr(entity, quake.center)
                         <= quake.radius * quake.radius)) {
             if (!entity.onGround()) {
                 continue;

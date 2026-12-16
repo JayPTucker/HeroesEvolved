@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.ability.AbilityUseContext;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.ability.Targeting;
+import com.jayptucker.heroesevolved.ability.PowerDamage;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
@@ -103,7 +104,7 @@ public final class AdvancedTechniques {
 
     private static List<LivingEntity> enemies(ServerPlayer p, Vec3 center, double radius) {
         return p.serverLevel().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius),
-                t -> hostile(p, t) && t.position().distanceToSqr(center) <= radius * radius).stream().limit(32).toList();
+                t -> hostile(p, t) && Targeting.reachSqr(t, center) <= radius * radius).stream().limit(32).toList();
     }
 
     private static void push(Entity target, Vec3 velocity) {
@@ -433,7 +434,7 @@ public final class AdvancedTechniques {
                     if (now % 20 != 0) break;
                     boolean catastrophe = has(p, "radiation_catastrophe");
                     for (LivingEntity t : enemies(p, zone.center, zone.radius)) {
-                        t.hurt(p.damageSources().magic(), 2);
+                        t.hurt(PowerDamage.of(p), 2);
                         if (catastrophe) t.addEffect(new MobEffectInstance(MobEffects.WITHER, 60));
                     }
                     AbilityEffects.send(zone.level, Kind.NUCLEAR_FALLOUT, zone.center, zone.center.add(0, 1, 0), zone.radius);
