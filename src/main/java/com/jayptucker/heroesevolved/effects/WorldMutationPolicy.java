@@ -91,11 +91,15 @@ public final class WorldMutationPolicy {
      * May this player work the block at {@code pos} without breaking it (a lever, a door, a chest, a machine): what a hand
      * on it needs. The spot is loaded and inside the world and its border, spawn protection allows them (adventure mode
      * does, as for a hand), and the right-click a hand would post is not refused, which is what claim and protection mods
-     * answer. Ask it only when the power really works the block. These places used {@link #canEdit} until December 2026,
-     * and its break event was recorded as the player breaking the block (Read the Vibe's history, raid pylons spent):
-     * Space-Time's Fast Forward posted one for every crop, leaf and grass block it ticked.
+     * answer. Ask it only when the power really works the block (Telekinesis's far hand, a container a rewind refills,
+     * grid disruption); a probe that changes nothing asks {@link #mayAffect}. It refuses, silently, a block in another
+     * world than the player's: a right-click takes its world from its player, so claims would be asked about the wrong
+     * world (a rewind from the Nether once reset a chest in a claimed Overworld base). It replaced {@link #canEdit} in
+     * these places in December 2026, whose break event was recorded as the player breaking the block.
      */
     public static boolean mayUse(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        // A right-click event derives its world from its player, so don't forge one for another world.
+        if (player.serverLevel() != level) return false;
         if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
         if (!level.mayInteract(player, pos)) {
             tell(player, Reason.SPAWN);
