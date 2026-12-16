@@ -190,11 +190,13 @@ public final class WayBackGameTests {
         data.owner(owner, "Hiro");
         data.went();
         data.went();
+        data.win();
         var copy = WayBackData.load(data.save(new CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
         h.assertTrue(copy.travelled() && copy.trips() == 2, "Trips survive saving");
+        h.assertTrue(copy.won(), "So does Sylar being beaten there");
         h.assertTrue(owner.equals(copy.owner()) && "Hiro".equals(copy.ownerName()), "The Space-Time owner survives saving");
         copy.reset();
-        h.assertTrue(!copy.travelled() && copy.trips() == 0 && owner.equals(copy.owner()),
+        h.assertTrue(!copy.travelled() && !copy.won() && copy.trips() == 0 && owner.equals(copy.owner()),
                 "A reset forgets the trips, not who owns Space-Time");
         h.succeed();
     }
@@ -373,6 +375,8 @@ public final class WayBackGameTests {
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
                 .thenExecute(() -> {
+                    // A win outlasts the test that made it (Peter's tests win), and would refuse the sword: start fresh.
+                    WayBackData.get(server).reset();
                     owner[0] = crosser(h, "wb-again", new BlockPos(3, 2, 3), true);
                     h.assertTrue(WayBack.begin(owner[0], true) == null, "The console starts the first trip");
                 })
@@ -390,7 +394,13 @@ public final class WayBackGameTests {
                     h.assertTrue(WayBack.pullRefused(server, p).equals("wayback.heroesevolved.not_now"), "Off their feet, not now");
                     p.setOnGround(true);
                     h.assertTrue(WayBack.pullRefused(server, p) == null, "On the ground, home, it can pull: " + WayBack.pullRefused(server, p));
-                    h.assertFalse(WayBack.freeze(p), "A press is a tap of Freeze until it is held");
+                    // The real press, as the keys send it (December 2026: the hold never pulled in play): Shift + the
+                    // Freeze key, at a level with Freeze open, through AbilityUseService.
+                    com.jayptucker.heroesevolved.progression.PlayerProgressionService.setLevel(p, 15);
+                    int key = freezeKey(p);
+                    h.assertTrue(key > 0, "Freeze is on a key");
+                    var result = com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateKey(p, key, true);
+                    com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("[wb-again] press on key {}: {}", key, result);
                 })
                 .thenIdle(WayBack.HOLD_TICKS + 5)
                 .thenExecute(() -> {
@@ -399,6 +409,63 @@ public final class WayBackGameTests {
                 })
                 .thenWaitUntil(() -> h.assertTrue(!WayBack.running(), "Waiting for the trip to end"))
                 .thenExecute(() -> {
+                    unlist(owner[0]);
+                    remove(owner[0]);
+                })
+                .thenSucceed();
+    }
+
+    /** The key Freeze is pressed on: the slow key (Freeze with Shift) or Still World's own, as the loadout has them. */
+    static int freezeKey(ServerPlayer p) {
+        for (int key = 1; key <= 8; key++) {
+            var action = com.jayptucker.heroesevolved.skills.Loadout.onKey(p, ModAbilities.TIME_MANIPULATION_ID, key);
+            String path = action == null ? "" : action.definition().id().getPath();
+            if (path.equals("time_slow") || path.equals("time_stop")) return key;
+        }
+        return -1;
+    }
+
+    /**
+     * Sylar is beaten once a world (December 2026, the user: "once the fight is done and mission is complete, it cannot be
+     * done again"): coming home with him beaten is remembered, and a hold of Freeze with the sword then says the moment is
+     * finished instead of pulling. The console's reset opens it again.
+     */
+    @GameTest(template = "rewind_empty", batch = "wayback.won", timeoutTicks = 1200)
+    public static void onceSylarIsBeatenTheSwordNeverPullsAgain(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1];
+        h.runAtTickTime(1198, () -> { WayBack.cancel(server); WayBackData.get(server).reset(); });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
+                .thenExecute(() -> {
+                    // A win outlasts the test that made it (Peter's tests win): start from a world that hasn't.
+                    WayBackData.get(server).reset();
+                    owner[0] = crosser(h, "wb-won", new BlockPos(3, 2, 3), true);
+                    h.assertTrue(WayBack.begin(owner[0], true) == null, "The console starts a trip");
+                })
+                .thenWaitUntil(() -> h.assertTrue(WayBack.stage() == WayBack.Stage.THERE, "Waiting to arrive"))
+                .thenExecute(() -> {
+                    h.assertTrue(!WayBackData.get(server).won(), "Not won yet");
+                    WayBack.home(server, WayBack.Ending.BEATEN);
+                    h.assertTrue(WayBackData.get(server).won(), "Home with Sylar beaten: the world remembers it");
+                    h.assertTrue(WayBack.status(server).contains("Sylar beaten"), "and the console says so: " + WayBack.status(server));
+                })
+                .thenWaitUntil(() -> h.assertTrue(!WayBack.running() && WayBack.cityFree(server), "Waiting to be home and the city free"))
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));
+                    p.setOnGround(true);
+                    h.assertTrue("wayback.heroesevolved.done".equals(WayBack.pullRefused(server, p)),
+                            "The sword won't pull: " + WayBack.pullRefused(server, p));
+                    com.jayptucker.heroesevolved.progression.PlayerProgressionService.setLevel(p, 15);
+                    com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateKey(p, freezeKey(p), true);
+                })
+                .thenIdle(WayBack.HOLD_TICKS + 5)
+                .thenExecute(() -> {
+                    h.assertTrue(!WayBack.running(), "Held two seconds, nothing starts");
+                    com.jayptucker.heroesevolved.time.TimeStopService.stop(owner[0]);
+                    h.assertTrue(WayBack.reset(server, owner[0]).startsWith("Reset the way back") && !WayBackData.get(server).won(),
+                            "The console's reset opens the moment again");
                     unlist(owner[0]);
                     remove(owner[0]);
                 })
@@ -470,11 +537,14 @@ public final class WayBackGameTests {
                     toTheBreach(p);
                     h.assertTrue(WayBack.slip(server).startsWith("Nobody"), "Before the stab nobody holds the moment, and the console says so");
                     h.assertTrue(Boolean.FALSE.equals(press(p, "time_blink")), "Before the stab, while the moment only plays, powers rest");
+                    h.assertTrue(TimeIntroService.blocksPowers(p) && !WayBack.fighting(p), "and the city's rule rests them too");
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, full(p));
                     toTheHold(server);
                     // Sylar's fight is on: powers work (null: the press goes on as anywhere), but time can't be slowed or stopped.
                     h.assertTrue(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running(), "At the stab Sylar's fight begins");
                     h.assertTrue(press(p, "time_blink") == null, "In the fight, powers work");
+                    h.assertTrue(!TimeIntroService.blocksPowers(p) && com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(p),
+                            "and nothing after the press refuses them (December 2026: the city's rule still did)");
                     h.assertTrue(Boolean.FALSE.equals(press(p, "time_slow")), "but time, held already, can't be slowed");
                     h.assertTrue(WayBackHold.running() && WayBackHold.holding(p), "At the stab the Space-Time owner holds the moment");
                     h.assertTrue(WayBackHold.kneeling(), "Down on one knee where they stood, by the breach");

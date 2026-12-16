@@ -128,6 +128,11 @@ public final class TimeIntroEvents {
     }
     @SubscribeEvent public static void breaking(BlockEvent.BreakEvent event) {
         if (!TimeIntroService.isCity(event.getPlayer().level())) return;
+        // Fighting Sylar in the way back, anything from the street up may be broken (by hand or a power); it is put back.
+        if (com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getPlayer())) {
+            if (!com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.changed(event.getPos())) event.setCanceled(true);
+            return;
+        }
         // The Last Day's rubble, on someone who needs digging out, is the one thing anyone may break.
         if (event.getPlayer() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.mayBreak(player, event.getPos())) return;
         // The stone over Guynorman won't move, and he says so.
@@ -139,7 +144,12 @@ public final class TimeIntroEvents {
         if (TimeIntroService.isCity(event.getLevel())) event.setCanceled(true);
     }
     @SubscribeEvent public static void placing(BlockEvent.EntityPlaceEvent event) {
-        if (event.getEntity() != null && TimeIntroService.isCity(event.getEntity().level())) event.setCanceled(true);
+        if (event.getEntity() == null || !TimeIntroService.isCity(event.getEntity().level())) return;
+        // Fighting Sylar in the way back, a fighter may build (by hand or a power) from the street up; it is put back.
+        if (event.getEntity() instanceof net.minecraft.world.entity.player.Player player
+                && com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(player)
+                && com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.changed(event.getPos())) return;
+        event.setCanceled(true);
     }
     @SubscribeEvent public static void rightBlock(PlayerInteractEvent.RightClickBlock event) {
         // On the Last Day, sneak and right-click beside someone dug out of the rubble to lift them.
@@ -152,6 +162,8 @@ public final class TimeIntroEvents {
         // A runner may set down someone they are carrying; nobody uses the city's blocks.
         if (event.getEntity() instanceof ServerPlayer player && (AvenueService.isRunner(player)
                 || com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player)) && EntityCarryService.isCarrying(player)) return;
+        // Fighting Sylar in the way back, the city's blocks are used as anywhere (what is built is put back).
+        if (com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity())) return;
         if (TimeIntroService.isCity(event.getLevel())) {
             // Trying the Arms' street doors before everyone is ready says who the lobby is waiting for; on the Last Day any
             // other wooden door or gate opens and shuts by hand (the day logs it and puts it back). Nothing else is used.
@@ -166,7 +178,8 @@ public final class TimeIntroEvents {
         }
     }
     @SubscribeEvent public static void rightItem(PlayerInteractEvent.RightClickItem event) {
-        if (TimeIntroService.isCity(event.getLevel())) {
+        // Fighting Sylar in the way back, items are used as anywhere: food, bows, potions.
+        if (TimeIntroService.isCity(event.getLevel()) && !com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
         }
@@ -199,6 +212,8 @@ public final class TimeIntroEvents {
 
     @SubscribeEvent public static void attack(AttackEntityEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && AvenueService.isRunner(player)) return;
-        if (TimeIntroService.isCity(event.getEntity().level())) event.setCanceled(true);
+        // Fighting Sylar in the way back, blows land (his own rules take them: FrozenCityFight.hurt).
+        if (TimeIntroService.isCity(event.getEntity().level()) && !com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity()))
+            event.setCanceled(true);
     }
 }

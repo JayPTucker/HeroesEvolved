@@ -440,6 +440,7 @@ before Sylar runs Peter through, held still. Time travel is a story event, not a
 | The first time in the world | Press **Freeze** (Shift + H) with the sword in hand, in a quiet moment (not mid-fight) | Time doesn't stop: the sword pulls you back. The press costs nothing. |
 | Every time after | **Hold** Freeze two seconds with the sword in hand | A tap is still Freeze. Held, chimes rise; at two seconds Freeze gives way to the pull and what it cost comes back. |
 | In the past | **Hold** Freeze two seconds with the sword in hand | Everyone in the past comes home. |
+| After Sylar is beaten there | Nothing: the moment is finished | The sword never pulls again in that world; a hold says so. |
 
 **Who comes.** Your allies online (your team), or if you are on no team, up to two other players at random. **A team of
 three or more goes three strong or not at all:** at least three of you (you included) must be online and free to go,
@@ -475,7 +476,9 @@ gets more than two and a half blocks in. It burns everyone alike, fire-proof or 
 
 **Trying again.** If Sylar still stands when you come home (the hold gave out, everyone went down, or you came home
 early), you are told how to go back: hold Freeze for two seconds with the sword in hand. You must be on solid ground in
-the Overworld, out of water and out of harm for ten seconds; if the sword can't pull, it says why. **In the fight** you
+the Overworld, out of water and out of harm for ten seconds; if the sword can't pull, it says why (the first press too).
+**Sylar is beaten there once:** after a trip comes home with him beaten, the moment is finished, and the sword never
+pulls anyone back to it again (the admin console's Reset opens it again). **In the fight** you
 can run anywhere in the drawn city, but the breach turns you back and the frozen blast's dust burns and shoves you out,
 as before the stab.
 
@@ -519,7 +522,9 @@ others across the frozen city, from the breach down the avenue to Primatech Pape
 It touches the hold three ways: every time he reels or crashes, the holder gets 8% of their bar back with a chime; on
 the avenue he reaches for the holder with a brass line, and if nobody cuts it a fifth of the bar is torn away and the
 grip slips; and while he is on the avenue within 24 blocks of the holder, a standing holder's bar drains half again as
-fast. **Everyone's powers work in this fight,** the holder's too, except slowing or stopping time. A holder on their feet
+fast. **Everyone's powers work in this fight,** the holder's too, except slowing or stopping time, and so do blows,
+food, bows and potions. Blocks can be broken and built from the street up (by hand or by a power; the road under it
+stays), and everything changed is put back when the fight ends, as what Sylar breaks is. A holder on their feet
 goes with the fight through the smoke; one kneeling stays where they are. The holder never drops to one knee in the
 fight's sense: a killing blow on them still loses the hold. Their Trade Places on a
 friend who is down lifts that friend at once. Once Sylar is beaten, everyone goes to Peter and decides whether to

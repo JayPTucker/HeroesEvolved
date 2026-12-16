@@ -139,6 +139,24 @@ public final class WayBack {
                 && TimeIntroService.isCity(player.level());
     }
 
+    /** On a client, whether its own player is in Sylar's fight now: the client side sets it (IntroScene.fightOn). */
+    private static java.util.function.BooleanSupplier clientFight = () -> false;
+
+    /** Called once by the client, so the city's rules can ask {@link #fighting} there too without naming client classes. */
+    public static void clientFight(java.util.function.BooleanSupplier fight) { clientFight = fight; }
+
+    /**
+     * Whether {@code player} is fighting Sylar in the frozen city now: a traveller in the past while his second fight is
+     * on. The one question the city's rules ask (December 2026: the city's own "nothing is touched here" rules turned
+     * off every power, blow and block break, so nobody could fight him): powers ({@code TimeIntroService.blocksPowers}),
+     * blows, breaking and placing (everything changed is put back, {@code FrozenCityFight.changed}) and using items and
+     * blocks ({@code TimeIntroEvents}). On a client it is the client's own view, for the same events' predictions.
+     */
+    public static boolean fighting(net.minecraft.world.entity.player.Player player) {
+        if (player.level().isClientSide()) return clientFight.getAsBoolean();
+        return player instanceof ServerPlayer p && inPast(p) && com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running();
+    }
+
     /**
      * A power key pressed in the past. Freeze (the Still World key, or Shift with the slow key), pressed by the Space-Time
      * owner with the sword in hand, starts the hold that takes everyone home. While the moment only plays, before the
@@ -224,7 +242,9 @@ public final class WayBack {
      * Freeze was pressed. Returns true when the sword takes it: then time doesn't stop, and the press is not charged.
      * The first time ever, a press with the sword in a quiet moment pulls at once. After that, the pull needs the key held
      * for {@link #HOLD_TICKS} (a tap is still Freeze, and returns false here). In the past, the same hold takes everyone
-     * home, and a tap does nothing.
+     * home, and a tap does nothing. Every refusal is said (December 2026: the first press, and a hold while another trip
+     * was under way, refused in silence, and the sword seemed to do nothing). Once Sylar is beaten the sword never pulls
+     * again: a hold says so ({@link WayBackData#won}).
      */
     public static boolean freeze(ServerPlayer player) {
         if (!SpaceTimeService.awakened(player) || !holdsSword(player)) return false;
@@ -236,10 +256,15 @@ public final class WayBack {
             player.playNotifySound(SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, .8F, .7F);
             return true;
         }
-        if (current != null) return false;
-        // The first time, the press itself pulls; if the pull is refused after all, it was only Freeze.
-        if (!WayBackData.get(server).travelled())
-            return FutureWarning.eligible(player) && cityFree(server) && TimeGather.fetchable(player) && begin(player, false) == null;
+        // The first time, the press itself pulls; if the pull is refused after all, it was only Freeze, and it says why
+        // (begin speaks for a team too few itself).
+        WayBackData data = WayBackData.get(server);
+        if (current == null && !data.travelled() && !data.won()) {
+            String refused = pullRefused(server, player);
+            if (refused == null) return begin(player, false) == null;
+            player.sendSystemMessage(Component.translatable(refused).withStyle(ChatFormatting.GRAY));
+            return false;
+        }
         // After that (to go back and try again): a tap is Freeze; held two seconds, the sword takes it (and gives back
         // what it cost), or says why it can't yet ({@link #holds}). December 2026: a refused hold used to be silent.
         HOLDS.putIfAbsent(player.getUUID(), clock);
@@ -248,7 +273,8 @@ public final class WayBack {
 
     /** Why the sword can't pull {@code player} back now (a lang key), or null if it can. */
     static @Nullable String pullRefused(MinecraftServer server, ServerPlayer player) {
-        if (!cityFree(server)) return "wayback.heroesevolved.city_busy";
+        if (WayBackData.get(server).won()) return "wayback.heroesevolved.done";
+        if (trip != null || !cityFree(server)) return "wayback.heroesevolved.city_busy";
         if (!FutureWarning.eligible(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
         return null;
     }
@@ -494,7 +520,7 @@ public final class WayBack {
             if (current != null && current.stage == Stage.THERE && current.owner.equals(player.getUUID())) {
                 // Once the hold is lost, time is already running: the dust takes them home, not the sword.
                 if (!WayBackHold.lost()) home(server, true);
-            } else if (current == null) {
+            } else {
                 String refused = pullRefused(server, player);
                 if (refused != null) {
                     player.sendSystemMessage(Component.translatable(refused).withStyle(ChatFormatting.GRAY));
@@ -550,7 +576,8 @@ public final class WayBack {
             member.playNotifySound(ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, 1.1F);
             member.sendSystemMessage(Component.translatable(ending.line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
-        // Sylar still stands: the owner may go back and try again, and is told how.
+        // Beaten, the moment is finished for this world; while Sylar still stands the owner may go back, and is told how.
+        if (ending.won()) WayBackData.get(server).win();
         if (owner != null && !ending.won())
             owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.try_again").withStyle(ChatFormatting.GRAY));
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
@@ -652,7 +679,7 @@ public final class WayBack {
     /** For the console: where the trip is. */
     public static String status(MinecraftServer server) {
         WayBackData data = WayBackData.get(server);
-        String world = (data.travelled() ? "gone back " + data.trips() + "x" : "never gone back")
+        String world = (data.travelled() ? "gone back " + data.trips() + "x" : "never gone back") + (data.won() ? ", Sylar beaten (the sword won't pull again)" : "")
                 + (data.owner() == null ? ", no Space-Time owner seen" : ", Space-Time: " + data.ownerName());
         Trip current = trip;
         if (current == null) return "No trip; " + world + ". " + WayBackVision.status();

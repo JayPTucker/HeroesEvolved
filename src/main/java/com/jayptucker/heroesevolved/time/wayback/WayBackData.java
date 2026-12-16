@@ -11,10 +11,11 @@ import java.util.UUID;
 /**
  * What the world remembers of the way back: whether anyone has gone back yet (the first Freeze with Hiro's sword pulls
  * at once; after that it takes a two-second hold), how many trips there have been, and who owns Space-Time, so the
- * Vibe owner's vision can show them even while they are offline.
+ * Vibe owner's vision can show them even while they are offline. Whether Sylar was beaten there: the moment is won once
+ * a world, and after that the sword never pulls again (December 2026, the user).
  */
 public final class WayBackData extends SavedData {
-    private boolean travelled;
+    private boolean travelled, won;
     private int trips;
     private @Nullable UUID owner;
     private String ownerName = "";
@@ -25,6 +26,8 @@ public final class WayBackData extends SavedData {
     }
 
     public boolean travelled() { return travelled; }
+    /** Whether a trip has beaten Sylar: the sword won't pull anyone back again (the console still can, and resets it). */
+    public boolean won() { return won; }
     public int trips() { return trips; }
     public @Nullable UUID owner() { return owner; }
     public String ownerName() { return ownerName; }
@@ -32,6 +35,13 @@ public final class WayBackData extends SavedData {
     void went() {
         travelled = true;
         trips++;
+        setDirty();
+    }
+
+    /** A trip came home with Sylar beaten. */
+    void win() {
+        if (won) return;
+        won = true;
         setDirty();
     }
 
@@ -46,6 +56,7 @@ public final class WayBackData extends SavedData {
     /** The admin's reset: the next Freeze with the sword pulls at once again. */
     void reset() {
         travelled = false;
+        won = false;
         trips = 0;
         setDirty();
     }
@@ -53,6 +64,7 @@ public final class WayBackData extends SavedData {
     public static WayBackData load(CompoundTag tag, HolderLookup.Provider registries) {
         WayBackData data = new WayBackData();
         data.travelled = tag.getBoolean("travelled");
+        data.won = tag.getBoolean("won");
         data.trips = tag.getInt("trips");
         if (tag.hasUUID("owner")) data.owner = tag.getUUID("owner");
         data.ownerName = tag.getString("owner_name");
@@ -61,6 +73,7 @@ public final class WayBackData extends SavedData {
 
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putBoolean("travelled", travelled);
+        tag.putBoolean("won", won);
         tag.putInt("trips", trips);
         if (owner != null) tag.putUUID("owner", owner);
         tag.putString("owner_name", ownerName);

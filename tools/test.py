@@ -440,7 +440,9 @@ def main(argv):
         return EXIT_BROKEN
     if not required:
         return EXIT_PASS
-    if "--no-rerun" in flags or len(required) > RERUN_LIMIT or len(required) >= results["run"]:
+    # A results file without its RUN line (seen December 2026) counts what it reported instead of crashing here.
+    ran = results["run"] if results["run"] is not None else len(results["pass"]) + len(results["fail"])
+    if "--no-rerun" in flags or len(required) > RERUN_LIMIT or len(required) >= ran:
         if len(required) > RERUN_LIMIT:
             print(f"  Not re-running {len(required)} failures (more than {RERUN_LIMIT}): py -3 tools/test.py --failed")
         return EXIT_FAIL

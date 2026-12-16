@@ -210,10 +210,13 @@ public final class TimeIntroService {
 
     /**
      * The vision is watched, not played: nobody uses a power in the city, except runners on the
-     * avenue at 6:14, which is played with every power.
+     * avenue at 6:14, which is played with every power, and travellers fighting Sylar in the way back
+     * ({@code WayBack.fighting}; before his fight they rest, and {@code WayBack.pressInPast} still refuses slowing and
+     * stopping time there).
      */
     public static boolean blocksPowers(ServerPlayer player) {
-        return isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player);
+        return isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player)
+                && !com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(player);
     }
 
     /** Called only after an unlocked assignment has actually been saved. */

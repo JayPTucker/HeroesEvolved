@@ -206,6 +206,7 @@ public final class VibeFrequencies {
     /** Why a breach can't reach this frequency now, or null if it can. */
     static @Nullable String refusal(ServerPlayer player, @Nullable Frequency frequency) {
         if (frequency == null) return "no_frequency";
+        if (!VibeBreaches.travelWorld(player.serverLevel())) return VibeBreaches.sealedHere(player.serverLevel());
         ServerLevel world = world(player, frequency);
         if (world == null) return "restricted";
         if (world != player.serverLevel() && !worlds(player)) return "other_world";
@@ -381,6 +382,8 @@ public final class VibeFrequencies {
      */
     static int holdTarget(ServerPlayer player) {
         if (VibeBreaches.marked(player)) return MARKER;
+        // In the Ossuary nothing leads out, so a held key opens where the viber looks, whatever was picked.
+        if (!VibeBreaches.travelWorld(player.serverLevel())) return -1;
         if (VibeVisions.spot(player) != null) return VISION;
         int last = last(player);
         if (last == DEATH) return WayBack.unlocked(player) ? DEATH : -1;

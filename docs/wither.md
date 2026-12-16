@@ -20,7 +20,8 @@ friends enter separately and can join late. Only one Wither encounter is open at
 it is open returns its ingredients.
 
 **The return breach stays open throughout the encounter.** It waits in an alcove behind the Ossuary's wall. Retreat
-through it whenever you need to; damage from that shelter cannot hurt the boss. If everybody retreats, the Wither
+through it whenever you need to; damage from that shelter cannot hurt the boss. A viber's breaches open inside the
+Ossuary, from one side of the floor to the other, but none reach in or out: the return breach is the only way home. If everybody retreats, the Wither
 recovers and the abandoned attempt resets; the summoning-site breach remains for another try. It scales to who is
 fighting it (see "Who it is fighting" below) and never weakens during an attempt. A server restart returns fighters safely and leaves the
 entrance ready. Death drops are kept for their owner and returned on respawn.

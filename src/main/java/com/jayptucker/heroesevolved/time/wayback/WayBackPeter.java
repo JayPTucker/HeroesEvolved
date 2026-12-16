@@ -84,6 +84,8 @@ public final class WayBackPeter {
         /** Who was there when he was taken: the allies who helped him, his leaders at home. */
         final List<UUID> savers = new ArrayList<>();
         boolean taken;
+        /** The decision has been carried out (he was left or taken), so closing the box can't carry it out twice. */
+        boolean done;
         /** When someone who isn't the holder last tried to touch him (one line a second at most). */
         int toldAt = -1000;
 
@@ -220,8 +222,15 @@ public final class WayBackPeter {
         s.stage = Stage.TALKING;
         Scene at = s;
         s.talk = Dialogue.group(holder, group, s.peter, name(), VOICE, talk(s, holder), () -> {
+            if (scene != at) return;
             // Walked out of before it was decided: he waits, conscious, on his knees for the holder to talk to him again.
-            if (scene == at && at.stage == Stage.TALKING) at.stage = Stage.GOING;
+            if (at.stage == Stage.TALKING) at.stage = Stage.GOING;
+            // Decided, but the box shut before his last lines ran out (Escape, walking off, logging out): the vote still
+            // stands. Its ending used to run only on the last page, so the scene was stuck with nothing draining and
+            // nobody able to touch him (December 2026 review).
+            else if (at.stage == Stage.DECIDED && !at.done) {
+                if (at.taken) take(at); else leave(at);
+            }
         }).again(() -> scene == at && at.stage == Stage.GOING);
         return true;
     }
@@ -257,7 +266,7 @@ public final class WayBackPeter {
     /** Left, as he asked: his last words (Claire, and the drawing), then the holder lets go. */
     private static void lastWords(Scene s, Dialogue.Script t) {
         StoryActorEntity peter = s.peter;
-        t.then(() -> s.stage = Stage.DECIDED)
+        t.then(() -> { s.stage = Stage.DECIDED; s.taken = false; })
                 .say("Okay. Okay. That's the right call.", () -> peter.pose(Pose.KNEEL))
                 .say("Listen. Claire is going to need someone. Not tonight. Later.")
                 .say("A week ago I drew something in my sleep. I woke up with charcoal on my hands and a picture I didn't make.", () -> peter.pose(Pose.TALK))
@@ -271,13 +280,15 @@ public final class WayBackPeter {
     /** Taken: he holds on, and everyone goes home together. */
     private static void taken(Scene s, Dialogue.Script t) {
         StoryActorEntity peter = s.peter;
-        t.then(() -> s.stage = Stage.DECIDED)
+        t.then(() -> { s.stage = Stage.DECIDED; s.taken = true; })
                 .say("...Okay.", () -> peter.pose(Pose.KNEEL))
                 .say("Then don't let go of me.")
                 .then(() -> take(s));
     }
 
     private static void leave(Scene s) {
+        if (s.done) return;
+        s.done = true;
         s.stage = Stage.DECIDED;
         s.taken = false;
         MinecraftServer server = s.city.getServer();
@@ -286,6 +297,8 @@ public final class WayBackPeter {
     }
 
     private static void take(Scene s) {
+        if (s.done) return;
+        s.done = true;
         s.stage = Stage.DECIDED;
         s.taken = true;
         MinecraftServer server = s.city.getServer();

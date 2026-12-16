@@ -61,6 +61,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   (`story/companion`) beside the owner. `PeterData` keeps his fate, savers, home, bed, order and leader; `PeterHome`
   keeps one per world (a duplicate is cancelled on join), gifts him Mimicry as a good guardian, and respawns him at
   home if he is killed. `GuardianDown` puts him down instead (`heals` counts him) and `gotUp` sends him home.
+  - **A decision in a dialogue must not wait for the last page.** The vote's branch ran `leave`/`take` only as its last
+    `then`, so the leader's Escape, a walk past `Dialogue.REACH` or a logout after the vote shut the box with the scene
+    in `DECIDED`: nothing drained, the touch was refused, and only the sword's hold got anyone out (not a win). The
+    branch now records `taken` at its first `then`, and the talk's `onEnd` carries out an undone decision (`done` keeps
+    it to once). Tests: `leavingTheBoxAfterTheVoteStillTakesPeterHome`, `walkingOffDuringHisLastWordsStillLetsHimGo`.
+    Any scripted talk whose ending changes the story needs the same `onEnd` fallback.
+  - **`PeterHome.place` records him taken before adding him** (so `joined` lets him in); if `addFreshEntity` refuses,
+    `gone` marks him dead so `tick` brings him back at home, rather than a taken Peter with no body. Across worlds,
+    `CompanionEntity.sendHome` records the entity that arrived (`teleportTo` makes a new one with his id), not the copy.
   - **The city cancels every touch.** `TimeIntroEvents.interact` (priority HIGH) cancels all entity interactions in
     the city, so a scene that wants a right-click there needs `EventPriority.HIGHEST`, as `WayBackPeter.interact` has.
     A HIGH or normal handler is never called and the click silently does nothing.
@@ -787,6 +796,28 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   calls `tradedPlaces`. The holder pays more while he is near on the avenue (`FrozenCityFight.pressure`, read by
   `WayBackHold.pay`), and every stagger or crash calls `WayBackHold.refund` (`stagger_refund`, `wrench_share`,
   `pressed_multiplier` and `pressed_reach` are in `tools/balance.py`'s `WAY_BACK_HOLD`).
+- **The city's "nothing is touched" rules must ask the fight** (December 2026, the user: on main nobody could use a
+  power, hit Sylar or break a block there). Odessa refuses powers (`TimeIntroService.blocksPowers`, asked inside
+  `PowerRules.canAct`), melee (`TimeIntroEvents.attack`), breaking, placing and using items and blocks for the Last Day
+  and the visions. 1.6.1 made `WayBack.pressInPast` return null in the fight, but `canAct` refused straight after, and
+  its test asked `pressInPast` alone; the fight tests called `SylarEntity.hurt` directly, past the attack event. Now
+  every one of those rules asks **`WayBack.fighting(player)`** (in the past while `FrozenCityFight.running()`). On a
+  client it reads `IntroScene.fightOn` through a supplier `IntroDirector` registers, so the item and block events
+  predict as the server decides without naming client classes. Breaks and builds from `STREET_Y` up go through
+  `FrozenCityFight.changed`, which keeps the column; `end` redraws each with `FractureCity.buildColumn` beside his own
+  patches. Below the street the city isn't redrawn, so the road is refused. Test through the real gates:
+  `inTheFightPowersBlowsAndBlocksWorkAndTheCityIsPutBack` (`PowerRules.canAct`, a posted `AttackEntityEvent`,
+  `gameMode.destroyBlock`, `WorldMutationPolicy.place`).
+- **Sylar is beaten in the past once a world** (the user, December 2026). `WayBackData.won` is set in `WayBack.home` for
+  any `Ending.won()`; `pullRefused` answers `done` first, so a hold says so, and `freeze` skips the first-press pull. The
+  console's begin ignores it and its Reset clears it. **A win outlasts the test that made it:** Peter's tests win, so a
+  test that pulls with the sword resets `WayBackData` first. Without that, its first step failed, and because a failed
+  step is retried until the timeout, its trip held the shared city and every later trip test failed waiting for it.
+- **Every pull refusal is said.** The first press used to fall back to Freeze silently when `pullRefused` would refuse,
+  and a hold while a trip was under way (`current != null`) did nothing at all. Now the first press says why, and
+  `holds` asks `pullRefused` (which counts a running trip as busy) for every hold that isn't the owner's in the past. The
+  again-test presses through `AbilityUseService.activateKey` on the loadout's Freeze key (`freezeKey`) at Level 15, not
+  `WayBack.freeze` directly.
 - **A move's name can shadow a damage constant.** Inside `FrozenCityMoves`, `HURL` is the Move, so `HURL * 0.7F` failed
   to compile; the blows are `FrozenCityGeometry.HURL` and so on. Qualify every damage constant there.
 - **Share a hall drawing with the street by its piece's numbers, not a second art.** The Second Hand, the rings and the

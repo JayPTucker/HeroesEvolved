@@ -16,8 +16,9 @@ city, Peter is still lying in the road. You can leave him there, as he asks, or 
 | The vote | Everyone's box shows **Let Peter die** and **Take Peter with you**, with a 20-second clock and the tally. Anyone can change their vote until it closes. |
 
 **How the vote is counted:** most votes win. A tie goes to the holder's pick, or to *Let Peter die* if the holder
-didn't vote. A vote closes early once everyone has voted. Walking away from the talk before the vote just leaves Peter
-waiting on his knees, and the holder can right-click him again to pick up where you left off.
+didn't vote. A vote closes early once everyone has voted. Once it is decided it stands: closing the box or walking
+off during his last lines still leaves him or takes him, as voted. Walking away from the talk before the vote just leaves Peter
+waiting on his knees, and the holder can right-click him again to hear him out from the start.
 
 - **Let Peter die:** he gives his last words, which tell you where to look for Claire. Then the holder lets go and
   everyone goes home ahead of the dust.

@@ -174,6 +174,8 @@ Time travel comes back as a story event: a trip to a fixed moment that you play,
 - **Going back again: hold Freeze for two seconds with the sword in hand.** A tap is still Freeze, so a sword drawn in a
   fight never turns Freeze into a trip. A ring fills round the sword while you hold. (Rewind's tap and hold on one key,
   `time/TimeRewindDial`, is the pattern.) Who is taken is worked out the same way every time.
+- **Sylar is beaten there once a world** (December 2026). After a trip comes home with him beaten, the sword never pulls
+  again; a hold says the moment is finished. The admin console can still start a trip, and its Reset opens it again.
 - **Each person taken gets a three-second warning** (a violet seam behind them and a chime) and can crouch to stay
   behind. Nobody dead, spectating, in an arena, in a boss fight or in a story scene is taken.
 - **Everyone returns where they were taken from,** with the vision's return tickets, and loses nothing.

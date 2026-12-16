@@ -112,6 +112,15 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   A breach whose far end doesn't hang on the look (frequency, glimpse, way back, vision) takes `nearMouth`: the look's
   `upright`, else `upright(player, 0, yaw + turn, 0)` round `TURNS` (45° steps, nearest first), so facing a corridor's
   wall no longer refuses it (Trello #232). `roomHere` asks the same; aimed breaches and markers still follow the look.
+- **Two questions, not one: may a breach open here, and may one lead in or out (December 15, 2026).** Every breach
+  asked `VibeBreaches.travelWorld`, which refuses all `heroesevolved:` worlds, so no breach opened in the Wither
+  fight, though its discharge answer is "hops out through a breach". Now `breachWorld` (travel worlds plus
+  `WitherGeometry.DIMENSION`) gates what stays in the viber's world: aimed `open`, `mark`, `openToMarker`, `flash`,
+  `VibeBeast.summon`. `travelWorld` still gates everything that crosses worlds or saves a place: `openTo` (frequencies,
+  Glimpse, the way back), `openToVision`, visions, `markable`. Inside, `VibeFrequencies.refusal` answers `sealed_in`
+  ("only within this place") and `holdTarget` returns -1 right after the marker, so a held key with a pick opens where
+  the viber looks. Another arena that should allow breaches is one more branch in `breachWorld`. Test:
+  `VibeOssuaryGameTests` (enters the real cage).
 - **An open breach is open to anyone (Trello #284, the user: "anyone should").** `VibeBreaches.canCross` asks only
   that the owner can still use powers and anyone else is free to move; friends, foes and mobs all walk through, so the
   owner shuts it behind them. A breach asking `isFriend` was the bug.

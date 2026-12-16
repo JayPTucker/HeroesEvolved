@@ -129,6 +129,66 @@ public final class WayBackPeterGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * The vote stands even if the box shuts before his last lines run out (December 2026 review: the ending ran only on
+     * the last page, so the leader pressing Escape after the vote left the scene stuck, nothing draining and nobody able
+     * to touch him). Taken: the leader leaves straight after the vote, and everyone still goes home with Peter.
+     */
+    @GameTest(template = "rewind_empty", batch = "wayback.peter.quit", timeoutTicks = 2400)
+    public static void leavingTheBoxAfterTheVoteStillTakesPeterHome(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        toPeter(h, owner, friend, "wp-quit", 2400)
+                .thenExecute(() -> {
+                    Dialogue.Talk talk = WayBackPeter.talk();
+                    check(h, talk != null && talk.voting(), "At the vote");
+                    Dialogue.choose(friend[0], 1);
+                    Dialogue.choose(owner[0], 1);
+                    check(h, talk.decided() == 1 && WayBackPeter.stage() == WayBackPeter.Stage.DECIDED, "Taken, decided: " + talk.line());
+                    check(h, Dialogue.quit(owner[0]) && talk.over(), "The leader shuts the box before he finishes");
+                })
+                .thenWaitUntil(() -> check(h, !WayBack.running(), "Waiting to go home"))
+                .thenExecute(() -> {
+                    check(h, !TimeIntroService.isCity(owner[0].level()) && !TimeIntroService.isCity(friend[0].level()), "Everyone is home");
+                    check(h, PeterData.get(server).fate() == PeterData.Fate.TAKEN && PeterHome.find(server) != null, "Peter came home with them");
+                    check(h, WayBackData.get(server).won(), "and the moment is finished");
+                    PeterHome.reset(server);
+                    WayBackData.get(server).reset();
+                    FrozenCityGameTests.cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
+    /** As above, left: everyone walks out of the box during his last words, and the holder still lets go. */
+    @GameTest(template = "rewind_empty", batch = "wayback.peter.walkoff", timeoutTicks = 2400)
+    public static void walkingOffDuringHisLastWordsStillLetsHimGo(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        toPeter(h, owner, friend, "wp-walkoff", 2400)
+                .thenExecute(() -> {
+                    Dialogue.Talk talk = WayBackPeter.talk();
+                    check(h, talk != null && talk.voting(), "At the vote");
+                    Dialogue.choose(friend[0], 0);
+                    Dialogue.choose(owner[0], 0);
+                    check(h, talk.decided() == 0 && talk.line().startsWith("Okay. Okay."), "Left: " + talk.line());
+                    // Both walk off past the talk's reach: the box breaks off for everyone.
+                    StoryActorEntity peter = WayBackPeter.peter();
+                    owner[0].moveTo(peter.getX() - 14, owner[0].getY(), peter.getZ() + 14);
+                    friend[0].moveTo(peter.getX() - 15, friend[0].getY(), peter.getZ() + 15);
+                })
+                .thenWaitUntil(() -> check(h, WayBackPeter.talk() == null || WayBackPeter.talk().over(), "Waiting for the box to break off"))
+                .thenExecute(() -> check(h, WayBackHold.status().startsWith("the hold is let go") || !WayBack.running(),
+                        "The holder lets go anyway: " + WayBackHold.status()))
+                .thenWaitUntil(() -> check(h, !WayBack.running(), "Waiting for the dust to send everyone home"))
+                .thenExecute(() -> {
+                    check(h, PeterData.get(server).fate() == PeterData.Fate.LEFT && PeterHome.find(server) == null, "He stayed, as he asked");
+                    PeterHome.reset(server);
+                    WayBackData.get(server).reset();
+                    FrozenCityGameTests.cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "wayback.peter.leave", timeoutTicks = 2400)
     public static void aTieGoesToTheHolderAndLeftPeterGivesHisLastWords(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

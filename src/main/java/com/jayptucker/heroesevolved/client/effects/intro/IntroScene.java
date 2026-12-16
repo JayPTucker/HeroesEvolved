@@ -133,6 +133,12 @@ public final class IntroScene {
     /** Whether this is the way back's frozen moment (not the awakening, nor Vibe's vision of it). */
     public static boolean inMoment() { return active && moment && still >= 0; }
 
+    /**
+     * Whether Sylar's fight is on in the way back, as this client knows it: the moment held after the stab. The city's
+     * rules ask it through {@code WayBack.fighting} on this side (registered by {@link IntroDirector}); the server decides.
+     */
+    public static boolean fightOn() { return inMoment() && stabAt >= 0; }
+
     /** Whether the vision's first act is showing the Last Day's film held still (or spinning back from it). */
     public static boolean isStill() { return active && still >= 0; }
 

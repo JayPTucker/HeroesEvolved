@@ -252,7 +252,10 @@ or in unloaded land.
 
 Breach travel requires room for the opening and the traveler. You come out on the side you were heading for,
 turned by the angle between the two mouths. Mobs can cross if they fit. The mod's story and rewind
-dimensions keep their own entrances and exits.
+dimensions keep their own entrances and exits. The Wither's Ossuary is the one exception: in that fight
+breaches, markers, Flashstep and Rift Beast all work, but only within the Ossuary. No frequency reaches in
+or out, none can be tuned there, and holding Breach with a frequency picked opens where you look instead.
+The return breach is still the way home.
 
 ## Skills and classes
 

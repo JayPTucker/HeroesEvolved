@@ -82,7 +82,11 @@ public final class PeterHome {
         if (c == null) return null;
         PeterData data = PeterData.get(server);
         data.taken(savers, c.getUUID());
-        if (!level.addFreshEntity(c)) return null;
+        if (!level.addFreshEntity(c)) {
+            // Turned away (another mod, a full world): he isn't lost, he is back at home shortly, as after a death.
+            gone(server, data);
+            return null;
+        }
         data.changed(c);
         return c;
     }
@@ -130,6 +134,12 @@ public final class PeterHome {
 
     private static int diedAt = -1000;
 
+    /** A taken Peter who couldn't be added to the world: brought back at home after {@link #BACK_TICKS}, as after a death. */
+    private static void gone(MinecraftServer server, PeterData data) {
+        data.died();
+        diedAt = server.getTickCount();
+    }
+
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
@@ -150,7 +160,7 @@ public final class PeterHome {
         CompanionEntity c = CompanionEntity.make(level, CompanionEntity.Role.PETER, Vec3.atBottomCenterOf(data.hasBed() ? home.above() : home), 0, data.savers(), null);
         if (c == null) return null;
         data.respawned(c.getUUID());
-        if (!level.addFreshEntity(c)) return null;
+        if (!level.addFreshEntity(c)) { gone(server, data); return null; }
         data.changed(c);
         return c;
     }

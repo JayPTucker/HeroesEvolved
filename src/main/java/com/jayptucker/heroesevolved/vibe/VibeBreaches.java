@@ -548,7 +548,7 @@ public final class VibeBreaches {
 
     private static boolean openTo(ServerPlayer player, int slot, Kind kind) {
         if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
-        if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        if (!travelWorld(player.serverLevel())) return fail(player, sealedHere(player.serverLevel()));
         boolean back = slot == VibeFrequencies.DEATH;
         if (back && kind == Kind.GLIMPSE) return fail(player, "pick_frequency");
         var frequency = VibeFrequencies.get(player, slot);
@@ -588,7 +588,7 @@ public final class VibeBreaches {
      */
     static boolean mark(ServerPlayer player) {
         if (!canOpen(player)) return false;
-        if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        if (!breachWorld(player.serverLevel())) return fail(player, "restricted");
         Mouth exit = aimedExit(player, upright(player, 89.99F));
         if (exit == null) return fail(player, "no_exit");
         unmark(player, false);
@@ -634,7 +634,7 @@ public final class VibeBreaches {
      */
     private static boolean openToMarker(ServerPlayer player) {
         if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
-        if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        if (!breachWorld(player.serverLevel())) return fail(player, "restricted");
         if (!marked(player)) return open(player);
         Mouth exit = MARKERS.get(player.getUUID()).exit();
         Mouth entry = entry(player);
@@ -725,7 +725,7 @@ public final class VibeBreaches {
     /** A breach to where the viber looks. */
     public static boolean open(ServerPlayer player) {
         if (!canOpen(player) || GATES.containsKey(player.getUUID())) return false;
-        if (!travelWorld(player.serverLevel())) return fail(player, "restricted");
+        if (!breachWorld(player.serverLevel())) return fail(player, "restricted");
         Mouth entry = entry(player);
         // No angle is refused while there is room anywhere round the viber (Trello #262): no floor to open underfoot
         // tries the upright mouth along the look, and no room along the look tries the nearest heading that has it.
@@ -929,7 +929,7 @@ public final class VibeBreaches {
     /** Where a frequency can be tuned: on the ground where the viber stands, with room for a mouth. Null (and told) if not. */
     static Mouth markable(ServerPlayer player) {
         if (!travelWorld(player.serverLevel())) {
-            fail(player, "restricted");
+            fail(player, sealedHere(player.serverLevel()));
             return null;
         }
         Mouth mouth = Mouth.upright(player.serverLevel(), player.position(), StyleOps.facing(player));
@@ -940,9 +940,26 @@ public final class VibeBreaches {
         return mouth;
     }
 
+    /**
+     * Whether a breach may lead into or out of this world: frequencies, the way back, visions and tuning. The mod's
+     * story and rewind worlds own their own entrances and exits.
+     */
     static boolean travelWorld(ServerLevel level) {
-        // The mod's story/rewind worlds own their own entrances and exits.
         return !level.dimension().location().getNamespace().equals(HeroesEvolved.MOD_ID);
+    }
+
+    /**
+     * Whether a breach may open within this world: every travel world, and the Wither's Ossuary, whose fight asks for
+     * breaches (hopping out of the discharge, crossing the floor), though none leads in or out: the return breach is
+     * still the way home. A breach there stays inside it, since its far mouth is found in the viber's own world.
+     */
+    public static boolean breachWorld(ServerLevel level) {
+        return travelWorld(level) || level.dimension().equals(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION);
+    }
+
+    /** Why a breach to or from elsewhere is refused here: the Ossuary says breaches stay inside it. */
+    static String sealedHere(ServerLevel level) {
+        return breachWorld(level) ? "sealed_in" : "restricted";
     }
 
     static Vec3 aimedGround(ServerPlayer player, double range) {
@@ -978,7 +995,7 @@ public final class VibeBreaches {
     }
 
     public static boolean flash(ServerPlayer player) {
-        if (!VibeService.ready(player) || !travelWorld(player.serverLevel())) return false;
+        if (!VibeService.ready(player) || !breachWorld(player.serverLevel())) return false;
         Vec3 point = aimedGround(player, 11);
         if (point == null || point.distanceToSqr(player.position()) < 4) return fail(player, "no_exit");
         Vec3 facing = StyleOps.facing(player);

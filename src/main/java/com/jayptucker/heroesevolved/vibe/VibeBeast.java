@@ -86,7 +86,7 @@ public final class VibeBeast {
     public static boolean summon(AbilityUseContext context) {
         ServerPlayer owner = context.player();
         if (!VibeService.ready(owner) || alive(owner)) return false;
-        if (!VibeBreaches.travelWorld(owner.serverLevel())) return VibeBreaches.fail(owner, "restricted");
+        if (!VibeBreaches.breachWorld(owner.serverLevel())) return VibeBreaches.fail(owner, "restricted");
         ServerLevel level = owner.serverLevel();
         Vec3 forward = StyleHits.level(owner), right = StyleHits.right(forward);
         Vec3 spot = null;

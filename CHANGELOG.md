@@ -1,5 +1,21 @@
 # Heroes Evolved changelog
 
+## Unreleased
+
+### The way back
+
+- **Powers, blows and blocks work in the Sylar fight.** In 1.6.1 Odessa's own rules still turned off every power, every
+  hit and every block break there, so Sylar couldn't be fought. Now, from the moment he turns on you, powers and blows
+  land, food, bows and potions work, and blocks can be broken or built from the street up. Everything changed is put
+  back when the fight ends.
+- **The sword always says why it won't pull,** the very first press included, and a hold while the past is still busy
+  says so instead of doing nothing.
+- **Sylar is beaten in the past only once a world.** After a trip comes home with him beaten, the moment is finished:
+  holding Freeze with the sword says so and nothing happens. The admin console's Reset opens it again.
+- **Peter's vote always stands.** Closing the dialogue box after the vote (Escape, walking off, logging out) used to
+  leave the moment stuck, with Peter neither taken nor left. Now the decision is carried out anyway.
+- Peter is never lost if the world refuses to place him (another mod, say): he turns up at home a few seconds later.
+
 ## 1.6.1 (December 14, 2026)
 
 A 1.6 client can't join a 1.6.1 server (or the other way round): update both.

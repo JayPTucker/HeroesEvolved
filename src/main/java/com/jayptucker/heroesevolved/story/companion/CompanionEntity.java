@@ -339,9 +339,10 @@ public final class CompanionEntity extends PathfinderMob {
         order(Order.HOME);
         setTarget(null);
         getNavigation().stop();
-        if (there == here) { fold(here, at); return; }
-        Entity moved = teleportTo(there, at.x, at.y, at.z, java.util.Set.of(), getYRot(), getXRot()) ? this : null;
-        if (moved != null) PeterData.of(this).changed(this);
+        if (there == here) { fold(here, at); PeterData.of(this).changed(this); return; }
+        // Across worlds he arrives as a new entity with his id: record that one, not the copy left behind.
+        if (teleportTo(there, at.x, at.y, at.z, java.util.Set.of(), getYRot(), getXRot())
+                && there.getEntity(getUUID()) instanceof CompanionEntity arrived) PeterData.of(arrived).changed(arrived);
     }
 
     /** A spot to stand at by {@code pos}: on it if it's open, else beside it (a bed's side). */

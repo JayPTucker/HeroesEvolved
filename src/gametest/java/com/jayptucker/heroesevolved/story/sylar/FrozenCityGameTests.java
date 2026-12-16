@@ -179,6 +179,64 @@ public final class FrozenCityGameTests {
                     .thenSucceed();
     }
 
+    /**
+     * In the fight the city's "nothing is touched here" rules step aside (December 2026, the user: on main nobody could
+     * use a power, hit him or break a block): powers answer, blows are not cancelled, blocks from the street up break and
+     * build, the road under it doesn't, and everything changed is put back when the fight ends. These go through the
+     * real gates (PowerRules, the attack and block events), not around them as calling his hurt does.
+     */
+    @GameTest(template = "rewind_empty", batch = "frozencity.open", timeoutTicks = 1400)
+    public static void inTheFightPowersBlowsAndBlocksWorkAndTheCityIsPutBack(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        BlockPos[] spots = new BlockPos[3];
+        net.minecraft.world.level.block.state.BlockState[] was = new net.minecraft.world.level.block.state.BlockState[1];
+        toTheStab(h, owner, friend, "fc-open", 1400)
+                .thenExecute(() -> {
+                    FakePlayer p = friend[0];
+                    var city = p.serverLevel();
+                    h.assertTrue(WayBack.fighting(p) && WayBack.fighting(owner[0]), "Both are in the fight");
+                    h.assertTrue(!TimeIntroService.blocksPowers(p) && com.jayptucker.heroesevolved.ability.service.PowerRules.canAct(p),
+                            "The friend's powers answer");
+                    h.assertTrue(!TimeIntroService.blocksPowers(owner[0]), "And the holder's");
+                    SylarEntity s = FrozenCityFight.sylar();
+                    h.assertTrue(!net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
+                            new net.neoforged.neoforge.event.entity.player.AttackEntityEvent(p, s)).isCanceled(), "A blow at him isn't cancelled");
+                    // A block from the street up beside the friend, and the road under them.
+                    int street = com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y;
+                    BlockPos feet = p.blockPosition();
+                    for (int r = 1; r <= 24 && (spots[0] == null || spots[2] == null); r++)
+                        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
+                            for (int y = street; y <= street + 8; y++) {
+                                BlockPos at = new BlockPos(feet.getX() + dx, y, feet.getZ() + dz);
+                                var state = city.getBlockState(at);
+                                if (spots[0] == null && !state.isAir() && state.getDestroySpeed(city, at) >= 0
+                                        && !state.hasBlockEntity()) spots[0] = at;
+                                if (spots[2] == null && y == street + 2 && state.isAir() && city.getBlockState(at.below()).isAir()
+                                        && city.getBlockState(at.below(2)).isAir() && !at.equals(spots[0])) spots[2] = at;
+                            }
+                    h.assertTrue(spots[0] != null && spots[2] != null, "Found a block and an open spot near " + feet);
+                    spots[1] = new BlockPos(feet.getX(), street - 1, feet.getZ());
+                    was[0] = city.getBlockState(spots[0]);
+                    h.assertTrue(p.gameMode.destroyBlock(spots[0]) && city.getBlockState(spots[0]).isAir(),
+                            "The friend breaks " + was[0] + " at " + spots[0]);
+                    var road = city.getBlockState(spots[1]);
+                    h.assertTrue(road.isAir() || !p.gameMode.destroyBlock(spots[1]) && city.getBlockState(spots[1]) == road,
+                            "but not the road under the street");
+                    h.assertTrue(com.jayptucker.heroesevolved.effects.WorldMutationPolicy.place(p, city, spots[2],
+                            net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()), "A power may build in the city");
+                    h.assertTrue(city.getBlockState(spots[2]).is(net.minecraft.world.level.block.Blocks.STONE), "and it stands");
+                    // Home: the fight ends and the city is put back.
+                    WayBack.cancel(server);
+                    h.assertTrue(!FrozenCityFight.running(), "The fight is over");
+                    h.assertTrue(city.getBlockState(spots[0]).is(was[0].getBlock()), "What was broken is put back: " + city.getBlockState(spots[0]));
+                    h.assertTrue(city.getBlockState(spots[2]).isAir(), "What was built is gone: " + city.getBlockState(spots[2]));
+                    h.assertTrue(!WayBack.fighting(p), "Out of the fight, the city's rules hold again");
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "frozencity.phases", timeoutTicks = 1800)
     public static void thePhasesTakeTheFightUpTheCityAndOneHitLeftPutsHimOnAKnee(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
