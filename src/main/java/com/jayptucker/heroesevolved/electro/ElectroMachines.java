@@ -166,7 +166,7 @@ public final class ElectroMachines {
     }
 
     private static boolean killSwitch(ServerPlayer p, ServerLevel level, BlockPos pos) {
-        // stall asks mayUse itself, so the right-click is posted once; level is the player's own (struck takes it from them).
+        // stall asks mayUse itself, so the right-click is posted once.
         if (!p.mayBuild() || !GridDisruption.stall(p, level, pos, KILL_TICKS)) return false;
         device(level, pos, true);
         level.playSound(null, pos, ModSounds.ELECTRO_POWER_DOWN.get(), SoundSource.BLOCKS, .8F, 1.1F);
@@ -205,13 +205,13 @@ public final class ElectroMachines {
     }
 
     /**
-     * What a hand would have to pass to use this block: {@link WorldMutationPolicy#mayUse} (the one question: height,
-     * border, spawn protection, the right-click claim mods cancel; it tells the player why it refused), plus build rights,
-     * so adventure mode works no device (mayUse alone would allow it). Never posts a {@code BreakEvent}.
+     * What a hand would have to pass to use this block: {@link WorldMutationPolicy#mayUse} (the one question: the
+     * player's own world, height, border, spawn protection, the right-click claim mods cancel; it tells the player why it
+     * refused), plus build rights, so adventure mode works no device (mayUse alone would allow it). Never posts a
+     * {@code BreakEvent}.
      */
     public static boolean permitted(ServerPlayer p, ServerLevel level, BlockPos pos) {
-        // A right-click event derives its world from its player, so don't forge one for another world.
-        return p.mayBuild() && p.serverLevel() == level && WorldMutationPolicy.mayUse(p, level, pos);
+        return p.mayBuild() && WorldMutationPolicy.mayUse(p, level, pos);
     }
 
     private static boolean occupied(ServerLevel level, BlockPos pos) {
