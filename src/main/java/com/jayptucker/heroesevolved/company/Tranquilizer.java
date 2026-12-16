@@ -61,7 +61,10 @@ public final class Tranquilizer extends MobEffect {
     public static boolean spared(ServerPlayer player) {
         Long until = SPARED.get(player.getUUID());
         if (until == null) return false;
-        if (until > player.serverLevel().getGameTime()) return true;
+        // Never longer than the window itself: in single-player the same player id walks into a newer world, whose
+        // clock is behind the one this was stamped on.
+        long left = until - player.serverLevel().getGameTime();
+        if (left > 0 && left <= MERCY_TICKS) return true;
         SPARED.remove(player.getUUID());
         return false;
     }

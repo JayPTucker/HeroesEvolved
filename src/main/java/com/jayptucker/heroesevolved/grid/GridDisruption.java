@@ -213,7 +213,7 @@ public final class GridDisruption {
                 boolean kinetic = create && isKinetic(entity);
                 List<IEnergyStorage> storages = machines ? storages(level, pos, entity.getBlockState(), entity) : List.of();
                 if (!kinetic && storages.isEmpty()) continue;
-                if (source != null && !WorldMutationPolicy.canEdit(source, level, pos)) continue;
+                if (source != null && !WorldMutationPolicy.mayUse(source, level, pos)) continue;
                 field.machines.add(pos.immutable());
                 if (kinetic) {
                     field.kinetic.add(pos.immutable());
@@ -263,7 +263,7 @@ public final class GridDisruption {
         BlockEntity entity = level.getBlockEntity(pos);
         boolean kinetic = COMMON.gridAffectCreate.get() && isKinetic(entity);
         boolean powered = COMMON.gridAffectMachines.get() && !storages(level, pos, null, entity).isEmpty();
-        if (!kinetic && !powered || source != null && !WorldMutationPolicy.canEdit(source, level, pos)) return false;
+        if (!kinetic && !powered || source != null && !WorldMutationPolicy.mayUse(source, level, pos)) return false;
         Map<BlockPos, Long> stalls = STALLS.computeIfAbsent(level, ignored -> new HashMap<>());
         if (stalls.size() >= MAX_STALLS && !stalls.containsKey(pos)) return false;
         stalls.put(pos.immutable(), level.getGameTime() + ticks);

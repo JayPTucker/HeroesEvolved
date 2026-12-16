@@ -548,7 +548,8 @@ public final class SpaceTimeSkills {
             for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, -1, -radius), origin.offset(radius, 2, radius))) {
                 if (level.random.nextInt(4) != 0) continue;
                 var state = level.getBlockState(pos);
-                if (!state.isRandomlyTicking() || !WorldMutationPolicy.canEdit(p, level, pos)) continue;
+                // A probe, many times a press: never a break event (it recorded every crop as broken).
+                if (!state.isRandomlyTicking() || !WorldMutationPolicy.mayAffect(p, level, pos)) continue;
                 state.randomTick(level, pos.immutable(), level.random);
                 calls++;
             }

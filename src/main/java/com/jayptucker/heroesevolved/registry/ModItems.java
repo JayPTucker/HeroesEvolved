@@ -137,8 +137,9 @@ public final class ModItems {
             () -> new com.jayptucker.heroesevolved.guidance.EvolutionBookItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     /**
-     * The Company's stun gun as Noah Bennet and his guards carry it in a scene (the Last Day's tasing): a prop with its own
-     * boxy yellow model, not a working weapon. The usable taser is the TaCZ Company Taser (weapons/PowerWeapons).
+     * The Company's stun gun, a prop with its own boxy yellow model, not a working weapon (the usable taser is the TaCZ
+     * Company Taser, weapons/PowerWeapons). Noah Bennet carried it in the Last Day until its December 2026 rework; nothing
+     * hands it out now, so it is kept only for its id (worlds and commands that name it) and hidden from recipe viewers.
      */
     public static final DeferredItem<Item> STUN_GUN = ITEMS.register("stun_gun", () -> new Item(new Item.Properties().stacksTo(1)));
 

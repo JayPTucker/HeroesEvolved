@@ -86,7 +86,7 @@ paths, pressure-bearing rescue shells or staged crystal networks.
 
 See [Regeneration](docs/regeneration.md) for Claire Bennet's reworked kit: she can't be killed (she goes down and gets back up), limbs grow back from the bone out, and Regrowth, Blood Bond and Second Life.
 
-See [Ted Sprague](docs/ted-sprague.md) for the reworked Radiation kit: a Core that makes you stronger as it runs hot, a spreading Radiation Sickness, and a held heat beam.
+See [Induced Radioactivity](docs/induced-radioactivity.md) for the reworked Radiation kit: a Core that makes you stronger as it runs hot, a spreading Radiation Sickness, and a held heat beam.
 
 See [Electrokinesis](docs/electrokinesis.md) for the rebuilt lightning kit: Charge, tap-or-hold Chain Lightning, and the delayed Thunderstrike.
 

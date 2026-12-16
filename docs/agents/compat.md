@@ -9,7 +9,10 @@ changes the world rather than describing it and has its own notes: [mca.md](mca.
 ## When you add anything JEI or Jade can see
 
 Every new item, block, block entity, entity, mob, machine, recipe or disguise goes through this list in the same
-change. Players see JEI and Jade before they read any doc, so a gap here shows on day one.
+change. Players see JEI and Jade before they read any doc, so a gap here shows on day one. `compat/NamesGameTests`
+checks the first two boxes for everything registered (a name for every item, block, entity, effect, power, damage type
+and painting; every item in a creative tab or hidden): it found the stun gun left in neither after the Last Day stopped
+handing it out (December 2026). A prop a rework stops using goes in the hidden tag; keep its id.
 
 **Items and blocks**
 

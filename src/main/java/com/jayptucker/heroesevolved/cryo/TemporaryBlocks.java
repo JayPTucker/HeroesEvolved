@@ -220,8 +220,8 @@ public final class TemporaryBlocks {
         // Converting a plant's support block would break it through neighbor updates.
         // Leave decorated surfaces intact instead of dropping or losing those plants.
         if (!above.isAir()) return false;
-        if (net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
-                new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(level, pos.immutable(), original, owner)).isCanceled()) return false;
+        // WorldMutationPolicy.place below posts the one break event (it was posted here as well until December 2026, so
+        // every frosted block was recorded as broken twice).
         remember(level, new FrostRecovery(pos.immutable(), original, ice, level.getGameTime() + duration));
         if (!WorldMutationPolicy.place(owner, level, pos, ice)) { forgetRecovery(level, pos); return false; }
         put(key, new Placed(level, pos.immutable(), original, ice, level.getGameTime() + duration, false));

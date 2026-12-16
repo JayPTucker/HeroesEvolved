@@ -62,19 +62,20 @@ final class CryoBridge {
         if (FrostConstructBlock.isFrost(current)) {
             var currentForm = current.getValue(FrostConstructBlock.FORM);
             if (currentForm.top == form.top) return TemporaryBlocks.isTemporary(level, pos)
-                    ? TemporaryBlocks.refresh(level, pos, ticks, player) : WorldMutationPolicy.canEdit(player, level, pos);
+                    ? TemporaryBlocks.refresh(level, pos, ticks, player) : WorldMutationPolicy.mayAffect(player, level, pos);
             return reshapeOwned && currentForm == FrostConstructBlock.Form.LOW && form == FrostConstructBlock.Form.DECK
                     && TemporaryBlocks.place(level, pos, state(FrostConstructBlock.Form.SURFACE), ticks, player);
         }
         if (current.is(BlockTags.ICE)) {
             if (form != FrostConstructBlock.Form.DECK) return false;
             return TemporaryBlocks.isTemporary(level, pos) ? TemporaryBlocks.refresh(level, pos, ticks, player)
-                    : WorldMutationPolicy.canEdit(player, level, pos);
+                    : WorldMutationPolicy.mayAffect(player, level, pos);
         }
         if (!current.is(Blocks.WATER) && current.isFaceSturdy(level, pos, Direction.UP)) {
             if (form != FrostConstructBlock.Form.DECK) return false;
+            // Solid ground with something on it: the bridge runs on over it and changes nothing (no break event).
             if (!level.getBlockState(pos.above()).isAir())
-                return WorldMutationPolicy.canEdit(player, level, pos);
+                return WorldMutationPolicy.mayAffect(player, level, pos);
             return TemporaryBlocks.frostSurface(level, pos, ticks, player, state(FrostConstructBlock.Form.SURFACE));
         }
         if (current.is(Blocks.WATER) && form != FrostConstructBlock.Form.DECK) return false;

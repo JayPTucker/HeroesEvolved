@@ -87,6 +87,30 @@ public final class WorldMutationPolicy {
         return player.mayBuild() && level.hasChunkAt(pos) && !level.isOutsideBuildHeight(pos)
                 && level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos);
     }
+    /**
+     * May this player work the block at {@code pos} without breaking it (a lever, a door, a chest, a machine): what a hand
+     * on it needs. The spot is loaded and inside the world and its border, spawn protection allows them (adventure mode
+     * does, as for a hand), and the right-click a hand would post is not refused, which is what claim and protection mods
+     * answer. Ask it only when the power really works the block. These places used {@link #canEdit} until December 2026,
+     * and its break event was recorded as the player breaking the block (Read the Vibe's history, raid pylons spent):
+     * Space-Time's Fast Forward posted one for every crop, leaf and grass block it ticked.
+     */
+    public static boolean mayUse(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return false;
+        if (!level.mayInteract(player, pos)) {
+            tell(player, Reason.SPAWN);
+            return false;
+        }
+        BlockPos at = pos.immutable();
+        var click = net.neoforged.neoforge.common.CommonHooks.onRightClickBlock(player, net.minecraft.world.InteractionHand.MAIN_HAND, at,
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+        if (click.isCanceled() || click.getUseBlock() == net.neoforged.neoforge.common.util.TriState.FALSE) {
+            tell(player, Reason.PROTECTED);
+            return false;
+        }
+        return true;
+    }
+
     public static boolean place(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
         if (!canEdit(player, level, pos)) return false;
         BlockSnapshot before = BlockSnapshot.create(level.dimension(), level, pos);

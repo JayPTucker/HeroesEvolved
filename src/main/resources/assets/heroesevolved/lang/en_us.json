@@ -1436,6 +1436,7 @@
   "capture.heroesevolved.locker_spilled": "The locker opens: %s's gear spills out.",
   "capture.heroesevolved.locker_friend": "%s opened the locker: your gear's on the office floor.",
   "capture.heroesevolved.bar_solid": "This bar won't move. One at the back might.",
+  "capture.heroesevolved.bar_out": "The bar comes away with the one above it. You're out of the cell: keep low and get past the guards.",
   "capture.heroesevolved.bar_give": "The bar shifts in its socket... (%s/%s)",
   "item.heroesevolved.trace_scanner.no_cell": "The scanner needs a charged Corona Cell in your inventory.",
   "item.heroesevolved.trace_scanner.nothing": "Nothing within %s blocks.",

@@ -444,6 +444,42 @@ public final class TelekinesisFarHandGameTests {
         h.succeed();
     }
 
+    /**
+     * Beckon works a lever without breaking it: a claim that refuses the right-click stops it, and it never posts a
+     * break event (Read the Vibe once recorded every flipped lever as broken by the player).
+     */
+    @GameTest(template = "rewind_empty", batch = "kinetic.far_claim")
+    public static void beckonAsksAClaimForTheClickNotABreak(GameTestHelper h) {
+        var p = player(h); learn(p);
+        BlockPos pos = p.blockPosition().offset(0, 1, 5);
+        h.getLevel().setBlock(pos.below(), Blocks.STONE.defaultBlockState(), 3);
+        h.getLevel().setBlock(pos, Blocks.LEVER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR), 3);
+        aim(p, Vec3.atBottomCenterOf(pos).add(0, .15, 0)); // a floor lever is a low box, not a full block
+        int[] breaks = {0};
+        boolean[] claimed = {true};
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.BreakEvent> count = event -> { if (event.getPlayer() == p) breaks[0]++; };
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock> claim = event -> {
+            if (claimed[0] && event.getEntity() == p && event.getPos().equals(pos)) event.setCanceled(true);
+        };
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false, net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, count);
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGHEST, false, net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, claim);
+        try {
+            h.assertTrue(!TelekinesisSkillService.activate(p, BECKON, false), "A claim that refuses the click refuses Beckon");
+            h.assertTrue(!h.getLevel().getBlockState(pos).getValue(net.minecraft.world.level.block.LeverBlock.POWERED), "and the lever stays off");
+            claimed[0] = false;
+            cast(h, p, BECKON, false);
+            h.assertTrue(h.getLevel().getBlockState(pos).getValue(net.minecraft.world.level.block.LeverBlock.POWERED), "Allowed, the far hand flips it");
+            h.assertTrue(breaks[0] == 0, "and no break event was posted for a lever that was only worked: " + breaks[0]);
+        } finally {
+            bus.unregister(count); bus.unregister(claim);
+            h.getLevel().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            cleanup(p);
+        }
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "kinetic.far_reject")
     public static void beckonAndPinWithNothingToTakeCostNothing(GameTestHelper h) {
         var p = player(h); learn(p);

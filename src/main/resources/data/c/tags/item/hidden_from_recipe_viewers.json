@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:eclipse_emblem"
+    "heroesevolved:eclipse_emblem",
+    "heroesevolved:stun_gun"
   ]
 }

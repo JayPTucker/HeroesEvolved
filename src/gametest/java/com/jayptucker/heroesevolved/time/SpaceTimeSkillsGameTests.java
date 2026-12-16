@@ -212,6 +212,40 @@ public final class SpaceTimeSkillsGameTests {
         } finally { done(p, enemy, friend); }
     }
 
+    /** Fast Forward grows the crops round you and posts no break event for any of them (it once posted one per block). */
+    @GameTest(template = "rewind_empty", batch = "time.skills.forward_crops")
+    public static void fastForwardGrowsCropsWithoutBreakEvents(GameTestHelper h) {
+        var p = player(h);
+        p.setXRot(-80);
+        BlockPos feet = p.blockPosition();
+        java.util.List<BlockPos> crops = new java.util.ArrayList<>();
+        for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+            if (x == 0 && z == 0) continue;
+            BlockPos crop = feet.offset(x, 0, z);
+            h.getLevel().setBlock(crop.below(), Blocks.FARMLAND.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), 3);
+            h.getLevel().setBlock(crop, Blocks.WHEAT.defaultBlockState(), 3);
+            crops.add(crop);
+        }
+        h.getLevel().setBlock(feet.above(2), Blocks.SEA_LANTERN.defaultBlockState(), 3);
+        int[] breaks = {0};
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.BreakEvent> count = event -> { if (event.getPlayer() == p) breaks[0]++; };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+                net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, count);
+        try {
+            SpaceTimeSkills.fastForward(p, 1);
+            long grown = crops.stream().filter(c -> h.getLevel().getBlockState(c).getValue(net.minecraft.world.level.block.CropBlock.AGE) > 0).count();
+            h.assertTrue(grown > 0, "Fast Forward with nothing aimed grows the crops round you");
+            h.assertTrue(breaks[0] == 0, "without a break event for any block it ticked: " + breaks[0]);
+            h.succeed();
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count);
+            for (BlockPos c : crops) { h.getLevel().setBlock(c, Blocks.AIR.defaultBlockState(), 3); h.getLevel().setBlock(c.below(), Blocks.AIR.defaultBlockState(), 3); }
+            h.getLevel().setBlock(feet.above(2), Blocks.AIR.defaultBlockState(), 3);
+            done(p);
+        }
+    }
+
     @GameTest(template = "rewind_empty", batch = "time.skills.foreknowledge")
     public static void foreknowledgeRemembersWhoHurtYouInTheUndoneSeconds(GameTestHelper h) {
         var p = player(h, SpaceTimeSkills.FOREKNOWLEDGE);

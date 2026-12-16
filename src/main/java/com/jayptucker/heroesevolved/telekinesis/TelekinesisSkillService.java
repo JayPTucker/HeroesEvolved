@@ -586,8 +586,9 @@ public final class TelekinesisSkillService {
 
     private static boolean actionableBlock(ServerPlayer player) {
         BlockHitResult hit = blockAim(player, beckonRange(player));
+        // Only a probe (Beckon's canUse asks it): no event here; remoteHand asks mayUse when it really works the block.
         if (hit.getType() != HitResult.Type.BLOCK || !player.level().mayInteract(player, hit.getBlockPos())
-                || !WorldMutationPolicy.canEdit(player, player.serverLevel(), hit.getBlockPos())) return false;
+                || !player.level().getWorldBorder().isWithinBounds(hit.getBlockPos())) return false;
         Block block = player.level().getBlockState(hit.getBlockPos()).getBlock();
         return block instanceof LeverBlock || block instanceof ButtonBlock || block instanceof DoorBlock
                 || block instanceof TrapDoorBlock || block instanceof FenceGateBlock || block instanceof BellBlock
@@ -604,6 +605,7 @@ public final class TelekinesisSkillService {
         if (item == null) {
             if (!actionableBlock(player)) return false;
             BlockHitResult hit = blockAim(player, beckonRange(player));
+            if (!WorldMutationPolicy.mayUse(player, player.serverLevel(), hit.getBlockPos())) return false;
             if (has(player, "retrieve") && player.level().getBlockEntity(hit.getBlockPos()) instanceof Container container) {
                 for (int i = 0; i < container.getContainerSize(); i++) {
                     if (container.getItem(i).isEmpty()) continue;

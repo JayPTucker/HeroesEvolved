@@ -132,7 +132,7 @@ public final class TimeRewindContainers {
         for (var entry : frame.cells.entrySet()) {
             var entity = level.getBlockEntity(entry.getKey());
             if (entity != null && level.getBlockState(entry.getKey()).getBlock() == entry.getValue().state.getBlock()
-                    && WorldMutationPolicy.canEdit(player, level, entry.getKey())) {
+                    && WorldMutationPolicy.mayUse(player, level, entry.getKey())) {
                 entity.loadWithComponents(entry.getValue().data.copy(), level.registryAccess()); entity.setChanged();
                 level.sendBlockUpdated(entry.getKey(), entity.getBlockState(), entity.getBlockState(), 3);
             }
