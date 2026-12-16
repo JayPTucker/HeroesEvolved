@@ -475,5 +475,32 @@ public final class CryoGameTests {
         });
     }
 
+    /** An ice ride re-lays the cell under the rider every tick: refreshing frost that stands posts no break event. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 100, batch = "cryo.refresh_no_break")
+    public static void refreshingStandingFrostExtendsItWithoutBreakEvents(GameTestHelper helper) {
+        ServerPlayer player = player(helper, 135);
+        BlockPos pos = player.blockPosition().offset(3, 0, 0);
+        var frost = CryoBridge.state(FrostConstructBlock.Form.DECK);
+        helper.assertTrue(TemporaryBlocks.place(helper.getLevel(), pos, frost, 10, player), "Test frost must be placed");
+        int[] breaks = {0};
+        java.util.function.Consumer<net.neoforged.neoforge.event.level.BlockEvent.BreakEvent> count = event -> { if (event.getPlayer() == player) breaks[0]++; };
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+                net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, count);
+        try {
+            for (int i = 0; i < 20; i++) helper.assertTrue(TemporaryBlocks.refresh(helper.getLevel(), pos, 60, player), "Standing frost must refresh");
+            helper.assertTrue(breaks[0] == 0, "Refreshing frost changes no block, so it posts no break event: " + breaks[0]);
+        } finally { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(count); }
+        helper.runAfterDelay(30, () -> {
+            try {
+                helper.assertTrue(helper.getLevel().getBlockState(pos).equals(frost) && TemporaryBlocks.isTemporary(helper.getLevel(), pos),
+                        "The refresh must push the melt past the first 10 ticks");
+                helper.succeed();
+            } finally {
+                TemporaryBlocks.restoreBlock(helper.getLevel(), pos);
+                remove(player);
+            }
+        });
+    }
+
 }
 

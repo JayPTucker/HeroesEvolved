@@ -58,6 +58,8 @@ obsidian. What the player sees is in [docs/cryokinesis.md](../../../docs/cryokin
 - **Ask permission once, when the block changes.** Building cold checks only `mayBuild`, `mayInteract` and the world
   border; the break event fires inside `TemporaryBlocks.freezeSolid` / `WorldMutationPolicy.place` at the change. A
   refusal is remembered for the contact timeout, so a protected wall isn't asked again every pulse.
+  `TemporaryBlocks.refresh` only moves a standing block's melt time, so it probes with `mayAffect`: an ice ride
+  re-lays (refreshes) the cell under the rider every tick, and with `canEdit` that posted about 20 break events a second.
 - **Fire on a mob's body is put out by the cold, not the other way round.** `CryoService.tick` used to zero a chilled
   creature's cold whenever it was on fire, and the sun relights undead every tick, so skeletons by day never froze
   (Trello, November 2026). Only lava, a fire block or a burning player (a Pyrokinetic's flames) melts it now

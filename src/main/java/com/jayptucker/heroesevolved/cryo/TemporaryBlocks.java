@@ -122,8 +122,9 @@ public final class TemporaryBlocks {
     public static boolean refresh(ServerLevel level, BlockPos pos, int duration, ServerPlayer owner) {
         Key key = new Key(level, pos.immutable());
         Placed placed = PLACED.get(key);
+        // Only the melt time moves and no block changes, so probe without a break event (an ice ride refreshes every tick).
         if (placed == null || !level.hasChunkAt(pos) || !level.getBlockState(pos).equals(placed.placed)
-                || owner != null && !WorldMutationPolicy.canEdit(owner, level, pos)) return false;
+                || owner != null && !WorldMutationPolicy.mayAffect(owner, level, pos)) return false;
         long expires = Math.max(placed.meltAt, level.getGameTime() + Math.max(1, duration));
         put(key, new Placed(level, key.pos, placed.original, placed.placed, expires, placed.effects));
         remember(level, new FrostRecovery(key.pos, placed.original, placed.placed, expires));
