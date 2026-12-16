@@ -367,8 +367,9 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
     `EntityPlaceEvent` at `LOWEST` (only what nothing cancelled) and a player's `ExplosionEvent.Detonate`. Powers are
     covered for free because they post the same events through `WorldMutationPolicy`. **A break waits for the tick's
     end** (`BlockMemory.broke`, then `settle` on `ServerTickEvent.Post`) and is kept only if the block is gone (air or
-    bare fluid): `canEdit` also posts a `BreakEvent` just to ask (EMP and Kill Switch stalling a machine, a freeze, a
-    shape probe, `WorldMutationPolicy.place`), and those were once remembered as "X broke Furnace" for blocks still
+    bare fluid): `canEdit` also posts a `BreakEvent` just to ask (a freeze or a frost refresh, a shape probe,
+    `WorldMutationPolicy.place`; machine stalls, Kill Switch, Beckon and Fast Forward ask `mayUse` / `mayAffect`, which
+    post none), and those were once remembered as "X broke Furnace" for blocks still
     standing. A power that asks now and breaks in a later tick without a second event isn't remembered. A run by one hand, one kind,
     one power within `MERGE_TICKS` in one chunk grows the last entry's box and count instead of adding one, so a Quake
     crater is one line per chunk. The power is `VibeSight.powerBehind`: the hand's last use within 10 ticks, or 300

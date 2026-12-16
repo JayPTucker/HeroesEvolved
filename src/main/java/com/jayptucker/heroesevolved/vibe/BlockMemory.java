@@ -114,8 +114,8 @@ public final class BlockMemory {
 
     /**
      * A {@code BreakEvent} nothing cancelled. It is also posted only to ask whether a block may change
-     * ({@code WorldMutationPolicy.canEdit}: before an EMP or Kill Switch stalls a machine, a freeze turns water to ice, a
-     * shape is checked, a block is placed), and those blocks still stand. So the break waits for the end of the tick
+     * ({@code WorldMutationPolicy.canEdit}: a freeze turns water to ice or refreshes a frost block, a shape is checked, a
+     * block is placed), and those blocks still stand. So the break waits for the end of the tick
      * ({@link #settle}) and is remembered only if the block is gone by then: one place, whoever posted it.
      */
     public static void broke(ServerLevel level, BlockPos pos, BlockState was, Player player) {
