@@ -129,7 +129,9 @@ The Formula and admin awakenings skip the adrenaline requirement.
 
 ## The blackout
 
-Totality is the one fight a hero has without their power. While the sun is gone:
+Totality is the one fight a hero has without their power. Powers go silent only in the Overworld, under the black
+sun: in the Nether, the End (its fight included), the past and other places away from the sun they keep working. While
+the sun is gone:
 
 - **The bells ring** in every village within 128 blocks of a player, and its people go inside; someone by each bell
   shouts "The sun's gone! Everyone inside!", and chat says: "Bells are ringing. Something is moving out in the dark: get

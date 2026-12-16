@@ -269,6 +269,12 @@ public final class EclipseGameTests {
             helper.assertTrue(!EclipseService.tryAssignDormantAbility(player), "Nobody is chosen before totality");
             helper.assertTrue(EclipseService.beginTotality(player.getServer()), "Totality can be reached");
             helper.assertTrue(EclipseService.arePowersSuppressed(player), "Totality suppresses powers");
+            // A game-test player can't change dimension, so the rule is asked of the other worlds directly.
+            helper.assertTrue(EclipseService.silencesPowersIn(player.getServer().overworld()), "Totality silences the Overworld");
+            for (var key : java.util.List.of(net.minecraft.world.level.Level.NETHER, net.minecraft.world.level.Level.END)) {
+                var away = player.getServer().getLevel(key);
+                helper.assertTrue(away == null || !EclipseService.silencesPowersIn(away), "Away from the sun, totality leaves powers alone: " + key.location());
+            }
             helper.assertTrue(EclipseService.tryAssignDormantAbility(player), "Totality chooses a powerless player");
             var assignment = PlayerAbilityService.getData(player).assignedPower();
             helper.assertTrue(assignment.isPresent() && !assignment.get().getValue().isUnlocked(), "The chosen power waits, dormant");

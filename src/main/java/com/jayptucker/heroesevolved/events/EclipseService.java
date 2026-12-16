@@ -216,10 +216,18 @@ public final class EclipseService {
         return phase(server) == Phase.TOTALITY;
     }
 
-    /** Only the black sun silences powers; the partial phases before and after do not. */
+    /**
+     * Only the black sun silences powers, and only under it: in the Overworld, during totality. The partial phases
+     * before and after do not, and nor does anywhere the sun isn't (the Nether, the End and its fight, the past, story
+     * places), a choice the user made in December 2026; until then totality switched powers off in every dimension.
+     */
     public static boolean arePowersSuppressed(ServerPlayer player) {
-        MinecraftServer server = player.getServer();
-        return server != null && isTotality(server);
+        return player.level() instanceof ServerLevel level && silencesPowersIn(level);
+    }
+
+    /** Whether totality is switching powers off in this world right now: the Overworld only. */
+    public static boolean silencesPowersIn(ServerLevel level) {
+        return level.dimension() == net.minecraft.world.level.Level.OVERWORLD && isTotality(level.getServer());
     }
 
     /** Days until the next Eclipse: 0 on Eclipse day before it begins, -1 while one is on (a wanderer's hint, travel/Wanderer). */

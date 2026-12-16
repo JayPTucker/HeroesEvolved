@@ -964,6 +964,9 @@ What the player sees: [gifted-mobs.md](../gifted-mobs.md) (the Mark, bringing th
 (meltdown answers, guardians answering calls), [company-notices.md](../company-notices.md) (the taken),
 [travellers.md](../travellers.md), [eclipse.md](../eclipse.md) (the blackout).
 
+- **Totality silences powers only in the Overworld** (`EclipseService.arePowersSuppressed`, December 2026, the
+  user's choice): it once asked only the phase, so the End fight, the Nether and the past lost every power too. Every
+  power asks that one question; never test `isTotality` alone for "is this power off".
 - **A threat to someone is a telegraph with answers, not a timer.** The renegade's blow on its own village lands only
   after its Mark has closed (`Renegades.mayHurt`: `prey == villager && closed`), and `tickMark` checks each answer when
   the ring closes (a player within `GUARD_REACH`, `Mercy.held`, `ESCAPE` blocks off) or at once (carried, sheltered).
