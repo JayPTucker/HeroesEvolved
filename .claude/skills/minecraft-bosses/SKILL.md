@@ -292,6 +292,12 @@ numbers as constants at the top of its entity class and in its doc.
   not the story: no foreshadowing, no story outcome, no second unique item for the same player. It drops the boss's
   material and a small chance (Cataclysm: 10%) of something rare, such as a record of its theme. Sylar's re-fight is a
   Repair Ticket crafted from his Brass Movement.
+- **Every boss comes back harder** (the user's rule, December 15, 2026: "make sure the bosses scale in difficulty each
+  time a user fights them"). `combat/BossRematch` counts each player's wins per boss (`BOSS_WINS`, kept through death);
+  a fight's tier is the most any fighter has won, and each tier multiplies health by `health(tier)` and blows by
+  `blows(tier)` on top of `BossScaling` (a fifth and a tenth a win, five wins at most). Warnings and lock health never
+  change, and losses never count. A new boss adds a `Boss` value, multiplies its health and its one hit helper, and
+  calls `BossRematch.won` for every fighter where it is won; its admin row button comes from the enum.
 
 ## Music
 

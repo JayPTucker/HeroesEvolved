@@ -315,6 +315,7 @@ public final class WitherArena {
         if (starOwner != null) PENDING_PRIZES.computeIfAbsent(starOwner, k -> new ArrayList<>()).add(new ItemStack(Items.NETHER_STAR));
         for (var entry : MEMBERS.entrySet()) {
             UUID id = entry.getKey();
+            if (entry.getValue() != null) com.jayptucker.heroesevolved.combat.BossRematch.won(entry.getValue(), com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER);
             List<ItemStack> prizes = PENDING_PRIZES.computeIfAbsent(id, k -> new ArrayList<>());
             prizes.add(new ItemStack(ModItems.FRACTURED_STAR.get()));
             if (data.win(id)) prizes.add(BunkerLogs.book("Containment Failure", "Unknown researcher",

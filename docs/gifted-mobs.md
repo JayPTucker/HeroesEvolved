@@ -77,6 +77,9 @@ produce a guardian leave the village at peace.
 
   Picked up or sheltered, they are saved at once. A ring left closed for thirty seconds without its blow landing opens
   again and it marks someone else.
+- **Each renegade you end makes the next harder.** Every renegade you bring back or stop (and everyone fighting it
+  beside you) counts as a win: the next renegade has a fifth more health and hits a tenth harder for each, up to five
+  ([Bosses come back harder](progression.md#bosses-come-back-harder)).
 - **Bringing them back.** A renegade was someone. At **30% health** it falters for four seconds ("Hollis the Ashen
   falters. Crouch beside them to reach the person inside, or end it."), and while it falters, is held (as above) or is
   spent after its signature, **crouching within 3 blocks of it reaches the person inside**: a gold bar fills over three

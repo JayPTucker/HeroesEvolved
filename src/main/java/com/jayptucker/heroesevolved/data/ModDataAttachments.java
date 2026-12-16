@@ -108,6 +108,11 @@ public final class ModDataAttachments {
                 .build()
     );
 
+    /** How often this player has beaten each boss (combat/BossRematch): each win makes the next fight harder. */
+    public static final Supplier<AttachmentType<java.util.Map<String, Integer>>> BOSS_WINS =
+        ATTACHMENTS.register("boss_wins", () -> AttachmentType.<java.util.Map<String, Integer>>builder(() -> java.util.Map.of())
+                .serialize(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath().build());
+
     public static final Supplier<AttachmentType<Boolean>> PLAYER_GOD_MODE =
         ATTACHMENTS.register("player_god_mode", () -> AttachmentType.<Boolean>builder(() -> false)
                 .serialize(Codec.BOOL).copyOnDeath().build());

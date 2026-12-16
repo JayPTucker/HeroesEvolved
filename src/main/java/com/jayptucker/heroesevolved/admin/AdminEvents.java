@@ -50,8 +50,11 @@ public final class AdminEvents {
     /** The row of the Discord link (discord/DiscordLink): a tool whose state is connected or not. */
     public static final String DISCORD = "discord";
 
+    /** The row of a player's boss rematches (combat/BossRematch): a settings row, so "Cancel all events" leaves it alone. */
+    public static final String REMATCH = "rematch";
+
     /** Whether {@code id} is a row of settings rather than an event. */
-    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id); }
+    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id); }
@@ -234,6 +237,14 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.combat.MobScalingSettings.status(target),
                 com.jayptucker.heroesevolved.combat.MobScalingSettings.changed(), true,
                 com.jayptucker.heroesevolved.combat.MobScalingSettings.buttons()));
+        out.add(entry(REMATCH, "Boss rematches", false, "Selected player; the next time they fight each boss",
+                (player ? target.getName().getString() + ": " + com.jayptucker.heroesevolved.combat.BossRematch.describe(target) + " " : "Select a player to see how often they have beaten each boss. ")
+                        + "Every win counts for everyone who fought, and each one makes that boss's next fight harder: "
+                        + Math.round(com.jayptucker.heroesevolved.combat.BossRematch.HEALTH_STEP * 100) + "% more health and " + Math.round(com.jayptucker.heroesevolved.combat.BossRematch.BLOW_STEP * 100)
+                        + "% harder blows a win, up to " + com.jayptucker.heroesevolved.combat.BossRematch.MAX_TIER + " wins. The most experienced fighter sets the fight."
+                        + " Its warnings and locks don't change. A button counts one more win; Reset forgets all of them.",
+                player && java.util.Arrays.stream(com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()).anyMatch(b -> com.jayptucker.heroesevolved.combat.BossRematch.wins(target, b) > 0), player,
+                "Wither +1", "End +1", "Sylar +1", "Renegades +1"));
         out.add(entry("wither", "Wither: Containment Failure", true, near + " / phase and cancel: all fighters",
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
@@ -590,6 +601,11 @@ public final class AdminEvents {
                     : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
+            case REMATCH -> {
+                var boss = com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()[variant];
+                com.jayptucker.heroesevolved.combat.BossRematch.set(target, boss, com.jayptucker.heroesevolved.combat.BossRematch.wins(target, boss) + 1);
+                yield target.getName().getString() + " has beaten " + boss.title + " " + com.jayptucker.heroesevolved.combat.BossRematch.wins(target, boss) + " time(s). " + com.jayptucker.heroesevolved.combat.BossRematch.describe(target);
+            }
             case TOWNS -> com.jayptucker.heroesevolved.village.Towns.mergeNow(server);
             case DISCORD -> variant == 0 ? com.jayptucker.heroesevolved.discord.DiscordLink.update()
                     : com.jayptucker.heroesevolved.discord.DiscordLink.reconnect();
@@ -698,6 +714,11 @@ public final class AdminEvents {
                     : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
+            case REMATCH -> {
+                if (target == null) yield "Select a player to forget their boss wins.";
+                com.jayptucker.heroesevolved.combat.BossRematch.reset(target);
+                yield "Forgot every boss " + target.getName().getString() + " has beaten: each one meets them as it was first met.";
+            }
             case TOWNS -> "Nothing to cancel: folding towns together happens at once and can't be undone.";
             case DISCORD -> "Nothing to cancel: the link runs while the server does. Empty botToken in config/"
                     + com.jayptucker.heroesevolved.discord.DiscordSettings.FILE + " to switch it off.";

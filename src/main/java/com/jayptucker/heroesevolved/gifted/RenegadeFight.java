@@ -62,6 +62,8 @@ public final class RenegadeFight implements BossLocks.Lockable {
     private int climbing, dragReadyAt, awayTicks;
     private boolean leashed;
     private float weight = 1, average = 1;
+    /** Its rematch tier ({@code combat/BossRematch}): the most renegades any fighter near has ended, held for the fight. */
+    private int rematch;
     /** When each move was last used: the rotation picks the one longest unused ("rotation, not dice"). */
     final Map<String, Integer> lastUsed = new HashMap<>();
     /** The move that must come next (a pattern's second half), or null. */
@@ -100,7 +102,7 @@ public final class RenegadeFight implements BossLocks.Lockable {
     public float weight() { return weight; }
     public boolean leashed() { return leashed; }
     /** Its blows against these fighters. */
-    float blows() { return BossScaling.blowScale(average); }
+    float blows() { return BossScaling.blowScale(average) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch); }
     /** Its warnings against these fighters. */
     float windups() { return BossScaling.windupScale(average); }
     /** Its rest between moves: shorter while breaking. */
@@ -263,22 +265,27 @@ public final class RenegadeFight implements BossLocks.Lockable {
         int baseline = RenegadeGeometry.baseline(g.gift.rarity());
         float w = 0;
         int n = 0;
+        java.util.List<ServerPlayer> fighters = new java.util.ArrayList<>();
         for (ServerPlayer p : g.near(RenegadeGeometry.PARTY_REACH)) {
             if (p.isCreative() || !p.isAlive()) continue;
             w += BossScaling.strength(p, baseline);
             n++;
+            fighters.add(p);
         }
         float want = weight;
+        int tier = rematch;
         if (fighting && n > 0) {
             average = w / n;
             want = Math.max(weight, w); // never shrinks mid-fight
-        } else if (!fighting && now - g.lastCombat > 600 && now - g.lastDamaged > 600) { want = 1; average = 1; }
-        if (Math.abs(want - weight) < .01F) return;
+            tier = Math.max(rematch, com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters, com.jayptucker.heroesevolved.combat.BossRematch.Boss.RENEGADE));
+        } else if (!fighting && now - g.lastCombat > 600 && now - g.lastDamaged > 600) { want = 1; average = 1; tier = 0; }
+        if (Math.abs(want - weight) < .01F && tier == rematch) return;
         weight = want;
+        rematch = tier;
         var health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health == null) return;
         float share = mob.getHealth() / mob.getMaxHealth();
-        float scale = BossScaling.healthScale(weight);
+        float scale = BossScaling.healthScale(weight) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch);
         if (Math.abs(scale - 1) < .01F) health.removeModifier(PARTY);
         else health.addOrUpdateTransientModifier(new AttributeModifier(PARTY, scale - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         mob.setHealth(Math.max(1, share * mob.getMaxHealth()));

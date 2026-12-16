@@ -141,7 +141,7 @@ public final class SealFight {
     /** Health for the party: set by the first fighter, then only raised (more join, levels rise), keeping the share left. */
     void rescale() {
         if (dragon() == null) return;
-        float wanted = SealGeometry.BASE_HEALTH * BossScaling.healthScale(partyWeight());
+        float wanted = SealGeometry.BASE_HEALTH * BossScaling.healthScale(partyWeight()) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());
         if (scaled && wanted <= e.damage.effective() + .01F) return;
         e.damage.scaleTo(dragon(), wanted);
         scaled = true;
@@ -152,6 +152,10 @@ public final class SealFight {
         }
     }
     float knotHealth() { return SealGeometry.KNOT_HEALTH * BossScaling.lockScale(partyWeight()); }
+    /** Its rematch tier ({@code combat/BossRematch}): the most any fighter has beaten the End, only raised in a fight. */
+    int rematch() { return e.rematch(); }
+    /** Its blows against these fighters: the party's rule, then the rematch's. */
+    float blows() { return BossScaling.blowScale(fightersAverage()) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch()); }
 
     // =========================================================================== flight
 
@@ -745,7 +749,7 @@ public final class SealFight {
                 };
                 if (spared) { SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_SPARED, p.position().add(0, 1, 0), e.castFrom, 1, p, 0, key.role().ordinal()); continue; }
                 if (key.role() == BossLocks.Role.OUTLAST) {
-                    float left = Math.max(0, p.getHealth() - SealGeometry.OUTLAST_LEFT) / BossScaling.blowScale(fightersAverage());
+                    float left = Math.max(0, p.getHealth() - SealGeometry.OUTLAST_LEFT) / blows();
                     if (left < damage) { if (left > 0) hit(p, null, left); continue; }
                 }
             }
@@ -769,7 +773,7 @@ public final class SealFight {
      */
     boolean hit(ServerPlayer p, Move move, float amount) {
         if (!fighting() || !fighters().contains(p) || EndBattle.sheltered(p) || !p.isAlive() || amount <= 0) return false;
-        float total = amount * BossScaling.blowScale(fightersAverage()) + (move != null && SealGeometry.heavy(move) ? p.getMaxHealth() * SealGeometry.HEAVY_SHARE : 0);
+        float total = amount * blows() + (move != null && SealGeometry.heavy(move) ? p.getMaxHealth() * SealGeometry.HEAVY_SHARE : 0);
         float fracture = total * SealGeometry.PIERCE;
         p.invulnerableTime = 0;
         boolean landed = p.hurt(dragon().damageSources().mobAttack(dragon()), total - fracture);

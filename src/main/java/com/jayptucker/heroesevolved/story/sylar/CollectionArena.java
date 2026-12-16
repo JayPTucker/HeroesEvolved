@@ -294,6 +294,7 @@ public final class CollectionArena {
                 if (hall.addFreshEntity(item)) PRIZES.put(item, player.getUUID());
             }
             data.won(player.getUUID());
+            com.jayptucker.heroesevolved.combat.BossRematch.won(player, com.jayptucker.heroesevolved.combat.BossRematch.Boss.SYLAR);
             SylarVoice.narrate(player, first ? "story.heroesevolved.sylar.narrate.first_win" : "story.heroesevolved.sylar.narrate.win");
         }
         ServerPlayer holder = server.getPlayerList().getPlayer(opener);

@@ -288,13 +288,19 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         for (ServerPlayer p : people) sum += strengthOf(p);
         return sum / people.size();
     }
-    public float blowScale() { return WitherGeometry.blowScale(fightersAverage()); }
+    private int rematch;
+    public float blowScale() { return WitherGeometry.blowScale(fightersAverage()) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch()); }
+    /** Its rematch tier ({@code combat/BossRematch}): the most any fighter has beaten it, only raised during an attempt. */
+    public int rematch() {
+        rematch = Math.max(rematch, com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters(), com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER));
+        return rematch;
+    }
     /**
      * Health for the party: set by the first fighter, then only raised (as more join or level up), keeping the share of
      * health it has left. It never shrinks during an attempt, so leaving cannot weaken it.
      */
     private void rescale() {
-        double maximum = BASE_HEALTH * WitherGeometry.healthScale(partyWeight());
+        double maximum = BASE_HEALTH * WitherGeometry.healthScale(partyWeight()) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch());
         if (scaled && maximum <= effectiveHealth + .01) return;
         float fraction = getHealth() / getMaxHealth();
         effectiveHealth = (float) maximum;

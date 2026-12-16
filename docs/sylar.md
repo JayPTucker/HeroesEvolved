@@ -426,6 +426,7 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | Rule | Value |
 | --- | --- |
 | Health | 320 with one fighter, half again for each more fighter who came with you (up to three times) |
+| Rematches | Each time someone in the hall has beaten him here before, a fifth more health and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)) |
 | Per-hit cap | No hit takes more than 6% of his health (at least 10). A backfire, Claire's case and `/kill` are exempt |
 | Per-second cap | After a first hit, no 20 ticks take more than 4% of his health |
 | Range falloff | Full damage from attackers within 24 blocks, nothing from past 36 (the hall is 43 across) |

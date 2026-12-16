@@ -615,6 +615,20 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
   pulling 0, 1, 3 and 4 changes nothing), the path crossing the floor stone by stone, and a way through every maze.
 - **Hold the people's `ServerPlayer`, not a UUID** (`Asylum.HERE`, `PENDING`): game-test players are in no player list.
 - **Two tests that reset the same saved data go in different batches.** Both walk-throughs built wing 0 side by side.
+- **Rematches go through the boss's own health and hit helpers (December 2026).** `BossRematch` is applied where each
+  fight already sizes itself: `RiftWitherEntity.rescale` and `blowScale`, `SealFight.rescale` and `blows()`,
+  Inheritance Sylar's `damage.scale` and `EndMoves.hit` (stage SYLAR only: the Seal's moves go through `SealFight.hit`),
+  `SylarEntity.begin` and `hurtFoe` (the Collection), and `RenegadeFight.party` and `blows()`. Each fight holds its tier
+  for the attempt (only raised, like party health), and a renegade's falls back to 0 when its fight cools down. Wins are
+  counted in `WitherArena.victory`, `EndBattle.startVictory`, `CollectionArena.defeated` and `RenegadeLoot.award`.
+  Test: `combat/BossRematchGameTests`.
+- **Letting out means letting out someone who is in (December 2026).** `Asylum.release` always ran `home`: anyone with no
+  stay was sent to their bed, healed and given every life back, and with `unmake` lost their power. The console's
+  Cancel all events releases every online player, so it sent the whole server home (and moved the admin preview's
+  player away from the towns it was about to merge); "home through the light" wiped a player who had never been in.
+  It now returns false and does nothing unless they have a stay, are pending or stand in the Asylum, and only a stay is
+  unmade. An admin "cancel" or "release" written for everyone must be a no-op for anyone it doesn't hold. Test:
+  `AsylumGameTests.lettingOutSomeoneWhoIsNotThereLeavesThemBe`.
 - **A boss that talks first holds the room, not the players' controls** (`wither/WitherSpeech`). Its lines go to chat on
   a fixed clock (`line(t)`), and a map of the last line each fighter heard sends a late joiner the current line at once,
   never the start. A wall (`Piece.WITHER_HOLD`, re-sent each second) pushes anyone inside back out, `hurt` returns false

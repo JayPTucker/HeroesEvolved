@@ -110,6 +110,14 @@ public final class AdminService {
      * progress, build, flags, things in their pockets). Anything that needs them standing somewhere (travel, a
      * meltdown near them, a fight) cannot.
      */
+    /**
+     * Rows "Cancel all events" passes over: it stops what is running and never takes progress away. Until December 2026
+     * it forgot the selected player's Journal objectives, drained their Eclipse armour and, through the End's row,
+     * marked the End as never won and cleared its checkpoint even with no fight running (Sylar's Collection re-fight
+     * needs it won). The prologue and raids are cancelled their own way below; the End only while it runs.
+     */
+    static final java.util.Set<String> KEPT_BY_CANCEL_ALL = java.util.Set.of("prologue", "raid", "objectives", "eclipse_armour", "dragon");
+
     public static final java.util.Set<AdminActionPayload.Action> WAITS = java.util.EnumSet.of(
             AdminActionPayload.Action.GIVE_POWER, AdminActionPayload.Action.GIVE_DORMANT_POWER,
             AdminActionPayload.Action.REMOVE_POWER, AdminActionPayload.Action.AWAKEN,
@@ -300,8 +308,10 @@ public final class AdminService {
             case EVENT_CANCEL -> AdminEvents.cancel(server, target, request.argument());
             case CANCEL_ALL_EVENTS -> {
                 for (var event : AdminEvents.describe(server, target))
-                    if (!event.id().equals("prologue") && !event.id().equals("raid") && !AdminEvents.setting(event.id()) && !AdminEvents.tool(event.id()))
+                    if (!KEPT_BY_CANCEL_ALL.contains(event.id()) && !AdminEvents.setting(event.id()) && !AdminEvents.tool(event.id()))
                         AdminEvents.cancel(server, target, event.id());
+                // A running End fight stops, but where it got to and whether the End was ever won stay.
+                if (com.jayptucker.heroesevolved.endgame.EndBattle.active()) com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, true);
                 for (var player : List.copyOf(server.getPlayerList().getPlayers())) {
                     com.jayptucker.heroesevolved.expansion.FacilityService.leave(player);
                     com.jayptucker.heroesevolved.intro.PowerIntroService.forget(player);

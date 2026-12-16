@@ -43,6 +43,8 @@ public final class EndMoves {
     public static boolean hit(EndBattle.Encounter e,ServerPlayer p,float damage,int power,net.minecraft.world.damagesource.DamageSource source){
         if(e.stage!=EndBattle.DRAGON&&e.stage!=EndBattle.SYLAR||!e.fighters().contains(p)||EndBattle.sheltered(p))return false;
         if(source.getEntity() instanceof ServerPlayer owner&&!com.jayptucker.heroesevolved.flight.FlightSkillService.hostile(owner,p))return false;
+        // Inheritance Sylar comes back harder for a party that has beaten the End before (the Seal scales its own, SealFight.blows).
+        if(e.stage==EndBattle.SYLAR)damage*=com.jayptucker.heroesevolved.combat.BossRematch.blows(e.rematch());
         p.invulnerableTime=0;boolean paid=p.hurt(source,damage);
         if(!paid)return false;EndChannel.cancel(p);
         switch(powerPath(power)){

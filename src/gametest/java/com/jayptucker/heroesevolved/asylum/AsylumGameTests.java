@@ -337,4 +337,30 @@ public final class AsylumGameTests {
             h.succeed();
         });
     }
+
+    /**
+     * December 2026: the console's Cancel all events lets everyone out of the Asylum, and letting out someone who was
+     * never there sent them to their bed, healed them and gave their lives back; "home through the light" took their
+     * power. Someone outside the Asylum is left exactly as they were.
+     */
+    @GameTest(template = "rewind_empty", batch = "asylum_admin")
+    public static void lettingOutSomeoneWhoIsNotThereLeavesThemBe(GameTestHelper h) {
+        fresh(h);
+        ServerPlayer p = player(h);
+        Vec3 at = p.position();
+        p.setHealth(7);
+        BossLives.set(p, BossLives.Fight.WITHER, 1);
+        h.assertFalse(Asylum.release(p, false), "They weren't in the Asylum");
+        h.assertTrue(p.position().equals(at), "...so they stay where they stand: " + p.position() + " vs " + at);
+        h.assertTrue(p.getHealth() == 7 && BossLives.lost(p, BossLives.Fight.WITHER) == 1, "...not healed, no lives given back");
+        h.assertFalse(Asylum.release(p, true), "Nor are they sent through the light");
+        h.assertTrue(PlayerAbilityService.getData(p).assignedPower().isPresent() && p.position().equals(at),
+                "...which takes no power from someone who was never there");
+        h.assertTrue(com.jayptucker.heroesevolved.admin.AdminEvents.cancel(p.getServer(), p, "lives").contains("wasn't in the Asylum"),
+                "The console says so");
+        h.assertTrue(p.position().equals(at), "...and the console's cancel moves nobody either");
+        BossLives.restore(p);
+        p.discard();
+        h.succeed();
+    }
 }

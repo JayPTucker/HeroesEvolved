@@ -190,6 +190,7 @@ strength:
 | How hard it hits | by the average strength of the fighters in the Ossuary now: as listed against level-16 powers, up to a tenth harder against stronger ones, up to a fifth softer against weaker ones |
 | How long it warns | weaker fighters get up to 15% longer to read each move (never under its reading floor); strong ones get the listed time |
 | Its side heads | 8% sooner for each extra fighter, to 70% of the gap |
+| Each time you've beaten it | a fifth more health and a tenth harder blows, up to five wins; whoever in the fight has beaten it most sets this ([Bosses come back harder](progression.md#bosses-come-back-harder)) |
 | Its brood | one more skeleton for every two extra fighters, and more may stand at once (as above) |
 
 The admin console's live status shows the party's worth and the multipliers in force.

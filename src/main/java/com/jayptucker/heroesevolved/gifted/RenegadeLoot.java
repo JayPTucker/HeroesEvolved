@@ -45,6 +45,11 @@ public final class RenegadeLoot {
         boolean first = by instanceof ServerPlayer p && first(p, g.gift.power().toString());
         if (first) n += (n + 1) / 2;
         mob.spawnAtLocation(new ItemStack(ModItems.HELIXITE_SHARD.get(), n));
+        // Everyone who fought it, and whoever ended it, meets the next renegade a step harder (combat/BossRematch).
+        java.util.Set<ServerPlayer> fought = new java.util.LinkedHashSet<>();
+        for (ServerPlayer p : g.near(RenegadeGeometry.PARTY_REACH)) if (!p.isCreative() && !p.isSpectator()) fought.add(p);
+        if (by instanceof ServerPlayer p && !p.isCreative()) fought.add(p);
+        for (ServerPlayer p : fought) com.jayptucker.heroesevolved.combat.BossRematch.won(p, com.jayptucker.heroesevolved.combat.BossRematch.Boss.RENEGADE);
         if (first && by instanceof ServerPlayer p) {
             ExperienceOrb.award(level, p.position(), FIRST_EXPERIENCE);
             p.sendSystemMessage(Component.literal("The first " + g.gift.powerName() + " renegade you've " + (saved ? "brought back" : "stopped")

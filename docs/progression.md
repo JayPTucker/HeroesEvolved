@@ -226,6 +226,25 @@ Everyone who hurt it during the fight shares the victory, not only whoever struc
 Server owners and packs can add a type with the entity tag `#heroesevolved:skill_point_bosses`, or leave one out with
 `#heroesevolved:no_skill_point`. The admin console's skill tree panel shows the points each player has from bosses.
 
+### Bosses come back harder
+
+Each time you beat one of this mod's bosses, the next fight with it is harder, the way a second playthrough is:
+
+| Boss | A win counts when |
+| --- | --- |
+| The Wither (Containment Failure) | it dies in the Ossuary, for everyone in the fight |
+| The End (the Living Seal and Sylar's Inheritance) | the rupture begins, for everyone in the fight |
+| Sylar in his Collection | he is beaten, for everyone in the hall |
+| Renegades (all of them together) | one is brought back or stopped, for everyone fighting it and whoever ended it |
+
+- **Each win adds a fifth to its health and a tenth to its blows,** up to five wins: twice the health and half again the
+  blows. This comes on top of the usual scaling by how many fight and how strong they are.
+- **In a group, whoever has beaten it most sets the fight.** A newcomer fighting beside a veteran meets the harder one.
+- **Its warnings keep their length and its locks take the same powers,** so a rematch is harder, never unreadable.
+- **A fight you lose counts for nothing:** try again and it is as it was.
+- After each win, a line in chat says what the next fight will be. The admin console's **Boss rematches** row shows
+  each player's wins and can add one or forget them all.
+
 ## Keys
 
 Until you reach the Level a core ability unlocks at, the hero menu and the HUD show it only as a padlock with

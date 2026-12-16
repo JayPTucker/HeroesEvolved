@@ -223,6 +223,10 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
 - **An upkeep job is a tool row.** The "Duplicate towns" row (`AdminEvents.TOWNS`, `village/Towns`) has nothing running
   to cancel: `AdminEvents.tool` makes `AdminScreen` draw it as FOUND / ALL CLEAR with its buttons ("Merge now") and no
   Cancel, and "Cancel all events" skips it. Its status is the live list the command prints (`village towns`).
+- **"Cancel all events" never takes progress** (`AdminService.KEPT_BY_CANCEL_ALL`, December 2026): it walked every row's
+  cancel, so it forgot the selected player's objectives, drained their Eclipse armour and ran the End's
+  `reset(server, false)` (End never won, checkpoint gone) with no fight running. A row whose cancel resets progress goes in
+  that set; a running End fight stops with `reset(server, true)`.
 - **Offline players wait in a queue; their files are never written (December 2026).** The user runs a server and asked
   to edit players who are offline. Of the two safe ways (load the `.dat`, apply, save; or a pending store applied at
   login) we chose the store, because writing someone's file races their login and every service would need a body to

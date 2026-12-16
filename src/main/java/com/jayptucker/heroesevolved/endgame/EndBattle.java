@@ -266,12 +266,15 @@ public final class EndBattle {
         public LivingEntity boss(){return stage<=DRAGON_DEATH?dragon:sylar;}
         public void still(boolean value){still=value;if(boss()!=null)boss().setDeltaMovement(Vec3.ZERO);}
         public void holdOff(int ticks){rest=Math.max(rest,ticks);}
+        /** The rematch tier (combat/BossRematch): the most any fighter has beaten the End, only raised during an attempt. */
+        int rematch;
+        public int rematch(){rematch=Math.max(rematch,com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters(),com.jayptucker.heroesevolved.combat.BossRematch.Boss.END));return rematch;}
         public List<ServerPlayer> fighters(){return party.values().stream().filter(p->eligible(p)&&!p.isRemoved()&&p.level()==level&&inArena(p)&&!sheltered(p)).toList();}
         public void join(ServerPlayer p){
             if(!eligible(p)||p.level()!=level)return;
             boolean added=party.put(p.getUUID(),p)==null;data.participants.add(p.getUUID());bar.addPlayer(p);
             if(stage==DRAGON&&seal!=null)seal.join(p);
-            if(added){if(boss()!=null&&stage==SYLAR)damage.scale(boss(),EndGeometry.SYLAR_HEALTH,party.size());
+            if(added){if(boss()!=null&&stage==SYLAR)damage.scale(boss(),EndGeometry.SYLAR_HEALTH*com.jayptucker.heroesevolved.combat.BossRematch.health(rematch()),party.size());
                 SylarVoice.narrate(p,"endgame.heroesevolved.arrive");data.changed();}
         }
         /** The tower crystal feeding the knot nearest the Dragon, for the view's beam (the knots are fed by SealFight). */
@@ -379,7 +382,7 @@ public final class EndBattle {
         void beginSylar(){
             stage=SYLAR;stageAge=0;phase=1;data.stage=SYLAR;data.checkpoint=SYLAR;data.changed();rest=100;transition=30;stagger=0;
             if(sylar==null||sylar.isRemoved()){sylar=ModEntities.SYLAR.get().create(level);sylar.moveTo(EndGeometry.center(data.floor).add(0,2,0));sylar.beginInheritance();level.addFreshEntity(sylar);}
-            damage.clear();damage.scale(sylar,EndGeometry.SYLAR_HEALTH,Math.max(1,party.size()));sylar.setHealth(sylar.getMaxHealth());
+            damage.clear();damage.scale(sylar,EndGeometry.SYLAR_HEALTH*com.jayptucker.heroesevolved.combat.BossRematch.health(rematch()),Math.max(1,party.size()));sylar.setHealth(sylar.getMaxHealth());
             // What the stalking left him: hurt by every time he was caught watching (and by a lost duel), and already
             // holding the page he studied last, in a prism they can break (SylarStalk, "The End remembers").
             float head=SylarStalk.headStart(level.getServer(),fighters());if(head>0)sylar.setHealth(sylar.getMaxHealth()*(1-head));
@@ -389,7 +392,8 @@ public final class EndBattle {
             for(ServerPlayer p:party.values())SylarVoice.say(p,"endgame.heroesevolved.inheritance");
         }
         void startVictory(){
-            if(stage==VICTORY||stage==COMPLETE)return;cancelCast();clearHazards();stage=VICTORY;stageAge=0;data.stage=VICTORY;data.changed();if(prism!=null){prism.discard();prism=null;}
+            if(stage==VICTORY||stage==COMPLETE)return;
+            for(ServerPlayer p:party.values())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();stage=VICTORY;stageAge=0;data.stage=VICTORY;data.changed();if(prism!=null){prism.discard();prism=null;}
             sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false);sylar.setDeltaMovement(Vec3.ZERO);
             for(ServerPlayer p:party.values())SylarVoice.sayNow(p,"endgame.heroesevolved.rupture");
             SetPiecePayload.send(level,Piece.END_BATTLE_RELEASE,sylar.position(),EndGeometry.center(data.floor),1,sylar);updateBar();broadcast();

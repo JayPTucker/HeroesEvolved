@@ -242,6 +242,8 @@ loss of the player's abilities.
 
 ## Rules and outcomes
 
+Each time a fighter has beaten the End before, both the Dragon and Inheritance Sylar come back with a fifth more health
+and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)).
 The Dragon's numbers are under "Numbers" above (800 for one fighter of strength 1, scaled by the party's strength, caps of
 5% a blow and 2.5% a second). Inheritance Sylar has 800 for one fighter; additional participants add 50%, capped at
 three times solo. For both, late joins preserve the health fraction and leaving never lowers the pool, and effective

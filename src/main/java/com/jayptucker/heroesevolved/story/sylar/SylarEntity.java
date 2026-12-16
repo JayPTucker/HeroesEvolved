@@ -352,7 +352,10 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         this.refight = refight;
         party.clear(); party.addAll(fighters);
         int count = (int) Math.max(1, fighters.stream().filter(SylarEntity::counts).count());
-        double health = BASE_HEALTH * Math.min(PARTY_MAX, 1 + PARTY_STEP * (count - 1));
+        // Each time he has been beaten by one of them he comes back harder (combat/BossRematch).
+        int rematch = com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters, com.jayptucker.heroesevolved.combat.BossRematch.Boss.SYLAR);
+        rematchBlows = com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch);
+        double health = BASE_HEALTH * Math.min(PARTY_MAX, 1 + PARTY_STEP * (count - 1)) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch);
         var attribute = getAttribute(Attributes.MAX_HEALTH);
         attribute.removeModifier(PARTY_HEALTH);
         attribute.addPermanentModifier(new AttributeModifier(PARTY_HEALTH, health - attribute.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
@@ -399,10 +402,13 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         return level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius, 6, radius), this::foe);
     }
 
+    /** How much harder his Collection blows land for a party that has beaten him before (set by {@link #begin}). */
+    private float rematchBlows = 1;
+
     void hurtFoe(LivingEntity target, float amount) {
         // Each of his moves is its own blow: one landing just after another still lands.
         target.invulnerableTime = 0;
-        target.hurt(damageSources().mobAttack(this), amount);
+        target.hurt(damageSources().mobAttack(this), amount * rematchBlows);
     }
 
     static void push(Entity e, Vec3 velocity) { e.setDeltaMovement(velocity); e.hurtMarked = true; }

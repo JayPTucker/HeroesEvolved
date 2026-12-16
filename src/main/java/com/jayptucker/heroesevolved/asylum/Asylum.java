@@ -492,10 +492,15 @@ public final class Asylum {
      * nothing they were given (the admin's Release can let them out whole instead). Their lives come back either way.
      */
     public static boolean release(ServerPlayer p, boolean unmake) {
-        PENDING.remove(p.getUUID());
+        boolean pending = PENDING.remove(p.getUUID()) != null;
         AsylumData.Stay stay = AsylumData.get(p.getServer()).end(p.getUUID());
         LIVE.remove(p.getUUID());
         HERE.remove(p.getUUID());
+        // Someone who isn't staying, about to be taken in or standing here has nothing to be let out of. Until December
+        // 2026 they were sent to their bed anyway, healed and given every life back, and the light's unmaking took their
+        // power: the console's Cancel all events moved every online player home, and its "home through the light" button
+        // wiped the power of a player who had never been here.
+        if (stay == null && !pending && !inside(p)) return false;
         if (stay != null) {
             ServerLevel level = p.getServer().getLevel(DIMENSION);
             if (level != null) {
@@ -503,8 +508,9 @@ public final class Asylum {
                 hold(level, stay.slot, false);
             }
         }
-        home(p, stay, unmake);
-        return stay != null;
+        // Only a stay ends in the light's unmaking; a stray let out goes home as they were.
+        home(p, stay, unmake && stay != null);
+        return true;
     }
 
     private static void home(ServerPlayer p, @Nullable AsylumData.Stay stay, boolean unmake) {
