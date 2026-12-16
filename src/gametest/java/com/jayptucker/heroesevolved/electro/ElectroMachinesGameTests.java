@@ -153,8 +153,17 @@ public final class ElectroMachinesGameTests {
         TestMachines.consumer(h.getBlockEntity(at), 10_000, 0);
         BlockPos abs = h.absolutePos(at);
         h.assertFalse(GridDisruption.stalled(h.getLevel(), abs), "(it runs)");
-        h.assertTrue(ElectroMachines.struck(p, at(h, at), true) && GridDisruption.stalled(h.getLevel(), abs),
-                "Shift + tap at a powered machine kills it");
+        int[] clicks = {0};
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock> count =
+                event -> { if (event.getEntity() == p) clicks[0]++; };
+        var bus = net.neoforged.neoforge.common.NeoForge.EVENT_BUS;
+        bus.addListener(net.neoforged.bus.api.EventPriority.LOWEST, false,
+                net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock.class, count);
+        try {
+            h.assertTrue(ElectroMachines.struck(p, at(h, at), true) && GridDisruption.stalled(h.getLevel(), abs),
+                    "Shift + tap at a powered machine kills it");
+        } finally { bus.unregister(count); }
+        h.assertTrue(clicks[0] == 1, "Kill Switch asks the claim mods once (one right-click), not twice: " + clicks[0]);
         h.runAfterDelay(ElectroMachines.KILL_TICKS + 4, () -> {
             h.assertFalse(GridDisruption.stalled(h.getLevel(), abs), "Five seconds later it wakes on its own");
             done(p);

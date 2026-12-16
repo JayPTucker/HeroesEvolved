@@ -312,10 +312,13 @@ match; Electrokinesis is now on `SkillTreeService.bonus`'s no-stat list.
   mid-jump it ended in the air (Trello, November 2026). `ElectroService.settle` sweeps each half-block step down to the
   floor within `ElectroGeometry.RIDE_DROP` (then closes the last quarter block by bisection with `SpeedService.safe`) and
   ends the ride at a deeper drop. Copy it for any dash that should stay on the ground.
-- **Work a device the way a hand would.** `ElectroMachines.permitted` checks build rights, height, border,
-  `mayInteract` and posts a `RightClickBlock` (claim mods cancel it). It never posts a `BreakEvent`, which the old
-  Technopathy did through `WorldMutationPolicy.canEdit` (that records echoes and mirrors snapshots). Doors are worked
-  from their lower half, both halves are checked, and nothing closes on a living body.
+- **Work a device the way a hand would.** `ElectroMachines.permitted` is build rights (adventure mode works nothing,
+  unlike a bare hand) plus the shared question `WorldMutationPolicy.mayUse` (height, border, `mayInteract`, and the
+  `RightClickBlock` claim mods cancel). It was a copy of `mayUse` until December 2026; ask `mayUse`, never post a
+  second click of your own. Kill Switch asks only `mayBuild`, because `GridDisruption.stall` already asks `mayUse`:
+  one click per Kill Switch. It never posts a `BreakEvent`, which the old Technopathy did through
+  `WorldMutationPolicy.canEdit` (that records echoes and mirrors snapshots). Doors are worked from their lower half,
+  both halves are checked, and nothing closes on a living body.
 - **Is this gun jammed: one question.** `weapons/Jamming.jammed` reads a real `MobEffect` (`ModItems.JAMMED`), so it
   syncs to the jammed player's own client. `TaczLink` cancels `GunShootEvent`, `GunFireEvent` and `GunReloadEvent` on
   **both** sides (a player's shot starts on their client); TaCZ then reports `FORGE_EVENT_CANCEL`. The Company guard's

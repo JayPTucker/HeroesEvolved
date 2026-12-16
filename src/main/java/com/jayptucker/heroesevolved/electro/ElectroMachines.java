@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
+import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.TemporalProjectilePayload;
@@ -21,7 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -40,13 +40,10 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -74,8 +71,8 @@ import java.util.*;
  *   <li><b>Winchline</b> ({@link #WINCHLINE}): an Arc Lattice wire that catches someone reels them to its anchor.</li>
  * </ul>
  *
- * Every device is worked through the same probes a hand would pass ({@link #permitted}): build rights, the world border,
- * spawn protection and the right-click event claim mods cancel. No {@code BreakEvent} is posted.
+ * Every device is worked through the same probes a hand would pass ({@link #permitted}: build rights, then
+ * {@link WorldMutationPolicy#mayUse}). No {@code BreakEvent} is posted.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class ElectroMachines {
@@ -169,7 +166,8 @@ public final class ElectroMachines {
     }
 
     private static boolean killSwitch(ServerPlayer p, ServerLevel level, BlockPos pos) {
-        if (!permitted(p, level, pos) || !GridDisruption.stall(p, level, pos, KILL_TICKS)) return false;
+        // stall asks mayUse itself, so the right-click is posted once; level is the player's own (struck takes it from them).
+        if (!p.mayBuild() || !GridDisruption.stall(p, level, pos, KILL_TICKS)) return false;
         device(level, pos, true);
         level.playSound(null, pos, ModSounds.ELECTRO_POWER_DOWN.get(), SoundSource.BLOCKS, .8F, 1.1F);
         level.playSound(null, pos, ModSounds.ELECTRO_FRY.get(), SoundSource.BLOCKS, .5F, 1.1F);
@@ -207,17 +205,13 @@ public final class ElectroMachines {
     }
 
     /**
-     * What a hand would have to pass to use this block: build rights, height, the world border, spawn protection, and the
-     * right-click event claim mods cancel. Never posts a {@code BreakEvent} (that records echoes and mirrors snapshots).
+     * What a hand would have to pass to use this block: {@link WorldMutationPolicy#mayUse} (the one question: height,
+     * border, spawn protection, the right-click claim mods cancel; it tells the player why it refused), plus build rights,
+     * so adventure mode works no device (mayUse alone would allow it). Never posts a {@code BreakEvent}.
      */
     public static boolean permitted(ServerPlayer p, ServerLevel level, BlockPos pos) {
-        if (!p.mayBuild() || !level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                || !level.mayInteract(p, pos)) return false;
         // A right-click event derives its world from its player, so don't forge one for another world.
-        if (p.serverLevel() != level) return false;
-        var event = new PlayerInteractEvent.RightClickBlock(p, InteractionHand.MAIN_HAND, pos,
-                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
-        return !NeoForge.EVENT_BUS.post(event).isCanceled() && event.getUseBlock() != TriState.FALSE;
+        return p.mayBuild() && p.serverLevel() == level && WorldMutationPolicy.mayUse(p, level, pos);
     }
 
     private static boolean occupied(ServerLevel level, BlockPos pos) {
