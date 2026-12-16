@@ -64,10 +64,9 @@ Time travel is central to Heroes, and the mod has lost most of it:
 
 - **Walk the Past**, Space-Time's old V (record an area, then visit it with echoes), was deleted in December 2026 to
   make room for The Other You (`4a84ad71`). It stays gone.
-- **The Avenue at 6:14** (`story/AvenueService`) and **Night Three** (`story/night/NightThreeService`) are still built,
-  and their outcomes still change Sylar's Collection. But the way in, Hiro's key from the Hourglass Annex, went with the
-  Annex when The Last Signal replaced it (`AvenueService.unlocked` asks for `annex_saved`, which nothing can award now).
-  Only the admin console starts them.
+- **The Avenue at 6:14** and **Night Three** lost their way in (Hiro's key from the Hourglass Annex) when The Last
+  Signal replaced the Annex, and all three were retired in December 2026 (`story/RetiredEpisodes` brings home anyone a
+  save leaves inside). Their saves, `AvenueData` and `NightThreeData`, still change Sylar's Collection.
 
 Time travel comes back as a story event: a trip to a fixed moment that you play, and that changes the present.
 
@@ -575,7 +574,7 @@ go?** becomes **We found her**, and he asks to see her.
 - **Other moments open at violet seams** in present-day Odessa, where each moment happened.
 - **The avenue at 6:10:** reach Theresa before the stone falls, bring people to Noah's door and keep Gray from Ted,
   without your past self seeing you. It needs refitting to the reworked Last Day.
-- **Night Three** (keep Gray from Pod 14), already built.
+- **Night Three** (keep Gray from Pod 14), retired in December 2026; it would be built again.
 - **The future-self warning from the other side,** after the End: you deliver the warning you once received.
 - **End-game abilities** the End's boost may unlock, designed another time.
 
@@ -793,7 +792,7 @@ Nothing is open.
 | Past selves | `StoryActorEntity.doubleOf`; the watchers' rows in `LastDayFinale` and `PrologueService.watchersCentre` |
 | The earlier visit | The vision's first act (`TimeIntroService` phases `SWORD` and `GRAB`, the reach in `VisionGeometry`), actors walked with `StoryActorEntity.walkTo`, who went in `PLAYER_SEEN_FUTURE_CITY` |
 | Sylar in a scene and as a boss | `story/sylar/SylarEntity` (scene poses, `actor(true)`, `foldAway()`), `SylarMoves`, `SylarGeometry`, the duel (`SylarDuel`) |
-| Past outcomes in the present | `AvenueData`, `NightThreeData`, `PastRecords`, `time/TemporalStoryService` |
+| Past outcomes in the present | `AvenueData`, `NightThreeData` (the retired episodes' outcomes, still read by Sylar), `time/TemporalStoryService` |
 | Prompts in a scene | `client/effects/intro/VisionReach` (the Combo key) |
 | Guiding everyone to Peter | The Last Day's thread of light (`network/LastDayGuidePayload`) |
 | Peter's talk and the choice | The dialogue box (`story/dialogue/Dialogue`), Peter's looks (`StoryActorEntity.Role.PETER`, `PETER_WORN`), one leader picking replies (the awakening's second act) |

@@ -308,9 +308,9 @@ every fight, so whatever the last fight tore up, froze or broke is whole again.
   o'clock) are kept empty, for yours.
 - **The walls** are deepslate with dark oak wainscot, blackstone pilasters on the half hours, and a lit brass-framed
   panel behind every case. **The dome** has twelve brass ribs, like a dial overhead.
-- **The past is in the cases.** Claire Bennet's case (twelve o'clock) holds her gift only if he reached Pod 14 on
-  [Night Three](the-past.md); keep the pod shut and it stands dark. Ted Sprague's case (six o'clock) holds the light
-  only if he saw it on the avenue at 6:14; keep him from it and it stands dark.
+- **The past is in the cases.** Claire Bennet's case (twelve o'clock) holds her gift and Ted Sprague's case (six o'clock)
+  holds the light, unless a player kept him from Pod 14 on Night Three or from Ted's light on the avenue at 6:14: then
+  that case stands dark. Those episodes were retired in December 2026; only worlds that played them have a dark case.
 
 | Hour | Case | His move from it |
 | --- | --- | --- |
@@ -646,9 +646,9 @@ Whatever he broke of the city is put back when everyone goes home.
 
 ## Elsewhere in the story
 
-Sylar is still the actor in the story's scenes: the Last Day's fight with Peter, the avenue at 6:14 (keep him from the
-light) and Night Three (keep him from Pod 14). Each of those changes his Collection and his list as above. He no longer
-turns up at the Last Signal's relay.
+Sylar is still the actor in the story's scenes: the Last Day's fight with Peter. The avenue at 6:14 and Night Three,
+where keeping him from the light or from Pod 14 changed his Collection as above, were retired in December 2026; worlds
+that played them keep what they changed. He no longer turns up at the Last Signal's relay.
 
 ## Photographs and tests
 

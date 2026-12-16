@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.network.AbilityEffectPayload;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.story.AvenueService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -86,7 +85,7 @@ public final class TimeGather {
     /** Whether {@code player} may be taken along now (also asked by the trip into the past, {@code time/wayback/WayBack}). */
     public static boolean fetchable(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && "minecraft".equals(player.level().dimension().location().getNamespace())
-                && !TimeIntroService.isVisiting(player) && !TimeIntroService.isCity(player.level()) && !AvenueService.isRunner(player)
+                && !TimeIntroService.isVisiting(player) && !TimeIntroService.isCity(player.level())
                 && !gathering(player) && !com.jayptucker.heroesevolved.story.prologue.PrologueService.isWaiting(player)
                 && !com.jayptucker.heroesevolved.time.wayback.WayBack.travelling(player)
                 && !com.jayptucker.heroesevolved.story.bunker.BunkerService.isAwakening(player);

@@ -65,7 +65,7 @@ public final class WayBackGameTests {
 
     /**
      * A test player that can cross into Odessa's city: changing worlds sends real packets, so it needs a channel, and it
-     * is listed so the vision can find it by id (AvenueGameTests.runner does the same).
+     * is listed so the vision can find it by id.
      */
     private static FakePlayer crosser(GameTestHelper h, String name, BlockPos at) { return crosser(h, name, at, false); }
 

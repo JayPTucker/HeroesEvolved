@@ -10,7 +10,6 @@ import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.network.TimeIntroPayload;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModEntities;
-import com.jayptucker.heroesevolved.story.AvenueService;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role;
 import com.jayptucker.heroesevolved.story.bunker.BunkerBuilder;
@@ -21,7 +20,6 @@ import com.jayptucker.heroesevolved.story.bunker.BunkerService;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.bunker.PastBunker;
-import com.jayptucker.heroesevolved.story.night.NightThreeBunker;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.intro.FractureCity;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
@@ -102,7 +100,7 @@ public final class PrologueService {
     /** Members above ground stay in the southern city, as the Time vision's visitors once did, with the south blocks open. */
     public static final int ROAM_X0 = -92, ROAM_X1 = 96, ROAM_Z0 = -4, ROAM_Z1 = 126;
     /** Pod 14: Claire's. */
-    public static final int CLAIRE = NightThreeBunker.CLAIRE;
+    public static final int CLAIRE = BunkerLayout.CLAIRE;
 
     /** CINEMATIC: the last of them is through Peter's breach, and the ending plays (LastDayFinale). */
     enum Phase { APARTMENT, EVENING, LIGHT, CINEMATIC, PODS }
@@ -486,7 +484,7 @@ public final class PrologueService {
         holdWaiting(server, cityData);
         if (run == null) {
             silenced = Set.of();
-            if (!WAITING.isEmpty() && cityData.ready() && !TimeIntroService.sceneRunning() && !AvenueService.running()
+            if (!WAITING.isEmpty() && cityData.ready() && !TimeIntroService.sceneRunning()
                     && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()) {
                 start(server, city);
                 if (podsNext && run != null) skipTo(server, "pods", 0);

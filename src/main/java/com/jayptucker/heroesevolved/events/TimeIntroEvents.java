@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.events;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.entity.EntityCarryService;
-import com.jayptucker.heroesevolved.story.AvenueService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -21,9 +20,9 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The city is a vision: players cannot die, loot it, or build an escape portal. Runners on the avenue
- * at 6:14 are playing, not watching: they can use people, fight Gray and carry, but still not build,
- * and lethal harm sends them home instead of killing them.
+ * The city is a vision: players cannot die, loot it, or build an escape portal. On the Last Day people may be dug
+ * out, lifted and carried; travellers fighting Sylar in the way back ({@code WayBack.fighting}) break, build, use
+ * and strike as anywhere, and what they change is put back.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class TimeIntroEvents {
@@ -71,10 +70,6 @@ public final class TimeIntroEvents {
                 || com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player) || com.jayptucker.heroesevolved.story.prologue.PrologueService.isWaiting(player))) {
             event.setCanceled(true);
             player.setHealth(Math.max(1, player.getHealth()));
-        } else if (event.getEntity() instanceof ServerPlayer player && AvenueService.isRunner(player)) {
-            event.setCanceled(true);
-            player.setHealth(Math.max(1, player.getHealth()));
-            AvenueService.knockOut(player);
         } else if (event.getEntity() instanceof ServerPlayer player
                 && com.jayptucker.heroesevolved.time.wayback.WayBack.spare(player)) {
             // Nobody dies in the past (time/wayback).
@@ -111,10 +106,9 @@ public final class TimeIntroEvents {
             return;
         }
         // Server only. The event also fires as a client receives each entity, and a client knows neither the
-        // scene tags nor the vision's crowd, so it would turn away everyone on the avenue and in the vision.
+        // scene tags nor the vision's crowd, so it would turn away everyone in the vision and on the Last Day.
         if (!event.getLevel().isClientSide() && TimeIntroService.isCity(event.getLevel()) && event.getEntity() instanceof Mob
                 && !TimeIntroService.isCurrentCrowd(event.getEntity()) && !com.jayptucker.heroesevolved.story.prologue.PrologueService.isScene(event.getEntity())
-                && !(AvenueService.running() && AvenueService.isScene(event.getEntity()))
                 && !com.jayptucker.heroesevolved.time.wayback.WayBackVision.isFigure(event.getEntity())
                 && !com.jayptucker.heroesevolved.time.wayback.WayBackPast.isFigure(event.getEntity())) event.setCanceled(true);
     }
@@ -159,9 +153,9 @@ public final class TimeIntroEvents {
             event.setCancellationResult(InteractionResult.SUCCESS);
             return;
         }
-        // A runner may set down someone they are carrying; nobody uses the city's blocks.
-        if (event.getEntity() instanceof ServerPlayer player && (AvenueService.isRunner(player)
-                || com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player)) && EntityCarryService.isCarrying(player)) return;
+        // On the Last Day a runner may set down someone they are carrying; nobody uses the city's blocks.
+        if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.isMember(player)
+                && EntityCarryService.isCarrying(player)) return;
         // Fighting Sylar in the way back, the city's blocks are used as anywhere (what is built is put back).
         if (com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity())) return;
         if (TimeIntroService.isCity(event.getLevel())) {
@@ -187,7 +181,6 @@ public final class TimeIntroEvents {
     /** Before the ordinary carry's own handler, so the city decides what may be lifted (and how) first. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void interact(PlayerInteractEvent.EntityInteract event) {
-        if (event.getEntity() instanceof ServerPlayer player && AvenueService.isRunner(player)) return;
         // On the Last Day, someone dug out of the rubble is lifted (sneak and right-click), never traded with.
         if (event.getEntity() instanceof ServerPlayer player && com.jayptucker.heroesevolved.story.prologue.PrologueService.isVictim(event.getTarget())) {
             boolean lifted = event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
@@ -211,7 +204,6 @@ public final class TimeIntroEvents {
     }
 
     @SubscribeEvent public static void attack(AttackEntityEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && AvenueService.isRunner(player)) return;
         // Fighting Sylar in the way back, blows land (his own rules take them: FrozenCityFight.hurt).
         if (TimeIntroService.isCity(event.getEntity().level()) && !com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity()))
             event.setCanceled(true);

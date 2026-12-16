@@ -4,7 +4,6 @@ import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.expansion.FacilityService;
 import com.jayptucker.heroesevolved.expansion.PowerReactions;
-import com.jayptucker.heroesevolved.story.night.NightThreeService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -312,8 +311,7 @@ public final class QuakeBlockPressure {
     private static boolean enabled(ServerLevel level) {
         // Snapshots mirror block changes into the Present, and the story's set pieces are kept whole.
         return HeroesEvolvedConfig.COMMON.quakeBreaksBlocks.get()
-                && !TimeIntroService.isCity(level)
-                && !NightThreeService.inNight(level);
+                && !TimeIntroService.isCity(level);
     }
 
     /** Never air, fluids, or anything unbreakable: bedrock, barriers, end portal frames, reinforced deepslate. */

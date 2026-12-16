@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.story.prologue;
 
 import com.jayptucker.heroesevolved.registry.ModBlocks;
 import com.jayptucker.heroesevolved.registry.ModEntities;
-import com.jayptucker.heroesevolved.story.AvenueService;
 import com.jayptucker.heroesevolved.story.bunker.BunkerBuilder;
 import com.jayptucker.heroesevolved.story.bunker.BunkerLayout;
 import com.jayptucker.heroesevolved.story.bunker.BunkerData;
@@ -118,7 +117,7 @@ public final class PrologueGameTests {
         Vec3 beacon = com.jayptucker.heroesevolved.time.intro.city.Market.beacon();
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
-                        && !AvenueService.running() && !PrologueService.running(), "Waiting for the city"))
+                        && !PrologueService.running(), "Waiting for the city"))
                 .thenExecute(() -> {
                     // Pods claimed by test players long gone are free again, so some are left for Odessa's people.
                     BunkerData.get(server).pods.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
@@ -649,7 +648,7 @@ public final class PrologueGameTests {
         Runnable cleanup = () -> { for (ServerPlayer p : players) if (p != null) remove(p); };
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
-                        && !AvenueService.running() && !PrologueService.running(), "Waiting for the city"))
+                        && !PrologueService.running(), "Waiting for the city"))
                 .thenExecute(() -> {
                     helper.assertTrue(PrologueService.toPods(server) == PrologueService.PodJump.NONE, "Nothing to skip with no day playing");
                     players[0] = player(helper, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3))), "lastday-skipper");
@@ -732,7 +731,7 @@ public final class PrologueGameTests {
         Runnable cleanup = () -> { players.forEach(PrologueGameTests::remove); players.clear(); };
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
-                        && !AvenueService.running() && !PrologueService.running(), "Waiting for the city"))
+                        && !PrologueService.running(), "Waiting for the city"))
                 .thenExecute(() -> {
                     Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
                     for (int i = 0; i < 14; i++) players.add(player(helper, origin, "lastday-crowd-" + i));
@@ -800,7 +799,7 @@ public final class PrologueGameTests {
         Runnable cleanup = () -> { if (player[0] != null) remove(player[0]); };
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
-                        && !AvenueService.running() && !PrologueService.running(), "Waiting for the city"))
+                        && !PrologueService.running(), "Waiting for the city"))
                 .thenExecute(() -> {
                     player[0] = player(helper, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3))), "lastday-watcher");
                     PrologueService.join(player[0]);

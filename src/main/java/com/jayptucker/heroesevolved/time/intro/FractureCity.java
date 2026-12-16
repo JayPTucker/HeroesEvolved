@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Odessa on the Last Day, as the Time vision and the avenue at 6:14 see it. The city is drawn from
+ * Odessa on the Last Day, as the Time vision, the Last Day and the way back see it. The city is drawn from
  * {@link com.jayptucker.heroesevolved.time.intro.city.CityPlan} a chunk at a time while the server
  * runs, never more than a few milliseconds a tick, and any patch of it can be put back exactly.
  * A saved city from an older version is rebuilt over, column by column.

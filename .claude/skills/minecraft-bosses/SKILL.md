@@ -339,7 +339,7 @@ numbers as constants at the top of its entity class and in its doc.
   sends everyone home; it never leaves a player in a pocket dimension or without a power the fight took.
 - **Taking a power for a fight** is one check (`CollectionArena.stolen(player)` in `PowerRules.canActWithoutPreservation`)
   that the arena's close clears, so the power always comes back.
-- **A scene stand-in** is the same entity, not fighting: Sylar is the story's actor on the avenue, on Night Three, in his
+- **A scene stand-in** is the same entity, not fighting: Sylar is the story's actor on the Last Day, in his
   cell in Level 5 and behind you (`SylarEntity.actor(true)`), with no bar, invulnerable, discarded when the player is
   taken.
 

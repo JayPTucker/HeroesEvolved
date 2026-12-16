@@ -18,7 +18,6 @@ import com.jayptucker.heroesevolved.network.CameraShakePayload;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.network.TimeIntroPayload;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.story.AvenueService;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.time.TimeSlowService;
 import com.jayptucker.heroesevolved.time.TimeStopService;
@@ -209,13 +208,12 @@ public final class TimeIntroService {
     }
 
     /**
-     * The vision is watched, not played: nobody uses a power in the city, except runners on the
-     * avenue at 6:14, which is played with every power, and travellers fighting Sylar in the way back
-     * ({@code WayBack.fighting}; before his fight they rest, and {@code WayBack.pressInPast} still refuses slowing and
-     * stopping time there).
+     * The vision is watched, not played: nobody uses a power in the city, except travellers fighting Sylar in the way
+     * back ({@code WayBack.fighting}; before his fight they rest, and {@code WayBack.pressInPast} still refuses slowing
+     * and stopping time there).
      */
     public static boolean blocksPowers(ServerPlayer player) {
-        return isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player)
+        return isVisiting(player) || isCity(player.level())
                 && !com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(player);
     }
 
@@ -254,11 +252,10 @@ public final class TimeIntroService {
     public static void login(ServerPlayer player) {
         if (player.getData(ModDataAttachments.PLAYER_SEEN_FUTURE_CITY))
             com.jayptucker.heroesevolved.time.TemporalStoryService.reach(player, com.jayptucker.heroesevolved.time.TemporalStoryService.VISION);
-        // An avenue runner goes home by their own ticket, before the vision's fallback below.
-        AvenueService.recover(player);
-        // So does a traveller into the past, by the trip's own ticket.
+        // A traveller into the past goes home by the trip's own ticket, before the vision's fallback below. (Anyone a save
+        // still leaves on the retired avenue was sent home already, by story/RetiredEpisodes.)
         com.jayptucker.heroesevolved.time.wayback.WayBack.recover(player);
-        if (isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player)) {
+        if (isVisiting(player) || isCity(player.level())) {
             returnHome(player, false);
         }
         PlayerAbilityService.getData(player).ability(POWER)
@@ -280,8 +277,8 @@ public final class TimeIntroService {
         // Prepare while the world is running, so natural awakenings usually jump immediately.
         cityData.tickBuild(city);
         if (scene == null) {
-            // A vision waits for an evening on the avenue to end; they share the city.
-            if (cityData.ready() && !AvenueService.running() && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()
+            // A vision waits for the way back and the Last Day to be done with the city; they share it.
+            if (cityData.ready() && !com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()
                     && !com.jayptucker.heroesevolved.story.prologue.PrologueService.running()) startNext(server, city);
             return;
         }
@@ -900,7 +897,6 @@ public final class TimeIntroService {
 
     public static void logout(ServerPlayer player) {
         // Return before vanilla writes the departing player's data.
-        AvenueService.logout(player);
         returnHome(player, false);
         if (scene != null) scene.visitors.remove(player.getUUID());
         QUEUE.removeIf(request -> request.owner.equals(player.getUUID()));
@@ -908,7 +904,6 @@ public final class TimeIntroService {
 
     public static void shutdown(MinecraftServer server) {
         cancelVision(server);
-        AvenueService.shutdown(server);
         configured = false;
     }
 
@@ -916,13 +911,12 @@ public final class TimeIntroService {
     public static boolean replay(ServerPlayer player) {
         if (isVisiting(player) || isQueued(player) || isCity(player.level()) || TimeGather.gathering(player)
                 || PrologueService.isMember(player) || PrologueService.isWaiting(player)
-                || com.jayptucker.heroesevolved.story.night.NightThreeService.inNight(player)
-                || com.jayptucker.heroesevolved.expansion.FacilityService.atSite(player)) return false;
+                || com.jayptucker.heroesevolved.story.RetiredEpisodes.inside(player.level())) return false;
         QUEUE.add(new Request(player.getUUID(), List.of(player.getUUID()), Map.of()));
         return true;
     }
 
-    /** Cancels the vision and its pending gathers without closing the separate avenue mission. */
+    /** Cancels the vision and its pending gathers. */
     public static void cancelVision(MinecraftServer server) {
         TimeGather.cancelAll(server);
         // A completed gather may still be queued for the city; its passengers already need their return points.
@@ -935,7 +929,7 @@ public final class TimeIntroService {
         ServerLevel city = server.getLevel(DIMENSION);
         if (scene != null && city != null) finish(server, city, false);
         for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
-            if (isVisiting(player) || isCity(player.level()) && !AvenueService.isRunner(player)
+            if (isVisiting(player) || isCity(player.level())
                     && !PrologueService.isMember(player) && !com.jayptucker.heroesevolved.time.wayback.WayBack.travelling(player))
                 returnHome(player, false);
         }

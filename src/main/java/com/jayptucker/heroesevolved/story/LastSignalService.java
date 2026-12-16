@@ -421,7 +421,7 @@ public final class LastSignalService {
         }
     }
 
-    /** Mara or Ivo: people, as the avenue at 6:14 draws them (the same looks). */
+    /** Mara or Ivo: people, drawn as Odessa's people are. */
     private static CivilianEntity sleeper(ServerLevel level, BlockPos pos, String name, String tag) {
         CivilianEntity person = CivilianEntity.create(level, name.equals("Mara") ? 3 : 14);
         person.setPos(Vec3.atBottomCenterOf(pos));

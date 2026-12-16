@@ -11,7 +11,6 @@ import com.jayptucker.heroesevolved.network.TimeIntroPayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.story.AvenueService;
 import com.jayptucker.heroesevolved.story.future.FutureWarning;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
@@ -194,7 +193,7 @@ public final class WayBack {
     /** Whether the city is free for a trip now: built, and no other scene in it. */
     public static boolean cityFree(MinecraftServer server) {
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
-        return city != null && FractureCity.get(city).ready() && !TimeIntroService.sceneRunning() && !AvenueService.running()
+        return city != null && FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
                 && !PrologueService.running() && !WayBackVision.staging();
     }
 
@@ -397,7 +396,7 @@ public final class WayBack {
         MinecraftServer server = owner.getServer();
         Trip current = trip;
         ServerLevel city = server == null ? null : server.getLevel(TimeIntroService.DIMENSION);
-        if (current == null || city == null || TimeIntroService.sceneRunning() || AvenueService.running() || PrologueService.running()) {
+        if (current == null || city == null || TimeIntroService.sceneRunning() || PrologueService.running()) {
             // The city was taken while gathering: everyone goes back where they were.
             if (server != null) for (UUID id : group) {
                 ServerPlayer member = server.getPlayerList().getPlayer(id);
@@ -584,7 +583,7 @@ public final class WayBack {
         // Taken, Peter lands with them, beside the Space-Time owner; left, the scene's only memory is what he said.
         WayBackPeter.home(server, owner, ending);
         WayBackPast.end(city);
-        if (city != null && !TimeIntroService.sceneRunning() && !AvenueService.running() && !PrologueService.running()
+        if (city != null && !TimeIntroService.sceneRunning() && !PrologueService.running()
                 && !WayBackVision.staging()) TimeIntroService.forceCity(city, false);
     }
 

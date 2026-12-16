@@ -44,14 +44,21 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
   the arms. The script drives it with `walkTo`, `face`, `place` and `say` (chat as `<Name>` plus a speech bubble).
   Spawn with a scene tag and remove by it. Add a role and a skin in `tools/GenerateStoryActorTextures.java` for the
   next character; don't write another entity.
-- **Sylar is his own entity, actor and boss in one.** The avenue at 6:14 and Night Three move a `SylarEntity` that
-  isn't fighting (no goals, no bar): they pose him with `scenePose(SylarEntity.Pose)` (the old `SylarPowers.Pose` is
+- **Sylar is his own entity, actor and boss in one.** A scene that moves a `SylarEntity` that isn't fighting (no goals,
+  no bar; the retired avenue at 6:14 and Night Three did) poses him with `scenePose(SylarEntity.Pose)` (the old `SylarPowers.Pose` is
   gone) and walk him with his navigation. `actor(true)` makes him a still, unhurtable actor who watches the nearest
   player (the prisoner in Level 5, the man behind you), `foldAway()` removes him with his fold, and `begin` ends both.
   The Last Day's sky fight draws him as a `StoryActorEntity` instead. He no longer visits the relay. What his boss
   fight is and how the past changes it: [sylar.md](../sylar.md) and the bosses skill's
   [built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md). His fight reads the past's own
-  records (`AvenueData.grayNeverSaw`, `NightThreeData.podKept`); never copy an outcome into his data.
+  records (`AvenueData.grayNeverSaw`, `NightThreeData.podKept`); never copy an outcome into his data. Those two
+  episodes are retired (December 2026) but their records still count, so keep both data classes.
+- **Retiring a story episode keeps its save and a way home.** When the Hourglass Annex, the avenue at 6:14 and Night
+  Three went, their services, tests, previews and admin rows went with them, but `AvenueData`, `NightThreeData` and
+  `FacilityData` stay (outcomes other systems read, discoveries, leftover return tickets), both episode dimensions stay
+  registered (a save left inside loads there, not at the same coordinates in the Overworld), and
+  `story/RetiredEpisodes` spends the tickets on login and respawn. Their `TimeIntroPayload` stage numbers are never
+  reused. Copy this when the next episode is retired.
 - **A scene that hands off to the real game.** The prologue ends by calling `BunkerService.handOff`, which runs the
   normal wake-up in the pod the player was sealed in. The prologue pod index *is* `BunkerData.pod(uuid, …)`, so the
   number matches 103 years later. Pod 14 (Claire's) is excluded everywhere.
@@ -80,7 +87,7 @@ player sees is in [docs/the-last-day.md](../../docs/the-last-day.md).
 - **Stragglers are carried, not killed.** At the deadline an agent darts anyone outside (`Tranquilizer` trail and
   go-under blur), and they skip to their pod. Nobody holds the group up.
 - **The bunker as it was.** `story/bunker/PastBunker.rooms(level, origin)` builds the stasis bunker from the
-  `stasis_*_past` blueprints: new copper, every light on, nothing grown in. Night Three and the prologue both use it.
+  `stasis_*_past` blueprints: new copper, every light on, nothing grown in. The prologue uses it.
   Build its rock once below anything the city rebuilds, and reset only its rooms, pods and doors each run.
 - **A way in for a crowd under a deadline is a stair, not a ladder.** The safe house is reached by a 3-wide switchback
   (blueprint `lastday_stairwell`); the city draws only its top step and a railed slot in the lobby floor
@@ -349,7 +356,7 @@ and Ted's wave knocking everyone flat. What the player sees is in [docs/the-last
   `WALK_TARGET`/`LOOK_TARGET` memories. It is invulnerable, silent, saved, opens doors, and counts as a person for the
   arms carry (`CarryGeometry.biped`; the rubble test caught it held like a pig). Make one with
   `CivilianEntity.create(level, look)`; a named person keeps a fixed look matched to their name and age
-  (`LastDayRescue.LOOK`, `AvenueService.LOOKS`), a crowd member a random one. The crowd's talk is `VisionCrowd.TALK`,
+  (`LastDayRescue.LOOK`), a crowd member a random one. The crowd's talk is `VisionCrowd.TALK`,
   drawn at random without repeats: mostly an ordinary evening, some hints, and nobody names Ted.
 - **Bodies in pods are civilians with no AI, kept in step with the claims.** `PodSleepers` is the one place for them, in
   the past and the present: `NoAI` (so they don't fall, wander or get pushed), invulnerable, silent, scaled, tagged, and
@@ -814,7 +821,7 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
 [docs/the-past.md](../the-past.md#sublevel-4).
 
 - **One geometry class, two designs.** `story/bunker/BunkerLayout` holds every room, pod, nameplate, receiver, survivor
-  spot, the generator and Claire's chest, and `BunkerLayout.Scene` the Last Day's and Night Three's spots in the hall.
+  spot, the generator and Claire's chest, and `BunkerLayout.Scene` the Last Day's spots in the hall.
   `BunkerData.design` says which design a world's bunker was built with (`LEGACY`, the original rooms, for saves without
   the field), and everything that touches the present bunker asks `data.layout()`; the past is always `STASIS`. Old worlds'
   sleepers kept their pods because nothing hard-codes a coordinate any more. Add a spot to the layout, never to a caller.

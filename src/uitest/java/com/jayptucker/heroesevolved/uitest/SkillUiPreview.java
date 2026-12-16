@@ -355,8 +355,8 @@ public final class SkillUiPreview {
             return minecraft.getTextureManager().register(name, new net.minecraft.client.renderer.texture.DynamicTexture(image));
         }
         @Override protected void init() {
-            before = texture("unwritten_before", com.jayptucker.heroesevolved.expansion.PropheticPainting.pixels(com.jayptucker.heroesevolved.expansion.FacilityData.Phase.PLANNED, false, 0));
-            after = texture("unwritten_after", com.jayptucker.heroesevolved.expansion.PropheticPainting.pixels(com.jayptucker.heroesevolved.expansion.FacilityData.Phase.SAVED, true, 3));
+            before = texture("unwritten_before", com.jayptucker.heroesevolved.expansion.PropheticPainting.image(false));
+            after = texture("unwritten_after", com.jayptucker.heroesevolved.expansion.PropheticPainting.image(true));
         }
         @Override public void render(net.minecraft.client.gui.GuiGraphics g, int x, int y, float p) {
             g.fill(0, 0, width, height, 0xFF0C1420);

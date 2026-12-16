@@ -496,7 +496,7 @@ Commands:
     `tools/GenerateCivilianSkins.java`. What they say is `time/intro/VisionCrowd`'s `TALK` and `STARE`.
   - `item/HiroSwordItem`: the sword.
   - `time/intro/city/Apartments`: the Odessa Arms.
-  - `story/bunker/PastBunker`: the bunker as it was, shared with Night Three.
+  - `story/bunker/PastBunker`: the bunker as it was.
 - **Skins:** drawn by `java tools/GenerateStoryActorTextures.java`.
 - **Where it is:** the safe house is built once under Primatech Paper in the city dimension, its roof below anything
   the city rebuilds. Its north door is at `CityGrid.SHAFT_X/Z`.

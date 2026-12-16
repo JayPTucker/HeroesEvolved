@@ -1,7 +1,6 @@
 package com.jayptucker.heroesevolved.story.bunker;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.story.night.NightThreeBunker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +51,7 @@ public final class PodSleepers {
     private static String podTag(int index) { return TAG + "_" + index; }
 
     /** The hall pods anyone could be sealed in: every one but Claire's. */
-    public static boolean hallPod(int index) { return index >= 0 && index < BunkerLayout.HALL_PODS && index != NightThreeBunker.CLAIRE; }
+    public static boolean hallPod(int index) { return index >= 0 && index < BunkerLayout.HALL_PODS && index != BunkerLayout.CLAIRE; }
 
     /**
      * Whether pod {@code index} of the bunker at {@code origin} still holds someone, if nobody has claimed it: about half

@@ -1,6 +1,5 @@
 package com.jayptucker.heroesevolved.client.effects.intro;
 
-import com.jayptucker.heroesevolved.story.AvenueService;
 import com.jayptucker.heroesevolved.time.intro.IntroBlast;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import net.minecraft.client.Minecraft;
@@ -17,7 +16,7 @@ public final class IntroScene {
     /** The Time vision, where time stops and runs back; the avenue simply ends. */
     static boolean vision;
 
-    /** Whether the scene playing is the Time vision (not the Last Day or the avenue at 6:14). */
+    /** Whether the scene playing is the Time vision (not the Last Day). */
     public static boolean isVision() { return vision; }
     static long arrival = -1, detonation = -1, freeze = -1;
     /**
@@ -169,8 +168,8 @@ public final class IntroScene {
         return mc.level == null ? 0 : mc.level.getGameTime() + partial;
     }
 
-    /** Ticks from arrival to the flash, on the avenue at 6:14 (the vision's light comes when Ted's wave does). */
-    static int lead() { return AvenueService.LIGHT_TICK; }
+    /** Ticks from arrival to the flash when no wave has set it (the vision's light comes when Ted's wave does). */
+    static int lead() { return 4 * 60 * 20; }
 
     /** Ticks since the flash, as the scene shows them: still while frozen, falling while rewinding. */
     public static float t(float partial) {

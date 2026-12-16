@@ -147,14 +147,6 @@ public final class FormulaService {
         return stack;
     }
 
-    /** One donated sample for each rescuer, the first time they save the Hourglass Annex. */
-    public static void giveRescueSample(ServerPlayer player) {
-        ItemStack stack = new ItemStack(ModItems.BLOOD_SAMPLE.get());
-        stack.set(ModItems.BLOOD_PURITY.get(), new BloodPurity(true, 1, "Annex survivor"));
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
-        player.sendSystemMessage(Component.translatable("formula.heroesevolved.rescue_sample").withStyle(ChatFormatting.AQUA));
-    }
-
     static void give(ServerPlayer holder, ItemStack syringe, ItemStack sample) {
         if (!holder.getAbilities().instabuild) syringe.shrink(1);
         if (!holder.getInventory().add(sample)) holder.drop(sample, false);

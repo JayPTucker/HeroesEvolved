@@ -40,11 +40,11 @@ Reactions have target limits and a short recovery interval. Secondary reaction h
 
 ## The paintings
 
-Precognition, the power that painted these canvases, was removed from the game in November 2026. The bunker's receiver now hands over The Last Signal canvas the first time it records the call. The artwork for the original Annex vision now also depicts the sleepers and hot copper relay of The Last Signal. Copies of the current painting share an identity and update when the sleepers are safe. Older *Unfinished Hour* canvases keep their own map identity. Artwork sources and provenance are in the [artwork notes](artwork/README.md).
+Precognition, the power that painted these canvases, was removed from the game in November 2026. The bunker's receiver now hands over The Last Signal canvas the first time it records the call. The artwork for the original Annex vision now also depicts the sleepers and hot copper relay of The Last Signal. Copies of the current painting share an identity and update when the sleepers are safe. Older *Unfinished Hour* canvases keep their own map identity and stay as they were last drawn. Artwork sources and provenance are in the [artwork notes](artwork/README.md).
 
 ## Verification
 
-The gameplay suite covers expanded prerequisites, capstone exclusivity, respecialization, bounded circuits, consumed reactions, delayed damage, cocoon restrictions, locked paintings and one-use intention cancellation. The Annex fixture checks the historical mission in isolation.
+The gameplay suite covers expanded prerequisites, capstone exclusivity, respecialization, bounded circuits, consumed reactions, delayed damage, cocoon restrictions, locked paintings and one-use intention cancellation. The Hourglass Annex itself was retired in December 2026: it can no longer be entered, and anyone a save still leaves inside is brought home on login. The discoveries above are kept.
 
 Useful commands:
 

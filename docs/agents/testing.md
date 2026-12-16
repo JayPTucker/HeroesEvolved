@@ -150,13 +150,13 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
     player is over 128 blocks away. A mock player from any other test counts, but a `FakePlayer` doesn't. The sign:
     `age 0` and `removed DISCARDED`. `harness/NoTestDespawn` denies vanilla despawning in game-test servers.
   - **A step guard that ends the scene on failure is wrong.** A `GameTestSequence` step that throws is retried every
-    tick until the timeout. Clean up from `h.runAtTickTime(timeout - 2, ...)` instead: `NightThreeGameTests.endsBeforeTimeout`.
+    tick until the timeout. Clean up from `h.runAtTickTime(timeout - 2, ...)` instead (the retired Night Three tests did).
     A test that timed out with a night running left Pod 14 "kept" for Sylar's tests.
   - **Never wipe shared saved data that a running test reads.** `forgetAll()` erased another test's night record. Forget
-    only your own player's record (`NightThreeData.forget`), and wait for the scene to be idle.
+    only your own player's record, and wait for the scene to be idle.
   - **Saved entities come back.** A night agent saved by an autosave loaded a few ticks after `start()` swept the
-    dimension, so a second Suppressor kept Gray quiet. `NightThreeService.spawn` now turns away scene entities
-    `loadedFromDisk`. Any scene that sweeps stale entities needs the same.
+    dimension, so a second Suppressor kept Gray quiet. The fix was to turn away scene entities
+    `loadedFromDisk` in the scene's `EntityJoinLevelEvent` handler. Any scene that sweeps stale entities needs the same.
   Vanilla also tells every listed player when a test passes. A listener that checks "nothing is said in chat" must
   ignore `ReportGameListener` (`DialogueGameTests.Listener`). Still open: Sylar Collection tests share his saved cases,
   so `theTicketTakesItsHolderAndFriendsInAndEveryoneHome` fails when only the story classes run together (not in full runs).

@@ -313,7 +313,6 @@ public final class AdminService {
                 // A running End fight stops, but where it got to and whether the End was ever won stay.
                 if (com.jayptucker.heroesevolved.endgame.EndBattle.active()) com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, true);
                 for (var player : List.copyOf(server.getPlayerList().getPlayers())) {
-                    com.jayptucker.heroesevolved.expansion.FacilityService.leave(player);
                     com.jayptucker.heroesevolved.intro.PowerIntroService.forget(player);
                     AdminEvents.cancel(server, player, "prologue");
                 }

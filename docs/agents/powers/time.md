@@ -691,9 +691,9 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   starts a hold (`WayBack.HOLDS`, server clock) and returns false, so Freeze runs as usual; `release` (sent on key up)
   drops the hold, and at `HOLD_TICKS` the hold stops Freeze, refunds `TimeStopService.energyCostForLevel` and begins the
   trip. Copy this for any "tap is the power, hold is something else" key: never make the tap wait.
-- **Odessa's city is shared by four scenes,** and each asks the others before starting: `TimeIntroService.sceneRunning`,
-  `AvenueService.running`, `PrologueService.running` and `WayBack.usingCity` (true from the gather on, and while
-  `WayBackVision` is staging). A fifth scene adds its own question to all of them; `WayBack.cityFree` is the one place
+- **Odessa's city is shared by three scenes** (four until the avenue at 6:14 was retired), and each asks the others
+  before starting: `TimeIntroService.sceneRunning`, `PrologueService.running` and `WayBack.usingCity` (true from the gather on, and while
+  `WayBackVision` is staging). A new scene adds its own question to all of them; `WayBack.cityFree` is the one place
   that lists them for the trip. Releasing the city's force-load checks the same list.
 - **`TimeGather` takes a `Landing`.** The awakening's gather (fold to each target in 30 ticks, capture `TimeIntroVisit`
   origins, land) now ends in whatever lambda the caller passes; `TimeIntroService::enqueue` is the old one,
@@ -729,7 +729,7 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   needs the same exemption.
 - **A game-test player that changes worlds needs a channel** (`changeDimension` sends real packets: a null
   `Connection.channel` throws in `PlayerList.sendLevelInfo`) **and a place in the player list** (so code that finds
-  players by id finds it): `WayBackGameTests.crosser`, like `AvenueGameTests.runner`.
+  players by id finds it): `WayBackGameTests.crosser`.
 - **The frozen moment has one clock, two readers.** `WayBackMoment` holds its beats in ticks since arrival (`APPEAR`,
   `REACH`, `TOUCH`, `LURCH`, `STABBED`) and its places (the party's landing, the earlier visit's path round the breach
   to `VisionGeometry.GRAB_RING`, the film tick `filmTick(m)`); `WayBackPast` runs it on the server and the client reads

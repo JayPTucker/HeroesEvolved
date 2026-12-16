@@ -13,9 +13,6 @@ import com.jayptucker.heroesevolved.meteor.Starfall;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.EventEntry;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
-import com.jayptucker.heroesevolved.story.AvenueService;
-import com.jayptucker.heroesevolved.story.night.NightThreeService;
-import com.jayptucker.heroesevolved.expansion.FacilityService;
 import com.jayptucker.heroesevolved.time.intro.TimeIntroService;
 import com.jayptucker.heroesevolved.story.sylar.CollectionArena;
 import com.jayptucker.heroesevolved.story.sylar.SylarCommands;
@@ -286,12 +283,6 @@ public final class AdminEvents {
                 "Phase: " + PrologueService.phase() + ". Start enrolls this player; cancel wakes only this player in the bunker.",
                 player && (PrologueService.isMember(target) || PrologueService.isWaiting(target)), player,
                 "Enter prologue"));
-        out.add(entry("annex", "Hourglass Annex", true, near + " / cancel: this player", "Prepare builds the annex. Enter starts the rescue when ready; cancellation returns this player.",
-                player && FacilityService.atSite(target), player, "Prepare annex", "Enter annex"));
-        out.add(entry("avenue", "The avenue", true, near + " / cancel: all runners", "Operator entry bypasses the story unlock. Odessa must finish preparing first. Cancellation returns all runners.",
-                AvenueService.running(), player, "Enter avenue"));
-        out.add(entry("night", "Night Three", true, near + " / cancel: all runners", "Operator entry bypasses the story unlock. Cancellation returns all runners to the present.",
-                NightThreeService.running(), player, "Enter Night Three"));
         out.add(entry("vision", "Odessa vision", true, near + " / next beat: the vision running / cancel: all vision viewers",
                 "Now: " + TimeIntroService.status() + ". Replay the awakening vision for this player without changing their power "
                         + "(it waits until Odessa is available); Next beat moves a running vision on as its first visitor.",
@@ -546,10 +537,6 @@ public final class AdminEvents {
                 if (PrologueService.isMember(target) || PrologueService.isWaiting(target)) yield "That player is already in the Last Day.";
                 PrologueService.join(target); yield "Enrolled " + target.getName().getString() + " in the Last Day.";
             }
-            case "annex" -> variant == 0 ? FacilityService.plan(target) ? "Preparing the annex; enter once it is ready." : "The annex dimension is unavailable."
-                    : FacilityService.enter(target) ? "Entered the annex." : "The annex is not ready, or this player is in another scene. Prepare it first.";
-            case "avenue" -> AvenueService.enter(target, true) ? "Entered the avenue." : "Avenue entry refused: city preparing, scene busy, or player unavailable.";
-            case "night" -> NightThreeService.enter(target, true) ? "Entered Night Three." : "Night Three entry refused: scene busy or player unavailable.";
             case "vision" -> variant == 1 ? TimeIntroService.advance(server)
                     : TimeIntroService.replay(target) ? "Queued the Odessa vision for this player." : "This player is already in a scene or queued for a vision.";
             case "wayback" -> switch (variant) {
@@ -690,9 +677,6 @@ public final class AdminEvents {
                 if (target == null || !PrologueService.isMember(target) && !PrologueService.isWaiting(target)) yield "That player is not in the Last Day.";
                 PrologueService.skip(target); yield "Ended the Last Day for " + target.getName().getString() + "; waking in the bunker.";
             }
-            case "annex" -> target != null && FacilityService.leave(target) ? "Returned this player from the annex." : "This player is not visiting the annex.";
-            case "avenue" -> { AvenueService.shutdown(server); yield "Cancelled the avenue; all runners return home."; }
-            case "night" -> { NightThreeService.shutdown(server); yield "Cancelled Night Three; all runners return home."; }
             case "vision" -> { TimeIntroService.cancelVision(server); yield "Cancelled the vision and pending gathers; viewers return home."; }
             case "wayback" -> com.jayptucker.heroesevolved.time.wayback.WayBack.cancel(server);
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);

@@ -48,7 +48,7 @@ import java.util.*;
 
 /**
  * Gabriel Gray, who calls himself Sylar. One entity plays him everywhere: a story actor that scenes move by hand (the
- * avenue at 6:14, Night Three, the prisoner in Level 5 and the man behind you, see {@link #actor(boolean)}), and, once
+ * Last Day, the prisoner in Level 5 and the man behind you, see {@link #actor(boolean)}), and, once
  * {@link #begin} is called in the Collection, the boss.
  *
  * <p><b>The fight.</b> He keeps the powers he has taken in glass cases round his hall, and every move but his own

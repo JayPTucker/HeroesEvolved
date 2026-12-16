@@ -61,11 +61,9 @@ Another dart before it wears off deepens it. The **third dose puts you under**:
 
 | Where you are | Going under |
 | --- | --- |
-| In the past (Night Three) | You are thrown back to the present, as lethal harm would. |
-| Anywhere else | Blind and barely able to move for six seconds, weak for twelve. Agents leave you alone for ten seconds afterwards. |
+| Anywhere | Blind and barely able to move for six seconds, weak for twelve. Agents leave you alone for ten seconds afterwards. |
 
-Nobody dies of a dart. In the original Night Three encounter, Gray's telekinesis deflects darts
-unless he is staggered, busy opening a pod, or inside the Suppressor's field.
+Nobody dies of a dart.
 
 ## The Suppressor
 

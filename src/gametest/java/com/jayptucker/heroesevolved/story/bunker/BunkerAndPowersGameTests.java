@@ -164,7 +164,7 @@ public final class BunkerAndPowersGameTests {
         }
         // Pod 14: Claire's, open, clawed through from inside, with her note on a lectern beside it (put back if taken).
         BunkerBuilder.releaseClaire(overworld, data);
-        BlockPos claire = data.origin.offset(layout.podOffset(com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE));
+        BlockPos claire = data.origin.offset(layout.podOffset(com.jayptucker.heroesevolved.story.bunker.BunkerLayout.CLAIRE));
         for (BlockPos half : new BlockPos[] {claire, claire.above()})
             h.assertTrue(overworld.getBlockState(half).is(ModBlocks.CRYOCHAMBER.get())
                             && overworld.getBlockState(half).getValue(com.jayptucker.heroesevolved.story.bunker.CryoChamberBlock.OPEN)

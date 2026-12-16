@@ -39,7 +39,7 @@ public final class Villagers {
     /** Casts saved by worlds older than {@link #ACTOR_TAG}: they carry only their own scene's tag. */
     private static final Set<String> SCENE_TAGS = Set.of("heroesevolved_story_actor", "heroesevolved_last_day",
             "heroesevolved_avenue", "heroesevolved_pod_sleeper", "heroesevolved_last_signal_actor",
-            "heroesevolved_night_three", "heroesevolved_time_intro_crowd", "heroesevolved_closed_loop");
+            "heroesevolved_time_intro_crowd", "heroesevolved_closed_loop");
 
     private static final String OUR_TAGS = HeroesEvolved.MOD_ID + "_";
 

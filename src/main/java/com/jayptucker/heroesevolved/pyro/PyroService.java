@@ -14,7 +14,6 @@ import com.jayptucker.heroesevolved.effects.WorldMutationPolicy;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.events.EclipseService;
 import com.jayptucker.heroesevolved.expansion.ExpansionSkills;
-import com.jayptucker.heroesevolved.expansion.FacilityService;
 import com.jayptucker.heroesevolved.flight.FlightService;
 import com.jayptucker.heroesevolved.flight.FlightSkillService;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
@@ -368,7 +367,7 @@ public final class PyroService {
 
     /** Fire is never placed in story dimensions, which have their own mission-owned terrain. */
     public static boolean worldFireAllowed(ServerPlayer player, ServerLevel level) {
-        return COMMON.pyroWorldFire.get() && !PyroFlightService.isContainingFire(player) && !TimeIntroService.isCity(level) && !level.dimension().equals(FacilityService.DIMENSION);
+        return COMMON.pyroWorldFire.get() && !PyroFlightService.isContainingFire(player) && !TimeIntroService.isCity(level);
     }
 
     /** Lights the open space at or above {@code pos}. Returns true if a fire block was placed. */

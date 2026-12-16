@@ -99,11 +99,11 @@ public final class BunkerService {
         // Pod 14 is Claire Bennet's, the one her father sealed her in on the Last Day: nobody else sleeps there. The ward's
         // private pod is only ever its one sleeper's (HelixWard).
         BunkerLayout layout = data.layout();
-        int index = data.pod(player.getUUID(), BunkerBuilder.PODS, com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE);
+        int index = data.pod(player.getUUID(), BunkerBuilder.PODS, BunkerLayout.CLAIRE);
         if (index >= layout.pods()) {
             // A ward sleeper in a bunker without the ward: the hall instead.
             data.pods.remove(player.getUUID());
-            index = data.pod(player.getUUID(), BunkerBuilder.PODS, com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE);
+            index = data.pod(player.getUUID(), BunkerBuilder.PODS, BunkerLayout.CLAIRE);
         }
         if (index == BunkerLayout.LAB_POD) HelixWard.dose(player);
         BlockPos base = data.origin.offset(layout.podOffset(index));
@@ -210,7 +210,7 @@ public final class BunkerService {
             // Every sleeper's name over their pod, including those who woke before the nameplates did this.
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 Integer pod = bunker.pods.get(player.getUUID());
-                if (pod != null && pod != com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE) BunkerBuilder.labelPod(server.overworld(), bunker, pod, player.getGameProfile().getName(),
+                if (pod != null && pod != BunkerLayout.CLAIRE) BunkerBuilder.labelPod(server.overworld(), bunker, pod, player.getGameProfile().getName(),
                         !SESSIONS.containsKey(player.getUUID()) || STEPPED_OUT.contains(player.getUUID()));
             }
         }

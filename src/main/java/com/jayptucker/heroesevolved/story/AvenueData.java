@@ -14,12 +14,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * What the avenue remembers between runs: each runner's way home (saved before crossing, so a crash
- * can't strand anyone in 6:14), each player's best evening, and the one change that reaches the
- * whole world: Gray never saw the light. What you save stays saved; a worse run never undoes it.
+ * What the retired Avenue at 6:14 left in the save: each player's best evening (the past's records read it), the way home of
+ * anyone still on it (spent by {@link RetiredEpisodes}), and the one change that reaches the whole world: Gray never saw the
+ * light, so Sylar never took Radiation ({@code SylarData}). What was saved stays saved.
  */
 public final class AvenueData extends SavedData {
     public static final String NAME = "heroesevolved_avenue";
+    /** The avenue's named people. */
+    public static final int CITIZENS = 24;
 
     /** One player's best evening on the avenue. */
     public record Best(int saved, boolean grayKept, int runs) {
@@ -40,7 +42,7 @@ public final class AvenueData extends SavedData {
     public boolean grayNeverSaw() { return grayNeverSaw; }
     public int worldBest() { return worldBest; }
 
-    /** Records one finished run for one player; returns their best before it. */
+    /** Records one evening for one player (the game tests set the world's outcome with it); returns their best before it. */
     public Best record(UUID player, int saved, boolean grayKept) {
         Best before = best(player);
         best.put(player, new Best(Math.max(before.saved(), saved), before.grayKept() || grayKept, before.runs() + 1));
@@ -92,10 +94,10 @@ public final class AvenueData extends SavedData {
         for (Tag value : tag.getList("best", Tag.TAG_COMPOUND)) {
             CompoundTag t = (CompoundTag) value;
             if (t.hasUUID("player")) data.best.put(t.getUUID("player"), new Best(
-                    Math.clamp(t.getInt("saved"), 0, AvenueService.CITIZENS), t.getBoolean("gray"), Math.max(0, t.getInt("runs"))));
+                    Math.clamp(t.getInt("saved"), 0, CITIZENS), t.getBoolean("gray"), Math.max(0, t.getInt("runs"))));
         }
         data.grayNeverSaw = tag.getBoolean("gray_never_saw");
-        data.worldBest = Math.clamp(tag.getInt("world_best"), 0, AvenueService.CITIZENS);
+        data.worldBest = Math.clamp(tag.getInt("world_best"), 0, CITIZENS);
         return data;
     }
 }

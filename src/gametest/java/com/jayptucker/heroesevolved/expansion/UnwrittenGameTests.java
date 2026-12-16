@@ -132,50 +132,40 @@ public final class UnwrittenGameTests {
         h.runAfterDelay(70, () -> { try { h.assertTrue(!ExpansionSkills.preserved(p) && PowerRules.canAct(p) && p.getHealth() >= 9.9, "Cocoon opens, heals and restores actions"); h.succeed(); } finally { clear(p); } });
     }
     @GameTest(template="rewind_empty", batch="unwritten.painting")
-    public static void paintingIsALockedShareableMapAndReflectsTheIncident(GameTestHelper h) {
+    public static void theLastSignalCanvasIsALockedShareableMap(GameTestHelper h) {
         var p = player(h, "telepathy");
-        var stack = PropheticPainting.canvas(p); var map = net.minecraft.world.item.MapItem.getSavedData(stack, p.getServer().overworld());
-        h.assertTrue(PropheticPainting.isCanvas(stack) && map != null && map.locked && map.colors.length == 16384, "Canvas is a real locked map with persistent pixel data");
-        byte[] before = PropheticPainting.pixels(FacilityData.Phase.PLANNED, false, 0), after = PropheticPainting.pixels(FacilityData.Phase.SAVED, true, 3);
-        h.assertTrue(!Arrays.equals(before, after) && PropheticPainting.isCanvas(stack.copy()), "Saved future changes the painting and copied canvases preserve identity"); h.succeed();
+        p.getInventory().clearContent();
+        PropheticPainting.giveSignal(p);
+        var stack = net.minecraft.world.item.ItemStack.EMPTY;
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++)
+            if (p.getInventory().getItem(i).is(net.minecraft.world.item.Items.FILLED_MAP)) stack = p.getInventory().getItem(i);
+        h.assertTrue(!stack.isEmpty(), "The Last Signal canvas is handed over");
+        var map = net.minecraft.world.item.MapItem.getSavedData(stack, p.getServer().overworld());
+        h.assertTrue(map != null && map.locked && map.colors.length == 16384, "The canvas is a real locked map with persistent pixel data");
+        h.assertTrue(!Arrays.equals(PropheticPainting.image(false), PropheticPainting.image(true)), "Saving the sleepers changes the picture");
+        p.getInventory().clearContent(); h.succeed();
     }
     @GameTest(template="rewind_empty", batch="unwritten.incident_save")
-    public static void incidentPersistenceKeepsReturnTicketsAndIdempotentDiscoveries(GameTestHelper h) {
+    public static void discoveriesAndLeftoverReturnTicketsSurviveARestart(GameTestHelper h) {
         var d = new FacilityData(); UUID id = UUID.randomUUID();
-        d.visitors.put(id, new FacilityData.ReturnPoint(ResourceLocation.parse("minecraft:overworld"), 12, 70, -40, 15, 20)); d.phase = FacilityData.Phase.ACTIVE; d.elapsed = 400; d.gate = true;
+        d.visitors.put(id, new FacilityData.ReturnPoint(ResourceLocation.parse("minecraft:overworld"), 12, 70, -40, 15, 20));
         h.assertTrue(d.discover(id, "rime_circuit") && !d.discover(id, "rime_circuit"), "A discovery can be rewarded once only");
         var copy = FacilityData.load(d.save(new CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
-        h.assertTrue(copy.visitors.equals(d.visitors) && copy.elapsed == 400 && copy.phase == d.phase && copy.gate && copy.discovered(id, "rime_circuit"), "Restart preserves mission and safe return information");
-        copy.reset(); h.assertTrue(copy.visitors.containsKey(id), "An offline visitor retains their return ticket across a replay"); h.succeed();
+        h.assertTrue(copy.visitors.equals(d.visitors) && copy.discovered(id, "rime_circuit"), "Restart keeps discoveries and the way home");
+        h.succeed();
     }
-    @GameTest(template="rewind_empty", batch="unwritten.facility", timeoutTicks=180)
-    public static void facilityBuildsInBatchesAndManualRouteCanSaveBothCaptives(GameTestHelper h) {
-        var p = player(h, "telepathy"); var d = FacilityData.get(p.getServer());
-        d.visitors.clear(); d.reset();
-        FacilityService.tick(p.getServer());
-        h.assertTrue(d.cursor == 256 && d.phase == FacilityData.Phase.BUILDING, "Construction respects its fixed per-tick budget");
-        h.runAfterDelay(35, () -> {
-            h.assertTrue(d.phase == FacilityData.Phase.READY, "Bounded construction completes");
-            FacilityService.plan(p); Vec3 origin = p.position();
-            h.assertTrue(FacilityService.enter(p) && FacilityService.atSite(p), "Discovered painting grants entry and a return ticket");
-            var site = p.serverLevel();
-            for (int x = 0; x <= 1; x++) for (int z = 0; z <= 2; z++) site.setChunkForced(x, z, true);
-            if (!site.players().contains(p)) site.players().add(p);
-            FacilityService.tick(p.getServer());
-            p.setPos(10.5, 65, 7.5); FacilityService.interact(p, new BlockPos(10, 65, 7));
-            p.setPos(18.5, 65, 7.5); FacilityService.interact(p, new BlockPos(18, 65, 7));
-            p.setPos(11.5, 65, 15.5); FacilityService.interact(p, FacilityService.CORE.west(3));
-            h.assertTrue(d.gate && d.stable, "Manual controls open the partition and cool the relay without a specialist ability");
-            h.succeedWhen(() -> {
-            h.assertTrue(d.first != null && d.second != null, "Wait for loaded captive chunks");
-            for (UUID id : new UUID[]{d.first, d.second}) { var captive = p.serverLevel().getEntity(id); h.assertTrue(captive != null, "Real captive spawned: first=" + d.first + ", second=" + d.second + ", present=" + site.players().size() + ", elapsed=" + d.elapsed + ", phase=" + d.phase); captive.setPos(14.5, 65, 2.5); }
-            d.elapsed = 19; FacilityService.tick(p.getServer());
-            h.assertTrue(d.phase == FacilityData.Phase.SAVED && d.rescued == 3, "Escorting both captives yields a saved outcome");
-            h.assertTrue(FacilityService.leave(p) && p.position().distanceToSqr(origin) < .01, "Return uses the saved original coordinates");
-            site.players().remove(p);
-            for (int x = 0; x <= 1; x++) for (int z = 0; z <= 2; z++) site.setChunkForced(x, z, false);
-            clear(p);
-            });
-        });
+    @GameTest(template="rewind_empty", batch="unwritten.retired")
+    public static void aSaveLeftInTheRetiredAnnexComesHomeByItsTicket(GameTestHelper h) {
+        var p = player(h, "telepathy"); var server = p.getServer(); var d = FacilityData.get(server);
+        var annex = server.getLevel(com.jayptucker.heroesevolved.story.RetiredEpisodes.ANNEX);
+        h.assertTrue(annex != null, "The retired annex's dimension still loads, so such a save lands there");
+        Vec3 origin = p.position();
+        d.visitors.put(p.getUUID(), new FacilityData.ReturnPoint(p.level().dimension().location(), origin.x, origin.y, origin.z, 0, 0));
+        p.teleportTo(annex, 14.5, 65, 3.5, 0, 0);
+        h.assertTrue(com.jayptucker.heroesevolved.story.RetiredEpisodes.recover(p), "Someone inside is taken home");
+        h.assertTrue(!com.jayptucker.heroesevolved.story.RetiredEpisodes.inside(p.level()) && p.position().distanceToSqr(origin) < .01,
+                "By the ticket saved before they crossed");
+        h.assertTrue(!d.visitors.containsKey(p.getUUID()) && !com.jayptucker.heroesevolved.story.RetiredEpisodes.recover(p), "The ticket is spent once");
+        clear(p); h.succeed();
     }
 }

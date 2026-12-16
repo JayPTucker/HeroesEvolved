@@ -7,15 +7,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.util.*;
 
-/** One shared incident, durable return tickets, and idempotent discoveries/rewards. */
+/**
+ * Each player's discoveries (idempotent), The Last Signal canvas's map, and the return tickets left by the retired Hourglass
+ * Annex (spent by {@link com.jayptucker.heroesevolved.story.RetiredEpisodes}). The save keeps its old name.
+ */
 public final class FacilityData extends SavedData {
-    public enum Phase { PLANNED, BUILDING, READY, ACTIVE, SAVED, SCARRED }
     public record ReturnPoint(ResourceLocation dimension, double x, double y, double z, float yaw, float pitch) {}
-    public Phase phase = Phase.PLANNED;
-    public int run = 1, cursor, elapsed, rescued, casualties, manual, mapId = -1;
     int signalMapId = -1;
-    public boolean gate, stable, spawned;
-    public UUID first, second;
     public final Map<UUID, ReturnPoint> visitors = new HashMap<>();
     private final Map<UUID, Set<String>> discoveries = new HashMap<>();
     public static FacilityData get(MinecraftServer server) {
@@ -27,16 +25,8 @@ public final class FacilityData extends SavedData {
         setDirty(); return true;
     }
     public boolean discovered(UUID player, String name) { return discoveries.getOrDefault(player, Set.of()).contains(name); }
-    public void reset() {
-        run++; cursor = elapsed = rescued = casualties = manual = 0;
-        gate = stable = spawned = false; first = second = null; phase = Phase.BUILDING; setDirty();
-    }
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
-        tag.putString("phase", phase.name()); tag.putInt("run", run); tag.putInt("cursor", cursor); tag.putInt("elapsed", elapsed);
-        tag.putInt("rescued", rescued); tag.putInt("casualties", casualties); tag.putInt("manual", manual); tag.putInt("map", mapId);
         tag.putInt("signal_map", signalMapId);
-        tag.putBoolean("gate", gate); tag.putBoolean("stable", stable); tag.putBoolean("spawned", spawned);
-        if (first != null) tag.putUUID("first", first); if (second != null) tag.putUUID("second", second);
         ListTag tickets = new ListTag(); visitors.forEach((id, p) -> {
             CompoundTag t = new CompoundTag(); t.putUUID("player", id); t.putString("dimension", p.dimension.toString());
             t.putDouble("x", p.x); t.putDouble("y", p.y); t.putDouble("z", p.z); t.putFloat("yaw", p.yaw); t.putFloat("pitch", p.pitch); tickets.add(t);
@@ -48,13 +38,7 @@ public final class FacilityData extends SavedData {
     }
     public static FacilityData load(CompoundTag tag, HolderLookup.Provider registries) {
         var d = new FacilityData();
-        try { d.phase = Phase.valueOf(tag.getString("phase")); } catch (IllegalArgumentException ignored) {}
-        d.run = Math.max(1, tag.getInt("run")); d.cursor = Math.clamp(tag.getInt("cursor"), 0, FacilityService.BUILD_VOLUME);
-        d.elapsed = Math.clamp(tag.getInt("elapsed"), 0, 2400); d.rescued = tag.getInt("rescued") & 3; d.casualties = tag.getInt("casualties") & 3;
-        d.manual = Math.clamp(tag.getInt("manual"), 0, 2); d.mapId = tag.contains("map") ? tag.getInt("map") : -1;
         d.signalMapId = tag.contains("signal_map") ? tag.getInt("signal_map") : -1;
-        d.gate = tag.getBoolean("gate"); d.stable = tag.getBoolean("stable"); d.spawned = tag.getBoolean("spawned");
-        if (tag.hasUUID("first")) d.first = tag.getUUID("first"); if (tag.hasUUID("second")) d.second = tag.getUUID("second");
         for (Tag value : tag.getList("visitors", Tag.TAG_COMPOUND)) {
             var t = (CompoundTag) value; var dimension = ResourceLocation.tryParse(t.getString("dimension"));
             if (dimension != null && t.hasUUID("player") && Double.isFinite(t.getDouble("x")) && Double.isFinite(t.getDouble("y")) && Double.isFinite(t.getDouble("z")))

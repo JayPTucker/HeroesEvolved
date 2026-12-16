@@ -192,7 +192,7 @@ public final class BunkerBuilder {
 
     /**
      * Takes Exhibit 1 down from where layout 2 hung it, if it still hangs there. {@code at} is where the
-     * chamber's anchor is in this level; the Night Three bunker uses this too, since it rebuilds its rooms.
+     * chamber's anchor is in this level.
      */
     public static void retireFirstExhibit(ServerLevel level, BlockPos at) {
         BlockPos old = at.offset(cell(com.jayptucker.heroesevolved.structure.Blueprint.load(CHAMBER.blueprint()), FIRST_EXHIBIT));
@@ -238,7 +238,7 @@ public final class BunkerBuilder {
      * every time the bunker is near, so nothing seals it again, and the note is put back if someone takes it.
      */
     public static void releaseClaire(ServerLevel level, BunkerData data) {
-        int claire = com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE;
+        int claire = BunkerLayout.CLAIRE;
         BlockPos origin = data.origin;
         BunkerLayout layout = data.layout();
         BlockPos base = origin.offset(layout.podOffset(claire));
@@ -311,7 +311,7 @@ public final class BunkerBuilder {
     /** Whether {@code base} is Claire's pod in the bunker under spawn. */
     public static boolean isClaires(ServerLevel level, BunkerData data, BlockPos base) {
         return level.dimension() == net.minecraft.world.level.Level.OVERWORLD
-                && base.equals(data.origin.offset(data.layout().podOffset(com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE)));
+                && base.equals(data.origin.offset(data.layout().podOffset(BunkerLayout.CLAIRE)));
     }
 
     /** Writes up to four lines on pod {@code index}'s sign, whatever it said before. */

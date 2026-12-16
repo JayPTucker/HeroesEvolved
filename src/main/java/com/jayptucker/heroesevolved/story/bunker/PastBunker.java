@@ -19,8 +19,7 @@ import java.util.Set;
 /**
  * The stasis bunker as it was before the hundred and three years: Sublevel 4 ({@link BunkerLayout#STASIS}) from its
  * {@code _past} rooms, at any origin, with nothing broken in yet. No cave, no moss, no cobwebs, no bones, no blood on the
- * floor, new copper, every light on. Night Three builds one in its own pocket of the past; the Last Day builds one under
- * Primatech Paper in Odessa, where the prologue's survivors run for shelter.
+ * floor, new copper, every light on. The Last Day builds one under Primatech Paper in Odessa, where the prologue's survivors run for shelter.
  */
 public final class PastBunker {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();

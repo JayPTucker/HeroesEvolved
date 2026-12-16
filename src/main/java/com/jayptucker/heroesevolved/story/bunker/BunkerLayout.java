@@ -23,13 +23,15 @@ import java.util.List;
  *   receiver and lights stay where they were, and {@link BunkerBuilder#upgrade} still brings its fixtures up to date.</li>
  * </ul>
  * A bunker remembers which it is ({@link BunkerData#design}). The bunkers of the past (the Last Day's under Primatech,
- * Night Three's) are always {@link #STASIS}, built from the {@code _past} rooms.
+ * the Last Day's) are always {@link #STASIS}, built from the {@code _past} rooms.
  */
 public final class BunkerLayout {
     /** {@link BunkerData#design} of a bunker built with {@link #STASIS}. */
     public static final int STASIS_DESIGN = 2;
     /** Fourteen pods in the hall; the private pod in 4-R is number fifteen, index 14. */
     public static final int HALL_PODS = 14, LAB_POD = 14;
+    /** Pod 14, Claire Bennet's: the last pod on the east wall. */
+    public static final int CLAIRE = 13;
 
     private final boolean stasis;
     private final List<Room> rooms, deep;
@@ -157,7 +159,7 @@ public final class BunkerLayout {
     public boolean inside(BlockPos origin, BlockPos pos) { return bounds().isInside(pos.subtract(origin)); }
 
     /**
-     * The places the scenes of the past use in {@link #STASIS} (the Last Day under Primatech, Night Three), relative to the
+     * The places the scenes of the past use in {@link #STASIS} (the Last Day under Primatech), relative to the
      * origin. The hall's numbers match {@code tools/generate-bunker.py}.
      */
     public static final class Scene {
@@ -181,18 +183,5 @@ public final class BunkerLayout {
         public static final int RUBBLE_X0 = -4, RUBBLE_X1 = 4, RUBBLE_Z0 = 36, RUBBLE_Z1 = 59;
         /** Where the hall's ceiling came down in the present, whole in the past. */
         public static final BlockPos COLLAPSE = new BlockPos(-4, 12, 56);
-
-        /** Night Three: runners arrive on the generator hall's floor, in two rows south of the core. */
-        public static Vec3 arrival(int slot) { return slot < 6 ? new Vec3(25.5 + 2 * slot, 1, 24.5) : new Vec3(25.5 + 2 * (slot - 6), 1, 26.5); }
-        /** Inside Gabriel Gray's cell in containment, and the bars he unmakes. */
-        public static final Vec3 CAGE = new Vec3(-13.5, 1, 26.5);
-        public static final List<BlockPos> CAGE_BARS = List.of(new BlockPos(-15, 1, 26), new BlockPos(-15, 2, 26), new BlockPos(-15, 3, 26),
-                new BlockPos(-15, 1, 27), new BlockPos(-15, 2, 27), new BlockPos(-15, 3, 27));
-        /** On the floor in front of Pod 14. */
-        public static final Vec3 POD_FRONT = new Vec3(6.5, 1, 62.5);
-        /** Gray's way from his cage to Pod 14: through his bars, up the aisle, the west corridor, the commons, the hall. */
-        public static final List<Vec3> GRAY_ROUTE = List.of(new Vec3(-14.5, 1, 26.5), new Vec3(-16.5, 1, 26.5), new Vec3(-16.5, 1, 21.5),
-                new Vec3(-10.5, 1, 21.5), new Vec3(0.5, 1, 21.5), new Vec3(0.5, 1, 33.5), new Vec3(4.5, 1, 37.5), new Vec3(4.5, 1, 59.5),
-                POD_FRONT);
     }
 }

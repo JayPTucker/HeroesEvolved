@@ -97,7 +97,7 @@ public final class CryoChamberService {
      */
     public static boolean noticeClaire(ServerPlayer player, BunkerData data) {
         if (!data.built || player.level() != player.getServer().overworld() || com.jayptucker.heroesevolved.data.LifelongFlags.has(player, CLAIRE_NOTE)) return false;
-        Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(com.jayptucker.heroesevolved.story.night.NightThreeBunker.CLAIRE)));
+        Vec3 pod = Vec3.atBottomCenterOf(data.origin.offset(data.layout().podOffset(BunkerLayout.CLAIRE)));
         double dx = player.getX() - pod.x, dz = player.getZ() - pod.z;
         if (dx * dx + dz * dz > 9 || Math.abs(player.getY() - pod.y) > 2) return false;
         com.jayptucker.heroesevolved.data.LifelongFlags.set(player, CLAIRE_NOTE);

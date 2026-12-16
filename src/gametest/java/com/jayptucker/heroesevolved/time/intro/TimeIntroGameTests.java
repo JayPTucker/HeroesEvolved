@@ -157,7 +157,7 @@ public final class TimeIntroGameTests {
         Vec3[] origin = {null};
         // Let the real server tick build the city before acquiring the power.
         helper.startSequence().thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready()
-                && !TimeIntroService.sceneRunning() && !com.jayptucker.heroesevolved.story.AvenueService.running(), "Waiting for the city")).thenExecute(() -> {
+                && !TimeIntroService.sceneRunning(), "Waiting for the city")).thenExecute(() -> {
             helper.assertTrue(source.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) == originalMobRule,
                     "Scene must not change the overworld's game rules");
             origin[0] = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));

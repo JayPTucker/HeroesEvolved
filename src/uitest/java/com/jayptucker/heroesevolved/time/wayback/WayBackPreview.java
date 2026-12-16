@@ -230,7 +230,6 @@ public final class WayBackPreview {
                 : !com.jayptucker.heroesevolved.events.Afk.here(p) ? "away from the keys"
                 : !com.jayptucker.heroesevolved.story.future.FutureWarning.eligible(p) ? "not a quiet moment (other)"
                 : TimeIntroService.sceneRunning() ? "the awakening vision holds the city"
-                : com.jayptucker.heroesevolved.story.AvenueService.running() ? "the avenue holds the city"
                 : PrologueService.running() ? "the Last Day is running"
                 : WayBackVision.staging() ? "the vision holds the city"
                 : !WayBack.cityFree(server) ? "the city isn't free (other)"

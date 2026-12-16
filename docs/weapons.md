@@ -61,7 +61,7 @@ A Company guard in the present carries a TaCZ **Glock 17** and the **Company Tas
 [company-agents.md](company-agents.md)). At range he raises the pistol (the same red sight-line as the dart rifle)
 and fires a pair, then waits two seconds; he changes magazines when he runs dry. Anyone who comes within seven blocks
 gets the taser instead, then he swaps back to the pistol while it recharges for four seconds. A guard held by a taser
-does nothing until it wears off. In the past (Night Three) guards keep their tranquilizer rifles: nobody may be killed
+does nothing until it wears off. In the past guards keep their tranquilizer rifles: nobody may be killed
 there.
 
 ## For builders and modders

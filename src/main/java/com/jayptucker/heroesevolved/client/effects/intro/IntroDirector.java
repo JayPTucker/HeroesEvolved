@@ -63,31 +63,24 @@ public final class IntroDirector {
         long now = mc.level.getGameTime();
         switch (stage) {
             case TimeIntroPayload.CANCEL -> { clear(); TimeIntroCaption.clear(); TimeIntroCaption.clearHint(); }
-            case TimeIntroPayload.RETURN, TimeIntroPayload.AVENUE_ALL, TimeIntroPayload.AVENUE_SOME, TimeIntroPayload.AVENUE_NONE -> {
+            case TimeIntroPayload.RETURN -> {
                 clear();
                 TimeIntroCaption.show(stage);
-                if (stage == TimeIntroPayload.RETURN) instruct("vision_home", 300, JOURNAL);
-                else if (stage != TimeIntroPayload.AVENUE_NONE) instruct("avenue_home", 300);
-                else TimeIntroCaption.clearHint();
+                instruct("vision_home", 300, JOURNAL);
             }
-            case TimeIntroPayload.NIGHT_THREE -> instruct("night_three", -1);
-            case TimeIntroPayload.ANNEX -> instruct("annex", -1);
             case TimeIntroPayload.BUNKER_ALARM -> BunkerAlarm.play(true);
             case TimeIntroPayload.BUNKER_HALL_ALARM -> BunkerAlarm.play(false);
             case TimeIntroPayload.BUNKER_POWER -> BunkerAlarm.stop(true);
             case TimeIntroPayload.BUNKER_QUIET -> BunkerAlarm.stop(false);
-            case TimeIntroPayload.ARRIVAL, TimeIntroPayload.AVENUE_ARRIVAL -> {
+            case TimeIntroPayload.ARRIVAL -> {
                 clear();
                 IntroScene.active = true;
-                IntroScene.vision = stage == TimeIntroPayload.ARRIVAL;
+                IntroScene.vision = true;
                 IntroScene.arrival = now;
-                // The avenue has had its sirens from the start; the vision's start later.
-                if (!IntroScene.vision) siren = sirens();
-                else PanicSounds.preload();
+                PanicSounds.preload(); // The sirens start later.
                 // Thrown back to Ted's side: minutes before the light.
-                if (IntroScene.vision) TimeIntroCaption.showKey("intro.heroesevolved.earlier");
-                else TimeIntroCaption.show(stage);
-                instruct(IntroScene.vision ? "vision_arrival" : "avenue", -1);
+                TimeIntroCaption.showKey("intro.heroesevolved.earlier");
+                instruct("vision_arrival", -1);
             }
             case TimeIntroPayload.GLOW -> {
                 if (hum == null) hum = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.1F, 0.6F));
@@ -159,8 +152,8 @@ public final class IntroDirector {
                 PanicSounds.panic(now);
                 TimeIntroCaption.show(stage);
             }
-            case TimeIntroPayload.DETONATION, TimeIntroPayload.AVENUE_LIGHT -> {
-                if (!IntroScene.active) { IntroScene.active = true; IntroScene.vision = stage == TimeIntroPayload.DETONATION; }
+            case TimeIntroPayload.DETONATION -> {
+                if (!IntroScene.active) { IntroScene.active = true; IntroScene.vision = true; }
                 IntroScene.detonation = now;
                 stop(hum); hum = null;
                 if (siren != null) siren.set(0.25F, 1);
