@@ -217,7 +217,10 @@ public final class MorphClient {
         try { made = form.type().create(level); } catch (RuntimeException e) { made = null; }
         if (!(made instanceof LivingEntity living)) return null;
         if (living instanceof Mob mob) mob.setNoAi(true);
-        form.look().ifPresent(look -> com.jayptucker.heroesevolved.village.Villagers.dress(living, look.data()));
+        form.look().ifPresent(look -> {
+            if (!com.jayptucker.heroesevolved.village.Villagers.dress(living, look.data()))
+                com.jayptucker.heroesevolved.shapeshift.ShapeshiftForms.dress(living, look.data());
+        });
         return living;
     }
 
@@ -242,6 +245,8 @@ public final class MorphClient {
         standIn.attackAnim = player.attackAnim; standIn.oAttackAnim = player.oAttackAnim;
         standIn.hurtTime = player.hurtTime; standIn.hurtDuration = player.hurtDuration;
         standIn.deathTime = player.deathTime;
+        // A wolf, cat or parrot shape sits while its wearer sneaks on the ground, as a tame one told to sit does.
+        if (standIn instanceof net.minecraft.world.entity.TamableAnimal pet) pet.setInSittingPose(player.isCrouching() && player.onGround());
         if (standIn instanceof Double copy) {
             // A person's shape still wears your own gear and holds what you hold: one of the clues. Perfect Copy hides it.
             boolean perfect = (FLAGS.getOrDefault(player.getId(), 0) & com.jayptucker.heroesevolved.network.MorphStatePayload.PERFECT_COPY) != 0;
@@ -315,6 +320,11 @@ public final class MorphClient {
         float size = player.getScale();
         var pose = event.getPoseStack();
         pose.pushPose();
+        if (!(standIn instanceof Double)) {
+            // The pose stack carries the player's crouch drop; a creature doesn't crouch, so it stays on the ground.
+            var offset = event.getRenderer().getRenderOffset((net.minecraft.client.player.AbstractClientPlayer) player, partial);
+            pose.translate(-offset.x, -offset.y, -offset.z);
+        }
         if (Math.abs(size - 1) > 1.0E-3) pose.scale(size, size, size);
         drawingFor = player.getId();
         try {

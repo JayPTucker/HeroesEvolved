@@ -240,7 +240,11 @@ public final class ShapeshiftService {
     public static ShapeshiftForm formOf(LivingEntity target) {
         if (target instanceof Player person) return ShapeshiftForm.of(person.getGameProfile());
         net.minecraft.nbt.CompoundTag look = com.jayptucker.heroesevolved.village.Villagers.look(target);
-        if (look == null) return ShapeshiftForm.of(target.getType());
+        if (look == null) {
+            // Not one of a kind, but maybe not its kind's default either: a brown wolf stays brown.
+            look = target.level() instanceof net.minecraft.server.level.ServerLevel level ? ShapeshiftForms.look(level, target) : null;
+            return look == null ? ShapeshiftForm.of(target.getType()) : ShapeshiftForm.of(target.getType(), ShapeshiftForm.Look.shared(target.getType(), look));
+        }
         String name = target.getName().getString();
         return ShapeshiftForm.of(target.getType(), new ShapeshiftForm.Look(target.getUUID(), name.length() > 64 ? name.substring(0, 64) : name, look));
     }

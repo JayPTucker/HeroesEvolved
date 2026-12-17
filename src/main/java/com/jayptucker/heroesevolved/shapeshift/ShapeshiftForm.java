@@ -20,7 +20,8 @@ import java.util.UUID;
  * One shape a shapeshifter can wear: a creature's type; for a person, {@link EntityType#PLAYER} with their profile
  * (id, name and skin); or for a block, {@link EntityType#FALLING_BLOCK} (a block-sized body) with the block's state.
  * A creature of a kind whose every one looks different (Minecraft Comes Alive's people) also keeps the {@link Look} of
- * the one it was taken from. Two forms are the same when their {@link #key()}s match: the type id for a creature,
+ * the one it was taken from, and one that differs from its kind's default (a brown wolf, a tabby cat) keeps its
+ * {@link Look#shared} variant. Two forms are the same when their {@link #key()}s match: the type id for a creature,
  * {@code <type>@<uuid>} for one with a look of its own, {@code player:<uuid>} for a person and {@code block:<id>} for a
  * block, so copying two people (or two blocks) gives two forms.
  */
@@ -33,6 +34,14 @@ public record ShapeshiftForm(EntityType<?> type, Optional<GameProfile> profile, 
         static final StreamCodec<RegistryFriendlyByteBuf, Look> STREAM_CODEC = StreamCodec.composite(
                 UUIDUtil.STREAM_CODEC, Look::source, ByteBufCodecs.stringUtf8(256), Look::name, ByteBufCodecs.COMPOUND_TAG, Look::data,
                 Look::new);
+
+        /**
+         * A look others of the kind share (a wolf's coat, {@code ShapeshiftForms.look}): unnamed, and its source is an id
+         * made from the look itself, so the same coat copied twice is one form.
+         */
+        public static Look shared(EntityType<?> type, CompoundTag data) {
+            return new Look(UUID.nameUUIDFromBytes((ShapeshiftForms.id(type) + data.toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8)), "", data);
+        }
     }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ShapeshiftForm> STREAM_CODEC = StreamCodec.of(
@@ -97,7 +106,8 @@ public record ShapeshiftForm(EntityType<?> type, Optional<GameProfile> profile, 
     public net.minecraft.network.chat.Component description() {
         if (block.isPresent()) return block.get().getBlock().getName();
         if (profile.isPresent()) return net.minecraft.network.chat.Component.literal(profile.get().getName());
-        return look.<net.minecraft.network.chat.Component>map(l -> net.minecraft.network.chat.Component.literal(l.name()))
+        return look.filter(l -> !l.name().isEmpty())
+                .<net.minecraft.network.chat.Component>map(l -> net.minecraft.network.chat.Component.literal(l.name()))
                 .orElseGet(type::getDescription);
     }
 
