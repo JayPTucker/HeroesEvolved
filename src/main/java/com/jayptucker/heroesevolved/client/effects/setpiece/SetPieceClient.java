@@ -322,6 +322,9 @@ public final class SetPieceClient {
                 // state the mesh is drawn with.
                 BodyCopies.figures();
             } else {
+                // On Fabulous this stage draws into the particle layer; a lightning draw before us rebinds the main one.
+                var particles = event.getLevelRenderer().getParticlesTarget();
+                if (particles != null) particles.bindWrite(false);
                 RenderSystem.depthMask(false);
                 RenderSystem.enableBlend();
                 RenderSystem.defaultBlendFunc();
@@ -434,7 +437,11 @@ public final class SetPieceClient {
             HeroesEvolved.LOGGER.warn("Live power effects failed to draw", broken);
         }
         MeshData mesh = c.out.build();
-        if (mesh != null) BufferUploader.drawWithShader(mesh);
+        if (mesh != null) {
+            // Clouds are drawn after these passes and need their depth (EffectDepth); the solid pass writes its own.
+            if (c.pass != Canvas.Pass.SOLID) com.jayptucker.heroesevolved.client.effects.EffectDepth.keep(mesh);
+            BufferUploader.drawWithShader(mesh);
+        }
         c.out = null;
         sprites(c);
     }

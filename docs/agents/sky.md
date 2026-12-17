@@ -79,6 +79,15 @@ clouds of blocks, and the Simple Clouds and Atmosphere support was removed).
 - **A re-sent cue needs a throttle keyed by its source and place** (`CloudHoles.due`): beams are re-sent every few ticks,
   and without it one held beam sent twenty holes a second.
 
+- **Create: Sky draws its clouds at one of three times, so check ordering in each** (`tools/cloud-order-preview.init.gradle`).
+  On Fast and Fancy (no Fabulous, pack or Distant Horizons) it draws at `AFTER_BLOCK_ENTITIES`, before our effects,
+  writing its depth where it is past 0.3 thick, so effects depth-test against it and order right. On Fabulous (or with
+  Distant Horizons) it draws in vanilla's cloud slot, after `AFTER_PARTICLES`; under a shader pack it wraps
+  `GameRenderer`'s `renderLevel` call and draws on the finished picture. Both read the scene's depth, so an effect that
+  wrote none was painted over: meteors and bolts vanished in front of clouds (Barry, December 2026). `EffectDepth`
+  gives our blended effects depth (shaders.md). Photograph at dusk: a white bolt is invisible against white cloud at
+  noon, which looks like the same bug.
+
 - **Photograph holes over thick cloud, from steeply below, with a "before" from the same camera.** The first run
   placed scenes at fixed spots that turned out to be thin cloud, and shot them from 20 degrees up: every hole was
   invisible. `CloudHolesPreview.densest` reads `textures/environment/clouds.png` with the same cell mapping as the
