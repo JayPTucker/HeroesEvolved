@@ -224,6 +224,17 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   Each journal keeps a per-world box round its anchors (`Journal.rebound`, called whenever anchors are added or pruned),
   and `covers` rejects a change outside it before walking up to 256 anchors; `viewers` allocates nothing when no one is
   watching (December 2026 performance audit).
+- **A rewind must cost in proportion to what it puts back** (Barry, December 2026: "rewind after villager meltdown,
+  server crashes"). A meltdown's crater is 160,000 journaled blocks or more, and one rewind over it held the server tick
+  for 391 s, so a dedicated server's watchdog (60 s) shut it down; single player just froze. Two quadratic steps:
+  `restore` pushed every inverse onto `MUTATIONS` and finished them oldest first with `removeFirstOccurrence`, walking
+  the whole stack each time (inverses now come from `change`, never on the stack: it is only there so drops made inside
+  a nested `setBlock` find their change); and `plan` built its map with `Map.copyOf`, whose linear probing turns
+  quadratic on `BlockPos`'s clustered hashes (`Vec3i.hashCode` puts a box of blocks in a narrow run of consecutive
+  values). Keep a `HashMap` (wrap it unmodifiable) for thousands of positions, never `Map.copyOf`/`Set.copyOf`/`Map.of`.
+  Now 0.6 s. Test: `RewindMeltdownGameTests` (a real meltdown over a 97 by 24 by 97 slab; it fails at 5 s). Rewinding
+  past the blast brings him back glowing: his meltdown is in his own data, so `VillagerMeltdown.joined` resumes it with
+  the fuse he had then; the village's memory of the blast stays (nothing that isn't physical is rolled back).
 - **Rewind puts worn gear back from its own copy** (December 2026, the user: baubles must go back to their place).
   A player's save keeps Curios and Accessories slots (and a Traveler's Backpack) in those mods' attachments, which
   `TimeRewindEntities.restorePlayer` never read, so baubles stayed as they were now. `TimeRewindEntities.tag` now

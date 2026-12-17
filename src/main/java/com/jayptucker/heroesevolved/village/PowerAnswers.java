@@ -114,7 +114,8 @@ public final class PowerAnswers {
                 default -> null;
             };
             case "time_manipulation" -> switch (t) {
-                case MELTDOWN -> "Stop his time (Still World) and his countdown stops while it lasts; inside Between Seconds it runs slow.";
+                case MELTDOWN -> "Stop his time (Still World) and his countdown stops while it lasts; inside Between Seconds it runs slow. "
+                        + "If he goes off, Rewind puts the crater back, and him with it, still glowing: a second chance.";
                 case WILDFIRE, SUPERCELL, BLIZZARD -> "Stop their time (Still World) and the time left stops while it lasts; inside "
                         + "Between Seconds it runs slow.";
                 case RENEGADE -> "Stop the renegade's time: held, its Mark can't close on anyone, and you can reach the person inside.";

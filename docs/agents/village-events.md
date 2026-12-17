@@ -114,6 +114,10 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
 - **Make "just kill it" the wrong answer.** The meltdown villager cancels incoming damage (except
   `BYPASSES_INVULNERABILITY`, so `/kill` still works), and each hit takes ten seconds off the countdown. His death
   sets him off at once.
+- **A rewind over his blast brings him back** (December 2026). The crater is real block changes, so Rewind and Overrun
+  put it back, and the villagers it killed; he returns with his meltdown in his data, so it resumes from the fuse he had
+  then. A rewind once crashed dedicated servers here (two quadratic steps over 160,000 blocks): see
+  [powers/time.md](powers/time.md), "A rewind must cost in proportion to what it puts back".
 - **Time fields start at a safe sentinel.** `now - Long.MIN_VALUE` overflows to a negative number, so a "last hit"
   check of `now - hitAt < 20` with `hitAt = Long.MIN_VALUE` is always true. Start such fields at `-1000`.
 

@@ -580,7 +580,7 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 - Blink and anchor travel reject obstructed, burning, lava-filled (any fluid but water) or out-of-bounds destinations, so
   Fold Space works underwater; Blink also rejects unloaded
   ones. The anchor loads its own chunks from disk first (they exist: someone stood there), so a far anchor works. Blink avoids generating chunks along its aimed path. Personal history is at most 25 samples per traveller.
-- Fifteen-second rewinds retain the existing local recording limits and completeness checks. They do not promise recovery of unrecorded distant chunks. Large existing block-rewind transactions remain a separate performance concern.
+- Fifteen-second rewinds retain the existing local recording limits and completeness checks. They do not promise recovery of unrecorded distant chunks. A large rewind costs in proportion to what it puts back: a villager meltdown's whole crater (160,000 blocks) goes back in about 0.6 s, where it once held the server for six minutes and a dedicated server's watchdog shut it down.
 
 ## Verification
 

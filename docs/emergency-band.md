@@ -234,6 +234,9 @@ If he dies anyway (by `/kill`, for instance), he goes off at once.
   ground (measured at 136 ms, one tick). The safe point, 76 blocks off, stays outside it. He burns away in it. It breaks blocks only if `mobGriefing` is on. Players are
   told how many of his village got out (anyone of his village not seen dying, including those carried off into chunks
   that have since unloaded). If all of them did, the village was saved on its own; if not, it was hit.
+- **Rewound:** a time traveller's Rewind (or a speedster's Overrun) that reaches back past the blast puts the whole
+  crater back in under a second, and everyone it killed with it, him included: he is glowing again, with the countdown
+  he had then. A second chance to stop him. What the village remembers of the blast stays, as Mastery and cooldowns do.
 
 A meltdown is stored in the villager's own data, so it carries on through a server restart or an unloaded chunk. After
 a restart its village isn't held loaded again until a player goes there, and its call resumes then.
