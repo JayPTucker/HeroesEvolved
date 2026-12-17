@@ -44,7 +44,10 @@ public final class RenegadeGeometry {
     // ---- Leash ----
     /** It never strays further than this from its bell: past it, it drops its foe and goes home. */
     public static final double LEASH = 56;
-    /** With nobody to fight and this far from home for {@link #LEASH_IDLE} ticks (or stuck), it steps home through its gift. */
+    /**
+     * With nobody to fight and this far from home for {@link #LEASH_IDLE} ticks, it steps home through its gift, if that
+     * gift teleports ({@link MobMoves#teleports}); otherwise it walks.
+     */
     public static final double HOME = 28;
     public static final int LEASH_IDLE = 200;
 

@@ -622,6 +622,15 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
   for the attempt (only raised, like party health), and a renegade's falls back to 0 when its fight cools down. Wins are
   counted in `WitherArena.victory`, `EndBattle.startVictory`, `CollectionArena.defeated` and `RenegadeLoot.award`.
   Test: `combat/BossRematchGameTests`.
+- **Only a power that teleports moves a mob through walls (December 2026).** Barry walled renegades in and they got out:
+  every renegade's leash (`RenegadeFight.blinkHome`, ten seconds alone past `HOME`) teleported it home whatever its
+  power, and boxing one in is exactly what makes it give up its foe (`RenegadeWits` stuck, then shunned) and start that
+  clock. Invisibility's vanish and Flight's dive also `teleportTo`'d straight to the player. One question now,
+  `MobMoves.teleports(power)` (Space-Time and Vibe): only those blink home (and not while nullified); the rest walk
+  and, walled in, stay put and heal there. A move that relocates without that power is swept (`SpeedService.swept`, as
+  blitz and skyburst already were) or needs a clear straight way (`MobMoves.clearTo`), and its strike lands only if it
+  arrived. A new renegade or boss move that sets a position asks the same. Tests:
+  `RenegadeFightGameTests.walledIn*`, `boxedInOnlyATeleportMoveGetsOut`.
 - **Letting out means letting out someone who is in (December 2026).** `Asylum.release` always ran `home`: anyone with no
   stay was sent to their bed, healed and given every life back, and with `unmake` lost their power. The console's
   Cancel all events releases every online player, so it sent the whole server home (and moved the admin preview's

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Evoker;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -217,6 +218,72 @@ public final class RenegadeFightGameTests {
             h.succeed();
             cleanup(h, made);
         }));
+    }
+
+    /** A stone box round (7, 2, 7): three blocks square inside, floored and roofed, nothing to see or walk out through. */
+    private static void box(GameTestHelper h) {
+        for (int x = 5; x <= 9; x++) for (int z = 5; z <= 9; z++) for (int y = 1; y <= 5; y++)
+            if (x == 5 || x == 9 || z == 5 || z == 9 || y == 1 || y == 5) h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+    }
+
+    private static boolean boxed(Mob mob, Vec3 start) {
+        return Math.abs(mob.getX() - start.x) < 1.6 && Math.abs(mob.getZ() - start.z) < 1.6 && Math.abs(mob.getY() - start.y) < 2.5;
+    }
+
+    /** Walled in, alone and past its walk home: only a power that teleports (Barry's report, December 2026) blinks out. */
+    private static void walledIn(GameTestHelper h, ResourceLocation power, boolean blinks) {
+        box(h);
+        Mob mob = h.spawn(EntityType.PILLAGER, new BlockPos(7, 2, 7));
+        mob.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
+        BlockPos home = h.absolutePos(new BlockPos(7 + (int) RenegadeGeometry.HOME + 2, 2, 7));
+        GiftedMobs.bestow(mob, power, Rarity.RARE, true, Gift.Origin.RENEGADE, home, "Test Renegade");
+        Renegades.disarm(mob);
+        Vec3 start = mob.position();
+        List<Entity> made = new ArrayList<>(List.of(mob));
+        h.runAfterDelay(RenegadeGeometry.LEASH_IDLE + 40, () -> run(h, made, () -> {
+            if (blinks) h.assertTrue(Math.hypot(mob.getX() - (home.getX() + .5), mob.getZ() - (home.getZ() + .5)) < 5,
+                    power.getPath() + " steps home through its gift: " + mob.position() + " home " + home);
+            else h.assertTrue(boxed(mob, start), power.getPath() + " has no teleport and stays in its box: " + mob.position() + " from " + start);
+            h.succeed();
+            cleanup(h, made);
+        }));
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = RenegadeGeometry.LEASH_IDLE + 80, batch = "gifted.renegade.walled")
+    public static void walledInWithoutATeleportItStaysPut(GameTestHelper h) {
+        walledIn(h, ModAbilities.PYROKINESIS_ID, false);
+    }
+
+    @GameTest(template = "rewind_empty", timeoutTicks = RenegadeGeometry.LEASH_IDLE + 80, batch = "gifted.renegade.walled_vibe")
+    public static void walledInAVibeRenegadeBreachesHome(GameTestHelper h) {
+        walledIn(h, ModAbilities.VIBE_ID, true);
+    }
+
+    /** Its moves from inside the box at a foe outside it: Invisibility's vanish and Flight's dive can't pass walls; a fold can. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 40, batch = "gifted.renegade.walled_moves")
+    public static void boxedInOnlyATeleportMoveGetsOut(GameTestHelper h) {
+        box(h);
+        // Inside the template's 12 blocks (barriers wall it), facing away from the box: behind it is between them.
+        ServerPlayer p = player(h, h.absoluteVec(new Vec3(2.5, 2, 7.5)), null);
+        p.setYRot(90); p.setYHeadRot(90);
+        List<Entity> made = new ArrayList<>(List.of(p));
+        run(h, made, () -> {
+            for (String id : List.of("vanish", "dive", "time_fold")) {
+                MobMoves.Move move = MobMoves.byId(id);
+                Mob mob = renegade(h, move.power(), Rarity.RARE);
+                made.add(mob);
+                GiftedMob g = GiftedMobs.of(mob);
+                Vec3 start = mob.position();
+                move.telegraph().run(g, h.getLevel(), p, 1);
+                move.execute().run(g, h.getLevel(), p, 1);
+                if (MobMoves.teleports(move.power())) h.assertTrue(!boxed(mob, start), id + " folds it out of the box: " + mob.position());
+                else h.assertTrue(boxed(mob, start), id + " can't take it through walls: " + mob.position() + " from " + start);
+                GiftedMobs.cleanse(mob);
+                mob.discard();
+            }
+        });
+        h.succeed();
+        cleanup(h, made);
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "gifted.renegade.drag")

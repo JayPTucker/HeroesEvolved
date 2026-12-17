@@ -215,7 +215,10 @@ windups run up to 15% longer.
 - Blows from **more than 24 blocks** away weaken, and from 40 do nothing.
 - Its blows partly **pass armour** (30%).
 - It never strays more than **56 blocks** from its bell (a taken asset: from where the Company set it down); past that
-  it drops you and walks home, and left alone far from home for ten seconds it steps there through its gift.
+  it drops you and walks home. Left alone far from home for ten seconds, a renegade whose gift really teleports
+  (Space-Time or Vibe) steps there through it; every other renegade has to walk, so one you wall in stays walled in.
+  Nor does any other gift take it through walls in a fight: Invisibility's vanish walks round behind you unseen and
+  Flight's dive flies down to you, and a wall stops both.
 - Leave the fight and it heals, but **never back past the line of the phase it is in**, and its ward grows back.
 - Stand on a pillar it can't reach for two seconds and it **drags you down** after a short grip (a line from its hand to
   you; break its sight to slip it). It is a reposition, not a blow: no fall damage.
