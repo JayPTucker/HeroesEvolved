@@ -134,6 +134,11 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   players with `changeDimension(new DimensionTransition(...))`, and adds them to `CROSSING` while they move, so the
   `PlayerChangedDimensionEvent` handler that tidies up a power (`VibeService.forget`) doesn't close the link they're
   using. A saved destination lives in `Player.PERSISTED_NBT_TAG`, so it survives death.
+- **A breach view never copies a body part (December 2026).** `Level.getEntities` lists `PartEntity`s (the Ender
+  Dragon's parts, other mods' multipart bosses), and a part's `getAddEntityPacket` throws. A breach opened out of the
+  End during the Dragon fight crashed a hosted server once someone stood by the far mouth looking back. Every actor
+  goes through `BreachActorsPayload.Actor.showable` and `capture`, which returns null for a part and for any entity
+  whose copy throws (that type is then left out, logged once). Test: `EndBattleGameTests.breachViewOfTheDragonLeavesItsPartsOut`.
 - **A short combat memory.** `VibeSight.record` keeps every hit (`LivingDamageEvent.Post`) in a bounded deque for 25
   seconds; a read replays the matching ones privately (`VibeGeometry.privatePiece`) and marks the attackers. Any
   "what happened here" power can read the same trace. A scene read reaches `VibeSight.SCENE_RADIUS` (12) round the

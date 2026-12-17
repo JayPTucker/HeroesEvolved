@@ -324,14 +324,16 @@ public final class LastDayBreach {
         if (members.isEmpty()) return;
         double reach = BreachSnapshot.REACH;
         List<Entity> near = city.getEntities((Entity) null, new AABB(far, far).inflate(reach),
-                e -> e.isAlive() && !e.isSpectator() && !e.isInvisible() && e.distanceToSqr(far) <= reach * reach);
+                e -> e.isAlive() && !e.isSpectator() && !e.isInvisible() && BreachActorsPayload.Actor.showable(e) && e.distanceToSqr(far) <= reach * reach);
         near.sort(Comparator.comparingDouble(e -> e.distanceToSqr(far)));
         int ahead = 0, behind = 0;
         List<BreachActorsPayload.Actor> shown = new ArrayList<>();
         for (Entity e : near) {
             boolean front = e.getBoundingBox().getCenter().z >= far.z;
             if (front ? ahead >= BreachActorsPayload.LIMIT / 2 : behind >= BreachActorsPayload.LIMIT / 2) continue;
-            shown.add(BreachActorsPayload.Actor.capture(city, e));
+            var actor = BreachActorsPayload.Actor.capture(city, e);
+            if (actor == null) continue;
+            shown.add(actor);
             if (front) ahead++; else behind++;
         }
         BreachActorsPayload payload = new BreachActorsPayload(view, shown);

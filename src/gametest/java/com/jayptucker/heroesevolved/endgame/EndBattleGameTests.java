@@ -505,4 +505,24 @@ public final class EndBattleGameTests {
         com.jayptucker.heroesevolved.admin.AdminEvents.cancel(p.getServer(),p,"dragon");h.assertTrue(!EndBattle.active(),"Cancel ends the attempt");
         h.assertTrue(com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",999).equals("Unknown event or start option."),"Unknown options are refused");
     }finally{clean(h);}h.succeed();}
+    /** December 2026: a hosted server went down about 20 s after the only fighter left the End through a Vibe breach. */
+    @GameTest(template="rewind_empty",batch="endgame_45",timeoutTicks=600)
+    public static void fighterWhoLeavesTheEndLetsTheFightGoQuietly(GameTestHelper h){clean(h);try{
+        var p=player(h,16,true);var e=fight(h,p);e.still(false);e.holdOff(0);
+        var server=h.getLevel().getServer();ServerLevel home=server.overworld();
+        p.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(home,new Vec3(.5,100,.5),Vec3.ZERO,0,0,net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+        h.assertTrue(p.level()==home,"The fighter left the End");
+        for(int i=0;i<450&&EndBattle.current()!=null;i++)EndBattle.tick(server);
+        h.assertTrue(EndBattle.current()==null,"With nobody left in the arena the attempt is given up");
+        for(int i=0;i<40;i++)EndBattle.tick(server);
+    }finally{clean(h);}h.succeed();}
+    /** The crash itself: a breach's view of the End copied the Dragon's body parts, whose spawn packet throws. */
+    @GameTest(template="rewind_empty",batch="endgame_46",timeoutTicks=200)
+    public static void breachViewOfTheDragonLeavesItsPartsOut(GameTestHelper h){clean(h);try{
+        var e=fight(h,player(h,16));var dragon=e.dragon;
+        var near=e.level.getEntities((Entity)null,dragon.getBoundingBox().inflate(30),x->true);
+        h.assertTrue(near.stream().anyMatch(x->x instanceof net.minecraft.world.entity.boss.EnderDragonPart),"The level lists the Dragon's parts beside it");
+        for(var part:dragon.getSubEntities())h.assertTrue(com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor.capture(e.level,part)==null,"A part is left out, not thrown on");
+        h.assertTrue(com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor.capture(e.level,dragon)!=null,"The Dragon itself is still shown");
+    }finally{clean(h);}h.succeed();}
 }

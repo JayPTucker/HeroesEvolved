@@ -13,13 +13,24 @@ import java.util.*;
 public final class EndScenery {
     private static final Set<Long> HELD=new HashSet<>();
     private EndScenery(){}
+    /**
+     * Keeps the island loaded for the fight. Tickets only: the chunks load in the background. Waiting here for all 256
+     * stalled a hosted server's tick on a first arrival (generating the island at once in a large pack); the few cells
+     * the scenery writes are loaded on their own ({@link #ready}).
+     */
     public static void hold(ServerLevel level){
         for(int x=-8;x<=7;x++)for(int z=-8;z<=7;z++){
-            long key=ChunkPos.asLong(x,z);if(!level.getForcedChunks().contains(key)){level.setChunkForced(x,z,true);HELD.add(key);}level.getChunk(x,z);
+            long key=ChunkPos.asLong(x,z);if(!level.getForcedChunks().contains(key)){level.setChunkForced(x,z,true);HELD.add(key);}
         }
+    }
+    /** Loads now only the chunks these cells stand in. */
+    public static void ready(ServerLevel level,Collection<BlockPos> cells){
+        Set<Long> seen=new HashSet<>();
+        for(BlockPos at:cells){int cx=at.getX()>>4,cz=at.getZ()>>4;if(seen.add(ChunkPos.asLong(cx,cz))&&!level.hasChunk(cx,cz))level.getChunk(cx,cz);}
     }
     public static void release(ServerLevel level){for(long key:HELD){ChunkPos at=new ChunkPos(key);level.setChunkForced(at.x,at.z,false);}HELD.clear();}
     public static int surface(ServerLevel level,int x,int z){
+        ready(level,List.of(new BlockPos(x,64,z)));
         if(!level.hasChunkAt(new BlockPos(x,64,z)))return 64;
         int y=level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
         return y<48||y>100?64:y;
@@ -40,6 +51,7 @@ public final class EndScenery {
     }
     public static boolean place(ServerLevel level,EndData data,String name,BlockPos at){
         Blueprint bp=Blueprint.load(name);var states=bp.statesMatching(s->true);
+        ready(level,states.keySet().stream().map(at::offset).toList());
         for(BlockPos offset:states.keySet()){
             BlockPos pos=at.offset(offset);if(!level.hasChunkAt(pos)||level.isOutsideBuildHeight(pos))return false;
             var old=level.getBlockState(pos);

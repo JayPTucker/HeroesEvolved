@@ -1218,7 +1218,7 @@ public final class VibeBreaches {
         if (far.getChunkSource().getChunkNow(chunk.x, chunk.z) == null) return;
         var volume = new AABB(center, center).inflate(BreachSnapshot.REACH);
         var actors = far.getEntities((Entity) null, volume, entity -> entity.isAlive() && !entity.isSpectator() && !entity.isInvisible()
-                && entity.distanceToSqr(center) <= BreachSnapshot.REACH * BreachSnapshot.REACH);
+                && BreachActorsPayload.Actor.showable(entity) && entity.distanceToSqr(center) <= BreachSnapshot.REACH * BreachSnapshot.REACH);
         actors.sort(Comparator.comparingDouble(entity -> entity.distanceToSqr(center)));
         // Reserve room for both sides of the mouth, even when a crowd stands on one side.
         int front = 0, back = 0;
@@ -1231,7 +1231,7 @@ public final class VibeBreaches {
             else back++;
         }
         var payload = new BreachActorsPayload(view.id, visible.stream()
-                .map(entity -> BreachActorsPayload.Actor.capture(far, entity)).toList());
+                .map(entity -> BreachActorsPayload.Actor.capture(far, entity)).filter(java.util.Objects::nonNull).toList());
         for (ServerPlayer viewer : view.sent.values()) {
             if (viewer.level() == view.here.level() && viewer.distanceToSqr(view.here.center()) <= VIEW_RANGE * VIEW_RANGE) {
                 PacketDistributor.sendToPlayer(viewer, payload);

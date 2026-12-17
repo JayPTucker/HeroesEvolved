@@ -35,7 +35,31 @@ public record BreachActorsPayload(int view, List<Actor> actors) implements Custo
     public record Actor(ClientboundAddEntityPacket spawn, ClientboundSetEntityDataPacket appearance,
                         @Nullable GameProfile profile, List<ItemStack> equipment, byte[] extraSpawn,
                         float bodyYaw, float headYaw, float walk, int age) {
-        public static Actor capture(ServerLevel level, Entity entity) {
+        /**
+         * Whether an entity can be shown through a breach at all. A part of a multipart body (the Ender Dragon's, or
+         * another mod's boss) has no spawn packet of its own: asking for one throws, and that stopped a hosted server
+         * when a breach was opened out of the End during the Dragon fight (December 2026). The whole body is shown.
+         */
+        public static boolean showable(Entity entity) {
+            return !(entity instanceof net.neoforged.neoforge.entity.PartEntity<?>);
+        }
+
+        private static final java.util.Set<net.minecraft.world.entity.EntityType<?>> REFUSED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+        /** The entity as a client can draw it, or null for one that can't be shown (left out, never a crash). */
+        public static @Nullable Actor capture(ServerLevel level, Entity entity) {
+            if (!showable(entity) || REFUSED.contains(entity.getType())) return null;
+            try {
+                return copy(level, entity);
+            } catch (RuntimeException error) {
+                // Another mod's entity whose spawn packet can't be made off its own tracker: never show that kind again.
+                if (REFUSED.add(entity.getType()))
+                    HeroesEvolved.LOGGER.warn("Breach views leave out {}: it can't be copied ({})", entity.getType(), error.toString());
+                return null;
+            }
+        }
+
+        private static Actor copy(ServerLevel level, Entity entity) {
             var tracker = new ServerEntity(level, entity, entity.getType().updateInterval(), false, packet -> {});
             var items = ((BreachEntityDataAccess) entity.getEntityData()).heroes$itemsById();
             List<SynchedEntityData.DataValue<?>> data = new ArrayList<>(items.length);

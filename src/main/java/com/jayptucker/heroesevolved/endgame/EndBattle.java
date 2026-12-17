@@ -236,7 +236,7 @@ public final class EndBattle {
     public static void reset(MinecraftServer server,boolean preserve){
         EndChannel.cancelAll();if(current!=null){current.cleanup();current=null;}
         ServerLevel level=server.getLevel(Level.END);EndData data=EndData.get(server);
-        if(level!=null){if(!data.scenery.isEmpty()){EndScenery.hold(level);EndScenery.restore(level,data);}EndScenery.release(level);}
+        if(level!=null){if(!data.scenery.isEmpty()){EndScenery.ready(level,data.scenery.keySet());EndScenery.restore(level,data);}EndScenery.release(level);}
         if(!preserve){data.stage=0;data.checkpoint=0;data.completed=false;data.dragon=null;data.pendingXP=0;data.xpTicks.clear();data.participants.clear();}
         data.changed();SWINGS.clear();MOVING.clear();
     }
