@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.energy.StaminaDrain;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.time.wayback.WayBackData;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -50,8 +51,12 @@ public final class PortalRitualGameTests {
         final GameTestHelper h;
         final BlockPos center;
         final List<ServerPlayer> players = new ArrayList<>();
+        final boolean storyWasDone;
         Fixture(GameTestHelper h) {
             this.h = h; center = h.absolutePos(new BlockPos(5, 2, 5));
+            // The ring only answers once Sylar is beaten in the way back; each portal test runs in its own batch.
+            WayBackData data = WayBackData.get(h.getLevel().getServer());
+            storyWasDone = data.won(); data.win();
             for (BlockPos at : PortalGeometry.frames(center)) h.getLevel().setBlock(at,
                     Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.HAS_EYE, true)
                             .setValue(EndPortalFrameBlock.FACING, PortalGeometry.facing(at.subtract(center))), 3);
@@ -87,6 +92,7 @@ public final class PortalRitualGameTests {
                 h.assertTrue(h.getLevel().getBlockState(center.offset(x, 0, z)).is(Blocks.END_PORTAL), "All nine portal cells opened");
         }
         @Override public void close() {
+            if (!storyWasDone) WayBackData.get(h.getLevel().getServer()).reset();
             for (ServerPlayer p : players) {
                 EndPortalRitual.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
                 StaminaDrain.forget(p); PlayerEnergyService.forget(p);
@@ -121,6 +127,27 @@ public final class PortalRitualGameTests {
             h.assertTrue(p.getMainHandItem().getCount() == 1, "Vanilla consumed exactly one eye");
             h.assertTrue(PortalGeometry.complete(h.getLevel(), f.center), "The real vanilla frame is filled and faces inward");
             h.assertTrue(!PortalGeometry.open(h.getLevel(), f.center), "The Mixin deferred the real vanilla opening");
+            h.succeed();
+        }
+    }
+
+    @GameTest(template = "rewind_empty", batch = "portal.story", timeoutTicks = 60)
+    public static void theEndWaitsUntilSylarIsBeatenInTheWayBack(GameTestHelper h) {
+        try (var f = new Fixture(h)) {
+            var server = h.getLevel().getServer();
+            var p = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
+            WayBackData.get(server).reset();
+            double before = PlayerEnergyService.getStamina(p);
+            h.assertTrue(EndPortalRitual.press(p, "key:1") == AbilityUseResult.CANNOT_USE, "The ring refuses before the way back is won");
+            h.assertTrue(PlayerEnergyService.getStamina(p) == before && !EndPortalRitual.channeling(p), "Refusal is free");
+            h.assertTrue(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent(p, net.minecraft.world.level.Level.END)).isCanceled(),
+                    "An open portal leads nowhere before the way back is won");
+            WayBackData.get(server).win();
+            h.assertTrue(!net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent(p, net.minecraft.world.level.Level.END)).isCanceled(),
+                    "Once Sylar is beaten, the End lets eligible players in");
+            com.jayptucker.heroesevolved.endgame.EndData.get(server).forgetHome(p.getUUID());
+            start(f, p);
+            AbilityUseService.releaseKey(p, 1);
             h.succeed();
         }
     }

@@ -43,6 +43,9 @@ public final class EndBattle {
     public static boolean moving(ServerPlayer p){return MOVING.contains(p.getUUID());}
     public static boolean eligible(ServerPlayer p){return p.isAlive()&&!p.isSpectator()&&PlayerProgressionService.getPowerLevel(p)>=EndGeometry.MIN_LEVEL
             &&PlayerAbilityService.getData(p).assignedPower().filter(e->e.getValue().isUnlocked()).isPresent();}
+    /** The story comes first: the End stays shut until Sylar is beaten in the way back (or a world already won its End). */
+    public static boolean storyReady(MinecraftServer server){
+        return com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).won()||EndData.get(server).completed;}
     public static boolean nativeDragon(EnderDragon dragon){
         if(!(dragon.level() instanceof ServerLevel level)||!level.dimension().equals(Level.END)||level.getDragonFight()==null)return false;
         return dragon.getUUID().equals(level.getDragonFight().getDragonUUID());

@@ -3,6 +3,12 @@
 Twelve Eyes of Ender complete the frame, but the center stays dark. The eyes need the gift of an awakened person at
 **Power Level 16 or higher**. This is your Power Level, not your experience level.
 
+**The story comes first.** Until Sylar has been beaten on the night Peter fell (the way back to Odessa, see
+[peter.md](peter.md)), the eyes refuse every offering: *something is still missing*. An open portal leads nowhere
+until then, and anyone who is in the End anyway (an old save, a command) is sent back to the Overworld, to their bed
+or the world's spawn. Creative and spectator players are not stopped. A world whose End was already won stays open.
+Admins can finish the way back from the console's **way back** row (`/heroesevolved wayback finish`; `wayback reset` closes it again).
+
 Stand on a filled frame, look into the center, and **hold an ability key**. Any power can answer, including a support
 power. The key channels into the eye instead of casting its usual move. Begin with at least 95% stamina. Over eight
 seconds your hands reach down toward the eye, your power streams into it, and your stamina drains completely.
@@ -31,5 +37,5 @@ When two neighboring offerings meet, their threads cross the center. A dark memb
 inward, and opens in a widening iris. Pale teal edges and violet depths settle into the familiar starry portal, with
 an ascending chime and the portal's opening sound. Entry is voluntary: recover before stepping in.
 
-An existing open portal stays usable. Power Level is checked when giving an offering; traveling through an opened
+Once the way back is won, an existing open portal stays usable. Power Level is checked when giving an offering; traveling through an opened
 portal does not charge stamina or repeat the ritual.

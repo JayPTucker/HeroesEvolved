@@ -39,7 +39,7 @@ public final class WayBackData extends SavedData {
     }
 
     /** A trip came home with Sylar beaten. */
-    void win() {
+    public void win() {
         if (won) return;
         won = true;
         setDirty();
@@ -54,7 +54,7 @@ public final class WayBackData extends SavedData {
     }
 
     /** The admin's reset: the next Freeze with the sword pulls at once again. */
-    void reset() {
+    public void reset() {
         travelled = false;
         won = false;
         trips = 0;

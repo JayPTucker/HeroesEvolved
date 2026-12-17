@@ -20,10 +20,22 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 @EventBusSubscriber(modid=HeroesEvolved.MOD_ID)
 public final class EndEvents {
     private EndEvents(){}
-    @SubscribeEvent public static void tick(ServerTickEvent.Post event){EndChannel.tick();EndBattle.tick(event.getServer());}
+    @SubscribeEvent public static void tick(ServerTickEvent.Post event){EndChannel.tick();EndBattle.tick(event.getServer());early(event.getServer());}
+    /** Anyone in the End before the story allows it (an old save, a command, another mod) is sent home once a second. */
+    private static void early(net.minecraft.server.MinecraftServer server){
+        if(server.getTickCount()%20!=0||EndBattle.storyReady(server))return;
+        for(ServerPlayer p:java.util.List.copyOf(server.getPlayerList().getPlayers())){
+            if(!p.level().dimension().equals(Level.END)||p.isCreative()||p.isSpectator()||!p.isAlive())continue;
+            var back=p.findRespawnPositionAndUseSpawnBlock(false,net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
+            if(!back.newLevel().dimension().equals(Level.OVERWORLD)){var o=server.overworld();
+                back=new net.minecraft.world.level.portal.DimensionTransition(o,net.minecraft.world.phys.Vec3.atBottomCenterOf(o.getSharedSpawnPos()),net.minecraft.world.phys.Vec3.ZERO,p.getYRot(),p.getXRot(),net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);}
+            p.changeDimension(back);p.sendSystemMessage(Component.translatable("endgame.heroesevolved.story"));
+        }
+    }
     @SubscribeEvent public static void travel(EntityTravelToDimensionEvent event){
         if(!(event.getEntity() instanceof ServerPlayer p)||!event.getDimension().equals(Level.END)||p.level().dimension().equals(Level.END))return;
         if(!p.isCreative()&&!p.isSpectator()&&!EndBattle.eligible(p)){event.setCanceled(true);p.sendSystemMessage(Component.translatable("endgame.heroesevolved.level",EndGeometry.MIN_LEVEL));return;}
+        if(!p.isCreative()&&!p.isSpectator()&&!EndBattle.storyReady(p.getServer())){event.setCanceled(true);p.sendSystemMessage(Component.translatable("endgame.heroesevolved.story"));return;}
         EndData.get(p.getServer()).home(p.getUUID(),new EndData.Home(p.level().dimension(),p.position(),p.getYRot(),p.getXRot()));
     }
     @SubscribeEvent public static void attack(AttackEntityEvent event){

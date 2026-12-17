@@ -48,6 +48,12 @@ on another, and these are the patterns to reuse for the next one.
 What the player sees: [end-portal.md](../end-portal.md). `endportal/EndPortalRitual` owns the two offerings;
 `PortalGeometry` owns the frame, hands and timings, and `client/effects/setpiece/PortalArt` draws them.
 
+- **The End waits for the story: one question, three doors.** `EndBattle.storyReady(server)` (the way back won, in
+  `WayBackData.won()`, or `EndData.completed` for worlds that already won their End) is asked by the ritual's press
+  (refusal `portal.heroesevolved.story`), by `EndEvents.travel` (cancels any trip into the End: portals, breaches,
+  commands, since all of them go through `changeDimension`), and by `EndEvents.early`, which once a second sends
+  listed players already in the End back to their Overworld respawn. Creative and spectator are exempt, as with the
+  level gate. Portal tests win the way back in their `Fixture` and restore it on close, so each needs its own batch.
 - **An empty bar is not a receipt.** A held drain's `onEmpty` also runs on death/removal. Opening on that callback
   would let an interrupted or externally exhausted caster complete the ritual. `EndPortalRitual` captures a bar,
   pays exact installments with `PlayerEnergyService.drain`, and deposits only after the complete payment and a fresh
