@@ -175,6 +175,8 @@ public final class MobScalingGameTests {
         MobScaling.spawner(new FinalizeSpawnEvent(dungeon, h.getLevel(), at.getX(), at.getY(), at.getZ(), h.getLevel().getCurrentDifficultyAt(at),
                 MobSpawnType.SPAWNER, null, Either.left(new SpawnerBlockEntity(at, Blocks.SPAWNER.defaultBlockState()))));
         h.assertTrue(dungeon.getSpawnType() == null && MobScaling.eligible(dungeon), "A spawner's mob left with no spawn reason still scales");
+        h.assertTrue(!MasteryService.rewardable(dungeon) && MasteryService.rewardable(skeleton(h, null)),
+                "and, like any spawner's mob, pays no Mastery (a plain unexplained one still does)");
         h.assertTrue(!MobScaling.eligible(appeared(h, EntityType.PILLAGER, MobSpawnType.EVENT)),
                 "An event's monster outside a raid keeps its numbers (the blackout's, the Company's)");
         h.assertTrue(!MobScaling.eligible(appeared(h, EntityType.PIG, MobSpawnType.NATURAL))

@@ -338,8 +338,9 @@ public final class MasteryService {
                 || target.getPersistentData().contains("heroesevolved_rift_beast")) return false;
         Gift gift = Gift.read(target);
         if (!(target instanceof Enemy) && !(gift != null && gift.evil()) && !boss(target)) return false;
-        if (target instanceof Mob mob && mob.getSpawnType() != null) {
-            return switch (mob.getSpawnType().name()) {
+        // MobScaling.spawnType also knows a spawner's mob left with no spawn reason (an entry with more than an id).
+        if (target instanceof Mob mob && com.jayptucker.heroesevolved.combat.MobScaling.spawnType(mob) != null) {
+            return switch (com.jayptucker.heroesevolved.combat.MobScaling.spawnType(mob).name()) {
                 case "SPAWNER", "TRIAL_SPAWNER", "SPAWN_EGG", "DISPENSER", "COMMAND", "BREEDING", "REINFORCEMENT" -> false;
                 case "MOB_SUMMONED" -> boss(target);
                 case "CONVERSION" -> gift != null && gift.evil() && gift.origin() == Gift.Origin.RENEGADE;
