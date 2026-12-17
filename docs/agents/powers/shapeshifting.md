@@ -182,8 +182,12 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   near, but `MicrophonePacketEvent` runs off the server thread, where the level can't safely be searched (Telepathy only
   reads routes published from the server tick). The planned Familiar Voice became Practised Manner instead.
 - **Chat as someone is a server choice.** `HeroesEvolvedConfig.COMMON.shapeshiftChatImpersonation` turns it off. Nobody
-  may copy an operator (`ShapeshiftService.operator`), the copied person is told, and operators and telepaths who have
+  speaks as an operator (`ShapeshiftService.operator`, asked only by `ShapeshiftChat.speaksAs`), the copied person is told, and operators and telepaths who have
   read the speaker see who really spoke (`ShapeshiftChat.seesThrough`).
+- **Guard the abuse, not the target.** Operators were once refused at `refusal` and `morph` to stop fake admin
+  announcements, which also stopped every honest copy of an admin (tester report, December 2026). The only abuse was
+  chat, so the op check now lives only in `ShapeshiftChat.speaksAs`; creative players were never refused, and spectators
+  stay out because `Targeting` never finds them. Put a new limit on the misuse itself, not on who may be copied.
 - **Photographs:** `tools/shapeshift-preview.init.gradle` (`uitest/ShapeshiftPreview`, flag `heroes.preview.shapeshift`)
   shoots every phase into `build/shapeshift-preview/screenshots/`.
   - To photograph what only a foe sees, the driver sends the foe's private piece to the local player.

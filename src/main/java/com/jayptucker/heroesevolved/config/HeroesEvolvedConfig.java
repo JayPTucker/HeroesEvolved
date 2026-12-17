@@ -1016,7 +1016,7 @@ public final class HeroesEvolvedConfig {
 
                 builder.push("shapeshifting");
                 shapeshiftChatImpersonation = builder.comment("Let a shapeshifter wearing another player's shape speak as them in public chat.",
-                                "Private messages and commands always use the real name, nobody can copy an operator, the copied",
+                                "Private messages and commands always use the real name, nobody can speak as an operator, the copied",
                                 "player is always told, operators and telepaths can see who really spoke, and every line is logged.",
                                 "Off: player shapes still work, but chat uses the real name.")
                         .define("chatImpersonation", true);

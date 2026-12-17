@@ -31,8 +31,8 @@ import java.util.UUID;
  * <ul>
  *   <li>Public chat only: {@code /msg}, team chat and every other command never pass through {@link ServerChatEvent},
  *       so they always carry the real name.</li>
- *   <li>Never an operator: nobody can take an operator's form, and if the copied person has become one since, the line
- *       goes out under the real name.</li>
+ *   <li>Never as an operator: an operator's form can be worn, but while the copied person is one, the line goes out
+ *       under the real name.</li>
  *   <li>The copied person always knows: their copy of the line is marked "not you", and a notice tells them someone is
  *       speaking in their shape (and who, if they are a telepath).</li>
  *   <li>Some viewers see who really spoke: the copied person, operators, the speaker, and any telepath reading the

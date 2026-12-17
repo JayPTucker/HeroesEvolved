@@ -19,8 +19,9 @@
 > - **Touch:** right-click a creature or a person with an empty hand to learn their shape without taking it. The
 >   click still does what it normally does, so a villager still opens its trades.
 > - **People (Level 6):** study or touch another player to learn their face. You get their skin and name tag and
->   a plain player's body, but your own armour and held items still show. Nobody can copy an operator, and you
->   can't copy yourself. Remembered faces keep their skin through death and logging out.
+>   a plain player's body, but your own armour and held items still show. Any player you can see can be copied,
+>   operators and players in creative too (a form copies the look, never their rights). Players in spectator mode
+>   can't be aimed at, and you can't copy yourself. Remembered faces keep their skin through death and logging out.
 > - **Speaking as them:** see [Speaking as someone else](#speaking-as-someone-else).
 > - **The look:** see [Look and feel](#look-and-feel); what is built is marked there.
 > - **Traits:** every trait and weakness in the [Traits table](#what-a-form-gives-you) works, from a spider's
@@ -245,8 +246,8 @@ In a player form, what you type in public chat appears under that player's name.
 fun trick and its easiest one to abuse, so it has firm limits:
 
 - **Public chat only.** `/msg`, `/tell`, team chat and commands always go out under your real name.
-- **No posing as admins.** You can't take the form of an operator (permission level 2+), so nobody can fake
-  an admin announcement.
+- **No speaking as admins.** You can wear an operator's face (permission level 2+), but while you do, your
+  lines go out under your own name, so nobody can fake an admin announcement.
 - **The real player always knows.** The person you are copying sees your lines marked "not you," and a quiet
   action-bar notice tells them someone is speaking as them. It doesn't say who unless they are a telepath.
 - **Some viewers can see who sent it.** Each viewer gets their own copy of the line, so the copied player,
@@ -271,7 +272,8 @@ What each viewer sees:
 Other details:
 
 - The server log records each line as `[Shapeshifting] <real name> (<uuid>) spoke as <name>: <text>`.
-- If the copied player has become an operator since you learned their face, your lines go out under your own name.
+- While the copied player is an operator (even one who became one after you learned their face), your lines go
+  out under your own name.
 - The switch is `shapeshifting.chatImpersonation` in `heroesevolved-common.toml`, and it is on by default.
 - Your double's name tag shows the copied name to everyone else. You don't see it yourself, as with your own name
   tag.
@@ -489,7 +491,7 @@ phases.
   - Suspicion builds to exposure.
   - A heavy blow breaks the form.
   - Dampening forces a revert.
-  - Chat rules: never an operator's form, `/msg` uses the real name, the copied player is told, and the
+  - Chat rules: never speaking as an operator, `/msg` uses the real name, the copied player is told, and the
     config switch works. The test server never allows PvP, so call the rule directly.
 - **Previews:** `tools/shapeshift-preview.init.gradle` (`uitest/ShapeshiftPreview`, flag
   `heroes.preview.shapeshift`) shoots the morph at five points of its ripple, every form tier, each piece and

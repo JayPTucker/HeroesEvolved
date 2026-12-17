@@ -215,17 +215,19 @@ public final class ShapeshiftService {
         return m != null && m.kin.equals(ShapeshiftForms.kin(mob)) && !m.hunters.containsKey(mob.getUUID());
     }
 
-    /** Why {@code player} can't learn this creature's shape (a message key), or null if they can. */
+    /**
+     * Why {@code player} can't learn this creature's shape (a message key), or null if they can. An operator or a player in
+     * creative is copied like anyone (a form is a look, never their rights); a spectator is never found by {@link Targeting}.
+     */
     static @Nullable String refusal(ServerPlayer player, LivingEntity target) {
-        if (target instanceof Player person && operator(player.getServer(), person.getGameProfile())) return "operator";
         int needed = ShapeshiftForms.requiredLevel(target);
         if (needed == ShapeshiftForms.NEVER) return "impossible";
         return com.jayptucker.heroesevolved.mimicry.MimicryService.unlockLevel(player, com.jayptucker.heroesevolved.ability.registry.ModAbilities.SHAPESHIFTING_ID) < needed ? "too_big" : null;
     }
 
     /**
-     * Whether a profile belongs to an operator (permission level 2 or more). Nobody may wear an operator's face, so no one
-     * can fake an admin's announcement.
+     * Whether a profile belongs to an operator (permission level 2 or more). Anyone may wear an operator's face, but nobody
+     * speaks as one ({@link ShapeshiftChat#speaksAs}), so no one can fake an admin's announcement.
      */
     public static boolean operator(@Nullable MinecraftServer server, GameProfile profile) {
         return server != null && server.getProfilePermissions(profile) >= 2;
@@ -441,9 +443,8 @@ public final class ShapeshiftService {
         Set<ShapeshiftTraits.Trait> traits = java.util.EnumSet.noneOf(ShapeshiftTraits.Trait.class);
         boolean hands = true;
         if (form.person()) {
-            // A person's shape: their face and build, nothing more. Never your own, and never an operator's.
+            // A person's shape: their face and build, nothing more. Never your own.
             if (form.isOf(player)) { tell(player, "self"); return false; }
-            if (operator(player.getServer(), form.personOrNull())) { tell(player, "operator"); return false; }
             body = ShapeshiftForms.PERSON;
             size = ShapeshiftForms.Size.SMALL;
             kin = "player:" + form.personId();

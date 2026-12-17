@@ -245,18 +245,18 @@ public final class ShapeshiftGameTests {
     }
 
     @GameTest(template = "rewind_empty", batch = "shapeshift.people")
-    public static void nobodyWearsAnOperatorsFace(GameTestHelper h) {
+    public static void anOperatorsFaceIsWornButNeverSpokenThrough(GameTestHelper h) {
         ServerPlayer shifter = person(h, 6), admin = person(h, 1);
         var ops = h.getLevel().getServer().getPlayerList();
         try {
-            ShapeshiftForm face = ShapeshiftService.formOf(admin);
-            h.assertTrue(ShapeshiftService.morph(shifter, face), "Before they are an operator, the face can be worn");
-            h.assertTrue(ShapeshiftChat.speaksAs(shifter) != null, "and spoken through");
             op(ops, admin);
-            h.assertTrue(ShapeshiftChat.speaksAs(shifter) == null, "Once they are an operator, chat goes out under the real name");
-            ShapeshiftService.revert(shifter);
-            h.assertTrue("operator".equals(ShapeshiftService.refusal(shifter, admin)), "An operator can't be studied");
-            h.assertTrue(!ShapeshiftService.morph(shifter, face), "and a remembered operator's face can't be worn");
+            admin.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            h.assertTrue(ShapeshiftService.refusal(shifter, admin) == null, "An operator in creative can be studied like anyone");
+            ShapeshiftForm face = ShapeshiftService.formOf(admin);
+            h.assertTrue(ShapeshiftService.morph(shifter, face), "and their face worn");
+            h.assertTrue(ShapeshiftChat.speaksAs(shifter) == null, "but chat goes out under the real name while they are an operator");
+            ops.getOps().remove(admin.getGameProfile());
+            h.assertTrue(ShapeshiftChat.speaksAs(shifter) != null, "Once they are no longer one, the face speaks for them");
         } finally {
             ops.getOps().remove(admin.getGameProfile());
             ShapeshiftService.forget(shifter); ShapeshiftService.forget(admin);
