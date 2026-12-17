@@ -1,23 +1,33 @@
 package com.jayptucker.heroesevolved.compat.worn;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.fml.ModList;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * What a player wears beyond vanilla's slots: Curios and Accessories ("baubles"), and a Traveler's Backpack on the back.
+ * What a player wears beyond vanilla's slots: Curios and Accessories ("baubles"), a Traveler's Backpack on the back, and
+ * the backpacks Backpacked equips (up to its {@code maxEquipable}, kept in its own synced data, not the inventory).
  * The Company takes all of it with the rest of a captured player's gear ({@code capture/Capture}) and gives it back from
  * the same slots, and Rewind puts back what was worn at the moment it returns to ({@link #snapshot}, {@link #restore}).
  * None of these mods is needed: each is reached by reflection, every call is caught, and a mod whose
@@ -26,7 +36,7 @@ import java.util.Optional;
 public final class WornGear {
     private WornGear() {}
 
-    private static boolean curiosBroken, accessoriesBroken, backpackBroken;
+    private static boolean curiosBroken, accessoriesBroken, backpackBroken, backpackedBroken;
 
     /** Takes everything worn in other mods' slots off {@code p}, as a list to hand to {@link #give}. */
     public static ListTag take(Player p, HolderLookup.Provider registries) {
@@ -55,6 +65,13 @@ public final class WornGear {
                     out.add(e);
                 }
             } catch (Throwable t) { backpackBroken = broke("Traveler's Backpack", t); }
+        }
+        if (!backpackedBroken && ModList.get().isLoaded("backpacked")) {
+            try {
+                List<?> packs = packs(p);
+                backpacked("removeAllBackpacks", p);
+                copyPacks(packs, out, registries);
+            } catch (Throwable t) { backpackedBroken = broke("Backpacked", t); }
         }
         return out;
     }
@@ -87,6 +104,11 @@ public final class WornGear {
                             if (m != null) m.invoke(a, stack);
                             sync(p);
                         }
+                    }
+                    case "backpacked" -> {
+                        int slot = e.getInt("Slot");
+                        back = !backpackedBroken && ((ItemStack) backpacked("getBackpackStack", p, slot)).isEmpty()
+                                && (Boolean) backpacked("setBackpackStack", p, stack, slot);
                     }
                     default -> {}
                 }
@@ -132,6 +154,12 @@ public final class WornGear {
                 any = true;
             } catch (Throwable t) { backpackBroken = broke("Traveler's Backpack", t); }
         }
+        if (!backpackedBroken && ModList.get().isLoaded("backpacked")) {
+            try {
+                copyPacks(packs(p), out, registries);
+                any = true;
+            } catch (Throwable t) { backpackedBroken = broke("Backpacked", t); }
+        }
         return any ? out : null;
     }
 
@@ -154,7 +182,41 @@ public final class WornGear {
                 if (!backpack(p).isEmpty()) { call(attachment(p), "removeWearable"); sync(p); }
             } catch (Throwable t) { backpackBroken = broke("Traveler's Backpack", t); }
         }
+        if (!backpackedBroken && ModList.get().isLoaded("backpacked")) {
+            try {
+                // An open backpack screen still holds the stack being replaced: anything taken from it would be doubled.
+                if (p.containerMenu.getClass().getName().startsWith("com.mrcrayfish.backpacked")) p.closeContainer();
+                backpacked("removeAllBackpacks", p);
+            } catch (Throwable t) { backpackedBroken = broke("Backpacked", t); }
+        }
         return give(p, worn, registries);
+    }
+
+    /**
+     * A death sent these backpacks ({@link #snapshot} as the player died) to the shelves their Recall augments name. Once
+     * that death is undone the rewind has already put back what they wore, so each one is taken back from the shelf's
+     * queue (where it waits while the shelf's chunk is unloaded) or from the shelf itself, rather than kept twice. Only
+     * the same backpack, sent by the same owner, is touched.
+     */
+    public static void unrecall(MinecraftServer server, UUID owner, ListTag worn, HolderLookup.Provider registries) {
+        if (backpackedBroken || !ModList.get().isLoaded("backpacked")) return;
+        try {
+            Object entry = Class.forName("com.mrcrayfish.backpacked.core.ModAugmentTypes").getField("RECALL").get(null);
+            Object recall = entry.getClass().getMethod("get").invoke(entry);
+            for (Tag t : worn) {
+                if (!(t instanceof CompoundTag e) || !"backpacked".equals(e.getString("Kind"))) continue;
+                ItemStack pack = ItemStack.parseOptional(registries, e.getCompound("Item"));
+                // Asking also gives the stack the augment-bay data Backpacked added as it recalled it, so the two match.
+                Object augment = pack.isEmpty() ? null : backpacked("findAugment", pack, recall);
+                Optional<?> key = augment == null ? Optional.empty() : (Optional<?>) augment.getClass().getMethod("shelfKey").invoke(augment);
+                if (key.isEmpty()) continue;
+                Object k = key.get();
+                @SuppressWarnings("unchecked")
+                ServerLevel level = server.getLevel((ResourceKey<Level>) k.getClass().getMethod("level").invoke(k));
+                BlockPos at = BlockPos.of((Long) k.getClass().getMethod("position").invoke(k));
+                if (level != null && !unqueue(level, at, owner, e.getInt("Slot"), pack)) unshelve(level, at, owner, pack);
+            }
+        } catch (Throwable t) { backpackedBroken = broke("Backpacked", t); }
     }
 
     private static void copy(Container c, int box, String kind, ListTag out, HolderLookup.Provider registries) {
@@ -255,6 +317,82 @@ public final class WornGear {
         Class<?> utils = Class.forName("com.tiviacz.travelersbackpack.capability.AttachmentUtils");
         Object worn = utils.getMethod("getWearingBackpack", Player.class).invoke(null, p);
         return worn instanceof ItemStack s ? s : ItemStack.EMPTY;
+    }
+
+    // ------------------------------------------------------------------
+    // Backpacked: BackpackHelper.getBackpacks(player) -> NonNullList<ItemStack> (one per equipable slot, in Framework
+    // synced data); getBackpackStack / setBackpackStack(player, stack, index) / removeAllBackpacks(player). Recall
+    // augments send a dying player's backpacks to a shelf through the level's Recall queue.
+    // ------------------------------------------------------------------
+
+    /** Calls the static {@code BackpackHelper} method {@code name} with {@code args}. */
+    private static Object backpacked(String name, Object... args) throws Exception {
+        Method m = find(Class.forName("com.mrcrayfish.backpacked.BackpackHelper"), name, args.length);
+        if (m == null) throw new NoSuchMethodException(name);
+        return m.invoke(null, args);
+    }
+
+    /** {@code p}'s equipped backpacks, with what was put in them this tick written into the stacks first. */
+    private static List<?> packs(Player p) throws Exception {
+        Object inventories = p.getClass().getMethod("backpacked$streamNonNullBackpackInventories").invoke(p);
+        for (Object inventory : ((java.util.stream.Stream<?>) inventories).toList()) call(inventory, "saveItemsToStack");
+        return (List<?>) backpacked("getBackpacks", p);
+    }
+
+    private static void copyPacks(List<?> packs, ListTag out, HolderLookup.Provider registries) {
+        for (int slot = 0; slot < packs.size(); slot++) {
+            ItemStack pack = (ItemStack) packs.get(slot);
+            if (pack.isEmpty()) continue;
+            CompoundTag e = new CompoundTag();
+            e.putString("Kind", "backpacked");
+            e.putInt("Slot", slot);
+            e.put("Item", pack.copy().save(registries));
+            out.add(e);
+        }
+    }
+
+    /** Empties the newest copy of {@code pack} that {@code owner} queued for the shelf at {@code at}; false if none waits. */
+    private static boolean unqueue(ServerLevel level, BlockPos at, UUID owner, int slot, ItemStack pack) throws Exception {
+        Object recall = level.getClass().getMethod("backpacked$getRecall").invoke(level);
+        Field queues = recall.getClass().getDeclaredField("queues");
+        queues.setAccessible(true);
+        Object section = ((Map<?, ?>) queues.get(recall)).get(SectionPos.of(at));
+        Object shelf = section == null ? null : ((Map<?, ?>) section).get(SectionPos.sectionRelativePos(at));
+        if (shelf == null) return false;
+        Method byOwner = shelf.getClass().getMethod("queues");
+        byOwner.setAccessible(true);
+        Map<?, ?> owners = (Map<?, ?>) byOwner.invoke(shelf);
+        List<?> items = owners == null ? null : (List<?>) owners.get(owner);
+        if (items == null) return false;
+        for (int i = items.size() - 1; i >= 0; i--) {
+            Object item = items.get(i);
+            Method index = item.getClass().getMethod("originalIndex"), stack = item.getClass().getMethod("stack");
+            index.setAccessible(true);
+            stack.setAccessible(true);
+            ItemStack queued = (ItemStack) stack.invoke(item);
+            if ((Integer) index.invoke(item) != slot || !ItemStack.matches(queued, pack)) continue;
+            // Left in place as an empty stack: Recall skips empty entries itself, so its queue count stays right.
+            queued.setCount(0);
+            if (recall instanceof SavedData data) data.setDirty();
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Takes {@code pack} off the shelf at {@code at} if Recall left it there for {@code owner}.
+     * shortcut: a shelf whose chunk unloaded since the backpack reached it is not looked at (it keeps a second copy);
+     * load the chunk here if players ever hit that.
+     */
+    private static void unshelve(ServerLevel level, BlockPos at, UUID owner, ItemStack pack) throws Exception {
+        if (!level.hasChunkAt(at)) return;
+        Class<?> type = Class.forName("com.mrcrayfish.backpacked.blockentity.ShelfBlockEntity");
+        Object shelf = level.getBlockEntity(at);
+        if (!type.isInstance(shelf)) return;
+        Field sender = type.getDeclaredField("recallOwner");
+        sender.setAccessible(true);
+        if (owner.equals(sender.get(shelf)) && ItemStack.matches((ItemStack) type.getMethod("getBackpack").invoke(shelf), pack))
+            type.getMethod("setBackpack", ItemStack.class).invoke(shelf, ItemStack.EMPTY);
     }
 
     private static void sync(Player p) {

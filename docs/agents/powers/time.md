@@ -234,6 +234,19 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   Test: `RewindWornGameTests`, with real Curios via `py -3 tools/test.py RewindWornGameTests -- -Pcurios` (the
   build pins Curios 9.5.1: 9.6 needs a newer NeoForge than ours) and a test-only ring slot in
   `src/gametest/resources/data/heroesevolved/curios`.
+- **Check the play pack's `mods` folder for which mod a fix is about** (December 2026: "rewrite the moment still deletes
+  backpacks"). The fix above covered Traveler's Backpack, but the play pack runs **Backpacked** (MrCrayfish), which
+  keeps its equipped backpacks (five slots in the play pack) in Framework synced data (`BackpackHelper.getBackpacks`), not in the inventory or
+  Curios. Undoing a death un-made the dropped backpack and rolled its Recall shelf back, while the empty slots stayed
+  empty, so the backpack was gone. `WornGear` now copies and restores those slots too (`Kind` `backpacked`), writing
+  each open backpack's contents into its stack first (`saveItemsToStack`), and closes an open backpack screen before
+  swapping the stacks. A Recall augment sends a dying player's backpacks to a shelf that may be far outside what the
+  rewind records, so `TimeRewindPlayers.died` keeps what they wore as they died and `undoDeaths` calls
+  `WornGear.unrecall`: the same backpack (owner, slot, `ItemStack.matches`) is emptied in the level's Recall queue or
+  taken off the shelf, as death drops are un-made. Not covered: a shelf whose chunk unloaded after the backpack reached
+  it (the code's `shortcut:`). Test with the real mod: `py -3 tools/test.py RewindWornGameTests -- -Pbackpacked`
+  (Curse Maven, never bundled). Epitaphs, the play pack's grave mod, never takes Backpacked's slots: a grave holds the
+  inventory and baubles only.
 - **Container captures re-save only what changed.** `TimeRewindContainers.capture` (every 5 ticks per time user, every
   20 per Overrun speedster) once saved every block entity within 64 blocks each time. It now keeps each one's last
   save per player and saves again only when `Level.blockEntityChanged` fired for it (`mixin/BlockEntityChangedMixin`,

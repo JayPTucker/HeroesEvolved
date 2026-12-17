@@ -38,10 +38,14 @@ public final class TimeRewindPlayers {
     /** Where a player was at a moment: the world, the spot, which way they looked. */
     public record Point(long time, ResourceKey<Level> dimension, Vec3 at, float yaw, float pitch) {}
 
-    /** A death: whose, when, in which world and where, and what it dropped (items and experience). */
+    /**
+     * A death: whose, when, in which world and where, what it dropped (items and experience), and what they wore as they
+     * died ({@code compat/worn/WornGear.snapshot}), to take back what Backpacked's Recall sent to a shelf.
+     */
     private static final class Death {
         final UUID player; final long time; final ResourceKey<Level> dimension; final Vec3 at;
         final Set<UUID> drops = new HashSet<>();
+        net.minecraft.nbt.ListTag worn;
         Death(UUID player, long time, ResourceKey<Level> dimension, Vec3 at) {
             this.player = player; this.time = time; this.dimension = dimension; this.at = at;
         }
@@ -121,7 +125,10 @@ public final class TimeRewindPlayers {
     /** A player died: remember when and where, so the death can be undone. */
     public static void died(ServerPlayer player, long now) {
         if (!TimeRewindBlocks.recording()) return;
-        DEATHS.add(new Death(player.getUUID(), now, player.level().dimension(), player.position()));
+        Death death = new Death(player.getUUID(), now, player.level().dimension(), player.position());
+        // Before the drops: Backpacked takes the backpacks off (and recalls them) only as the body drops its loot.
+        death.worn = com.jayptucker.heroesevolved.compat.worn.WornGear.snapshot(player, player.registryAccess());
+        DEATHS.add(death);
     }
 
     /** What a dying player's body drops. */
@@ -191,6 +198,7 @@ public final class TimeRewindPlayers {
             it.remove();
             undone++;
             for (UUID drop : death.drops) TimeRewindEntities.unmake(level, drop);
+            if (death.worn != null) com.jayptucker.heroesevolved.compat.worn.WornGear.unrecall(server, death.player, death.worn, level.registryAccess());
             if (!revived.add(death.player) || alreadyRestored.contains(death.player)) {
                 revive(server, death.player);
                 continue;

@@ -1321,8 +1321,8 @@ Players: [company-notices.md](../company-notices.md), "Downed and captured". Cod
   gave the town two sashes. `Mayors.unseatOthers` keeps one; an MCA body swap is told by its name.
 - **A captive's gear lives under `Player.PERSISTED_NBT_TAG`**, so it survives death, and it comes back whenever no camp
   holds them (login, respawn, the camp striking). Never write over gear already held.
-- **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack
-  by reflection, each with a `broken` flag). Boxes are listed in a fixed order (by slot name) so a slot index finds the
+- **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack,
+  Backpacked's equipped backpacks, by reflection, each with a `broken` flag). Boxes are listed in a fixed order (by slot name) so a slot index finds the
   same box when the gear goes back; anything that can't go back is given loose.
 - **Iron bars stop a ray, not an eye.** A guard seeing into the cell asks only distance and facing (`Camp.seesIntoCell`);
   `hasLineOfSight` through bars fails.

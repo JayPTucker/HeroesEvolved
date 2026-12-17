@@ -16,6 +16,13 @@
   leave the moment stuck, with Peter neither taken nor left. Now the decision is carried out anyway.
 - Peter is never lost if the world refuses to place him (another mod, say): he turns up at home a few seconds later.
 
+### Powers
+
+- **Rewrite the Moment no longer deletes Backpacked backpacks.** Undoing a death took back the dropped backpack (or
+  rolled back the shelf its Recall augment sent it to) but left your backpack slots empty. Backpacks equipped with
+  Backpacked now go back on you as they were, contents and all, and the copy your death sent away (dropped, on its way
+  to a shelf, or on the shelf) is taken back, so nothing is lost or doubled.
+
 ## 1.6.1 (December 14, 2026)
 
 A 1.6 client can't join a 1.6.1 server (or the other way round): update both.
