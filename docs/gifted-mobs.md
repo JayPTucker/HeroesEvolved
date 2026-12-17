@@ -19,7 +19,7 @@ runs them with the village and radiation tests).
 | A **raid's champion** | Each wave's leader (the one with the banner) has a 30% chance (`villages.giftedRaidChampionChance`), more in later waves. **The last wave's leader always is.** | Rare or better from the second half; the last wave Epic or better |
 | A **patrol leader** | 35% of pillager patrol leaders (`villages.giftedPatrolLeaderChance`): a named mini-boss crossing the land, perhaps past your home. | Rare or better |
 | A **wild one** | 1% of illagers that spawn on their own, outside a raid or patrol (`villages.giftedWildChance`); vanilla rarely spawns them that way. | any |
-| A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. Rare and Epic ones are announced: "... rises with the Wither's light in it!" | 70% Uncommon, 25% Rare, 5% Epic |
+| A **touched monster** (hard mode) | Once the Wither has been beaten in the world, 5% of the Overworld's zombies, husks, drowned, zombie villagers, skeletons, strays, bogged and witches that spawn on their own (`villages.witherTouchedChance`; the `heroesevolved:wither_touchable` tag). The Wither's scattered light woke a power in them ([wither.md](wither.md#its-death)). An Epic one calls its own kind to its side, not raiders. | 70% Uncommon, 25% Rare, 5% Epic |
 
 ## A gift wakes: guardian or renegade
 
@@ -270,8 +270,9 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 - A renegade's **ward**: turning rings round its body, opening gaps as it cracks. **Breaking**: crimson flames.
 - Its body: an illager gathers into a move over the first half of its windup, trembles harder as it nears landing,
   plants its feet, and snaps through the strike before settling.
-- Hostile gifts announce themselves: "**Vesna Stormcaller** (Rare Electrokinesis) leads a patrol nearby." to players
-  within 140 blocks (wild ones only from Rare up), and glow for a minute so you can find them.
+- Hostile gifts glow for a minute when they appear, so you can find them. Patrol leaders, raid champions and gifts
+  waking in a village also say so in chat to players within 140 blocks: "**Vesna Stormcaller** (Rare Electrokinesis)
+  leads a patrol nearby." Wild and touched ones rise without a chat line; their glow and crown give them away.
 
 ## Admin commands
 

@@ -286,8 +286,9 @@ public final class GiftedMobs {
     }
 
     /**
-     * A gifted mob just appeared: those nearby hear it ("has awoken nearby", Apotheosis's line), and a hostile one
-     * glows for a minute so it can be found.
+     * A gifted mob just appeared: those nearby hear it, and a hostile one glows for a minute so it can be found. Only a
+     * leader or a village's own (a patrol, a raid wave, a gift waking) gets a chat line: wild and Wither-touched rises
+     * came so often they flooded chat, and the glow and crown already show them.
      */
     static void announce(Mob mob) {
         GiftedMob g = of(mob);
@@ -297,14 +298,12 @@ public final class GiftedMobs {
         SetPiecePayload.send(level, Piece.GIFT_AWAKEN, at, at.add(0, 1, 0), MimicColors.index(gift.power().getPath()) + (gift.evil() ? .75F : .25F), mob);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.HOSTILE, 1.2F, .7F);
         if (gift.evil()) mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 60, 0, false, false));
+        if (gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.TOUCHED) return;
         String what = switch (gift.origin()) {
             case PATROL -> " leads a patrol nearby.";
             case RAID -> " leads this wave of the raid!";
-            case WILD -> " has awoken nearby!";
-            case TOUCHED -> " rises with the Wither's light in it!";
             default -> " has awoken.";
         };
-        if ((gift.origin() == Gift.Origin.WILD || gift.origin() == Gift.Origin.TOUCHED) && !gift.rarity().boss() && gift.rarity() != Rarity.RARE) return;
         Component line = Component.literal(gift.name()).withStyle(gift.rarity().color, ChatFormatting.BOLD)
                 .append(Component.literal(" (" + gift.rarity().title + " " + gift.powerName() + ")").withStyle(ChatFormatting.GRAY))
                 .append(Component.literal(what).withStyle(ChatFormatting.WHITE));

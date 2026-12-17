@@ -71,8 +71,10 @@ build notes are in [references/gifted-mobs.md](references/gifted-mobs.md). Exten
   in the rarity's colour. Roll with a floor for the context (`Rarity.roll(random, floor)`: the last raid wave is Epic+).
 - **A generated name that says what it is.** `GiftNames.roll(power, random)`: "Hollis the Ashen", "Vesna Stormcaller".
   Hostile ones wear it overhead (`setCustomNameVisible`); friendly ones show it when looked at.
-- **Announce it.** "has awoken nearby!" to players within 140 blocks, and glow for a minute so it can be found
-  (`GiftedMobs.announce`). Keep chat quiet: wild ones only from Rare up.
+- **Announce it.** Glow for a minute so it can be found, and a chat line to players within 140 blocks only for a
+  leader or an event (patrol, raid wave, a village gift waking; `GiftedMobs.announce`). Mobs that rise on their own
+  (wild illagers, Wither-touched monsters) get no chat line at any rarity: in hard mode their Rare-and-up lines flooded
+  chat (December 2026), and the glow and crown already show them.
 - **Toughen with permanent, named attribute modifiers** (`heroesevolved:gifted_*`, `addOrReplacePermanentModifier`), so
   they save with the mob, re-applying is harmless and a cleanse removes exactly them. Persistence required: a named mob
   must not despawn.
