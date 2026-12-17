@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind;
@@ -91,8 +92,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     // The rules of his fight (the bosses skill's defaults, tuned to the Collection)
     // ------------------------------------------------------------------
 
-    /** His health alone with one fighter; each more fighter adds half again, up to three times. */
-    public static final double BASE_HEALTH = 320, PARTY_STEP = 0.5, PARTY_MAX = 3;
+    /** His health alone with one fighter at {@link SylarDuel#baseline()}; the party's powers and levels size it (BossScaling). */
+    public static final double BASE_HEALTH = 320;
     /** No hit takes more than this fraction of his health (and at least {@link #HIT_FLOOR}); no twenty ticks more than the next. */
     public static final float HIT_CAP = 0.06F, HIT_FLOOR = 10, SECOND_CAP = 0.04F;
     /** Full damage from attackers within {@link #FALLOFF_FULL} blocks, none from past {@link #FALLOFF_NONE}. The hall is 43 across. */
@@ -351,11 +352,15 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public void begin(List<ServerPlayer> fighters, boolean refight) {
         this.refight = refight;
         party.clear(); party.addAll(fighters);
-        int count = (int) Math.max(1, fighters.stream().filter(SylarEntity::counts).count());
+        // Sized to who they are, not how many (the bosses' one rule, BossScaling): powers and Power Levels count.
+        float weight = 0;
+        int count = 0;
+        for (ServerPlayer p : fighters) if (counts(p)) { weight += BossScaling.strength(p, SylarDuel.baseline()); count++; }
+        if (count == 0) { weight = 1; count = 1; }
         // Each time he has been beaten by one of them he comes back harder (combat/BossRematch).
         int rematch = com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters, com.jayptucker.heroesevolved.combat.BossRematch.Boss.SYLAR);
-        rematchBlows = com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch);
-        double health = BASE_HEALTH * Math.min(PARTY_MAX, 1 + PARTY_STEP * (count - 1)) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch);
+        blows = BossScaling.blowScale(weight / count) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch);
+        double health = BASE_HEALTH * BossScaling.healthScale(weight) * com.jayptucker.heroesevolved.combat.BossRematch.health(rematch);
         var attribute = getAttribute(Attributes.MAX_HEALTH);
         attribute.removeModifier(PARTY_HEALTH);
         attribute.addPermanentModifier(new AttributeModifier(PARTY_HEALTH, health - attribute.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
@@ -402,13 +407,13 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         return level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(at, at).inflate(radius, 6, radius), this::foe);
     }
 
-    /** How much harder his Collection blows land for a party that has beaten him before (set by {@link #begin}). */
-    private float rematchBlows = 1;
+    /** How hard his Collection blows land for this party: its strength and how often it has beaten him (set by {@link #begin}). */
+    private float blows = 1;
 
     void hurtFoe(LivingEntity target, float amount) {
         // Each of his moves is its own blow: one landing just after another still lands.
         target.invulnerableTime = 0;
-        target.hurt(damageSources().mobAttack(this), amount * rematchBlows);
+        target.hurt(damageSources().mobAttack(this), amount * blows);
     }
 
     static void push(Entity e, Vec3 velocity) { e.setDeltaMovement(velocity); e.hurtMarked = true; }

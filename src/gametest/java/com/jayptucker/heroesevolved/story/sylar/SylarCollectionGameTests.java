@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.PowerOwnershipTestSupport;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.combat.BossScaling;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -219,8 +220,9 @@ public final class SylarCollectionGameTests {
         try {
             sylar[0] = open(helper, holder);
             helper.assertTrue(CollectionArena.inCollection(friend), "Someone within sixteen blocks comes too");
-            helper.assertTrue(Math.abs(sylar[0].getMaxHealth() - SylarEntity.BASE_HEALTH * 1.5) < 0.01,
-                    "Two fighters: half again his health: " + sylar[0].getMaxHealth());
+            float weight = BossScaling.strength(holder, SylarDuel.baseline()) + BossScaling.strength(friend, SylarDuel.baseline());
+            helper.assertTrue(Math.abs(sylar[0].getMaxHealth() - SylarEntity.BASE_HEALTH * BossScaling.healthScale(weight)) < 0.01,
+                    "Two fighters: his health sized to both, by their powers and levels: " + sylar[0].getMaxHealth());
             ServerLevel hall = CollectionArena.level(holder.getServer());
             helper.assertTrue(hall.getBlockState(SylarGeometry.ORIGIN).is(Blocks.WAXED_COPPER_BLOCK), "The dais's brass boss is under his feet");
             for (int h = 0; h < 12; h++)
@@ -290,9 +292,10 @@ public final class SylarCollectionGameTests {
         float[] before = new float[1];
         try {
             sylar[0] = open(helper, fighter);
-            helper.assertTrue(Math.abs(sylar[0].getMaxHealth() - SylarEntity.BASE_HEALTH) < 0.01, "One fighter: his base health");
+            helper.assertTrue(Math.abs(sylar[0].getMaxHealth() - SylarEntity.BASE_HEALTH
+                    * BossScaling.healthScale(BossScaling.strength(fighter, SylarDuel.baseline()))) < 0.01, "One fighter: sized to them");
         } catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
-        float max = (float) SylarEntity.BASE_HEALTH;
+        float max = sylar[0].getMaxHealth();
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
                 .thenExecute(guard(() -> {

@@ -245,8 +245,8 @@ loss of the player's abilities.
 Each time a fighter has beaten the End before, both the Dragon and Inheritance Sylar come back with a fifth more health
 and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)).
 The Dragon's numbers are under "Numbers" above (800 for one fighter of strength 1, scaled by the party's strength, caps of
-5% a blow and 2.5% a second). Inheritance Sylar has 800 for one fighter; additional participants add 50%, capped at
-three times solo. For both, late joins preserve the health fraction and leaving never lowers the pool, and effective
+5% a blow and 2.5% a second). Inheritance Sylar has 800 for one fighter of strength 1, scaled by the party's strength the same way (70% to three
+times). For both, late joins preserve the health fraction and leaving never lowers the pool, and effective
 health stays correct beyond the vanilla maximum-health attribute limit. Sylar's ordinary damage has a 6% per-hit and 4%
 rolling second cap; the first hit in an empty window may use its per-hit cap. Backfires and returned shards are
 exempt.

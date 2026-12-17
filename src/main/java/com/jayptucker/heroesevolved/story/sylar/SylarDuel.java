@@ -2,6 +2,8 @@ package com.jayptucker.heroesevolved.story.sylar;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.combat.BossScaling;
+import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.effects.AbilityEffects;
 import com.jayptucker.heroesevolved.gifted.Gift;
 import com.jayptucker.heroesevolved.gifted.GiftedMob;
@@ -71,7 +73,7 @@ public final class SylarDuel {
             DECOYS = 2, DECOYS_AGAIN = 600, LEAVE = 40;
     /** Reeled back in: the warning's own life, so the line fills as he pulls. */
     public static final int REEL = Piece.SYLAR_REEL_MARK.ticks;
-    /** His health for one fighter (each more adds half, up to three times: the gifted mobs' own party rule). */
+    /** His health for one fighter at {@link #baseline()}; the party's powers and levels size it (BossScaling). */
     public static final float HEALTH = 200, PHASE_TWO = .75F, END_AT = .5F;
     public static final int VOICE = 70;
     /**
@@ -200,8 +202,10 @@ public final class SylarDuel {
         GiftedMob gift = GiftedMobs.bestow(sylar, ModAbilities.TELEKINESIS_ID, Rarity.MYTHIC, true, Gift.Origin.COLLECTOR, null, "Sylar");
         if (gift == null) { sylar.discard(); return false; }
         gift.direct(true);
+        float weight = 0;
+        for (ServerPlayer p : f.party) weight += BossScaling.strength(p, baseline());
         var health = sylar.getAttribute(Attributes.MAX_HEALTH);
-        if (health != null) health.setBaseValue(Math.max(1, HEALTH - (health.getValue() - health.getBaseValue())));
+        if (health != null) health.setBaseValue(Math.max(1, HEALTH * BossScaling.healthScale(weight) - (health.getValue() - health.getBaseValue())));
         sylar.setHealth(sylar.getMaxHealth());
         f.sylar = sylar;
         f.gift = gift;
@@ -225,6 +229,9 @@ public final class SylarDuel {
         talk(f);
         return true;
     }
+
+    /** The Power Level his fights are tuned for: the duel's own, where a player first meets him (and earns the Collection's ticket). */
+    public static int baseline() { return HeroesEvolvedConfig.COMMON.sylarDuelPowerLevel.get(); }
 
     private static Vec3 ground(ServerLevel level, Vec3 at, Vec3 near) {
         Vec3 g = SylarSightings.stand(level, Mth.floor(at.x), Mth.floor(at.z), Mth.floor(near.y) + 6, Mth.floor(near.y) - 6);

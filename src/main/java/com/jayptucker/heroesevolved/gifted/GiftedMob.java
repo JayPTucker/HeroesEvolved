@@ -258,7 +258,8 @@ public final class GiftedMob {
      * the players, not against them.
      */
     private void party(int now) {
-        if (!gift.evil() || fight != null) return; // a renegade scales by its fighters' powers and levels (RenegadeFight)
+        // A renegade (RenegadeFight) and the duel's Sylar (SylarDuel.begin) scale by their fighters' powers and levels.
+        if (!gift.evil() || fight != null || gift.origin() == Gift.Origin.COLLECTOR) return;
         boolean fighting = now - lastCombat < 200 || now - lastDamaged < 200;
         float want = party;
         if (fighting) {
@@ -625,6 +626,7 @@ public final class GiftedMob {
         follower.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
         follower.getPersistentData().putBoolean(GiftedMobs.FOLLOWER, true);
         follower.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
+        com.jayptucker.heroesevolved.combat.MobScaling.inherit(follower, mob);
         if (mob.getTarget() != null) follower.setTarget(mob.getTarget());
         level.addFreshEntity(follower);
         AbilityEffects.send(level, Kind.TEMPORAL_BURST, at, at.add(0, 1, 0), 1.2);

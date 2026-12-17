@@ -172,11 +172,34 @@ wrong.
     reads a mob's max health as "how tough is its kind" should ask the same.
   - **Which mobs** is `MobScaling.eligible`: `Enemy`, not `Signatures.boss` (c:bosses, the Warden), not our namespace
     or our dimensions, not `#heroesevolved:no_level_scaling`, and only natural, worldgen, structure, patrol, spawner,
-    trial spawner, reinforcement, jockey or a raid's `EVENT`. Our own events' vanilla mobs (Blackout waves, `Taken`)
-    spawn with `EVENT` outside a raid and keep their numbers; summons (`MOB_SUMMONED`), conversions (renegades) and
-    commands never scale.
+    trial spawner, reinforcement, jockey or a raid's `EVENT`. Blackout waves spawn with `EVENT` outside a raid and keep
+    their numbers (totality silences powers, so a Power Level means nothing then); conversions (renegades, who scale by
+    `BossScaling` in `RenegadeFight`, as do `Taken` assets) and commands never scale. A summon takes its summoner's
+    scale (`inherit`: vanilla summons that are `TraceableEntity` in `join`, a gifted mob's followers where they are made).
+  - **Our own open-world fighters opt in where they are made** (Barry's check, December 2026): `eligible` leaves out
+    our namespace and `EVENT`, so the Company's agents (`CompanyOps.Op.spawn`, every operation) and a caravan's
+    ambushers (`Caravan.ambush`) were never scaled. They call `MobScaling.keepPace(mob)` before `addFreshEntity`; the
+    join hook then sees them decided. Not drones (they watch, never fight), not story agents (the Last Day, the past).
+  - **A spawner's mob can have no spawn reason.** `BaseSpawner` and `TrialSpawner` call `finalizeSpawn` only for an
+    entry that is just an id, so a modded dungeon's spawner with any more NBT made mobs `eligible` turned away. NeoForge
+    still posts `FinalizeSpawnEvent` with the spawner, so `MobScaling.spawner` marks them (`FROM_SPAWNER`) and
+    `MobScaling.spawnType(mob)` is the one question for how a mob appeared. (`MasteryService.rewardable` still reads
+    `getSpawnType()`, so such a spawner's mobs pay Mastery: a farm hole left for its own change.)
+    Boss-scaled instead: the Wither, the Seal and Inheritance Sylar, the duel and Collection Sylar, Frozen City Sylar,
+    renegades and `Taken` assets (`RenegadeFight`), great meteors; their minions (the brood, the echoes) grow in number.
+    Kept as they are on purpose: the Last Day and the past (story), our dimensions (Ossuary, Collection, Asylum), Blackout
+    waves, drones, falling stars (two hits of any power), commands and eggs, other mods' bosses and the Warden. A new
+    spawn path answers the same question: a monster near players keeps pace, a boss uses `BossScaling`, and anything
+    else says why it doesn't.
   - **Settings** (`mobs.levelScaling`, `mobs.levelScalingStrength`) are a second settings row in the console
     (`AdminEvents.MOB_SCALING`, `MobScalingSettings`, the Time field settings pattern) and `/heroesevolved mobscaling`.
     Rename a key if its default changes (see "Slowing levels" above). Jade shows the scale through
     `JadeProviders.Toughened`, a server-data provider, since the scale lives in persistent data the client never gets.
-  - Tests: `combat/MobScalingGameTests`.
+  - Tests: `combat/MobScalingGameTests` (`ourOwnFightersKeepPaceToo`, its own batch because a Level 20 stands in the
+    level: `party` reads `level.players()`, so a player added there scales every mob other tests spawn that tick).
+- **Boss fights count who, not how many (Barry's check, December 2026).** Collection Sylar (`SylarEntity.begin`), the
+  stalker's duel (`SylarDuel.begin`, which also turns off the gifted mobs' headcount bonus for `Gift.Origin.COLLECTOR`)
+  and Inheritance Sylar (`EndBattle.Encounter.sylarHealth`) sized health by headcount alone, so a powerless friend added
+  half again and Power Levels did nothing, against the user's boss rule. All three now sum `BossScaling.strength` per
+  fighter (Sylar's baseline is `SylarDuel.baseline()`, the duel's Power Level; the End's the Seal's) and use
+  `healthScale`; the Collection's blows also take `blowScale`. A new boss never writes `1 + 0.5 * (count - 1)`.
