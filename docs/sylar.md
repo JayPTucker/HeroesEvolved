@@ -192,7 +192,7 @@ and two copies of him appear: hit a copy and it pops; a mind reader sees which o
 
 | Rule | Value |
 | --- | --- |
-| His health | 200, more for more fighters |
+| His health | 200 for one fighter at the Power Level he duels at (12 unless the server changes it), sized to who came: each fighter counts by their power and Power Level, as for every boss (a little more or less for each Level above or below, half with no power), from 70% to three times |
 | Caps | The same per-hit and per-second caps as in his hall; anything but a player does at most 3 a blow |
 | He yields | At half his health: *Not yet. Not here.* He folds away |
 | Time | Six minutes, then *Time's up*, everyone goes home, and he comes again in two days |
@@ -425,7 +425,7 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 
 | Rule | Value |
 | --- | --- |
-| Health | 320 with one fighter, half again for each more fighter who came with you (up to three times) |
+| Health | 320 for one fighter at Power Level 12 (the duel's), sized to who came with you: each fighter counts by their power and Power Level, as for every boss (a little more or less for each Level above or below, half with no power), from 70% to three times. His blows land up to a fifth softer on a weak party and a tenth harder on a strong one |
 | Rematches | Each time someone in the hall has beaten him here before, a fifth more health and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)) |
 | Per-hit cap | No hit takes more than 6% of his health (at least 10). A backfire, Claire's case and `/kill` are exempt |
 | Per-second cap | After a first hit, no 20 ticks take more than 4% of his health |

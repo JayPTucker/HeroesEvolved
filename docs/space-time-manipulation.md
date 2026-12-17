@@ -303,10 +303,14 @@ puts the world back at once, then sends back everyone it reaches, one by one:
   controls do nothing, nothing can hurt them, and a violet trail streams along the way they came. Echoes
   of them appear along the path, newest first. Then they land as they were, with the flash and sound
   Rewind has always ended with.
-- **What you wear goes back too.** Baubles in Curios or Accessories slots, and a Traveler's Backpack on your
-  back, are put back in the slots they were in at that moment, the same as your inventory. Something worn now
-  that you didn't have then is gone again, so nothing is duplicated. If a slot no longer exists, what was in it
-  goes into your inventory (or at your feet if that is full).
+- **What you wear goes back too.** Baubles in Curios or Accessories slots, a Traveler's Backpack on your
+  back, and backpacks equipped with Backpacked are put back in the slots they were in at that moment, with
+  what was inside them then, the same as your inventory. Something worn now that you didn't have then is
+  gone again, so nothing is duplicated. If a slot no longer exists, what was in it goes into your inventory
+  (or at your feet if that is full).
+- **A backpack your death sent away comes back to you.** Undoing a death takes back the backpack it dropped,
+  and one its Recall augment sent to a backpack shelf (on its way or already there), so you wear it again and
+  the shelf stays as it was.
 - **Across worlds.** History is kept through portals. If the path went through one, the trip goes back
   through it into the other world and on to where they were. Someone who logs out mid-trip lands first.
 
@@ -576,7 +580,7 @@ Future missions can query `TemporalStoryService.has(player, milestone)` to branc
 - Blink and anchor travel reject obstructed, burning, lava-filled (any fluid but water) or out-of-bounds destinations, so
   Fold Space works underwater; Blink also rejects unloaded
   ones. The anchor loads its own chunks from disk first (they exist: someone stood there), so a far anchor works. Blink avoids generating chunks along its aimed path. Personal history is at most 25 samples per traveller.
-- Fifteen-second rewinds retain the existing local recording limits and completeness checks. They do not promise recovery of unrecorded distant chunks. Large existing block-rewind transactions remain a separate performance concern.
+- Fifteen-second rewinds retain the existing local recording limits and completeness checks. They do not promise recovery of unrecorded distant chunks. A large rewind costs in proportion to what it puts back: a villager meltdown's whole crater (160,000 blocks) goes back in about 0.6 s, where it once held the server for six minutes and a dedicated server's watchdog shut it down.
 
 ## Verification
 

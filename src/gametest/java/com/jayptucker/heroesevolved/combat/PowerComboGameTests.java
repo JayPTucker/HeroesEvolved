@@ -20,13 +20,16 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.PlayLevelSoundEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -45,6 +48,8 @@ public final class PowerComboGameTests {
     private static final float TOUGH = 200;
     /** Each test's own players and foes: tests in a batch run side by side, so cleanup touches only its own. */
     private static final Map<GameTestHelper, List<Entity>> MADE = new IdentityHashMap<>();
+    /** Each test's sound listener, taken off the bus when the test is tidied. */
+    private static final Map<GameTestHelper, Object> EARS = new IdentityHashMap<>();
 
     /** A player in the level (so partner searches find them) with {@code power} at {@code level}, {@code x} blocks from the foe. */
     private static ServerPlayer player(GameTestHelper h, ResourceLocation power, int level, double x) {
@@ -87,6 +92,8 @@ public final class PowerComboGameTests {
     }
 
     private static void tidy(GameTestHelper h) {
+        Object ear = EARS.remove(h);
+        if (ear != null) NeoForge.EVENT_BUS.unregister(ear);
         List<Entity> made = MADE.remove(h);
         if (made == null) return;
         for (Entity e : made) if (e instanceof ServerPlayer p) {
@@ -741,6 +748,15 @@ public final class PowerComboGameTests {
         ServerPlayer b = player(h, c.second(), 5, 3);
         Mob foe = foe(h, EntityType.VINDICATOR, false);
         float[] blow = {0};
+        // Every sound the combo broadcasts round its foe. The stopped-time track (83.6 s) is client/sound/TimeStopSound's
+        // alone: Ice Age and Elsewhen once broadcast it as a sting, and it played on a minute past them, doubled by the next stop.
+        List<SoundEvent> heard = new ArrayList<>();
+        Vec3 room = foe.position();
+        java.util.function.Consumer<PlayLevelSoundEvent.AtPosition> ear = e -> {
+            if (e.getLevel() == h.getLevel() && e.getPosition().closerThan(room, 12)) heard.add(e.getSound().value());
+        };
+        NeoForge.EVENT_BUS.addListener(ear);
+        EARS.put(h, ear);
         guarded(h, () -> {
             PowerCombos.Match m = PowerCombos.match(b, a);
             h.assertTrue(m != null && m.combo() == c && m.first() == a, id + " is these two powers' combo, " + c.first() + " first");
@@ -761,7 +777,12 @@ public final class PowerComboGameTests {
             h.assertFalse(foe.isNoAi(), id + ": the foe has its mind back once the blow lands");
             foe.setNoAi(true); // so it doesn't fight the test players for the rest of the move
         });
-        later(h, c.ticks() + 3, () -> h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), id + " ended"));
+        later(h, c.ticks() + 3, () -> {
+            h.assertFalse(PowerCombos.running(a) || PowerCombos.running(b), id + " ended");
+            h.assertFalse(heard.isEmpty(), id + ": its sounds were heard");
+            h.assertFalse(heard.contains(com.jayptucker.heroesevolved.sounds.ModSounds.TIME_STOP.get()),
+                    id + " never broadcasts the stopped-time track: only a time stop plays it, on each client");
+        });
         later(h, c.ticks() + 4 + after, () -> done(h));
         return foe;
     }

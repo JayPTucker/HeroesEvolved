@@ -137,11 +137,19 @@ counts alone. Creative and spectating players don't count.
 - **Fixed when it appears.** The level is worked out once, when the mob first appears, and saved on it. Walking away
   and back, or a weaker friend arriving later, changes nothing for a mob already out.
 - **What scales.** Hostile mobs that appear naturally, with the land, in a structure, in a patrol, from a spawner or
-  trial spawner, as reinforcements or jockeys, and a raid's raiders (gifted ones included).
-- **What never scales.** Bosses (the Wither, the Living Seal, Sylar and the Warden scale by their party their own way),
-  the mod's own creatures (the Company, story actors, civilians), anything inside the mod's own places (the Collection,
-  the Ossuary, the past), the dark's things at an Eclipse, renegades, summoned mobs (an evoker's vexes, a gifted mob's
-  followers), and mobs from spawn eggs, commands, breeding or conversion. Animals, villagers and pets never scale.
+  trial spawner, as reinforcements or jockeys, and a raid's raiders (gifted ones included). Also the Company's agents
+  on their operations (investigators, door knocks, pursuits, convoys, camps, salvage, raids) and the renegades who
+  ambush a caravan, by the players near where they are sent.
+- **Summons fight at their summoner's level.** An evoker's vexes and a gifted mob's followers are exactly as tough as
+  whoever summoned them.
+- **Bosses scale their own way.** The Wither, the Living Seal, Sylar (in the duel, his Collection and the End), renegades,
+  the people the Company has taken and great meteors are sized to who fights them: each fighter counts by their power and
+  Power Level, and a friend with no power counts for half (see [Bosses come back harder](#bosses-come-back-harder) for
+  re-fights). Their minions come in greater numbers for bigger parties instead of growing tougher.
+- **What never scales.** The Warden and other mods' bosses (they keep their own numbers), story scenes (the Last Day, the
+  past), anything inside the mod's own places (the Collection, the Ossuary, the Asylum), the dark's things at an Eclipse
+  (powers are silenced then), the Company's drones (they watch, they don't fight), and mobs from spawn eggs, commands,
+  breeding or conversion. Animals, villagers and pets never scale.
 - **Blasts don't grow.** A creeper's blast is already deadly, so it isn't scaled; a tougher creeper just takes longer
   to bring down. Its blows, arrows, fireballs and fangs are.
 - **Mastery doesn't grow.** A tougher mob gives the Mastery its kind always gives, so the climb to Level 20 stays as

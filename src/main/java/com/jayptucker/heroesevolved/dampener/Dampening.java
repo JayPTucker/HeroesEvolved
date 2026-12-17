@@ -122,13 +122,12 @@ public final class Dampening {
     // ------------------------------------------------------------------
 
     /**
-     * A dampener round hit {@code target}: its power goes quiet for {@link DampenerGeometry#ROUND_PLAYER_TICKS} (a
-     * player) or {@link DampenerGeometry#ROUND_MOB_TICKS}. A second round refreshes the time; it doesn't add to it.
-     * Returns the ticks it holds.
+     * A dampener round hit {@code target}: its power goes quiet for {@link DampenerGeometry#ROUND_TICKS}, player or
+     * not. A second round refreshes the time; it doesn't add to it. Returns the ticks it holds.
      */
     public static int strike(@Nullable LivingEntity attacker, LivingEntity target, Vec3 at) {
         if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) return 0;
-        int ticks = target instanceof ServerPlayer ? DampenerGeometry.ROUND_PLAYER_TICKS : DampenerGeometry.ROUND_MOB_TICKS;
+        int ticks = DampenerGeometry.ROUND_TICKS;
         SetPiecePayload.send(level, Piece.DAMPENER_HIT, at, target.getBoundingBox().getCenter(), target.getBbHeight(), target);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.9F, 1.7F);
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);

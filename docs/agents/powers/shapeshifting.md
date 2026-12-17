@@ -93,6 +93,21 @@ Shapeshifting (`shapeshift/`, stand-ins in `client/MorphClient`, art in `client/
   `player:<uuid>`, saves a person's id, name and skin texture, and goes over the network with `ByteBufCodecs.GAME_PROFILE`.
   Compare forms by `key()`, never by type: two people are both `EntityType.PLAYER`. The library still reads phase 1's
   list of bare type ids.
+- **A creature's own coat rides the same `Look` (December 2026: a brown wolf came back as the default wolf).**
+  `ShapeshiftService.formOf` only took a look from MCA (`Villagers.look`), so every other creature became its bare
+  type. `ShapeshiftForms.look` now copies the saved keys that hold a variant (`LOOK_KEYS`: `variant`, `Variant`, `Type`,
+  `Color`, `VillagerData` and so on) from the creature's own save, only where they differ from the cached example (so a
+  default-looking wolf is still the plain form). `Look.shared` names it with an id made from the look itself, so the
+  same coat twice is one form, and no payload or save format changed. `MorphClient.creature` dresses every stand-in
+  (the morph, a decoy, the wheel, Jade's `seenAs`) with MCA first, then `ShapeshiftForms.dress`, which merges the keys
+  into the stand-in's own save and loads it back, as `/data merge entity` does. A new variant is one more name in
+  `LOOK_KEYS`. Leave out keys that change size (a slime's `Size`, a baby's `Age`): the hitbox comes from the type.
+- **Sitting shapes.** `MorphClient.copyPose` sets `TamableAnimal.setInSittingPose` from the wearer crouching on the
+  ground (wolves, cats, parrots and any modded tamable); sneaking itself is untouched, so edges still hold. The player
+  renderer's pose stack already carries the crouch drop (`getRenderOffset`, 1/8 down), so a creature stand-in undoes
+  it as `BlockFormClient` does, or a sitting wolf (and every creature form while sneaking) sinks into the floor.
+  Tests: `ShapeshiftGameTests.aCopiedCreatureKeepsItsCoat`; photographs: `tools/morph-variants-preview.init.gradle`
+  (`uitest/MorphVariantsPreview`, flag `heroes.preview.morphvariants`, under a minute).
 - **Drawing someone as another player.** `MorphClient.Double` is a client-only `RemotePlayer` with the copied profile.
   It takes the skin from the client's `PlayerInfo` if the person is online, otherwise from
   `SkinManager.getInsecureSkin`, and its customisation byte is set so the hat and sleeves show. It takes its owner's

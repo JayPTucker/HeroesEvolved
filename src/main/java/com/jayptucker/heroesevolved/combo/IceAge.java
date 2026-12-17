@@ -82,7 +82,7 @@ public final class IceAge implements PowerCombos.Combo {
         if (age == WHOLE) PowerCombos.shudder(run.target);
         if (age == SNAP - 2) ArmPosePayload.show(run.first, ArmPose.TIME_SNAP, 12);
         if (age == SNAP) {
-            PowerCombos.sound(run.level(), run.anchor, ModSounds.TIME_STOP.get(), 1F, 1.3F);
+            PowerCombos.sound(run.level(), run.anchor, ModSounds.TIME_SLOW_END.get(), 1F, 1.3F);
             PowerCombos.sound(run.level(), run.anchor, SoundEvents.GLASS_HIT, 1.2F, .5F);
         }
         if (age == LAND - 2) ArmPosePayload.show(run.second, ArmPose.CRYO_SHATTER, 14);

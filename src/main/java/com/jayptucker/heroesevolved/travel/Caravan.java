@@ -125,6 +125,7 @@ public final class Caravan extends Party {
             m.moveTo(at.x, at.y, at.z, 0, 0);
             m.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
             m.setPersistenceRequired();
+            com.jayptucker.heroesevolved.combat.MobScaling.keepPace(m);
             level.addFreshEntity(m);
             if (i == 0) GiftedMobs.bestow(m, GiftedMobs.randomPower(m.getRandom()), Rarity.roll(m.getRandom(), Rarity.RARE), true,
                     Gift.Origin.PATROL, null, null);

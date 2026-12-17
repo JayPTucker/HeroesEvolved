@@ -3,6 +3,9 @@ package com.jayptucker.heroesevolved.combat;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.company.CompanyAttention;
+import com.jayptucker.heroesevolved.company.CompanyOps;
+import com.jayptucker.heroesevolved.company.Investigation;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
@@ -10,6 +13,10 @@ import com.jayptucker.heroesevolved.intro.Danger;
 import com.jayptucker.heroesevolved.network.AdminStatePayload.EventEntry;
 import com.jayptucker.heroesevolved.progression.MasteryService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.registry.ModEntities;
+import com.jayptucker.heroesevolved.story.sylar.SylarDuel;
+import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
+import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -20,12 +27,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.monster.Evoker;
+import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import com.mojang.datafixers.util.Either;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -152,6 +169,12 @@ public final class MobScalingGameTests {
                 MobSpawnType.CONVERSION, MobSpawnType.BREEDING, MobSpawnType.DISPENSER, MobSpawnType.BUCKET, MobSpawnType.TRIGGERED})
             h.assertTrue(!MobScaling.eligible(skeleton(h, type)), "One that appeared by " + type + " does not");
         h.assertTrue(!MobScaling.eligible(skeleton(h, null)), "Nor one placed with no spawn reason (a test's, a split slime)");
+        // A spawner entry with more than an id (a modded dungeon's) never calls finalizeSpawn; the event still names the spawner.
+        Skeleton dungeon = skeleton(h, null);
+        BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
+        MobScaling.spawner(new FinalizeSpawnEvent(dungeon, h.getLevel(), at.getX(), at.getY(), at.getZ(), h.getLevel().getCurrentDifficultyAt(at),
+                MobSpawnType.SPAWNER, null, Either.left(new SpawnerBlockEntity(at, Blocks.SPAWNER.defaultBlockState()))));
+        h.assertTrue(dungeon.getSpawnType() == null && MobScaling.eligible(dungeon), "A spawner's mob left with no spawn reason still scales");
         h.assertTrue(!MobScaling.eligible(appeared(h, EntityType.PILLAGER, MobSpawnType.EVENT)),
                 "An event's monster outside a raid keeps its numbers (the blackout's, the Company's)");
         h.assertTrue(!MobScaling.eligible(appeared(h, EntityType.PIG, MobSpawnType.NATURAL))
@@ -169,6 +192,63 @@ public final class MobScalingGameTests {
             lone.discard();
         }
         h.succeed();
+    }
+
+    /**
+     * Barry's check (December 2026): what our own code makes keeps pace too. A Company agent is scaled where he is sent,
+     * a summon takes its summoner's scale, and Sylar in his Collection is sized by his fighters' powers and levels, not
+     * their number. Its own batch: a Level 20 stands in the level (MobScaling.party reads the level's players), so no
+     * test beside it may meet him.
+     */
+    @GameTest(template = "rewind_empty", batch = "combat.mobscaling.paths")
+    public static void ourOwnFightersKeepPaceToo(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        ServerPlayer twenty = player(h, 20), none = player(h, 0);
+        twenty.setGameMode(GameType.SURVIVAL);
+        none.setGameMode(GameType.SURVIVAL);
+        level.addNewPlayer(twenty);
+        BlockPos bell = h.absolutePos(new BlockPos(6, 2, 6));
+        level.setBlockAndUpdate(bell, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR));
+        List<Entity> made = new java.util.ArrayList<>();
+        try {
+            CompanyAttention.raise(twenty, 30, null, "test");
+            Investigation op = Investigation.start(level, twenty, h.absolutePos(new BlockPos(5, 2, 5)), bell,
+                    Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
+            h.assertTrue(op != null && op.agent() != null, "The Company sends a man");
+            h.assertTrue(near(op.agent().getMaxHealth(), 40) && near(MobScaling.of(op.agent()).damage(), 1.5F),
+                    "A Company agent sent among Level 20s has twice his 20 health and hits half again as hard: " + op.agent().getMaxHealth());
+
+            Evoker evoker = appeared(h, EntityType.EVOKER, MobSpawnType.NATURAL);
+            MobScaling.apply(evoker, new MobScaling.Scale(10, 1.5F, 1.25F));
+            Vex vex = appeared(h, EntityType.VEX, MobSpawnType.MOB_SUMMONED), stray = appeared(h, EntityType.VEX, MobSpawnType.MOB_SUMMONED);
+            vex.setOwner(evoker);
+            level.addFreshEntity(vex);
+            level.addFreshEntity(stray);
+            made.add(vex);
+            made.add(stray);
+            h.assertTrue(near(vex.getMaxHealth(), 21) && near(MobScaling.of(vex).damage(), 1.25F),
+                    "An evoker's vex takes its evoker's scale, not the Level 20 standing by: " + vex.getMaxHealth());
+            h.assertTrue(!MobScaling.of(stray).scaled() && near(stray.getMaxHealth(), 14), "A summon with no scaled summoner stays its kind");
+
+            SylarEntity sylar = ModEntities.SYLAR.get().create(level);
+            sylar.setPos(h.absolutePos(new BlockPos(3, 2, 6)).getCenter());
+            level.addFreshEntity(sylar);
+            made.add(sylar);
+            sylar.begin(List.of(twenty), true);
+            float strong = sylar.getMaxHealth();
+            sylar.begin(List.of(none), true);
+            float plain = sylar.getMaxHealth();
+            h.assertTrue(near(strong, (float) SylarEntity.BASE_HEALTH * BossScaling.healthScale(BossScaling.strength(true, 20, SylarDuel.baseline())))
+                    && near(plain, (float) SylarEntity.BASE_HEALTH * BossScaling.healthScale(BossScaling.UNGIFTED)) && strong > plain,
+                    "One Level 20 meets a tougher Sylar than one fighter with no power: " + strong + " vs " + plain);
+            h.succeed();
+        } finally {
+            CompanyOps.callOffAll();
+            CompanyAttention.forget(twenty);
+            level.removePlayerImmediately(twenty, Entity.RemovalReason.DISCARDED);
+            VillageMemory.forget(level, bell);
+            for (Entity e : made) e.discard();
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "combat.mobscaling")

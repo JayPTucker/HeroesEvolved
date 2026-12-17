@@ -165,6 +165,14 @@ dependencies {
     // against it; dev runs and tests leave it out unless -Pcurios asks (RewindWornGameTests wears a ring in it).
     if (project.hasProperty('curios')) localRuntime "maven.modrinth:curios:${curios_version}"
 
+    // Optional mod: Backpacked (MrCrayfish; equipped backpacks, Recall shelves) with its library Framework, from
+    // CurseForge. Only compat/worn/WornGear touches it, by reflection; tests load it only with -Pbackpacked
+    // (RewindWornGameTests wears one). All rights reserved, so it is never bundled.
+    if (project.hasProperty('backpacked')) {
+        localRuntime "curse.maven:backpacked-${backpacked_project}:${backpacked_file}"
+        localRuntime "curse.maven:framework-${framework_project}:${framework_file}"
+    }
+
     // Optional mod: Create: Sky (LockBoss; big 3D clouds you can fly through, from CurseForge). Holes in the clouds
     // (sky/CloudHoles) are cut in its clouds by compat/createsky and mixins the mixin plugin applies only when it is
     // installed. All rights reserved, so it is never bundled; dev runs leave it out unless -PcreateSky asks.

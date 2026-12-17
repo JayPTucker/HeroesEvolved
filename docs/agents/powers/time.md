@@ -195,7 +195,9 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   field reaches where they stand (or time's reach is server-wide), or they hold it. Holder, guests, joiners and the
   frozen all hear it; the server's `time_slow_stop` cue still plays at both ends. It outlasts any freeze a full bar
   pays for (about 19 s at Level 20); if time runs again first it fades out over 1 s under the cue, and a new stop
-  starts it from the top. No server code: the time-flow picture already says where time stands still. (The user's
+  starts it from the top. No server code: the time-flow picture already says where time stands still. Nothing else
+  plays `TIME_STOP`: Ice Age and Elsewhen broadcast it as a sting (December 2026), so it played on for a minute after
+  them, and a real stop in that minute doubled it. A sting is `time_slow_stop` (2.1 s). (The user's
   first idea, a looped `time-freeze-loop.m4a` with its breaths taken out, was dropped for this the same day.)
 - **Told when time holds you (`time/TimeHeld`).** `PlayerTimeSlow.update` asks `TimeHeld.update` every tick: stopped
   (`TimeStopService.isStopped`), slowed (interval above 1 and full drag, so a wading speedster is free) or free, sent
@@ -222,6 +224,17 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   Each journal keeps a per-world box round its anchors (`Journal.rebound`, called whenever anchors are added or pruned),
   and `covers` rejects a change outside it before walking up to 256 anchors; `viewers` allocates nothing when no one is
   watching (December 2026 performance audit).
+- **A rewind must cost in proportion to what it puts back** (Barry, December 2026: "rewind after villager meltdown,
+  server crashes"). A meltdown's crater is 160,000 journaled blocks or more, and one rewind over it held the server tick
+  for 391 s, so a dedicated server's watchdog (60 s) shut it down; single player just froze. Two quadratic steps:
+  `restore` pushed every inverse onto `MUTATIONS` and finished them oldest first with `removeFirstOccurrence`, walking
+  the whole stack each time (inverses now come from `change`, never on the stack: it is only there so drops made inside
+  a nested `setBlock` find their change); and `plan` built its map with `Map.copyOf`, whose linear probing turns
+  quadratic on `BlockPos`'s clustered hashes (`Vec3i.hashCode` puts a box of blocks in a narrow run of consecutive
+  values). Keep a `HashMap` (wrap it unmodifiable) for thousands of positions, never `Map.copyOf`/`Set.copyOf`/`Map.of`.
+  Now 0.6 s. Test: `RewindMeltdownGameTests` (a real meltdown over a 97 by 24 by 97 slab; it fails at 5 s). Rewinding
+  past the blast brings him back glowing: his meltdown is in his own data, so `VillagerMeltdown.joined` resumes it with
+  the fuse he had then; the village's memory of the blast stays (nothing that isn't physical is rolled back).
 - **Rewind puts worn gear back from its own copy** (December 2026, the user: baubles must go back to their place).
   A player's save keeps Curios and Accessories slots (and a Traveler's Backpack) in those mods' attachments, which
   `TimeRewindEntities.restorePlayer` never read, so baubles stayed as they were now. `TimeRewindEntities.tag` now
@@ -232,6 +245,19 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   Test: `RewindWornGameTests`, with real Curios via `py -3 tools/test.py RewindWornGameTests -- -Pcurios` (the
   build pins Curios 9.5.1: 9.6 needs a newer NeoForge than ours) and a test-only ring slot in
   `src/gametest/resources/data/heroesevolved/curios`.
+- **Check the play pack's `mods` folder for which mod a fix is about** (December 2026: "rewrite the moment still deletes
+  backpacks"). The fix above covered Traveler's Backpack, but the play pack runs **Backpacked** (MrCrayfish), which
+  keeps its equipped backpacks (five slots in the play pack) in Framework synced data (`BackpackHelper.getBackpacks`), not in the inventory or
+  Curios. Undoing a death un-made the dropped backpack and rolled its Recall shelf back, while the empty slots stayed
+  empty, so the backpack was gone. `WornGear` now copies and restores those slots too (`Kind` `backpacked`), writing
+  each open backpack's contents into its stack first (`saveItemsToStack`), and closes an open backpack screen before
+  swapping the stacks. A Recall augment sends a dying player's backpacks to a shelf that may be far outside what the
+  rewind records, so `TimeRewindPlayers.died` keeps what they wore as they died and `undoDeaths` calls
+  `WornGear.unrecall`: the same backpack (owner, slot, `ItemStack.matches`) is emptied in the level's Recall queue or
+  taken off the shelf, as death drops are un-made. Not covered: a shelf whose chunk unloaded after the backpack reached
+  it (the code's `shortcut:`). Test with the real mod: `py -3 tools/test.py RewindWornGameTests -- -Pbackpacked`
+  (Curse Maven, never bundled). Epitaphs, the play pack's grave mod, never takes Backpacked's slots: a grave holds the
+  inventory and baubles only.
 - **Container captures re-save only what changed.** `TimeRewindContainers.capture` (every 5 ticks per time user, every
   20 per Overrun speedster) once saved every block entity within 64 blocks each time. It now keeps each one's last
   save per player and saves again only when `Level.blockEntityChanged` fired for it (`mixin/BlockEntityChangedMixin`,

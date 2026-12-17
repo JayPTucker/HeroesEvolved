@@ -34,6 +34,8 @@ public final class ClientGifted {
         public boolean dampened() { return (flags & GiftedMob.DAMPENED) != 0; }
         public boolean warded() { return (flags & GiftedMob.WARDED) != 0; }
         public boolean breaking() { return (flags & GiftedMob.BREAKING) != 0; }
+        /** A renegade with Regeneration worn down: a blade can take its head ({@code gifted/Beheading}). */
+        public boolean open() { return (flags & GiftedMob.OPEN) != 0; }
         /** What is left of its ward, 0 to 1. */
         public float wardLeft() { return Math.clamp(ward / 100F, 0, 1); }
         /** How far through its windup it is, 0 to 1. */

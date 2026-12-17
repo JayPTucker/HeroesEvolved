@@ -30,6 +30,19 @@ public final class RenegadeGeometry {
     /** Broken, it reels this long, open (staggered: a quarter more damage, and the person inside can be reached). */
     public static final int WARD_STAGGER = 50;
 
+    // ---- The beheading (Beheading): the one finisher, for a renegade with Regeneration ----
+    /** At or under this share of its health its neck is open: a full swing of a blade takes its head (its falter's line). */
+    public static final float BEHEAD_HEALTH = SiegeGeometry.MERCY_HEALTH;
+    /** How full a swing must be (vanilla's attack strength, 0 to 1): a flurry of taps doesn't take a head. */
+    public static final float BEHEAD_SWING = .9F;
+    /** Its neck: this far under its eyes (the head's pivot on an illager, a villager or a player-like body). */
+    public static final double NECK_BELOW_EYES = .12;
+
+    /** Where {@code body}'s neck is, standing at {@code feet}: the server's cut and the drawing's line are one place. */
+    public static net.minecraft.world.phys.Vec3 neck(net.minecraft.world.entity.Entity body, net.minecraft.world.phys.Vec3 feet) {
+        return feet.add(0, body.getEyeHeight() - NECK_BELOW_EYES, 0);
+    }
+
     // ---- Caps (Cataclysm's anti-burst, sized for a mini-boss) ----
     /** No single blow takes more than this share of its maximum health (but a cap is never under {@link #HIT_CAP_MIN}). */
     public static final float HIT_CAP = .07F, HIT_CAP_MIN = 6;
@@ -44,7 +57,10 @@ public final class RenegadeGeometry {
     // ---- Leash ----
     /** It never strays further than this from its bell: past it, it drops its foe and goes home. */
     public static final double LEASH = 56;
-    /** With nobody to fight and this far from home for {@link #LEASH_IDLE} ticks (or stuck), it steps home through its gift. */
+    /**
+     * With nobody to fight and this far from home for {@link #LEASH_IDLE} ticks, it steps home through its gift, if that
+     * gift teleports ({@link MobMoves#teleports}); otherwise it walks.
+     */
     public static final double HOME = 28;
     public static final int LEASH_IDLE = 200;
 

@@ -214,6 +214,45 @@ public final class ShapeshiftGameTests {
         return p;
     }
 
+    /**
+     * A copied creature keeps its own coat where it differs from its kind's default (a brown wolf stays brown, a red sheep
+     * red), on the stand-in every client draws too, through saving and the network. The same coat twice is one form.
+     */
+    @GameTest(template = "rewind_empty", batch = "shapeshift.forms")
+    public static void aCopiedCreatureKeepsItsCoat(GameTestHelper h) {
+        var level = h.getLevel();
+        var chestnut = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.WOLF_VARIANT)
+                .getHolderOrThrow(net.minecraft.world.entity.animal.WolfVariants.CHESTNUT);
+        var brown = mob(h, EntityType.WOLF, 2, 2);
+        var alsoBrown = mob(h, EntityType.WOLF, 4, 2);
+        var pale = mob(h, EntityType.WOLF, 6, 2);
+        brown.setVariant(chestnut);
+        alsoBrown.setVariant(chestnut);
+        var red = mob(h, EntityType.SHEEP, 2, 5);
+        red.setColor(net.minecraft.world.item.DyeColor.RED);
+
+        ShapeshiftForm form = ShapeshiftService.formOf(brown);
+        h.assertTrue(form.look().isPresent() && !form.key().equals(ShapeshiftForm.of(EntityType.WOLF).key()), "A brown wolf's form keeps its coat");
+        h.assertTrue(form.key().equals(ShapeshiftService.formOf(alsoBrown).key()), "The same coat twice is one form");
+        h.assertTrue(ShapeshiftService.formOf(pale).equals(ShapeshiftForm.of(EntityType.WOLF)), "A wolf in the default coat is the plain form");
+        h.assertTrue(form.name().equals(EntityType.WOLF.getDescription().getString()), "and it is still called a wolf");
+
+        var standIn = EntityType.WOLF.create(level);
+        ShapeshiftForms.dress(standIn, form.look().get().data());
+        h.assertTrue(standIn.getVariant().is(net.minecraft.world.entity.animal.WolfVariants.CHESTNUT), "The stand-in wears the coat");
+        var wool = EntityType.SHEEP.create(level);
+        ShapeshiftForms.dress(wool, ShapeshiftService.formOf(red).look().orElseThrow().data());
+        h.assertTrue(wool.getColor() == net.minecraft.world.item.DyeColor.RED, "A red sheep's stand-in is red");
+
+        h.assertTrue(form.equals(ShapeshiftForm.load(form.save())), "Saved and loaded, the coat is the same");
+        var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+        try {
+            ShapeshiftForm.STREAM_CODEC.encode(buf, form);
+            h.assertTrue(form.equals(ShapeshiftForm.STREAM_CODEC.decode(buf)), "Sent and received, the coat is the same");
+        } finally { buf.release(); }
+        h.succeed();
+    }
+
     /** Makes an operator at level 4: the game-test server's own {@code op} grants level 0. */
     private static void op(net.minecraft.server.players.PlayerList list, ServerPlayer player) {
         list.getOps().add(new net.minecraft.server.players.ServerOpListEntry(player.getGameProfile(), 4, false));

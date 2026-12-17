@@ -73,7 +73,10 @@ public final class ModSounds {
                     )
             );
 
-    /** Stopped time as everyone in it hears it (client/sound/TimeStopSound): the user's own recording, played once. */
+    /**
+     * Stopped time as everyone in it hears it (client/sound/TimeStopSound): the user's own recording, played once. It runs
+     * 83.6 s and only that class can fade it, so nothing else plays it: a sting is {@link #TIME_SLOW_STOP}.
+     */
     public static final Supplier<SoundEvent> TIME_STOP =
             SOUND_EVENTS.register("time_stop", () ->
                     SoundEvent.createVariableRangeEvent(

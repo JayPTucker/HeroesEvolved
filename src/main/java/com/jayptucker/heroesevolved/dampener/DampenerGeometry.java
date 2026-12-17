@@ -58,8 +58,8 @@ public final class DampenerGeometry {
     public static final int MAGAZINE = 6;
     /** The most Forge Energy the battery takes in one transfer (a charger, a cable): two rounds. */
     public static final int GUN_MAX_RECEIVE = 8_000;
-    /** How long a round dampens a player, and anything else. */
-    public static final int ROUND_PLAYER_TICKS = 160, ROUND_MOB_TICKS = 200;
+    /** How long a round dampens anyone: a player, a gifted mob, a renegade, Sylar (one number, so a mob is never let off sooner). */
+    public static final int ROUND_TICKS = 160;
     /** A dampened body's mark is re-sent this often and lasts {@link #MARK_PIECE} ticks. */
     public static final int MARK_RESEND = 10, MARK_PIECE = 12;
     public static final double RANGE = 48;

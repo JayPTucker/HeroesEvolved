@@ -93,6 +93,15 @@ The Ender Dragon is left out because it is built from several separate parts.
 With Minecraft Comes Alive, a person is learned with their own look (face, hair, clothes), so two villagers are
 two forms, each named for its person.
 
+A creature that doesn't look like the default one of its kind is learned with its own look, and everyone sees you
+wearing it: a brown wolf gives a brown wolf, and the same goes for a cat's coat, a horse's colour and markings, a
+rabbit, parrot, llama, fox, axolotl, frog, mooshroom, panda or tropical fish, a sheep's wool, a goat's horns and a
+villager's biome and job. Two creatures that look the same are one form; two that look different are two forms.
+
+**Sit (hidden input).** In a wolf's, cat's or parrot's shape, hold Sneak (Shift) on the ground and the shape sits
+like a tame one told to stay, in third person and for everyone watching. It is still a sneak: you move slowly and
+don't walk off edges.
+
 Mobs from other mods are sorted by the same tests: max health, whether they are hostile, their size, and
 whether they have a boss bar. Anything with a boss bar or more than 100 max health needs Evolved.
 
@@ -452,7 +461,8 @@ phases.
   - `SHIFT_NIGHTMARE`: arms flung wide.
 - **Drawing the form.** `client/MorphClient` cancels `RenderPlayerEvent.Pre` for a morphed player, as
   `UnseenClient` does. It draws a client-only stand-in entity of the form's type instead, copying the
-  limb swing, head and body yaw, crouch and ground state each frame. Player forms draw a player model with
+  limb swing, head and body yaw, crouch and ground state each frame (a sneaking wolf, cat or parrot sits, and a
+  creature ignores the player's crouch drop). Player forms draw a player model with
   the copied skin, the way `SpeedAfterimages` draws a real skin. In first person, a form's own arm replaces
   yours, and forms without hands show nothing.
 

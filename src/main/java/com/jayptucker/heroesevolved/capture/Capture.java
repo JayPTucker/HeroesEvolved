@@ -46,7 +46,8 @@ import java.util.UUID;
  *   <li>Seen struggling or out of the cell, the guards are called; downed again, they wake back in the cell.</li>
  *   <li>Held five minutes, the doctor injects the Shanti strain and lets them go.</li>
  * </ul>
- * The gear (inventory, armour, off hand, baubles in Curios or Accessories slots, a Traveler's Backpack) is kept in the
+ * The gear (inventory, armour, off hand, baubles in Curios or Accessories slots, a Traveler's Backpack, backpacks equipped
+ * with Backpacked) is kept in the
  * player's persisted data, so it survives a death or a logout, and it comes back from the locker, or by itself once no
  * camp holds them.
  */

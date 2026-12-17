@@ -95,11 +95,14 @@ build notes are in [references/gifted-mobs.md](references/gifted-mobs.md). Exten
   chips at most 3 a blow (`GiftedMobs.incoming`; `/kill` still works). Renegades walk home to their bell with no one to
   fight, and every gifted mob heals out of combat (`GiftedMob.passives`/`idle`). The full boss rules below are for
   bosses; give a mini-boss only the ones its fight needs.
-- **Ordinary mobs keep pace too.** Every hostile mob that appears by itself (gifted ones included, not renegades or
-  followers) is scaled once to the average Power Level near it (`combat/MobScaling`,
+- **Ordinary mobs keep pace too.** Every hostile mob that appears by itself (gifted ones included, not renegades) is
+  scaled once to the average Power Level near it (`combat/MobScaling`,
   [progression.md](../../../docs/agents/progression.md), "Monsters keep pace"). A boss stays out of it by being in
   `c:bosses`; a world event's own vanilla mobs stay out by spawning with `EVENT` outside a raid, or with the tag
-  `#heroesevolved:no_level_scaling`.
+  `#heroesevolved:no_level_scaling`. **A fighter our code makes in the open world** (the Company's agents, a caravan's
+  ambush) calls `MobScaling.keepPace(mob)` before it joins, and **a summon** calls `MobScaling.inherit(summon, summoner)`
+  (a gifted mob's followers; vanilla summons that know their owner inherit by themselves). A boss's own minions stay
+  as their kind and come in greater numbers instead.
 - **Its own side.** One rule decides whom a powered mob hurts (`MobMoves.foe`): evil hurts players, villagers, golems,
   pets and good gifts, never another monster; good (a guardian) hurts monsters and evil gifts, never people. A new
   faction is a branch there.
@@ -242,8 +245,8 @@ numbers as constants at the top of its entity class and in its doc.
 | **Per-second cap** | 13 to 20 a second (about 3.5% of max) | no more than 4% of max health in any 20 ticks |
 | **Range falloff** | full damage to 12 to 38 blocks, none past one and a half times that | full within 16 blocks of the attacker, falling to none at 24 (scale up for open-world fights) |
 | **Idle healing** | 25 health a second with no target, paused 4 to 30 s by a melee hit | 5% of max a second once nobody has hurt it for 10 s and it has no target |
-| **Leash** | home after 20 s with no target and more than 16 blocks away | the same; walk or blink back to the arena's middle or its spawn |
-| **Party scaling** | none | by the party's strength, not just its size (the user, November 25, 2026: "scales based on how many players are fighting it and if they have abilities or not and their levels"). Each fighter counts 1 with an awakened power at the level the boss is tuned for, ±0.06 a level (never under 0.6), 0.5 without a power; max health × (1 + 0.5 × (strength − 1)), 0.7 to 3, raised as fighters join or level up and never lowered; its blows and warnings follow the average strength of the fighters present (the Wither: `WitherGeometry.strength`, `healthScale`, `blowScale`, `windupScale`) |
+| **Leash** | home after 20 s with no target and more than 16 blocks away | the same; walk back to the arena's middle or its spawn, or blink only if its power really teleports (`MobMoves.teleports`) |
+| **Party scaling** | none | by the party's strength, never its headcount alone (Collection, duel and Inheritance Sylar counted heads until December 2026, Barry's check) (the user, November 25, 2026: "scales based on how many players are fighting it and if they have abilities or not and their levels"). Each fighter counts 1 with an awakened power at the level the boss is tuned for, ±0.06 a level (never under 0.6), 0.5 without a power; max health × (1 + 0.5 × (strength − 1)), 0.7 to 3, raised as fighters join or level up and never lowered; its blows and warnings follow the average strength of the fighters present (the Wither: `WitherGeometry.strength`, `healthScale`, `blowScale`, `windupScale`) |
 | **Gear from other mods** | armour-piercing attacks on several bosses | players bring strong modded weapons, armour and extra hearts (the user, November 25, 2026: "this doesn't need to be some easy 1-hit boss"). The caps (fractions of its health) already stop one-shots; also make about 30% of each of its blows an armour-piercing damage type of its own, and its heavy blows take a share of the target's maximum health (the Wither: `PIERCE` 0.3, `HEAVY_SHARE` 0.05, `WitherMoves.hit`) |
 | **Death scene** | the Harbinger overloads and explodes | two to four seconds, then the drop (below) |
 

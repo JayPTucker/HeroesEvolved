@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.ArrayList;
@@ -50,8 +52,10 @@ import java.util.List;
  *     <li><b>Which.</b> Hostile mobs ({@link Enemy}) that came naturally, with the land, from a structure, a patrol, a
  *     spawner or trial spawner, as reinforcements or jockeys, or in a raid. Never a boss (the bosses' own party
  *     scaling, {@link BossScaling}), never one of this mod's own creatures (story actors, Company agents, civilians),
- *     never inside this mod's own dimensions, never anything summoned, converted, bred, hatched or commanded, and never
- *     a type in {@code #heroesevolved:no_level_scaling}.</li>
+ *     never inside this mod's own dimensions, never anything converted, bred, hatched or commanded, and never a type in
+ *     {@code #heroesevolved:no_level_scaling}. A summon takes its summoner's scale ({@link #inherit}: an evoker's vexes,
+ *     a gifted mob's followers), and the mod's own open-world fighters are sent through the same rule where they are
+ *     made ({@link #keepPace}: the Company's operations, a caravan's ambush).</li>
  * </ul>
  * Kill Mastery reads the health a mob had before it was scaled ({@link #unscaledMaxHealth}), so tougher mobs never
  * speed up the slow climb to Level 20.
@@ -70,6 +74,8 @@ public final class MobScaling {
     public static final String TAG = HeroesEvolved.MOD_ID + "_level_scale";
     /** The health modifier's id (permanent, so it saves with the mob). */
     public static final ResourceLocation HEALTH = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "level_health");
+    /** Marks a mob a spawner made that was left with no spawn reason ({@link #spawnType}). */
+    public static final String FROM_SPAWNER = HeroesEvolved.MOD_ID + "_from_spawner";
     /** Types a pack leaves alone (another mod's boss that isn't in {@code c:bosses}, say). */
     public static final TagKey<EntityType<?>> UNSCALED = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "no_level_scaling"));
@@ -158,7 +164,7 @@ public final class MobScaling {
         if (mob.getType().is(UNSCALED)) return false;
         if (HeroesEvolved.MOD_ID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getNamespace())) return false;
         if (HeroesEvolved.MOD_ID.equals(mob.level().dimension().location().getNamespace())) return false;
-        MobSpawnType type = mob.getSpawnType();
+        MobSpawnType type = spawnType(mob);
         if (type == null) return false;
         return switch (type) {
             case NATURAL, CHUNK_GENERATION, STRUCTURE, PATROL, SPAWNER, TRIAL_SPAWNER, REINFORCEMENT, JOCKEY -> true;
@@ -166,6 +172,21 @@ public final class MobScaling {
             case EVENT -> mob instanceof Raider raider && raider.getCurrentRaid() != null;
             default -> false;
         };
+    }
+
+    /**
+     * How it appeared. A spawner calls finalizeSpawn only for an entry that is just an id (vanilla's rule), so a modded
+     * dungeon's spawner with any more data makes mobs with no spawn reason; NeoForge's event still says a spawner made
+     * them ({@link #spawner}).
+     */
+    public static MobSpawnType spawnType(Mob mob) {
+        if (mob.getSpawnType() != null) return mob.getSpawnType();
+        return mob.getPersistentData().getBoolean(FROM_SPAWNER) ? MobSpawnType.SPAWNER : null;
+    }
+
+    @SubscribeEvent
+    public static void spawner(FinalizeSpawnEvent event) {
+        if (event.getSpawner() != null) event.getEntity().getPersistentData().putBoolean(FROM_SPAWNER, true);
     }
 
     // ------------------------------------------------------------------
@@ -195,6 +216,19 @@ public final class MobScaling {
         return scale;
     }
 
+    /**
+     * Scales a mob our code makes that {@link #eligible} leaves out by its kind or spawn reason, for the players near it
+     * now: the Company's agents, a caravan's ambushers. Call it before the mob joins the world.
+     */
+    public static Scale keepPace(Mob mob) {
+        return apply(mob, mob.level() instanceof ServerLevel level ? party(level, mob.position()) : List.of());
+    }
+
+    /** A summon fights at its summoner's scale; an unscaled (or no) summoner leaves it as its kind. */
+    public static void inherit(Mob summon, Entity summoner) {
+        if (decided(summoner)) apply(summon, of(summoner));
+    }
+
     /** Takes a mob's scale away (admin, tests): back to its kind's own health and damage. */
     public static void clear(Mob mob) {
         mob.getPersistentData().remove(TAG);
@@ -208,9 +242,10 @@ public final class MobScaling {
 
     @SubscribeEvent
     public static void join(EntityJoinLevelEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || decided(mob)
-                || !eligible(mob)) return;
-        apply(mob, party(level, mob.position()));
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || decided(mob)) return;
+        // A vanilla summon that knows its summoner (an evoker's vexes); our own summoners call inherit where they summon.
+        if (mob.getSpawnType() == MobSpawnType.MOB_SUMMONED && mob instanceof TraceableEntity summon) inherit(mob, summon.getOwner());
+        else if (eligible(mob)) apply(mob, party(level, mob.position()));
     }
 
     /** Its blows, arrows, fireballs and fangs land harder by its saved damage scale; blasts are left as they are. */

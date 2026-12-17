@@ -102,6 +102,42 @@ public final class ShapeshiftForms {
 
     public static void clear() { EXAMPLES.clear(); }
 
+    /**
+     * The saved keys that hold how one of a kind looks where its kind comes in variants: wolf, cat and frog coats; horse,
+     * llama, parrot, axolotl and tropical fish variants; a rabbit's, fox's or mooshroom's type; a sheep's wool; a panda's
+     * genes; a villager's biome and job; a goat's horns; a snow golem's pumpkin; a charged creeper. The kind's own loading
+     * reads them back, so another mod's mob that saves its look under these names is copied too.
+     */
+    private static final java.util.List<String> LOOK_KEYS = java.util.List.of("variant", "Variant", "Type", "RabbitType",
+            "Color", "Sheared", "MainGene", "HiddenGene", "VillagerData", "HasLeftHorn", "HasRightHorn", "Pumpkin", "powered");
+
+    /** How this creature looks where it differs from a fresh one of its kind (a brown wolf's coat), or null if it doesn't. */
+    public static @Nullable net.minecraft.nbt.CompoundTag look(ServerLevel level, LivingEntity e) {
+        net.minecraft.nbt.CompoundTag look = lookKeys(e.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+        LivingEntity plain = example(level, e.getType());
+        return look.isEmpty() || plain != null && look.equals(lookKeys(plain.saveWithoutId(new net.minecraft.nbt.CompoundTag()))) ? null : look;
+    }
+
+    private static net.minecraft.nbt.CompoundTag lookKeys(net.minecraft.nbt.CompoundTag saved) {
+        net.minecraft.nbt.CompoundTag look = new net.minecraft.nbt.CompoundTag();
+        for (String key : LOOK_KEYS) if (saved.contains(key)) look.put(key, saved.get(key).copy());
+        return look;
+    }
+
+    /**
+     * Dresses an unspawned stand-in in a {@link #look} the way {@code /data merge entity} does: its own save with the look
+     * laid over, loaded back. Anything but the look's keys (an MCA person's data) is left alone.
+     */
+    public static void dress(LivingEntity body, net.minecraft.nbt.CompoundTag look) {
+        net.minecraft.nbt.CompoundTag keys = lookKeys(look);
+        if (keys.isEmpty()) return;
+        try {
+            body.load(body.saveWithoutId(new net.minecraft.nbt.CompoundTag()).merge(keys));
+        } catch (RuntimeException e) {
+            HeroesEvolved.LOGGER.debug("A {} stand-in couldn't take its look; drawn as its kind is", id(body.getType()), e);
+        }
+    }
+
     /** The Power Level needed to learn this creature's form, or {@link #NEVER}. */
     public static int requiredLevel(LivingEntity e) {
         if (e instanceof Player) return ODD;

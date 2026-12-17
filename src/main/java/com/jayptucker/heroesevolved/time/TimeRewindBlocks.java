@@ -87,7 +87,15 @@ public final class TimeRewindBlocks {
         return JOURNALS.containsKey(player);
     }
 
+    /** A change about to happen (LevelBlockRewindMixin): on the stack until it finishes, so drops made inside it find it. */
     public static PendingChange begin(ServerLevel level, BlockPos position, BlockState replacement) {
+        PendingChange change = change(level, position, replacement);
+        if (change != null) MUTATIONS.push(change);
+        return change;
+    }
+
+    /** The before-image of a change at {@code position} for everyone recording there, or null if nobody is. */
+    private static PendingChange change(ServerLevel level, BlockPos position, BlockState replacement) {
         if (restoring || !level.getServer().isSameThread()
                 || level.isOutsideBuildHeight(position) || JOURNALS.isEmpty()) {
             return null;
@@ -96,11 +104,9 @@ public final class TimeRewindBlocks {
         if (viewers.isEmpty() || level.getBlockState(position) == replacement) {
             return null;
         }
-        PendingChange change = new PendingChange(++revision,
+        return new PendingChange(++revision,
                 level.getServer().overworld().getGameTime(),
                 BlockSnapshot.create(level.dimension(), level, position), viewers);
-        MUTATIONS.push(change);
-        return change;
     }
 
     public static void finish(PendingChange change, boolean changed) {
@@ -169,7 +175,8 @@ public final class TimeRewindBlocks {
                 blocks.putIfAbsent(change.before.getPos(), change.before);
             }
         }
-        return new Plan(Map.copyOf(blocks), targetRevision, dimension);
+        // Not Map.copyOf: its linear probing on BlockPos's clustered hashes took two minutes over a meltdown's crater.
+        return new Plan(java.util.Collections.unmodifiableMap(blocks), targetRevision, dimension);
     }
 
     private static ServerLevel level(ServerPlayer player, Plan plan) {
@@ -208,8 +215,9 @@ public final class TimeRewindBlocks {
         ServerLevel level = level(player, plan);
         List<PendingChange> inverses = new ArrayList<>();
         for (BlockSnapshot snapshot : plan.blocks.values()) {
-            // Preserve the restoration in other players' timelines as well.
-            PendingChange inverse = begin(level, snapshot.getPos(), snapshot.getState());
+            // Preserve the restoration in other players' timelines as well. Never on the stack: finishing a crater's
+            // hundred thousand from its far end took minutes and the server watchdog killed the server (Barry, December 2026).
+            PendingChange inverse = change(level, snapshot.getPos(), snapshot.getState());
             if (inverse != null) {
                 inverses.add(inverse);
             }

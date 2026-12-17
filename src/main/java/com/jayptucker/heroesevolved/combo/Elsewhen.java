@@ -104,7 +104,7 @@ public final class Elsewhen implements PowerCombos.Combo {
             }
         if (age > SET - 8 && age <= SET && age % 2 == 0)
             PowerCombos.sound(run.level(), run.anchor, SoundEvents.NOTE_BLOCK_HAT.value(), .5F, 2F - (age - SET + 8) * .1F);
-        if (age == SET) PowerCombos.sound(run.level(), run.anchor, ModSounds.TIME_STOP.get(), .8F, 1.5F);
+        if (age == SET) PowerCombos.sound(run.level(), run.anchor, ModSounds.TIME_SLOW_STOP.get(), .8F, 1.5F);
         if (age == STEP) {
             ArmPosePayload.show(run.second, ArmPose.TIME_FRAME, RUSH - STEP);
             PowerCombos.sound(run.level(), run.anchor, ModSounds.TIME_BLINK.get(), 1F, .7F);

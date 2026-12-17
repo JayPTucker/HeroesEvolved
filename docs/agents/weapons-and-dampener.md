@@ -66,6 +66,12 @@ for the Company's guards (`weapons/`, art in `client/effects/setpiece/WeaponArt`
   moment it changes (`GiftArt` greys and stills the crown, `IllagerCastPoseMixin` hangs the arms), `Dampening.strike`
   tells the shooter, `mixin/SpellcasterDampenMixin` stops a gifted spellcaster's vanilla spells, and a renegade's ward
   falls. A real-shot test: `DampenerGameTests.aRealNullifierShotSilencesAGiftedMob`.
+- **One duration for every body, and nothing that washes it out early** (December 2026, "make the Nullifier last as
+  long on NPCs as on players"). Players had `ROUND_PLAYER_TICKS` 160 and mobs `ROUND_MOB_TICKS` 200, yet mobs lost it
+  sooner: a renegade's phase change (`GiftedMob.unbind`) and Regeneration's second life both call `removeAllEffects`.
+  Now `DampenerGeometry.ROUND_TICKS` for all, `unbind` re-adds the round, and the second life waits for the power to
+  be on. The deliberate exception is the drain scene's Sylar (`SylarDrain.effect`), who turns any harmful effect back
+  on its caster. Grep `removeAllEffects` when adding a mob that clears itself.
 - **A mixin for server logic goes in the `mixins` list of `heroesevolved.mixins.json`, not `client`.** The client list is
   skipped on the game-test server (and any dedicated one), so the mixin silently never runs there.
 The Ability Dampener (an RF-powered field where no power works) and the Nullifier (a TaCZ pistol charged with RF that

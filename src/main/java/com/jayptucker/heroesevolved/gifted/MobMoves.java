@@ -425,11 +425,14 @@ public final class MobMoves {
                     (g, l, t, p) -> g.mob.setDeltaMovement(g.mob.getDeltaMovement().multiply(.6, .3, .6)),
                     (g, l, t, p) -> {
                         Vec3 spot = g.mark();
-                        Vec3 at = free(g.mob, spot) ? spot : spot.add(flat(g.mob.position().subtract(spot)).scale(1.2));
+                        Vec3 aim = free(g.mob, spot) ? spot : spot.add(flat(g.mob.position().subtract(spot)).scale(1.2));
                         Vec3 from = g.mob.position();
+                        // It flies down there, swept: a wall or a roof stops it (a flyer has no way through them).
+                        Vec3 at = com.jayptucker.heroesevolved.speed.SpeedService.swept(g.mob, aim.subtract(from));
                         g.mob.teleportTo(at.x, at.y, at.z);
                         AbilityEffects.send(l, Kind.SPEED_ZIP, from, at, 1.4);
                         AbilityEffects.send(l, Kind.QUAKE_IMPACT, at, at, 3);
+                        if (at.distanceToSqr(aim) > 2.25) return; // stopped short: it never reached the ring
                         for (LivingEntity e : foes(g, spot, DIVE_RADIUS)) { hurt(g, e, 7 * p); push(e, flat(e.position().subtract(at)).scale(.7).add(0, .5, 0)); }
                         sound(l, at, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1, .8F);
                     }),
@@ -517,10 +520,12 @@ public final class MobMoves {
                     },
                     NOTHING,
                     (g, l, t, p) -> {
+                        // Unseen, it walked round behind you: only by a way with nothing in it, as it has no teleport.
                         Vec3 behind = t.position().subtract(flat(t.getLookAngle()).scale(1.6));
-                        if (free(g.mob, behind)) g.mob.teleportTo(behind.x, behind.y, behind.z);
+                        if (clearTo(g.mob, behind)) g.mob.teleportTo(behind.x, behind.y, behind.z);
                         g.mob.removeEffect(MobEffects.INVISIBILITY);
                         AbilityEffects.send(l, Kind.OPTIC_REFORM, g.mob.position(), g.mob.getEyePosition(), 1);
+                        if (g.mob.distanceToSqr(t) > 9) return;
                         hurt(g, t, 8 * p);
                         sound(l, t.position(), SoundEvents.PLAYER_ATTACK_CRIT, 1, .7F);
                     }),
@@ -907,6 +912,17 @@ public final class MobMoves {
     /** Room for the mob's body at {@code at}. */
     static boolean free(Mob mob, Vec3 at) {
         return mob.level().noCollision(mob, mob.getBoundingBox().move(at.subtract(mob.position())));
+    }
+
+    /**
+     * Whether {@code power} really teleports: Space-Time folds and Vibe's breaches. Only these move a gifted mob through
+     * walls (its moves, its blink home); every other power goes the long way, so a renegade boxed in stays boxed.
+     */
+    public static boolean teleports(ResourceLocation power) { return TIME.equals(power) || VIBE.equals(power); }
+
+    /** Room for its body all the way in a straight line to {@code at}: nothing between, so it can get there without a teleport. */
+    static boolean clearTo(Mob mob, Vec3 at) {
+        return com.jayptucker.heroesevolved.speed.SpeedService.swept(mob, at.subtract(mob.position())).distanceToSqr(at) < .01;
     }
 
     /**

@@ -157,7 +157,7 @@ effects: Pyrokinesis's fire, Electrokinesis's forks, Quake's rings):
 | Invisibility | vanish and strike from behind, force push | force bubble (held, then crushed) |
 | Geokinesis (earthbending) | rock throw (a stone torn from the ground), embed (sunk to the waist in the floor) | pillar ambush (a marked pillar of rock rises under you) |
 | Matter Assembly | crossfire (marked), shield | shard storm (marked) |
-| Regeneration | reckless lunge, blood mend (heals it and its side) | sever; and a mini-boss **gets back up once** |
+| Regeneration | reckless lunge, blood mend (heals it and its side) | sever; and a mini-boss **gets back up once** (not while its power is switched off) |
 | Hydrokinesis | water whip (pulls), drench | geyser (marked) |
 | Vibe | blast, breach step (behind you) | frequency lock: **your power goes quiet for five seconds** |
 | Shapeshifting | beast lunge, terrify | Apex Form (grows half again its size) |
@@ -177,12 +177,12 @@ they will land (a ring of fire, a telegraph bolt, a geyser's mark, a frequency r
 - **Dampen it.** An Ability Dampener's field or a Nullifier round switches a gifted mob's power off, as it does a
   player's: all of it at once. A windup breaks and it staggers, whoever it pins or holds is let go, a flurry of blows
   stops, a move still landing in steps lands no more, and a Regeneration gift stops healing. A renegade stands quiet
-  until it wears off (10 seconds), so it is the moment to close in; its ward falls at once. A dampened evoker or
+  until it wears off (8 seconds, as long as a player is held, even if it passes into its next phase meanwhile), so it is the moment to close in; its ward falls at once. A dampened evoker or
   illusioner can't cast its own spells either (fangs, vexes, mirror images, blindness).
 - **Freeze it or stop its time.** It can't cast while frozen solid or held in stopped time.
 
 **Unbound.** At half health an Epic or Mythic mob stops holding back: rings burst along the ground, a pillar of light
-flares, its crown throws bolts, a raid horn sounds and everyone near is told it is unbound. It clears its effects, takes
+flares, its crown throws bolts, a raid horn sounds and everyone near is told it is unbound. It clears its effects (all but a dampener round), takes
 less damage for three seconds, casts faster and hits harder, an Epic one gains its signature, and its followers (a
 vindicator, then a pillager) answer the call.
 
@@ -215,7 +215,10 @@ windups run up to 15% longer.
 - Blows from **more than 24 blocks** away weaken, and from 40 do nothing.
 - Its blows partly **pass armour** (30%).
 - It never strays more than **56 blocks** from its bell (a taken asset: from where the Company set it down); past that
-  it drops you and walks home, and left alone far from home for ten seconds it steps there through its gift.
+  it drops you and walks home. Left alone far from home for ten seconds, a renegade whose gift really teleports
+  (Space-Time or Vibe) steps there through it; every other renegade has to walk, so one you wall in stays walled in.
+  Nor does any other gift take it through walls in a fight: Invisibility's vanish walks round behind you unseen and
+  Flight's dive flies down to you, and a wall stops both.
 - Leave the fight and it heals, but **never back past the line of the phase it is in**, and its ward grows back.
 - Stand on a pillar it can't reach for two seconds and it **drags you down** after a short grip (a line from its hand to
   you; break its sight to slip it). It is a reposition, not a blow: no fall damage.
@@ -233,6 +236,22 @@ windups run up to 15% longer.
   never touches your own blocks, a bed, a door, a chest, a bell or anyone's workstation, and nothing under
   `mobGriefing false`. When the siege ends, unless the village fell, the villagers mend every hole. So one of you keeps
   it busy while another guards whoever it marks.
+
+**Taking its head (the one finisher).** A renegade whose gift is **Regeneration** mends as it fights (a little every
+second and a half, and a quarter of its health with Blood Mend), so wearing it down is a race; a Nullifier round stops the
+mending while it lasts. Once it is worn down to **30%** (the line where it falters), its neck is open: a **crimson cut
+line** glows round it, beating with its heart. Then a **full swing of a sword or an axe** (Hiro's sword counts) takes its
+head:
+
+| | |
+| --- | --- |
+| Who | a renegade or a taken asset with Regeneration (no other renegade, no other gifted mob) |
+| When | at or under 30% of its health, while it isn't being brought back |
+| With | any sword or axe, swung at full strength (vanilla's attack bar full; a hurried tap, a fist or a power doesn't) |
+| What happens | the blade's arc sweeps across its neck, a flash and a ring open on the cut, its head flies off away from you and rolls, and its heartbeat stops |
+| After | it is dead for good: no second life, no caps; you get its rewards as for any kill, and the blade takes one point of wear |
+
+Every other blow fights it as before, and you can still crouch beside it to bring the person back instead.
 
 **Party scaling.** It grows with the fighters within 32 blocks: each gifted fighter counts as one at the Power Level its
 rarity is tuned for (Uncommon 2, Rare 5, Epic 9, Mythic 13), a little more above it, less below, half without a power.
@@ -267,7 +286,8 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 - Spent: the sigil dims and cracks. Staggered: it wobbles, and an illager's arms hang loose.
 - **Dampened** (a Nullifier round, a field): the crown **greys and stops turning**, its flames go out, an illager's arms
   hang and its head drops. Whoever fired is told: "Hollis the Ashen's power goes quiet."
-- A renegade's **ward**: turning rings round its body, opening gaps as it cracks. **Breaking**: crimson flames.
+- A renegade's **ward**: turning rings round its body, opening gaps as it cracks. **Breaking**: crimson flames. A
+  renegade with Regeneration worn down: a dashed crimson **cut line** round its neck, pulsing with its heart.
 - Its body: an illager gathers into a move over the first half of its windup, trembles harder as it nears landing,
   plants its feet, and snaps through the strike before settling.
 - Hostile gifts glow for a minute when they appear, so you can find them. Patrol leaders, raid champions and gifts

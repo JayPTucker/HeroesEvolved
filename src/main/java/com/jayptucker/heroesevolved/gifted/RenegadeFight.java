@@ -42,9 +42,9 @@ import java.util.Map;
  *   <li><b>The ward</b> is a {@link BossLocks.Lock#SHIELD} lock: while it stands nothing reaches the body. Powers break it
  *   ({@link BossLocks#hitFactor}: plain weapons half, a power fully, its key more; an aimed key from range), and so does a
  *   Nullifier round, at once. Broken, it reels open.</li>
- *   <li><b>Anti-cheese.</b> A cap on one blow and on one second, falloff for blows from far off, a leash to its bell, a
- *   blink home when it is left alone far from it, healing when idle (never past its phase), and a drag that pulls a
- *   climber down to it.</li>
+ *   <li><b>Anti-cheese.</b> A cap on one blow and on one second, falloff for blows from far off, a leash to its bell (it
+ *   walks home; one whose power teleports blinks home when it is left alone far from it), healing when idle (never past
+ *   its phase), and a drag that pulls a climber down to it.</li>
  *   <li><b>Party scaling</b> by {@link BossScaling}: the fighters' powers and levels set its health, blows and warnings.</li>
  * </ul>
  */
@@ -122,7 +122,7 @@ public final class RenegadeFight implements BossLocks.Lockable {
         if (phase < 2 && share <= RenegadeGeometry.PHASE_TWO) enter(2);
         // Breaking: it faltered, nobody reached the person inside, and it rose again.
         if (phase == 2 && Mercy.faltered(mob) && !g.staggered() && Mercy.reach(mob) <= 0 && share <= RenegadeGeometry.PHASE_THREE) enter(3);
-        leash(now, target);
+        leash(now, target, dampened);
         if (target != null && !dampened && !g.staggered() && g.casting == null) climb(now, target);
     }
 
@@ -296,7 +296,7 @@ public final class RenegadeFight implements BossLocks.Lockable {
     // The leash
     // ------------------------------------------------------------------
 
-    private void leash(int now, LivingEntity target) {
+    private void leash(int now, LivingEntity target, boolean dampened) {
         Mob mob = g.mob;
         BlockPos home = anchor();
         if (home == null) return;
@@ -309,10 +309,12 @@ public final class RenegadeFight implements BossLocks.Lockable {
         }
         if ((target == null || leashed) && far > RenegadeGeometry.HOME) awayTicks++;
         else awayTicks = 0;
-        if (awayTicks >= RenegadeGeometry.LEASH_IDLE) { awayTicks = 0; blinkHome(home); }
+        // Only a power that really teleports blinks (MobMoves.teleports), and not while nullified; the rest walk home,
+        // and one walled in stays where it is (it heals there all the same, never past its phase).
+        if (awayTicks >= RenegadeGeometry.LEASH_IDLE) { awayTicks = 0; if (!dampened && MobMoves.teleports(g.movePower())) blinkHome(home); }
     }
 
-    /** It steps home through its gift: a burst where it was and where it lands. */
+    /** It steps home through its gift (Space-Time or Vibe only): a burst where it was and where it lands. */
     private void blinkHome(BlockPos home) {
         Mob mob = g.mob;
         ServerLevel level = g.level();

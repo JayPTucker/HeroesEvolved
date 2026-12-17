@@ -186,6 +186,8 @@ public final class CompanyOps {
             var follow = a.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
             if (follow != null) follow.setBaseValue(32);
             if (dress != null) dress.accept(a);
+            // As tough as a monster appearing beside the people he is sent among (MobScaling).
+            com.jayptucker.heroesevolved.combat.MobScaling.keepPace(a);
             LIVE.add(a.getUUID());
             if (!level.addFreshEntity(a)) {
                 LIVE.remove(a.getUUID());

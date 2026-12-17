@@ -86,7 +86,8 @@ S A S
 ## The Nullifier (TaCZ gun)
 
 A Primatech pistol (TaCZ's Desert Eagle frame, repainted slate with a pale battery cell) that fires **dampener
-rounds**. Whoever a round hits loses their power: **8 seconds** for a player, 10 for anything else. A second hit
+rounds**. Whoever a round hits loses their power for **8 seconds**, a player or anything else alike (a gifted mob, a
+renegade, Sylar): a renegade beaten past its phase line meanwhile stays switched off. A second hit
 refreshes the time, it doesn't stack. Milk doesn't wash it out. A round also cuts short Sylar's windup and leaves him
 only his hands (no move from his cases) until it wears off. It switches off all of a gifted mob's power, a renegade's
 too (its windup, holds and flurries), and a villager in a meltdown cools at once. A gifted mob shows it: its crown greys
@@ -106,8 +107,8 @@ It does almost no damage (2). It is for shutting a power off, not for killing.
 
 The Nullifier as a sniper rifle: a bolt-action Primatech rifle (TaCZ's AWP frame, repainted the same slate with a pale
 battery cell) with a **built-in scope** (4.5×, or 10× when you switch zoom with TaCZ's zoom key). It fires the same
-**dampener rounds**, and a hit does exactly what a Nullifier round does: the power goes quiet for 8 seconds on a player,
-10 on anything else, a meltdown cools, a renegade's power stops. It reaches far enough to stop a gifted mob or a
+**dampener rounds**, and a hit does exactly what a Nullifier round does: the power goes quiet for 8 seconds on anyone, a
+meltdown cools, a renegade's power stops. It reaches far enough to stop a gifted mob or a
 meltdown before you are in its reach.
 
 | | |

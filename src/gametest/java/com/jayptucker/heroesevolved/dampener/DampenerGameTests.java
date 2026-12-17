@@ -275,16 +275,17 @@ public final class DampenerGameTests {
         Pig pig = h.spawn(EntityType.PIG, new BlockPos(7, 2, 7));
         h.assertTrue(PowerRules.canAct(p), "(powers work first)");
         int ticks = Dampening.strike(null, p, p.position());
-        Dampening.strike(null, pig, pig.position());
-        h.assertTrue(ticks == DampenerGeometry.ROUND_PLAYER_TICKS, "A round holds a player for eight seconds");
+        int pigTicks = Dampening.strike(null, pig, pig.position());
+        h.assertTrue(ticks == DampenerGeometry.ROUND_TICKS && ticks == 160, "A round holds a player for eight seconds");
+        h.assertTrue(pigTicks == ticks && pig.getEffect(ModItems.DAMPENED).getDuration() == ticks, "...and anything else exactly as long");
         h.assertTrue(Dampening.struck(p) && Dampening.dampened(p) && !PowerRules.canAct(p), "Struck, no power answers");
         h.assertTrue(Dampening.struck(pig), "It marks anything it hits");
         p.removeEffectsCuredBy(net.neoforged.neoforge.common.EffectCures.MILK);
         h.assertTrue(Dampening.struck(p), "Milk doesn't wash it out");
         Dampening.strike(null, p, p.position());
-        h.assertTrue(p.getEffect(ModItems.DAMPENED).getDuration() == DampenerGeometry.ROUND_PLAYER_TICKS, "A second round refreshes the time, not adds to it");
+        h.assertTrue(p.getEffect(ModItems.DAMPENED).getDuration() == DampenerGeometry.ROUND_TICKS, "A second round refreshes the time, not adds to it");
         // The test player isn't in the level, so its effects don't tick: the pig shows the hold wearing off.
-        h.runAfterDelay(DampenerGeometry.ROUND_MOB_TICKS + 5, () -> {
+        h.runAfterDelay(DampenerGeometry.ROUND_TICKS + 5, () -> {
             h.assertTrue(!Dampening.struck(pig) && !Dampening.dampened(pig), "It wears off");
             p.removeEffect(ModItems.DAMPENED);
             h.assertTrue(PowerRules.canAct(p), "...and with it gone, the power comes back");

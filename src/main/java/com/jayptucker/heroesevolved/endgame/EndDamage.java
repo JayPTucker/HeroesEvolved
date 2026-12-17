@@ -9,12 +9,6 @@ import java.util.ArrayDeque;
 public final class EndDamage {
     private final ArrayDeque<float[]> recent=new ArrayDeque<>();
     private float effective;
-    public void scale(LivingEntity boss,float base,int players){
-        effective=base*(float)Math.min(3,1+.5*Math.max(0,players-1));
-        float fraction=boss.getHealth()/boss.getMaxHealth();
-        boss.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(Math.min(1000,effective));
-        boss.setHealth(boss.getMaxHealth()*fraction);
-    }
     /** Sets the effective health outright (it may pass vanilla's 1000 attribute ceiling), keeping the share left. */
     public void scaleTo(LivingEntity boss,float value){
         effective=value;float fraction=boss.getHealth()/boss.getMaxHealth();

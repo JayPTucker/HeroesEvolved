@@ -253,7 +253,7 @@ used again; the Company's doesn't). Dying takes the cuffs off.
 **Taken.** Cuffed by an agent, a hood goes on and you black out on the road. About ten seconds later you wake in the cell
 of a holding camp pitched for you 96 to 160 blocks away (the same camp as above, with you in the cell instead of a
 villager). Everything you carried and wore is gone: your pockets, armour, off hand, anything in Curios or Accessories
-slots and a Traveler's Backpack, all locked in the **field office locker**. If no camp can be pitched, they leave you by
+slots, a Traveler's Backpack and backpacks equipped with Backpacked, all locked in the **field office locker**. If no camp can be pitched, they leave you by
 the road, hood off, still cuffed. Hooded on the road you are theirs already: no agent or drone attacks you. Dying on the
 road (or being freed by an operator) calls the camp off.
 

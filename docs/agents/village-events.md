@@ -114,6 +114,10 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
 - **Make "just kill it" the wrong answer.** The meltdown villager cancels incoming damage (except
   `BYPASSES_INVULNERABILITY`, so `/kill` still works), and each hit takes ten seconds off the countdown. His death
   sets him off at once.
+- **A rewind over his blast brings him back** (December 2026). The crater is real block changes, so Rewind and Overrun
+  put it back, and the villagers it killed; he returns with his meltdown in his data, so it resumes from the fuse he had
+  then. A rewind once crashed dedicated servers here (two quadratic steps over 160,000 blocks): see
+  [powers/time.md](powers/time.md), "A rewind must cost in proportion to what it puts back".
 - **Time fields start at a safe sentinel.** `now - Long.MIN_VALUE` overflows to a negative number, so a "last hit"
   check of `now - hitAt < 20` with `hitAt = Long.MIN_VALUE` is always true. Start such fields at `-1000`.
 
@@ -1321,8 +1325,8 @@ Players: [company-notices.md](../company-notices.md), "Downed and captured". Cod
   gave the town two sashes. `Mayors.unseatOthers` keeps one; an MCA body swap is told by its name.
 - **A captive's gear lives under `Player.PERSISTED_NBT_TAG`**, so it survives death, and it comes back whenever no camp
   holds them (login, respawn, the camp striking). Never write over gear already held.
-- **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack
-  by reflection, each with a `broken` flag). Boxes are listed in a fixed order (by slot name) so a slot index finds the
+- **Other mods' slots go through one guarded class,** `compat/worn/WornGear` (Curios, Accessories, Traveler's Backpack,
+  Backpacked's equipped backpacks, by reflection, each with a `broken` flag). Boxes are listed in a fixed order (by slot name) so a slot index finds the
   same box when the gear goes back; anything that can't go back is given loose.
 - **Iron bars stop a ray, not an eye.** A guard seeing into the cell asks only distance and facing (`Camp.seesIntoCell`);
   `hasLineOfSight` through bars fails.
