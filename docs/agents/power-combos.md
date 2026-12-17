@@ -165,6 +165,11 @@ in [power-combos.md](../power-combos.md); a pair has one combo at most.
   the real one. Comet's foe works the same way.
 - **A hidden body leaves no shadow.** `BodyCopies.hidden(entity)` is set by the `pre` that hid it and read in
   `VeiledShadowMixin`, which runs just after; without it a speedster gone into a door left a shadow behind.
+- **A combo's sounds are stings: check a sound's length before using it as one.** Ice Age and Elsewhen played
+  `ModSounds.TIME_STOP` on their snap, but that is stopped time's 83.6 s track (`client/sound/TimeStopSound`), so it
+  played on for a minute after the combo, and the next Still World doubled it (a play-test report, December 2026). They
+  play `TIME_SLOW_END` and `TIME_SLOW_STOP` now. `lands` in `PowerComboGameTests` listens to every sound a combo
+  broadcasts (`PlayLevelSoundEvent.AtPosition`) and fails on `TIME_STOP`; add any other long or client-only track there.
 - **Two hits on one tick:** set `target.invulnerableTime = 0` between them, or hurt immunity eats most of the second
   (Ice Storm, Glass Choir, Railgun, Endless Fall split their blow between both players).
 - **`shudder` once, not every tick:** it flashes the foe red, and a foe shuddered every tick stays red all move.

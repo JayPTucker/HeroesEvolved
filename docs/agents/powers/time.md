@@ -195,7 +195,9 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   field reaches where they stand (or time's reach is server-wide), or they hold it. Holder, guests, joiners and the
   frozen all hear it; the server's `time_slow_stop` cue still plays at both ends. It outlasts any freeze a full bar
   pays for (about 19 s at Level 20); if time runs again first it fades out over 1 s under the cue, and a new stop
-  starts it from the top. No server code: the time-flow picture already says where time stands still. (The user's
+  starts it from the top. No server code: the time-flow picture already says where time stands still. Nothing else
+  plays `TIME_STOP`: Ice Age and Elsewhen broadcast it as a sting (December 2026), so it played on for a minute after
+  them, and a real stop in that minute doubled it. A sting is `time_slow_stop` (2.1 s). (The user's
   first idea, a looped `time-freeze-loop.m4a` with its breaths taken out, was dropped for this the same day.)
 - **Told when time holds you (`time/TimeHeld`).** `PlayerTimeSlow.update` asks `TimeHeld.update` every tick: stopped
   (`TimeStopService.isStopped`), slowed (interval above 1 and full drag, so a wading speedster is free) or free, sent
