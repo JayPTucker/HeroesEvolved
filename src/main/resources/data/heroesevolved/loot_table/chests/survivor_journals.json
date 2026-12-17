@@ -201,6 +201,39 @@
               "mode": "replace_all"
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:writable_book",
+          "functions": [
+            {
+              "function": "minecraft:set_name",
+              "name": {
+                "text": "The Cooper Who Mended"
+              },
+              "target": "custom_name"
+            },
+            {
+              "function": "minecraft:set_lore",
+              "lore": [
+                {
+                  "text": "An unfinished journal by Daria Holt.",
+                  "italic": true
+                }
+              ],
+              "mode": "replace_all"
+            },
+            {
+              "function": "minecraft:set_writable_book_pages",
+              "pages": [
+                "The Cooper Who Mended\n\nDaria Holt\n\nThe last entry was never finished.",
+                "Bram the cooper came at us with his blood running back into him. Every cut we gave him had closed before we could give another. He laughed at the pitchforks.",
+                "When at last he sagged, slow and grey at the edges, a red line showed round his throat like a seam waiting. Old Ness had her husband's woodaxe. She swung it with everything she had.",
+                "He did not get up from that. Ness sat in the road a long time afterwards. She said he used to mend our barrels for nothing. I am keeping the axe under the"
+              ],
+              "mode": "replace_all"
+            }
+          ]
         }
       ]
     }

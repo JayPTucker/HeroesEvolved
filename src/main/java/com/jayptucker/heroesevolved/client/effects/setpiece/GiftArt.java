@@ -40,7 +40,9 @@ import static net.minecraft.util.Mth.sin;
  */
 final class GiftArt {
     private static final float[] GOLD = rgb(0xFFE7A0), CRIMSON = rgb(0xD6283A), DEEP = rgb(0x8E1020), CORE = rgb(0xFFF8EC),
-            SHADOW = rgb(0x1A0A10), HALO = rgb(0xD9A93A), QUIET = rgb(0x8C96A0), QUIET_DARK = rgb(0x3A4048);
+            SHADOW = rgb(0x1A0A10), HALO = rgb(0xD9A93A), QUIET = rgb(0x8C96A0), QUIET_DARK = rgb(0x3A4048),
+            // The beheading: blood as Regeneration draws it (RegenArt's B0101C), and the blade's light, a pale crimson.
+            BLOOD = rgb(0xB0101C), BLADE = rgb(0xFF8A90);
     /** How far off a sigil is still drawn. */
     private static final double RANGE = 48;
 
@@ -78,6 +80,7 @@ final class GiftArt {
             if (s.casting()) cast(c, body, feet, s, p, s.castProgress(now, c.partial), clock, minimal);
             if (s.unbound() && !minimal && !quiet) flames(c, body, feet, s, s.breaking() ? CRIMSON : p, clock, dim * (s.breaking() ? 1.4F : 1));
             if (s.warded()) ward(c, body, feet, s, p, clock, minimal);
+            if (s.open()) neck(c, body, feet, clock, minimal);
         }
     }
 
@@ -201,6 +204,48 @@ final class GiftArt {
         c.glow(centre, r * 1.1F, p, .08F + .08F * left);
     }
 
+    /**
+     * A renegade with Regeneration worn down ({@code gifted/Beheading}): its neck is open. A cut line runs round it,
+     * crimson dashes drawn as matter (SOFT) with a thin light over them that beats with its mending heart (two beats and
+     * a rest), and a glint runs round the line the way a blade would.
+     */
+    private static void neck(Canvas c, LivingEntity body, Vec3 feet, float clock, boolean minimal) {
+        Vec3 at = com.jayptucker.heroesevolved.gifted.RenegadeGeometry.neck(body, feet);
+        float r = Math.max(.34F, body.getBbWidth() * .6F), beat = clock % 20;
+        float pulse = .5F + .5F * Math.max(bump(beat, 2), bump(beat, 7));
+        int dashes = 10;
+        float dash = TWO_PI / dashes * .6F;
+        // Dashes are camera-facing ribbons: a flat ring is seen edge-on from eye height and reads as a hairline.
+        if (c.soft()) {
+            for (int i = 0; i < dashes; i++) arc(c, at, r, i * TWO_PI / dashes, dash, .07F, DEEP, .95F);
+            return;
+        }
+        if (!c.glow()) return;
+        for (int i = 0; i < dashes; i++) {
+            float from = i * TWO_PI / dashes;
+            arc(c, at, r, from, dash, .16F, CRIMSON, .3F * pulse);
+            arc(c, at, r, from, dash, .055F, CRIMSON, .85F * pulse);
+            arc(c, at, r, from, dash, .018F, CORE, .9F * pulse);
+        }
+        if (minimal) return;
+        float g = clock * .3F % TWO_PI;
+        arc(c, at, r, g - .7F, .7F, .03F, CORE, .6F);
+        c.glow(ringPoint(at, r, g), .1F, CORE, .9F);
+    }
+
+    /** A piece of a level ring as a camera-facing ribbon, {@code len} radians from {@code from}. */
+    private static void arc(Canvas c, Vec3 at, float r, float from, float len, float width, float[] col, float alpha) {
+        Vec3[] pts = new Vec3[4];
+        for (int i = 0; i < 4; i++) pts[i] = ringPoint(at, r, from + len * i / 3);
+        c.ribbon(pts, width, col, alpha, alpha);
+    }
+
+    /** A soft beat centred on {@code at}, three ticks either side. */
+    private static float bump(float x, float at) { return Math.max(0, 1 - Math.abs(x - at) / 3); }
+
+    /** The point at angle {@code a} on a level ring of radius {@code r} round {@code at}, as {@link Canvas#ring} lays it out. */
+    private static Vec3 ringPoint(Vec3 at, float r, float a) { return at.add(sin(a) * r, 0, cos(a) * r); }
+
     /** Unbound: two strands of flame climb it, its power's colour and crimson (or gold, for a guardian). */
     private static void flames(Canvas c, LivingEntity body, Vec3 feet, ClientGifted.State s, float[] p, float clock, float dim) {
         if (!c.glow()) return;
@@ -222,6 +267,7 @@ final class GiftArt {
             case GIFT_MARK -> mark(c, a, t);
             case GIFT_MARK_BROKEN -> markBroken(c, a, t);
             case GIFT_RETURN -> bringBack(c, a, t);
+            case GIFT_BEHEAD -> behead(c, a, t);
             default -> {}
         }
     }
@@ -517,5 +563,102 @@ final class GiftArt {
             c.ring(ground, UP, .5F + 5.5F * wave, .2F, 0, TWO_PI, GOLD, .3F * (1 - wave));
             c.ring(ground, UP, .5F + 5.5F * wave, .03F, 0, TWO_PI, CORE, .7F * (1 - wave));
         }
+    }
+
+    /**
+     * A head taken ({@code gifted/Beheading}): the blade's arc sweeps across the neck from the swinger (a crescent of light
+     * centred on them, led by a bright edge); where it meets the neck a flash, a ring opening on the cut's plane and
+     * blood thrown off along the swing; a spurt from the stump, and a thread of blood behind the head as it flies
+     * ({@link Beheadings} throws the head itself).
+     */
+    private static void behead(Canvas c, Active a, float t) {
+        Vec3 neck = a.origin();
+        boolean minimal = minimal();
+        int seed = a.seed() >>> 3;
+        // The swing: an arc round the swinger at the neck's height, through the neck, its edge arriving at CUT.
+        float cut = 1.5F, sweep = .65F;
+        Vec3 pivot = new Vec3(a.target().x, neck.y, a.target().z);
+        Vec3 toNeck = neck.subtract(pivot);
+        float reach = (float) Math.max(.8, toNeck.length());
+        float mid = (float) Math.atan2(toNeck.x, toNeck.z), side = hash(seed, 1) < .5F ? 1 : -1;
+        if (c.glow()) {
+            float lead = Math.clamp(t / (2 * cut), 0, 1), fade = 1 - smooth(2 * cut, 2 * cut + 6, t);
+            if (fade > 0) {
+                int n = 14;
+                Vec3[] pts = new Vec3[n];
+                float[] wHalo = new float[n], wBody = new float[n], wCore = new float[n], alpha = new float[n];
+                float head = mid - side * sweep + side * 2 * sweep * lead, tail = head - side * (.2F + .9F * lead) * (1 - .6F * (1 - fade));
+                for (int i = 0; i < n; i++) {
+                    float k = i / (n - 1F), ang = Mth.lerp(k, tail, head);
+                    pts[i] = ringPoint(pivot, reach, ang).add(0, (k - .5) * .12 * side, 0);
+                    float taper = k * k;
+                    wHalo[i] = .3F * taper; wBody[i] = .11F * taper; wCore[i] = .035F * taper;
+                    alpha[i] = Math.min(1, k * 1.6F) * fade;
+                }
+                c.ribbon(pts, wHalo, CRIMSON, scaled(alpha, .4F));
+                c.ribbon(pts, wBody, BLADE, scaled(alpha, .85F));
+                c.ribbon(pts, wCore, CORE, alpha);
+            }
+            // The cut: a flash and a ring opening on its plane, level with the neck.
+            float since = t - cut;
+            if (since >= 0) {
+                float flash = 1 - smooth(0, 6, since), open = smooth(0, 9, since);
+                if (flash > 0) {
+                    c.glow(neck, .7F * flash + .15F, CRIMSON, .7F * flash);
+                    c.glow(neck, .4F * flash, CORE, flash);
+                    for (int i = 0; i < 4; i++)
+                        c.spoke(neck, UP, mid + i * Mth.HALF_PI + .4F, .05F, .2F + .7F * open, .02F, CORE, .9F * flash);
+                }
+                if (open < 1) {
+                    c.ring(neck, UP, .2F + 1.3F * open, .09F, 0, TWO_PI, CRIMSON, .45F * (1 - open));
+                    c.ring(neck, UP, .2F + 1.3F * open, .015F, 0, TWO_PI, CORE, .8F * (1 - open));
+                }
+            }
+            return;
+        }
+        if (!c.soft() || minimal) return;
+        // Blood is matter: drawn lit, in the SOFT pass. Thrown off along the swing and up, falling to its floor.
+        float since = t - cut;
+        if (since < 0) return;
+        double floor = neck.y - a.scale() + .03;
+        Vec3 away = Beheadings.away(a);
+        for (int i = 0; i < 12; i++) {
+            float spread = (hash(seed, 20 + i) - .5F) * 1.6F, speed = .12F + .14F * hash(seed, 40 + i), rise = .08F + .16F * hash(seed, 60 + i);
+            Vec3 dir = away.yRot(spread);
+            float tau = since, life = 12 + 6 * hash(seed, 80 + i);
+            if (tau > life) continue;
+            Vec3 at = neck.add(dir.x * speed * tau, rise * tau - .03 * tau * tau, dir.z * speed * tau);
+            if (at.y < floor) at = new Vec3(at.x, floor, at.z);
+            Vec3 vel = new Vec3(dir.x * speed, rise - .06 * tau, dir.z * speed);
+            float fade = 1 - smooth(life - 4, life, tau);
+            c.line(at, at.subtract(vel.normalize().scale(.12 + .1 * hash(seed, 100 + i))), .035F, i % 3 == 0 ? BLOOD : DEEP, .95F * fade, .4F * fade);
+        }
+        // A spurt from the stump, as the heart beats its last.
+        if (since < 8) {
+            float k = since / 8;
+            for (int i = 0; i < 3; i++) {
+                Vec3 base = neck.add((hash(seed, 120 + i) - .5) * .12, 0, (hash(seed, 130 + i) - .5) * .12);
+                c.line(base, base.add(0, .15 + .45 * Mth.sin(k * Mth.PI), 0), .03F, BLOOD, .9F * (1 - k), .2F * (1 - k));
+            }
+        }
+        // The thread behind the flying head, while it is in the air.
+        if (since < 18) {
+            int n = 6;
+            Vec3[] trail = new Vec3[n];
+            float[] w = new float[n], al = new float[n];
+            for (int i = 0; i < n; i++) {
+                float k = i / (n - 1F);
+                trail[i] = Beheadings.head(a, Math.max(0, t - 5 + 5 * k)).at();
+                w[i] = .045F * k;
+                al[i] = .9F * k * (1 - smooth(10, 18, since));
+            }
+            c.ribbon(trail, w, DEEP, al);
+        }
+    }
+
+    private static float[] scaled(float[] alpha, float k) {
+        float[] out = new float[alpha.length];
+        for (int i = 0; i < alpha.length; i++) out[i] = alpha[i] * k;
+        return out;
     }
 }

@@ -138,6 +138,31 @@ every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` 
   anchor far instead.
 - **Loot that never rewards killing over saving:** `RenegadeLoot.award` runs from both `GiftedMobs.reward` and
   `Mercy.bringBack`. Firsts per power are kept in the player's persisted tag.
+- **A phase change that clears effects keeps a dampener round** (December 2026, "Nullifier doesn't last as long on
+  NPCs"). The fight still ticks while dampened, so crossing 65% under a round called `unbind`, whose
+  `removeAllEffects` washed the round out at once; NPCs also had their own 10 s against a player's 8 s. Now one
+  `DampenerGeometry.ROUND_TICKS`, `unbind` puts the round back, and Regeneration's second life asks `Dampening.dampened`
+  first. Any new clear of a gifted mob's effects keeps `ModItems.DAMPENED`. Test:
+  `RenegadeFightGameTests.aNullifierRoundOutlastsItsPhaseChange`.
+- **The one finisher is a hook, not an engine** (`gifted/Beheading`, December 2026). The sixty solo finishers and their
+  `Takedowns` engine were removed for combos (Trello #266); a renegade with Regeneration got the only one back as about
+  sixty lines: `AttackEntityEvent` at LOW priority (so Cuffs and others cancel first), gated on `Beheading.open` (fight,
+  power, `BEHEAD_HEALTH`, not returning), `Beheading.blade` (sword/axe tags or classes, so Hiro's untagged katana counts)
+  and vanilla's attack strength; it cancels the swing and kills with `GENERIC_KILL` *credited to the player*
+  (`new DamageSource(holder, player)`), which passes the caps, the chip rule and the second life (all skip
+  `BYPASSES_INVULNERABILITY`) with no new flag, while loot, Mastery and the siege's end still see a player's kill.
+  **Kill with a finite amount** (`Beheading.KILL`), never `Float.MAX_VALUE`: a faltering mob takes 1.25x
+  (`GiftedMobs.incoming`), the blow became infinite, the absorption step's infinity minus infinity left health NaN, and
+  the mob stood there neither alive nor dead (the preview caught it; the test now staggers it first).
+  The open state rides `GiftedMob.OPEN` (a spare bit of the existing flags short, so no payload change) for `GiftArt`'s
+  neck line; the neck is `RenegadeGeometry.neck`, read by the server's piece and the drawing. FakePlayers never
+  recharge a swing: tests subclass `FakePlayer` and set `attackStrengthTicker`
+  (`RenegadeFightGameTests.aRegenRenegadeLosesItsHeadToABladeAndStaysDead`).
+- **Throwing a mob's real head** (`client/effects/setpiece/Beheadings`): in `RenderLivingEvent.Pre` a body with the
+  piece bound hides `HeadedModel.getHead()` (restored in `Post`) and keeps that part and the renderer's texture; the
+  AFTER_ENTITIES stage draws the part alone (`storePose`, zero pos and rotation, `loadPose` after) on a fresh
+  `PoseStack` with `scale(-1, -1, 1)` and a lift of half a head, after the body itself is gone at death tick 20. Its path
+  is a pure function of the piece (`Beheadings.head`), which `GiftArt` also reads for the blood trail behind it.
 
 ## How a renegade moves (Trello #290, December 2026)
 

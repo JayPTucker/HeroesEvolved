@@ -26,7 +26,7 @@ public final class SurvivorJournalGameTests {
         var params = new LootParams.Builder(h.getLevel()).withParameter(LootContextParams.ORIGIN,
                 Vec3.atCenterOf(h.absolutePos(BlockPos.ZERO))).create(LootContextParamSets.CHEST);
         Set<String> expected = Set.of("A Watch at Dusk", "Glass That Fed It", "The Eye That Waited",
-                "Under a Violet Sky", "The Bell Kept Ringing", "Nine Quiet Footsteps");
+                "Under a Violet Sky", "The Bell Kept Ringing", "Nine Quiet Footsteps", "The Cooper Who Mended");
         for (String name : new String[]{"survivor_journals", "ruins_house", "odessa_supplies"}) {
             var table = h.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,
                     ResourceLocation.fromNamespaceAndPath("heroesevolved", "chests/" + name)));
@@ -48,7 +48,7 @@ public final class SurvivorJournalGameTests {
                 }
                 if (!journalThisRoll) withoutJournal = true;
             }
-            h.assertTrue(found.equals(expected), "All six clues can be found in " + name + ": " + found);
+            h.assertTrue(found.equals(expected), "All seven clues can be found in " + name + ": " + found);
             if (!name.equals("survivor_journals")) h.assertTrue(supplies && withoutJournal, "Clues remain optional additions to normal scavenging");
             if (name.equals("ruins_house")) h.assertTrue(original, "Original signed story notes still drop");
         }

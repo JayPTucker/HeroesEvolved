@@ -903,7 +903,11 @@ public enum Piece {
     // middle; scale how near it is to falling; seed 1 for a viewer whose power answers it). LIFT: the violet ring round a
     // kneeling fighter filling as a friend lifts them (bound to them; scale the share lifted).
     SYLAR_BLADE_MARK(14), SYLAR_BLADE(10), SYLAR_SMOKE(16), SYLAR_SHELL(com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.SHELL_TICKS + 30),
-    SYLAR_REACH_MARK(60), SYLAR_THROW_MARK(20), SYLAR_WRECK(24), SYLAR_LIFT(12);
+    SYLAR_REACH_MARK(60), SYLAR_THROW_MARK(20), SYLAR_WRECK(24), SYLAR_LIFT(12),
+    // The one finisher (gifted/Beheading): a renegade with Regeneration loses its head to a blade. Bound to it; origin its
+    // neck, target the swinger's eyes (the head flies away from them), scale the neck's height over its feet (the floor).
+    // GiftArt draws the cut; client/effects/setpiece/Beheadings hides the dying body's head and throws the real one.
+    GIFT_BEHEAD(50);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

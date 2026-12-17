@@ -69,6 +69,9 @@ public final class RenegadeFightGameTests {
             else if (e != null) e.discard();
         }
         for (ItemEntity item : h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40))) item.discard();
+        // Raiders who answered a phase change walk on their own: they mustn't wander into the next test.
+        for (Mob m : h.getLevel().getEntitiesOfClass(Mob.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40),
+                m -> m.getPersistentData().getBoolean(GiftedMobs.FOLLOWER))) m.discard();
     }
 
     private static void run(GameTestHelper h, List<Entity> made, Runnable check) {
@@ -119,6 +122,105 @@ public final class RenegadeFightGameTests {
             h.assertTrue(!g.fight().warded(), "A Nullifier round tears the ward away");
             h.assertTrue((g.flags() & GiftedMob.DAMPENED) != 0, "and the client is told it is dampened (its sigil greys)");
             h.assertTrue(!g.ready(), "It can't start a move");
+            h.succeed();
+            cleanup(h, made);
+        }));
+    }
+
+    /** A round lasts as long on a renegade as on a player, even when it is beaten past its phase line meanwhile. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "gifted.renegade.nullifier")
+    public static void aNullifierRoundOutlastsItsPhaseChange(GameTestHelper h) {
+        Mob mob = renegade(h, ModAbilities.QUAKE_ID, Rarity.RARE);
+        GiftedMob g = GiftedMobs.of(mob);
+        List<Entity> made = new ArrayList<>(List.of(mob));
+        run(h, made, () -> {
+            int ticks = Dampening.strike(null, mob, mob.getBoundingBox().getCenter());
+            h.assertTrue(ticks == com.jayptucker.heroesevolved.dampener.DampenerGeometry.ROUND_TICKS, "A round holds a renegade exactly as long as a player");
+            mob.setHealth(mob.getMaxHealth() * .6F);
+        });
+        h.runAfterDelay(3, () -> run(h, made, () -> {
+            h.assertTrue(g.fight().phase() == 2 && g.unbound(), "Below 65% it is unbound");
+            var round = mob.getEffect(ModItems.DAMPENED);
+            h.assertTrue(round != null && round.getDuration() > com.jayptucker.heroesevolved.dampener.DampenerGeometry.ROUND_TICKS - 10,
+                    "Its unbinding clears its effects, but not the round: " + (round == null ? "gone" : round.getDuration()));
+            h.assertTrue(Dampening.dampened(mob) && !g.ready() && !g.fight().warded(), "It stays switched off, its new ward torn away");
+            h.succeed();
+            cleanup(h, made);
+        }));
+    }
+
+    /** A fake player whose next swing is a full one (FakePlayers aren't ticked, so their swing never recharges). */
+    private static final class Swordsman extends FakePlayer {
+        Swordsman(GameTestHelper h) { super(h.getLevel(), new GameProfile(UUID.randomUUID(), "Swordsman" + h.getLevel().random.nextInt(1000))); }
+        void charge() { attackStrengthTicker = 100; }
+    }
+
+    private static Swordsman swordsman(GameTestHelper h, Vec3 at) {
+        Swordsman p = new Swordsman(h);
+        p.setPos(at);
+        p.setGameMode(GameType.SURVIVAL);
+        h.getLevel().addNewPlayer(p);
+        return p;
+    }
+
+    /**
+     * The one finisher (gifted/Beheading): a Mythic renegade with Regeneration, worn down, loses its head to a full swing
+     * of a blade and stays dead (no second life). A fist, a tap or a healthy neck don't take it.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 80, batch = "gifted.renegade.behead")
+    public static void aRegenRenegadeLosesItsHeadToABladeAndStaysDead(GameTestHelper h) {
+        Mob mob = renegade(h, EntityType.VINDICATOR, ModAbilities.REGENERATION_ID, Rarity.MYTHIC);
+        GiftedMob g = GiftedMobs.of(mob);
+        Swordsman p = swordsman(h, mob.position().add(1.5, 0, 0));
+        var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+        List<Entity> made = new ArrayList<>(List.of(mob, p));
+        run(h, made, () -> {
+            h.assertTrue(!Beheading.open(g), "Healthy, its neck isn't open");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword.copy());
+            p.charge();
+            p.attack(mob);
+            h.assertTrue(mob.isAlive(), "A full swing at a healthy renegade only wounds it");
+            mob.setHealth(mob.getMaxHealth() * .25F);
+        });
+        // Its falter staggers it (a quarter more damage): the cut must still kill (an infinite blow once left it NaN).
+        h.runAfterDelay(3, () -> run(h, made, () -> {
+            h.assertTrue(g.staggered(), "Worn down, it falters");
+            h.assertTrue(Beheading.open(g) && (g.flags() & GiftedMob.OPEN) != 0, "Worn down, its neck is open, and the client is told");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            p.charge();
+            mob.invulnerableTime = 0;
+            p.attack(mob);
+            h.assertTrue(mob.isAlive(), "A fist doesn't take a head");
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, sword.copy());
+            mob.invulnerableTime = 0;
+            p.attack(mob);
+            h.assertTrue(mob.isAlive(), "Nor does a tap of the blade (the swing just spent)");
+            p.charge();
+            mob.invulnerableTime = 0;
+            p.attack(mob);
+            h.assertTrue(mob.isDeadOrDying() && mob.getHealth() == 0, "A full swing of a blade takes its head: " + mob.getHealth());
+        }));
+        h.runAfterDelay(30, () -> run(h, made, () -> {
+            h.assertTrue(mob.isDeadOrDying() && !Gift.spentSecondLife(mob), "It stays dead: no second life, no getting up");
+            h.succeed();
+            cleanup(h, made);
+        }));
+    }
+
+    /** Away from the finisher, a renegade with Regeneration keeps mending as it fights. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 120, batch = "gifted.renegade.behead")
+    public static void aRegenRenegadeKeepsMendingOtherwise(GameTestHelper h) {
+        Mob mob = renegade(h, EntityType.VINDICATOR, ModAbilities.REGENERATION_ID, Rarity.RARE);
+        GiftedMob g = GiftedMobs.of(mob);
+        List<Entity> made = new ArrayList<>(List.of(mob));
+        float[] before = new float[1];
+        run(h, made, () -> {
+            mob.setHealth(mob.getMaxHealth() * .8F);
+            before[0] = mob.getHealth();
+            h.assertTrue(!Beheading.open(g), "Above its line, nothing is open");
+        });
+        h.runAfterDelay(70, () -> run(h, made, () -> {
+            h.assertTrue(mob.isAlive() && mob.getHealth() > before[0], "It mends as it fights: " + before[0] + " -> " + mob.getHealth());
             h.succeed();
             cleanup(h, made);
         }));

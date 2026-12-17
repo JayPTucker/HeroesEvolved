@@ -48,7 +48,7 @@ import java.util.UUID;
 public final class GiftedMob {
     /** Flags the client draws from. */
     public static final int EVIL = 1, CASTING = 2, UNBOUND = 4, SPENT = 8, BOSS = 16, STAGGERED = 32,
-            DAMPENED = 64, WARDED = 128, BREAKING = 256;
+            DAMPENED = 64, WARDED = 128, BREAKING = 256, OPEN = 512;
 
     final Mob mob;
     Gift gift;
@@ -602,7 +602,11 @@ public final class GiftedMob {
         SetPiecePayload.send(level, Piece.GIFT_UNBOUND, at, at.add(0, 1, 0), MimicColors.index(movePower().getPath()) + .5F, mob);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.4F, 1.3F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.4F, .8F);
+        // Its burst clears what was on it, but not a dampener round: a renegade beaten past its phase line while
+        // nullified got its power straight back (December 2026), so a round held a mob for less than a player.
+        MobEffectInstance round = mob.getEffect(com.jayptucker.heroesevolved.registry.ModItems.DAMPENED);
         mob.removeAllEffects();
+        if (round != null) mob.addEffect(new MobEffectInstance(round));
         mob.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 1, false, false, false));
         for (ServerPlayer p : level.players())
             if (p.distanceToSqr(mob) <= 48 * 48)
@@ -672,6 +676,8 @@ public final class GiftedMob {
         if (com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob)) f |= DAMPENED;
         if (fight != null && fight.warded()) f |= WARDED;
         if (fight != null && fight.phase() >= 3) f |= BREAKING;
+        // A renegade with Regeneration, worn down: its neck is open to a blade (Beheading; GiftArt draws the cut line).
+        if (Beheading.open(this)) f |= OPEN;
         return f;
     }
 
