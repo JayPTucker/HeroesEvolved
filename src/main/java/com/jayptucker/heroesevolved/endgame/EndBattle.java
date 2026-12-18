@@ -313,6 +313,8 @@ public final class EndBattle {
         void dragonDown(DamageSource source){
             killingBlow=source;stage=DRAGON_DEATH;data.stage=DRAGON_DEATH;data.checkpoint=SYLAR;data.changed();cancelCast();clearHazards();
             dragon.setHealth(1);dragon.getPhaseManager().setPhase(EnderDragonPhase.DYING);
+            // Every fighter killed the Ender Dragon, for vanilla's advancements and Apotheosis's world tiers (vanilla credits only the last blow, and only through die).
+            com.jayptucker.heroesevolved.combat.BossCredit.slain(party.values(),dragon,false);
         }
         void roomDamage(float fraction,ServerPlayer p){
             LivingEntity boss=boss();if(boss==null||!boss.isAlive())return;

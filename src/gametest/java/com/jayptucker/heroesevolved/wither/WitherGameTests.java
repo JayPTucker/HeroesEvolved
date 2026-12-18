@@ -964,4 +964,16 @@ public final class WitherGameTests {
         h.assertTrue(seed<32&&WitherGeometry.Move.UNDERTOW.ordinal()<32,"A warning's seed has five bits for its move");
         h.assertTrue(WitherGeometry.damage(WitherGeometry.Move.UNDERTOW,2)==0&&WitherGeometry.damage(WitherGeometry.Move.VAULT,3)>=WitherGeometry.damage(WitherGeometry.Move.SLAM,3)&&WitherGeometry.heavy(WitherGeometry.Move.VAULT),"The tide does no harm itself; a rib is a heavy blow");
     }finally{clean(h);}h.succeed();}
+    /** Apotheosis's Summit tier (and vanilla's Monster Hunter) waits for vanilla's Wither kill: ours must count as it, for every fighter. */
+    @GameTest(template="rewind_empty",batch="wither_64",timeoutTicks=400)
+    public static void defeatCountsAsTheVanillaWitherForEveryFighter(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16,true),q=player(h,16,true);var b=fight(h,p);WitherArena.enter(q);
+        b.operatorDefeat();for(int i=0;i<WitherGeometry.DEATH_TICKS+2&&b.dying();i++)b.tick();h.assertTrue(!b.dying(),"The death scene ends");
+        var kills=p.getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("adventure/kill_a_mob"));
+        for(ServerPlayer x:List.of(p,q)){
+            h.assertTrue(x.getAdvancements().getOrStartProgress(kills).getCriterion("minecraft:wither").isDone(),"Each fighter is credited with killing the vanilla Wither");
+            h.assertTrue(x.getStats().getValue(net.minecraft.stats.Stats.ENTITY_KILLED.get(EntityType.WITHER))==1,"The kill is counted once in the Wither's statistic");
+        }
+        h.assertTrue(h.getLevel().getEntitiesOfClass(WitherBoss.class,new AABB(b.blockPosition()).inflate(64)).isEmpty(),"The stand-in body never enters the world");
+    }finally{clean(h);}h.succeed();}
 }

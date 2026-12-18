@@ -268,6 +268,10 @@ at the summoning site slams shut.
 toward the powered End portal for first-time winners. A Fractured Star can be crafted into a Breach Seed for another
 attempt. Later victories have a one-in-ten chance of the theme's record.
 
+**It counts as killing the Wither.** Every fighter gets the kill for anything that asks for one: vanilla's Monster
+Hunter, the Wither kill statistic, and other mods' goals, such as Apothic World Tiers' "Slay the Wither" for the Summit
+tier.
+
 **What it leaves behind (hard mode).** The first time a Wither is beaten in a world, what burned in it doesn't stay in
 the Ossuary. Everyone in the Overworld sees a seam of mint light open high in the sky and the light fall out of it in
 long arcs onto the land all round, each streak landing in a flash and a ring; the fighters see it when they come home.

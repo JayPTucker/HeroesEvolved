@@ -260,6 +260,9 @@ after ten quiet seconds. Twenty seconds with no fighters resets the current chec
 | All down or retreat during Dragon | Belongings are saved for respawn; the Dragon attempt resets | A fresh Dragon attempt |
 | All down or retreat after absorption | Belongings are returned; the Sylar checkpoint remains | A fresh Sylar attempt |
 | Restart | Temporary scenery is restored, powers and belongings are preserved, checkpoint state survives | Resume the correct stage with a fresh boss attempt |
+
+When the Dragon falls, every fighter is credited with killing the Ender Dragon, for vanilla's Free the End and for
+other mods' goals such as Apothic World Tiers' "Slay the Ender Dragon" for the Pinnacle tier, whoever landed the last blow.
 | Player joins late | Eligible fighters join the live attempt; the pool grows without healing its fraction | No lockout |
 | A fighter's third death in the finale | No death: their power goes off in the last light (15% of the boss's health, 30 s of supercharge for allies within 48 blocks) and they wake in the Asylum ([the-asylum.md](the-asylum.md)) | Home through the Asylum's eight trials, with no power and every life back |
 
