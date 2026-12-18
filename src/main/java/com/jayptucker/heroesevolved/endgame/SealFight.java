@@ -57,6 +57,8 @@ public final class SealFight {
     }
     /** A lingering cloud of breath on the ground. */
     static final class Pool { final Vec3 at; final int life; int age; Pool(Vec3 at, int life) { this.at = at; this.life = life; } }
+    /** A blow fixed to land on a spot at a set tick (Breath Maelstrom's burst): its warning fills to it. */
+    static final class Burst { final Vec3 at; final float radius, damage; final int due; Burst(Vec3 at, float radius, float damage, int due) { this.at = at; this.radius = radius; this.damage = damage; this.due = due; } }
     /** A low ring of pressure rolling out over the ground (Wing Buffet, Rift Leap's shock): a jump clears it. */
     static final class Ring {
         final Vec3 at; final float damage; final double reach; int age; final Set<UUID> hit = new HashSet<>();
@@ -71,6 +73,9 @@ public final class SealFight {
     private final ArrayDeque<float[]> twists = new ArrayDeque<>();
     final List<Pool> pools = new ArrayList<>();
     final List<Ring> rings = new ArrayList<>();
+    final List<Burst> bursts = new ArrayList<>();
+    /** Its Riftwings (December 2026). */
+    public final SealBrood brood = new SealBrood(this);
     private final Set<UUID> struck = new HashSet<>();
     final Map<UUID, Float> strengths = new HashMap<>();
     private double orbit;
@@ -87,6 +92,11 @@ public final class SealFight {
     public Vec3 dir = new Vec3(1, 0, 0), spot = Vec3.ZERO, runA = Vec3.ZERO, runB = Vec3.ZERO, laneEnd;
     private ServerPlayer harpooned;
     private int runPools;
+    /** Talon Snatch: whom it dives for, and whom its talons hold. */
+    private ServerPlayer snatchTarget, snatched;
+    /** Breath Maelstrom: the seat its gap starts at, the angle its ring starts from, and the next seat to breathe into. */
+    private int maelGap, maelSeat;
+    private double maelStart;
 
     // The locks.
     public final SealKnot[] knots = new SealKnot[4];
@@ -116,7 +126,7 @@ public final class SealFight {
     public int warding() { int n = 0; for (SealKnot k : knots) if (k != null && !k.isRemoved() && k.state() == SealView.WARDING) n++; return n; }
     public boolean warded() { return phase() == 1 && !shattered && warding() > 0; }
     public int casts(Move move) { return casts.getOrDefault(move, 0); }
-    private List<ServerPlayer> fighters() { return e.fighters(); }
+    List<ServerPlayer> fighters() { return e.fighters(); }
 
     /** Where altar {@code index}'s knot floats: just over its focus. */
     Vec3 knotAt(int index) {
@@ -214,7 +224,7 @@ public final class SealFight {
         return flat.length() <= SealGeometry.ISLAND_RADIUS ? at : new Vec3(center.x, at.y, center.z).add(flat.normalize().scale(SealGeometry.ISLAND_RADIUS));
     }
     /** The spot a move marks under a fighter: the ground, or the fighter where they fly well above it. */
-    private Vec3 under(ServerPlayer p) { double g = ground(p.getX(), p.getZ()); return p.getY() > g + 5 ? p.position() : new Vec3(p.getX(), g, p.getZ()); }
+    Vec3 under(ServerPlayer p) { double g = ground(p.getX(), p.getZ()); return p.getY() > g + 5 ? p.position() : new Vec3(p.getX(), g, p.getZ()); }
     private Vec3 approach(Vec3 at) {
         Vec3 d = at.subtract(dragon().position()).multiply(1, 0, 1);
         return d.lengthSqr() < 1 ? SealGeometry.forward(dragon().getYRot()) : d.normalize();
@@ -287,6 +297,8 @@ public final class SealFight {
         tickKnots();
         tickPools();
         tickRings();
+        tickBursts();
+        brood.tick();
         tickBrand();
         if (e.clock % 3 == 0) aura(d);
         if (stance > 0 && e.clock - lastStance > 45 && e.clock % 20 == 0) stance--;
@@ -334,6 +346,8 @@ public final class SealFight {
         else { next = SealGeometry.airChain(phase, turn, high); airChains++; }
         turn++;
         chain.clear();
+        // Its brood comes first whenever it may spew again (never before a landing, a take-off or The Unmaking).
+        if (brood.ready() && next[0] != Move.TAKEOFF && next[0] != Move.DESCENT && next[0] != Move.UNMAKING) chain.add(Move.BROOD);
         chain.addAll(Arrays.asList(next));
         chainOpen = next.length > 1 || next[0] != Move.TAKEOFF && next[0] != Move.DESCENT && next[0] != Move.UNMAKING;
     }
@@ -361,7 +375,7 @@ public final class SealFight {
     public boolean start(Move move) {
         EnderDragon d = dragon();
         if (d == null || !fighting()) return false;
-        if (move.air && !airborne() && move != Move.HARPOON) return false;
+        if (move.air && !airborne() && move != Move.HARPOON && move != Move.BROOD) return false;
         if (!move.air && move != Move.UNMAKING && move != Move.HARPOON && airborne()) return false;
         int cast = casts(move);
         e.marks.clear();
@@ -490,6 +504,52 @@ public final class SealFight {
                 warning(move, at, at, SealGeometry.LEAP_RADIUS, 0); twist(SealGeometry.yaw(toward), windup);
                 sound(body, SoundEvents.RAVAGER_ROAR, 5, .5F);
             }
+            case BROOD -> {
+                Vec3 mouth = d.head.getBoundingBox().getCenter();
+                if (!brood.ready() || !brood.plan(mouth, windup)) return false;
+                spot = d.position(); e.castFrom = mouth; e.target = mouth;
+                if (airborne()) { legs.clear(); hold(d.position(), windup + SealGeometry.SPEW_TICKS); }
+                else { ServerPlayer p = nearest(64); if (p != null) twist(SealGeometry.yaw(p.position().subtract(d.position())), Math.max(1, windup / 2)); }
+                sound(d.position(), SoundEvents.PHANTOM_AMBIENT, 6, .45F); sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 6, 1.35F);
+            }
+            case GALE -> {
+                Vec3 body = d.position(); dir = SealGeometry.forward(d.getYRot());
+                ServerPlayer p = nearest(SealGeometry.GALE_RADIUS + 4);
+                if (p != null) { dir = approach(p.position()); twist(SealGeometry.yaw(dir), Math.min(windup / 2, 8)); }
+                spot = body; e.castFrom = body; e.target = body.add(dir.scale(SealGeometry.GALE_RADIUS));
+                e.marks.add(body.add(dir.scale(SealGeometry.GALE_RADIUS * .5)).add(0, .9, 0));
+                warning(move, body, e.target, 1, 0);
+                sound(body, SoundEvents.BREEZE_WHIRL, 6, .5F); sound(body, SoundEvents.ENDER_DRAGON_FLAP, 5, .5F);
+            }
+            case SNATCH -> {
+                ServerPlayer p = pick(); if (p == null || outOfReach(p)) return false;
+                spot = groundAt(p.position());
+                dir = clear(spot, approach(spot), SealGeometry.SNATCH_RUN, SealGeometry.SNATCH_RISE, SealGeometry.SNATCH_CLIMB);
+                Vec3 start = spot.subtract(dir.scale(SealGeometry.SNATCH_RUN)).add(0, SealGeometry.SNATCH_RISE, 0);
+                legs.clear(); legs.add(toward(start, dir, windup, false));
+                snatchTarget = p; e.marks.add(spot.add(0, .9, 0)); e.target = spot; e.castFrom = start;
+                warning(move, spot.subtract(dir.scale(SealGeometry.SNATCH_STRIP)), spot.add(dir.scale(2)), 1, 0);
+                sound(d.position(), SoundEvents.PHANTOM_SWOOP, 6, .5F); sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 5, 1.6F);
+            }
+            case MAELSTROM -> {
+                var people = fighters(); if (people.isEmpty()) return false;
+                Vec3 sum = Vec3.ZERO; for (ServerPlayer p : people) sum = sum.add(p.position());
+                Vec3 centre = groundAt(island(sum.scale(1D / people.size())));
+                spot = centre; e.castFrom = centre; e.target = centre;
+                maelGap = Math.floorMod(turn * 5 + e.clock / 7, SealGeometry.MAEL_SEATS);
+                maelStart = Math.atan2(d.getZ() - centre.z, d.getX() - centre.x);
+                for (int k = 0; k < SealGeometry.MAEL_SEATS; k++) {
+                    if (maelGap(k)) continue;
+                    Vec3 seat = maelSeat(k);
+                    e.marks.add(seat.add(0, .9, 0));
+                    SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, seat, seat, SealGeometry.POOL_RADIUS, d, 0,
+                            seed(move, 0, windup + Math.round(SealGeometry.MAEL_CIRCLE * (k + .5F) / SealGeometry.MAEL_SEATS)));
+                }
+                SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, centre, centre, SealGeometry.MAEL_INNER, d, 0,
+                        seed(move, 0, windup + SealGeometry.MAEL_CIRCLE + SealGeometry.MAEL_BURST));
+                legs.clear(); legs.add(toward(maelRing(maelStart), maelTangent(maelStart), windup, true));
+                sound(d.position(), SoundEvents.ENDER_DRAGON_GROWL, 7, .7F); sound(d.position(), SoundEvents.BREEZE_CHARGE, 6, .5F);
+            }
             case UNMAKING -> {
                 var people = fighters();
                 Vec3 high = EndGeometry.center(e.data.floor).add(0, SealGeometry.UNMAKING_HEIGHT, 0);
@@ -515,6 +575,13 @@ public final class SealFight {
     private void warning(Move move, Vec3 origin, Vec3 target, float scale, int role) {
         SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_WARNING, origin, target, scale, dragon(), 0, seed(move, role, windup + SealGeometry.travel(move)));
     }
+    // ---- Breath Maelstrom's ring ----
+    boolean maelGap(int seat) { return Math.floorMod(seat - maelGap, SealGeometry.MAEL_SEATS) < SealGeometry.MAEL_GAP; }
+    private double maelAngle(int seat) { return maelStart + seat * Mth.TWO_PI / SealGeometry.MAEL_SEATS; }
+    Vec3 maelSeat(int seat) { double a = maelAngle(seat); return groundAt(spot.add(Math.cos(a) * SealGeometry.MAEL_RADIUS, 0, Math.sin(a) * SealGeometry.MAEL_RADIUS)); }
+    private Vec3 maelRing(double a) { return spot.add(Math.cos(a) * SealGeometry.MAEL_RADIUS, SealGeometry.MAEL_ALT, Math.sin(a) * SealGeometry.MAEL_RADIUS); }
+    private static Vec3 maelTangent(double a) { return new Vec3(-Math.sin(a), 0, Math.cos(a)); }
+
     /** A seal warning's seed: the move, a role (0 the warning, 1 the landing flash) and the ticks its fill runs. */
     public static int seed(Move move, int role, int fill) { return move.ordinal() | (role & 1) << 5 | Math.clamp(fill, 0, 1023) << 6; }
     public static Move seedMove(int seed) { return Move.byId(seed & 31); }
@@ -617,13 +684,139 @@ public final class SealFight {
                 sound(body, SoundEvents.ENDER_DRAGON_FLAP, 6, .6F); CameraShakePayload.sendAround(e.level, body, 60, .2F, 12);
             }
             case UNMAKING -> unmaking();
+            case BROOD -> brood.spew(d.head.getBoundingBox().getCenter());
+            case GALE -> {
+                Vec3 body = spot, chest = SealGeometry.chest(d);
+                Leg gust = new Leg(body, body, body, body, SealGeometry.GALE_TICKS, true, false, false);
+                gust.step = (prev, now) -> gale(gust.age, body, chest);
+                legs.clear(); legs.add(gust);
+            }
+            case SNATCH -> snatch();
+            case MAELSTROM -> maelstrom();
+        }
+    }
+    /** Wing Gale: three great beats into its cone; out of sight of its chest the wind misses you, and crouching halves it. */
+    private void gale(int age, Vec3 body, Vec3 chest) {
+        boolean beat = (age - 1) % SealGeometry.GALE_BEAT == 0;
+        for (ServerPlayer p : fighters()) {
+            if (Math.abs(p.getY() - body.y) > 8 || !EndGeometry.inSector(body, dir, SealGeometry.GALE_RADIUS, SealGeometry.GALE_HALF, p.position())) continue;
+            if (!EndMoves.seen(e.level, chest, p.getEyePosition())) continue;
+            double scale = p.isShiftKeyDown() ? .5 : 1;
+            Vec3 out = away(p, body).scale((SealGeometry.GALE_PUSH + (beat ? SealGeometry.GALE_SHOVE : 0)) * scale).add(0, beat ? .12 : 0, 0);
+            p.setDeltaMovement(p.getDeltaMovement().add(out)); p.hurtMarked = true;
+            if (age == 1) hit(p, Move.GALE, damage(Move.GALE));
+        }
+        if (beat) {
+            flash(Move.GALE, body, e.target, 1);
+            sound(body, SoundEvents.ENDER_DRAGON_FLAP, 7, .45F + .1F * (age / SealGeometry.GALE_BEAT));
+            sound(body, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 5, .55F);
+            CameraShakePayload.sendAround(e.level, body, 60, .2F, 8);
+        }
+        Vec3 side = new Vec3(-dir.z, 0, dir.x);
+        for (int i = 0; i < 4; i++) {
+            double across = (e.level.random.nextFloat() * 2 - 1) * Math.tan(SealGeometry.GALE_HALF) * 8;
+            Vec3 at = body.add(dir.scale(6 + e.level.random.nextFloat() * 10)).add(side.scale(across));
+            e.level.sendParticles(ParticleTypes.CLOUD, at.x, ground(at.x, at.z) + .4 + e.level.random.nextFloat() * 2, at.z, 0, dir.x, .02, dir.z, .9);
+        }
+    }
+    /** Talon Snatch: a low skim along the lane; the first fighter its talons meet is carried up, then flung. */
+    private void snatch() {
+        EnderDragon d = dragon();
+        Vec3 from = d.position(), past = spot.add(dir.scale(3)).add(0, SealGeometry.SNATCH_LOW, 0), up = spot.add(dir.scale(16)).add(0, SealGeometry.SNATCH_CLIMB, 0);
+        Leg in = new Leg(from, from.add(dir.scale(8)).add(0, -4, 0), spot.subtract(dir.scale(10)).add(0, SealGeometry.SNATCH_LOW, 0), past, SealGeometry.SNATCH_APPROACH, true, true, false);
+        Leg out = new Leg(past, past.add(dir.scale(6)), up.subtract(dir.scale(6)).add(0, -3, 0), up, SealGeometry.SNATCH_CARRY, true, true, false);
+        in.step = (prev, now) -> {
+            if (snatched == null) for (ServerPlayer p : fighters()) {
+                if (struck.contains(p.getUUID())) continue;
+                if (EndGeometry.segmentDistance(prev.add(0, -1.2, 0), now.add(0, -1.2, 0), p.position().add(0, .9, 0)) < SealGeometry.SNATCH_RADIUS) {
+                    struck.add(p.getUUID());
+                    if (hit(p, Move.SNATCH, damage(Move.SNATCH)) && p.isAlive()) {
+                        snatched = p;
+                        sound(p.position(), SoundEvents.PHANTOM_BITE, 5, .5F); sound(p.position(), SoundEvents.ENDER_DRAGON_HURT, 4, 1.6F);
+                        CameraShakePayload.sendAround(e.level, p.position(), 30, .3F, 10);
+                        break;
+                    }
+                }
+            }
+            carry(now);
+            SetPiecePayload.send(e.level, Piece.END_BATTLE_DASH, prev.add(0, -.5, 0), now.add(0, -.5, 0), 4, d);
+        };
+        in.end = () -> { flash(Move.SNATCH, spot.subtract(dir.scale(SealGeometry.SNATCH_STRIP)), spot.add(dir.scale(2)), 1); debris(spot, 16); };
+        out.step = (prev, now) -> carry(now);
+        out.end = () -> {
+            ServerPlayer p = snatched; snatched = null; snatchTarget = null;
+            if (p == null || !p.isAlive()) return;
+            p.setDeltaMovement(dir.scale(SealGeometry.SNATCH_THROW).add(0, SealGeometry.SNATCH_FLING, 0)); p.hurtMarked = true;
+            sound(p.position(), SoundEvents.ENDER_DRAGON_FLAP, 5, 1.2F);
+        };
+        legs.clear(); legs.add(in); legs.add(out);
+        sound(from, SoundEvents.PHANTOM_SWOOP, 6, .45F);
+    }
+    /**
+     * Whoever its talons hold rides under them: put back under the talons each tick, still, never falling or kicked for
+     * floating (WitherMoves' cage and SylarDrain's grip hold the same way). A velocity aimed at the talons from where the
+     * server last heard the client was overshot by a real client by twenty blocks and more at the Snatch's speed.
+     */
+    private void carry(Vec3 body) {
+        ServerPlayer p = snatched;
+        if (p == null) return;
+        if (!p.isAlive() || !fighters().contains(p) || EndBattle.sheltered(p)) { snatched = null; return; }
+        Vec3 at = body.add(0, -2.4, 0);
+        if (p.position().distanceToSqr(at) > .04) {
+            p.teleportTo(p.serverLevel(), at.x, at.y, at.z, java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.X_ROT, net.minecraft.world.entity.RelativeMovement.Y_ROT), 0, 0);
+            // Some fake players (game tests, other mods) ignore teleports: put them there by hand.
+            if (p.position().distanceToSqr(at) > .04) p.setPos(at);
+        }
+        p.setDeltaMovement(Vec3.ZERO); p.hurtMarked = true; p.fallDistance = 0;
+        com.jayptucker.heroesevolved.ability.Airborne.moved(p);
+    }
+    /** Breath Maelstrom: one low circle breathing into each seat of its ring, the centre bursting after. */
+    private void maelstrom() {
+        int quarter = Math.max(1, SealGeometry.MAEL_CIRCLE / 4);
+        double k = .5523 * SealGeometry.MAEL_RADIUS;
+        maelSeat = 0;
+        legs.clear();
+        for (int q = 0; q < 4; q++) {
+            double a0 = maelStart + q * Math.PI / 2, a1 = a0 + Math.PI / 2;
+            Vec3 p0 = maelRing(a0), p3 = maelRing(a1);
+            Leg arc = new Leg(p0, p0.add(maelTangent(a0).scale(k)), p3.subtract(maelTangent(a1).scale(k)), p3, quarter, true, true, false);
+            arc.step = (prev, now) -> {
+                double turned = Math.atan2(now.z - spot.z, now.x - spot.x) - maelStart, progress = ((turned % Mth.TWO_PI) + Mth.TWO_PI) % Mth.TWO_PI / Mth.TWO_PI;
+                while (maelSeat < SealGeometry.MAEL_SEATS && (maelSeat + .5) / SealGeometry.MAEL_SEATS <= progress && progress < .985) breathe(maelSeat++);
+                Vec3 mouth = dragon().head.getBoundingBox().getCenter();
+                e.level.sendParticles(ParticleTypes.DRAGON_BREATH, mouth.x, mouth.y - 1, mouth.z, 10, .6, 1.2, .6, .02);
+            };
+            if (q == 3) arc.end = () -> { while (maelSeat < SealGeometry.MAEL_SEATS) breathe(maelSeat++); };
+            legs.add(arc);
+        }
+        // The burst is fixed now, so it lands as its disc fills even if the circle is cut short.
+        bursts.add(new Burst(spot, SealGeometry.MAEL_INNER, damage(Move.MAELSTROM), e.clock + SealGeometry.MAEL_CIRCLE + SealGeometry.MAEL_BURST));
+        sound(dragon().position(), SoundEvents.ENDER_DRAGON_SHOOT, 7, .55F);
+    }
+    private void breathe(int seat) { if (!maelGap(seat)) pool(maelSeat(seat), true); }
+    private void tickBursts() {
+        for (var it = bursts.iterator(); it.hasNext(); ) {
+            Burst b = it.next();
+            if (e.clock < b.due) continue;
+            it.remove();
+            for (ServerPlayer p : fighters())
+                if (p.position().multiply(1, 0, 1).distanceTo(b.at.multiply(1, 0, 1)) < b.radius && Math.abs(p.getY() - b.at.y) < 6 && hit(p, Move.MAELSTROM, b.damage))
+                    push(p, away(p, b.at).scale(1.2).add(0, .6, 0));
+            flash(Move.MAELSTROM, b.at, b.at, b.radius);
+            SetPiecePayload.sendSeeded(e.level, Piece.END_BATTLE_IMPACT, b.at.add(0, .2, 0), b.at, b.radius, null, 0, 0);
+            CameraShakePayload.sendAround(e.level, b.at, 120, .45F, 16);
+            sound(b.at, SoundEvents.GENERIC_EXPLODE.value(), 5, .6F); sound(b.at, SoundEvents.ENDER_DRAGON_GROWL, 5, .9F);
+            for (int i = 0; i < 60; i++) {
+                double a = i * Mth.TWO_PI / 60, r = e.level.random.nextFloat() * b.radius;
+                e.level.sendParticles(ParticleTypes.DRAGON_BREATH, b.at.x + Math.cos(a) * r, b.at.y + .3, b.at.z + Math.sin(a) * r, 0, Math.cos(a) * .2, .25, Math.sin(a) * .2, 1);
+            }
         }
     }
     /** Bookkeeping after a move lands. */
     private void landed(Move move) {
         feint = false;
         rest = Math.max(rest, Math.round(move.rest * SealGeometry.restScale(phase())) + SealGeometry.hold(move));
-        if (feeding >= 0 && move != Move.UNMAKING && move != Move.LEAP && move != Move.BREATH && move != Move.RIFTDIVE) endFeed();
+        if (feeding >= 0 && move != Move.UNMAKING && move != Move.LEAP && move != Move.BREATH && move != Move.RIFTDIVE && move != Move.MAELSTROM) endFeed();
     }
     float damage(Move move) { return SealGeometry.damage(move, phase()); }
 
@@ -773,7 +966,8 @@ public final class SealFight {
      */
     boolean hit(ServerPlayer p, Move move, float amount) {
         if (!fighting() || !fighters().contains(p) || EndBattle.sheltered(p) || !p.isAlive() || amount <= 0) return false;
-        float total = amount * blows() + (move != null && SealGeometry.heavy(move) ? p.getMaxHealth() * SealGeometry.HEAVY_SHARE : 0);
+        float total = amount * blows() * com.jayptucker.heroesevolved.combat.BossGear.hearts(p)
+                + (move != null && SealGeometry.heavy(move) ? p.getMaxHealth() * SealGeometry.HEAVY_SHARE : 0);
         float fracture = total * SealGeometry.PIERCE;
         p.invulnerableTime = 0;
         boolean landed = p.hurt(dragon().damageSources().mobAttack(dragon()), total - fracture);
@@ -790,11 +984,19 @@ public final class SealFight {
     // ---- Riftbrand ----
     void brand(ServerPlayer p) {
         if (phase() < 2 || !p.isAlive()) return;
-        p.addEffect(new MobEffectInstance(ModItems.RIFTBRAND, SealGeometry.BRAND_TICKS, 0));
+        // An item that refuses the brand doesn't refuse the drink: the Seal takes what the slow answer would have left
+        // it (BRAND_REFUSED seconds of it) at once (combat/BossGear).
+        if (!e.damage.gear.afflict(p, new MobEffectInstance(ModItems.RIFTBRAND, SealGeometry.BRAND_TICKS, 0), e.clock, () -> {
+            if (!p.isAlive() || !fighting()) return;
+            p.invulnerableTime = 0;
+            if (p.hurt(fracture(), SealGeometry.BRAND_DRAIN * SealGeometry.BRAND_REFUSED))
+                mendBy(dragon().getMaxHealth() * SealGeometry.BRAND_FEED * SealGeometry.BRAND_REFUSED);
+        })) return;
         unseen.put(p.getUUID(), 0);
         tell(p, "brand");
     }
     private void tickBrand() {
+        e.damage.gear.tick(e.clock);
         if (e.clock % 20 != 0) return;
         EnderDragon d = dragon();
         Vec3 head = d.head.getBoundingBox().getCenter();
@@ -809,14 +1011,14 @@ public final class SealFight {
         }
     }
     /** Mends, never past the top of the phase it is in. */
-    private void mendBy(float amount) {
+    void mendBy(float amount) {
         EnderDragon d = dragon();
         float top = d.getMaxHealth() * SealGeometry.phaseTop(phase());
         if (d.getHealth() < top) d.setHealth(Math.min(top, d.getHealth() + amount));
     }
 
     // ---- pools and rings ----
-    private void pool(Vec3 at, boolean strike) {
+    void pool(Vec3 at, boolean strike) {
         int life = phase() == 3 ? SealGeometry.POOL_TICKS_LAST : SealGeometry.POOL_TICKS;
         pools.add(new Pool(at, life));
         if (strike) for (ServerPlayer p : fighters()) if (inPool(p, at) && hit(p, Move.BREATH, damage(Move.BREATH))) brand(p);
@@ -1090,6 +1292,7 @@ public final class SealFight {
         if (casting != null) SetPiecePayload.send(e.level, Piece.END_BATTLE_CANCEL, dragon().position(), dragon().position(), 1, dragon());
         if (casting != null && SealGeometry.feeds(casting, phase())) endFeed();
         casting = null; windup = 0; feint = false; chain.clear(); chainOpen = false; harpooned = null; laneEnd = null;
+        brood.cancel(); snatchTarget = null; snatched = null;
         cancelLegs();
     }
     /** Thrown out of the sky (or knocked flat on the ground): it lies stunned for {@code ticks}. */
@@ -1242,7 +1445,7 @@ public final class SealFight {
         cancelAll(); chain.clear(); casting = null; crash = 0; stagger = 0; slump = 0; e.grounded = 0;
         dragon().setPos(at); dragon().setDeltaMovement(Vec3.ZERO);
     }
-    void clear() { pools.clear(); rings.clear(); cancelAll(); }
+    void clear() { pools.clear(); rings.clear(); bursts.clear(); brood.clear(); snatched = null; snatchTarget = null; cancelAll(); }
     void cleanup() {
         clear();
         for (int i = 0; i < 4; i++) { if (knots[i] != null) knots[i].discard(); knots[i] = null; }

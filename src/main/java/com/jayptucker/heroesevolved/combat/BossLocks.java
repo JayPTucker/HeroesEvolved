@@ -168,18 +168,33 @@ public final class BossLocks {
     public static boolean gifted(ServerPlayer player) { return !powersOf(player).isEmpty(); }
 
     /**
-     * A plain weapon: a sword, axe, trident or mace swing, an arrow, a bullet. Anything else a gifted player does to a
-     * boss is their power (fists included: a fighting style is a power's).
+     * A plain weapon: a swing with anything that has attack damage (a sword, axe, trident or mace, or any other mod's
+     * weapon), an arrow, a bullet, or a player's blow through another mod's own damage type or projectile. Anything else
+     * a gifted player does to a boss is their power (fists included: a fighting style is a power's). Until December 18,
+     * 2026 only vanilla's weapon classes counted, so a modded weapon that wasn't one hit a boss as a power, and as a
+     * strong key on a lock.
      */
     public static boolean plain(DamageSource source) {
         Entity direct = source.getDirectEntity();
         if (direct instanceof AbstractArrow) return true;
         if (direct != null && PowerWeapons.isBullet(direct)) return true;
-        if (source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof Player p && direct == p) {
-            ItemStack held = p.getMainHandItem();
-            return !held.isEmpty() && (held.getItem() instanceof TieredItem || held.getItem() instanceof TridentItem || held.getItem() instanceof MaceItem);
-        }
+        if (!(source.getEntity() instanceof Player p)) return false;
+        if (foreign(source.typeHolder().unwrapKey().map(net.minecraft.resources.ResourceKey::location).orElse(null))) return true;
+        if (direct != null && direct != p && foreign(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()))) return true;
+        return source.is(DamageTypes.PLAYER_ATTACK) && direct == p && weapon(p.getMainHandItem());
+    }
+    /** Anything held that hits harder than a fist: vanilla's weapons, and any other mod's item with attack damage. */
+    public static boolean weapon(ItemStack held) {
+        if (held.isEmpty()) return false;
+        if (held.getItem() instanceof TieredItem || held.getItem() instanceof TridentItem || held.getItem() instanceof MaceItem) return true;
+        for (var entry : held.getAttributeModifiers().modifiers())
+            if (entry.attribute().value() == net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE.value()
+                    && entry.slot().test(net.minecraft.world.entity.EquipmentSlot.MAINHAND) && entry.modifier().amount() > 0) return true;
         return false;
+    }
+    /** Another mod's: neither vanilla's nor ours. */
+    private static boolean foreign(ResourceLocation id) {
+        return id != null && !id.getNamespace().equals("minecraft") && !id.getNamespace().equals(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID);
     }
     /**
      * How much a blow counts against a lock's target: plain weapons half; a gifted player's power fully, or more with a

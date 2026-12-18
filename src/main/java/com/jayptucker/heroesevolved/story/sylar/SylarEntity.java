@@ -96,6 +96,20 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public static final double BASE_HEALTH = 320;
     /** No hit takes more than this fraction of his health (and at least {@link #HIT_FLOOR}); no twenty ticks more than the next. */
     public static final float HIT_CAP = 0.06F, HIT_FLOOR = 10, SECOND_CAP = 0.04F;
+    /**
+     * Gear never carries his fights: {@code PIERCE} of each of his blows is what he took from others, which no armour
+     * was made for ({@link #GIFT}), and a heavy one also takes {@code HEAVY_SHARE} of the target's maximum health
+     * (the Collection and the End; the frozen city uses its own). Until December 18, 2026 his Collection blows met
+     * armour in full.
+     */
+    public static final float PIERCE = 0.3F, HEAVY_SHARE = 0.05F;
+    /** The armour-piercing share of his blows. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> GIFT = net.minecraft.resources.ResourceKey.create(
+            net.minecraft.core.registries.Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("heroesevolved", "sylar_gift"));
+    /** A blow of {@link #GIFT}, credited to him. */
+    public DamageSource gift() {
+        return new DamageSource(level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(GIFT), this);
+    }
     /** Full damage from attackers within {@link #FALLOFF_FULL} blocks, none from past {@link #FALLOFF_NONE}. The hall is 43 across. */
     public static final double FALLOFF_FULL = 24, FALLOFF_NONE = 36;
     /** A blow from anything but a player (a golem, lava, a fall) does at most this. */
@@ -352,6 +366,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public void begin(List<ServerPlayer> fighters, boolean refight) {
         this.refight = refight;
         party.clear(); party.addAll(fighters);
+        gear.reset();
         // Sized to who they are, not how many (the bosses' one rule, BossScaling): powers and Power Levels count.
         float weight = 0;
         int count = 0;
@@ -410,11 +425,27 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     /** How hard his Collection blows land for this party: its strength and how often it has beaten him (set by {@link #begin}). */
     private float blows = 1;
 
-    void hurtFoe(LivingEntity target, float amount) {
+    void hurtFoe(LivingEntity target, float amount) { hurtFoe(target, amount, false); }
+
+    /**
+     * One of his Collection blows: scaled to the party, grown with the target's hearts, a heavy one taking
+     * {@link #HEAVY_SHARE} of them too, and {@link #PIERCE} of it past armour (combat/BossGear).
+     */
+    void hurtFoe(LivingEntity target, float amount, boolean heavy) {
+        float total = amount * blows * com.jayptucker.heroesevolved.combat.BossGear.hearts(target)
+                + (heavy && target instanceof Player ? target.getMaxHealth() * HEAVY_SHARE : 0);
+        float pierce = total * PIERCE;
         // Each of his moves is its own blow: one landing just after another still lands.
         target.invulnerableTime = 0;
-        target.hurt(damageSources().mobAttack(this), amount * blows);
+        target.hurt(damageSources().mobAttack(this), total - pierce);
+        if (target.isAlive()) {
+            target.invulnerableTime = 0;
+            target.hurt(gift(), pierce);
+        }
     }
+
+    /** What the fighters' gear from other mods does to his Collection attempt (combat/BossGear); cleared by {@link #begin}. */
+    final com.jayptucker.heroesevolved.combat.BossGear.Read gear = new com.jayptucker.heroesevolved.combat.BossGear.Read();
 
     static void push(Entity e, Vec3 velocity) { e.setDeltaMovement(velocity); e.hurtMarked = true; }
 
@@ -801,23 +832,23 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         if(inheritance())return com.jayptucker.heroesevolved.endgame.EndBattle.sylarHit(this,source,amount);
         if (frozenCity()) return level().isClientSide ? false : FrozenCityFight.hurt(this, source, amount);
         if (!level().isClientSide && dueling) return SylarDuel.hurt(this, source, amount);
-        if (!level().isClientSide && (stalking() || decoy()) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!level().isClientSide && (stalking() || decoy()) && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) {
             SylarSightings.struck(this, source);
             return false;
         }
-        if (!level().isClientSide && SylarDrain.actor() == this && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!level().isClientSide && SylarDrain.actor() == this && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) {
             // Come for someone's Levels: whatever is thrown at him goes back where it came from.
             SylarDrain.struck(this, source, amount);
             return false;
         }
-        if (!level().isClientSide && actor() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!level().isClientSide && actor() && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) {
             // He is here to talk. A hand moves, and whoever struck at him is somewhere else.
             if (source.getEntity() instanceof LivingEntity attacker)
                 push(attacker, flat(attacker.position().subtract(position())).scale(1.2).add(0, 0.4, 0));
             return false;
         }
         if (level().isClientSide || !fighting()) return super.hurt(source, amount);
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return super.hurt(source, amount);
         if (dying >= 0 || downed >= 0 || transition > 0) return false;
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)
                 || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FLY_INTO_WALL)) return false;
@@ -828,10 +859,13 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
             if (spent > 0) amount *= SPENT_BONUS;
             if (!byPlayer) amount = Math.min(amount, NON_PLAYER_CAP);
             amount *= falloff(source);
-            amount = Math.min(amount, Math.max(HIT_FLOOR, getMaxHealth() * HIT_CAP));
+            // A plain weapon that keeps running past his caps tightens them for plain blows (combat/BossGear).
+            if (com.jayptucker.heroesevolved.combat.BossLocks.plain(source)) gear.plainBlow(fightTicks, amount, getMaxHealth() * SECOND_CAP);
+            float cap = gear.cap(source);
+            amount = Math.min(amount, Math.max(HIT_FLOOR * cap, getMaxHealth() * HIT_CAP * cap));
             // A first blow may take the full per-hit cap; after it, no twenty ticks take more than the per-second cap.
             float recentSum = recentDamage();
-            float allowed = recent.isEmpty() ? amount : getMaxHealth() * SECOND_CAP - recentSum;
+            float allowed = recent.isEmpty() ? amount : getMaxHealth() * SECOND_CAP * cap - recentSum;
             amount = Math.max(0, Math.min(amount, allowed));
             if (amount <= 0) return false;
         }

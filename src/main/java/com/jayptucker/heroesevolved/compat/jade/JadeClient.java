@@ -67,6 +67,7 @@ final class JadeClient {
             registration.hideTarget(ModEntities.QUAKE_DEBRIS.get());
             registration.hideTarget(ModEntities.RIFT_SKULL.get());
             registration.hideTarget(ModEntities.END_BOLT.get());
+            registration.hideTarget(ModEntities.RIFT_GLOB.get());
         });
         HeroesJadePlugin.guard("disguises", () -> registration.addRayTraceCallback(JadeClient::seen));
         HeroesJadePlugin.guard("gifted", () -> registration.registerEntityComponent(Gifted.INSTANCE, LivingEntity.class));

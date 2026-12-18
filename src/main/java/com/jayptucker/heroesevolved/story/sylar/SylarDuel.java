@@ -486,7 +486,7 @@ public final class SylarDuel {
     static boolean hurt(SylarEntity sylar, DamageSource source, float amount) {
         Fight f = fight;
         if (f == null || f.sylar != sylar || f.over) return false;
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return sylar.duelDamage(source, amount);
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return sylar.duelDamage(source, amount);
         if (f.talking) {
             if (source.getEntity() instanceof LivingEntity a)
                 SylarEntity.push(a, SylarEntity.flat(a.position().subtract(sylar.position())).scale(1.2).add(0, .4, 0));
@@ -597,7 +597,7 @@ public final class SylarDuel {
     public static void incoming(LivingIncomingDamageEvent event) {
         Fight f = fight;
         if (f != null && event.getEntity() instanceof ServerPlayer p && f.down.containsKey(p.getUUID())
-                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+                && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) event.setCanceled(true);
     }
 
     /** The blow that would have killed a fighter leaves them at half a heart, down. */
@@ -605,7 +605,7 @@ public final class SylarDuel {
     public static void damage(LivingDamageEvent.Pre event) {
         Fight f = fight;
         if (f == null || !(event.getEntity() instanceof ServerPlayer p) || !f.party.contains(p)) return;
-        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) return;
         if (f.down.containsKey(p.getUUID())) { event.setNewDamage(0); return; }
         if (event.getNewDamage() >= p.getHealth()) {
             event.setNewDamage(Math.max(0, p.getHealth() - 1));
@@ -618,7 +618,7 @@ public final class SylarDuel {
     public static void death(LivingDeathEvent event) {
         Fight f = fight;
         if (f == null || !(event.getEntity() instanceof ServerPlayer p) || !f.party.contains(p)) return;
-        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) return;
         event.setCanceled(true);
         p.setHealth(1);
         knockdown(f, p);

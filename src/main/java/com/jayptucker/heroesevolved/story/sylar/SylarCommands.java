@@ -177,7 +177,8 @@ public final class SylarCommands {
         SylarEntity boss = CollectionArena.sylar();
         SylarData data = SylarData.get(server);
         String fight = boss == null ? "No fight is on." : "Fighting in the Collection: phase " + boss.phase() + ", "
-                + Math.round(boss.getHealth()) + "/" + Math.round(boss.getMaxHealth()) + " health, " + Integer.bitCount(boss.cases()) + " cases standing.";
+                + Math.round(boss.getHealth()) + "/" + Math.round(boss.getMaxHealth()) + " health, " + Integer.bitCount(boss.cases()) + " cases standing. "
+                + boss.gear.describe(boss.fighters());
         return SylarStory.status(server) + " " + fight + " Beaten " + data.defeats() + " times. Claire's case "
                 + (SylarData.holds(server, com.jayptucker.heroesevolved.ability.registry.ModAbilities.REGENERATION_ID) ? "full" : "dark")
                 + ", Sprague's case " + (SylarData.holds(server, com.jayptucker.heroesevolved.ability.registry.ModAbilities.RADIATION_ID) ? "full." : "dark.");

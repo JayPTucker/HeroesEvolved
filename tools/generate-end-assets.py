@@ -82,6 +82,8 @@ for key,value in texts.items():lang['endgame.heroesevolved.'+key]=value
 for key,value in {'inheritance_core':'Inheritance Core','anchor_of_return':'Anchor of Return','worldline_sigil':'Worldline Sigil','music_disc_inheritance':'Music Disc'}.items():lang['item.heroesevolved.'+key]=value
 lang['item.heroesevolved.music_disc_inheritance.desc']='Heroes Evolved — One More Future'
 lang['entity.heroesevolved.end_bolt']='Falling Constellation'
+lang['entity.heroesevolved.riftwing']='Riftwing'
+lang['entity.heroesevolved.rift_glob']='Riftwing Spit'
 infos={
  'inheritance_core':'Won by completing The Living Seal and Sylar: Inheritance in the End. Each participant receives a core. Craft it with four End Crystals into a Worldline Sigil to challenge the entire encounter again.',
  'anchor_of_return':'Your first Inheritance victory awards this anchor. Hold it in either hand while exploring the End. A fatal fall into the void consumes it and recalls you to the refuge. It does not grant general immortality.',

@@ -37,15 +37,30 @@ public final class EndMoves {
                 new EndGeometry.Move[]{EndGeometry.Move.ENDINGS,EndGeometry.Move.READ,EndGeometry.Move.PATTERN,EndGeometry.Move.WORLDLINE_STEP,EndGeometry.Move.EVENTIDE,EndGeometry.Move.NEEDLE};
     }
     public static boolean seen(ServerLevel level,Vec3 from,Vec3 to){return level.clip(new ClipContext(from,to,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,CollisionContext.empty())).getType()==HitResult.Type.MISS;}
-    public static boolean hit(EndBattle.Encounter e,ServerPlayer p,float damage,int power){
-        return hit(e,p,damage,power,e.boss().damageSources().mobAttack(e.boss()));
+    public static boolean hit(EndBattle.Encounter e,ServerPlayer p,float damage,int power){return hit(e,p,damage,power,false);}
+    /**
+     * One of the boss's own blows: it grows with the target's hearts, a heavy one (The Every Possible Ending, a charge)
+     * also takes {@link SealGeometry#HEAVY_SHARE} of them, and {@link SealGeometry#PIERCE} of it goes past armour as the
+     * Seal's fracture or, from Sylar, what he took from others (combat/BossGear; until December 18, 2026 Sylar's
+     * blows here met armour in full).
+     */
+    public static boolean hit(EndBattle.Encounter e,ServerPlayer p,float damage,int power,boolean heavy){
+        LivingEntity boss=e.boss();
+        float total=damage*com.jayptucker.heroesevolved.combat.BossGear.hearts(p)+(heavy?p.getMaxHealth()*SealGeometry.HEAVY_SHARE:0);
+        var pierce=e.stage==EndBattle.DRAGON&&e.seal!=null?e.seal.fracture():boss instanceof SylarEntity s?s.gift():null;
+        return land(e,p,total,power,boss.damageSources().mobAttack(boss),pierce);
     }
     public static boolean hit(EndBattle.Encounter e,ServerPlayer p,float damage,int power,net.minecraft.world.damagesource.DamageSource source){
+        return land(e,p,damage,power,source,null);
+    }
+    private static boolean land(EndBattle.Encounter e,ServerPlayer p,float damage,int power,net.minecraft.world.damagesource.DamageSource source,net.minecraft.world.damagesource.DamageSource pierce){
         if(e.stage!=EndBattle.DRAGON&&e.stage!=EndBattle.SYLAR||!e.fighters().contains(p)||EndBattle.sheltered(p))return false;
         if(source.getEntity() instanceof ServerPlayer owner&&!com.jayptucker.heroesevolved.flight.FlightSkillService.hostile(owner,p))return false;
         // Inheritance Sylar comes back harder for a party that has beaten the End before (the Seal scales its own, SealFight.blows).
         if(e.stage==EndBattle.SYLAR)damage*=com.jayptucker.heroesevolved.combat.BossRematch.blows(e.rematch());
-        p.invulnerableTime=0;boolean paid=p.hurt(source,damage);
+        float through=pierce==null?0:damage*SealGeometry.PIERCE;
+        p.invulnerableTime=0;boolean paid=p.hurt(source,damage-through);
+        if(pierce!=null&&p.isAlive()){p.invulnerableTime=0;paid|=p.hurt(pierce,through);}
         if(!paid)return false;EndChannel.cancel(p);
         switch(powerPath(power)){
             case "pyrokinesis"->p.igniteForTicks(80);
@@ -125,7 +140,7 @@ public final class EndMoves {
             case NOVA -> {
                 for(ServerPlayer p:e.fighters()){
                     boolean safe=EndGeometry.safeSector(EndGeometry.center(e.data.floor),p.position(),e.safeAngle)||e.marks.stream().anyMatch(mark->mark.distanceToSqr(p.position().add(0,.9,0))<=EndGeometry.SAFE_ORBIT_RADIUS*EndGeometry.SAFE_ORBIT_RADIUS);
-                    if(!safe&&seen(e.level,e.castFrom,p.getEyePosition()))hit(e,p,14,power);
+                    if(!safe&&seen(e.level,e.castFrom,p.getEyePosition()))hit(e,p,14,power,true);
                 }
                 SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_NOVA,e.castFrom,e.target,1,e.boss(),0,seed(move,power,0));
             }
@@ -155,7 +170,7 @@ public final class EndMoves {
             LivingEntity boss=e.boss();Vec3 from=boss.position(),wanted=e.chargeFrom.lerp(e.chargeTo,++e.chargeStep/(double)EndGeometry.CHARGE_TICKS);Vec3 delta=wanted.subtract(from);Vec3 end=from;
             for(double f=.1;f<=1.0001;f+=.1){Vec3 at=from.add(delta.scale(f));if(!e.level.noCollision(boss,boss.getBoundingBox().move(at.subtract(from))))break;end=at;}
             boss.setPos(end);boss.setDeltaMovement(Vec3.ZERO);float radius=EndGeometry.SYLAR_CHARGE_RADIUS;
-            for(ServerPlayer p:e.fighters())if(!e.chargeHit.contains(p.getUUID())&&EndGeometry.segmentDistance(from.add(0,e.stage==EndBattle.DRAGON?3:1,0),end.add(0,e.stage==EndBattle.DRAGON?3:1,0),p.position().add(0,.9,0))<radius){e.chargeHit.add(p.getUUID());hit(e,p,9+e.phase,e.sampled);}
+            for(ServerPlayer p:e.fighters())if(!e.chargeHit.contains(p.getUUID())&&EndGeometry.segmentDistance(from.add(0,e.stage==EndBattle.DRAGON?3:1,0),end.add(0,e.stage==EndBattle.DRAGON?3:1,0),p.position().add(0,.9,0))<radius){e.chargeHit.add(p.getUUID());hit(e,p,9+e.phase,e.sampled,true);}
             SetPiecePayload.send(e.level,Piece.END_BATTLE_DASH,from,end,e.stage==EndBattle.DRAGON?6:1,boss);
             if(--e.chargeTicks==0||end.distanceToSqr(wanted)>.3){e.chargeTicks=0;e.spent=100;e.rest=Math.max(e.rest,90);}
         }

@@ -43,6 +43,7 @@ public final class RiftSkull extends WitherSkull {
             if(target instanceof ServerPlayer p&&WitherArena.sheltered(p))continue;
             float damage=boss==null?8:WitherGeometry.damage(WitherGeometry.Move.RAIN,boss.phase());
             target.invulnerableTime=0;
+            if(getOwner() instanceof RiftWitherEntity&&target instanceof ServerPlayer)damage*=com.jayptucker.heroesevolved.combat.BossGear.hearts(target);
             target.hurt(damageSources().witherSkull(this,getOwner()),target instanceof RiftWitherEntity w?w.getMaxHealth()*WitherGeometry.RETURNED_SHARE:damage);
         }
         SetPiecePayload.send(level,Piece.WITHER_IMPACT,at,at,2,null);discard();

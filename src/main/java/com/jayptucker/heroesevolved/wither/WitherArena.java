@@ -86,6 +86,7 @@ public final class WitherArena {
                         boss.partyWeight(), WitherGeometry.healthScale(boss.partyWeight()), boss.blowScale(), WitherGeometry.windupScale(boss.fightersAverage()))
                 + (boss.ward ? "Star Ward up: " + boss.wardHearts() + " / 3 hearts feed it (gate at " + Math.round(WitherGeometry.WARD_GATE * 100) + "%). "
                 : boss.phase() == 1 ? "Ward broken. " : "Hearts: " + (3 - Integer.bitCount(boss.burnt())) + " / 3 unspent" + (boss.anchor() >= 0 ? ", heart " + boss.anchor() + " feeding" : "") + ". ")
+                + boss.gearStatus()
                 + (marked > 0 ? marked + " marked. " : "") + (boss.minions.isEmpty() ? "" : boss.minions.size() + " brood. ") + Ossuary.status()
                 + (boss.dying() ? "Death scene: the star detonates." : boss.arriving() ? "Arriving through the tear." : boss.action() == null ? "Pursuing / recovering."
                 : boss.action().name() + "; cracked stance " + boss.stance() + " / " + WitherGeometry.STANCE_HITS + ".")

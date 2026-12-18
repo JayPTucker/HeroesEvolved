@@ -36,8 +36,12 @@ public final class WitherGameTests {
     private static void clean(GameTestHelper h){
         WitherArena.reset(h.getLevel().getServer(),false);
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}
-        LIVE.clear();h.getLevel().getServer().overworld().getDataStorage().set("heroesevolved_wither",new WitherData());
+        LIVE.clear();SHRUGS.clear();h.getLevel().getServer().overworld().getDataStorage().set("heroesevolved_wither",new WitherData());
     }
+    /** Test fighters who refuse every potion effect, as some items from other mods make their wearers. */
+    private static final Set<UUID> SHRUGS=new HashSet<>();
+    /** What one blow takes from a fighter healed to full. */
+    private static float dealt(ServerPlayer p,Runnable blow){p.setHealth(p.getMaxHealth());p.invulnerableTime=0;blow.run();return p.getMaxHealth()-p.getHealth();}
     private static ServerPlayer player(GameTestHelper h,int level){
         return player(h,level,false);
     }
@@ -50,6 +54,8 @@ public final class WitherGameTests {
         ServerPlayer p=real?new ServerPlayer(h.getLevel().getServer(),h.getLevel(),profile,ClientInformation.createDefault()):new FakePlayer(h.getLevel(),profile){
             @Override public boolean isInvulnerableTo(DamageSource s){return false;}
             @Override public void teleportTo(ServerLevel l,double x,double y,double z,float yaw,float pitch){super.teleportTo(l,x,y,z,yaw,pitch);absMoveTo(x,y,z,yaw,pitch);}
+            // As an item from another mod that makes its wearer immune to potion effects.
+            @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect){return !SHRUGS.contains(getUUID())&&super.canBeAffected(effect);}
         };
         try{
             Field grace=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");grace.setAccessible(true);grace.setInt(p,0);
@@ -660,6 +666,68 @@ public final class WitherGameTests {
         float after=b.getHealth();for(int i=0;i<30;i++){b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),100000);}
         h.assertTrue(after-b.getHealth()<.01F,"And nothing more in that second, however many blows");
         h.assertTrue(1/RiftWitherEntity.SECOND_CAP>=40,"A flawless fight is at least forty seconds of damage");
+    }finally{clean(h);}h.succeed();}
+    /** December 18, 2026: another mod's "true damage" is capped like any blow; only /kill and the void end it outright. */
+    @GameTest(template="rewind_empty",batch="wither_64")
+    public static void trueDamageFromOtherModsIsCappedLikeAnyBlow(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var b=fight(h,p);
+        var types=h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE);
+        DamageSource truth=new DamageSource(types.getHolderOrThrow(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gear_test","true_damage"))),p);
+        h.assertTrue(truth.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)&&!com.jayptucker.heroesevolved.combat.BossGear.unstoppable(truth),
+                "Another mod's true damage skips invulnerability, but it doesn't end bosses");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(b.damageSources().genericKill())
+                &&com.jayptucker.heroesevolved.combat.BossGear.unstoppable(b.damageSources().fellOutOfWorld()),"/kill and the void still do");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.plain(truth),"A player's blow through another mod's damage type is a plain one");
+        float hp=b.getHealth();b.invulnerableTime=0;b.hurt(truth,100000);
+        h.assertTrue(b.isAlive()&&hp-b.getHealth()>0&&hp-b.getHealth()<=b.getMaxHealth()*RiftWitherEntity.HIT_CAP+.01F,"It takes no more than a blow's cap ("+(hp-b.getHealth())+")");
+    }finally{clean(h);}h.succeed();}
+    /** December 18, 2026: a modded sword "so strong that the wither fight is easy" only makes it longer. */
+    @GameTest(template="rewind_empty",batch="wither_65")
+    public static void overpoweredWeaponsTightenItsCapsOnPlainBlows(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var b=fight(h,p);
+        ItemStack blade=new ItemStack(Items.STICK);
+        blade.set(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE,new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("gear_test","blade"),500,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
+                        EquipmentSlotGroup.MAINHAND).build());
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.weapon(blade)&&!com.jayptucker.heroesevolved.combat.BossLocks.weapon(new ItemStack(Items.STICK)),
+                "Anything held that hits harder than a fist is a weapon, whichever mod made it");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,blade);DamageSource swing=b.damageSources().playerAttack(p);
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.plain(swing),"...and its blows are plain ones");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossGear.capFor(1)==1&&com.jayptucker.heroesevolved.combat.BossGear.capFor(4)<1
+                &&com.jayptucker.heroesevolved.combat.BossGear.capFor(1e9F)==com.jayptucker.heroesevolved.combat.BossGear.PLAIN_TIGHTEST,"Caps tighten with each doubling past them, down to a floor");
+        h.assertTrue(b.gearBrood()==0&&!b.gear.overgeared(),"An attempt starts as listed");
+        for(int i=0;i<6;i++){b.invulnerableTime=0;b.hurt(swing,100000);b.clock+=5;}
+        h.assertTrue(b.gear.plainCap()==com.jayptucker.heroesevolved.combat.BossGear.PLAIN_TIGHTEST,"A weapon running far past its caps tightens them ("+b.gear.plainCap()+")");
+        b.clock+=40;float hp=b.getHealth();b.invulnerableTime=0;b.hurt(swing,100000);
+        float tight=Math.max(10*com.jayptucker.heroesevolved.combat.BossGear.PLAIN_TIGHTEST,b.getMaxHealth()*RiftWitherEntity.HIT_CAP*com.jayptucker.heroesevolved.combat.BossGear.PLAIN_TIGHTEST);
+        h.assertTrue(hp-b.getHealth()>0&&hp-b.getHealth()<=tight+.01F,"Its blows now take half a cap ("+(hp-b.getHealth())+" of "+tight+")");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);b.clock+=40;hp=b.getHealth();b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),100000);
+        h.assertTrue(hp-b.getHealth()>tight+.5F,"A power's blow keeps the listed cap ("+(hp-b.getHealth())+")");
+        h.assertTrue(b.gearBrood()==1&&WitherArena.status(h.getLevel().getServer()).contains("plain weapons ran"),"It adds a skeleton to each brood, and the console says why");
+        b.clock+=com.jayptucker.heroesevolved.combat.BossGear.PLAIN_WINDOW*3;
+        h.assertTrue(b.gear.overgeared(),"Its caps never loosen during the attempt");
+    }finally{clean(h);}h.succeed();}
+    /** December 18, 2026: items that "negate potion effects such as wither" don't negate the Wither. */
+    @GameTest(template="rewind_empty",batch="wither_66")
+    public static void effectProofFightersMeetItsHarmAnotherWayAndMoreBrood(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var b=fight(h,p);
+        ServerPlayer proof=player(h,16);SHRUGS.add(proof.getUUID());WitherArena.enter(proof);
+        float plain=dealt(p,()->WitherMoves.hit(b,p,4,WitherGeometry.Move.BITE));
+        h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.WITHER),"Its blows wither");
+        float refused=dealt(proof,()->WitherMoves.hit(b,proof,4,WitherGeometry.Move.BITE));
+        h.assertTrue(!proof.hasEffect(net.minecraft.world.effect.MobEffects.WITHER)&&refused>=plain+WitherGeometry.WITHERED-.01F,
+                "A fighter who refuses the withering takes its harm at once ("+refused+" against "+plain+")");
+        h.assertTrue(b.gearBrood()==0,"One refusal is not yet a pattern");
+        dealt(proof,()->WitherMoves.hit(b,proof,4,WitherGeometry.Move.BITE));
+        h.assertTrue(b.gear.proof(proof)&&!b.gear.proof(p)&&b.gearBrood()==1,"Twice, and it throws them more brood");
+        h.assertTrue(WitherArena.status(h.getLevel().getServer()).contains("1 effect-proof"),"The console names it");
+        // An item that strips effects as soon as they land is read the same way, a tick or two later.
+        p.removeAllEffects();float stripped=dealt(p,()->{WitherMoves.hit(b,p,4,WitherGeometry.Move.BITE);p.removeEffect(net.minecraft.world.effect.MobEffects.WITHER);b.gear.tick(b.clock+1);});
+        h.assertTrue(stripped>=plain+WitherGeometry.WITHERED-.01F,"Stripped at once, it is paid at once ("+stripped+")");
+        h.assertTrue(WitherGeometry.broodCount(1,1,1)==WitherGeometry.broodCount(1,1)+1&&WitherGeometry.broodCap(1,1)==WitherGeometry.broodCap(1)+2
+                &&WitherGeometry.broodCount(1,1,9)==WitherGeometry.broodCount(1,1)+WitherGeometry.BROOD_GEAR_MAX,"Each counts one more skeleton and room for two, up to a limit");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_54")
     public static void fasterPaceNeverCutsAWarningUnderItsFloor(GameTestHelper h){

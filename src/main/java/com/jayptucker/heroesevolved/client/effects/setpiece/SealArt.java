@@ -37,8 +37,9 @@ final class SealArt {
 
     private static float[] tint(Move move) {
         return switch (move) {
-            case BITE, TAIL, RUSH, RIFTDIVE -> EMBER;
-            case BREATH, SCORCH -> BREATH;
+            case BITE, TAIL, RUSH, RIFTDIVE, SNATCH -> EMBER;
+            case BREATH, SCORCH, MAELSTROM -> BREATH;
+            case GALE -> ROOM;
             case DESCENT, ROAR, LEAP -> GOLD;
             case HARPOON -> ROOM;
             default -> SEAL;
@@ -99,6 +100,32 @@ final class SealArt {
                 if (c.glow()) EndBattleArt.ringOnGround(c, o, 3, .12F, SEAL, alpha);
             }
             case ROAR -> seat(c, o, a.scale(), p, tint, alpha * .85F, flash);
+            case GALE -> {
+                EndBattleArt.sector(c, o, to.subtract(o), SealGeometry.GALE_RADIUS, SealGeometry.GALE_HALF, p, tint, alpha);
+                if (!c.glow()) return;
+                // The wind it will throw: streaks running out through the cone toward the edge, quicker as it fills.
+                Vec3 g = EndBattleArt.ground(c, o), dir = to.subtract(o).multiply(1, 0, 1).normalize();
+                for (int i = 0; i < 9; i++) {
+                    float across = (i / 8F - .5F) * 2 * SealGeometry.GALE_HALF * .9F;
+                    Vec3 d = dir.yRot(across);
+                    float run = ((c.time() * (.02F + .05F * p) + i * .37F) % 1F) * (SealGeometry.GALE_RADIUS - 3);
+                    Vec3 from = EndBattleArt.ground(c, g.add(d.scale(2 + run))), till = EndBattleArt.ground(c, g.add(d.scale(4.5 + run)));
+                    c.line(from.add(0, .35 + .25 * (i % 3), 0), till.add(0, .35 + .25 * (i % 3), 0), .05F + .05F * p, flash ? FRACTURE : ROOM, 0, alpha * (.3F + .6F * p));
+                }
+            }
+            case SNATCH -> {
+                EndBattleArt.strip(c, o, to, SealGeometry.SNATCH_RADIUS, p, tint, alpha, true);
+                Vec3 dir = to.subtract(o).multiply(1, 0, 1).normalize(), spot = to.subtract(dir.scale(2));
+                seat(c, spot, 1.8F, p, tint, alpha, flash);
+                if (!c.glow() || flash) return;
+                // Three talon rakes closing on the spot.
+                Vec3 side = EndBattleArt.perpendicular(dir);
+                for (int i = -1; i <= 1; i++) {
+                    Vec3 at = EndBattleArt.ground(c, spot.add(side.scale(i * .6)).subtract(dir.scale(3 * (1 - p))));
+                    c.line(at.add(0, .1, 0), at.add(dir.scale(1.6)).add(0, .1, 0), .07F, EMBER, alpha * .2F, alpha * (.4F + .6F * p));
+                }
+            }
+            case MAELSTROM -> seat(c, o, a.scale(), p, tint, alpha * (a.scale() > 5 ? .8F : 1), flash);
             case TAKEOFF -> seat(c, o, a.scale(), p, tint, alpha * .8F, flash);
             case LEAP -> {
                 seat(c, o, SealGeometry.LEAP_RADIUS, p, tint, alpha, flash);

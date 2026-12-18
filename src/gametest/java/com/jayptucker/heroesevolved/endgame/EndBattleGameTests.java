@@ -30,12 +30,12 @@ import java.util.*;
 public final class EndBattleGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
-    private static void clean(GameTestHelper h){
-        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();
+    static void clean(GameTestHelper h){
+        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();SHRUGS.clear();
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
-                if(e instanceof EnderDragon||e instanceof EndCrystal||e instanceof EndBolt||e instanceof SealKnot||e instanceof ExperienceOrb)e.discard();
+                if(e instanceof EnderDragon||e instanceof EndCrystal||e instanceof EndBolt||e instanceof SealKnot||e instanceof Riftwing||e instanceof ExperienceOrb)e.discard();
         }
         h.getLevel().getServer().overworld().getDataStorage().set(EndData.NAME,new EndData());
     }
@@ -44,7 +44,9 @@ public final class EndBattleGameTests {
     }
     static ServerPlayer player(GameTestHelper h,int powerLevel,boolean real){
         ServerLevel level=end(h);GameProfile profile=new GameProfile(UUID.randomUUID(),"SealTester");
-        ServerPlayer p=real?new ServerPlayer(level.getServer(),level,profile,ClientInformation.createDefault()):new FakePlayer(level,profile){@Override public boolean isInvulnerableTo(DamageSource s){return false;}};
+        ServerPlayer p=real?new ServerPlayer(level.getServer(),level,profile,ClientInformation.createDefault()):new FakePlayer(level,profile){@Override public boolean isInvulnerableTo(DamageSource s){return false;}
+            // As an item from another mod that makes its wearer immune to potion effects.
+            @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect){return !SHRUGS.contains(getUUID())&&super.canBeAffected(effect);}};
         try{
             Field grace=ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");grace.setAccessible(true);grace.setInt(p,0);
             Connection connection=p.connection==null?new Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND):p.connection.getConnection();Field channel=Connection.class.getDeclaredField("channel");channel.setAccessible(true);channel.set(connection,new EmbeddedChannel());
@@ -57,12 +59,24 @@ public final class EndBattleGameTests {
     static EndBattle.Encounter fight(GameTestHelper h,ServerPlayer p){
         ServerLevel level=end(h);var fight=level.getDragonFight();var access=(EndFightAccess)fight;
         access.heroes$needsScan(false);access.heroes$dragonKilled(false);
+        // Nobody real stands by it, so hold its chunks: in an unloaded chunk the level can't see the Dragon's parts, and shards, globs and breaches pass through it.
+        for(int x=-1;x<=0;x++)for(int z=-1;z<=0;z++){level.setChunkForced(x,z,true);level.getChunk(x,z);}
         EnderDragon dragon=EntityType.ENDER_DRAGON.create(level);dragon.setPos(.5,90,.5);dragon.setDragonFight(fight);access.heroes$dragonUUID(dragon.getUUID());level.addFreshEntity(dragon);
         List<EndCrystal> added=new ArrayList<>();for(int i=0;i<4;i++){EndCrystal c=EntityType.END_CRYSTAL.create(level);c.setPos(Math.cos(i*Math.PI/2)*42,86,Math.sin(i*Math.PI/2)*42);level.getChunk(c.blockPosition());level.addFreshEntity(c);added.add(c);}
         var e=EndBattle.begin(dragon,List.of(p));for(EndCrystal c:added)if(!e.crystals.contains(c))e.crystals.add(c);e.seal.assignFeeders();
         e.still(true);dragon.aiStep();e.holdOff(10000);return e;
     }
     private static void done(GameTestHelper h){clean(h);h.succeed();}
+    /** Test fighters who refuse every potion effect, as some items from other mods make their wearers. */
+    private static final Set<UUID> SHRUGS=new HashSet<>();
+    /** What one blow takes from a fighter healed to full. */
+    private static float dealt(ServerPlayer p,Runnable blow){p.setHealth(p.getMaxHealth());p.invulnerableTime=0;blow.run();return p.getMaxHealth()-p.getHealth();}
+    /** Armour as good as a full set of netherite (a test player isn't ticked, so worn armour would never count). */
+    private static void netherite(ServerPlayer p,boolean on){
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(on?20:0);
+        p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS).setBaseValue(on?12:0);
+    }
+    private static void hearts(ServerPlayer p,float max){p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(max);p.setHealth(max);}
     /** Stand a player on the island's real surface. */
     static void stand(EndBattle.Encounter e,ServerPlayer p,double x,double z){p.setPos(x,e.seal.ground(x,z),z);p.setDeltaMovement(Vec3.ZERO);}
     /** Put the Dragon down on the surface facing yaw, as a landing leaves it. */
@@ -80,9 +94,9 @@ public final class EndBattleGameTests {
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_02",timeoutTicks=400)
     public static void lateJoinPreservesHealthFractionAboveVanillaAttributeCeiling(GameTestHelper h){clean(h);try{
-        var e=fight(h,player(h,16));e.seal.shattered=true;e.dragon.setHealth(450);ServerPlayer q=player(h,17);e.join(q);
+        var e=fight(h,player(h,16));e.seal.shattered=true;e.dragon.setHealth(450);float share=e.dragon.getHealth()/e.dragon.getMaxHealth();ServerPlayer q=player(h,17);e.join(q);
         float weight=1+com.jayptucker.heroesevolved.combat.BossScaling.strength(true,17,16),wanted=SealGeometry.BASE_HEALTH*com.jayptucker.heroesevolved.combat.BossScaling.healthScale(weight);
-        h.assertTrue(e.dragon.getMaxHealth()==1000&&Math.abs(e.dragon.getHealth()/e.dragon.getMaxHealth()-450F/800)<.001,"Party health past the attribute ceiling keeps its fraction");
+        h.assertTrue(e.dragon.getMaxHealth()==1000&&Math.abs(e.dragon.getHealth()/e.dragon.getMaxHealth()-share)<.001,"Party health past the attribute ceiling keeps its fraction");
         h.assertTrue(Math.abs(e.damage.effective()-wanted)<.01,"Virtual health follows the party's strength ("+e.damage.effective()+" vs "+wanted+")");
         e.grounded=200;q.setPos(e.dragon.position().add(0,0,10));float hp=e.dragon.getHealth();
         e.dragon.hurt(e.dragon.damageSources().playerAttack(q),10000);float first=hp-e.dragon.getHealth();h.assertTrue(first<=e.dragon.getMaxHealth()*SealGeometry.HIT_CAP+.01F&&first>0,"One enormous hit capped to five percent");
@@ -210,16 +224,16 @@ public final class EndBattleGameTests {
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_19",timeoutTicks=400)
     public static void riftdiveFliesThroughItsMarkAndHitsOnce(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);stand(e,p,30.5,.5);e.seal.start(SealGeometry.Move.RIFTDIVE);Vec3 spot=e.seal.spot;
+        var p=player(h,16);hearts(p,40);var e=fight(h,p);stand(e,p,30.5,.5);e.seal.start(SealGeometry.Move.RIFTDIVE);Vec3 spot=e.seal.spot;
         h.assertTrue(spot.multiply(1,0,1).distanceTo(p.position().multiply(1,0,1))<.6,"The dive marks the ground under its target");
         int whole=e.seal.castTotal+SealGeometry.DIVE_APPROACH+SealGeometry.DIVE_PULLOUT+2;
         for(int i=0;i<whole;i++)e.tick();
-        h.assertTrue(p.getHealth()<20&&p.getHealth()>0,"The body and the slam hit the marked fighter exactly once ("+p.getHealth()+" left)");
+        h.assertTrue(p.getHealth()<40&&p.getHealth()>0,"The body and the slam hit the marked fighter exactly once ("+p.getHealth()+" left)");
         h.assertTrue(!e.seal.busy()&&e.dragon.position().multiply(1,0,1).distanceTo(spot.multiply(1,0,1))>20,"It flew through the mark and pulled out beyond it");
-        p.setHealth(20);stand(e,p,30.5,.5);e.dragon.setPos(.5,90,.5);e.seal.start(SealGeometry.Move.RIFTDIVE);Vec3 side=new Vec3(-e.seal.dir.z,0,e.seal.dir.x);
+        p.setHealth(40);stand(e,p,30.5,.5);e.dragon.setPos(.5,90,.5);e.seal.start(SealGeometry.Move.RIFTDIVE);Vec3 side=new Vec3(-e.seal.dir.z,0,e.seal.dir.x);
         Vec3 away=p.position().add(side.scale(SealGeometry.DIVE_RADIUS+SealGeometry.DIVE_IMPACT));stand(e,p,away.x,away.z);
         whole=e.seal.castTotal+SealGeometry.DIVE_APPROACH+SealGeometry.DIVE_PULLOUT+2;
-        for(int i=0;i<whole;i++)e.tick();h.assertTrue(p.getHealth()==20,"Stepping sideways off the marked lane beats the dive");
+        for(int i=0;i<whole;i++)e.tick();h.assertTrue(p.getHealth()==40,"Stepping sideways off the marked lane beats the dive");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_20",timeoutTicks=400)
     public static void finishingVictoryReleasesNativeExitAndPaysOnce(GameTestHelper h){clean(h);try{
@@ -313,7 +327,7 @@ public final class EndBattleGameTests {
         e.clock+=40;e.grounded=200;e.dragon.invulnerableTime=0;hp=e.dragon.getHealth();e.dragon.hurt(e.dragon.damageSources().playerAttack(p),10);float ground=hp-e.dragon.getHealth();
         e.clock+=40;e.dragon.invulnerableTime=0;hp=e.dragon.getHealth();e.dragon.head.hurt(e.dragon.damageSources().playerAttack(p),10);float head=hp-e.dragon.getHealth();
         e.clock+=40;e.dragon.invulnerableTime=0;hp=e.dragon.getHealth();e.dragon.getSubEntities()[6].hurt(e.dragon.damageSources().playerAttack(p),10);float wing=hp-e.dragon.getHealth();
-        float reach=com.jayptucker.heroesevolved.combat.BossLocks.STRONG_HITS*SealGeometry.AIR_TAKES;
+        float reach=com.jayptucker.heroesevolved.combat.BossLocks.STRONG_HITS*SealGeometry.AIR_TAKES,u=e.damage.units(e.dragon);air*=u;blade*=u;ground*=u;head*=u;wing*=u;
         h.assertTrue(Math.abs(air-10*reach)<.01&&Math.abs(ground-10)<.01,"A fire jet's blows reach it in the air ("+air+"), and a power does full damage on the ground ("+ground+")");
         h.assertTrue(Math.abs(blade-10*com.jayptucker.heroesevolved.combat.BossLocks.PLAIN*SealGeometry.AIR_TAKES)<.01,"A blade does a quarter to it in the air ("+blade+")");
         h.assertTrue(Math.abs(head-10*SealGeometry.HEAD_TAKES)<.01&&Math.abs(wing-10*SealGeometry.BODY_TAKES)<.01,"Head takes "+head+", a wing "+wing);
@@ -356,7 +370,7 @@ public final class EndBattleGameTests {
     private static ServerPlayer gifted(GameTestHelper h,net.minecraft.resources.ResourceLocation power,int level){
         var p=player(h,level);p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(power));return p;
     }
-    private static void toPhase(EndBattle.Encounter e,int phase){e.dragon.setHealth(e.dragon.getMaxHealth()*(phase==2?.6F:.3F));e.phaseChange();e.transition=0;}
+    static void toPhase(EndBattle.Encounter e,int phase){e.dragon.setHealth(e.dragon.getMaxHealth()*(phase==2?.6F:.3F));e.phaseChange();e.transition=0;}
     private static void breakKnot(SealKnot knot,ServerPlayer p){for(int i=0;i<20&&!knot.isRemoved();i++)knot.hurt(knot.damageSources().playerAttack(p),1000);}
     @GameTest(template="rewind_empty",batch="endgame_33",timeoutTicks=100)
     public static void everyPowerHasAStrongAnswerInEveryPhase(GameTestHelper h){
@@ -380,7 +394,7 @@ public final class EndBattleGameTests {
     public static void sealQuartersBlowsAndHoldsTheGateUntilEveryKnotBreaks(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);Vec3 body=landed(e,10.5,.5,0);stand(e,p,body.x,body.z+10);
         float hp=e.dragon.getHealth();e.dragon.hurt(e.dragon.damageSources().playerAttack(p),20);
-        h.assertTrue(Math.abs(hp-e.dragon.getHealth()-20*SealGeometry.SEAL_TAKES[4])<.01,"With four knots standing it takes a quarter");
+        h.assertTrue(Math.abs((hp-e.dragon.getHealth())*e.damage.units(e.dragon)-20*SealGeometry.SEAL_TAKES[4])<.01,"With four knots standing it takes a quarter");
         e.dragon.setHealth(e.dragon.getMaxHealth()*(SealGeometry.SEAL_GATE+.005F));
         for(int i=0;i<20;i++){e.clock+=21;e.dragon.invulnerableTime=0;e.dragon.hurt(e.dragon.damageSources().playerAttack(p),40);}
         h.assertTrue(e.dragon.getHealth()>=e.dragon.getMaxHealth()*SealGeometry.SEAL_GATE-.01F&&e.phase==1,"The Seal holds the line: it can't be brought below seven tenths");
@@ -496,7 +510,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_44",timeoutTicks=400)
     public static void adminConsoleStartsControlsAndCancelsTheEndFight(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entry=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p).stream().filter(x->x.id().equals("dragon")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==5&&!entry.active(),"The End fight is listed with its five controls");
+        h.assertTrue(entry.starts().size()==6&&!entry.active(),"The End fight is listed with its six controls");
         String started=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",0);
         h.assertTrue(EndBattle.active()&&EndBattle.current().stage==EndBattle.DRAGON,"Start wakes the Living Seal ("+started+")");
         h.assertTrue(EndBattle.status(p.getServer()).contains("Living Seal"),"Its status reads live");
@@ -524,5 +538,33 @@ public final class EndBattleGameTests {
         h.assertTrue(near.stream().anyMatch(x->x instanceof net.minecraft.world.entity.boss.EnderDragonPart),"The level lists the Dragon's parts beside it");
         for(var part:dragon.getSubEntities())h.assertTrue(com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor.capture(e.level,part)==null,"A part is left out, not thrown on");
         h.assertTrue(com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor.capture(e.level,dragon)!=null,"The Dragon itself is still shown");
+    }finally{clean(h);}h.succeed();}
+    /** December 18, 2026: at the End, Sylar's blows and the Seal's go past armour and grow with hearts, and a refused brand is paid at once. */
+    @GameTest(template="rewind_empty",batch="endgame_47",timeoutTicks=400)
+    public static void bossBlowsAtTheEndAnswerArmourHeartsAndPotionImmunity(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var e=sylarStage(h,p);
+        float bare=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        netherite(p,true);float armoured=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        float met=dealt(p,()->p.hurt(e.sylar.damageSources().mobAttack(e.sylar),bare));
+        h.assertTrue(armoured>=bare*SealGeometry.PIERCE-.01F&&armoured>met+.5F,"A share of Sylar's blow goes past netherite ("+armoured+" of "+bare+"; armour alone left "+met+")");
+        netherite(p,false);hearts(p,80);
+        float big=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        h.assertTrue(Math.abs(big-2*bare)<.6F,"Four times the hearts, twice the blow ("+big+" against "+bare+")");
+        float heavy=dealt(p,()->EndMoves.hit(e,p,10,-1,true));
+        h.assertTrue(Math.abs(heavy-big-80*SealGeometry.HEAVY_SHARE)<.6F,"A heavy blow also takes a share of the pool ("+heavy+")");
+    }finally{clean(h);}h.succeed();}
+    @GameTest(template="rewind_empty",batch="endgame_48",timeoutTicks=400)
+    public static void theSealsBlowsPierceAndARefusedBrandIsPaidAtOnce(GameTestHelper h){clean(h);try{
+        ServerPlayer p=player(h,16);var e=fight(h,p);
+        netherite(p,true);float armoured=dealt(p,()->EndMoves.hit(e,p,10,-1));
+        h.assertTrue(armoured>=10*SealGeometry.PIERCE-.01F,"Its waves and charges in the Dragon's stage go past armour too ("+armoured+")");
+        netherite(p,false);toPhase(e,2);
+        e.seal.brand(p);h.assertTrue(p.hasEffect(ModItems.RIFTBRAND),"Its breath brands");
+        ServerPlayer proof=player(h,16);SHRUGS.add(proof.getUUID());e.join(proof);
+        float refused=dealt(proof,()->e.seal.brand(proof));
+        h.assertTrue(!proof.hasEffect(ModItems.RIFTBRAND)&&refused>=SealGeometry.BRAND_DRAIN*SealGeometry.BRAND_REFUSED-.01F,
+                "A fighter who refuses the brand pays its drink at once ("+refused+")");
+        e.seal.brand(proof);
+        h.assertTrue(e.damage.gear.proof(proof)&&EndBattle.status(h.getLevel().getServer()).contains("effect-proof"),"Twice, and the console counts them effect-proof");
     }finally{clean(h);}h.succeed();}
 }

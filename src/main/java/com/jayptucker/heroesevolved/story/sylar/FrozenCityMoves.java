@@ -62,12 +62,9 @@ final class FrozenCityMoves {
     private static final Act NOTHING = f -> {};
 
     /** The armour-piercing share of his blows: what he took from others, which no armour was made for. */
-    static final ResourceKey<DamageType> GIFT = ResourceKey.create(Registries.DAMAGE_TYPE,
-            ResourceLocation.fromNamespaceAndPath("heroesevolved", "sylar_gift"));
+    static final ResourceKey<DamageType> GIFT = SylarEntity.GIFT;
 
-    private static DamageSource gift(SylarEntity s) {
-        return new DamageSource(s.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(GIFT), s);
-    }
+    private static DamageSource gift(SylarEntity s) { return s.gift(); }
 
     /**
      * One of his blows: harder each phase and for a strong party, {@link FrozenCityGeometry#PIERCE} of it past armour. A
@@ -75,7 +72,7 @@ final class FrozenCityMoves {
      */
     static void hit(Fight f, LivingEntity t, float base, boolean timed) {
         if (!t.isAlive() || f.kneels(t)) return;
-        float total = base * power(f.phase) * BossScaling.blowScale(f.average);
+        float total = base * power(f.phase) * BossScaling.blowScale(f.average) * com.jayptucker.heroesevolved.combat.BossGear.hearts(t);
         if (timed && t instanceof ServerPlayer p) total *= dodged(p);
         if (total <= 0) {
             if (t instanceof ServerPlayer p) SetPiecePayload.send(f.level, Piece.SYLAR_STAGGER, p.getEyePosition(), p.getEyePosition().add(0, 1, 0), 0.6F, p);

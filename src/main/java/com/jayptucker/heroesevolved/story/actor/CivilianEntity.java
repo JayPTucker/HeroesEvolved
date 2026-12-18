@@ -181,7 +181,7 @@ public final class CivilianEntity extends PathfinderMob {
     }
 
     @Override public boolean hurt(DamageSource source, float amount) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurt(source, amount);
+        return com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source) && super.hurt(source, amount);
     }
 
     @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.PLAYER_HURT; }

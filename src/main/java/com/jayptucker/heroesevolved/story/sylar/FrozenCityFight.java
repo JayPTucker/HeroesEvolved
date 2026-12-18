@@ -202,6 +202,8 @@ public final class FrozenCityFight {
         /** Columns of the city the party broke or built in (BlockPos.asLong at the street), put back with his patches. */
         final java.util.Set<Long> changed = new java.util.HashSet<>();
         float average = 1;
+        /** What the fighters' gear from other mods does to this attempt (combat/BossGear). */
+        final com.jayptucker.heroesevolved.combat.BossGear.Read gear = new com.jayptucker.heroesevolved.combat.BossGear.Read();
 
         Fight(ServerLevel level, SylarEntity sylar) { this.level = level; this.sylar = sylar; }
 
@@ -596,7 +598,7 @@ public final class FrozenCityFight {
     static boolean hurt(SylarEntity s, DamageSource source, float amount) {
         Fight f = fight;
         if (f == null || f.sylar != s) return s.frozenCityDamage(source, amount);
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return s.frozenCityDamage(source, amount);
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return s.frozenCityDamage(source, amount);
         if (f.transition > 0 || f.beatenAt >= 0) return false;
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)
                 || source.is(DamageTypes.CRAMMING) || source.is(DamageTypes.FLY_INTO_WALL)) return false;
@@ -611,11 +613,14 @@ public final class FrozenCityFight {
             if (f.spent > 0) amount *= SylarEntity.SPENT_BONUS;
             if (!(source.getEntity() instanceof Player)) amount = Math.min(amount, SylarEntity.NON_PLAYER_CAP);
             amount *= falloff(s, source);
-            amount = Math.min(amount, Math.max(SylarEntity.HIT_FLOOR, s.getMaxHealth() * SylarEntity.HIT_CAP));
+            // A plain weapon that keeps running past his caps tightens them for plain blows (combat/BossGear).
+            if (BossLocks.plain(source)) f.gear.plainBlow(f.ticks, amount, s.getMaxHealth() * SylarEntity.SECOND_CAP);
+            float cap = f.gear.cap(source);
+            amount = Math.min(amount, Math.max(SylarEntity.HIT_FLOOR * cap, s.getMaxHealth() * SylarEntity.HIT_CAP * cap));
             while (!f.recent.isEmpty() && f.ticks - f.recent.peekFirst()[0] >= 20) f.recent.removeFirst();
             float sum = 0;
             for (float[] r : f.recent) sum += r[1];
-            float allowed = f.recent.isEmpty() ? amount : s.getMaxHealth() * SylarEntity.SECOND_CAP - sum;
+            float allowed = f.recent.isEmpty() ? amount : s.getMaxHealth() * SylarEntity.SECOND_CAP * cap - sum;
             amount = Math.max(0, Math.min(amount, allowed));
             if (amount <= 0) return false;
             remember(f, source);
@@ -1014,7 +1019,7 @@ public final class FrozenCityFight {
     /** Nothing hurts someone on one knee. */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void spared(LivingIncomingDamageEvent event) {
-        if (kneeling(event.getEntity()) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+        if (kneeling(event.getEntity()) && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------
@@ -1077,6 +1082,7 @@ public final class FrozenCityFight {
         if (f.reaching) out.append(", reaching for the holder");
         if (f.perch != null) out.append(", up on a roof");
         if (!f.kneeling.isEmpty()) out.append(", ").append(f.kneeling.size()).append(" on one knee");
+        if (f.gear.overgeared()) out.append(", plain caps x").append(String.format(java.util.Locale.ROOT, "%.2f", f.gear.plainCap()));
         return out.toString();
     }
 

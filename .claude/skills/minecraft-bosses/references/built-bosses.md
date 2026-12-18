@@ -108,6 +108,50 @@ numbers a sword could tank.
 - **Return beside a saved source portal.** The home saved on End entry can be inside its portal block. `returnHome`
   finds adjacent walkable ground when needed and sets portal cooldown, instead of immediately sending the player back.
 
+### The redesign (December 18, 2026): a brood, three new moves, a body that bends
+
+The user asked for a much harder Dragon that spews phantom-like minions spitting dragon breath. It was reworked inside
+the existing fight (stages, knots, locks, the Sylar hand-off), not scrapped: health 1,100 (past vanilla's 1,000
+attribute ceiling, so `EndDamage.units` spreads blows), caps 4% a hit and 2% a second, blows a fifth harder and a fifth
+more each phase, feints every other cast in the last phase, and `BossLocks.Lock.BODIES` in every phase.
+
+- **A minion drawn from shapes, like the Company's drone.** `endgame/Riftwing` (a `FlyingMob` with a `NoopRenderer`,
+  a synced state byte and a client `WeakHashMap` set) is drawn whole by `RiftwingArt.drawLive`: no model, no texture,
+  one palette with the Seal's. Its brood is one class (`SealBrood`) that spews, caps (`SealGeometry.broodCount`,
+  `broodCap`: party size and `BossGear.proofCount` raise both), takes turns diving (`mayDive`), homes and mends.
+- **A brood grows with the party and with time** (the user, December 18, 2026: more of them "with time, as there will
+  be several players fighting it"). Three levers, all in `SealGeometry`: a spew is one wing more per extra fighter and
+  one more than the last spew (`broodCount(..., spews)`), spews come sooner each time (`broodCooldown(phase, spews)`),
+  and between spews the Dragon sheds single wings from its wingtips (`SealBrood.tick`, `shedEvery(phase, fighters)`).
+  Shedding starts only after the first spew and pauses while the boss is held, crashed or changing phase, so tests'
+  held fights (`EndBattleGameTests.fight` holds it still) never grow a brood by surprise. A stagger by spawn order once
+  let late wings of a big brood wait past their 20-second homing before their first dive: cap it (`STAGGER_MAX`).
+- **Carry a real player by placing them, not by pushing them.** Talon Snatch first set the held player's velocity to
+  "talons minus where they are" each tick. Game tests passed (their players aren't ticked, so the server's position is
+  the truth), but a real client, whose position reaches the server a tick late, overshot by twenty blocks and more at
+  the Snatch's 4 blocks a tick. `SealFight.carry` now teleports them under the talons each tick (rotation relative,
+  velocity zero, `fallDistance` 0, `Airborne.moved`), as `WitherMoves`' cage and `SylarDrain`'s grip do, and its test
+  checks the held fighter stays within a block and a half of the talons. Photograph any carry with a real client: a
+  preview player must be hurtable for a catch to land (creative's `abilities.invulnerable` off; switching to survival
+  got the preview sent home by the End's story gate).
+- **A minion's attack keeps the boss's marks.** A Riftwing fixes its spot when it tips into the dive and spits
+  `GLOB_FLIGHT` ticks before the ring fills, so the glob lands exactly as the mark does; the mark is bound to the wing
+  and vanishes if it dies unspat. Its window (a stall over the pool) is low enough for blades.
+- **A second projectile is a second entity type on the same class.** The glob is `EndBolt` registered again as
+  `RIFT_GLOB`: the Starfall lock (send it back) works on it for free; `canHitEntity` lets an unreturned glob pass the
+  Dragon, its knots and the brood.
+- **A minion that flies home is a timer the party must beat.** After `HOME_AFTER` a living wing flies into the jaw and
+  mends `MEND_SHARE`, never past `phaseTop`: kill speed matters, without letting the boss out-heal a slow party.
+- **Bend a vanilla body on the client by wrapping what it reads.** `DragonModelPoseMixin` wraps `getLatencyPos` inside
+  `DragonModel.renderToBuffer` (`@WrapOperation`) and adds `DragonPose.bend`: a sway on the neck's samples (0 to 4) and a
+  swing and curl on the tail's (12 to 23). Indices 5, 6, 10 and 11 are left alone, as the body's roll and the neck's and
+  tail's roots read them; the server's hitboxes never move.
+- **Schedule a move's last blow when it lands, not when the circle ends.** Breath Maelstrom adds its burst as a fixed
+  `Burst` at land time, so cutting its flight short (a stagger, a crash) never makes its warning lie.
+- **Tests must hold the boss's chunks.** Fake players load nothing, and an entity in an unloaded section is invisible to
+  `getEntities`: the Dragon's parts vanished from the level, so returned globs flew through it and the breach test
+  failed at random. `EndBattleGameTests.fight` force-loads the four chunks round the origin and leaves them held.
+
 ## Containment Failure: reusable patterns
 
 The Wither (`wither/`: `RiftWitherEntity`, `WitherMoves`, `WitherGeometry`, `WitherArena`, `WitherEvents`; art in
@@ -209,6 +253,19 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   whatever the weapon; 30% of each of its blows is `heroesevolved:star_hunger` (in `bypasses_armor`), so armour can't
   zero it; heavy blows add 5% of the target's maximum health, so extra hearts can't either. A returned skull is a
   counter and skips the per-second budget, like a backfire.
+- **Gear-proofing, part two: `combat/BossGear`** (December 18, 2026), shared by the Wither, the Seal and all three
+  Sylar fights. Blows × `hearts(target)` (√(max health / 20), 1 to 2.5, players only). One `BossGear.Read` per attempt
+  (`RiftWitherEntity.gear`, `EndDamage.gear`, `SylarEntity.gear`, `FrozenCityFight.Fight.gear`): call `plainBlow(clock,
+  raw, budget)` with the blow before the caps and the listed per-second budget, then multiply both caps by `cap(source)`;
+  measure against the listed budget, never the tightened one, or the read feeds itself. Give effects through
+  `afflict(target, effect, clock, fallback)` and call `tick(clock)` each tick, so an item that refuses an effect, or strips
+  it within two ticks, is answered by the fallback (Wither II → `WitherGeometry.WITHERED` star hunger; Riftbrand →
+  `BRAND_REFUSED` seconds of drink); `proofCount` sizes the brood (`WitherGeometry.broodCount(phase, fighters, gear)`).
+  Only `BossGear.unstoppable` skips a boss's rules; `BossLocks.plain` now counts any item with attack damage, any other
+  mod's damage type and any other mod's projectile as a plain blow (modded swords used to count as a power's).
+- **One bad id empties a whole tag.** `ends_bosses` first named `minecraft:fell_out_of_world` (the void's id is
+  `out_of_world`); the loader dropped the tag, so not even `/kill` ended a boss. `trueDamageFromOtherModsIsCappedLikeAnyBlow`
+  checks both members; read `Couldn't load tag` in the run log after adding one.
 - **A moving hazard drawn by re-sent pieces doubles** if a piece lives longer than the gap between sends: the Starving
   Well showed two stars until it was re-sent every 2 ticks with a 3-tick life.
 - **Holding a fake player needs `setPos` after `teleportTo`.** NeoForge's fake players ignore `teleportTo`, so the

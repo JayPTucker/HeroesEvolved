@@ -12,6 +12,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 /**
  * The Living Seal's head, jaw, wings and legs (endgame/DragonPose). Vanilla sets each part's angles just before drawing
@@ -34,6 +36,18 @@ public abstract class DragonModelPoseMixin {
         if (pose == null) return;
         head.xRot += pose.head;
         jaw.xRot = Mth.lerp(pose.jaw, jaw.xRot, .75F);
+    }
+
+    @WrapOperation(method = "renderToBuffer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;getLatencyPos(IF)[D"))
+    private double[] heroes$bend(EnderDragon dragon, int index, float partial, Operation<double[]> original) {
+        double[] at = original.call(dragon, index, partial);
+        DragonPose pose = dragon == null ? null : DragonPose.of(dragon, partial);
+        if (pose == null) return at;
+        double[] bend = DragonPose.bend(pose, index, dragon.tickCount + partial);
+        at[0] += bend[0];
+        at[1] += bend[1];
+        return at;
     }
 
     @Inject(method = "renderSide", at = @At(value = "INVOKE",

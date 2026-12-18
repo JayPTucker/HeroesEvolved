@@ -95,6 +95,16 @@ public final class ModEntities {
             ENTITY_TYPES.register("end_bolt", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.EndBolt>of(
                     com.jayptucker.heroesevolved.endgame.EndBolt::new, MobCategory.MISC)
                     .sized(.4F,.4F).noSave().noSummon().clientTrackingRange(160).updateInterval(1).build(id.toString()));
+    /** The Living Seal's brood (December 2026): a flyer that spits breath; drawn from shapes by RiftwingArt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.Riftwing>> RIFTWING =
+            ENTITY_TYPES.register("riftwing", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.Riftwing>of(
+                    com.jayptucker.heroesevolved.endgame.Riftwing::new, MobCategory.MONSTER)
+                    .sized(1.4F, .6F).noSave().noSummon().clientTrackingRange(160).updateInterval(1).build(id.toString()));
+    /** A Riftwing's glob of breath: a Starfall shard's body (EndBolt) in its own type, drawn by RiftwingArt. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.EndBolt>> RIFT_GLOB =
+            ENTITY_TYPES.register("rift_glob", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.EndBolt>of(
+                    com.jayptucker.heroesevolved.endgame.EndBolt::new, MobCategory.MISC)
+                    .sized(.5F,.5F).noSave().noSummon().clientTrackingRange(160).updateInterval(1).build(id.toString()));
     private ModEntities() {
     }
 
@@ -184,6 +194,7 @@ public final class ModEntities {
         event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
         event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
+        event.put(RIFTWING.get(), com.jayptucker.heroesevolved.endgame.Riftwing.createAttributes().build());
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());
         event.put(SYLAR.get(), com.jayptucker.heroesevolved.story.sylar.SylarEntity.createAttributes().build());
         event.put(CLOCKWORK_CHARGE.get(), com.jayptucker.heroesevolved.story.sylar.ClockworkCharge.createAttributes().build());

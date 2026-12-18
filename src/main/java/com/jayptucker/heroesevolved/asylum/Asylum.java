@@ -969,7 +969,7 @@ public final class Asylum {
 
     @SubscribeEvent
     public static void hurt(LivingIncomingDamageEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p && inside(p) && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+        if (event.getEntity() instanceof ServerPlayer p && inside(p) && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource()))
             event.setCanceled(true);
     }
 

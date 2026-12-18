@@ -133,7 +133,7 @@ public final class EndBattle {
             current.prismHealth-=Math.min(12,amount);if(current.prismHealth<=0)current.breakPrism(source.getEntity() instanceof ServerPlayer p?p:null);return true;
         }
         if(!current.crystals.contains(crystal))return null;
-        if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))return null;
+        if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))return null;
         // A tower crystal feeds its altar's knot; anyone in the fight may break it (no blast).
         if(current.stage!=DRAGON||!(source.getEntity() instanceof ServerPlayer p)||!eligible(p)||sheltered(p))return false;
         current.seal.crystalBroken(crystal,p);return true;
@@ -167,12 +167,13 @@ public final class EndBattle {
             return "The Living Seal, phase "+e.phase+"; "+Math.round(e.dragon.getHealth()*units)+" / "+Math.round(e.damage.effective())+" health; "+who+". "
                     +String.format(java.util.Locale.ROOT,"Scaled for a party worth %.2f (its blows x%.2f, warnings x%.2f). ",s.partyWeight(),
                     com.jayptucker.heroesevolved.combat.BossScaling.blowScale(s.fightersAverage()),com.jayptucker.heroesevolved.combat.BossScaling.windupScale(s.fightersAverage()))
+                    +e.damage.gear.describe(e.fighters())+s.brood.status()
                     +(e.phase==1?(s.shattered?"Seal shattered. ":"Seal: "+s.warding()+" / 4 knots warding (gate at "+Math.round(SealGeometry.SEAL_GATE*100)+"%). "):s.feeding>=0?"Drinking from knot "+s.feeding+". ":"Knots sleeping. ")
                     +(s.crash>0?"Crashed, stunned. ":s.airborne()?"Hunting in the air"+(s.drag>0?String.format(java.util.Locale.ROOT," (dragged %.0f%%)",s.drag*100):"")+". ":"On the ground. ")
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
         String stage=switch(e.stage){case DRAGON_DEATH->"The Dragon is dying";case ABSORPTION->"Sylar is taking its light";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->"The light breaks";default->"Complete";};
-        return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+"; "+who+".";
+        return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
     public static String operatorStart(ServerPlayer target,int variant){
@@ -200,6 +201,7 @@ public final class EndBattle {
             case 2->{if(e.stage!=DRAGON)return "Sylar has no knots.";return e.seal.operatorBreak();}
             case 3->{if(e.stage!=DRAGON)return "Only the Dragon can be grounded.";e.seal.interrupt();e.seal.crashDown(SealGeometry.CRASH_TICKS);return "The Dragon crashes to the island, stunned.";}
             case 4->{if(e.stage!=DRAGON)return "The Dragon has already fallen.";e.dragonDown(e.dragon.damageSources().magic());return "The Dragon falls; Sylar comes for its light.";}
+            case 5->{if(e.stage!=DRAGON)return "Only the Dragon has a brood.";return e.seal.brood.spewNow();}
             default->{return "Unknown start option.";}
         }
     }
@@ -329,13 +331,13 @@ public final class EndBattle {
             if(source.is(DamageTypeTags.IS_FALL)||source.is(DamageTypes.IN_WALL)||source.is(DamageTypes.DROWN)||source.is(DamageTypes.CRAMMING))return false;
             boolean heavy=charged(source,incoming);
             if(isDragon){
-                if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)){boolean landed=reallyHurt(dragon,source,incoming);if(dragon.getHealth()<=1)dragonDown(source);return landed;}
+                if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)){boolean landed=reallyHurt(dragon,source,incoming);if(dragon.getHealth()<=1)dragonDown(source);return landed;}
                 return seal.hurt(source,incoming,part,heavy);
             }
             if(transition>0)return false;
             float bonus=bypass?1:stagger>0?1.35F:spent>0?1.5F:1;
             float amount=damage.amount(boss,source,incoming,clock,bonus,bypass);
-            if(source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))amount=incoming;
+            if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
             if(amount<=0)return false;
             boolean lethal=amount>=boss.getHealth();float actual=Math.min(amount,Math.max(0,boss.getHealth()-1));
             boolean landed=actual<=0||((SylarEntity)boss).inheritanceDamage(source,actual);

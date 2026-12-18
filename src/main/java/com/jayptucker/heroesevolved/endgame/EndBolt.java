@@ -16,6 +16,10 @@ import java.util.*;
  * the mark fills. Anything that turns it (a punch, Wind Arms, Bullet Catch, a quake's push, a force field) makes it the
  * turner's: a returned shard hits the Dragon for a share of its health past the Seal and shatters any knot it hits
  * (the projectiles lock, combat/BossLocks). No terrain explosion and no fire.
+ *
+ * <p>In its second type ({@code rift_glob}) it is a Riftwing's glob of breath: it bursts where it lands into a breath pool
+ * and hits whoever is in {@link SealGeometry#GLOB_RADIUS}; sent back, it hits the Dragon, a knot or a Riftwing like a
+ * returned shard.
  */
 public final class EndBolt extends LargeFireball implements net.minecraft.world.entity.projectile.ItemSupplier {
     private float damage = 9;
@@ -23,7 +27,15 @@ public final class EndBolt extends LargeFireball implements net.minecraft.world.
     public void shard(float value) { damage = value; }
     /** Turned by a player: it is theirs now, and flies at the Dragon. */
     public boolean returned() { return getOwner() instanceof ServerPlayer; }
-    @Override public ItemStack getItem() { return new ItemStack(Items.AMETHYST_SHARD); }
+    /** A Riftwing's glob of breath rather than a shard. */
+    public boolean glob() { return getType() == com.jayptucker.heroesevolved.registry.ModEntities.RIFT_GLOB.get(); }
+    @Override public ItemStack getItem() { return new ItemStack(glob() ? Items.DRAGON_BREATH : Items.AMETHYST_SHARD); }
+    /** Until it is sent back it passes the Seal's own brood and knots, and a glob its Dragon too. */
+    @Override protected boolean canHitEntity(Entity target) {
+        if (!returned() && (target instanceof Riftwing || target instanceof SealKnot
+                || glob() && (target instanceof EnderDragonPart || target instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon))) return false;
+        return super.canHitEntity(target);
+    }
     @Override protected boolean shouldBurn() { return false; }
     /** A shard flies straight: no drag, so it lands exactly where and when its mark says. */
     @Override protected float getInertia() { return accelerationPower == 0 ? 1 : super.getInertia(); }
@@ -31,6 +43,7 @@ public final class EndBolt extends LargeFireball implements net.minecraft.world.
         super.tick();
         if (!level().isClientSide) {
             if (tickCount > 180) discard();
+            else if (glob()) { if (tickCount % 2 == 1) SetPiecePayload.sendSeeded((ServerLevel) level(), Piece.END_BROOD, position(), position().subtract(getDeltaMovement().scale(2)), 1, this, 0, SealBrood.seed(SealBrood.GLOB, returned() ? 1 : 0)); }
             else if (tickCount % 3 == 0) SetPiecePayload.sendSeeded((ServerLevel) level(), Piece.END_BATTLE_BOLT, position(), position().subtract(getDeltaMovement().scale(2)), 1, this, 0, returned() ? 7 : 0);
         }
     }
@@ -49,8 +62,9 @@ public final class EndBolt extends LargeFireball implements net.minecraft.world.
         if (!(level() instanceof ServerLevel level)) return;
         var battle = EndBattle.current();
         if (battle == null || battle.level != level) { discard(); return; }
-        Set<Entity> targets = new HashSet<>(level.getEntities(this, getBoundingBox().inflate(SealGeometry.SHARD_RADIUS),
-                e -> e instanceof LivingEntity && e.getBoundingBox().distanceToSqr(at) <= SealGeometry.SHARD_RADIUS * SealGeometry.SHARD_RADIUS));
+        float radius = glob() ? SealGeometry.GLOB_RADIUS : SealGeometry.SHARD_RADIUS;
+        Set<Entity> targets = new HashSet<>(level.getEntities(this, getBoundingBox().inflate(radius),
+                e -> e instanceof LivingEntity && e.getBoundingBox().distanceToSqr(at) <= radius * radius));
         if (direct instanceof EnderDragonPart part) targets.add(part.parentMob);
         if (direct != null) targets.add(direct);
         for (Entity target : targets) {
@@ -58,13 +72,15 @@ public final class EndBolt extends LargeFireball implements net.minecraft.world.
             if (returned()) {
                 ServerPlayer owner = (ServerPlayer) getOwner();
                 // A thrown crystal, not fire: the Dragon is immune to fire.
-                if (target == battle.dragon || target instanceof SealKnot) target.hurt(damageSources().thrown(this, owner), 14);
+                if (target == battle.dragon || target instanceof SealKnot || target instanceof Riftwing) target.hurt(damageSources().thrown(this, owner), 14);
             } else if (target instanceof ServerPlayer p && battle.seal != null && battle.stage == EndBattle.DRAGON) {
-                battle.seal.hit(p, SealGeometry.Move.STARFALL, damage);
+                battle.seal.hit(p, glob() ? null : SealGeometry.Move.STARFALL, damage);
             }
         }
-        SetPiecePayload.sendSeeded(level, Piece.END_BATTLE_IMPACT, at, at, SealGeometry.SHARD_RADIUS, null, 0, returned() ? 7 : 0);
-        level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_BREAK, net.minecraft.sounds.SoundSource.HOSTILE, 2, .7F);
+        if (glob() && !returned() && battle.seal != null && battle.stage == EndBattle.DRAGON) battle.seal.pool(battle.seal.groundAt(at), false);
+        SetPiecePayload.sendSeeded(level, Piece.END_BATTLE_IMPACT, at, at, radius, null, 0, returned() ? 7 : 0);
+        level.playSound(null, at.x, at.y, at.z, glob() ? net.minecraft.sounds.SoundEvents.SPLASH_POTION_BREAK : net.minecraft.sounds.SoundEvents.AMETHYST_CLUSTER_BREAK,
+                net.minecraft.sounds.SoundSource.HOSTILE, 2, glob() ? .5F : .7F);
         discard();
     }
 }
