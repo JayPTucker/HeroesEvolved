@@ -427,8 +427,9 @@ He is in the shared `c:bosses` tag, so every power's boss rules apply.
 | --- | --- |
 | Health | 320 for one fighter at Power Level 12 (the duel's), sized to who came with you: each fighter counts by their power and Power Level, as for every boss (a little more or less for each Level above or below, half with no power), from 70% to three times. His blows land up to a fifth softer on a weak party and a tenth harder on a strong one |
 | Rematches | Each time someone in the hall has beaten him here before, a fifth more health and a tenth harder blows, up to five wins ([Bosses come back harder](progression.md#bosses-come-back-harder)) |
-| Per-hit cap | No hit takes more than 6% of his health (at least 10). A backfire, Claire's case and `/kill` are exempt |
+| Per-hit cap | No hit takes more than 6% of his health (at least 10). A backfire, Claire's case, `/kill` and the void are exempt; another mod's "true damage" is not |
 | Per-second cap | After a first hit, no 20 ticks take more than 4% of his health |
+| Gear from other mods | 30% of each of his blows goes through armour; Hurl, Every Hour and the Light at 6:14 also take 5% of your maximum health; his blows grow with your hearts (twice as hard at 40, at most 2.5 times); weapon blows that run far past his per-second cap tighten his caps on weapons, down to half, for the rest of the attempt (powers keep the full caps). Until December 18, 2026 his Collection blows met armour in full |
 | Range falloff | Full damage from attackers within 24 blocks, nothing from past 36 (the hall is 43 across) |
 | Other attackers | Anything but a player (a golem, lava, a fall, a trap) does at most 3 a blow |
 | Immunities | Falls, drowning, suffocation, being stuck in a wall |
@@ -602,7 +603,9 @@ through, him included.
 | The Light at 6:14 | phase 3 | light rising round him (3 s) | everyone who can see him at the end is burned: 16 and a twentieth of their health |
 | The Fireball's Breath | phase 3, if he never took Ted's light | the frozen fireball brightens (3 s) | its glare comes down the avenue onto the forecourt: everyone there who can see the fireball is burned the same; any wall between you and it is cover |
 
-Around 30% of every blow goes through armour, and his blows land harder each phase.
+Around 30% of every blow goes through armour, his blows land harder each phase and on a bigger pool of hearts (twice as
+hard at 40, at most 2.5 times), and weapon blows that run far past his caps tighten them, down to half, for the rest of
+the attempt.
 
 **How to turn it round.** Plain weapons do 60%; powers are what hurt him.
 

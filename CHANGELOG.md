@@ -1,8 +1,10 @@
 # Heroes Evolved changelog
 
-## Unreleased
+## 1.6.2 (December 17, 2026)
 
-### The way back
+A 1.6.1 client can't join a 1.6.2 server (or the other way round): update both.
+
+### The way back and the End
 
 - **Powers, blows and blocks work in the Sylar fight.** In 1.6.1 Odessa's own rules still turned off every power, every
   hit and every block break there, so Sylar couldn't be fought. Now, from the moment he turns on you, powers and blows
@@ -15,13 +17,92 @@
 - **Peter's vote always stands.** Closing the dialogue box after the vote (Escape, walking off, logging out) used to
   leave the moment stuck, with Peter neither taken nor left. Now the decision is carried out anyway.
 - Peter is never lost if the world refuses to place him (another mod, say): he turns up at home a few seconds later.
+- **The End waits for the story.** Until Sylar has been beaten on the night Peter fell, the Eyes refuse every offering
+  (*something is still missing*), an open portal leads nowhere, and anyone already in the End is sent back to their bed
+  or the world's spawn. Creative and spectator players aren't stopped, and a world that already won its End stays open.
+  Admins can finish or reset the way back from the console (`/heroesevolved wayback finish` / `reset`).
+- **The Living Seal starts without a stall:** it no longer loads all 256 main-island chunks in one tick, only those
+  under the altars and the refuge.
+
+### Bosses and mobs
+
+- **Bosses come back harder each win.** Every win against the Wither, the End (the Living Seal and Inheritance Sylar),
+  Sylar in his Collection and renegades is remembered per player, death included. The next fight has +20% health and
+  +10% harder blows per win, up to five; the most experienced fighter present sets the tier, and losses don't count. New
+  Guide page and admin row **Boss rematches**.
+- **Every fighter keeps pace with who is near.** Company operation agents, caravan ambushers, summons (a gifted mob's
+  followers, an evoker's vexes) and mobs from modded dungeon spawners now scale with nearby Power Levels like
+  everything else. Collection Sylar, the stalker's duel and Inheritance Sylar size themselves by the players' powers
+  and Power Levels, not just the headcount.
+- **Beheading.** A renegade or Company asset with Regeneration at 30% health or less shows a pulsing crimson line round
+  its neck; a full swing of any sword or axe takes its head, past its caps and its second life.
+- **The Nullifier lasts as long on NPCs as on players** (8 seconds for players, gifted mobs, renegades and Sylar).
+  Before, a renegade's phase change or a Regeneration second life washed the round out at once.
+- **Only Space-Time and Vibe renegades teleport.** Walling in any other renegade no longer makes it blink home after
+  ten seconds: it stays put and heals. Invisibility's vanish moves behind you only along a clear way, and Flight's dive
+  is stopped by walls.
+- Gifted mobs that rise on their own (wild illagers, Wither-touched monsters) no longer post a chat line, which flooded
+  chat on hard. Patrol leaders, raid champions and village gifts still announce themselves.
+- Mobs from spawners with extra entry data no longer pay Mastery (a farm hole).
 
 ### Powers
 
+- **Area hits reach the whole body,** not the feet: ravagers, ghasts, the Rift Wither and modded bosses no longer
+  escape a blast that didn't land at their feet, and aiming at a multipart boss's part hits the boss.
+- **Pyrokinesis hurts everything not made of fire.** It asked vanilla's fire-immunity flag, which also covers the
+  Warden, wither skeletons, ghasts, zombified piglins, shulkers, vexes and many modded bosses. Now only blazes, magma
+  cubes and striders (`#heroesevolved:fireborn`) shrug it off.
+- **Power hits are credited to you.** Hits that aren't fire, cold, lightning or a blow now use their own damage type:
+  witches no longer resist 85% of them, and kills give XP, player loot and make mobs retaliate.
+- **Harmful powers agree on who is a foe.** Armour stands no longer soak chain lightning and homing shots (and area
+  hits no longer knock the armour off displays), every power spares a body someone is carrying, and Shapeshifting's
+  instinct respects PvP.
 - **Rewrite the Moment no longer deletes Backpacked backpacks.** Undoing a death took back the dropped backpack (or
   rolled back the shelf its Recall augment sent it to) but left your backpack slots empty. Backpacks equipped with
   Backpacked now go back on you as they were, contents and all, and the copy your death sent away (dropped, on its way
   to a shelf, or on the shelf) is taken back, so nothing is lost or doubled.
+- **A rewind over a villager meltdown's crater no longer crashes a server.** It held the tick for over six minutes;
+  it now takes under a second. Rewinding past the blast brings the villager back glowing with the fuse he had then.
+- **Eclipse totality silences powers only in the Overworld,** not in the Nether, the End or the past.
+- **Morph keeps a creature's coat:** a brown wolf stays brown (cats, frogs, horses, llamas, parrots, axolotls, fish,
+  rabbits, foxes, mooshrooms, sheep, pandas, villagers and more). Wolf, cat and parrot shapes sit when you sneak.
+- **Morph can copy admins.** Anyone can wear an operator's face; chat in it still goes out under your real name.
+- **Vibe breaches work in the Wither's Ossuary,** but only within it: no frequency reaches in or out, and the return
+  breach is still the way home.
+- **Ice Age and Elsewhen no longer leave stopped time's music playing** for a minute after the combo.
+- Powers that only work a block (Beckon on a lever or chest, a rewind refilling a container, Kill Switch, grid stalls)
+  ask claim mods for a right-click instead of a block break, so Read the Vibe no longer records them as breaks. A
+  rewind from another dimension no longer resets chests inside claimed bases.
+- Fast Forward and Cryo's ice ride no longer fire block-break events for every block they pass (an ice ride sent about
+  20 a second).
+- When a power can't change blocks (game mode, spawn protection, a claim), it tells you why, at most every 5 seconds
+  and only just after you press a power key.
+
+### Fixes
+
+- **Meteors and Electrokinesis bolts no longer vanish behind Create: Sky clouds** on Fabulous graphics or with a shader
+  pack.
+- **A Vibe breach opened out of the End no longer crashes a hosted server** when someone looks back through it during
+  the Dragon fight.
+- **Villages build in woods.** Trees, bushes and flowers on a site no longer block a building: the builders cut them
+  down. A village that still finds no room after a day builds one of its small houses instead, so its board never
+  sticks on "Finding room".
+- **The Journal no longer names a dormant gift** in its header and colours before awakening.
+- A tranquilizer's grace period can no longer carry into a newer world in the same game.
+- The Company cell's escape line had no text; the retired stun gun is hidden from recipe viewers.
+
+### Admin
+
+- **Complete objectives from the Players page:** pick one and **Complete**, or **Complete all** with one toast. Its FTB
+  quest ticks with it, and the reward waits to be claimed. Works for offline players at their next login.
+- **Cancel all events** no longer sends every online player to their bed, refills them, forgets the selected player's
+  objectives, drains their Eclipse armour or marks the End as never won.
+- Admin unlimited stamina survives death.
+
+### Removed
+
+- The Hourglass Annex, the Avenue at 6:14 and Night Three are retired, with their admin rows. Saves keep what Sylar
+  reads from them, and anyone a save leaves inside is brought home.
 
 ## 1.6.1 (December 14, 2026)
 

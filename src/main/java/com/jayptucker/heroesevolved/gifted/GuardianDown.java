@@ -51,7 +51,7 @@ public final class GuardianDown {
 
     /** The same things that still kill a Regeneration player. */
     static boolean trulyKills(Mob mob, DamageSource source) {
-        return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || source.is(DamageTypes.GENERIC_KILL)
+        return com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source) || source.is(DamageTypes.GENERIC_KILL)
                 || source.getEntity() instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
                 || mob.hasEffect(ModItems.DRAINED);
     }

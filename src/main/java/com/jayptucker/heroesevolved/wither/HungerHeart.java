@@ -107,7 +107,7 @@ public final class HungerHeart extends Monster implements BossLocks.Lockable {
 
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide || !Float.isFinite(amount) || amount <= 0) return false;
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return super.hurt(source, amount);
         BossLocks.Lock lock = lock();
         if (lock == null) {
             // Asleep (or the fight has not begun): the blow rings off it.

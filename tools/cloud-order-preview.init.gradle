@@ -1,0 +1,44 @@
+// The client photographs what is nearer against the clouds with uitest/CloudOrderPreview: a meteor below the clouds'
+// base and up inside them, and a Chain Lightning bolt under the base and inside the clouds, into
+// build/cloud-order-preview/screenshots/. -PcreateSky photographs them in Create: Sky's clouds (into
+// build/cloud-order-preview-createsky/, its cover raised to an overcast deck so cloud is behind and in front of each);
+// -Pfabulous uses Fabulous graphics (a folder of its own, "-fabulous"); add --init-script tools/shaders.init.gradle after
+// this one for a shader pack. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def createSky = project.hasProperty('createSky')
+            def fabulous = project.hasProperty('fabulous')
+            def preview = sourceSets.create('cloudOrderPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            def gameDir = project.file('build/cloud-order-preview' + (createSky ? '-createsky' : '') + (fabulous ? '-fabulous' : ''))
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = gameDir
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.cloudorder', 'true')
+                        if (fabulous) systemProperty('heroes.preview.cloudorder.fabulous', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { task ->
+                dependsOn(tasks.named('cloudOrderPreviewClasses'))
+                if (createSky) {
+                    def directory = task.gameDirectory
+                    doFirst {
+                        // The game folder is read here, so a later --init-script (shaders) that moves it is followed.
+                        def config = new File(directory.get().asFile, 'config/createsky-client.toml')
+                        config.parentFile.mkdirs()
+                        config.text = '[clouds]\n\tcoverage = 0.85\n'
+                    }
+                }
+            }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -247,13 +247,14 @@ numbers as constants at the top of its entity class and in its doc.
 | **Idle healing** | 25 health a second with no target, paused 4 to 30 s by a melee hit | 5% of max a second once nobody has hurt it for 10 s and it has no target |
 | **Leash** | home after 20 s with no target and more than 16 blocks away | the same; walk back to the arena's middle or its spawn, or blink only if its power really teleports (`MobMoves.teleports`) |
 | **Party scaling** | none | by the party's strength, never its headcount alone (Collection, duel and Inheritance Sylar counted heads until December 2026, Barry's check) (the user, November 25, 2026: "scales based on how many players are fighting it and if they have abilities or not and their levels"). Each fighter counts 1 with an awakened power at the level the boss is tuned for, ±0.06 a level (never under 0.6), 0.5 without a power; max health × (1 + 0.5 × (strength − 1)), 0.7 to 3, raised as fighters join or level up and never lowered; its blows and warnings follow the average strength of the fighters present (the Wither: `WitherGeometry.strength`, `healthScale`, `blowScale`, `windupScale`) |
-| **Gear from other mods** | armour-piercing attacks on several bosses | players bring strong modded weapons, armour and extra hearts (the user, November 25, 2026: "this doesn't need to be some easy 1-hit boss"). The caps (fractions of its health) already stop one-shots; also make about 30% of each of its blows an armour-piercing damage type of its own, and its heavy blows take a share of the target's maximum health (the Wither: `PIERCE` 0.3, `HEAVY_SHARE` 0.05, `WitherMoves.hit`) |
+| **Gear from other mods** | armour-piercing attacks on several bosses | players bring strong modded weapons, armour and extra hearts (the user, November 25, 2026: "this doesn't need to be some easy 1-hit boss"). The caps (fractions of its health) already stop one-shots; also make about 30% of each of its blows an armour-piercing damage type of its own, and its heavy blows take a share of the target's maximum health (the Wither: `PIERCE` 0.3, `HEAVY_SHARE` 0.05, `WitherMoves.hit`). Then ask `combat/BossGear` (the user, December 18, 2026: scale with "the amount of hearts", modded swords "so strong that the wither fight is easy", "items that negate potion effects"): blows × `BossGear.hearts(target)`; a `BossGear.Read` per attempt whose `plainBlow`/`cap(source)` tighten plain blows' caps when they overflow; effects given through `Read.afflict` with a fallback harm, and `proofCount` for more minions |
 | **Death scene** | the Harbinger overloads and explodes | two to four seconds, then the drop (below) |
 
 - **Where:** in the boss's `hurt` override, after its own reductions, before `super.hurt` (`SylarEntity.hurt`). Keep a short
   ring of recent damage for the per-second cap.
 - **Designed counterplay is exempt.** Sylar's backfire and Claire's case are meant to take a
-  big bite; pass them through a flag. `BYPASSES_INVULNERABILITY` (`/kill`) is always exempt.
+  big bite; pass them through a flag. Only `BossGear.unstoppable` (`/kill` and the void, the `heroesevolved:ends_bosses`
+  tag) is exempt: never `BYPASSES_INVULNERABILITY`, which other mods tag their "true damage" with.
 - **Range falloff measures the attacker,** `source.getEntity()`, not the projectile or beam, at the moment of the hit.
 - **Scaling counts fighters when the arena closes** (everyone pulled in), raises max health if someone joins later
   (keep the health fraction, as Shapeshifting keeps it across forms), and never lowers it mid-fight. Damage per hit
@@ -272,6 +273,10 @@ numbers as constants at the top of its entity class and in its doc.
   flanker), a readable look, a small number, and they never respawn on their own.
 - **Hazards are minions too:** Cataclysm's Leviathan fills the water with mines and orbs. Something on the floor to
   avoid is often better than another body to hit.
+- **Minions that speak the boss's language.** The Dragon's Riftwings (December 2026) circle each fighter, dive in
+  turn and spit onto the boss's own fixed, filling rings; they stall low after each spit (the window), can have their
+  globs sent back, and fly home to mend the boss if left alive. Draw them from shapes and keep their numbers in the
+  boss's geometry class ([built-bosses.md](references/built-bosses.md), "The redesign").
 
 ## How it ends
 

@@ -88,14 +88,14 @@ public final class SylarEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void incoming(LivingIncomingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && CollectionArena.knockedOut(player)
-                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+                && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) event.setCanceled(true);
     }
 
     /** The blow that would kill a fighter in his hall knocks them out instead (they wake at home with their things). */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void knockout(LivingDamageEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !CollectionArena.inCollection(player)) return;
-        if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) return;
         if (CollectionArena.knockedOut(player)) { event.setNewDamage(0); return; }
         if (event.getNewDamage() >= player.getHealth()) {
             event.setNewDamage(Math.max(0, player.getHealth() - 1));
@@ -107,7 +107,7 @@ public final class SylarEvents {
     public static void death(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !CollectionArena.inCollection(player)) return;
         // Anything that still kills them there (another mod's damage) knocks them out all the same.
-        if (!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (!com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) {
             event.setCanceled(true);
             player.setHealth(1);
             CollectionArena.knockOut(player);

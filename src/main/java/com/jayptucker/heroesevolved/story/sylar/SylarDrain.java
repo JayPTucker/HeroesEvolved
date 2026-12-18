@@ -926,7 +926,7 @@ public final class SylarDrain {
     public static void hurt(LivingIncomingDamageEvent event) {
         Scene s = scene;
         if (s != null && event.getEntity() == s.player && s.talkAt >= 0 && s.release < 0
-                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) event.setCanceled(true);
+                && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) event.setCanceled(true);
     }
 
     // ------------------------------------------------------------------

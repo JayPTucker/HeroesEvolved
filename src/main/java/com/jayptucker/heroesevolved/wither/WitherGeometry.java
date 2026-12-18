@@ -260,6 +260,12 @@ public final class WitherGeometry {
     /** How many it spews at once, and how many may stand at a time, for a party of {@code fighters}. */
     public static int broodCount(int phase, int fighters) { return Math.min(4, (phase == 1 ? 2 : 3) + (fighters - 1) / 2); }
     public static int broodCap(int fighters) { return Math.min(8, 3 + fighters); }
+    /** The most skeletons gear adds to a brood (combat/BossGear); each adds one to the brood and two to the cap. */
+    public static final int BROOD_GEAR_MAX = 2;
+    public static int broodCount(int phase, int fighters, int gear) { return broodCount(phase, fighters) + Math.clamp(gear, 0, BROOD_GEAR_MAX); }
+    public static int broodCap(int fighters, int gear) { return broodCap(fighters) + 2 * Math.clamp(gear, 0, BROOD_GEAR_MAX); }
+    /** What its Wither II (four seconds) would have taken; a fighter who refuses the effect takes it at once as its star's hunger. */
+    public static final float WITHERED = 4;
     /** Ticks between broods in each phase. */
     public static int broodCooldown(int phase) { return phase == 1 ? 400 : phase == 2 ? 300 : 220; }
     /** A spewed skeleton's flight from the mouth to its mark at {@code k} (0 to 1): a high arc. */

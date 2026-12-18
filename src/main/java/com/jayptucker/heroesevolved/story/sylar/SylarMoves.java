@@ -128,7 +128,7 @@ final class SylarMoves {
                 SetPiecePayload.send(l, Piece.SYLAR_IMPACT, at, at.add(0, 1, 0), (float) HURL_RADIUS, null);
                 for (LivingEntity hit : s.foesNear(at, HURL_RADIUS + 1)) {
                     if (Math.hypot(hit.getX() - at.x, hit.getZ() - at.z) > HURL_RADIUS || hit.getY() > at.y + 3) continue;
-                    s.hurtFoe(hit, 8 * power(s));
+                    s.hurtFoe(hit, 8 * power(s), true);
                     SylarEntity.push(hit, SylarEntity.flat(hit.position().subtract(at)).scale(0.6).add(0, 0.55, 0));
                 }
                 CameraShakePayload.sendAround(l, at, 40, 0.7F, 12);
@@ -529,7 +529,7 @@ final class SylarMoves {
                 for (LivingEntity hit : s.foesNear(c, FLOOR_R + 2)) {
                     double dx = hit.getX() - c.x, dz = hit.getZ() - c.z;
                     if (Math.hypot(dx, dz) >= 2 && spared(hourOf(dx, dz), s.safeHour)) continue;
-                    s.hurtFoe(hit, 8 * power(s));
+                    s.hurtFoe(hit, 8 * power(s), true);
                     s.stopped.put(hit.getUUID(), new SylarEntity.Stopped(hit.position(), s.tickCount + STOPPED_TICKS));
                     AbilityEffects.send(l, Kind.TIME_STOP_PULSE, hit.position(), hit.getEyePosition(), 1.0);
                     if (hit instanceof ServerPlayer p) ScreenTintPayload.send(p, 0x605B3FD1, STOPPED_TICKS, ScreenTintPayload.Style.EDGE);
@@ -577,7 +577,7 @@ final class SylarMoves {
                 SetPiecePayload.send(l, Piece.SYLAR_LIGHT, eye, center(), 1, s);
                 for (LivingEntity hit : s.foesNear(center(), FLOOR_R + 2)) {
                     if (!seenFrom(l, s, eye, hit)) continue;
-                    s.hurtFoe(hit, 14);
+                    s.hurtFoe(hit, 14, true);
                     hit.igniteForSeconds(5);
                 }
                 CameraShakePayload.sendAround(l, center(), 64, 1.0F, 24);

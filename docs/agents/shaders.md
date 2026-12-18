@@ -70,6 +70,7 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 | Particles | `client/effects/PowerParticle.java:212` | `PARTICLE_SHEET_TRANSLUCENT` | fine |
 | Vibe's vision | `client/effects/VibeVisionClient.java:80` | a post chain, after Iris's final pass | fine |
 | Clouds, sections | `mixin/CloudShaderMixin.java`, `mixin/CameraSectionsMixin.java` | left out under Sodium (`HeroesMixinPlugin.REPLACED_BY`); Iris replaces the cloud shader before ours runs | fine |
+| Effects against clouds | `client/effects/EffectDepth.java`, `setpiece/SetPieceClient.java` | soft and glow passes wrote no depth, and clouds drawn after them (Create: Sky on top of the pack's finished picture, Fabulous's cloud layer, vanilla's clouds) covered meteors and bolts in front of them (Barry, December 2026) | fixed: the parts at least a quarter opaque are drawn again into depth only, colour masked off, at the end of `AFTER_PARTICLES`; Iris honours the mask (photographed with Complementary + Euphoria) |
 | HUD, screens, title | `client/Title*.java`, gauges | drawn after the world | fine |
 | Breach views | `client/effects/BreachViewClient.java:223,410-575` | the far side's terrain drawn with the chunk-layer shaders inside a stencil at `AFTER_ENTITIES` | fine: the terrain programs bind the pack's own buffers, which share the main depth-stencil texture (Iris attaches it as depth and stencil), so the stencil holds and the pack lights the far side. fixed: the opening's sky fill went through `position_color`, the pack's `gbuffers_basic`, which lit it like a sunlit wall: a flat white wash (December 2026). It draws through `EffectShaders` now, the far biome's own sky colour as without a pack |
 | Eclipse sky | `render/EclipseSkyRenderer.java:82,149,224,245`, `mixin/EclipseSkyMixin.java`, `EclipseOneMoonMixin.java` | drawn at `AFTER_SKY`, where the pack's sky programs repainted the moon grey behind its clouds, on vanilla's sun path while the pack draws its own sun on a tilted one | fixed: under a pack it draws at `AFTER_PARTICLES` on the pack's path (`IrisLink.sunPathRotation`), the moon and rim through `EffectShaders`; see "Known limits". fixed: drawn there 100 blocks out, it showed through every block further away than that (hills, the horizon; December 2026): under a pack it is scaled out to twice the render distance (`EclipseSkyRenderer.beyondTerrain`) and depth-tested (the preview's far wall, `eclipse-behind-far-wall*.png`, checks it). Round under a pack with a round sun (`IrisLink.roundSun`): moon, rim and corona (`corona_round.png`) |
@@ -121,6 +122,13 @@ Every client render path, checked against the facts above. "Fixed" is this chang
 - **An effect drawn at a chunk-layer stage or `AFTER_BLOCK_ENTITIES` returns in the shadow pass**
   (`|| IrisLink.shadowPass()`), or it lands in the shadow map placed from the wrong camera. Prefer `AFTER_ENTITIES` or
   `AFTER_PARTICLES` for new effects: they never fire there.
+- **Blended effects leave depth for what draws after them** (`EffectDepth.keep(mesh)` before a soft or glow mesh is
+  drawn; the lowest-priority `AFTER_PARTICLES` handler writes it). Clouds are drawn after our effects in every mode but
+  one, and they decide by depth: without it a cloud behind a meteor was painted over it. Each triangle is cut where its
+  alpha crosses `EffectDepth.SOLID` (alpha runs straight across a triangle), so a soft fringe never cuts a hard edge
+  out of the cloud behind. Writing depth during the colour pass instead would let blended shapes hide each other.
+  On Fabulous, rebind `getParticlesTarget()` first: a `RenderType.lightning()` draw earlier in the stage leaves the
+  main target bound.
 - **Anything a render event changes must be safe to run twice a frame:** key per-frame state by entity and time (tick
   plus partial), put borrowed fields back in the render's own Post, and advance blends by time, never once per call.
   `PoseBracket`, `FlightPoseRenderer` and `BodyMotion` show how.

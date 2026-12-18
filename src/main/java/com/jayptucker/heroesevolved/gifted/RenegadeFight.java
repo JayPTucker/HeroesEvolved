@@ -179,7 +179,7 @@ public final class RenegadeFight implements BossLocks.Lockable {
 
     /** What reaches the body of a blow of {@code amount}: the ward first, then falloff and the caps. */
     float incoming(DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return amount;
         Mob mob = g.mob;
         Entity attacker = source.getEntity();
         if (attacker != null && attacker != mob) {

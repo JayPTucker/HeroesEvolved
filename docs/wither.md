@@ -156,6 +156,16 @@ damage, and its ward refuses anything below seven tenths until its hearts are br
 of every blow it lands is its star's hunger, which goes through any armour, and its heavy blows (the slam, the charge,
 the tail, the Breach Step's arrival, a well's collapse and the discharge) also take 5% of your own maximum health, so
 extra hearts from other mods buy time, not safety.
+
+**Gear from other mods is answered, not ignored** (December 18, 2026; every boss shares these rules):
+
+| What you bring | What it does |
+| --- | --- |
+| More hearts | Its blows grow with the square root of your maximum health over 20: 1.4 times as hard at 20 hearts, twice at 40, at most 2.5 times (from 62.5 hearts) |
+| A weapon far stronger than it was built for | Once weapon blows (swords, axes, arrows, guns, any other mod's weapon or damage) run past its per-second cap over the last ten seconds, its caps on weapon blows tighten: by a third at twice the cap, by half (the most) at four times, for the rest of the attempt. Powers keep the full caps |
+| "True damage" from another mod | Meets the caps like any other blow. Only `/kill` and the void skip them |
+| An item that blocks or strips potion effects | Refuse its withering and you take its 4 points at once, as its star's hunger, through armour. Refuse its effects twice (the withering or the Hunger Mark) and you count as effect-proof: every brood it spews has one more skeleton and room for two more, for each such fighter, up to two |
+| A weapon past its caps (above) | Also adds one skeleton to every brood, within the same limit of two |
 Every move holds an opening pose long enough to read (at least 8 ticks for the bite, 10 for the hook, 12 for anything
 with a mark on the floor), strikes, and holds its end pose for a moment before its window opens.
 

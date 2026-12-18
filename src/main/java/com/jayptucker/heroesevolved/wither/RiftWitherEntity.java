@@ -105,6 +105,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     /** How much each fighter who has joined counts, at their strongest; whether the first fighter has set its health. */
     final Map<UUID, Float> strengths = new HashMap<>();
     boolean scaled;
+    /** What the fighters' gear from other mods does to this attempt (combat/BossGear): plain weapons that overflow its caps, effects refused. */
+    final com.jayptucker.heroesevolved.combat.BossGear.Read gear = new com.jayptucker.heroesevolved.combat.BossGear.Read();
     Vec3 motionFrom = Vec3.ZERO, motionTo = Vec3.ZERO, velocity = Vec3.ZERO, castFrom = Vec3.ZERO, sideOrigin = Vec3.ZERO, sideTarget = Vec3.ZERO;
     boolean bypass, still, lungeCrash;
     private Vec3 introFrom = Vec3.ZERO;
@@ -206,8 +208,15 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     }
     /** Whether it may spew its brood now: off cooldown, and room on the floor for more. */
     public boolean broodReady() {
-        return clock >= nextBrood && minions.size() + spews.size() < WitherGeometry.broodCap(Math.max(1, fighters().size()));
+        return clock >= nextBrood && minions.size() + spews.size() < WitherGeometry.broodCap(Math.max(1, fighters().size()), gearBrood());
     }
+    /**
+     * Skeletons it adds to each brood for gear from other mods (combat/BossGear): one for each fighter whose effects
+     * it can't make stick, one if plain weapons have run past its caps, up to {@link WitherGeometry#BROOD_GEAR_MAX}.
+     */
+    public int gearBrood() { return Math.min(WitherGeometry.BROOD_GEAR_MAX, gear.proofCount(fighters()) + (gear.overgeared() ? 1 : 0)); }
+    /** The gear read's line for the admin console. */
+    public String gearStatus() { return gear.describe(fighters()); }
     /** Whether the breach can drag the room now: it fights in the real Ossuary, and an arc of its wall has fallen. */
     public boolean undertowReady() { return WitherArena.inside(this) && WitherGeometry.nearestGap(position(), Ossuary.broken()) >= 0; }
     /** Whether it can pull a rib down on its focus: the hide is shed, nothing is still falling, and a rib stands near them. */
@@ -338,6 +347,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
             return;
         }
         if (!fighting()) return;
+        gear.tick(clock);
         if (clock % 100 == 0) {
             // A fighter who levels up (or awakens) mid-fight counts for more from then on.
             for (ServerPlayer p : fighters()) strengths.merge(p.getUUID(), strengthOf(p), Math::max);
@@ -836,7 +846,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
 
     @Override public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide) return false;
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return super.hurt(source, amount);
         if (!fighting() || transition > 0 || arrival > 0 || speech > 0 || !Float.isFinite(amount) || amount <= 0) return false;
         if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.CRAMMING)) return false;
         if (source.getEntity() != null && WitherArena.sheltered(source.getEntity())) return false;
@@ -863,12 +873,15 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
                 amount *= key != null && key.channel() == BossLocks.Channel.HITS
                         ? Math.max(WitherGeometry.STAR_TAKES, key.strong() ? BossLocks.STRONG_HITS : BossLocks.GOOD_HITS) : WitherGeometry.STAR_TAKES;
             }
-            amount = Math.min(amount, Math.max(10, getMaxHealth() * HIT_CAP));
+            // A plain weapon that keeps running past its caps tightens them for plain blows (combat/BossGear).
+            if (!returned && BossLocks.plain(source)) gear.plainBlow(clock, amount, getMaxHealth() * SECOND_CAP);
+            float cap = returned ? 1 : gear.cap(source);
+            amount = Math.min(amount, Math.max(10 * cap, getMaxHealth() * HIT_CAP * cap));
             while (!recent.isEmpty() && clock - recent.peekFirst()[0] >= 20) recent.removeFirst();
             if (!recent.isEmpty() && !returned) {
                 float total = 0;
                 for (float[] hit : recent) total += hit[1];
-                amount = Math.min(amount, Math.max(0, getMaxHealth() * SECOND_CAP - total));
+                amount = Math.min(amount, Math.max(0, getMaxHealth() * SECOND_CAP * cap - total));
             }
             if (ward) {
                 // The ward holds the line: until its hearts are broken it cannot be brought below the gate.

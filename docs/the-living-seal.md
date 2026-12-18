@@ -66,9 +66,9 @@ that feeds its altar's knot, and a knot with no beam never re-forms. The four cy
 
 | Phase | Health | Bar | What changes | Locks |
 | --- | --- | --- | --- | --- |
-| **Tethered Sky** | 100–67% | violet, four knot pips | It hunts in the air and lands to fight. The Seal is whole: three bright rings orbit its chest. | The Seal and its knots; Starfall's shards; out of reach |
-| **Riftstorm** | 67–33% | blue | Torn space streams off its wings and the rings crack. The knots sleep; before its biggest moves it drinks from one. Its breath brands you. Heavy drums join the score. | Out of reach; the feeding knot; Riftbrand |
-| **Dying Star** | 33–0% | red | Its wings are torn: it no longer hunts in the air and fights on foot, leaping to reach you. A star beats in its open chest. Every other cycle it climbs for The Unmaking and crash-lands after. | The Unmaking; the open star; the feeding knot |
+| **Tethered Sky** | 100–67% | violet, four knot pips | It hunts in the air and lands to fight. The Seal is whole: three bright rings orbit its chest. It spews its first Riftwings. | The Seal and its knots; Starfall's shards; out of reach; the brood |
+| **Riftstorm** | 67–33% | blue | Torn space streams off its wings and the rings crack. The knots sleep; before its biggest moves it drinks from one. Its breath brands you. Heavy drums join the score. It snatches you off the ground, rings you in breath and blows you toward the edge, and its brood grows. | Out of reach; the feeding knot; Riftbrand; the brood |
+| **Dying Star** | 33–0% | red | Its wings are torn: it no longer hunts in the air and fights on foot, leaping to reach you. A star beats in its open chest. Every other cycle it climbs for The Unmaking and crash-lands after. Its brood is its wings now. | The Unmaking; the open star; the feeding knot; the brood |
 
 At each phase change it roars, a white fracture shockwave crosses the ground under it, and everyone near is thrown
 back; it can't be hurt for two seconds.
@@ -84,15 +84,16 @@ back; it can't be hurt for two seconds.
 | 2 | **Riftbrand** (curse) | Its breath and Scorch brand whoever they touch: a violet sigil over you and a thread to its chest | Lift it (water, regeneration, rewound time, a mind, amplification) | Milk; or break its sight for three seconds | While branded and seen, the Seal drinks half a heart a second from you and mends itself |
 | 3 | **The Unmaking** (unblockable) | It climbs over the island and the Seal opens on everything it can see | Slip out (a jet step, a blur, a hop, a flier's dive, stopped time) as the last white ring closes; hold it on a shield power; a regenerator outlasts it | A golden safe orbit seven blocks from where you stood, the lit sector, or solid cover | It crashes after, spent |
 | 3 | **The open star** (weak point) | A star beats in its chest under the cracked rings | Blows that land on the star: lightning, water, radiation, fire, a flier or shapeshifter at its chest, ice, force | Blades on the chest | Half again as much damage; three in five seconds crack it and it reels |
+| 1, 2, 3 | **The brood** (bodies) | Riftwings circling over each fighter, diving in turn to spit breath | Clear them (a burst, a storm, a volley), hold them (ice, stopped time, a grip, a field) or turn them on each other | Blades and arrows while one stalls low after spitting | Fewer globs on the floor, and a Riftwing killed never flies home to mend it |
 
 What your own power does to it is listed in *Activating Evolution*'s **The Living Seal** chapter, and in game a turning diamond of
 light marks the locks your power answers (only you see it).
 
 ### Moves
 
-Times are at the first phase. From the second phase every third Bite, Tail Sweep, Seal Rush, Riftdive and Rift Leap
-is a feint that holds its opening pose half again as long: dodge when the mark fills, not when the body moves. Moves
-come faster each phase (86%, then 74%), never under 0.4 s for the bite, 0.5 s for the harpoon and 0.6 s for anything
+Times and damage are at the first phase; its blows grow a fifth each phase. From the second phase every third Bite, Tail Sweep, Seal Rush, Riftdive, Talon Snatch and
+Rift Leap is a feint (in the last phase every other one) that holds its opening pose half again as long: dodge when the mark fills, not when the body moves. Moves
+come faster each phase (82%, then 68%), never under 0.4 s for the bite, 0.5 s for the harpoon and 0.6 s for anything
 with an area mark. It picks a chain of two to four moves by where its focus stands (close, mid, far, high), never by
 dice, and slumps after each chain with its guard open.
 
@@ -100,32 +101,68 @@ dice, and slumps after each chain with its guard open.
 
 | Move | Opening pose and signal | Strike, end pose, window | Mark and sound | What it does | Answer |
 | --- | --- | --- | --- | --- | --- |
-| **Riftdive** | Banks away and climbs, wings sweeping back, neck coiled (1.3 s) | Dives along the lane (0.8 s), wings flare as it pulls out | A long ember lane with rings converging on its slam point, an ember column from the sky; a falling shriek | Its body sweeps the lane and slams the rings (16, heavy) | Step sideways off the lane |
+| **Riftdive** | Banks away and climbs, wings sweeping back, neck coiled (1.3 s) | Dives along the lane (0.8 s), wings flare as it pulls out | A long ember lane with rings converging on its slam point, an ember column from the sky; a falling shriek | Its body sweeps the lane and slams the rings (19, heavy) | Step sideways off the lane |
 | **Severing Breath** | Draws its neck back, jaw opening, wings cupped (1.5 s) | A low run breathing along the lane; jaw snaps shut as it climbs | A purple lane through a fighter; a rising roar | Burning pools all along it (5.5 s; 8.5 in the last phase); from phase two the breath brands | Step off the lane, stay out of the pools |
-| **Starfall** | Rears in the air, wings spread wide, head high (1.2 s) | Shards fly from its rings to each mark (1 s), it holds the rear | Rings round every fighter; a crystal chime rising | Shards land in the rings (9) | Leave the ring, or send the shard back |
-| **Sky Harpoon** | Locks its head on, jaw wide (0.7 s) | A thread snaps shut and hauls | A thread from its head; a whip-crack | Hauls anyone on a tower or high over the island back down (8) | Leave the thread or break line of sight |
-| **Descent** | Glides in, hind legs reaching forward (1.4 s) | Slams down (0.5 s), wings mantled over it | A gold ring under a fighter, converging; a booming flap | Knocks everyone inside away (17, heavy); then it fights on foot | Get out of the ring, then get to its head |
+| **Starfall** | Rears in the air, wings spread wide, head high (1.2 s) | Shards fly from its rings to each mark (1 s), it holds the rear | Rings round every fighter; a crystal chime rising | Shards land in the rings (11) | Leave the ring, or send the shard back |
+| **Sky Harpoon** | Locks its head on, jaw wide (0.7 s) | A thread snaps shut and hauls | A thread from its head; a whip-crack | Hauls anyone on a tower or high over the island back down (10) | Leave the thread or break line of sight |
+| **Descent** | Glides in, hind legs reaching forward (1.4 s) | Slams down (0.5 s), wings mantled over it | A gold ring under a fighter, converging; a booming flap | Knocks everyone inside away (20, heavy); then it fights on foot | Get out of the ring, then get to its head |
+| **Brood Spew** (also on the ground) | Rears, neck arching back, its throat swelling with violet light, wings half raised (1.4 s) | Thrusts its neck forward and retches a fan of Riftwings (0.5 s), jaw held wide | Thin violet arcs fan from its jaw to where each will take wing; a wet, rising rattle | Two Riftwings in the first phase, three after; one more each fighter and each spew (see "The brood") | Kill them before they dive or fly home |
+| **Talon Snatch** (phase two) | Drops low behind someone, legs swinging forward, talons open (1.2 s) | Skims the lane a block off the ground (0.7 s); whoever it catches is carried up and flung | An ember lane with talon marks; a shriek | 15, then the fall | Leave the lane; break the fall (flight, a jet, Skywalk, water) |
+| **Breath Maelstrom** (phase two) | Climbs over the party and banks into a tight circle, neck curled inward, jaw open (1.5 s) | Circles once, low, breathing a ring of pools round you (1.4 s); the ring's centre bursts 0.8 s after it closes | Twelve violet seats in a ring with a gap of two, and a wide disc inside filling to the burst; a howling draw of breath | The burst: 18, heavy, to everyone inside; the pools burn | Out through the gap, or over the ring, before the disc fills |
 
 **On the ground** (every phase)
 
 | Move | Opening pose and signal | Strike, end pose, window | Mark and sound | What it does | Answer |
 | --- | --- | --- | --- | --- | --- |
-| **Bite** | Draws its head back and low (0.5 s) | Lunges (3 ticks), holds the bite (0.25 s, a bait) | A short ember lane ahead; a hiss | 12 | Step to its side |
-| **Tail Sweep** | Crouches and twists, tail coiling (0.8 s) | The tail whips across (4 ticks) | A wide ember arc behind it; a rattle | Flings you sideways (13, heavy) | Get in front or well to the side |
-| **Wing Buffet** | Both wings rise high over it (0.9 s) | They slam down; a ring of air rolls out | Rings gather in toward it; a deep flap | A low shock rolls outward (10) | Jump it as it passes |
-| **Scorch** (phase two on) | Head high, jaw wide, its chest glowing (1.1 s) | Breath fills the cone, head sweeping down | A purple cone ahead; a gathering roar | 11, four burning pools; it brands | Get behind or beside it |
-| **Seal Rush** | Head low, front claws digging in (1 s) | Charges down the lane (0.7 s), skids to a stop | A long ember lane from its body through someone 12 to 30 blocks off; a growl and pounding | Throws anyone in the lane aside (15, heavy) | Step sideways off the lane |
-| **Roar** (last phase) | Rears up, wings wide, jaw wide (1.3 s) | The roar, held | A gold ring round it; a building growl | Thrown back and slowed (6) | Leave the ring or take the shove |
-| **Rift Leap** (last phase) | Crouches low, tail raised (1 s) | Leaps in an arc (0.6 s) onto a ring by the farthest fighter; a shock rolls out | A gold ring where it will land, converging | 16, heavy, and the shock (jump it) | Leave the ring, then jump |
-| **Take-off** (phases one and two) | Crouches, wings rising (0.7 s) | Wings blast down as it climbs | A violet ring round it | Thrown away (9) | Back off when the ring appears |
-| **The Unmaking** (last phase) | Climbs over the island's centre, wings fully spread (3.5 s) | The Seal opens on everything it can see; it holds, then falls | Golden safe orbits, a lit sector; a rising choir of chimes | 22, heavy | Orbit, sector, cover, or your power's answer |
+| **Bite** | Draws its head back and low (0.5 s) | Lunges (3 ticks), holds the bite (0.25 s, a bait) | A short ember lane ahead; a hiss | 14 | Step to its side |
+| **Tail Sweep** | Crouches and twists, tail coiling (0.8 s) | The tail whips across (4 ticks) | A wide ember arc behind it; a rattle | Flings you sideways (16, heavy) | Get in front or well to the side |
+| **Wing Buffet** | Both wings rise high over it (0.9 s) | They slam down; a ring of air rolls out | Rings gather in toward it; a deep flap | A low shock rolls outward (12) | Jump it as it passes |
+| **Wing Gale** (phases two and three) | Wings rise high and spread, claws dig in, head low (1.1 s) | Three great wing beats (1.2 s), wings held forward after | A wide cone ahead, streaming toward the island's edge; a rising howl | Shoves you toward the edge (5 on the first beat) | Leave the cone; get behind a tower or a wall; brace (a power that braces or walls halves it) |
+| **Scorch** (phase two on) | Head high, jaw wide, its chest glowing (1.1 s) | Breath fills the cone, head sweeping down | A purple cone ahead; a gathering roar | 13, four burning pools; it brands | Get behind or beside it |
+| **Seal Rush** | Head low, front claws digging in (1 s) | Charges down the lane (0.7 s), skids to a stop | A long ember lane from its body through someone 12 to 30 blocks off; a growl and pounding | Throws anyone in the lane aside (18, heavy) | Step sideways off the lane |
+| **Roar** (last phase) | Rears up, wings wide, jaw wide (1.3 s) | The roar, held | A gold ring round it; a building growl | Thrown back and slowed (7) | Leave the ring or take the shove |
+| **Rift Leap** (last phase) | Crouches low, tail raised (1 s) | Leaps in an arc (0.6 s) onto a ring by the farthest fighter; a shock rolls out | A gold ring where it will land, converging | 19, heavy, and the shock (jump it) | Leave the ring, then jump |
+| **Take-off** (phases one and two) | Crouches, wings rising (0.7 s) | Wings blast down as it climbs | A violet ring round it | Thrown away (11) | Back off when the ring appears |
+| **The Unmaking** (last phase) | Climbs over the island's centre, wings fully spread (3.5 s) | The Seal opens on everything it can see; it holds, then falls | Golden safe orbits, a lit sector; a rising choir of chimes | 26, heavy | Orbit, sector, cover, or your power's answer |
+
+### The brood
+
+Riftwings are the Seal's young: lean violet flyers of torn hide, retched out of its throat by Brood Spew. They never
+touch you. Each circles high over one fighter and takes its turn diving at them, in five beats like the Dragon's own:
+
+| Beat | What you see | Time |
+| --- | --- | --- |
+| Opening | It folds its wings and tips into a dive; a violet ring fixes on the ground under you | 1.1 s, the ring filling to the hit |
+| Signal | Its throat glows and a hiss rises | with the ring |
+| Strike | A glob of breath leaves its jaw and lands as the ring fills, bursting into a breath pool (5.5 s) | 7 in the ring |
+| End pose | It stalls a few blocks over the pool, wings flared | 0.5 s: the window for blades and arrows |
+| Recovery | It climbs back to its circle | 0.8 s |
+
+- **Send a glob back** as you would a Starfall shard (a punch, Wind Arms, Bullet Catch, a quake's push, a force field):
+  it flies at the Dragon and hits it like a returned shard.
+- **Kill it before it flies home.** A Riftwing that lives 20 seconds flies back into the Dragon's jaw, a violet thread
+  joining them as it goes, and mends 2% of the Dragon's health (never past the top of its phase).
+- 16 health each: a blade or an arrow kills one as well as a power. They pay no Mastery, drop nothing, and fall apart
+  into violet sparks when the Dragon falls.
+- **The brood grows with the party and with time.** Each spew is two Riftwings in the first phase and three after, one
+  more for every fighter past the first, up to two more for gear from other mods, and one more than the spew before it
+  (up to three more). Brood Spew comes at most every 25 seconds in the first phase, 20 in the second and 15 in the last,
+  each spew a second and a half sooner than the last, down to 15, 12 and 9 seconds.
+- **Between spews it sheds.** Once it has spewed, a Riftwing tears loose from one wingtip and then the other, with a
+  flap and a thin violet arc to where it will circle: every 13 seconds in the first phase, 10.5 in the second and 8 in
+  the last for one fighter, sooner for a party (four fighters: about every 7, 6 and 4.5 seconds), never faster than
+  every 4 seconds. It sheds nothing while it is held, crashed or changing phase.
+- The sky holds two plus three a fighter (five alone, fourteen for four), two more a gear step, never more than 24.
+  They take turns diving: one at a time alone, two more for every three fighters past the first, one more in the last
+  phase. Each new wing waits a second longer than the last before its first dive (six seconds at most), so they come in
+  turn.
 
 ### Weak windows
 
 | Window | What opens it |
 | --- | --- |
 | **Skill** | Three charged hits (a full swing, a critical arrow or any blow of 8 or more), spaced at least 0.4 s apart, during its windups break its stance: the chain is gone and it reels for 1.8 s. Its Descent, Take-off and The Unmaking can't be broken. |
-| **Rhythm** | After every chain it slumps for 1.5 s (1.1, then 0.8 s in later phases) taking 35% more. On the ground it takes full damage and its head 120%. After The Unmaking it lands exhausted. |
+| **Rhythm** | After every chain it slumps for 1.3 s (0.9, then 0.6 s in later phases) taking 35% more. On the ground it takes full damage and its head 120%. After The Unmaking it lands exhausted. |
 | **Room** | Shatter the Seal (phase one) or break a feeding knot (phases two and three): it crashes out of the sky and lies stunned for 2.5 s taking 35% more, then fights on foot. |
 | **Power** | The locks above, and the table under "The twenty powers" below. |
 
@@ -136,12 +173,20 @@ every committed move and turns its lanes so no dive or run passes through a towe
 
 It is tuned for Power Level 16 and scales to who is fighting it, not just how many: each fighter counts 1 with an
 awakened power at level 16, 0.06 more or less for each level above or below (never under 0.6), and 0.5 without one.
-Its health is 800 × (1 + 0.5 × (strength − 1)), from 70% to three times, raised as people join or level up and never
+Its health is 1,100 × (1 + 0.5 × (strength − 1)), from 70% to three times, raised as people join or level up and never
 lowered. Its blows run from a fifth softer against weaker parties to a tenth harder against stronger ones, and its
-warnings run up to 15% longer against weaker ones. No blow takes more than 5% of its health and no second more than
-2.5%, so even a flawless fight lasts about forty seconds whatever the weapon. Its blows run 6 to 22 before armour,
-15% harder each phase; 30% of every blow is the Seal's fracture, which no armour stops, and its heavy blows also take
+warnings run up to 15% longer against weaker ones. No blow takes more than 4% of its health and no second more than
+2%, so even a flawless fight lasts about fifty seconds whatever the weapon. Its blows run 7 to 26 before armour,
+20% harder each phase; 30% of every blow is the Seal's fracture, which no armour stops, and its heavy blows also take
 5% of your maximum health.
+
+Gear from other mods is answered as in every boss fight ([the Wither's table](wither.md#how-hard-it-is)): its blows,
+and Sylar's in the Inheritance, grow with your hearts (twice as hard at 40 hearts, at most 2.5 times); weapon blows that
+run far past its per-second cap tighten its caps on weapons, down to half, for the rest of the attempt; another mod's
+"true damage" meets the caps (only `/kill` and the void don't); and a fighter whose gear refuses its Riftbrand pays three
+seconds of the brand's drink at once, through armour, and the Seal mends by as much. Sylar's blows in the Inheritance
+send 30% past armour too (his own gift, as in the Collection), and The Every Possible Ending and his charge are heavy
+blows that also take 5% of your maximum health. The admin console's live line says when either has happened.
 
 ## The false victory
 

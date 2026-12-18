@@ -183,8 +183,8 @@ wrong.
   - **A spawner's mob can have no spawn reason.** `BaseSpawner` and `TrialSpawner` call `finalizeSpawn` only for an
     entry that is just an id, so a modded dungeon's spawner with any more NBT made mobs `eligible` turned away. NeoForge
     still posts `FinalizeSpawnEvent` with the spawner, so `MobScaling.spawner` marks them (`FROM_SPAWNER`) and
-    `MobScaling.spawnType(mob)` is the one question for how a mob appeared. (`MasteryService.rewardable` still reads
-    `getSpawnType()`, so such a spawner's mobs pay Mastery: a farm hole left for its own change.)
+    `MobScaling.spawnType(mob)` is the one question for how a mob appeared; `MasteryService.rewardable` asks it too, so
+    such a spawner's mobs pay no Mastery (they did, a farm hole, until December 2026).
     Boss-scaled instead: the Wither, the Seal and Inheritance Sylar, the duel and Collection Sylar, Frozen City Sylar,
     renegades and `Taken` assets (`RenegadeFight`), great meteors; their minions (the brood, the echoes) grow in number.
     Kept as they are on purpose: the Last Day and the past (story), our dimensions (Ossuary, Collection, Asylum), Blackout

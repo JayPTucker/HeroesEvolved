@@ -77,7 +77,7 @@ public class ClockworkCharge extends Mob {
     }
 
     @Override public boolean hurt(DamageSource source, float amount) {
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) return super.hurt(source, amount);
         if (!level().isClientSide) SylarUltimatum.struck(this, source);
         return false;
     }

@@ -8,6 +8,8 @@ import java.util.ArrayDeque;
 /** Effective health can scale past vanilla's attribute ceiling, without changing any global attribute. */
 public final class EndDamage {
     private final ArrayDeque<float[]> recent=new ArrayDeque<>();
+    /** What the fighters' gear from other mods does to this attempt, the Dragon's and Sylar's alike (combat/BossGear). */
+    public final com.jayptucker.heroesevolved.combat.BossGear.Read gear=new com.jayptucker.heroesevolved.combat.BossGear.Read();
     private float effective;
     /** Sets the effective health outright (it may pass vanilla's 1000 attribute ceiling), keeping the share left. */
     public void scaleTo(LivingEntity boss,float value){
@@ -29,11 +31,16 @@ public final class EndDamage {
                 double distance=player.distanceTo(boss);
                 amount*=Math.clamp((EndGeometry.FALLOFF_NONE-distance)/(EndGeometry.FALLOFF_NONE-EndGeometry.FALLOFF_FULL),0,1);
             }else amount=Math.min(3/Math.max(1,units(boss)),amount);
-            amount*=bonus;amount=Math.min(amount,boss.getMaxHealth()*hitCap);
+            amount*=bonus;
+            // A plain weapon that keeps running past the caps tightens them for plain blows (combat/BossGear).
+            boolean plain=com.jayptucker.heroesevolved.combat.BossLocks.plain(source);
+            if(plain)gear.plainBlow(clock,amount,boss.getMaxHealth()*secondCap);
+            float cap=plain?gear.plainCap():1;
+            amount=Math.min(amount,boss.getMaxHealth()*hitCap*cap);
             while(!recent.isEmpty()&&clock-recent.peekFirst()[0]>=20)recent.removeFirst();
             if(!recent.isEmpty()){
                 float total=0;for(float[] hit:recent)total+=hit[1];
-                amount=Math.min(amount,Math.max(0,boss.getMaxHealth()*secondCap-total));
+                amount=Math.min(amount,Math.max(0,boss.getMaxHealth()*secondCap*cap-total));
             }
         }
         return amount;

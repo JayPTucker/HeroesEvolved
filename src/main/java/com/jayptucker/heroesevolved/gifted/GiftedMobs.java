@@ -324,7 +324,7 @@ public final class GiftedMobs {
             return;
         }
         // Someone being brought back: nothing lands while the body changes (Mercy.bringBack).
-        if (Mercy.returning(victim) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (Mercy.returning(victim) && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source)) {
             event.setCanceled(true);
             return;
         }
@@ -337,7 +337,7 @@ public final class GiftedMobs {
         // trap chips at it, so the fight waits for whoever answers the call.
         // Lava pits and fall traps count as chipping too; /kill still kills.
         if ((g.gift.rarity().boss() || g.gift.origin() == Gift.Origin.RENEGADE) && g.evil() && !byPlayer(source)
-                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+                && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))
             amount = Math.min(amount, 3);
         // A renegade's fight: its ward takes the blow first, then falloff and the caps (RenegadeFight).
         if (g.fight != null) {
@@ -370,7 +370,7 @@ public final class GiftedMobs {
         // wash a dampener round out, too).
         if (g.gift.power().equals(ModAbilities.REGENERATION_ID) && g.gift.rarity().boss() && !Gift.spentSecondLife(mob)
                 && !com.jayptucker.heroesevolved.dampener.Dampening.dampened(mob)
-                && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                && !com.jayptucker.heroesevolved.combat.BossGear.unstoppable(event.getSource())) {
             event.setCanceled(true);
             Gift.spendSecondLife(mob);
             mob.setHealth(mob.getMaxHealth() / 2);

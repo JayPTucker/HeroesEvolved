@@ -907,7 +907,13 @@ public enum Piece {
     // The one finisher (gifted/Beheading): a renegade with Regeneration loses its head to a blade. Bound to it; origin its
     // neck, target the swinger's eyes (the head flies away from them), scale the neck's height over its feet (the floor).
     // GiftArt draws the cut; client/effects/setpiece/Beheadings hides the dying body's head and throws the real one.
-    GIFT_BEHEAD(50);
+    GIFT_BEHEAD(50),
+    // The Living Seal's brood (endgame/SealBrood, Riftwing; drawn by RiftwingArt). The seed's low 3 bits are the role, the
+    // rest a fill in ticks. MARK: a spit's ring (origin the spot, target where the wing was, scale the radius; bound to the
+    // wing: gone if it dies before spitting). SPEW: an arc from the jaw to where a wing will take wing (origin the jaw,
+    // target the place; bound to the Dragon). HOME: the thread from a homing wing to the Dragon's head (bound to the wing).
+    // GLOB: a glob's trail (bound to it). BURST: a wing coming apart (origin it). MEND: a wing swallowed (origin the head).
+    END_BROOD(60);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

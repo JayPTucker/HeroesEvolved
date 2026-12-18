@@ -233,8 +233,8 @@ public final class WitherMoves {
                 // A mark beside each fighter, on its side of them, and the rest in front of the cage.
                 Vec3 mouth = WitherGeometry.mouth(b.position(), b.lockedYaw, 0, focus);
                 b.castFrom = mouth;
-                int count = Math.min(WitherGeometry.broodCount(b.phase(), Math.max(1, aimed.size())),
-                        WitherGeometry.broodCap(Math.max(1, aimed.size())) - b.minions.size());
+                int count = Math.min(WitherGeometry.broodCount(b.phase(), Math.max(1, aimed.size()), b.gearBrood()),
+                        WitherGeometry.broodCap(Math.max(1, aimed.size()), b.gearBrood()) - b.minions.size());
                 int n = Math.max(1, aimed.size());
                 for (int i = 0; i < count; i++) {
                     // Each fighter in turn gets one beside them, the next one round them on the other side.
@@ -356,7 +356,7 @@ public final class WitherMoves {
      */
     public static boolean hit(RiftWitherEntity b, ServerPlayer p, float amount, Move move) {
         if (!b.fighting() || WitherArena.sheltered(p) || !p.isAlive() || amount <= 0) return false;
-        float total = amount * (b.starving() ? 1.1F : 1) * b.blowScale()
+        float total = amount * (b.starving() ? 1.1F : 1) * b.blowScale() * com.jayptucker.heroesevolved.combat.BossGear.hearts(p)
                 + (move != null && WitherGeometry.heavy(move) ? p.getMaxHealth() * WitherGeometry.HEAVY_SHARE : 0);
         float hunger = total * WitherGeometry.PIERCE;
         p.invulnerableTime = 0;
@@ -365,7 +365,12 @@ public final class WitherMoves {
             p.invulnerableTime = 0;
             landed |= p.hurt(hunger(b), hunger);
         }
-        if (landed) p.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 1));
+        // An item that refuses the withering doesn't refuse its harm: it is taken at once, past armour (combat/BossGear).
+        if (landed) b.gear.afflict(p, new MobEffectInstance(MobEffects.WITHER, 80, 1), b.clock, () -> {
+            if (!p.isAlive() || !b.fighting()) return;
+            p.invulnerableTime = 0;
+            p.hurt(hunger(b), WitherGeometry.WITHERED);
+        });
         return landed;
     }
     /** Its star's hunger: armour-piercing, credited to it. */
@@ -378,7 +383,8 @@ public final class WitherMoves {
     /** From the second phase a bite or a hook leaves the Hunger Mark: its star drinks from you while it can see you. */
     static void mark(RiftWitherEntity b, ServerPlayer p) {
         if (b.phase() < 2 || !p.isAlive()) return;
-        p.addEffect(new MobEffectInstance(ModItems.HUNGERING, WitherGeometry.MARK_TICKS, 0));
+        // A fighter whose gear refuses the mark can't be drunk from; it answers them with more brood instead (gearBrood).
+        if (!b.gear.afflict(p, new MobEffectInstance(ModItems.HUNGERING, WitherGeometry.MARK_TICKS, 0), b.clock, () -> {})) return;
         b.unseen.put(p.getUUID(), 0);
         SetPiecePayload.sendSeeded((ServerLevel) b.level(), Piece.WITHER_MARK, p.position().add(0, 1.1, 0), b.core(), 1, p, 0, 0);
     }

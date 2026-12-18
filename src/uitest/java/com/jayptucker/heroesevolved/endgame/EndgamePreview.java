@@ -35,7 +35,7 @@ import java.util.function.Consumer;
 public final class EndgamePreview {
     private static boolean started;private static int startup,age;private static String capture;
     /** The Dragon's section runs SHIFT ticks; Sylar's beats keep their original numbers after it. */
-    private static final int SHIFT=310;
+    private static final int SHIFT=310+600;
     private static void server(Consumer<ServerPlayer> task){var mc=Minecraft.getInstance();var id=mc.player.getUUID();mc.getSingleplayerServer().execute(()->{try{task.accept(mc.getSingleplayerServer().getPlayerList().getPlayer(id));}catch(Throwable e){e.printStackTrace();PreviewQuiet.report("ENDGAME_PREVIEW FAIL "+e);}});}
     private static void camera(double x,double y,double z,double tx,double ty,double tz){Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_BACK);TempestCamera.fix(new Vec3(x,y,z),new Vec3(tx,ty,tz));}
     private static void mark(EndGeometry.Move move){server(p->{var e=EndBattle.current();e.transition=e.stagger=0;e.start(move);});}
@@ -67,6 +67,30 @@ public final class EndgamePreview {
             if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS){cam=at;break;}}
         if(cam==null)cam=chest.add(0,dist,0).add(f.scale(dist*.5));
         camera(cam.x,cam.y,cam.z,chest.x,chest.y-1,chest.z);
+    }
+    /**
+     * Side-on to the line from the Dragon to the player ({@code ahead} blocks past them, {@code lift} up), {@code dist}
+     * away, {@code back} toward the Dragon and {@code up} higher, from whichever side sees it clear: a Snatch's lane or a
+     * Maelstrom's ring in profile, never from the perch the Dragon dives from. Keep it inside the towers' ring (radius 42):
+     * a camera beside a tower sees a black wall.
+     */
+    private static void beside(double dist,double up,double ahead,double lift){beside(dist,up,ahead,lift,0);}
+    private static void beside(double dist,double up,double ahead,double lift,double back){
+        var mc=Minecraft.getInstance();var d=dragon();Vec3 p=mc.player.position(),from=d==null?Vec3.ZERO:d.position();
+        Vec3 dir=p.subtract(from).multiply(1,0,1);dir=dir.lengthSqr()<1?new Vec3(1,0,0):dir.normalize();
+        Vec3 side=new Vec3(-dir.z,0,dir.x),look=p.add(dir.scale(ahead)).add(0,lift,0),cam=null;
+        for(double k:new double[]{1,-1,.7,-.7}){Vec3 at=look.add(side.scale(dist*k)).subtract(dir.scale(back)).add(0,up,0);
+            var hit=mc.level.clip(new ClipContext(at,look,ClipContext.Block.VISUAL,ClipContext.Fluid.NONE,net.minecraft.world.phys.shapes.CollisionContext.empty()));
+            if(hit.getType()==net.minecraft.world.phys.HitResult.Type.MISS){cam=at;break;}}
+        if(cam==null)cam=look.add(side.scale(dist)).add(0,up,0);
+        camera(cam.x,cam.y,cam.z,look.x,look.y,look.z);
+    }
+    /** Beside the Riftwing nearest the player, a little above it, so its wings and throat read. */
+    private static void wing(double dist){
+        var mc=Minecraft.getInstance();Riftwing best=null;
+        for(Riftwing w:Riftwing.client())if(best==null||w.distanceToSqr(mc.player)<best.distanceToSqr(mc.player))best=w;
+        if(best==null){sky(18,9);return;}Vec3 at=best.position(),side=SealGeometry.forward(best.getYRot()+90);
+        camera(at.x+side.x*dist,at.y+1.4,at.z+side.z*dist,at.x,at.y+.2,at.z);
     }
     /** Put the Dragon down where it is, turned toward the player a little before a ground move, so its body has settled (an instant turn banks the native model). */
     private static void face(){server(p->{var e=EndBattle.current();Vec3 at=e.dragon.position();float yaw=SealGeometry.yaw(p.position().subtract(at));e.seal.landAt(new Vec3(at.x,e.seal.ground(at.x,at.z),at.z),yaw);e.transition=0;});}
@@ -177,29 +201,79 @@ public final class EndgamePreview {
             case 1214 -> capture="32-scorch-breathes.png";
             case 1230 -> server(p->EndBattle.current().seal.brand(p));
             case 1239 -> capture="33-riftbrand.png";
-            case 1260 -> {phase(3);server(p->{p.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.RIFTBRAND);EndBattle.current().grounded=400;});}
-            case 1296 -> profile(11,2);
-            case 1300 -> capture="34-dying-star.png";
-            case 1310 -> face();
-            case 1316 -> profile(18,3);
-            case 1320 -> ground(SealGeometry.Move.ROAR);
-            case 1333 -> capture="35-roar-rears.png";
-            case 1342 -> capture="36-roar.png";
-            case 1360 -> server(p->{var e=EndBattle.current();Vec3 d=p.position().subtract(e.dragon.position()).multiply(1,0,1).normalize();Vec3 at=e.dragon.position().add(d.scale(24));p.teleportTo(p.serverLevel(),at.x,e.seal.ground(at.x,at.z),at.z,0,0);});
-            case 1364 -> {between(32,22);face();}
-            case 1372 -> ground(SealGeometry.Move.LEAP);
-            case 1381 -> capture="37-leap-crouches.png";
-            case 1391 -> capture="38-leap-arcs.png";
-            case 1398 -> capture="39-leap-lands.png";
-            case 1420 -> {camera(40,104,48,9,85,8);ground(SealGeometry.Move.UNMAKING);}
-            case 1465 -> capture="40-the-unmaking.png";
-            case 1455 -> {var c=EndClientState.view().center();camera(c.x+13,c.y+30,c.z+13,c.x,c.y+38,c.z);}
-            case 1460 -> capture="40b-unmaking-close.png";
-            case 1461 -> camera(40,104,48,9,85,8);
-            case 1491 -> capture="41-unmaking-blast.png";
-            case 1505 -> between(30,22);
-            case 1530 -> capture="42-exhausted.png";
-            case 1580 -> {if(Boolean.getBoolean("heroes.preview.dragon"))PreviewQuiet.quit();}
+            // The redesign (December 2026): its brood and its three new moves, in the second phase.
+            case 1244 -> face();
+            case 1248 -> {profile(16,3);ground(SealGeometry.Move.BROOD);}
+            case 1262 -> capture="43-brood-throat-swells.png";
+            case 1274 -> capture="44-brood-spew.png";
+            case 1288 -> sky(20,8);
+            case 1296 -> capture="45-riftwings-launch.png";
+            case 1326 -> sky(20,10);
+            case 1332 -> capture="46-riftwings-circle.png";
+            case 1350 -> capture="47a-riftwing-dives.png";
+            case 1362 -> capture="47b-riftwing-dives.png";
+            case 1374 -> capture="47c-riftwing-dives.png";
+            case 1386 -> capture="47d-riftwing-dives.png";
+            case 1398 -> capture="47e-riftwing-dives.png";
+            case 1408 -> wing(4.5);
+            case 1409 -> capture="48-riftwing-close.png";
+            case 1420 -> wing(6);
+            case 1421 -> capture="48b-riftwing-close.png";
+            // A second spew on top of the first: the brood swells (each spew is bigger than the last).
+            case 1422 -> server(p->{var b=EndBattle.current().seal.brood;b.nextSpew=0;b.spewNow();});
+            case 1424 -> sky(24,14);
+            case 1429 -> capture="48c-brood-swells.png";
+            case 1430 -> server(p->{var e=EndBattle.current();e.seal.brood.clear();p.teleportTo(p.serverLevel(),17,e.seal.ground(17,21),21,0,0);});
+            case 1440 -> face();
+            case 1446 -> profile(17,3);
+            case 1450 -> ground(SealGeometry.Move.GALE);
+            case 1462 -> capture="49-gale-rises.png";
+            case 1474 -> capture="50-gale-beats.png";
+            case 1486 -> capture="51-gale-blows.png";
+            // Talons can't take an invulnerable creative player (no blow lands), and survival would be sent home by the
+            // End's story gate: stay creative but hurtable, under Resistance V, so it is caught, carried and flung unharmed.
+            case 1500 -> server(p->{p.getAbilities().invulnerable=false;p.onUpdateAbilities();p.setHealth(p.getMaxHealth());
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,160,4,false,false));
+                p.teleportTo(p.serverLevel(),17,EndBattle.current().seal.ground(17,21),21,0,0);});
+            case 1505 -> air(SealGeometry.Move.SNATCH);
+            case 1508 -> beside(14,12,6,5,14);
+            case 1520 -> capture="52-snatch-drops-low.png";
+            case 1531 -> capture="53-snatch-skims.png";
+            case 1539 -> capture="54-snatch-carries.png";
+            case 1546 -> capture="54b-snatch-climbs.png";
+            case 1556 -> capture="55-snatch-flings.png";
+            case 1570 -> server(p->{p.getAbilities().invulnerable=true;p.onUpdateAbilities();p.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+                p.teleportTo(p.serverLevel(),17,EndBattle.current().seal.ground(17,21),21,0,0);});
+            case 1575 -> air(SealGeometry.Move.MAELSTROM);
+            case 1578 -> beside(30,22,0,0);
+            case 1590 -> capture="56-maelstrom-marked.png";
+            case 1615 -> capture="57-maelstrom-circles.png";
+            case 1636 -> capture="58-maelstrom-closes.png";
+            case 1644 -> capture="59-maelstrom-burst.png";
+            case 1700 -> server(p->{var e=EndBattle.current();e.seal.brood.clear();p.teleportTo(p.serverLevel(),17,e.seal.ground(17,21),21,0,0);});
+            case 1860 -> {phase(3);server(p->{p.removeEffect(com.jayptucker.heroesevolved.registry.ModItems.RIFTBRAND);EndBattle.current().grounded=400;});}
+            case 1896 -> profile(11,2);
+            case 1900 -> capture="34-dying-star.png";
+            case 1910 -> face();
+            case 1916 -> profile(18,3);
+            case 1920 -> ground(SealGeometry.Move.ROAR);
+            case 1933 -> capture="35-roar-rears.png";
+            case 1942 -> capture="36-roar.png";
+            case 1960 -> server(p->{var e=EndBattle.current();Vec3 d=p.position().subtract(e.dragon.position()).multiply(1,0,1).normalize();Vec3 at=e.dragon.position().add(d.scale(24));p.teleportTo(p.serverLevel(),at.x,e.seal.ground(at.x,at.z),at.z,0,0);});
+            case 1964 -> {between(32,22);face();}
+            case 1972 -> ground(SealGeometry.Move.LEAP);
+            case 1981 -> capture="37-leap-crouches.png";
+            case 1991 -> capture="38-leap-arcs.png";
+            case 1998 -> capture="39-leap-lands.png";
+            case 2020 -> {camera(40,104,48,9,85,8);ground(SealGeometry.Move.UNMAKING);}
+            case 2065 -> capture="40-the-unmaking.png";
+            case 2055 -> {var c=EndClientState.view().center();camera(c.x+13,c.y+30,c.z+13,c.x,c.y+38,c.z);}
+            case 2060 -> capture="40b-unmaking-close.png";
+            case 2061 -> camera(40,104,48,9,85,8);
+            case 2091 -> capture="41-unmaking-blast.png";
+            case 2105 -> between(30,22);
+            case 2130 -> capture="42-exhausted.png";
+            case 2180 -> {if(Boolean.getBoolean("heroes.preview.dragon"))PreviewQuiet.quit();}
             default -> {}
         }
         // Sylar: Inheritance, after the Dragon.

@@ -16,9 +16,9 @@ public final class SealGeometry {
     /** Tuned for an awakened power at this Power Level (the End's entry level). */
     public static final int BASELINE_LEVEL = EndGeometry.MIN_LEVEL;
     /** Health for one fighter of strength 1; the party's strength scales it (combat/BossScaling). */
-    public static final float BASE_HEALTH = 800;
-    /** No blow takes more than this share of its health, and no second more than this: a flawless fight lasts 40 s. */
-    public static final float HIT_CAP = .05F, SECOND_CAP = .025F;
+    public static final float BASE_HEALTH = 1100;
+    /** No blow takes more than this share of its health, and no second more than this: a flawless fight lasts 50 s. */
+    public static final float HIT_CAP = .04F, SECOND_CAP = .02F;
     /**
      * In the air it takes {@code AIR_TAKES} of what a blow would do on the ground, after the out-of-reach lock's factor
      * (BossLocks.hitFactor: plain weapons half, a power in full, a reach or hit-there key more). On the ground plain
@@ -54,6 +54,8 @@ public final class SealGeometry {
     /** Its breath brands for {@code BRAND_TICKS}; while seen the Seal drinks {@code BRAND_DRAIN} a second and mends {@code BRAND_FEED}. */
     public static final int BRAND_TICKS = 240, BRAND_UNSEEN = 60;
     public static final float BRAND_DRAIN = 1, BRAND_FEED = .004F;
+    /** A fighter whose gear refuses the brand pays this many seconds of it at once (combat/BossGear). */
+    public static final float BRAND_REFUSED = 3;
 
     // ---- The open star (phase three's weak point) ----
     public static final float STAR_RADIUS = 3, STAR_TAKES = 1.5F;
@@ -65,9 +67,9 @@ public final class SealGeometry {
     /** A crash (the Seal shattered, a feeding knot's backfire) leaves it stunned on the ground. */
     public static final int CRASH_TICKS = 50, DRAGGED_TICKS = 30;
     /** How long it slumps after a chain, by phase. */
-    public static int slump(int phase) { return phase <= 1 ? 30 : phase == 2 ? 22 : 16; }
+    public static int slump(int phase) { return phase <= 1 ? 26 : phase == 2 ? 18 : 12; }
     /** How much of a move's rest it keeps in each phase. */
-    public static float restScale(int phase) { return phase <= 1 ? .7F : phase == 2 ? .55F : .42F; }
+    public static float restScale(int phase) { return phase <= 1 ? .6F : phase == 2 ? .45F : .32F; }
 
     // ---- The hunt and the landings ----
     /** Air chains before it lands, by phase (phase three no longer hunts: its wings are torn). */
@@ -118,6 +120,75 @@ public final class SealGeometry {
     /** A low pressure ring (Wing Buffet and Rift Leap's shock): a jump clears it. */
     public static final double WAVE_SPEED = 1.35;
     public static final float WAVE_HEIGHT = .8F;
+    /**
+     * Wing Gale: three great beats ({@code GALE_BEAT} apart) into a cone ahead; everyone in it is shoved outward each tick
+     * by {@code GALE_PUSH} and on each beat by {@code GALE_SHOVE}. Out of sight of its chest (behind a tower or a wall) the
+     * wind misses you; crouching halves it.
+     */
+    public static final float GALE_RADIUS = 24, GALE_HALF = .78F;
+    public static final double GALE_PUSH = .16, GALE_SHOVE = .55;
+    public static final int GALE_BEAT = 8, GALE_TICKS = 3 * GALE_BEAT;
+    /**
+     * Talon Snatch: from behind and above, it skims the lane through a fighter's spot {@code SNATCH_LOW} off the ground;
+     * the first fighter within {@code SNATCH_RADIUS} of its talons is carried up for {@code SNATCH_CARRY} ticks and flung.
+     */
+    public static final double SNATCH_RUN = 26, SNATCH_RISE = 9, SNATCH_LOW = 2.6, SNATCH_STRIP = 9, SNATCH_CLIMB = 13, SNATCH_FLING = 1.05, SNATCH_THROW = .9;
+    public static final float SNATCH_RADIUS = 2.4F;
+    public static final int SNATCH_APPROACH = 10, SNATCH_CARRY = 12;
+    /**
+     * Breath Maelstrom: a ring of {@code MAEL_SEATS} seats {@code MAEL_RADIUS} round the party, {@code MAEL_GAP} of them
+     * left open; it circles once over {@code MAEL_CIRCLE} ticks breathing a pool into each, then the ring's centre bursts
+     * {@code MAEL_BURST} ticks after it closes, on everyone within {@code MAEL_INNER} of it.
+     */
+    public static final int MAEL_SEATS = 12, MAEL_GAP = 2, MAEL_CIRCLE = 28, MAEL_BURST = 16;
+    public static final double MAEL_RADIUS = 12, MAEL_ALT = 8;
+    public static final float MAEL_INNER = 10.5F;
+    /** Brood Spew: the wings leave its jaw over this many ticks after the windup. */
+    public static final int SPEW_TICKS = 10;
+
+    // ---- The brood: Riftwings ----
+    /**
+     * A Riftwing circles {@code WING_ORBIT} round and {@code WING_HEIGHT} over its fighter. Its spit's ring fills over
+     * {@link #spitWindup}; the glob leaves its jaw {@code GLOB_FLIGHT} ticks before the ring fills and lands as it does,
+     * bursting into a pool and hitting {@link #globDamage} within {@code GLOB_RADIUS}. It stalls {@code STALL_HEIGHT} over
+     * the spot for {@code STALL_TICKS} (the window), then climbs. One that lives {@code HOME_AFTER} ticks flies home and
+     * mends {@code MEND_SHARE} of the Dragon's health within {@code HOME_REACH} of its head.
+     */
+    public static final float WING_HEALTH = 16, GLOB_RADIUS = 2.6F, MEND_SHARE = .02F, HOME_REACH = 4;
+    public static final int GLOB_FLIGHT = 8, STALL_TICKS = 10, LAUNCH_TICKS = 16, FIRST_DIVE = 30, DIVE_STAGGER = 20, HOME_AFTER = 400;
+    public static final double WING_ORBIT = 11, WING_HEIGHT = 11, STALL_HEIGHT = 3.5, WING_SPEED = .9, WING_ACCEL = .14, HOME_SPEED = 1.1;
+    /** The most wings gear from other mods adds to a spew (combat/BossGear); each adds one to it and two to the cap. */
+    public static final int BROOD_GEAR_MAX = 2;
+    /**
+     * The brood grows with the party and with time (the user, December 18, 2026: "more ... coming out from the Ender
+     * dragon with time, as there will be several players fighting it"): a spew is one wing more for every fighter past
+     * the first, and each spew is one bigger than the last, up to {@code BROOD_SWELL_MAX} more; the sky holds two plus
+     * three a fighter, never past {@code BROOD_MAX}.
+     */
+    public static final int BROOD_SWELL_MAX = 3, BROOD_MAX = 24;
+    public static int broodCount(int phase, int fighters, int gear, int spews) {
+        return (phase <= 1 ? 2 : 3) + Math.max(0, fighters - 1) + Math.clamp(gear, 0, BROOD_GEAR_MAX) + Math.clamp(spews, 0, BROOD_SWELL_MAX);
+    }
+    public static int broodCap(int fighters, int gear) { return Math.min(BROOD_MAX, 2 + 3 * Math.max(1, fighters) + 2 * Math.clamp(gear, 0, BROOD_GEAR_MAX)); }
+    /** Ticks between spews, by phase: each spew comes 30 sooner than the last, down to three fifths of the first wait. */
+    public static int broodCooldown(int phase, int spews) {
+        int base = phase <= 1 ? 500 : phase == 2 ? 400 : 300;
+        return Math.max(base * 3 / 5, base - 30 * Math.max(0, spews));
+    }
+    /** Once it has spewed, it sheds one wing from a wingtip this often between spews: sooner each phase and for a bigger party. */
+    public static int shedEvery(int phase, int fighters) {
+        int base = phase <= 1 ? 260 : phase == 2 ? 210 : 160;
+        return Math.max(80, base * 4 / (3 + Math.max(1, fighters)));
+    }
+    /** Ticks between one wing's dives, by phase. */
+    public static int diveCooldown(int phase) { return phase <= 1 ? 70 : phase == 2 ? 60 : 50; }
+    /** A spit's windup: its ring fills over this (never under the 12-tick floor for an area mark). */
+    public static int spitWindup(int phase) { return phase >= 3 ? 18 : 22; }
+    /** How many wings may dive at once: two more for every three fighters past the first, one more in the last phase. */
+    public static int divers(int fighters, int phase) { return 1 + Math.max(0, fighters - 1) * 2 / 3 + (phase >= 3 ? 1 : 0); }
+    /** A new wing's first dive waits {@code DIVE_STAGGER} more for each earlier wing, up to this many (so a big brood never outlives its turn). */
+    public static final int STAGGER_MAX = 6;
+    public static float globDamage(int phase) { return 7 * (1 + .2F * (Math.max(1, phase) - 1)); }
 
     // ---- Gear never trivialises it ----
     /** 30% of every blow is the Seal's fracture, which no armour stops; heavy blows also take 5% of your maximum health. */
@@ -131,7 +202,10 @@ public final class SealGeometry {
     public enum Move {
         RIFTDIVE(26, 10, true), BREATH(30, 10, true), STARFALL(24, 8, true), HARPOON(14, 6, true), DESCENT(28, 6, true),
         BITE(10, 4, false), TAIL(16, 6, false), BUFFET(18, 6, false), SCORCH(22, 8, false), RUSH(20, 8, false),
-        ROAR(26, 8, false), LEAP(20, 8, false), TAKEOFF(14, 10, false), UNMAKING(70, 20, false);
+        ROAR(26, 8, false), LEAP(20, 8, false), TAKEOFF(14, 10, false), UNMAKING(70, 20, false),
+        // December 2026: the brood and three moves of the redesign (appended: ordinals go over the network).
+        /** Brood Spew, cast in the air or on the ground. */
+        BROOD(28, 8, true), GALE(22, 8, false), SNATCH(24, 8, true), MAELSTROM(30, 10, true);
         public final int windup, rest;
         public final boolean air;
         Move(int windup, int rest, boolean air) { this.windup = windup; this.rest = rest; this.air = air; }
@@ -139,7 +213,7 @@ public final class SealGeometry {
     }
     /** How long after its windup a move's hit lands: the mark fills over windup plus this. */
     public static int travel(Move move) {
-        return switch (move) { case RIFTDIVE -> DIVE_APPROACH; case DESCENT -> LAND_DROP; case STARFALL -> SHARD_FLIGHT; case LEAP -> LEAP_TICKS; default -> 0; };
+        return switch (move) { case RIFTDIVE -> DIVE_APPROACH; case DESCENT -> LAND_DROP; case STARFALL -> SHARD_FLIGHT; case LEAP -> LEAP_TICKS; case SNATCH -> SNATCH_APPROACH; case MAELSTROM -> MAEL_CIRCLE; default -> 0; };
     }
     /** How long the strike runs (the live beat), for the poses. */
     public static int strike(Move move) {
@@ -147,55 +221,62 @@ public final class SealGeometry {
             case BITE -> 3; case TAIL -> 4; case BUFFET -> 3; case SCORCH -> 8; case RUSH -> RUSH_TICKS; case ROAR -> 6;
             case LEAP -> LEAP_TICKS; case TAKEOFF -> 8; case RIFTDIVE -> DIVE_APPROACH + DIVE_PULLOUT; case BREATH -> RUN_TICKS;
             case STARFALL -> SHARD_FLIGHT; case HARPOON -> 4; case DESCENT -> LAND_DROP; case UNMAKING -> 6;
+            case BROOD -> SPEW_TICKS; case GALE -> GALE_TICKS; case SNATCH -> SNATCH_APPROACH + SNATCH_CARRY; case MAELSTROM -> MAEL_CIRCLE;
         };
     }
     /** The end pose: the strike held before the window opens (four ticks at least; five on the bite, a bait). */
     public static int hold(Move move) {
-        return switch (move) { case BITE -> 5; case SCORCH, ROAR, DESCENT -> 8; case TAKEOFF -> 0; case BREATH -> 4; case UNMAKING -> 20; default -> 6; };
+        return switch (move) { case BITE -> 5; case SCORCH, ROAR, DESCENT, GALE -> 8; case TAKEOFF -> 0; case BREATH -> 4; case UNMAKING -> 20; default -> 6; };
     }
     /** The shortest a move's windup may run however fast it gets: 8 ticks for the bite, 10 for the harpoon, 12 with an area mark. */
     public static int floor(Move move) { return move == Move.BITE ? 8 : move == Move.HARPOON ? 10 : 12; }
     public static boolean feintable(Move move) {
-        return move == Move.BITE || move == Move.TAIL || move == Move.RUSH || move == Move.RIFTDIVE || move == Move.LEAP;
+        return move == Move.BITE || move == Move.TAIL || move == Move.RUSH || move == Move.RIFTDIVE || move == Move.LEAP || move == Move.SNATCH;
     }
     /**
      * One cast's windup: shorter each phase, longer against weaker parties, and from the second phase every third cast
-     * of a feintable move holds its opening pose half again as long. Never under {@link #floor}.
+     * of a feintable move (in the last phase every other one) holds its opening pose half again as long. Never under
+     * {@link #floor}.
      */
     public static int castWindup(Move move, int phase, int cast, float partyAverage) {
-        float scale = phase <= 1 ? 1 : phase == 2 ? .86F : .74F;
-        if (phase >= 2 && feintable(move) && cast % 3 == 2) scale *= 1.45F;
+        float scale = phase <= 1 ? 1 : phase == 2 ? .82F : .68F;
+        if (feint(move, phase, cast)) scale *= 1.45F;
         scale *= BossScaling.windupScale(partyAverage);
         return Math.max(floor(move), Math.round(move.windup * scale));
     }
-    public static boolean feint(Move move, int phase, int cast) { return phase >= 2 && feintable(move) && cast % 3 == 2; }
+    public static boolean feint(Move move, int phase, int cast) { return feintable(move) && (phase == 2 && cast % 3 == 2 || phase >= 3 && cast % 2 == 1); }
     public static boolean heavy(Move move) {
-        return move == Move.RIFTDIVE || move == Move.DESCENT || move == Move.RUSH || move == Move.LEAP || move == Move.UNMAKING || move == Move.TAIL;
+        return move == Move.RIFTDIVE || move == Move.DESCENT || move == Move.RUSH || move == Move.LEAP || move == Move.UNMAKING || move == Move.TAIL
+                || move == Move.SNATCH || move == Move.MAELSTROM;
     }
-    /** What each move does before armour, at the first phase; 15% more each phase. */
+    /** What each move does before armour, at the first phase; 20% more each phase. */
     public static float damage(Move move, int phase) {
         float base = switch (move) {
-            case BITE -> 12; case TAIL -> 13; case BUFFET -> 10; case SCORCH -> 11; case RUSH -> 15; case ROAR -> 6; case LEAP -> 16;
-            case TAKEOFF -> 9; case RIFTDIVE -> 16; case BREATH -> 12; case STARFALL -> 9; case HARPOON -> 8; case DESCENT -> 17; case UNMAKING -> 22;
+            case BITE -> 14; case TAIL -> 16; case BUFFET -> 12; case SCORCH -> 13; case RUSH -> 18; case ROAR -> 7; case LEAP -> 19;
+            case TAKEOFF -> 11; case RIFTDIVE -> 19; case BREATH -> 14; case STARFALL -> 11; case HARPOON -> 10; case DESCENT -> 20; case UNMAKING -> 26;
+            case BROOD -> 0; case GALE -> 5; case SNATCH -> 15; case MAELSTROM -> 18;
         };
-        return base * (1 + .15F * (Math.max(1, phase) - 1));
+        return base * (1 + .2F * (Math.max(1, phase) - 1));
     }
     /** A burning pool's bite every half second. */
-    public static float poolDamage(int phase) { return phase >= 3 ? 4 : 3; }
+    public static float poolDamage(int phase) { return phase >= 3 ? 5 : 4; }
     /** Moves that drink from a knot while they wind up, from the second phase (the room weapon). */
     public static boolean feeds(Move move, int phase) {
-        return phase >= 2 && (move == Move.BREATH || move == Move.UNMAKING || move == Move.LEAP || phase == 2 && move == Move.RIFTDIVE);
+        return phase >= 2 && (move == Move.BREATH || move == Move.UNMAKING || move == Move.LEAP || move == Move.MAELSTROM || phase == 2 && move == Move.RIFTDIVE);
     }
     /** Moves a charged hit can't break. */
-    public static boolean committed(Move move) { return move == Move.DESCENT || move == Move.TAKEOFF || move == Move.UNMAKING; }
+    public static boolean committed(Move move) { return move == Move.DESCENT || move == Move.TAKEOFF || move == Move.UNMAKING || move == Move.MAELSTROM; }
 
     // ---- Locks ----
-    /** What each phase asks: the Seal, Starfall and reach; reach, the feeding knot and Riftbrand; The Unmaking, the star and the knot. */
+    /**
+     * What each phase asks: the Seal, Starfall and reach; reach, the feeding knot and Riftbrand; The Unmaking, the star and
+     * the knot. Its brood (too many bodies) is in every phase.
+     */
     public static BossLocks.Lock[] locks(int phase) {
         return switch (Math.max(1, Math.min(3, phase))) {
-            case 1 -> new BossLocks.Lock[]{BossLocks.Lock.SHIELD, BossLocks.Lock.PROJECTILES, BossLocks.Lock.OUT_OF_REACH};
-            case 2 -> new BossLocks.Lock[]{BossLocks.Lock.OUT_OF_REACH, BossLocks.Lock.ROOM_WEAPON, BossLocks.Lock.CURSE};
-            default -> new BossLocks.Lock[]{BossLocks.Lock.UNBLOCKABLE, BossLocks.Lock.WEAK_POINT, BossLocks.Lock.ROOM_WEAPON};
+            case 1 -> new BossLocks.Lock[]{BossLocks.Lock.SHIELD, BossLocks.Lock.PROJECTILES, BossLocks.Lock.OUT_OF_REACH, BossLocks.Lock.BODIES};
+            case 2 -> new BossLocks.Lock[]{BossLocks.Lock.OUT_OF_REACH, BossLocks.Lock.ROOM_WEAPON, BossLocks.Lock.CURSE, BossLocks.Lock.BODIES};
+            default -> new BossLocks.Lock[]{BossLocks.Lock.UNBLOCKABLE, BossLocks.Lock.WEAK_POINT, BossLocks.Lock.ROOM_WEAPON, BossLocks.Lock.BODIES};
         };
     }
     /** The top of each phase's health: nothing it mends lifts it back into a beaten phase. */
@@ -207,7 +288,12 @@ public final class SealGeometry {
         boolean odd = Math.floorMod(turn, 2) == 1;
         if (high) return odd ? new Move[]{Move.HARPOON, Move.STARFALL} : new Move[]{Move.HARPOON, Move.RIFTDIVE};
         if (phase <= 1) return odd ? new Move[]{Move.STARFALL, Move.RIFTDIVE} : new Move[]{Move.BREATH, Move.STARFALL};
-        return odd ? new Move[]{Move.RIFTDIVE, Move.RIFTDIVE, Move.BREATH} : new Move[]{Move.STARFALL, Move.BREATH, Move.RIFTDIVE};
+        return switch (Math.floorMod(turn, 4)) {
+            case 0 -> new Move[]{Move.STARFALL, Move.MAELSTROM, Move.RIFTDIVE};
+            case 1 -> new Move[]{Move.SNATCH, Move.RIFTDIVE, Move.BREATH};
+            case 2 -> new Move[]{Move.BREATH, Move.SNATCH, Move.STARFALL};
+            default -> new Move[]{Move.RIFTDIVE, Move.MAELSTROM, Move.SNATCH};
+        };
     }
     /** On the ground: close (under 9), mid (to 18), far, or up high. */
     public static Move[] groundChain(int phase, int turn, double distance, boolean high) {
@@ -215,18 +301,18 @@ public final class SealGeometry {
         if (high) return phase >= 3 ? new Move[]{Move.HARPOON, Move.LEAP} : new Move[]{Move.HARPOON, Move.RUSH};
         if (distance < 9) return switch (phase) {
             case 1 -> odd ? new Move[]{Move.BITE, Move.TAIL, Move.BUFFET} : new Move[]{Move.BUFFET, Move.BITE};
-            case 2 -> odd ? new Move[]{Move.BITE, Move.SCORCH, Move.TAIL} : new Move[]{Move.TAIL, Move.BITE, Move.BUFFET};
-            default -> odd ? new Move[]{Move.BITE, Move.TAIL, Move.ROAR} : new Move[]{Move.TAIL, Move.BITE, Move.SCORCH, Move.BUFFET};
+            case 2 -> odd ? new Move[]{Move.BITE, Move.SCORCH, Move.TAIL} : new Move[]{Move.TAIL, Move.BITE, Move.GALE};
+            default -> odd ? new Move[]{Move.BITE, Move.TAIL, Move.GALE, Move.ROAR} : new Move[]{Move.TAIL, Move.BITE, Move.SCORCH, Move.BUFFET};
         };
         if (distance < 18) return switch (phase) {
             case 1 -> odd ? new Move[]{Move.BUFFET, Move.RUSH} : new Move[]{Move.RUSH, Move.BITE};
-            case 2 -> odd ? new Move[]{Move.SCORCH, Move.RUSH} : new Move[]{Move.RUSH, Move.SCORCH, Move.BITE};
-            default -> odd ? new Move[]{Move.SCORCH, Move.LEAP, Move.BITE} : new Move[]{Move.RUSH, Move.BITE, Move.TAIL};
+            case 2 -> odd ? new Move[]{Move.GALE, Move.SCORCH, Move.RUSH} : new Move[]{Move.RUSH, Move.SCORCH, Move.BITE};
+            default -> odd ? new Move[]{Move.GALE, Move.LEAP, Move.BITE} : new Move[]{Move.RUSH, Move.BITE, Move.TAIL};
         };
         return switch (phase) {
             case 1 -> odd ? new Move[]{Move.RUSH, Move.BITE} : new Move[]{Move.RUSH, Move.TAIL};
-            case 2 -> odd ? new Move[]{Move.RUSH, Move.SCORCH} : new Move[]{Move.RUSH, Move.BITE, Move.TAIL};
-            default -> odd ? new Move[]{Move.LEAP, Move.BITE, Move.TAIL} : new Move[]{Move.LEAP, Move.SCORCH, Move.ROAR};
+            case 2 -> odd ? new Move[]{Move.RUSH, Move.SCORCH} : new Move[]{Move.RUSH, Move.BITE, Move.GALE};
+            default -> odd ? new Move[]{Move.LEAP, Move.BITE, Move.TAIL} : new Move[]{Move.LEAP, Move.GALE, Move.SCORCH, Move.ROAR};
         };
     }
 
