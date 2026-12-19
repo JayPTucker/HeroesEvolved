@@ -76,6 +76,8 @@ public final class CompatPreview {
     private static boolean started;
     private static int ticks, worldTicks, passed, failed, photos;
     private static String pending;
+    /** The scene whose next photograph must show Jade's box, not just a target ({@link #jadeDrawn}); null for none. */
+    private static String drawn;
     private static Mob gifted, faced;
     private static Mob hidden;
     private static Villager melting;
@@ -120,6 +122,32 @@ public final class CompatPreview {
         String target = CompatPreviewJade.target();
         System.out.println("COMPAT_JADE " + scene + " -> " + target);
         check("Jade on " + scene + " shows " + expected + " (" + target + ")", target.startsWith(expected));
+    }
+
+    /**
+     * Checks Jade's tooltip is really on screen: its white name text, below the boss bar and
+     * left of the field notes. Jade keeps its
+     * target when something in front of it hides the drawing, so {@link #jadeSees} alone can't tell.
+     */
+    private static void jadeDrawn(String scene, com.mojang.blaze3d.platform.NativeImage image) {
+        if (!jade()) return;
+        int white = 0, w = image.getWidth(), h = image.getHeight();
+        for (int x = w * 36 / 100; x < w * 46 / 100; x++) for (int y = h * 8 / 100; y < h / 4; y++) {
+            int c = image.getPixelRGBA(x, y);
+            if ((c & 0xFF) > 235 && (c >> 8 & 0xFF) > 235 && (c >> 16 & 0xFF) > 235) white++;
+        }
+        check("Jade's tooltip is drawn " + scene + " (" + white + " white pixels)", white > 60);
+    }
+
+    /** Puts the Eclipse {@code into} ticks past first contact, and tells the client. */
+    private static void eclipse(Minecraft mc, long into) {
+        onServer(mc, p -> {
+            var server = p.getServer();
+            com.jayptucker.heroesevolved.events.EclipseService.start(server);
+            com.jayptucker.heroesevolved.data.EclipseSavedData.get(server.overworld()).retime(
+                    new com.jayptucker.heroesevolved.data.EclipseTimeline(server.overworld().getGameTime() - into, 3600, 2400, 3600));
+            com.jayptucker.heroesevolved.network.EclipseVisualSyncService.syncToAll(server);
+        });
     }
 
     /** Sets a machine's private counter, to photograph it part of the way through. */
@@ -333,7 +361,6 @@ public final class CompatPreview {
                                 net.minecraft.world.item.alchemy.Potions.WATER));
                     station.setItem(SynthesisStationBlockEntity.INGREDIENT, new ItemStack(Items.BONE_MEAL, 3));
                     poke(station, "brewTime", 150);
-                    poke(station, "fuel", 5);
                     p.openMenu(station);
                 });
             }
@@ -352,7 +379,23 @@ public final class CompatPreview {
             }
             case 728 -> shot("lab-3-empty-slots");
             case 734 -> { if (jei()) CompatPreviewJei.clearFilter(); mc.setScreen(null); }
-            case 780 -> {
+            // The Eclipse's shadow lies under Jade's tooltip, never over it: before, at first contact, late in the
+            // partial phase, in totality and as the light returns. Nor does a power's flash hide it.
+            case 740 -> face(mc, spot(4), 2.5, 0.5);
+            case 770 -> { shot("eclipse-1-before"); drawn = "before the Eclipse"; }
+            case 775 -> eclipse(mc, 0);
+            case 800 -> { shot("eclipse-2-first-contact"); drawn = "at first contact"; }
+            case 805 -> eclipse(mc, 3300);
+            case 835 -> { shot("eclipse-3-partial"); drawn = "late in the partial phase"; }
+            case 840 -> eclipse(mc, 4800);
+            case 870 -> { shot("eclipse-4-totality"); drawn = "in totality"; }
+            case 875 -> eclipse(mc, 6100);
+            case 905 -> { shot("eclipse-5-departure"); drawn = "as the light returns"; }
+            case 910 -> onServer(mc, p -> com.jayptucker.heroesevolved.events.EclipseService.end(p.getServer()));
+            case 930 -> com.jayptucker.heroesevolved.network.ClientScreenTintState.add(new com.jayptucker.heroesevolved.network.ScreenTintPayload(0x50FFFFFF, 40,
+                    com.jayptucker.heroesevolved.network.ScreenTintPayload.Style.HOLD));
+            case 940 -> { shot("eclipse-6-flash"); drawn = "under a power's flash"; }
+            case 960 -> {
                 PreviewQuiet.report("COMPAT_PREVIEW_RESULT " + (failed == 0 ? "PASS" : "FAIL") + ": " + passed + " checks passed, "
                         + failed + " failed, " + photos + " photos, jei=" + jei() + " jade=" + jade());
                 PreviewQuiet.quit();
@@ -389,10 +432,12 @@ public final class CompatPreview {
             Files.createDirectories(out.getParent());
             image.writeToFile(out);
             photos++;
+            if (drawn != null) jadeDrawn(drawn, image);
             System.out.println("COMPAT_CAPTURE " + pending);
         } catch (Exception ex) {
             PreviewQuiet.report("COMPAT_CHECK FAIL: screenshot " + pending + " " + ex);
         }
         pending = null;
+        drawn = null;
     }
 }

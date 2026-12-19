@@ -123,7 +123,7 @@ public final class TelepathyClient {
             if(swell>0){
                 boolean flash=(int)(swell*10)%2==0;
                 int a=(int)(in*255*Math.min(.55F,swell*(flash?.55F:.3F)));
-                g.fill(0,0,w,h,a<<24|0xFFFFFF);
+                g.fill(net.minecraft.client.renderer.RenderType.guiOverlay(),0,0,w,h,a<<24|0xFFFFFF);
             }
         }
         // No clock here: the stamina bar shows the drain and how long it lasts (EnergyHudOverlay).
