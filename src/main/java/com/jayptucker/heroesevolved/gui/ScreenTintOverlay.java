@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.network.ClientScreenTintState;
 import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -12,7 +13,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-/** Draws power-driven screen tints: flashes, vignettes and pulses. */
+/**
+ * Draws power-driven screen tints: flashes, vignettes and pulses. Colour only ({@code RenderType.guiOverlay()}): a plain
+ * {@code fill} writes depth and hides what is drawn after the HUD layers, Jade's tooltip included.
+ */
 @EventBusSubscriber(
         modid = HeroesEvolved.MOD_ID,
         value = Dist.CLIENT,
@@ -52,7 +56,7 @@ public final class ScreenTintOverlay {
             if (tint.style() == ScreenTintPayload.Style.FLASH
                     || tint.style() == ScreenTintPayload.Style.HOLD) {
                 // Flat wash; every other style darkens the edges.
-                graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(),
+                graphics.fill(RenderType.guiOverlay(), 0, 0, graphics.guiWidth(), graphics.guiHeight(),
                         (alpha << 24) | rgb);
             } else {
                 drawVignette(graphics, rgb, alpha);
@@ -71,12 +75,12 @@ public final class ScreenTintOverlay {
             int stepAlpha = alpha * (VIGNETTE_STEPS - step) / VIGNETTE_STEPS;
             int color = (stepAlpha << 24) | rgb;
             int inset = step * band;
-            graphics.fill(inset, inset, width - inset, inset + band, color);
-            graphics.fill(inset, height - inset - band, width - inset,
+            graphics.fill(RenderType.guiOverlay(), inset, inset, width - inset, inset + band, color);
+            graphics.fill(RenderType.guiOverlay(), inset, height - inset - band, width - inset,
                     height - inset, color);
-            graphics.fill(inset, inset + band, inset + band,
+            graphics.fill(RenderType.guiOverlay(), inset, inset + band, inset + band,
                     height - inset - band, color);
-            graphics.fill(width - inset - band, inset + band, width - inset,
+            graphics.fill(RenderType.guiOverlay(), width - inset - band, inset + band, width - inset,
                     height - inset - band, color);
         }
     }

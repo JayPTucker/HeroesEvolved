@@ -8,6 +8,14 @@ still holds is in the skill's rules or under "From the retired fights". What the
 
 Part of the notes for coding agents: start at [AGENTS.md](../../../../AGENTS.md).
 
+- **A boss that replaces a vanilla one still counts as the vanilla kill** (December 2026). Apothic World Tiers'
+  Summit and Pinnacle (and vanilla's Monster Hunter and Free the End) wait for `minecraft:player_killed_entity` of
+  type `minecraft:wither` or `minecraft:ender_dragon`. Our Wither is its own entity type, and the Seal starts the
+  Dragon's death scene itself (an admin finish or a blow that is nobody's never reaches vanilla's `die`, which credits
+  only the last blow anyway), so players were stuck on the tier. `combat/BossCredit.slain` fires the trigger for every
+  fighter: with the real Dragon in `Encounter.dragonDown`, with an unspawned stand-in (`BossCredit.standIn`, which
+  also counts the kill statistic) in `WitherArena.victory`. A boss that stands in for another mod's boss does the same.
+
 ## The Living Seal: reusable patterns
 
 The native End Dragon as the Living Seal (`endgame/`: `SealFight` the body, moves, locks and windows; `SealGeometry`

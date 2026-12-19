@@ -338,6 +338,9 @@ public final class WitherArena {
         UUID starOwner = defeated.killer();
         if (starOwner == null || !MEMBERS.containsKey(starOwner)) starOwner = MEMBERS.keySet().stream().findFirst().orElse(null);
         if (starOwner != null) PENDING_PRIZES.computeIfAbsent(starOwner, k -> new ArrayList<>()).add(new ItemStack(Items.NETHER_STAR));
+        // It is the Wither, as far as vanilla's advancements and Apotheosis's world tiers can tell.
+        com.jayptucker.heroesevolved.combat.BossCredit.slain(MEMBERS.values(),
+                com.jayptucker.heroesevolved.combat.BossCredit.standIn(net.minecraft.world.entity.EntityType.WITHER, defeated), true);
         for (var entry : MEMBERS.entrySet()) {
             UUID id = entry.getKey();
             if (entry.getValue() != null) com.jayptucker.heroesevolved.combat.BossRematch.won(entry.getValue(), com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER);

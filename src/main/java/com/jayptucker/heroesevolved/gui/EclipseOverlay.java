@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.network.ClientEclipseState;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -21,6 +22,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * The Eclipse's shadow on anyone standing outside. Its strength follows the eclipse and how much
  * open sky is above the player; at the start and end of totality the umbra visibly sweeps
  * across the view.
+ *
+ * <p>Drawn with {@code RenderType.guiOverlay()} (colour only). A plain {@code fill} writes depth over the whole screen,
+ * which hid everything drawn after the HUD layers at a lower depth: Jade's tooltip was gone for most of an Eclipse.
  */
 @EventBusSubscriber(
         modid = HeroesEvolved.MOD_ID,
@@ -81,7 +85,7 @@ public final class EclipseOverlay {
         boolean leaving = timeline.phaseAt(now) == Phase.TOTALITY && untilEnd < EclipseTimeline.UMBRA_SWEEP_TICKS;
 
         if (!arriving && !leaving) {
-            guiGraphics.fill(0, 0, width, height, color(alpha));
+            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, width, height, color(alpha));
             return;
         }
 
@@ -93,12 +97,12 @@ public final class EclipseOverlay {
         float extra = alpha - base;
         float band = EDGE * width;
         float edge = (sweep * (1 + EDGE) - EDGE) * width;
-        guiGraphics.fill(0, 0, width, height, color(base));
+        guiGraphics.fill(RenderType.guiOverlay(), 0, 0, width, height, color(base));
 
         if (arriving) {
-            guiGraphics.fill(0, 0, Mth.clamp(Mth.floor(edge), 0, width), height, color(extra));
+            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, Mth.clamp(Mth.floor(edge), 0, width), height, color(extra));
         } else {
-            guiGraphics.fill(Mth.clamp(Mth.floor(edge + band), 0, width), 0, width, height, color(extra));
+            guiGraphics.fill(RenderType.guiOverlay(), Mth.clamp(Mth.floor(edge + band), 0, width), 0, width, height, color(extra));
         }
 
         for (int strip = 0; strip < EDGE_STRIPS; strip++) {
@@ -106,7 +110,7 @@ public final class EclipseOverlay {
             int right = Mth.floor(edge + (strip + 1) * band / EDGE_STRIPS);
             float across = (strip + 0.5F) / EDGE_STRIPS;
             if (right > 0 && left < width) {
-                guiGraphics.fill(Math.max(0, left), 0, Math.min(width, right), height,
+                guiGraphics.fill(RenderType.guiOverlay(), Math.max(0, left), 0, Math.min(width, right), height,
                         color(extra * (arriving ? 1 - across : across)));
             }
         }

@@ -572,6 +572,14 @@ public final class EndBattleGameTests {
         for(var part:dragon.getSubEntities())h.assertTrue(com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor.capture(e.level,part)==null,"A part is left out, not thrown on");
         h.assertTrue(com.jayptucker.heroesevolved.network.BreachActorsPayload.Actor.capture(e.level,dragon)!=null,"The Dragon itself is still shown");
     }finally{clean(h);}h.succeed();}
+    /** Apotheosis's Pinnacle tier (and vanilla's Free the End) waits for vanilla's Dragon kill: the whole party gets it, whatever felled it. */
+    @GameTest(template="rewind_empty",batch="endgame_49",timeoutTicks=400)
+    public static void dragonDownCreditsTheVanillaKillToEveryFighter(GameTestHelper h){clean(h);try{
+        var p=player(h,16,true);var q=player(h,16,true);var e=fight(h,p);e.join(q);
+        e.dragonDown(e.dragon.damageSources().magic());
+        var kills=p.getServer().getAdvancements().get(net.minecraft.resources.ResourceLocation.withDefaultNamespace("end/kill_dragon"));
+        for(ServerPlayer x:List.of(p,q))h.assertTrue(x.getAdvancements().getOrStartProgress(kills).isDone(),"Each fighter is credited with killing the Ender Dragon, even by a blow that is nobody's");
+    }finally{clean(h);}h.succeed();}
     /** December 18, 2026: at the End, Sylar's blows and the Seal's go past armour and grow with hearts, and a refused brand is paid at once. */
     @GameTest(template="rewind_empty",batch="endgame_47",timeoutTicks=400)
     public static void bossBlowsAtTheEndAnswerArmourHeartsAndPotionImmunity(GameTestHelper h){clean(h);try{
