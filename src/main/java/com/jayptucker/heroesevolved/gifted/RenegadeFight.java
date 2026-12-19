@@ -276,7 +276,8 @@ public final class RenegadeFight implements BossLocks.Lockable {
         int tier = rematch;
         if (fighting && n > 0) {
             average = w / n;
-            want = Math.max(weight, w); // never shrinks mid-fight
+            // Peter or Claire with them counts a third of a fighter, on its health only (BossScaling.COMPANION).
+            want = Math.max(weight, w + BossScaling.companionWeight(fighters)); // never shrinks mid-fight
             tier = Math.max(rematch, com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters, com.jayptucker.heroesevolved.combat.BossRematch.Boss.RENEGADE));
         } else if (!fighting && now - g.lastCombat > 600 && now - g.lastDamaged > 600) { want = 1; average = 1; tier = 0; }
         if (Math.abs(want - weight) < .01F && tier == rematch) return;

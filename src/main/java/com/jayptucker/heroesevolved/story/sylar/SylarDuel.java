@@ -204,6 +204,7 @@ public final class SylarDuel {
         gift.direct(true);
         float weight = 0;
         for (ServerPlayer p : f.party) weight += BossScaling.strength(p, baseline());
+        weight += BossScaling.companionWeight(f.party);
         var health = sylar.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) health.setBaseValue(Math.max(1, HEALTH * BossScaling.healthScale(weight) - (health.getValue() - health.getBaseValue())));
         sylar.setHealth(sylar.getMaxHealth());

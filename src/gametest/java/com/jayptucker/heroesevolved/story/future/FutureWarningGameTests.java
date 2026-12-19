@@ -228,8 +228,12 @@ public final class FutureWarningGameTests {
             try {
                 var server = p.getServer();
                 h.assertTrue(FutureWarning.active(p), "A jump and a blow don't stop the warning");
-                h.assertTrue(words(chat) == 1, "The double's first line reaches its recipient once: " + words(chat));
-                h.assertTrue(words(overheard) == 0, "A player without Space-Time standing by doesn't get the words");
+                // No character speaks in chat (story/dialogue/Speech): the words come in the recipient's dialogue box.
+                var talk = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+                h.assertTrue(talk != null && talk.line().contains("Sylar") && talk.shown() == 1 && talk.waiting() == 0 && words(chat) == 0,
+                        "The double's first line reaches its recipient once, in the box: " + (talk == null ? "no box" : talk.line()));
+                h.assertTrue(com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(bystander) == null && words(overheard) == 0,
+                        "A player without Space-Time standing by doesn't get the words");
                 h.assertTrue(FutureWarningData.get(server).heard(p.getUUID()) && !FutureWarning.pending(p),
                         "From its first words the warning counts as heard, and that is saved");
                 FutureWarning.logout(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(p));

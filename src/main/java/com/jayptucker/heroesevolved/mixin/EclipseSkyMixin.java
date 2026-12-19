@@ -42,6 +42,9 @@ public abstract class EclipseSkyMixin {
     private void heroesEvolved$eclipseSkyColor(Vec3 pos, float partialTick, CallbackInfoReturnable<Vec3> result) {
         float darkness = heroesEvolved$darkness(partialTick);
         if (darkness > 0) result.setReturnValue(result.getReturnValue().lerp(TOTALITY_SKY, darkness));
+        // The solar flare's heat pales and warms the day sky (flare/SolarFlare).
+        if (com.jayptucker.heroesevolved.client.FlareClient.active())
+            result.setReturnValue(com.jayptucker.heroesevolved.client.FlareClient.sky(result.getReturnValue(), partialTick));
     }
 
     @Inject(method = "getCloudColor", at = @At("RETURN"), cancellable = true)

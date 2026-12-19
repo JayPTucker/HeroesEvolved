@@ -69,7 +69,8 @@ another town.
 
 When a trouble ends with the village saved:
 
-1. One of its people tells everyone who was there to see the mayor (a speech bubble, and a line in chat). The mayor
+1. One of its people tells everyone who was there to see the mayor (a speech bubble, and their words in the dialogue
+   box). The mayor
    glows, by the bell, for **three days**.
 2. Walk right up to the mayor (within two blocks) and the dialogue box opens. They thank you by name for what you did.
 3. If it was your second save, the mayor shows you your statue as it is unveiled (or later saves: the plaque's new line).

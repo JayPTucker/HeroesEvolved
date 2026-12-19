@@ -126,14 +126,33 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   Shedding starts only after the first spew and pauses while the boss is held, crashed or changing phase, so tests'
   held fights (`EndBattleGameTests.fight` holds it still) never grow a brood by surprise. A stagger by spawn order once
   let late wings of a big brood wait past their 20-second homing before their first dive: cap it (`STAGGER_MAX`).
-- **Carry a real player by placing them, not by pushing them.** Talon Snatch first set the held player's velocity to
-  "talons minus where they are" each tick. Game tests passed (their players aren't ticked, so the server's position is
-  the truth), but a real client, whose position reaches the server a tick late, overshot by twenty blocks and more at
-  the Snatch's 4 blocks a tick. `SealFight.carry` now teleports them under the talons each tick (rotation relative,
-  velocity zero, `fallDistance` 0, `Airborne.moved`), as `WitherMoves`' cage and `SylarDrain`'s grip do, and its test
-  checks the held fighter stays within a block and a half of the talons. Photograph any carry with a real client: a
-  preview player must be hurtable for a catch to land (creative's `abilities.invulnerable` off; switching to survival
-  got the preview sent home by the End's story gate).
+- **Carry a real player on a seat, never by pushing or placing them each tick.** Talon Snatch first set the held
+  player's velocity to "talons minus where they are" each tick: game tests passed (their players aren't ticked), but a
+  real client overshot by twenty blocks. Teleporting them under the talons each tick then looked right in previews and
+  tests, but the multiplayer check (`-PcheckOnly=dragon`) measured it from the carried player's own client: drawn up to
+  12 blocks from the talons that client showed (the server places them under the server's Dragon; each client draws
+  its Dragon a few ticks behind) and the camera stalling for frames, then jumping 6 blocks. Now the caught fighter rides
+  Flight's carry seat (`CarryAnchorEntity` with the `TALONS` hold, `SealGeometry.SNATCH_HANG` under the Dragon), so
+  every client places them under the Dragon it draws and `CarriedCameraMixin` follows it each frame. Three details:
+  NeoForge's `FakePlayer` refuses to ride (keep a fallback carry, and test with `EndBattleGameTests.player(h, n, true)`);
+  a rider's velocity is cleared every tick, so the throw lands the tick after the dismount (`SealFight.flung`); and
+  vanilla saves and removes a logging-out player's mount if they ride it alone, so `EndEvents.logout` lets go first.
+  A rider can crouch off the seat (vanilla's own hint says so): they drop free, from lower, and are never thrown. Not
+  at once: vanilla's crouch dismount let anyone already crouching (bracing against Wing Gale) drop off the tick after
+  the catch, never lifted, so for `SNATCH_GRIP` ticks `mixin/TalonGripMixin` answers `Player.wantsToStopRiding` with
+  no (asking `EndBattle.gripped`). Only the crouch dismount asks that method, so teleports and deaths still unseat.
+  Two more things the seat alone didn't fix, both found by measuring each frame's camera step on the carried client:
+  the seat placed its rider in its own client tick, before the rider's tick saved where it had been, so the rider had
+  no step to draw and the camera ran a tick ahead past `CarriedCameraMixin`'s two-block allowance (fixed in
+  `CarryAnchorEntity.restoreClientLinks`); and vanilla sends the Dragon's position only every third tick, so a late
+  packet stood the client's Dragon still for a tick, then leapt (`SealFight.place` marks `hasImpulse` so it is sent
+  each tick it moves). After both, the camera moves every frame by 0.2 to 0.7 blocks with no still frames.
+  Photograph any carry with a real client: a preview player must be hurtable for a catch to land (creative's
+  `abilities.invulnerable` off; switching to survival got the preview sent home by the End's story gate).
+- **A push that lasts goes through `ImpulsePayload`, even from a boss.** Wing Gale added its push to the held
+  player's velocity each tick and marked it; the server's copy of a real player's velocity never decays, so the pushes
+  piled up (a real client was blown 18 blocks, unable to walk against it). It now sends `ImpulsePayload.push` and adds
+  each push to `SealFight.blown`, which its test reads, as the Wither's Undertow does with `dragged`.
 - **A minion's attack keeps the boss's marks.** A Riftwing fixes its spot when it tips into the dive and spits
   `GLOB_FLIGHT` ticks before the ring fills, so the glob lands exactly as the mark does; the mark is bound to the wing
   and vanishes if it dies unspat. Its window (a stall over the pool) is low enough for blades.
@@ -367,6 +386,26 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 - **A move that spends the room needs the room's status to say so.** `Ossuary.status()` counts the ribs pulled down
   beside the stumps, so the admin console's live line shows what cover is left, and `WitherRuinPreview` checks the
   fight against that line.
+
+### Claire in the cage (December 18, 2026)
+
+Once the way back is won, Claire hangs in a cage over the dais and the Wither drinks her life to heal ([claire.md](../../../../docs/claire.md)).
+
+- **A hostage is a second bar and a lock, not a second boss.** `ClaireCage` is one helper the Wither ticks
+  (`RiftWitherEntity.claire`): a `ServerBossEvent` for her life, a `StoryActorEntity` in the cage, and a
+  `ClaireSpool` that is a `BossLocks.Lockable` on the existing `SHIELD` lock, so every power's answer already in the
+  table breaks it. No new key table, and the hearts' rules (sheltered refusals, plain chip caps, returned skulls)
+  apply as written.
+- **Heal from what the blow took, not what was swung.** The drink first owed `amount` from `hurt`, before the boss's
+  armour: it healed more than the blow cost (`WitherGameTests.claireHangs...`). It now owes the health actually lost.
+  A drink is also capped by her life and by the top of the phase (`mend`).
+- **Harder must stay fair.** Her fight gives fresh lives once (`ClaireData.refresh`, `BossLives.set`) and caps a
+  rematch's tier (`CLAIRE_REMATCH_CAP`), since a re-fight with her in it is forced on players who won already.
+- **Displays for a set piece that must not save.** The cage is `Display.BlockDisplay` parts built from NBT
+  (`CagePart`, `shouldBeSaved` false, centred by translating `-turn * size / 2`), cleared by tag on reset
+  (`ClaireCage.clearLeftovers`), so a crash never leaves a cage in the Ossuary.
+- **Pack a hostage's state into one synced int.** `RiftWitherEntity.CLAIRE` carries held, cut, life (7 bits), drinks
+  and the spool's health; the art reads it, and the multiplayer check's `story` step reads it on a real client.
 
 ## Sylar's Collection: the classes
 

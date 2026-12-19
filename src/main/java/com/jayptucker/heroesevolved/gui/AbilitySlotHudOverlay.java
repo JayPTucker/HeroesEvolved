@@ -118,6 +118,7 @@ public final class AbilitySlotHudOverlay {
         com.jayptucker.heroesevolved.client.ClientAmp.gauges(gauges);
         com.jayptucker.heroesevolved.client.ClientOverloads.gauges(gauges);
         HudGauges.burn(gauges);
+        HudGauges.flare(gauges);
         HudGauges.corona(gauges);
         com.jayptucker.heroesevolved.client.ClientCompany.gauges(gauges);
         com.jayptucker.heroesevolved.client.ComboClient.gauges(gauges);

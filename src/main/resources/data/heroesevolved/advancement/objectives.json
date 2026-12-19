@@ -51,13 +51,22 @@
     "sylar": {
       "trigger": "minecraft:impossible"
     },
+    "way_back": {
+      "trigger": "minecraft:impossible"
+    },
     "wither": {
+      "trigger": "minecraft:impossible"
+    },
+    "claire": {
       "trigger": "minecraft:impossible"
     },
     "seal": {
       "trigger": "minecraft:impossible"
     },
     "inheritance": {
+      "trigger": "minecraft:impossible"
+    },
+    "flare": {
       "trigger": "minecraft:impossible"
     }
   },
@@ -80,9 +89,12 @@
       "combo",
       "village",
       "sylar",
+      "way_back",
       "wither",
+      "claire",
       "seal",
-      "inheritance"
+      "inheritance",
+      "flare"
     ]
   ]
 }

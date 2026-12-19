@@ -890,6 +890,10 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   `AdminEvents` and `time/wayback/WayBackCommands` (`/heroesevolved wayback ...`, `next` moves the moment on a beat,
   `slip` and `lose` work the hold, `sylar phase|stagger|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
   buttons do all but `cast`).
+- **After the trip.** Sylar escapes by reading the holder (`FrozenCityFight`'s `ESCAPE_*` beats, `WayBackData.read`), and
+  `WayBack.home` (a won trip) schedules Claire's call beside the Space-Time owner and marks the Journal's **The Way
+  Back** for everyone who landed. The chapter that follows (her call, her cage, the flare) is in
+  [story-and-scenes.md](../story-and-scenes.md), "After the way back".
 - **Photographs:** `tools/way-back-preview.init.gradle` (`uitest/.../time/wayback/WayBackPreview`, flag
   `heroes.preview.timetrip`). Space-Time's Freeze is key 2 (H, `time_slow` with Shift), not key 1: find it with
   `Loadout.onKey` rather than assuming. A press made by calling `AbilityUseService.activateKey` skips the key

@@ -82,6 +82,8 @@ public final class FrozenCityGameTests {
     /** Home, unlisted and gone, whatever happened. */
     public static void cleanUp(MinecraftServer server, FakePlayer... players) {
         WayBack.cancel(server);
+        // A won trip schedules Claire's call (story/claire): it must not ring through later tests.
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
         for (FakePlayer p : players) {
             if (p == null) continue;
             try { listed(p, false); } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
@@ -288,6 +290,9 @@ public final class FrozenCityGameTests {
                 .thenWaitUntil(() -> h.assertTrue(com.jayptucker.heroesevolved.time.wayback.WayBackPeter.running(), "Waiting for him to fold away"))
                 .thenExecute(() -> {
                     h.assertTrue(!FrozenCityFight.running(), "The fight is over");
+                    var way = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server);
+                    h.assertTrue(way.read() && owner[0].getUUID().equals(way.readFrom()) && way.readName().equals(owner[0].getGameProfile().getName()),
+                            "He folded away on the holder's power, read as he left");
                     h.assertTrue(WayBack.running() && TimeIntroService.isCity(owner[0].level()), "Nobody goes home yet: Peter is next");
                     WayBack.cancel(server);
                     h.assertTrue(!TimeIntroService.isCity(owner[0].level()) && !TimeIntroService.isCity(friend[0].level()), "Cancelled, everyone is home");

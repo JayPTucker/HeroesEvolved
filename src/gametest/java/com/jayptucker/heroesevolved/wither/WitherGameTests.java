@@ -37,6 +37,8 @@ public final class WitherGameTests {
         WitherArena.reset(h.getLevel().getServer(),false);
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}
         LIVE.clear();SHRUGS.clear();h.getLevel().getServer().overworld().getDataStorage().set("heroesevolved_wither",new WitherData());
+        // Claire is caged only in the tests of her fight (below), never leaking into another.
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(h.getLevel().getServer());
     }
     /** Test fighters who refuse every potion effect, as some items from other mods make their wearers. */
     private static final Set<UUID> SHRUGS=new HashSet<>();
@@ -128,6 +130,36 @@ public final class WitherGameTests {
         for(int i=0;i<28;i++)b.tick();h.assertTrue(p.getHealth()==health&&b.marks.equals(fixed),"Moving out of fixed air lanes beats attack");
         p.setPos(fixed.get(1).add(0,-.8,0));b.start(WitherGeometry.Move.VERDICT);for(int i=0;i<28;i++)b.tick();h.assertTrue(p.getHealth()<health,"Lane hits airborne target on warning");
     }finally{clean(h);}h.succeed();}
+    /**
+     * Peter in the Wither's fight (docs/time-travel-plan.md, "Peter's pick and the boss scaling"): he weighs a third of a
+     * fighter in its party, goes for a warding heart before its body, copies the strongest hitting key to it from the
+     * powers near him, his hits count with that key, and he wears the heart down but leaves its breaking to the player.
+     */
+    @GameTest(template="rewind_empty",batch="wither_peter",timeoutTicks=100)
+    public static void peterGoesForTheHeartsAndCountsInTheParty(GameTestHelper h){clean(h);var server=h.getLevel().getServer();try{
+        com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+        ServerPlayer p=player(h,16);var b=warded(h,p);
+        float alone=b.partyWeight(),health=b.getMaxHealth();
+        com.jayptucker.heroesevolved.story.companion.PeterHome.summon(p);
+        var peter=com.jayptucker.heroesevolved.story.companion.PeterHome.find(server);
+        h.assertTrue(peter!=null&&peter.level()==p.level(),"Peter is in the Ossuary with them");
+        b.join(p);
+        h.assertTrue(Math.abs(b.partyWeight()-alone-com.jayptucker.heroesevolved.combat.BossScaling.COMPANION)<1e-4&&b.getMaxHealth()>health,
+                "He weighs a third of a fighter: "+alone+" -> "+b.partyWeight()+", health "+health+" -> "+b.getMaxHealth());
+        HungerHeart heart=b.hearts[0];
+        h.assertTrue(heart!=null&&heart.lock()==com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD,"Its hearts are its ward");
+        var target=com.jayptucker.heroesevolved.story.companion.PeterPick.lockTarget(peter,p.position(),64);
+        h.assertTrue(target instanceof HungerHeart,"He goes for a heart before its body: "+target);
+        var pick=com.jayptucker.heroesevolved.story.companion.PeterPick.against(peter,heart);
+        h.assertTrue(pick.power().equals(ModAbilities.PYROKINESIS_ID)&&pick.from()==p,"Her fire breaks a ward strongly through hits: "+pick.power());
+        var gift=com.jayptucker.heroesevolved.gifted.GiftedMobs.of(peter);gift.imprint(pick.power(),pick.from());
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.hitFactor(b.damageSources().mobAttack(peter),heart.lock())==com.jayptucker.heroesevolved.combat.BossLocks.STRONG_HITS,
+                "His hits count with her key");
+        float full=heart.getHealth();
+        for(int i=0;i<40&&!heart.isRemoved();i++){heart.invulnerableTime=0;com.jayptucker.heroesevolved.story.companion.CompanionFight.strike(peter,heart,1000);}
+        h.assertTrue(!heart.isRemoved()&&heart.getHealth()<full&&heart.getHealth()>=heart.getMaxHealth()*com.jayptucker.heroesevolved.story.companion.CompanionFight.BOSS_FLOOR-.01F,
+                "He wears it down and leaves the breaking to her: "+full+" -> "+heart.getHealth());
+    }finally{com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_06")
     public static void anchorsBackfireOnceAndForcePhase(GameTestHelper h){clean(h);try{
         ServerPlayer p=player(h,16);var b=fight(h,p);
@@ -1032,4 +1064,115 @@ public final class WitherGameTests {
         h.assertTrue(seed<32&&WitherGeometry.Move.UNDERTOW.ordinal()<32,"A warning's seed has five bits for its move");
         h.assertTrue(WitherGeometry.damage(WitherGeometry.Move.UNDERTOW,2)==0&&WitherGeometry.damage(WitherGeometry.Move.VAULT,3)>=WitherGeometry.damage(WitherGeometry.Move.SLAM,3)&&WitherGeometry.heavy(WitherGeometry.Move.VAULT),"The tide does no harm itself; a rib is a heavy blow");
     }finally{clean(h);}h.succeed();}
+    // ---------------------------------------------------------------- Claire in its fight (wither/ClaireCage, story/claire)
+
+    /** Caged over the dais, fresh lives once, capped rematch, its lines about her, and the drink paid out of her life. */
+    @GameTest(template="rewind_empty",batch="wither_claire_1",timeoutTicks=200)
+    public static void claireHangsOverTheDaisAndTheWitherDrinksHer(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();
+        ServerPlayer p=player(h,16);
+        com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER,2);
+        com.jayptucker.heroesevolved.combat.BossRematch.set(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER,5);
+        h.assertTrue(com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server).startsWith("Claire is caged"),"The console cages her");
+        var b=fight(h,p);
+        h.assertTrue(b.claire!=null,"Her fight has her in it");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==0,"Entering her fight gives the lives back");
+        com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER,1);
+        ClaireCage.entered(p);
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==1,"Only the first time");
+        h.assertTrue(b.rematch()<=WitherGeometry.CLAIRE_REMATCH_CAP,"Five old wins count for one at most: "+b.rematch());
+        b.tick();
+        h.assertTrue(b.holdsClaire()&&b.claireLife()>.99F,"The drawing knows she's there, whole");
+        var actor=b.claire.actor;
+        h.assertTrue(actor!=null&&actor.role()==com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.CLAIRE
+                &&actor.position().distanceTo(WitherGeometry.claireCage())<.5,"She stands in her cage over the dais");
+        h.assertTrue(actor.isInvulnerable()||!actor.hurt(actor.damageSources().playerAttack(p),10),"Blows on her do nothing");
+        h.assertTrue(b.claire.parts.size()>=40,"Bars, bands, floor, cap and chain: "+b.claire.parts.size());
+        h.assertTrue(b.claire.spool!=null&&b.claire.spool.position().distanceTo(WitherGeometry.spool())<.1,"The spool sits north of the dais");
+        h.assertTrue(b.claire.bar.getPlayers().contains(p),"Her bar shows to the fighter");
+        h.assertTrue(WitherSpeech.key(b,1).contains("claire")&&WitherSpeech.key(b,2).contains("claire")&&!WitherSpeech.key(b,0).contains("claire"),
+                "Its second and third lines are about her");
+        // A blow, then the drink.
+        float before=b.getHealth();b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);
+        float landed=before-b.getHealth();h.assertTrue(landed>0,"The blow lands");
+        float hit=b.getHealth();
+        for(int i=0;i<=WitherGeometry.CLAIRE_DRINK_EVERY;i++)b.tick();
+        h.assertTrue(b.getHealth()>hit+.01F,"It drank: "+hit+" -> "+b.getHealth());
+        h.assertTrue(b.getHealth()<=hit+landed*WitherGeometry.CLAIRE_DRINK_SHARE+.01F,"No more than its share of the blow: "+hit+" -> "+b.getHealth()+" of "+landed);
+        h.assertTrue(b.claire.drinks==1&&b.claire.life<b.claire.pool,"Her life paid for it");
+        h.assertTrue(b.claire.bar.getProgress()<1&&b.claireDrinks()==1,"Her bar and the thread show it");
+        // Drunk dry, she has nothing to give.
+        b.claire.life=0;b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);float dry=b.getHealth();
+        for(int i=0;i<=WitherGeometry.CLAIRE_DRINK_EVERY;i++)b.tick();
+        float refill=b.claire.pool*WitherGeometry.CLAIRE_REFILL*(WitherGeometry.CLAIRE_DRINK_EVERY+1)/20F;
+        h.assertTrue(b.getHealth()<=dry+refill+.01F,"Nothing left to drink but the little she has mended since: "+dry+" -> "+b.getHealth());
+    }finally{clean(h);}h.succeed();}
+
+    /** The spool is a shield lock; broken, her thread is cut for a while, it can't drink, and it reels. */
+    @GameTest(template="rewind_empty",batch="wither_claire_2",timeoutTicks=200)
+    public static void breakingTheSpoolCutsHerThreadAndTheWitherReels(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();
+        ServerPlayer p=player(h,16);
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+        var b=fight(h,p);b.tick();
+        var spool=b.claire.spool;
+        h.assertTrue(spool!=null&&spool.lock()==com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD,"The spool is a shield lock while the thread holds");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.powers().size()>=20,"The lock table knows the twenty powers");
+        for(var power:com.jayptucker.heroesevolved.combat.BossLocks.powers())
+            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.key(power,com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD)!=null,"Every power answers it: "+power);
+        float max=spool.getMaxHealth();spool.invulnerableTime=0;
+        h.assertTrue(spool.hurt(b.damageSources().playerAttack(p),max*.3F)&&spool.getHealth()<max,"A blow cracks it");
+        spool.take(max*2,p);
+        h.assertTrue(spool.isRemoved()&&b.claire.cut(),"Broken, her thread is cut");
+        h.assertTrue(b.stagger>0,"The Wither reels");
+        b.tick();h.assertTrue(b.claireCut(),"The drawing shows it cut");
+        b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);float after=b.getHealth();
+        for(int i=0;i<=WitherGeometry.CLAIRE_DRINK_EVERY;i++)b.tick();
+        h.assertTrue(b.getHealth()<=after+.01F&&b.claire.drinks==0,"Cut, it can't drink");
+        for(int i=0;i<WitherGeometry.CLAIRE_CUT;i++)b.tick();
+        h.assertTrue(!b.claire.cut(),"The thread knits again");
+        b.tick();h.assertTrue(b.claire.spool!=null&&!b.claire.spool.isRemoved(),"And a new spool forms");
+    }finally{clean(h);}h.succeed();}
+
+    /** Its death frees her: the world remembers, her scene and talk play, and she lands beside her leader at home. */
+    @GameTest(template="rewind_empty",batch="wither_claire_3",timeoutTicks=600)
+    public static void itsDeathFreesHerAndSheTalksThenComesHome(GameTestHelper h){
+        clean(h);
+        var server=h.getLevel().getServer();
+        ServerPlayer p=player(h,16);
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+        var b=fight(h,p);b.tick();
+        h.runAtTickTime(598,()->clean(h));
+        // The killer stands well off the dais: her talk must draw them in (a talk ends past its reach).
+        b.setHealth(1);b.invulnerableTime=0;p.setPos(WitherGeometry.floor().add(0,0,-20));b.hurt(b.damageSources().playerAttack(p),3);
+        h.assertTrue(b.dying(),"The killing blow starts its death");
+        for(int i=0;i<WitherGeometry.DEATH_TICKS;i++)b.tick();
+        var claire=com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+        h.assertTrue(claire.freed()&&claire.savers().contains(p.getUUID()),"Its death frees her, and the world remembers who did");
+        h.assertTrue(com.jayptucker.heroesevolved.journal.Objectives.progress(p).done().contains("claire"),"The Journal marks it");
+        h.assertTrue(com.jayptucker.heroesevolved.endgame.EndBattle.storyReady(server),"The End is open to the story now");
+        h.startSequence()
+                .thenWaitUntil(()->h.assertTrue(com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p)!=null,"Waiting for her talk"))
+                .thenExecute(()->{
+                    var talk=com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+                    h.assertTrue(talk.player==p,"The one who killed it leads her talk");
+                    h.assertTrue(p.distanceTo(talk.speaker)<=6.5,"Drawn in front of her to hear it: "+p.distanceTo(talk.speaker));
+                    com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(talk);
+                    WitherArena.sendHome(p);
+                })
+                .thenWaitUntil(()->h.assertTrue(com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server)!=null,"Waiting for her to land"))
+                .thenExecute(()->{
+                    var c=com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
+                    h.assertTrue(c.role()==com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE&&c.distanceTo(p)<5,"She lands beside her leader: "+c.distanceTo(p));
+                    h.assertTrue(p.getUUID().equals(c.leader()),"Following them first");
+                    h.assertTrue(c.getPose()!=Pose.SLEEPING&&c.landing()>0,"She steps out on her feet and stands a moment, not flat as Peter lands");
+                    var toward=p.position().subtract(c.position()).multiply(1,0,1).normalize();
+                    h.assertTrue(c.getLookAngle().multiply(1,0,1).normalize().dot(toward)>.9,"Turned to the one she arrived beside");
+                    var gift=com.jayptucker.heroesevolved.gifted.Gift.read(c);
+                    h.assertTrue(gift!=null&&gift.power().equals(ModAbilities.REGENERATION_ID)&&com.jayptucker.heroesevolved.gifted.GiftedMobs.isGood(c),"She heals: Regeneration, a good gift");
+                    h.assertTrue(com.jayptucker.heroesevolved.formula.GiftedBlood.claire(c)&&!com.jayptucker.heroesevolved.formula.GiftedBlood.regenerative(c),"And refuses needles");
+                    clean(h);
+                })
+                .thenSucceed();
+    }
 }

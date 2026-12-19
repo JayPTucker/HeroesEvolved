@@ -304,7 +304,18 @@ public final class AdminEvents {
         out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: send him home",
                 com.jayptucker.heroesevolved.story.companion.PeterHome.status(server),
                 com.jayptucker.heroesevolved.story.companion.PeterHome.find(server) != null, player,
-                "Bring Peter here", "Reset Peter"));
+                "Bring Peter here", "Reset Peter", "Remember: taken", "Remember: left"));
+        var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+        out.add(entry("claire", "Claire (her call, her cage, home)", true, near + " / cancel: send her home",
+                com.jayptucker.heroesevolved.story.claire.ClaireStory.status(server),
+                claire.stage() == com.jayptucker.heroesevolved.story.claire.ClaireData.Stage.CALLING || claire.caged()
+                        || com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server) != null, player,
+                "Call now", "Cage her", "Free her", "Bring Claire here", "Reset Claire", "Sylar took her", "Hand me one of her books"));
+        out.add(entry("flare", "Solar flare", true, "the whole world (Replay the eruption: " + (player ? target.getName().getString() + " only" : "select a player") + ") / cancel: clear it",
+                com.jayptucker.heroesevolved.flare.SolarFlare.status(server),
+                com.jayptucker.heroesevolved.flare.SolarFlare.begun(server), true,
+                "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
+                "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
         return List.copyOf(out);
     }
 
@@ -562,8 +573,35 @@ public final class AdminEvents {
                 case 11 -> com.jayptucker.heroesevolved.time.wayback.WayBack.touchPeter(server);
                 default -> com.jayptucker.heroesevolved.time.wayback.WayBack.reset(server, target);
             };
-            case "peter" -> variant == 1 ? com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server)
-                    : com.jayptucker.heroesevolved.story.companion.PeterHome.summon(target);
+            case "peter" -> switch (variant) {
+                case 1 -> com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+                // What the world remembers of the way back (the Last Day's film, Claire's books, Sylar), with no trip.
+                case 2 -> com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, target, true);
+                case 3 -> com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, target, false);
+                default -> com.jayptucker.heroesevolved.story.companion.PeterHome.summon(target);
+            };
+            // Claire (story/claire): her call, her cage in the Wither's fight, and Claire at home.
+            case "claire" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.story.claire.ClaireStory.callNow(target);
+                case 1 -> com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+                case 2 -> com.jayptucker.heroesevolved.story.claire.ClaireStory.freeNow(target);
+                case 3 -> com.jayptucker.heroesevolved.story.claire.ClaireHome.summon(target);
+                // The timeline: as if the way back's theft had been seen (her books fade from now on).
+                case 5 -> com.jayptucker.heroesevolved.story.claire.ClaireStory.stealNow(server);
+                case 6 -> target == null ? "Select an online player to hand her book to." : com.jayptucker.heroesevolved.story.claire.ClaireStory.bookNow(target);
+                default -> com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            };
+            // The solar flare (flare/SolarFlare).
+            case "flare" -> switch (variant) {
+                case 0 -> com.jayptucker.heroesevolved.flare.SolarFlare.start(server);
+                case 1 -> com.jayptucker.heroesevolved.flare.SolarFlare.jump(server, .9F);
+                case 2 -> com.jayptucker.heroesevolved.flare.SolarFlare.jump(server, 1);
+                case 3 -> target == null ? "Select an online player to play the eruption for." : com.jayptucker.heroesevolved.flare.SolarFlare.replay(target);
+                case 5 -> com.jayptucker.heroesevolved.flare.SolarFlare.jump(server, com.jayptucker.heroesevolved.flare.FlareGeometry.CLOSE);
+                case 6 -> com.jayptucker.heroesevolved.flare.SolarFlare.after(server, 1);
+                case 7 -> com.jayptucker.heroesevolved.flare.SolarFlare.after(server, com.jayptucker.heroesevolved.flare.FlareGeometry.SWELTER_DAYS);
+                default -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+            };
             case "futurewarning" -> {
                 if (variant == 2) {
                     com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, true);
@@ -680,6 +718,8 @@ public final class AdminEvents {
             case "vision" -> { TimeIntroService.cancelVision(server); yield "Cancelled the vision and pending gathers; viewers return home."; }
             case "wayback" -> com.jayptucker.heroesevolved.time.wayback.WayBack.cancel(server);
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);
+            case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
+            case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "futurewarning" -> {
                 if (target == null) com.jayptucker.heroesevolved.story.future.FutureWarning.cancelAll(server);
                 else com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, false);

@@ -28,6 +28,10 @@ public final class HazardDamage {
      * ({@code time/wayback/WayBackDust}). Not fire, so a fire-proof body is no way through.
      */
     public static final ResourceKey<DamageType> FROZEN_BLAST = key("frozen_blast");
+    /** The solar flare's heat on anyone left standing under open sky by day in its last stretch (flare/SolarFlare). */
+    public static final ResourceKey<DamageType> SOLAR_FLARE = key("solar_flare");
+    /** Open water boiling under the flare's sun, a day or so after it hits, scalding whatever is in it (flare/SolarFlare). */
+    public static final ResourceKey<DamageType> BOILING_WATER = key("boiling_water");
 
     private static ResourceKey<DamageType> key(String path) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path));

@@ -86,7 +86,7 @@ Nothing in a sighting can kill you, and nothing he moves stays moved.
 | 1 | 4 | **The watcher** | A still figure 40 to 64 blocks off on open ground at dusk or night, a glint of brass at his eye. Halfway, he is suddenly nearer |
 | 1 | 4 | **The animal** | An animal that suits the place (a wolf in the taiga, a fox in woods and snow, a rabbit in sand, else a cat or a sheep) follows you at a distance. Your own tamed wolves and cats growl or hiss at it. Stare it down from four blocks |
 | 1 | 4 | **The calling card** | The last tool you wore out, mended, left on your bed (or in your pocket): "Mended. It was wearing badly on one side." With no worn tool, a pocket watch from Gray & Sons |
-| 2 | 7 | **Whispers** | Private messages from Sylar about what you have done since he last looked (what you killed, how far you walked, how long since you slept, where your bed is, your power and its level), then *Turn around.* He is ten blocks behind you |
+| 2 | 7 | **Whispers** | Whispers from Sylar, in the dialogue box with nobody in its frame, about what you have done since he last looked (what you killed, how far you walked, how long since you slept, where your bed is, your power and its level), then *Turn around.* He is ten blocks behind you |
 | 2 | 7 | **A friend** | Someone allied to you (else anyone online) walks up to you from 24 to 36 blocks off, in their real skin, armour and held items, walking, crouching and swinging as a player does, and chats like them: asks for something you carry, wants to go mining, or just talks (below). Coming close gives nothing away |
 | 2 | 7 | **The haunting** | Indoors or near your bed: a chest lid, a door, what's on the floor and what's in your hand move by themselves. Everything goes back when it ends |
 | 3 | 10 | **Stopped time** | Everything stops; he walks up from fourteen blocks behind to five and studies you. A Space-Time holder isn't stopped and sees him coming |
@@ -246,7 +246,7 @@ telepath's read or Read the Vibe shows someone else entirely under the agent's t
 once the talk has begun.
 
 **Nobody gets in his way.** Once the talk has begun, anyone else who comes within 10 blocks of the one he came for (or
-6 of him) is **thrown back by telekinesis** and told in chat to stay back, or *they'll be next*. **Everything aimed at him
+6 of him) is **thrown back by telekinesis** and told to stay back, or *they'll be next*. **Everything aimed at him
 goes back where it came from:** a blow or a power's hit lands on whoever threw it (though it never leaves a player under
 one heart), shots turn round in the air and fly back at the shooter, and harmful effects (poison, slowness, a freeze)
 land on whoever cast them. Keep at it (thrown back three times) and, if they're above Level 6 themselves, they really
@@ -266,8 +266,14 @@ is under way.
 
 ## The voice
 
-**In chat**, he speaks as *Sylar:* in red, one paced queue per player, at least eight seconds apart; warnings you must
-act on now go to the action bar.
+**To your face** (a sighting, the ultimatum, the prisoner behind the glass, the drain, his escape, the End's arrival
+and his last words) he speaks in the **dialogue box**. A line said in passing like these is drawn over the HUD rather
+than as a screen, so you keep moving and looking; it goes on and shuts by itself. A whisper from wherever he is comes
+with nobody in the box's frame.
+
+**Mid-fight** his words are background: in chat as *Sylar:* in red, one paced queue per player, at least eight seconds
+apart. Warnings you must act on now go to the action bar. The one exception is **a friend's face**: wearing it, he
+chats as that friend in chat, as a real player would (below).
 
 **In a friend's voice** (Simple Voice Chat): while he wears a friend's face, he may say a few words in their real voice,
 taken from the last minute of what they said, played to you alone, from where he stands, with a faint metallic ring a
@@ -641,7 +647,7 @@ top of his phase.
 
 | How it ends | What happens |
 | --- | --- |
-| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, then folds away; everyone goes to Peter ([peter.md](peter.md)). What you do with Sylar himself comes later |
+| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, then rises, reads the one holding time and folds away on their power. A moment later he folds back in at the breach, crosses to the hall below and takes Claire out of Noah's arms, a short film everyone watches ([claire.md](claire.md), "Sylar takes her"); then everyone goes to Peter ([peter.md](peter.md)). What you do with Sylar himself comes later |
 | Everyone down | *All of you, on your knees.* Everyone goes home |
 | The hold is lost | the holder's body gives out, or a killing blow lands on them: time runs, the dust comes, everyone goes home |
 

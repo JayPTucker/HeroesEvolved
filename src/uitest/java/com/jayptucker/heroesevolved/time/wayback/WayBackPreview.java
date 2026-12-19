@@ -72,7 +72,7 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class WayBackPreview {
     private static final String TAG = "WAY_BACK_PREVIEW";
-    private static final int LIMIT = 20 * 60 * 10, PHOTOS = 54;
+    private static final int LIMIT = 20 * 60 * 10, PHOTOS = 58;
     private static final Vec3 HOME = new Vec3(210.5, -60, 0.5);
 
     private static boolean started, staged, asked;
@@ -713,6 +713,23 @@ public final class WayBackPreview {
                 check(FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "the console pins Sylar");
                 mc.execute(() -> mc.gui.getChat().clearMessages(false));
             }), null),
+            // Sylar takes Claire (WayBackTheft): the film's own shots, letterboxed, over the held film's Claire and Noah.
+            act(WayBackTheft::running, 2, mc -> {
+                TempestCamera.fix(null, null);
+                mc.options.hideGui = false;
+                // (The figures named Dev and Claire in the hall are the party's past selves, held in the Last Day.)
+                server(mc, p -> {
+                    for (ServerPlayer t : WayBack.travellers(p.getServer()))
+                        System.out.println(TAG + " theft starts with " + t.getName().getString() + " " + where(t));
+                });
+            }, null),
+            at(() -> com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.t(0) >= 30, 0, "28a-theft-at-the-breach"),
+            at(() -> com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.t(0) >= 72, 0, "28b-theft-in-the-hall"),
+            at(() -> com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.t(0) >= 117, 0, "28c-theft-his-hand"),
+            act(() -> com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.t(0) >= 170, 0, mc -> server(mc, p -> {
+                check(com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(p.getServer()), "Sylar has taken Claire: the timeline is changed");
+                check(WayBackTheft.sylar() == null, "both folded away");
+            }), "28d-theft-noah-holds-nobody"),
             // Low across the road: Peter where the film had him, the breach behind, the thread of light leading to him.
             act(() -> WayBackPeter.running() && WayBackPeter.peter() != null, 40, mc -> {
                 Vec3 at = WayBackPeter.peter().position();

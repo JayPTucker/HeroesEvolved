@@ -87,8 +87,11 @@ final class JadeClient {
     /** Jade's ray-trace callback: swaps what it found for what this client actually sees there. */
     private static Accessor<?> seen(HitResult hit, Accessor<?> accessor, Accessor<?> original) {
         if (rayBroken) return accessor;
-        // A cutscene on screen (the Last Day's ending): no tooltip over the film.
-        if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()) return null;
+        // A cutscene on screen (the Last Day's ending, the eruption after Sylar's death, his theft of Claire): no
+        // tooltip over the film.
+        if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
+                || com.jayptucker.heroesevolved.client.effects.EruptionFilm.playing()
+                || com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.playing()) return null;
         try {
             Minecraft mc = Minecraft.getInstance();
             Player viewer = mc.player;
@@ -208,7 +211,7 @@ final class JadeClient {
         @Override public ResourceLocation getUid() { return UID; }
     }
 
-    /** Peter at home: following someone, waiting where he was told, at home, or down and mending. */
+    /** Peter or Claire: following someone, waiting where they were told, at home or guarding it, asleep in bed, or down and mending. */
     private enum Companion implements IEntityComponentProvider {
         INSTANCE;
 
@@ -217,10 +220,12 @@ final class JadeClient {
         @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             try {
                 if (!(accessor.getEntity() instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c)) return;
-                String key = c.getPose() == net.minecraft.world.entity.Pose.SLEEPING ? "mending" : switch (c.order()) {
+                // Down (lying still, no AI: mending, even in bed), asleep in bed, or what they were told.
+                String key = c.getPose() == net.minecraft.world.entity.Pose.SLEEPING && (c.isNoAi() || !c.isSleeping()) ? "mending"
+                        : c.isSleeping() ? "asleep" : switch (c.order()) {
                     case FOLLOW -> "following";
-                    case WAIT -> "waiting";
-                    case HOME -> "home";
+                    case WAIT -> c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE ? "waiting_her" : "waiting";
+                    case HOME -> c.isAggressive() ? "guarding" : "home";
                 };
                 tooltip.add(Component.translatable("jade.heroesevolved.companion." + key).withStyle(ChatFormatting.AQUA));
             } catch (Throwable t) {

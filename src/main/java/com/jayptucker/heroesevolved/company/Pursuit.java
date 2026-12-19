@@ -131,7 +131,7 @@ public final class Pursuit extends CompanyOps.Op {
         if (age % 20 == 0) keep(left.getFirst().blockPosition(), "road");
         if (giveUpAt >= 0 && age >= giveUpAt) {
             CompanyAgentEntity lead = lead();
-            if (lead != null && giveUpLine != null) speak(lead, giveUpLine, 32);
+            if (lead != null && giveUpLine != null) call(lead, giveUpLine, 32);
             for (CompanyAgentEntity a : agents) CompanyOps.leave(a);
             finish(CompanyOps.AFTER_INVESTIGATION);
             return;
@@ -161,7 +161,7 @@ public final class Pursuit extends CompanyOps.Op {
     private void take(CompanyAgentEntity a, Villager v) {
         taken++;
         nextTake.put(a, age + TAKE_EVERY);
-        speak(a, "Got one.", 32);
+        call(a, "Got one.", 32);
         // Caught with them once a pursuit, however many are taken in front of you.
         for (ServerPlayer p : level.players())
             if (!p.isSpectator() && !p.isCreative() && p.distanceToSqr(v) <= CAUGHT_WITH * CAUGHT_WITH && caughtWith.add(p.getUUID())) {
@@ -189,7 +189,7 @@ public final class Pursuit extends CompanyOps.Op {
     /** The family reached their village: the agents fall back. */
     public void reached() {
         if (over) return;
-        for (CompanyAgentEntity a : standing()) speak(a, "They've reached the village. Fall back.", 32);
+        for (CompanyAgentEntity a : standing()) call(a, "They've reached the village. Fall back.", 32);
         for (CompanyAgentEntity a : agents) CompanyOps.leave(a);
         finish(CompanyOps.AFTER_INVESTIGATION);
     }

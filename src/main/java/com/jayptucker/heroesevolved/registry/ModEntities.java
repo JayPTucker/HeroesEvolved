@@ -72,6 +72,11 @@ public final class ModEntities {
             ENTITY_TYPES.register("hunger_heart", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.HungerHeart>of(
                     com.jayptucker.heroesevolved.wither.HungerHeart::new, MobCategory.MISC)
                     .sized(1.1F, 1.5F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
+    /** The brass spool Claire's thread runs through in the Ossuary (wither/ClaireSpool): a lock that cuts the drink. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.wither.ClaireSpool>> CLAIRE_SPOOL =
+            ENTITY_TYPES.register("claire_spool", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.ClaireSpool>of(
+                    com.jayptucker.heroesevolved.wither.ClaireSpool::new, MobCategory.MISC)
+                    .sized(1.1F, 1.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.wither.RiftSkull>> RIFT_SKULL =
             ENTITY_TYPES.register("rift_skull", id -> EntityType.Builder.<com.jayptucker.heroesevolved.wither.RiftSkull>of(
                     com.jayptucker.heroesevolved.wither.RiftSkull::new, MobCategory.MISC)
@@ -193,6 +198,7 @@ public final class ModEntities {
     private static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
         event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
+        event.put(CLAIRE_SPOOL.get(), com.jayptucker.heroesevolved.wither.ClaireSpool.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
         event.put(RIFTWING.get(), com.jayptucker.heroesevolved.endgame.Riftwing.createAttributes().build());
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());

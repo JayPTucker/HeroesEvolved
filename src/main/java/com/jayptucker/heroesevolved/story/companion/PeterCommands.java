@@ -33,7 +33,13 @@ public final class PeterCommands {
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), EntityArgument.getPlayer(c, "target"), "peter", 0)))))
                         .then(Commands.literal("home").executes(c -> reply(c.getSource(), AdminEvents.cancel(c.getSource().getServer(), null, "peter"))))
-                        .then(Commands.literal("reset").executes(c -> reply(c.getSource(), PeterHome.reset(c.getSource().getServer()))))));
+                        .then(Commands.literal("reset").executes(c -> reply(c.getSource(), PeterHome.reset(c.getSource().getServer()))))
+                        // What the world remembers of the way back, without a trip (the console's Remember taken / left).
+                        .then(Commands.literal("remember")
+                                .then(Commands.literal("taken").executes(c -> reply(c.getSource(),
+                                        PeterHome.remember(c.getSource().getServer(), c.getSource().getPlayer(), true))))
+                                .then(Commands.literal("left").executes(c -> reply(c.getSource(),
+                                        PeterHome.remember(c.getSource().getServer(), c.getSource().getPlayer(), false)))))));
     }
 
     private static int reply(CommandSourceStack source, String text) {

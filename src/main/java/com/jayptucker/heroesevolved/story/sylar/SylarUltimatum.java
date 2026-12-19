@@ -317,14 +317,14 @@ public final class SylarUltimatum {
         switch (pl.step) {
             case 0 -> {
                 if (s.age < SAY_ARRIVE) return false;
-                SylarVoice.sayNow(p, "story.heroesevolved.sylar.ultimatum.arrive." + p.getRandom().nextInt(3));
+                SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.ultimatum.arrive." + p.getRandom().nextInt(3));
                 next(pl, s, SAY_CLAIM);
             }
             case 1 -> {
                 if (!pl.ready) return false;
                 String where = EmergencyBand.coords(pl.bell);
-                if (pl.claimsHostage) SylarVoice.sayNow(p, "story.heroesevolved.sylar.ultimatum.claim.hostage." + p.getRandom().nextInt(2), where, pl.hostageName);
-                else SylarVoice.sayNow(p, "story.heroesevolved.sylar.ultimatum.claim.bomb." + p.getRandom().nextInt(2), where);
+                if (pl.claimsHostage) SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.ultimatum.claim.hostage." + p.getRandom().nextInt(2), where, pl.hostageName);
+                else SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.ultimatum.claim.bomb." + p.getRandom().nextInt(2), where);
                 // A telepath hears whether he means it.
                 for (ServerPlayer o : hearers(pl))
                     if (ModAbilities.TELEPATHY_ID.equals(GiftedMobs.powerOf(o)))
@@ -333,11 +333,11 @@ public final class SylarUltimatum {
                 next(pl, s, SAY_TIME);
             }
             case 2 -> {
-                SylarVoice.sayNow(p, "story.heroesevolved.sylar.ultimatum.time." + p.getRandom().nextInt(2), spoken(pl.ticks));
+                SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.ultimatum.time." + p.getRandom().nextInt(2), spoken(pl.ticks));
                 next(pl, s, SAY_GO);
             }
             case 3 -> {
-                SylarVoice.sayNow(p, "story.heroesevolved.sylar.ultimatum.go." + p.getRandom().nextInt(2));
+                SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.ultimatum.go." + p.getRandom().nextInt(2));
                 next(pl, s, SAY_FOLD);
             }
             default -> { return true; }
@@ -351,8 +351,8 @@ public final class SylarUltimatum {
     static void rush(SylarSightings.Sighting s) {
         Plan pl = s.ultimatum;
         if (pl.step <= 1 || pl.step >= 4) return;
-        if (pl.step == 2) SylarVoice.sayNow(s.player, "story.heroesevolved.sylar.ultimatum.time." + s.player.getRandom().nextInt(2), spoken(pl.ticks));
-        SylarVoice.sayNow(s.player, "story.heroesevolved.sylar.ultimatum.struck");
+        if (pl.step == 2) SylarVoice.tell(s.player, s.actor, "story.heroesevolved.sylar.ultimatum.time." + s.player.getRandom().nextInt(2), spoken(pl.ticks));
+        SylarVoice.tell(s.player, s.actor, "story.heroesevolved.sylar.ultimatum.struck");
         pl.step = 4;
         pl.nextAt = s.age;
     }
@@ -797,11 +797,10 @@ public final class SylarUltimatum {
         return List.copyOf(out);
     }
 
-    /** A line of his from wherever he is: a whisper in chat. */
+    /** A line of his from wherever he is: a whisper, in the dialogue box with nobody in its frame. */
     static void whisper(ServerPlayer p, String key) {
         if (p.hasDisconnected()) return;
-        p.sendSystemMessage(Component.translatable("commands.message.display.incoming", Component.literal("Sylar"),
-                Component.translatable("story.heroesevolved.sylar.ultimatum.whisper." + key)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        SylarVoice.tell(p, null, "story.heroesevolved.sylar.ultimatum.whisper." + key);
     }
 
     private static void finish(Run r, Outcome outcome) {

@@ -267,7 +267,7 @@ public final class Convoy extends CompanyOps.Op {
                 // Seen coming: no surprising it now (its warning still comes, closer in).
                 spotted = true;
                 drone.track(p);
-                speak(lead(standing), "Drone's got eyes on someone. Stay sharp.", 32);
+                call(lead(standing), "Drone's got eyes on someone. Stay sharp.", 32);
                 break;
             }
         }
@@ -312,7 +312,7 @@ public final class Convoy extends CompanyOps.Op {
         warned = true;
         calmFor = 0;
         List<CompanyAgentEntity> standing = standing();
-        if (!standing.isEmpty()) speak(standing.getFirst(), "Contact! Protect the package!", 32);
+        if (!standing.isEmpty()) call(standing.getFirst(), "Contact! Protect the package!", 32);
         for (CompanyAgentEntity a : standing) {
             a.stopWalking();
             if (a.getTarget() == null) a.setTarget(p);
@@ -337,7 +337,7 @@ public final class Convoy extends CompanyOps.Op {
             g.setTarget(fighting.get(added % fighting.size()));
             added++;
         }
-        if (added > 0) speak(guards.getLast(), "Backup's here. Keep them off the package!", 32);
+        if (added > 0) call(guards.getLast(), "Backup's here. Keep them off the package!", 32);
     }
 
     @Override boolean stops(CompanyAgentEntity agent, ServerPlayer p) { return alerted && fightable(p); }
@@ -366,7 +366,7 @@ public final class Convoy extends CompanyOps.Op {
         if (d != drone) return;
         drone = null;
         List<CompanyAgentEntity> standing = standing();
-        if (!alerted && !standing.isEmpty()) speak(lead(standing), "Lost the drone. Keep moving, eyes open.", 32);
+        if (!alerted && !standing.isEmpty()) call(lead(standing), "Lost the drone. Keep moving, eyes open.", 32);
     }
 
     @Override void down(CompanyAgentEntity agent, DamageSource source) {

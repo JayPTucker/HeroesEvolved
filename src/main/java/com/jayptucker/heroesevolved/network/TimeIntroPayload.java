@@ -69,6 +69,13 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      */
     public static final int PAST_PETER = 64;
     /**
+     * Sylar's theft (time/wayback/WayBackTheft): read off the holder, he folds back into the moment, crosses the breach
+     * and takes Claire. Its film starts now (client/effects/intro/TheftFilm), its shots on time/wayback/TheftGeometry.
+     */
+    public static final int PAST_THEFT = 65;
+    /** He folded away with her: the hall's Claire is drawn no more, and Noah's arms hold nobody. */
+    public static final int PAST_TAKEN = 66;
+    /**
      * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
      * get to the stair; and before the doors open, go down to the lobby.
      */

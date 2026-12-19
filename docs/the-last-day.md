@@ -259,6 +259,14 @@ the first days after the blast. See [the surface ruins](the-past.md#the-first-fi
      Nakamura's sword**: the blade goes in at his back and out through his belly, and Sylar **lifts him on it**, limp,
      the sword running from Sylar's fist through Peter's middle. Claire screams (*"NOO! PETER!"*). From the hall, past
      her, you see him held up on the blade through the breach, the dust a few steps behind them.
+   - **In a world where the way back took Peter home** (see [peter.md](peter.md), "What the world remembers"), it goes
+     differently for anyone who lives the day afterwards. At **43 s**, just after the sword goes in, Sylar folds away in
+     a violet flash, and the ones who took Peter stand round him for an instant, hands on him, in their own skins and
+     with no names over them (strangers, to you). At **44 s** a second flash, and they and he are gone. Nobody is lifted
+     on the sword: from the hall, past Claire, the street beyond the breach is empty, and the dust finds nobody.
+   - **In a world where Sylar took Claire** (the way back's theft, [claire.md](claire.md), "Sylar takes her"), at
+     **43 s** a second Sylar stands in front of her in the hall, his hand on her shoulder, and at **44 s** they fold away
+     together. Noah's arms hold nobody, and the blast throws only him.
    - **49 s.** **Time comes back.** The dust takes them both, fills the breach and burns white in it as it starts to
      **shut**.
    - **50.5 s.** Seen from beside the hall's mouth, **the blast bursts through the closing breach**: white-hot in the
@@ -355,8 +363,9 @@ Our own skins, drawn to be recognisable without copying anyone's photo or costum
 ### Hiro Nakamura's sword
 
 Sylar runs Peter through with **Hiro Nakamura's Sword**, a katana: a gently curved single-edged blade with a long
-black-wrapped grip ([relics.md](relics.md)). It is a real item: one of a kind, and it never wears down. Where it lies in the Overworld now is not built yet (it's on
-[the to-do list](todo.md)); until then it's only in the creative tab.
+black-wrapped grip ([relics.md](relics.md)). It is a real item: one of a kind, and it never wears down. It is the prize of the world's
+first won duel against Sylar: as he yields he leaves it point down in the ground ([sylar.md](sylar.md), "The duel on open
+ground"). In a Space-Time owner's hand it is the way back ([time-travel-plan.md](time-travel-plan.md)).
 
 ### Noah's glasses
 

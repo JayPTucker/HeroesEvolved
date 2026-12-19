@@ -8,6 +8,15 @@ public final class EndGeometry {
     public static final int MIN_LEVEL=16, ABSORPTION_TICKS=180, DEATH_TICKS=160, RUPTURE_TICK=72, CHECKPOINT=4;
     public static final double RELEASE_WAVE_SPEED=3.8;
     public static double releaseRadius(double age){return Math.max(0,age-RUPTURE_TICK)*RELEASE_WAVE_SPEED;}
+    /**
+     * His last words, before the rupture (docs/time-travel-plan.md, "The eruption and the countdown"): the victory's clock
+     * starts this many ticks below zero, he kneels with light leaking through him, and his four lines come at these ticks
+     * of it, one beat each; the rupture starts at zero, as it always has.
+     */
+    public static final int WORDS_TICKS=290;
+    public static final int[] WORD_AT={10,80,150,220};
+    /** The line said {@code since} ticks into his last words, or -1. */
+    public static int word(int since){for(int i=0;i<WORD_AT.length;i++)if(WORD_AT[i]==since)return i;return -1;}
     public static final double ARENA_RADIUS=120,FLIGHT_HEIGHT=96,FALLOFF_FULL=96,FALLOFF_NONE=160;
     /** Sylar's Inheritance (the Living Seal's own numbers are in SealGeometry). */
     public static final float SYLAR_HEALTH=800,HIT_CAP=.06F,SECOND_CAP=.04F;

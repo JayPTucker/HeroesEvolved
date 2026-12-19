@@ -446,8 +446,15 @@ public final class WayBackGameTests {
                 .thenWaitUntil(() -> h.assertTrue(WayBack.stage() == WayBack.Stage.THERE, "Waiting to arrive"))
                 .thenExecute(() -> {
                     h.assertTrue(!WayBackData.get(server).won(), "Not won yet");
+                    com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
                     WayBack.home(server, WayBack.Ending.BEATEN);
                     h.assertTrue(WayBackData.get(server).won(), "Home with Sylar beaten: the world remembers it");
+                    var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+                    h.assertTrue(claire.stage() == com.jayptucker.heroesevolved.story.claire.ClaireData.Stage.CALLING
+                            && owner[0].getUUID().equals(claire.anchor()), "And Claire's call is on its way, to come beside the owner");
+                    h.assertTrue(com.jayptucker.heroesevolved.journal.Objectives.progress(owner[0]).done().contains(com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK),
+                            "The Journal marks the way back");
+                    com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
                     h.assertTrue(WayBack.status(server).contains("Sylar beaten"), "and the console says so: " + WayBack.status(server));
                 })
                 .thenWaitUntil(() -> h.assertTrue(!WayBack.running() && WayBack.cityFree(server), "Waiting to be home and the city free"))

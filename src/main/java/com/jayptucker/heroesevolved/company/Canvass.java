@@ -864,7 +864,7 @@ public final class Canvass extends CompanyOps.Op {
     @Override void droneDown(CompanyDrone d, DamageSource source) {
         if (d != drone) return;
         drone = null;
-        if (!over && stage != Stage.LEAVING && !CompanyOps.downed(lead)) speak(lead, "...That was Company property.", 24);
+        if (!over && stage != Stage.LEAVING && !CompanyOps.downed(lead)) call(lead, "...That was Company property.", 24);
     }
 
     @Override void down(CompanyAgentEntity a, DamageSource source) {

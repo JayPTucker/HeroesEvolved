@@ -22,6 +22,10 @@ Meltdowns became dangerous to stand near and a speedster's top speeds dangerous 
   `sealed`, `friction`, `frictionProof` and `meltdownProof` are the one place that decides protection; the damage code
   multiplies by `1 - shield` and calls `Suits.wear`. Ordinary armor is bypassed by the damage types' tags. A new hazard
   suit (a fire suit, a vacuum suit) is another `Suits.Kind`.
+- **The solar flare's heat asks the same question** (December 2026, `flare/SolarFlare.step`): its gauge rises only
+  under open sky by day (`canSeeSky`, out of water), `Suits.radiation` keeps it off and wears the suit, and past full it
+  hurts with `HazardDamage.SOLAR_FLARE` (bypasses armour, no knockback) and `BodyBurn.raise`. Its ring is
+  `HudGauges.flare` beside the others. Players: [solar-flare.md](../solar-flare.md).
 - **Survive, don't dodge.** Regeneration's "can't die of it" is a `LivingDamageEvent.Pre` clamp to health − 1 on the
   meltdown type (`MeltdownField.regrow`), so the hit still lands, burns and doses.
 - **Radiation sickness reads suits too.** `RadiationSickness.immune` is true for a sealed wearer, so every dose anywhere

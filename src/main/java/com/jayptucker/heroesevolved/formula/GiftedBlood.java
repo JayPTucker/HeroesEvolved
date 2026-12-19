@@ -55,11 +55,26 @@ public final class GiftedBlood {
 
     /** True for someone, not a player, whose blood regenerates: a gift of Regeneration, awake or dormant. */
     public static boolean regenerative(LivingEntity entity) {
-        return !(entity instanceof Player) && ModAbilities.REGENERATION_ID.equals(GiftedMobs.powerOf(entity));
+        return !(entity instanceof Player) && !claire(entity) && ModAbilities.REGENERATION_ID.equals(GiftedMobs.powerOf(entity));
+    }
+
+    /** Claire at home (story/claire/ClaireHome): she won't give blood, and never counts as a gifted healer. */
+    public static boolean claire(LivingEntity entity) {
+        return entity instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c
+                && c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE;
     }
 
     @SubscribeEvent
     public static void interact(PlayerInteractEvent.EntityInteract event) {
+        if (event.getTarget() instanceof LivingEntity target && claire(target) && event.getItemStack().is(ModItems.EMPTY_SYRINGE.get())
+                && event.getEntity() instanceof ServerPlayer asker) {
+            asker.sendSystemMessage(Component.translatable("companion.heroesevolved.claire.syringe", target.getName()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            com.jayptucker.heroesevolved.story.dialogue.Speech.say(asker, target, target.getName().copy().withStyle(ChatFormatting.GOLD), 112,
+                    Component.translatable("companion.heroesevolved.claire.syringe.say"), false);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
         if (!(event.getTarget() instanceof LivingEntity donor) || !event.getItemStack().is(ModItems.EMPTY_SYRINGE.get())
                 || !(event.getEntity() instanceof ServerPlayer holder) || !regenerative(donor)) return;
         explain(holder, donor, draw(holder, donor, event.getItemStack()));

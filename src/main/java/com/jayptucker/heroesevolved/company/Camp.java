@@ -714,7 +714,7 @@ public final class Camp extends CompanyOps.Op {
         everSeen = true;
         to(Stage.ALARM);
         CompanyAgentEntity a = standing().isEmpty() ? null : standing().getFirst();
-        if (a != null) speak(a, inCell(p) ? "The prisoner's working the cuffs! Get in there!" : "The prisoner's loose! Take them down!", 48);
+        if (a != null) call(a, inCell(p) ? "The prisoner's working the cuffs! Get in there!" : "The prisoner's loose! Take them down!", 48);
         level.playSound(null, center, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2, 0.5F);
         for (CompanyDrone d : drones()) d.track(p);
         for (CompanyAgentEntity g : standing()) g.setTarget(p);
@@ -1003,7 +1003,7 @@ public final class Camp extends CompanyOps.Op {
         if (stage == Stage.HOLDING) {
             to(Stage.ALARM);
             CompanyAgentEntity a = standing().isEmpty() ? null : standing().getFirst();
-            if (a != null) speak(a, "Intruder! Lock it down!", 48);
+            if (a != null) call(a, "Intruder! Lock it down!", 48);
             level.playSound(null, center, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, 2, 0.5F);
             for (CompanyDrone d : drones()) d.track(p);
         }
@@ -1109,10 +1109,10 @@ public final class Camp extends CompanyOps.Op {
             level.playSound(null, back.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.4F, 1);
             if (town != null && by != null) {
                 com.jayptucker.heroesevolved.village.Settlers.escort(level, back, by, town);
-                by.sendSystemMessage(Component.literal(person.first() + ": \"Thank you. Will you walk me to " + town.name() + "? It's the nearest town, "
-                        + direction(back.position(), Vec3.atCenterOf(town.bell())) + " of here. I'll follow you.\"").withStyle(ChatFormatting.WHITE));
+                com.jayptucker.heroesevolved.story.dialogue.Speech.say(by, back, Component.literal(person.first()), 100, "Thank you. Will you walk me to "
+                        + town.name() + "? It's the nearest town, " + direction(back.position(), Vec3.atCenterOf(town.bell())) + " of here. I'll follow you.", false);
             } else if (by != null) {
-                by.sendSystemMessage(Component.literal(person.first() + ": \"Thank you. I'll find my own way from here.\"").withStyle(ChatFormatting.WHITE));
+                com.jayptucker.heroesevolved.story.dialogue.Speech.say(by, back, Component.literal(person.first()), 100, "Thank you. I'll find my own way from here.", false);
             }
         }
         to(Stage.FREED);

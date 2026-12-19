@@ -102,13 +102,24 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   Eclipse showed through hills and the horizon. Scale the whole drawing out to twice the render distance (it keeps its
   size on screen, and stays inside the far plane at four times), turn the depth test on, and write no depth, so the
   pack still reads sky there and fogs nothing.
-- **Match the pack's sun, don't guess it.** `IrisLink.roundSun()` says whether the pack draws a disc: Iris's API gives
+- **Match the pack's sun, don't guess it.** The Eclipse's moon and the solar flare's sun
+  (`FlareSkyRenderer.edge`) are square unless this says the pack's sun is round. `IrisLink.roundSun()` says whether the pack draws a disc: Iris's API gives
   no pack options, so it reads what Iris keeps on disk (the pack's name in `config/iris.properties`, the player's option
   changes in `shaderpacks/<pack>.txt`), every few seconds. Complementary's `SUN_MOON_STYLE_DEFINE`: 1 (Reimagined)
   keeps vanilla's square, 2 and 3 (Unbound) are round, -1 follows the edition (Reimagined square, Unbound round). Any
   other pack is taken as round. The round moon's light needs its own texture: the title's `corona.png` has the square
   moon and its cream edge painted in, and showed as a square outline round the disc
   (`tools/generate-eclipse-corona-round.py` makes `corona_round.png`).
+- **A pack's haze turns white sky art grey-blue.** Under a pack the sky art is drawn with depth after particles, and the
+  pack lays its own haze over it in its colour, not ours: the flare's white-hot sun at the hit came out a pale grey-blue
+  disc under Complementary while its gold stages read right. Keep sky art warm under a pack (`FlareSkyRenderer.sun`
+  whitens only to cream when `EffectShaders.pack()`), and photograph every stage with the pack on.
+- **A pack tilts the sun's path; level anything meant to lie along the horizon.** Under a pack the sun's frame gets
+  `ZP(IrisLink.sunPathRotation())`, so its local x (the axis vanilla's sun turns on, level without a pack) leans by the
+  pack's tilt. The flare's tidal wave, laid along that axis, ran corner to corner across the sky under Complementary.
+  `FlareSkyRenderer.level` turns it about the sun until its length is level (`sun direction x world up`), choosing the
+  way with the crest up so it swings smoothly through noon. Copy it for anything in the sun's frame that should sit
+  level.
 - **Vertex-coloured world effects draw through `EffectShaders`:** `RenderSystem.setShader(EffectShaders::positionColor)`
   instead of `GameRenderer::getPositionColorShader`, and `EffectShaders.debugQuads()` instead of
   `RenderType.debugQuads()`. Without a pack they are vanilla's own; with one, the lightning shader, whose pack program

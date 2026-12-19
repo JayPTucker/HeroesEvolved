@@ -38,7 +38,7 @@ everything you carried is still with you. Hiro Nakamura is waiting.
 
 Hiro greets you in the dialogue box: where you are, who he is, and that there is a way back, but it isn't given.
 There are **eight trials**, one behind each veil of white glass, and he can't pass them for you. He goes ahead into
-each room, gives a hint in chat as you enter, and says more if you speak to him. Every answer comes from your own
+each room, gives a hint as you enter (in the dialogue box, over your HUD), and says more if you speak to him. Every answer comes from your own
 stay, so no two wings are alike.
 
 | Trial | What you face | What passes it | A wrong move |

@@ -477,10 +477,12 @@ public final class SylarDrain {
         return !p.level().canSeeSky(BlockPos.containing(p.getEyePosition()));
     }
 
-    /** The agent's words in chat, to whoever is near enough to hear them through the door. */
+    /** The agent's words, to whoever is near enough to hear them through the door: in the dialogue box (Speech). */
     private static void agentSays(Scene s, String words) {
-        Component c = Component.literal("Agent: " + words).withStyle(ChatFormatting.GRAY);
-        for (ServerPlayer o : s.player.serverLevel().players()) if (o.distanceToSqr(s.sylar) <= 24 * 24) o.sendSystemMessage(c);
+        Component name = Component.literal("Agent").withStyle(ChatFormatting.GRAY);
+        for (ServerPlayer o : s.player.serverLevel().players())
+            if (o.distanceToSqr(s.sylar) <= 24 * 24)
+                com.jayptucker.heroesevolved.story.dialogue.Speech.say(o, s.sylar, name, com.jayptucker.heroesevolved.company.CompanyOps.AGENT_VOICE, words, false);
     }
 
     private static void openDoor(Scene s, ServerLevel world) {
@@ -723,8 +725,8 @@ public final class SylarDrain {
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 1, false, true));
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 400, 0, false, true));
         s.sylar.sound(p.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.6F);
-        // Walked out of the box: what he would have said there goes to chat.
-        if (s.talkOver) SylarVoice.sayNow(p, "story.heroesevolved.sylar.drain.there", s.to);
+        // Walked out of the box: what he would have said there, he says in passing.
+        if (s.talkOver) SylarVoice.tell(p, s.sylar, "story.heroesevolved.sylar.drain.there", s.to);
         SylarVoice.narrateNow(p, "story.heroesevolved.sylar.drain.after", from, s.to);
         HeroesEvolved.LOGGER.info("Sylar drained {} from Power Level {} to {}", p.getGameProfile().getName(), from, s.to);
     }
@@ -798,7 +800,7 @@ public final class SylarDrain {
         if (now >= s.warned.getOrDefault(o.getUUID(), -1000L) + WARN_EVERY) {
             s.warned.put(o.getUUID(), now);
             int said = s.warnings.merge(o.getUUID(), 1, Integer::sum);
-            SylarVoice.sayNow(o, "story.heroesevolved.sylar.drain.back." + Math.min(2, said - 1), o.getGameProfile().getName());
+            SylarVoice.tell(o, sylar, "story.heroesevolved.sylar.drain.back." + Math.min(2, said - 1), o.getGameProfile().getName());
         }
         if (n == MEANS_IT) meansIt(o);
     }

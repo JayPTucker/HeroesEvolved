@@ -88,8 +88,15 @@ public final class Shouts {
         brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
+    /** Home to a roofed bed, if they have one loaded, and no running if they don't (the solar flare's sun, flare/SolarFlare). */
+    public static boolean shelter(Villager v) { return shelterOrRun(v, v.position(), 0, true, false); }
+
     /** A roofed home away from the danger, otherwise an escape outward. Blizzard shelter may be inside its reach. */
     public static boolean shelterOrRun(Villager v, Vec3 from, double danger, boolean shelterInside) {
+        return shelterOrRun(v, from, danger, shelterInside, true);
+    }
+
+    private static boolean shelterOrRun(Villager v, Vec3 from, double danger, boolean shelterInside, boolean run) {
         if (!(v.level() instanceof ServerLevel level) || !v.isAlive()
                 || com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(v)) return false;
         var brain = v.getBrain();
@@ -112,7 +119,7 @@ public final class Shouts {
                 return true;
             }
         }
-        if (v.distanceToSqr(from) <= (danger + 6) * (danger + 6)) runFrom(v, from, danger + 8);
+        if (run && v.distanceToSqr(from) <= (danger + 6) * (danger + 6)) runFrom(v, from, danger + 8);
         return false;
     }
 

@@ -103,6 +103,8 @@ public final class IntroDirector {
                 IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decode(players, 0);
                 IntroScene.still = players.size() > 7 ? players.get(7) / 10F : com.jayptucker.heroesevolved.time.intro.VisionGeometry.STILL;
                 IntroScene.moment = players.size() > 8 && players.get(8) == 1;
+                // A world where Sylar already took Claire: Noah's arms are empty from the start.
+                if (players.size() > 9 && players.get(9) == 1) IntroScene.claireGoneAt = now - IntroScene.GONE_BEFORE;
                 held = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.14F, 0.5F));
             }
             // The way back: the sword goes in anyway, and the held film runs on through the thrust.
@@ -120,6 +122,9 @@ public final class IntroDirector {
             case TimeIntroPayload.PAST_FIGHT -> { if (IntroScene.inMoment()) IntroScene.fightAt = now; }
             // Sylar is gone: the real Peter lies where the film's did, and the film's stands down.
             case TimeIntroPayload.PAST_PETER -> { if (IntroScene.inMoment()) IntroScene.peterAt = now; }
+            // Sylar's theft: its film plays (TheftFilm), and at the take she is gone from the hall.
+            case TimeIntroPayload.PAST_THEFT -> { if (IntroScene.inMoment()) TheftFilm.start(now); }
+            case TimeIntroPayload.PAST_TAKEN -> { if (IntroScene.inMoment()) IntroScene.claireGoneAt = now; }
             case TimeIntroPayload.VISION_GRAB -> {
                 // Hands on the sword: time spins back, the held film running backwards under the whirl.
                 IntroScene.stillSpun = now;
@@ -197,7 +202,7 @@ public final class IntroDirector {
                 IntroScene.facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.decode(players, 2);
                 IntroScene.snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.decode(players, 17);
                 IntroScene.rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.decode(players, 26);
-                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decode(players, 39);
+                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decodeTaken(players, 39);
                 if (hum == null) hum = play(new Loop(() -> SoundEvents.BEACON_AMBIENT, SoundSource.AMBIENT, 0.1F, 0.6F));
                 // The screams heard while knocked out by the wave come from the panic recordings: read them now.
                 PanicSounds.preload();
@@ -271,7 +276,7 @@ public final class IntroDirector {
             case TimeIntroPayload.PROLOGUE_BREACH -> instruct("prologue_breach", -1);
             case TimeIntroPayload.PROLOGUE_RESCUE -> IntroScene.rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.decode(players, 0);
             case TimeIntroPayload.PROLOGUE_FINALE -> {
-                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decode(players, 0);
+                IntroScene.finale = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.decodeTaken(players, 0);
                 LastDayCinematic.silent = true;
                 TimeIntroCaption.clearHint();
                 // Everything else stops, screaming and explosions included, and stays out for the whole film

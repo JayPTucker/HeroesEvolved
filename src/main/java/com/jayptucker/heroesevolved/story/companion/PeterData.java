@@ -49,6 +49,12 @@ public final class PeterData extends SavedData {
     }
 
     public Fate fate() { return fate; }
+
+    /**
+     * Whether the way back took Peter home: the world remembers it so (the Last Day's film for anyone who plays it after,
+     * Claire's note and her log, Sylar at the End). False with no server.
+     */
+    public static boolean taken(@Nullable MinecraftServer server) { return server != null && get(server).fate == Fate.TAKEN; }
     public List<UUID> savers() { return List.copyOf(savers); }
     public @Nullable UUID peter() { return peter; }
     public ResourceKey<Level> world() { return world; }
@@ -73,6 +79,19 @@ public final class PeterData extends SavedData {
         savers.clear();
         savers.addAll(by);
         peter = entity;
+        dead = false;
+        setDirty();
+    }
+
+    /**
+     * The console's Remember taken: the world remembers that {@code by} took him home (the Last Day's film, Claire's books,
+     * Sylar at the End), with no Peter placed yet (Bring Peter here places him, keeping these savers).
+     */
+    void remembered(List<UUID> by) {
+        fate = Fate.TAKEN;
+        savers.clear();
+        savers.addAll(by);
+        peter = null;
         dead = false;
         setDirty();
     }

@@ -28,16 +28,17 @@ Vibe, Matter Assembly, Shapeshifting. Each has `tools/rank-rewards/<power>.json`
 - **Ask the user:** should Daydream (Telepathy) ignore sunlight and fire, so a zombie burning in daylight stays asleep?
 - **Smaller loose ends:** Shake Loose only numbs Company agents (they re-arm their own gun each tick; fixing it means
   `company/CompanyAgentEntity`); Blindfold is untested on brain-driven mobs (piglins, wardens); the Resonant Breaker,
-  Harmonist and Telekinesis capstones now require the new actives but their text doesn't mention them; new `Piece`
-  entries were inserted mid-enum, so consider bumping the network version in `VersionMismatch`; the effect geometry
+  Harmonist and Telekinesis capstones now require the new actives but their text doesn't mention them; the effect geometry
   check (`tools/verify-effect-geometry.ps1`) is Windows-only and hasn't been run on the new pieces.
 
 ## Time travel
 
-- Peter at home, the rest of step 10 (the scene, the vote, following, waiting, going home, a bed and basic fighting
-  are built): guarding his bed within 24 blocks, sleeping at night, crossing portals with his leader, his bed as a
-  spawn point, and Claire's lead flag (step 11). [time-travel-plan.md](time-travel-plan.md).
-- Time travel as a story event (the trip, the hold, the second Sylar fight and Peter's scene are built): the pin and the vote, the choice to let Peter die
-  or bring him home, the chapter it leads to (Claire caged with the Wither, then home with you, pointing to the End),
-  Peter and Claire following you and fighting beside you, and the Dragon's Eclipse light let loose after the End. What
-  is decided, what is proposed and what is still open: [time-travel-plan.md](time-travel-plan.md).
+- Time travel as a story event (the trip, the hold, the second Sylar fight, Peter's scene, Sylar's escape, Claire's
+  call, her cage with the Wither, her home, Sylar's last words, the eruption film and the solar flare are built; the
+  pin, the vote, the kill loop and the cost are dropped; Peter and Claire as companions and the way back's outcomes are
+  built): the music for Claire's call, her freeing, his last words, the eruption film and the flare (marked
+  `MUSIC HOOK`), a way to stop or soften the flare (the user: "we'll plan for this"), and what follows once it hits. What is decided and
+  what is still open: [time-travel-plan.md](time-travel-plan.md).
+- The later trips, which open once the End is won (time-travel-plan.md, "Later trips"): violet seams in present-day
+  Odessa; the avenue at 6:10 (reach Theresa before the stone falls; saved, she is found asleep in a pod that held),
+  refitted to the reworked Last Day; Night Three; the future-self warning from the other side.

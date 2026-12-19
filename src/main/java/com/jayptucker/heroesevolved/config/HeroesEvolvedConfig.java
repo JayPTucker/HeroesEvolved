@@ -119,6 +119,8 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue meteorSeconds;
         public final ModConfigSpec.DoubleValue meteorGreatChance;
         public final ModConfigSpec.IntValue meteorGreatTicks;
+        /** The solar flare's countdown, in Minecraft days (flare/SolarFlare). */
+        public final ModConfigSpec.IntValue flareCountdownDays;
         public final ModConfigSpec.BooleanValue companyNotices;
         public final ModConfigSpec.DoubleValue companyAttentionScale;
         public final ModConfigSpec.IntValue vibeVisionMinutes;
@@ -667,6 +669,14 @@ public final class HeroesEvolvedConfig {
                 meteorGreatTicks = builder
                         .comment("How long (in ticks) a great meteor takes to fall: the time players have to push it aside, hold it, break it up or clear the area.")
                         .defineInRange("greatTicks", 1600, 200, 12_000);
+
+                builder.pop();
+
+                builder.push("flare");
+
+                flareCountdownDays = builder
+                        .comment("The solar flare that Sylar's final death sends toward Earth takes this many Minecraft days to hit, by the world's own clock, counted only while at least one player is online (sleeping brings it nearer). Read when it starts.")
+                        .defineInRange("countdownDays", 4, 1, 30);
 
                 builder.pop();
 

@@ -71,6 +71,8 @@ public final class WitherArena {
     public static boolean ready() { return ready; }
     /** Where the way out stands after a victory (its center), or null. */
     public static Vec3 exitPortal() { return exitOpen ? exitAt : null; }
+    /** Where the way out stands or will tear open after a victory, open or not yet; null before one. */
+    static Vec3 exitSpot() { return exitAt; }
     public static boolean down(ServerPlayer p) { return DOWN.containsKey(p.getUUID()); }
 
     public static String status(MinecraftServer server) { return fight(server) + " " + WitherTouch.status(server); }
@@ -157,6 +159,24 @@ public final class WitherArena {
         });
         return true;
     }
+    /**
+     * Claire's signal (story/claire/ClaireStory) tears a breach open at {@code ground} by itself, facing {@code facing}:
+     * no skulls and no Wither at the site, which already waits in its Ossuary. It is ready at once. False if a breach is
+     * already open (she is in that fight) or this dimension can't host one.
+     */
+    public static boolean openForSignal(ServerLevel source, Vec3 ground, float facing) {
+        MinecraftServer server = source.getServer();
+        if (busy(server) || server.getLevel(WitherGeometry.DIMENSION) == null || insideDimension(source)) return false;
+        WitherData.get(server).source(new WitherData.Home(source.dimension(), ground, facing, 0));
+        generation++;
+        if (intro != null) intro.discard();
+        intro = null; pending = false; ready = true;
+        Vec3 gate = ground.add(0, WitherGeometry.GATE_LIFT, 0);
+        SetPiecePayload.send(source, Piece.WITHER_OPEN, gate, gate.add(WitherGeometry.forward(facing)), 1, null);
+        source.playSound(null, gate.x, gate.y, gate.z, SoundEvents.PORTAL_TRIGGER, SoundSource.HOSTILE, 2.5F, .6F);
+        source.playSound(null, gate.x, gate.y, gate.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 2.5F, .5F);
+        return true;
+    }
     private static boolean insideDimension(ServerLevel level) { return level.dimension().equals(WitherGeometry.DIMENSION); }
     public static void swallowed(RiftWitherEntity actor) {
         if (actor != intro || WitherData.get(actor.level().getServer()).source == null) { actor.discard(); return; }
@@ -197,9 +217,11 @@ public final class WitherArena {
             if (boss == null) { sendHome(p); return false; }
             boss.moveTo(WitherGeometry.floor().add(0, .35, 0));
             boss.beginFight();
+            boss.claireIfDue();
             cage.addFreshEntity(boss);
         }
         boss.join(p);
+        if (boss.claire != null) ClaireCage.entered(p);
         emptyTicks = 0;
         p.sendSystemMessage(Component.translatable(com.jayptucker.heroesevolved.combat.BossLocks.gifted(p) ? "wither.heroesevolved.enter"
                 : "wither.heroesevolved.enter_ungifted").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
@@ -311,6 +333,8 @@ public final class WitherArena {
         exitAt = spot.add(0, WitherGeometry.GATE_LIFT, 0);
         exitOpensAt = clock + WitherGeometry.EXIT_OPENS;
         exitOpen = false;
+        // Claire was in it: she is free, and her scene plays on the dais.
+        if (defeated.claire != null) ClaireCage.victory(defeated, List.copyOf(MEMBERS.values()));
         UUID starOwner = defeated.killer();
         if (starOwner == null || !MEMBERS.containsKey(starOwner)) starOwner = MEMBERS.keySet().stream().findFirst().orElse(null);
         if (starOwner != null) PENDING_PRIZES.computeIfAbsent(starOwner, k -> new ArrayList<>()).add(new ItemStack(Items.NETHER_STAR));
@@ -436,8 +460,9 @@ public final class WitherArena {
         collect(server);
         if (boss != null) boss.discard();
         boss = null;
+        ClaireCage.clear();
         ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
-        if (cage != null) holdCage(cage, false);
+        if (cage != null) { ClaireCage.clearLeftovers(cage); holdCage(cage, false); }
         built = false; emptyTicks = 0; MEMBERS.clear(); markers = Map.of();
         Ossuary.reset();
         exitAt = null; exitOpensAt = -1; exitOpen = false;

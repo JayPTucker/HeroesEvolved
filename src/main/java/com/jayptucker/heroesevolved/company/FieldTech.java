@@ -93,7 +93,7 @@ final class FieldTech extends Goal {
         a.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.ABILITY_DAMPENER.get()));
         a.level().playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.HOSTILE, .9F, .6F);
         if (CompanyOps.of(a) instanceof Raid raid)
-            raid.speak(a, "Setting the pylon!", 32);
+            raid.call(a, "Setting the pylon!", 32);
     }
 
     @Override public void tick() {

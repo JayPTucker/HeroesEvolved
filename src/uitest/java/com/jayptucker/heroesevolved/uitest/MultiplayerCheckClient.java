@@ -73,6 +73,31 @@ public final class MultiplayerCheckClient {
     /** The lives step (-PcheckOnly=lives): the ages the heads and then the Asylum, with Hiro, were first seen here. */
     private static int headsAt = -1, asylumAt = -1;
     private static com.jayptucker.heroesevolved.network.BreachViewPayload staged;
+    /**
+     * The story step (-PcheckOnly=story): the ages her call's last beat, her cage, her spool, her talk and her landing,
+     * then the flare's storm, heat, night and arrival were first seen here (-1 until then), and whether its clearing
+     * reached this client.
+     */
+    private static int callAt = -1, cageAt = -1, spoolAt = -1, talkAt = -1, homeAt = -1, stormAt = -1, heatAt = -1, nightAt = -1,
+            arrivedAt = -1, filmShots;
+    private static boolean filmSeen, filmOver;
+    /** The eruption film's photographs: its ticks, one or two in each shot (flare/EruptionGeometry). */
+    private static final int[] FILM_PHOTOS = {12, 60, 92, 160, 215, 268, 300, 372, 420, 500, 600};
+    private static boolean flareCleared, cutSeen, drankSeen;
+    private static int fovWas = -1;
+    private static float heatMost;
+    /** The dragon step (-PcheckOnly=dragon): the ages Riftwings and their spit were first seen here. */
+    private static int wingsAt = -1, spitAt = -1;
+    /**
+     * The Snatch's carry as this client draws it: ticks carried, how far from the drawn talons at most, and the camera's
+     * step each frame meanwhile (smooth motion moves every frame by about the same; a carry placed once a tick holds
+     * still for several frames, then jumps).
+     */
+    private static int carriedTicks, carriedFrames, stillFrames;
+    private static double carriedFar, frameTravel, frameMost;
+    private static boolean carried;
+    private static Vec3 lastCamera;
+    private static boolean afterPhoto;
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
@@ -125,8 +150,12 @@ public final class MultiplayerCheckClient {
                     if (mayorAt < 0 && only.equals("mayor")) PreviewQuiet.report("MULTIPLAYER_CHECK mayor FAIL no mayor's sash and statue reached this client");
                     if (headsAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK lives FAIL no lives reached this client");
                     if (asylumAt < 0 && only.equals("lives")) PreviewQuiet.report("MULTIPLAYER_CHECK asylum FAIL this client never stood in the Asylum with Hiro");
+                    if (only.equals("dragon")) dragonVerdict();
+                    if (only.equals("story")) storyVerdict();
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
+                    if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
+                    if (System.getProperty("heroes.check.only", "").equals("story")) storyVerdict();
                     end("MULTIPLAYER_CHECK FAIL the server reported problems (" + why + "); see its multiplayer-check-server.txt");
                 }
             } else if (++gone > 400) {
@@ -252,6 +281,8 @@ public final class MultiplayerCheckClient {
                 capture = "multiplayer-mayor.png";
             }
         }
+        if ("dragon".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) dragon(mc);
+        if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         // Sylar's "too fast" (-PcheckOnly=drain): the server clicks through his talk itself; photograph the held view with
         // his box up, then the drain once it has gone.
         if ("drain".equals(System.getProperty("heroes.check.only", ""))) {
@@ -273,8 +304,10 @@ public final class MultiplayerCheckClient {
         else if ("lives".equals(System.getProperty("heroes.check.only", "")) && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (age % 8 == 0) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
         }
-        // The server's conversation: photograph the box once, then press through it as a player would.
-        else if (age > 200 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
+        // The server's conversation: photograph the box once, then press through it as a player would. Not in the story
+        // step: Claire's talk is one player's, photographed by story() and ended by the server.
+        else if (!"story".equals(System.getProperty("heroes.check.only", "")) && age > 200
+                && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
             if (boxAt < 0) boxAt = age;
             if (age == boxAt + 50) capture = "multiplayer-dialogue.png";
             // A group conversation: hand the lead to the stand-in once (the server hands it back), then press on.
@@ -417,6 +450,216 @@ public final class MultiplayerCheckClient {
         return text.toString();
     }
 
+    /** The dragon step, each tick: the brood and its spit arriving, and whether the talons carry this player now. */
+    private static void dragon(Minecraft mc) {
+        net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon = null;
+        com.jayptucker.heroesevolved.endgame.Riftwing wing = null;
+        boolean spit = false;
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon d) dragon = d;
+            if (e instanceof com.jayptucker.heroesevolved.endgame.Riftwing w && wing == null) wing = w;
+            if (e.getType() == com.jayptucker.heroesevolved.registry.ModEntities.RIFT_GLOB.get()) spit = true;
+        }
+        if (wingsAt < 0 && wing != null) {
+            wingsAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK riftwings PASS the brood reached this client");
+        }
+        if (wingsAt >= 0 && age == wingsAt + 30 && wing != null) {
+            Vec3 to = wing.position().subtract(mc.player.getEyePosition());
+            float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+            mc.player.setYRot(yaw); mc.player.yRotO = yaw; mc.player.setXRot(pitch); mc.player.xRotO = pitch;
+        }
+        if (wingsAt >= 0 && age == wingsAt + 32) capture = "multiplayer-riftwings.png";
+        if (spitAt < 0 && spit) {
+            spitAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK riftwing-spit PASS a Riftwing's spit reached this client");
+        }
+        // Carried: on the seat in the Dragon's talons.
+        carried = dragon != null && mc.player.getVehicle() instanceof com.jayptucker.heroesevolved.entity.CarryAnchorEntity seat
+                && seat.hold() == com.jayptucker.heroesevolved.entity.CarryGeometry.Hold.TALONS;
+        if (carried) {
+            double off = mc.player.position().distanceTo(dragon.position().add(0, -com.jayptucker.heroesevolved.endgame.SealGeometry.SNATCH_HANG, 0));
+            carriedTicks++;
+            carriedFar = Math.max(carriedFar, off);
+            if (carriedTicks == 8) capture = "multiplayer-snatch.png";
+        }
+        if (!carried) lastCamera = null;
+    }
+
+    /** Turns this client's view to look at {@code at} from its eyes. */
+    private static void face(Minecraft mc, Vec3 at) {
+        Vec3 to = at.subtract(mc.player.getEyePosition());
+        float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z)), pitch = (float) -Math.toDegrees(Math.atan2(to.y, to.horizontalDistance()));
+        look(mc, yaw, pitch);
+    }
+
+    private static void look(Minecraft mc, float yaw, float pitch) {
+        mc.player.setYRot(yaw); mc.player.yRotO = yaw; mc.player.setYHeadRot(yaw);
+        mc.player.setXRot(pitch); mc.player.xRotO = pitch;
+    }
+
+    /** Her call's beats arrive in chat: the last one (the breach) marks when to photograph the chat. */
+    @SubscribeEvent
+    public static void chat(net.neoforged.neoforge.client.event.ClientChatReceivedEvent event) {
+        if (!on() || !"story".equals(System.getProperty("heroes.check.only", "")) || callAt >= 0) return;
+        String text = event.getMessage().getString();
+        if (text.contains("tears open")) callAt = age;
+    }
+
+    /** When her words first came up in the dialogue box over the HUD (no character speaks in chat), or -1. */
+    private static int callBoxAt = -1;
+
+    /** The story step, each tick: her call, her cage and spool, her talk, her landing, then the flare's stages. */
+    private static void story(Minecraft mc) {
+        // Her words in the box, said in passing: drawn over the HUD, no screen, the player free to move.
+        if (callBoxAt < 0 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.passingUp() && mc.screen == null) {
+            callBoxAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-call-box PASS her call reached this client in the dialogue box over the HUD: "
+                    + com.jayptucker.heroesevolved.gui.screen.DialogueScreen.showing());
+        }
+        if (callBoxAt >= 0 && age == callBoxAt + 30) capture = "multiplayer-claire-call-box.png";
+        if (callAt >= 0 && age == callAt + 20) mc.setScreen(new net.minecraft.client.gui.screens.ChatScreen(""));
+        if (callAt >= 0 && age == callAt + 24) capture = "multiplayer-claire-call.png";
+        if (callAt >= 0 && age == callAt + 30 && mc.screen instanceof net.minecraft.client.gui.screens.ChatScreen) mc.setScreen(null);
+        com.jayptucker.heroesevolved.wither.RiftWitherEntity boss = null;
+        com.jayptucker.heroesevolved.story.companion.CompanionEntity claire = null;
+        net.minecraft.world.entity.Entity spool = null;
+        for (var e : mc.level.entitiesForRendering()) {
+            if (e instanceof com.jayptucker.heroesevolved.wither.RiftWitherEntity w) boss = w;
+            if (e instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c && c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE) claire = c;
+            if (e.getType() == com.jayptucker.heroesevolved.registry.ModEntities.CLAIRE_SPOOL.get()) spool = e;
+        }
+        if (cageAt < 0 && boss != null && boss.holdsClaire()) {
+            cageAt = age;
+            if (callBoxAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-call-box FAIL her cage came, but her words never came up in the dialogue box");
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-cage PASS the Wither's fight reached this client with Claire caged in it (her life "
+                    + String.format(java.util.Locale.ROOT, "%.2f", boss.claireLife()) + ")");
+        }
+        if (spoolAt < 0 && spool != null) {
+            spoolAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-spool PASS her spool reached this client");
+        }
+        if (boss != null && boss.claireDrinks() > 0 && !drankSeen) {
+            drankSeen = true;
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-drink PASS this client saw the Wither drink her (life "
+                    + String.format(java.util.Locale.ROOT, "%.2f", boss.claireLife()) + ")");
+        }
+        if (boss != null && boss.claireCut() && !cutSeen) {
+            cutSeen = true;
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-cut PASS this client saw her thread cut");
+        }
+        // Her cage hangs 26 blocks up: photographed through a long lens (a narrow field of view), then the view goes back.
+        if (cageAt >= 0 && age == cageAt + 40) {
+            face(mc, com.jayptucker.heroesevolved.wither.WitherGeometry.claireChest());
+            fovWas = mc.options.fov().get();
+            mc.options.fov().set(30);
+        }
+        if (cageAt >= 0 && age == cageAt + 44) capture = "multiplayer-claire-cage.png";
+        if (cageAt >= 0 && age == cageAt + 48 && fovWas > 0) mc.options.fov().set(fovWas);
+        if (cageAt >= 0 && age == cageAt + 60) face(mc, com.jayptucker.heroesevolved.wither.WitherGeometry.floor().add(0, 8, 0));
+        if (cageAt >= 0 && age == cageAt + 64) capture = "multiplayer-claire-fight.png";
+        if (cageAt >= 0 && age == cageAt + 80) face(mc, com.jayptucker.heroesevolved.wither.WitherGeometry.spoolTop());
+        if (cageAt >= 0 && age == cageAt + 84) capture = "multiplayer-claire-spool.png";
+        if (talkAt < 0 && cageAt >= 0 && com.jayptucker.heroesevolved.gui.screen.DialogueScreen.open()) {
+            talkAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-talk PASS freed, Claire's talk opened on this client");
+        }
+        // Her first page is narration, which leaves the view where the death blast left it: press on to her first line
+        // (the first press finishes the typing, the second turns the page), and the box turns the view to her face.
+        if (talkAt >= 0 && (age == talkAt + 20 || age == talkAt + 24)) com.jayptucker.heroesevolved.gui.screen.DialogueScreen.press();
+        if (talkAt >= 0 && age == talkAt + 60) capture = "multiplayer-claire-freed.png";
+        if (homeAt < 0 && claire != null && !mc.level.dimension().equals(com.jayptucker.heroesevolved.wither.WitherGeometry.DIMENSION)) {
+            homeAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK claire-home PASS Claire landed beside this client at home, named " + claire.getName().getString());
+        }
+        if (homeAt >= 0 && age == homeAt + 40 && claire != null) face(mc, claire.getEyePosition());
+        if (homeAt >= 0 && age == homeAt + 44) capture = "multiplayer-claire-home.png";
+        // The eruption film: each shot photographed with its letterbox (the film hides the rest of the HUD itself).
+        float film = com.jayptucker.heroesevolved.client.effects.EruptionFilm.t(0);
+        if (film >= 0) {
+            if (!filmSeen) {
+                filmSeen = true;
+                mc.options.hideGui = false;
+                PreviewQuiet.report("MULTIPLAYER_CHECK eruption PASS the eruption film reached this client");
+            }
+            for (int i = 0; i < FILM_PHOTOS.length; i++)
+                if ((int) film == FILM_PHOTOS[i]) { capture = "multiplayer-eruption-" + (i + 1) + ".png"; filmShots++; }
+        } else if (filmSeen && !filmOver) { filmOver = true; mc.options.hideGui = true; }
+        // The flare: its countdown, sun and auroras.
+        if (com.jayptucker.heroesevolved.client.FlareClient.active()) {
+            heatMost = Math.max(heatMost, com.jayptucker.heroesevolved.client.FlareClient.heat());
+            var stage = com.jayptucker.heroesevolved.client.FlareClient.stage();
+            float progress = com.jayptucker.heroesevolved.client.FlareClient.progress(0);
+            long day = mc.level.getDayTime() % 24000;
+            if (stormAt < 0 && stage == com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.STORM) {
+                stormAt = age;
+                PreviewQuiet.report("MULTIPLAYER_CHECK flare PASS the flare's countdown reached this client: " + com.jayptucker.heroesevolved.client.FlareClient.countdown());
+            }
+            // Its last hours: the console's jump to 90% of the way.
+            if (heatAt < 0 && progress >= .89F && stage == com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.STORM) heatAt = age;
+            if (nightAt < 0 && heatAt >= 0 && day > 14000 && day < 22000) nightAt = age;
+            if (arrivedAt < 0 && stage == com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.ARRIVED) arrivedAt = age;
+        } else if (stormAt >= 0 && !flareCleared) {
+            flareCleared = true;
+            PreviewQuiet.report("MULTIPLAYER_CHECK flare-clear PASS the flare's clearing reached this client");
+        }
+        // The sun at 2500 stands about 37 degrees up in the east: the storm's sun once the film is over.
+        if (stormAt >= 0 && age == stormAt + 700) look(mc, -90, -30);
+        if (stormAt >= 0 && age == stormAt + 704) capture = "multiplayer-flare-storm.png";
+        if (heatAt >= 0 && age == heatAt + 150) look(mc, -90, -30);
+        if (heatAt >= 0 && age == heatAt + 154) capture = "multiplayer-flare-last-hours.png";
+        // The countdown is HUD: shown for one photograph under the storm's sun.
+        if (heatAt >= 0 && age == heatAt + 166) { look(mc, -90, -12); mc.options.hideGui = false; }
+        if (heatAt >= 0 && age == heatAt + 172) capture = "multiplayer-flare-countdown.png";
+        if (heatAt >= 0 && age == heatAt + 176) mc.options.hideGui = true;
+        if (nightAt >= 0 && age == nightAt + 60) look(mc, 180, -28);
+        if (nightAt >= 0 && age == nightAt + 64) capture = "multiplayer-flare-aurora.png";
+        if (nightAt >= 0 && age == nightAt + 80) look(mc, 110, -28);
+        if (nightAt >= 0 && age == nightAt + 84) capture = "multiplayer-flare-aurora-2.png";
+        // The hit: its flash, then the burning sun with the heat ring rising on the HUD.
+        if (arrivedAt >= 0 && age == arrivedAt + 4) look(mc, -90, -30);
+        if (arrivedAt >= 0 && age == arrivedAt + 8) capture = "multiplayer-flare-hit.png";
+        if (arrivedAt >= 0 && age == arrivedAt + 160) look(mc, -90, -30);
+        if (arrivedAt >= 0 && age == arrivedAt + 164) capture = "multiplayer-flare-arrived.png";
+        if (arrivedAt >= 0 && age == arrivedAt + 170) { look(mc, -90, -12); mc.options.hideGui = false; }
+        if (arrivedAt >= 0 && age == arrivedAt + 176) capture = "multiplayer-flare-heat.png";
+        if (arrivedAt >= 0 && age == arrivedAt + 180) mc.options.hideGui = true;
+    }
+
+    private static void storyVerdict() {
+        if (callAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-call FAIL her call's last beat never reached this client's chat");
+        if (cageAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-cage FAIL no Wither with Claire in its fight reached this client");
+        if (spoolAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-spool FAIL no spool reached this client");
+        if (!drankSeen) PreviewQuiet.report("MULTIPLAYER_CHECK claire-drink FAIL this client never saw the Wither drink her");
+        if (!cutSeen) PreviewQuiet.report("MULTIPLAYER_CHECK claire-cut FAIL this client never saw her thread cut");
+        if (talkAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-talk FAIL Claire's talk never opened here");
+        if (homeAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK claire-home FAIL Claire never landed beside this client");
+        if (stormAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK flare FAIL the flare never reached this client");
+        if (!filmSeen) PreviewQuiet.report("MULTIPLAYER_CHECK eruption FAIL the eruption film never reached this client");
+        else PreviewQuiet.check("MULTIPLAYER_CHECK eruption-shots", filmShots == FILM_PHOTOS.length, filmShots + " of " + FILM_PHOTOS.length + " film photographs taken");
+        if (heatAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK flare-last FAIL the flare's last hours never reached this client");
+        if (arrivedAt >= 0) PreviewQuiet.check("MULTIPLAYER_CHECK flare-gauge", heatMost > 0, "the heat gauge here rose to " + String.format(java.util.Locale.ROOT, "%.2f", heatMost));
+        if (nightAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK flare-night FAIL no flare night reached this client");
+        if (arrivedAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK flare-arrived FAIL the flare's arrival never reached this client");
+        if (!flareCleared) PreviewQuiet.report("MULTIPLAYER_CHECK flare-clear FAIL the flare's clearing never reached this client");
+    }
+
+    private static void dragonVerdict() {
+        if (wingsAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK riftwings FAIL no Riftwing reached this client");
+        if (spitAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK riftwing-spit FAIL no Riftwing spit reached this client");
+        if (carriedTicks == 0) {
+            PreviewQuiet.report("MULTIPLAYER_CHECK snatch FAIL this client was never carried by the talons");
+            return;
+        }
+        double mean = carriedFrames == 0 ? 0 : frameTravel / carriedFrames;
+        String measured = String.format(java.util.Locale.ROOT,
+                "carried %d ticks here, at most %.1f blocks from the talons drawn here; camera steps over %d frames: average %.2f, largest %.2f, %d frames still",
+                carriedTicks, carriedFar, carriedFrames, mean, frameMost, stillFrames);
+        // Smooth: every frame moves, none jumps far past the rest (a carry placed once a tick stalls, then leaps).
+        boolean close = carriedFar < 2, smooth = carriedFrames > 0 && stillFrames <= carriedFrames / 10 && frameMost <= 5 * mean;
+        PreviewQuiet.check("MULTIPLAYER_CHECK snatch", close && smooth, measured);
+    }
+
     private static void end(String line) {
         ended = true;
         PreviewQuiet.report(line);
@@ -425,8 +668,23 @@ public final class MultiplayerCheckClient {
 
     @SubscribeEvent
     public static void frame(RenderFrameEvent.Post event) {
-        if (capture == null) return;
         Minecraft mc = Minecraft.getInstance();
+        if (carried && on()) {
+            Vec3 at = mc.gameRenderer.getMainCamera().getPosition();
+            // The catch itself (the first tick on the seat) is a yank by design, and the frame after this check's own
+            // photograph follows a stall of several ticks: neither is a carry step.
+            if (lastCamera != null && carriedTicks > 1 && !afterPhoto) {
+                double step = at.distanceTo(lastCamera);
+                carriedFrames++;
+                frameTravel += step;
+                frameMost = Math.max(frameMost, step);
+                if (step < .02) stillFrames++;
+            }
+            lastCamera = at;
+            afterPhoto = false;
+        }
+        if (capture == null) return;
+        afterPhoto = true;
         try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             Path out = mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);
             Files.createDirectories(out.getParent());

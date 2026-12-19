@@ -253,7 +253,7 @@ public final class Investigation extends CompanyOps.Op {
         if (lifted) {
             noticedLift = true;
             agent.stopWalking();
-            speak(agent, "...Where's my notebook?", 16);
+            call(agent, "...Where's my notebook?", 16);
             to(Stage.LEAVING);
             return;
         }
@@ -306,7 +306,7 @@ public final class Investigation extends CompanyOps.Op {
         drone = null;
         if (over || stage == Stage.LEAVING) return;
         if (subject.distanceToSqr(spot()) <= 96 * 96) tell(spot(), 64, "The drone over " + village + " drops out of the sky in a shower of sparks.");
-        speak(agent, "...That was Company property.", 24);
+        call(agent, "...That was Company property.", 24);
     }
 
     // ------------------------------------------------------------------

@@ -8,6 +8,8 @@ public final class StoryLead {
     private StoryLead() {}
 
     public static String next(ServerPlayer player) {
+        String later = later(player);
+        if (later != null) return later;
         return switch (LastSignalService.phase(player)) {
             case UNHEARD -> LastSignalService.hasBunker(player)
                     ? "Look for a Company relay ruin in the Overworld. The receiver in the bunker's records room can give you a bearing once main power returns."
@@ -25,6 +27,43 @@ public final class StoryLead {
                             ? "Mara and Ivo made it out. Speak to them in the bunker for their account of the rescue."
                             : "Mara and Ivo made it out. The rescue is complete.";
         };
+    }
+
+    /**
+     * The story past the Last Signal (docs/time-travel-plan.md, "The story to the flare"), read from the world: the
+     * flare, the End, Claire, the way back, Hiro's sword. Null while none of it has begun for this player.
+     */
+    static String later(ServerPlayer player) {
+        var server = player.getServer();
+        if (server == null) return null;
+        String flare = com.jayptucker.heroesevolved.flare.SolarFlare.lead(server);
+        if (flare != null) return flare;
+        var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+        switch (claire.stage()) {
+            case FREED -> {
+                return "Claire told you how the End opens. Find the stronghold (throw an eye of ender and follow it) and fill its frame with twelve eyes; "
+                        + "then two strong gifts given side by side on one edge of the frame, or one gift twice before the frame forgets. The Dragon waits, fed on Eclipse light.";
+            }
+            case CAGED -> {
+                var at = claire.breach();
+                return at != null
+                        ? "Claire is caged over the Wither's dais, and it drinks her life to heal. Go through the breach her signal tore open at "
+                                + at.getX() + " " + at.getY() + " " + at.getZ() + " and contain it: she can't be freed until it dies. Cut her thread at the brass spool to stop the drinking."
+                        : "Claire is caged over the Wither's dais, and it drinks her life to heal. Build a Wither (three wither skeleton skulls on soul sand) and follow it "
+                                + "through its breach: she can't be freed until it dies. Cut her thread at the brass spool to stop the drinking.";
+            }
+            case CALLING -> {
+                return "You're home from the night Peter fell, and Sylar left it on your Space-Time holder's own power. Keep a radio close: something is about to come through.";
+            }
+            case NONE -> { }
+        }
+        var wayBack = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server);
+        if (wayBack.won()) return null;
+        if (wayBack.travelled())
+            return "Sylar still stands in the frozen night where Peter fell. Whoever holds Space-Time can hold Hiro's sword and Freeze to go back and finish it.";
+        if (com.jayptucker.heroesevolved.story.sylar.SylarData.get(server).wins(player.getUUID()) > 0)
+            return "Hiro's sword can take whoever holds Space-Time back to the night Peter fell: they hold the sword and Freeze, and anyone near can go with them.";
+        return null;
     }
 
     /** The key the player has bound to the Journal, shown as their own key on their screen. */

@@ -117,6 +117,10 @@ public final class ConfiguredText {
     public static final Value AWAY_AFTER = value("events.afkMinutes", () -> duration(config().afkMinutes.get() * 60L));
     public static final Value DAILY_FULL = value("progression.fullMasteryEachDay",
             () -> String.format(java.util.Locale.ROOT, "%,d", config().fullMasteryEachDay.get()));
+    public static final Value FLARE_DAYS = value("flare.countdownDays", () -> {
+        int n = config().flareCountdownDays.get();
+        return n + " Minecraft day" + (n == 1 ? "" : "s");
+    });
     public static final Value DAILY_PAST = value("progression.percentPastDailyMastery",
             com.jayptucker.heroesevolved.progression.MasteryService::pastDaily);
 
@@ -144,6 +148,7 @@ public final class ConfiguredText {
         fill("guide.heroesevolved.growth.10", STRAIN_WEAKNESS);
         fill("guide.heroesevolved.world.2", AWAY_AFTER);
         fill("guide.heroesevolved.growth.11", DAILY_FULL, DAILY_PAST);
+        fill("guide.heroesevolved.world.21", FLARE_DAYS);
     }
 
     private ConfiguredText() {}

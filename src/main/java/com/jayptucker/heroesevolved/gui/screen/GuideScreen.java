@@ -34,7 +34,7 @@ import java.util.Locale;
  */
 public final class GuideScreen extends Screen {
     /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 16 in December 2026. */
-    static final int MAX_LINES = 20;
+    static final int MAX_LINES = 24;
     private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
     /** A chapter of The Gifts is {@code power:<path>} in the chapter list. */
     private static final String GIFT = "power:";

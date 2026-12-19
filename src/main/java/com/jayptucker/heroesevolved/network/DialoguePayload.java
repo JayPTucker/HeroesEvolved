@@ -26,6 +26,8 @@ public record DialoguePayload(int talk, int page, int speaker, Component name, C
     public static final int HELD = 16;
     /** A vote: everyone in the conversation picks a reply, not only its leader (with a {@link DialogueVotePayload} tally). */
     public static final int VOTE = 32;
+    /** A line said in passing (story/dialogue/Speech): the server moves it on; the box shows it as any other. */
+    public static final int PASSING = 64;
 
     public static final Type<DialoguePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "dialogue"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DialoguePayload> STREAM_CODEC = StreamCodec.ofMember(DialoguePayload::write, DialoguePayload::read);

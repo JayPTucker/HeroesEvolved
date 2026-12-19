@@ -32,6 +32,18 @@ off in the last light (it hits the Wither for 15% of its health and supercharges
 wake in the Asylum, where eight trials stand between you and home, and you come home without your power. See
 [the-asylum.md](the-asylum.md).
 
+## Claire in its fight
+
+Once the way back is won, Sylar takes Claire Bennet and hangs her in a cage over the Ossuary's dais. Her broken radio
+call tears a breach open beside the one who held time, **so you need no skulls to fight it again**; if a Wither fight is
+already open when she calls, she is in that one. In her fight the Wither drinks her life to heal what you do to it
+(a second bar, *Claire Bennet*, under its own), a brass spool on the floor north of the dais holds her thread, and
+breaking the spool (every power has an answer) cuts the thread for 15 seconds and makes it reel. She can't be freed
+until it dies. Your three lives come back once when you first enter her fight, and past wins count for at most one.
+Its death frees her: once everyone is back on their feet, anyone far off is drawn to stand in front of her, she
+talks, then comes home with you. Everything about her, her call and her home:
+[claire.md](claire.md).
+
 ## The Ossuary
 
 A round blackstone floor **59 blocks across**, walled by a charnel ring ten blocks high: basalt pilasters, and between
@@ -79,7 +91,8 @@ pulls down costs the room cover you wanted for the next Undertow and the next Ev
 **It arrives.** When the first fighter steps in, a tear opens high over the dais, and the Wither falls out of it, lands
 in a ring of thrown-up floor, and roars at the room. It cannot be hurt until it has landed and roared.
 
-**It speaks.** Then it hangs over the dais and talks to you, a line every four seconds in chat, six lines in all, turned
+**It speaks.** Then it hangs over the dais and talks to you, a line every four seconds in the dialogue box (over your
+HUD, so you can still move), six lines in all, turned
 toward whoever is nearest. While it speaks a wall of mint light stands round the dais, thirteen blocks out, and pushes
 back anyone who comes closer; it can't be hurt and doesn't attack. Someone who comes in partway hears the line it is
 on at once, and the rest with everyone else. When it finishes the wall comes down with a scream, and the first chain

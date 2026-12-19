@@ -50,6 +50,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case GUYNORMAN -> "guynorman";
                 case THERESA -> "theresa";
                 case PETER_WORN -> "peter_worn";
+                case CLAIRE_REFUGE -> "claire_refuge";
             } + ".png");
     }
 
@@ -275,5 +276,5 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     }
 
     /** Only a double shows a name over its head: the time traveler's own. */
-    @Override protected boolean shouldShowName(StoryActorEntity actor) { return actor.role() == Role.TRAVELER && !actor.isInvisible(); }
+    @Override protected boolean shouldShowName(StoryActorEntity actor) { return actor.role() == Role.TRAVELER && !actor.isInvisible() && !actor.unnamed; }
 }

@@ -8,7 +8,7 @@ One Minecraft day later, a larger breach opens behind that same person. Their vi
 moment. Someone wearing their own skin reaches an arm through and calls out a fragmented warning about Sylar and the
 Ender Dragon. White beams catch the visitor and drag them back through. The tear pinches shut with a flash and a boom
 audible up to ten chunks away. Nearby players can see the breach and the visitor and hear it close, but the words are
-for the one they came for: only they see them in chat.
+for the one they came for: only they see them, in the dialogue box.
 
 It comes once. There is no key to press, reward to collect or choice that can lock the story. The visitor's words are a
 clue. The Guide's **Following leads** topic explains how to recognize the encounter without explaining the finale.
@@ -18,7 +18,7 @@ clue. The Guide's **Following leads** topic explains how to recognize the encoun
 | Omen | Three attempts to open a violet seam over roughly four seconds, distant cries and thunder |
 | Wait | One Minecraft day (24,000 ticks); sleeping can advance the calendar |
 | Arrival | A breach four to six blocks behind its recipient; a brief, smooth turn of their own head |
-| Warning | Their double reaches out and gives three short, original chat lines over roughly nine seconds, to them alone |
+| Warning | Their double reaches out and says three short, original lines over roughly nine seconds, in the dialogue box, to them alone |
 | Withdrawal | Light draws the struggling visitor back; the breach snaps shut at twelve seconds |
 | Aftermath | The double, view control and chunk ticket clear; it never comes to this person again |
 

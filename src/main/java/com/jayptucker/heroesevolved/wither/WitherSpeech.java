@@ -26,6 +26,8 @@ public final class WitherSpeech {
     public static final int TICKS = LINES * GAP + AFTER;
     /** How near the dais anyone may come while it speaks. */
     public static final double HOLD = 13;
+    /** The pitch of its voice in the dialogue box: low, slow blips. */
+    static final int VOICE = 52;
 
     private WitherSpeech() {}
 
@@ -44,9 +46,10 @@ public final class WitherSpeech {
         for (ServerPlayer p : b.fighters()) {
             if (speaking && told.getOrDefault(p.getUUID(), -1) < line) {
                 told.put(p.getUUID(), line);
-                p.sendSystemMessage(Component.translatable("wither.heroesevolved.speaker").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD)
-                        .append(Component.literal(": ").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD))
-                        .append(Component.translatable("wither.heroesevolved.speech." + line).withStyle(ChatFormatting.AQUA)));
+                // To the whole room from the dais, in the dialogue box (no character speaks in chat): over the HUD, so the
+                // fighters can still walk the wall while it talks.
+                com.jayptucker.heroesevolved.story.dialogue.Speech.say(p, b, Component.translatable("wither.heroesevolved.speaker")
+                        .withStyle(ChatFormatting.DARK_AQUA), VOICE, Component.translatable(key(b, line)), false, 96);
             }
             // Held back: anyone inside the wall is pressed out to it.
             Vec3 off = new Vec3(p.getX() - dais.x, 0, p.getZ() - dais.z);
@@ -65,6 +68,11 @@ public final class WitherSpeech {
         ServerPlayer near = null;
         for (ServerPlayer p : b.fighters()) if (near == null || p.distanceToSqr(b) < near.distanceToSqr(b)) near = p;
         if (near != null) b.getLookControl().setLookAt(near, 10, 10);
+    }
+
+    /** Line {@code line}'s text: with Claire over the dais, its second and third lines are about her (wither/ClaireCage). */
+    static String key(RiftWitherEntity b, int line) {
+        return b.claire != null && (line == 1 || line == 2) ? "wither.heroesevolved.speech.claire." + line : "wither.heroesevolved.speech." + line;
     }
 
     /** The speech's last tick: the wall comes down. */

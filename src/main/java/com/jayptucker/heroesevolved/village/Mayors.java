@@ -391,9 +391,13 @@ public final class Mayors {
         if (herald != null) Shouts.talk(level, herald, "Go and see " + title(v) + "!", 100);
         // Their own name (MCA's people all have one); a nameless villager's type name ("Unemployed") reads wrong.
         String who = herald != null && herald.hasCustomName() ? herald.getName().getString() : "One of " + v.name + "'s people";
+        // In the dialogue box (no character speaks in chat): from the herald, who runs the word out across the town.
+        Component name = Component.literal(who).withStyle(ChatFormatting.GOLD);
         for (UUID id : t.invited)
-            if (level.getPlayerByUUID(id) instanceof ServerPlayer p && p.blockPosition().distSqr(v.bell) <= 128 * 128)
-                p.sendSystemMessage(Component.literal(who + ": ").withStyle(ChatFormatting.GOLD).append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+            if (level.getPlayerByUUID(id) instanceof ServerPlayer p && p.blockPosition().distSqr(v.bell) <= 128 * 128) {
+                if (herald != null) com.jayptucker.heroesevolved.story.dialogue.Speech.say(p, herald, name, 100, Component.literal(line), false, 160);
+                else com.jayptucker.heroesevolved.story.dialogue.Speech.voice(p, name, 100, Component.literal(line), false);
+            }
     }
 
     /** Thanks nobody came for: they lapse, and a statue still owed goes up anyway (the town didn't wait). */

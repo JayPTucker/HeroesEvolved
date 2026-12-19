@@ -57,6 +57,10 @@ public final class PeterTalks {
     }
 
     private static String greeting(ServerPlayer player, CompanionEntity peter) {
+        // Woken by the talk: he was asleep in his bed. A broken bed: he asks for another.
+        if (peter.wokeNow()) return "Hm? No, I'm awake. I'm awake. What's wrong?";
+        if (peter.order() == CompanionEntity.Order.HOME && peter.bedLost() && peter.bed() == null)
+            return "Someone broke my bed. If you've got another one, show me and it's home.";
         return switch (peter.order()) {
             case FOLLOW -> player.getUUID().equals(peter.leader()) ? "I'm right behind you. What is it?" : "Hey. I'm with someone else right now, but go ahead.";
             case WAIT -> "Still here. Where you told me. What is it?";
@@ -64,8 +68,22 @@ public final class PeterTalks {
         };
     }
 
-    /** Claire, the drawing, and how to get there. */
+    /** Claire: the drawing, then her call and how to reach her, then her home (story/claire/ClaireData). */
     private static void claire(Dialogue.Script t, ServerPlayer player, CompanionEntity peter) {
+        var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(player.getServer());
+        if (claire.freed()) {
+            menu(t.say("She's home. She's actually here, and that drawing finally ran out of future.")
+                    .say("If you see her before I do, tell her I'm not going anywhere this time."), player, peter, false);
+            return;
+        }
+        if (claire.caged()) {
+            menu(t.say("You heard it too. On the radio. That was her.")
+                    .say("The drawing wasn't a dream. A room made of bones, and her in a cage over something with three heads, drinking from her.")
+                    .say(claire.breach() != null ? "Her signal tore the air open. Go through it." : "Build the thing with three heads and follow it through the hole it tears.")
+                    .say("Her life runs down a gold thread to a brass spool on the floor. Break the spool and it can't drink from her for a while.")
+                    .say("It won't let her go while it's alive. So don't let it live."), player, peter, false);
+            return;
+        }
         t.ask("She matters to me. More than I ever got to tell her.", null,
                         Dialogue.option("Where would she go?", u -> u
                                 .say("The week before the light, I drew something in my sleep. I'd picked up a gift from a painter. It shows you things that haven't happened.")

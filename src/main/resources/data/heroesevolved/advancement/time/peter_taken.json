@@ -1,0 +1,23 @@
+{
+  "parent": "heroesevolved:time/vision",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancement.heroesevolved.peter_taken"
+    },
+    "description": {
+      "translate": "advancement.heroesevolved.peter_taken.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "chosen": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -564,7 +564,8 @@ public final class AwakeningService {
     }
 
     /** Players use the configured threshold; smaller creatures (a cat, a wolf) are in danger sooner. */
-    private static float threshold(LivingEntity entity) {
+    /** The line a danger is measured against for {@code entity} (an awakening's, and Peter's answers: story/companion/PeterPick). */
+    public static float threshold(LivingEntity entity) {
         return entity instanceof net.minecraft.world.entity.player.Player ? threshold()
                 : Math.min(threshold(), entity.getMaxHealth() * 0.4F);
     }

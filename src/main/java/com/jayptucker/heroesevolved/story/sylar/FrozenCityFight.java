@@ -21,6 +21,7 @@ import com.jayptucker.heroesevolved.time.wayback.WayBackHold;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -70,8 +71,8 @@ public final class FrozenCityFight {
 
     /** Why everyone went home: for the trip's line (WayBack). */
     public enum Outcome { EVERYONE_DOWN, BEATEN }
-    /** How long he kneels, beaten, before he folds away and the Peter scene begins. */
-    public static final int BEATEN_TICKS = 80;
+    /** How long it all takes, beaten: on one knee, the read, and the fold away; then the Peter scene begins. */
+    public static final int BEATEN_TICKS = FrozenCityGeometry.ESCAPE_FOLD;
 
     /** Someone down on one knee: who is lifting them, how far, and when the lifter last held use on them. */
     static final class Kneel {
@@ -140,6 +141,8 @@ public final class FrozenCityFight {
         final ServerBossEvent bar = new ServerBossEvent(Component.literal("Sylar"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
         List<ServerPlayer> party = List.of();
         int ticks, phase = 1, transition = -1, rest = 40, beatenAt = -1;
+        /** Whom he reads as he escapes: the holder (or the trip's Space-Time owner), picked as he rises. */
+        @Nullable ServerPlayer read;
         /** How long everyone who fights has been down. */
         int allDown;
         /** Paused by the console: he stands where he is and chooses nothing (moves the console casts still play). */
@@ -390,13 +393,12 @@ public final class FrozenCityFight {
         List<ServerPlayer> fighters = f.fighters();
         if (f.beatenAt >= 0) {
             f.sylar.getNavigation().stop();
-            f.sylar.frozenCityState(f.phase, Pose.KNEEL, 0);
             updateBar(f);
-            if (f.ticks - f.beatenAt >= BEATEN_TICKS) {
-                // Until step 6's pin and vote: he folds away, and everyone goes to Peter (time/wayback/WayBackPeter).
-                f.sylar.foldAway();
+            if (escape(f)) {
+                // He is gone with the holder's power, and with it he takes Claire out of the hall (WayBackTheft); then
+                // everyone goes to Peter (time/wayback/WayBackPeter).
                 end(city);
-                com.jayptucker.heroesevolved.time.wayback.WayBackPeter.begin(city, travellers);
+                com.jayptucker.heroesevolved.time.wayback.WayBackTheft.begin(city, travellers);
             }
             return;
         }
@@ -797,7 +799,69 @@ public final class FrozenCityFight {
         if (Math.hypot(v.x, v.z) >= FrozenCityGeometry.CRASH_SPEED && f.leap < 0 && f.blurLeg < 0) { f.kick = v; f.kickUntil = f.ticks + 3; }
     }
 
-    /** One hit left: he goes down on one knee, and the sword hangs in his hand (step 6's pin takes it from here). */
+    /**
+     * Beaten, he escapes (the user, December 18, 2026, in place of the pin and the vote): on one knee, then up and out of
+     * black smoke in front of the holder, who can't move from the breach; he reads them as he read people in his hall (his
+     * ring under them, his brass gears turning round them in their power's colour), thanks them, and folds away on their
+     * own power. That read is how he later goes forward and takes Claire (story/claire). True once he is gone.
+     */
+    static boolean escape(Fight f) {
+        int t = f.ticks - f.beatenAt;
+        if (t < FrozenCityGeometry.ESCAPE_RISE) {
+            f.sylar.frozenCityState(f.phase, Pose.KNEEL, 0);
+            return false;
+        }
+        if (t == FrozenCityGeometry.ESCAPE_RISE) {
+            f.read = reader(f);
+            if (f.read != null) {
+                Vec3 toward = f.read.position().subtract(f.sylar.position()).multiply(1, 0, 1);
+                Vec3 dir = toward.lengthSqr() < 1e-4 ? f.read.getLookAngle().multiply(1, 0, 1) : toward.normalize().scale(-1);
+                if (dir.lengthSqr() < 1e-4) dir = new Vec3(0, 0, 1);
+                Vec3 spot = f.read.position().add(dir.normalize().scale(FrozenCityGeometry.ESCAPE_STAND));
+                smokeStep(f, new Vec3(spot.x, FrozenCityGeometry.stand(f.level, spot.x, spot.y + 2, spot.z), spot.z));
+            }
+        }
+        ServerPlayer r = f.read;
+        boolean there = r != null && r.isAlive() && !r.isRemoved() && r.level() == f.level;
+        if (there) f.sylar.getLookControl().setLookAt(r, 60, 60);
+        f.sylar.frozenCityState(f.phase, there && t >= FrozenCityGeometry.ESCAPE_READ ? Pose.ONE_HAND : Pose.NONE, 0);
+        if (t == FrozenCityGeometry.ESCAPE_LOOK) for (ServerPlayer p : f.party) SylarVoice.tell(p, f.sylar, "story.heroesevolved.sylar.city.escape.look");
+        if (there && t == FrozenCityGeometry.ESCAPE_READ) {
+            SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_APPRAISE_MARK, r.position(), f.sylar.hand(), (float) SylarGeometry.APPRAISE_RADIUS,
+                    r, 0, SylarEntity.colour(SylarMoves.power(r)));
+            f.sound(r.position(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 1.0F, 0.6F);
+        }
+        if (there && t >= FrozenCityGeometry.ESCAPE_READ && t < FrozenCityGeometry.ESCAPE_FOLD && (t - FrozenCityGeometry.ESCAPE_READ) % 4 == 0) {
+            float progress = (t - FrozenCityGeometry.ESCAPE_READ) / (float) (FrozenCityGeometry.ESCAPE_FOLD - FrozenCityGeometry.ESCAPE_READ);
+            SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_HOLD, r.position().add(0, 0.9, 0), f.sylar.hand(), Math.max(0.05F, progress), r, 0,
+                    SylarEntity.colour(SylarMoves.power(r)) * 100);
+        }
+        if (t == FrozenCityGeometry.ESCAPE_SAY_READ) for (ServerPlayer p : f.party) SylarVoice.tell(p, f.sylar, "story.heroesevolved.sylar.city.escape.read");
+        if (t == FrozenCityGeometry.ESCAPE_THANKS) for (ServerPlayer p : f.party) SylarVoice.tell(p, f.sylar, "story.heroesevolved.sylar.city.escape.thanks");
+        if (t < FrozenCityGeometry.ESCAPE_FOLD) return false;
+        // Gone in a fold of the holder's own power: violet first, then his brass.
+        SetPiecePayload.send(f.level, Piece.TIME_SNAP, f.sylar.position().add(0, 1, 0), f.sylar.getEyePosition(), 3, null);
+        f.sound(f.sylar.position(), SoundEvents.ILLUSIONER_MIRROR_MOVE, 1.2F, 0.5F);
+        f.sylar.foldAway();
+        MinecraftServer server = f.level.getServer();
+        if (server != null) com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).read(there ? r.getUUID() : null, there ? r.getGameProfile().getName() : "");
+        for (ServerPlayer p : f.party) p.sendSystemMessage(there
+                ? Component.translatable("story.heroesevolved.sylar.city.escape.gone", r.getDisplayName()).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC)
+                : Component.translatable("story.heroesevolved.sylar.city.escape.gone_alone").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+        return true;
+    }
+
+    /** Whom he reads: the holder if they are here; otherwise whoever owns Space-Time among the travellers. */
+    private static @Nullable ServerPlayer reader(Fight f) {
+        ServerPlayer h = f.holder();
+        if (h != null && h.isAlive() && h.level() == f.level) return h;
+        for (ServerPlayer p : f.party)
+            if (p.isAlive() && p.level() == f.level && com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID.equals(SylarMoves.power(p)))
+                return p;
+        return null;
+    }
+
+    /** One hit left: he goes down on one knee, and then he escapes ({@link #escape}). */
     static void beaten(Fight f) {
         if (f.beatenAt >= 0) return;
         f.beatenAt = f.ticks;
@@ -1071,7 +1135,7 @@ public final class FrozenCityFight {
         if (f == null) return "";
         StringBuilder out = new StringBuilder("Sylar: phase ").append(f.phase).append(", ")
                 .append(Math.round(f.sylar.getHealth())).append("/").append(Math.round(f.sylar.getMaxHealth())).append(" health");
-        if (f.beatenAt >= 0) out.append(", beaten (one hit left)");
+        if (f.beatenAt >= 0) out.append(f.ticks - f.beatenAt < FrozenCityGeometry.ESCAPE_RISE ? ", beaten (one hit left)" : ", beaten, escaping (reading the holder)");
         else if (f.paused) out.append(", paused");
         else if (f.transition > 0) out.append(", changing phase");
         else if (f.casting != null) out.append(", winding up ").append(f.casting.id());

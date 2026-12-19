@@ -196,7 +196,8 @@ public final class SealBroodGameTests {
             Vec3 dir = e.seal.dir;
             float hp = p.getHealth();
             for (int i = 0; i < e.seal.castTotal + SealGeometry.GALE_TICKS + 1; i++) e.tick();
-            double pushed = p.getDeltaMovement().dot(dir), braced = q.getDeltaMovement().dot(dir);
+            // Pushes their own clients add to their steps (network/ImpulsePayload): read what the wind gave each.
+            double pushed = e.seal.blown.getOrDefault(p.getUUID(), Vec3.ZERO).dot(dir), braced = e.seal.blown.getOrDefault(q.getUUID(), Vec3.ZERO).dot(dir);
             h.assertTrue(pushed > SealGeometry.GALE_SHOVE, "The cone is blown outward (" + pushed + ")");
             h.assertTrue(braced > 0 && braced < pushed * .6, "Crouching halves it (" + braced + " against " + pushed + ")");
             h.assertTrue(p.getHealth() < hp, "The first beat hits");
@@ -208,7 +209,8 @@ public final class SealBroodGameTests {
     public static void talonSnatchCarriesOffWhoeverItsTalonsCatchAndFlingsThem(GameTestHelper h) {
         EndBattleGameTests.clean(h);
         try {
-            ServerPlayer p = EndBattleGameTests.player(h, 16), q = EndBattleGameTests.player(h, 16);
+            // Real ServerPlayers: NeoForge's FakePlayer refuses to ride, and the talons carry on a seat.
+            ServerPlayer p = EndBattleGameTests.player(h, 16, true), q = EndBattleGameTests.player(h, 16, true);
             var e = EndBattleGameTests.fight(h, p);
             e.join(q);
             EndBattleGameTests.stand(e, p, 30.5, .5);
@@ -219,17 +221,52 @@ public final class SealBroodGameTests {
             ServerPlayer hunted = spot.distanceTo(p.position()) < spot.distanceTo(q.position()) ? p : q, other = hunted == p ? q : p;
             EndBattleGameTests.stand(e, other, aside.x, aside.z);
             double ground = e.seal.ground(spot.x, spot.z), farthest = 0;
+            int held = 0, seated = 0;
             for (int i = 0; i < e.seal.castTotal + SealGeometry.SNATCH_APPROACH + SealGeometry.SNATCH_CARRY + 2; i++) {
                 e.tick();
-                // While held it rides under the talons, never thrown about by its own momentum.
-                if (hunted.getHealth() < 20 && hunted.getDeltaMovement().y < SealGeometry.SNATCH_FLING - .01)
-                    farthest = Math.max(farthest, hunted.position().distanceTo(e.dragon.position().add(0, -2.4, 0)));
+                // While held it rides a seat under the talons (so every client draws it there), never thrown about.
+                if (e.seal.snatched() != hunted) continue;
+                held++;
+                if (hunted.getVehicle() instanceof com.jayptucker.heroesevolved.entity.CarryAnchorEntity seat
+                        && seat.hold() == com.jayptucker.heroesevolved.entity.CarryGeometry.Hold.TALONS && seat.getVehicle() == e.dragon) seated++;
+                farthest = Math.max(farthest, hunted.position().distanceTo(e.dragon.position().add(0, -SealGeometry.SNATCH_HANG, 0)));
             }
             h.assertTrue(hunted.getHealth() < 20, "Its talons catch the fighter on the lane (" + hunted.getHealth() + ")");
+            h.assertTrue(held > 0 && seated == held, "It carries them on a seat in its talons (" + seated + " of " + held + " ticks)");
             h.assertTrue(farthest < 1.5, "The caught fighter rides right under its talons (" + farthest + " blocks off at most)");
+            h.assertTrue(!hunted.isPassenger(), "It lets go of them");
             h.assertTrue(hunted.getY() > ground + SealGeometry.SNATCH_CLIMB - 5, "It carries them up before it lets go (" + (hunted.getY() - ground) + " up)");
             h.assertTrue(hunted.getDeltaMovement().y >= SealGeometry.SNATCH_FLING - .01, "Then it flings them high (" + hunted.getDeltaMovement() + ")");
             h.assertTrue(other.getHealth() == 20, "Off the lane, the talons miss");
+        } finally { EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_57", timeoutTicks = 400)
+    public static void crouchingDropsYouFromItsTalonsOnceItsGripLoosens(GameTestHelper h) {
+        EndBattleGameTests.clean(h);
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 16, true);
+            var e = EndBattleGameTests.fight(h, p);
+            EndBattleGameTests.stand(e, p, 30.5, .5);
+            h.assertTrue(e.seal.start(Move.SNATCH), "It can snatch from the air");
+            int ticks = 0;
+            while (e.seal.snatched() != p && ticks++ < e.seal.castTotal + SealGeometry.SNATCH_APPROACH + 2) e.tick();
+            h.assertTrue(e.seal.snatched() == p && p.isPassenger(), "Its talons catch them on a seat");
+            // Vanilla's own dismount: a rider holding crouch steps off (the level calls rideTick; the test does it here).
+            // Crouching through the catch (bracing against a gale) doesn't slip its grip.
+            p.setShiftKeyDown(true);
+            h.assertTrue(EndBattle.gripped(p), "Its talons grip fast at first");
+            for (int i = 0; i < SealGeometry.SNATCH_GRIP; i++) e.tick();
+            h.assertTrue(p.isPassenger() && !EndBattle.gripped(p), "It still holds them as its grip loosens");
+            p.rideTick();
+            p.setShiftKeyDown(false);
+            e.tick();
+            h.assertTrue(!p.isPassenger() && e.seal.snatched() == null, "Then crouching drops them free");
+            for (int i = 0; i < SealGeometry.SNATCH_CARRY + 4; i++) e.tick();
+            h.assertTrue(p.getDeltaMovement().y < SealGeometry.SNATCH_FLING - .01, "Dropped free, they are never thrown (" + p.getDeltaMovement() + ")");
+            h.assertTrue(p.level().getEntitiesOfClass(com.jayptucker.heroesevolved.entity.CarryAnchorEntity.class, p.getBoundingBox().inflate(40)).isEmpty(),
+                    "Its seat is gone");
         } finally { EndBattleGameTests.clean(h); }
         h.succeed();
     }

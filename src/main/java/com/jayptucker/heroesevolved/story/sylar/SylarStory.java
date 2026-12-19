@@ -468,7 +468,7 @@ public final class SylarStory {
                 Talk talk = TALKS.get(id);
                 if (talk != null && d <= TALK + 4 && now >= talk.next && !talk.lines.isEmpty()) {
                     Line line = talk.lines.removeFirst();
-                    if (line.speech) SylarVoice.sayNow(player, line.key, line.args);
+                    if (line.speech) SylarVoice.tell(player, LevelFive.prisoner(five), line.key, line.args);
                     else SylarVoice.narrateNow(player, line.key, line.args);
                     talk.next = now + TALK_GAP;
                 }
@@ -564,7 +564,8 @@ public final class SylarStory {
         LevelFive.refresh(server);
         for (ServerPlayer p : five.players()) {
             SylarVoice.narrateNow(p, "story.heroesevolved.sylar.narrate.released");
-            SylarVoice.sayNow(p, "story.heroesevolved.sylar.say.released");
+            // From the man already in hand: asking LevelFive.prisoner again, once his tag is off, would raise another.
+            SylarVoice.tell(p, gray, "story.heroesevolved.sylar.say.released");
         }
         for (ServerPlayer p : server.getPlayerList().getPlayers())
             if (data.listed().containsKey(p.getUUID()) && !LevelFive.in(p)) SylarVoice.narrateNow(p, "story.heroesevolved.sylar.narrate.released_far");

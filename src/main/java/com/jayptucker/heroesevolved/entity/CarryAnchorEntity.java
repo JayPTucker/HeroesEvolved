@@ -42,13 +42,16 @@ public final class CarryAnchorEntity extends Entity {
         builder.define(CARGO_ID, -1);
     }
 
-    public void bind(Entity carrier, Entity held) {
+    public void bind(Entity carrier, Entity held) { bind(carrier, held, CarryGeometry.hold(held)); }
+
+    /** As {@link #bind(Entity, Entity)}, with the hold chosen by the carrier (the Dragon's talons). */
+    public void bind(Entity carrier, Entity held, CarryGeometry.Hold hold) {
         entityData.set(CARRIER_ID, carrier.getId());
         entityData.set(CARGO_ID, held.getId());
         entityData.set(CARGO_WIDTH, held.getBbWidth());
         entityData.set(CARGO_HEIGHT, held.getBbHeight());
         entityData.set(CARGO_EYE, held.getEyeHeight());
-        entityData.set(HOLD, (byte) CarryGeometry.hold(held).ordinal());
+        entityData.set(HOLD, (byte) hold.ordinal());
     }
 
     /** How the cargo is held: decided once on the server at pickup, so every side draws it the same way. */
@@ -102,8 +105,10 @@ public final class CarryAnchorEntity extends Entity {
         if (owner != null) setYRot(owner.getYRot());
         // Pickup constructs both links in one server tick. A short grace also
         // avoids discarding a just-spawned anchor before its passenger is linked.
+        // A player carries in their arms; the End Dragon carries in its talons (SealFight's Talon Snatch).
+        boolean carrier = owner instanceof ServerPlayer || hold() == CarryGeometry.Hold.TALONS && owner instanceof LivingEntity;
         if (!level().isClientSide && tickCount > 2
-                && (!(owner instanceof ServerPlayer) || !owner.isAlive() || owner.isRemoved()
+                && (!carrier || !owner.isAlive() || owner.isRemoved()
                     || owner.level() != level() || getPassengers().isEmpty())) discard();
     }
 
@@ -113,11 +118,14 @@ public final class CarryAnchorEntity extends Entity {
         Entity owner = level().getEntity(entityData.get(CARRIER_ID));
         Entity held = level().getEntity(entityData.get(CARGO_ID));
         if (owner == null || held == null || owner.isRemoved() || held.isRemoved()) return;
-        if (getVehicle() == null) startRiding(owner, true);
+        boolean linked = false;
+        if (getVehicle() == null) linked = startRiding(owner, true);
         if (getVehicle() != owner) return;
-        if (held.getVehicle() == null) held.startRiding(this, true);
-        owner.positionRider(this);
-        positionRider(held);
+        if (held.getVehicle() == null) linked |= held.startRiding(this, true);
+        // Placed here only when a link was just made; the level places riders after each tick. Placed every tick here,
+        // the held one moved before its own tick saved where it had been, so it had no step to draw between ticks and
+        // its carried camera ran a tick ahead (more than the camera's two-block allowance at the End Dragon's speed).
+        if (linked) { owner.positionRider(this); positionRider(held); }
     }
 
     @Override

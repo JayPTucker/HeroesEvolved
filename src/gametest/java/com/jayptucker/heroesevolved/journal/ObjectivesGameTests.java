@@ -36,8 +36,8 @@ public final class ObjectivesGameTests {
                     o.id() + " has a title and a hint");
             h.assertTrue(!o.rewards().isEmpty() && o.rewards().stream().allMatch(r -> !r.stack().isEmpty()), o.id() + "'s rewards are real items");
             h.assertTrue(!o.iconStack().isEmpty(), o.id() + "'s icon is a real item");
-            h.assertTrue((o.check() == null) == (o.id().equals(Objectives.COMBO) || o.id().equals(Objectives.VILLAGE)),
-                    o.id() + ": only the combo and the village are reported by their own systems");
+            h.assertTrue((o.check() == null) == (o.id().equals(Objectives.COMBO) || o.id().equals(Objectives.VILLAGE) || o.id().equals(Objectives.WAY_BACK)),
+                    o.id() + ": only the combo, the village and the way back (whose party the world doesn't keep) are reported by their own systems");
         }
         for (var part : Objectives.Part.values()) h.assertTrue(lang.containsKey(part.key()), part + " has a name");
         h.succeed();

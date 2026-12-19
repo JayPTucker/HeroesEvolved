@@ -315,7 +315,30 @@ public final class AdminPreview {
                 reveal(mc, "Complete all");
                 shot("31-objective-completed");
             }
-            case 880 -> PreviewQuiet.quit();
+            // The solar flare's row: started and cleared from its buttons, the live status following.
+            case 875 -> { mc.setScreen(null); AdminScreen.showStory("flare"); onServer(mc, AdminService::open); }
+            case 890 -> { check(mc, "flare", false); shot("32-flare-row"); }
+            case 895 -> click(mc, "Start the countdown");
+            case 905 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 915 -> {
+                check(mc, "flare", true);
+                onServer(mc, p -> PreviewQuiet.report("ADMIN_FLARE " + (com.jayptucker.heroesevolved.flare.SolarFlare.begun(p.getServer()) ? "PASS" : "FAIL")
+                        + ": Start the countdown began it on the server: " + com.jayptucker.heroesevolved.flare.SolarFlare.status(p.getServer())));
+                shot("33-flare-started");
+            }
+            case 920 -> click(mc, "Clear the flare");
+            case 930 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 940 -> check(mc, "flare", false);
+            // Claire's row: her call put on air from its button, then reset.
+            case 945 -> { AdminScreen.showStory("claire"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 955 -> { check(mc, "claire", false); shot("34-claire-row"); }
+            case 960 -> click(mc, "Call now");
+            case 970 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 980 -> { check(mc, "claire", true); shot("35-claire-calling"); }
+            case 985 -> click(mc, "Reset Claire");
+            case 995 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1005 -> check(mc, "claire", false);
+            case 1015 -> PreviewQuiet.quit();
             default -> { }
         }
     }

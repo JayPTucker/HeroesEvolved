@@ -1,0 +1,22 @@
+// Peter and Claire as companions (story/companion): beds, night, guarding, the Nether, Claire's mend and catch, Peter mending in bed. Test driver never ships.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview=sourceSets.create('companionPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory=project.file('build/companion-preview')
+                    programArguments.addAll('--width','1600','--height','1000')
+                    systemProperty('heroes.preview.companion','true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('companionPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -1,0 +1,108 @@
+package com.jayptucker.heroesevolved.client;
+
+import com.jayptucker.heroesevolved.flare.FlareGeometry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The solar flare as this client knows it (network/FlarePayload): the countdown runs on between the server's words from
+ * the client's own clock, and the sky ({@code render/FlareSkyRenderer}), the countdown ({@code gui/FlareHudOverlay}) and
+ * the heat ring ({@code gui/HudGauges.flare}) all read it here.
+ */
+public final class FlareClient {
+    private static long elapsed, length, receivedAt;
+    private static float heat, swelter;
+    private static long flashAt = -1000;
+
+    private FlareClient() {}
+
+    public static void set(long elapsed, long length, float heat, boolean flash, float swelter) {
+        FlareClient.elapsed = elapsed;
+        FlareClient.length = length;
+        FlareClient.heat = heat;
+        FlareClient.swelter = swelter;
+        var level = Minecraft.getInstance().level;
+        receivedAt = level == null ? 0 : level.getGameTime();
+        if (flash && level != null) flashAt = level.getGameTime();
+    }
+
+    /** Forgets it (leaving a world). */
+    public static void clear() { elapsed = length = 0; heat = swelter = 0; flashAt = -1000; }
+
+    public static boolean active() { return length > 0; }
+
+    /** Ticks of the world's day it has come, run on from the last word. */
+    public static double elapsed(float partial) {
+        if (!active()) return 0;
+        var level = Minecraft.getInstance().level;
+        double since = level == null ? 0 : Math.max(0, level.getGameTime() - receivedAt + partial);
+        return Math.min(length, elapsed + Math.min(since, 200));
+    }
+
+    /** 0 at its start to 1 at its arrival; -1 with no flare. */
+    public static float progress(float partial) { return active() ? (float) (elapsed(partial) / length) : -1; }
+
+    public static long remaining() { return active() ? Math.max(0, length - (long) elapsed(0)) : -1; }
+
+    public static FlareGeometry.Stage stage() { return FlareGeometry.stage(progress(0)); }
+
+    /** This player's heat gauge, 0 to 1 (past 1, burning). */
+    public static float heat() { return heat; }
+
+    /** How far the land under it has gone, 0 to 1 (flare/FlareGeometry.swelter). */
+    public static float swelter() { return active() ? swelter : 0; }
+
+    /** The sun's flash at its start and as it hits, 1 at once and fading over ten seconds. */
+    public static float flash(float partial) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return 0;
+        double age = level.getGameTime() - flashAt + partial;
+        return age < 0 || age > 200 ? 0 : (float) (1 - age / 200);
+    }
+
+    /** Whether its sky shows where this client stands: the Overworld. */
+    public static boolean overhead() {
+        var level = Minecraft.getInstance().level;
+        return active() && level != null && level.dimension() == Level.OVERWORLD;
+    }
+
+    /**
+     * How hot the sun looks, 0 to 1: its heat, from faint on its last day to all of it as it hits
+     * ({@link FlareGeometry#heat}), so the sun whitens and the sky bleaches as the heat builds.
+     */
+    public static float hit(float progress, float flash) { return FlareGeometry.heat(progress); }
+
+    /** How far the sun has swollen past its storm size, 0 to 1: none before the hit, eased in over the hit's flash. */
+    public static float swell(float progress, float flash) { return progress >= 1 ? 1 - flash * flash : 0; }
+
+    /** The sky by day, paled and warmed as its heat builds. */
+    public static Vec3 sky(Vec3 vanilla, float partial) {
+        if (!overhead()) return vanilla;
+        float h = hit(progress(partial), flash(partial));
+        if (h <= 0) return vanilla;
+        // Toward a hot, bleached peach, as bright as the sky already is: a plain mix toward a fixed colour turned the
+        // night sky mud brown under the auroras (the multiplayer check's photographs, December 2026).
+        double bright = Math.max(vanilla.x, Math.max(vanilla.y, vanilla.z));
+        return vanilla.lerp(new Vec3(1, .78, .5).scale(bright), Mth.clamp(h * .6F, 0, .6F));
+    }
+
+    /** The fog by day, warmed as the sky is, so the horizon does not stay blue under a bleached sky. */
+    public static float[] fog(float r, float g, float b, float partial) {
+        Vec3 warmed = sky(new Vec3(r, g, b), partial);
+        return new float[] {(float) warmed.x, (float) warmed.y, (float) warmed.z};
+    }
+
+    /**
+     * The countdown as the world's clock reads it: "2d 13h 05m" (a Minecraft day is 24 of its hours), or "" with no
+     * flare.
+     */
+    public static String countdown() {
+        long left = remaining();
+        if (left < 0) return "";
+        long minutes = (left * 60 + 999) / 1000;
+        long days = minutes / (24 * 60), hours = minutes / 60 % 24, mins = minutes % 60;
+        return days > 0 ? String.format("%dd %02dh %02dm", days, hours, mins) : String.format("%02dh %02dm", hours, mins);
+    }
+}

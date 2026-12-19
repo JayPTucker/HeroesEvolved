@@ -29,7 +29,8 @@ import java.util.function.Consumer;
  * the bottom of the screen with their portrait and name ({@code gui/screen/DialogueScreen}). The text types itself out
  * ({@link DialogueTiming}); the player clicks to go on, or picks one of a few replies, and each reply leads to its own
  * answer. Nothing of it goes to chat (the user asked for that: the box is the conversation, and chat stays for what
- * matters elsewhere).
+ * matters elsewhere). Since December 19, 2026 no character speaks in chat at all: a line said in passing goes to the
+ * box too ({@link Speech}), and only what is said in the background (a fight, a crowd, a cry on the move) stays in chat.
  * <p>
  * The server owns the whole of it: the script ({@link Script}), which page is showing, what each reply leads to, and the
  * things that happen as a page is shown (a pose, a turn of the head). The box only shows the page it is sent and says
@@ -86,6 +87,15 @@ public final class Dialogue {
         /** As {@link #shout(String, Runnable)}, going on by itself {@code ticks} after it appeared. */
         public Script shout(String text, Runnable onShow, int ticks) {
             pages.add(new Page(Component.literal(text), DialoguePayload.SHOUT | DialoguePayload.SHAKE, onShow, List.of(), ticks));
+            return this;
+        }
+        /**
+         * A line said in passing ({@link Speech}): it goes on by itself {@code ticks} after it appeared, or as soon as it has
+         * typed out when another line is waiting behind it, so a scene's lines keep pace with it; and it stays up if its
+         * speaker steps out of sight while it is showing.
+         */
+        public Script passing(Component text, boolean shout, int ticks) {
+            pages.add(new Page(text, DialoguePayload.PASSING | (shout ? DialoguePayload.SHOUT | DialoguePayload.SHAKE : 0), null, List.of(), ticks));
             return this;
         }
         /** A question, answered by picking one of {@code options}. */
@@ -180,7 +190,17 @@ public final class Dialogue {
         /** The page showing's line, or empty. */
         public String line() { return current == null || current.text == null ? "" : current.text.getString(); }
 
+        /** How many pages have been shown so far, and how many wait behind the one showing (tests read them). */
+        public int shown() { return page; }
+        public int waiting() { return queue.size(); }
+
         public boolean over() { return over; }
+
+        /** The name over the box. */
+        public Component name() { return name; }
+
+        /** Whether the page showing is a line said in passing ({@link Speech}). */
+        public boolean passing() { return current != null && (current.flags & DialoguePayload.PASSING) != 0; }
 
         /** Whether it ended because its leader left the group (see {@link #again}). */
         public boolean abandoned() { return abandoned; }
@@ -340,6 +360,13 @@ public final class Dialogue {
                     notice == null ? Component.empty() : notice));
     }
 
+    /** {@code script} plays after whatever is left of the conversation (a line said in passing, {@link Speech}). */
+    public static void append(Talk talk, Script script) {
+        if (talk == null || talk.over) return;
+        talk.queue.addAll(script.pages);
+        if (talk.current == null) next(talk);
+    }
+
     /** The story moves on mid-conversation: whatever was left is dropped, and {@code script} plays now. */
     public static void interrupt(Talk talk, Script script) {
         if (talk == null || talk.over) return;
@@ -480,11 +507,13 @@ public final class Dialogue {
         long now = event.getServer().getTickCount();
         for (Talk talk : new java.util.LinkedHashSet<>(TALKS.values())) {
             Entity s = talk.speaker;
-            if (s.isRemoved()) { end(talk); continue; }
+            // A line said in passing stays up for its time even if its speaker folds away or the scene moves the player.
+            boolean passing = talk.passing();
+            if (s.isRemoved() && !passing) { end(talk); continue; }
             List<ServerPlayer> gone = new ArrayList<>();
             for (ServerPlayer p : talk.viewers) {
-                boolean apart = p.isRemoved() || p.hasDisconnected() || !p.isAlive() || s.level() != p.level()
-                        || p.distanceToSqr(s) > REACH * REACH;
+                boolean apart = p.isRemoved() || p.hasDisconnected() || !p.isAlive()
+                        || !passing && (s.level() != p.level() || p.distanceToSqr(s) > REACH * REACH);
                 // Knocked flat (the wave), darted, or picked up: they're out of it.
                 boolean down = p.getForcedPose() == Pose.SLEEPING || p.isSleeping() || p.getVehicle() != null && p.getVehicle() != s;
                 if (apart || down) gone.add(p);
@@ -497,6 +526,9 @@ public final class Dialogue {
             if (talk.over) continue;
             Page c = talk.current;
             if (c != null && c.vote()) { if (now - talk.shownAt >= c.auto) settle(talk); continue; }
+            // Another line waiting behind one said in passing: on as soon as this one has typed out and been taken in.
+            if (passing && !talk.queue.isEmpty() && c.text != null
+                    && now - talk.shownAt >= DialogueTiming.ticks(c.text.getString()) + Speech.BREATH) { next(talk); continue; }
             if (c != null && c.auto > 0 && now - talk.shownAt >= c.auto) next(talk);
         }
     }

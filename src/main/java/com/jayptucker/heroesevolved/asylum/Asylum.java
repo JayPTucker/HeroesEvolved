@@ -888,10 +888,14 @@ public final class Asylum {
         talk(p, hiro, AsylumTalk.greeting(), () -> open(level, p, stay, 1));
     }
 
+    /** Hiro's word as each veil opens: in the dialogue box (no character speaks in chat), from him if he's there. */
     static void hint(ServerPlayer p, int room) {
-        p.sendSystemMessage(Component.translatable("asylum.heroesevolved.name.hiro").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-                .append(Component.literal(": ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                .append(Component.translatable("asylum.heroesevolved.hint." + room).withStyle(ChatFormatting.YELLOW)));
+        Component name = Component.translatable("asylum.heroesevolved.name.hiro").withStyle(ChatFormatting.GOLD);
+        Component line = Component.translatable("asylum.heroesevolved.hint." + room);
+        AsylumData.Stay stay = AsylumData.get(p.getServer()).stay(p.getUUID());
+        CivilianEntity hiro = stay == null ? null : person(p.serverLevel(), stay, HIRO);
+        if (hiro != null) com.jayptucker.heroesevolved.story.dialogue.Speech.say(p, hiro, name, HIRO_VOICE, line, false);
+        else com.jayptucker.heroesevolved.story.dialogue.Speech.voice(p, name, HIRO_VOICE, line, false);
     }
 
     static void talk(ServerPlayer p, CivilianEntity speaker, Dialogue.Script script) { talk(p, speaker, script, null); }

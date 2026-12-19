@@ -31,7 +31,7 @@ public final class EndBattleGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
     static void clean(GameTestHelper h){
-        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();SHRUGS.clear();
+        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
@@ -238,18 +238,51 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_20",timeoutTicks=400)
     public static void finishingVictoryReleasesNativeExitAndPaysOnce(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.phase=3;e.sylar.setHealth(1);EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);
-        h.assertTrue(e.stage==EndBattle.VICTORY&&!e.data.completed,"The killing blow starts a death scene before reward");for(int i=0;i<EndGeometry.DEATH_TICKS;i++)e.tick();
+        h.assertTrue(e.stage==EndBattle.VICTORY&&!e.data.completed,"The killing blow starts a death scene before reward");for(int i=0;i<EndGeometry.WORDS_TICKS+EndGeometry.DEATH_TICKS;i++)e.tick();
         h.assertTrue(e.data.completed&&e.data.paid&&e.data.checkpoint==0,"Final win clears checkpoint and pays captured XP");h.assertTrue(e.level.getDragonFight().hasPreviouslyKilledDragon(),"Native egg/gateway/exit progression completed");
         int prizes=e.prizes.size();e.complete();h.assertTrue(prizes==2&&e.prizes.size()==prizes,"One core and first anchor, with no duplicate completion");
+        var server=h.getLevel().getServer();
+        h.assertTrue(com.jayptucker.heroesevolved.flare.SolarFlare.begun(server)&&com.jayptucker.heroesevolved.flare.SolarFlare.stage(server)==com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.STORM,
+                "Sylar's final death sends the light home: the solar flare is on its way");
+        long length=com.jayptucker.heroesevolved.flare.FlareData.get(server).length();e.complete();
+        h.assertTrue(com.jayptucker.heroesevolved.flare.FlareData.get(server).length()==length&&com.jayptucker.heroesevolved.flare.FlareData.get(server).progress()<.01F,"Once: no second flare");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_21",timeoutTicks=400)
     public static void ruptureWaveIsADeathSceneAndLeavesPlayersAndTerrainIntact(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.sylar.setPos(12,70,0);p.setPos(14,70,0);BlockPos marker=new BlockPos(12,69,0);e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
         var lingering=com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);e.bolts.add(lingering);e.startVictory();h.assertTrue(lingering.isRemoved()&&!EndMoves.hit(e,p,8,-1),"Victory clears lingering boss hazards and rejects cinematic damage");
-        for(int i=0;i<EndGeometry.RUPTURE_TICK+35;i++)e.tick();
+        for(int i=0;i<EndGeometry.WORDS_TICKS+EndGeometry.RUPTURE_TICK+35;i++)e.tick();
         h.assertTrue(!e.data.completed&&e.sylar.isAlive()&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE,"Cracking body and blast finish before rewards");
         h.assertTrue(p.getHealth()==20&&e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK),"Victory wave does not damage players or their builds");h.assertTrue(EndGeometry.releaseRadius(e.stageAge)>EndGeometry.ARENA_RADIUS,"Power front crosses the whole island");
     }finally{clean(h);}h.succeed();}
+    /**
+     * His last words (docs/time-travel-plan.md, "The eruption and the countdown"): the killing blow brings him to one knee
+     * for four lines, one a beat, untouchable and with nothing of his left to hurt anyone; the rupture starts only after
+     * them, and the eruption film only when the light has broken.
+     */
+    @GameTest(template="rewind_empty",batch="endgame_words",timeoutTicks=400)
+    public static void hisLastWordsComeBeforeTheRupture(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);
+        h.assertTrue(e.stage==EndBattle.VICTORY&&e.stageAge==-EndGeometry.WORDS_TICKS&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,
+                "The killing blow brings him to one knee for his last words: "+e.stageAge+" "+e.sylar.castPose());
+        h.assertTrue(EndBattle.status(server).contains("His last words"),"The console says so: "+EndBattle.status(server));
+        for(int i=0;i<EndGeometry.WORD_AT.length;i++){
+            while(e.stageAge+EndGeometry.WORDS_TICKS<EndGeometry.WORD_AT[i])e.tick();
+            h.assertTrue(e.words==i+1,"Line "+(i+1)+" at its beat ("+e.words+" said)");
+            h.assertTrue(!EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),50)&&e.sylar.isAlive(),"Nothing hurts him while he speaks");
+            h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,"Still on one knee");
+        }
+        for(String key:new String[]{"endgame.heroesevolved.last_words.0","endgame.heroesevolved.last_words.3"})
+            h.assertTrue(!net.minecraft.locale.Language.getInstance().getOrDefault(key).equals(key),"His lines are written: "+key);
+        h.assertTrue(net.minecraft.locale.Language.getInstance().getOrDefault("endgame.heroesevolved.last_words.3").contains("Dead or alive"),"He promises to haunt them, dead or alive");
+        while(e.stageAge<0)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE&&!e.data.completed,"Then the light breaks");
+        h.assertTrue(com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0,"The eruption waits for the light to break");
+        while(!e.data.completed)e.tick();
+        h.assertTrue(com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)==0&&com.jayptucker.heroesevolved.flare.SolarFlare.watching(p),"Then the eruption film plays, and its watchers are kept safe");
+    }finally{clean(h);com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_22",timeoutTicks=400)
     public static void ordinaryJumpClearsTerrainFollowingPressureWave(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);landed(e,.5,.5,0);double ground=EndGeometry.waveHeight(e.level,12,.5,64);p.setPos(12,ground+1.15,.5);e.seal.start(SealGeometry.Move.BUFFET);for(int i=0;i<e.seal.castTotal+14;i++)e.tick();

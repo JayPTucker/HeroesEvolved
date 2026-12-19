@@ -58,7 +58,9 @@ public final class ClaireLoot extends LootModifier {
         int count = count(amount, context.getRandom().nextFloat());
         if (count <= 0) return loot;
         ServerPlayer player = context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof ServerPlayer p ? p : null;
-        for (ClaireJournals.Day day : ClaireJournals.next(player, count)) loot.add(ClaireJournals.book(day));
+        // Written as she is found: a world where the way back took Peter remembers her days that way (books already found stay).
+        boolean taken = com.jayptucker.heroesevolved.story.companion.PeterData.taken(context.getLevel().getServer());
+        for (ClaireJournals.Day day : ClaireJournals.next(player, count)) loot.add(ClaireJournals.book(day, taken));
         return loot;
     }
 

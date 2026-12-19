@@ -163,6 +163,9 @@ public final class GiftedMob {
         return gift.rarity().damage * difficulty * (unbound ? 1.15F : 1) * (fight != null ? fight.blows() : 1);
     }
 
+    /** The power its moves come from now (what a boss's lock asks of its blows: {@code combat/BossLocks.hitFactor}). */
+    public ResourceLocation power() { return movePower(); }
+
     /** The power its moves come from now: its own, or (a mimic) whatever it copied from its foe. */
     ResourceLocation movePower() {
         if (reaching != null) return reaching;
@@ -212,6 +215,8 @@ public final class GiftedMob {
         }
         if (wits != null) wits.restored();
         if (GuardianDown.down(mob)) return;
+        // Peter or Claire asleep in their bed: they wake themselves when a foe comes near (story/companion).
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity && mob.isSleeping()) return;
         if (com.jayptucker.heroesevolved.cryo.CryoService.isFrozen(mob) || com.jayptucker.heroesevolved.time.TimeStopService.isStopped(mob)) return;
         if (staggered()) { standStill(); return; }
         if (fight == null && gift.rarity().boss() && !unbound && !directed && mob.getHealth() <= mob.getMaxHealth() / 2) unbind();
@@ -357,13 +362,30 @@ public final class GiftedMob {
 
     /** A mimic copies the power of whoever it fights. */
     private void copy(LivingEntity target) {
+        // Peter asks again each second: a lock can open or change while he fights the same foe (story/companion/PeterPick).
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) {
+            if (target.getUUID().equals(copiedFrom) && mob.tickCount % 20 != 0) return;
+            copiedFrom = target.getUUID();
+            var pick = com.jayptucker.heroesevolved.story.companion.PeterPick.against(c, target);
+            imprint(pick.power(), pick.from());
+            return;
+        }
         if (target.getUUID().equals(copiedFrom)) return;
         ResourceLocation power = GiftedMobs.powerOf(target);
         if (power == null || power.equals(ModAbilities.MIMICRY_ID) || MobMoves.of(power).isEmpty()) power = ModAbilities.TELEKINESIS_ID;
         copiedFrom = target.getUUID();
-        if (power.equals(copied)) return;
+        imprint(power, target);
+    }
+
+    /**
+     * A mimic now casts {@code power}, copied from {@code from} (null: one it already knew, so nothing is drawn coming in):
+     * the copy flies in from them, with a mirror's chime. Nothing if it holds that power already.
+     */
+    public void imprint(ResourceLocation power, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity from) {
+        if (!gift.power().equals(ModAbilities.MIMICRY_ID) || power.equals(copied)) return;
         copied = power;
-        SetPiecePayload.send(level(), Piece.MIMIC_IMPRINT, target.getBoundingBox().getCenter(), mob.getBoundingBox().getCenter(),
+        net.minecraft.world.entity.Entity source = from == null ? mob : from;
+        SetPiecePayload.send(level(), Piece.MIMIC_IMPRINT, source.getBoundingBox().getCenter(), mob.getBoundingBox().getCenter(),
                 MimicColors.index(power.getPath()) + .99F, mob);
         level().playSound(null, mob.blockPosition(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.HOSTILE, 1, 1.3F);
         sync();

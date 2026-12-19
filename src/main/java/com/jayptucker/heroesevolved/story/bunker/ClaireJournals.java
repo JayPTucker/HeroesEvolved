@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Claire Bennet's days up top. She woke in Pod 14 sixty-one years after the Last Day (her note, {@link BunkerLogs#claireNote}),
@@ -119,11 +120,45 @@ public final class ClaireJournals {
                     "I'll keep leaving these where people don't burn paper for warmth. If you slept down there and you're reading "
                             + "this: you aren't alone up here. I'm around. I always am. Find me.\n\nClaire"));
 
+    /**
+     * Her days as a world where the way back took Peter remembers them (PeterData.taken): she saw him vanish in a violet
+     * flash with strangers round him, not the dust take him, and she looks for him. Days not here read the same.
+     */
+    static final Map<Integer, String[]> TAKEN = Map.of(
+            590, new String[] {
+                    "Every night I still see Uncle Peter, the second before the breach closes. The sword goes in. Then a flash "
+                            + "of violet, people round him who weren't there a heartbeat before, and nobody at all.",
+                    "He was gone before the dust reached him. Strangers took him. I've been looking ever since. That hasn't "
+                            + "changed. Something else has.",
+                    "Some nights, after Peter, there's a watch ticking. Close. Right by my head, like somebody's leaning over me "
+                            + "with their wrist by my ear. I wake up and there's nobody there.",
+                    "I think it's a memory, from the pod. I don't remember anything from the pod. I'd like to keep it that way."},
+            3892, new String[] {
+                    "Teo's mother died this winter. Teo is seventeen now and taller than me. He found me at the market and didn't "
+                            + "say anything. He just held up his arm, where the wolf got mine, and smiled.",
+                    "Everyone I meet, I'm going to watch get old. I knew that. I didn't know it. There's a difference, and it's "
+                            + "about ten years wide.",
+                    "I'm going to stop counting. The numbers were for Dad, so he'd know how long I waited. He isn't coming. If "
+                            + "he were coming, he'd have come by now.",
+                    "Uncle Peter, if whoever took you brought you here, to after, and you're the one reading this: I looked for "
+                            + "you. I never stopped.",
+                    "I'll keep leaving these where people don't burn paper for warmth. If you slept down there and you're reading "
+                            + "this: you aren't alone up here. I'm around. I always am. Find me.\n\nClaire"});
+
+    /** The pages of {@code day}, as a world that took Peter home ({@code peterTaken}) or didn't remembers them. */
+    public static String[] pages(Day day, boolean peterTaken) {
+        String[] taken = peterTaken ? TAKEN.get(day.day()) : null;
+        return taken != null ? taken : day.pages();
+    }
+
     /** The Bennet house's note to her father is her third day; it is in that house's loot table, not here. */
     public static final String HOME = "Dad";
 
-    public static ItemStack book(Day day) {
-        ItemStack stack = BunkerLogs.book(day.title(), AUTHOR, day.pages());
+    public static ItemStack book(Day day) { return book(day, false); }
+
+    /** {@code day} as a book, as a world that took Peter home ({@code peterTaken}) or didn't remembers it. */
+    public static ItemStack book(Day day, boolean peterTaken) {
+        ItemStack stack = BunkerLogs.book(day.title(), AUTHOR, pages(day, peterTaken));
         stack.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Claire's log, in her own hand")
                 .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC))));
         return stack;

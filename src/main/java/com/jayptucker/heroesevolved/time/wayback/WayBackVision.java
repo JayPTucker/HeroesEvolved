@@ -171,7 +171,7 @@ public final class WayBackVision {
         boolean began = VibeVisions.staged(viber, city, sylar, feet,
                 Component.translatable("wayback.heroesevolved.vision"), operator,
                 () -> {
-                    PacketDistributor.sendToPlayer(viber, WayBack.heldCue(false));
+                    PacketDistributor.sendToPlayer(viber, WayBack.heldCue(false, com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(server)));
                     mark(viber, true);
                 },
                 () -> end(server));

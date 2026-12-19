@@ -61,6 +61,8 @@ public final class LastDayCinematic {
             ASH = Canvas.rgb(0x2E2824), WHITE = Canvas.rgb(0xFFF6E6), HEAT = Canvas.rgb(0xFF9A3C), DUST = Canvas.rgb(0x9A968E);
 
     private static StoryActorEntity peter, sylar, claire, noah;
+    /** Sylar with his hand on Claire, in the film of a world where he took her (Finale.thiefShown). */
+    private static StoryActorEntity thief;
     private static com.jayptucker.heroesevolved.story.actor.CivilianEntity runner, pairA, pairB;
     private static ClientLevel actorsOf;
     private static CameraType before;
@@ -188,6 +190,7 @@ public final class LastDayCinematic {
         } else if (c < Finale.DETONATE) cloudsTorn = false;
         if (c >= 0) {
             sounds(mc, c);
+            taken(mc, c);
             // Nothing pops up over the film (advancements, recipes, tutorials).
             mc.getToasts().clear();
             slowTime(mc, c);
@@ -466,6 +469,60 @@ public final class LastDayCinematic {
         }
     }
 
+    /** Which of the taken film's two moments (bit 0 TAKEN, bit 1 GONE) have played, and for which film. */
+    private static int takenPlayed, takenFor = Integer.MIN_VALUE;
+
+    /**
+     * The film where strangers take Peter (Finale.taken): at TAKEN Sylar folds away in the holder's violet, as he does in
+     * the way back's escape (FrozenCityFight: TIME_SNAP and the mirror's sound), and they are round him; at GONE they
+     * and Peter go in Space-Time's release, as the way back's taking draws it (WayBackPeter.take).
+     */
+    private static void taken(Minecraft mc, float c) {
+        Finale f = finale();
+        if (takenFor != f.start()) { takenFor = f.start(); takenPlayed = 0; }
+        stolen(mc, f, c);
+        if (!f.taken()) return;
+        int[] at = {Finale.TAKEN, Finale.GONE};
+        for (int i = 0; i < at.length; i++) {
+            if ((takenPlayed & 1 << i) != 0 || c < at[i]) continue;
+            takenPlayed |= 1 << i;
+            if (c - at[i] > 20) continue;
+            Vec3 peterAt = f.peter(Finale.TAKEN);
+            if (i == 0) {
+                Vec3 s = f.sylar(Finale.TAKEN - 1);
+                if (s != null) com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.play(
+                        com.jayptucker.heroesevolved.styles.Piece.TIME_SNAP, s.add(0, 1, 0), s.add(0, 1.62, 0), 3, -1, f.start());
+                ui(mc, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, 0.5F);
+                ui(mc, com.jayptucker.heroesevolved.sounds.ModSounds.TIME_BLINK.get(), 0.7F, 0.8F);
+            } else {
+                com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.play(
+                        com.jayptucker.heroesevolved.styles.Piece.TIME_RELEASE, peterAt, peterAt.add(0, 1.62, 0), 2, -1, f.start() + 1);
+                ui(mc, com.jayptucker.heroesevolved.sounds.ModSounds.TIME_BLINK.get(), 0.9F, 1.1F);
+                ui(mc, SoundEvents.BELL_RESONATE, 0.8F, 1.3F);
+            }
+        }
+    }
+
+    /**
+     * The film of a world where Sylar took Claire: at TAKEN he folds in in front of her (a second Sylar, the one who will
+     * have read the holder), at GONE both fold away. Bits 2 and 3 of {@link #takenPlayed}. Quiet if Peter's takers are
+     * sounding the same beats.
+     */
+    private static void stolen(Minecraft mc, Finale f, float c) {
+        if (!f.stolen()) return;
+        int[] at = {Finale.TAKEN, Finale.GONE};
+        for (int i = 0; i < at.length; i++) {
+            int bit = 1 << (i + 2);
+            if ((takenPlayed & bit) != 0 || c < at[i]) continue;
+            takenPlayed |= bit;
+            if (c - at[i] > 20) continue;
+            Vec3 spot = i == 0 ? f.thief() : f.claire(Finale.TAKEN);
+            com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.play(
+                    com.jayptucker.heroesevolved.styles.Piece.TIME_SNAP, spot.add(0, 1, 0), spot.add(0, 1.62, 0), 3, -1, f.start() + 2 + i);
+            if (!f.taken()) ui(mc, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.8F, i == 0 ? 0.55F : 0.45F);
+        }
+    }
+
     private static void ui(Minecraft mc, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
         SimpleSoundInstance s = SimpleSoundInstance.forUI(sound, pitch, volume);
         OWN.add(s);
@@ -553,7 +610,8 @@ public final class LastDayCinematic {
 
     /** The hall's real Claire and Noah stand down while their doubles play the scene. */
     @SubscribeEvent public static void hideCast(RenderLivingEvent.Pre<?, ?> event) {
-        if (!(event.getEntity() instanceof StoryActorEntity actor) || actor == claire || actor == noah || actor == peter || actor == sylar) return;
+        if (!(event.getEntity() instanceof StoryActorEntity actor) || actor == claire || actor == noah || actor == peter || actor == sylar
+                || actor == thief) return;
         if (c(0) >= 0 && (actor.role() == Role.CLAIRE || actor.role() == Role.NOAH)) event.setCanceled(true);
     }
 
@@ -584,6 +642,7 @@ public final class LastDayCinematic {
         sylar.setItemInHand(InteractionHand.MAIN_HAND, sword.copy());
         claire = actor(level, Role.CLAIRE);
         noah = actor(level, Role.NOAH);
+        thief = actor(level, Role.SYLAR);
         // A man running, and a couple holding each other (a woman and a man).
         runner = civilian(level, 8, false);
         pairA = civilian(level, 13, false);
@@ -684,8 +743,10 @@ public final class LastDayCinematic {
             Vec3 from = StoryActorRenderer.palm(sylar);
             if (from != null) palm = s.add(from);
         }
-        // Once lifted, he goes with Sylar when the blast takes them.
-        if (!f.peterShown(c) || c >= Finale.LIFTS && s == null) return;
+        // In a world where the way back took him, the ones who did stand round him for an instant (Finale.TAKEN).
+        if (f.takersShown(c)) takers(f, c, eye, mouth, partial, pose, buffers, level);
+        // Once lifted, he goes with Sylar when the blast takes them; taken, nobody lifts him, and he goes with them.
+        if (!f.peterShown(c) || c >= Finale.LIFTS && s == null && !f.taken()) return;
         Vec3 at = grounded(level, f.peter(c)), look = f.peterLook(c);
         if (blade && palm != null && c >= Finale.LIFTS) {
             // Lifted on it: the blade swings up with Sylar's arm, and Peter hangs on it by the belly, folded over it.
@@ -709,6 +770,36 @@ public final class LastDayCinematic {
             along = along.normalize();
             wound = middle.add(along.scale(0.14));
             if (beyond(eye, mouth, palm)) sword(palm, along, eye, pose, buffers, level);
+        }
+    }
+
+    /** The ones who took Peter, as drawn: doubles in their own skins, for the film {@link #takersFor}. */
+    private static final java.util.List<StoryActorEntity> TAKERS = new java.util.ArrayList<>();
+    private static java.util.List<java.util.UUID> takersFor = java.util.List.of();
+    private static ClientLevel takersIn;
+
+    /**
+     * The ones who took Peter, round him with their hands on him, in their own skins (the player's, as this client knows
+     * it, or their default one) and with no name over them: to whoever watches, strangers.
+     */
+    private static void takers(Finale f, float c, Vec3 eye, Vec3 mouth, float partial, PoseStack pose, MultiBufferSource buffers,
+                               ClientLevel level) {
+        if (takersIn != level || !takersFor.equals(f.takers())) {
+            takersIn = level;
+            takersFor = f.takers();
+            TAKERS.clear();
+            for (java.util.UUID id : f.takers()) {
+                StoryActorEntity a = actor(level, Role.TRAVELER);
+                a.doubleOf(id, "");
+                a.unnamed = true;
+                TAKERS.add(a);
+            }
+        }
+        Vec3 held = f.peter(Finale.TAKEN).add(0, 1.0, 0);
+        for (int i = 0; i < TAKERS.size(); i++) {
+            Vec3 at = grounded(level, f.taker(i));
+            place(TAKERS.get(i), at, held, StoryActorEntity.Pose.REACH, c);
+            if (beyond(eye, mouth, at)) draw(TAKERS.get(i), eye, partial, pose, buffers, level);
         }
     }
 
@@ -756,9 +847,15 @@ public final class LastDayCinematic {
         // the film's, so every beat keeps its place in the song).
         float slow = hallClock(f, c);
         Vec3 at = f.claire(c).add(back);
-        if (beyond(eye, mouth, at)) {
+        // Gone once Sylar took her: in the way back's moment (its theft, or an earlier one), or in the film of a world
+        // where he did. Noah's arms hold nobody.
+        if (f.claireShown(c) && !IntroScene.claireGone() && beyond(eye, mouth, at)) {
             place(claire, at, f.hallLook(), down ? StoryActorEntity.Pose.DEAD : f.clairePose(c), slow);
             draw(claire, eye, slow - (int) slow, pose, buffers, level);
+        }
+        if (f.thiefShown(c) && beyond(eye, mouth, f.thief())) {
+            place(thief, f.thief(), f.thiefLook(), StoryActorEntity.Pose.HAND_ON_GLASS, slow);
+            draw(thief, eye, slow - (int) slow, pose, buffers, level);
         }
         at = f.noah(c).add(back.scale(1.2));
         if (beyond(eye, mouth, at)) {

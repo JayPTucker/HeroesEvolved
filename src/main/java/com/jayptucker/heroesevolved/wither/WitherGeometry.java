@@ -671,5 +671,47 @@ public final class WitherGeometry {
     }
     public static float smooth(float a, float b, float x) { float t = Math.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
     private static double lerp(float k, double a, double b) { return a + (b - a) * k; }
+
+    // ---- Claire's cage (wither/ClaireCage, docs/time-travel-plan.md "Claire in the Wither's fight") ----
+    /**
+     * Her cage hangs over the dais: its floor this high above the Ossuary's (well over the Wither's heads and its
+     * slams), its bars on this radius and this tall, on a chain from the vault's crown ({@link #CROWN} above the floor).
+     */
+    public static final double CLAIRE_CAGE_FLOOR = 26, CLAIRE_CAGE_RADIUS = 1.15, CLAIRE_CAGE_HEIGHT = 3.1, CROWN = 49;
+    /** The bottom-centre of her cage, where she stands. */
+    public static Vec3 claireCage() { return floor().add(0, CLAIRE_CAGE_FLOOR, 0); }
+    /** Where her thread leaves her: her chest. */
+    public static Vec3 claireChest() { return claireCage().add(0, 1.3, 0); }
+    /** The brass spool her thread runs through, bolted to the floor just north of the dais (toward the way in). */
+    public static Vec3 spool() { return floor().add(0, 0, -6.5); }
+    /**
+     * Where Claire lands when freed: in front of the way out (its face looks north, toward the way in), three blocks off
+     * it, kept on the floor. She once landed just south of the dais, and the exit, opening where the Wither died
+     * (usually the dais), hid her from everyone coming from the north (the multiplayer check's photograph, December
+     * 2026). {@code exit} is the way out's center, or null for the dais.
+     */
+    public static Vec3 claireLanding(@org.jetbrains.annotations.Nullable Vec3 exit) {
+        Vec3 at = exit == null ? floor().add(0, 0, -3) : new Vec3(exit.x, floor().y, exit.z - 3);
+        Vec3 flat = at.subtract(floor()).multiply(1, 0, 1);
+        if (flat.horizontalDistance() > RADIUS - 9) at = floor().add(flat.normalize().scale(RADIUS - 9));
+        return at.add(0, .05, 0);
+    }
+    /** The spool's size, and the top of its spindle, where the thread comes down to it. */
+    public static final float[] SPOOL_SIZE = {1.1F, 1.2F};
+    public static Vec3 spoolTop() { return spool().add(0, SPOOL_SIZE[1] + .15, 0); }
+    /**
+     * The drink: of what each blow takes off it, this share is owed, and every {@link #CLAIRE_DRINK_EVERY} ticks it mends
+     * what is owed from her life (never past the top of its phase); her life is {@link #CLAIRE_POOL} of its health and
+     * refills by {@link #CLAIRE_REFILL} of that a second.
+     */
+    public static final float CLAIRE_DRINK_SHARE = .4F, CLAIRE_POOL = .2F, CLAIRE_REFILL = .006F;
+    public static final int CLAIRE_DRINK_EVERY = 30;
+    /** The spool broken, the thread hangs cut this long, and the Wither reels this long as it snaps. */
+    public static final int CLAIRE_CUT = 300, CLAIRE_REEL = 36;
+    /** The spool's health, as a share of a heart's at the same party. */
+    public static final float SPOOL_SHARE = 1.2F;
+    /** In her fight, past wins make it this much harder at most (combat/BossRematch's tier). */
+    public static final int CLAIRE_REMATCH_CAP = 1;
+
     private WitherGeometry() {}
 }

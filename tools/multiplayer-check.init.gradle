@@ -18,7 +18,10 @@
 // wheel between speeds and Trade Places' snap, Trello #271; give it to both runs) and -PcheckOnly=mayor (a mayor's sash and a
 // golden statue reaching the client, Trello #269/#273; both runs) and -PcheckOnly=lives (lives in the great fights, a last
 // light into the Asylum and out again, Trello #257; both runs) and -PcheckOnly=impulse (a push that lasts,
-// ImpulsePayload: the server sends a tide's worth and watches the client carry itself; both runs) do the same. Never
+// ImpulsePayload: the server sends a tide's worth and watches the client carry itself; both runs) and -PcheckOnly=dragon
+// (the End fight: the Dragon wakes over the player, its Riftwing brood and their spit reach the client, Wing Gale, Talon
+// Snatch carrying the real player, Breath Maelstrom; both runs) and -PcheckOnly=story (Claire's call, her cage in a real
+// Wither fight, her talk and landing, then the solar flare's stages to its clearing; both runs) do the same. Never
 // bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.

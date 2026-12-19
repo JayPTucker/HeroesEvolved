@@ -428,7 +428,7 @@ public final class WayBack {
             placed.add(member);
             member.setPortalCooldown();
             TimeIntroService.persist(member);
-            PacketDistributor.sendToPlayer(member, heldCue(true));
+            PacketDistributor.sendToPlayer(member, heldCue(true, com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(server)));
             member.playNotifySound(ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, .8F);
             member.playNotifySound(ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .7F, .5F);
             ScreenTintPayload.send(member, 0x887E58B8, 24, ScreenTintPayload.Style.FLASH);
@@ -448,10 +448,12 @@ public final class WayBack {
      * {@code moment}: the trip itself, whose film runs on through the stab and whose past selves make the world swim
      * ({@link WayBackMoment}); the Vibe vision only holds the frame.
      */
-    static TimeIntroPayload heldCue(boolean moment) {
+    static TimeIntroPayload heldCue(boolean moment, boolean stolen) {
         List<Integer> data = new ArrayList<>(VisionGeometry.finale().encode());
         data.add(Math.round(VisionGeometry.STILL * 10));
         data.add(moment ? 1 : 0);
+        // A world where Sylar took Claire (an earlier trip's theft): Noah's arms are already empty.
+        data.add(stolen ? 1 : 0);
         return new TimeIntroPayload(TimeIntroPayload.PAST_HELD, List.copyOf(data));
     }
 
@@ -555,9 +557,11 @@ public final class WayBack {
         ServerPlayer owner = server.getPlayerList().getPlayer(current.owner);
         TimeIntroVisit ownerHome = owner == null ? null : owner.getData(ModDataAttachments.WAY_BACK_VISIT);
         int ring = 0;
+        List<ServerPlayer> landed = new java.util.ArrayList<>();
         for (UUID id : current.travellers) {
             ServerPlayer member = server.getPlayerList().getPlayer(id);
             if (member == null) continue;
+            landed.add(member);
             TimeIntroVisit ticket = member.getData(ModDataAttachments.WAY_BACK_VISIT);
             if (!ticket.pending()) continue;
             TimeIntroVisit land = ticket;
@@ -576,7 +580,12 @@ public final class WayBack {
             member.sendSystemMessage(Component.translatable(ending.line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
         // Beaten, the moment is finished for this world; while Sylar still stands the owner may go back, and is told how.
-        if (ending.won()) WayBackData.get(server).win();
+        if (ending.won()) {
+            WayBackData.get(server).win();
+            // Sylar left on the owner's power and took Claire: her call comes a minute from now (story/claire).
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.schedule(server, owner, landed);
+            for (ServerPlayer member : landed) com.jayptucker.heroesevolved.journal.Objectives.complete(member, com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK);
+        }
         if (owner != null && !ending.won())
             owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.try_again").withStyle(ChatFormatting.GRAY));
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);

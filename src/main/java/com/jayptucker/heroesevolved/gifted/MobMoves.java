@@ -881,6 +881,13 @@ public final class MobMoves {
     }
 
     static boolean hurt(GiftedMob g, LivingEntity target, float amount) {
+        // Peter's and Claire's blows: a share against a boss, never its last stretch, never a player, and a fight a
+        // player started stays theirs (story/companion/CompanionFight).
+        if (g.mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) {
+            amount = com.jayptucker.heroesevolved.story.companion.CompanionFight.blow(c, target, amount);
+            if (amount <= 0) return false;
+            com.jayptucker.heroesevolved.story.companion.CompanionFight.keepClaim(target);
+        }
         target.invulnerableTime = 0;
         // A renegade's blows partly pass armour (RenegadeGeometry.PIERCE), so full diamond doesn't make it harmless.
         if (g.fight != null && amount > 0) {
@@ -899,6 +906,11 @@ public final class MobMoves {
 
     /** Damage that passes armour (a mind, a hand inside you). */
     static boolean magic(GiftedMob g, LivingEntity target, float amount) {
+        if (g.mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) {
+            amount = com.jayptucker.heroesevolved.story.companion.CompanionFight.blow(c, target, amount);
+            if (amount <= 0) return false;
+            com.jayptucker.heroesevolved.story.companion.CompanionFight.keepClaim(target);
+        }
         target.invulnerableTime = 0;
         return target.hurt(g.mob.damageSources().indirectMagic(g.mob, g.mob), amount);
     }
@@ -940,6 +952,9 @@ public final class MobMoves {
             if (t instanceof AbstractVillager) return Renegades.mayHurt(g.mob, t);
             return t instanceof Player || t instanceof AbstractGolem || t instanceof TamableAnimal pet && pet.isTame();
         }
+        // Peter and Claire leave a boss's last stretch to the players (story/companion/CompanionFight).
+        if (g.mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity
+                && com.jayptucker.heroesevolved.story.companion.CompanionFight.leaves(t)) return false;
         if (other != null) return other.evil();
         // A good gift fights the Company's agents hunting it (a fugitive who stood and fought: travel/Fugitive).
         if (t instanceof com.jayptucker.heroesevolved.company.CompanyAgentEntity a
@@ -952,7 +967,9 @@ public final class MobMoves {
     static List<LivingEntity> allies(GiftedMob g, Vec3 center, double radius) {
         return g.mob.level().getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius), t -> t != g.mob && t.isAlive()
                 && !foe(g, t) && t.distanceToSqr(center) <= radius * radius
-                && (g.evil() ? t instanceof Enemy : t instanceof AbstractVillager || t instanceof Player || t instanceof AbstractGolem));
+                && (g.evil() ? t instanceof Enemy : t instanceof AbstractVillager || t instanceof AbstractGolem
+                        // Peter and Claire help only their friends among players (savers, leader and their allies).
+                        || t instanceof Player p && (!(g.mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) || c.befriends(p))));
     }
 
     /** The gifted mobs on {@code g}'s side within {@code radius}, nearest first (an amplifier's allies). */

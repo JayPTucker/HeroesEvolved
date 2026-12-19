@@ -52,7 +52,9 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
             ACTION = data(EntityDataSerializers.INT), STANCE = data(EntityDataSerializers.INT), STATE = data(EntityDataSerializers.INT),
             SIDE_HEAD = data(EntityDataSerializers.INT), ACTION_WINDUP = data(EntityDataSerializers.INT),
             /** Per heart five bits (state, then health or mend progress in sevenths), the ward at bit 15, mending at 16 to 18. */
-            HEARTS = data(EntityDataSerializers.INT);
+            HEARTS = data(EntityDataSerializers.INT),
+            /** Claire in this fight (ClaireCage.sync): present, cut, her life, drinks so far, the spool's health. 0: not here. */
+            CLAIRE = data(EntityDataSerializers.INT);
     /** The breach it is passing through (the summoning site's, or the arrival tear), and that breach's facing; yaw 999 when none. */
     private static final EntityDataAccessor<org.joml.Vector3f> GATE = data(EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> GATE_YAW = data(EntityDataSerializers.FLOAT);
@@ -86,6 +88,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     WitherMoves.Fall fall;
     /** The Hunger Hearts in the three pylons (null where none floats), when each broken one re-forms, and the ward. */
     final HungerHeart[] hearts = new HungerHeart[3];
+    /** Claire in her cage over the dais, while she is caged (wither/ClaireCage); null in any other fight. */
+    ClaireCage claire;
     final int[] mendAt = {-1, -1, -1};
     boolean ward = true, heartsFormed;
     /** How long each marked fighter has been out of its sight, and when its star was last struck. */
@@ -114,7 +118,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     private DamageSource killingBlow;
     private UUID killer;
     // Client animation clocks: the tick each synced change arrived, so poses run on the client's own frame time.
-    private int actionStamp, stateStamp, sideStamp, deathStamp;
+    private int actionStamp, stateStamp, sideStamp, deathStamp, drinkStamp = -1000, drinksSeen;
     private float lean, leanO, bank, bankO;
     private Vec3 watch, watchO;
 
@@ -135,6 +139,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         b.define(ACTION, -1); b.define(STANCE, 0); b.define(STATE, 0); b.define(SIDE_HEAD, -1); b.define(ACTION_WINDUP, 20);
         b.define(AIM_X, 0F); b.define(AIM_Y, 0F); b.define(AIM_Z, 0F); b.define(SIDE_X, 0F); b.define(SIDE_Y, 0F); b.define(SIDE_Z, 0F);
         b.define(GATE, new org.joml.Vector3f()); b.define(GATE_YAW, 999F); b.define(HEARTS, 1 << 15);
+        b.define(CLAIRE, 0);
     }
 
     // ---- What everyone can read ----
@@ -200,6 +205,19 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     /** Heart {@code i}'s health from 0 to 1, or how far a broken one has re-formed. */
     public float heartLevel(int i) { return ((entityData.get(HEARTS) >> (i * 5 + 2)) & 7) / 7F; }
     public boolean heartMending(int i) { return (entityData.get(HEARTS) >> (16 + i) & 1) != 0; }
+    /** Claire hangs in her cage over this fight (wither/ClaireCage). */
+    public boolean holdsClaire() { return (entityData.get(CLAIRE) & 1) != 0; }
+    /** Her thread hangs cut. */
+    public boolean claireCut() { return (entityData.get(CLAIRE) & 2) != 0; }
+    /** Her life, from 0 to 1. */
+    public float claireLife() { return ((entityData.get(CLAIRE) >> 2) & 127) / 127F; }
+    /** How many times it has drunk from her (it counts up, wrapping at sixteen): each new one pulses the thread. */
+    public int claireDrinks() { return (entityData.get(CLAIRE) >> 9) & 15; }
+    /** The spool's health, from 0 to 1 (0 while there is none). */
+    public float spoolLevel() { return ((entityData.get(CLAIRE) >> 13) & 127) / 127F; }
+    /** The client tick its latest drink arrived: the pulse runs up the thread from then. */
+    public int drinkStamp() { return drinkStamp; }
+    void claireState(int state) { entityData.set(CLAIRE, state); }
     /** How many hearts still feed the ward (server). */
     public int wardHearts() {
         int n = 0;
@@ -242,6 +260,8 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         setPos(WitherGeometry.arrivalPath(0));
         setYRot(180); setYHeadRot(180); yBodyRot = 180;
     }
+    /** Claire is hung over the dais now if she is caged (WitherArena.enter, before the first fighter sets its health). */
+    void claireIfDue() { if (claire == null && ClaireCage.due(this)) claire = ClaireCage.join(this); }
     /** Tests and staged previews start on the dais at once. */
     public void skipArrival() {
         if (arrival <= 0) return;
@@ -261,6 +281,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         if (key.equals(ACTION)) actionStamp = tickCount;
         if (key.equals(STATE)) stateStamp = tickCount;
         if (key.equals(SIDE_HEAD)) sideStamp = tickCount;
+        if (key.equals(CLAIRE) && claireDrinks() != drinksSeen) { drinksSeen = claireDrinks(); drinkStamp = tickCount; }
     }
     @Override public boolean isPushable() { return false; }
     @Override protected void pushEntities() {}
@@ -275,9 +296,12 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     public void join(ServerPlayer p) {
         party.put(p.getUUID(), p);
         strengths.merge(p.getUUID(), strengthOf(p), Math::max);
+        // Peter or Claire with them counts a third of a fighter (BossScaling.COMPANION).
+        com.jayptucker.heroesevolved.combat.BossScaling.companions(java.util.List.of(p), strengths);
         rescale();
         bar.addPlayer(p);
         bar.setProgress(getHealth() / getMaxHealth());
+        if (claire != null) claire.bar.addPlayer(p);
     }
     /** How much this fighter counts (WitherGeometry.strength): their awakened power, if any, and their Power Level. */
     static float strengthOf(ServerPlayer p) {
@@ -301,7 +325,11 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     public float blowScale() { return WitherGeometry.blowScale(fightersAverage()) * com.jayptucker.heroesevolved.combat.BossRematch.blows(rematch()); }
     /** Its rematch tier ({@code combat/BossRematch}): the most any fighter has beaten it, only raised during an attempt. */
     public int rematch() {
-        rematch = Math.max(rematch, com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters(), com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER));
+        int tier = com.jayptucker.heroesevolved.combat.BossRematch.tier(fighters(), com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER);
+        // With Claire in it, old wins count for one at most: her drain is hardship enough.
+        if (claire != null || holdsClaire()) tier = Math.min(tier, WitherGeometry.CLAIRE_REMATCH_CAP);
+        rematch = Math.max(rematch, tier);
+        if (claire != null) rematch = Math.min(rematch, WitherGeometry.CLAIRE_REMATCH_CAP);
         return rematch;
     }
     /**
@@ -351,9 +379,12 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         if (clock % 100 == 0) {
             // A fighter who levels up (or awakens) mid-fight counts for more from then on.
             for (ServerPlayer p : fighters()) strengths.merge(p.getUUID(), strengthOf(p), Math::max);
+            com.jayptucker.heroesevolved.combat.BossScaling.companions(fighters(), strengths);
             rescale();
         }
         tendHearts();
+        if (claire == null && clock % 20 == 1 && ClaireCage.due(this)) claire = ClaireCage.join(this);
+        if (claire != null) claire.tick(this);
         if (arrival > 0) {
             int t = WitherGeometry.ARRIVAL_TICKS - arrival;
             entityData.set(AGE, t);
@@ -666,6 +697,14 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         entityData.set(HEARTS, bits);
     }
     private float heartHealth() { return WitherGeometry.HEART_HEALTH * WitherGeometry.heartScale(partyWeight()); }
+    /** The spool on Claire's thread: a heart's health at this party, by {@link WitherGeometry#SPOOL_SHARE}. */
+    float heartHealthForSpool() { return heartHealth() * WitherGeometry.SPOOL_SHARE; }
+    /** Thrown off its chain for {@code ticks}: Claire's thread cut under it (ClaireCage.cut). */
+    void reel(int ticks) {
+        cancelChain();
+        entityData.set(STANCE, 0);
+        stagger = Math.max(stagger, ticks); spent = 0; rest = Math.max(rest, ticks + 10);
+    }
     private void reformHearts(int state) {
         for (int i = 0; i < 3; i++) {
             if (hearts[i] != null) hearts[i].discard();
@@ -899,10 +938,13 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
         }
         boolean lethal = amount >= getHealth();
         if (lethal) amount = Math.max(0, getHealth() - 1);
+        float healthBefore = getHealth();
         boolean landed = amount <= 0 || super.hurt(source, amount);
         if (!landed) return false;
         lastHurt = clock;
         if (!bypass) recent.add(new float[]{clock, amount});
+        // Claire pays back a share of what the blow really took (after its armour), never of what was swung.
+        if (claire != null && !lethal) claire.owe(Math.max(0, healthBefore - getHealth()));
         if (source.getEntity() instanceof Player p) killer = p.getUUID();
         if (heavy && casting != null && casting != Move.HORIZON && clock - lastInterrupt >= 100 && clock - lastStance >= 8) {
             lastStance = clock;
@@ -946,6 +988,7 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     }
     @Override public void remove(RemovalReason reason) {
         clearMinions(); clearHazards(); bar.removeAllPlayers(); fall = null;
+        if (claire != null && !level().isClientSide) { claire.remove(); claire = null; }
         for (int i = 0; i < 3; i++) if (hearts[i] != null) { hearts[i].discard(); hearts[i] = null; }
         super.remove(reason);
     }
