@@ -89,6 +89,15 @@ The existing event cancellation rules remain in [village-events.md](village-even
   unbind the others, rebind ours (re-asks if the new key is shared), or keep both. Kept pairs live in the client
   config (`keptKeyClashes`, "ours|other|key", so moving either asks again); Settings has the switch. A new key we
   register must join `ModKeyMappings.all()`. Checked by `tools/keyclash-preview.init.gradle`.
+- **The book is from the past** (the user, December 19, 2026). Chandra Suresh wrote *Activating Evolution* before the
+  story's events, so it must reveal nothing about the End, what happens there or the Wither fight: what lies past the
+  bunker's world is myth to him. **The End portal**, **The Hungry Cage**, **Beyond the Eyes** (the dragon) and **The
+  Last Light** are stories he was told, with a few vague kernels a player can use (gifts, not blades; break what feeds
+  it; trust the warning; three chances), and the flare page (`world.21`) is his guess about the sun, never its cause.
+  Never put a move, a phase, a lock, Claire, Sylar's end or the flare's cause in the book. Exact steps go where the
+  game speaks for itself: the portal's own messages (`portal.heroesevolved.*`) and JEI, the fight's marks, glints and
+  chat lines, and the Journal's next steps, which follow the player's own story. The per-power boss lines it once
+  printed under the Wither and Dragon chapters (`GuideScreen`, from `BossLocks`) were taken out for this.
 
 ## The Gifts and the Objectives (Trello #295)
 

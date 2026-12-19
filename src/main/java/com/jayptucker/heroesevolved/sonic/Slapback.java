@@ -154,6 +154,13 @@ public final class Slapback {
         }
     }
 
+    /** What this singer's notes in flight will strike, and at which tick of the flight (tests' failure messages). */
+    static String plan(ServerPlayer p) {
+        StringBuilder out = new StringBuilder();
+        for (Run run : RUNS) if (run.owner == p) for (Strike s : run.strikes) out.append(s.target.getType().getDescriptionId()).append("@").append(s.at).append(" ");
+        return out.toString();
+    }
+
     /** Whether one of this singer's notes is still in flight (tests). */
     static boolean flying(ServerPlayer p) {
         for (Run run : RUNS) if (run.owner == p) return true;

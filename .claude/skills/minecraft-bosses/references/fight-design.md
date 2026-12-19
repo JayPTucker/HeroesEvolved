@@ -78,7 +78,7 @@ answers, in the one table described below, and add them to the power's agent not
   player may not carry (Bosses of Mass Destruction gates its runes on a diamond pickaxe): give that lock power answers.
 - **One question, one place.** Which power answers which lock is one table in code: `combat/BossLocks` (built for the
   Wither, November 2026), the way `intro/Danger.answers` says which danger a power can save someone from. The fight,
-  the art (who sees the glint), the Guide and the tests all read it. A new boss picks its locks from `BossLocks.Lock`,
+  the art (who sees the glint) and the tests all read it; the Guide never lists it (it tells only myths). A new boss picks its locks from `BossLocks.Lock`,
   makes its lock targets `BossLocks.Lockable` entities, and adds a key to the table only where a power really does
   something new; its notes are in [built-bosses.md](built-bosses.md) ("Powers answer locks through one table").
 - **Use the fighting styles.** Our movement (Pyrokinesis's jet-step evasion, the shared `combat/FightingStyles` dodges

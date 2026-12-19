@@ -153,8 +153,7 @@ What is hers alone:
 | Journal's next step, while she's caged | Where her breach is (its coordinates), or to build a Wither if none opened, and to break the spool |
 | Journal objective **Claire** | Done when the Wither dies with her in its fight |
 | Journal's next step, after | The End: her instructions |
-| Guide, *The End portal* | The way back first, then Claire |
-| Guide, *The Hungry Cage* | Claire in its fight, the spool, the fresh lives |
+| Guide, *The End portal* and *The Hungry Cage* | Nothing of her: the book was written long before, and holds only myths of both |
 | Guide, the way back's page | Sylar takes her out of the hall, and her writing fades from then on |
 | Guide, the ruins' page | Her log fades and crumbles once Sylar has taken her |
 

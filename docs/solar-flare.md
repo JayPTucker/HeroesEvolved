@@ -130,8 +130,7 @@ flare does not undo what it did to the land: grass grows back over dirt in time,
 | Journal's next step, in its last hours | Its heat is building fast: anything in the open burns; keep under a roof or in a suit; fire burns hotter |
 | Journal's next step, after it hits | It holds at its peak and the land gets worse each day: parched ground, boiling water (no shelter then), mobs lying down; no way around it yet |
 | Journal objective **The Flare** | Done when it arrives |
-| Guide, *Following leads* | The solar flare |
-| Guide, *The Living Seal* | Points to what follows the End |
+| Guide, *Following leads* | Chandra's guess, long before: if the light that wakes gifts were ever given back all at once, the sun would answer with a storm and then heat, and what he would shelter under. It never says what sets it off |
 
 ## For admins
 

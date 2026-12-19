@@ -118,6 +118,7 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.BooleanValue meteorShowers;
         public final ModConfigSpec.IntValue meteorSeconds;
         public final ModConfigSpec.DoubleValue meteorGreatChance;
+        public final ModConfigSpec.DoubleValue meteorNightChance;
         public final ModConfigSpec.IntValue meteorGreatTicks;
         /** The solar flare's countdown, in Minecraft days (flare/SolarFlare). */
         public final ModConfigSpec.IntValue flareCountdownDays;
@@ -653,7 +654,7 @@ public final class HeroesEvolvedConfig {
                 builder.push("meteors");
 
                 meteorShowers = builder
-                        .comment("Starfall: on the night before every Eclipse, meteors fall. Falling stars come down near players, each marked on the ground for twenty seconds, and leave craters with Helixite Meteorite (or splash down in water); now and then a great one comes down somewhere near a player.")
+                        .comment("Starfall: now and then, on a night nobody knows ahead of time, meteors fall. Falling stars come down near players, each marked on the ground for twenty seconds, and leave craters with Helixite Meteorite (or splash down in water); now and then a great one comes down somewhere near a player.")
                         .define("showers", true);
 
                 // Doubled from 90 to 180 for Trello #253 (Helixite was too common); the key was renamed with it so
@@ -661,6 +662,10 @@ public final class HeroesEvolvedConfig {
                 meteorSeconds = builder
                         .comment("On a starfall night, about how many seconds apart falling stars come down near each player, on average: fewer at dusk and dawn, more around midnight.")
                         .defineInRange("secondsApart", 180, 10, 3_600);
+
+                meteorNightChance = builder
+                        .comment("Chance that any one night is a starfall night (rolled from the world's seed, so it is the same after a restart). Two starfalls are always more than five nights apart; at 0.07 one comes about every twenty nights.")
+                        .defineInRange("nightChance", 0.07D, 0.0D, 1.0D);
 
                 meteorGreatChance = builder
                         .comment("Chance, each starfall night, that a great meteor comes down near a player: on a village half the time, in the open three times in ten, into the sea one time in five.")

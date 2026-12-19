@@ -4,33 +4,25 @@ The Last Day prologue, story actors, the Odessa city build and the bunker rework
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
-## Reusable patterns from the future-self warning
+## Reusable patterns from the future-self warning (scrapped December 19, 2026)
 
-What the player sees: [future-self-warning.md](../future-self-warning.md). `story/future/FutureWarning` reuses the
-traveler actor and its player skin; the focused suite is `py -3 tools/test.py story/future`, and
-`tools/future-warning-preview.init.gradle` photographs the encounter, Guide and real operator buttons.
+The warning (a random omen, then the Space-Time owner's double reaching through a tear a day later) was scrapped: it
+sat outside the story's chain, its advice could not be acted on, and its flat breach fell short of the effects bar. Its
+code is in git before that date (`story/future/`). Its quiet-moment check lives on as `story/QuietMoment.now`, which
+the way back's pull and its Vibe vision wait for. Its lessons still hold for any scene:
 
-- **Persist the appointment, not the actor.** `FutureWarningData` keeps the original recipient and due calendar/game
-  clocks. Reconnecting or restarting before the double speaks replays the warning; its first words
-  (`FutureWarningGeometry.WORDS`), completion or explicit cancellation consume it. Global cancellation must consume
-  offline recipients too. `FutureWarning.deliver` retries safe starts; `suspend` removes the actor, releases the look
-  and chunk ticket while retaining the saved appointment.
-- **A start condition is not a keep-going condition.** The warning ended whenever `eligible` failed (it asks for a
-  quiet moment: on the ground, unhurt, dry), and `deliver` started it again from the top a second later, so a player who
-  jumped heard their double's words over and over (Barry, December 2026). A running scene now asks only
-  `FutureWarning.stays` (still there, still in the Overworld, not taken by another scene), and the words mark it heard
-  as they are said, so nothing can replay them. Any scene that retries a saved start needs both: a looser check while
-  it runs, and "already said" saved at the moment the player gets the payoff, not at the end.
-- **Who it is for is one question.** Only the owner of Space-Time Manipulation is visited
-  (`FutureWarning.recipient`, which asks `SpaceTimeService.awakened`): the draw, delivery, starts from the menu and
-  command, and the chat lines (to the recipient alone; others nearby still see the breach). Space-Time has one owner a
-  world, so in practice it is once a world. `deliver` drops (unheard) any appointment whose recipient no longer qualifies,
-  which clears worlds that queued one for anyone before the rule. Tests:
-  `FutureWarningGameTests.onlyTheOwnerOfSpaceTimeIsVisited` and `theWarningPlaysThroughAJumpAndItsWordsComeOnceToItsRecipientAlone`.
-- **A flat tear needs a withdrawal cutoff.** Moving a double behind a membrane left its body visible to side-on viewers
-  after it had gone through. `FutureWarning` hides it eight ticks before the snap, and `FutureWarningArt` terminates the
-  pulling beams inside the opening. Put a front preview camera between the observer and the opening: behind their head,
-  the observer's own body hides the double. The preview's turn check uses the real player's look vector.
+- **Persist the appointment, not the actor.** Save who it is for and when it is due (both the calendar and game
+  clocks, so sleeping moves it on); never save the actor. Reconnecting or restarting before the payoff replays the
+  scene; the payoff, completion or an explicit cancel consumes it, and a global cancel must consume offline players'
+  appointments too.
+- **A start condition is not a keep-going condition.** The warning ended whenever its quiet-moment check failed (on
+  the ground, unhurt, dry), and its retry started it again from the top a second later, so a player who jumped heard
+  their double's words over and over (Barry, December 2026). A running scene asks a looser question (still there,
+  still in the dimension, not taken by another scene), and "already said" is saved the moment the player gets the
+  payoff, not at the end.
+- **A flat tear needs a withdrawal cutoff.** A double moving behind a flat membrane stayed visible to side-on viewers
+  after it had gone through: hide it a few ticks before the tear shuts, and end any beams inside the opening. Put a
+  preview camera between the observer and the opening: from behind their head, their own body hides the double.
 
 ## Reusable patterns from the Last Day (the playable prologue)
 

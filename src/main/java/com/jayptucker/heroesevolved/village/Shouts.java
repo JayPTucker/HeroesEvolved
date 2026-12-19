@@ -73,7 +73,7 @@ public final class Shouts {
     /**
      * Sends {@code v} running from {@code from} at a sprint, to a point {@code distance} out the other side, and wakes
      * them if they were asleep. Set through the brain's walk target, which the brain itself would overwrite on the
-     * navigation.
+     * navigation. Whatever chat or courtship they were in ends first ({@link #dropEverything}).
      */
     public static void runFrom(Villager v, Vec3 from, double distance) {
         if (v.isSleeping()) v.stopSleeping();
@@ -81,6 +81,7 @@ public final class Shouts {
         if (away.lengthSqr() < 1.0E-4) away = new Vec3(v.getRandom().nextDouble() - 0.5, 0, v.getRandom().nextDouble() - 0.5);
         Vec3 to = from.add(away.normalize().scale(distance));
         var brain = v.getBrain();
+        dropEverything(v);
         brain.eraseMemory(MemoryModuleType.HIDING_PLACE);
         brain.eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
         brain.setActiveActivityIfPossible(net.minecraft.world.entity.schedule.Activity.IDLE);
@@ -110,6 +111,7 @@ public final class Shouts {
                     && level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY() > pos.getY() + 1
                     && (shelterInside || away && homeAt.distanceToSqr(from) > danger * danger)) {
                 if (v.isSleeping()) v.stopSleeping();
+                dropEverything(v);
                 brain.setMemory(MemoryModuleType.HEARD_BELL_TIME, level.getGameTime());
                 brain.setMemory(MemoryModuleType.HIDING_PLACE, home);
                 brain.setActiveActivityIfPossible(net.minecraft.world.entity.schedule.Activity.HIDE);
@@ -121,6 +123,27 @@ public final class Shouts {
         }
         if (run && v.distanceToSqr(from) <= (danger + 6) * (danger + 6)) runFrom(v, from, danger + 8);
         return false;
+    }
+
+    /**
+     * Ends a villager's chat with another villager (or a cat) and any courtship. Vanilla's gossip and trade
+     * (TradeWithVillager) and breeding (VillagerMakeLove) walk the pair toward each other at a stroll every tick while
+     * they last, which wrote over a run order the tick after it was given: a neighbour could stand chatting beside a
+     * villager about to explode (VillagerMeltdownGameTests.hisNeighboursScreamAndRun failed about one full run in five).
+     * A chat walks both of them, so whoever is talking to {@code v} lets go too, or it keeps pulling {@code v} back (the
+     * one melting down never runs). A new chat can't start while a walk target is set, so ending this one is enough.
+     */
+    static void dropEverything(Villager v) {
+        var brain = v.getBrain();
+        brain.eraseMemory(MemoryModuleType.INTERACTION_TARGET);
+        brain.eraseMemory(MemoryModuleType.BREED_TARGET);
+        for (Villager other : v.level().getEntitiesOfClass(Villager.class, v.getBoundingBox().inflate(12), o -> o != v)) {
+            var theirs = other.getBrain();
+            if (theirs.hasMemoryValue(MemoryModuleType.INTERACTION_TARGET) && theirs.getMemory(MemoryModuleType.INTERACTION_TARGET).get() == v)
+                theirs.eraseMemory(MemoryModuleType.INTERACTION_TARGET);
+            if (theirs.hasMemoryValue(MemoryModuleType.BREED_TARGET) && theirs.getMemory(MemoryModuleType.BREED_TARGET).get() == v)
+                theirs.eraseMemory(MemoryModuleType.BREED_TARGET);
+        }
     }
 
     @SubscribeEvent

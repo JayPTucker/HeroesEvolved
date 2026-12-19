@@ -29,14 +29,13 @@ you are near another player with no team, a field note points to it. Its instruc
 Growing stronger also shows your own Evolved trial and progress after awakening, and says that anything you haven't
 unlocked shows only a padlock and the Level that opens it ([skill-trees.md](skill-trees.md), "Locked is a mystery").
 
-**The Hungry Cage** explains the breach the Wither is dragged through, that anyone may enter (it scales to who does), solo play,
-reading its body, fixed marks, jumpable rolling floor, three-hit stance breaks, baiting its charge into a pillar,
-seven-second anchor feeds, the death blast (raise a shield or be thrown flat) and the exit torn open where it died. It
-can be read before entering.
-
-Following leads also describes the [warning from a future self](future-self-warning.md): a flickering breach can
-return a day later with a visitor's warning. It comes only to the owner of Space-Time Manipulation, once, needs no
-input, and waits while its recipient is unavailable.
+Chandra wrote the book before the story's events, so what lies past the bunker's world is myth to him (December 19,
+2026). **The End portal** tells the old stories of the ring of eyes (a gift poured in, two side by side or one twice,
+and that it opens when its time comes); the portal's own messages and JEI give the exact steps. **The Hungry Cage**
+tells what the Wither's challengers say (it is dragged into a tear; gifts, not blades; break what feeds it; trust the
+warning; what it throws can be thrown back; three chances) and what its light does to the world. **Beyond the Eyes**
+gives the stories of the dragon and stops where they do. **The Last Light** is the Asylum as accounts he gathered.
+None of them names a move, a phase, a lock, Claire, Sylar's end or the flare.
 
 ## The Gifts
 
@@ -158,8 +157,6 @@ advance the encounter's phase, finish it (the death scene, detonation and exit),
 return every fighter safely.
 Debug includes **Replay tips** for the selected player and **Give civilian journal** for a random recovered notebook,
 and **Hero team → Remove from team**; the Players page shows each player's team.
-Story includes **Future-self warning** with omen, immediate warning, live status, cancellation and reset for the selected
-player. Cancel all events also clears saved warnings for offline players.
 The **Commands** tab searches the live server's registered mod commands, including village projects, traces,
 blueprints and Mimicry tools. Select a template to open it in chat, replace its argument placeholders and submit it
 when ready. These commands use the operator's location and explicit arguments; selecting a player in the sidebar

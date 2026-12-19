@@ -86,8 +86,9 @@ back; it can't be hurt for two seconds.
 | 3 | **The open star** (weak point) | A star beats in its chest under the cracked rings | Blows that land on the star: lightning, water, radiation, fire, a flier or shapeshifter at its chest, ice, force | Blades on the chest | Half again as much damage; three in five seconds crack it and it reels |
 | 1, 2, 3 | **The brood** (bodies) | Riftwings circling over each fighter, diving in turn to spit breath | Clear them (a burst, a storm, a volley), hold them (ice, stopped time, a grip, a field) or turn them on each other | Blades and arrows while one stalls low after spitting | Fewer globs on the floor, and a Riftwing killed never flies home to mend it |
 
-What your own power does to it is listed in *Activating Evolution*'s **The Living Seal** chapter, and in game a turning diamond of
-light marks the locks your power answers (only you see it).
+In game a turning diamond of light marks the locks your power answers (only you see it). The book *Activating
+Evolution* doesn't list them: written long before, its **Beyond the Eyes** chapter holds only myths of a dragon past the
+ring of eyes, and stops where the stories stop, saying nothing of Sylar or what follows.
 
 ### Moves
 

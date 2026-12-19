@@ -165,6 +165,23 @@ public final class SylarCollectionGameTests {
         return true;
     }
 
+    /**
+     * What the hall is still waiting on, for the failure message. Only `breakingTheCaseHeDrawsFromBackfires...` has failed
+     * this wait (three full runs in eight, December 18 and 19, 2026, after 300 ticks; never alone): which corners weren't
+     * ticking, and whether his hall had been reset under it (another hall test's reset discards him and removes every
+     * live player, whose tickets may be what keeps the corners ticking), say which.
+     */
+    private static String unready(SylarEntity sylar) {
+        ServerLevel hall = (ServerLevel) sylar.level();
+        BlockPos o = SylarGeometry.ORIGIN;
+        java.util.List<String> dark = new java.util.ArrayList<>();
+        for (int dx = -22; dx <= 22; dx += 22) for (int dz = -22; dz <= 22; dz += 22)
+            if (!hall.isPositionEntityTicking(o.offset(dx, 1, dz))) dark.add(dx + "," + dz
+                    + (hall.getForcedChunks().contains(new ChunkPos(o.offset(dx, 1, dz)).toLong()) ? " forced" : " unforced"));
+        return "The hall comes alive (not ticking: " + dark + "; Sylar removed " + sylar.isRemoved() + " " + sylar.getRemovalReason()
+                + ", players in the hall " + hall.players().size() + ", live test players " + LIVE.size() + ")";
+    }
+
     private static void stand(ServerPlayer player, Vec3 at) {
         player.teleportTo((ServerLevel) player.level(), at.x, at.y, at.z, 0, 0);
         player.setDeltaMovement(Vec3.ZERO);
@@ -234,7 +251,7 @@ public final class SylarCollectionGameTests {
             helper.assertTrue(CollectionArena.refusal(friend) != null, "One fight at a time");
         } catch (RuntimeException | AssertionError error) { remove(holder, friend); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(5, guard(() -> {
                     helper.assertTrue(sylar[0].bar().getPlayers().contains(holder), "His bar shows to the fighters");
                     CollectionArena.end(holder.getServer(), CollectionArena.Outcome.ABANDONED);
@@ -261,7 +278,7 @@ public final class SylarCollectionGameTests {
         try { sylar[0] = open(helper, fighter); }
         catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(5, guard(() -> {
                     fighter.invulnerableTime = 0;
                     fighter.hurt(fighter.damageSources().generic(), 1000);
@@ -297,7 +314,7 @@ public final class SylarCollectionGameTests {
         } catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         float max = sylar[0].getMaxHealth();
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecute(guard(() -> {
                     stand(fighter, floor(6, 6));
                     before[0] = sylar[0].getHealth();
@@ -344,7 +361,7 @@ public final class SylarCollectionGameTests {
         try { sylar[0] = open(helper, fighter); }
         catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecute(guard(() -> {
                     stand(fighter, floor(6, 12));
                     helper.assertTrue(sylar[0].phase() == 1, "He opens with Viewing Hours");
@@ -384,7 +401,7 @@ public final class SylarCollectionGameTests {
         catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         int ice = SylarGeometry.caseOf(ModAbilities.CRYOKINESIS_ID), lightning = SylarGeometry.caseOf(ModAbilities.ELECTROKINESIS_ID);
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecute(guard(() -> {
                     stand(fighter, floor(6, 12));
                     ServerLevel hall = (ServerLevel) sylar[0].level();
@@ -421,7 +438,7 @@ public final class SylarCollectionGameTests {
         try { sylar[0] = open(helper, fighter); }
         catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecute(guard(() -> {
                     stand(fighter, floor(6, 10));
                     fighter.setHealth(20);
@@ -469,7 +486,7 @@ public final class SylarCollectionGameTests {
         // Phase two summons an echo that can kill this 20-health fighter mid-windup and end the fight: this test is about Appraisal alone.
         helper.onEachTick(() -> { if (!sylar[0].isRemoved()) sylar[0].dissolveEchoes((ServerLevel) sylar[0].level(), -1); });
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(SylarEntity.TRANSITION_TWO + 5, guard(() -> {
                     helper.assertTrue(sylar[0].phase() == 2, "Unlocked");
                     stand(fighter, floor(6, 8));
@@ -516,7 +533,7 @@ public final class SylarCollectionGameTests {
             sylar[0].setHealth(sylar[0].getMaxHealth() * 0.3F);
         } catch (RuntimeException | AssertionError error) { remove(caught, spared); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(SylarEntity.TRANSITION_THREE + 50, guard(() -> {
                     helper.assertTrue(sylar[0].phase() == 3, "The Masterwork");
                     helper.assertTrue(sylar[0].castNow("every_hour"), "Every Hour");
@@ -549,7 +566,7 @@ public final class SylarCollectionGameTests {
             helper.assertTrue(sylar[0].caseWhole(SylarGeometry.RADIATION_CASE), "He saw the light at 6:14 in this world");
         } catch (RuntimeException | AssertionError error) { remove(open, covered); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(SylarEntity.TRANSITION_THREE + 50, guard(() -> {
                     // Behind pillar 0 (half past one, ten out), seen from the dais; and out in the open at four.
                     stand(covered, floor(1.5, 13));
@@ -581,7 +598,7 @@ public final class SylarCollectionGameTests {
             sylar[0].setHealth(sylar[0].getMaxHealth() * 0.3F);
         } catch (RuntimeException | AssertionError error) { avenue.forgetAll(); remove(fighter); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(SylarEntity.TRANSITION_THREE + 5, guard(() -> {
                     stand(fighter, floor(4, 13));
                     fighter.setHealth(20);
@@ -611,7 +628,7 @@ public final class SylarCollectionGameTests {
             sylar[0].setHealth(sylar[0].getMaxHealth() * 0.3F);
         } catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecuteAfter(SylarEntity.TRANSITION_THREE + 50, guard(() -> {
                     stand(fighter, floor(6, 6));
                     sylar[0].setHealth(2);
@@ -663,7 +680,7 @@ public final class SylarCollectionGameTests {
                     && SylarEntity.echoes(3, 1) == 0 && SylarEntity.echoes(3, 3) == 1, "One echo, and one more for every two fighters past the first");
         } catch (RuntimeException | AssertionError error) { remove(fighter); throw error; }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), "The hall comes alive"))
+                .thenWaitUntil(() -> helper.assertTrue(ready(sylar[0]), unready(sylar[0])))
                 .thenExecute(guard(() -> {
                     stand(fighter, floor(6, 12));
                     sylar[0].setHealth(sylar[0].getMaxHealth() * 0.6F);

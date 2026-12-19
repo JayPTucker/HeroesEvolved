@@ -134,7 +134,7 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 ### The End's portal: Claire's instructions
 
 - The eyes refuse every offering until Claire is freed (`EndBattle.storyReady`): *"Something is still missing."* Her
-  talk, the Journal's lead and the Guide's **The Living Seal** chapter all give the steps: find the stronghold, fill
+  talk and the Journal's lead give the steps (the Guide, written long before, holds only myths of the ring): find the stronghold, fill
   the frame with twelve eyes, then two strong gifts given side by side on one edge (or one, twice).
 - The Wither's containment notes (its first win's prize) still point the same way.
 
@@ -311,8 +311,9 @@ the same day ([solar-flare.md](solar-flare.md)).
     choice at the Inheritance; the console's Remember taken / left (`PeterHome.remember`); tests
     (`WayBackOutcomeGameTests`); the prologue preview's `-Ptaken`. One question for all of it: `PeterData.taken`.
 
-Still the user's: the music for Claire's freeing, the flare and the eruption film (marked `MUSIC HOOK` in `ClaireCage`,
-`SolarFlare`, `EndBattle.startVictory` and `EruptionFilm`), a way to stop or soften the flare (the user, December 18:
+Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the eruption film
+and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`, `EruptionFilm`
+and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
 "there's no way to avoid it right now, but we'll plan for this"), and whatever the story does after it hits.
 
 ## Peter (built, December 13, 2026)
@@ -480,7 +481,7 @@ at one hit left Sylar escapes instead ("The story to the flare").
 
 ### Getting there
 
-- **The pull waits for a quiet moment,** with the future-self warning's rules (`story/future/FutureWarning`): no recent
+- **The pull waits for a quiet moment** (`story/QuietMoment`): no recent
   combat, boss arena, story scene, pod or passenger seat, and Overworld only. Until then Freeze works as usual. A Freeze
   the sword takes is not charged.
 - **Going back again: hold Freeze for two seconds with the sword in hand.** A tap is still Freeze, so a sword drawn in a
@@ -539,7 +540,7 @@ screaming in Noah's arms, Odessa's people along the walls.
 - **One rule: don't touch your past self.** In stopped time a touch brings someone in. Right-clicking your own past
   self makes the whole frozen city lurch and costs the holder a large piece of their grip, with a warning in chat.
 - **How it is built:** `StoryActorEntity.doubleOf(uuid, name)` already draws a given player's own skin and name on an
-  actor (Vibe's visions and the future-self warning use it). The film places its watchers in rows down the aisle
+  actor (Vibe's visions use it). The film places its watchers in rows down the aisle
   (`story/prologue/LastDayFinale`, `PrologueService.watchersCentre`); the hall itself is `BunkerLayout.Scene.HALL`.
   The double holds a frozen, watching pose; actors have no goals, so they stay put.
 
@@ -787,7 +788,7 @@ In the dialogue box with his portrait, each line moving on by itself or clicked 
   greyed and cracked, the way the Shanti strain's shrunken bar shows (`formula/ShantiService`).
 - It is one more factor in `PlayerEnergyService.getMaximumEnergy`, where the Shanti strain and Eclipse armour already
   change the bar.
-- The days are counted on the calendar, as the future-self warning's day is (sleeping moves it on). It survives death
+- The days are counted on the calendar (`village/Days.clock`; sleeping moves it on). It survives death
   and logout. The Guide explains it, and the admin console shows it and can clear it.
 
 ### Peter
@@ -895,7 +896,8 @@ go?** becomes **We found her**, and he asks to see her.
 - **The avenue at 6:10:** reach Theresa before the stone falls, bring people to Noah's door and keep Gray from Ted,
   without your past self seeing you. It needs refitting to the reworked Last Day.
 - **Night Three** (keep Gray from Pod 14), retired in December 2026; it would be built again.
-- **The future-self warning from the other side,** after the End: you deliver the warning you once received.
+- **Warning your past self** was dropped with the future-self warning itself (scrapped December 19, 2026: the story no
+  longer needed it). If a trip after the flare ever sends you back to warn yourself, both ends are built new.
 - **End-game abilities** the End's boost may unlock, designed another time.
 
 ## Claire in the Wither's cage (December 11; replaced in part December 18, 2026)
@@ -1194,7 +1196,7 @@ answers", 3.)
 | Who is an ally | `team/Allies.allied` |
 | Stopping time and paying for it | `time/TimeStopService` (Still World), `energy/OverexertionService.drain` |
 | A tap and a hold on one key | `time/TimeRewindDial` |
-| A quiet moment | `story/future/FutureWarning` |
+| A quiet moment | `story/QuietMoment` |
 | The Vibe vision | `vibe/VibeVisions` (the out-of-body walk, the future's violet tint, a player's double) |
 | Past selves | `StoryActorEntity.doubleOf`; the watchers' rows in `LastDayFinale` and `PrologueService.watchersCentre` |
 | The earlier visit | The vision's first act (`TimeIntroService` phases `SWORD` and `GRAB`, the reach in `VisionGeometry`), actors walked with `StoryActorEntity.walkTo`, who went in `PLAYER_SEEN_FUTURE_CITY` |
@@ -1212,7 +1214,7 @@ answers", 3.)
 | The recording of the pin | `client/effects/PoseTape` (half a minute of everyone's poses, replayed at any depth) |
 | Peter and Claire fighting | Gifted guardians' AI and the gifted mobs' kits (`gifted/GiftedMobs`), `combat/BossLocks.key`, `Danger.answers` |
 | Mobs with powers everywhere | The Wither's hard mode (`villages.witherTouchedChance`, the `heroesevolved:wither_touchable` tag) |
-| Half a bar for two days | `PlayerEnergyService.getMaximumEnergy` (the Shanti strain's shrunken, cracked bar and Eclipse armour already change it); the calendar day of `story/future/FutureWarning` |
+| Half a bar for two days | `PlayerEnergyService.getMaximumEnergy` (the Shanti strain's shrunken, cracked bar and Eclipse armour already change it); the calendar day of `village/Days.clock` |
 
 ## Build order
 

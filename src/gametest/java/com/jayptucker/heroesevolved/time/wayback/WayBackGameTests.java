@@ -173,7 +173,7 @@ public final class WayBackGameTests {
         guarded(() -> {
             owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));
             WayBackData.get(h.getLevel().getServer()).reset();
-            // In mid-air the pull is refused (FutureWarning.eligible). Not "the city isn't built": in a full run other
+            // In mid-air the pull is refused (QuietMoment.now). Not "the city isn't built": in a full run other
             // tests build it first, and a pull that really began took every test's players along.
             owner.setOnGround(false);
             h.assertFalse(WayBack.freeze(owner), "A pull that can't happen never takes the press");

@@ -36,9 +36,9 @@ Vibe, Matter Assembly, Shapeshifting. Each has `tools/rank-rewards/<power>.json`
 - Time travel as a story event (the trip, the hold, the second Sylar fight, Peter's scene, Sylar's escape, Claire's
   call, her cage with the Wither, her home, Sylar's last words, the eruption film and the solar flare are built; the
   pin, the vote, the kill loop and the cost are dropped; Peter and Claire as companions and the way back's outcomes are
-  built): the music for Claire's call, her freeing, his last words, the eruption film and the flare (marked
+  built): the music for Claire's call, the theft's film, her freeing, his last words, the eruption film and the flare (marked
   `MUSIC HOOK`), a way to stop or soften the flare (the user: "we'll plan for this"), and what follows once it hits. What is decided and
   what is still open: [time-travel-plan.md](time-travel-plan.md).
 - The later trips, which open once the End is won (time-travel-plan.md, "Later trips"): violet seams in present-day
   Odessa; the avenue at 6:10 (reach Theresa before the stone falls; saved, she is found asleep in a pod that held),
-  refitted to the reworked Last Day; Night Three; the future-self warning from the other side.
+  refitted to the reworked Last Day; Night Three.

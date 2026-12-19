@@ -288,13 +288,6 @@ public final class AdminEvents {
                         + "(it waits until Odessa is available); Next beat moves a running vision on as its first visitor.",
                 TimeIntroService.sceneRunning() || player && (TimeIntroService.isQueued(target)
                 || com.jayptucker.heroesevolved.time.intro.TimeGather.gathering(target)), player, "Replay vision", "Next beat"));
-        out.add(entry("futurewarning", "Future-self warning", true, near + " / cancel: this player (no selection: server)",
-                com.jayptucker.heroesevolved.story.future.FutureWarning.status(server, target),
-                player ? com.jayptucker.heroesevolved.story.future.FutureWarning.active(target)
-                        || com.jayptucker.heroesevolved.story.future.FutureWarning.pending(target)
-                        : com.jayptucker.heroesevolved.story.future.FutureWarningData.get(server).pendingCount() > 0,
-                player && !com.jayptucker.heroesevolved.story.future.FutureWarning.active(target),
-                "Omen, then one day", "Warning now", "Reset encounter"));
         out.add(entry("wayback", "The way back (time travel)", true, near + " / cancel: everyone in the past and any vision of it",
                 com.jayptucker.heroesevolved.time.wayback.WayBack.status(server),
                 com.jayptucker.heroesevolved.time.wayback.WayBack.running()
@@ -602,17 +595,6 @@ public final class AdminEvents {
                 case 7 -> com.jayptucker.heroesevolved.flare.SolarFlare.after(server, com.jayptucker.heroesevolved.flare.FlareGeometry.SWELTER_DAYS);
                 default -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             };
-            case "futurewarning" -> {
-                if (variant == 2) {
-                    com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, true);
-                    yield "Reset this player's warning; they may be chosen again.";
-                }
-                String refused = com.jayptucker.heroesevolved.story.future.FutureWarning.refusal(target);
-                yield com.jayptucker.heroesevolved.story.future.FutureWarning.start(target, variant == 1)
-                        ? "Started " + entry.starts().get(variant) + " for " + target.getName().getString() + "."
-                        : refused != null ? refused
-                        : "Warning refused: player busy or unsafe, or no clear space behind them. Try standing on dry, open ground in the Overworld.";
-            }
             case "timefields" -> {
                 if (variant == 0) com.jayptucker.heroesevolved.time.TimeSlowService.start(target, 5);
                 else com.jayptucker.heroesevolved.time.TimeStopService.start(target, 5);
@@ -720,11 +702,6 @@ public final class AdminEvents {
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
-            case "futurewarning" -> {
-                if (target == null) com.jayptucker.heroesevolved.story.future.FutureWarning.cancelAll(server);
-                else com.jayptucker.heroesevolved.story.future.FutureWarning.cancel(target, false);
-                yield "Cancelled the warning and its saved pending encounter; reset to allow another natural visit.";
-            }
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."

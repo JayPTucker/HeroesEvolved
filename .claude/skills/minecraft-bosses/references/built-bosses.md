@@ -244,8 +244,9 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   (`hitFactor`: plain weapons half, a power's blows in full, a strong key 2.5x), an **aimed** use answers it
   (`BossLocks.used`, called from `AbilityUseService` after every successful use, finds the `Lockable` the player
   looks at), its **kit** already does it (anything that `setOwner`s a projectile returns a skull), or a use in the
-  moment (**timed**: `usedWithin`) avoids the blow. The fight, the glints (only the local player's power's keys),
-  the Guide's per-power lines and `everyPowerHasAStrongAnswerInEveryPhase` all read the table. That test caught two
+  moment (**timed**: `usedWithin`) avoids the blow. The fight, the glints (only the local player's power's keys)
+  and `everyPowerHasAStrongAnswerInEveryPhase` all read the table. The Guide listed each power's answers too, until
+  the user made the book myths only (December 19, 2026): the glint is where a player learns them. That test caught two
   gaps at once: Hydrokinesis with nothing strong in phase one, and a Mark with only one role.
 - **Lock targets are real entities, not blocks.** Glass in a pylon could be broken only by powers that break blocks.
   A `HungerHeart` is a `Monster` with no AI in `c:bosses` (so it can't be frozen, lifted or embedded), so every power
@@ -338,7 +339,7 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   magma in place of paving, a slam's scar swaps paving for fused stone and rubble at the same height. Telegraphs are
   drawn on a flat floor and a hovering body snags on anything that rises.
 - **Magma and lava as light only.** `WitherEvents.hotFloor` cancels `HOT_FLOOR` damage in the cage, and the lava sits
-  under glass with stone on every side. Say so in the doc and the Guide, or players avoid the cracks.
+  under glass with stone on every side. Say so in the doc and the fight (a chat line or the look of the cracks), or players avoid them.
 - **A fallen wall needs three guards.** A player who walks off is caught by the arena's own bounds check and pays for
   it (`WitherArena.fell`: a share of health through the boss's own damage type, never lethal, then the way in), so the
   fall is no free dodge; the charge's lane stops at the rim (`WitherGeometry.offFloor` in the sweep) so the body

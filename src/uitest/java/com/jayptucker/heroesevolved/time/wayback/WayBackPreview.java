@@ -228,7 +228,7 @@ public final class WayBackPreview {
                 : CryoChamberService.isInside(p) ? "in a stasis pod"
                 : com.jayptucker.heroesevolved.intro.PowerIntroService.isActive(p) ? "power still awakening"
                 : !com.jayptucker.heroesevolved.events.Afk.here(p) ? "away from the keys"
-                : !com.jayptucker.heroesevolved.story.future.FutureWarning.eligible(p) ? "not a quiet moment (other)"
+                : !com.jayptucker.heroesevolved.story.QuietMoment.now(p) ? "not a quiet moment (other)"
                 : TimeIntroService.sceneRunning() ? "the awakening vision holds the city"
                 : PrologueService.running() ? "the Last Day is running"
                 : WayBackVision.staging() ? "the vision holds the city"
@@ -341,7 +341,7 @@ public final class WayBackPreview {
                     var key1 = com.jayptucker.heroesevolved.skills.Loadout.onKey(p, ModAbilities.TIME_MANIPULATION_ID, freezeKey(p));
                     System.out.println(TAG + " before the press: key " + freezeKey(p) + " is " + (key1 == null ? "nothing" : key1.definition().id())
                             + ", tier " + PlayerProgressionService.getLevel(p) + ", awakened " + com.jayptucker.heroesevolved.time.SpaceTimeService.awakened(p)
-                            + ", sword " + WayBack.holdsSword(p) + ", quiet " + com.jayptucker.heroesevolved.story.future.FutureWarning.eligible(p)
+                            + ", sword " + WayBack.holdsSword(p) + ", quiet " + com.jayptucker.heroesevolved.story.QuietMoment.now(p)
                             + ", city free " + WayBack.cityFree(p.getServer()) + ", fetchable " + com.jayptucker.heroesevolved.time.intro.TimeGather.fetchable(p)
                             + ", travelled " + WayBackData.get(p.getServer()).travelled() + ", slowed " + com.jayptucker.heroesevolved.time.TimeSlowService.hasActiveField(p));
                     var result = AbilityUseService.activateKey(p, freezeKey(p), true);

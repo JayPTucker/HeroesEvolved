@@ -1,6 +1,6 @@
 # Starfall: the Helixite meteor shower
 
-On the night before every Eclipse the sky fills with falling stars. Most burn up overhead. Some come down near you, each
+Now and then, on a night nobody can know ahead of time, the sky fills with falling stars. Most burn up overhead. Some come down near you, each
 marked on the ground well before it lands, and leave a crater with a lump of **Helixite meteorite** in it: the
 sky-fallen form of the crystal the Formula lab and the Ability Dampener are built from. Now and then a great one comes down
 near someone, on a village, in the open or into the sea, and players have eighty seconds to break it up in the sky, hold
@@ -22,8 +22,13 @@ great landing in a forest hamlet, into `build/meteor-impact-preview/screenshots/
 
 ## When
 
-- **Starfall night** is the night before each Eclipse day (the new moon): from dusk to dawn of the day before it. With a
-  ten-day Eclipse cycle that is once every ten nights (`meteors.showers` turns it off).
+- **Starfall night** comes at random, rarely, from dusk to dawn; at dusk everyone in the Overworld is told "Stars are
+  falling tonight." Each night has the same small chance (`meteors.nightChance`, 0.07), and two starfalls never come
+  within five nights of each other, so one comes about every twenty nights (half the gaps are 16 nights or fewer, a
+  few run past fifty). It has nothing to do with the Eclipse: until December 2026 it was the night before every
+  Eclipse, and the user asked for random times on rare occasions instead. The nights are rolled from the world's seed,
+  so the same ones come after a restart (and operators can read the next one in the admin console's status).
+  `meteors.showers` turns it off.
 - **The sky:** streaks of teal-white light cross the sky all night, everywhere in the Overworld.
 - **Falling stars near you:** about once every three minutes on average (`meteors.secondsApart`, 180; it was 90 until
   December 2026, when Helixite was too easy to come by), one comes down somewhere

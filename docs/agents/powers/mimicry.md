@@ -160,7 +160,7 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   crescendo), Backdraft (`PyroFlightService.canStart` asked `isPyrokinetic`) and the form wheel (`ShapeshiftService.choose`
   asked `owns`). Each power now has one gate that says owner **or** borrowing: `SpeedService.runs`,
   `SpaceTimeService.wields`, `singer`, and the existing `isBorrowingPyrokinesis`; the owner's own extras (Overrun,
-  Focus's dodge, Foreknowledge, the future warning, passives) still ask the owner question on purpose. Two more Echo
+  Focus's dodge, Foreknowledge, the way back, passives) still ask the owner question on purpose. Two more Echo
   holes: **the Echo now passes `deactivateOnPress` through** (a second press ended Still World, Between Seconds, a ride,
   a prison, Backdraft or Blitz's chain for the owner, but fell through to the cooldown for an Echo, so a held drain ran
   on), and **Rewind's history records while an empath carries Space-Time** (`MimicryService.carries`, the question

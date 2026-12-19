@@ -108,6 +108,9 @@ final class JadeClient {
                         .entity(stand.player()).serverConnected(false).showDetails(client.isShowDetailsPressed()).build();
             if (!(accessor instanceof EntityAccessor entity)) return accessor;
             Entity target = entity.getEntity();
+            // A player's double (your past selves on the way back, a vision's figures, the Last Day's film): a scene,
+            // not a mob to read hearts off.
+            if (target instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity actor && actor.doubleOf().isPresent()) return null;
             if (UnseenClient.concealed(target)) return behind(accessor, viewer, eye, look);
             // A shapeshifter in a block's form is named as the block, standing in its cell.
             net.minecraft.world.level.block.state.BlockState block = com.jayptucker.heroesevolved.client.BlockFormClient.seenAsBlock(target);

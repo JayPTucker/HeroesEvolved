@@ -106,8 +106,8 @@ answer anyone has: they do half to a heart and 60% to its body, while a power's 
 included) do it all, and a power whose answer is its blows does two and a half times as much (or nearly twice) to the
 lock. Some powers answer a lock outright instead: **look straight at it and use your power** (any move of 8 stamina or
 more) and a strong answer takes two fifths of it at once (a weaker one a quarter). A turning diamond of light shows,
-only to you, every lock your power answers: brighter for your best answers. *Activating Evolution*'s **The Hungry Cage** chapter lists
-what your power does in each phase.
+only to you, every lock your power answers: brighter for your best answers. The book *Activating Evolution* doesn't list
+them: it holds only myths.
 
 | Phase | Its locks |
 | --- | --- |
@@ -328,10 +328,12 @@ their recordings or melodies is in the mod.
 
 ## Guide and admin
 
-The in-game guide, *Activating Evolution*, covers in its **The Hungry Cage** chapter the breach, reading its body, its locks (the ward and its hearts,
-returned skulls, the mending brood, the Hunger Mark, the feeding hearts, the open star and the discharge's answers), its
-windows, the room coming apart and what a fall costs, the death blast and the way out, your three lives, what its light does to the world after its first defeat, and
-ends with what the reader's own power does to it in each phase. Entering
+The in-game guide, *Activating Evolution*, was written by Chandra Suresh long before, so its **The Hungry Cage** chapter
+holds only myths: that the Wither is dragged into a tear that stays open, what those who went in say they saw, a few
+things every account shares (gifts, not blades; break what feeds it; trust the warning; what it throws can be thrown
+back), three chances, and what its light does to the world after its first fall. It names nothing inside the fight and
+never mentions Claire. The fight teaches itself: marks before every hit, the turning diamond on your power's locks,
+and Claire's Journal steps while she is caged. Entering
 the Ossuary, the ward shattering and each phase change say one line in chat. Operators can select **Wither: Containment
 Failure** in the admin console's Story tab to open a breach near the selected player, enter an eligible player, advance
 the live phase, **finish it** (straight to the death scene, the detonation and the exit), **break its ward**, **skip its

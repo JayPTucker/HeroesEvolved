@@ -122,15 +122,34 @@ public final class MeteorGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 20, batch = "meteor.night")
-    public static void starfallIsTheNightBeforeAnEclipse(GameTestHelper helper) {
-        int days = EclipseCalendar.intervalDays();
-        long eclipseDay = days - 1, before = eclipseDay - 1, tpd = EclipseCalendar.TICKS_PER_DAY;
-        helper.assertTrue(EclipseCalendar.isEclipseDay(eclipseDay), "Day " + eclipseDay + " is an Eclipse day");
-        helper.assertTrue(Starfall.night(before * tpd + 14_000) && Starfall.night(before * tpd + 22_900),
-                "The night before it, dusk to dawn, is starfall");
-        helper.assertTrue(!Starfall.night(before * tpd + 12_000), "Not before dusk");
-        helper.assertTrue(!Starfall.night((before - 1) * tpd + 14_000) && !Starfall.night(eclipseDay * tpd + 14_000),
-                "Not on other nights, nor the Eclipse's own");
+    /**
+     * Starfall comes at random, rarely (December 2026, the user: "random times on rare occasion, not before every
+     * eclipse"): about one night in twenty at the default chance, never within {@link Starfall#GAP} nights of the last,
+     * the same nights every time it is asked, different in another world, and with nothing to do with the Eclipse.
+     */
+    public static void starfallComesOnRareRandomNights(GameTestHelper helper) {
+        long seed = 8_675_309L, tpd = EclipseCalendar.TICKS_PER_DAY, span = 2_000;
+        java.util.List<Long> nights = new java.util.ArrayList<>();
+        int eves = 0, evesChosen = 0;
+        for (long d = 0; d < span; d++) {
+            if (Starfall.chosen(seed, d)) nights.add(d);
+            if (EclipseCalendar.isEclipseDay(d + 1)) { eves++; if (Starfall.chosen(seed, d)) evesChosen++; }
+        }
+        helper.assertTrue(nights.size() >= span / 40 && nights.size() <= span / 12,
+                "Rare: " + nights.size() + " starfalls in " + span + " nights");
+        for (int i = 1; i < nights.size(); i++)
+            helper.assertTrue(nights.get(i) - nights.get(i - 1) > Starfall.GAP, "Never close together: days " + nights.get(i - 1) + " and " + nights.get(i));
+        helper.assertTrue(evesChosen * 2 < eves, "Not the night before every Eclipse: " + evesChosen + " of " + eves);
+        helper.assertTrue(nights.stream().anyMatch(d -> !EclipseCalendar.isEclipseDay(d + 1)), "Mostly on ordinary nights");
+        helper.assertTrue(nights.stream().allMatch(d -> Starfall.chosen(seed, d)), "The same nights every time it is asked");
+        helper.assertTrue(java.util.stream.LongStream.range(0, span).anyMatch(d -> Starfall.chosen(seed, d) != Starfall.chosen(seed + 1, d)),
+                "Another world has other nights");
+        long night = nights.get(0);
+        helper.assertTrue(Starfall.night(seed, night * tpd + 14_000) && Starfall.night(seed, night * tpd + 22_900),
+                "Its night, dusk to dawn, is starfall");
+        helper.assertTrue(!Starfall.night(seed, night * tpd + 12_000) && !Starfall.night(seed, (night + 1) * tpd + 14_000),
+                "Not before dusk, nor the next night");
+        helper.assertTrue(Starfall.nextNight(seed, night + 1) == nights.get(1), "The admins' next night is the next one");
         Vec3 start = new Vec3(0, 200, 0), land = new Vec3(100, 0, 0);
         helper.assertTrue(MeteorGeometry.position(start, land, 0).distanceTo(start) < 1e-6 && MeteorGeometry.position(start, land, 1).distanceTo(land) < 1e-6,
                 "Its path runs from where it starts to where it lands");

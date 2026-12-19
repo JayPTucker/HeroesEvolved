@@ -26,6 +26,8 @@ import java.util.Locale;
  * ({@code guidance/EvolutionBookItem}). The left page holds the title, the contents and the Key bindings and Tips buttons;
  * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
+ * Chandra wrote it before the story's events: the End, its dragon, the Wither's cage and the sun's answer are myths he was
+ * told, and no boss's moves, phases or locks are listed (the user, December 19, 2026). The fights show those themselves.
  * <p>
  * Two parts (Trello #295): Chandra's field notes (the Guide's topics) and <i>The Gifts</i>, a chapter for every power:
  * his notes in his own voice ({@code guide.heroesevolved.power.<path>.N}), then a catalogue read from the game's own
@@ -404,28 +406,6 @@ public final class GuideScreen extends Screen {
             lines.add(FormattedCharSequence.EMPTY);
         }
         AbilitySnapshot power = HeroScreen.power();
-        boolean wither = id.equals("wither"), seal = id.equals("dragon");
-        if ((wither || seal) && power != null && power.unlocked()) {
-            // What this player's own power answers in each phase (combat/BossLocks, the table the fight reads).
-            String boss = wither ? "wither" : "seal";
-            lines.addAll(font.split(Component.translatable("guide.heroesevolved." + id + ".yours", Component.translatable(
-                    "ability." + power.abilityId().getNamespace() + "." + power.abilityId().getPath())), room));
-            for (int phase = 1; phase <= 3; phase++) {
-                lines.addAll(font.split(Component.translatable(wither ? "wither.heroesevolved.phase_name." + phase : "endgame.heroesevolved.dragon.phase_name." + phase), room));
-                for (var lock : wither ? com.jayptucker.heroesevolved.wither.WitherGeometry.locks(phase) : com.jayptucker.heroesevolved.endgame.SealGeometry.locks(phase)) {
-                    var key = com.jayptucker.heroesevolved.combat.BossLocks.key(power.abilityId(), lock);
-                    if (key == null) continue;
-                    String name = lock.name().toLowerCase(Locale.ROOT), role = key.role().name().toLowerCase(Locale.ROOT);
-                    String how = lock == com.jayptucker.heroesevolved.combat.BossLocks.Lock.CURSE ? "cleanse"
-                            : key.role() == com.jayptucker.heroesevolved.combat.BossLocks.Role.BRING_DOWN ? "bring_down." + key.strength().name().toLowerCase(Locale.ROOT)
-                            : key.channel().name().toLowerCase(Locale.ROOT) + "." + key.strength().name().toLowerCase(Locale.ROOT);
-                    lines.addAll(font.split(Component.translatable("guide.heroesevolved." + id + ".key",
-                            Component.translatable("lock.heroesevolved." + boss + "." + name), Component.translatable("lock.heroesevolved.role." + role),
-                            Component.translatable("lock.heroesevolved.channel." + how)), room));
-                }
-            }
-            lines.add(FormattedCharSequence.EMPTY);
-        }
         if (id.equals("combat") && power != null && power.unlocked()) {
             // The combos this player's own power is part of (combat/PowerCombos), and the partner each one needs.
             var own = power.abilityId();

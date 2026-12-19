@@ -76,8 +76,8 @@ Something may wake in you again someday, the same way it did the first time.
 
 ## Guide and admin
 
-*Activating Evolution* → **The Last Light** tells it in Chandra Suresh's words, without the answers; the Wither and
-Living Seal chapters point to it. The admin console's **Boss lives and the Asylum** event shows a player's lives and
+*Activating Evolution* → **The Last Light** tells it in Chandra Suresh's words, as accounts he gathered, without the answers;
+the Wither and dragon chapters point to it. The admin console's **Boss lives and the Asylum** event shows a player's lives and
 trial and can take a Wither or finale life, restore lives, set off a last light, open the next trial, send them through
 the light, or let them out as they were (power kept). These only act on someone in the Asylum (or about to wake there):
 anyone else, including everyone the console's **Cancel all events** passes over, stays where they are with their lives

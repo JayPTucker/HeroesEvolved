@@ -172,7 +172,25 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   past the test's forced chunks, and with the way there unloaded the brain found no path and dropped the target in its
   own tick, before the test looked (each tick runs entities, then the test's tasks, then `ServerTickEvent.Post`). The test
   now forces and waits for every chunk on the escape route. **Anything a test needs to walk, path or tick more than a
-  chunk outside its structure must have its chunks forced and entity-ticking first.** Its package
+  chunk outside its structure must have its chunks forced and entity-ticking first.** It still failed about one full
+  run in five, with the same "distance 3.1", until December 19, 2026. The cause wasn't load at all: vanilla's idle
+  villagers pick a neighbour to chat with (InteractWith, then TradeWithVillager), and a chat walks both toward each
+  other every tick, so a neighbour who had started chatting with the man in meltdown was pulled back to him whatever
+  the run order said. Fixed in the mod (`Shouts.dropEverything`), and `aNeighbourChattingWithHimStillRuns` stages the
+  chat every time. To find such a cause, log the brain each few ticks in a throwaway test (activity, WALK_TARGET and
+  its speed, INTERACTION_TARGET, navigation done) rather than lengthening waits.
+  `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
+  its target 38 blocks out: it spawned the target before its forced chunk existed. It now waits for the chunk to be
+  entity-ticking, spawns the target then (again if anything removes it), allows 240 ticks and says which it waited for.
+  `slapbackbouncesoffawallandstrikesaroundcoverlouder` (Sonic) failed one full run the same day with the echo never
+  landing ("0.0"), and once more in three runs of its own class, with the singer able to act throughout; it passed ten
+  runs alone. Its geometry has no near-miss (the echo reaches the foe two ticks after the throw, far from any block edge),
+  so the cause is still unknown. Its message now names what stopped the singer if anything did, the strikes the note
+  planned (`Slapback.plan`), whether it is still flying and the foe's state. Read that before changing anything.
+  `SylarCollectionGameTests.breakingTheCaseHeDrawsFromBackfiresAndALockedCaseMends` waits on "The hall comes alive" and
+  failed three full runs in eight (never alone), each after its full 300 ticks; the hall's tests share one hall, and each
+  one's `reset` removes every live test player and discards his Sylar. The wait's message now names the corners not
+  ticking (forced or not), whether Sylar was removed and how many players are in the hall. Its package
   (`village`) borrows `radiation`'s helpers, which borrow the root `PowerOwnershipTestSupport`: run it alone with
   `py -3 tools/test.py village`, which compiles every helper.
   `standingbesidethemsavesthem` (a siege) failed CI on six commits in a row and about one clean full run in four, and

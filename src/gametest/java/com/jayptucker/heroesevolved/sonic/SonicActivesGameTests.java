@@ -28,6 +28,15 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class SonicActivesGameTests {
+    /** What stopped a singer acting, for a failure message: the outside causes another test could leave nearby. */
+    private static String whyNot(ServerPlayer p, int tick) {
+        return "at tick " + tick + ": stopped in time " + com.jayptucker.heroesevolved.time.TimeStopService.isStopped(p)
+                + ", dampened " + com.jayptucker.heroesevolved.dampener.Dampening.dampened(p)
+                + ", suppressed " + com.jayptucker.heroesevolved.company.SuppressorField.suppresses(p)
+                + ", Eclipse " + com.jayptucker.heroesevolved.events.EclipseService.arePowersSuppressed(p)
+                + "; " + com.jayptucker.heroesevolved.time.TimeFlow.status(p.getServer());
+    }
+
     private static ServerPlayer singer(GameTestHelper h, int level, float yaw) {
         var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "sonic-actives")) {
             @Override public boolean isInvulnerableTo(DamageSource s) { return false; }
@@ -104,17 +113,30 @@ public final class SonicActivesGameTests {
         var p = singer(h, 3, -45);
         var foe = mob(h, EntityType.PILLAGER, Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 2, 7))));
         var behind = mob(h, EntityType.PILLAGER, p.position().add(-2, 0, -1.5));
+        String[] plan = {""};
         try {
             var legs = Slapback.path(p);
             h.assertTrue(legs.size() >= 2 && legs.get(0).face() != null, "The note's path bounces off the wall: " + legs.size() + " legs");
             h.assertTrue(Slapback.cast(p, 3), "Slapback is thrown");
             h.assertTrue(Slapback.flying(p), "and flies on its own schedule");
+            plan[0] = "planned strikes: " + Slapback.plan(p) + "(thrown at " + SonicService.now(p) + ", foe at " + foe.position() + ")";
         } catch (RuntimeException e) { done(p, foe, behind); throw e; }
+        // A note in flight is dropped the moment its singer can't act (Slapback.tick asks SonicService.singer). It failed one
+        // full run with the echo never landing (December 19, 2026) and passed alone: if a neighbouring test's stopped time,
+        // dampener or suppressor reaches the singer, the message says which, and when.
+        String[] stopped = {null};
+        for (int t = 1; t < 20; t++) {
+            int tick = t;
+            h.runAfterDelay(t, () -> { if (stopped[0] == null && !SonicService.singer(p)) stopped[0] = whyNot(p, tick); });
+        }
         h.runAfterDelay(20, () -> {
             try {
                 float dealt = 100 - foe.getHealth();
                 h.assertTrue(Math.abs(dealt - SonicGeometry.slapbackDamage(3, 1)) < .1F,
-                        "The echo strikes the foe behind cover, 2 louder for its bounce: " + dealt);
+                        "The echo strikes the foe behind cover, 2 louder for its bounce: " + dealt
+                                + (stopped[0] == null ? "" : " (the singer couldn't act " + stopped[0] + ")")
+                                + "; " + plan[0] + "; now " + SonicService.now(p) + ", still flying " + Slapback.flying(p)
+                                + ", foe at " + foe.position() + ", hurt time " + foe.hurtTime + ", alive " + foe.isAlive());
                 h.assertTrue(behind.getHealth() == 100, "A foe nowhere on its path is spared");
                 h.succeed();
             } finally { done(p, foe, behind); }

@@ -318,7 +318,6 @@ public final class AdminService {
                     AdminEvents.cancel(server, player, "prologue");
                 }
                 AdminEvents.cancelAllRaids(server);
-                com.jayptucker.heroesevolved.story.future.FutureWarning.cancelAll(server);
                 com.jayptucker.heroesevolved.time.intro.TimeIntroService.shutdown(server);
                 yield "Cancelled world events, queued incidents and active stories. Surviving mobs and existing world damage remain.";
             }

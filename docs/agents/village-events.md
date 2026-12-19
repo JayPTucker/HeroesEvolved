@@ -65,7 +65,7 @@ Villages call for help over Simple Radio, and the first event that calls is a vi
 - **The calendar has an anchor; ask it, never do the arithmetic.** The first walk out of the bunker
   (`BunkerService.music`, beside "What happened...?") calls `EclipseService.storyEnded`, which anchors the world's
   first Eclipse on the noon after that player's first night (`EclipseSavedData.anchorDay`, once, and only while
-  `neverEclipsed`). Everything that schedules by Eclipse (Starfall's night, the moon, admin status) asks
+  `neverEclipsed`). Everything that schedules by Eclipse (the moon, admin status) asks
   `EclipseCalendar.isEclipseDay` / `nextEclipseDay` / `firstEclipseDay`; a test that assumes day 9 must clear the
   anchor (`setAnchorDay(UNANCHORED)`) and restore it. The anchor rides in `EclipseStatePayload` so the client's moon
   matches, and a test that walks a player out of the bunker puts the saved anchor back in the same tick
@@ -170,11 +170,17 @@ share; art in `client/effects/setpiece/OverloadArt`). Built November 2026. What 
 
 ## Reusable patterns from Starfall (the Helixite meteor shower)
 
-The night before every Eclipse, meteors fall (`meteor/`: `Starfall` schedules the night and the falling stars near
+On rare random nights, meteors fall (`meteor/`: `Starfall` schedules the night and the falling stars near
 players, `Meteors` runs every meteor, its health and its break-up, `MeteorEntity` is its body in the sky,
 `MeteorGeometry` holds every number the drawing shares; art in `client/effects/setpiece/MeteorArt`). Built November
 2026; rebuilt December 2026 as rocks powers strike. What the player sees: [meteor-shower.md](../meteor-shower.md).
 
+- **A random night that stays the same night** (December 2026; the user: "random times on rare occasion, not before
+  every eclipse"). `Starfall.chosen(seed, day)` rolls each day from the world's seed (SplitMix64, no saved schedule)
+  against `meteors.nightChance` and refuses a day within `GAP` nights of another roll, so `active` can be asked every
+  tick, after a restart or in a test, and gives the same answer; a roll made at dusk with `level.random` would have
+  turned a night on or off when the server restarted mid-night. `nextNight` answers the admin status. Tests take a
+  world's real nights from `nextNight(level.getSeed(), 0)` rather than a day number.
 - **One path, read by both sides.** A meteor's place in the sky is `MeteorGeometry.position(start, land, fallen)`: the
   server's body and the client's drawn rock use it, and its warning ring fills by the same `fallen`. The client runs
   `fallen` forward itself between packets (`ClientMeteors`), so a five-tick sync is smooth.
@@ -669,7 +675,7 @@ Every world event was checked for collisions, multiplayer scaling and sleep in N
   It is asked where an event *picks* a player, never mid-event: `PlayerGroups.of` leaves the away out (so village
   incidents, Eclipse awakenings and travellers never roll for them), `CompanyOps.consider` and the pending
   investigator, `SylarStalk.quiet` (sightings and the duel), Starfall's falling stars and its great meteor's pick,
-  `VillagerMeltdown.awaken`, `FutureWarning.eligible`/`deliver`, `VibeVisions` and `Foretold.witnessed` (a painting
+  `VillagerMeltdown.awaken`, `QuietMoment.now` (the way back's pull and vision), `VibeVisions` and `Foretold.witnessed` (a painting
   waits for someone at the keys). A new event that targets a player asks it too. The admin console's player row says
   "(away: no events start for them)". Test: `events/AfkGameTests`.
 
@@ -958,7 +964,11 @@ villages showed (`uitest/RealVillagePreview`). Built November 2026.
 - **One shelter-or-escape decision.** `Shouts.shelterOrRun` uses the villager's loaded, roofed HOME bed, outside the
   danger and in the escape direction; blizzards allow roofs within their reach. It sets HIDING_PLACE, HIDE and a fast
   WALK_TARGET, then holds them indoors. `runFrom` clears the bell/hiding memories, or vanilla sends an evacuee back
-  into the unsafe house. Renegades respond from the turning flash and throughout their siege; overloads keep safe
+  into the unsafe house. Both end any chat or courtship first, on both sides (`Shouts.dropEverything`): vanilla's
+  gossip and trade (TradeWithVillager) and breeding walk the pair toward each other every tick, so a neighbour chatting
+  with a villager in meltdown stood beside him to the end, his side of the chat pulling hers back (December 19, 2026;
+  `VillagerMeltdownGameTests.aNeighbourChattingWithHimStillRuns`). Any order given through WALK_TARGET must end
+  whatever else is writing it each tick. Renegades respond from the turning flash and throughout their siege; overloads keep safe
   hiding places refreshed after people leave the storm's reach. `VillagePanic` reuses the positional panic voices for
   turns, renegade distress and live storms, following nearby moving villagers rather than only the event's centre.
 

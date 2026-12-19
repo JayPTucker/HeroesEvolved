@@ -30,7 +30,11 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Starfall night: the night before every Eclipse day (the new moon), from dusk to dawn. While it lasts the sky is full
+ * Starfall night: now and then, on a night nobody can know ahead of time, from dusk to dawn. Each night's chance is
+ * {@link HeroesEvolvedConfig.Common#meteorNightChance}, rolled from the world's seed and the day ({@link #chosen}), so
+ * the same nights fall after a restart and a night never turns on or off halfway; two starfalls are always more than
+ * {@link #GAP} nights apart. Until December 2026 it was the night before every Eclipse: the user wanted it at random
+ * times, on rare occasions, with nothing to do with the Eclipse. While it lasts the sky is full
  * of streaks for everyone in the Overworld, and a falling star comes down near each player about every
  * {@link HeroesEvolvedConfig.Common#meteorSeconds} seconds ({@link Meteors#drop}): seldom at dusk, thickest at midnight,
  * thinning toward dawn ({@link MeteorGeometry#intensity}). On some nights ({@link HeroesEvolvedConfig.Common#meteorGreatChance})
@@ -41,6 +45,8 @@ import java.util.UUID;
 public final class Starfall {
     /** The night runs from dusk to dawn: these times of day. */
     public static final long DUSK = 13_000, DAWN = 23_000;
+    /** A starfall never comes within this many nights of the last one. */
+    public static final int GAP = 5;
     /** Players this close share falling stars. */
     public static final double SHARE = 96;
 
@@ -54,16 +60,57 @@ public final class Starfall {
 
     private Starfall() {}
 
-    /** Whether {@code dayTime} falls in a starfall night: dusk to dawn on the day before an Eclipse day. */
-    public static boolean night(long dayTime) {
-        long day = EclipseCalendar.day(dayTime), time = EclipseCalendar.timeOfDay(dayTime);
-        return time >= DUSK && time < DAWN && EclipseCalendar.isEclipseDay(day + 1);
+    /** Whether {@code dayTime} falls in a starfall night in a world with this {@code seed}: dusk to dawn on a chosen day. */
+    public static boolean night(long seed, long dayTime) {
+        long time = EclipseCalendar.timeOfDay(dayTime);
+        return time >= DUSK && time < DAWN && chosen(seed, EclipseCalendar.day(dayTime));
+    }
+
+    /**
+     * Whether the night of {@code day} brings a starfall: its own roll comes up, and none of the {@link #GAP} nights
+     * before it rolled one. Only a day's roll is read, never a stored schedule, so it is the same answer every time it
+     * is asked, on any tick and after any restart.
+     */
+    public static boolean chosen(long seed, long day) {
+        double chance = nightChance();
+        if (day < 0 || roll(seed, day) >= chance) return false;
+        for (int back = 1; back <= GAP; back++) if (day - back >= 0 && roll(seed, day - back) < chance) return false;
+        return true;
+    }
+
+    /** The first day from {@code day} on (at most a year ahead) whose night brings a starfall, or -1 (admins). */
+    public static long nextNight(long seed, long day) {
+        for (long d = Math.max(0, day); d < day + 400; d++) if (chosen(seed, d)) return d;
+        return -1;
+    }
+
+    /** The day's roll in [0, 1), from the world's seed alone (SplitMix64). */
+    static double roll(long seed, long day) {
+        long z = seed + 0x5DEECE66DL + day * 0x9E3779B97F4A7C15L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        z ^= z >>> 31;
+        return (z >>> 11) * 0x1.0p-53;
+    }
+
+    private static double nightChance() {
+        try {
+            return HeroesEvolvedConfig.COMMON.meteorNightChance.get();
+        } catch (RuntimeException notLoaded) {
+            return 0.07;
+        }
+    }
+
+    /** Whether the world's clock is in a starfall night now (ignoring admins). */
+    public static boolean night(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        return night(level.getSeed(), level.getDayTime());
     }
 
     /** Whether the shower is falling now (its night, or an admin's). */
     public static boolean active(MinecraftServer server) {
         long clock = server.overworld().getDayTime();
-        return forced || HeroesEvolvedConfig.COMMON.meteorShowers.get() && night(clock)
+        return forced || HeroesEvolvedConfig.COMMON.meteorShowers.get() && night(server)
                 && EclipseCalendar.day(clock) != cancelledNight;
     }
 
@@ -270,6 +317,9 @@ public final class Starfall {
     /** One line for admins. */
     public static String describe(MinecraftServer server) {
         String great = greatAt < 0 ? "" : " A great meteor in " + Math.max(0, greatAt - server.overworld().getGameTime()) / 20 + " s.";
-        return (on ? "Stars are falling" + (forced ? " (started by hand)" : "") : "No starfall now") + "." + great + " " + Meteors.describe();
+        ServerLevel level = server.overworld();
+        long next = nextNight(level.getSeed(), EclipseCalendar.day(level.getDayTime()) + (on ? 1 : 0));
+        String coming = next < 0 ? "" : " Next starfall: the night of day " + (next + 1) + ".";
+        return (on ? "Stars are falling" + (forced ? " (started by hand)" : "") : "No starfall now") + "." + great + coming + " " + Meteors.describe();
     }
 }

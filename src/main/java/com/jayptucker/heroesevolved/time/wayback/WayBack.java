@@ -11,7 +11,7 @@ import com.jayptucker.heroesevolved.network.TimeIntroPayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.story.future.FutureWarning;
+import com.jayptucker.heroesevolved.story.QuietMoment;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.team.HeroTeams;
@@ -274,7 +274,7 @@ public final class WayBack {
     static @Nullable String pullRefused(MinecraftServer server, ServerPlayer player) {
         if (WayBackData.get(server).won()) return "wayback.heroesevolved.done";
         if (trip != null || !cityFree(server)) return "wayback.heroesevolved.city_busy";
-        if (!FutureWarning.eligible(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
+        if (!QuietMoment.now(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
         return null;
     }
 
