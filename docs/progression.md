@@ -199,16 +199,31 @@ Level 20 needs the Mastery **and** a feat:
 
 | Power | Trial |
 | --- | --- |
-| Regeneration | Get back up 5 times after being put down |
-| Radiation | Cancel your own Nuclear Detonation 3 times at Critical Core |
-| Time Manipulation | Undo your own death with Rewrite the Moment |
 | Electrokinesis | Unleash 25 Overcharged powers |
+| Geokinesis | Move 2,000 blocks of earth ([what counts](geokinesis.md)) |
+| Hydrokinesis | Carry 60 enemies away on your waves |
+| Induced Radioactivity | Cancel your own Nuclear Detonation 3 times at Critical Core |
+| Matter Assembly | Strike enemies 40 times with assembled Shards (hits from Round Trip and Felled Span count too) |
+| Power Absorption | Draw 15 powers out of people and creatures |
+| Power Amplification | Supercharge allies 60 times |
+| Quake | Land 40 quake hits while at 80 Strain or more |
+| Regeneration | Get back up 5 times after being put down |
+| Shapeshifting | Spend 30 minutes in disguise among your shape's own kind |
 | Sonic Resonance | Catch 40 enemies in the burst of a Resonant Note |
+| Space-Time Manipulation | Undo your own death with Rewrite the Moment |
 | Superspeed | Run 20 km (20,000 blocks) with Accelerate |
-| Every other power | Defeat 60 enemies within three seconds of using your power |
+| Vibe | Catch 40 hostile projectiles in a Breach Guard |
+| Cryokinesis, Empathic Mimicry, Flight, Invisibility, Pyrokinesis, Telekinesis, Telepathy | Defeat 60 enemies, each within three seconds of using your power |
 
 Trial progress counts from awakening, in either order: finish the trial early and you Evolve the
-moment you reach the Mastery.
+moment you reach the Mastery. Your progress is in *Activating Evolution*, Field Notes, under Growing stronger.
+
+**Defeats** count by the same rules as combat Mastery above: hostile mobs only, none from spawners or spawn eggs, and only
+the first twelve of each mob type in a 256-block region, whether or not you used a power on them. The last blow can be any
+weapon.
+
+**An empath** has their own trial, the 60 defeats, whatever set they are channelling. Any copied move counts as using
+their power, switching sets keeps the count, and nothing they do counts toward the copied power's own trial.
 
 ## Story notes
 
