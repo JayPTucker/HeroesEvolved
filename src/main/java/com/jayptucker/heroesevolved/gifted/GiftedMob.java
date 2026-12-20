@@ -115,7 +115,17 @@ public final class GiftedMob {
     // What moves hand back to the mob
     // ------------------------------------------------------------------
 
-    void mark(Vec3 at) { mark = at; }
+    void mark(Vec3 at) {
+        mark = at;
+        // A hostile gift's marked spot is a warning for the players' side (combat/Telegraphs): Peter steps out of it.
+        if (casting == null || !evil()) return;
+        int left = Math.max(1, castWindup - castTicks);
+        double[] lane = GiftGeometry.laned(casting.id());
+        if (lane != null) {
+            Vec3 from = mob.position(), end = lane[1] > 0 ? from.add(MobMoves.flat(at.subtract(from)).scale(lane[1])) : at;
+            com.jayptucker.heroesevolved.combat.Telegraphs.lane(level(), from, end, lane[0], left);
+        } else com.jayptucker.heroesevolved.combat.Telegraphs.circle(level(), at, GiftGeometry.marked(casting.id()), left);
+    }
     Vec3 mark() { return mark != null ? mark : mob.position(); }
 
     void pin(LivingEntity target, int ticks) { pinned = target.getUUID(); pinnedUntil = now() + ticks; }
@@ -227,6 +237,9 @@ public final class GiftedMob {
             if (fight.leashed()) target = null;
         }
         if (casting != null) { tickCast(); return; }
+        // Peter mends a hurt friend with Claire's healing, his own, in a fight or out of one (story/companion/PeterPick).
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c && !directed && now >= readyAt
+                && com.jayptucker.heroesevolved.story.companion.PeterPick.mend(c, this)) return;
         if (target == null) { idle(now); return; }
         lastCombat = now;
         if (gift.power().equals(ModAbilities.MIMICRY_ID)) copy(target);
@@ -363,10 +376,12 @@ public final class GiftedMob {
     /** A mimic copies the power of whoever it fights. */
     private void copy(LivingEntity target) {
         // Peter asks again each second: a lock can open or change while he fights the same foe (story/companion/PeterPick).
+        // He holds a power at least five seconds unless a lock, a danger or a mend can't wait (PeterPick.choose).
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) {
             if (target.getUUID().equals(copiedFrom) && mob.tickCount % 20 != 0) return;
             copiedFrom = target.getUUID();
-            var pick = com.jayptucker.heroesevolved.story.companion.PeterPick.against(c, target);
+            var pick = com.jayptucker.heroesevolved.story.companion.PeterPick.choose(c, target, copied);
+            c.why = pick.why();
             imprint(pick.power(), pick.from());
             return;
         }
@@ -382,7 +397,10 @@ public final class GiftedMob {
      * the copy flies in from them, with a mirror's chime. Nothing if it holds that power already.
      */
     public void imprint(ResourceLocation power, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity from) {
-        if (!gift.power().equals(ModAbilities.MIMICRY_ID) || power.equals(copied)) return;
+        if (!gift.power().equals(ModAbilities.MIMICRY_ID)) return;
+        // Peter shows whose power he holds (Jade, the thread to them), even when only who it is from changes.
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) c.copying(power, from);
+        if (power.equals(copied)) return;
         copied = power;
         net.minecraft.world.entity.Entity source = from == null ? mob : from;
         SetPiecePayload.send(level(), Piece.MIMIC_IMPRINT, source.getBoundingBox().getCenter(), mob.getBoundingBox().getCenter(),
@@ -409,6 +427,11 @@ public final class GiftedMob {
         }
         if (options.isEmpty()) return;
         if (fight != null) { start(rotation(options), target); return; }
+        // Peter reads the fight: an area blow against a crowd, a reaching one against a flier (PeterPick.move).
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) {
+            start(com.jayptucker.heroesevolved.story.companion.PeterPick.move(c, options, target), target);
+            return;
+        }
         int roll = mob.getRandom().nextInt(total);
         MobMoves.Move move = options.getLast();
         for (int i = 0; i < options.size(); i++) { roll -= weights.get(i); if (roll < 0) { move = options.get(i); break; } }
@@ -468,13 +491,25 @@ public final class GiftedMob {
         castWindup = windupOf(move);
         mob.getNavigation().stop();
         face(target);
+        // A hostile burst from its own body warns of its ring (the cast ring GiftArt draws at its feet).
+        if (evil() && GiftGeometry.around(move.id()) > 0)
+            com.jayptucker.heroesevolved.combat.Telegraphs.circle(level(), mob.position(), GiftGeometry.around(move.id()), castWindup);
         try {
             move.telegraph().run(this, level(), target, strength());
         } catch (RuntimeException e) {
             com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Gifted move {} failed to start", move.id(), e);
         }
+        // Peter makes the players' own gesture for the power he holds (story/companion/PeterMoves).
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c)
+            com.jayptucker.heroesevolved.story.companion.PeterMoves.cast(c, move, castWindup);
         sync();
     }
+
+    /**
+     * Lets a windup go without a stagger: Peter stepping out of a marked hit ({@code story/companion/PeterMoves}). The
+     * move cools half its time, as a broken one does.
+     */
+    public void breakOff() { cancelCast(false); }
 
     /** Reaction floor for any renegade's windup, and the floor for a move that marks an area (the bosses skill). */
     public static final int REACTION_FLOOR = 8, AREA_FLOOR = 12;

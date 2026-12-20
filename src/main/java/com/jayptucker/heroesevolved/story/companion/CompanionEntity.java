@@ -75,6 +75,8 @@ import java.util.UUID;
 public final class CompanionEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ORDER = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
+    /** Whose power Peter holds, by name for Jade ("Using Ana's Pyrokinesis"); empty for one of his own. */
+    private static final EntityDataAccessor<String> COPYING = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
 
     public enum Role {
         PETER("Peter Petrelli", ChatFormatting.DARK_AQUA, "peter_bandaged"),
@@ -134,6 +136,17 @@ public final class CompanionEntity extends PathfinderMob {
     int mendAt = -1000;
     /** When Peter last answered a friend's danger ({@link PeterPick#answer}). */
     int answeredAt = -1000;
+    /** When Peter took the power he holds, why, and when he last mended a friend ({@link PeterPick}). */
+    public int pickedAt = -1000, mendedAt = -1000;
+    public PeterPick.Why why = PeterPick.Why.FIGHT;
+    /** The blow he started last, so he doesn't repeat it when another is ready ({@link PeterPick#move}). */
+    String lastMove = "";
+    /** When he last took each power, so his friends' powers take turns ({@link PeterPick}). */
+    private final java.util.Map<ResourceLocation, Integer> used = new java.util.HashMap<>();
+    /** Who the power he holds is from (a friend, his leader, his foe), or null for one of his own. */
+    @Nullable Entity copiedFrom;
+    /** His footwork in a fight ({@link PeterMoves}). */
+    final PeterMoves moves = new PeterMoves(this);
 
     public CompanionEntity(EntityType<? extends CompanionEntity> type, Level level) {
         super(type, level);
@@ -205,7 +218,33 @@ public final class CompanionEntity extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(ROLE, 0);
         builder.define(ORDER, Order.HOME.ordinal());
+        builder.define(COPYING, "");
     }
+
+    /**
+     * Peter now holds {@code power}, from {@code from} (null: his own): who it is from is synced for Jade, and a new
+     * power starts its hold ({@link PeterPick#HOLD}).
+     */
+    public void copying(ResourceLocation power, @Nullable Entity from) {
+        Entity source = from == this ? null : from;
+        var g = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(this);
+        if (g == null || !power.equals(g.power()) || copiedFrom == null && pickedAt < 0) {
+            pickedAt = tickCount;
+            used.put(power, tickCount);
+        }
+        copiedFrom = source;
+        String name = source == null ? "" : source.getName().getString();
+        if (!name.equals(entityData.get(COPYING))) entityData.set(COPYING, name);
+    }
+
+    /** Whose power he holds, by name; empty for one of his own (Jade). */
+    public String copyingFrom() { return entityData.get(COPYING); }
+
+    /** When he last took {@code power} (-1000: never). */
+    int usedAt(ResourceLocation power) { return used.getOrDefault(power, -1000); }
+
+    /** Who the power he holds is from, or null for one of his own. */
+    public @Nullable Entity copiedFrom() { return copiedFrom; }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -398,7 +437,9 @@ public final class CompanionEntity extends PathfinderMob {
         if (tickCount % 100 == 0) checkBed(level);
         if (isSleeping()) { setAggressive(false); tickSleep(level); return; }
         if (role() == Role.CLAIRE) CompanionFight.mend(this);
-        else PeterPick.answer(this);
+        else { PeterPick.answer(this); moves.link(); }
+        // Peter steps out of a marked hit even when he isn't fighting (following his leader through a boss's room).
+        if (role() == Role.PETER && getTarget() == null && moves.dodging(null)) { setAggressive(false); return; }
         switch (order()) {
             case FOLLOW -> tickFollow(level);
             case WAIT -> tickGuard(position());
@@ -427,6 +468,8 @@ public final class CompanionEntity extends PathfinderMob {
             if (lock != null) setTarget(lock);
         }
         if (fight(lead.position())) return;
+        // Peter goes to a hurt friend he means to mend (PeterPick.mendee) before he falls in behind his leader.
+        if (role() == Role.PETER && moves.tending()) return;
         double d = distanceTo(lead);
         if (d > CATCH_UP) { catchUp(level, lead); return; }
         if (d > CLOSE) { if (pathed >= 10 || getNavigation().isDone()) { pathed = 0; getNavigation().moveTo(lead, d > RUN ? 1.35 : 1.0); } }
@@ -440,6 +483,7 @@ public final class CompanionEntity extends PathfinderMob {
         double guard = (order() == Order.HOME ? GUARD_HOME : GUARD) + 4;
         if (t.isRemoved() || t.level() != level() || t.distanceToSqr(centre) > guard * guard || !foe(t)) { setTarget(null); return false; }
         getLookControl().setLookAt(t, 30, 30);
+        if (role() == Role.PETER) { moves.fight(t); return true; }
         double reach = 8;
         if (distanceTo(t) > reach || !hasLineOfSight(t)) {
             if (pathed >= 8 || getNavigation().isDone()) { pathed = 0; getNavigation().moveTo(t, 1.2); }

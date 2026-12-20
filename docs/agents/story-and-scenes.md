@@ -541,6 +541,17 @@ out with a blip in the speaker's voice, their portrait and nameplate on the righ
     `FakePlayer` stand-ins beside the real player): the leader's line and question, the box after handing over, the
     leave notice, the chat line. The multiplayer check's dialogue is a group with a stand-in, so both payloads cross a
     real network.
+- **A page carries at most `DialoguePayload.MAX_REPLIES` (8) replies, and `Script.ask` pages anything longer.**
+  Talking to Claire at home dropped the connection (December 20, 2026): her menu had grown to nine replies, the
+  payload's `ByteBufCodecs.list(8)` threw while encoding ("9 elements exceeded max size of: 8"), and only a real server
+  encodes (single-player and game tests never do), so no test saw it. Now the cap is one constant that the payload,
+  the vote tally and `Dialogue` share; `ask` with more replies shows as many as fit plus `Dialogue.MORE`, which asks
+  the same question with the rest (a later page ends with `Dialogue.BACK`); a vote past the cap keeps the first and
+  logs an error, since everyone answers it at once; and the payload itself cuts a longer list, so encoding can't fail.
+  Paging is the safety net, not the design: group a long menu yourself (Claire's back and End questions sit under
+  *Where do we go from here?*). `DialogueCapGameTests` walks every menu of Claire's and Peter's talks through the real
+  codec (`Dialogue.explore` reaches each menu by its own path of replies; `Dialogue.showing` is the page as sent), and
+  the multiplayer check's dialogue step sends both talks to a real client.
 - **Tests and previews click through on the server.** `Dialogue.advance`, `choose` and `finish` work for game-test
   players, which have no screen; `DialogueScreen.press` and `pick` are the preview's buttons (the box shows in
   screenshots even with `hideGui`). A thenExecute that fails a guarded assertion ends the day (the guard's cleanup) and
@@ -1058,7 +1069,8 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 | Beds, sleep, guarding, being beaten | `CompanionEntity` (`claimBed`, `bedNear`, `tickHome`, `tickSleep`, `mendAtHome`, `downTicks`, `gotUp`) |
 | Crossing worlds, never lost | `CompanionTravel` (`crossed`, `flush`, `watch`, `STAYS_OUT`) |
 | Fighting story-safe, Claire's touches | `CompanionFight` (`blow`, `leaves`, `keepClaim`, `mend`, `caught`); branches in `gifted/MobMoves` (`foe`, `allies`, `hurt`, `magic`), `GuardianDown` (Claire's `trulyKills`) |
-| Peter's pick | `PeterPick` (`against`, `lockTarget`, `answer`, `peril`, `near`), called from `GiftedMob.copy` (every second) and `CompanionEntity` (`customServerAiStep`, `tickFollow`); `GiftedMob.imprint`; `BossLocks.hitFactor(CompanionEntity, Lock)` and `BossLocks.lockables`; `intro/PerilRelease.gentle` |
+| Peter's pick | `PeterPick` (`against`, `choose` with its five-second `HOLD`, `suits`, `move`, `mendee`/`mend`, `lockTarget`, `answer`, `peril`, `near`, `unseen`), called from `GiftedMob.copy` (every second), `GiftedMob.choose` (his blow), the gifted tick (`mend`, before the no-target idle) and `CompanionEntity` (`customServerAiStep`, `tickFollow`); `GiftedMob.imprint` calls `CompanionEntity.copying` (the synced name Jade reads); `BossLocks.hitFactor(CompanionEntity, Lock)` and `BossLocks.lockables`; `intro/PerilRelease.gentle` |
+| Peter's footwork and cues | `PeterMoves` (`fight`: `dodging`, the band from the power's known moves, `flank` off the leader's line, `unstick`; `link`, the faint MIMIC_ATTUNE thread; `cast` and `GESTURES`, the players' own `ArmPose` per gifted move, sent for his entity id); `combat/Telegraphs` (where a hit on the players' side is about to land); `GiftedMob.breakOff` |
 | In a boss's party | `combat/BossScaling` (`COMPANION`, `companions`, `companionWeight`), `CompanionEntity.fights`; read by `RiftWitherEntity`, `SealFight`, `EndBattle.sylarHealth`, `SylarDuel.begin`, `RenegadeFight.party` |
 | Console | the "peter" and "claire" rows (bring here, send home as cancel, reset); their `status` says asleep, guarding, down and mending, or held |
 
@@ -1103,13 +1115,50 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
   `Danger.hazard` at `AwakeningService.threshold` and `Danger.blastEndangers`, and `Danger.answers` says which power
   can; `PerilRelease.gentle` is the awakening's release without its blocks (no carpets, no quench), because a companion
   acts in a world players have built.
+- **Peter's ally AI reads the fight through the same tables, scored, then held** (December 20, 2026; the user: "he
+  should have pretty good AI and using the powers of the players around him"). `PeterPick.suits` counts a power's known
+  blows (an Epic guardian knows each power's two ordinary moves) that reach the foe now, area ones against a crowd
+  (`GiftGeometry.around`, `marked`, `laned`), reaching ones against a flier, and a hitting key to `OUT_OF_REACH`; a
+  friend's power gets `FRIENDS` on top, so his own wins only when clearly better. A pick is held `HOLD` (5 s) unless a
+  lock, a danger or a mend can't wait (`Why`), and a tie keeps the current one until `ROTATE` (15 s), then goes to the
+  power used longest ago, so friends' powers take turns without flicker. Every bonus that only an aimed key earned (all
+  `BRING_DOWN` keys are aimed) does nothing for him: he fights with hits.
+- **He mends with Claire's healing as his own, tuned under the healers.** Regeneration is in `PeterPick.HIS` (the story
+  already said he picked up her ability: docs/time-travel-plan.md, "Why he lives"). `mendee` is a friend under half (him
+  under a third), every `MEND_EVERY` (15 s, over Blood Mend's 13), and a friend with Claire or a Regeneration player
+  within `TENDED` is left to them above a third. The cast is Blood Mend aimed at the friend: its landing touches only
+  `MobMoves.allies`, so it is safe out of a fight, and the hook sits before the gifted tick's no-target `idle`.
+  `PeterMoves.tending` walks him to a hurt friend beyond Blood Mend's reach, in a fight and when only following. His own
+  Regeneration answers no peril (`PeterPick.answer` skips it): `Danger` counts regeneration as an answer to fire,
+  drowning and falls, so without the skip he could always answer them and "if no one near him has such a power, he
+  can't" (and `CompanionGameTests`) broke. Friends come before the foe in `near`, so a friend with the foe's power is
+  the one it's credited to.
+- **Step out of marks through one registry.** No class knew where a hit was about to land, so `combat/Telegraphs` holds
+  each area warning (a circle, a lane, or the move's own test) with the tick it lands, added where the spot is fixed:
+  `GiftedMob.mark` (hostile gifts, sizes in `GiftGeometry.MARKED`/`LANED`) and `start` (bursts round the body),
+  `SylarMoves.warn` (hurl, appraise, icefall, lattice, fault, blur), `WitherMoves.telegraph` and `EndMoves.telegraph`
+  (lanes and impacts). Sweeps, rings and safe-sector moves (the Wither's pulse, Sylar's hours, the nova, the Seal's own
+  warnings in `SealFight`) are left out: a step doesn't answer them. Peter (`PeterMoves.dodging`) runs to
+  `Telegraphs.refuge`, lets a windup go (`GiftedMob.breakOff`, half cooldown, no stagger) and then waits outside until
+  the warning lands; without the wait, following his leader walked him back in. Tests that add warnings get their own
+  batch: tests in one batch share a level and `Telegraphs.clear()`. A warning's `MARGIN` (.8) means he stops a little
+  outside the drawn ring, as a player's body would; check a dodge the tick before the warning's own `lands()`, not at a
+  fixed delay (the preview first checked 6 ticks early and failed one run in three).
+- **Pose a story mob with the players' gestures by entity id.** `ArmPosePayload` and `ClientArmPoseState` are keyed by
+  entity id and `PowerArmPoses.apply` runs on every `PlayerModel`, so `PacketDistributor.sendToPlayersTrackingEntity`
+  with Peter's id gives him the players' real gesture for the power (`PeterMoves.GESTURES`, one per gifted move, a test
+  keeps it complete). Before this he had no cast pose at all (only illagers get one, `IllagerCastPoseMixin`).
 - **Companions weigh in a boss's health, not its blows.** Each counts `BossScaling.COMPANION` (their third) in the
   boss's strengths map under their own id, merged with `Math::max` as fighters are, so it is never lowered; the average
   that scales blows and warnings stays players only.
 - **Tests:** `story/companion/CompanionGameTests` (beds, sleep and guard, crossing to the Nether and back, an unload,
   down and mending, Claire's mend and catch, story-safe blows and the creeper, Peter's pick and answer, their party
-  weight), `WitherGameTests.peterGoesForTheHeartsAndCountsInTheParty` (a real fight: the heart first, her key, the
-  line) and `PeterGameTests`. Traps met: a
+  weight), `PeterAllyGameTests` (friends' powers and whose, the hold and turns, a crowd and a flier, mending and the
+  healers beside, stepping out of a mark, keeping range and moving, the warnings themselves; a world keeps one Peter
+  and a batch shares a world, so a test that waits for ticks gets its own batch or another test's summon replaces its
+  Peter; a foe is tough, never invulnerable, since `MobMoves.foe` refuses invulnerable mobs), `WitherGameTests.peterGoesForTheHeartsAndCountsInTheParty` (a real fight: the heart first, her key, the
+  line) and `PeterGameTests`. Photographs: `tools/peter-ally-preview.init.gradle` (Peter beside two stand-in players;
+  [previews.md](previews.md)). Traps met: a
   `FakePlayer` can't `changeDimension` (no network channel): move it by hand and post the event (`travel`). The test
   server runs ticks as fast as it can, so async work (a chunk's creatures loading) is waited for by what happened
   (`areEntitiesLoaded`), never by a tick count. A failed sequence step is retried each tick: clean up only at the

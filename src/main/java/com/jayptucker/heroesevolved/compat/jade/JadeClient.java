@@ -231,6 +231,17 @@ final class JadeClient {
                     case HOME -> c.isAggressive() ? "guarding" : "home";
                 };
                 tooltip.add(Component.translatable("jade.heroesevolved.companion." + key).withStyle(ChatFormatting.AQUA));
+                // Whose power Peter fights with: a friend's by name, or his own (the power from his gifted state).
+                ClientGifted.State gift = c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.PETER
+                        ? ClientGifted.get(c) : null;
+                String power = gift == null ? null : MimicColors.power(gift.power());
+                if (power != null && !key.equals("asleep") && !key.equals("mending")) {
+                    Component name = Component.translatable("ability.heroesevolved." + power)
+                            .withStyle(s -> s.withColor(TextColor.fromRgb(MimicColors.color(gift.power()))));
+                    String from = c.copyingFrom();
+                    tooltip.add((from.isEmpty() ? Component.translatable("jade.heroesevolved.companion.using_own", name)
+                            : Component.translatable("jade.heroesevolved.companion.using", from, name)).withStyle(ChatFormatting.GRAY));
+                }
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("companion tooltip", t);
             }

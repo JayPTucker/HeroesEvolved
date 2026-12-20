@@ -179,6 +179,12 @@ ticks or more, an area mark of 12 or more) and the five phases of every move are
   marker's length, and both read the same constant (`ElectroGeometry.STRIKE_DELAY`, each move's `ticks`).
 - **Fix the spot when the windup starts** (`GiftedMob.mark`), so moving beats it. Store anything a move needs later in
   its own field: Sylar's next move's `mark()` once overwrote the rings' centre and dragged them across the room.
+- **Tell `combat/Telegraphs` where it lands,** in the same place the spot is fixed and with the landing's own sizes:
+  `circle`, `lane`, or `area` with the move's own test, and the ticks until it lands. Peter (and anything later that
+  fights on the players' side) steps out of what is listed there; a move left out is one he stands in. The hooks to copy:
+  `GiftedMob.mark`/`start` (sizes in `GiftGeometry.MARKED`, `LANED`, `around`), `SylarMoves.warn`,
+  `WitherMoves.telegraph`, `EndMoves.telegraph`. Leave out sweeps, rings that grow and safe-sector moves: a step
+  doesn't answer them.
 - **No fists during a windup.** Clear the melee target while casting, or `MeleeAttackGoal` keeps punching through the
   telegraph.
 - **A rotation, not a dice roll.** Never the same move twice in a row; the rest between moves shrinks each phase; a

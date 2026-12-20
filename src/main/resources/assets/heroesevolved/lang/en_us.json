@@ -3451,6 +3451,8 @@
   "jade.heroesevolved.companion.mending": "Down, and mending",
   "jade.heroesevolved.companion.asleep": "Asleep in bed",
   "jade.heroesevolved.companion.guarding": "Guarding home",
+  "jade.heroesevolved.companion.using": "Using %s's %s",
+  "jade.heroesevolved.companion.using_own": "Using his own %s",
   "guide.heroesevolved.world.2": "Powers leave marks. Where someone made a big move, the place remembers it for up to a few days (rain washes it sooner): a scorch, frost, static, a hum. Only a Vibe user sees them; crouch (%4$s) beside one to read what was used, how long ago and whose it felt like.",
   "guide.heroesevolved.more_off": "Tips can be turned off in Activating Evolution",
   "jei.heroesevolved.info.eclipsed_helixite": "Corona comes only from an Eclipse. Leave a Block of Helixite under open sky, with nothing on top of it and someone near, through half a minute of totality, and a column of light pours into it until it is Eclipsed Helixite. It makes Corona Cells (and refills an empty one) and Overcharged Coils. The Company watches the sky, so a field of them gets noticed."

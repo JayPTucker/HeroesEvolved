@@ -117,8 +117,9 @@ bed beside you can be hers.
 | There's a refuge with your name all over it | The girl who woke in Pod 14 and counted her days up there: that was going to be her. Her books won't stay |
 | Peter... | The last she saw was the sword going in, days ago for her; then what you did on the way back: brought home, or left |
 | What did Sylar tell you? | **The dragon: every eclipse, he poured its light into it. His savings** |
-| Can we go back again? | Not with the sword. Only the dragon holds what he took |
-| How do we get to the End? | **The stronghold, twelve eyes, and the offering: two strong gifts on one edge at once, or one of you twice, quickly** |
+| Where do we go from here? | *"Forward or back?"*, with two replies of its own (below) |
+| ...Can we go back again? | Not with the sword. Only the dragon holds what he took |
+| ...How do we get to the End? | **The stronghold, twelve eyes, and the offering: two strong gifts on one edge at once, or one of you twice, quickly** |
 | I need you to do something | Follow me, Wait here, Go home, This bed is yours (like Peter) |
 
 Before Sylar takes her, her note in Pod 14 and her log in the ruins follow the way back too: in a world that took Peter

@@ -49,8 +49,8 @@ public final class ClaireTalks {
         options.add(Dialogue.option("There's a refuge out there with your name all over it.", t -> menu(echoes(t), player, claire, false)));
         options.add(Dialogue.option("Peter...", t -> menu(peter(t, player), player, claire, false)));
         options.add(Dialogue.option("What did Sylar tell you?", t -> menu(sylar(t), player, claire, false)));
-        options.add(Dialogue.option("Can we go back again?", t -> menu(back(t), player, claire, false)));
-        options.add(Dialogue.option("How do we get to the End?", t -> menu(end(t), player, claire, false)));
+        // The road ahead, both ways, under one reply: nine at the top dropped the connection (December 20, 2026).
+        options.add(Dialogue.option("Where do we go from here?", t -> ahead(t, player, claire)));
         options.add(Dialogue.option("I need you to do something.", t -> orders(t, player, claire)));
         options.add(Dialogue.option("Goodbye.", t -> t.say("Go on. I'll still be here. That's sort of my thing.")));
         s.ask(first ? greeting(player, claire) : "Anything else?", () -> claire.getLookControl().setLookAt(player), options.toArray(Dialogue.Option[]::new));
@@ -112,6 +112,14 @@ public final class ClaireTalks {
         return t.say("There's an old fortress under the ground. Throw an eye of ender and follow it.")
                 .say("Fill the frame. Twelve eyes. It still won't open: it wants a gift. Two of you, strong ones, side by side on the same edge, giving everything at once.")
                 .say("Or one of you, twice, if you're quick before it forgets.");
+    }
+
+    /** Where do we go from here: back (the way back is spent) or on (the End). */
+    private static void ahead(Dialogue.Script t, ServerPlayer player, CompanionEntity claire) {
+        t.ask("Forward or back?", null,
+                Dialogue.option("Can we go back again?", u -> menu(back(u), player, claire, false)),
+                Dialogue.option("How do we get to the End?", u -> menu(end(u), player, claire, false)),
+                Dialogue.option("Never mind.", u -> menu(u, player, claire, false)));
     }
 
     private static void orders(Dialogue.Script t, ServerPlayer player, CompanionEntity claire) {

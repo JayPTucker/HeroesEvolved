@@ -23,7 +23,7 @@ public record DialogueVotePayload(int talk, int page, List<Integer> counts, int 
     private void write(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(talk);
         buf.writeVarInt(page);
-        ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(8)).encode(buf, counts);
+        ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(DialoguePayload.MAX_REPLIES)).encode(buf, counts);
         buf.writeVarInt(mine + 1);
         buf.writeVarInt(ticksLeft);
         buf.writeVarInt(voted);
@@ -31,7 +31,7 @@ public record DialogueVotePayload(int talk, int page, List<Integer> counts, int 
     }
 
     private static DialogueVotePayload read(RegistryFriendlyByteBuf buf) {
-        return new DialogueVotePayload(buf.readVarInt(), buf.readVarInt(), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(8)).decode(buf),
+        return new DialogueVotePayload(buf.readVarInt(), buf.readVarInt(), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(DialoguePayload.MAX_REPLIES)).decode(buf),
                 buf.readVarInt() - 1, buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
     }
 

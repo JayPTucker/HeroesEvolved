@@ -71,16 +71,40 @@ world with days) he goes to bed, and he gets up at dawn, or sooner for a monster
 (the talk opens with him waking up).
 
 **Following you,** he goes for hostile mobs that attack you or that you hit, and anything within 16 blocks of you. He
-fights with his gift: he is an empath (Empathic Mimicry) and copies powers from whoever is near him. What he picks:
+fights with his gift: he is an empath (Empathic Mimicry) and copies powers from the people near him. Ask him "How do
+you fight?" and he tells you this himself.
+
+**Whose powers.** His friends' within 16 blocks: whoever saved him, the one he follows, and anyone allied to them.
+Never from someone he can't see as they are: invisible, hidden in a force field or in another shape. He also has his
+own, kept from the Last Day (the telekinetic throw, flight and lightning) and Claire's healing, which he picked up from
+her long before: it is why the blade didn't kill him.
+
+**What he picks:**
 
 | When | He copies | And |
 | --- | --- | --- |
-| A boss fight with a lock open (a Wither heart, a Seal knot, Claire's spool, a renegade's ward, Sylar's shell) | the power near him whose blows break that lock best (strong before good; the foe's, yours, your friends' within 16 blocks, then his own) | goes for the lock before the boss's body; his blows count against it as yours would, but he wears it down and leaves the breaking to you |
-| A friend within 16 blocks is falling to their death, burning, drowning, or by a creeper or TNT about to go off | the first power near him that answers that danger (only some catch a fall, put out fire or give air; every power answers a blast) | saves them as an awakening would, without placing or breaking a block: a held catch, a doused flame and a lift, air, the explosive thrown or defused. If no one near him has such a power, he can't. Once a second at most |
-| Anything else | the power of what he fights, else yours | |
+| A boss fight with a lock open (a Wither heart, a Seal knot, Claire's spool, a renegade's ward, Sylar's shell) | the power near him whose blows break that lock best (strong before good; yours, your friends', the foe's, then his own) | goes for the lock before the boss's body; his blows count against it as yours would, but he wears it down and leaves the breaking to you |
+| A friend within 16 blocks is falling to their death, burning, drowning, or by a creeper or TNT about to go off | the first power near him that answers that danger (only some catch a fall, put out fire or give air; every power answers a blast; his own healing mends wounds but answers none of these by itself) | saves them as an awakening would, without placing or breaking a block: a held catch, a doused flame and a lift, air, the explosive thrown or defused. If no one near him has such a power, he can't. Once a second at most |
+| A friend near him is under half their health (or he is under a third of his) | Claire's healing, his own | goes to them and sends a blood thread from his chest: 6 health to each friend within 6 blocks, and a quarter of his own. At most every 15 seconds, in a fight or out of one. A friend with a healer beside them (Claire, or a Regeneration player, themselves included) is left to them unless they are under a third |
+| Three or more foes together | the power near him with the most area blows (a ground pound, a cold snap, a sonic burst, a drench, a dive, a thunderstrike) | throws the area blow at the crowd |
+| A foe in the air (a phantom, a ghast, a Wither, anything high off the ground) | the power near him whose blows reach it (aimed from afar, or able to hit something out of reach) | throws the blow that reaches |
+| Anything else | a friend's power before his own, and before the foe's: whichever fits the distance best | |
 
-His own powers, kept from the Last Day: the telekinetic throw, flight and lightning. The admin status shows the power
-he fights with.
+He keeps a power at least 5 seconds before trading it for a better one (a lock, a danger or a friend to mend can't
+wait). Held 15 seconds, it gives way to a friend's that is just as good, so your powers take turns.
+
+**You can see what he took.** When he takes your power it flies to him along a thread from you, with a chime. While he
+holds it, a faint thread with a heartbeat runs from you to him, with a ring of your power's colour round your chest
+(while he fights, and for 10 seconds after he takes it). He makes your power's own gestures as he throws it. Jade names
+it: "Using Ana's Pyrokinesis", or "Using his own Telekinesis".
+
+**How he moves.** Every blow that lands on an area is marked before it lands (a gifted mob's ring or lane, Sylar's
+marks, the Wither's, the End's lanes and impacts), and Peter gets out of the marked ground before it lands, letting his
+own windup go if he must, and stays out until it has landed. In a fight he keeps the range the power he holds reaches
+from, stands off to the side of you so you come at the foe from two sides, takes a new spot round it every second and
+a half, and goes the other way round when something blocks him. Winding a blow up, he stands still, as you would.
+
+The admin status shows the power he fights with.
 
 **Through portals:** if he was near you when you changed worlds (a Nether or End portal, the End's way out after the
 credits, the Wither's breach, a command, another mod's world), he steps out beside you. He never goes through a portal

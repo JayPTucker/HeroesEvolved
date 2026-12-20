@@ -814,7 +814,7 @@ public final class WayBackPreview {
                 for (int guard = 0; guard < 6; guard++) {
                     Dialogue.Talk talk = Dialogue.of(p);
                     if (talk == null || talk.asking() && talk.line().startsWith("What do you need")) break;
-                    if (talk.asking()) Dialogue.choose(p, 4); else Dialogue.advance(p);
+                    if (talk.asking()) Dialogue.choose(p, Dialogue.replies(talk).indexOf("I need you to do something.")); else Dialogue.advance(p);
                 }
                 Dialogue.Talk talk = Dialogue.of(p);
                 check(talk != null && talk.line().startsWith("What do you need"), "his orders (" + (talk == null ? "no talk" : talk.line()) + ")");

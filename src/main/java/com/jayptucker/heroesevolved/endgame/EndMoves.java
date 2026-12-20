@@ -114,8 +114,24 @@ public final class EndMoves {
             for(Vec3 safe:e.marks)SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WARNING,e.castFrom,safe,1,e.boss(),0,seed(move,power,1));
         }else if(shape==Pattern.RING){e.castFrom=new Vec3(e.boss().getX(),e.data.floor+.1,e.boss().getZ());SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WARNING,e.castFrom,e.castFrom,1,e.boss(),0,seed(move,power,0));}
         else {int index=0;for(Vec3 mark:e.marks)SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WARNING,e.castFrom,mark,1,e.boss(),shape==Pattern.SEQUENCE?index++%3*EndGeometry.ECHO_GAP:0,seed(move,power,0));}
+        telegraph(e,shape);
         if(e.sylar!=null)e.sylar.inheritancePose(e.phase,shape==Pattern.CHARGE?SylarEntity.Pose.CROUCH:shape==Pattern.NOVA?SylarEntity.Pose.RAISED:shape==Pattern.SIPHON||shape==Pattern.MIND?SylarEntity.Pose.ONE_HAND:SylarEntity.Pose.TWO_HANDS,true,false);
         sound(e,e.castFrom,move==EndGeometry.Move.ENDINGS?SoundEvents.BEACON_POWER_SELECT:SoundEvents.AMETHYST_BLOCK_RESONATE,.8F,.6F+e.phase*.1F);
+    }
+    /**
+     * The spots this windup fixed, for {@code combat/Telegraphs} (Peter steps out of them), with the sizes its landing
+     * tests: its lanes and its impacts. The ring, the echoes and the nova (where the safe ground is what is marked) are
+     * left to the players.
+     */
+    private static void telegraph(EndBattle.Encounter e,Pattern shape){
+        int ticks=Math.max(1,e.windup);
+        switch(shape){
+            case FAN,LATTICE,FRAME,PRISM,FAULT -> {for(Vec3 mark:e.marks)com.jayptucker.heroesevolved.combat.Telegraphs.lane(e.level,e.castFrom,mark,EndGeometry.LANE_RADIUS,ticks);}
+            case SIPHON -> {for(Vec3 mark:e.marks)com.jayptucker.heroesevolved.combat.Telegraphs.lane(e.level,e.castFrom,mark,EndGeometry.TETHER_RADIUS,ticks);}
+            case IMPACT,STONE,MIND,SPIRAL -> {for(Vec3 mark:e.marks)com.jayptucker.heroesevolved.combat.Telegraphs.circle(e.level,mark,EndGeometry.IMPACT_RADIUS,ticks);}
+            case CHARGE -> com.jayptucker.heroesevolved.combat.Telegraphs.lane(e.level,e.chargeFrom,e.chargeTo,EndGeometry.SYLAR_CHARGE_RADIUS,ticks+EndGeometry.CHARGE_TICKS);
+            default -> {}
+        }
     }
     public static void land(EndBattle.Encounter e,EndGeometry.Move move){
         landShape(e,move);

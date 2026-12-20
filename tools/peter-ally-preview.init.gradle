@@ -1,0 +1,22 @@
+// Peter as an ally among players (story/companion/PeterPick, PeterMoves): two stand-in players beside you, his pick, gestures, thread, flanking, mending and stepping out of a marked hit, and Jade. Test driver never ships.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview=sourceSets.create('peterAllyPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory=project.file('build/peter-ally-preview')
+                    programArguments.addAll('--width','1600','--height','1000')
+                    systemProperty('heroes.preview.peterally','true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('peterAllyPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

@@ -227,10 +227,11 @@ public final class PeterHome {
             return "down and mending" + (c.isSleeping() ? " asleep in " + their + " bed" : "") + " (" + com.jayptucker.heroesevolved.gifted.GuardianDown.left(c) / 20 + " s)";
         if (c.isSleeping()) return "asleep in " + their + " bed";
         String home = c.bed() != null ? " (" + their + " bed)" : " (where " + (their.equals("his") ? "he" : "she") + " landed, no bed yet" + (c.bedLost() ? ": it was broken" : "") + ")";
-        // Peter's pick (PeterPick): the power he holds now, shown while he fights.
+        // Peter's pick (PeterPick): the power he holds now and whose it is, shown while he fights.
         var gift = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(c);
+        String whose = c.copyingFrom().isEmpty() ? "his own " : c.copyingFrom() + "'s ";
         String fighting = c.getTarget() == null ? "" : ", fighting" + (c.role() == CompanionEntity.Role.PETER && gift != null
-                ? " with " + gift.power().getPath().replace('_', ' ') : "");
+                ? " with " + whose + gift.power().getPath().replace('_', ' ') : "");
         return switch (c.order()) {
             case FOLLOW -> "following " + name(server, c.leader()) + fighting;
             case WAIT -> "waiting where " + (their.equals("his") ? "he" : "she") + " was told" + fighting;

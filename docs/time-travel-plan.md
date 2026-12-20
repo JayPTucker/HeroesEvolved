@@ -1108,6 +1108,19 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
     telekinesis) or defused. No power near him answers fire or water? Then he can't help, and the empath's rule shows.
     Once a second at most.
   - **Otherwise,** as before: the foe's power, his leader's, or the telekinetic throw.
+  - **Peter as an ally among players** (December 20, 2026; the user: "he should have pretty good AI and using the
+    powers of the players around him"; the three calls: the switch shown by light only, his friends' powers only, and
+    "Peter should be able to heal whenever as he has had Claire's power for a while"). He reads the fight: a crowd gets
+    the power near him with area blows, a flier one whose blows reach it, and otherwise a friend's power before his own
+    and the foe's. He holds a pick five seconds (a lock, a danger or a mend can't wait), and as good a friend's power
+    takes its turn after fifteen. Never from someone invisible, hidden or shapeshifted. Claire's healing is one of his own:
+    he mends a friend under half (himself under a third) at most every fifteen seconds, leaving a friend with Claire or a
+    Regeneration player beside them to that healer unless they are under a third. His own healing answers no danger by
+    itself, so "if no one near him has such a power, he can't" still holds. The switch is light: the imprint's thread,
+    then a faint heartbeat thread with a ring of the power's colour round its owner's chest; Jade says "Using Ana's
+    Pyrokinesis". He makes the players' own gestures, keeps his power's range, flanks off his leader's line, never stands
+    still, and steps out of every marked hit (`combat/Telegraphs`) and waits there until it lands. Player page:
+    [peter.md](peter.md).
   - **They count in a boss's party scaling.** Each companion following someone in the fight weighs a third of a
     fighter (`BossScaling.COMPANION`, the same third they strike a boss for), added to the boss's health weight (the
     Wither, the Living Seal and its knots, Inheritance Sylar, Sylar's duel, renegades), raised as they join and never

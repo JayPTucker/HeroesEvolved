@@ -204,6 +204,10 @@ public final class MultiplayerCheckServer {
         at(t + 480, "dialogue answered", () -> {
             if (chose[0] < 0) fail("the dialogue box's replies never came back over the network");
         });
+        // Every menu of Claire's and Peter's talks at home, sent to this client: Claire's nine replies couldn't be
+        // encoded and dropped the connection (December 20, 2026). A page the network can't carry disconnects the player,
+        // and the check fails on that.
+        at(t + 490, "home talks", () -> homeTalks(p));
         at(t + 520, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
         if (only != null) return;
         puppet(p, t + 540);
@@ -885,6 +889,43 @@ public final class MultiplayerCheckServer {
             server.overworld().setDayTime(6000);
         });
         at(after + 660, "story over", () -> line("MULTIPLAYER_CHECK story: done"));
+    }
+
+    /**
+     * Claire freed beside the player and Peter brought to them, and every menu of each one's talk at home walked from
+     * the server, so each page goes out to this client; then both are reset, and the way back as it was.
+     */
+    private static void homeTalks(ServerPlayer p) {
+        MinecraftServer server = p.server;
+        var wayBack = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server);
+        boolean wasWon = wayBack.won();
+        int[] pages = {0};
+        try {
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            wayBack.win();
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+            String freed = com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "claire", 2);
+            var claire = com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
+            if (claire == null) { fail("Claire couldn't be freed beside the player: " + freed); return; }
+            claire.land(0, false);
+            var saidClaire = Dialogue.explore(p, () -> com.jayptucker.heroesevolved.story.claire.ClaireTalks.open(p, claire), talk -> pages[0]++);
+            if (!saidClaire.contains("How do we get to the End?")) fail("Claire's talk at home never reached its End question: " + saidClaire);
+            int claires = pages[0];
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.summon(p);
+            var peter = com.jayptucker.heroesevolved.story.companion.PeterHome.find(server);
+            if (peter == null) { fail("Peter couldn't be brought to the player"); return; }
+            peter.land(0, false);
+            var saidPeter = Dialogue.explore(p, () -> com.jayptucker.heroesevolved.story.companion.PeterTalks.open(p, peter), talk -> pages[0]++);
+            if (!saidPeter.contains("I need you to do something.")) fail("Peter's talk at home never reached his orders: " + saidPeter);
+            line("MULTIPLAYER_CHECK home talks: " + claires + " pages of Claire's talk and " + (pages[0] - claires)
+                    + " of Peter's went out to this client");
+        } finally {
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            if (!wasWon) wayBack.reset();
+        }
     }
 
     /** Where the check stands: 150 blocks from spawn, as every preview does. */

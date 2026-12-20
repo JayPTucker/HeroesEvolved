@@ -50,6 +50,11 @@ public final class PeterTalks {
         options.add(Dialogue.option("Do you still think we shouldn't have brought you?", t -> menu(t
                 .say("Ask me in a year. If the world's still here, maybe you were right."), player, peter, false)));
         options.add(Dialogue.option("Tell me about Claire.", t -> claire(t, player, peter)));
+        options.add(Dialogue.option("How do you fight?", t -> menu(t
+                .say("With whatever the people beside me have. I feel a power the way you'd hear a song, and then it's mine for a while.")
+                .say("If yours suits the fight, I'll take yours. You'll see the thread between us when I do.")
+                .say("I kept a few of my own from that night: the throw, flying, lightning. And Claire's. I picked hers up a long time ago. It's why the blade didn't finish me.")
+                .say("So if you're hurt, I'll close it. Not as well as she does."), player, peter, false)));
         options.add(Dialogue.option("I need you to do something.", t -> orders(t, player, peter)));
         options.add(Dialogue.option("Goodbye.", t -> t.say("I'll keep this place safe.")));
         String ask = first ? greeting(player, peter) : "Anything else?";

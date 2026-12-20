@@ -98,8 +98,15 @@ public final class Dialogue {
             pages.add(new Page(text, DialoguePayload.PASSING | (shout ? DialoguePayload.SHOUT | DialoguePayload.SHAKE : 0), null, List.of(), ticks));
             return this;
         }
-        /** A question, answered by picking one of {@code options}. */
-        public Script ask(String text, Runnable onShow, Option... options) { return page(Component.literal(text), 0, onShow, List.of(options)); }
+        /**
+         * A question, answered by picking one of {@code options}. More than one page holds
+         * ({@link DialoguePayload#MAX_REPLIES}) are paged: the last place on a page is {@link #MORE}, which asks the same
+         * question with the rest, and a later page ends with {@link #BACK} to the first. So no menu can grow past what
+         * the network carries (Claire's nine at home dropped the connection, December 20, 2026).
+         */
+        public Script ask(String text, Runnable onShow, Option... options) {
+            return page(Component.literal(text), 0, onShow, paged(text, List.of(options), 0));
+        }
         /**
          * A question everyone in the conversation answers, not only its leader: each picks one of {@code options} (and may
          * change their mind) while the box counts down {@code ticks} and shows the tally. Most votes win once everyone has
@@ -107,7 +114,14 @@ public final class Dialogue {
          * first of them. The winner's pages play as a reply's would.
          */
         public Script vote(String text, Runnable onShow, int ticks, Option... options) {
-            pages.add(new Page(Component.literal(text), DialoguePayload.VOTE, onShow, List.of(options), ticks));
+            List<Option> all = List.of(options);
+            // Everyone picks at once, so a vote can't be paged: past the cap it keeps the first, and says so in the log.
+            if (all.size() > DialoguePayload.MAX_REPLIES) {
+                HeroesEvolved.LOGGER.error("A vote offered {} replies, more than the {} a page can carry; the rest are dropped: {}",
+                        all.size(), DialoguePayload.MAX_REPLIES, text);
+                all = all.subList(0, DialoguePayload.MAX_REPLIES);
+            }
+            pages.add(new Page(Component.literal(text), DialoguePayload.VOTE, onShow, List.copyOf(all), ticks));
             return this;
         }
         /** Something that happens between pages, with nothing said. */
@@ -138,6 +152,29 @@ public final class Dialogue {
     }
 
     public static Option option(String label, Consumer<Script> then) { return new Option(label, then); }
+
+    /** The replies that page a menu too long for one page ({@link Script#ask}). */
+    public static final String MORE = "(More...)", BACK = "(Back...)";
+
+    /**
+     * The replies of {@code all} shown on the page that starts at {@code from}: everything left if it fits, else as many
+     * as leave room for {@link #MORE}; any page but the first also keeps a place for {@link #BACK}.
+     */
+    static List<Option> paged(String text, List<Option> all, int from) {
+        int max = DialoguePayload.MAX_REPLIES;
+        boolean first = from == 0;
+        int room = first ? max : max - 1;
+        List<Option> out = new ArrayList<>();
+        if (all.size() - from <= room) {
+            out.addAll(all.subList(from, all.size()));
+        } else {
+            int next = from + room - 1;
+            out.addAll(all.subList(from, next));
+            out.add(option(MORE, s -> s.page(Component.literal(text), 0, null, paged(text, all, next))));
+        }
+        if (!first) out.add(option(BACK, s -> s.page(Component.literal(text), 0, null, paged(text, all, 0))));
+        return List.copyOf(out);
+    }
 
     // ------------------------------------------------------------------
     // Conversations
@@ -486,11 +523,7 @@ public final class Dialogue {
             talk.shownAt = talk.player.server.getTickCount();
             if (p.onShow != null) p.onShow.run();
             if (talk.over) return;
-            boolean narration = (p.flags & DialoguePayload.NARRATION) != 0;
-            List<Component> options = new ArrayList<>();
-            for (Option o : p.options) options.add(Component.literal(o.label()));
-            DialoguePayload payload = new DialoguePayload(talk.id, talk.page, narration ? -1 : talk.portrait,
-                    talk.name, p.text, options, p.flags, narration ? 0 : talk.voice);
+            DialoguePayload payload = showing(talk);
             for (ServerPlayer viewer : talk.viewers) PacketDistributor.sendToPlayer(viewer, payload);
             if (p.vote()) tally(talk);
             return;
@@ -542,6 +575,72 @@ public final class Dialogue {
     // ------------------------------------------------------------------
     // For tests, previews and the reply command
     // ------------------------------------------------------------------
+
+    /**
+     * The page {@code talk} is showing, as it goes to every box (null between pages). Tests put it through the real
+     * codec: single-player never encodes a packet, so a page the network can't carry shows only on a server.
+     */
+    public static DialoguePayload showing(Talk talk) {
+        Page p = talk.current;
+        if (p == null || p.text == null) return null;
+        boolean narration = (p.flags & DialoguePayload.NARRATION) != 0;
+        List<Component> options = new ArrayList<>();
+        for (Option o : p.options) options.add(Component.literal(o.label()));
+        return new DialoguePayload(talk.id, talk.page, narration ? -1 : talk.portrait, talk.name, p.text, options, p.flags,
+                narration ? 0 : talk.voice);
+    }
+
+    /**
+     * Every menu {@code open} leads to, for tests and the multiplayer check: each reached by its own path of replies from
+     * a fresh talk with {@code player}, {@code onPage} seeing every page shown on the way. A menu seen before isn't
+     * walked again, and it stops after 400 talks. Returns every question asked and every reply offered.
+     */
+    public static java.util.Set<String> explore(ServerPlayer player, Runnable open, Consumer<Talk> onPage) {
+        java.util.Set<String> menus = new java.util.LinkedHashSet<>(), said = new java.util.LinkedHashSet<>();
+        Deque<List<Integer>> todo = new ArrayDeque<>();
+        todo.add(List.of());
+        for (int runs = 0; !todo.isEmpty() && runs < 400; runs++) {
+            List<Integer> path = todo.poll();
+            end(of(player));
+            open.run();
+            Talk talk = of(player);
+            if (talk == null) break;
+            boolean reached = true;
+            for (int k : path) {
+                read(player, talk, onPage);
+                if (talk.over || !talk.asking() || !choose(player, k)) { reached = false; break; }
+            }
+            if (!reached) continue;
+            read(player, talk, onPage);
+            if (talk.over || !talk.asking()) continue;
+            List<String> replies = replies(talk);
+            said.add(talk.line());
+            said.addAll(replies);
+            if (!menus.add(talk.line() + " " + replies)) continue;
+            for (int i = 0; i < replies.size(); i++) {
+                List<Integer> next = new ArrayList<>(path);
+                next.add(i);
+                todo.add(next);
+            }
+        }
+        end(of(player));
+        return said;
+    }
+
+    /** Clicks on through {@code talk}'s lines to its next question (or its end), {@code onPage} seeing each. */
+    private static void read(ServerPlayer player, Talk talk, Consumer<Talk> onPage) {
+        for (int guard = 0; guard < 64 && !talk.over; guard++) {
+            if (talk.current != null && talk.current.text != null) onPage.accept(talk);
+            if (talk.asking() || !advance(player)) return;
+        }
+    }
+
+    /** The labels of the replies on the page showing, in order (tests walk menus by them). */
+    public static List<String> replies(Talk talk) {
+        List<String> out = new ArrayList<>();
+        if (talk.current != null) for (Option o : talk.current.options) out.add(o.label());
+        return out;
+    }
 
     /** {@code player} clicks past the page they're reading (only its leader can). True if it moved on. */
     public static boolean advance(ServerPlayer player) {

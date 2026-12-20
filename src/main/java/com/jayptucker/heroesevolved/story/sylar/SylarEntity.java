@@ -577,6 +577,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     boolean start(ServerLevel level, SylarMoves.Move move) {
         spots.clear(); lines.clear(); focus = null;
         if (!move.start().run(this, level)) { rest = 10; return false; }
+        SylarMoves.warn(this, level, move);
         casting = move; castTicks = 0;
         flag(CASTING, true);
         pose(move.pose());
