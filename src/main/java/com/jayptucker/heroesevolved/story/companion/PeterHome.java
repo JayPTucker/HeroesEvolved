@@ -67,6 +67,8 @@ public final class PeterHome {
             if (p == null) continue;
             ScreenTintPayload.send(p, 0xC0000000, LANDING_TICKS, ScreenTintPayload.Style.FLASH);
             p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.landed").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+            // How to talk to him and give him a home: the Guide, written long before, no longer says.
+            p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.talk_hint").withStyle(ChatFormatting.GRAY));
         }
         return c;
     }

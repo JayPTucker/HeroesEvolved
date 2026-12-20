@@ -246,7 +246,7 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   looks at), its **kit** already does it (anything that `setOwner`s a projectile returns a skull), or a use in the
   moment (**timed**: `usedWithin`) avoids the blow. The fight, the glints (only the local player's power's keys)
   and `everyPowerHasAStrongAnswerInEveryPhase` all read the table. The Guide listed each power's answers too, until
-  the user made the book myths only (December 19, 2026): the glint is where a player learns them. That test caught two
+  the user made the book's boss chapters Isaac's paintings only (December 19, 2026): the glint is where a player learns them. That test caught two
   gaps at once: Hydrokinesis with nothing strong in phase one, and a Mark with only one role.
 - **Lock targets are real entities, not blocks.** Glass in a pylon could be broken only by powers that break blocks.
   A `HungerHeart` is a `Monster` with no AI in `c:bosses` (so it can't be frozen, lifted or embedded), so every power
@@ -697,6 +697,10 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
 
 - **Count lives at LOWEST priority, after the fights' own death handlers.** `BossLives.died` runs last and skips an
   already-cancelled death, so the End's HIGH anchor and the fights' drop stashing see an ordinary death until the third.
+  Another LOWEST listener runs before or after it in an order nobody chose: one that must not see the last light as a
+  death asks `BossLives.spares` (the rewind's death offer used to carry a player out of the Asylum back into the fight).
+- **A rewound death gives its life back** (`BossLives.rewound`, called from the rewind's `restorePlayer` with the lives
+  in its copy of the player). Something else that undoes a death should call it the same way, never set the count.
   The Asylum is entered at the next server tick (`Asylum.PENDING`), never inside the blow that felled them.
 - **A cancelled death must be healed, and cancel only the deaths you mean.** `BossLives.died` once cancelled every death
   of anyone with a stay and left them at 0 health: the client showed the death screen, and its respawn (no
@@ -752,6 +756,33 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
   another dimension at the time are remembered (`AWAY`) and shown it when they come back to the Overworld.
 - **A new world rule reads old saves sensibly.** `WitherData.load` without a `scattered` key counts any recorded winner
   as having scattered the light, so a world beaten before hard mode existed starts in it.
+
+## Rewind and bosses: a fight is fixed in time (December 2026)
+
+The user: "if a Space-time user dies during a boss fight, when they go back the boss disappears and such." Space-Time's
+Rewind put back what entities save, and a fight's state lives in its own classes, so every boss broke differently. The
+rule now is `time/FixedInTime` (agent notes: [time.md](../../../../docs/agents/powers/time.md), "Rewind and bosses").
+What a new boss must do:
+
+- **Hold the player by UUID, or take back the new body.** Respawning makes a new `ServerPlayer`. The Wither held the
+  dead one in `MEMBERS` and its party, so nobody was fighting and `resetAttempt` discarded it twenty seconds after a
+  death rewind. A fight that keeps `ServerPlayer` objects re-joins whoever a rewind lands in it
+  (`FixedInTime.landed`, which calls `WitherArena.landed`), or re-joins anyone standing in it each tick (the End,
+  the duel). Outcomes credit the live player (`WitherArena.members`, `Encounter.live`), not a stale body.
+- **Don't decide anything while a death can still be undone.** An empty-room reset, an abandon, "everyone down" and
+  idle healing all ask `FixedInTime.anyReturning(party ids)` first; a respawn handler keeps the way home while
+  `FixedInTime.returning(id)`.
+- **Settle every ending.** Call `FixedInTime.settle(level, centre, reach, name, fighters)` (or the whole-world form)
+  where the fight is won, lost or called off, before prizes are handed out: a rewind can't then reach back across it
+  and take the prizes out of packs, undo a put-back arena, or un-win the rematch tier.
+- **A creature or prop whose state lives outside its NBT is fixed in time.** A boss (`c:bosses`) already is; a minion,
+  a crystal, a knot or a scene actor that a fight tracks in a list must be answered by `FixedInTime.entity` (by class,
+  tag or the fight's own world), or a rewind re-creates it as a stray. Give such a creature its own "am I still my
+  fight's?" check anyway (`SealKnot` asks `fight.owns`, a `Riftwing` checks `SealBrood.wings`).
+- **A fight's arena ground is fixed while it runs:** refuse `BreakEvent` in its world (the Ossuary, the hall) or add its
+  region to `FixedInTime.ground` (the End's arena).
+- Tests to copy: `WitherGameTests` and `EndBattleGameTests`, "Rewind". Let the cage's chunk load before recording
+  (`runAfterDelay`): an entity in a section that isn't loaded yet isn't seen by the level, so a rewind never records it.
 
 ## From the retired fights
 

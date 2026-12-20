@@ -26,8 +26,9 @@ import java.util.Locale;
  * ({@code guidance/EvolutionBookItem}). The left page holds the title, the contents and the Key bindings and Tips buttons;
  * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
- * Chandra wrote it before the story's events: the End, its dragon, the Wither's cage and the sun's answer are myths he was
- * told, and no boss's moves, phases or locks are listed (the user, December 19, 2026). The fights show those themselves.
+ * Chandra wrote it before the explosion, and his only window on later days is Isaac Mendez's paintings: the End, its
+ * dragon, the Wither's cage, the Asylum and the sun are canvases he saw, and no boss's moves, phases or locks are listed
+ * (the user, December 19, 2026). The fights show those themselves.
  * <p>
  * Two parts (Trello #295): Chandra's field notes (the Guide's topics) and <i>The Gifts</i>, a chapter for every power:
  * his notes in his own voice ({@code guide.heroesevolved.power.<path>.N}), then a catalogue read from the game's own
@@ -35,9 +36,13 @@ import java.util.Locale;
  * part; turning pages runs from the last note into the first gift.
  */
 public final class GuideScreen extends Screen {
-    /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 16 in December 2026. */
+    /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 21 in December 2026. */
     static final int MAX_LINES = 24;
-    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
+    /**
+     * The field notes. "Being watched" left the book, and most of Following leads and Gear with it, when the user ruled
+     * that a writer from before the explosion can't seem to know the world after it (December 19, 2026).
+     */
+    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
     /** A chapter of The Gifts is {@code power:<path>} in the chapter list. */
     private static final String GIFT = "power:";
     /** The book's colours: an indigo cloth cover with a gilt rule, cream paper, brown-black ink and a red rubric. */
@@ -398,10 +403,11 @@ public final class GuideScreen extends Screen {
             while (!lines.isEmpty() && lines.getLast() == FormattedCharSequence.EMPTY) lines.removeLast();
             return lines;
         }
-        // Lines 5 and on are optional, and a topic may skip a number (each subject keeps its own line).
+        // Only line 1 is required: a topic may skip any later number (each subject keeps its own line, and pages
+        // about the later world were taken out without renumbering what stayed).
         for (int i = 1; i <= MAX_LINES; i++) {
             String key = "guide.heroesevolved." + id + "." + i;
-            if (i > 4 && !net.minecraft.client.resources.language.I18n.exists(key)) continue;
+            if (i > 1 && !net.minecraft.client.resources.language.I18n.exists(key)) continue;
             lines.addAll(font.split(text(key), room));
             lines.add(FormattedCharSequence.EMPTY);
         }

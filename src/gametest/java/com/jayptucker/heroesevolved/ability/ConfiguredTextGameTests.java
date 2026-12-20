@@ -112,16 +112,12 @@ public final class ConfiguredTextGameTests {
     @GameTest(template = "rewind_empty", batch = "configured_text.world")
     public static void worldNumbersFollowTheConfig(GameTestHelper h) {
         var config = HeroesEvolvedConfig.COMMON;
-        int interval = config.eclipseIntervalDays.get(), notice = config.sylarNoticePowerLevel.get(), second = config.timeSecondSelfSeconds.get();
+        int second = config.timeSecondSelfSeconds.get();
         double strength = config.mobLevelScalingStrength.get(), cost = config.staminaCostScale.get();
         try {
-            config.eclipseIntervalDays.set(7);
-            config.sylarNoticePowerLevel.set(6);
             config.timeSecondSelfSeconds.set(90);
             config.mobLevelScalingStrength.set(0.5D);
             config.staminaCostScale.set(2D);
-            h.assertTrue(read("guide.heroesevolved.world.8", guideKeys()).startsWith("An Eclipse comes every 7 days at noon"), "Eclipse interval");
-            h.assertTrue(read("guide.heroesevolved.watched.1", guideKeys()).startsWith("Once your power reaches Power Level 6"), "Sylar notices");
             h.assertTrue(read("action.heroesevolved.time_second_self.desc").contains("for 90 seconds"), "The Other You's time");
             String growth = read("guide.heroesevolved.growth.9", guideKeys());
             h.assertTrue(growth.contains("at Level 10 it has 25% more health and hits 12.5% harder, at Level 20 50% more health and hits 25% harder"),
@@ -130,8 +126,6 @@ public final class ConfiguredTextGameTests {
                     "A held drain doubles with the cost scale (Slow, Slower, Slowest)");
             h.succeed();
         } finally {
-            config.eclipseIntervalDays.set(interval);
-            config.sylarNoticePowerLevel.set(notice);
             config.timeSecondSelfSeconds.set(second);
             config.mobLevelScalingStrength.set(strength);
             config.staminaCostScale.set(cost);

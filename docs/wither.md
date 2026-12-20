@@ -107,7 +107,7 @@ included) do it all, and a power whose answer is its blows does two and a half t
 lock. Some powers answer a lock outright instead: **look straight at it and use your power** (any move of 8 stamina or
 more) and a strong answer takes two fifths of it at once (a weaker one a quarter). A turning diamond of light shows,
 only to you, every lock your power answers: brighter for your best answers. The book *Activating Evolution* doesn't list
-them: it holds only myths.
+them: it holds only what Chandra saw in Isaac Mendez's paintings.
 
 | Phase | Its locks |
 | --- | --- |
@@ -329,9 +329,10 @@ their recordings or melodies is in the mod.
 ## Guide and admin
 
 The in-game guide, *Activating Evolution*, was written by Chandra Suresh long before, so its **The Hungry Cage** chapter
-holds only myths: that the Wither is dragged into a tear that stays open, what those who went in say they saw, a few
-things every account shares (gifts, not blades; break what feeds it; trust the warning; what it throws can be thrown
-back), three chances, and what its light does to the world after its first fall. It names nothing inside the fight and
+holds only Isaac Mendez's canvases as he saw them: the Wither dragged into a tear that stays open, the bone room, a few
+painted moments (fire and frost, no blades; a crystal in a cradle of bone smashed; its blow landing on marks nobody
+stands on; a skull thrown back), three pale faces at every fighter's shoulder, and its light over the land after it
+falls. It names nothing inside the fight and
 never mentions Claire. The fight teaches itself: marks before every hit, the turning diamond on your power's locks,
 and Claire's Journal steps while she is caged. Entering
 the Ossuary, the ward shattering and each phase change say one line in chat. Operators can select **Wither: Containment

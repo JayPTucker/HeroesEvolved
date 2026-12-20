@@ -31,7 +31,7 @@ public final class EndBattleGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
     static void clean(GameTestHelper h){
-        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
+        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
@@ -607,5 +607,68 @@ public final class EndBattleGameTests {
                 "A fighter who refuses the brand pays its drink at once ("+refused+")");
         e.seal.brand(proof);
         h.assertTrue(e.damage.gear.proof(proof)&&EndBattle.status(h.getLevel().getServer()).contains("effect-proof"),"Twice, and the console counts them effect-proof");
+    }finally{clean(h);}h.succeed();}
+
+    // ---------------------------------------------------------------- Rewind (time/FixedInTime)
+
+    /** A Space-Time fighter at Power Level 16, in the arena, with Rewind (Level 4) theirs. */
+    private static ServerPlayer timeUser(GameTestHelper h){
+        ServerPlayer p=player(h,16);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
+        p.setData(ModDataAttachments.POWER_INTRO_HISTORY,com.jayptucker.heroesevolved.intro.PowerIntroHistory.empty().with(ModAbilities.TIME_MANIPULATION_ID));
+        PlayerProgressionService.setPowerLevel(p,16);
+        return p;
+    }
+    /** Fifteen seconds of history, as Rewind keeps it: a sample then, {@code between}, and a sample a moment ago. */
+    private static void history(ServerPlayer p,Runnable between){com.jayptucker.heroesevolved.time.RewindHistory.record(p,between);}
+    private static int dragons(ServerLevel level){return level.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(EnderDragon.class),d->true).size();}
+
+    /**
+     * A rewind near the Living Seal leaves it as it is. Its eight parts are entities of the Dragon's type, so each rewind
+     * used to bring every part back as a whole new Dragon (and give the Seal its old health back).
+     */
+    @GameTest(template="rewind_empty",batch="endgame_rewind_1",timeoutTicks=400)
+    public static void rewindNearTheSealMakesNoMoreDragons(GameTestHelper h){clean(h);try{
+        ServerPlayer p=timeUser(h);var e=fight(h,p);ServerLevel level=end(h);
+        e.grounded=200;p.setPos(e.dragon.position().add(0,0,10));
+        float[] hurt=new float[1];
+        history(p,()->{e.dragon.hurt(e.dragon.damageSources().playerAttack(p),20);hurt[0]=e.dragon.getHealth();});
+        h.assertTrue(hurt[0]<e.dragon.getMaxHealth(),"The blow lands");
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.rewind(p),"Rewind folds back fifteen seconds beside it");
+        h.assertTrue(dragons(level)==1,"Still one Dragon: "+dragons(level));
+        h.assertTrue(!e.dragon.isRemoved()&&EndBattle.current()==e&&EndBattle.managed(e.dragon),"The same Dragon, still the Seal's");
+        h.assertTrue(e.dragon.getHealth()==hurt[0],"It keeps its wound: "+e.dragon.getHealth()+", was "+hurt[0]);
+    }finally{clean(h);}h.succeed();}
+
+    /** A rewind to before Inheritance Sylar rose leaves him standing: un-made, he counted as beaten and the finale was won for free. */
+    @GameTest(template="rewind_empty",batch="endgame_rewind_2",timeoutTicks=400)
+    public static void rewindCannotUnmakeInheritanceSylar(GameTestHelper h){clean(h);try{
+        ServerPlayer p=timeUser(h);
+        EndBattle.Encounter[] e=new EndBattle.Encounter[1];
+        history(p,()->e[0]=sylarStage(h,p));
+        h.assertTrue(e[0].sylar!=null&&e[0].stage==EndBattle.SYLAR,"He has risen");
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.rewind(p),"Rewind folds back to before he rose");
+        h.assertTrue(e[0].sylar.isAlive()&&!e[0].sylar.isRemoved(),"He is still there");
+        for(int i=0;i<5;i++)EndBattle.tick(h.getLevel().getServer());
+        h.assertTrue(EndBattle.current()==e[0]&&e[0].stage==EndBattle.SYLAR,"and the finale goes on, not won: stage "+e[0].stage);
+    }finally{clean(h);}h.succeed();}
+
+    /** A fighter's death that can still be rewound holds the finale: it neither calls itself abandoned nor mends the Seal meanwhile. */
+    @GameTest(template="rewind_empty",batch="endgame_rewind_3",timeoutTicks=400)
+    public static void aDeathThatCanBeRewoundHoldsTheFinale(GameTestHelper h){clean(h);try{
+        ServerPlayer p=timeUser(h);var e=fight(h,p);var server=h.getLevel().getServer();
+        e.grounded=200;p.setPos(e.dragon.position().add(0,0,10));
+        history(p,()->{});
+        e.dragon.hurt(e.dragon.damageSources().playerAttack(p),20);float wounded=e.dragon.getHealth();
+        // Dead (a FakePlayer skips the death itself), and offered the rewind.
+        p.setHealth(0);com.jayptucker.heroesevolved.time.TimeRewindService.died(p);
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.canRewindDeath(p),"The death can be rewound");
+        for(int i=0;i<450;i++)EndBattle.tick(server);
+        h.assertTrue(EndBattle.current()==e&&!e.dragon.isRemoved(),"The finale waits for them");
+        h.assertTrue(e.dragon.getHealth()<=wounded,"and the Seal doesn't mend meanwhile: "+e.dragon.getHealth()+", was "+wounded);
+        p.setHealth(20);
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.rewind(p),"The death is rewound");
+        EndBattle.tick(server);
+        h.assertTrue(e.fighters().contains(p),"and they fight on in it");
     }finally{clean(h);}h.succeed();}
 }

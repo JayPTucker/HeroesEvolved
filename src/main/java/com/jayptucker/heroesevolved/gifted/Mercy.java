@@ -151,7 +151,8 @@ public final class Mercy {
             g.falter(SiegeGeometry.FALTER_TICKS);
             level.playSound(null, mob.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.HOSTILE, 1.6F, .6F);
             for (ServerPlayer p : EmergencyBand.sawOrHeard(watchers(level, mob.position()), mob.position(), mob.position()))
-                p.sendSystemMessage(Component.literal(g.gift().name() + " falters. Crouch beside them to reach the person inside, or end it.")
+                p.sendSystemMessage(Component.literal(g.gift().name() + " falters. Crouch beside them to reach the person inside, or end it: "
+                        + "a full swing of a sword or an axe at the crimson line round its neck takes its head.")
                         .withStyle(ChatFormatting.GOLD));
         }
         if (!held(mob) && !g.spentNow()) { slip(s); return; }

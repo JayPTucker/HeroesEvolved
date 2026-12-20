@@ -259,8 +259,8 @@ how it is built"; read it before touching a cost.
 ## Finishing a piece of work
 
 - **Keep player guidance current in the same change.** Every new or changed player-facing feature needs an entry or
-  updated explanation in the in-game Guide/tip system: update the relevant Guide topic, ability card or item help
-  and make sure the Guide points players to it. Explain hidden inputs, prerequisites and recovery from refusal.
+  updated explanation in game: an ability card, item help, a tip or a line where it happens. The Guide's writer
+  lived before the explosion: it holds only gifts, controls and Isaac's paintings, never the later world. Explain hidden inputs, prerequisites and recovery from refusal.
   Add a one-time contextual note only when timing helps; use original civilian journals or dialogue for discoveries
   and boss counterplay without spoiling the story. Read [guidance-and-admin.md](docs/agents/guidance-and-admin.md).
 - **Keep the admin console current in the same change.** New debug commands belong under `/heroesevolved` so the

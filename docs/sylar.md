@@ -569,11 +569,12 @@ the people he emptied keep their gifts, and whoever beat him counts as having wo
 ## The second fight: the frozen city
 
 When the owner of Space-Time takes everyone back to the last seconds of the Last Day with Hiro's sword
-([the way back](time-travel-plan.md), and the Guide's *Gear & machines* page), the sword goes into Peter. Then the real
+([the way back](time-travel-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter. Then the real
 Sylar turns from him, sword in hand, and fights everyone who came, while the owner of Space-Time holds the moment on one
 knee by the breach. Peter lies in the road. His bar shows to every traveller, and his theme plays. Every power works
-here (except slowing or stopping time), blows land, and the city's blocks can be broken and built from the street up;
-it is all put back when the fight ends. He can be beaten here only once a world.
+here (except slowing or stopping time), blows land, and the city's blocks can be broken and built from the street up
+(by hand the whole trip, before the stab too; what breaks hangs frozen in the air); it is all put back when everyone
+goes home. He can be beaten here only once a world.
 
 He takes the fight with him through black smoke at each change: everyone on their feet steps out of the smoke round him
 at the next place, the holder too unless they are down on one knee catching their breath. Everyone's powers work in

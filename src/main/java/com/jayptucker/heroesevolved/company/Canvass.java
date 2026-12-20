@@ -421,7 +421,7 @@ public final class Canvass extends CompanyOps.Op {
         if (cycle == 1 || cycle == 7 || cycle == 13) knock();
         if (cycle == 1) {
             knocks++;
-            if (knocks == 1) tell(d, 16, "Three knocks at your door.");
+            if (knocks == 1) tell(d, 16, "Three knocks at your door. Open it and step out to them, or use the one who talks.");
             else if (knocks == 2) speak(lead, "Company. We'd like a word, if you've got a minute.", 24);
             else if (knocks == 4) speak(lead, "We can wait.", 24);
         }

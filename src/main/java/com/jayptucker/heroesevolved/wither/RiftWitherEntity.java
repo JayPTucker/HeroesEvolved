@@ -522,7 +522,9 @@ public final class RiftWitherEntity extends Monster implements BossLocks.Party {
     private void idle(ServerLevel level) {
         Vec3 home = WitherGeometry.floor().add(0, .3, 0), to = home.subtract(position());
         if (to.length() > .5) move(to.normalize().scale(Math.min(.25, to.length())));
-        if (clock - lastHurt > 200 && clock % 20 == 0) heal(getMaxHealth() * .05F);
+        // Not while a fighter's death can still be undone: they are on their way back (time/FixedInTime).
+        if (clock - lastHurt > 200 && clock % 20 == 0 && !com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet()))
+            heal(getMaxHealth() * .05F);
         if (casting != null || motionTicks > 0) cancelChain();
     }
     private boolean outside() {

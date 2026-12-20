@@ -103,7 +103,9 @@ she lives in your world.
 
 ## Claire at home
 
-Claire is a saved character, one per world. Right-click her to talk; it always opens in the dialogue box.
+Claire is a saved character, one per world. Right-click her to talk; it always opens in the dialogue box. When she steps
+out of the dark, a grey line under it says so: use on her to talk, and she can follow you, wait or go home, and a free
+bed beside you can be hers.
 
 - **Anyone** gets a hello.
 - **The people who freed her**, and anyone on a team with them, get her full talk:
@@ -153,9 +155,8 @@ What is hers alone:
 | Journal's next step, while she's caged | Where her breach is (its coordinates), or to build a Wither if none opened, and to break the spool |
 | Journal objective **Claire** | Done when the Wither dies with her in its fight |
 | Journal's next step, after | The End: her instructions |
-| Guide, *The End portal* and *The Hungry Cage* | Nothing of her: the book was written long before, and holds only myths of both |
-| Guide, the way back's page | Sylar takes her out of the hall, and her writing fades from then on |
-| Guide, the ruins' page | Her log fades and crumbles once Sylar has taken her |
+| Guide, *The End portal* and *The Hungry Cage* | Nothing of her: the book was written long before, and holds only what Chandra saw in Isaac's paintings of both |
+| Guide, anywhere else | Nothing of her, her log, her theft or the way back: Chandra wrote it before the explosion |
 
 **The End waits for Claire.** The portal's eyes refuse offerings until she is freed (*something is still missing*). A
 world whose End was already won stays open.

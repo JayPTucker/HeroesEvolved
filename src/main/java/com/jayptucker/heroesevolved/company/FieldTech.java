@@ -92,8 +92,14 @@ final class FieldTech extends Goal {
         gun = a.getMainHandItem();
         a.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ModItems.ABILITY_DAMPENER.get()));
         a.level().playSound(null, a.getX(), a.getY(), a.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.HOSTILE, .9F, .6F);
-        if (CompanyOps.of(a) instanceof Raid raid)
+        if (CompanyOps.of(a) instanceof Raid raid) {
             raid.call(a, "Setting the pylon!", 32);
+            if (a.level() instanceof ServerLevel level)
+                for (var p : level.getPlayers(p -> p.distanceToSqr(a) < 32 * 32))
+                    p.sendSystemMessage(net.minecraft.network.chat.Component.literal("A field tech kneels to set a Dampener pylon: hit him and he stops. "
+                            + "Standing, it quiets powers in its ring; break it by hand, with explosions, or with four bullets or arrows.")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+        }
     }
 
     @Override public void tick() {

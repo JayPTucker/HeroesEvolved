@@ -73,8 +73,11 @@ public final class ClaireHome {
         c.land(LANDING_TICKS, false);
         ScreenTintPayload.send(by, 0x60FFE2A0, 16, ScreenTintPayload.Style.FLASH);
         for (ServerPlayer p : by.serverLevel().players())
-            if (p.distanceToSqr(by) < 48 * 48)
+            if (p.distanceToSqr(by) < 48 * 48) {
                 p.sendSystemMessage(Component.translatable("companion.heroesevolved.claire.landed", by.getDisplayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+                // How to talk to her and give her a home: the Guide, written long before, no longer says.
+                p.sendSystemMessage(Component.translatable("companion.heroesevolved.claire.talk_hint").withStyle(ChatFormatting.GRAY));
+            }
     }
 
     private static @Nullable CompanionEntity place(ServerLevel level, Vec3 base, @Nullable ServerPlayer leader, List<UUID> savers) {

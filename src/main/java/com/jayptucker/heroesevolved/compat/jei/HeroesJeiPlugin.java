@@ -59,6 +59,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
         guard("info", () -> {
             info(registration, ModItems.HELIXITE_SHARD.get(), "helixite", ModItems.HELIXITE_ORE.get(), ModItems.DEEPSLATE_HELIXITE_ORE.get());
             info(registration, ModItems.HELIXITE_METEORITE.get(), "helixite_meteorite");
+            info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSED_HELIXITE_ITEM.get(), "eclipsed_helixite");
             info(registration, com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get(), "eclipse_armour",
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_HELM.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GREAVES.get(),
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_SABATONS.get());

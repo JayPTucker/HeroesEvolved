@@ -144,12 +144,28 @@ public final class WayBack {
     /** Called once by the client, so the city's rules can ask {@link #fighting} there too without naming client classes. */
     public static void clientFight(java.util.function.BooleanSupplier fight) { clientFight = fight; }
 
+    /** On a client, whether its own player is in the way back's frozen moment now (IntroScene.inMoment). */
+    private static java.util.function.BooleanSupplier clientPast = () -> false;
+
+    /** Called once by the client, so the city's rules can ask {@link #changing} there too. */
+    public static void clientPast(java.util.function.BooleanSupplier past) { clientPast = past; }
+
+    /**
+     * Whether {@code player} may break and build in the frozen city now: a traveller standing in the past, for the whole
+     * trip (everything changed is put back when they go home, {@code WayBackPast.changed}). On a client it is the client's
+     * own view, for the same events' predictions.
+     */
+    public static boolean changing(net.minecraft.world.entity.player.Player player) {
+        if (player.level().isClientSide()) return clientPast.getAsBoolean();
+        return player instanceof ServerPlayer p && inPast(p);
+    }
+
     /**
      * Whether {@code player} is fighting Sylar in the frozen city now: a traveller in the past while his second fight is
      * on. The one question the city's rules ask (December 2026: the city's own "nothing is touched here" rules turned
      * off every power, blow and block break, so nobody could fight him): powers ({@code TimeIntroService.blocksPowers}),
-     * blows, breaking and placing (everything changed is put back, {@code FrozenCityFight.changed}) and using items and
-     * blocks ({@code TimeIntroEvents}). On a client it is the client's own view, for the same events' predictions.
+     * blows, and using items and blocks ({@code TimeIntroEvents}); breaking and placing are allowed the whole trip
+     * ({@link #changing}). On a client it is the client's own view, for the same events' predictions.
      */
     public static boolean fighting(net.minecraft.world.entity.player.Player player) {
         if (player.level().isClientSide()) return clientFight.getAsBoolean();

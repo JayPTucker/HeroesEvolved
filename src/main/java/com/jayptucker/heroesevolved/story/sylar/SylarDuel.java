@@ -419,7 +419,8 @@ public final class SylarDuel {
             tickReels(f);
             tickDecoys(f);
             if (f.age >= TIME_LIMIT) { closing(f); return; }
-            if (f.party.isEmpty()) { lost(f); return; }
+            // Not lost while someone's death can still be undone: they come back into the ring (time/FixedInTime).
+            if (f.party.isEmpty() && !com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(f.fought)) { lost(f); return; }
         }
     }
 
@@ -641,6 +642,7 @@ public final class SylarDuel {
         f.sylar.scenePose(SylarEntity.Pose.ONE_HAND);
         for (SylarEntity d : List.copyOf(f.decoys)) pop(d);
         standEveryoneUp(f);
+        settle(f);
         MinecraftServer server = f.level.getServer();
         SylarData data = SylarData.get(server);
         for (UUID id : f.fought) {
@@ -728,7 +730,13 @@ public final class SylarDuel {
         f.downAt.clear();
     }
 
+    /** It's over: a rewind can't reach back across it (time/FixedInTime), so its prizes and its losses stay as they are. */
+    private static void settle(Fight f) {
+        com.jayptucker.heroesevolved.time.FixedInTime.settle(f.level, f.middle, RING + 16, Component.translatable("entity.heroesevolved.sylar"), f.fought);
+    }
+
     private static void clear(Fight f) {
+        settle(f);
         standEveryoneUp(f);
         for (SylarEntity d : f.decoys) if (!d.isRemoved()) d.discard();
         f.decoys.clear();

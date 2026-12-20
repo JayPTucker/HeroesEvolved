@@ -202,8 +202,6 @@ public final class FrozenCityFight {
         boolean bypass;
         /** Patches of the city his blows broke (x0, z0, x1, z1), put back when everyone goes home. */
         final List<int[]> broken = new ArrayList<>();
-        /** Columns of the city the party broke or built in (BlockPos.asLong at the street), put back with his patches. */
-        final java.util.Set<Long> changed = new java.util.HashSet<>();
         float average = 1;
         /** What the fighters' gear from other mods does to this attempt (combat/BossGear). */
         final com.jayptucker.heroesevolved.combat.BossGear.Read gear = new com.jayptucker.heroesevolved.combat.BossGear.Read();
@@ -335,6 +333,9 @@ public final class FrozenCityFight {
         Fight f = fight;
         fight = null;
         if (f == null) return;
+        // Over: a rewind can't reach back across it (time/FixedInTime), or it would undo the city put back below.
+        com.jayptucker.heroesevolved.time.FixedInTime.settle(f.level, net.minecraft.network.chat.Component.translatable("entity.heroesevolved.sylar"),
+                f.party.stream().map(ServerPlayer::getUUID).toList());
         FrozenCityMoves.clearLanding(f);
         f.wrecks.forEach(w -> w.slab.discard());
         f.wrecks.clear();
@@ -344,22 +345,6 @@ public final class FrozenCityFight {
         if (!f.sylar.isRemoved()) f.sylar.discard();
         for (int[] patch : f.broken) FractureCity.rebuild(f.level, patch[0], patch[1], patch[2], patch[3]);
         f.broken.clear();
-        for (long column : f.changed) FractureCity.buildColumn(f.level, BlockPos.getX(column), BlockPos.getZ(column));
-        f.changed.clear();
-    }
-
-    /**
-     * A fighter breaks or builds at {@code pos} (by hand or with a power): allowed from the street up, and that column
-     * of the city is put back when the fight ends, as his own breaks are. Below the street the city isn't redrawn, so
-     * the road stays (as it does under his blows).
-     *
-     * @return whether the change may happen
-     */
-    public static boolean changed(BlockPos pos) {
-        Fight f = fight;
-        if (f == null || pos.getY() < com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y) return false;
-        f.changed.add(BlockPos.asLong(pos.getX(), 0, pos.getZ()));
-        return true;
     }
 
     // ------------------------------------------------------------------

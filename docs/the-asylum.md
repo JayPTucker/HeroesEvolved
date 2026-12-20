@@ -17,6 +17,9 @@ with nothing your power gave you.
 - While you fight, your lives show as **your own face, three times, under your ability tiles**. A spent life is
   greyed and cracked.
 - Losing a life tells you in chat how many are left. Your belongings are kept for you as before.
+- **A death undone gives its life back.** If Space-Time's Rewrite the Moment undoes your death (your own, or a
+  friend's rewind that reaches you), the life it cost comes back, and the chat says so. A rewind never takes back a
+  life restored since. The last light is not a death at all: Rewind never offers to undo it, and it is never given back.
 
 ## The last light
 
@@ -76,7 +79,7 @@ Something may wake in you again someday, the same way it did the first time.
 
 ## Guide and admin
 
-*Activating Evolution* → **The Last Light** tells it in Chandra Suresh's words, as accounts he gathered, without the answers;
+*Activating Evolution* → **The Last Light** tells it in Chandra Suresh's words, as Isaac Mendez's canvases he saw (three pale faces, the light like the ring round the black sun, a white room, eight panes of glass, a column of light), without the answers;
 the Wither and dragon chapters point to it. The admin console's **Boss lives and the Asylum** event shows a player's lives and
 trial and can take a Wither or finale life, restore lives, set off a last light, open the next trial, send them through
 the light, or let them out as they were (power kept). These only act on someone in the Asylum (or about to wake there):

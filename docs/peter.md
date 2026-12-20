@@ -48,7 +48,9 @@ changes only for players who live it after the choice.
 ## Peter at home
 
 Peter is a saved character: there is one per world, and he never despawns. Right-click him at any time to talk. The
-talk always opens in the dialogue box, never in chat.
+talk always opens in the dialogue box, never in chat. When he lands, a grey line under the landing says so: use on him to
+talk, and he can follow you, wait or go home, and a free bed beside you can be his. (The Guide, written before the
+explosion, says nothing of him.)
 
 - **Anyone** can say hello.
 - **The people who took him**, and anyone on a team with them, get the full talk: how he is holding up, that night,

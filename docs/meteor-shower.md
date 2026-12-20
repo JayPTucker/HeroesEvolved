@@ -155,7 +155,7 @@ seams, shrinks, and each blow flashes on the face it struck and throws chips of 
 
 **You're told what you can do.** The first time a great meteor's bar reaches you, chat tells you what your own power
 does to it (for example, `Your power hits it hard: strike it in the sky before it lands.`), what breaks it, and that
-anyone can carry the villagers out. The Guide's *Following leads* page says the same.
+anyone can carry the villagers out. (The Guide, written before the explosion, says nothing of Starfall.)
 
 | What strikes it | How much counts |
 | --- | --- |

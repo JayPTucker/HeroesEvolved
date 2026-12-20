@@ -313,6 +313,16 @@ puts the world back at once, then sends back everyone it reaches, one by one:
   the shelf stays as it was.
 - **Across worlds.** History is kept through portals. If the path went through one, the trip goes back
   through it into the other world and on to where they were. Someone who logs out mid-trip lands first.
+- **Bosses are too heavy in time.** A rewind leaves every boss and everything its fight is made of as it is:
+  its health, its phase, where it is and its bar; its minions, hearts, knots and crystals; the shots it has
+  fired; and the ground its arena stands on while the fight is on (the End's arena, the Ossuary, Sylar's hall).
+  The same goes for the people of the story's scenes (the Frozen City, Level Five, the Asylum). You, your
+  friends, what you dropped and the world around the fight still go back. A boss is never brought back, made
+  twice or made to vanish by a rewind.
+- **A fight that is over stays over.** A rewind can't reach back past the end of a boss fight (won, lost or
+  called off) from in or near its arena, and none of its fighters can rewind across it anywhere, so its prizes
+  and its outcome stand. It can't carry you into or out of a scene's own world either (the Frozen City,
+  Sylar's hall, Level Five, the Ossuary, the Asylum). Either way the bar says why, and nothing is spent.
 
 ### Rewinding your own death
 
@@ -330,6 +340,12 @@ From Level 4, Rewrite the Moment can undo your death. For **fifteen seconds afte
   cooldown. A body just back from the dead rarely has that much stamina, so it overexerts (Weakness,
   Nausea and some damage) instead of failing. It is not offered during
   the time-travel story missions, and in hardcore it returns you to Survival.
+- **In a boss fight** the fight waits for you while your death can still be undone: it doesn't reset or call
+  itself abandoned, and the boss doesn't mend as if nobody were fighting. The rewind carries you back into the
+  same fight, with the same boss as wounded as you left it, and you are one of its fighters again. The
+  [life](the-asylum.md) that death cost against the Wither or the Living Seal is given back, and the chat says so.
+  Dying in the Ossuary it is offered only while the Wither still fights. Your last life is not a death (it is the
+  last light), so it is never offered then, and a rewind never gives it back.
 
 Costs and cooldowns come from the stamina table ([Stamina and balance](stamina-balance.md)); the HUD shows final values. Still World stores at most 12 damage per player or 40 per mob, however long it is held. Ranges and level unlocks retain their configuration. Slow and Stop supersede one another. A field keeps to its own area unless the server lets it reach everywhere; inside it, blocks, machines, rain and blasts keep its time too ([Bent time](#bent-time)).
 
@@ -459,6 +475,12 @@ the wall of Ted's blast, held still. You only watch it, for now. Your powers res
 and nothing there can kill you. You
 can walk anywhere in Odessa, except into the blast (below); walk up to the breach to see the stab close. Then the
 moment plays:
+
+**The frozen city can be broken and built in, the whole trip.** By hand before Sylar's fight, and with powers too once
+it is on: anything from the street up breaks or goes up as anywhere, and drops nothing. Time is stopped, so what
+breaks hangs where it bursts: its chips fly out, slow, and stop dead in the air, and they stay there until you go home
+(or fall at once if the hold is lost and time runs). The road and what lies under it hold, and the bar says so.
+Everything you broke or built is put back as the moment had it when everyone goes home.
 
 | When | What you see |
 | --- | --- |

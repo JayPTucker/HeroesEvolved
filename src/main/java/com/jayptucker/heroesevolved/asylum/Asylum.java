@@ -154,15 +154,26 @@ public final class Asylum {
      * respawn brings them back to their room ({@link #keep}).
      */
     public static boolean fell(ServerPlayer p) {
+        if (!held(p)) return false;
         boolean pending = PENDING.containsKey(p.getUUID());
         AsylumData.Stay stay = pending ? null : AsylumData.get(p.getServer()).stay(p.getUUID());
         ServerLevel level = p.getServer().getLevel(DIMENSION);
-        if (!pending && (stay == null || level == null || p.level() != level)) return false;
         p.setHealth(p.getMaxHealth());
         p.clearFire();
         p.fallDistance = 0;
         if (!pending) place(p, level, stay);
         return true;
+    }
+
+    /**
+     * Would {@link #fell} hold this death off, with nothing changed? Waiting a tick to wake here after a last light, or
+     * staying here now. Asked by a rewind's death listener (time/TimeRewindService), which must not offer to undo it.
+     */
+    public static boolean held(ServerPlayer p) {
+        if (PENDING.containsKey(p.getUUID())) return true;
+        AsylumData.Stay stay = AsylumData.get(p.getServer()).stay(p.getUUID());
+        ServerLevel level = p.getServer().getLevel(DIMENSION);
+        return stay != null && level != null && p.level() == level;
     }
 
     /** The blueprint's cells marked {@code marker}, relative to a wing's anchor. */

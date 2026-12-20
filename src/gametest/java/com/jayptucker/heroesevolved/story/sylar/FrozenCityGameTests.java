@@ -239,6 +239,66 @@ public final class FrozenCityGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * The whole trip, not only Sylar's fight, lets a traveller break and build from the street up by hand (December 2026,
+     * the user: "Blocks should be able to be broken"; before the stab nothing broke, with no word why). The road holds,
+     * and when everyone goes home the city is put back. Through the real gates: the dig, the right-click, the place event.
+     */
+    @GameTest(template = "rewind_empty", batch = "frozencity.dig", timeoutTicks = 1400)
+    public static void beforeTheStabATravellerBreaksAndBuildsAndItIsPutBack(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        h.runAtTickTime(1398, () -> cleanUp(server, owner[0], friend[0]));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(WayBack.cityFree(server) && !WayBack.running(), "Waiting for the city"))
+                .thenExecute(() -> {
+                    owner[0] = crosser(h, "fc-dig-owner", new BlockPos(3, 2, 3), true);
+                    friend[0] = crosser(h, "fc-dig-friend", new BlockPos(5, 2, 3), false);
+                    h.assertTrue(WayBack.begin(owner[0], true) == null, "The console starts the trip");
+                })
+                .thenWaitUntil(() -> h.assertTrue(WayBack.stage() == WayBack.Stage.THERE, "Waiting to arrive"))
+                .thenExecute(() -> {
+                    FakePlayer p = friend[0];
+                    var city = p.serverLevel();
+                    h.assertTrue(TimeIntroService.isCity(city) && !FrozenCityFight.running(), "In the past, before the stab");
+                    h.assertTrue(WayBack.changing(p) && !WayBack.fighting(p), "A traveller may change the city, with no fight on");
+                    int street = com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y;
+                    BlockPos feet = p.blockPosition(), broken = null, base = null;
+                    for (int r = 1; r <= 24 && (broken == null || base == null); r++)
+                        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
+                            for (int y = street; y <= street + 8; y++) {
+                                BlockPos at = new BlockPos(feet.getX() + dx, y, feet.getZ() + dz);
+                                var state = city.getBlockState(at);
+                                if (state.isAir() || state.getDestroySpeed(city, at) < 0 || state.hasBlockEntity()) continue;
+                                if (broken == null) { broken = at; continue; }
+                                if (base == null && Math.abs(at.getX() - broken.getX()) + Math.abs(at.getZ() - broken.getZ()) > 2
+                                        && city.getBlockState(at.above()).isAir() && city.getBlockState(at.above(2)).isAir()
+                                        && state.isFaceSturdy(city, at, net.minecraft.core.Direction.UP)) base = at;
+                            }
+                    h.assertTrue(broken != null && base != null, "Found a block to break and one to build on near " + feet);
+                    var was = city.getBlockState(broken);
+                    h.assertTrue(p.gameMode.destroyBlock(broken) && city.getBlockState(broken).isAir(),
+                            "The traveller breaks " + was + " at " + broken + " before the stab");
+                    BlockPos road = new BlockPos(feet.getX(), street - 1, feet.getZ());
+                    var roadWas = city.getBlockState(road);
+                    h.assertTrue(roadWas.isAir() || !p.gameMode.destroyBlock(road) && city.getBlockState(road) == roadWas,
+                            "but not the road under the street");
+                    // A block in hand, right-clicked onto the top of another: the click goes through, and the stone stands.
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 4));
+                    BlockPos built = base.above();
+                    var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(base).add(0, .5, 0), net.minecraft.core.Direction.UP, base, false);
+                    p.gameMode.useItemOn(p, city, p.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                    h.assertTrue(city.getBlockState(built).is(net.minecraft.world.level.block.Blocks.STONE),
+                            "A traveller builds by hand before the stab: " + city.getBlockState(built) + " at " + built);
+                    // Home: everything changed is put back as the frozen moment had it.
+                    WayBack.cancel(server);
+                    h.assertTrue(city.getBlockState(broken).is(was.getBlock()), "What was broken is put back: " + city.getBlockState(broken));
+                    h.assertTrue(city.getBlockState(built).isAir(), "What was built is gone: " + city.getBlockState(built));
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "frozencity.phases", timeoutTicks = 1800)
     public static void thePhasesTakeTheFightUpTheCityAndOneHitLeftPutsHimOnAKnee(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

@@ -124,7 +124,7 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
   phase you have beaten.
 - **Its lines change.** While she is there its second and third lines are the plan's drafts: *"Look up. The watchmaker
   brought me a gift..."* and *"Every wound you give me, she pays for..."*.
-- **She can't be freed until it dies.** Blows on her cage do nothing; the Guide says so.
+- **She can't be freed until it dies.** Blows on her cage do nothing (the Guide once said so; it now holds only what Chandra saw in Isaac's paintings).
 - **After its death:** the cage opens, she drops to the dais, the chains fall off her and her last wounds close. Her
   talk opens in the dialogue box for everyone in the Ossuary, led by whoever dealt the killing blow. What she says of
   Peter depends on him (taken: *"Peter's alive?"*; left: *"He drew this? He's been gone a hundred years."*). She tells
@@ -134,7 +134,7 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 ### The End's portal: Claire's instructions
 
 - The eyes refuse every offering until Claire is freed (`EndBattle.storyReady`): *"Something is still missing."* Her
-  talk and the Journal's lead give the steps (the Guide, written long before, holds only myths of the ring): find the stronghold, fill
+  talk and the Journal's lead give the steps (the Guide, written long before, holds only Isaac's paintings of the ring): find the stronghold, fill
   the frame with twelve eyes, then two strong gifts given side by side on one edge (or one, twice).
 - The Wither's containment notes (its first win's prize) still point the same way.
 
@@ -966,8 +966,8 @@ and the hard mode it leaves). Its agent notes are in the bosses skill's
     she."*
 - **Her lines while it drinks** are short cries over her head, never in chat: *"Not again..."*, *"Get me down!"*,
   *"Hurry!"*
-- **Guidance:** the Guide's chapter on the Wither (*The Hungry Cage*) gains her thread and how each power answers it,
-  and the Journal's lead points to the bone room and the second page.
+- **Guidance:** the Journal's lead points to the bone room and the second page. (The Guide's *The Hungry Cage* told of
+  her thread too, until December 19, 2026: the book holds only Isaac's paintings now, and the fight teaches the thread itself.)
 
 ### Claire at home
 
@@ -1240,7 +1240,7 @@ answers", 3.)
    the blast's dust burned), the locks (the shell, the line to the holder, the roofs, the wreckage, the rings and the Light), down
    on one knee and lifting a friend (or Trade Places), lines that know you, his theme in the city, every stagger
    and crash refunding the holder, the hold pressed while he is near on the avenue, the console's controls and the
-   Guide's page. At one hit left he kneels and everyone goes home until step 6.
+   Guide's page (cut on December 19, 2026: the book holds only Isaac's paintings now). At one hit left he kneels and everyone goes home until step 6.
 **Peter (steps 9 and 10, cut down to "Peter" at the top) is built (December 13, 2026): the scene after Sylar kneels,
 the vote, and Peter at home following, waiting, going home and taking a bed. Guarding, sleeping and portals were built
 December 18, 2026, for Claire too ("Peter and Claire as companions").

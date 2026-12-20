@@ -71,6 +71,7 @@
     "TemporalMobAnimationMixin",
     "TemporalParticleMixin",
     "TemporalParticleEngineMixin",
+    "FrozenDebrisMixin",
     "TemporalWeatherMixin",
     "StormCloudsMixin",
     "CloudShaderMixin",

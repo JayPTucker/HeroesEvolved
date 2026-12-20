@@ -87,8 +87,8 @@ back; it can't be hurt for two seconds.
 | 1, 2, 3 | **The brood** (bodies) | Riftwings circling over each fighter, diving in turn to spit breath | Clear them (a burst, a storm, a volley), hold them (ice, stopped time, a grip, a field) or turn them on each other | Blades and arrows while one stalls low after spitting | Fewer globs on the floor, and a Riftwing killed never flies home to mend it |
 
 In game a turning diamond of light marks the locks your power answers (only you see it). The book *Activating
-Evolution* doesn't list them: written long before, its **Beyond the Eyes** chapter holds only myths of a dragon past the
-ring of eyes, and stops where the stories stop, saying nothing of Sylar or what follows.
+Evolution* doesn't list them: written long before, its **Beyond the Eyes** chapter holds only Isaac Mendez's paintings of a dragon past
+the ring of eyes, and Isaac never painted it falling, so it says nothing of Sylar or what follows.
 
 ### Moves
 

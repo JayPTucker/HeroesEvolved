@@ -59,8 +59,6 @@ SUBJECTS = {
 ALLOWED = {
     ("guide.heroesevolved.growth.9", "time.fieldRadius"): "MobScaling.REACH, a constant: the players a monster counts",
     ("guide.heroesevolved.growth.9", "time.perceptionRadius"): "MobScaling.REACH, a constant",
-    ("guide.heroesevolved.world.12", "time.fieldRadius"): "Isaac's paintings come true within a constant 128 blocks",
-    ("guide.heroesevolved.world.12", "time.perceptionRadius"): "Isaac's paintings: a constant",
     ("guide.heroesevolved.combat.5", "awakening.combatWindowSeconds"): "switching class out of combat, a constant",
     ("vibe_1_1", "awakening.combatWindowSeconds"): "a Breach window lasts its own ten seconds",
     ("sonic_vault", "flight.safeLandingSeconds"): "Sonic's own landing window (and safeLandingSeconds is unused)",

@@ -50,7 +50,10 @@ public final class IntroDirector {
 
     // The city's rules ask WayBack.fighting on this side too (TimeIntroEvents), so the client's own use of items and
     // blocks in Sylar's fight is predicted as the server allows it. Runs as this subscriber is registered, at load.
-    static { com.jayptucker.heroesevolved.time.wayback.WayBack.clientFight(IntroScene::fightOn); }
+    static {
+        com.jayptucker.heroesevolved.time.wayback.WayBack.clientFight(IntroScene::fightOn);
+        com.jayptucker.heroesevolved.time.wayback.WayBack.clientPast(IntroScene::inMoment);
+    }
 
     public static void cue(int stage) {
         cue(stage, java.util.List.of());

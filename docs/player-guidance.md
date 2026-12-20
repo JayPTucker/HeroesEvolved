@@ -12,7 +12,7 @@ gift has woken: before that the eclipse button isn't in your inventory and the P
 Journal for your current story leads and discovered records at any time; before awakening its frame has only the
 **Team**, **Journal** and **Settings** pages.
 
-The book opens on two pages. The left page has the title, two tabs for the book's two parts (**Field Notes**, thirteen
+The book opens on two pages. The left page has the title, two tabs for the book's two parts (**Field Notes**, twelve
 chapters on how things work, and **The Gifts**, a chapter on every power), the **contents** of the part you picked
 (click a chapter), and the **Key bindings…** and **Tips** buttons. The right page is the chapter: its heading, a line of Chandra's own, then the
 text, page by page. Turn pages with the arrows at the foot, the scroll wheel, Left/Right or Page Up/Page Down (turning
@@ -23,19 +23,35 @@ keys, stamina, Mastery, Vibe's Breach key (tap to mark, Shift for the wheel, hol
 Level 10, on Using powers), fighting controls, your class's Ultimate (Fighting & rescue), carrying people,
 breaking out of ice (and why your voice chat sounds muffled while frozen),
 being frozen or slowed by someone else's stopped or slowed time (When you're stuck),
-equipment, coats on your tools and conjured armour (Gear & machines), machine recipes and the powered
-End portal. **Teams & allies** explains inviting a player, what allies get and Team PvP ([teams.md](teams.md)); the first time
+equipment, coats on your tools and conjured armour (Gear), and the marks powers leave (Following leads). **Teams & allies** explains inviting a player, what allies get and Team PvP ([teams.md](teams.md)); the first time
 you are near another player with no team, a field note points to it. Its instructions show your current key bindings. **Key bindings…** opens the binding list directly.
 Growing stronger also shows your own Evolved trial and progress after awakening, and says that anything you haven't
 unlocked shows only a padlock and the Level that opens it ([skill-trees.md](skill-trees.md), "Locked is a mystery").
 
-Chandra wrote the book before the story's events, so what lies past the bunker's world is myth to him (December 19,
-2026). **The End portal** tells the old stories of the ring of eyes (a gift poured in, two side by side or one twice,
-and that it opens when its time comes); the portal's own messages and JEI give the exact steps. **The Hungry Cage**
-tells what the Wither's challengers say (it is dragged into a tear; gifts, not blades; break what feeds it; trust the
-warning; what it throws can be thrown back; three chances) and what its light does to the world. **Beyond the Eyes**
-gives the stories of the dragon and stops where they do. **The Last Light** is the Asylum as accounts he gathered.
-None of them names a move, a phase, a lock, Claire, Sylar's end or the flare.
+Chandra wrote the book before the explosion on the Last Day, so it knows nothing of that night or anything after it
+except what he saw in Isaac Mendez's paintings of the future (December 19, 2026). **The End portal** describes Isaac's
+canvases of the ring of eyes (two people side by side pouring their gifts in, one alone at two neighbouring eyes, the
+ring dark three times before it opens); the portal's own messages and JEI give the exact steps. **The Hungry Cage** is
+his canvases of the Wither (dragged into a tear; the bone room; fire and frost, no blades; a crystal in a cradle of
+bone smashed; a blow landing on marks nobody stands on; a skull thrown back; its light over the land after it falls).
+**Beyond the Eyes** is his dragon, which Isaac never painted falling. **The Last Light** is the Asylum as a set of
+canvases: three pale faces, a light like the ring round his black sun, a white room with eight panes of glass, and a
+column of light home. None of them names a move, a phase, a lock, Claire, Sylar's end or the flare's cause. The book
+says nothing at all of the way back, Sylar in the past, the vote, Claire, Peter or Claire's fading pages: Hiro's
+sword's tooltip and JEI page, the Journal's lead, the fight's warnings, the dialogue box, the fading ink's own lines and
+a grey line under Peter's and Claire's arrival (how to talk to them) teach those as they come. The sun's page is the
+storm of 1859, then two canvases Isaac began beside his black sun (a night of lights and sparking radios; a white sun
+over burning, parched land); Isaac couldn't say when or why.
+
+Nor does it say anything else of the world you wake in (December 19, 2026): not the bunker, villages and their
+troubles, the radio band, the Company, renegades, Starfall, the Eclipse's days, ruins, Helixite and what is made from
+it, the Formula and the Shanti strain, the Watcher, or the great fights' rules. What stays is what he could know: the
+gifts, how they grow and fight, teams, the marks powers leave, the holes they tear in the clouds, your controls and
+Isaac's canvases. The world teaches the rest where it happens: the call and the tip on your radio (with what the
+flare's colours mean), the notice board's signs, the Company's knock (open the door and step out, or use the one who
+talks), the narration when a field tech sets a pylon (hit him; break it by hand, with explosions or four shots), the
+line when your file opens (quiet days close it), a renegade's falter (a full swing at the crimson line takes its head),
+the Journal's Objectives and pages, item tooltips and JEI's information pages (Eclipsed Helixite has one).
 
 ## The Gifts
 
@@ -126,7 +142,8 @@ Every ruin in the Overworld (homes, a filling station, a diner, a chapel, an apa
 places) has one chest of what its people left: signed books of their years after the Last Day, and some of Claire's
 log of her days up top, from Day 1 to Day 3892. A chest gives you the next of Claire's days you haven't read, so you
 read her in order wherever you find her. Each signed book is a story discovery in your Journal. *Activating
-Evolution* → Following leads says so ([the-past.md](the-past.md#ruins-on-the-surface) has the list).
+Evolution* says nothing of the ruins, Claire's log or the years after the Last Day, which Chandra never saw
+([the-past.md](the-past.md#ruins-on-the-surface) has the list).
 
 Ruined houses and Odessa's ordinary supply caches have an additional 40% chance to contain one of six civilian
 journals. These are vanilla **Book and Quills**, with a named cover, the writer's name and three short entries. The

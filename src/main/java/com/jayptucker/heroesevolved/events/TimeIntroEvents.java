@@ -122,9 +122,10 @@ public final class TimeIntroEvents {
     }
     @SubscribeEvent public static void breaking(BlockEvent.BreakEvent event) {
         if (!TimeIntroService.isCity(event.getPlayer().level())) return;
-        // Fighting Sylar in the way back, anything from the street up may be broken (by hand or a power); it is put back.
-        if (com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getPlayer())) {
-            if (!com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.changed(event.getPos())) event.setCanceled(true);
+        // In the way back, anything from the street up may be broken the whole trip (by hand, or a power once Sylar's
+        // fight is on); it is put back when everyone goes home. Its debris hangs in the frozen air (TemporalParticleMixin).
+        if (com.jayptucker.heroesevolved.time.wayback.WayBack.changing(event.getPlayer())) {
+            if (!travellerChanges(event.getPlayer(), event.getPos())) event.setCanceled(true);
             return;
         }
         // The Last Day's rubble, on someone who needs digging out, is the one thing anyone may break.
@@ -139,12 +140,35 @@ public final class TimeIntroEvents {
     }
     @SubscribeEvent public static void placing(BlockEvent.EntityPlaceEvent event) {
         if (event.getEntity() == null || !TimeIntroService.isCity(event.getEntity().level())) return;
-        // Fighting Sylar in the way back, a fighter may build (by hand or a power) from the street up; it is put back.
+        // In the way back a traveller may build from the street up the whole trip (by hand, or a power in the fight); it
+        // is put back when everyone goes home.
         if (event.getEntity() instanceof net.minecraft.world.entity.player.Player player
-                && com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(player)
-                && com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.changed(event.getPos())) return;
+                && com.jayptucker.heroesevolved.time.wayback.WayBack.changing(player)
+                && travellerChanges(player, event.getPos())) return;
         event.setCanceled(true);
     }
+
+    /**
+     * A traveller in the way back breaks or builds at {@code pos}: from the street up it is allowed and recorded for the
+     * put-back ({@code WayBackPast.changed}); the road and what is under it hold, and the bar says so (at most every
+     * {@link #ROAD_REST} ticks: a power's area break, or a rewind's put-back, asks for many blocks at once). A client
+     * only predicts it, and never touches the server's record.
+     */
+    private static boolean travellerChanges(net.minecraft.world.entity.player.Player player, net.minecraft.core.BlockPos pos) {
+        if (player.level().isClientSide()) return pos.getY() >= com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y;
+        if (com.jayptucker.heroesevolved.time.wayback.WayBackPast.changed(pos)) return true;
+        long now = player.level().getGameTime();
+        Long told = ROAD_TOLD.get(player.getUUID());
+        if (told == null || now - told >= ROAD_REST) {
+            ROAD_TOLD.put(player.getUUID(), now);
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("wayback.heroesevolved.road_holds")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY), true);
+        }
+        return false;
+    }
+    /** Ticks between two "the street holds" lines to the same traveller. */
+    private static final int ROAD_REST = 100;
+    private static final java.util.Map<java.util.UUID, Long> ROAD_TOLD = new java.util.HashMap<>();
     @SubscribeEvent public static void rightBlock(PlayerInteractEvent.RightClickBlock event) {
         // On the Last Day, sneak and right-click beside someone dug out of the rubble to lift them.
         if (event.getEntity() instanceof ServerPlayer player && event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
@@ -158,6 +182,12 @@ public final class TimeIntroEvents {
                 && EntityCarryService.isCarrying(player)) return;
         // Fighting Sylar in the way back, the city's blocks are used as anywhere (what is built is put back).
         if (com.jayptucker.heroesevolved.time.wayback.WayBack.fighting(event.getEntity())) return;
+        // The rest of the trip a traveller may still build (placing goes through here first), but uses nothing.
+        if (com.jayptucker.heroesevolved.time.wayback.WayBack.changing(event.getEntity())
+                && event.getItemStack().getItem() instanceof net.minecraft.world.item.BlockItem) {
+            event.setUseBlock(net.neoforged.neoforge.common.util.TriState.FALSE);
+            return;
+        }
         if (TimeIntroService.isCity(event.getLevel())) {
             // Trying the Arms' street doors before everyone is ready says who the lobby is waiting for; on the Last Day any
             // other wooden door or gate opens and shuts by hand (the day logs it and puts it back). Nothing else is used.

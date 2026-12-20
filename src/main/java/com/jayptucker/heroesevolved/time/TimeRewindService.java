@@ -206,7 +206,9 @@ public final class TimeRewindService {
                 || com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(player) < 4
                 || com.jayptucker.heroesevolved.cooldown.CooldownService.isOnCooldown(player, REWIND_ID)
                 || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isVisiting(player)
-                || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isCity(player.level())) return;
+                || com.jayptucker.heroesevolved.time.intro.TimeIntroService.isCity(player.level())
+                // A scene's world can't be rewound back into, except a fight that still runs there (FixedInTime).
+                || !FixedInTime.undoable(player.serverLevel())) return;
         long now = player.getServer().overworld().getGameTime();
         DEATHS.put(player.getUUID(), new Death(now, player.level().dimension()));
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
@@ -231,6 +233,11 @@ public final class TimeRewindService {
         return DEATHS.containsKey(player.getUUID());
     }
 
+    /** Could this player's death still be undone: offered and not yet expired, or asked for and waiting to run? */
+    public static boolean deathPending(UUID id) {
+        return DEATHS.containsKey(id) || PENDING_DEATH_REWINDS.contains(id);
+    }
+
     /** Is this rewind target from before a death that can still be undone? */
     private static boolean acrossDeath(ServerPlayer player, Sample target) {
         Death death = DEATHS.get(player.getUUID());
@@ -252,6 +259,12 @@ public final class TimeRewindService {
             return false;
         }
         boolean undoingDeath = acrossDeath(player, target);
+        // Bosses and their fights are fixed in time: no reaching back across a fight's end, or into or out of a scene.
+        Component settled = FixedInTime.refusal(player, target.gameTime, target.dimension, target.position, undoingDeath);
+        if (settled != null) {
+            player.displayClientMessage(settled.copy().withStyle(ChatFormatting.GRAY), true);
+            return false;
+        }
         // History crosses worlds: fifteen seconds ago may have been somewhere else.
         ServerLevel home = player.getServer().getLevel(target.dimension);
         if (home == null || !target.entities.complete() || !target.containers.complete()) {
@@ -336,6 +349,7 @@ public final class TimeRewindService {
         TimeRewindBlocks.clear();
         TimeRewindEntities.clear();
         TimeRewindContainers.clear();
+        FixedInTime.clear();
     }
 
     /** Use the same clock for recording and selecting history, in every dimension. */

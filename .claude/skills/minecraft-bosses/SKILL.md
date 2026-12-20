@@ -360,7 +360,8 @@ numbers as constants at the top of its entity class and in its doc.
       a power × phase table where every one of the 20 powers has a strong answer in every phase; the answers in
       `combat/BossLocks`, which the fight, the art and a game test all read (never the Guide: see the next line)
       ([fight-design.md](references/fight-design.md), section 2).
-- [ ] The book *Activating Evolution* only tells myths of a boss (Chandra wrote it long before): no moves, phases, locks
+- [ ] The book *Activating Evolution* shows a boss only as Isaac Mendez painted it (Chandra wrote it before the
+      explosion, and his only window on later days is Isaac's paintings): painted moments, no moves, phases, locks
       or story. The fight teaches itself (marks, glints, chat lines), and story steps go in the Journal
       ([guidance-and-admin.md](../../../docs/agents/guidance-and-admin.md), "The book is from the past").
 - [ ] Every move's opening pose, signal, strike, end pose and window set in ticks (reaction windows 8 ticks or more,

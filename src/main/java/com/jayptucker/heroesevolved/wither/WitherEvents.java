@@ -76,7 +76,9 @@ public final class WitherEvents {
         if(event.getEntity() instanceof ServerPlayer p){if(WitherArena.inside(p))WitherArena.sendHome(p);if(p.isAlive())WitherArena.deliver(p);}
     }
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event) {
-        if(event.getEntity() instanceof ServerPlayer p){if(WitherArena.inside(p))WitherArena.sendHome(p);else WitherData.get(p.getServer()).clearHome(p.getUUID());WitherArena.deliver(p);}
+        // A death a rewind can still undo keeps the way home: the rewind brings them back into the fight (FixedInTime).
+        if(event.getEntity() instanceof ServerPlayer p){if(WitherArena.inside(p))WitherArena.sendHome(p);
+            else if(!com.jayptucker.heroesevolved.time.FixedInTime.returning(p.getUUID()))WitherData.get(p.getServer()).clearHome(p.getUUID());WitherArena.deliver(p);}
     }
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if(event.getEntity() instanceof ServerPlayer p&&!WitherArena.moving(p)&&event.getFrom().equals(WitherGeometry.DIMENSION)) {
