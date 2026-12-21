@@ -50,9 +50,10 @@ import java.util.Set;
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public final class DialogueScreen extends Screen {
     /** The box: a dark frame round warm parchment, ink-brown text. */
-    private static final int FRAME = 0xFF201A16, BEVEL = 0xFF7A6650, PAPER = 0xFFF1E8D4, PAPER_SHADE = 0xFFE4D7BC,
+    // The box is a little see-through (the world shows faintly behind the parchment); the words stay solid.
+    private static final int FRAME = 0xE6201A16, BEVEL = 0xE07A6650, PAPER = 0xD2F1E8D4, PAPER_SHADE = 0xD2E4D7BC,
             INK = 0xFF2C241D, SHOUT = 0xFF8E1F1A, NARRATION = 0xFF5D5045, ACCENT = 0xFF9A5B26, WELL = 0xFFD8CAAD,
-            WELL_TOP = 0xFFC9D6DA, PLATE = 0xFF2A2320, HOVER = 0xFFE2D1AE, MUTED = 0xFF9C8F7E;
+            WELL_TOP = 0xC8C9D6DA, PLATE = 0xD82A2320, HOVER = 0xFFE2D1AE, MUTED = 0xFF9C8F7E;
     private static final int LINE = 12, ROW = 14, PORTRAIT = 72, PAD = 10;
     /** Poses an actor stands upright in, for a bust; any other shows their face. */
     private static final Set<StoryActorEntity.Pose> UPRIGHT = EnumSet.of(StoryActorEntity.Pose.IDLE, StoryActorEntity.Pose.WAVE,
@@ -426,11 +427,12 @@ public final class DialogueScreen extends Screen {
         int boxY = height - 8 - boxH - (overlay ? ABOVE_HOTBAR : 0) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
 
         // The frame: a dark rim, a bevel, the parchment with a lighter top edge.
-        g.fill(boxX - 3, boxY - 3, boxX + boxW + 3, boxY + boxH + 3, FRAME);
-        g.fill(boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1, BEVEL);
-        g.fill(boxX, boxY, boxX + boxW, boxY + boxH, PAPER);
+        // Each drawn as a ring round the next, so the see-through layers never stack into a solid block.
+        ring(g, boxX - 3, boxY - 3, boxX + boxW + 3, boxY + boxH + 3, 2, FRAME);
+        ring(g, boxX - 1, boxY - 1, boxX + boxW + 1, boxY + boxH + 1, 1, BEVEL);
+        g.fill(boxX, boxY + 1, boxX + boxW, boxY + boxH - 3, PAPER);
         g.fill(boxX, boxY + boxH - 3, boxX + boxW, boxY + boxH, PAPER_SHADE);
-        g.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFFFBF5E8);
+        g.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xE6FBF5E8);
 
         // The line, typed out: whole words wrap from the start, so nothing jumps as it types.
         int shown = typedOut ? Integer.MAX_VALUE : DialogueTiming.shown(text, age + partial);
@@ -553,10 +555,18 @@ public final class DialogueScreen extends Screen {
         return source == null ? null : source.get();
     }
 
+    /** A frame t pixels thick round x0..x1, y0..y1, its inside left empty. */
+    private static void ring(GuiGraphics g, int x0, int y0, int x1, int y1, int t, int colour) {
+        g.fill(x0, y0, x1, y0 + t, colour);
+        g.fill(x0, y1 - t, x1, y1, colour);
+        g.fill(x0, y0 + t, x0 + t, y1 - t, colour);
+        g.fill(x1 - t, y0 + t, x1, y1 - t, colour);
+    }
+
     /** The speaker's portrait, framed, with their nameplate under it. */
     private void portrait(GuiGraphics g, Entity speaker, int x, int y, float partial) {
-        g.fill(x - 2, y - 2, x + PORTRAIT + 2, y + PORTRAIT + 2, BEVEL);
-        g.fillGradient(x, y, x + PORTRAIT, y + PORTRAIT, WELL_TOP, WELL);
+        ring(g, x - 2, y - 2, x + PORTRAIT + 2, y + PORTRAIT + 2, 2, BEVEL);
+        g.fillGradient(x, y, x + PORTRAIT, y + PORTRAIT, WELL_TOP, WELL & 0x00FFFFFF | 0xC8000000);
         if (speaker instanceof LivingEntity living) {
             boolean upright = !(speaker instanceof StoryActorEntity actor) || UPRIGHT.contains(actor.pose()) && !actor.isPassenger();
             if (upright && living.getPose() == net.minecraft.world.entity.Pose.STANDING) {
@@ -567,7 +577,7 @@ public final class DialogueScreen extends Screen {
         }
         // The nameplate.
         int py = y + PORTRAIT + 5;
-        g.fill(x - 2, py - 1, x + PORTRAIT + 2, py + 14, BEVEL);
+        ring(g, x - 2, py - 1, x + PORTRAIT + 2, py + 14, 1, BEVEL);
         g.fill(x - 1, py, x + PORTRAIT + 1, py + 13, PLATE);
         Component name = page.name();
         int nameColor = name.getStyle().getColor() != null ? 0xFF000000 | name.getStyle().getColor().getValue() : 0xFFF1E8D4;
