@@ -193,7 +193,13 @@ public final class Canvas {
     // ------------------------------------------------------------------
 
     /** A disc of light facing the camera, bright in the middle and fading to nothing at its rim. */
-    public void glow(Vec3 at, float radius, float[] c, float alpha) {
+    public void glow(Vec3 at, float radius, float[] c, float alpha) { glow(at, radius, c, alpha, -1e9); }
+
+    /**
+     * The same over a floor at height {@code floor}: the part below it is drawn in to end there, faded, where the ground
+     * would otherwise slice the disc along a hard line.
+     */
+    public void glow(Vec3 at, float radius, float[] c, float alpha, double floor) {
         if (alpha <= 0.003F || radius <= 0) return;
         float dx = (float) (cx - at.x), dy = (float) (cy - at.y), dz = (float) (cz - at.z), l = Mth.sqrt(dx * dx + dy * dy + dz * dz) + 1e-4F;
         dx /= l; dy /= l; dz /= l;
@@ -206,11 +212,16 @@ public final class Canvas {
         for (int i = 0; i < sides; i++) {
             float a0 = i * Mth.TWO_PI / sides, a1 = (i + 1) * Mth.TWO_PI / sides;
             v(at.x, at.y, at.z, c, alpha);
-            v(at.x + (ax * Mth.cos(a0) + bx * Mth.sin(a0)) * radius, at.y + (ay * Mth.cos(a0) + by * Mth.sin(a0)) * radius,
-                    at.z + (az * Mth.cos(a0) + bz * Mth.sin(a0)) * radius, c, 0);
-            v(at.x + (ax * Mth.cos(a1) + bx * Mth.sin(a1)) * radius, at.y + (ay * Mth.cos(a1) + by * Mth.sin(a1)) * radius,
-                    at.z + (az * Mth.cos(a1) + bz * Mth.sin(a1)) * radius, c, 0);
+            float down0 = ay * Mth.cos(a0) + by * Mth.sin(a0), down1 = ay * Mth.cos(a1) + by * Mth.sin(a1);
+            float r0 = above(at.y - floor, down0, radius), r1 = above(at.y - floor, down1, radius);
+            v(at.x + (ax * Mth.cos(a0) + bx * Mth.sin(a0)) * r0, at.y + down0 * r0, at.z + (az * Mth.cos(a0) + bz * Mth.sin(a0)) * r0, c, 0);
+            v(at.x + (ax * Mth.cos(a1) + bx * Mth.sin(a1)) * r1, at.y + down1 * r1, at.z + (az * Mth.cos(a1) + bz * Mth.sin(a1)) * r1, c, 0);
         }
+    }
+
+    /** How far out along a line climbing {@code rise} a block, from {@code height} over a floor, before it meets it. */
+    private static float above(double height, float rise, float radius) {
+        return rise * radius >= -height ? radius : (float) Math.max(0, height / -rise);
     }
 
     // ------------------------------------------------------------------

@@ -1,0 +1,109 @@
+package com.jayptucker.heroesevolved.uitest;
+
+import com.jayptucker.heroesevolved.ability.AbilitySlot;
+import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
+import com.jayptucker.heroesevolved.gui.screen.PowersScreen;
+import com.jayptucker.heroesevolved.network.*;
+import com.jayptucker.heroesevolved.progression.PowerLevels;
+import com.jayptucker.heroesevolved.skills.SkillCatalog;
+import com.jayptucker.heroesevolved.skills.SkillTreeData;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.Screenshot;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** The compass trees of Aurora and Sunborn on the real Build page: no world, only what the server would have sent. */
+@EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
+public final class CompassTreePreview {
+    /** {power, Power Level, GUI scale, points to spend, selected node, mouse across and down the window (percent)}. */
+    private static final Object[][] SHOTS = {
+            {"aurora", 1, 3, 0, "strip", 0, 0}, {"aurora", 12, 3, 9, "rail_line", 45, 30}, {"aurora", 22, 3, 20, "pole_shift", 30, 60}, {"aurora", 30, 3, 33, "magnetar", 0, 0},
+            {"aurora", 30, 2, 33, "scrapstorm", 0, 0}, {"aurora", 30, 4, 33, "lodestone_mail", 0, 0}, {"aurora", 16, 4, 12, "mirror", 20, 50},
+            {"sunborn", 1, 3, 0, "quick_draw", 0, 0}, {"sunborn", 12, 3, 9, "searing_point", 45, 60}, {"sunborn", 22, 3, 20, "sunburst", 30, 35}, {"sunborn", 30, 3, 33, "daystar", 0, 0},
+            {"sunborn", 30, 2, 33, "second_dawn", 0, 0}, {"sunborn", 30, 4, 33, "sun_dogs", 0, 0}, {"sunborn", 16, 4, 12, "daybreak", 52, 70}};
+    private static final int FRAMES = 70;
+    private static boolean shown;
+    private static int ticks, frames;
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        if (!Boolean.getBoolean("heroes.preview.compass")) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (shown || ++ticks < 40 || mc.getOverlay() != null || mc.screen == null) return;
+        shown = true;
+    }
+
+    @SubscribeEvent public static void rendered(RenderFrameEvent.Post event) {
+        if (!shown) return;
+        Minecraft mc = Minecraft.getInstance();
+        int shot = frames / FRAMES, step = frames++ % FRAMES;
+        if (shot >= SHOTS.length) { if (step == 2) PreviewQuiet.quit(); return; }
+        Object[] s = SHOTS[shot];
+        if (step == 0) show(mc, (String) s[0], (Integer) s[1], (Integer) s[2], (Integer) s[3], (String) s[4]);
+        mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
+        if (step == FRAMES - 2)
+            Screenshot.grab(mc.gameDirectory, String.format("%02d-%s-level%d-scale%d.png", shot + 1, s[0], (Integer) s[1], (Integer) s[2]), mc.getMainRenderTarget(), m -> { });
+    }
+
+    /** Puts the menu's mouse somewhere without moving the real one. */
+    private static void mouse(Minecraft mc, double x, double y) {
+        try {
+            for (String[] f : new String[][] {{"xpos", "x"}, {"ypos", "y"}}) {
+                var field = MouseHandler.class.getDeclaredField(f[0]);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, f[1].equals("x") ? x * mc.getWindow().getScreenWidth() : y * mc.getWindow().getScreenHeight());
+            }
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    private static void show(Minecraft mc, String power, int level, int scale, int spend, String select) {
+        mc.options.guiScale().set(scale);
+        mc.resizeDisplay();
+        int tier = PowerLevels.tierFor(level);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("heroesevolved", power);
+        var ability = AbilityRegistry.ABILITIES.get(id);
+        var actions = new ArrayList<AbilityActionSnapshot>();
+        var entries = new ArrayList<LoadoutPayload.Entry>();
+        var keys = new ArrayList<String>();
+        for (AbilitySlot slot : AbilitySlot.values()) {
+            var action = ability.actions().get(slot);
+            if (action == null) continue;
+            int unlock = action.definition().unlockLevel();
+            actions.add(new AbilityActionSnapshot(slot, action.definition().displayNameKey(), unlock <= tier, 0, unlock, action.energyCost(tier), action.cooldownTicks(tier)));
+            entries.add(new LoadoutPayload.Entry("base:" + slot.name(), action.definition().id().getPath(), action.definition().displayNameKey(),
+                    unlock <= tier, PowerLevels.levelForTier(unlock), action.energyCost(tier), action.cooldownTicks(tier), 0, 1, 20));
+            if (keys.size() < 5) keys.add("base:" + slot.name());
+        }
+        while (keys.size() < 8) keys.add("");
+        // Spend the points as a player would: what is open, inner rings first, round the four branches.
+        Set<String> learned = new HashSet<>();
+        var styles = SkillCatalog.styles(power);
+        learned.add(styles.getFirst().id());
+        int left = spend, caps = 0;
+        List<SkillCatalog.Node> nodes = new ArrayList<>(SkillCatalog.nodes(power));
+        nodes.sort(java.util.Comparator.comparingInt(SkillCatalog.Node::opensAt));
+        for (var n : nodes) {
+            if (!n.opens(level) || n.cost() > left || !SkillCatalog.reached(n, learned) || SkillCatalog.locked(n, learned)) continue;
+            if (n.capstone() && caps >= SkillCatalog.capstones(level)) continue;
+            if (n.capstone()) caps++;
+            learned.add(n.id());
+            left -= n.cost();
+        }
+        ClientSuper.preview(63, styles.getFirst().role(), styles.getFirst().id(), 1, 0, false);
+        ClientPowerState.update(new PlayerPowerSyncPayload(72, 140, 6, List.of(new AbilitySnapshot(id, true, tier, 5200, 4000, 7000, tier + 1)), actions));
+        ClientSkillTreeState.update(new SkillTreeStatePayload(power, true, tier, new SkillTreeData.Build(level, learned, Map.of(), 2)));
+        ClientLoadout.update(new LoadoutPayload(level, 640, 800, level >= PowerLevels.EVOLVED, "", 0, 1, 2, entries, keys, power, List.of()));
+        mc.setScreen(new PowersScreen());
+        if (mc.screen instanceof PowersScreen screen) screen.select(power + "_" + select);
+    }
+}

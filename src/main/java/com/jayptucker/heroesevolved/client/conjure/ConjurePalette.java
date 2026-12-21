@@ -13,6 +13,8 @@ public record ConjurePalette(float[] deep, float[] body, float[] bright, float[]
     private static final ConjurePalette CHARGE = new ConjurePalette(rgb(0x3D52B8), rgb(0x5588FF), rgb(0x84D5FF), rgb(0xEAF5FF));
     private static final ConjurePalette STONE = new ConjurePalette(rgb(0x4A4440), rgb(0x8A8580), rgb(0x5FA36A), rgb(0xCFEBC9));
 
+    private static final ConjurePalette LODE = new ConjurePalette(rgb(0x3E454D), rgb(0x8C99A8), rgb(0x4CFFA0), rgb(0xB8FFFF));
+
     public static ConjurePalette of(Element element) {
         if (element == null) return FROST;
         return switch (element) {
@@ -20,6 +22,7 @@ public record ConjurePalette(float[] deep, float[] body, float[] bright, float[]
             case FLAME -> FLAME;
             case CHARGE -> CHARGE;
             case STONE -> STONE;
+            case LODE -> LODE;
         };
     }
 

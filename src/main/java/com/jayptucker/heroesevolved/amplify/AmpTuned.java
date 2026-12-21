@@ -94,6 +94,8 @@ final class AmpTuned {
             case "hydrokinesis" -> com.jayptucker.heroesevolved.hydro.HydroService.fill(p, com.jayptucker.heroesevolved.hydro.HydroService.capacity(p));
             case "cryokinesis" -> flashFreeze(p);
             case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100);
+            case "aurora" -> com.jayptucker.heroesevolved.aurora.Lodes.LODES.fill(p);
+            case "sunborn" -> com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.fill(p);
             case "telekinesis" -> lift(p);
             case "phasing", "invisibility" -> b.at = p.position();
             case "shapeshifting" -> apex(p, true);
@@ -120,6 +122,9 @@ final class AmpTuned {
                 if (now % 20 == 0) com.jayptucker.heroesevolved.hydro.HydroService.fill(p, com.jayptucker.heroesevolved.hydro.HydroService.capacity(p));
             }
             case "sonic_resonance" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100); }
+            // The field hauls iron in as fast as it is thrown; the body drinks light from somewhere.
+            case "aurora" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.aurora.Lodes.LODES.give(p, 1, false); }
+            case "sunborn" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.give(p, 4, false); }
             case "telekinesis" -> {
                 // A nosebleed while it holds (not when the Overcharge was given safe: A Thousand Times, the awakening).
                 if (!b.safe && (now - b.overStart) % 20 == 10) { p.invulnerableTime = 0; p.hurt(p.damageSources().magic(), b.backlash); }
@@ -193,6 +198,11 @@ final class AmpTuned {
             case "regeneration" -> com.jayptucker.heroesevolved.regeneration.RegenerationService.addRegrowth(p,
                     -Math.round(com.jayptucker.heroesevolved.regeneration.RegenerationService.regrowth(p) * scale));
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadiationService.addMass(p, Math.round(40 * scale));
+            case "aurora" -> {
+                var lodes = com.jayptucker.heroesevolved.aurora.Lodes.LODES;
+                lodes.spend(p, lodes.of(p) * scale);
+            }
+            case "sunborn" -> p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 4 * ticks, 0));
             case "matter_assembly" -> p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 6 * ticks, 0));
             case "empathic_mimicry" -> Amplification.lock(p, b.power, 8 * ticks);
             case "shapeshifting", "power_absorption" -> Amplification.lock(p, b.power, 6 * ticks);

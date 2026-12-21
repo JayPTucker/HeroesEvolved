@@ -1,8 +1,7 @@
-# Aurora (design draft)
+# Aurora
 
-**Status:** designed December 21, 2026; **not built.** The first of 2.0's ten new power sets and the template for the
-other nine ([2.0-plan.md](2.0-plan.md), section 5, "Shared by all ten"). Everything here is proposed for the user to
-change, except what is marked decided. When it is built, this page becomes the player doc.
+The first of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5). Built December 21, 2026. The crossing's
+awakening doesn't exist yet, so for now only an admin can give it.
 
 ## The idea
 
@@ -12,8 +11,8 @@ light and bends every shot around the people it protects. At the turning it rais
 the sky while Sunborn drinks what breaks through ([2.0-plan.md](2.0-plan.md), section 7).
 
 - **Palette:** sheets of aurora with a bright green hem fading to violet above, with steel-grey iron that glows
-  cyan-white along its seams where the field holds it. Shapes, never particles, and never thin lines: every path,
-  dome, rail and ring is drawn as aurora (the user found single field lines lackluster, December 21, 2026).
+  cyan-white along its seams where the field holds it. Every path, dome, rail and ring is
+  drawn as aurora.
 - **Element:** iron (the field). See "Reactions".
 - **Not Telekinesis:** Telekinesis holds anything by force and catches bullets. Aurora moves only what the field can
   hold (iron, and faintly the iron in living blood), works in attract and repel, and **bends** shots around a field
@@ -23,8 +22,7 @@ the sky while Sunborn drinks what breaks through ([2.0-plan.md](2.0-plan.md), se
 
 Aurora's resource is **Lodes**: slivers of iron so charged that they show as spindles of cyan-white light (fine at
 both ends, no crystal faces), standing along your field and eased one at a time. Only when Demagnetised does the light
-go out, leaving plain grey pins. (The first sketch drew them as double-pointed crystals; the user found those low
-quality and out of place, December 21, 2026.)
+go out, leaving plain grey pins.
 
 - You start with room for **8**; it grows to **20** by Level 30.
 - They refill slowly anywhere (drawn from the iron in the ground), and fast when you pull iron: tearing a plate off an
@@ -54,7 +52,6 @@ Aurora works everywhere, by day, by night and in the dark. Some things make it s
 | Iron nearby: iron blocks, rails, anvils, armoured foes, a city's buildings (faster Lodes, stronger Pull) | The Nether: the field feels thin there (Lodes refill slower) |
 | Open sky at night: Ribbons last longer and the auroras show | The End: no planet beneath you (Pull is weaker) |
 | Thunderstorms: Overcharge fills faster | |
-| The flare's last days: a geomagnetic storm is coming, and every move grows | |
 
 ## A body that grows
 
@@ -80,19 +77,20 @@ the field doing what jets do for firebending.
 
 ## Getting around: Field Surf
 
-**Decided** (the user, December 21, 2026): Aurora gets its own way of getting around, as every Aurora does, not from
-the tree: a board on the field from Level 6, and flight on it from Level 20.
+Every Aurora gets this by Level; it isn't in the tree: a board on the field from Level 6, and flight on it from
+Level 20. The board is four of your Lodes.
 
 - **Field Surf (Level 6).** Double-tap jump and the Lodes slide down under your feet into a board, and you ride the
   planet's field just above the ground, faster than sprinting. It follows the ground up and down a block, crosses
   water and lava, and leaves a low curtain of aurora behind you. Jump to hop; sneak or double-tap jump again to step
   off.
 - **It flies from Level 20.** The board lifts: hold jump to climb and fly on the field, slower and steadier than
-  Sunborn's wings, the curtain hanging behind you in the sky.
+  Sunborn's flight, the curtain hanging behind you in the sky.
 - **What it costs:** a small held drain, less over iron. The Lodes on the board are out of your orbit while you ride,
   so you have fewer to throw.
 - **The world feeds it:** faster over iron (rails, iron blocks, ore close under the surface), slower in the Nether and
   the End, where the field is weak, but never switched off.
+- **You ride it side-on,** arms out, leaning into the speed and banking into every turn.
 - **You fight from the board:** every core move works while riding, with its in-the-air version once it flies. A heavy
   blow bucks the board and you land on your feet.
 - It joins the rest: ride a Rail Line straight onto the board; Solar Wind (Level 27) is a burst of speed on top of
@@ -100,7 +98,7 @@ the tree: a board on the field from Level 6, and flight on it from Level 20.
 
 ## The five core moves
 
-Each core move changes with how you press it ("one key, many moves", decided for all ten sets).
+Each core move changes with how you press it.
 
 | Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -110,18 +108,17 @@ Each core move changes with how you press it ("one key, many moves", decided for
 | 6 | **Repulse** | A ring that throws everything back and turns shots aside | Charge a bigger burst | Push off the ground: a magnetic leap, or a hover if held | A shove ahead that bowls foes over | Anchor: nothing can move you, and nearby foes' iron weapons swing slower | Counter-burst |
 | 10 | **Deflection Field** | A quick field in front: shots bend away (perfect timing sends them on to a foe; see "Hidden techniques") | A dome round you and nearby friends that bends every shot and blast (held drain) | A field below that slows your fall and your friends' | The field runs ahead of you as a shield | Put the dome on a friend instead | The dome snaps up at once |
 
-Deflection Field is the seed of the turning: the class Super **Magnetosphere** is the dome at full size, and the
-turning is the same dome over the sky.
+Deflection Field is the seed of the turning: the class Super **Magnetosphere** is the dome at full size.
 
 ## Move evolutions
 
-Five times, a player picks one of two versions of a core move, for good until a respec (decided for all ten sets).
+Five times, you pick one of two versions of a core move, for good until a respec.
 Each pair sits in the tree as a fork: learning one locks the other.
 
 | Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
 | 10 | Lodestone Pull | **Lodestar:** held, everything iron and every armoured foe in a cone keeps drifting toward you, and Lodes refill fast | **Mass Driver:** hold to charge a slug through hoops of aurora, release to fire it through everything in a line |
-| 10 | Ribbons | **Lash:** the ribbon becomes a whip with its own three-hit combo | **Web:** ribbons cast as a net across an area, binding everyone inside |
+| 10 | Ribbons | **Lash:** the ribbon becomes a whip with its own three-hit combo: tap again within a second and a half and the next lash follows with no wait, each at the key's price; the third binds | **Web:** ribbons cast as a net over whoever you aim at (or where you point), binding everyone inside |
 | 14 | Lode Volley | **Flechettes:** needle-thin, long range, precise, with crits on weak spots | **Sawring:** the orbit becomes a whirling blade ring for close fighting |
 | 14 | Deflection Field | **Mirror:** bent shots curve back to whoever fired them | **Haven:** the dome is twice as wide and friends inside recover stamina faster |
 | 23 | Repulse | **Shockfront:** a cone that drives a line of foes into the wall behind them | **Recoil:** aimed, Repulse throws foes one way and you the other, a long launch you can chain in the air |
@@ -130,6 +127,9 @@ Each pair sits in the tree as a fork: learning one locks the other.
 
 Three branches open from Level 1, and the fourth, **Storm**, from Level 20. Capstones open at 18; Evolving at 20 holds
 a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.
+
+You get 33 skill points by Level 30 and the whole tree costs about 54, so a build is a choice. Any earlier skill in the
+same branch opens the next; True North also needs Magnetize. The tree is drawn as a compass ([skill-trees.md](skill-trees.md)).
 
 ### Lodestone (iron, throws and getting around)
 
@@ -141,7 +141,7 @@ a second; Level 30 holds a third. Every node is an interaction, not a stat bonus
 | 6 | **Anvil Call** | Active | Mark a spot (a ring shows where); an anvil of Lodes forms high above and drops on it |
 | 10 | **Lodestar / Mass Driver** | Evolution | See above |
 | 14 | **Flechettes / Sawring** | Evolution | See above |
-| 14 | **Lodestone Mail** | Active | Lodes lock on as plates of armour; each blow knocks one off, and it flies back after a moment (a style of the shared conjured armour) |
+| 14 | **Lodestone Mail** | Active | Lodes lock on as plates of armour; each blow knocks one off, and it flies back after a moment |
 | 18 | **True North** | Capstone | Lodes never miss a magnetized foe, and Rail Line can be fired at a foe: pull yourself to it, or sneak to pull it to you |
 
 ### Ribbons (binding and control)
@@ -153,7 +153,7 @@ a second; Level 30 holds a third. Every node is an interaction, not a stat bonus
 | 6 | **Hang** | Active | Lift a bound foe into the air and hold it there (held drain) |
 | 6 | **Polar Glow** | Passive | Bound or Curtain-lit foes show through walls to your party for 10 s and take more from them |
 | 10 | **Lash / Web** | Evolution | See above |
-| 10 | **Scrapstorm** | Signature | Every loose iron thing, Lode and armoured foe nearby whirls up in a storm of ribbons and iron that shreds what it holds, then throws it all out (a style of the shared tornado). Second press: throw it early |
+| 10 | **Scrapstorm** | Signature | Every loose iron thing, Lode and armoured foe nearby whirls up in a storm of ribbons and iron that shreds what it holds, then throws it all out. Second press: throw it early |
 | 14 | **Short Circuit** | Passive | A gifted creature bound in Ribbons can't use its power for 2 s |
 | 18 | **Living Aurora** | Capstone | Ribbons you leave behind stay as traps, each catching the next foe that passes |
 
@@ -164,11 +164,11 @@ a second; Level 30 holds a third. Every node is an interaction, not a stat bonus
 | 1 | **Bend** | Passive | Shots passing within 3 blocks of you curve a little away |
 | 3 | **Catch** | Passive | A friend falling within 16 blocks of you is slowed to a safe landing |
 | 6 | **Anchor Friend** | Active | Anchor a friend instead of yourself: no knockback, no pulls, no throws, for a few seconds |
-| 6 | **Grounding** | Passive | Blasts and lightning that strike your dome are drawn down into the ground and do less |
+| 10 | **Grounding** | Passive | Blasts and lightning that strike your dome are drawn down into the ground and do less |
 | 10 | **Lift** | Active | Magnetic lift for the party: friends near you float when they jump and glide down slowly |
 | 14 | **Mirror / Haven** | Evolution | See above |
 | 14 | **Field Lens** | Active | Hold a ring of ribbons in the air: light and shots passing through bend toward where you aim (the base of the combo with Sunborn) |
-| 18 | **Shelter of the World** | Capstone | Your dome follows you, and friends inside it can't be knocked down |
+| 18 | **Shelter of the World** | Capstone | Friends under your dome can't be knocked about |
 
 ### Storm (opens at Level 20)
 
@@ -187,14 +187,13 @@ a second; Level 30 holds a third. Every node is an interaction, not a stat bonus
 
 | Class | Super | What it does |
 | --- | --- | --- |
-| Offense | **Iron Tide** | Every iron thing within 30 blocks rises into a wave and crashes forward along your aim, dragging armoured foes in it. Borrowed blocks go back where they came from |
-| Defense | **Magnetosphere** | A dome 24 blocks across for 12 s that bends every shot and blast around it; nobody inside can be knocked back. The turning's dome in small |
+| Offense | **Iron Tide** | Iron rises round you into a wave and crashes 26 blocks forward along your aim, dragging armoured foes in it. No block is really taken |
+| Defense | **Magnetosphere** | A dome 24 blocks across for 12 s that bends every shot and blast around it; nobody inside can be knocked back |
 | Support | **Northern Lights** | The sky fills with aurora over 40 blocks: friends under it float when they jump and hit harder with iron weapons, foes' iron armour drags them down, and downed friends are lifted back up |
 
 ## Hidden techniques
 
-Found by experimenting, not bought (decided for all ten sets). Found once, they're yours for good. The scientist hints
-at some.
+Found by experimenting, not bought. Found once, they're yours for good.
 
 | Technique | How it's found | What it does |
 | --- | --- | --- |
@@ -208,18 +207,21 @@ at some.
 
 ## Reactions
 
-Aurora's element is iron. Reactions happen on their own, without a hand-made combo for each pair (decided for all ten).
+Aurora's element is iron. Reactions happen on their own. Sunborn's works now; the others arrive with the powers they
+need.
 
 | With | What happens |
 | --- | --- |
-| Sunborn (light) | Light through a Field Lens or Curtain bends and splits. The base of the turning |
+| Sunborn (light) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
 | Entropy (decay) | Rusted iron flakes into twice as many Lodes when torn; rust spreads across a magnetized foe |
 | Redshift (speed) | Running a Rail Line launches the runner off its far end |
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
 | Shade (shadow) | Aurora's glow at night lights up shadows: a Curtain shows Shade's hidden steps |
 | Worldwalking | Iron pulled in by Borrowed Ground can be torn loose and thrown |
 
-## The flare
+## The flare (planned)
+
+These wait for the crossing and the flare's story.
 
 - **Awakening:** in danger from shots, a falling block or an armoured attacker, the shots stop short and bend away in a
   sudden curtain of aurora, and the iron around tears loose.
@@ -230,49 +232,3 @@ Aurora's element is iron. Reactions happen on their own, without a hand-made com
 - **What the scientist says:** he explains the planet's field and how compass needles swing near you. He thinks Lodes
   are "iron dust drawn from the ground" (close), that the power will fail without iron nearby (wrong), and that it's
   strongest at noon (wrong: it's at night and in storms).
-
-## Open for the user
-
-1. The names: Lodes, Lodestone style, the moves, the branches.
-2. Is Overcharge's start (Repulse and Pull together) right, or should it start by itself when the glow fills?
-3. Should Strip ever take armour from mobs for keeps (a drop), or only into the orbit?
-4. Anything to cut, or any move you want that isn't here.
-
-## For agents (when building)
-
-- Read [kit-design.md](agents/kit-design.md) (the checklist), [fighting-styles.md](agents/fighting-styles.md),
-  [ultimates.md](agents/ultimates.md), the animation skill, and Matter Assembly's notes for the effects bar.
-- The shared systems above (four-branch trees, Level 30, evolutions, hidden techniques, element reactions, Overcharge,
-  body growth, the press variants) are built once, for all ten, with Aurora as their first user.
-- The power id is `aurora`; Cryokinesis already has an ultimate id `aurora_veil`, so no node or action may use that id.
-- **Effect sketches** (December 21, 2026): `tools/effect-sketches/` draws thirteen of Aurora's effects (the body, all five
-  core moves, Field Surf (the board of Lodes, on the ground and flying), Rail Line, both Signatures, the Storm, Pull's two evolutions and Magnetosphere) in a browser with
-  a JS copy of the set-piece `Canvas` (`kit.js`: same shapes, passes and lighting), so `aurora.js` ports to `AuroraArt`
-  nearly line for line. It is also a private page: https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK. To look at it
-  locally, serve the folder (`python3 -m http.server 8765 --bind 127.0.0.1`); the scripts don't load from `file://`.
-  Its four rules are the power's look. **No thin lines, ever:** everything is aurora, sheets with a bright green hem,
-  flickering rays, violet fading above and waves of light running through them (red in a storm). Iron rides the
-  aurora: a band of it reaches out first (the plan), then carries the iron home (the build). Areas are telegraphed by
-  compass needles swinging to point at the spot. A shot that meets the field slides over it, and the curtain ripples
-  out from where it struck (that ripple is the hit's answer). One new primitive is needed in `Canvas`: `sheet`, a grid
-  of quads coloured by height, with per-column rays and a `boost` that brightens it toward white where something
-  happens. Everything else is built on it: `curtain` (a hem and a top line), `streamer` (a band along a path: Pull's
-  petals, the rail, wakes and tails), `oval` (a ring: the crown, pillars, Pole Shift's wave, the Overcharge gauge as a
-  partial arc), `hoop` (a short ring across a path: Rail Line and Mass Driver) and `corona` (the dome: four tiers of
-  curtain ring, `TIERS`, at any size, so Deflection Field and Magnetosphere are one shape). Big domes need finer rays
-  and dark gaps (`sharp` 3, `rayMin` 0) and a wavy hem, or the tiers read as a frosted cake. Each sketch's "For the
-  build" lists its shared timings.
-  "Railgun" (a combo) and "Maelstrom" (Hydrokinesis) are taken names, hence Mass Driver and Scrapstorm.
-- **Skill tree sketch** (December 21, 2026; the user asked whether the tree could look different): `tree.html` in the
-  same folder draws Aurora's tree as a compass instead of the usual columns of hexes and lines. The four branches are
-  its points (Storm at the north, where the red end points, dark until Level 20); rings outward are steps up a branch,
-  each branch printing its own Levels along its edge; each branch is a curtain of aurora rising from its first ring
-  that climbs to the furthest thing learned, with a ripple on each new node; nodes are Lodes standing along the field
-  (passive, active in a halo, signature in a ring of aurora, capstone as a star, an evolution's two choices leaning
-  together); the Lode ring in the middle grows with Level. There are no lines between nodes. **Decided** (December 21,
-  2026): the user chose it, and every 2.0 power gets its own themed version of this tree. The aurora moves all the time
-  (folds travel along the hem, rays slide and flicker, waves of light run outward), and the compass needle in the
-  middle points at the mouse, swinging and settling on a spring, and goes back north when the mouse leaves; the Lodes
-  round it turn toward the cursor and the aurora brightens where it points.
-- Scrapstorm is a style of the shared tornado, Lodestone Mail a style of the conjured armour, and Mass Driver's line and
-  every dome share one `AuroraGeometry` with the art.

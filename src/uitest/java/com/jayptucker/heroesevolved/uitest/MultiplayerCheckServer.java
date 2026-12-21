@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +19,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -32,6 +34,8 @@ import java.util.TreeMap;
 public final class MultiplayerCheckServer {
     /** The kick message that tells the client the check finished, followed by {@code failures=N}. */
     public static final String DONE = "HEROES_CHECK_DONE";
+    /** Asks the client for a ride on the named power (-PcheckOnly=newpowers). */
+    static final String RIDE = "MULTIPLAYER_CHECK_RIDE ";
     /** The report in the server's directory: one line per step, and a line with FAIL in it per failure. */
     public static final String REPORT = "multiplayer-check-server.txt";
     private static final int JOIN_TIMEOUT = 20 * 60 * 5;
@@ -167,6 +171,11 @@ public final class MultiplayerCheckServer {
             charge(p, 300);
             return;
         }
+        if ("newpowers".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            newPowers(p, 300);
+            return;
+        }
         if (only != null && !only.equals("dialogue")) {
             if (only.equals("admin")) {
                 at(40, "stage the player", () -> stage(p));
@@ -174,7 +183,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -414,6 +423,59 @@ public final class MultiplayerCheckServer {
      * Electrokinesis's Charge over the network ({@code ChargeStatePayload}): set, refused, filled and emptied with the
      * operator commands, each a sync the client must decode, and a disconnect fails the check.
      */
+    private static void newPowers(ServerPlayer p, int t) {
+        for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN)) {
+            String path = power.getPath(), name = p.getGameProfile().getName();
+            var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
+            at(t, "grant " + path, () -> {
+                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                        p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+                EveryPowerDrill.command(p, "heroesevolved power replace " + name + " " + path);
+                EveryPowerDrill.command(p, "heroesevolved power level " + name + " 30");
+                EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
+                if (com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) != 30)
+                    fail(path + " stands at " + com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) + ", not 30");
+                // The whole tree at once, one of each evolved pair: the point is every packet, not a build anyone could have.
+                Set<String> learned = new java.util.HashSet<>();
+                for (var node : nodes) if (node.rival() == null || node.rival().isEmpty() || !learned.contains(node.rival())) learned.add(node.id());
+                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty()
+                        .with(power.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(30, learned, java.util.Map.of(), 0)));
+            });
+            t += 40;
+            List<String> moves = new ArrayList<>();
+            var ability = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(power);
+            ability.actions().keySet().stream().sorted().forEach(slot -> moves.add(com.jayptucker.heroesevolved.skills.Loadout.base(slot)));
+            nodes.stream().filter(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::active).forEach(node -> moves.add(node.id()));
+            for (String move : moves) {
+                at(t, path + " " + move, () -> {
+                    EveryPowerDrill.foes(p, FOES);
+                    com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                    fired++;
+                    line("MULTIPLAYER_CHECK " + path + " " + move + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, move, false));
+                });
+                at(t + 20, path + " " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
+                t += 32;
+            }
+            // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
+            boolean[] rode = {false};
+            at(t + 40, path + " ride", () -> {
+                // Solar Wind has put them on the board already, and asking again would step off it.
+                com.jayptucker.heroesevolved.newpower.Soaring.stop(p, true);
+                stage(p);
+                p.sendSystemMessage(Component.literal(RIDE + path));
+            });
+            for (int i = 60; i <= 150; i += 5) at(t + i, path + " riding", () -> rode[0] |= com.jayptucker.heroesevolved.newpower.Soaring.ride(p) != null);
+            at(t + 155, path + " rode", () -> {
+                if (!rode[0]) fail(path + " never got off the ground when the client asked");
+                else line("MULTIPLAYER_CHECK " + path + " rode when the client asked");
+                com.jayptucker.heroesevolved.newpower.Soaring.stop(p, true);
+            });
+            at(t + 175, path + " back", () -> stage(p));
+            t += 190;
+        }
+        at(t, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " new-power moves fired"));
+    }
+
     private static void charge(ServerPlayer p, int t) {
         String name = p.getGameProfile().getName();
         at(t, "charge grant", () -> {

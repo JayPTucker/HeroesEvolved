@@ -262,7 +262,7 @@ Worldwalking's element is the between. Reactions happen on their own, without a 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | The shards are iron to Aurora: her field can pull them, and a magnetized shard homes in on her target |
-| Sunborn (light) | A beam into one end of a Doorway comes out of the other; Sunwings through it keep their speed |
+| Sunborn (light) | A beam into one end of a Doorway comes out of the other; a Sunborn flying through it keeps their speed |
 | Redshift (speed) | A runner through a Doorway keeps their speed and is flung out of the far side |
 | Heavyweight (strength) | A foe thrown into an Exile seam is gone twice as long |
 | Mirage (illusion) | Seams show what is real: a decoy seen through a seam vanishes |

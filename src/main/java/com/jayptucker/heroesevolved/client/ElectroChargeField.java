@@ -204,6 +204,17 @@ public final class ElectroChargeField {
         }
     }
 
+    /** The same thin shell over {@code body} as posed now, in one flat colour, for another power's light ({@link SunVeins}). */
+    static void shell(AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> body, boolean slim, PoseStack pose, VertexConsumer out, int color) {
+        ModelPart[] drawn = parts(body);
+        for (int i = 0; i < drawn.length; i++) {
+            ModelPart part = parts(armoured(player, i) ? (slim ? armourSlim : armourWide) : (slim ? skinSlim : skinWide))[i];
+            part.copyFrom(drawn[i]);
+            part.visible = drawn[i].visible;
+            if (part.visible) part.render(pose, out, LIT, OverlayTexture.NO_OVERLAY, color);
+        }
+    }
+
     /** Head, body, right arm, left arm, right leg, left leg. */
     private static ModelPart[] parts(PlayerModel<?> model) {
         return new ModelPart[] {model.head, model.body, model.rightArm, model.leftArm, model.rightLeg, model.leftLeg};
@@ -258,7 +269,7 @@ public final class ElectroChargeField {
         Arcs.betweenFirstPersonHands(buffers, player, ElectroGeometry.chargeShare(charge.shown(partial)), charge.full(), partial);
     }
 
-    /** Vanilla's own first-person arm (an empty hand, no power gesture): drawn as vanilla would, then the field on it. */
+    /** Vanilla's own first-person arm (an empty hand, no power gesture): drawn as vanilla would, then the field (or {@link SunVeins}) on it. */
     @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
     public static final class Hands {
         private static boolean drawing;
@@ -271,7 +282,7 @@ public final class ElectroChargeField {
             if (drawing || player.isInvisible()) return;
             ClientCharge.Body charge = ClientCharge.get(player.getId());
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
-            if (charge == null || glow(player.getId(), charge, partial) <= 0) return;
+            if ((charge == null || glow(player.getId(), charge, partial) <= 0) && !SunVeins.shows(player)) return;
             if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
             event.setCanceled(true);
             drawing = true;
@@ -282,6 +293,7 @@ public final class ElectroChargeField {
                 else renderer.renderLeftHand(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player);
                 ModelPart arm = right ? renderer.getModel().rightArm : renderer.getModel().leftArm;
                 firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
+                SunVeins.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
             } finally {
                 drawing = false;
             }

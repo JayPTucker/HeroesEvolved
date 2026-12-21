@@ -24,7 +24,8 @@ Abilities rank up with use. Purchases and loadouts persist across death and relo
 All eighteen powers have trees: Quake, Flight, Cryokinesis, Electrokinesis,
 Telekinesis, Telepathy, Regeneration, Time Manipulation, Radiation, Sonic
 Resonance, Superspeed, Pyrokinesis, Invisibility, Geokinesis (Phasing) and
-Empathic Mimicry, Matter Assembly and [Vibe](docs/vibe.md). Sonic Resonance's cries are original synthesized sound design, including a
+Empathic Mimicry, Matter Assembly and [Vibe](docs/vibe.md). The new world of 2.0 brings powers of its own, which climb
+to Level 30: [Aurora](docs/aurora.md) (magnetism) and [Sunborn](docs/sunborn.md) (sunlight) are the first two. Sonic Resonance's cries are original synthesized sound design, including a
 positional sustained scream that stops when you release its key.
 
 Three powers also have a **signature ability**, a showpiece hung under one branch's Mastery at Level 10:

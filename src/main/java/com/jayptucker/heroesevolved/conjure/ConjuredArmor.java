@@ -59,8 +59,12 @@ public final class ConjuredArmor {
     private static final Plate[] BEDROCK = {
             new Plate(2, 1, 9, .05, -.025), new Plate(6, 1, 14, .05, -.025), new Plate(7, 1, 17, .05, -.025), new Plate(2, 1, 9, .05, -.025)};
 
+    /** Lodes: iron's armour and a hold on the ground, but any blow knocks the plate it lands on away, and it flies back. */
+    private static final Plate[] LODESTONE = {
+            new Plate(2, 0, .5F, .1, 0), new Plate(5, 0, .5F, .1, 0), new Plate(6, 0, .5F, .1, 0), new Plate(2, 0, .5F, .1, 0)};
+
     public static Plate plate(Element element, int index) {
-        return (element == Element.STONE ? BEDROCK : RIME)[index];
+        return (element == Element.STONE ? BEDROCK : element == Element.LODE ? LODESTONE : RIME)[index];
     }
 
     /** Stamina to grow a broken piece back. */
@@ -137,6 +141,12 @@ public final class ConjuredArmor {
         if (upkeep) StaminaDrain.start(player, drainId(), PowerBalance.drain(element.armorId(), 2), false, false, () -> end(player, false));
         ArmPosePayload.show(player, gesture(element), ConjureGeometry.ARMOR_GESTURE);
         ServerLevel level = player.serverLevel();
+        if (element == Element.LODE) {
+            // The Lodes are already round them: AuroraArt stands them in as plates from the synced suit.
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), formSound(element), SoundSource.PLAYERS, .8F, .7F);
+            ConjureSync.send(player);
+            return true;
+        }
         // The fragments leave the hand and reach each piece's place on the tick it lands (ConjureArt reads the same schedule).
         int mask = 0;
         for (int i = 0; i < 4; i++) if (suit.formed[i] >= 0) mask |= 1 << i;
@@ -148,7 +158,8 @@ public final class ConjuredArmor {
     }
 
     static com.jayptucker.heroesevolved.ability.ArmPose gesture(Element element) {
-        return element == Element.STONE ? com.jayptucker.heroesevolved.ability.ArmPose.EARTH_MAIL
+        return element == Element.LODE ? com.jayptucker.heroesevolved.ability.ArmPose.AURORA_GATHER
+                : element == Element.STONE ? com.jayptucker.heroesevolved.ability.ArmPose.EARTH_MAIL
                 : com.jayptucker.heroesevolved.ability.ArmPose.CRYO_MAIL;
     }
 
@@ -209,11 +220,12 @@ public final class ConjuredArmor {
                 }
                 // A broken piece grows back while the armour is kept up and the stamina pays for it.
                 if (suit.regrow[i] >= 0 && now >= suit.regrow[i]) {
-                    if (PlayerEnergyService.drain(p, REGROW_COST * PowerBalance.costScale())) {
+                    boolean lode = suit.element == Element.LODE;
+                    if (lode || PlayerEnergyService.drain(p, REGROW_COST * PowerBalance.costScale())) {
                         suit.regrow[i] = -1;
                         suit.formed[i] = now + 4;
                         suit.left[i] = plate(suit.element, i).integrity();
-                        SetPiecePayload.sendSeeded(p.serverLevel(), Piece.CONJURE_FORM, ConjureGeometry.at(p, i, 1).add(p.getLookAngle().scale(.8)),
+                        if (!lode) SetPiecePayload.sendSeeded(p.serverLevel(), Piece.CONJURE_FORM, ConjureGeometry.at(p, i, 1).add(p.getLookAngle().scale(.8)),
                                 p.position(), 1, p, 0, suit.element.ordinal() | (1 << i) << 8 | 1 << 16);
                         changed = true;
                     } else suit.regrow[i] = now + 20;
@@ -319,13 +331,18 @@ public final class ConjuredArmor {
 
     private static void landed(ServerPlayer player, Element element, int index) {
         Vec3 at = ConjureGeometry.at(player, index, 1);
-        player.serverLevel().playSound(null, at.x, at.y, at.z, element == Element.STONE ? SoundEvents.DEEPSLATE_BRICKS_PLACE : SoundEvents.AMETHYST_BLOCK_PLACE,
+        player.serverLevel().playSound(null, at.x, at.y, at.z, element == Element.LODE ? SoundEvents.CHAIN_PLACE : element == Element.STONE ? SoundEvents.DEEPSLATE_BRICKS_PLACE : SoundEvents.AMETHYST_BLOCK_PLACE,
                 SoundSource.PLAYERS, .55F, .8F + index * .12F);
     }
 
     /** A piece falling away: broken by a blow ({@code broken}) or let go. */
     private static void shatter(ServerPlayer player, Element element, int index, boolean broken) {
         Vec3 at = ConjureGeometry.at(player, index, 1);
+        if (element == Element.LODE) {
+            if (broken) SetPiecePayload.send(player.serverLevel(), Piece.AURORA_HIT, at, at.add(player.getLookAngle()), 1.2F, player);
+            player.serverLevel().playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, broken ? 1 : .5F, broken ? .8F : 1.3F);
+            return;
+        }
         SetPiecePayload.sendSeeded(player.serverLevel(), Piece.CONJURE_BREAK, at, at.add(player.getLookAngle()), broken ? 1.4F : 1,
                 null, 0, element.ordinal() | index << 8);
         SoundEvent sound = element == Element.STONE ? SoundEvents.DEEPSLATE_BREAK : SoundEvents.GLASS_BREAK;
@@ -333,7 +350,7 @@ public final class ConjuredArmor {
     }
 
     private static SoundEvent formSound(Element element) {
-        return element == Element.STONE ? SoundEvents.GRINDSTONE_USE : SoundEvents.AMETHYST_BLOCK_CHIME;
+        return element == Element.LODE ? SoundEvents.CHAIN_PLACE : element == Element.STONE ? SoundEvents.GRINDSTONE_USE : SoundEvents.AMETHYST_BLOCK_CHIME;
     }
 
     // ------------------------------------------------------------------

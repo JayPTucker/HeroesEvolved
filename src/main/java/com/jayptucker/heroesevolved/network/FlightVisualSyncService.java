@@ -47,6 +47,8 @@ public final class FlightVisualSyncService {
     }
 
     private static FlightVisualStatePayload state(ServerPlayer player) {
+        FlightVisualStatePayload soaring = com.jayptucker.heroesevolved.newpower.Soaring.visual(player);
+        if (soaring != null) return soaring;
         if (PyroFlightService.isFlying(player)) {
             int fireTelemetry = Math.clamp((int) Math.round(PyroFlightService.momentum(player)), 0, 100)
                     | (PyroFlightService.isChargingBoost(player) ? 128 : 0)

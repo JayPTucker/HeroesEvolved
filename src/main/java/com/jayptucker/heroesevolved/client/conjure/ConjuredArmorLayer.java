@@ -260,7 +260,8 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partial, float ageInTicks, float netHeadYaw, float headPitch) {
         ClientConjure.State state = ClientConjure.state(player.getId());
-        if (state == null || state.armor() == null || player.isInvisible() || player.isSpectator()) return;
+        if (state == null || state.armor() == null || state.armor() == Element.LODE // AuroraArt draws its Lodes
+                || player.isInvisible() || player.isSpectator()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         float now = mc.level.getGameTime() + partial;
@@ -315,7 +316,7 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
     /** The pieces {@code player} has on now (landed, not still coming), or null if none. */
     public static Worn worn(AbstractClientPlayer player) {
         ClientConjure.State state = ClientConjure.state(player.getId());
-        if (state == null || state.armor() == null || Minecraft.getInstance().level == null) return null;
+        if (state == null || state.armor() == null || state.armor() == Element.LODE || Minecraft.getInstance().level == null) return null;
         long now = Minecraft.getInstance().level.getGameTime();
         boolean[] pieces = new boolean[4];
         boolean any = false;

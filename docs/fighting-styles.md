@@ -1,10 +1,10 @@
 # Fighting styles
 
-Eleven powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
+Thirteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
 page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
-Telekinesis. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
+Telekinesis, and the new world's Aurora and Sunborn. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
 ## The controls
@@ -134,6 +134,31 @@ A telekinetic never lays a hand on anyone.
 | **Shove** (side) | You shove yourself sideways. |
 | **Float Back** (back) | You float up and back. |
 | **Grip** (counter) | The attacker hangs helpless in the air for a second and a half, and the next swat throws them twice as hard. |
+
+## Lodestone (Aurora)
+
+Fists and kicks with the field behind them: the hands draw foes in and the feet send them away.
+
+| Move | What happens |
+| --- | --- |
+| **Attract Jab** (lead, rear) | A blow whose pull draws the foe onto your next strike, 5 blocks. |
+| **Repel Kick** (finisher) | A turning kick that throws them, further if they wear iron, and hurts them again if they hit something. |
+| **Field Sweep** (low) | A low spin that takes the feet from everyone within 4 blocks. |
+| **Mag-slide** (side, forward) | A low slide along the ground's field. |
+| **Field Flip** (back) | Up and backward off the ground, landing soft. |
+| **Counter** | The field lets go at arm's length: the attacker is thrown back and Lodes come home through them. |
+
+## Sunshot (Sunborn)
+
+A gunslinger's style, at range: the strikes are quick draws from the hip.
+
+| Move | What happens |
+| --- | --- |
+| **Hip shot** (lead, rear) | A quick shot of light from alternating hands, 18 blocks. |
+| **Both hands** (finisher) | A heavier shot that goes through the first foe it strikes. |
+| **Crescent Kick** (low) | A rising kick that leaves an arc of light; if it lands, you flash step back out of reach. |
+| **Flash Step** (any direction) | You are light for an instant and 5 blocks away. Your afterimage hangs where you were for a moment. |
+| **Counter** | A blow aimed at your afterimage: it turns and fires back at whoever struck it. |
 
 ## For developers
 

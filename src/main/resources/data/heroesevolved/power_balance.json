@@ -1180,6 +1180,122 @@
     "note": "seconds of shaking, then an aftershock"
   },
   {
+    "power": "aurora",
+    "action": "aurora_pull",
+    "unlock": 1,
+    "energy": 11,
+    "cooldown": 24,
+    "base_energy": 8,
+    "base_cooldown": 24,
+    "drain": 4,
+    "role": "quick",
+    "note": "yanks a foe about 10 blocks: 1.6, or 3 in iron; held, a reel (4 a second)"
+  },
+  {
+    "power": "aurora",
+    "action": "aurora_ribbons",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 60,
+    "base_energy": 10,
+    "base_cooldown": 60,
+    "drain": 5,
+    "role": "skill",
+    "note": "a whip of 2 that binds the legs about 2 s; held, hung up (5 a second)"
+  },
+  {
+    "power": "aurora",
+    "action": "aurora_volley",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 25,
+    "base_energy": 10,
+    "base_cooldown": 24,
+    "drain": 5,
+    "role": "quick",
+    "note": "three Lodes that go out and come home; held, a grinding ring (5 a second)"
+  },
+  {
+    "power": "aurora",
+    "action": "aurora_repulse",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 70,
+    "base_energy": 14,
+    "base_cooldown": 70,
+    "role": "quick",
+    "note": "a ring that throws foes and turns shots; held, a bigger one"
+  },
+  {
+    "power": "aurora",
+    "action": "aurora_field",
+    "unlock": 4,
+    "energy": 12,
+    "cooldown": 50,
+    "base_energy": 12,
+    "base_cooldown": 50,
+    "drain": 5,
+    "role": "quick",
+    "note": "a quick field in front; held, a dome over friends (5 a second)"
+  },
+  {
+    "power": "sunborn",
+    "action": "sunborn_sunshot",
+    "unlock": 1,
+    "energy": 6,
+    "cooldown": 10,
+    "base_energy": 6,
+    "base_cooldown": 9,
+    "role": "basic",
+    "note": "a shot of 4 a foe can step out of; also spends Daylight"
+  },
+  {
+    "power": "sunborn",
+    "action": "sunborn_burning_glass",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 25,
+    "base_energy": 8,
+    "base_cooldown": 26,
+    "drain": 4,
+    "role": "quick",
+    "note": "a short beam of about 4; held, it burns on (4 a second and Daylight)"
+  },
+  {
+    "power": "sunborn",
+    "action": "sunborn_flash",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 100,
+    "base_energy": 12,
+    "base_cooldown": 100,
+    "role": "heavy",
+    "note": "blinds a cone: foes can still move and swing, so it counts as a third of its 3 s"
+  },
+  {
+    "power": "sunborn",
+    "action": "sunborn_sunspot",
+    "unlock": 3,
+    "energy": 18,
+    "cooldown": 90,
+    "base_energy": 16,
+    "base_cooldown": 90,
+    "drain": 4,
+    "role": "heavy",
+    "note": "a telegraphed column on a fixed spot; held, steered (4 a second and Daylight)"
+  },
+  {
+    "power": "sunborn",
+    "action": "sunborn_prism",
+    "unlock": 4,
+    "energy": 12,
+    "cooldown": 80,
+    "base_energy": 12,
+    "base_cooldown": 80,
+    "role": "quick",
+    "note": "splits the next three shots; each shot is paid for by itself"
+  },
+  {
     "power": "pyrokinesis",
     "action": "style_pyrokinesis_strike",
     "energy": 2,
@@ -1612,6 +1728,86 @@
   {
     "power": "vibe",
     "action": "style_vibe_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "aurora",
+    "action": "style_aurora_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "aurora",
+    "action": "style_aurora_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "aurora",
+    "action": "style_aurora_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "aurora",
+    "action": "style_aurora_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "aurora",
+    "action": "style_aurora_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "sunborn",
+    "action": "style_sunborn_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "sunborn",
+    "action": "style_sunborn_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "sunborn",
+    "action": "style_sunborn_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "sunborn",
+    "action": "style_sunborn_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "sunborn",
+    "action": "style_sunborn_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

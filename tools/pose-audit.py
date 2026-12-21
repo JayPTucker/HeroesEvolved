@@ -38,7 +38,7 @@ BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
           ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ConjurePoses.java",
-           "AbsorbPoses.java", "CutPoses.java")]
+           "AbsorbPoses.java", "CutPoses.java", "AuroraPoses.java", "SunbornPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
@@ -206,6 +206,7 @@ POWERS = {
     "invisibility": ("Invisibility", ["invisibility"]), "phasing": ("Geokinesis", ["phasing"]),
     "cryokinesis": ("Cryokinesis", ["cryo"]), "electrokinesis": ("Electrokinesis", ["electro"]),
     "pyrokinesis": ("Pyrokinesis", ["pyro"]), "hydrokinesis": ("Hydrokinesis", ["hydro"]),
+    "aurora": ("Aurora", ["aurora"]), "sunborn": ("Sunborn", ["sunborn"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
 ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}

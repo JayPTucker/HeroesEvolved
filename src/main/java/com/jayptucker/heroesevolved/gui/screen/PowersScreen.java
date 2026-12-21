@@ -532,7 +532,8 @@ public final class PowersScreen extends HeroScreen {
         int cardW = Mth.clamp(w * 3 / 10, 112, 168), cardX = x + w - cardW, treeRight = cardX - 6;
         int headerH = Mth.clamp((bottom - top) / 8, 28, 36);
         renderClassHeader(g, mouseX, mouseY, styles, chosen, awake, level, x, top, treeRight - x, headerH);
-        renderColumns(g, mouseX, mouseY, path, nodes, learned, awake, level, points, capstoneTaken, x, top + headerH + 5, treeRight, bottom);
+        if (SkillCatalog.compass(path)) renderCompass(g, mouseX, mouseY, path, learned, awake, level, points, capstoneTaken, x, top + headerH + 5, treeRight, bottom);
+        else renderColumns(g, mouseX, mouseY, path, nodes, learned, awake, level, points, capstoneTaken, x, top + headerH + 5, treeRight, bottom);
         SkillCatalog.find(path, selectedNode).ifPresent(n ->
                 detailCard(g, n, cardX, top, cardW, bottom - top, mouseX, mouseY, awake, learned, level, points, capstoneTaken, chosen));
     }
@@ -647,6 +648,42 @@ public final class PowersScreen extends HeroScreen {
                     + styles.getFirst().opensAt() + ".";
             g.drawString(font, ellipsis(why, room), ix, iy + 15, theme.muted(), false);
         }
+    }
+
+    /** The compass last laid out, kept while the page keeps its size. */
+    private com.jayptucker.heroesevolved.gui.CompassTree compass;
+    private String compassKey = "";
+
+    /**
+     * A new-world power's tree: a compass of four branches in the power's own art ({@code CompassTree} lays it out and
+     * draws it). What a node is, what it says and what a click does are the same as in the columns.
+     */
+    private void renderCompass(GuiGraphics g, int mouseX, int mouseY, String path, Set<String> learned, boolean awake, int level,
+                               int points, boolean capstoneTaken, int x, int top, int right, int bottom) {
+        String key = path + x + "," + top + "," + right + "," + bottom + "," + minecraft.getWindow().getGuiScale();
+        if (compass == null || !key.equals(compassKey)) {
+            compass = new com.jayptucker.heroesevolved.gui.CompassTree(path, x, top, right - x, bottom - top);
+            compassKey = key;
+        }
+        compass.draw(g, font, n -> {
+            boolean shown = revealed(n, awake, level, learned), has = shown && learned.contains(n.id());
+            return has ? com.jayptucker.heroesevolved.gui.CompassTree.State.LEARNED
+                    : !shown ? com.jayptucker.heroesevolved.gui.CompassTree.State.LOCKED
+                    : canLearn(n, awake, false, level, learned, points, capstoneTaken) ? com.jayptucker.heroesevolved.gui.CompassTree.State.READY
+                    : com.jayptucker.heroesevolved.gui.CompassTree.State.WAITING;
+        }, learned, level, selectedNode, mouseX, mouseY);
+        g.renderOutline(x, top, right - x, bottom - top, theme.line());
+        if (mouseX < x || mouseX >= right || mouseY < top || mouseY >= bottom) return;
+        var over = compass.at(mouseX, mouseY);
+        if (over == null) return;
+        SkillCatalog.Node n = over.node();
+        boolean shown = revealed(n, awake, level, learned), buyable = canLearn(n, awake, learned.contains(n.id()), level, learned, points, capstoneTaken);
+        hover = !shown ? Component.literal("Locked").append(Component.literal("\n" + unlocks(n, awake, level, learned) + ".").withColor(0xFFAAAAAA))
+                : badged(n);
+        hits.add(new Hit(x, top, right - x, bottom - top, () -> {
+            if (n.id().equals(selectedNode) && buyable) buy(n.id());
+            selectedNode = n.id();
+        }, null));
     }
 
     /**
@@ -852,9 +889,10 @@ public final class PowersScreen extends HeroScreen {
         if (!awake) return "NOT AWAKE";
         if (!SkillCatalog.classChosen(n.power(), learned)) return "CLASS FIRST";
         if (!opens(n, level)) return "LEVEL " + n.opensAt();
-        if (!SkillCatalog.satisfied(n.power(), learned, n.prerequisite())) return "LEARN ITS PARENT";
+        if (SkillCatalog.locked(n, learned)) return "OTHER ONE CHOSEN";
+        if (!SkillCatalog.reached(n, learned)) return SkillCatalog.compass(n.power()) ? "NOT REACHED YET" : "LEARN ITS PARENT";
         if (n.capstone() && shownSet != null) return "NOT FOR SETS";
-        if (n.capstone() && capstoneTaken) return SkillCatalog.capstones(level) > 1 ? "TWO CAPSTONES" : "ONE CAPSTONE";
+        if (n.capstone() && capstoneTaken) return switch (SkillCatalog.capstones(level)) { case 1 -> "ONE CAPSTONE"; case 2 -> "TWO CAPSTONES"; default -> "THREE CAPSTONES"; };
         return "NEEDS " + n.cost() + (n.cost() == 1 ? " POINT" : " POINTS");
     }
 
@@ -874,7 +912,7 @@ public final class PowersScreen extends HeroScreen {
         boolean has = n.innate() || learned.contains(n.id());
         String role = n.style() ? n.role() : n.active() ? roleOf(n.role(), n.description()) : "";
         String kind = n.style() ? "Class" : n.innate() ? "Passive" : n.signature() && n.capstone() ? "Signature capstone"
-                : n.capstone() ? "Capstone" : n.signature() ? "Signature" : n.active() ? "Active skill" : "Passive skill";
+                : n.capstone() ? "Capstone" : n.signature() ? "Signature" : n.evolution() ? "Evolution" : n.active() ? "Active skill" : "Passive skill";
         if (fitted(g, n.name(), ix + 20, y + pad, iw - 20, theme.text(), true)
                 && mouseX >= ix + 20 && mouseX < ix + iw && mouseY >= y + pad && mouseY < y + pad + 10) hover = Component.literal(n.name());
         int px = ix + 20, py = y + pad + 11;
@@ -901,7 +939,8 @@ public final class PowersScreen extends HeroScreen {
             rows.add(new String[] {"Cost", n.innate() ? "Free" : n.cost() + (n.cost() == 1 ? " point" : " points")});
             rows.add(new String[] {"Opens", "Level " + n.opensAt()});
             if (!n.prerequisite().isEmpty() && !n.innate())
-                rows.add(new String[] {"After", SkillCatalog.find(path, n.prerequisite()).map(SkillCatalog.Node::name).orElse("its parent")});
+                rows.add(new String[] {SkillCatalog.compass(path) ? "Needs" : "After", SkillCatalog.find(path, n.prerequisite()).map(SkillCatalog.Node::name).orElse("its parent")});
+            if (n.evolution()) rows.add(new String[] {"Or", SkillCatalog.find(path, n.rival()).filter(o -> revealed(o, awake, level, learned)).map(SkillCatalog.Node::name).orElse(MYSTERY)});
             if (n.active() && !n.innate()) {
                 rows.add(new String[] {"Stamina", String.valueOf(n.energy())});
                 rows.add(new String[] {"Cooldown", seconds(n.cooldown())});
@@ -937,7 +976,8 @@ public final class PowersScreen extends HeroScreen {
         }
         if (n.style() && superOpen()) about.append(" Super Levels: each needs a Power Level (15 to 20) and casts of this Super, and adds damage, healing, guard and meter speed.");
         if (n.signature()) about.append(" ★ ").append(SIGNATURE_MEANS);
-        if (n.capstone()) about.append(" ✦ ").append(CAPSTONE_MEANS);
+        if (n.capstone()) about.append(" ✦ ").append(capstoneMeans(n));
+        if (n.evolution()) about.append(" ").append(EVOLUTION_MEANS);
         int dy = ry + 6, dh = by - 4 - dy;
         if (dh >= 8 && block(g, about.toString(), ix, dy, iw, dh, theme.text())
                 && mouseX >= ix && mouseX < ix + iw && mouseY >= dy && mouseY < dy + dh) hover = Component.literal(about.toString());
@@ -965,10 +1005,12 @@ public final class PowersScreen extends HeroScreen {
                     !awake ? "Your power hasn't woken yet."
                             : !SkillCatalog.classChosen(path, learned) ? "Choose a class first: one of the three at the top of Build. It's free, and you can switch later."
                             : !opens(n, level) ? "Reach Level " + n.opensAt() + "."
-                            : !SkillCatalog.satisfied(path, learned, n.prerequisite()) ? "Learn the skill before it first."
+                            : SkillCatalog.locked(n, learned) ? "You chose the other version of this move. RESPEC to choose again."
+                            : !SkillCatalog.reached(n, learned) ? SkillCatalog.waitsFor(n, learned)
                             : n.capstone() && shownSet != null ? "A copied set never takes a capstone: its tree has "
                             + com.jayptucker.heroesevolved.mimicry.MimicSets.MOST_POINTS + " points at most."
-                            : n.capstone() && capstoneTaken ? (SkillCatalog.capstones(level) > 1 ? "You hold two capstones, an Evolved build's most."
+                            : n.capstone() && capstoneTaken ? (SkillCatalog.capstones(level) > 2 ? "You hold three capstones, the most there are."
+                            : SkillCatalog.capstones(level) > 1 ? SkillCatalog.compass(path) ? "You hold two capstones. Level 30 opens a third." : "You hold two capstones, an Evolved build's most."
                             : "You already chose a capstone: a build holds one until your power Evolves (Level 20), which opens a second.")
                             : "Needs " + n.cost() + " points; you have " + points + ".");
         }
@@ -1042,13 +1084,19 @@ public final class PowersScreen extends HeroScreen {
     /** The badges on a hex, which keep these colours in every power's theme. */
     private static final int CAPSTONE = 0xFFF2D27A, SIGNATURE = 0xFFC77DFF;
     private static final String CAPSTONE_MEANS = "Capstone: the end of a branch. A build holds one, and a second once your power Evolves (Level 20).",
-            SIGNATURE_MEANS = "Signature: this power's showpiece move.";
+            SIGNATURE_MEANS = "Signature: this power's showpiece move.",
+            EVOLUTION_MEANS = "An evolution changes a move you already have. A build takes one of its two versions, until a respec.";
+    private static String capstoneMeans(SkillCatalog.Node n) {
+        return SkillCatalog.compass(n.power()) ? "Capstone: the end of a branch. A build holds one, a second once your power Evolves (Level 20) and a third at Level 30."
+                : CAPSTONE_MEANS;
+    }
 
     /** A hex's hover text: its name, then what each badge on it means. */
     private static Component badged(SkillCatalog.Node n) {
         var text = Component.literal(n.name());
         if (n.signature()) text.append(Component.literal("\n★ " + SIGNATURE_MEANS).withColor(SIGNATURE));
-        if (n.capstone()) text.append(Component.literal("\n✦ " + CAPSTONE_MEANS).withColor(CAPSTONE));
+        if (n.capstone()) text.append(Component.literal("\n✦ " + capstoneMeans(n)).withColor(CAPSTONE));
+        if (n.evolution()) text.append(Component.literal("\n" + EVOLUTION_MEANS).withColor(0xFFAAAAAA));
         return text;
     }
 
@@ -1121,7 +1169,7 @@ public final class PowersScreen extends HeroScreen {
 
     private static boolean canLearn(SkillCatalog.Node n, boolean awake, boolean has, int level, Set<String> learned, int points, boolean capstoneTaken) {
         return awake && !has && SkillCatalog.classChosen(n.power(), learned)
-                && opens(n, level) && SkillCatalog.satisfied(n.power(), learned, n.prerequisite())
+                && opens(n, level) && SkillCatalog.reached(n, learned) && !SkillCatalog.locked(n, learned)
                 && points >= n.cost() && !(n.capstone() && capstoneTaken);
     }
 

@@ -931,7 +931,28 @@ public enum Piece {
     // TornPowerArt, their body glowing by render/TornPowerLayer): bound to them, origin the hole's heart, target where they
     // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB). Long enough for the longest
     // pull (64 scale) and the rip after it.
-    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP);
+    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
+    // Aurora (aurora/*, drawn by AuroraArt). A piece's seed is said where it is sent; those that say how long they stand
+    // carry their ticks in the seed and are only ever cut short by these lifetimes.
+    AURORA_PULL(26), AURORA_REEL(90), AURORA_PUSH(16), AURORA_SCRAP(24), AURORA_HOME(20), AURORA_HIT(12), AURORA_STORM(24),
+    AURORA_MAGNETIZED(60), AURORA_FALLEN(200), AURORA_BOARD(14), AURORA_DRIVER(50), AURORA_TRAIL(90), AURORA_REPULSE(24),
+    AURORA_RIPPLE(16), AURORA_SHOVE(16), AURORA_LEAP(18), AURORA_ANCHOR(130), AURORA_DOME(20), AURORA_GROUND(24),
+    AURORA_BOUND(260), AURORA_RIBBON(20), AURORA_SWING(200), AURORA_CUT(4), AURORA_TRIP(18), AURORA_TIE(260), AURORA_TRAP(620),
+    AURORA_LASH(18), AURORA_WEB(30), AURORA_NEEDLE(40), AURORA_LODE(40), AURORA_LODE_HOME(40), AURORA_DRIVE(20),
+    AURORA_MINE(620), AURORA_MINE_BURST(22), AURORA_RAIL(120), AURORA_ANVIL(com.jayptucker.heroesevolved.aurora.AuroraGeometry.ANVIL_LANDS + 26),
+    AURORA_CURTAIN(com.jayptucker.heroesevolved.aurora.AuroraGeometry.CURTAIN_TICKS), AURORA_LENS(com.jayptucker.heroesevolved.aurora.AuroraGeometry.LENS_TICKS), AURORA_COMPASS(50), AURORA_FIST(12), AURORA_KICK(14),
+    AURORA_SCRAPSTORM(com.jayptucker.heroesevolved.aurora.AuroraGeometry.STORM_LANDS), AURORA_SCRAPBURST(26), AURORA_SHIFT(com.jayptucker.heroesevolved.aurora.AuroraGeometry.SHIFT_SLAMS + 20),
+    AURORA_ULT_TIDE(com.jayptucker.heroesevolved.aurora.AuroraGeometry.TIDE_CRASHES + 30), AURORA_ULT_DOME(com.jayptucker.heroesevolved.aurora.AuroraGeometry.DOME_TICKS), AURORA_ULT_LIGHTS(com.jayptucker.heroesevolved.aurora.AuroraGeometry.LIGHTS_TICKS),
+    // Sunborn (sunborn/*, drawn by SunbornArt), the same way.
+    SUN_MUZZLE(9), SUN_SLUG(24), SUN_HIT(14), SUN_RAY(8), SUN_SWEEP(14), SUN_FLASH(16), SUN_BLIND(200), SUN_FLARE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.FLARE_TICKS),
+    SUN_SPOT(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.LANCE_FOCUS + com.jayptucker.heroesevolved.sunborn.SunbornGeometry.COLUMN_TICKS + 12), SUN_SPOT_HELD(1200), SUN_SPOT_AT(10), SUN_PRISM(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PRISM_SET),
+    SUN_PRISM_FLASH(12), SUN_CRESCENT(12), SUN_AFTERIMAGE(26), SUN_STEP(12), SUN_HALO(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PRISM_TICKS), SUN_HALO_BURST(16),
+    SUN_LAMP(56), SUN_SEARED(16), SUN_POOL(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.POOL_TICKS * 2), SUN_SEAR(8), SUN_SHARE(50), SUN_DAWN(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAWN_TICKS),
+    SUN_PROMINENCE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PROMINENCE_FLIGHT + 10), SUN_TAKEOFF(22), SUN_ZENITH(26), SUN_SPENT(30), SUN_DRINK(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DRINK_MOST + 8),
+    SUN_DAWN_BEAM(5), SUN_PILLAR(34), SUN_ARRAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.BURST_CLOSES + 16), SUN_ULT_SPEAR(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.SPEAR_SWEEPS + 16),
+    SUN_ULT_AUREOLE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.AUREOLE_TICKS), SUN_ULT_DAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAY_TICKS),
+    /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
+    CAST_OVER(2);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

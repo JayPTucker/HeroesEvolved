@@ -127,6 +127,10 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
+The new world's powers (Aurora, Sunborn) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
+the Level each one names, and any earlier skill in the branch is enough to go on.
+
 A skill never opens before the move it changes or needs (1.3): `unlock_order` reads each description, and a node
 that would do nothing yet opens when its move does, with everything under it. These open later than their row:
 
@@ -232,6 +236,18 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **hydro_pressure_jet**: 19*(1.5+.25*tier) -> 19*(.65+.1*tier) over 40 ticks, ages 2..38. Weighted damage at unlock: 28.5 -> 12; budget 12.5 from 25 stamina. Code: `hydro/HydroSkills#tickJet`.
 - **amp_1_1**: 6+tier+spent/10 -> spent/30; enclosure and Second Coming x2 each. Weighted damage at unlock: 8 -> 0; budget 0 from 20 stamina. Code: `amplify/AmpSkills#vanFull`.
 - **amp_doorbuster**: 3 -> 1.5 around the broken door; three-second stun. Weighted damage at unlock: 3 -> 1.5; budget 1.5 from 18 stamina. Code: `amplify/AmpSkills#doorbuster`.
+- **aurora_rail_line**: 3 to each foe on the line, once, and dragged along. Weighted damage at unlock: 0 -> 3; budget 2.61 from 17 stamina. Code: `aurora/AuroraNodes.Rail`.
+- **aurora_anvil_call**: (7+.8 a Lode, up to 5)*(1-.4*distance) within 3.2 of a spot fixed at the press, 26 ticks later. Weighted damage at unlock: 0 -> 7.15; budget 7.5 from 27 stamina. Code: `aurora/AuroraNodes#anvil`.
+- **aurora_curtain**: 1 to each foe that crosses, Slowness III for 3 s. Weighted damage at unlock: 0 -> 1; budget 1.36 from 19 stamina. Code: `aurora/AuroraNodes.Curtain`.
+- **aurora_scrapstorm**: nine turns of .4+.05*tier, then 4+tier/2; 2.5 more on what they are thrown into. Weighted damage at unlock: 0 -> 8.55; budget 7.69 from 52 stamina. Code: `aurora/Scrapstorm#tick,let`.
+- **aurora_flux_tap**: 2+1.2 a piece of armour (two counted); as many Lodes back. Weighted damage at unlock: 0 -> 4.4; budget 4.44 from 24 stamina. Code: `aurora/AuroraNodes#tap`.
+- **aurora_pole_shift**: 2 as they rise, 7+.4*tier as they are slammed down. Weighted damage at unlock: 0 -> 9.9; budget 9.21 from 58 stamina. Code: `aurora/PoleShift#tick`.
+- **sunborn_light_step**: 3 to each foe passed through, blinded 2.5 s. Weighted damage at unlock: 0 -> 3; budget 2.73 from 21 stamina. Code: `sunborn/SunbornNodes#lightStep`.
+- **sunborn_searing_point**: 10 to the foe kept in sight for 2.5 s; 4 to anyone within 3. Weighted damage at unlock: 3.2 -> 12.2; budget 12.5 from 25 stamina. Code: `sunborn/SunbornNodes.Sear`.
+- **sunborn_prominence**: 8 to the first, 4 to those beside it; two more leaps at three quarters. Weighted damage at unlock: 0 -> 7.2; budget 7.5 from 27 stamina. Code: `sunborn/SunbornNodes.Prominence`.
+- **sunborn_sun_walk**: 3 to each foe passed through, blinded 3 s. Weighted damage at unlock: 0 -> 3; budget 4.11 from 24 stamina. Code: `sunborn/SunbornNodes#walk`.
+- **sunborn_second_dawn**: nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds. Weighted damage at unlock: 0 -> 16.8; budget 16.4 from 52 stamina. Code: `sunborn/SecondDawn#tick`.
+- **sunborn_sunburst**: 8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each). Weighted damage at unlock: 0 -> 13.6; budget 16.1 from 58 stamina. Code: `sunborn/Sunburst#tick`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -253,6 +269,8 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **time_manipulation_hour_hand**: eight cuts in stopped time, all landing at once for 22; 6 within 4. Weighted damage at unlock: 0 -> 29; budget 36.5 from 88 stamina. Code: `combat/Ultimates; TimeUltimates.TenPastTen`.
 - **vibe_crosswave**: five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. Weighted damage at unlock: 0 -> 31; budget 35.8 from 88 stamina. Code: `combat/Ultimates; VibeUltimates.DimensionDrop`.
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
+- **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
+- **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
@@ -311,6 +329,16 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_vibe_counter**: 4+tier -> 1.5+.5*tier, from a tear behind the attacker. Weighted damage at unlock: 5 -> 2; budget 2.37 from 8 stamina. Code: `vibe/VibeStyle`.
 - **style_pyrokinesis_back_dodge**: flip 3+.6*tier -> 1+.3*tier; ignition 3 -> 1 s. Weighted damage at unlock: 6 -> 2.2; budget 2.65 from 11 stamina. Code: `pyro/PyroCombat`.
 - **style_hydrokinesis_back_dodge**: Geyser Vault 3+.6*tier -> 1.5+.25*tier. Weighted damage at unlock: 4.2 -> 2; budget 1.9 from 11 stamina. Code: `hydro/HydroCombat`.
+- **style_aurora_lead**: jab .7+.1*tier, pulling the foe onto the next. Weighted damage at unlock: 0 -> 0.8; budget 1 from 2 stamina. Code: `aurora/LodestoneStyle`.
+- **style_aurora_rear**: jab .7+.1*tier, pulling the foe onto the next. Weighted damage at unlock: 0 -> 0.8; budget 1 from 2 stamina. Code: `aurora/LodestoneStyle`.
+- **style_aurora_flourish**: kick 1.1+.2*tier; 1.5+.2*tier more on the wall it meets (conditional). Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `aurora/LodestoneStyle`.
+- **style_aurora_low**: sweep .8+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.1; budget 1.39 from 5 stamina. Code: `aurora/LodestoneStyle`.
+- **style_aurora_counter**: ring 1, then a jab at 2x. Weighted damage at unlock: 0 -> 2.6; budget 2.12 from 8 stamina. Code: `aurora/LodestoneStyle`.
+- **style_sunborn_lead**: shot from the hip .65+.1*tier, 18 blocks. Weighted damage at unlock: 0 -> 0.75; budget 1 from 2 stamina. Code: `sunborn/SunshotStyle`.
+- **style_sunborn_rear**: shot from the hip .65+.1*tier, 18 blocks. Weighted damage at unlock: 0 -> 0.75; budget 1 from 2 stamina. Code: `sunborn/SunshotStyle`.
+- **style_sunborn_flourish**: both hands 1.2+.2*tier, through the first foe. Weighted damage at unlock: 0 -> 1.6; budget 1.79 from 5 stamina. Code: `sunborn/SunshotStyle`.
+- **style_sunborn_low**: crescent kick 1+.2*tier, then a step out of reach. Weighted damage at unlock: 0 -> 1.4; budget 1.79 from 5 stamina. Code: `sunborn/SunshotStyle`.
+- **style_sunborn_counter**: the afterimage's shot 1.2, then a shot at 2x. Weighted damage at unlock: 0 -> 2.7; budget 2.12 from 8 stamina. Code: `sunborn/SunshotStyle`.
 
 ## Core moves
 
@@ -526,6 +554,26 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `quake_fault_line` | 6 | 28 | 8.5s | 30 / 4.8s, Level 6 | a racing crack: (4 + tier) and a launch |
 | 4 | `quake_blast` | 10 | 10 | 0s | 10 / 0s, Level 10 | held beam; it drains per second |
 | 5 | `quake_earthquake` | 15 | 81 | 61s | 102 / 78s, Level 15 | seconds of shaking, then an aftershock |
+
+### Aurora
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `aurora_pull` | 1 | 11 + 4/s | 1.2s |  | yanks a foe about 10 blocks: 1.6, or 3 in iron; held, a reel (4 a second) |
+| 2 | `aurora_ribbons` | 1 | 10 + 5/s | 3s |  | a whip of 2 that binds the legs about 2 s; held, hung up (5 a second) |
+| 3 | `aurora_volley` | 3 | 14 + 5/s | 1.25s |  | three Lodes that go out and come home; held, a grinding ring (5 a second) |
+| 4 | `aurora_repulse` | 6 | 16 | 3.5s |  | a ring that throws foes and turns shots; held, a bigger one |
+| 5 | `aurora_field` | 10 | 12 + 5/s | 2.5s |  | a quick field in front; held, a dome over friends (5 a second) |
+
+### Sunborn
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `sunborn_sunshot` | 1 | 6 | 0.5s |  | a shot of 4 a foe can step out of; also spends Daylight |
+| 2 | `sunborn_burning_glass` | 1 | 10 + 4/s | 1.25s |  | a short beam of about 4; held, it burns on (4 a second and Daylight) |
+| 3 | `sunborn_flash` | 3 | 14 | 5s |  | blinds a cone: foes can still move and swing, so it counts as a third of its 3 s |
+| 4 | `sunborn_sunspot` | 6 | 18 + 4/s | 4.5s |  | a telegraphed column on a fixed spot; held, steered (4 a second and Daylight) |
+| 5 | `sunborn_prism` | 10 | 12 | 4s |  | splits the next three shots; each shot is paid for by itself |
 
 ## Fighting styles
 
@@ -833,10 +881,39 @@ power's Offense Super deals less than its Signature or any of its skills.
 | power_absorption | Hollow Out | super:offense | free | a full Super meter |
 | power_absorption | Take Everything | super:defense | free | a full Super meter |
 | power_absorption | Transfusion | super:support | free | a full Super meter |
+| aurora | Rail Line | skill | 17 (was 16) | 6s |
+| aurora | Anvil Call | skill | 27 (was 28) | 10s |
+| aurora | Lodestone Mail | skill | 21 (was 20) | 10s |
+| aurora | Curtain | skill | 19 (was 18) | 10s |
+| aurora | Hang | skill | 17 (was 14) | 6s |
+| aurora | Scrapstorm | skill | 52 | 45s |
+| aurora | Anchor Friend | skill | 20 (was 18) | 10s |
+| aurora | Lift | skill | 23 (was 22) | 15s |
+| aurora | Field Lens | skill | 21 (was 20) | 12s |
+| aurora | Flux Tap | skill | 24 | 15s |
+| aurora | Pole Shift | skill | 58 (was 60) | 45s |
+| aurora | Solar Wind | skill | 24 | 19s |
+| aurora | Iron Tide | super:offense | free | a full Super meter |
+| aurora | Magnetosphere | super:defense | free | a full Super meter |
+| aurora | Northern Lights | super:support | free | a full Super meter |
+| sunborn | Light Step | skill | 21 (was 20) | 6s |
+| sunborn | Sun Dogs | skill | 25 (was 26) | 15s |
+| sunborn | Sun Lamp | skill | 17 (was 16) | 13s |
+| sunborn | Searing Point | skill | 25 (was 26) | 10s |
+| sunborn | Sun Shield | skill | 20 (was 18) | 10s |
+| sunborn | Share the Sun | skill | 8 | 5s |
+| sunborn | Second Dawn | skill | 52 | 45s |
+| sunborn | Dawn | skill | 25 (was 26) | 20s |
+| sunborn | Prominence | skill | 27 (was 28) | 13s |
+| sunborn | Sunburst | skill | 58 (was 60) | 45s |
+| sunborn | Sun Walk | skill | 24 | 19s |
+| sunborn | Sunspear | super:offense | free | a full Super meter |
+| sunborn | Aureole | super:defense | free | a full Super meter |
+| sunborn | Long Day | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 261 tree actives, signatures and Ultimates, and 77 fighting-style moves across all 20 powers.
+Checked 290 tree actives, signatures and Ultimates, and 91 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1046,6 +1123,29 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `power_absorption_cast_off` | 4 | 28 | 3 | 0.5 | 0 / 0 blocks | 7.5 / 7.03 | within 30% | 6+tier within 5 after the ring fills (AbsorbGeometry.CAST_OFF_LAND); thrown back. Telegraphed by its ring; it spends the held power, which goes home. (`absorption/AbsorptionSkills#castOff`) |
 | `power_absorption_nullify` | 4 | 24 | 1 | 2 | 3 / 0 blocks | 8 / 7.5 | within 30% | 4+tier as the palm lands; a powered foe quieted for 6 s (`absorption/AbsorptionSkills#nullify`) |
 | `power_absorption_2_1` | 2 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Stolen Breath weakens and slows foes within 8 for 4 s and heals 2 each (8 at most) (`absorption/AbsorptionSkills`) |
+| `aurora_rail_line` | 2 | 17 | 2 | 0 | 0 / 22 blocks | 3 / 2.61 | changed | 3 to each foe on the line, once, and dragged along. Travel is what it is for: up to 40 blocks to iron, 24 to anything else. (`aurora/AuroraNodes.Rail`) |
+| `aurora_anvil_call` | 3 | 27 | 3 | 0 | 0 / 0 blocks | 7.15 / 7.5 | changed | (7+.8 a Lode, up to 5)*(1-.4*distance) within 3.2 of a spot fixed at the press, 26 ticks later. Telegraphed for 1.3 s; its Lodes are spent and fly home. (`aurora/AuroraNodes#anvil`) |
+| `aurora_curtain` | 2 | 19 | 3 | 1.5 | 6 / 0 blocks | 1 / 1.36 | changed | 1 to each foe that crosses, Slowness III for 3 s (`aurora/AuroraNodes.Curtain`) |
+| `aurora_hang` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hang holds one bound foe in the air (4.4 a second, 8 s at most); it must be bound first (`aurora/AuroraNodes`) |
+| `aurora_anchor_friend` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Anchor Friend: 6 s of nothing moving a friend (`aurora/AuroraNodes`) |
+| `aurora_lift` | 4 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lift: 12 s of Jump Boost and Slow Falling for friends (`aurora/AuroraNodes`) |
+| `aurora_field_lens` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Field Lens bends shots already paid for (`aurora/AuroraNodes`) |
+| `aurora_solar_wind` | 5 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Solar Wind: 5 s of triple speed on the board (`aurora/AuroraNodes`) |
+| `aurora_lodestone_mail` | 4 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Lodestone Mail: conjured plates that a blow knocks off and that fly back; 2 a second (`aurora/AuroraNodes`) |
+| `aurora_scrapstorm` | 4 | 52 | 3 | 4.5 | 0 / 0 blocks | 8.55 / 7.69 | changed | nine turns of .4+.05*tier, then 4+tier/2; 2.5 more on what they are thrown into. The storm holds everything it catches for 4.7 s, which is most of its price; the wall it throws them into is conditional. (`aurora/Scrapstorm#tick,let`) |
+| `aurora_flux_tap` | 5 | 24 | 3 | 0 | 8 / 0 blocks | 4.4 / 4.44 | changed | 2+1.2 a piece of armour (two counted); as many Lodes back. Does nothing at all to a foe without iron. (`aurora/AuroraNodes#tap`) |
+| `aurora_pole_shift` | 5 | 58 | 3 | 4.6 | 0 / 0 blocks | 9.9 / 9.21 | changed | 2 as they rise, 7+.4*tier as they are slammed down. Everyone within 20 blocks hangs for up to 4.6 s and is rooted 1.2 s more. (`aurora/PoleShift#tick`) |
+| `sunborn_light_step` | 3 | 21 | 2 | 0.75 | 4 / 12 blocks | 3 / 2.73 | changed | 3 to each foe passed through, blinded 2.5 s (`sunborn/SunbornNodes#lightStep`) |
+| `sunborn_sun_dogs` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Sun Dogs: two weak shots beside each Sunshot already paid for, 10 s (`sunborn/SunbornNodes`) |
+| `sunborn_sun_lamp` | 2 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Sun Lamp: light and no spawning for 3 minutes; undead under it take 1.5 a second (`sunborn/SunbornNodes`) |
+| `sunborn_sun_shield` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Sun Shield: 5 s that stops shots and drinks light, fire and lightning (`sunborn/SunbornNodes`) |
+| `sunborn_share_the_sun` | 3 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Share the Sun: the giver's Daylight becomes a friend's stamina, one for one (`sunborn/SunbornNodes`) |
+| `sunborn_dawn` | 4 | 25 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Dawn: 15 s of stamina and night vision for friends (`sunborn/SunbornNodes`) |
+| `sunborn_searing_point` | 3 | 25 | 1 | 0 | 0 / 0 blocks | 12.2 / 12.5 | changed | 10 to the foe kept in sight for 2.5 s; 4 to anyone within 3. Lost if it is out of sight for 1.5 s. (`sunborn/SunbornNodes.Sear`) |
+| `sunborn_prominence` | 5 | 27 | 3 | 0 | 0 / 0 blocks | 7.2 / 7.5 | changed | 8 to the first, 4 to those beside it; two more leaps at three quarters (`sunborn/SunbornNodes.Prominence`) |
+| `sunborn_sun_walk` | 5 | 24 | 2 | 0 | 0 / 30 blocks | 3 / 4.11 | changed | 3 to each foe passed through, blinded 3 s (`sunborn/SunbornNodes#walk`) |
+| `sunborn_second_dawn` | 4 | 52 | 2 | 0 | 6 / 0 blocks | 16.8 / 16.4 | changed | nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds. Half as much let go at once; what it drinks adds up to 40% (conditional). (`sunborn/SecondDawn#tick`) |
+| `sunborn_sunburst` | 5 | 58 | 3 | 0 | 0 / 0 blocks | 13.6 / 16.1 | changed | 8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each). One foe alone takes all twelve lenses: x1.88. Twelve foes take one each. (`sunborn/Sunburst#tick`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1067,6 +1167,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `time_manipulation_hour_hand` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 29 / 36.5 | changed | eight cuts in stopped time, all landing at once for 22; 6 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; TimeUltimates.TenPastTen`) |
 | `vibe_crosswave` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
+| `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
+| `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
+| `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
+| `aurora_northern_lights` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little (`combat/Ultimates (Defense and Support)`) |
+| `sunborn_aureole` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Aureole: 12 s of shots drunk, outside blows at 40% and inside ones at 75%, within 7 (`combat/Ultimates (Defense and Support)`) |
+| `sunborn_long_day` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1189,6 +1295,20 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_electrokinesis_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4.5 blocks | 3.15 / 2.65 | within 30% | Flashback 3+.6*tier after a delayed public static burst. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`electro/ElectroCombat`) |
 | `style_hydrokinesis_back_dodge` | 2 | 11 | 2 | 0.5 | 0 / 4.5 blocks | 2 / 1.9 | changed | Geyser Vault 3+.6*tier -> 1.5+.25*tier. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`hydro/HydroCombat`) |
 | `style_vibe_back_dodge` | 2 | 11 | 2 | 0 | 0 / 4 blocks | 3.15 / 2.71 | within 30% | Fold Back 3+.6*tier after its 12-tick warning. The immediate special back-dodge attack; a successful evasion may additionally earn the counter reviewed separately. (`vibe/VibeStyle`) |
+| `style_aurora_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.8 / 1 | changed | jab .7+.1*tier, pulling the foe onto the next (`aurora/LodestoneStyle`) |
+| `style_aurora_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.8 / 1 | changed | jab .7+.1*tier, pulling the foe onto the next (`aurora/LodestoneStyle`) |
+| `style_aurora_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.5 / 2 | changed | kick 1.1+.2*tier; 1.5+.2*tier more on the wall it meets (conditional) (`aurora/LodestoneStyle`) |
+| `style_aurora_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.1 / 1.39 | changed | sweep .8+.15*tier, off their feet (`aurora/LodestoneStyle`) |
+| `style_aurora_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`aurora/LodestoneStyle`) |
+| `style_aurora_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`aurora/LodestoneStyle`) |
+| `style_aurora_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.6 / 2.12 | changed | ring 1, then a jab at 2x. Earned by a blow slipped; its price is the dodge's. (`aurora/LodestoneStyle`) |
+| `style_sunborn_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.75 / 1 | changed | shot from the hip .65+.1*tier, 18 blocks (`sunborn/SunshotStyle`) |
+| `style_sunborn_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.75 / 1 | changed | shot from the hip .65+.1*tier, 18 blocks (`sunborn/SunshotStyle`) |
+| `style_sunborn_flourish` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.6 / 1.79 | changed | both hands 1.2+.2*tier, through the first foe (`sunborn/SunshotStyle`) |
+| `style_sunborn_low` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.4 / 1.79 | changed | crescent kick 1+.2*tier, then a step out of reach (`sunborn/SunshotStyle`) |
+| `style_sunborn_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sunborn/SunshotStyle`) |
+| `style_sunborn_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sunborn/SunshotStyle`) |
+| `style_sunborn_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.7 / 2.12 | changed | the afterimage's shot 1.2, then a shot at 2x. Earned by a blow slipped; its price is the dodge's. (`sunborn/SunshotStyle`) |
 
 ## End portal offerings
 

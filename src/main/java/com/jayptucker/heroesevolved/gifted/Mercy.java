@@ -105,7 +105,7 @@ public final class Mercy {
     /**
      * Held still: switched off, frozen, stopped in time, shut in a bubble or the ground, carried, reeling, or in any power's
      * hold (December 2026, Trello #147: a telekinetic's Grip, a Geokinesis Earth Gauntlet pinning it to a wall, a
-     * shapeshifter's grab, a taser's stun, Electrokinesis's Winchline reeling it in). The one question for the Mark and the
+     * shapeshifter's grab, a taser's stun, Electrokinesis's Winchline reeling it in, Aurora's Ribbons). The one question for the Mark and the
      * reach; a new hold on creatures adds its branch here.
      */
     public static boolean held(Mob r) {
@@ -121,6 +121,7 @@ public final class Mercy {
                 || com.jayptucker.heroesevolved.shapeshift.ShapeshiftInstinct.held(r)
                 || com.jayptucker.heroesevolved.weapons.Stun.held(r)
                 || com.jayptucker.heroesevolved.electro.ElectroMachines.reeling(r)
+                || com.jayptucker.heroesevolved.newpower.Captives.bound(r)
                 || g != null && g.staggered();
     }
 

@@ -1302,6 +1302,8 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
   `ScatteredRuinsGameTests.aHillNeverSwallowsTheStoryChest` buries every ruin to check. Every ruin needs some wooden
   slabs where `RuinWater.looseBoard` picks them (the first diner and gas station had none, so nothing floated when
   flooded).
+- **How rare they are** is in `worldgen/structure_set/ruins.json` and `story_ruins.json`. When a blueprint changes, keep
+  its loot and painting markers.
 - **Books in ruins are written by `tools/generate-ruin-loot.py`** (each kind's own tales plus the shared `ruin_tales`
   and `survivor_journals` pools; pages at most 236 characters, titles 32). Every signed one is a `StoryDiscoveries`
   note (`RUIN_TALES`). **Claire's days are per reader:** `story/bunker/ClaireLoot` is a global loot modifier

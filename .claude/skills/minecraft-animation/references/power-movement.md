@@ -36,6 +36,8 @@ blending.
 | Geokinesis | 5 of 22 | Hung Gar: rooted, with power rising from the ground | the **planted feet** | in the wide, low footing → the strike rises from the feet → back into the footing (there is no held stance now). Copy the 17 `EARTH_` gestures |
 | Hydrokinesis | 1 of 17 | circles that never quite stop | the **waist** | already turns the body in most gestures; add the fold at the waist, arms that trail, and one movement flowing into the next |
 | Flight | 0 of 5 | a body held up by the air | the **chest** | already moves as a whole; add the fold when braking, and let the legs trail a beat late |
+| Aurora (new, December 21, 2026) | 0 of 33 | the still point the iron moves round | the **hips**, hauling against the pull before the hand closes | leans away from what she draws in, front foot braced → a turn of the waist sends it on → low and wide, breathing with the field |
+| Sunborn (new, December 21, 2026) | 0 of 28 | a gunslinger with a craftsman's hands | the **hip**, turning side-on before the arm | loose and still → the arm snaps level the instant the light leaves → the recoil runs down through the back foot |
 
 Superspeed counts its `SPEED_` gestures and Wind Arms, Invisibility counts `FORCE_` and `OPTICAL_`, and Geokinesis counts
 `DENSITY_` and `EARTH_`. The eight plain shared poses (such as `ONE_HAND` and `TEMPLE`) are all arms only, and many

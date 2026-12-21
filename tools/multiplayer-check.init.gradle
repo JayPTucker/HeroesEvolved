@@ -23,7 +23,8 @@
 // Snatch carrying the real player, Breath Maelstrom; both runs) and -PcheckOnly=story (Claire's call, her cage in a real
 // Wither fight, her talk and landing, then the solar flare's stages to its clearing; both runs) and -PcheckOnly=hole (2.0
 // part one: the Dragon's fall and change into Sylar, his dying strike, the black hole taking the real player, the film
-// and To be Continued..., then let go home; both runs) do the same. Never
+// and To be Continued..., then let go home; both runs) and -PcheckOnly=newpowers (Aurora and Sunborn: every key and skill at
+// Level 30, their Lodes and Daylight on the client, and the client asking for each ride; both runs) do the same. Never
 // bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.

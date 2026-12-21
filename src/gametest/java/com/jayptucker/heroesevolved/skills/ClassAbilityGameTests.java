@@ -41,7 +41,11 @@ public final class ClassAbilityGameTests {
         Set<String> mechanics = new HashSet<>();
         for (ResourceLocation power : AbilityRegistry.ABILITIES.keySet()) {
             var styles = SkillCatalog.styles(power.getPath());
-            if (SkillCatalog.nodes(power.getPath()).isEmpty()) continue;
+            if (SkillCatalog.nodes(power.getPath()).isEmpty()) {
+                // A power still being built may get its tree and classes in a later phase; one in play may not.
+                h.assertTrue(!ModAbilities.rollable(power), power + " is in play without a tree or classes");
+                continue;
+            }
             powers++;
             h.assertTrue(styles.stream().map(SkillCatalog.Node::role).toList().equals(List.of("offense", "defense", "support")),
                     power + " must offer Offense, Defense and Support, in that order");
@@ -59,8 +63,7 @@ public final class ClassAbilityGameTests {
             // The tree itself is untouched: still eighteen nodes (and any signature).
             h.assertTrue(SkillCatalog.nodes(power.getPath()).stream().noneMatch(SkillCatalog.Node::style), power + "'s tree holds no class abilities");
         }
-        // Powers still being built get their tree and classes in a later phase.
-        h.assertTrue(powers == AbilityRegistry.ABILITIES.size() - ModAbilities.IN_DEVELOPMENT.size(), "Every registered power must have classes");
+        h.assertTrue(powers >= AbilityRegistry.ABILITIES.size() - ModAbilities.IN_DEVELOPMENT.size(), "Every power in play must have classes");
         h.assertTrue(mechanics.equals(Ultimates.mechanics()), "Every Ultimate belongs to a class, and every class has one");
         h.succeed();
     }

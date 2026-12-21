@@ -213,7 +213,7 @@ public final class SurfaceWake {
         int id = player.getId();
         return (ClientFlightVisualState.isFlightEnabled(id) || ClientFlightVisualState.isFlightActive(id))
                 && player.isAlive() && !player.isSpectator() && !player.onGround() && !player.isInWater()
-                && !ClientFlightVisualState.isPyroFlight(id) && !ClientFlightVisualState.isCycloneActive(id);
+                && !ClientFlightVisualState.isPyroFlight(id) && !ClientFlightVisualState.isSunflight(id) && !ClientFlightVisualState.isCycloneActive(id);
     }
 
     // ------------------------------------------------------------------ following the flyers

@@ -174,6 +174,8 @@ public final class Fugitive extends Party {
         if (id.contains("shape")) return "I caught my reflection, and it was my brother's face";
         if (id.contains("time")) return "the clock stopped when I held my breath";
         if (id.contains("vibe")) return "I saw a fire two days before it happened";
+        if (id.contains("aurora")) return "every nail in the barn wall turned to point at me";
+        if (id.contains("sunborn")) return "I came in from the field at dusk, still shining";
         return "something woke up in me that I can't explain";
     }
 
