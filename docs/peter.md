@@ -112,6 +112,10 @@ on his own. He doesn't follow you into this story's own places (the past, the As
 If Sylar's black hole takes you at the End, he goes home too and waits there; whether he crosses with you is 2.0's
 story ([the-living-seal.md](the-living-seal.md)).
 
+**At the End he comes whatever you told him.** Waiting, sent home, asleep or worlds away, he folds into the End's fight
+about five seconds after it starts, brings Claire, and says in chat that you don't fight it without them
+([the-living-seal.md](the-living-seal.md), "Peter and Claire"). Beaten there, he mends at home and comes back.
+
 **Story-safe:** he never hurts a player, whatever the server's PvP setting, nor a villager or an animal. A monster you
 were fighting that he finishes is still your kill, with your Mastery and drops. Against a boss he does a third of his
 damage, at most a twentieth of its health a blow, and stops once it is down to 15% of its health: the last blow, the

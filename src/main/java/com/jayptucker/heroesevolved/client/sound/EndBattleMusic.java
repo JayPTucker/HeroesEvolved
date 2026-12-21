@@ -24,7 +24,7 @@ public final class EndBattleMusic {
     @SubscribeEvent public static void select(SelectMusicEvent event){if(here()&&EndClientState.view().active())event.setMusic(null);}
     private static boolean here(){var mc=Minecraft.getInstance();return mc.level!=null&&mc.player!=null&&mc.level.dimension().equals(Level.END)&&mc.player.position().multiply(1,0,1).lengthSqr()<180*180;}
     @SubscribeEvent public static void tick(ClientTickEvent.Post event){
-        var mc=Minecraft.getInstance();if(mc.isPaused())return;EndClientState.tick();
+        var mc=Minecraft.getInstance();if(mc.isPaused())return;EndClientState.tick(com.jayptucker.heroesevolved.client.ClientMobTime.rate(EndClientState.view().boss()));
         EndView v=EndClientState.view();
         if(!here()||!v.active()){fade();cut();phase=requested=barClock=lastStage=0;if(!here())EndClientState.clear();return;}
         if(v.stage()!=lastStage){

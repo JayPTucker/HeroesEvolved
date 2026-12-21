@@ -75,10 +75,13 @@ public final class PeterHome {
 
     /** A new Peter beside {@code base} (any old one goes: there is one per world), led by {@code leader}. */
     private static @Nullable CompanionEntity place(ServerLevel level, Vec3 base, @Nullable ServerPlayer leader, List<UUID> savers) {
+        return placeAt(level, beside(level, base), leader, savers);
+    }
+
+    private static @Nullable CompanionEntity placeAt(ServerLevel level, Vec3 at, @Nullable ServerPlayer leader, List<UUID> savers) {
         MinecraftServer server = level.getServer();
         Entity old = find(server);
         if (old != null) old.discard();
-        Vec3 at = beside(level, base);
         float yaw = leader == null ? 0 : leader.getYRot() + 180;
         CompanionEntity c = CompanionEntity.make(level, CompanionEntity.Role.PETER, at, yaw, savers, leader);
         if (c == null) return null;
@@ -253,6 +256,12 @@ public final class PeterHome {
         if (!savers.contains(player.getUUID()) && savers.isEmpty()) savers.add(player.getUUID());
         CompanionEntity c = place((ServerLevel) player.level(), player.position(), player, savers);
         return c == null ? "Peter couldn't be placed here." : "Peter is here, following " + player.getGameProfile().getName() + ".";
+    }
+
+    /** A taken Peter standing at {@code at}, following {@code leader}, wherever he was (EndArrival: his body isn't loaded). */
+    static @Nullable CompanionEntity bring(ServerPlayer leader, Vec3 at) {
+        List<UUID> savers = PeterData.get(leader.getServer()).savers();
+        return placeAt(leader.serverLevel(), at, leader, savers.isEmpty() ? List.of(leader.getUUID()) : savers);
     }
 
     /**

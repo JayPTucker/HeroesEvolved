@@ -102,6 +102,12 @@ public final class SetPieceClient {
     static float leave(Piece piece) { return Math.min(3, piece.ticks / 3F); }
 
     /**
+     * Hazards left on the ground, which are nobody's: a traveller standing in one doesn't lend it their pace, so it is
+     * drawn for exactly as long as the server keeps it (endgame/EndBattle.Encounter.runs).
+     */
+    private static final java.util.Set<Piece> HAZARDS = java.util.EnumSet.of(Piece.END_BATTLE_POOL, Piece.END_BATTLE_WAVE);
+
+    /**
      * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the
      * mob's own clock, which already bends; the time power's own pieces (TIME_*) keep their pace, as its field does. A
      * piece on someone who moves in bent time (the traveller, a speedster, a guest) keeps its pace, except one that
@@ -113,7 +119,7 @@ public final class SetPieceClient {
         Entity e = a.entity >= 0 ? level.getEntity(a.entity) : null;
         if (e instanceof net.minecraft.world.entity.Mob) return 1;
         boolean mover = e != null ? com.jayptucker.heroesevolved.client.ClientTimeFlow.style(e) != com.jayptucker.heroesevolved.time.TimeFlow.NONE
-                : com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
+                : !HAZARDS.contains(a.piece) && com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
         boolean flies = a.origin.distanceToSqr(a.target) > 2.25;
         if (!flies) return mover ? 1 : rateAt(e != null ? e.position() : a.origin);
         if (mover) return a.age(0) >= leave(a.piece) ? rateAt(a.target) : 1;

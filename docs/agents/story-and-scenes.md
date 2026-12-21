@@ -1084,6 +1084,7 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 | --- | --- |
 | Beds, sleep, guarding, being beaten | `CompanionEntity` (`claimBed`, `bedNear`, `tickHome`, `tickSleep`, `mendAtHome`, `downTicks`, `gotUp`) |
 | Crossing worlds, never lost | `CompanionTravel` (`crossed`, `flush`, `watch`, `STAYS_OUT`) |
+| Always in the End's fight | `EndArrival` (`tick` on `EndBattle.current()`, `due`, `spots`, `bring`, `greet`, `lastMoment`), `EndBattle.Encounter.companionsCame` |
 | Fighting story-safe, Claire's touches | `CompanionFight` (`blow`, `leaves`, `keepClaim`, `mend`, `caught`); branches in `gifted/MobMoves` (`foe`, `allies`, `hurt`, `magic`), `GuardianDown` (Claire's `trulyKills`) |
 | Peter's pick | `PeterPick` (`against`, `choose` with its five-second `HOLD`, `suits`, `move`, `mendee`/`mend`, `lockTarget`, `answer`, `peril`, `near`, `unseen`), called from `GiftedMob.copy` (every second), `GiftedMob.choose` (his blow), the gifted tick (`mend`, before the no-target idle) and `CompanionEntity` (`customServerAiStep`, `tickFollow`); `GiftedMob.imprint` calls `CompanionEntity.copying` (the synced name Jade reads); `BossLocks.hitFactor(CompanionEntity, Lock)` and `BossLocks.lockables`; `intro/PerilRelease.gentle` |
 | Peter's footwork and cues | `PeterMoves` (`fight`: `dodging`, the band from the power's known moves, `flank` off the leader's line, `unstick`; `link`, the faint MIMIC_ATTUNE thread; `cast` and `GESTURES`, the players' own `ArmPose` per gifted move, sent for his entity id); `combat/Telegraphs` (where a hit on the players' side is about to land); `GiftedMob.breakOff` |
@@ -1164,6 +1165,18 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
   entity id and `PowerArmPoses.apply` runs on every `PlayerModel`, so `PacketDistributor.sendToPlayersTrackingEntity`
   with Peter's id gives him the players' real gesture for the power (`PeterMoves.GESTURES`, one per gifted move, a test
   keeps it complete). Before this he had no cast pose at all (only illagers get one, `IllagerCastPoseMixin`).
+- **They are in the End whatever they were told** (the user, December 21, 2026: "make sure peter and claire end up at the
+  end fight with you regardless"). `EndArrival` watches `EndBattle.current()` from outside: `FIRST` (100) ticks with a
+  fighter there, whoever `comes` (Peter taken, Claire freed) and isn't `here` steps in; `BACK` (300) after leaving the fight
+  they return silently; `lastMoment`, called first thing in `startVictory`, puts anyone missing there for his death. Loaded,
+  they `crossTo`; in an unloaded chunk or on the way back from a death nothing can be waited for, so `PeterHome.bring` /
+  `ClaireHome.bring` place a new body with the old bed (the old one is turned away as a copy). Place a body straight on its
+  mark: added beside the player and then moved, the client draws it sliding there. `spots` takes the island's own ground
+  only (within `LEVEL` of the floor), so a leader on a tower or in the air still gets them.
+- **A fold is `TIME_SPLIT` with nobody bound to it:** origin and target are where the two stand, and the bodies appear at
+  `SecondSelf.SOLID`, the tick its drawing says. Claire alone uses the portal's own particles and sound, never time's.
+  Their lines are `Speech.aside`, the one case the user asked to have in chat. `EndArrivalGameTests`,
+  `tools/end-arrival-preview.init.gradle`.
 - **Companions weigh in a boss's health, not its blows.** Each counts `BossScaling.COMPANION` (their third) in the
   boss's strengths map under their own id, merged with `Math::max` as fighters are, so it is never lowered; the average
   that scales blows and warnings stays players only.

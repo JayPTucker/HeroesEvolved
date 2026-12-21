@@ -105,6 +105,19 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   0.5 s and 0.25 s by tier (`blinkTier<N>CooldownTicks`, renamed so old config files take them), and
   `BlinkCooldownGameTests` checks the charged numbers. Any move that scales with distance or tier needs a floor.
 
+- **A ledge overhead is aimed at by its lip (December 21, 2026).** From below, a tower's top can't be seen, so a
+  crosshair a hair over it hit nothing and Fold Space went to its full range (up to 300 blocks) into the sky; a hair
+  under, it stopped in the air beside the wall. `time/FoldAim.ledge` answers when the plain aim has nothing to stand on
+  and the look is 12 degrees or more up: the standable top whose near edge is closest to the crosshair by angle, in plain
+  sight, with headroom. Any "where would I land" aim that looks up needs this; a ray alone can't pick a top edge. It
+  skips chunk sections of only air, or a 300-block look would read half a million blocks. Copy `FoldAimGameTests` (its
+  tower stands 60 blocks up, clear of the test's own barrier walls).
+
+- **A boss driven from outside its own entity tick isn't stopped by stopping its tick.** The End's fight runs on the
+  server tick, so Still World froze the Dragon's picture while its fight went on moving and hitting. Ask
+  `TemporalMobTime.advances(boss)` once at the top of such a fight's tick and run everything of the boss's on its own
+  clock (`EndBattle.Encounter.bossTime`; the bosses skill's built-bosses has the pattern).
+
 - **Mobs have one temporal clock.** `time/TemporalMobTime.interval` is the strongest field's interval (0 stopped,
   1 normal); vanilla mob ticks and the whole gifted tick, including delayed steps, pulses and flurries, use it.
   `MobTimeSync` sends rate changes and initial tracking state. `client/ClientMobTime` drives body interpolation,
@@ -625,6 +638,10 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   apart) runs at the slower of its two ends, and a mover's shot flies its first `leave` ticks (a third of the piece,
   at most 3) at full pace so it visibly leaves the hand. Ask `ClientTimeFlow.fieldRate`, never `rate` or `stopped`:
   `stopped` is true for the field's owner too, and `rate` includes a scene's film, which times its own pieces.
+- **A stopped creature still finishes the client's smoothing.** The client draws every creature about three ticks behind
+  the server, so cancelling its tick the moment time stopped left it short of where the server held it: 5.4 blocks for
+  the End Dragon on a breath run, and powers aimed at the one on screen met nothing. `ClientMobTime.settle` carries the
+  body and its hitboxes the last of the way over three ticks, then nothing moves. Measured by `SealTimePreview`.
 - **The art's own flicker holds too.** Art classes took flicker, crackle and spin from `c.level.getGameTime() +
   c.partial`, so a pinned jolt kept re-rolling its sparks. `Canvas.lag` is how far bent time has held the piece being
   drawn; `Canvas.tick()` / `tickPartial()` (and `time()`) are the world clock held back by it. New art uses those for

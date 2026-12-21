@@ -140,6 +140,9 @@ hurts a player or a villager, a kill she finishes for you is yours, and she leav
 Peter, she makes a boss she fights beside you a little tougher: a third of a fighter in its party scaling, on its health
 only. If someone breaks her bed, she asks for another.
 
+**At the End she comes whatever you told her:** with Peter, through his fold, or alone if Peter was left on the street,
+saying in chat that she is doing it for him ([the-living-seal.md](the-living-seal.md), "Peter and Claire").
+
 What is hers alone:
 
 | Her touch | What happens |

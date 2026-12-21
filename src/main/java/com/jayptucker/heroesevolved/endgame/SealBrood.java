@@ -173,7 +173,7 @@ public final class SealBrood {
     String status() {
         int n = live();
         long seconds = Math.max(0, (nextSpew - seal.e.clock) / 20);
-        return n + " / " + cap() + " Riftwings" + (mended > 0 ? " (" + mended + " flew home)" : "") + (n < cap() ? ", next spew " + (seconds == 0 ? "ready" : "in " + seconds + " s") : "")
+        return n + " / " + cap() + " Riftwings" + (mended > 0 ? " (" + mended + " flew home)" : "") + (seal.mends() ? "" : " (nothing feeds the Dragon: it can't mend)") + (n < cap() ? ", next spew " + (seconds == 0 ? "ready" : "in " + seconds + " s") : "")
                 + (nextShed >= 0 ? ", sheds one every " + SealGeometry.shedEvery(seal.phase(), Math.max(1, seal.fighters().size())) / 20 + " s" : "") + ". ";
     }
 }
