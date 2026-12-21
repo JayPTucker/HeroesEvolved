@@ -74,6 +74,21 @@ the core's standard in November 2026. What the player sees is in [docs/superspee
   its movement and the lift is under the server's move limits. `WATER_RUN` now marks only eligibility (Level 3 with
   Accelerate on), not "running this tick", so a paddling swimmer has it before their sprint reaches the server.
   `SpeedWaterFoodGameTests` checks both; `tools/speed-water-preview.init.gradle` drives the real keys in a real client.
+  `keepsWaterRun` needs `onGround`, so any push a runner gets on the water must press down a little: a level one drops
+  them in ([fighting-styles.md](../fighting-styles.md), "A push along the ground").
+- **The wake a water run leaves is `client/effects/setpiece/SurfaceWake`** (December 2026), the same class as the spray
+  behind a low flyer ([flight.md](flight.md)): a runner is a second style of its samples (`Sample.run`, `runWake`), not a
+  second system. What differs and why:
+  - Pace is the step just taken (`getX() - xo`), not `getDeltaMovement`: once a frame is drawn, the ground's drag has
+    nearly halved a runner's velocity. (`FlightVisualGeometry.travel` is right for flyers only.)
+  - The tail is **two sheets standing almost shut**: one flat sheet up the middle vanished from behind. Their feet are
+    whiter than a flyer's, since sheets lying over each other added up to a cyan stripe from above.
+  - The runner's own third-person camera hangs a few blocks off their heels, just where the tail stands, so their own
+    wake fades much sooner near it (`room`).
+  - `plough` replaces the dust, grit and scorched skid marks of `SpeedArt.gust` where it is drawn over water
+    (`SurfaceWake.wet`). Any new ground effect of a speedster should ask `wet` too: they run on water.
+  - Photographs and checks: `tools/speed-water-preview.init.gradle`. Its runner wears the velocity suit, because without
+    it a run at the top pace burns them and every burn checks their stride, which looked like a fault in the wake.
 - **Speedsters no longer phase through blocks at all (removed 5 December 2026, "for now").** Vibrate (running into a
   wall at 80 Momentum shook you through up to 3 blocks; briefly, one block past the sound barrier) and Blitz's pass
   through a wall to a target seen through a window were both removed at the user's request: every wall is run up, and

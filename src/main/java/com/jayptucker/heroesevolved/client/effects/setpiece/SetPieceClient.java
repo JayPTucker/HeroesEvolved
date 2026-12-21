@@ -297,7 +297,7 @@ public final class SetPieceClient {
         boolean solid = event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES;
         if (!solid && event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || ACTIVE.isEmpty() && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
+        if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
@@ -410,6 +410,7 @@ public final class SetPieceClient {
         }
         // Then what has no fixed length: a speedster's cyclone or wake.
         try {
+            SurfaceWake.drawLive(c);
             SpeedArt.drawLive(c);
             RewindArt.drawLive(c);
             FlightArt.drawLive(c);

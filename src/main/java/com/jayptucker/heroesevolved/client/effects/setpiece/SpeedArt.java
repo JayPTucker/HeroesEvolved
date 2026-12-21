@@ -481,9 +481,12 @@ public final class SpeedArt {
         Vec3 o = a.origin(), dir = a.facing(), side = new Vec3(-dir.z, 0, dir.x);
         int seed = a.seed();
         float facing = (float) Math.atan2(dir.x, dir.z);
+        // On the water there is no dust to raise, no grit, and nothing to scorch: the water itself is heaved on ahead.
+        boolean wet = SurfaceWake.wet(c.level, o);
+        if (wet) SurfaceWake.plough(c, o, dir, s, t, seed);
         if (c.soft()) {
             CloudMesh.Shade dust = Shades.smoke(c, DUST, 0);
-            for (int k = 0; k < 8; k++) {
+            for (int k = 0; k < 8 && !wet; k++) {
                 float start = k * 0.4F;
                 if (t < start) continue;
                 float go = (3F + 3F * s) * (1 - (float) Math.exp(-(t - start) / 7F));
@@ -496,14 +499,14 @@ public final class SpeedArt {
             float bow = 0.8F + t * 0.5F * (1 - t / 80F), fb = Mth.clamp(1 - t / 18F, 0, 1);
             for (int b = 0; b < 3; b++)
                 c.ring(o.add(0, 0.35 + b * 0.65, 0), UP, bow + b * 0.15F, 0.28F, facing - 1.1F, facing + 1.1F, WIND, 0.5F * fb * (0.5F + 0.5F * s));
-            for (int foot = -1; foot <= 1; foot += 2) {
+            for (int foot = -1; foot <= 1 && !wet; foot += 2) {
                 Vec3 heel = o.add(side.scale(foot * 0.16)).add(0, 0.03, 0);
                 c.line(heel.subtract(dir.scale(2.4 * s + 0.6)), heel, 0.1F, SOOT, 0, 0.55F * f);
             }
         }
         if (c.glow()) {
             float hot = Mth.clamp(1 - t / 10, 0, 1);
-            for (int foot = -1; foot <= 1; foot += 2) {
+            for (int foot = -1; foot <= 1 && !wet; foot += 2) {
                 Vec3 heel = o.add(side.scale(foot * 0.16)).add(0, 0.04, 0);
                 c.line(heel.subtract(dir.scale(2.4 * s + 0.6)), heel, 0.06F, AMBER, 0, 0.8F * hot);
             }
@@ -511,7 +514,7 @@ public final class SpeedArt {
             c.ring(o.add(0, 0.05, 0), 0.4F + t * 0.3F, 0.2F, WIND, 0.5F * Mth.clamp(1 - t / 12, 0, 1));
             c.glow(o.add(0, 0.9, 0).add(dir.scale(0.6)), 1.4F * hot, HOT, 0.3F * hot);
         }
-        if (c.solid()) {
+        if (c.solid() && !wet) {
             for (int i = 0; i < 9; i++) {
                 float pace = 0.35F + hash(seed, i + 40) * 0.4F, d = pace * t * (1 - t / 70);
                 float y = Math.max(0.05F, 0.3F + t * 0.07F * (0.5F + hash(seed, i + 50)) - t * t * 0.0035F);

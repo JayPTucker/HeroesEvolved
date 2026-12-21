@@ -187,6 +187,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   runs alone. Its geometry has no near-miss (the echo reaches the foe two ticks after the throw, far from any block edge),
   so the cause is still unknown. Its message now names what stopped the singer if anything did, the strikes the note
   planned (`Slapback.plan`), whether it is still flying and the foe's state. Read that before changing anything.
+  December 21, 2026: failed one full run and its re-run alone, then passed twice; both messages had **no planned strikes**,
+  so `cast` never found the foe at the throw (the entity search or `Signatures.clear`), rather than the blow missing later.
   `SylarCollectionGameTests.breakingTheCaseHeDrawsFromBackfiresAndALockedCaseMends` waits on "The hall comes alive" and
   failed three full runs in eight (never alone), each after its full 300 ticks; the hall's tests share one hall, and each
   one's `reset` removes every live test player and discards his Sylar. The wait's message now names the corners not

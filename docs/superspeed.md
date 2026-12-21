@@ -294,6 +294,14 @@ At **level 3**, sprinting with Accelerate supports your feet on the water surfac
   about a block of the top, you burst out onto the surface with a splash and run on. You can't climb out under a
   ceiling, from deep down (swim up first) or while crouching.
 - It does not support lava running or catch long falls.
+- **You leave a wake.** A tall, narrow tail of water kicks up off your heels and curves away behind you, foam curls off
+  either foot, and every footfall leaves a small splash and a ring. It grows with your pace: about a block high at the
+  lowest setting, three and a half flat out. Your lightning shines gold on the water under you. Running on from the
+  shore, or landing from a jump, throws up a crown of spray; a hard turn throws the outside higher. Everyone nearby sees
+  and hears it, it is only for show, and your Particles setting thins it. In your own view from behind it is kept clear
+  of the camera.
+- **Stop dead** and the water you were running with goes on without you: a wave rolls out ahead, in place of the dust and
+  scorched skid marks a [sudden stop](#momentum) leaves on land. Then you sink, with a splash.
 
 ### Wall running
 

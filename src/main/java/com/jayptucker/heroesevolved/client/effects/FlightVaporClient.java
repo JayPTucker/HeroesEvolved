@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.effects.setpiece.FlightContrails;
+import com.jayptucker.heroesevolved.client.effects.setpiece.SurfaceWake;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -18,7 +19,7 @@ public final class FlightVaporClient {
 
     @SubscribeEvent public static void unload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) {
-            FlightContrails.clear(); ClientFlightVisualState.clear(); AbilityEffectRenderer.clear();
+            FlightContrails.clear(); SurfaceWake.clear(); ClientFlightVisualState.clear(); AbilityEffectRenderer.clear();
         }
     }
 }

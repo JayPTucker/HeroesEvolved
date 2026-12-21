@@ -27,6 +27,8 @@ Every flyer can Barrel Roll from Level 1. It costs no skill points and takes no 
 - **On the HUD:** while you're in the air, a **ROLL** ring sits beside your Flight ring. **OK** means a tap will
   roll. **LOW** means you're short on stamina, and **-** means another maneuver is under way.
 - **When it won't fire:** on the ground, out of flight, with a menu or chat open, or in the middle of another maneuver.
+- **With a borrowed Flight:** an empath channeling a copy of Flight and an absorber holding it roll and backflip the same
+  way, on the same keys, with the same ring. An empath pays the usual [copy tax](empathic-mimicry.md) on it.
 
 If you bought Barrel Roll before it became free, its 2 skill points are back in your pool. A key that held it returns to
 its normal ability, or stays empty if you had moved that ability to another key.
@@ -97,6 +99,26 @@ A useful sequence: **Free Flight → wheel up → Forward → hold Skyburst → 
 Skyhook → hurl → Meteor Drop.** For crowd control, bank Momentum, then steer a Tempest
 through a group and follow its finale with another pass.
 
+## Skimming
+
+Fly low over water and it answers. This is only for show: it never hurts, slows or moves anyone. Everyone nearby sees
+and hears it.
+
+| What you do | What the water does |
+| --- | --- |
+| **Cruise low** | Two walls of spray peel off either side behind you with a tail of water down the middle, throwing drops and leaving mist and a V of foam that spreads and fades over three seconds. |
+| **Fly faster** | It grows steeply: about a block high at the first cruise speed, about four at the top, and about twice that behind a Skyburst. |
+| **Fly lower** | Bigger too. It starts a few blocks up (about 5 at the first speed, 9 at the top) and is full height within about a block of the surface. |
+| **Turn hard** | The outside wall is thrown higher, the inside one lower. |
+| **Hover** close above | Rings press out across the surface from under you, with small drops jumping. |
+| **Dive in** | A crown of water goes up where you broke the surface, with a column rebounding from its middle. The faster you hit, the bigger. |
+| **Break the sound barrier or Skyburst** near it | A low ring of spray races out across the water. |
+
+A rush of spray follows you, louder and brighter with speed. In first person, drops streak past below the view.
+
+**Lava** does the same, heavier and glowing, and **sand** and **snow** blow up in a trail of dust in their own colour.
+Your Particles setting thins it: Minimal keeps only the two walls and the foam. It works the same with a borrowed Flight.
+
 ## Feel and effects
 
 In the air your body bends inside its flight pose: you curl tight while Skyburst gathers, stretch out chest-first
@@ -110,6 +132,7 @@ shoulder through as you cast.
   and a half, shedding puffs of cloud as it goes. Faster flight draws wider, brighter trails. Past the sound barrier a
   vapour cone rides on your shoulders and streaks of shimmering air race past; in first person the wind lines stream
   round the view.
+- **Low over water you leave a wake**, like a jet skimming the sea: see [Skimming](#skimming).
 - In Skyburst's wind-up, the hands draw inward as wind bands tighten. On release, an expanding
   ivory pressure front snaps open with a deep sonic boom and sheds a long condensation wake. The boom
   carries up to 192 blocks. Everyone within 64 blocks feels a brief tremor that weakens with distance.
@@ -265,7 +288,8 @@ release/cost/cooldown, cancellation, dive wind-up, collision/cover and fall-prot
 The existing four wheel-control tests continue to cover level caps, braking and resets.
 `FlightSkillGameTests` additionally checks purchases and save compatibility, all six
 techniques, linked passive upgrades, projectile/team/cover rules, cancellation and respec cleanup.
-Game tests never press a key, so `tools/flight-roll-preview.init.gradle` presses the real strafe keys.
+Game tests never press a key, so `tools/flight-roll-preview.init.gradle` presses the real strafe keys, and
+`tools/flight-water-preview.init.gradle` does for an empath's copy, after photographing the wakes over water, lava and sand.
 
 ## Damage and stamina
 

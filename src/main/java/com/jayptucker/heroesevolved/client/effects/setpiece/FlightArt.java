@@ -48,7 +48,10 @@ public final class FlightArt {
         float time = (float) (c.tick() % 2400) + c.tickPartial();
         switch (a.piece()) {
             case FLIGHT_RELEASE -> release(c, at, direction, radius, t, alpha, hash(a.seed(), 1) * TWO_PI);
-            case FLIGHT_SKYBURST -> skyburst(c, at, direction, radius, t, alpha, a.seed());
+            case FLIGHT_SKYBURST -> {
+                skyburst(c, at, direction, radius, t, alpha, a.seed());
+                SurfaceWake.front(c, at, 5 + radius, t, a.seed());
+            }
             case FLIGHT_IMPACT -> impact(c, at, direction, radius, t, alpha, a.seed());
             case FLIGHT_RESCUE -> rescue(c, at, a.target(), radius, t, alpha);
             case FLIGHT_SHELTER -> shelter(c, at, radius, time, alpha * .58F);
@@ -532,6 +535,7 @@ public final class FlightArt {
         dir = dir.lengthSqr() < 1e-4 ? UP : dir.normalize();
         float alpha = fade(t, a.piece().ticks, .8F, 12);
         if (alpha < .003F) return;
+        SurfaceWake.front(c, at, 9, t, a.seed());
         float speed = a.scale(), reach = 5.2F + 1.3F * Mth.clamp((speed - 2.3F) / 3, 0, 1);
         float time = (float) (c.tick() % 2400) + c.tickPartial();
         var flyer = a.bound(c);
