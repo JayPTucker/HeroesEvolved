@@ -138,7 +138,7 @@ public final class FrozenCityFight {
     static final class Fight {
         final ServerLevel level;
         final SylarEntity sylar;
-        final ServerBossEvent bar = new ServerBossEvent(Component.literal("Sylar"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
+        final ServerBossEvent bar = new ServerBossEvent(Component.translatable("story.heroesevolved.sylar.city.bar.1"), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
         List<ServerPlayer> party = List.of();
         int ticks, phase = 1, transition = -1, rest = 40, beatenAt = -1;
         /** Whom he reads as he escapes: the holder (or the trip's Space-Time owner), picked as he rises. */

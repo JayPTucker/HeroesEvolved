@@ -329,9 +329,24 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   feint that holds its coil (synced as `ACTION_WINDUP`, so the warning and the pose still fill exactly to the hit),
   added combos through the chain (`quickFollow`: tether into bite, a missed charge turning back), and reached 18 attacks
   in the same 37 s. Measure attacks a minute and damage a hit before and after, and test the feints and combos.
-- **A boss bar built from the boss** (Bosses'Rise): `client/WitherBossBar` cancels `CustomizeGuiOverlayEvent.BossEventProgress`
-  for the Wither's bar names only and draws a generated bone frame and skull emblem, tinting the fill and the eyes
-  with the phase colour and keeping a trail of health just lost.
+- **A boss bar built from the boss** (Bosses'Rise; the Wither's first, Sylar's and the Living Seal's on December 21,
+  2026). `client/PaintedBossBar` is the one subscriber to `CustomizeGuiOverlayEvent.BossEventProgress`: it asks
+  `combat/BossBars.of(name)` whose bar it is (by the name's translation key; common code, so `BossBarsGameTests` asks
+  it too), cancels only those, and draws a generated frame, the channel filled in the phase colour with notches, a pale
+  trail easing down after a hit, the glow map tinted the phase colour (pulsing), and the name centred above; a painted
+  bar takes 60 pixels, so anything placed under the bars asks `PaintedBossBar.height` (`TimeHeldClient` assumed 19).
+  Each boss is one `Style`: `WitherBossBar` (bone shaft, rib teeth, three skulls), `SealBossBar` (crystal blade, wings,
+  the Seal on its chest, knot sockets lit from `EndClientState`, sparks riding the rings), `SylarBossBar` (a watch's
+  works and a pocket watch with a ticking second hand; in the End the Seal's star in his case, its rings round it).
+  Textures come from generators on `tools/bar_canvas.py` (`generate-seal-assets.py`, `generate-sylar-bar.py`; the
+  Wither's own predates it); never paint a PNG by hand. What it took: **a bar named with a literal is invisible to
+  the key lookup** (Sylar's two bars and the End's were built with literal names and renamed only on their first
+  update), so every boss bar gets a translation key from construction. **A prefix can catch a bar that isn't
+  the boss's**: `wither.heroesevolved.` also matched Claire's hostage bar under the Wither's and drew her a second bone
+  bar with skulls; `BossBars` excludes it and the test keeps it vanilla. **An emblem has to read at 2 GUI pixels a
+  line**: rings over a soft round void read as a spoked wheel (wrong for the Seal, which must never hint at Sylar's
+  gears), so the Seal's rings sit on a dark scaled keel instead; light (Sylar's Inheritance rings) is drawn after the
+  frame's outline pass, or every gap over the sky gets boxed in ink. Preview: `tools/boss-bar-preview.init.gradle`.
 - **Minions a boss throws should land where the warning said.** Bone Brood flies each wither skeleton on the shared
   `WitherGeometry.spewArc` with its AI off and invulnerable, sets it down exactly on its mark, then turns its AI on
   (`WitherMoves.Spew`); the art draws the same arc. Every summoned body is tagged (`WitherMoves.BROOD`): drops and
