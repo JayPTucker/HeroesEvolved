@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worldwalking effect sketches</title>
+<meta name="claude:search" content="Animated 3D sketches of the effects for Worldwalking, a power planned for a Minecraft mod: shards of a broken sword under a blocky player's skin, seams cut in the air that show another world through them, stepping half out of the world, ground pulled in from the other world, foes pushed out of it, an other-world self, a door between two places, and time that stutters round the bearer. Pick a move, play or scrub its timeline in game ticks, orbit the camera and switch between day and night. A storyboard or effects previs page drawn in WebGL.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060a11;--panel:#0c1420;--line:#1c2a3a;--ink:#e4efec;--dim:#9fb3b0;--green:#c9d3ff;--violet:#b48cff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;height:calc(100% - 74px);min-height:560px}
+.stage{position:relative;display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line)}
+.viewport{position:relative;flex:1;min-height:300px;display:flex}
+#view{flex:1;width:100%;min-height:300px;display:block;touch-action:none;cursor:grab;background:#03060b}
+#view:active{cursor:grabbing}
+.tag{position:absolute;left:14px;top:12px;pointer-events:none;text-shadow:0 1px 6px #000}
+.tag b{display:block;font-size:22px;font-weight:600}
+.tag span{color:var(--green);font-size:14px}
+#caption{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;max-width:min(92%,760px);text-align:center;background:rgba(3,7,12,.72);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:16px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--panel);border-top:1px solid var(--line)}
+button{font:inherit;font-size:15px;color:var(--ink);background:#132033;border:1px solid #24364b;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button[aria-pressed=true]{background:#2a2350;border-color:var(--green)}
+.seg{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.seg>span{color:var(--dim);font-size:14px;margin-right:4px}
+.seg button{padding:0 11px}
+#scrub{flex:1 1 180px;accent-color:var(--green);min-height:44px}
+#clock{color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums;min-width:15ch}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px}
+#scenes{display:grid;gap:6px}
+#scenes button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;padding:8px 12px;min-height:52px}
+#scenes button small{color:var(--dim);font-size:13px}
+#scenes button[aria-current=true]{background:#231c3a;border-color:var(--violet)}
+#scenes button[aria-current=true] small{color:var(--violet)}
+h2{font-size:17px;margin:20px 0 6px;font-weight:600}
+#about{margin:0;color:var(--ink)}
+#opts{display:grid;gap:8px;margin-top:12px}
+ol,ul{margin:0;padding:0;list-style:none}
+#beats li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:15px}
+#beats li b{color:var(--dim);font-weight:400;font-variant-numeric:tabular-nums}
+#beats li.now{background:#1f1b36}
+#beats li.now b{color:var(--green)}
+#build li{font-size:14px;color:var(--dim);padding:4px 0 4px 14px;position:relative}
+#build li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--violet)}
+.note{font-size:13px;color:var(--dim);margin-top:18px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.viewport{height:58vh;flex:none}aside{border-left:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Worldwalking effect sketches</h1>
+<p>The big effects of 2.0's third power, the one only the sword's bearer gets: the shards of Hiro's blade in the body, and seams that show the old world through them. Drawn with the mod's own shapes before any Java is written. Drag to turn the camera, scroll to zoom, double-click to reset. <a href="worldwalking-tree.html" style="color:var(--green)">See its skill tree sketch</a> · <a href="index.html" style="color:var(--green)">Aurora</a> · <a href="sunborn.html" style="color:var(--green)">Sunborn</a></p>
+</header>
+<main>
+<section class="stage">
+<div class="viewport">
+<canvas id="view" aria-label="Animated sketch of the selected effect"></canvas>
+<div class="tag"><b id="name"></b><span id="kind"></span></div>
+<div id="caption" aria-live="polite"></div>
+</div>
+<div class="bar">
+<button type="button" id="play">Pause</button>
+<button type="button" id="restart">Restart</button>
+<div class="seg" id="speed" role="group" aria-label="Speed"><button type="button" data-v="1" aria-pressed="true">1×</button><button type="button" data-v="0.5" aria-pressed="false">½×</button><button type="button" data-v="0.25" aria-pressed="false">¼×</button></div>
+<input type="range" id="scrub" min="0" max="100" step="0.1" value="0" aria-label="Timeline in game ticks">
+<span id="clock"></span>
+<button type="button" id="sky">Night</button>
+<button type="button" id="cam">Reset camera</button>
+</div>
+</section>
+<aside>
+<div id="scenes"></div>
+<div id="opts"></div>
+<h2>What it shows</h2>
+<p id="about"></p>
+<h2>Beats (game ticks, 20 a second)</h2>
+<ol id="beats"></ol>
+<h2>For the build</h2>
+<ul id="build"></ul>
+<p class="note">Sketches use the same shapes, passes and lighting as the mod's set-piece Canvas, so they port to WorldwalkingArt nearly line for line. They show the look and timing, not how a move feels in the hand: the game's own photographs still come last.</p>
+</aside>
+</main>
+<script src="kit.js"></script>
+<script src="worldwalking.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
