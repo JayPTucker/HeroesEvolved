@@ -1,0 +1,191 @@
+package com.jayptucker.heroesevolved.client.effects.intro;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+
+/**
+ * Plays the way back's films, one at a time: the butterfly effect ({@link ButterflyFilm}) and then Sylar's theft
+ * ({@link TheftFilm}). Each is a {@link Reel}: how long it runs, its shots, its cuts to black and its sounds, timed on the
+ * level's clock, as the server's beats are. While one plays you are held still and drawn where you stand, the game's
+ * screen and hand are hidden, and only a line someone says shows over the letterbox. Hold Sneak for a second to skip it.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
+public final class MomentFilm {
+    /** One film. Ticks count from its start. */
+    interface Reel {
+        /** How long it runs, in ticks. */
+        int end();
+        /** The shot at {@code t}: where the camera is and what it looks at. */
+        @Nullable Vec3[] camera(float t);
+        /** How black the picture is at {@code t}, 0 to 1. */
+        float black(float t);
+        /** Plays whatever sounds at tick {@code at}, through {@link #play}. */
+        void sound(int at);
+    }
+
+    /** Hold Sneak this many ticks to skip it. */
+    static final int SKIP_HOLD = 20;
+    private static @Nullable Reel reel;
+    /** The level tick it began on, or -1 with none. */
+    private static long startedAt = -1;
+    private static boolean skipped;
+    private static int sneakHeld, lastSound = -1;
+    private static @Nullable CameraType before;
+    private static final Set<SoundInstance> OWN = Collections.newSetFromMap(new IdentityHashMap<>());
+
+    private MomentFilm() {}
+
+    /** The server's word: {@code film} began at level tick {@code now}. It takes over from any before it. */
+    static void start(Reel film, long now) {
+        reel = film;
+        startedAt = now;
+        skipped = false;
+        sneakHeld = 0;
+        lastSound = -1;
+        HeroesEvolved.LOGGER.info("{} starts", film.getClass().getSimpleName());
+    }
+
+    /** Ticks into {@code film}, skipped or not, or -1 when it isn't the one running. */
+    static float clock(Reel film, float partial) {
+        if (startedAt < 0 || reel != film || !IntroScene.inMoment()) return -1;
+        float t = IntroScene.now(Minecraft.getInstance().isPaused() ? 0 : partial) - startedAt;
+        return t < 0 || t >= film.end() ? -1 : t;
+    }
+
+    /** Ticks into {@code film} while it is on this screen, or -1 (over, skipped, or another one plays). */
+    static float t(Reel film, float partial) { return skipped ? -1 : clock(film, partial); }
+
+    private static float t(float partial) { return reel == null ? -1 : t(reel, partial); }
+
+    /** Whether a film of the moment is on this screen. */
+    public static boolean playing() { return t(0) >= 0; }
+
+    /** Stops it here (skipped, or the world left). */
+    static void stop() {
+        skipped = true;
+        sneakHeld = 0;
+        Minecraft mc = Minecraft.getInstance();
+        for (SoundInstance s : OWN) mc.getSoundManager().stop(s);
+        OWN.clear();
+        ownView(mc);
+    }
+
+    /** Your own view back. */
+    private static void ownView(Minecraft mc) {
+        if (before == null) return;
+        mc.options.setCameraType(before);
+        before = null;
+    }
+
+    /** The lens for this frame: the shot's own place and look; null with no film. */
+    public static @Nullable TempestCamera.Shot shot(float partial) {
+        float t = t(partial);
+        if (t < 0) return null;
+        Vec3[] cam = reel.camera(t);
+        if (cam == null) return null;
+        Vec3 look = cam[1].subtract(cam[0]);
+        return new TempestCamera.Shot(cam[0], (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG),
+                (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+    }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (startedAt < 0) return;
+        float t = t(0);
+        if (t < 0) {
+            ownView(mc);
+            if (clock(reel, 0) < 0) { startedAt = -1; reel = null; }
+            return;
+        }
+        // Seen from where the camera is: you are drawn where you stand, if the shot finds you.
+        if (before == null) before = mc.options.getCameraType();
+        if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        mc.getToasts().clear();
+        if (mc.options.keyShift.isDown()) { if (++sneakHeld >= SKIP_HOLD) { stop(); return; } } else sneakHeld = 0;
+        for (int at = lastSound + 1; at <= (int) t; at++) reel.sound(at);
+        lastSound = Math.max(lastSound, (int) t);
+    }
+
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { stop(); startedAt = -1; reel = null; }
+
+    /** A film's own sound, at the listener wherever they stand (the stage is often too far for the server's). */
+    static void play(SoundEvent sound, float volume, float pitch) {
+        SoundInstance s = SimpleSoundInstance.forUI(sound, pitch, volume);
+        OWN.add(s);
+        Minecraft.getInstance().getSoundManager().play(s);
+    }
+
+    /** Held still: you are watching. */
+    @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
+        if (!playing()) return;
+        event.getInput().forwardImpulse = 0;
+        event.getInput().leftImpulse = 0;
+        event.getInput().jumping = false;
+        event.getInput().shiftKeyDown = false;
+    }
+
+    /** No swinging, using or picking while you watch. */
+    @SubscribeEvent public static void hands(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!playing()) return;
+        event.setSwingHand(false);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent public static void hand(RenderHandEvent event) { if (playing()) event.setCanceled(true); }
+
+    /** Nothing of the game's screen while it plays: just the film. */
+    @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
+
+    /** The letterbox, the cuts to black, and how to skip it: drawn under the dialogue box, which the films speak through. */
+    @SubscribeEvent(priority = EventPriority.HIGH) public static void bars(RenderGuiEvent.Post event) {
+        float t = t(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        if (t < 0) return;
+        var g = event.getGuiGraphics();
+        int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * .11F), end = reel.end();
+        float black = Mth.clamp(reel.black(t), 0, 1);
+        if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
+        g.fill(0, 0, w, bar, 0xFF000000);
+        g.fill(0, h - bar, w, h, 0xFF000000);
+        float hint = Mth.clamp((t - 20) / 16, 0, 1) * (1 - Mth.clamp((t - (end - 30)) / 16, 0, 1));
+        if (hint > 0) {
+            int a = Math.max(8, Math.round(150 * hint));
+            var font = Minecraft.getInstance().font;
+            Component text = Component.translatable("hud.heroesevolved.flare.skip");
+            // In the top bar: the bottom one is where a line is said (gui/screen/DialogueScreen).
+            g.drawString(font, text, w - font.width(text) - 10, bar / 2 - 4, a << 24 | 0xB0B0B0, false);
+            if (sneakHeld > 0) {
+                int fill = Math.round(font.width(text) * Math.min(1, sneakHeld / (float) SKIP_HOLD));
+                g.fill(w - font.width(text) - 10, bar / 2 + 6, w - font.width(text) - 10 + fill, bar / 2 + 7, a << 24 | 0xFFC94A);
+            }
+        }
+    }
+
+    /** Black in from the cut out of your own eyes over six ticks, and out again over the last eight of {@code end}. */
+    static float edges(float t, int end) {
+        return Math.max(1 - Mth.clamp(t / 6, 0, 1), Mth.clamp((t - (end - 8)) / 8, 0, 1));
+    }
+}

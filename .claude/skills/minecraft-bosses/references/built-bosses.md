@@ -814,6 +814,11 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
 - **A lock on a thing in the world is a `Lockable` the aimed-power check can find.** The hanging wreckage answers
   `BossLocks.used` through `FrozenCityFight.lockables`; a glint is sent only to players whose power can answer it (one
   packet per viewer, `seed` 1 or 0), so the room tells each player what their own power can do.
+- **He fights with a sword first since December 21, 2026** (the user: "feels like a Souls-like boss"). Strings of cuts he
+  can't be stopped in, a breath after each, a guard everything wears, a shield and a dodge that answer him, footwork that
+  never waits, greed punished with a tell: the rules and classes are in
+  [story-and-scenes.md](../../../../docs/agents/story-and-scenes.md), "The second fight". The End's Sylar is to get the
+  same, stronger ([todo.md](../../../../docs/todo.md)); start any new hand-to-hand boss from it.
 - **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.

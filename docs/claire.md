@@ -1,7 +1,8 @@
 # Claire Bennet: the call, the cage, and home
 
-Beaten in Odessa's frozen city on the way back ([peter.md](peter.md)), Sylar reads the time traveller's power and folds
-away on it, and the first thing he does with it is come back for Claire. This page is what the player sees from then
+Beaten in Odessa's frozen city on the way back ([peter.md](peter.md)), Sylar learns from
+the time traveller's own later self that his power can travel, folds away, and the first thing he does with it is come
+back for Claire. This page is what the player sees from then
 until Claire is home and points the way to the End.
 
 ## Sylar takes her

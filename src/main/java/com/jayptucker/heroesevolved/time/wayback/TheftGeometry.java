@@ -6,7 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Sylar's theft (the user, December 19, 2026; docs/time-travel-plan.md, "The theft"): read off the Space-Time holder, he
+ * Sylar's theft (the user, December 19, 2026; docs/time-travel-plan.md, "The theft"): shown how to travel, he
  * folds back into the frozen moment at the street's mouth of the breach, steps through it, comes out of the hall's mouth,
  * lays a hand on Claire's shoulder where Noah holds her, and folds away with her. Its beats, where he stands at each and
  * the film's four shots, shared by the server ({@link WayBackTheft}) and the film (client/effects/intro/TheftFilm), so the

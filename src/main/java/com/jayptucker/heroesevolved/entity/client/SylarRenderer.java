@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.BodyMotion;
+import com.jayptucker.heroesevolved.story.actor.ActorMotion;
+import com.jayptucker.heroesevolved.story.actor.SwordMotion;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -31,6 +34,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
 
             @Override public void setupAnim(SylarEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
+                if (sword != null) { fight(sword); return; }
                 float kneel = kneel(entity, age);
                 // On one knee: the right thigh out in front with its shin straight down to the foot, the left knee on the
                 // ground with its shin flat behind (the renderer drops the whole body to put it there).
@@ -99,6 +103,25 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                 rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
             }
 
+            /** In the frozen city: the whole body from {@link SwordMotion}'s frame, bent on the shared rig as the actors' are. */
+            private void fight(float[] f) {
+                limb(rightArm, f, ActorMotion.RIGHT_ARM, f[ActorMotion.ARMS]);
+                limb(leftArm, f, ActorMotion.LEFT_ARM, f[ActorMotion.ARMS]);
+                limb(rightLeg, f, ActorMotion.RIGHT_LEG, f[ActorMotion.LEGS]);
+                limb(leftLeg, f, ActorMotion.LEFT_LEG, f[ActorMotion.LEGS]);
+                head.xRot += f[ActorMotion.HEAD];
+                head.yRot += f[ActorMotion.HEAD + 1];
+                BodyMotion.bend(this, ActorMotion.body(f));
+                rightFold = f[ActorMotion.KNEES];
+                leftFold = f[ActorMotion.KNEES + 1];
+            }
+
+            private void limb(net.minecraft.client.model.geom.ModelPart part, float[] f, int at, float weight) {
+                part.xRot = Mth.lerp(weight, part.xRot, f[at]);
+                part.yRot = Mth.lerp(weight, part.yRot, f[at + 1]);
+                part.zRot = Mth.lerp(weight, part.zRot, f[at + 2]);
+            }
+
             /** A folded leg is drawn as thigh and shin in place of the straight one (and its trouser layer with it). */
             @Override public void renderToBuffer(PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
                 boolean right = rightFold > .01F, left = leftFold > .01F;
@@ -147,9 +170,21 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
      */
     private static final float KNEE_FRONT = -1.23F, KNEE_BACK = -.1F, KNEE_RIGHT = 1.23F, KNEE_LEFT = 1.65F, KNEE_DROP = 4;
 
+    /** The frame of his sword fighting being drawn (story/actor/SwordMotion), or null: worked out in {@link #render}, read by the model. */
+    private static float[] sword;
+
+    /** A spin turns all of him, not just his waist. */
+    @Override protected void setupRotations(SylarEntity entity, PoseStack pose, float bob, float bodyYaw, float partial, float scale) {
+        super.setupRotations(entity, pose, bob, bodyYaw, partial, scale);
+        if (sword == null) return;
+        float round = SwordMotion.spin(SwordMotion.swing(entity.swing()), SwordMotion.windup(entity.swing()), entity.swingAge(partial));
+        if (round != 0) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(round));
+    }
+
     /** Kneeling, the whole body drops so the knee is on the ground and the front foot flat (the model hangs from the hips). */
     @Override public void render(SylarEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        float kneel = kneel(entity, entity.tickCount + partial);
+        sword = entity.frozenCity() ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
+        float kneel = sword != null ? sword[ActorMotion.DROP] * 16 / KNEE_DROP : kneel(entity, entity.tickCount + partial);
         if (kneel <= 0) { super.render(entity, yaw, partial, pose, buffers, light); return; }
         pose.pushPose();
         pose.translate(0, -KNEE_DROP / 16F * kneel * entity.getScale(), 0);

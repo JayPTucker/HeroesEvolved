@@ -975,9 +975,10 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   out and everyone going home, a killing blow) and `FrozenCityGameTests` (the stab, caps, phases and the pin, kneeling
   and lifting, everyone down, the refunds, the wreckage, the shell, the line and the wrench). Admin: the "wayback" row in
   `AdminEvents` and `time/wayback/WayBackCommands` (`/heroesevolved wayback ...`, `next` moves the moment on a beat,
-  `slip` and `lose` work the hold, `sylar phase|stagger|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
+  `slip` and `lose` work the hold, `sylar phase|stagger|guard|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
   buttons do all but `cast`).
-- **After the trip.** Sylar escapes by reading the holder (`FrozenCityFight`'s `ESCAPE_*` beats, `WayBackData.read`), and
+- **After the trip.** Beaten, Sylar learns to travel from the holder's later self (`WayBackButterfly`, a film on
+  `ButterflyGeometry`'s clock; the story in [story-and-scenes.md](../story-and-scenes.md), "The butterfly effect"), and
   `WayBack.home` (a won trip) schedules Claire's call beside the Space-Time owner and marks the Journal's **The Way
   Back** for everyone who landed. The chapter that follows (her call, her cage, the flare) is in
   [story-and-scenes.md](../story-and-scenes.md), "After the way back".

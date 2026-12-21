@@ -145,6 +145,13 @@ public final class DialogueScreen extends Screen {
         passing.tick();
     }
 
+    /** A name's colour, lifted until it reads on the dark plate: Sylar's dark red all but vanished there. */
+    private static int onDark(int rgb) {
+        int r = rgb >> 16 & 255, g = rgb >> 8 & 255, b = rgb & 255;
+        if (Math.max(r, Math.max(g, b)) >= 220) return rgb;
+        return r + (255 - r) * 9 / 20 << 16 | g + (170 - Math.min(170, g)) * 9 / 20 << 8 | b + (160 - Math.min(160, b)) * 9 / 20;
+    }
+
     /** ...and is drawn over the HUD, above the hotbar. */
     @net.neoforged.bus.api.SubscribeEvent
     public static void drawPassing(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
@@ -399,8 +406,11 @@ public final class DialogueScreen extends Screen {
         boolean shout = (page.flags() & DialoguePayload.SHOUT) != 0;
         Entity speaker = narration || minecraft == null || minecraft.level == null ? null
                 : page.speaker() < -1 ? standIn(page.speaker()) : minecraft.level.getEntity(page.speaker());
-        boolean portrait = !narration;
-        int boxW = Math.min(width - 16, 460);
+        // Said in one of the moment's films, the speaker is on the screen already: only their name and the line, along the
+        // bottom bar. The full box covered the whole of the butterfly effect (December 2026).
+        boolean film = overlay && com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
+        boolean portrait = !narration && !film;
+        int boxW = Math.min(width - 16, film ? 330 : 460);
         int panel = portrait ? PORTRAIT + 12 : 0;
         int textW = boxW - PAD * 2 - panel;
         Style style = Style.EMPTY.withBold(shout).withItalic(narration);
@@ -422,10 +432,10 @@ public final class DialogueScreen extends Screen {
         }
         int optionsH = typedOut && !options.isEmpty() ? 6 + optionTops[options.size()] : 0;
         int foot = group != null || votes != null ? FOOT : 0;
-        int boxH = Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
+        int boxH = film ? PAD * 2 + lines.size() * LINE - 4 : Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
         float jolt = shake * 5;
         int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
-        int boxY = height - 8 - boxH - (overlay ? ABOVE_HOTBAR : 0) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
+        int boxY = height - (film ? 5 : 8) - boxH - (overlay && !film ? ABOVE_HOTBAR : 0) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
 
         // The frame: a dark rim, a bevel, the parchment with a lighter top edge.
         // Each drawn as a ring round the next, so the see-through layers never stack into a solid block.
@@ -434,6 +444,14 @@ public final class DialogueScreen extends Screen {
         g.fill(boxX, boxY + 1, boxX + boxW, boxY + boxH - 3, PAPER);
         g.fill(boxX, boxY + boxH - 3, boxX + boxW, boxY + boxH, PAPER_SHADE);
         g.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xE6FBF5E8);
+
+        if (film && !narration) {
+            int plate = font.width(page.name()) + 12;
+            ring(g, boxX + 5, boxY - 15, boxX + 7 + plate, boxY - 1, 1, BEVEL);
+            g.fill(boxX + 6, boxY - 14, boxX + 6 + plate, boxY - 2, PLATE);
+            var ink = page.name().getStyle().getColor();
+            g.drawString(font, page.name().getString(), boxX + 12, boxY - 12, 0xFF000000 | (ink == null ? 0xF1E8D4 : onDark(ink.getValue())), true);
+        }
 
         // The line, typed out: whole words wrap from the start, so nothing jumps as it types.
         int shown = typedOut ? Integer.MAX_VALUE : DialogueTiming.shown(text, age + partial);
