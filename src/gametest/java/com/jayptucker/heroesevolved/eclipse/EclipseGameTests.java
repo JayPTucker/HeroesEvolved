@@ -196,7 +196,7 @@ public final class EclipseGameTests {
         EclipseCalendar.setIntervalDays(10);
         long tpd = EclipseCalendar.TICKS_PER_DAY;
         try {
-            // Out of the bunker on the morning of day 3 (the fourth day): that night is starfall, day 4 is the Eclipse.
+            // Out of the bunker on the morning of day 3 (the fourth day): day 4 is the Eclipse.
             EclipseSavedData fresh = new EclipseSavedData();
             helper.assertTrue(EclipseService.anchorAfterStory(fresh, 3 * tpd + 1_000) && fresh.anchorDay() == 4,
                     "The story ending on day 3 sets the first Eclipse for day 4, not " + fresh.anchorDay());
@@ -207,8 +207,6 @@ public final class EclipseGameTests {
                     && !EclipseCalendar.isEclipseDay(3), "From the anchor on, every tenth day");
             helper.assertTrue(EclipseCalendar.nextEclipseDay(0) == 4 && EclipseCalendar.nextEclipseDay(5) == 14,
                     "The next Eclipse is counted from the anchor");
-            helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.night(3 * tpd + 14_000)
-                    && !com.jayptucker.heroesevolved.meteor.Starfall.night(8 * tpd + 14_000), "The first night outside is the starfall");
             helper.assertTrue(EclipseCalendar.moonPhase(4 * tpd + EclipseCalendar.PEAK_TIME_OF_DAY) == EclipseCalendar.NEW_MOON,
                     "The moon is new on the first Eclipse");
             // Out late in the night, or after dawn: a whole night still comes first.

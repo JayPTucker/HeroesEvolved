@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.time.wayback;
 
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
-import com.jayptucker.heroesevolved.story.future.FutureWarning;
+import com.jayptucker.heroesevolved.story.QuietMoment;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.time.SpaceTimeService;
@@ -88,7 +88,7 @@ public final class WayBackVision {
                 continue;
             }
             int online = ONLINE.merge(player.getUUID(), 20, Integer::sum);
-            if (online < DELAY_TICKS || staging != null || data.owner() == null || !FutureWarning.eligible(player)) continue;
+            if (online < DELAY_TICKS || staging != null || data.owner() == null || !QuietMoment.now(player)) continue;
             show(player, false);
         }
     }
@@ -171,7 +171,7 @@ public final class WayBackVision {
         boolean began = VibeVisions.staged(viber, city, sylar, feet,
                 Component.translatable("wayback.heroesevolved.vision"), operator,
                 () -> {
-                    PacketDistributor.sendToPlayer(viber, WayBack.heldCue(false));
+                    PacketDistributor.sendToPlayer(viber, WayBack.heldCue(false, com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(server)));
                     mark(viber, true);
                 },
                 () -> end(server));

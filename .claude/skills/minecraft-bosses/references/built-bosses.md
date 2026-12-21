@@ -134,14 +134,33 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   Shedding starts only after the first spew and pauses while the boss is held, crashed or changing phase, so tests'
   held fights (`EndBattleGameTests.fight` holds it still) never grow a brood by surprise. A stagger by spawn order once
   let late wings of a big brood wait past their 20-second homing before their first dive: cap it (`STAGGER_MAX`).
-- **Carry a real player by placing them, not by pushing them.** Talon Snatch first set the held player's velocity to
-  "talons minus where they are" each tick. Game tests passed (their players aren't ticked, so the server's position is
-  the truth), but a real client, whose position reaches the server a tick late, overshot by twenty blocks and more at
-  the Snatch's 4 blocks a tick. `SealFight.carry` now teleports them under the talons each tick (rotation relative,
-  velocity zero, `fallDistance` 0, `Airborne.moved`), as `WitherMoves`' cage and `SylarDrain`'s grip do, and its test
-  checks the held fighter stays within a block and a half of the talons. Photograph any carry with a real client: a
-  preview player must be hurtable for a catch to land (creative's `abilities.invulnerable` off; switching to survival
-  got the preview sent home by the End's story gate).
+- **Carry a real player on a seat, never by pushing or placing them each tick.** Talon Snatch first set the held
+  player's velocity to "talons minus where they are" each tick: game tests passed (their players aren't ticked), but a
+  real client overshot by twenty blocks. Teleporting them under the talons each tick then looked right in previews and
+  tests, but the multiplayer check (`-PcheckOnly=dragon`) measured it from the carried player's own client: drawn up to
+  12 blocks from the talons that client showed (the server places them under the server's Dragon; each client draws
+  its Dragon a few ticks behind) and the camera stalling for frames, then jumping 6 blocks. Now the caught fighter rides
+  Flight's carry seat (`CarryAnchorEntity` with the `TALONS` hold, `SealGeometry.SNATCH_HANG` under the Dragon), so
+  every client places them under the Dragon it draws and `CarriedCameraMixin` follows it each frame. Three details:
+  NeoForge's `FakePlayer` refuses to ride (keep a fallback carry, and test with `EndBattleGameTests.player(h, n, true)`);
+  a rider's velocity is cleared every tick, so the throw lands the tick after the dismount (`SealFight.flung`); and
+  vanilla saves and removes a logging-out player's mount if they ride it alone, so `EndEvents.logout` lets go first.
+  A rider can crouch off the seat (vanilla's own hint says so): they drop free, from lower, and are never thrown. Not
+  at once: vanilla's crouch dismount let anyone already crouching (bracing against Wing Gale) drop off the tick after
+  the catch, never lifted, so for `SNATCH_GRIP` ticks `mixin/TalonGripMixin` answers `Player.wantsToStopRiding` with
+  no (asking `EndBattle.gripped`). Only the crouch dismount asks that method, so teleports and deaths still unseat.
+  Two more things the seat alone didn't fix, both found by measuring each frame's camera step on the carried client:
+  the seat placed its rider in its own client tick, before the rider's tick saved where it had been, so the rider had
+  no step to draw and the camera ran a tick ahead past `CarriedCameraMixin`'s two-block allowance (fixed in
+  `CarryAnchorEntity.restoreClientLinks`); and vanilla sends the Dragon's position only every third tick, so a late
+  packet stood the client's Dragon still for a tick, then leapt (`SealFight.place` marks `hasImpulse` so it is sent
+  each tick it moves). After both, the camera moves every frame by 0.2 to 0.7 blocks with no still frames.
+  Photograph any carry with a real client: a preview player must be hurtable for a catch to land (creative's
+  `abilities.invulnerable` off; switching to survival got the preview sent home by the End's story gate).
+- **A push that lasts goes through `ImpulsePayload`, even from a boss.** Wing Gale added its push to the held
+  player's velocity each tick and marked it; the server's copy of a real player's velocity never decays, so the pushes
+  piled up (a real client was blown 18 blocks, unable to walk against it). It now sends `ImpulsePayload.push` and adds
+  each push to `SealFight.blown`, which its test reads, as the Wither's Undertow does with `dragged`.
 - **A minion's attack keeps the boss's marks.** A Riftwing fixes its spot when it tips into the dive and spits
   `GLOB_FLIGHT` ticks before the ring fills, so the glob lands exactly as the mark does; the mark is bound to the wing
   and vanishes if it dies unspat. Its window (a stall over the pool) is low enough for blades.
@@ -225,8 +244,9 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   (`hitFactor`: plain weapons half, a power's blows in full, a strong key 2.5x), an **aimed** use answers it
   (`BossLocks.used`, called from `AbilityUseService` after every successful use, finds the `Lockable` the player
   looks at), its **kit** already does it (anything that `setOwner`s a projectile returns a skull), or a use in the
-  moment (**timed**: `usedWithin`) avoids the blow. The fight, the glints (only the local player's power's keys),
-  the Guide's per-power lines and `everyPowerHasAStrongAnswerInEveryPhase` all read the table. That test caught two
+  moment (**timed**: `usedWithin`) avoids the blow. The fight, the glints (only the local player's power's keys)
+  and `everyPowerHasAStrongAnswerInEveryPhase` all read the table. The Guide listed each power's answers too, until
+  the user made the book's boss chapters Isaac's paintings only (December 19, 2026): the glint is where a player learns them. That test caught two
   gaps at once: Hydrokinesis with nothing strong in phase one, and a Mark with only one role.
 - **Lock targets are real entities, not blocks.** Glass in a pylon could be broken only by powers that break blocks.
   A `HungerHeart` is a `Monster` with no AI in `c:bosses` (so it can't be frozen, lifted or embedded), so every power
@@ -319,7 +339,7 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
   magma in place of paving, a slam's scar swaps paving for fused stone and rubble at the same height. Telegraphs are
   drawn on a flat floor and a hovering body snags on anything that rises.
 - **Magma and lava as light only.** `WitherEvents.hotFloor` cancels `HOT_FLOOR` damage in the cage, and the lava sits
-  under glass with stone on every side. Say so in the doc and the Guide, or players avoid the cracks.
+  under glass with stone on every side. Say so in the doc and the fight (a chat line or the look of the cracks), or players avoid them.
 - **A fallen wall needs three guards.** A player who walks off is caught by the arena's own bounds check and pays for
   it (`WitherArena.fell`: a share of health through the boss's own damage type, never lethal, then the way in), so the
   fall is no free dodge; the charge's lane stops at the rim (`WitherGeometry.offFloor` in the sweep) so the body
@@ -375,6 +395,26 @@ nothing like Cataclysm": a scaled vanilla Wither in an empty 81-block disc with 
 - **A move that spends the room needs the room's status to say so.** `Ossuary.status()` counts the ribs pulled down
   beside the stumps, so the admin console's live line shows what cover is left, and `WitherRuinPreview` checks the
   fight against that line.
+
+### Claire in the cage (December 18, 2026)
+
+Once the way back is won, Claire hangs in a cage over the dais and the Wither drinks her life to heal ([claire.md](../../../../docs/claire.md)).
+
+- **A hostage is a second bar and a lock, not a second boss.** `ClaireCage` is one helper the Wither ticks
+  (`RiftWitherEntity.claire`): a `ServerBossEvent` for her life, a `StoryActorEntity` in the cage, and a
+  `ClaireSpool` that is a `BossLocks.Lockable` on the existing `SHIELD` lock, so every power's answer already in the
+  table breaks it. No new key table, and the hearts' rules (sheltered refusals, plain chip caps, returned skulls)
+  apply as written.
+- **Heal from what the blow took, not what was swung.** The drink first owed `amount` from `hurt`, before the boss's
+  armour: it healed more than the blow cost (`WitherGameTests.claireHangs...`). It now owes the health actually lost.
+  A drink is also capped by her life and by the top of the phase (`mend`).
+- **Harder must stay fair.** Her fight gives fresh lives once (`ClaireData.refresh`, `BossLives.set`) and caps a
+  rematch's tier (`CLAIRE_REMATCH_CAP`), since a re-fight with her in it is forced on players who won already.
+- **Displays for a set piece that must not save.** The cage is `Display.BlockDisplay` parts built from NBT
+  (`CagePart`, `shouldBeSaved` false, centred by translating `-turn * size / 2`), cleared by tag on reset
+  (`ClaireCage.clearLeftovers`), so a crash never leaves a cage in the Ossuary.
+- **Pack a hostage's state into one synced int.** `RiftWitherEntity.CLAIRE` carries held, cut, life (7 bits), drinks
+  and the spool's health; the art reads it, and the multiplayer check's `story` step reads it on a real client.
 
 ## Sylar's Collection: the classes
 
@@ -657,6 +697,10 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
 
 - **Count lives at LOWEST priority, after the fights' own death handlers.** `BossLives.died` runs last and skips an
   already-cancelled death, so the End's HIGH anchor and the fights' drop stashing see an ordinary death until the third.
+  Another LOWEST listener runs before or after it in an order nobody chose: one that must not see the last light as a
+  death asks `BossLives.spares` (the rewind's death offer used to carry a player out of the Asylum back into the fight).
+- **A rewound death gives its life back** (`BossLives.rewound`, called from the rewind's `restorePlayer` with the lives
+  in its copy of the player). Something else that undoes a death should call it the same way, never set the count.
   The Asylum is entered at the next server tick (`Asylum.PENDING`), never inside the blow that felled them.
 - **A cancelled death must be healed, and cancel only the deaths you mean.** `BossLives.died` once cancelled every death
   of anyone with a stay and left them at 0 health: the client showed the death screen, and its respawn (no
@@ -712,6 +756,33 @@ Player page: [the-asylum.md](../../../../docs/the-asylum.md).
   another dimension at the time are remembered (`AWAY`) and shown it when they come back to the Overworld.
 - **A new world rule reads old saves sensibly.** `WitherData.load` without a `scattered` key counts any recorded winner
   as having scattered the light, so a world beaten before hard mode existed starts in it.
+
+## Rewind and bosses: a fight is fixed in time (December 2026)
+
+The user: "if a Space-time user dies during a boss fight, when they go back the boss disappears and such." Space-Time's
+Rewind put back what entities save, and a fight's state lives in its own classes, so every boss broke differently. The
+rule now is `time/FixedInTime` (agent notes: [time.md](../../../../docs/agents/powers/time.md), "Rewind and bosses").
+What a new boss must do:
+
+- **Hold the player by UUID, or take back the new body.** Respawning makes a new `ServerPlayer`. The Wither held the
+  dead one in `MEMBERS` and its party, so nobody was fighting and `resetAttempt` discarded it twenty seconds after a
+  death rewind. A fight that keeps `ServerPlayer` objects re-joins whoever a rewind lands in it
+  (`FixedInTime.landed`, which calls `WitherArena.landed`), or re-joins anyone standing in it each tick (the End,
+  the duel). Outcomes credit the live player (`WitherArena.members`, `Encounter.live`), not a stale body.
+- **Don't decide anything while a death can still be undone.** An empty-room reset, an abandon, "everyone down" and
+  idle healing all ask `FixedInTime.anyReturning(party ids)` first; a respawn handler keeps the way home while
+  `FixedInTime.returning(id)`.
+- **Settle every ending.** Call `FixedInTime.settle(level, centre, reach, name, fighters)` (or the whole-world form)
+  where the fight is won, lost or called off, before prizes are handed out: a rewind can't then reach back across it
+  and take the prizes out of packs, undo a put-back arena, or un-win the rematch tier.
+- **A creature or prop whose state lives outside its NBT is fixed in time.** A boss (`c:bosses`) already is; a minion,
+  a crystal, a knot or a scene actor that a fight tracks in a list must be answered by `FixedInTime.entity` (by class,
+  tag or the fight's own world), or a rewind re-creates it as a stray. Give such a creature its own "am I still my
+  fight's?" check anyway (`SealKnot` asks `fight.owns`, a `Riftwing` checks `SealBrood.wings`).
+- **A fight's arena ground is fixed while it runs:** refuse `BreakEvent` in its world (the Ossuary, the hall) or add its
+  region to `FixedInTime.ground` (the End's arena).
+- Tests to copy: `WitherGameTests` and `EndBattleGameTests`, "Rewind". Let the cage's chunk load before recording
+  (`runAfterDelay`): an entity in a section that isn't loaded yet isn't seen by the level, so a rewind never records it.
 
 ## From the retired fights
 

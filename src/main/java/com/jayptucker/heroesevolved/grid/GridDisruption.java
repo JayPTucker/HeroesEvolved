@@ -85,6 +85,8 @@ public final class GridDisruption {
         final Set<BlockPos> machines = new LinkedHashSet<>();
         final Set<BlockPos> kinetic = new LinkedHashSet<>();
         long drained;
+        /** A brownout (the solar flare's storm): machines stop and wake as they were, never drained. */
+        boolean gentle;
         Field(ServerLevel level, BlockPos center, int radius, long until, @Nullable ServerPlayer source) {
             this.level = level; this.center = center.immutable(); this.radius = radius; this.until = until; this.source = source;
         }
@@ -245,6 +247,39 @@ public final class GridDisruption {
     }
 
     /**
+     * A brownout (the solar flare's storm, flare/SolarFlare): redstone, machines and Create's rotation stop inside
+     * {@code radius} for {@code ticks}, and wake as they were. Nothing is drained, carried or stored, and nothing breaks.
+     * Returns how many machines stopped.
+     */
+    public static int brownout(ServerLevel level, BlockPos center, int radius, int ticks) {
+        if (FIELDS.size() >= MAX_FIELDS) release(FIELDS.removeFirst());
+        Field field = new Field(level, center, radius, level.getGameTime() + ticks, null);
+        field.gentle = true;
+        FIELDS.add(field);
+        refreshRedstone(field);
+        boolean machines = COMMON.gridAffectMachines.get(), create = COMMON.gridAffectCreate.get();
+        if (machines || create) for (BlockEntity entity : blockEntities(level, center, radius)) {
+            if (field.machines.size() >= MAX_MACHINES) break;
+            BlockPos pos = entity.getBlockPos();
+            boolean kinetic = create && isKinetic(entity);
+            if (!kinetic && (!machines || storages(level, pos, entity.getBlockState(), entity).isEmpty())) continue;
+            field.machines.add(pos.immutable());
+            if (kinetic) {
+                field.kinetic.add(pos.immutable());
+                level.sendBlockUpdated(pos, entity.getBlockState(), entity.getBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
+        if (!field.kinetic.isEmpty()) {
+            GridFieldPayload payload = new GridFieldPayload(center, radius, ticks);
+            for (ServerPlayer viewer : level.players())
+                if (viewer.blockPosition().distSqr(center) <= (radius + 96.0) * (radius + 96.0)) PacketDistributor.sendToPlayer(viewer, payload);
+        }
+        for (BlockPos pos : field.machines.stream().limit(12).toList())
+            AbilityEffects.send(level, Kind.GRID_SHORT, Vec3.atCenterOf(pos), Vec3.atCenterOf(pos).add(0, 1, 0), 0.6);
+        return field.machines.size();
+    }
+
+    /**
      * Redstone alone dies inside {@code radius} for {@code ticks}: lamps blink out, doors and pistons drop, circuits stop,
      * and wake as they were. Nothing is drained and no machine stalls. The Company's omens use it for a misfire.
      */
@@ -357,7 +392,7 @@ public final class GridDisruption {
                 if (!field.level.hasChunkAt(pos)) continue;
                 BlockEntity entity = field.level.getBlockEntity(pos);
                 if (entity == null) continue;
-                drain(storages(field.level, pos, entity.getBlockState(), entity), Math.max(1, COMMON.gridMaxDrainPerMachine.get() / 10));
+                if (!field.gentle) drain(storages(field.level, pos, entity.getBlockState(), entity), Math.max(1, COMMON.gridMaxDrainPerMachine.get() / 10));
                 if (shown < 4 && field.level.getRandom().nextInt(3) == 0) {
                     shown++;
                     AbilityEffects.send(field.level, Kind.GRID_SHORT, Vec3.atCenterOf(pos), Vec3.atCenterOf(pos).add(0, 1, 0), 0.5);

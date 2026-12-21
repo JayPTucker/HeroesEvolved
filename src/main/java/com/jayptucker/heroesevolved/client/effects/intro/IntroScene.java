@@ -61,6 +61,12 @@ public final class IntroScene {
     public static long fightAt = -1;
     /** When the real Peter took the film's Peter's place in the road (the way back's Peter scene), or -1. */
     public static long peterAt = -1;
+    /**
+     * When Sylar folded away with Claire (time/wayback/WayBackTheft), or -1 while she is still in Noah's arms. A moment
+     * held in a world where he already took her starts with her gone ({@link #GONE_BEFORE} ago).
+     */
+    public static long claireGoneAt = -1;
+    static final long GONE_BEFORE = 1000;
     /** Ticks a slip's shudder lasts, and blocks it swings at first. */
     static final float SHUDDER = 14, SHUDDER_SWING = 0.55F;
     static long stillSpun = -1;
@@ -91,7 +97,7 @@ public final class IntroScene {
         moment = false;
         stabAt = -1;
         crept = creptFrom = 0;
-        slipAt = lostAt = fightAt = peterAt = -1;
+        slipAt = lostAt = fightAt = peterAt = claireGoneAt = -1;
         stillSpun = wave = -1;
         waveLead = 30;
         rewind = IntroBlast.REWIND_TICKS;
@@ -128,6 +134,9 @@ public final class IntroScene {
         float k = now(partial) - slipAt;
         return k < 0 || k > SHUDDER ? 0 : SHUDDER_SWING * (1 - k / SHUDDER);
     }
+
+    /** Whether the held moment's Claire is gone from Noah's arms: Sylar took her (the way back's theft, or an earlier one). */
+    public static boolean claireGone() { return active && claireGoneAt >= 0; }
 
     /** Whether this is the way back's frozen moment (not the awakening, nor Vibe's vision of it). */
     public static boolean inMoment() { return active && moment && still >= 0; }

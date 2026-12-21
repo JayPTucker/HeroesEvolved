@@ -7,8 +7,8 @@ package com.jayptucker.heroesevolved.data;
  *
  * <p>The calendar counts from an anchor, the world's first Eclipse day. Until the story sets it, that
  * is the last day of the first cycle ({@code intervalDays - 1}, day 10 to the player). When the first
- * player climbs out of the stasis bunker it moves to the next day, so their first night outside is a
- * starfall night and the first Eclipse comes at the noon after it ({@code EclipseService.storyEnded}).
+ * player climbs out of the stasis bunker it moves to the next day, so they spend one night outside and the
+ * first Eclipse comes at the noon after it ({@code EclipseService.storyEnded}).
  *
  * <p>The interval is a server config value and the anchor is saved with the Eclipse; the client
  * receives both with the Eclipse state, so both sides render the same moon.

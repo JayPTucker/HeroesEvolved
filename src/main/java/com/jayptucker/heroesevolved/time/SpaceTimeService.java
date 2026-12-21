@@ -103,7 +103,7 @@ public final class SpaceTimeService {
     /**
      * Whether this player's held time still answers them: their own Space-Time, or an empath on a real Echo of it
      * (December 2026: Still World, Between Seconds and Stasis asked {@link #awakened}, so a borrowed field ended the tick
-     * after it began). The owner's own extras (Foreknowledge, the future warning) still ask {@link #awakened}.
+     * after it began). The owner's own extras (Foreknowledge, the way back) still ask {@link #awakened}.
      */
     public static boolean wields(ServerPlayer p) {
         return awakened(p) || com.jayptucker.heroesevolved.mimicry.MimicryService.isBorrowing(p, ModAbilities.TIME_MANIPULATION_ID);

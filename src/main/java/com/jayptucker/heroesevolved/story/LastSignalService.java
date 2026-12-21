@@ -172,6 +172,11 @@ public final class LastSignalService {
             return;
         }
         LastSignalData data = LastSignalData.get(player.getServer());
+        // Claire's call came in while she is caged: the receiver logged it (story/claire/ClaireStory).
+        if (com.jayptucker.heroesevolved.story.claire.ClaireStory.replay(player)) {
+            chime(player.serverLevel(), BunkerBuilder.receiverPos(bunker));
+            return;
+        }
         if (data.rescued) {
             tell(player, "Relay station clear. Mara and Ivo are in the infirmary.");
         } else {
@@ -285,7 +290,7 @@ public final class LastSignalService {
             if (!sleeper.safe) {
                 sleeper.guide = player.getUUID();
                 sleeper.villager.setNoAi(false);
-                tell(player, sleeper.villager.getName().getString() + ": I'm with you. Lead me up the extraction stairs.");
+                say(player, sleeper.villager, "I'm with you. Lead me up the extraction stairs.");
             }
             return;
         }
@@ -293,11 +298,11 @@ public final class LastSignalService {
 
     private static void testimony(ServerPlayer player, Entity target) {
         if (target.getName().getString().equals(NAMES.getFirst())) {
-            tell(player, "Mara: I kept sending the signal. I thought we were the last two people awake.");
-            tell(player, "Mara: Bennet's men pulled us off the street too. He said it was for our own good. A hundred and three years...");
+            say(player, target, "I kept sending the signal. I thought we were the last two people awake.");
+            say(player, target, "Bennet's men pulled us off the street too. He said it was for our own good. A hundred and three years...");
         } else {
-            tell(player, "Ivo: The line kept both sites on backup power. We can finally shut it down.");
-            tell(player, "Ivo: The girl from Pod 14 came by the annex once, years ago. She sat with us a while, then she went up top.");
+            say(player, target, "The line kept both sites on backup power. We can finally shut it down.");
+            say(player, target, "The girl from Pod 14 came by the annex once, years ago. She sat with us a while, then she went up top.");
         }
         if (!StoryDiscoveries.has(player, StoryDiscoveries.SIGNAL_TESTIMONY)) {
             var book = BunkerLogs.book(StoryDiscoveries.SIGNAL_TESTIMONY, StoryDiscoveries.SIGNAL_AUTHOR,
@@ -318,8 +323,14 @@ public final class LastSignalService {
         data.rescued = true;
         data.setDirty();
         PropheticPainting.refreshSignal(player.getServer());
-        announce(run, hasBunker(player) ? "Mara: We'll meet you in the bunker infirmary. The stairs lead outside."
-                : "Mara: We made it. The stairs lead outside.");
+        String last = hasBunker(player) ? "We'll meet you in the bunker infirmary. The stairs lead outside." : "We made it. The stairs lead outside.";
+        Entity mara = null;
+        for (Sleeper sleeper : run.sleepers) if (sleeper.villager.getName().getString().equals(NAMES.getFirst())) mara = sleeper.villager;
+        for (ServerPlayer p : run.present) {
+            if (mara != null) say(p, mara, last);
+            else com.jayptucker.heroesevolved.story.dialogue.Speech.voice(p, Component.literal(NAMES.getFirst()).withStyle(ChatFormatting.AQUA), 108, Component.literal(last), false);
+            StoryJournalPayload.send(p);
+        }
     }
 
     private static void announce(Expedition run, String message) {
@@ -477,6 +488,12 @@ public final class LastSignalService {
 
     private static void tell(ServerPlayer player, String message) {
         player.sendSystemMessage(Component.literal(message).withStyle(ChatFormatting.AQUA));
+    }
+
+    /** One of the sleepers speaks to {@code player}: in the dialogue box (no character speaks in chat). */
+    private static void say(ServerPlayer player, Entity sleeper, String line) {
+        boolean mara = sleeper.getName().getString().equals(NAMES.getFirst());
+        com.jayptucker.heroesevolved.story.dialogue.Speech.say(player, sleeper, Component.literal(sleeper.getName().getString()).withStyle(ChatFormatting.AQUA), mara ? 108 : 86, line, false);
     }
 
     private static void chime(ServerLevel level, BlockPos pos) {

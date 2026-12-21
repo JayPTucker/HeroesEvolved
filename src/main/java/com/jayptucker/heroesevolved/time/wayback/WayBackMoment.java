@@ -31,7 +31,7 @@ public final class WayBackMoment {
     /** The frame lurches and the film runs on: the sword goes in anyway. */
     public static final int LURCH = TOUCH + 56;
     /** The film tick held after the stab: Peter run through, Claire screaming in Noah's arms (THRUST is 852). */
-    public static final float STAB_HELD = 864;
+    public static final float STAB_HELD = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Finale.TAKEN;
     /** When the film has run to {@link #STAB_HELD} and holds again. */
     public static final int STABBED = LURCH + Math.round(STAB_HELD - VisionGeometry.STILL);
 

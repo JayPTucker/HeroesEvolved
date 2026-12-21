@@ -19,7 +19,6 @@ public final class ModPayloads {
     ) {
         event.registrar(VersionMismatch.NETWORK)
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
-            .playToClient(FutureLookPayload.TYPE, FutureLookPayload.STREAM_CODEC, FutureLookPayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
             .playToClient(ConfiguredTextPayload.TYPE, ConfiguredTextPayload.STREAM_CODEC, ConfiguredTextPayload::handle)
             .playToServer(GuidanceActionPayload.TYPE, GuidanceActionPayload.STREAM_CODEC, GuidanceActionPayload::handle)
@@ -32,6 +31,8 @@ public final class ModPayloads {
             .playToServer(DialogueLeadPayload.TYPE, DialogueLeadPayload.STREAM_CODEC, DialogueLeadPayload::handle)
             .playToServer(VoiceConsentPayload.TYPE, VoiceConsentPayload.STREAM_CODEC, VoiceConsentPayload::handle)
             .playToClient(EndBattlePayload.TYPE, EndBattlePayload.STREAM_CODEC, EndBattlePayload::handle)
+            .playToClient(FlarePayload.TYPE, FlarePayload.STREAM_CODEC, FlarePayload::handle)
+            .playToClient(EruptionPayload.TYPE, EruptionPayload.STREAM_CODEC, EruptionPayload::handle)
             .playToClient(GodModePayload.TYPE, GodModePayload.STREAM_CODEC, GodModePayload::handle)
             .playToClient(MobTimePayload.TYPE, MobTimePayload.STREAM_CODEC, MobTimePayload::handle)
             .playToClient(SuperchargedPayload.TYPE, SuperchargedPayload.STREAM_CODEC, SuperchargedPayload::handle)

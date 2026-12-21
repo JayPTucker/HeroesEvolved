@@ -54,7 +54,8 @@ The existing event cancellation rules remain in [village-events.md](village-even
   - The screen: the left page holds the title, a drawn helix, the contents and the Key bindings/Tips buttons; the right
     page pages the same `lines(...)` the old scrolling page used (first page shorter for the heading and epigraph).
     A topic's lines are `guide.heroesevolved.<topic>.1` to `.20` (`GuideScreen.MAX_LINES`; it was 12 until `world.13`
-    went unseen): 1 to 4 always, 5 on only if the key exists, so a topic may skip a number. Give a new subject the next free number rather than taking one another change may use
+    went unseen): line 1 always, every later one only if the key exists, so a topic may skip any number (it was 1 to 4
+    always until the later world's pages left on December 19, 2026, leaving gaps in start and gear). Give a new subject the next free number rather than taking one another change may use
     (two sessions both wrote `world.6` in December 2026).
     Previews click the real Tips button through `GuideScreen.tipsButton()` and read `at()` for the chapter and page.
     The item icon is drawn by `tools/generate-evolution-book.py`.
@@ -89,6 +90,45 @@ The existing event cancellation rules remain in [village-events.md](village-even
   unbind the others, rebind ours (re-asks if the new key is shared), or keep both. Kept pairs live in the client
   config (`keptKeyClashes`, "ours|other|key", so moving either asks again); Settings has the switch. A new key we
   register must join `ModKeyMappings.all()`. Checked by `tools/keyclash-preview.init.gradle`.
+- **The book is from the past, and its future is Isaac's paintings** (the user, December 19, 2026). Chandra Suresh
+  wrote *Activating Evolution* before the explosion on the Last Day (*"How would he have any logical way to know about
+  any of that? This is someone who wrote the book before the initial explosion"*), and his only window on anything after
+  it is Isaac Mendez's paintings of the future (*"how would the writer from the past know anything about any of this
+  besides from seeing Isaac Mendez's paintings of the future"*). So nothing in the book comes from anyone telling him
+  about later days: no survivors' accounts, no letters, no "the stories say" (both were tried and refused the same day).
+  **The End portal**, **The Hungry Cage**, **Beyond the Eyes** and **The Last Light** are canvases he saw in Isaac's
+  loft, each a painted moment (two people on the ring's edge pouring their gifts in; a crystal in a cradle of bone
+  smashed; a blow landing on marks nobody stands on; three pale faces at every fighter's shoulder), with his own guess
+  at what it means. A painting shows a moment, never a rule, a number or an answer. The sun's page (`world.21`) is his
+  research (the storm of 1859) and two canvases Isaac began beside his black sun, with no cause. Tie a painted page to
+  a painting players can meet where one fits (*The Black Sun* in his studio, the explosion, the sleeper, the foretold
+  canvases in `foretold/`, [isaacs-paintings.md](../isaacs-paintings.md)); a canvas that exists only in the book is
+  one he saw in the loft, and the book never promises it can be found. What he knew from his own research before that
+  night (his accounts of gifted people in *The Gifts*) stays as research, and must not hint at what becomes of anyone.
+  The way back, Peter and Claire are not in it at all (a myth of the sword and Peter and Claire as names on his list
+  were tried and taken out). Exact steps go where the game speaks for itself: the portal's own messages
+  (`portal.heroesevolved.*`) and JEI, the fight's marks, glints and chat lines, the sword's tooltip, JEI page and
+  `wayback.heroesevolved.*` lines, the Journal's lead (`StoryLead`), the past fight's `sylar.city.*` warnings (lifting
+  a friend who kneels), the vote's own help line, `peter_go_self` (touch Peter), the fading ink's lines, and a grey
+  `talk_hint` under each companion's landing (`PeterHome.arrive`, `ClaireHome`). The per-power boss lines the book
+  once printed under the Wither and Dragon chapters (`GuideScreen`, from `BossLocks`) were taken out for this. When
+  you add a story how-to, put it there, never in the book; a line in Chandra's own voice must be something he could
+  know before that night or have seen in a painting.
+- **Nothing in the book may make its writer seem to know the world after the explosion** (the user, December 19, 2026:
+  *"If it makes it seem like the current writer knows the future, remove it."*). That took out far more than the story:
+  the bunker (`start.2`), the Eclipse and the Formula as ways to a gift (`start.3`), the named bosses and their rules
+  (`growth.14`, `growth.15`, the lists in `growth.4`, `.9`, `.11`, `combat.3`, `.9`), village meltdowns (`combat.10`),
+  all of Following leads but the Journal, the marks powers leave (`world.2`, once `watched.11`), the sky and the sun,
+  the whole of **Being watched** (gone from `TOPICS`), and Gear's machines, Nullifier, Formula, Shanti strain, necklace,
+  cuffs, Eclipse armour and Helixite (Gear keeps JEI, suits, coats and conjured armour). What stays: the gifts, growth,
+  fighting, teams, controls, the UI and Isaac's canvases. The later world is taught where it happens instead: an
+  audit that day found nearly every input already in chat, HUD, tooltips, JEI and the Journal, and the gaps were
+  filled there (`hint.distress` names the flare's colours and has no chapter, so `Hint.topic` is null and the note's
+  footer is `more_off`; `Canvass.knock`'s first line says how to answer; `FieldTech.start` narrates how to stop a
+  pylon; `Mercy`'s falter line names the crimson cut line; `CompanyAttention.changed`'s NOTICED line says quiet days
+  close the file; `jei.heroesevolved.info.eclipsed_helixite`). Still untaught: a renegade ward's speed against powers,
+  carrying a villager to a town or a wanderer, the mayor's three-day glow, the AFK rule, and bosses' armour-piercing
+  share and blows that grow with your hearts. Their `ConfiguredText` values went with their pages.
 
 ## The Gifts and the Objectives (Trello #295)
 

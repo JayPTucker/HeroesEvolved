@@ -179,6 +179,12 @@ ticks or more, an area mark of 12 or more) and the five phases of every move are
   marker's length, and both read the same constant (`ElectroGeometry.STRIKE_DELAY`, each move's `ticks`).
 - **Fix the spot when the windup starts** (`GiftedMob.mark`), so moving beats it. Store anything a move needs later in
   its own field: Sylar's next move's `mark()` once overwrote the rings' centre and dragged them across the room.
+- **Tell `combat/Telegraphs` where it lands,** in the same place the spot is fixed and with the landing's own sizes:
+  `circle`, `lane`, or `area` with the move's own test, and the ticks until it lands. Peter (and anything later that
+  fights on the players' side) steps out of what is listed there; a move left out is one he stands in. The hooks to copy:
+  `GiftedMob.mark`/`start` (sizes in `GiftGeometry.MARKED`, `LANED`, `around`), `SylarMoves.warn`,
+  `WitherMoves.telegraph`, `EndMoves.telegraph`. Leave out sweeps, rings that grow and safe-sector moves: a step
+  doesn't answer them.
 - **No fists during a windup.** Clear the melee target while casting, or `MeleeAttackGoal` keeps punching through the
   telegraph.
 - **A rotation, not a dice roll.** Never the same move twice in a row; the rest between moves shrinks each phase; a
@@ -246,7 +252,7 @@ numbers as constants at the top of its entity class and in its doc.
 | **Range falloff** | full damage to 12 to 38 blocks, none past one and a half times that | full within 16 blocks of the attacker, falling to none at 24 (scale up for open-world fights) |
 | **Idle healing** | 25 health a second with no target, paused 4 to 30 s by a melee hit | 5% of max a second once nobody has hurt it for 10 s and it has no target |
 | **Leash** | home after 20 s with no target and more than 16 blocks away | the same; walk back to the arena's middle or its spawn, or blink only if its power really teleports (`MobMoves.teleports`) |
-| **Party scaling** | none | by the party's strength, never its headcount alone (Collection, duel and Inheritance Sylar counted heads until December 2026, Barry's check) (the user, November 25, 2026: "scales based on how many players are fighting it and if they have abilities or not and their levels"). Each fighter counts 1 with an awakened power at the level the boss is tuned for, ±0.06 a level (never under 0.6), 0.5 without a power; max health × (1 + 0.5 × (strength − 1)), 0.7 to 3, raised as fighters join or level up and never lowered; its blows and warnings follow the average strength of the fighters present (the Wither: `WitherGeometry.strength`, `healthScale`, `blowScale`, `windupScale`) |
+| **Party scaling** | none | by the party's strength, never its headcount alone (Collection, duel and Inheritance Sylar counted heads until December 2026, Barry's check) (the user, November 25, 2026: "scales based on how many players are fighting it and if they have abilities or not and their levels"). Each fighter counts 1 with an awakened power at the level the boss is tuned for, ±0.06 a level (never under 0.6), 0.5 without a power; max health × (1 + 0.5 × (strength − 1)), 0.7 to 3, raised as fighters join or level up and never lowered; its blows and warnings follow the average strength of the fighters present (the Wither: `WitherGeometry.strength`, `healthScale`, `blowScale`, `windupScale`). Peter and Claire following a fighter add a third each to its health weight only (`BossScaling.COMPANION`, `companions`); a new boss reads them too |
 | **Gear from other mods** | armour-piercing attacks on several bosses | players bring strong modded weapons, armour and extra hearts (the user, November 25, 2026: "this doesn't need to be some easy 1-hit boss"). The caps (fractions of its health) already stop one-shots; also make about 30% of each of its blows an armour-piercing damage type of its own, and its heavy blows take a share of the target's maximum health (the Wither: `PIERCE` 0.3, `HEAVY_SHARE` 0.05, `WitherMoves.hit`). Then ask `combat/BossGear` (the user, December 18, 2026: scale with "the amount of hearts", modded swords "so strong that the wither fight is easy", "items that negate potion effects"): blows × `BossGear.hearts(target)`; a `BossGear.Read` per attempt whose `plainBlow`/`cap(source)` tighten plain blows' caps when they overflow; effects given through `Read.afflict` with a fallback harm, and `proofCount` for more minions |
 | **Death scene** | the Harbinger overloads and explodes | two to four seconds, then the drop (below) |
 
@@ -358,8 +364,12 @@ numbers as constants at the top of its entity class and in its doc.
 - [ ] A brief from [references/boss-brief.md](references/boss-brief.md): the idea, the palette, the story's way in.
 - [ ] Locks in every phase, each with at least three power answers in different roles and a slow answer anyone has;
       a power × phase table where every one of the 20 powers has a strong answer in every phase; the answers in
-      `combat/BossLocks`, which the fight, the art, the Guide and a game test all read
+      `combat/BossLocks`, which the fight, the art and a game test all read (never the Guide: see the next line)
       ([fight-design.md](references/fight-design.md), section 2).
+- [ ] The book *Activating Evolution* shows a boss only as Isaac Mendez painted it (Chandra wrote it before the
+      explosion, and his only window on later days is Isaac's paintings): painted moments, no moves, phases, locks
+      or story. The fight teaches itself (marks, glints, chat lines), and story steps go in the Journal
+      ([guidance-and-admin.md](../../../docs/agents/guidance-and-admin.md), "The book is from the past").
 - [ ] Every move's opening pose, signal, strike, end pose and window set in ticks (reaction windows 8 ticks or more,
       area marks 12 or more), distinct from every other move by pose and sound, with contact feedback (a held pose on
       heavy hits, camera shake, knockback, debris, layered sound) (section 3).

@@ -322,6 +322,10 @@ public final class CollectionArena {
     /** Powers come back now; in {@code delay} ticks everyone goes home. */
     static void close(MinecraftServer server, int delay) {
         if (!open) return;
+        // Over: a rewind can't reach back across it (time/FixedInTime), so the prizes and the torn ticket stay as they are.
+        ServerLevel hall = level(server);
+        if (hall != null) com.jayptucker.heroesevolved.time.FixedInTime.settle(hall, Component.translatable("entity.heroesevolved.sylar"),
+                sylar == null ? List.of() : sylar.party().stream().map(ServerPlayer::getUUID).toList());
         STOLEN.clear();
         closeIn = Math.max(1, delay);
     }

@@ -94,6 +94,17 @@ public final class SealFight {
     private int runPools;
     /** Talon Snatch: whom it dives for, and whom its talons hold. */
     private ServerPlayer snatchTarget, snatched;
+    /**
+     * The seat the caught fighter rides under the Dragon (Flight's carry seat, its TALONS hold), so each client places
+     * them under the Dragon it draws; and the throw, which lands the tick after they leave the seat (a rider's velocity
+     * is cleared every tick, so a throw sent with the dismount could arrive first and be lost).
+     */
+    private com.jayptucker.heroesevolved.entity.CarryAnchorEntity talons;
+    private long caught;
+    private ServerPlayer flung;
+    private Vec3 fling;
+    /** What Wing Gale pushed each fighter this gale, added up: their own clients carry it (network/ImpulsePayload). */
+    final java.util.Map<java.util.UUID, Vec3> blown = new java.util.HashMap<>();
     /** Breath Maelstrom: the seat its gap starts at, the angle its ring starts from, and the next seat to breathe into. */
     private int maelGap, maelSeat;
     private double maelStart;
@@ -138,6 +149,8 @@ public final class SealFight {
     // ---- who it fights ----
     void join(ServerPlayer p) {
         strengths.merge(p.getUUID(), BossScaling.strength(p, SealGeometry.BASELINE_LEVEL), Math::max);
+        // Peter or Claire with them counts a third of a fighter (BossScaling.COMPANION).
+        BossScaling.companions(List.of(p), strengths);
         rescale();
     }
     public float partyWeight() { float sum = 0; for (float s : strengths.values()) sum += s; return Math.max(.5F, sum); }
@@ -190,6 +203,9 @@ public final class SealFight {
         Vec3 delta = to.subtract(d.position());
         d.setPos(to);
         d.setDeltaMovement(delta);
+        // Sent to every client each tick it moves, not vanilla's every third: a client eases toward each position over
+        // three ticks, and when one arrived late its Dragon stood still a tick, then leapt (the multiplayer check).
+        d.hasImpulse = true;
         if (face && delta.horizontalDistanceSqr() > .0025) turn(SealGeometry.yaw(delta), 14);
     }
     private void turn(float yaw, float most) {
@@ -266,7 +282,7 @@ public final class SealFight {
         if (d == null || !d.isAlive()) return;
         if (d.getPhaseManager().getCurrentPhase().getPhase() != EnderDragonPhase.HOVERING) d.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
         if (!e.still) orbit += SealGeometry.ORBIT_SPEED;
-        if (e.clock % 100 == 0) { for (ServerPlayer p : fighters()) strengths.merge(p.getUUID(), BossScaling.strength(p, SealGeometry.BASELINE_LEVEL), Math::max); rescale(); }
+        if (e.clock % 100 == 0) { for (ServerPlayer p : fighters()) strengths.merge(p.getUUID(), BossScaling.strength(p, SealGeometry.BASELINE_LEVEL), Math::max); BossScaling.companions(fighters(), strengths); rescale(); }
         Leg leg = legs.peekFirst();
         if (leg != null) {
             leg.age++;
@@ -294,6 +310,10 @@ public final class SealFight {
         }
         if (casting == Move.SCORCH && e.clock % 3 == 0) { Vec3 mouth = d.head.getBoundingBox().getCenter(); e.level.sendParticles(ParticleTypes.DRAGON_BREATH, mouth.x, mouth.y, mouth.z, 6, .4, .3, .4, .01); }
         drag = Math.max(0, drag - SealGeometry.DRAG_FADE);
+        if (flung != null) {
+            if (flung.isAlive() && !flung.isPassenger()) { flung.setDeltaMovement(fling); flung.hurtMarked = true; }
+            flung = null; fling = null;
+        }
         tickKnots();
         tickPools();
         tickRings();
@@ -687,6 +707,7 @@ public final class SealFight {
             case BROOD -> brood.spew(d.head.getBoundingBox().getCenter());
             case GALE -> {
                 Vec3 body = spot, chest = SealGeometry.chest(d);
+                blown.clear();
                 Leg gust = new Leg(body, body, body, body, SealGeometry.GALE_TICKS, true, false, false);
                 gust.step = (prev, now) -> gale(gust.age, body, chest);
                 legs.clear(); legs.add(gust);
@@ -702,8 +723,12 @@ public final class SealFight {
             if (Math.abs(p.getY() - body.y) > 8 || !EndGeometry.inSector(body, dir, SealGeometry.GALE_RADIUS, SealGeometry.GALE_HALF, p.position())) continue;
             if (!EndMoves.seen(e.level, chest, p.getEyePosition())) continue;
             double scale = p.isShiftKeyDown() ? .5 : 1;
-            Vec3 out = away(p, body).scale((SealGeometry.GALE_PUSH + (beat ? SealGeometry.GALE_SHOVE : 0)) * scale).add(0, beat ? .12 : 0, 0);
-            p.setDeltaMovement(p.getDeltaMovement().add(out)); p.hurtMarked = true;
+            double steady = SealGeometry.GALE_PUSH * (p.onGround() ? 1 : SealGeometry.GALE_AIR);
+            Vec3 out = away(p, body).scale((steady + (beat ? SealGeometry.GALE_SHOVE : 0)) * scale).add(0, beat ? .12 : 0, 0);
+            // A push their own client adds to their steps, so they can lean into it: a velocity packet a tick would
+            // replace their steps, and added to the server's stale copy of their velocity it piled up into a launch.
+            com.jayptucker.heroesevolved.network.ImpulsePayload.push(p, out);
+            blown.merge(p.getUUID(), out, Vec3::add);
             if (age == 1) hit(p, Move.GALE, damage(Move.GALE));
         }
         if (beat) {
@@ -732,6 +757,7 @@ public final class SealFight {
                     struck.add(p.getUUID());
                     if (hit(p, Move.SNATCH, damage(Move.SNATCH)) && p.isAlive()) {
                         snatched = p;
+                        seat(p, now);
                         sound(p.position(), SoundEvents.PHANTOM_BITE, 5, .5F); sound(p.position(), SoundEvents.ENDER_DRAGON_HURT, 4, 1.6F);
                         CameraShakePayload.sendAround(e.level, p.position(), 30, .3F, 10);
                         break;
@@ -745,23 +771,82 @@ public final class SealFight {
         out.step = (prev, now) -> carry(now);
         out.end = () -> {
             ServerPlayer p = snatched; snatched = null; snatchTarget = null;
+            boolean seated = talons != null;
+            letGo();
             if (p == null || !p.isAlive()) return;
-            p.setDeltaMovement(dir.scale(SealGeometry.SNATCH_THROW).add(0, SealGeometry.SNATCH_FLING, 0)); p.hurtMarked = true;
+            Vec3 throwing = dir.scale(SealGeometry.SNATCH_THROW).add(0, SealGeometry.SNATCH_FLING, 0);
+            if (seated) { flung = p; fling = throwing; }
+            else { p.setDeltaMovement(throwing); p.hurtMarked = true; }
             sound(p.position(), SoundEvents.ENDER_DRAGON_FLAP, 5, 1.2F);
         };
         legs.clear(); legs.add(in); legs.add(out);
         sound(from, SoundEvents.PHANTOM_SWOOP, 6, .45F);
     }
+    /** Whoever Talon Snatch holds now, or null. */
+    ServerPlayer snatched() { return snatched; }
     /**
-     * Whoever its talons hold rides under them: put back under the talons each tick, still, never falling or kicked for
-     * floating (WitherMoves' cage and SylarDrain's grip hold the same way). A velocity aimed at the talons from where the
-     * server last heard the client was overshot by a real client by twenty blocks and more at the Snatch's speed.
+     * The caught fighter rides a carry seat under the Dragon (Flight's, with its TALONS hold). Each client then places
+     * them under the Dragon it draws and the carried camera follows it every frame (mixin/CarriedCameraMixin). Placed by
+     * the server each tick instead, a real client was drawn up to twelve blocks from the talons it saw and its view
+     * jumped six blocks in a frame (the multiplayer check, December 2026). If the seat can't be made (a FakePlayer won't
+     * ride), the old carry below holds them by teleport.
+     */
+    private void seat(ServerPlayer p, Vec3 body) {
+        EnderDragon d = dragon();
+        var hold = com.jayptucker.heroesevolved.entity.CarryGeometry.Hold.TALONS;
+        var seat = new com.jayptucker.heroesevolved.entity.CarryAnchorEntity(com.jayptucker.heroesevolved.registry.ModEntities.CARRY_ANCHOR.get(), e.level);
+        seat.bind(d, p, hold);
+        seat.setPos(body.add(0, -SealGeometry.SNATCH_HANG, 0));
+        seat.setYRot(d.getYRot());
+        if (!e.level.addFreshEntity(seat)) return;
+        // NeoForge's FakePlayer (game tests, other mods' machines) refuses to ride: those keep the old carry.
+        if (!seat.startRiding(d, true) || !p.startRiding(seat, true)) { seat.ejectPassengers(); seat.stopRiding(); seat.discard(); return; }
+        talons = seat;
+        caught = e.clock;
+        p.resetFallDistance();
+    }
+    /**
+     * Whether its talons still grip {@code p} too hard to slip: for {@code SNATCH_GRIP} ticks from the catch. Without it,
+     * anyone already crouching when caught (bracing against a Wing Gale) dropped off the next tick, never lifted.
+     */
+    boolean gripping(net.minecraft.world.entity.player.Player p) {
+        return p == snatched && talons != null && p.getVehicle() == talons && e.clock - caught < SealGeometry.SNATCH_GRIP;
+    }
+    /** Lets go of the seat, if there is one: off it, and the seat gone. */
+    private void letGo() {
+        var seat = talons;
+        talons = null;
+        if (seat == null) return;
+        seat.ejectPassengers();
+        seat.stopRiding();
+        seat.discard();
+    }
+    /** Lets {@code p} go now if the talons hold them (they logged out, or the fight is ending). */
+    void release(ServerPlayer p) {
+        if (snatched != p) return;
+        snatched = null; snatchTarget = null;
+        letGo();
+    }
+    /**
+     * Whoever its talons hold rides under them. A rider who leaves the seat any other way (crouching, as vanilla's own
+     * hint tells them, or a teleport) drops free. Without a seat they are put back under the talons each tick, still,
+     * never falling or kicked for floating (WitherMoves' cage and SylarDrain's grip hold the same way); a velocity aimed
+     * at the talons from where the server last heard the client was overshot by a real client by twenty blocks and more.
      */
     private void carry(Vec3 body) {
         ServerPlayer p = snatched;
         if (p == null) return;
-        if (!p.isAlive() || !fighters().contains(p) || EndBattle.sheltered(p)) { snatched = null; return; }
-        Vec3 at = body.add(0, -2.4, 0);
+        if (!p.isAlive() || !fighters().contains(p) || EndBattle.sheltered(p)) { snatched = null; letGo(); return; }
+        Vec3 at = body.add(0, -SealGeometry.SNATCH_HANG, 0);
+        if (talons != null) {
+            if (p.getVehicle() != talons) { snatched = null; letGo(); return; }
+            // Exact on the server (game tests step the fight faster than the level moves riders); clients place them
+            // from the Dragon they draw.
+            talons.setPos(at);
+            p.setPos(at);
+            p.resetFallDistance();
+            return;
+        }
         if (p.position().distanceToSqr(at) > .04) {
             p.teleportTo(p.serverLevel(), at.x, at.y, at.z, java.util.EnumSet.of(net.minecraft.world.entity.RelativeMovement.X_ROT, net.minecraft.world.entity.RelativeMovement.Y_ROT), 0, 0);
             // Some fake players (game tests, other mods) ignore teleports: put them there by hand.
@@ -1292,7 +1377,7 @@ public final class SealFight {
         if (casting != null) SetPiecePayload.send(e.level, Piece.END_BATTLE_CANCEL, dragon().position(), dragon().position(), 1, dragon());
         if (casting != null && SealGeometry.feeds(casting, phase())) endFeed();
         casting = null; windup = 0; feint = false; chain.clear(); chainOpen = false; harpooned = null; laneEnd = null;
-        brood.cancel(); snatchTarget = null; snatched = null;
+        brood.cancel(); snatchTarget = null; snatched = null; letGo();
         cancelLegs();
     }
     /** Thrown out of the sky (or knocked flat on the ground): it lies stunned for {@code ticks}. */
@@ -1445,7 +1530,7 @@ public final class SealFight {
         cancelAll(); chain.clear(); casting = null; crash = 0; stagger = 0; slump = 0; e.grounded = 0;
         dragon().setPos(at); dragon().setDeltaMovement(Vec3.ZERO);
     }
-    void clear() { pools.clear(); rings.clear(); bursts.clear(); brood.clear(); snatched = null; snatchTarget = null; cancelAll(); }
+    void clear() { pools.clear(); rings.clear(); bursts.clear(); brood.clear(); snatched = null; snatchTarget = null; letGo(); flung = null; blown.clear(); cancelAll(); }
     void cleanup() {
         clear();
         for (int i = 0; i < 4; i++) { if (knots[i] != null) knots[i].discard(); knots[i] = null; }

@@ -224,8 +224,13 @@ public final class LastDayFinale {
      * @param start the light tick it began, or -1
      * @param entry the street mouth's feet
      * @param exit  the hall mouth's feet
+     * @param takers who took Peter, in a world where the way back did ({@link #taken})
+     * @param stolen whether Sylar took Claire out of this night, in a world where he did ({@link #claireShown})
      */
-    public record Finale(int start, Vec3 entry, Vec3 exit) {
+    public record Finale(int start, Vec3 entry, Vec3 exit, List<java.util.UUID> takers, boolean stolen) {
+        public Finale(int start, Vec3 entry, Vec3 exit) { this(start, entry, exit, List.of(), false); }
+        public Finale(int start, Vec3 entry, Vec3 exit, List<java.util.UUID> takers) { this(start, entry, exit, takers, false); }
+
         /** The whole of it, about a minute. */
         public static final int LENGTH = 1120;
         /**
@@ -271,6 +276,32 @@ public final class LastDayFinale {
         /** How far the blast has burst out of the hall's mouth by the cut to their own eyes, in blocks. */
         public static final float BURST = 4.5F;
         public static final Finale NONE = new Finale(-1, Vec3.ZERO, Vec3.ZERO);
+
+        /**
+         * A world where the way back took Peter home remembers the Last Day so (the butterfly effect, PeterData.taken), and
+         * its film shows it to anyone who plays it after: at TAKEN, the moment the way back holds
+         * (WayBackMoment.STAB_HELD), Sylar folds away in violet and the ones who took Peter ({@link #takers}, their own
+         * skins) stand round him, hands on him; at GONE they and he are gone in a flash, and the dust finds nobody there.
+         * 1.2 s: at 0.7 s (photographed December 19, 2026) they were gone before a shot could find them. GONE stays inside
+         * the close shot on Peter, which ends at 900.
+         */
+        public static final int TAKEN = 864, GONE = TAKEN + 24;
+        /** At most this many of the ones who took him stand round him. */
+        public static final int TAKERS = 5;
+
+        /** Whether this film is the one where strangers take Peter. */
+        public boolean taken() { return !takers.isEmpty(); }
+
+        /**
+         * Where the {@code i}th of the ones who took him stands at {@link #TAKEN}: round where Sylar ran him through, on the
+         * side away from the close shot's camera (east of him), the first where Sylar stood behind him.
+         */
+        public Vec3 taker(int i) {
+            Vec3 at = peter(TAKEN);
+            double[][] round = {{0, -0.95}, {-0.95, 0}, {-0.72, -0.7}, {-0.7, 0.62}, {0.62, -0.78}};
+            double[] o = round[Math.floorMod(i, round.length)];
+            return at.add(o[0], 0, o[1]);
+        }
 
         public boolean on() { return start >= 0; }
 
@@ -397,7 +428,8 @@ public final class LastDayFinale {
             if (c < STAGGER) return k;
             if (c < THRUST) return lerp(k, near, easeOut(span(c, STAGGER, THRUST)) * 0.85F);
             Vec3 stabbed = lerp(k, near, 0.85F);
-            if (c < LIFTS) return stabbed;
+            // Taken, nobody lifts him: he stands run through until they take him (GONE).
+            if (c < LIFTS || taken()) return stabbed;
             // About where the sword holds him up (the client fits him to the blade where Sylar's hand really is).
             Vec3 lifted = sylarAt().add(0, 1.05, 0).add(0, 0, 1.15);
             return lerp(stabbed, lifted, ease(span(c, LIFTS, LIFTS + LIFT_TICKS)));
@@ -408,7 +440,7 @@ public final class LastDayFinale {
             if (c < RISES) return Pose.HOLD_BACK;
             if (c < STAGGER) return Pose.STAND_UP;
             if (c < THRUST) return Pose.STAGGER;
-            if (c < LIFTS) return Pose.IMPALED;
+            if (c < LIFTS || taken()) return Pose.IMPALED;
             return Pose.LIMP;
         }
 
@@ -424,12 +456,50 @@ public final class LastDayFinale {
         /** Sylar, from {@link #APPEARS} until the blast's edge reaches him once time is back (null otherwise). */
         public Vec3 sylar(float c) {
             if (c < APPEARS) return null;
+            // Taken, he has already gone through time on the holder's power (the way back's escape).
+            if (taken() && c >= TAKEN) return null;
             if (c >= RESUMES && past(sylarAt(), c) >= 0) return null;
             return sylarAt();
         }
 
         /** Whether Peter is still to be seen: until the blast's edge reaches him once time is back. */
-        public boolean peterShown(float c) { return c < RESUMES || past(peter(c), c) < 0; }
+        public boolean peterShown(float c) {
+            if (taken()) return c < GONE;
+            return c < RESUMES || past(peter(c), c) < 0;
+        }
+
+        /** Whether the ones who took him are to be seen at {@code c}: from {@link #TAKEN} until {@link #GONE}. */
+        public boolean takersShown(float c) { return taken() && c >= TAKEN && c < GONE; }
+
+        /**
+         * A world where Sylar took Claire out of this night (the way back's theft, ClaireStory.stolen) remembers it so,
+         * and its film shows it to anyone who plays it after: at {@link #TAKEN}, the moment the way back holds, he stands
+         * at her shoulder with his hand on it ({@link #thief}); at {@link #GONE} they are both gone in a fold,
+         * and Noah's arms hold nobody.
+         */
+        public boolean claireShown(float c) { return !stolen || c < GONE; }
+
+        /** Whether Sylar is to be seen with his hand on her at {@code c} (a world where he took her). */
+        public boolean thiefShown(float c) { return stolen && c >= TAKEN && c < GONE; }
+
+        /** How far to her left Sylar stands, and how far ahead of her: his right palm, held out level, lands on her shoulder. */
+        public static final double THIEF_SIDE = 1.15, THIEF_AHEAD = 0.3;
+
+        /**
+         * Where Sylar stands with his hand on her shoulder: at her left, a little ahead of her, side-on to her, so his
+         * right palm lands on her left shoulder clear of her arms, which reach for the breach in front of her (a hand
+         * put on her from in front went through them). The way back's theft (time/wayback/TheftGeometry) puts him here too.
+         */
+        public Vec3 thief() {
+            Vec3 c = claire(TAKEN), f = exit.subtract(c).multiply(1, 0, 1).normalize();
+            return c.add(f.z * THIEF_SIDE, 0, -f.x * THIEF_SIDE).add(f.scale(THIEF_AHEAD));
+        }
+
+        /** What he looks at there, a head high: straight across her, square to the way she faces. */
+        public Vec3 thiefLook() {
+            Vec3 c = claire(TAKEN), f = exit.subtract(c).multiply(1, 0, 1).normalize();
+            return thief().add(-f.z * 3, 1.45, f.x * 3);
+        }
 
         public Pose sylarPose(float c) {
             if (c < THRUST - DRIVE) return Pose.WIND;
@@ -633,6 +703,52 @@ public final class LastDayFinale {
             if (ints.size() < at + 7 || ints.get(at) < 0) return NONE;
             return new Finale(ints.get(at), point(ints, at + 1), point(ints, at + 4));
         }
+
+        /**
+         * Who took Peter, after {@link #encode}: a count, then each UUID as four ints. Only the prologue's own cues carry it
+         * (the film's cue, the light's), where the film comes last; the vision's and the way back's never do.
+         */
+        public List<Integer> encodeTakers() {
+            List<Integer> out = new ArrayList<>(List.of(takers.size()));
+            for (java.util.UUID id : takers) {
+                long m = id.getMostSignificantBits(), l = id.getLeastSignificantBits();
+                out.addAll(List.of((int) (m >>> 32), (int) m, (int) (l >>> 32), (int) l));
+            }
+            // Then whether Sylar took Claire (a world where he did).
+            out.add(stolen ? 1 : 0);
+            return out;
+        }
+
+        /** As {@link #decode}, with the takers {@link #encodeTakers} put after it (none if they aren't there). */
+        public static Finale decodeTaken(List<Integer> ints, int at) {
+            Finale f = decode(ints, at);
+            int n = at + 7;
+            if (!f.on() || ints.size() <= n) return f;
+            int count = Math.clamp(ints.get(n), 0, TAKERS);
+            List<java.util.UUID> takers = new ArrayList<>();
+            for (int i = 0; i < count && ints.size() >= n + 5 + i * 4; i++) {
+                int b = n + 1 + i * 4;
+                takers.add(new java.util.UUID((long) ints.get(b) << 32 | ints.get(b + 1) & 0xFFFFFFFFL,
+                        (long) ints.get(b + 2) << 32 | ints.get(b + 3) & 0xFFFFFFFFL));
+            }
+            int flag = n + 1 + takers.size() * 4;
+            return new Finale(f.start, f.entry, f.exit, List.copyOf(takers), ints.size() > flag && ints.get(flag) == 1);
+        }
+    }
+
+    /**
+     * Who the film shows taking Peter: in a world where the way back took him home (PeterData.taken), the first
+     * {@link Finale#TAKERS} of the ones who did; otherwise nobody, and the dust takes him.
+     */
+    public static List<java.util.UUID> takers(@org.jetbrains.annotations.Nullable net.minecraft.server.MinecraftServer server) {
+        if (!com.jayptucker.heroesevolved.story.companion.PeterData.taken(server)) return List.of();
+        List<java.util.UUID> all = com.jayptucker.heroesevolved.story.companion.PeterData.get(server).savers();
+        return List.copyOf(all.subList(0, Math.min(all.size(), Finale.TAKERS)));
+    }
+
+    /** Whether the film shows Sylar taking Claire: in a world where the way back's theft happened (ClaireStory.stolen). */
+    public static boolean stolen(@org.jetbrains.annotations.Nullable net.minecraft.server.MinecraftServer server) {
+        return com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(server);
     }
 
     /** Where Peter stands beside Ted once the fight is over (the rescue starts from here). */

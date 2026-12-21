@@ -279,7 +279,7 @@ public final class CompanyAttention extends SavedData {
         int band = band(f.attention).ordinal();
         if (band != f.told) {
             String line = band > f.told ? switch (Band.values()[band]) {
-                case NOTICED -> "Somewhere, someone has opened a file with your name on it.";
+                case NOTICED -> "Somewhere, someone has opened a file with your name on it. Quiet days close it again, and so does a village you saved covering for you.";
                 case WATCHED -> "The same man in a dark suit has been at the edge of town three days running. You're being watched.";
                 case HUNTED -> "The Company has stopped watching you. It's coming for you.";
                 case QUIET -> null;

@@ -41,6 +41,11 @@ import java.util.Set;
  * replies, and sees everyone else's names there to hand the lead to with a click; the others see who leads and that
  * only they can go on, with the replies greyed out. Escape ends it for everyone if you lead, or leaves just you if you
  * don't. Who left or took the lead shows over the box for a few seconds (chat is hidden behind it).
+ * <p>
+ * A line said in passing (story/dialogue/Speech: a greeting on the road, a knock at the door, a warning) comes in the
+ * same box, drawn over the HUD instead of as a screen ({@link #passing}): the player keeps moving and looking, nothing is
+ * clicked, and the box goes on and shuts by itself, sitting above the hotbar. A conversation that starts takes over as
+ * a screen.
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public final class DialogueScreen extends Screen {
@@ -74,8 +79,15 @@ public final class DialogueScreen extends Screen {
     /** The footer row's height in a group conversation. */
     private static final int FOOT = 16;
 
+    /** The box of a line said in passing, drawn over the HUD (not a screen), or null. */
+    private static DialogueScreen passing;
+    /** How far a box said in passing sits above the bottom of the screen: clear of the hotbar, hearts and food. */
+    private static final int ABOVE_HOTBAR = 58;
+
     private DialoguePayload page;
     private String text = "";
+    /** Drawn over the HUD for a line said in passing: no input, no turning the view, no hints. */
+    private boolean overlay;
     /** Ticks since the page arrived (fractions come from the frame's partial tick). */
     private int age;
     private boolean typedOut, waiting, closedByServer;
@@ -100,6 +112,7 @@ public final class DialogueScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         if ((payload.flags() & DialoguePayload.CLOSE) != 0) {
             if (party != null && party.talk() == payload.talk()) party = null;
+            if (passing != null && passing.page.talk() == payload.talk()) passing = null;
             if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) {
                 box.closedByServer = true;
                 mc.setScreen(null);
@@ -107,8 +120,41 @@ public final class DialogueScreen extends Screen {
             return;
         }
         if (mc.screen instanceof DialogueScreen box && box.page.talk() == payload.talk()) { box.show(payload); return; }
+        // Said in passing: over the HUD, and the player goes on moving.
+        if ((payload.flags() & DialoguePayload.PASSING) != 0 && !(mc.screen instanceof DialogueScreen)) {
+            if (passing != null && passing.page.talk() == payload.talk()) passing.show(payload);
+            else {
+                passing = new DialogueScreen(payload);
+                passing.overlay = true;
+                passing.minecraft = mc;
+                passing.font = mc.font;
+            }
+            return;
+        }
+        if (passing != null && passing.page.talk() == payload.talk()) passing = null;
         if (mc.screen instanceof DialogueScreen box) box.closedByServer = true;
         mc.setScreen(new DialogueScreen(payload));
+    }
+
+    /** The box of a line said in passing types on with the game. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void tickPassing(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
+        if (passing == null) return;
+        if (Minecraft.getInstance().level == null) { passing = null; return; }
+        passing.tick();
+    }
+
+    /** ...and is drawn over the HUD, above the hotbar. */
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void drawPassing(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        DialogueScreen box = passing;
+        Minecraft mc = Minecraft.getInstance();
+        if (box == null || mc.level == null || mc.screen instanceof DialogueScreen) return;
+        box.minecraft = mc;
+        box.font = mc.font;
+        box.width = event.getGuiGraphics().guiWidth();
+        box.height = event.getGuiGraphics().guiHeight();
+        box.render(event.getGuiGraphics(), -1, -1, event.getPartialTick().getGameTimeDeltaPartialTick(false));
     }
 
     /** A vote's tally, from the server: the counts beside each reply, this player's pick and the time left. */
@@ -343,8 +389,10 @@ public final class DialogueScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
-        face(partial);
-        renderBackground(g, mouseX, mouseY, partial);
+        if (!overlay) {
+            face(partial);
+            renderBackground(g, mouseX, mouseY, partial);
+        }
         boolean narration = (page.flags() & DialoguePayload.NARRATION) != 0;
         boolean shout = (page.flags() & DialoguePayload.SHOUT) != 0;
         Entity speaker = narration || minecraft == null || minecraft.level == null ? null
@@ -375,7 +423,7 @@ public final class DialogueScreen extends Screen {
         int boxH = Math.max(portrait ? PORTRAIT + 18 + 16 : 44, PAD + lines.size() * LINE + optionsH + 16 + foot);
         float jolt = shake * 5;
         int boxX = (width - boxW) / 2 + Math.round((float) Math.sin(age * 2.7) * jolt);
-        int boxY = height - 8 - boxH + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
+        int boxY = height - 8 - boxH - (overlay ? ABOVE_HOTBAR : 0) + Math.round((float) Math.cos(age * 3.3) * jolt * .6F);
 
         // The frame: a dark rim, a bevel, the parchment with a lighter top edge.
         g.fill(boxX - 3, boxY - 3, boxX + boxW + 3, boxY + boxH + 3, FRAME);
@@ -419,7 +467,7 @@ public final class DialogueScreen extends Screen {
                     g.drawString(font, count, tx + textW - font.width(count) - 4, ry, NARRATION, false);
                 }
             }
-        } else if (typedOut && !waiting && leads && (page.flags() & DialoguePayload.HELD) == 0) {
+        } else if (typedOut && !waiting && leads && !overlay && (page.flags() & DialoguePayload.HELD) == 0) {
             // Go on: a small arrow bobbing in the corner.
             int bob = Math.round((float) Math.sin((age + partial) * 0.35) * 1.5F);
             arrowDown(g, boxX + boxW - panel - PAD - 8, boxY + boxH - 12 - foot + bob);
@@ -437,7 +485,8 @@ public final class DialogueScreen extends Screen {
 
         if (portrait) portrait(g, speaker, boxX + boxW - PAD - PORTRAIT, boxY + 9, partial);
 
-        // How to use it, just above the box.
+        // How to use it, just above the box (nothing to use on a line said in passing).
+        if (overlay) return;
         boolean choosing = !options.isEmpty() && typedOut;
         String help = voting() && choosing ? I18n("dialogue.heroesevolved.help_vote") : group == null ? I18n(choosing ? "dialogue.heroesevolved.help_choose" : "dialogue.heroesevolved.help")
                 : leads ? I18n(choosing ? "dialogue.heroesevolved.help_lead_choose" : "dialogue.heroesevolved.help_lead")
@@ -597,8 +646,12 @@ public final class DialogueScreen extends Screen {
         for (int r = 0; r < 4; r++) g.fill(x + r, y + r, x + r + 1, y + 7 - r, ACCENT);
     }
 
-    /** For previews: the page showing, whether it's typed out, and a press of the main button. */
-    public static String showing() { return Minecraft.getInstance().screen instanceof DialogueScreen box ? box.text : null; }
+    /** For previews: the page showing (a screen's, else one said in passing), whether it's typed out, and a press of the main button. */
+    public static String showing() {
+        return Minecraft.getInstance().screen instanceof DialogueScreen box ? box.text : passing != null ? passing.text : null;
+    }
+    /** For previews: whether a line said in passing is up over the HUD. */
+    public static boolean passingUp() { return passing != null; }
     public static boolean typed() { return Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut; }
     public static void press() { if (Minecraft.getInstance().screen instanceof DialogueScreen box) box.act(); }
     public static void pick(int k) { if (Minecraft.getInstance().screen instanceof DialogueScreen box && box.typedOut) box.selected = k; }

@@ -54,9 +54,10 @@ public final class PortalRitualGameTests {
         final boolean storyWasDone;
         Fixture(GameTestHelper h) {
             this.h = h; center = h.absolutePos(new BlockPos(5, 2, 5));
-            // The ring only answers once Sylar is beaten in the way back; each portal test runs in its own batch.
+            // The ring only answers once the story reaches it (the way back won, Claire freed); each portal test runs in its own batch.
             WayBackData data = WayBackData.get(h.getLevel().getServer());
-            storyWasDone = data.won(); data.win();
+            storyWasDone = data.won() && com.jayptucker.heroesevolved.story.claire.ClaireData.get(h.getLevel().getServer()).freed();
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.storyDone(h.getLevel().getServer());
             for (BlockPos at : PortalGeometry.frames(center)) h.getLevel().setBlock(at,
                     Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.HAS_EYE, true)
                             .setValue(EndPortalFrameBlock.FACING, PortalGeometry.facing(at.subtract(center))), 3);
@@ -92,7 +93,10 @@ public final class PortalRitualGameTests {
                 h.assertTrue(h.getLevel().getBlockState(center.offset(x, 0, z)).is(Blocks.END_PORTAL), "All nine portal cells opened");
         }
         @Override public void close() {
-            if (!storyWasDone) WayBackData.get(h.getLevel().getServer()).reset();
+            if (!storyWasDone) {
+                WayBackData.get(h.getLevel().getServer()).reset();
+                com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(h.getLevel().getServer());
+            }
             for (ServerPlayer p : players) {
                 EndPortalRitual.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
                 StaminaDrain.forget(p); PlayerEnergyService.forget(p);
@@ -137,14 +141,21 @@ public final class PortalRitualGameTests {
             var server = h.getLevel().getServer();
             var p = f.player(0, -2, ModAbilities.PYROKINESIS_ID, 16);
             WayBackData.get(server).reset();
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             double before = PlayerEnergyService.getStamina(p);
             h.assertTrue(EndPortalRitual.press(p, "key:1") == AbilityUseResult.CANNOT_USE, "The ring refuses before the way back is won");
             h.assertTrue(PlayerEnergyService.getStamina(p) == before && !EndPortalRitual.channeling(p), "Refusal is free");
             h.assertTrue(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent(p, net.minecraft.world.level.Level.END)).isCanceled(),
                     "An open portal leads nowhere before the way back is won");
+            h.assertTrue("story".equals(com.jayptucker.heroesevolved.endgame.EndBattle.storyKey(server)), "It says the way back comes first");
             WayBackData.get(server).win();
+            h.assertTrue(EndPortalRitual.press(p, "key:1") == AbilityUseResult.CANNOT_USE, "The ring still refuses while Claire is caged");
+            h.assertTrue(net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent(p, net.minecraft.world.level.Level.END)).isCanceled(),
+                    "The way back alone doesn't open the End: Claire is still caged");
+            h.assertTrue("story_claire".equals(com.jayptucker.heroesevolved.endgame.EndBattle.storyKey(server)), "It says Claire comes next");
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.storyDone(server);
             h.assertTrue(!net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent(p, net.minecraft.world.level.Level.END)).isCanceled(),
-                    "Once Sylar is beaten, the End lets eligible players in");
+                    "Once Claire is free, the End lets eligible players in");
             com.jayptucker.heroesevolved.endgame.EndData.get(server).forgetHome(p.getUUID());
             start(f, p);
             AbilityUseService.releaseKey(p, 1);

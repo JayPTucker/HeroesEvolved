@@ -35,6 +35,16 @@ public final class FrozenCityGeometry {
     public static final float PHASE_TWO = SylarEntity.PHASE_TWO, PHASE_THREE = SylarEntity.PHASE_THREE;
     /** One hit left: his health stops falling here (the pin, step 6). A share of his maximum: one capped hit. */
     public static final float PIN = SylarEntity.HIT_CAP;
+    /**
+     * Beaten, he escapes (the user, December 18, 2026; docs/time-travel-plan.md, "The story to the flare"): ticks after one
+     * hit is left. On one knee until {@code ESCAPE_RISE}; then out of black smoke in front of the holder, his ring under
+     * them at {@code ESCAPE_READ} and his gears turning round them until {@code ESCAPE_FOLD}, when he folds away on their
+     * own power. His lines land at {@code ESCAPE_LOOK}, {@code ESCAPE_SAY_READ} and {@code ESCAPE_THANKS}.
+     */
+    public static final int ESCAPE_RISE = 40, ESCAPE_LOOK = 44, ESCAPE_READ = 56, ESCAPE_SAY_READ = 90, ESCAPE_THANKS = 150,
+            ESCAPE_FOLD = 190;
+    /** How far in front of the holder he steps out of the smoke to read them. */
+    public static final double ESCAPE_STAND = 2.5;
     /** Ticks of each window: a stagger (+25%), spent after a big move (+50%), a crash into a wall or under wreckage (+25%). */
     public static final int STAGGER_TICKS = 45, SPENT_TICKS = 40, CRASH_TICKS = 55;
     /** The share of his health a crash takes through the caps (the room's answer pays big). */

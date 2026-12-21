@@ -15,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,15 +30,19 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.village.poi.PoiManager;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,13 +66,25 @@ import java.util.UUID;
  * attacks, and never hurts a player, a villager or an ally. <b>He can't be lost:</b> a killing blow puts him down instead
  * ({@code gifted/GuardianDown}: he has Claire's ability), and he gets up and goes home; the void sends him home; and if he
  * is somehow killed, he is back at home a few seconds later ({@link PeterHome}).
+ * <p>
+ * <b>As a companion</b> (docs/time-travel-plan.md, "Peter and Claire as companions"): a bed of their own, taken as a
+ * villager takes one (its home point); asleep in it from dusk to dawn; guarding {@link #GUARD_HOME} blocks round home;
+ * beaten, Peter folds home and mends asleep in his bed, while Claire gets straight back up; following, they cross into
+ * other worlds with their leader ({@link CompanionTravel}) and fight story-safe ({@link CompanionFight}).
  */
 public final class CompanionEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ORDER = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
+    /** Whose power Peter holds, by name for Jade ("Using Ana's Pyrokinesis"); empty for one of his own. */
+    private static final EntityDataAccessor<String> COPYING = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.STRING);
 
     public enum Role {
-        PETER("Peter Petrelli", ChatFormatting.DARK_AQUA, "peter_bandaged");
+        PETER("Peter Petrelli", ChatFormatting.DARK_AQUA, "peter_bandaged"),
+        /**
+         * Claire, freed from the Wither's cage (story/claire/ClaireHome): the sixteen-year-old Sylar took out of the Last
+         * Day's hall (time/wayback/WayBackTheft), in the clothes she wore that night.
+         */
+        CLAIRE("Claire Bennet", ChatFormatting.GOLD, "claire_bennet");
 
         public final String display;
         public final ChatFormatting color;
@@ -88,6 +105,14 @@ public final class CompanionEntity extends PathfinderMob {
     public static final double GUARD = 16;
     /** A bed this near whoever is talking to him can be given to him. */
     public static final int BED_REACH = 6;
+    /** At home he fights what comes this near home (his bed), and no further. */
+    public static final double GUARD_HOME = 24;
+    /** He sleeps at home from dusk to dawn: these ticks of the day, in a world that has days. */
+    public static final int SLEEP_FROM = 12600, SLEEP_TO = 23400;
+    /** Beaten, Peter lies this long where he fell before he folds home to mend asleep in his bed. */
+    public static final int DOWN_FOLD = 40;
+    /** Following, he crosses into another world with his leader if he was this near them ({@link #CATCH_UP}) this recently. */
+    public static final int CROSS_RECENT = 40;
 
     private final List<UUID> savers = new ArrayList<>();
     private @Nullable UUID leader;
@@ -99,6 +124,29 @@ public final class CompanionEntity extends PathfinderMob {
     private int pathed;
     /** Ticks left lying where he landed (not saved: a restart has him up). */
     private int landing;
+    /** His own tick when he was last within {@link #CATCH_UP} of his leader: near enough to cross with them. */
+    private int nearAt = -1000;
+    /** His bed was broken: the next talk asks for another. */
+    private boolean bedLost;
+    /** Ticks down so far (beaten, mending); not saved. */
+    private int downFor;
+    /** Just woken by someone talking to him: the talk opens with it. */
+    private boolean woke;
+    /** Claire's last mend out of a fight (her own tick). */
+    int mendAt = -1000;
+    /** When Peter last answered a friend's danger ({@link PeterPick#answer}). */
+    int answeredAt = -1000;
+    /** When Peter took the power he holds, why, and when he last mended a friend ({@link PeterPick}). */
+    public int pickedAt = -1000, mendedAt = -1000;
+    public PeterPick.Why why = PeterPick.Why.FIGHT;
+    /** The blow he started last, so he doesn't repeat it when another is ready ({@link PeterPick#move}). */
+    String lastMove = "";
+    /** When he last took each power, so his friends' powers take turns ({@link PeterPick}). */
+    private final java.util.Map<ResourceLocation, Integer> used = new java.util.HashMap<>();
+    /** Who the power he holds is from (a friend, his leader, his foe), or null for one of his own. */
+    @Nullable Entity copiedFrom;
+    /** His footwork in a fight ({@link PeterMoves}). */
+    final PeterMoves moves = new PeterMoves(this);
 
     public CompanionEntity(EntityType<? extends CompanionEntity> type, Level level) {
         super(type, level);
@@ -119,7 +167,7 @@ public final class CompanionEntity extends PathfinderMob {
      * A new companion at {@code at}, saved by {@code savers}, home where he stands; its first leader is {@code leader}. Not
      * in the world yet: the world's data must know him first ({@link PeterHome}), or he is turned away as a copy.
      */
-    static @Nullable CompanionEntity make(ServerLevel level, Role role, Vec3 at, float yaw, List<UUID> savers, @Nullable ServerPlayer leader) {
+    public static @Nullable CompanionEntity make(ServerLevel level, Role role, Vec3 at, float yaw, List<UUID> savers, @Nullable ServerPlayer leader) {
         CompanionEntity c = ModEntities.COMPANION.get().create(level);
         if (c == null) return null;
         c.role(role);
@@ -134,20 +182,69 @@ public final class CompanionEntity extends PathfinderMob {
         return c;
     }
 
+    /**
+     * His home and bed as his world remembers them ({@link PeterData}, ClaireData): a new body (called to someone, or
+     * back after a death) keeps the bed he was given, and its home point stays his.
+     */
+    public void keepHome(ResourceKey<Level> world, @Nullable BlockPos pos, boolean hasBed) {
+        if (pos == null) return;
+        homeWorld = world;
+        home = pos.immutable();
+        bed = hasBed ? pos.immutable() : null;
+    }
+
     /** Lying where he landed for {@code ticks}, then on his feet (the short fade after the jump home). */
-    public void land(int ticks) {
+    public void land(int ticks) { land(ticks, true); }
+
+    /**
+     * Held where they arrived for {@code ticks} before following: lying there if {@code down} (Peter after the jump
+     * home), or on their feet (Claire stepping out of the dark, shading her eyes).
+     */
+    public void land(int ticks, boolean down) {
         landing = ticks;
-        setPose(net.minecraft.world.entity.Pose.SLEEPING);
+        if (down) setPose(net.minecraft.world.entity.Pose.SLEEPING);
     }
 
     /** Ticks left lying where he landed. */
     public int landing() { return landing; }
 
+    /** Where he is, his orders and his home, for his world's data (Peter's or Claire's), so the console can say where. */
+    void remember() {
+        if (role() == Role.CLAIRE) { if (getServer() != null) com.jayptucker.heroesevolved.story.claire.ClaireData.get(getServer()).changed(this); }
+        else PeterData.of(this).changed(this);
+    }
+
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ROLE, 0);
         builder.define(ORDER, Order.HOME.ordinal());
+        builder.define(COPYING, "");
     }
+
+    /**
+     * Peter now holds {@code power}, from {@code from} (null: his own): who it is from is synced for Jade, and a new
+     * power starts its hold ({@link PeterPick#HOLD}).
+     */
+    public void copying(ResourceLocation power, @Nullable Entity from) {
+        Entity source = from == this ? null : from;
+        var g = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(this);
+        if (g == null || !power.equals(g.power()) || copiedFrom == null && pickedAt < 0) {
+            pickedAt = tickCount;
+            used.put(power, tickCount);
+        }
+        copiedFrom = source;
+        String name = source == null ? "" : source.getName().getString();
+        if (!name.equals(entityData.get(COPYING))) entityData.set(COPYING, name);
+    }
+
+    /** Whose power he holds, by name; empty for one of his own (Jade). */
+    public String copyingFrom() { return entityData.get(COPYING); }
+
+    /** When he last took {@code power} (-1000: never). */
+    int usedAt(ResourceLocation power) { return used.getOrDefault(power, -1000); }
+
+    /** Who the power he holds is from, or null for one of his own. */
+    public @Nullable Entity copiedFrom() { return copiedFrom; }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
@@ -195,39 +292,95 @@ public final class CompanionEntity extends PathfinderMob {
         return p == null || p.isRemoved() && p.getRemovalReason() != null && p.getRemovalReason().shouldDestroy() ? null : p;
     }
 
+    /**
+     * A friend: anyone who saved him or is allied to someone who did ({@link #answers}), his leader, and anyone allied to
+     * his leader ({@link Allies#allied}). Claire mends and catches only friends; nobody else is helped or harmed.
+     */
+    public boolean befriends(Player player) {
+        if (!(player instanceof ServerPlayer p)) return false;
+        if (answers(p)) return true;
+        ServerPlayer lead = leaderPlayer();
+        return lead != null && (lead == p || lead.getUUID().equals(p.getUUID()) || Allies.allied(lead, p));
+    }
+
+    /** Following someone, awake and on their feet: in their fight, and counted in a boss's party ({@code combat/BossScaling}). */
+    public boolean fights() {
+        return isAlive() && !isRemoved() && order() == Order.FOLLOW && !isSleeping()
+                && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(this);
+    }
+
+    /** Whether he crosses into another world with {@code leader} now: following them, and near them a moment ago. */
+    public boolean crossesWith(ServerPlayer leader) {
+        return order() == Order.FOLLOW && leader.getUUID().equals(this.leader) && tickCount - nearAt <= CROSS_RECENT
+                && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(this);
+    }
+
     // ------------------------------------------------------------------
     // Orders
     // ------------------------------------------------------------------
 
     /** Follow me: {@code player} leads him now (whoever asked last). */
     public void follow(ServerPlayer player) {
+        wake();
         leader = player.getUUID();
         leaderNow = player;
         order(Order.FOLLOW);
-        PeterData.of(this).changed(this);
+        remember();
     }
 
     /** Wait here: he stays where he stands. */
     public void waitHere() {
+        wake();
         order(Order.WAIT);
         getNavigation().stop();
-        PeterData.of(this).changed(this);
+        remember();
     }
 
     /** Go home: back to his bed, or to where he landed. */
     public void goHome() {
         order(Order.HOME);
         setTarget(null);
-        PeterData.of(this).changed(this);
+        remember();
     }
 
-    /** {@code pos} (a bed's head) is his now, and home with it. */
+    /**
+     * {@code pos} (a bed's head) is his now, and home with it. He takes its home point as a villager does, so no villager
+     * claims it, and lets go of the old bed's.
+     */
     public void claimBed(BlockPos pos) {
+        releaseBed();
         bed = pos.immutable();
         home = pos.immutable();
         homeWorld = level().dimension();
-        PeterData.of(this).changed(this);
+        bedLost = false;
+        if (level() instanceof ServerLevel level) {
+            PoiManager poi = level.getPoiManager();
+            if (poi.exists(pos, h -> h.is(PoiTypes.HOME)) && poi.getFreeTickets(pos) > 0)
+                poi.take(h -> h.is(PoiTypes.HOME), (h, at) -> at.equals(pos), pos, 1);
+        }
+        remember();
     }
+
+    /** Lets go of his bed's home point (a new bed, a reset). */
+    public void releaseBed() {
+        if (bed != null && getServer() != null) {
+            ServerLevel there = getServer().getLevel(homeWorld);
+            if (there != null) releaseBed(there, bed);
+        }
+    }
+
+    /** Lets go of the home point at {@code pos} if one is taken there (his bed, with his body loaded or not). */
+    public static void releaseBed(ServerLevel level, BlockPos pos) {
+        if (!level.hasChunkAt(pos)) return;
+        PoiManager poi = level.getPoiManager();
+        if (poi.exists(pos, h -> h.is(PoiTypes.HOME)) && poi.getFreeTickets(pos) < 1) poi.release(pos);
+    }
+
+    /** Someone broke his bed since he last had one: the next talk asks for another. */
+    public boolean bedLost() { return bedLost; }
+
+    /** Woken by the talk that just opened (read once). */
+    public boolean wokeNow() { boolean w = woke; woke = false; return w; }
 
     /** An unclaimed, empty bed's head within {@link #BED_REACH} of {@code near}, or null. */
     public @Nullable BlockPos bedNear(Vec3 near) {
@@ -238,11 +391,34 @@ public final class CompanionEntity extends PathfinderMob {
             if (!level().hasChunkAt(p)) continue;
             var state = level().getBlockState(p);
             if (!(state.getBlock() instanceof BedBlock) || state.getValue(BedBlock.PART) != BedPart.HEAD || state.getValue(BedBlock.OCCUPIED)) continue;
-            if (p.equals(bed)) continue;
+            if (p.equals(bed) || takenElsewhere(p)) continue;
             double d = p.distToCenterSqr(near);
             if (d < bestDist) { bestDist = d; best = p.immutable(); }
         }
         return best;
+    }
+
+    /**
+     * A bed that isn't free for him: the other companion's (Peter and Claire each need their own), or one a villager has
+     * claimed (its home point has no ticket left).
+     */
+    private boolean takenElsewhere(BlockPos p) {
+        MinecraftServer server = getServer();
+        if (server != null) {
+            if (role() != Role.PETER) {
+                PeterData d = PeterData.get(server);
+                if (d.hasBed() && p.equals(d.home()) && d.homeWorld() == level().dimension()) return true;
+            }
+            if (role() != Role.CLAIRE) {
+                var d = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+                if (d.hasBed() && p.equals(d.home()) && d.homeWorld() == level().dimension()) return true;
+            }
+        }
+        if (level() instanceof ServerLevel level) {
+            PoiManager poi = level.getPoiManager();
+            return poi.exists(p, h -> h.is(PoiTypes.HOME)) && poi.getFreeTickets(p) < 1;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------
@@ -259,11 +435,18 @@ public final class CompanionEntity extends PathfinderMob {
         }
         pathed++;
         if (tickCount % 100 == 0) checkBed(level);
+        if (isSleeping()) { setAggressive(false); tickSleep(level); return; }
+        if (role() == Role.CLAIRE) CompanionFight.mend(this);
+        else { PeterPick.answer(this); moves.link(); }
+        // Peter steps out of a marked hit even when he isn't fighting (following his leader through a boss's room).
+        if (role() == Role.PETER && getTarget() == null && moves.dodging(null)) { setAggressive(false); return; }
         switch (order()) {
             case FOLLOW -> tickFollow(level);
             case WAIT -> tickGuard(position());
             case HOME -> tickHome(level);
         }
+        // Shown by Jade ("Guarding home"); a player's model ignores it.
+        setAggressive(getTarget() != null);
     }
 
     private void tickFollow(ServerLevel level) {
@@ -271,11 +454,22 @@ public final class CompanionEntity extends PathfinderMob {
         // Left behind (logged out, gone to another world, dead): he goes home on his own, never into unloaded ground.
         if (lead == null || lead.level() != level || !lead.isAlive() || lead.isSpectator()) { goHome(); return; }
         leaderNow = lead;
+        CompanionTravel.led(this, lead);
+        if (distanceToSqr(lead) <= CATCH_UP * CATCH_UP) nearAt = tickCount;
+        // Where he is, now and then, so a chunk unloading under him (or a restart) can't lose him.
+        if (tickCount % 100 == 0) remember();
         // What attacks his leader, and what his leader attacks: never a player, a villager or anything not a monster.
         LivingEntity threat = lead.getLastHurtByMob();
-        if (threat == null || !(threat instanceof Enemy) || !threat.isAlive() || threat.distanceToSqr(lead) > GUARD * GUARD) threat = lead.getLastHurtMob();
-        if (threat instanceof Enemy && threat.isAlive() && threat.distanceToSqr(lead) <= GUARD * GUARD && getTarget() == null) setTarget(threat);
+        if (threat == null || !foe(threat) || threat.distanceToSqr(lead) > GUARD * GUARD) threat = lead.getLastHurtMob();
+        if (threat != null && foe(threat) && threat.distanceToSqr(lead) <= GUARD * GUARD && getTarget() == null) setTarget(threat);
+        // Peter goes for an open lock (a heart, a knot, a ward) before the boss's body: his hits count against it.
+        if (role() == Role.PETER && tickCount % 20 == 0) {
+            LivingEntity lock = PeterPick.lockTarget(this, lead.position(), GUARD);
+            if (lock != null) setTarget(lock);
+        }
         if (fight(lead.position())) return;
+        // Peter goes to a hurt friend he means to mend (PeterPick.mendee) before he falls in behind his leader.
+        if (role() == Role.PETER && moves.tending()) return;
         double d = distanceTo(lead);
         if (d > CATCH_UP) { catchUp(level, lead); return; }
         if (d > CLOSE) { if (pathed >= 10 || getNavigation().isDone()) { pathed = 0; getNavigation().moveTo(lead, d > RUN ? 1.35 : 1.0); } }
@@ -286,9 +480,10 @@ public final class CompanionEntity extends PathfinderMob {
     private boolean fight(Vec3 centre) {
         LivingEntity t = getTarget();
         if (t == null) return false;
-        if (!t.isAlive() || t.isRemoved() || t.level() != level() || t.distanceToSqr(centre) > (GUARD + 4) * (GUARD + 4)
-                || t instanceof Player || !(t instanceof Enemy)) { setTarget(null); return false; }
+        double guard = (order() == Order.HOME ? GUARD_HOME : GUARD) + 4;
+        if (t.isRemoved() || t.level() != level() || t.distanceToSqr(centre) > guard * guard || !foe(t)) { setTarget(null); return false; }
         getLookControl().setLookAt(t, 30, 30);
+        if (role() == Role.PETER) { moves.fight(t); return true; }
         double reach = 8;
         if (distanceTo(t) > reach || !hasLineOfSight(t)) {
             if (pathed >= 8 || getNavigation().isDone()) { pathed = 0; getNavigation().moveTo(t, 1.2); }
@@ -296,24 +491,135 @@ public final class CompanionEntity extends PathfinderMob {
         return true;
     }
 
+    /**
+     * What he fights: what a good guardian fights ({@code gifted/MobMoves.foe}: monsters, raiders, evil gifts, the
+     * Company hunting one), never a player, a villager or an animal, and never a boss he has left to the players
+     * ({@link CompanionFight#leaves}).
+     */
+    boolean foe(LivingEntity t) {
+        if (!t.isAlive() || t instanceof Player) return false;
+        var g = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(this);
+        return g != null ? com.jayptucker.heroesevolved.gifted.MobMoves.foe(g, t) : t instanceof Enemy && !CompanionFight.leaves(t);
+    }
+
+    /** The nearest foe within {@code reach} of {@code centre}, or null. */
+    private @Nullable LivingEntity foeNear(ServerLevel level, Vec3 centre, double reach) {
+        LivingEntity best = null;
+        double bestDist = reach * reach;
+        for (LivingEntity t : level.getEntitiesOfClass(LivingEntity.class, new AABB(centre, centre).inflate(reach), this::foe)) {
+            double d = t.distanceToSqr(centre);
+            if (d <= bestDist) { bestDist = d; best = t; }
+        }
+        return best;
+    }
+
     private void tickGuard(Vec3 centre) {
         if (!fight(centre)) getNavigation().stop();
     }
 
     private void tickHome(ServerLevel level) {
-        if (home == null) { home = blockPosition(); homeWorld = level.dimension(); PeterData.of(this).changed(this); }
+        if (home == null) { home = blockPosition(); homeWorld = level.dimension(); remember(); }
         if (level.dimension() != homeWorld || distanceToSqr(Vec3.atBottomCenterOf(home)) > HOME_FOLD * HOME_FOLD) { sendHome(); return; }
         Vec3 spot = Vec3.atBottomCenterOf(home);
+        // He guards home: what comes within GUARD_HOME of it is his to fight.
+        if (getTarget() == null && tickCount % 10 == 0) {
+            LivingEntity foe = foeNear(level, spot, GUARD_HOME);
+            if (foe != null) setTarget(foe);
+        }
         if (fight(spot)) return;
+        // Night: to bed.
+        if (bed != null && night(level) && distanceToSqr(spot) <= (HOME_REACH + 1) * (HOME_REACH + 1) && bedFree(level)) { sleep(); return; }
         if (distanceToSqr(spot) > HOME_REACH * HOME_REACH) {
             if (pathed >= 20 || getNavigation().isDone()) { pathed = 0; getNavigation().moveTo(spot.x, spot.y, spot.z, 1.0); }
         }
     }
 
+    // ------------------------------------------------------------------
+    // Sleeping
+    // ------------------------------------------------------------------
+
+    /** Dusk to dawn, in a world that has days. */
+    public static boolean night(Level level) {
+        if (level.dimensionType().hasFixedTime()) return false;
+        long day = level.getDayTime() % 24000;
+        return day >= SLEEP_FROM && day < SLEEP_TO;
+    }
+
+    private boolean bedFree(ServerLevel level) {
+        if (bed == null || level.dimension() != homeWorld || !level.hasChunkAt(bed)) return false;
+        var state = level.getBlockState(bed);
+        return state.getBlock() instanceof BedBlock && !state.getValue(BedBlock.OCCUPIED);
+    }
+
+    /** Into his bed, still. */
+    private void sleep() {
+        if (bed == null) return;
+        getNavigation().stop();
+        setTarget(null);
+        startSleeping(bed);
+        goalSelector.disableControlFlag(Goal.Flag.LOOK);
+        goalSelector.disableControlFlag(Goal.Flag.MOVE);
+    }
+
+    /** Awake (dawn, a foe, an order, a blow or a talk), standing beside his bed. Nothing if he is down and mending. */
+    public void wake() {
+        if (com.jayptucker.heroesevolved.gifted.GuardianDown.down(this)) return;
+        if (isSleeping()) stopSleeping();
+        goalSelector.enableControlFlag(Goal.Flag.LOOK);
+        goalSelector.enableControlFlag(Goal.Flag.MOVE);
+    }
+
+    private void tickSleep(ServerLevel level) {
+        getNavigation().stop();
+        Vec3 spot = Vec3.atBottomCenterOf(home == null ? blockPosition() : home);
+        if (order() != Order.HOME || !night(level) || bed == null || !bed.equals(getSleepingPos().orElse(null))) { wake(); return; }
+        if (tickCount % 10 == 0) {
+            LivingEntity foe = foeNear(level, spot, GUARD_HOME);
+            if (foe != null) { wake(); setTarget(foe); }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Down and mending
+    // ------------------------------------------------------------------
+
+    @Override public void tick() {
+        super.tick();
+        if (!(level() instanceof ServerLevel level) || isRemoved()) return;
+        if (!com.jayptucker.heroesevolved.gifted.GuardianDown.down(this)) { downFor = 0; return; }
+        if (++downFor == DOWN_FOLD) mendAtHome(level);
+    }
+
+    /**
+     * Beaten, Peter mends at home, as a player respawns: after lying a moment where he fell he folds home and sleeps in
+     * his bed until he is whole (told to wait, he mends where he lies). Claire gets up where she fell ({@link #downTicks}).
+     */
+    private void mendAtHome(ServerLevel level) {
+        if (role() != Role.PETER || order() == Order.WAIT) return;
+        CompanionEntity at = this;
+        boolean home = this.home != null && level.dimension() == homeWorld && distanceToSqr(Vec3.atBottomCenterOf(this.home)) <= (HOME_REACH + 2) * (HOME_REACH + 2);
+        if (!home) at = sendHome();
+        if (at != null) at.restInBed();
+    }
+
+    /** Lies in his bed (down, mending), if it stands and is free. */
+    private void restInBed() {
+        if (!(level() instanceof ServerLevel level) || !bedFree(level)) return;
+        startSleeping(bed);
+    }
+
+    /** Claire, beaten, is back up this soon: what would put Peter down for a while only stops her a moment. */
+    public static final int CLAIRE_DOWN = 60;
+
+    /** How long a beaten companion lies mending, from a guardian's {@code base}: Claire gets straight back up. */
+    public int downTicks(int base) {
+        return role() == Role.CLAIRE ? Math.min(base, CLAIRE_DOWN) : base;
+    }
+
     /** His bed was broken: home stays where it stood, and the bed is forgotten. */
     private void checkBed(ServerLevel level) {
         if (bed == null || level.dimension() != homeWorld || !level.hasChunkAt(bed)) return;
-        if (!(level.getBlockState(bed).getBlock() instanceof BedBlock)) { bed = null; PeterData.of(this).changed(this); }
+        if (!(level.getBlockState(bed).getBlock() instanceof BedBlock)) { bed = null; bedLost = true; remember(); }
     }
 
     /** Far behind his leader: a short fold to their side (a tamed wolf's catch-up, by Space-Time). */
@@ -329,20 +635,70 @@ public final class CompanionEntity extends PathfinderMob {
     }
 
     /** Sends him home now, by a fold: across worlds too (his home's chunk is loaded first). */
-    public void sendHome() {
-        if (!(level() instanceof ServerLevel here)) return;
+    public @Nullable CompanionEntity sendHome() {
+        if (!(level() instanceof ServerLevel here)) return null;
         ServerLevel there = here.getServer().getLevel(homeWorld);
         if (there == null) there = here.getServer().overworld();
         BlockPos h = home == null ? there.getSharedSpawnPos() : home;
         there.getChunk(h.getX() >> 4, h.getZ() >> 4);
         Vec3 at = standing(there, h);
+        if (isSleeping() && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(this)) stopSleeping();
         order(Order.HOME);
         setTarget(null);
         getNavigation().stop();
-        if (there == here) { fold(here, at); PeterData.of(this).changed(this); return; }
+        if (there == here) { fold(here, at); remember(); return this; }
         // Across worlds he arrives as a new entity with his id: record that one, not the copy left behind.
-        if (teleportTo(there, at.x, at.y, at.z, java.util.Set.of(), getYRot(), getXRot())
-                && there.getEntity(getUUID()) instanceof CompanionEntity arrived) PeterData.of(arrived).changed(arrived);
+        CompanionEntity arrived = moveWorlds(there, at, getYRot());
+        if (arrived != null) arrived.remember();
+        return arrived;
+    }
+
+    /**
+     * Moves him to {@code there} as vanilla's teleport does (a new entity with his id; this one is removed as having
+     * changed worlds) and returns the new one. A lookup by id can't be used for that: where its chunk's entities are
+     * still loading (somewhere nobody has been yet), the new body is in the world but hidden for a tick or two.
+     */
+    private @Nullable CompanionEntity moveWorlds(ServerLevel there, Vec3 at, float yaw) {
+        unRide();
+        if (!(getType().create(there) instanceof CompanionEntity arrived)) return null;
+        arrived.restoreFrom(this);
+        arrived.moveTo(at.x, at.y, at.z, yaw, 0);
+        arrived.setYHeadRot(yaw);
+        setRemoved(RemovalReason.CHANGED_DIMENSION);
+        there.addDuringTeleport(arrived);
+        return arrived;
+    }
+
+    /**
+     * Crosses to {@code at} in {@code there}, beside {@code leader}, still following them (a portal, a breach, anything
+     * that moved his leader to another world). Across worlds he arrives as a new entity with his id: that one is
+     * returned and recorded.
+     */
+    @Nullable CompanionEntity crossTo(ServerLevel there, Vec3 at, ServerPlayer leader) {
+        if (!(level() instanceof ServerLevel here)) return null;
+        com.jayptucker.heroesevolved.network.SetPiecePayload.send(here, com.jayptucker.heroesevolved.styles.Piece.TIME_RELEASE,
+                position(), getEyePosition(), 1, null);
+        float yaw = (float) Math.toDegrees(Math.atan2(-(leader.getX() - at.x), leader.getZ() - at.z));
+        CompanionEntity arrived;
+        if (there == here) { teleportTo(at.x, at.y, at.z); arrived = this; }
+        else {
+            setTarget(null);
+            arrived = moveWorlds(there, at, yaw);
+        }
+        if (arrived == null) return null;
+        arrived.leader = leader.getUUID();
+        arrived.leaderNow = leader;
+        arrived.order(Order.FOLLOW);
+        arrived.nearAt = arrived.tickCount;
+        arrived.setYRot(yaw);
+        arrived.setYHeadRot(yaw);
+        arrived.getNavigation().stop();
+        arrived.setDeltaMovement(Vec3.ZERO);
+        arrived.fallDistance = 0;
+        there.playSound(null, arrived.blockPosition(), com.jayptucker.heroesevolved.sounds.ModSounds.TIME_BLINK.get(),
+                net.minecraft.sounds.SoundSource.NEUTRAL, .6F, 1.2F);
+        arrived.remember();
+        return arrived;
     }
 
     /** A spot to stand at by {@code pos}: on it if it's open, else beside it (a bed's side). */
@@ -375,13 +731,25 @@ public final class CompanionEntity extends PathfinderMob {
         if (by instanceof Player || by instanceof CompanionEntity) return false;
         // The void sends him home instead (he can't be lost).
         if (source.is(DamageTypes.FELL_OUT_OF_WORLD) && !level().isClientSide) { sendHome(); return false; }
+        if (!level().isClientSide && isSleeping()) wake();
         return super.hurt(source, amount);
     }
 
-    /** Got up after going down (gifted/GuardianDown): he goes home to mend, as a player respawns. */
+    /**
+     * Got up after going down (gifted/GuardianDown): Peter is at home (he mended asleep in his bed) and stays there, as a
+     * player respawns, unless told to wait; Claire just carries on.
+     */
     public void gotUp() {
+        if (isSleeping()) stopSleeping();
+        goalSelector.enableControlFlag(Goal.Flag.LOOK);
+        goalSelector.enableControlFlag(Goal.Flag.MOVE);
+        downFor = 0;
+        if (role() == Role.CLAIRE) return;
         if (order() != Order.WAIT) goHome();
     }
+
+    /** He never steps through a portal on his own: following, he crosses with his leader ({@link CompanionTravel}). */
+    @Override public boolean canUsePortal(boolean allowPassengers) { return false; }
 
     @Override public boolean isAlliedTo(Entity other) {
         return other instanceof Player || other instanceof CompanionEntity || super.isAlliedTo(other);
@@ -393,8 +761,18 @@ public final class CompanionEntity extends PathfinderMob {
 
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer server) PeterTalks.open(server, this);
+        if (player instanceof ServerPlayer server) {
+            if (isSleeping() && !com.jayptucker.heroesevolved.gifted.GuardianDown.down(this)) { wake(); woke = true; }
+            if (role() == Role.CLAIRE) com.jayptucker.heroesevolved.story.claire.ClaireTalks.open(server, this);
+            else PeterTalks.open(server, this);
+        }
         return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** Gone for good (a reset, a new body, a death) while asleep: the bed is left empty, not marked occupied for ever. */
+    @Override public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && !level().isClientSide && isSleeping()) stopSleeping();
+        super.remove(reason);
     }
 
     @Override public boolean removeWhenFarAway(double distance) { return false; }
@@ -416,6 +794,7 @@ public final class CompanionEntity extends PathfinderMob {
         tag.putString("HomeWorld", homeWorld.location().toString());
         if (home != null) tag.put("Home", NbtUtils.writeBlockPos(home));
         if (bed != null) tag.put("Bed", NbtUtils.writeBlockPos(bed));
+        tag.putBoolean("BedLost", bedLost);
     }
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
@@ -429,5 +808,6 @@ public final class CompanionEntity extends PathfinderMob {
         homeWorld = world == null ? Level.OVERWORLD : ResourceKey.create(Registries.DIMENSION, world);
         home = NbtUtils.readBlockPos(tag, "Home").orElse(null);
         bed = NbtUtils.readBlockPos(tag, "Bed").orElse(null);
+        bedLost = tag.getBoolean("BedLost");
     }
 }

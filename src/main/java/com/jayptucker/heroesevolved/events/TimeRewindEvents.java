@@ -75,10 +75,13 @@ public final class TimeRewindEvents {
         }
     }
 
-    /** Last in line, so only a death that really happens is offered a rewind. */
+    /**
+     * Last in line, so only a death that really happens is offered a rewind. BossLives counts lives at the same priority,
+     * in either order: a death it will turn into the last light (or that the Asylum holds off) is no death to undo.
+     */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
+        if (event.getEntity() instanceof ServerPlayer player && !com.jayptucker.heroesevolved.combat.BossLives.spares(player)) {
             TimeRewindService.died(player);
             com.jayptucker.heroesevolved.time.TimeRewindPlayers.died(player, player.getServer().overworld().getGameTime());
         }

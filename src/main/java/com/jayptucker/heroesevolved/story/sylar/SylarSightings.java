@@ -347,8 +347,8 @@ public final class SylarSightings {
             case WHISPER -> {
                 int k = (s.age - 20) / 100;
                 if (s.age >= 20 && (s.age - 20) % 100 == 0 && k < s.whispers.size())
-                    p.sendSystemMessage(Component.translatable("commands.message.display.incoming", Component.literal("Sylar"), s.whispers.get(k))
-                            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                    // A whisper from nobody they can see: the box's frame stays empty, so it gives him away no more than chat did.
+                    com.jayptucker.heroesevolved.story.dialogue.Speech.voice(p, SylarVoice.NAME, SylarVoice.VOICE, s.whispers.get(k), false);
                 if (p.distanceTo(s.actor) > 16 && s.age % 20 == 0) {
                     Vec3 at = behind(p, 10, 12);
                     if (at != null) { s.actor.teleportTo(at.x, at.y, at.z); s.placed = s.actor.position(); }
@@ -420,7 +420,7 @@ public final class SylarSightings {
         SylarFriend.stopDigging(s, s.friend, p.serverLevel());
         release(s);
         defuse(s);
-        SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.spotted." + ("immune".equals(how) || "named".equals(how) ? how : s.kind.key()));
+        SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.stalk.spotted." + ("immune".equals(how) || "named".equals(how) ? how : s.kind.key()));
     }
 
     /** He saw what he came for: a look across the distance, a line, and later a page number. */
@@ -435,11 +435,11 @@ public final class SylarSightings {
         release(s);
         SetPiecePayload.send(p.serverLevel(), Piece.SYLAR_STUDY, s.actor.getEyePosition(), p.getEyePosition(), 1, null);
         SylarFriend.stopDigging(s, s.friend, p.serverLevel());
-        SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.studied." + how);
+        SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.stalk.studied." + how);
         SylarData.Stalk stalk = SylarData.get(p.getServer()).stalk(p.getUUID());
-        SylarVoice.say(p, "story.heroesevolved.sylar.stalk.page", stalk.studied + 1);
+        SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.stalk.page", stalk.studied + 1);
         // What he has learned about your power: first how it works, then what he wants with it.
-        SylarVoice.say(p, studyKey(SylarMoves.power(p), stalk.studied));
+        SylarVoice.tell(p, s.actor, studyKey(SylarMoves.power(p), stalk.studied));
     }
 
     /**
@@ -861,7 +861,7 @@ public final class SylarSightings {
         creeper.setSwellDir(swell > (fusing ? .8F : .35F) ? -1 : swell < .05F || fusing ? 1 : creeper.getSwellDir());
         if (s.age % 8 == 0)
             AbilityEffects.send(level, Kind.TK_GRIP, s.actor.getEyePosition().add(0, -.3, 0), creeper.position().add(0, .8, 0), .7);
-        if (s.age == 20) SylarVoice.sayNow(p, "story.heroesevolved.sylar.stalk.creeper.show");
+        if (s.age == 20) SylarVoice.tell(p, s.actor, "story.heroesevolved.sylar.stalk.creeper.show");
         if (s.age == CREEPER_FUSE_AT)
             SetPiecePayload.sendSeeded(level, Piece.SYLAR_HURL_MARK, new Vec3(at.x, p.getY(), at.z), at, CREEPER_RADIUS, null, 0,
                     MimicColors.index(ModAbilities.TELEKINESIS_ID.getPath()));
@@ -895,7 +895,7 @@ public final class SylarSightings {
         if (SylarUltimatum.speak(s)) { handOff(s); return; }
         if (!s.ultimatum.ready && s.age > SylarUltimatum.WAIT_LOAD) {
             // The village never came into reach (a slow disk): another time.
-            SylarVoice.sayNow(s.player, "story.heroesevolved.sylar.ultimatum.another");
+            SylarVoice.tell(s.player, s.actor, "story.heroesevolved.sylar.ultimatum.another");
             end(s, Outcome.CANCELLED);
             return;
         }

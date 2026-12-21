@@ -35,8 +35,12 @@ public final class WitherGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
     private static void clean(GameTestHelper h){
         WitherArena.reset(h.getLevel().getServer(),false);
+        // A fight another test settled must not refuse this one's rewinds (time/FixedInTime).
+        com.jayptucker.heroesevolved.time.FixedInTime.clear();
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}
         LIVE.clear();SHRUGS.clear();h.getLevel().getServer().overworld().getDataStorage().set("heroesevolved_wither",new WitherData());
+        // Claire is caged only in the tests of her fight (below), never leaking into another.
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(h.getLevel().getServer());
     }
     /** Test fighters who refuse every potion effect, as some items from other mods make their wearers. */
     private static final Set<UUID> SHRUGS=new HashSet<>();
@@ -49,7 +53,9 @@ public final class WitherGameTests {
         ServerPlayer p=player(h,level,false);p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(power));return p;
     }
     private static ServerPlayer player(GameTestHelper h,int level,boolean real){
-        GameProfile profile=new GameProfile(UUID.randomUUID(),"CageTester");
+        return player(h,level,real,new GameProfile(UUID.randomUUID(),"CageTester"));
+    }
+    private static ServerPlayer player(GameTestHelper h,int level,boolean real,GameProfile profile){
         // FakePlayer.die deliberately does nothing: death/drop integration needs an actual ServerPlayer.
         ServerPlayer p=real?new ServerPlayer(h.getLevel().getServer(),h.getLevel(),profile,ClientInformation.createDefault()):new FakePlayer(h.getLevel(),profile){
             @Override public boolean isInvulnerableTo(DamageSource s){return false;}
@@ -128,6 +134,36 @@ public final class WitherGameTests {
         for(int i=0;i<28;i++)b.tick();h.assertTrue(p.getHealth()==health&&b.marks.equals(fixed),"Moving out of fixed air lanes beats attack");
         p.setPos(fixed.get(1).add(0,-.8,0));b.start(WitherGeometry.Move.VERDICT);for(int i=0;i<28;i++)b.tick();h.assertTrue(p.getHealth()<health,"Lane hits airborne target on warning");
     }finally{clean(h);}h.succeed();}
+    /**
+     * Peter in the Wither's fight (docs/time-travel-plan.md, "Peter's pick and the boss scaling"): he weighs a third of a
+     * fighter in its party, goes for a warding heart before its body, copies the strongest hitting key to it from the
+     * powers near him, his hits count with that key, and he wears the heart down but leaves its breaking to the player.
+     */
+    @GameTest(template="rewind_empty",batch="wither_peter",timeoutTicks=100)
+    public static void peterGoesForTheHeartsAndCountsInTheParty(GameTestHelper h){clean(h);var server=h.getLevel().getServer();try{
+        com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+        ServerPlayer p=player(h,16);var b=warded(h,p);
+        float alone=b.partyWeight(),health=b.getMaxHealth();
+        com.jayptucker.heroesevolved.story.companion.PeterHome.summon(p);
+        var peter=com.jayptucker.heroesevolved.story.companion.PeterHome.find(server);
+        h.assertTrue(peter!=null&&peter.level()==p.level(),"Peter is in the Ossuary with them");
+        b.join(p);
+        h.assertTrue(Math.abs(b.partyWeight()-alone-com.jayptucker.heroesevolved.combat.BossScaling.COMPANION)<1e-4&&b.getMaxHealth()>health,
+                "He weighs a third of a fighter: "+alone+" -> "+b.partyWeight()+", health "+health+" -> "+b.getMaxHealth());
+        HungerHeart heart=b.hearts[0];
+        h.assertTrue(heart!=null&&heart.lock()==com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD,"Its hearts are its ward");
+        var target=com.jayptucker.heroesevolved.story.companion.PeterPick.lockTarget(peter,p.position(),64);
+        h.assertTrue(target instanceof HungerHeart,"He goes for a heart before its body: "+target);
+        var pick=com.jayptucker.heroesevolved.story.companion.PeterPick.against(peter,heart);
+        h.assertTrue(pick.power().equals(ModAbilities.PYROKINESIS_ID)&&pick.from()==p,"Her fire breaks a ward strongly through hits: "+pick.power());
+        var gift=com.jayptucker.heroesevolved.gifted.GiftedMobs.of(peter);gift.imprint(pick.power(),pick.from());
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.hitFactor(b.damageSources().mobAttack(peter),heart.lock())==com.jayptucker.heroesevolved.combat.BossLocks.STRONG_HITS,
+                "His hits count with her key");
+        float full=heart.getHealth();
+        for(int i=0;i<40&&!heart.isRemoved();i++){heart.invulnerableTime=0;com.jayptucker.heroesevolved.story.companion.CompanionFight.strike(peter,heart,1000);}
+        h.assertTrue(!heart.isRemoved()&&heart.getHealth()<full&&heart.getHealth()>=heart.getMaxHealth()*com.jayptucker.heroesevolved.story.companion.CompanionFight.BOSS_FLOOR-.01F,
+                "He wears it down and leaves the breaking to her: "+full+" -> "+heart.getHealth());
+    }finally{com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="wither_06")
     public static void anchorsBackfireOnceAndForcePhase(GameTestHelper h){clean(h);try{
         ServerPlayer p=player(h,16);var b=fight(h,p);
@@ -1032,6 +1068,117 @@ public final class WitherGameTests {
         h.assertTrue(seed<32&&WitherGeometry.Move.UNDERTOW.ordinal()<32,"A warning's seed has five bits for its move");
         h.assertTrue(WitherGeometry.damage(WitherGeometry.Move.UNDERTOW,2)==0&&WitherGeometry.damage(WitherGeometry.Move.VAULT,3)>=WitherGeometry.damage(WitherGeometry.Move.SLAM,3)&&WitherGeometry.heavy(WitherGeometry.Move.VAULT),"The tide does no harm itself; a rib is a heavy blow");
     }finally{clean(h);}h.succeed();}
+    // ---------------------------------------------------------------- Claire in its fight (wither/ClaireCage, story/claire)
+
+    /** Caged over the dais, fresh lives once, capped rematch, its lines about her, and the drink paid out of her life. */
+    @GameTest(template="rewind_empty",batch="wither_claire_1",timeoutTicks=200)
+    public static void claireHangsOverTheDaisAndTheWitherDrinksHer(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();
+        ServerPlayer p=player(h,16);
+        com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER,2);
+        com.jayptucker.heroesevolved.combat.BossRematch.set(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER,5);
+        h.assertTrue(com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server).startsWith("Claire is caged"),"The console cages her");
+        var b=fight(h,p);
+        h.assertTrue(b.claire!=null,"Her fight has her in it");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==0,"Entering her fight gives the lives back");
+        com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER,1);
+        ClaireCage.entered(p);
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==1,"Only the first time");
+        h.assertTrue(b.rematch()<=WitherGeometry.CLAIRE_REMATCH_CAP,"Five old wins count for one at most: "+b.rematch());
+        b.tick();
+        h.assertTrue(b.holdsClaire()&&b.claireLife()>.99F,"The drawing knows she's there, whole");
+        var actor=b.claire.actor;
+        h.assertTrue(actor!=null&&actor.role()==com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.CLAIRE
+                &&actor.position().distanceTo(WitherGeometry.claireCage())<.5,"She stands in her cage over the dais");
+        h.assertTrue(actor.isInvulnerable()||!actor.hurt(actor.damageSources().playerAttack(p),10),"Blows on her do nothing");
+        h.assertTrue(b.claire.parts.size()>=40,"Bars, bands, floor, cap and chain: "+b.claire.parts.size());
+        h.assertTrue(b.claire.spool!=null&&b.claire.spool.position().distanceTo(WitherGeometry.spool())<.1,"The spool sits north of the dais");
+        h.assertTrue(b.claire.bar.getPlayers().contains(p),"Her bar shows to the fighter");
+        h.assertTrue(WitherSpeech.key(b,1).contains("claire")&&WitherSpeech.key(b,2).contains("claire")&&!WitherSpeech.key(b,0).contains("claire"),
+                "Its second and third lines are about her");
+        // A blow, then the drink.
+        float before=b.getHealth();b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);
+        float landed=before-b.getHealth();h.assertTrue(landed>0,"The blow lands");
+        float hit=b.getHealth();
+        for(int i=0;i<=WitherGeometry.CLAIRE_DRINK_EVERY;i++)b.tick();
+        h.assertTrue(b.getHealth()>hit+.01F,"It drank: "+hit+" -> "+b.getHealth());
+        h.assertTrue(b.getHealth()<=hit+landed*WitherGeometry.CLAIRE_DRINK_SHARE+.01F,"No more than its share of the blow: "+hit+" -> "+b.getHealth()+" of "+landed);
+        h.assertTrue(b.claire.drinks==1&&b.claire.life<b.claire.pool,"Her life paid for it");
+        h.assertTrue(b.claire.bar.getProgress()<1&&b.claireDrinks()==1,"Her bar and the thread show it");
+        // Drunk dry, she has nothing to give.
+        b.claire.life=0;b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);float dry=b.getHealth();
+        for(int i=0;i<=WitherGeometry.CLAIRE_DRINK_EVERY;i++)b.tick();
+        float refill=b.claire.pool*WitherGeometry.CLAIRE_REFILL*(WitherGeometry.CLAIRE_DRINK_EVERY+1)/20F;
+        h.assertTrue(b.getHealth()<=dry+refill+.01F,"Nothing left to drink but the little she has mended since: "+dry+" -> "+b.getHealth());
+    }finally{clean(h);}h.succeed();}
+
+    /** The spool is a shield lock; broken, her thread is cut for a while, it can't drink, and it reels. */
+    @GameTest(template="rewind_empty",batch="wither_claire_2",timeoutTicks=200)
+    public static void breakingTheSpoolCutsHerThreadAndTheWitherReels(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();
+        ServerPlayer p=player(h,16);
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+        var b=fight(h,p);b.tick();
+        var spool=b.claire.spool;
+        h.assertTrue(spool!=null&&spool.lock()==com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD,"The spool is a shield lock while the thread holds");
+        h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.powers().size()>=20,"The lock table knows the twenty powers");
+        for(var power:com.jayptucker.heroesevolved.combat.BossLocks.powers())
+            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLocks.key(power,com.jayptucker.heroesevolved.combat.BossLocks.Lock.SHIELD)!=null,"Every power answers it: "+power);
+        float max=spool.getMaxHealth();spool.invulnerableTime=0;
+        h.assertTrue(spool.hurt(b.damageSources().playerAttack(p),max*.3F)&&spool.getHealth()<max,"A blow cracks it");
+        spool.take(max*2,p);
+        h.assertTrue(spool.isRemoved()&&b.claire.cut(),"Broken, her thread is cut");
+        h.assertTrue(b.stagger>0,"The Wither reels");
+        b.tick();h.assertTrue(b.claireCut(),"The drawing shows it cut");
+        b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);float after=b.getHealth();
+        for(int i=0;i<=WitherGeometry.CLAIRE_DRINK_EVERY;i++)b.tick();
+        h.assertTrue(b.getHealth()<=after+.01F&&b.claire.drinks==0,"Cut, it can't drink");
+        for(int i=0;i<WitherGeometry.CLAIRE_CUT;i++)b.tick();
+        h.assertTrue(!b.claire.cut(),"The thread knits again");
+        b.tick();h.assertTrue(b.claire.spool!=null&&!b.claire.spool.isRemoved(),"And a new spool forms");
+    }finally{clean(h);}h.succeed();}
+
+    /** Its death frees her: the world remembers, her scene and talk play, and she lands beside her leader at home. */
+    @GameTest(template="rewind_empty",batch="wither_claire_3",timeoutTicks=600)
+    public static void itsDeathFreesHerAndSheTalksThenComesHome(GameTestHelper h){
+        clean(h);
+        var server=h.getLevel().getServer();
+        ServerPlayer p=player(h,16);
+        com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+        var b=fight(h,p);b.tick();
+        h.runAtTickTime(598,()->clean(h));
+        // The killer stands well off the dais: her talk must draw them in (a talk ends past its reach).
+        b.setHealth(1);b.invulnerableTime=0;p.setPos(WitherGeometry.floor().add(0,0,-20));b.hurt(b.damageSources().playerAttack(p),3);
+        h.assertTrue(b.dying(),"The killing blow starts its death");
+        for(int i=0;i<WitherGeometry.DEATH_TICKS;i++)b.tick();
+        var claire=com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+        h.assertTrue(claire.freed()&&claire.savers().contains(p.getUUID()),"Its death frees her, and the world remembers who did");
+        h.assertTrue(com.jayptucker.heroesevolved.journal.Objectives.progress(p).done().contains("claire"),"The Journal marks it");
+        h.assertTrue(com.jayptucker.heroesevolved.endgame.EndBattle.storyReady(server),"The End is open to the story now");
+        h.startSequence()
+                .thenWaitUntil(()->h.assertTrue(com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p)!=null,"Waiting for her talk"))
+                .thenExecute(()->{
+                    var talk=com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+                    h.assertTrue(talk.player==p,"The one who killed it leads her talk");
+                    h.assertTrue(p.distanceTo(talk.speaker)<=6.5,"Drawn in front of her to hear it: "+p.distanceTo(talk.speaker));
+                    com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(talk);
+                    WitherArena.sendHome(p);
+                })
+                .thenWaitUntil(()->h.assertTrue(com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server)!=null,"Waiting for her to land"))
+                .thenExecute(()->{
+                    var c=com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
+                    h.assertTrue(c.role()==com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE&&c.distanceTo(p)<5,"She lands beside her leader: "+c.distanceTo(p));
+                    h.assertTrue(p.getUUID().equals(c.leader()),"Following them first");
+                    h.assertTrue(c.getPose()!=Pose.SLEEPING&&c.landing()>0,"She steps out on her feet and stands a moment, not flat as Peter lands");
+                    var toward=p.position().subtract(c.position()).multiply(1,0,1).normalize();
+                    h.assertTrue(c.getLookAngle().multiply(1,0,1).normalize().dot(toward)>.9,"Turned to the one she arrived beside");
+                    var gift=com.jayptucker.heroesevolved.gifted.Gift.read(c);
+                    h.assertTrue(gift!=null&&gift.power().equals(ModAbilities.REGENERATION_ID)&&com.jayptucker.heroesevolved.gifted.GiftedMobs.isGood(c),"She heals: Regeneration, a good gift");
+                    h.assertTrue(com.jayptucker.heroesevolved.formula.GiftedBlood.claire(c)&&!com.jayptucker.heroesevolved.formula.GiftedBlood.regenerative(c),"And refuses needles");
+                    clean(h);
+                })
+                .thenSucceed();
+    }
     /** Apotheosis's Summit tier (and vanilla's Monster Hunter) waits for vanilla's Wither kill: ours must count as it, for every fighter. */
     @GameTest(template="rewind_empty",batch="wither_64",timeoutTicks=400)
     public static void defeatCountsAsTheVanillaWitherForEveryFighter(GameTestHelper h){clean(h);try{
@@ -1043,5 +1190,110 @@ public final class WitherGameTests {
             h.assertTrue(x.getStats().getValue(net.minecraft.stats.Stats.ENTITY_KILLED.get(EntityType.WITHER))==1,"The kill is counted once in the Wither's statistic");
         }
         h.assertTrue(h.getLevel().getEntitiesOfClass(WitherBoss.class,new AABB(b.blockPosition()).inflate(64)).isEmpty(),"The stand-in body never enters the world");
+    }finally{clean(h);}h.succeed();}
+
+    // ---------------------------------------------------------------- Rewind (time/FixedInTime)
+
+    /** A Space-Time fighter at Power Level 16, so Rewind (Level 4) is theirs. */
+    private static ServerPlayer timeUser(GameTestHelper h,boolean real,GameProfile profile){
+        ServerPlayer p=player(h,16,real,profile);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES,PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
+        p.setData(ModDataAttachments.POWER_INTRO_HISTORY,com.jayptucker.heroesevolved.intro.PowerIntroHistory.empty().with(ModAbilities.TIME_MANIPULATION_ID));
+        PlayerProgressionService.setPowerLevel(p,16);
+        return p;
+    }
+    /** Fifteen seconds of history, as Rewind keeps it: a sample then, {@code between}, and a sample a moment ago. */
+    private static void history(ServerPlayer p,Runnable between){com.jayptucker.heroesevolved.time.RewindHistory.record(p,between);}
+
+    /** A rewind in the Ossuary leaves the Wither as it is: it used to load its old save, health and all, and keep its new phase. */
+    @GameTest(template="rewind_empty",batch="wither_rewind_1",timeoutTicks=100)
+    public static void rewindLeavesTheWitherAsItIs(GameTestHelper h){clean(h);
+        ServerPlayer p=timeUser(h,false,new GameProfile(UUID.randomUUID(),"CageRewinder"));var b=fight(h,p);
+        // Its chunk loads a moment after the cage is held; until then the level can't see it, and a rewind wouldn't either.
+        h.runAfterDelay(40,()->{try{
+            h.assertTrue(((ServerLevel)b.level()).getEntity(b.getUUID())==b,"The cage has loaded round the Wither");
+            float[] hurt=new float[1];
+            history(p,()->{b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);hurt[0]=b.getHealth();});
+            h.assertTrue(hurt[0]<b.getMaxHealth(),"The blow lands: "+hurt[0]);
+            h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.rewind(p),"Rewind folds back fifteen seconds in the cage");
+            h.assertTrue(WitherArena.boss()==b&&!b.isRemoved()&&b.getHealth()==hurt[0],"The Wither keeps its wound: "+b.getHealth()+", was "+hurt[0]);
+            h.assertTrue(b.fighters().contains(p),"And the fighter is still in its fight");
+        }finally{clean(h);}h.succeed();});
+    }
+
+    /**
+     * A Space-Time fighter dies in the Ossuary and rewinds the death. The respawned body is a new player object the fight
+     * never knew: it counted nobody fighting, reset twenty seconds later and took the Wither with it (December 2026). Now
+     * it waits while the death can be undone, doesn't heal meanwhile, and takes them back when they land.
+     */
+    @GameTest(template="rewind_empty",batch="wither_rewind_2",timeoutTicks=100)
+    public static void deathRewindBringsTheFighterBackIntoTheSameFight(GameTestHelper h){clean(h);
+        var server=h.getLevel().getServer();
+        try{
+            GameProfile profile=new GameProfile(UUID.randomUUID(),"CageReturner");
+            // Test players: a real one, not in the server's player list, would land from the trip back as if logged out.
+            ServerPlayer p=timeUser(h,false,profile);var b=fight(h,p);
+            history(p,()->{});
+            b.invulnerableTime=0;b.hurt(b.damageSources().playerAttack(p),40);float wounded=b.getHealth();
+            // A test player skips dying; a real one's death starts with this event, which counts the life and offers the rewind.
+            var death=new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p,p.damageSources().genericKill());
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(death);p.setHealth(0);
+            h.assertTrue(!death.isCanceled()&&!p.isAlive()&&com.jayptucker.heroesevolved.time.TimeRewindService.canRewindDeath(p),"The fighter died, and the death can be rewound");
+            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==1,"It cost a life");
+            // The respawn: a new body with the same id, back in the Overworld.
+            ServerPlayer back=timeUser(h,false,profile);back.restoreFrom(p,false);
+            var respawned=new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerRespawnEvent(back,false);
+            WitherEvents.respawn(respawned);com.jayptucker.heroesevolved.events.TimeRewindEvents.onRespawn(respawned);
+            h.assertTrue(!WitherArena.inside(back)&&WitherData.get(server).home(profile.getId())!=null,"Home, with the way back kept while the death can be undone");
+            // Longer than the fight waits for an empty room, and quiet long enough to mend: it does neither.
+            for(int i=0;i<450;i++){WitherArena.tick(server);b.tick();}
+            h.assertTrue(WitherArena.boss()==b&&b.isAlive(),"The fight waits for them");
+            h.assertTrue(b.getHealth()==wounded,"and doesn't mend meanwhile: "+b.getHealth()+", was "+wounded);
+            h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.rewind(back),"The death is rewound");
+            com.jayptucker.heroesevolved.time.RewindTravel.finish(server,back.getUUID());
+            h.assertTrue(WitherArena.inside(back)&&b.fighters().contains(back),"Back in the cage and in its fight, as the body they have now: in "
+                    +back.level().dimension().location()+" at "+back.position()+", alive "+back.isAlive()+", removed "+back.isRemoved()+", spectator "+back.isSpectator()
+                    +", fighters "+b.fighters().size()+", boss's level "+b.level().dimension().location());
+            h.assertTrue(b.getHealth()==wounded,"The same Wither, still wounded: "+b.getHealth());
+            h.assertTrue(com.jayptucker.heroesevolved.combat.BossLives.lost(back,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==0,
+                    "and the death undone gives back the life it cost");
+            for(int i=0;i<450;i++)WitherArena.tick(server);
+            h.assertTrue(WitherArena.boss()==b&&!b.isRemoved(),"And the fight goes on with them in it");
+        }finally{clean(h);}h.succeed();
+    }
+
+    /** A rewind can't reach back past the Wither's fall: its prizes and its rematch tier are settled. */
+    @GameTest(template="rewind_empty",batch="wither_rewind_3",timeoutTicks=100)
+    public static void rewindCannotReachBackPastTheWithersFall(GameTestHelper h){clean(h);try{
+        ServerPlayer p=timeUser(h,false,new GameProfile(UUID.randomUUID(),"CageVictor"));var b=fight(h,p);
+        history(p,()->{
+            b.setPos(WitherGeometry.floor().add(6,.35,4));b.setHealth(1);p.setPos(b.position().add(0,0,6));b.hurt(b.damageSources().playerAttack(p),3);
+            for(int i=0;i<WitherGeometry.DEATH_TICKS;i++)b.tick();
+        });
+        h.assertTrue(!b.dying()&&WitherArena.exitPortal()==null,"The Wither has fallen and its exit is opening");
+        h.assertTrue(!com.jayptucker.heroesevolved.time.TimeRewindService.rewind(p),"A rewind back across its fall is refused");
+        h.assertTrue(WitherArena.inside(p),"and the fighter stays where they are");
+    }finally{clean(h);}h.succeed();}
+
+    /**
+     * A last life spent is the last light, not a death: the rewind must not offer to undo it, whichever of the two LOWEST
+     * listeners runs first (offered, the rewind carried them out of the Asylum and back into the fight).
+     */
+    @GameTest(template="rewind_empty",batch="wither_rewind_4",timeoutTicks=100)
+    public static void theLastLightIsNoDeathToRewind(GameTestHelper h){clean(h);try{
+        ServerPlayer p=timeUser(h,false,new GameProfile(UUID.randomUUID(),"CageLastLight"));fight(h,p);
+        history(p,()->{});
+        var source=p.damageSources().genericKill();
+        com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER,2);
+        // The rewind's listener first, as if it had been registered before BossLives.
+        com.jayptucker.heroesevolved.events.TimeRewindEvents.onDeath(new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p,source));
+        h.assertTrue(!com.jayptucker.heroesevolved.time.TimeRewindService.canRewindDeath(p),"The last life is no death to undo");
+        // A life that isn't the last: BossLives counts it first, and the death goes on, so it can be undone.
+        com.jayptucker.heroesevolved.combat.BossLives.set(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER,1);
+        var death=new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(p,source);
+        com.jayptucker.heroesevolved.combat.BossLives.died(death);
+        h.assertTrue(!death.isCanceled()&&com.jayptucker.heroesevolved.combat.BossLives.lost(p,com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER)==2,"A life is spent");
+        com.jayptucker.heroesevolved.events.TimeRewindEvents.onDeath(death);
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeRewindService.canRewindDeath(p),"and that death can be rewound");
     }finally{clean(h);}h.succeed();}
 }

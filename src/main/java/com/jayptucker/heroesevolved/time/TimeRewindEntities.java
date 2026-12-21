@@ -30,7 +30,7 @@ public final class TimeRewindEntities {
     public static Frame capture(ServerPlayer caster) {
         double radius = TimeRewindBlocks.RECORDING_RADIUS + 24;
         var entities = new ArrayList<>(caster.serverLevel().getEntities((Entity) null, new AABB(caster.position(), caster.position()).inflate(radius),
-                entity -> entity.isAlive() && !entity.isSpectator()));
+                entity -> entity.isAlive() && !entity.isSpectator() && !FixedInTime.entity(entity)));
         // The caster might not be in entity lookup during login or a controlled server test.
         if (!entities.contains(caster)) entities.add(caster);
         if (entities.size() > MAX_ENTITIES) return new Frame(Map.of(), caster.position(), false);
@@ -54,6 +54,8 @@ public final class TimeRewindEntities {
         if (restoring || loadedFromDisk || entity instanceof ServerPlayer || !(entity.level() instanceof ServerLevel level)) return;
         long now = level.getServer().overworld().getGameTime();
         TimeRewindPlayers.born(entity, now);
+        // A boss, its fight's creatures and a scene's people are never un-made (FixedInTime).
+        if (FixedInTime.entity(entity)) return;
         double radius = TimeRewindBlocks.RECORDING_RADIUS;
         for (var entry : BIRTHS.entrySet()) {
             // Near the time user now, or near anywhere they have been recently.
@@ -66,6 +68,8 @@ public final class TimeRewindEntities {
 
     /** Where a player's tag keeps what they wore in other mods' slots ({@code compat/worn/WornGear.snapshot}). */
     public static final String WORN = "HeroesWorn";
+    /** Where a player's tag keeps the lives they had spent in each great fight then ({@code combat/BossLives}). */
+    static final String LIVES_WITHER = "HeroesLivesWither", LIVES_FINALE = "HeroesLivesFinale";
 
     /** What a rewind keeps of an entity: everything but its passengers (plus a player's radiation stress and worn gear). */
     static CompoundTag tag(Entity entity) {
@@ -74,6 +78,10 @@ public final class TimeRewindEntities {
         tag.remove("Passengers");
         if (entity instanceof ServerPlayer player) {
             tag.putInt("HeroesRadiationStress", player.getData(ModDataAttachments.PLAYER_RADIATION_STRESS));
+            // Lives spent in the great fights: a death the rewind undoes gives back the life it cost (combat/BossLives).
+            var lives = com.jayptucker.heroesevolved.combat.BossLives.lost(player);
+            tag.putInt(LIVES_WITHER, lives.wither());
+            tag.putInt(LIVES_FINALE, lives.finale());
             // What they wear in other mods' slots (Curios, Accessories, a Traveler's Backpack): the player's own save keeps
             // it in those mods' attachments, which restorePlayer never reads, so the rewind keeps its own copy.
             ListTag worn = com.jayptucker.heroesevolved.compat.worn.WornGear.snapshot(player, player.registryAccess());
@@ -85,6 +93,7 @@ public final class TimeRewindEntities {
     /** Takes back something a rewind un-made: gone now, or refused when its chunk loads it again. */
     static void unmake(ServerLevel level, UUID id) {
         Entity entity = find(level, id);
+        if (entity != null && FixedInTime.entity(entity)) return;
         if (entity != null && !(entity instanceof ServerPlayer)) entity.discard();
         else if (entity == null) UNMADE.put(id, level.getServer().overworld().getGameTime());
     }
@@ -120,6 +129,8 @@ public final class TimeRewindEntities {
             Map<UUID, Entity> restored = new HashMap<>();
             for (State state : frame.states.values()) {
                 Entity current = state.id.equals(caster.getUUID()) ? caster : find(level, state.id);
+                // Recorded before it became part of a fight (a shot a boss reflected, a mob a scene took up): left as it is now.
+                if (current != null && FixedInTime.entity(current)) continue;
                 boolean inside = state.position.distanceToSqr(frame.center) <= radiusSqr
                         || current != null && current.level() == caster.level() && current.position().distanceToSqr(caster.position()) <= radiusSqr;
                 if (!inside) continue;
@@ -178,9 +189,13 @@ public final class TimeRewindEntities {
         player.setRemainingFireTicks(tag.getShort("Fire")); player.resetFallDistance();
         player.setDeltaMovement(new Vec3(motion.getDouble(0), motion.getDouble(1), motion.getDouble(2)));
         player.setData(ModDataAttachments.PLAYER_RADIATION_STRESS, Math.clamp(tag.getInt("HeroesRadiationStress"), 0, 100));
+        if (tag.contains(LIVES_WITHER) && tag.contains(LIVES_FINALE))
+            com.jayptucker.heroesevolved.combat.BossLives.rewound(player, tag.getInt(LIVES_WITHER), tag.getInt(LIVES_FINALE));
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
         player.inventoryMenu.broadcastFullState();
         player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
+        // Back in a fight they left by dying: it takes them back as the body they have now (a respawn is a new player object).
+        FixedInTime.landed(player);
     }
     public static void prune(long now) {
         // Long enough for the longest rewind (a speedster's minute); shorter ones ignore births before their cutoff.

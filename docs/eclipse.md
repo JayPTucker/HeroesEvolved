@@ -4,6 +4,9 @@ The Eclipse is how powers enter the world. It is a total solar eclipse that fall
 Minecraft day (`eclipse.intervalDays`, default 10), with totality centred on noon. The first comes
 the noon after the first night anyone spends out of the bunker.
 
+Sylar has been stealing its light for years and feeding it to the End Dragon. When he dies for the last time, that
+light goes back to the sun, and the sun flares: [solar-flare.md](solar-flare.md).
+
 ## Calendar and moon
 
 **The first Eclipse follows the first night after the story.** The first time anyone climbs out of the
@@ -33,8 +36,8 @@ Skipping time forward past an Eclipse (`/time add 2d`, or `/time set` to a later
 hands out: the missed Eclipse comes at the next noon instead (today's, if its first contact is still ahead), and the
 ten-day cycle counts on from there. Before the story has set the first Eclipse, the story still sets it.
 
-The night before each Eclipse day is a **starfall night**: meteors fall, some near players, leaving Helixite
-Meteorite in their craters, and now and then a great one comes down on a village (see [Starfall](meteor-shower.md)).
+Starfall is not tied to the Eclipse: since December 2026 meteor showers come on rare random nights (see
+[Starfall](meteor-shower.md)).
 
 ## The Eclipse Calendar
 

@@ -87,8 +87,11 @@ final class JadeClient {
     /** Jade's ray-trace callback: swaps what it found for what this client actually sees there. */
     private static Accessor<?> seen(HitResult hit, Accessor<?> accessor, Accessor<?> original) {
         if (rayBroken) return accessor;
-        // A cutscene on screen (the Last Day's ending): no tooltip over the film.
-        if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()) return null;
+        // A cutscene on screen (the Last Day's ending, the eruption after Sylar's death, his theft of Claire): no
+        // tooltip over the film.
+        if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
+                || com.jayptucker.heroesevolved.client.effects.EruptionFilm.playing()
+                || com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.playing()) return null;
         try {
             Minecraft mc = Minecraft.getInstance();
             Player viewer = mc.player;
@@ -105,6 +108,9 @@ final class JadeClient {
                         .entity(stand.player()).serverConnected(false).showDetails(client.isShowDetailsPressed()).build();
             if (!(accessor instanceof EntityAccessor entity)) return accessor;
             Entity target = entity.getEntity();
+            // A player's double (your past selves on the way back, a vision's figures, the Last Day's film): a scene,
+            // not a mob to read hearts off.
+            if (target instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity actor && actor.doubleOf().isPresent()) return null;
             if (UnseenClient.concealed(target)) return behind(accessor, viewer, eye, look);
             // A shapeshifter in a block's form is named as the block, standing in its cell.
             net.minecraft.world.level.block.state.BlockState block = com.jayptucker.heroesevolved.client.BlockFormClient.seenAsBlock(target);
@@ -208,7 +214,7 @@ final class JadeClient {
         @Override public ResourceLocation getUid() { return UID; }
     }
 
-    /** Peter at home: following someone, waiting where he was told, at home, or down and mending. */
+    /** Peter or Claire: following someone, waiting where they were told, at home or guarding it, asleep in bed, or down and mending. */
     private enum Companion implements IEntityComponentProvider {
         INSTANCE;
 
@@ -217,12 +223,25 @@ final class JadeClient {
         @Override public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
             try {
                 if (!(accessor.getEntity() instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c)) return;
-                String key = c.getPose() == net.minecraft.world.entity.Pose.SLEEPING ? "mending" : switch (c.order()) {
+                // Down (lying still, no AI: mending, even in bed), asleep in bed, or what they were told.
+                String key = c.getPose() == net.minecraft.world.entity.Pose.SLEEPING && (c.isNoAi() || !c.isSleeping()) ? "mending"
+                        : c.isSleeping() ? "asleep" : switch (c.order()) {
                     case FOLLOW -> "following";
-                    case WAIT -> "waiting";
-                    case HOME -> "home";
+                    case WAIT -> c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE ? "waiting_her" : "waiting";
+                    case HOME -> c.isAggressive() ? "guarding" : "home";
                 };
                 tooltip.add(Component.translatable("jade.heroesevolved.companion." + key).withStyle(ChatFormatting.AQUA));
+                // Whose power Peter fights with: a friend's by name, or his own (the power from his gifted state).
+                ClientGifted.State gift = c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.PETER
+                        ? ClientGifted.get(c) : null;
+                String power = gift == null ? null : MimicColors.power(gift.power());
+                if (power != null && !key.equals("asleep") && !key.equals("mending")) {
+                    Component name = Component.translatable("ability.heroesevolved." + power)
+                            .withStyle(s -> s.withColor(TextColor.fromRgb(MimicColors.color(gift.power()))));
+                    String from = c.copyingFrom();
+                    tooltip.add((from.isEmpty() ? Component.translatable("jade.heroesevolved.companion.using_own", name)
+                            : Component.translatable("jade.heroesevolved.companion.using", from, name)).withStyle(ChatFormatting.GRAY));
+                }
             } catch (Throwable t) {
                 HeroesJadePlugin.fail("companion tooltip", t);
             }

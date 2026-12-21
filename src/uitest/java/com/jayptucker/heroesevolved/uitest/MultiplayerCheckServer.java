@@ -120,6 +120,18 @@ public final class MultiplayerCheckServer {
             impulse(p, 300);
             return;
         }
+        if ("dragon".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            // After the client's own screens (up to its tick 200).
+            dragon(p, 300);
+            return;
+        }
+        if ("story".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            // After the client's own screens (up to its tick 200).
+            story(p, 300);
+            return;
+        }
         if ("charge".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200), so it has photographed them before the check ends.
@@ -133,7 +145,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives or impulse)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -192,6 +204,10 @@ public final class MultiplayerCheckServer {
         at(t + 480, "dialogue answered", () -> {
             if (chose[0] < 0) fail("the dialogue box's replies never came back over the network");
         });
+        // Every menu of Claire's and Peter's talks at home, sent to this client: Claire's nine replies couldn't be
+        // encoded and dropped the connection (December 20, 2026). A page the network can't carry disconnects the player,
+        // and the check fails on that.
+        at(t + 490, "home talks", () -> homeTalks(p));
         at(t + 520, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " actions fired"));
         if (only != null) return;
         puppet(p, t + 540);
@@ -672,6 +688,244 @@ public final class MultiplayerCheckServer {
                         + " (and " + String.format("%.2f", moved.x) + " sideways)");
             else line("MULTIPLAYER_CHECK impulse: " + ticks + " pushes crossed the network and the client carried itself " + went + " blocks");
         });
+    }
+
+    /**
+     * The End fight over the network (-PcheckOnly=dragon; both runs): the Dragon wakes over the player (a real trip to the
+     * End), a brood hatches and dives, spitting (Riftwings and their spit are our own entities, which the client must
+     * decode), then Wing Gale, Talon Snatch and Breath Maelstrom. The Snatch moves a real player: the talons must hold
+     * them without the server kicking them for flying, and the client measures how closely and smoothly it rides.
+     */
+    private static void dragon(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        int[] most = {0}, spat = {0}, held = {0};
+        at(t, "dragon grant", () -> {
+            // Quake's awakening seen already, as the drain step does: its scene would hold the player.
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.QUAKE_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " quake");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " " + com.jayptucker.heroesevolved.endgame.EndGeometry.MIN_LEVEL);
+        });
+        at(t + 10, "dragon wakes", () -> {
+            String refused = com.jayptucker.heroesevolved.endgame.EndgameCheck.begin(p);
+            if (!refused.isEmpty()) fail("the Dragon didn't wake: " + refused);
+            else line("MULTIPLAYER_CHECK dragon: the Living Seal woke over " + name);
+        });
+        at(t + 100, "dragon brood", () -> {
+            if (p.level().dimension() != net.minecraft.world.level.Level.END) {
+                fail("the player never reached the End (they are in " + p.level().dimension().location() + ")");
+                return;
+            }
+            line("MULTIPLAYER_CHECK dragon: a spew hatched " + com.jayptucker.heroesevolved.endgame.EndgameCheck.spew() + " Riftwings");
+        });
+        // Fifteen seconds of the brood circling, diving and spitting at the player.
+        for (int k = t + 105; k < t + 400; k += 5) at(k, "dragon brood watch", () -> {
+            most[0] = Math.max(most[0], com.jayptucker.heroesevolved.endgame.EndgameCheck.wings());
+            spat[0] = Math.max(spat[0], p.serverLevel().getEntities(com.jayptucker.heroesevolved.registry.ModEntities.RIFT_GLOB.get(), x -> true).size());
+        });
+        at(t + 400, "dragon brood seen", () -> {
+            if (most[0] == 0) fail("no Riftwings flew");
+            else if (spat[0] == 0) fail("no Riftwing spat at the player in fifteen seconds");
+            else line("MULTIPLAYER_CHECK dragon: up to " + most[0] + " Riftwings flew, " + spat[0] + " spits in the air at once");
+            com.jayptucker.heroesevolved.endgame.EndgameCheck.clearBrood();
+        });
+        // Wing Gale from ten blocks off, the player in its cone: how far does the wind really carry a real client?
+        net.minecraft.world.phys.Vec3[] stood = {null};
+        double[] blown = {0};
+        at(t + 410, "dragon gale", () -> {
+            stood[0] = p.position();
+            if (!com.jayptucker.heroesevolved.endgame.EndgameCheck.ground(com.jayptucker.heroesevolved.endgame.SealGeometry.Move.GALE, p, 10))
+                fail("the Dragon wouldn't beat a Wing Gale");
+        });
+        for (int k = t + 411; k < t + 510; k++) at(k, "dragon gale watch", () -> {
+            if (stood[0] != null) blown[0] = Math.max(blown[0], p.position().subtract(stood[0]).horizontalDistance());
+        });
+        at(t + 510, "dragon gale done", () -> {
+            String went = String.format(java.util.Locale.ROOT, "%.1f", blown[0]);
+            if (blown[0] < 2) fail("Wing Gale moved the client only " + went + " blocks");
+            else if (blown[0] > 20) fail("Wing Gale launched the client " + went + " blocks (its pushes piled up on the server's stale velocity?)");
+            else line("MULTIPLAYER_CHECK dragon: Wing Gale blew the client " + went + " blocks back");
+        });
+        // The talons only catch someone they can hurt: off with the stage's invulnerability, on with Resistance V.
+        at(t + 520, "dragon snatch ready", () -> {
+            p.getAbilities().invulnerable = false;
+            p.onUpdateAbilities();
+            p.setHealth(p.getMaxHealth());
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 400, 4, false, false));
+            p.teleportTo(p.serverLevel(), 17.5, com.jayptucker.heroesevolved.endgame.EndgameCheck.floor(17.5, 21.5), 21.5, p.getYRot(), 0);
+        });
+        at(t + 530, "dragon snatch", () -> {
+            if (!com.jayptucker.heroesevolved.endgame.EndgameCheck.air(com.jayptucker.heroesevolved.endgame.SealGeometry.Move.SNATCH))
+                fail("the Dragon wouldn't snatch");
+        });
+        for (int k = t + 531; k < t + 660; k++) at(k, "dragon snatch watch", () -> {
+            if (com.jayptucker.heroesevolved.endgame.EndgameCheck.snatched() == p) held[0]++;
+        });
+        at(t + 660, "dragon snatch done", () -> {
+            if (held[0] == 0) fail("Talon Snatch never caught the player");
+            else line("MULTIPLAYER_CHECK dragon: the talons held the player " + held[0] + " ticks and let go, and the server kept them");
+        });
+        at(t + 700, "dragon maelstrom", () -> {
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            if (!com.jayptucker.heroesevolved.endgame.EndgameCheck.air(com.jayptucker.heroesevolved.endgame.SealGeometry.Move.MAELSTROM))
+                fail("the Dragon wouldn't ring the player in breath");
+        });
+        at(t + 900, "dragon home", () -> {
+            com.jayptucker.heroesevolved.endgame.EndgameCheck.end(p);
+            p.removeEffect(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE);
+            stage(p);
+        });
+        at(t + 960, "dragon over", () -> {
+            if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) fail("the player didn't get home from the End");
+            else line("MULTIPLAYER_CHECK dragon: home from the End");
+        });
+    }
+
+    /**
+     * The story after the way back, over the network (-PcheckOnly=story; both runs): Claire's call comes in beats on a
+     * real server and tears its breach open beside the player; through it, the Wither's fight with Claire caged over
+     * the dais (her cage and spool are our own entities and synced state the client must decode); a blow it drinks her
+     * for, the spool broken, its death and her talk, then her landing at home; then the solar flare through its storm,
+     * its heat (the player's gauge on the server, the sky and countdown on the client), night's auroras, its arrival and
+     * clearing. The client photographs each (MultiplayerCheckClient.story).
+     */
+    private static void story(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        MinecraftServer server = p.server;
+        at(t, "story reset", () -> {
+            // No power is needed: the console's call opens beside whoever it names. (Granting Space-Time here started
+            // its awakening vision, which took the player to Odessa, and no breach can open beside someone there.)
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+        });
+        at(t + 20, "story call", () -> {
+            com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server).win();
+            line("MULTIPLAYER_CHECK story: " + com.jayptucker.heroesevolved.story.claire.ClaireStory.callNow(p));
+        });
+        int caged = t + 20 + com.jayptucker.heroesevolved.story.claire.ClaireStory.CALL_TICKS + 30;
+        at(caged, "story caged", () -> {
+            var data = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+            if (!data.caged() || data.breach() == null) fail("Claire's call ended without her caged behind a breach (" + data.stage() + ")");
+            else if (!com.jayptucker.heroesevolved.wither.WitherArena.busy(server)) fail("her breach opened no way into the Wither's fight");
+            else line("MULTIPLAYER_CHECK story: her call ended, and her breach opened at " + data.breach().toShortString()
+                    + ", " + String.format(java.util.Locale.ROOT, "%.1f", net.minecraft.world.phys.Vec3.atBottomCenterOf(data.breach()).distanceTo(p.position())) + " blocks from the player");
+        });
+        // The client photographs its chat (the call) once the last beat lands; then into her fight.
+        at(caged + 90, "story enter", () -> {
+            String refused = com.jayptucker.heroesevolved.wither.ClaireCheck.enter(p);
+            if (!refused.isEmpty()) fail("Claire's fight: " + refused);
+            else line("MULTIPLAYER_CHECK story: in the Ossuary with Claire caged over the dais");
+        });
+        at(caged + 260, "story drink", () -> {
+            if (!com.jayptucker.heroesevolved.wither.ClaireCheck.hit(p)) fail("the Wither took no blow");
+        });
+        at(caged + 300, "story drunk", () -> line("MULTIPLAYER_CHECK story: after a blow, " + com.jayptucker.heroesevolved.wither.ClaireCheck.describe()));
+        at(caged + 320, "story cut", () -> {
+            if (!com.jayptucker.heroesevolved.wither.ClaireCheck.cut(p)) fail("the spool wouldn't break");
+            else line("MULTIPLAYER_CHECK story: the spool broke and her thread is cut");
+        });
+        at(caged + 420, "story kill", () -> {
+            if (!com.jayptucker.heroesevolved.wither.ClaireCheck.kill(p)) fail("the Wither wouldn't die");
+        });
+        // Its death (110 ticks), then her drift, her chains and her talk (150 ticks on).
+        int talk = caged + 420 + com.jayptucker.heroesevolved.wither.WitherGeometry.DEATH_TICKS + com.jayptucker.heroesevolved.wither.ClaireCage.SCENE_TALK + 60;
+        at(talk, "story talk", () -> {
+            var data = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+            var said = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+            if (!data.freed()) fail("its death didn't free Claire (" + data.stage() + ")");
+            else if (said == null) fail("freed, Claire never talked to the one who killed it");
+            else if (p.distanceTo(said.speaker) > 6.5) fail(String.format("Claire's talk left %s %.1f blocks from her", name, p.distanceTo(said.speaker)));
+            else line(String.format("MULTIPLAYER_CHECK story: Claire is free and talking to %s, %.1f blocks in front of her", name, p.distanceTo(said.speaker)));
+        });
+        at(talk + 80, "story home", () -> {
+            var said = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
+            if (said != null) com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(said);
+            com.jayptucker.heroesevolved.wither.WitherArena.sendHome(p);
+        });
+        at(talk + 140, "story landed", () -> {
+            var claire = com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
+            if (claire == null) fail("Claire never landed at home");
+            else line("MULTIPLAYER_CHECK story: Claire landed " + String.format(java.util.Locale.ROOT, "%.1f", claire.distanceTo(p)) + " blocks from " + name);
+        });
+        // The flare: its eruption film (the client photographs each shot), then its last hours (a storm, its heat building
+        // but not yet burning), a night of auroras, and the hit, felt in the morning sun (low in the east).
+        int flare = talk + 260;
+        at(flare, "story flare", () -> {
+            stage(p);
+            server.overworld().setDayTime(2500);
+            line("MULTIPLAYER_CHECK story: " + com.jayptucker.heroesevolved.flare.SolarFlare.start(server));
+        });
+        at(flare + 100, "story film", () -> {
+            if (!com.jayptucker.heroesevolved.flare.SolarFlare.watching(p)) fail("the eruption film isn't keeping its watcher safe");
+            else line("MULTIPLAYER_CHECK story: " + name + " is watching the eruption, kept safe");
+        });
+        int after = flare + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 60;
+        at(after, "story last hours", () -> {
+            if (com.jayptucker.heroesevolved.flare.SolarFlare.watching(p)) fail("the film's protection outlived the film");
+            server.overworld().setDayTime(2500);
+            line("MULTIPLAYER_CHECK story: " + com.jayptucker.heroesevolved.flare.SolarFlare.jump(server, .9F));
+        });
+        at(after + 180, "story heat building", () -> {
+            float heat = com.jayptucker.heroesevolved.flare.SolarFlare.heat(p);
+            if (heat <= 0 || heat >= 1) fail("in its last hours, out in the open by day, the heat gauge should be rising but not yet burning: " + heat);
+            else line("MULTIPLAYER_CHECK story: in its last hours the heat gauge is rising: " + String.format(java.util.Locale.ROOT, "%.2f", heat));
+        });
+        at(after + 200, "story night", () -> server.overworld().setDayTime(18000));
+        at(after + 360, "story arrive", () -> {
+            server.overworld().setDayTime(2500);
+            line("MULTIPLAYER_CHECK story: " + com.jayptucker.heroesevolved.flare.SolarFlare.jump(server, 1));
+        });
+        at(after + 540, "story heat felt", () -> {
+            float heat = com.jayptucker.heroesevolved.flare.SolarFlare.heat(p);
+            if (heat <= 0) fail("in the open once the flare hit, the player's gauge never rose");
+            else line("MULTIPLAYER_CHECK story: the player's heat gauge stands at " + String.format(java.util.Locale.ROOT, "%.2f", heat));
+        });
+        at(after + 600, "story clear", () -> {
+            if (!com.jayptucker.heroesevolved.flare.SolarFlare.arrived(server)) fail("the flare never arrived");
+            line("MULTIPLAYER_CHECK story: " + com.jayptucker.heroesevolved.flare.SolarFlare.clear(server));
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            server.overworld().setDayTime(6000);
+        });
+        at(after + 660, "story over", () -> line("MULTIPLAYER_CHECK story: done"));
+    }
+
+    /**
+     * Claire freed beside the player and Peter brought to them, and every menu of each one's talk at home walked from
+     * the server, so each page goes out to this client; then both are reset, and the way back as it was.
+     */
+    private static void homeTalks(ServerPlayer p) {
+        MinecraftServer server = p.server;
+        var wayBack = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server);
+        boolean wasWon = wayBack.won();
+        int[] pages = {0};
+        try {
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            wayBack.win();
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.cageNow(server);
+            String freed = com.jayptucker.heroesevolved.admin.AdminEvents.start(server, p, "claire", 2);
+            var claire = com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server);
+            if (claire == null) { fail("Claire couldn't be freed beside the player: " + freed); return; }
+            claire.land(0, false);
+            var saidClaire = Dialogue.explore(p, () -> com.jayptucker.heroesevolved.story.claire.ClaireTalks.open(p, claire), talk -> pages[0]++);
+            if (!saidClaire.contains("How do we get to the End?")) fail("Claire's talk at home never reached its End question: " + saidClaire);
+            int claires = pages[0];
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.summon(p);
+            var peter = com.jayptucker.heroesevolved.story.companion.PeterHome.find(server);
+            if (peter == null) { fail("Peter couldn't be brought to the player"); return; }
+            peter.land(0, false);
+            var saidPeter = Dialogue.explore(p, () -> com.jayptucker.heroesevolved.story.companion.PeterTalks.open(p, peter), talk -> pages[0]++);
+            if (!saidPeter.contains("I need you to do something.")) fail("Peter's talk at home never reached his orders: " + saidPeter);
+            line("MULTIPLAYER_CHECK home talks: " + claires + " pages of Claire's talk and " + (pages[0] - claires)
+                    + " of Peter's went out to this client");
+        } finally {
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            if (!wasWon) wayBack.reset();
+        }
     }
 
     /** Where the check stands: 150 blocks from spawn, as every preview does. */

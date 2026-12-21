@@ -52,7 +52,7 @@ public final class EmergencyBand {
     static final int SUBTITLE_EVERY = 60, REMINDER_EVERY = 600, FLARE_EVERY = 100;
     /** Closer than this, a player can see what is happening: no reminders. */
     static final int NEAR = 96;
-    static final int SAMPLE_RATE = 48000, SAMPLES_PER_TICK = SAMPLE_RATE / 20;
+    public static final int SAMPLE_RATE = 48000, SAMPLES_PER_TICK = SAMPLE_RATE / 20;
 
     /** What kind of trouble: the flare's colour on the client (by ordinal; append new kinds at the end). */
     public enum Trouble { OTHER, MELTDOWN, RENEGADE, RAID, WILDFIRE, SUPERCELL, BLIZZARD, METEOR, COMPANY, SYLAR }
@@ -430,8 +430,10 @@ public final class EmergencyBand {
     private static void announce(Call c) {
         for (ServerPlayer p : inRange(c)) {
             if (!c.told.add(p.getUUID())) continue;
-            p.sendSystemMessage(Component.literal("📻 Distress call" + (c.place == null ? "" : " from " + c.place) + ": ").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
-                    .append(c.words.copy().withStyle(ChatFormatting.WHITE))
+            // The cry itself in the dialogue box, a voice over the radio (no character speaks in chat); where to go, in chat.
+            com.jayptucker.heroesevolved.story.dialogue.Speech.voice(p, Component.literal("\uD83D\uDCFB " + (c.place == null ? "Distress call" : c.place)).withStyle(ChatFormatting.RED),
+                    96, c.words.copy(), true);
+            p.sendSystemMessage(Component.literal("📻 Distress call" + (c.place == null ? "" : " from " + c.place) + ".").withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
                     .append(Component.literal("  Send help to " + coords(c.at) + ".").withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal("  (" + where(p, c) + "). Follow the flare, or tune a radio to " + FREQUENCY + " FM.")
                             .withStyle(ChatFormatting.GRAY))

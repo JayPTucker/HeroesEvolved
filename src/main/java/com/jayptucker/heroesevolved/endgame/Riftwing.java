@@ -121,6 +121,8 @@ public final class Riftwing extends FlyingMob implements Enemy {
         var battle = EndBattle.current();
         if (battle == null || battle.level != level() || battle.stage != EndBattle.DRAGON || battle.seal == null || battle.dragon == null || !battle.dragon.isAlive()) { crumble(); return; }
         SealFight seal = battle.seal;
+        // Not one of this brood's (a copy brought back from a save with no path to fly): it goes, before its path is read.
+        if (!seal.brood.wings.contains(this)) { discard(); return; }
         int phase = seal.phase();
         age++; stateAge++;
         if (age >= SealGeometry.HOME_AFTER && state() != State.HOME && state() != State.DIVE && state() != State.STALL && state() != State.LAUNCH) set(State.HOME);

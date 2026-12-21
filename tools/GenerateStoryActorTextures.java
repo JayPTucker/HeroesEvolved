@@ -11,7 +11,11 @@ import java.util.Random;
  *   <li>Noah Bennet: auburn hair with a side parting, heavy horn-rimmed glasses, a navy suit, pale blue shirt and a dark
  *   patterned tie.</li>
  *   <li>Claire Bennet: her cheerleading uniform: long wavy blonde hair, a white V-neck top with a gold crest, red long
- *   sleeves, a red pleated skirt with a white and gold hem, white sneakers.</li>
+ *   sleeves, a red pleated skirt with a white and gold hem, white sneakers. The Last Day's film, and since December 19,
+ *   2026 the Claire Sylar takes out of its hall: caged in the Ossuary and at home after.</li>
+ *   <li>Claire at her refuge: the clothes she wore in the decades after, in the story before Sylar took her out of the
+ *   Last Day: her hair tied back, a patched olive field jacket open over a faded red top, dark work trousers with patched
+ *   knees, worn brown boots. Nobody wears it now.</li>
  *   <li>Peter Petrelli: dark chin-length hair parted just off centre, falling either side of his face, the fringe over one
  *   eye; all in black: an open jacket over a black tee, dark jeans, black boots.</li>
  *   <li>Sylar: short near-black hair, heavy dark brows angled down toward the nose, dark stubble; a long charcoal coat
@@ -32,6 +36,7 @@ public final class GenerateStoryActorTextures {
     public static void main(String[] args) throws IOException {
         write(noah(), "noah_bennet.png");
         write(claire(), "claire_bennet.png");
+        write(claireRefuge(), "claire_refuge.png");
         write(peter(), "peter_petrelli.png");
         write(peterWorn(), "peter_worn.png");
         write(peterBandaged(), "peter_bandaged.png");
@@ -268,6 +273,71 @@ public final class GenerateStoryActorTextures {
         weave(image, random, 32, 52, 47, 63, 2);
         weave(image, random, 40, 20, 55, 31, 2);
         weave(image, random, 0, 0, 31, 15, 3);
+        return image;
+    }
+
+    /**
+     * Claire as she lived at her refuge (no longer worn: those years never happen now): blonde hair tied back in a tail down to her shoulder
+     * blades, a patched olive field jacket open over a faded red top, the sleeves turned up once, dark work trousers
+     * patched at the knees, worn brown boots. The jacket's collar stands on the outer layer.
+     */
+    private static BufferedImage claireRefuge() {
+        Random random = new Random(3892);
+        int skin = rgb(236, 204, 182), jacket = rgb(92, 96, 62), dark = rgb(70, 74, 46), khaki = rgb(150, 140, 98);
+        int top = rgb(168, 74, 70), trousers = rgb(50, 52, 58), boot = rgb(88, 62, 42), bootDark = rgb(62, 44, 30);
+        BufferedImage image = figure(skin, jacket, 12, trousers, boot);
+        int hair = rgb(228, 198, 128), shade = rgb(196, 162, 92), light = rgb(246, 224, 166), band = rgb(60, 40, 36);
+        // The head: hair pulled back from the face: the crown, the sides above the ears, the back; a short fringe swept aside.
+        fill(image, 8, 0, 15, 7, hair);
+        fill(image, 24, 8, 31, 15, hair);
+        fill(image, 0, 8, 7, 11, hair); fill(image, 16, 8, 23, 11, hair);
+        image.setRGB(0, 12, hair); image.setRGB(23, 12, hair);
+        fill(image, 8, 8, 15, 8, hair); fill(image, 8, 9, 10, 9, hair); image.setRGB(8, 10, hair); image.setRGB(15, 9, hair);
+        for (int x = 8; x <= 15; x++) image.setRGB(x, (x * 5) % 8, x % 2 == 0 ? light : shade);
+        for (int x = 24; x <= 31; x++) for (int y = 8; y <= 15; y++) if ((x + y) % 3 == 0) image.setRGB(x, y, shade);
+        face(image, skin, rgb(196, 160, 100), rgb(86, 132, 150), rgb(196, 118, 116));
+        // Tired: shadow under the eyes; a smudge of dirt on one cheek.
+        image.setRGB(9, 12, shade(skin, -14)); image.setRGB(14, 12, shade(skin, -14));
+        image.setRGB(13, 13, rgb(176, 150, 128));
+        // The tail: a band at the back of the head, then the hair down the back to the shoulder blades.
+        fill(image, 27, 13, 28, 13, band);
+        fill(image, 35, 20, 36, 25, hair); image.setRGB(35, 26, shade); image.setRGB(36, 22, shade); image.setRGB(35, 24, light);
+        // On the outer layer: the hair's volume over the crown and back only (tied back, the sides lie flat).
+        fill(image, 40, 0, 47, 7, hair);
+        fill(image, 56, 8, 63, 13, hair); fill(image, 59, 14, 60, 15, hair);
+        fill(image, 59, 13, 60, 13, band);
+        for (int x = 40; x <= 47; x++) image.setRGB(x, (x * 3) % 8, shade);
+        // The jacket, open down the front over the red top; a zip edge either side; chest pockets; patches.
+        fill(image, 22, 20, 25, 31, top);
+        fill(image, 23, 20, 24, 21, skin);
+        fill(image, 22, 20, 22, 31, dark); fill(image, 25, 20, 25, 31, dark);
+        fill(image, 20, 23, 21, 25, dark); fill(image, 26, 23, 27, 25, dark);
+        fill(image, 20, 23, 21, 23, khaki); fill(image, 26, 23, 27, 23, khaki);
+        fill(image, 26, 28, 27, 29, khaki); image.setRGB(26, 28, shade(khaki, 14));          // a patch near the hem
+        fill(image, 16, 31, 39, 31, dark);                                                   // the hem
+        fill(image, 33, 24, 35, 26, khaki); image.setRGB(34, 25, shade(khaki, -16));         // a patch on the back
+        // The sleeves: turned up once at the wrist, a patch at one elbow, the hands.
+        for (int[] arm : ARMS) {
+            fill(image, arm[0], arm[1] + 4 + 9, arm[0] + 15, arm[1] + 4 + 10, khaki);
+            fill(image, arm[0], arm[1] + 4 + 11, arm[0] + 15, arm[1] + 4 + 11, skin);
+        }
+        fill(image, 40, 26, 42, 28, khaki);
+        // The collar, standing on the outer layer at the shoulders, open at the throat.
+        fill(image, 20, 36, 21, 37, dark); fill(image, 26, 36, 27, 37, dark);
+        image.setRGB(21, 36, jacket); image.setRGB(26, 36, jacket);
+        fill(image, 32, 36, 39, 36, dark);
+        // Trousers: a seam, patched knees; the boots worn pale at the toes.
+        for (int[] leg : LEGS) {
+            fill(image, leg[0] + 5, leg[1] + 4, leg[0] + 5, leg[1] + 12, shade(trousers, -8));
+            fill(image, leg[0] + 4, leg[1] + 8, leg[0] + 7, leg[1] + 9, shade(trousers, 22));
+            fill(image, leg[0], leg[1] + 13, leg[0] + 15, leg[1] + 13, bootDark);
+            fill(image, leg[0] + 4, leg[1] + 15, leg[0] + 7, leg[1] + 15, shade(boot, 26));
+        }
+        weave(image, random, 16, 20, 39, 31, 3);
+        weave(image, random, 0, 20, 15, 31, 2);
+        weave(image, random, 32, 52, 47, 63, 2);
+        weave(image, random, 40, 20, 55, 31, 3);
+        weave(image, random, 0, 0, 31, 7, 3);
         return image;
     }
 

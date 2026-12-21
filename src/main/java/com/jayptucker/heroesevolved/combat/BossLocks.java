@@ -201,11 +201,21 @@ public final class BossLocks {
      * key whose channel is its hits; a quarter more while supercharged. Zero for anything that isn't a player's.
      */
     public static float hitFactor(DamageSource source, Lock lock) {
+        // Peter or Claire: their power counts as a gifted player's does (its key, or fully). Their blow was already cut
+        // to a boss's share before it got here (story/companion/CompanionFight.blow).
+        if (source.getEntity() instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) return hitFactor(c, lock);
         if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
         if (plain(source) || !gifted(player)) return PLAIN;
         Key key = key(player, lock);
         float factor = key == null || key.channel() != Channel.HITS ? POWER_HITS : key.strong() ? STRONG_HITS : GOOD_HITS;
         return factor * (com.jayptucker.heroesevolved.amplify.Amplification.surged(player) ? SURGED : 1);
+    }
+
+    /** How much Peter's or Claire's blow counts against {@code lock}: the key of the power they cast now, or fully. */
+    public static float hitFactor(com.jayptucker.heroesevolved.story.companion.CompanionEntity companion, Lock lock) {
+        var gift = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(companion);
+        Key key = gift == null ? null : key(gift.power(), lock);
+        return key == null || key.channel() != Channel.HITS ? POWER_HITS : key.strong() ? STRONG_HITS : GOOD_HITS;
     }
 
     // ---------------------------------------------------------------- aimed and timed answers
@@ -242,14 +252,9 @@ public final class BossLocks {
         Lockable best = null;
         double bestAngle = AIM_ANGLE;
         AABB around = new AABB(eye, eye).inflate(AIM_RANGE);
-        Set<Lockable> targets = new LinkedHashSet<>();
-        for (Entity e : level.getEntities((Entity) null, around, e -> e instanceof Lockable)) targets.add((Lockable) e);
+        Set<Lockable> targets = new LinkedHashSet<>(lockables(level, around));
         // Meteors in the sky reach further than the box (MeteorGeometry.AIM_REACH): they are few, so ask for them directly.
         targets.addAll(com.jayptucker.heroesevolved.meteor.Meteors.bodies(level));
-        // A renegade's ward stands on a vanilla illager, which can't be a Lockable itself.
-        targets.addAll(com.jayptucker.heroesevolved.gifted.RenegadeFight.lockables(level, around));
-        // The hanging wreckage of Sylar's second fight is block displays, not lock entities.
-        targets.addAll(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.lockables(level, around));
         for (Lockable target : targets) {
             Entity e = target.body();
             Lock lock = target.lock();
@@ -285,6 +290,19 @@ public final class BossLocks {
             }
         }
     }
+    /**
+     * Every lock target in {@code box}: lock entities, a renegade's ward (it stands on a vanilla illager, which can't be a
+     * Lockable itself) and the hanging wreckage of Sylar's second fight (block displays). Aimed answers and Peter's pick
+     * ({@code story/companion/PeterPick}) both look here.
+     */
+    public static List<Lockable> lockables(ServerLevel level, AABB box) {
+        Set<Lockable> found = new LinkedHashSet<>();
+        for (Entity e : level.getEntities((Entity) null, box, e -> e instanceof Lockable)) found.add((Lockable) e);
+        found.addAll(com.jayptucker.heroesevolved.gifted.RenegadeFight.lockables(level, box));
+        found.addAll(com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.lockables(level, box));
+        return new ArrayList<>(found);
+    }
+
     /** Used a power in the last {@code ticks}: the timed answers (a dodge, a stopped moment) ask this. */
     public static boolean usedWithin(ServerPlayer player, int ticks) {
         Long last = LAST_USE.get(player.getUUID());

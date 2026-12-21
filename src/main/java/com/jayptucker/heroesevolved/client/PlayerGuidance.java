@@ -122,12 +122,14 @@ public final class PlayerGuidance {
         Minecraft mc = Minecraft.getInstance();
         int width = Math.min(240, g.guiWidth() - 16), x = g.guiWidth() - width - 8, y = 8;
         var lines = mc.font.split(GuideScreen.text(hint.key()), width - 18);
-        var footer = mc.font.split(GuideScreen.text("guide.heroesevolved.more"), width - 18);
+        // A note with no chapter can't promise "more in the book"; it only says where tips are turned off.
+        var footer = mc.font.split(GuideScreen.text(hint.topic == null ? "guide.heroesevolved.more_off" : "guide.heroesevolved.more"), width - 18);
         int height = 34 + (lines.size() + footer.size()) * 10;
         g.fill(x, y, x + width, y + height, 0xF018100C);
         g.fill(x, y, x + 2, y + height, 0xFFF2D27A);
-        g.drawString(mc.font, Component.translatable("guide.heroesevolved.note").append(" · ")
-                .append(Component.translatable("guide.heroesevolved." + hint.topic + ".title")), x + 9, y + 7, 0xFFF2D27A, false);
+        Component title = Component.translatable("guide.heroesevolved.note");
+        if (hint.topic != null) title = title.copy().append(" · ").append(Component.translatable("guide.heroesevolved." + hint.topic + ".title"));
+        g.drawString(mc.font, title, x + 9, y + 7, 0xFFF2D27A, false);
         int lineY = y + 21;
         for (var line : lines) { g.drawString(mc.font, line, x + 9, lineY, 0xFFEDE3D6, false); lineY += 10; }
         for (var line : footer) { g.drawString(mc.font, line, x + 9, lineY + 5, 0xFFB8A99A, false); lineY += 10; }

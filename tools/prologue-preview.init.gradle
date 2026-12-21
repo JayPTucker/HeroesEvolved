@@ -14,6 +14,8 @@ allprojects {
                         gameDirectory = project.file('build/prologue-preview')
                         programArguments.addAll('--width', '1280', '--height', '720')
                         systemProperty('heroes.preview.prologue', 'true')
+                        // -Ptaken: the world remembers the way back taking Peter home (the film's strangers).
+                        if (project.hasProperty('taken')) systemProperty('heroes.preview.prologue.taken', 'true')
                     }
                 }
             }

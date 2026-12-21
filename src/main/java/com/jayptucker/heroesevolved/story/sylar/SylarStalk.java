@@ -265,9 +265,9 @@ public final class SylarStalk {
             data.changed();
             near.getLookControl().setLookAt(p, 30, 30);
             int line = p.getRandom().nextInt(3);
-            p.sendSystemMessage(Component.translatable("chat.type.text", near.getDisplayName(),
+            com.jayptucker.heroesevolved.story.dialogue.Speech.say(p, near, near.getDisplayName(), 100,
                     Component.translatable("story.heroesevolved.sylar.witness." + line,
-                            Component.translatable("story.heroesevolved.sylar.dir." + (s.went.isEmpty() ? "north" : s.went)))));
+                            Component.translatable("story.heroesevolved.sylar.dir." + (s.went.isEmpty() ? "north" : s.went))), false);
         }
     }
 
@@ -361,12 +361,15 @@ public final class SylarStalk {
         return out;
     }
 
-    /** The End's arrival line for {@code p}: how often he watched them (and was caught), or as before. */
-    public static void arrival(ServerPlayer p) {
+    /**
+     * The End's arrival line for {@code p}, from {@code him} (null: a voice): how often he watched them (and was caught),
+     * or as before. Said before the fight, to their face: the dialogue box.
+     */
+    public static void arrival(ServerPlayer p, net.minecraft.world.entity.Entity him) {
         SylarData data = SylarData.get(p.getServer());
         SylarData.Stalk s = data.stalkOrNull(p.getUUID());
-        if (s != null && s.sightings > 0) SylarVoice.say(p, "endgame.heroesevolved.arrival.watched", s.sightings, s.spotted);
-        else SylarVoice.say(p, "endgame.heroesevolved.arrival." + (data.wins(p.getUUID()) > 0 ? "remembered" : "new"));
+        if (s != null && s.sightings > 0) SylarVoice.tell(p, him, "endgame.heroesevolved.arrival.watched", s.sightings, s.spotted);
+        else SylarVoice.tell(p, him, "endgame.heroesevolved.arrival." + (data.wins(p.getUUID()) > 0 ? "remembered" : "new"));
     }
 
     // ------------------------------------------------------------------

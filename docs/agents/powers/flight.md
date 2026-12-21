@@ -296,6 +296,12 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   `EntityCarryService.canTravelTo`.
   A carried player's own camera is moved each frame to the seat worked out from the carrier's interpolated
   position and facing (`mixin/CarriedCameraMixin`); placed from the passenger's once-a-tick position, it jolted.
+  The seat has a fourth hold, `TALONS`, that `CarryGeometry.hold` never picks: the End Dragon's Talon Snatch binds it
+  (`CarryAnchorEntity.bind(carrier, held, hold)`) to hang a player under itself, and a `TALONS` seat lives on with any
+  living carrier, not only a player. That carry is the Dragon's, not `EntityCarryService`'s (`SealFight.seat`).
+  On the client the seat places its rider only on the tick it re-links them (`restoreClientLinks`): placed in the
+  seat's own tick every tick, the rider moved before its tick saved where it had been, had no step to draw, and the
+  carried camera ran a tick ahead, which the mixin's two-block allowance hid at a flier's pace but not the Dragon's.
 - **Carry the load through the same body frame.** Skipping `FlightPoseRenderer` while carrying left the flyer upright
   at every speed. `FlightPoseRenderer.frame` now supplies one cached, eased `BodyPose` per render time to the flyer,
   `EntityCarryPoseRenderer` and `CarriedCameraMixin`. Apply its pitch and bank about the flyer's pivot to the load as

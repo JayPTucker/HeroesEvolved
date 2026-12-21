@@ -30,6 +30,24 @@ public final class GiftGeometry {
     public static final double PILLAR = 1.6;
     /** Power Amplification's red storm. */
     public static final double RED_STORM = 6;
+    /**
+     * Moves that fix a spot ({@code GiftedMob.mark}) and how far round it their hit lands, as their landing reads it:
+     * what {@code combat/Telegraphs} warns of. Storm Surge's three strikes, three blocks apart across the line, are one
+     * circle round the middle one.
+     */
+    private static final Map<String, Double> MARKED = Map.ofEntries(
+            Map.entry("thunderstrike", 2.5), Map.entry("storm_surge", 5.5), Map.entry("firestorm", 4.5),
+            Map.entry("whirlwind", WHIRLWIND), Map.entry("dive", MobMoves.DIVE_RADIUS), Map.entry("pillar_ambush", PILLAR),
+            Map.entry("assembled_crossfire", 2.7), Map.entry("shard_storm", 4.2), Map.entry("drench", DRENCH), Map.entry("geyser", 2.5));
+    /** Moves whose mark sets a lane out from the caster: its half width, and how long it runs (0: to the mark). */
+    private static final Map<String, double[]> LANED = Map.of("fault_line", new double[]{1.8, 16}, "skyburst", new double[]{MobMoves.LANE_HALF_WIDTH, 0});
+
+    /** How far round its mark {@code move}'s hit lands, or 0 if it marks no spot. */
+    public static double marked(String move) { return MARKED.getOrDefault(move, 0.0); }
+
+    /** {@code move}'s lane from the caster ({half width, length or 0 for to the mark}), or null. */
+    public static double[] laned(String move) { return LANED.get(move); }
+
     /** The windup of a move whose spot is drawn by a landing mark: exactly the mark's length ({@code Piece.GIFT_LANDING_MARK}). */
     public static final int LANDING_MARK = 20;
 

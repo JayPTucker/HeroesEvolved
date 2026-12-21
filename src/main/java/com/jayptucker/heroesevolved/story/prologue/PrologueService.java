@@ -824,6 +824,8 @@ public final class PrologueService {
         data.addAll((current.snatch == null ? LastDayFight.Snatch.NONE : current.snatch.snatch).encode());
         data.addAll((current.breach == null ? LastDayFinale.Rescue.NONE : current.breach.rescue).encode());
         data.addAll((current.breach == null ? LastDayFinale.Finale.NONE : current.breach.finale).encode());
+        // Last, so it can run on: who took Peter, in a world where the way back did (Finale.decodeTaken).
+        if (current.breach != null) data.addAll(current.breach.finale.encodeTakers());
         PacketDistributor.sendToPlayer(player, new TimeIntroPayload(TimeIntroPayload.PROLOGUE_LIGHT, data));
     }
 
@@ -972,7 +974,9 @@ public final class PrologueService {
         }
         current.guide.clear(listeners(server, current));
         current.breach.finale(city, t, listeners(server, current));
-        forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_FINALE, current.breach.finale.encode()));
+        List<Integer> film = new ArrayList<>(current.breach.finale.encode());
+        film.addAll(current.breach.finale.encodeTakers());
+        forEach(server, current, (player, member) -> cue(player, TimeIntroPayload.PROLOGUE_FINALE, film));
         next(current, Phase.CINEMATIC);
     }
 

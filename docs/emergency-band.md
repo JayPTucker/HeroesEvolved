@@ -37,9 +37,10 @@ standing within 8 blocks of a radio tuned to 101.10 FM.
 
 **Any radio.** Everyone with a radio within 1,536 blocks (`villages.distressRange`) of a village that starts calling:
 
-- gets a line in chat, naming the village and where it is: `📻 Distress call from Ashford: Help! Hollis the Ashen has
-  turned on us! 7 of 9 still alive.  Send help to X 412, Z -96.  (north-east, 412 blocks). Follow the flare, or tune a
-  radio to 101.10 FM.`, and hears a bell toll faintly from that direction;
+- hears the cry itself in the dialogue box, under the village's name (*📻 Ashford: Help! Hollis the Ashen has turned
+  on us! 7 of 9 still alive.*); the box sits over the HUD, so you keep moving, and shuts by itself;
+- gets a line in chat with where it is: `📻 Distress call from Ashford.  Send help to X 412, Z -96.  (north-east, 412
+  blocks). Follow the flare, or tune a radio to 101.10 FM.`, and hears a bell toll faintly from that direction;
 - sees a **flare** over the village: a tall column of light, wide enough to pick out from hundreds of blocks, with a
   flare shell climbing it every two seconds and bursting into a ring at the top. Its colour says what the trouble is:
   amber for a meltdown, crimson for a renegade, violet for a raid, Sylar's brass for his clockwork or a hostage he

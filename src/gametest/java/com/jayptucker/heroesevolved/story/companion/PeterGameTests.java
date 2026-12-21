@@ -142,14 +142,16 @@ public final class PeterGameTests {
             Dialogue.advance(a);
             Dialogue.advance(a);
             h.assertTrue(talk.asking() && talk.line().equals("Anything else?"), "Back to the questions: " + talk.line());
-            h.assertTrue(Dialogue.choose(a, 4) && talk.asking(), "I need you to do something.");
+            // By its words, not its place: the menu grows ("How do you fight?" came before it, December 20, 2026).
+            h.assertTrue(Dialogue.choose(a, Dialogue.replies(talk).indexOf("I need you to do something.")) && talk.asking(),
+                    "I need you to do something.");
             h.assertTrue(Dialogue.choose(a, 3) && talk.line().startsWith("Mine?"), "This bed is yours: " + talk.line());
             h.assertTrue(head.equals(peter.bed()) && head.equals(peter.home()), "The bed is his, and home");
             Dialogue.end(talk);
 
             peter.interact(a, InteractionHand.MAIN_HAND);
             talk = Dialogue.of(a);
-            Dialogue.choose(a, 4);
+            Dialogue.choose(a, Dialogue.replies(talk).indexOf("I need you to do something."));
             h.assertTrue(Dialogue.choose(a, 1) && talk.line().equals("I'll be here."), "Wait here, by the box");
             Dialogue.advance(a);
             h.assertTrue(peter.order() == CompanionEntity.Order.WAIT, "He waits");
@@ -177,7 +179,7 @@ public final class PeterGameTests {
             Dialogue.end(talk);
             h.assertTrue(GuardianDown.revive(peter) && peter.order() == CompanionEntity.Order.HOME, "Up again, he goes home to mend");
             h.assertTrue(AdminEvents.describe(server, a).stream().anyMatch(e -> e.id().equals("peter")
-                    && e.starts().equals(List.of("Bring Peter here", "Reset Peter"))), "The console has his row");
+                    && e.starts().equals(List.of("Bring Peter here", "Reset Peter", "Remember: taken", "Remember: left"))), "The console has his row");
             h.assertTrue(AdminEvents.cancel(server, null, "peter").equals("Peter is sent home."), "Cancel sends him home");
             h.assertTrue(AdminEvents.start(server, a, "peter", 1).startsWith("Peter is reset") && PeterHome.find(server) == null
                     && PeterData.get(server).fate() == PeterData.Fate.NONE, "Reset takes him away");

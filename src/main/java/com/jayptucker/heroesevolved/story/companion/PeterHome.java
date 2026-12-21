@@ -67,6 +67,8 @@ public final class PeterHome {
             if (p == null) continue;
             ScreenTintPayload.send(p, 0xC0000000, LANDING_TICKS, ScreenTintPayload.Style.FLASH);
             p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.landed").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+            // How to talk to him and give him a home: the Guide, written long before, no longer says.
+            p.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.talk_hint").withStyle(ChatFormatting.GRAY));
         }
         return c;
     }
@@ -81,6 +83,8 @@ public final class PeterHome {
         CompanionEntity c = CompanionEntity.make(level, CompanionEntity.Role.PETER, at, yaw, savers, leader);
         if (c == null) return null;
         PeterData data = PeterData.get(server);
+        // Called to someone (the console), he keeps the home and bed he had.
+        if (data.fate() == PeterData.Fate.TAKEN) c.keepHome(data.homeWorld(), data.home(), data.hasBed());
         data.taken(savers, c.getUUID());
         if (!level.addFreshEntity(c)) {
             // Turned away (another mod, a full world): he isn't lost, he is back at home shortly, as after a death.
@@ -159,10 +163,24 @@ public final class PeterHome {
         if (old != null) old.discard();
         CompanionEntity c = CompanionEntity.make(level, CompanionEntity.Role.PETER, Vec3.atBottomCenterOf(data.hasBed() ? home.above() : home), 0, data.savers(), null);
         if (c == null) return null;
+        // Back in his bed: it is still his (his spawn point).
+        c.keepHome(level.dimension(), home, data.hasBed());
         data.respawned(c.getUUID());
         if (!level.addFreshEntity(c)) { gone(server, data); return null; }
         data.changed(c);
         return c;
+    }
+
+    /** Taken, alive and in the world (not coming back after a death): the travel code looks for him if he's unloaded. */
+    public static boolean present(MinecraftServer server) {
+        PeterData data = PeterData.get(server);
+        return data.fate() == PeterData.Fate.TAKEN && !data.dead() && data.peter() != null;
+    }
+
+    /** Not found where he was last seen (story/companion/CompanionTravel): back at home shortly, as after a death. */
+    public static void lost(MinecraftServer server) {
+        PeterData data = PeterData.get(server);
+        if (data.fate() == PeterData.Fate.TAKEN) gone(server, data);
     }
 
     // ------------------------------------------------------------------
@@ -192,13 +210,32 @@ public final class PeterHome {
                 BlockPos at = c != null ? c.blockPosition() : data.at();
                 String where = at == null ? "somewhere" : at.getX() + " " + at.getY() + " " + at.getZ() + " in "
                         + (c != null ? c.level().dimension() : data.world()).location().getPath();
-                String doing = c == null ? (data.dead() ? "coming back home" : "his chunk is unloaded") : switch (c.order()) {
-                    case FOLLOW -> "following " + name(server, c.leader());
-                    case WAIT -> "waiting where he was told";
-                    case HOME -> "at home" + (c.bed() != null ? " (his bed)" : " (where he landed)");
-                };
+                if (c == null && data.peter() == null && !data.dead())
+                    yield "Taken home (remembered, by " + name(server, data.savers().isEmpty() ? null : data.savers().getFirst())
+                            + "), no Peter placed yet: Bring Peter here places him";
+                String doing = c == null ? (data.dead() ? "coming back home"
+                        : CompanionTravel.holding(CompanionEntity.Role.PETER) ? "held loaded where he was last seen, to catch up with " + name(server, data.leader())
+                        : "his chunk is unloaded") : doing(server, c, "his");
                 yield "Taken home: " + where + ", " + doing;
             }
+        };
+    }
+
+    /** What a loaded companion is doing, for the console: down, asleep, guarding, following, waiting or at home. */
+    public static String doing(MinecraftServer server, CompanionEntity c, String their) {
+        if (com.jayptucker.heroesevolved.gifted.GuardianDown.down(c))
+            return "down and mending" + (c.isSleeping() ? " asleep in " + their + " bed" : "") + " (" + com.jayptucker.heroesevolved.gifted.GuardianDown.left(c) / 20 + " s)";
+        if (c.isSleeping()) return "asleep in " + their + " bed";
+        String home = c.bed() != null ? " (" + their + " bed)" : " (where " + (their.equals("his") ? "he" : "she") + " landed, no bed yet" + (c.bedLost() ? ": it was broken" : "") + ")";
+        // Peter's pick (PeterPick): the power he holds now and whose it is, shown while he fights.
+        var gift = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(c);
+        String whose = c.copyingFrom().isEmpty() ? "his own " : c.copyingFrom() + "'s ";
+        String fighting = c.getTarget() == null ? "" : ", fighting" + (c.role() == CompanionEntity.Role.PETER && gift != null
+                ? " with " + whose + gift.power().getPath().replace('_', ' ') : "");
+        return switch (c.order()) {
+            case FOLLOW -> "following " + name(server, c.leader()) + fighting;
+            case WAIT -> "waiting where " + (their.equals("his") ? "he" : "she") + " was told" + fighting;
+            case HOME -> (c.getTarget() != null ? "guarding home" : "at home") + home;
         };
     }
 
@@ -218,6 +255,34 @@ public final class PeterHome {
         return c == null ? "Peter couldn't be placed here." : "Peter is here, following " + player.getGameProfile().getName() + ".";
     }
 
+    /**
+     * The console's Remember taken / Remember left: what the world remembers of the way back, for its outcomes (the Last
+     * Day's film for anyone who plays it after, Claire's note and her log, Sylar's line at the End), without a trip.
+     * Taken by {@code player}, with no Peter placed (an existing one stays); left, any Peter is reset first.
+     */
+    public static String remember(MinecraftServer server, @Nullable ServerPlayer player, boolean taken) {
+        PeterData data = PeterData.get(server);
+        if (taken) {
+            String done = remember(server, player == null ? List.of() : List.of(player.getUUID()));
+            return done != null ? done + (player == null ? "" : " by " + player.getGameProfile().getName()) + "."
+                    : "The world already remembers Peter taken home.";
+        }
+        reset(server);
+        data.left();
+        return "The world remembers Peter left on the street, as he asked.";
+    }
+
+    /**
+     * Remember taken, by {@code savers} (the film's strangers, in their own skins): null if Peter is already taken home.
+     * Also how a preview stages a world that took him.
+     */
+    public static @Nullable String remember(MinecraftServer server, List<UUID> savers) {
+        PeterData data = PeterData.get(server);
+        if (data.fate() == PeterData.Fate.TAKEN) return null;
+        data.remembered(savers);
+        return "The world remembers Peter taken home";
+    }
+
     /** The console's Send Peter home. */
     public static String sendHome(MinecraftServer server) {
         CompanionEntity c = find(server);
@@ -229,6 +294,11 @@ public final class PeterHome {
     /** The console's Reset Peter: no Peter in the present, and the way back can reach him again. */
     public static String reset(MinecraftServer server) {
         CompanionEntity c = find(server);
+        PeterData data = PeterData.get(server);
+        // His bed is free for villagers (and Claire) again.
+        if (c != null) c.releaseBed();
+        else if (data.hasBed() && data.home() != null && server.getLevel(data.homeWorld()) != null)
+            CompanionEntity.releaseBed(server.getLevel(data.homeWorld()), data.home());
         if (c != null) c.discard();
         PeterData.get(server).reset();
         return "Peter is reset: nobody has met him on the way back.";

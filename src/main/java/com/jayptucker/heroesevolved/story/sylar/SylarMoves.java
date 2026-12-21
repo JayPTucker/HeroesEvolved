@@ -99,6 +99,27 @@ final class SylarMoves {
         return best;
     }
 
+    /**
+     * The spots {@code move} fixed as its windup began, for {@code combat/Telegraphs} (Peter steps out of them): the same
+     * radii and lanes its landing tests. The ring, the hours, the light and the hand sweep ask more than a step, and are
+     * left to the players.
+     */
+    static void warn(SylarEntity s, ServerLevel l, Move move) {
+        int ticks = move.windup();
+        switch (move.id()) {
+            case "hurl" -> com.jayptucker.heroesevolved.combat.Telegraphs.circle(l, s.mark, HURL_RADIUS, ticks);
+            case "appraise" -> com.jayptucker.heroesevolved.combat.Telegraphs.circle(l, s.mark, APPRAISE_RADIUS, ticks);
+            case "icefall" -> { for (Vec3 at : s.spots) com.jayptucker.heroesevolved.combat.Telegraphs.circle(l, at, ICE_RADIUS, ticks); }
+            case "lattice" -> { for (Vec3[] line : s.lines) com.jayptucker.heroesevolved.combat.Telegraphs.lane(l, line[0], line[1], LATTICE_REACH, ticks); }
+            case "fault" -> { for (Vec3[] line : s.lines) com.jayptucker.heroesevolved.combat.Telegraphs.lane(l, line[0], line[1], FAULT_REACH, ticks); }
+            case "blur" -> {
+                for (int k = 0; k + 1 < s.blurPoints.size(); k++)
+                    com.jayptucker.heroesevolved.combat.Telegraphs.lane(l, s.blurPoints.get(k), s.blurPoints.get(k + 1), BLUR_REACH, ticks + k * BLUR_LEG);
+            }
+            default -> { }
+        }
+    }
+
     private static boolean lightFails(SylarEntity s) {
         return !s.triedLight && s.level() instanceof ServerLevel l && !SylarData.holds(l.getServer(), ModAbilities.RADIATION_ID)
                 && !s.caseWhole(RADIATION_CASE);

@@ -62,7 +62,8 @@ public final class RewindTravel {
 
     private RewindTravel() {}
 
-    public static boolean travelling(Entity entity) { return TRIPS.containsKey(entity.getUUID()); }
+    public static boolean travelling(Entity entity) { return travelling(entity.getUUID()); }
+    public static boolean travelling(UUID player) { return TRIPS.containsKey(player); }
 
     /**
      * The stops of a trip back along {@code path} (newest first), one a tick, in at most {@code ticks} ticks.

@@ -391,7 +391,6 @@ public enum Piece {
     // A breath pool on the ground: origin its centre, scale its radius, seed its lifetime in ticks.
     END_BATTLE_POOL(180),
     WITHER_FIRE(16), WITHER_WAKE(18), WITHER_ARC(20), WITHER_HEAD_WARN(48), WITHER_MUZZLE(12),
-    FUTURE_OMEN(26), FUTURE_BREACH(14), FUTURE_SHUT(26),
     // The Wither, continued: a stance crack across its chest (seed: cracks so far), one Bone Spires crack (origin the
     // creature, target the mark; its spires burst in order), the death detonation (origin the star, scale its radius),
     // the tear it drops out of over the dais, and the exit tearing open where it died (origin center, target + normal).

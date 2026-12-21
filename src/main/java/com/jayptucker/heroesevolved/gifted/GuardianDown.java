@@ -51,6 +51,10 @@ public final class GuardianDown {
 
     /** The same things that still kill a Regeneration player. */
     static boolean trulyKills(Mob mob, DamageSource source) {
+        // Claire heals from what kills Peter (Sylar's blows, a drained body): only the void and /kill end her.
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c
+                && c.role() == com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.CLAIRE)
+            return com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source) || source.is(DamageTypes.GENERIC_KILL);
         return com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source) || source.is(DamageTypes.GENERIC_KILL)
                 || source.getEntity() instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
                 || mob.hasEffect(ModItems.DRAINED);
@@ -79,6 +83,8 @@ public final class GuardianDown {
         mob.setHealth(1);
         if (down(mob)) return true;
         int ticks = BodyService.recoveryTicks(level(g.gift.rarity()), 0);
+        // Claire gets straight back up (story/companion).
+        if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) ticks = c.downTicks(ticks);
         CompoundTag tag = new CompoundTag();
         tag.putLong("Until", level.getGameTime() + ticks);
         tag.putBoolean("NoAi", mob.isNoAi());
@@ -137,7 +143,7 @@ public final class GuardianDown {
         GiftedMob g = GiftedMobs.of(mob);
         if (g != null) for (ServerPlayer p : g.near(32))
             p.sendSystemMessage(Component.literal(g.gift.name() + " gets back up.").withStyle(ChatFormatting.GREEN));
-        // Peter goes home to mend, as a player respawns.
+        // Peter wakes at home, where he mended asleep in his bed; Claire carries on.
         if (mob instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity c) c.gotUp();
     }
 

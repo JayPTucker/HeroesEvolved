@@ -1,0 +1,23 @@
+{
+  "parent": "heroesevolved:time/vision",
+  "display": {
+    "icon": {
+      "id": "minecraft:charcoal"
+    },
+    "title": {
+      "translate": "advancement.heroesevolved.peter_left"
+    },
+    "description": {
+      "translate": "advancement.heroesevolved.peter_left.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "chosen": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

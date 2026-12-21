@@ -56,6 +56,17 @@ public final class RadioVoice {
         return true;
     }
 
+    /**
+     * Puts {@code pcm} (static, a hiss) on the frequency a radio {@code listener} carries is tuned to, with no words in
+     * chat (the solar flare's storm, flare/SolarFlare). False if they carry no tuned radio.
+     */
+    public static boolean hiss(ServerPlayer listener, short[] pcm) {
+        RadioLink.Tuning t = RadioLink.tuning(listener);
+        if (t == null || pcm == null || pcm.length == 0) return false;
+        broadcast(listener.serverLevel(), listener.position().add(0, 1.5, 0), t, pcm);
+        return true;
+    }
+
     private static void broadcast(ServerLevel level, Vec3 at, RadioLink.Tuning t, short[] pcm) {
         short[] clip = pcm.length > MAX_SAMPLES ? java.util.Arrays.copyOf(pcm, MAX_SAMPLES) : pcm;
         UUID id = UUID.randomUUID();

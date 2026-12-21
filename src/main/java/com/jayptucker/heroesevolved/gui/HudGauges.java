@@ -172,6 +172,19 @@ public final class HudGauges {
     }
 
     /**
+     * The solar flare's heat on this player (flare/SolarFlare), while there is any: amber as it rises in the open, red
+     * and flashing once it burns ("TAKE COVER").
+     */
+    public static void flare(List<Gauge> gauges) {
+        float heat = com.jayptucker.heroesevolved.client.FlareClient.heat();
+        if (heat < 0.02F) return;
+        boolean burning = heat >= 1;
+        int color = burning ? (flash() ? PALE : RED) : heat > 0.7F ? ORANGE : AMBER;
+        gauges.add(Gauge.ring(Math.min(1, heat), color).middle(Math.round(Math.min(1, heat) * 100) + "%")
+                .label(burning ? "TAKE COVER" : "SUN", color).notches(0.7F));
+    }
+
+    /**
      * The Eclipse armour's Corona, while any piece of it is worn: how much of the worn set's charge is left, white-gold,
      * flashing as the last of it goes; grey and dark while it is dormant.
      */

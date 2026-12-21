@@ -25,6 +25,12 @@ public record DialogueGroupPayload(int talk, UUID leader, List<UUID> ids, List<S
     /** No more than this many in one conversation's list. */
     private static final int MAX = 32;
 
+    /** A crowd past {@link #MAX} is cut to it, so encoding can't fail and drop everyone in it. */
+    public DialogueGroupPayload {
+        if (ids.size() > MAX) ids = List.copyOf(ids.subList(0, MAX));
+        if (names.size() > MAX) names = List.copyOf(names.subList(0, MAX));
+    }
+
     public static final Type<DialogueGroupPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "dialogue_group"));
     public static final net.minecraft.network.codec.StreamCodec<RegistryFriendlyByteBuf, DialogueGroupPayload> STREAM_CODEC =
             net.minecraft.network.codec.StreamCodec.ofMember(DialogueGroupPayload::write, DialogueGroupPayload::read);

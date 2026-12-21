@@ -92,6 +92,43 @@ public final class WitherMoves {
 
     // ---------------------------------------------------------------- telegraphs
 
+    /**
+     * The spots {@code move} just fixed, for {@code combat/Telegraphs} (Peter steps out of them), with the sizes its landing
+     * tests. Moves that sweep the whole floor (the pulse, the horizon, the undertow, the vault) or that a step cannot
+     * answer are left to the players.
+     */
+    private static void telegraph(ServerLevel level, RiftWitherEntity b, Move move) {
+        int ticks = b.windup;
+        switch (move) {
+            case BITE -> com.jayptucker.heroesevolved.combat.Telegraphs.lane(level, b.origins.getFirst(), b.marks.getFirst(), WitherGeometry.BITE_RADIUS, ticks);
+            case RAKE -> {
+                Vec3 from = b.castFrom;
+                float yaw = b.lockedYaw;
+                com.jayptucker.heroesevolved.combat.Telegraphs.area(level, from, WitherGeometry.RAKE_REACH,
+                        spot -> WitherGeometry.inArc(from, spot, yaw, WitherGeometry.RAKE_REACH + .8, WitherGeometry.RAKE_HALF_ANGLE + .1), ticks);
+            }
+            case VERDICT -> {
+                for (int i = 0; i < b.marks.size(); i++)
+                    com.jayptucker.heroesevolved.combat.Telegraphs.lane(level, b.origins.get(i), b.marks.get(i), WitherGeometry.VERDICT_RADIUS,
+                            ticks + WitherGeometry.VERDICT_FIRE);
+            }
+            case RAIN -> { for (Vec3 at : b.marks) com.jayptucker.heroesevolved.combat.Telegraphs.circle(level, at, WitherGeometry.SKULL_RADIUS, ticks + 30); }
+            case TETHER -> com.jayptucker.heroesevolved.combat.Telegraphs.lane(level, b.castFrom, b.marks.getFirst(), WitherGeometry.TETHER_RADIUS, ticks);
+            case LUNGE -> com.jayptucker.heroesevolved.combat.Telegraphs.lane(level, b.castFrom, b.marks.getFirst(), WitherGeometry.LUNGE_RADIUS, ticks + WitherGeometry.LUNGE_TICKS);
+            case SLAM -> com.jayptucker.heroesevolved.combat.Telegraphs.circle(level, b.marks.getFirst(), WitherGeometry.SLAM_RADIUS, ticks + WitherGeometry.SLAM_TICKS);
+            case STEP -> com.jayptucker.heroesevolved.combat.Telegraphs.circle(level, b.marks.getFirst(), WitherGeometry.STEP_RADIUS, ticks + 4);
+            case CAGE -> com.jayptucker.heroesevolved.combat.Telegraphs.circle(level, b.marks.getFirst(), WitherGeometry.CAGE_RADIUS, ticks);
+            case TAIL -> {
+                Vec3 at = b.castFrom;
+                com.jayptucker.heroesevolved.combat.Telegraphs.area(level, at, WitherGeometry.TAIL_REACH, spot -> {
+                    double d = spot.subtract(at).horizontalDistance();
+                    return d > WitherGeometry.TAIL_INNER - .8 && d < WitherGeometry.TAIL_REACH + .8 && spot.y - at.y < 3;
+                }, ticks + WitherGeometry.TAIL_TICKS);
+            }
+            default -> { }
+        }
+    }
+
     /** Fixes every position the move will use and draws its warning. {@code b.marks} holds each fighter's spot. */
     public static void warn(RiftWitherEntity b, Move move) {
         ServerLevel level = (ServerLevel) b.level();
@@ -251,6 +288,7 @@ public final class WitherMoves {
                 }
             }
         }
+        telegraph(level, b, move);
         int seed = move.ordinal() | (b.variant << 5) | (b.lungeCrash && move == Move.LUNGE ? 1 << 6 : 0) | (Math.min(255, b.windup) << 8) | (extra << 16);
         switch (move) {
             case PULSE, HORIZON, RAKE, TAIL -> SetPiecePayload.sendSeeded(level, Piece.WITHER_WARNING, b.castFrom,

@@ -122,16 +122,22 @@ public final class SealGeometry {
     public static final float WAVE_HEIGHT = .8F;
     /**
      * Wing Gale: three great beats ({@code GALE_BEAT} apart) into a cone ahead; everyone in it is shoved outward each tick
-     * by {@code GALE_PUSH} and on each beat by {@code GALE_SHOVE}. Out of sight of its chest (behind a tower or a wall) the
+     * by {@code GALE_PUSH} and on each beat by {@code GALE_SHOVE}, pushes their own clients add to their steps
+     * ({@code network/ImpulsePayload}), so they can lean into it; in the air the steady push is {@code GALE_AIR} of itself. Out of sight of its chest (behind a tower or a wall) the
      * wind misses you; crouching halves it.
      */
     public static final float GALE_RADIUS = 24, GALE_HALF = .78F;
-    public static final double GALE_PUSH = .16, GALE_SHOVE = .55;
+    public static final double GALE_PUSH = .16, GALE_SHOVE = .55, GALE_AIR = .35;
     public static final int GALE_BEAT = 8, GALE_TICKS = 3 * GALE_BEAT;
     /**
      * Talon Snatch: from behind and above, it skims the lane through a fighter's spot {@code SNATCH_LOW} off the ground;
      * the first fighter within {@code SNATCH_RADIUS} of its talons is carried up for {@code SNATCH_CARRY} ticks and flung.
+     * The caught fighter hangs {@code SNATCH_HANG} under the Dragon's position, on a carry seat
+     * ({@code CarryGeometry.Hold.TALONS}), so every client places them under the Dragon it draws. For its first
+     * {@code SNATCH_GRIP} ticks the talons hold fast; after that, crouching drops them free, lower than the throw would.
      */
+    public static final double SNATCH_HANG = 2.4;
+    public static final int SNATCH_GRIP = 6;
     public static final double SNATCH_RUN = 26, SNATCH_RISE = 9, SNATCH_LOW = 2.6, SNATCH_STRIP = 9, SNATCH_CLIMB = 13, SNATCH_FLING = 1.05, SNATCH_THROW = .9;
     public static final float SNATCH_RADIUS = 2.4F;
     public static final int SNATCH_APPROACH = 10, SNATCH_CARRY = 12;

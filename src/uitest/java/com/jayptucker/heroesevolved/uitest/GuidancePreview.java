@@ -29,7 +29,7 @@ public final class GuidancePreview {
     private static final List<Shot> shots = new ArrayList<>();
     private static boolean begun;
     private static int ticks, frame, index;
-    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "trouble"};
+    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post e) {
         if (!Boolean.getBoolean("heroes.preview.guidance") || begun) return;
@@ -43,6 +43,18 @@ public final class GuidancePreview {
             }));
             shots.add(new Shot("guide-" + topic + "-scale" + scale + "-end", () -> mc.screen.keyPressed(GLFW.GLFW_KEY_END, 0, 0)));
         }
+        // The Gear chapter page by page at scale 3: its middle pages (the necklace, the cuffs) are where neither the top
+        // shot nor the end shot reaches. The second shot, once the book has counted its pages, queues one shot for each
+        // page left.
+        shots.add(new Shot("guide-gear-scale3-page-01", () -> {
+            mc.options.guiScale().set(3); mc.resizeDisplay(); mc.setScreen(new GuideScreen(null).topic("gear"));
+        }));
+        shots.add(new Shot("guide-gear-scale3-page-02", () -> {
+            if (!(mc.screen instanceof GuideScreen guide)) return;
+            for (int p = guide.at()[2]; p >= 3; p--)
+                shots.add(index + 1, new Shot("guide-gear-scale3-page-" + String.format("%02d", p), () -> mc.screen.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0)));
+            guide.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+        }));
         // Claire's copy, with her lines inside the cover, at both scales; and the page turn running into the next chapter.
         for (int scale : new int[]{2, 3, 4}) shots.add(new Shot("guide-claire-scale" + scale, () -> {
             mc.options.guiScale().set(scale); mc.resizeDisplay(); mc.setScreen(new GuideScreen(null, true).topic("start"));

@@ -80,6 +80,9 @@ public final class BossLives {
         }
     }
 
+    /** When {@link #died} last counted a death that goes on (a life lost, not the last): the game time, by player. */
+    private static final Map<UUID, Long> COUNTED = new HashMap<>();
+
     /** What each player's HUD was last told: the fight they're in (-1 none) and lives lost in it. */
     private static final Map<UUID, Integer> SENT = new HashMap<>();
 
@@ -98,6 +101,21 @@ public final class BossLives {
     public static void set(ServerPlayer p, Fight fight, int lost) {
         p.setData(ModDataAttachments.BOSS_LIVES, lost(p).with(fight, lost));
         sync(p, true);
+    }
+
+    /**
+     * A rewind has put {@code p} back to a moment when they had spent {@code witherThen} and {@code finaleThen} lives: a
+     * death it undid gives back the life it cost (December 2026, the user: "Give it back"). It only ever gives back, never
+     * takes away lives restored since, and never touches a last light (that one is no death, and is spent for good).
+     */
+    public static void rewound(ServerPlayer p, int witherThen, int finaleThen) {
+        if (com.jayptucker.heroesevolved.asylum.Asylum.inside(p) || com.jayptucker.heroesevolved.asylum.Asylum.held(p)) return;
+        for (Fight fight : Fight.values()) {
+            int now = lost(p, fight), then = Math.max(0, fight == Fight.WITHER ? witherThen : finaleThen);
+            if (now >= MAX || then >= now) continue;
+            set(p, fight, then);
+            p.sendSystemMessage(Component.translatable("lives.heroesevolved.given_back", MAX - then, fight.title()).withStyle(ChatFormatting.AQUA));
+        }
     }
 
     /** Every life back, in both fights (the admin's Restore, and a return from the Asylum). */
@@ -145,7 +163,22 @@ public final class BossLives {
             return;
         }
         Fight fight = fight(p);
-        if (fight != null && fall(p, fight)) event.setCanceled(true);
+        if (fight == null) return;
+        if (fall(p, fight)) event.setCanceled(true);
+        else COUNTED.put(p.getUUID(), p.level().getGameTime());
+    }
+
+    /**
+     * Will this death not happen, because {@link #died} turns it into the last light or the Asylum holds it off? The
+     * rewind's death listener asks before offering to undo a death (time/TimeRewindService): it runs at LOWEST too, in
+     * either order. Offered for a last light, a "death" that never happened, the rewind carried them out of the Asylum
+     * and back into the fight. Once {@link #died} has counted this death as one that goes on, the answer is no.
+     */
+    public static boolean spares(ServerPlayer p) {
+        if (p.isSpectator() || COUNTED.getOrDefault(p.getUUID(), -1L) == p.level().getGameTime()) return false;
+        if (com.jayptucker.heroesevolved.asylum.Asylum.held(p)) return true;
+        Fight fight = fight(p);
+        return fight != null && lost(p, fight) + 1 >= MAX;
     }
 
     /**
@@ -226,7 +259,7 @@ public final class BossLives {
     }
 
     @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { SENT.remove(event.getEntity().getUUID()); }
+    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { SENT.remove(event.getEntity().getUUID()); COUNTED.remove(event.getEntity().getUUID()); }
 
     // ------------------------------------------------------------------
     // Admin

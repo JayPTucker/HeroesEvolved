@@ -129,7 +129,17 @@ public final class VillagerMeltdownGameTests {
     }
 
     @GameTest(template = "rewind_empty", timeoutTicks = 260, batch = "village.meltdown.flee")
-    public static void hisNeighboursScreamAndRun(GameTestHelper helper) {
+    public static void hisNeighboursScreamAndRun(GameTestHelper helper) { neighboursRun(helper, false); }
+
+    /**
+     * Someone mid-chat runs too. Vanilla's gossip and trade walk two villagers toward each other every tick while it
+     * lasts, which wrote over the run order: a neighbour chatting with him stood there to the end (the flake behind
+     * {@link #hisNeighboursScreamAndRun}, about one full run in five). Here they are made to talk first, every time.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 260, batch = "village.meltdown.flee_chat")
+    public static void aNeighbourChattingWithHimStillRuns(GameTestHelper helper) { neighboursRun(helper, true); }
+
+    private static void neighboursRun(GameTestHelper helper, boolean chatting) {
         Villager him = EntityType.VILLAGER.create(helper.getLevel()), neighbour = EntityType.VILLAGER.create(helper.getLevel());
         him.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 6))));
         neighbour.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(4, 2, 6))));
@@ -150,16 +160,40 @@ public final class VillagerMeltdownGameTests {
                 helper.getLevel().setChunkForced(cx, cz, true);
                 route.add(new BlockPos(cx << 4, him.blockPosition().getY(), cz << 4));
             }
+        long[] chatFrom = {-1};
         whenTicking(helper, 150, () -> {
             if (!helper.getLevel().isPositionEntityTicking(him.blockPosition()) || !helper.getLevel().isPositionEntityTicking(neighbour.blockPosition()))
                 return false;
             for (BlockPos chunk : route) if (!helper.getLevel().isPositionEntityTicking(chunk)) return false;
+            if (chatting && !talking(neighbour, him)) {
+                // Start them talking (as vanilla's InteractWith would), and wait for the chat to walk them together.
+                if (chatFrom[0] < 0) chatFrom[0] = helper.getTick();
+                if (helper.getTick() - chatFrom[0] > 60) {
+                    cleanup(witness, him, neighbour);
+                    throw new net.minecraft.gametest.framework.GameTestAssertException("The two never got talking: "
+                            + neighbour.getBrain().getActiveNonCoreActivity().orElse(null));
+                }
+                for (Villager[] pair : new Villager[][] {{neighbour, him}, {him, neighbour}}) {
+                    pair[0].getBrain().setActiveActivityIfPossible(net.minecraft.world.entity.schedule.Activity.IDLE);
+                    pair[0].getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+                    pair[0].getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.INTERACTION_TARGET, pair[1]);
+                }
+                return false;
+            }
             try {
                 VillagerMeltdown.start(him, 2000);
             } catch (RuntimeException e) { cleanup(witness, him, neighbour); throw e; }
             flee(helper, him, neighbour, witness, before);
             return true;
         }, () -> cleanup(witness, him, neighbour));
+    }
+
+    /** Whether {@code v}'s brain is walking them to {@code other} for a chat (vanilla's TradeWithVillager). */
+    private static boolean talking(Villager v, Villager other) {
+        var brain = v.getBrain();
+        return brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.INTERACTION_TARGET).filter(t -> t == other).isPresent()
+                && brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET)
+                        .filter(t -> t.getSpeedModifier() < 0.9F && t.getTarget().currentBlockPosition().closerThan(other.blockPosition(), 2)).isPresent();
     }
 
     /**
@@ -194,7 +228,9 @@ public final class VillagerMeltdownGameTests {
             try {
                 helper.assertTrue(seen[0] != null, "They break into a run, like Odessa's crowd (neighbour alive " + neighbour.isAlive()
                         + ", ticking " + helper.getLevel().isPositionEntityTicking(neighbour.blockPosition()) + ", meltdown "
-                        + VillagerMeltdown.critical(him) + ", distance " + String.format("%.1f", neighbour.distanceTo(him)) + ")");
+                        + VillagerMeltdown.critical(him) + ", distance " + String.format("%.1f", neighbour.distanceTo(him)) + ", activity "
+                        + neighbour.getBrain().getActiveNonCoreActivity().orElse(null) + ", talking to him " + talking(neighbour, him)
+                        + ", day time " + helper.getLevel().getDayTime() % 24000 + ")");
                 helper.assertTrue(seen[0].getTarget().currentPosition().distanceTo(him.position()) > VillagerMeltdown.FLEE_RANGE,
                         "Away from him, out of reach");
                 helper.assertTrue(shouted[0], "And the first of them shouts it: " + VillagerMeltdown.shouting(neighbour));

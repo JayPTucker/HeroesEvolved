@@ -156,15 +156,17 @@ public final class AdminGameTests {
     public static void cancellingNaturalStarfallKeepsItOffUntilAnotherNight(GameTestHelper helper) {
         var server = helper.getLevel().getServer(); var level = server.overworld(); long clock = level.getDayTime();
         try {
-            int interval = com.jayptucker.heroesevolved.data.EclipseCalendar.intervalDays();
-            level.setDayTime((interval - 2) * 24_000L + 14_000);
+            long first = com.jayptucker.heroesevolved.meteor.Starfall.nextNight(level.getSeed(), 0);
+            long second = com.jayptucker.heroesevolved.meteor.Starfall.nextNight(level.getSeed(), first + 1);
+            helper.assertTrue(first >= 0 && second > first, "This world has starfall nights ahead");
+            level.setDayTime(first * 24_000L + 14_000);
             helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "The shower is naturally scheduled");
             AdminEvents.cancel(server, null, "starfall");
             helper.assertTrue(!com.jayptucker.heroesevolved.meteor.Starfall.active(server), "A natural shower stays cancelled");
             com.jayptucker.heroesevolved.meteor.Starfall.force(server, true);
             helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "An operator can restart it immediately");
             AdminEvents.cancel(server, null, "starfall");
-            level.setDayTime((2 * interval - 2) * 24_000L + 14_000);
+            level.setDayTime(second * 24_000L + 14_000);
             helper.assertTrue(com.jayptucker.heroesevolved.meteor.Starfall.active(server), "Cancellation does not disable future showers");
             helper.succeed();
         } finally { level.setDayTime(clock); com.jayptucker.heroesevolved.meteor.Starfall.force(server, false); }

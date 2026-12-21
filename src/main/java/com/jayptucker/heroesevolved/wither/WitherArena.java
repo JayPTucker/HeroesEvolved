@@ -71,6 +71,8 @@ public final class WitherArena {
     public static boolean ready() { return ready; }
     /** Where the way out stands after a victory (its center), or null. */
     public static Vec3 exitPortal() { return exitOpen ? exitAt : null; }
+    /** Where the way out stands or will tear open after a victory, open or not yet; null before one. */
+    static Vec3 exitSpot() { return exitAt; }
     public static boolean down(ServerPlayer p) { return DOWN.containsKey(p.getUUID()); }
 
     public static String status(MinecraftServer server) { return fight(server) + " " + WitherTouch.status(server); }
@@ -157,6 +159,24 @@ public final class WitherArena {
         });
         return true;
     }
+    /**
+     * Claire's signal (story/claire/ClaireStory) tears a breach open at {@code ground} by itself, facing {@code facing}:
+     * no skulls and no Wither at the site, which already waits in its Ossuary. It is ready at once. False if a breach is
+     * already open (she is in that fight) or this dimension can't host one.
+     */
+    public static boolean openForSignal(ServerLevel source, Vec3 ground, float facing) {
+        MinecraftServer server = source.getServer();
+        if (busy(server) || server.getLevel(WitherGeometry.DIMENSION) == null || insideDimension(source)) return false;
+        WitherData.get(server).source(new WitherData.Home(source.dimension(), ground, facing, 0));
+        generation++;
+        if (intro != null) intro.discard();
+        intro = null; pending = false; ready = true;
+        Vec3 gate = ground.add(0, WitherGeometry.GATE_LIFT, 0);
+        SetPiecePayload.send(source, Piece.WITHER_OPEN, gate, gate.add(WitherGeometry.forward(facing)), 1, null);
+        source.playSound(null, gate.x, gate.y, gate.z, SoundEvents.PORTAL_TRIGGER, SoundSource.HOSTILE, 2.5F, .6F);
+        source.playSound(null, gate.x, gate.y, gate.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 2.5F, .5F);
+        return true;
+    }
     private static boolean insideDimension(ServerLevel level) { return level.dimension().equals(WitherGeometry.DIMENSION); }
     public static void swallowed(RiftWitherEntity actor) {
         if (actor != intro || WitherData.get(actor.level().getServer()).source == null) { actor.discard(); return; }
@@ -197,13 +217,37 @@ public final class WitherArena {
             if (boss == null) { sendHome(p); return false; }
             boss.moveTo(WitherGeometry.floor().add(0, .35, 0));
             boss.beginFight();
+            boss.claireIfDue();
             cage.addFreshEntity(boss);
         }
         boss.join(p);
+        if (boss.claire != null) ClaireCage.entered(p);
         emptyTicks = 0;
         p.sendSystemMessage(Component.translatable(com.jayptucker.heroesevolved.combat.BossLocks.gifted(p) ? "wither.heroesevolved.enter"
                 : "wither.heroesevolved.enter_ungifted").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         return true;
+    }
+    /**
+     * A rewind has put {@code p} back in the cage (FixedInTime.landed). Dying here made a new player object, and the fight
+     * still held the old one: with nobody it knew of left, it reset twenty seconds later and took the Wither with it
+     * (December 2026). Now they are one of the fight again, as the body they have now. A cage with no fight left in it
+     * sends them home.
+     */
+    public static void landed(ServerPlayer p) {
+        if (!inside(p)) return;
+        if (!built || boss == null || !boss.isAlive() || boss.dying() || closeIn >= 0) { sendHome(p); return; }
+        MEMBERS.put(p.getUUID(), p);
+        boss.join(p);
+        emptyTicks = 0;
+    }
+    /** Everyone who has fought in this attempt, as the players they are now (one who died and came back is a new object). */
+    private static List<ServerPlayer> members(MinecraftServer server) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (var entry : MEMBERS.entrySet()) {
+            ServerPlayer live = server.getPlayerList().getPlayer(entry.getKey());
+            out.add(live != null ? live : entry.getValue());
+        }
+        return out;
     }
     private static void holdCage(ServerLevel level, boolean hold) {
         if (hold) for (int x = -3; x <= 2; x++) for (int z = -3; z <= 2; z++) {
@@ -311,22 +355,27 @@ public final class WitherArena {
         exitAt = spot.add(0, WitherGeometry.GATE_LIFT, 0);
         exitOpensAt = clock + WitherGeometry.EXIT_OPENS;
         exitOpen = false;
+        // Claire was in it: she is free, and her scene plays on the dais.
+        // A rewind can't reach back past this (FixedInTime): the prizes, the rematch tier and Claire's scene are settled.
+        com.jayptucker.heroesevolved.time.FixedInTime.settle(level, com.jayptucker.heroesevolved.combat.BossLives.Fight.WITHER.title(), MEMBERS.keySet());
+        List<ServerPlayer> members = members(level.getServer());
+        if (defeated.claire != null) ClaireCage.victory(defeated, members);
         UUID starOwner = defeated.killer();
         if (starOwner == null || !MEMBERS.containsKey(starOwner)) starOwner = MEMBERS.keySet().stream().findFirst().orElse(null);
         if (starOwner != null) PENDING_PRIZES.computeIfAbsent(starOwner, k -> new ArrayList<>()).add(new ItemStack(Items.NETHER_STAR));
         // It is the Wither, as far as vanilla's advancements and Apotheosis's world tiers can tell.
-        com.jayptucker.heroesevolved.combat.BossCredit.slain(MEMBERS.values(),
+        com.jayptucker.heroesevolved.combat.BossCredit.slain(members,
                 com.jayptucker.heroesevolved.combat.BossCredit.standIn(net.minecraft.world.entity.EntityType.WITHER, defeated), true);
-        for (var entry : MEMBERS.entrySet()) {
-            UUID id = entry.getKey();
-            if (entry.getValue() != null) com.jayptucker.heroesevolved.combat.BossRematch.won(entry.getValue(), com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER);
+        for (ServerPlayer member : members) {
+            UUID id = member.getUUID();
+            com.jayptucker.heroesevolved.combat.BossRematch.won(member, com.jayptucker.heroesevolved.combat.BossRematch.Boss.WITHER);
             List<ItemStack> prizes = PENDING_PRIZES.computeIfAbsent(id, k -> new ArrayList<>());
             prizes.add(new ItemStack(ModItems.FRACTURED_STAR.get()));
             if (data.win(id)) prizes.add(BunkerLogs.book("Containment Failure", "Unknown researcher",
                     "Three heads. One cage.\n\nThe star was never a heart. It was something the bones were keeping in.",
                     "The twelve eyes of the stronghold are another cage. Eyes alone cannot open it.\n\nTwo touching frames. Two offerings from gifts beyond Power Level 15. A frame remembers long enough for one traveler to make both."));
             else if (level.random.nextFloat() < .1F) prizes.add(new ItemStack(ModItems.MUSIC_DISC_CONTAINMENT.get()));
-            award(entry.getValue(), "wither_contained");
+            award(member, "wither_contained");
         }
         closeIn = WitherGeometry.EXIT_OPENS + WitherGeometry.EXIT_LINGER;
         // The first time: what burned in it goes out over the Overworld (hard mode).
@@ -421,7 +470,9 @@ public final class WitherArena {
             if (--closeIn == 0) { reset(server, false); return; }
         }
         if (closeIn < 0 && boss != null) {
-            if (boss.fighters().isEmpty()) emptyTicks++; else emptyTicks = 0;
+            // Nobody fighting counts toward a reset, but not while someone's death can still be undone (FixedInTime).
+            if (!boss.fighters().isEmpty()) emptyTicks = 0;
+            else if (!com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(MEMBERS.keySet())) emptyTicks++;
             if (emptyTicks >= 400) resetAttempt(server);
         }
     }
@@ -439,8 +490,9 @@ public final class WitherArena {
         collect(server);
         if (boss != null) boss.discard();
         boss = null;
+        ClaireCage.clear();
         ServerLevel cage = server.getLevel(WitherGeometry.DIMENSION);
-        if (cage != null) holdCage(cage, false);
+        if (cage != null) { ClaireCage.clearLeftovers(cage); holdCage(cage, false); }
         built = false; emptyTicks = 0; MEMBERS.clear(); markers = Map.of();
         Ossuary.reset();
         exitAt = null; exitOpensAt = -1; exitOpen = false;

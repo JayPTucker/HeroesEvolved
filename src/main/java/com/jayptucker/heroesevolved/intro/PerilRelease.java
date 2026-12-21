@@ -33,7 +33,7 @@ import java.util.List;
  * by the releases themselves ({@link PowerIntroService}, {@link WardRelease}); Space-Time answers everything by
  * stopping time ({@link TimeAwakening}). Each power only gets here for a danger it answers ({@link Danger#answers}).
  */
-final class PerilRelease {
+public final class PerilRelease {
     /** How much lava one awakening can turn to stone. */
     private static final int QUENCH_LIMIT = 160;
 
@@ -45,6 +45,65 @@ final class PerilRelease {
             case BLAST -> blast(power, owner, saved, carried);
             case FALL -> fall(power, owner, saved, carried);
             case FIRE -> fire(power, owner, saved);
+            case DROWNING -> drowning(power, saved);
+            default -> { }
+        }
+    }
+
+    /**
+     * Someone other than an awakening answers {@code peril} for {@code saved} with {@code power} (Peter, with a power he
+     * copied: {@code story/companion/PeterPick}): the same answers, but never a block placed or broken, so the powder
+     * snow, the pool, the platform and the lava turned to stone become a held catch, a doused flame and a lift instead.
+     * {@code power} must answer {@code peril} ({@link Danger#answers}).
+     */
+    public static void gentle(String power, LivingEntity by, LivingEntity saved, Peril peril) {
+        if (!(saved.level() instanceof ServerLevel level)) return;
+        switch (peril) {
+            case BLAST -> {
+                if (power.equals("telekinesis") || power.equals("sonic_resonance")) {
+                    List<Entity> explosives = new ArrayList<>();
+                    explosives.addAll(level.getEntitiesOfClass(Creeper.class, saved.getBoundingBox().inflate(10)));
+                    explosives.addAll(level.getEntitiesOfClass(PrimedTnt.class, saved.getBoundingBox().inflate(10)));
+                    for (Entity explosive : explosives) {
+                        Vec3 away = away(explosive, saved);
+                        if (explosive instanceof PrimedTnt tnt) tnt.setFuse(Math.max(tnt.getFuse(), 25));
+                        if (explosive instanceof Creeper creeper) creeper.setSwellDir(-1);
+                        Danger.push(explosive, power.equals("telekinesis") ? away.scale(.7).add(0, 1.8, 0) : away.scale(2.2).add(0, .6, 0));
+                        if (power.equals("telekinesis")) {
+                            AbilityEffects.send(level, Kind.PSYCHIC_BIND, explosive.position(), explosive.position().add(0, 1, 0), 1);
+                            grip(level, by, explosive);
+                        }
+                    }
+                } else Danger.disarm(saved, 8);
+            }
+            case FALL -> {
+                saved.resetFallDistance();
+                Danger.push(saved, Vec3.ZERO);
+                saved.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, power.equals("telekinesis") ? 160 : 60));
+                switch (power) {
+                    case "telekinesis" -> {
+                        AbilityEffects.send(level, Kind.PSYCHIC_BIND, saved.position(), saved.position().add(0, 1, 0),
+                                Math.max(.6, saved.getBbWidth()));
+                        grip(level, by, saved);
+                    }
+                    case "matter_assembly" -> AbilityEffects.send(level, Kind.MATTER_WEAVE, saved.position().add(0, -1, 0), saved.position(), 2);
+                    case "cryokinesis" -> level.sendParticles(ParticleTypes.SNOWFLAKE, saved.getX(), saved.getY(), saved.getZ(), 40, .6, .3, .6, .05);
+                    case "hydrokinesis" -> level.sendParticles(ParticleTypes.SPLASH, saved.getX(), saved.getY(), saved.getZ(), 60, .6, .3, .6, .2);
+                    default -> { }
+                }
+            }
+            case FIRE -> {
+                saved.clearFire();
+                saved.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, power.equals("pyrokinesis") ? 20 * 60 : 20 * 10));
+                if (saved.isInLava()) Danger.push(saved, new Vec3(0, .9, 0));
+                switch (power) {
+                    case "cryokinesis" -> level.sendParticles(ParticleTypes.SNOWFLAKE, saved.getX(), saved.getY() + 1, saved.getZ(), 60, 1.2, 1, 1.2, .05);
+                    case "hydrokinesis" -> level.sendParticles(ParticleTypes.SPLASH, saved.getX(), saved.getY() + 1, saved.getZ(), 80, 1.2, 1, 1.2, .2);
+                    case "pyrokinesis" -> level.sendParticles(ParticleTypes.FLAME, saved.getX(), saved.getY() + 1, saved.getZ(), 40, 1.2, 1, 1.2, .08);
+                    default -> { }
+                }
+                sound(level, saved, SoundEvents.LAVA_EXTINGUISH, 1.2F, .8F);
+            }
             case DROWNING -> drowning(power, saved);
             default -> { }
         }
@@ -235,6 +294,17 @@ final class PerilRelease {
     private static void carpet(ServerLevel level, BlockPos at, BlockState state, int ticks, ServerPlayer owner) {
         for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
             TemporaryBlocks.place(level, at.offset(dx, 0, dz), state, ticks, owner);
+    }
+
+    /**
+     * The telekinetic grip the gifted kits draw (gifted/MobMoves), from {@code by}'s hand to {@code held}: a friend's
+     * catch comes from the one who saves them, not out of the air.
+     */
+    private static void grip(ServerLevel level, LivingEntity by, Entity held) {
+        Vec3 look = by.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        Vec3 hand = by.getEyePosition().add(flat.lengthSqr() < 1e-4 ? Vec3.ZERO : flat.normalize().scale(.5)).subtract(0, .45, 0);
+        AbilityEffects.send(level, Kind.TK_GRIP, hand, held.position().add(0, held.getBbHeight() * .6, 0), .8);
     }
 
     private static Vec3 away(Entity entity, LivingEntity from) {

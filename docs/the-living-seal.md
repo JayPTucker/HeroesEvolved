@@ -86,8 +86,9 @@ back; it can't be hurt for two seconds.
 | 3 | **The open star** (weak point) | A star beats in its chest under the cracked rings | Blows that land on the star: lightning, water, radiation, fire, a flier or shapeshifter at its chest, ice, force | Blades on the chest | Half again as much damage; three in five seconds crack it and it reels |
 | 1, 2, 3 | **The brood** (bodies) | Riftwings circling over each fighter, diving in turn to spit breath | Clear them (a burst, a storm, a volley), hold them (ice, stopped time, a grip, a field) or turn them on each other | Blades and arrows while one stalls low after spitting | Fewer globs on the floor, and a Riftwing killed never flies home to mend it |
 
-What your own power does to it is listed in *Activating Evolution*'s **The Living Seal** chapter, and in game a turning diamond of
-light marks the locks your power answers (only you see it).
+In game a turning diamond of light marks the locks your power answers (only you see it). The book *Activating
+Evolution* doesn't list them: written long before, its **Beyond the Eyes** chapter holds only Isaac Mendez's paintings of a dragon past
+the ring of eyes, and Isaac never painted it falling, so it says nothing of Sylar or what follows.
 
 ### Moves
 
@@ -107,7 +108,7 @@ dice, and slumps after each chain with its guard open.
 | **Sky Harpoon** | Locks its head on, jaw wide (0.7 s) | A thread snaps shut and hauls | A thread from its head; a whip-crack | Hauls anyone on a tower or high over the island back down (10) | Leave the thread or break line of sight |
 | **Descent** | Glides in, hind legs reaching forward (1.4 s) | Slams down (0.5 s), wings mantled over it | A gold ring under a fighter, converging; a booming flap | Knocks everyone inside away (20, heavy); then it fights on foot | Get out of the ring, then get to its head |
 | **Brood Spew** (also on the ground) | Rears, neck arching back, its throat swelling with violet light, wings half raised (1.4 s) | Thrusts its neck forward and retches a fan of Riftwings (0.5 s), jaw held wide | Thin violet arcs fan from its jaw to where each will take wing; a wet, rising rattle | Two Riftwings in the first phase, three after; one more each fighter and each spew (see "The brood") | Kill them before they dive or fly home |
-| **Talon Snatch** (phase two) | Drops low behind someone, legs swinging forward, talons open (1.2 s) | Skims the lane a block off the ground (0.7 s); whoever it catches is carried up and flung | An ember lane with talon marks; a shriek | 15, then the fall | Leave the lane; break the fall (flight, a jet, Skywalk, water) |
+| **Talon Snatch** (phase two) | Drops low behind someone, legs swinging forward, talons open (1.2 s) | Skims the lane a block off the ground (0.7 s); whoever it catches is carried up and flung | An ember lane with talon marks; a shriek | 15, then the fall | Leave the lane; once its grip loosens (0.3 s), crouch to drop free sooner, from lower; break the fall (flight, a jet, Skywalk, water) |
 | **Breath Maelstrom** (phase two) | Climbs over the party and banks into a tight circle, neck curled inward, jaw open (1.5 s) | Circles once, low, breathing a ring of pools round you (1.4 s); the ring's centre bursts 0.8 s after it closes | Twelve violet seats in a ring with a gap of two, and a wide disc inside filling to the burst; a howling draw of breath | The burst: 18, heavy, to everyone inside; the pools burn | Out through the gap, or over the ring, before the disc fills |
 
 **On the ground** (every phase)
@@ -117,7 +118,7 @@ dice, and slumps after each chain with its guard open.
 | **Bite** | Draws its head back and low (0.5 s) | Lunges (3 ticks), holds the bite (0.25 s, a bait) | A short ember lane ahead; a hiss | 14 | Step to its side |
 | **Tail Sweep** | Crouches and twists, tail coiling (0.8 s) | The tail whips across (4 ticks) | A wide ember arc behind it; a rattle | Flings you sideways (16, heavy) | Get in front or well to the side |
 | **Wing Buffet** | Both wings rise high over it (0.9 s) | They slam down; a ring of air rolls out | Rings gather in toward it; a deep flap | A low shock rolls outward (12) | Jump it as it passes |
-| **Wing Gale** (phases two and three) | Wings rise high and spread, claws dig in, head low (1.1 s) | Three great wing beats (1.2 s), wings held forward after | A wide cone ahead, streaming toward the island's edge; a rising howl | Shoves you toward the edge (5 on the first beat) | Leave the cone; get behind a tower or a wall; brace (a power that braces or walls halves it) |
+| **Wing Gale** (phases two and three) | Wings rise high and spread, claws dig in, head low (1.1 s) | Three great wing beats (1.2 s), wings held forward after | A wide cone ahead, streaming toward the island's edge; a rising howl | Shoves you toward the edge (5 on the first beat) | Leave the cone; walk into the wind; get behind a tower or a wall; brace (a power that braces or walls halves it) |
 | **Scorch** (phase two on) | Head high, jaw wide, its chest glowing (1.1 s) | Breath fills the cone, head sweeping down | A purple cone ahead; a gathering roar | 13, four burning pools; it brands | Get behind or beside it |
 | **Seal Rush** | Head low, front claws digging in (1 s) | Charges down the lane (0.7 s), skids to a stop | A long ember lane from its body through someone 12 to 30 blocks off; a growl and pounding | Throws anyone in the lane aside (18, heavy) | Step sideways off the lane |
 | **Roar** (last phase) | Rears up, wings wide, jaw wide (1.3 s) | The roar, held | A gold ring round it; a building growl | Thrown back and slowed (7) | Leave the ring or take the shove |
@@ -223,6 +224,10 @@ Dragon-sized web of energy, not an enlarged ordinary zombie.
 | **Eventide** | 2 s, from phase two | Three staggered pressure rings spread over the terrain | Time your jumps or change height |
 | **Every Possible Ending** | 3.5 s, phase three | Wing arcs close around the island, leaving golden safe orbits, a lit sector and real cover | Reach a nearby golden orbit, the sector, or cover; an altar overload interrupts him |
 
+As he takes the inheritance he speaks of Peter, if the way back reached him: in a world that took Peter home, that
+Peter is alive because of you; in one that left him, that it was a mercy that knew when to stop ([peter.md](peter.md),
+"What the world remembers").
+
 ### The End remembers the watching
 
 What happened on the Overworld follows the party in (`SylarStalk`, read once when his battle begins):
@@ -246,6 +251,12 @@ the warning; standing still in the original marked position is not automatically
 
 ## The light breaks
 
+**His last words.** The killing blow doesn't end him at once. He drops to one knee, the cracks already glowing under
+his skin, and for fourteen seconds he talks, one line in the dialogue box every three and a half seconds: twenty gifts he took, every one of them
+still in him and pulling; the Eclipse light he fed the Dragon for years, his "savings"; that nobody can kill what he is
+carrying, only let it go; and that dead or alive he isn't finished with you, and will haunt every one of you. Nothing
+can hurt him and nothing of his hurts anyone while he speaks. Then the light breaks.
+
 Sylar's final death lasts eight seconds. He arches back, his arms spread and white fractures widen across his actual
 face, coat and limbs. His chest splits into light-edged fragments. Rays of the twenty gifts pour out through the
 cracks, growing into a brilliant white core.
@@ -256,6 +267,11 @@ billows and a rising crown use the prologue explosion's volumetric technique; th
 fire and smoke. The light disperses, then the saved experience, rewards and native exit are released.
 
 The victory wave leaves players and their builds intact. The existing reduced-flashing option softens its flash.
+
+**What his death lets go.** Everything he stored goes at once: the twenty powers he stole and the Eclipse light he fed
+the Dragon for years. As the light breaks, **everyone online watches it go** in a 32-second film: the wave tears up out
+of the End, crosses space, strikes the sun, and the sun erupts, throwing **a solar flare toward Earth**. Then a
+countdown sits at the top of everyone's screen. It happens once per world. See [solar-flare.md](solar-flare.md).
 
 ## The twenty powers
 

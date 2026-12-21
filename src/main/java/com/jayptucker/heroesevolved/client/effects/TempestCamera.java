@@ -107,6 +107,12 @@ public final class TempestCamera {
     /** The view for this frame, or null when there is nothing to watch. */
     public static Shot shot(float partial) {
         if (fixed != null) return fixed;
+        // The eruption film turns the lens to its stage.
+        Shot eruption = EruptionFilm.shot(partial);
+        if (eruption != null) return eruption;
+        // Sylar's theft in the way back plays its own shots, over the held film.
+        Shot theft = com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.shot(partial);
+        if (theft != null) return theft;
         // The Last Day's ending plays its own shots.
         Shot film = com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.shot(partial);
         if (film != null) return film;

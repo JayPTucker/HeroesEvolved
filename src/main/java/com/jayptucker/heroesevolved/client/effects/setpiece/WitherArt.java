@@ -352,6 +352,7 @@ final class WitherArt {
             }
         }
         hearts(c, b, core, alpha, time);
+        if (b.holdsClaire()) claire(c, b, core, alpha, time);
         int index = ((a.seed() >>> 5) & 3) - 1;
         if (index >= 0 && index < WitherGeometry.ANCHORS.size()) {
             // A lit anchor: its filament drinks toward the star in pulses.
@@ -1256,6 +1257,71 @@ final class WitherArt {
             if (key != null) glint(c, core, 1.5F, key, alpha * .8F, time);
         }
     }
+    // ================================================================ Claire (wither/ClaireCage)
+
+    private static final float[] GOLD = rgb(0xFFD27A), BRASS = rgb(0xC9913E);
+
+    /**
+     * Claire's thread and the spool it runs through: gold from her chest down to the brass spool north of the dais, and
+     * on into the star. Each drink runs a bright pulse up it from her to the star; cut, two frayed ends hang and the
+     * spool is gone. The spool's health is an arc round its foot, and a glint shows if the local player's power answers
+     * it. Read from the Wither's synced state (RiftWitherEntity.CLAIRE), so every client draws what the server keeps.
+     */
+    private static void claire(Canvas c, RiftWitherEntity b, Vec3 core, float alpha, float time) {
+        Vec3 chest = WitherGeometry.claireChest(), spool = WitherGeometry.spool(), top = WitherGeometry.spoolTop();
+        float h = WitherGeometry.SPOOL_SIZE[1], life = b.claireLife();
+        float since = b.tickCount + c.tickPartial() - b.drinkStamp();
+        if (b.claireCut()) {
+            // Frayed ends, swaying: one from her chest, one from where the spool stood.
+            if (c.glow()) {
+                float sway = .25F * sin(time * .07F);
+                thread(c, chest, chest.add(sway, -3.5, .2), .035F, GOLD, alpha * .5F, time);
+                thread(c, spool.add(0, .1, 0), spool.add(-sway, .9, 0), .035F, GOLD, alpha * .4F, time + 9);
+                c.glow(chest, .5F, GOLD, alpha * .25F);
+            }
+            return;
+        }
+        float level = b.spoolLevel();
+        if (level > 0) {
+            Vec3 mid = spool.add(0, h / 2, 0);
+            float spin = time * .05F;
+            if (c.solid()) {
+                // Brass flanges and a wound core.
+                c.block(net.minecraft.world.level.block.Blocks.WAXED_CUT_COPPER.defaultBlockState(), spool.add(0, .07, 0), .55F, .07F, .55F, spin, 0, 0);
+                c.block(net.minecraft.world.level.block.Blocks.WAXED_CUT_COPPER.defaultBlockState(), spool.add(0, h - .07, 0), .55F, .07F, .55F, spin, 0, 0);
+                c.block(net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState(), mid, .3F, h / 2 - .1F, .3F, spin * 1.5F, 0, 0);
+            }
+            if (c.glow()) {
+                c.helix(spool.add(0, .16, 0), h - .32F, .34F, .34F, 7, spin * 3, .025F, GOLD, alpha * .8F, 60);
+                c.glow(mid, .9F, GOLD, alpha * .18F);
+                // Its health: an arc round its foot that shortens as it breaks.
+                c.ring(spool.add(0, .03, 0), UP, .8F, .05F, -HALF_PI, -HALF_PI + TWO_PI * Math.max(.02F, level), WHITE, alpha * .8F);
+                int cracks = Math.round((1 - level) * 6);
+                for (int i = 0; i < cracks; i++) {
+                    double angle = hash(31, i) * TWO_PI;
+                    Vec3 end = mid.add(cos((float) angle) * .5, (hash(37, i) - .5) * h, sin((float) angle) * .5);
+                    c.bolt(mid, end, 41 + i, .08F, .02F, WHITE, alpha);
+                }
+                BossLocks.Key key = BossLocks.key(localPower(), BossLocks.Lock.SHIELD);
+                if (key != null) glint(c, top.add(0, .4, 0), .5F, key, alpha, time);
+            }
+        }
+        if (!c.glow()) return;
+        // The thread: her chest to the spool, the spool to the star; dimmer as she is drunk dry.
+        float strength = .45F + .55F * life;
+        thread(c, chest, top, .04F, GOLD, alpha * strength, time);
+        thread(c, top, core, .04F, GOLD, alpha * strength * .8F, time + 5);
+        c.glow(chest, .45F + .2F * life, GOLD, alpha * .35F * strength);
+        // A drink: a pulse from her chest down to the spool and up into the star, over a second.
+        if (since >= 0 && since < 22) {
+            float u = since / 22F;
+            Vec3 at = u < .5F ? chest.lerp(top, u * 2) : top.lerp(core, (u - .5F) * 2);
+            c.glow(at, .55F, WHITE, alpha * sin(u * PI));
+            c.glow(at, 1.1F, GOLD, alpha * .5F * sin(u * PI));
+            if (u > .9F) c.glow(core, 1.4F, GOLD, alpha * (1 - u) * 6);
+        }
+    }
+
     /** A heart: a double crystal of star glass, lit by its state; cracks spread through it as it is hurt. */
     private static void heart(Canvas c, Vec3 at, int state, float level, float[] tint, float alpha, float time, int seed) {
         boolean asleep = state == HungerHeart.DORMANT, feeding = state == HungerHeart.FEEDING;

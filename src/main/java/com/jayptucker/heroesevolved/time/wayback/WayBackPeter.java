@@ -237,11 +237,17 @@ public final class WayBackPeter {
 
     static Component name() { return Component.literal(Role.PETER.display).withStyle(Role.PETER.color); }
 
-    /** His talk: who are you, don't save me, the loophole, and the vote. The lines are our own. */
+    /**
+     * His talk: Claire gone from the hall (he notices first: the last he saw before the stop was her, through the breach,
+     * in Noah's arms), who are you, don't save me, the loophole, and the vote. The lines are our own.
+     */
     private static Dialogue.Script talk(Scene s, ServerPlayer lead) {
         StoryActorEntity peter = s.peter;
         return new Dialogue.Script()
                 .narrate(Component.translatable("wayback.heroesevolved.peter_breath"))
+                .say("Claire.", () -> { peter.face(WayBackMoment.streetMouth()); peter.pose(Pose.KNEEL); })
+                .say("She was right there. Through the hole, in Noah's arms. I was looking right at her.")
+                .say("Now he's holding nobody. Where is she?")
                 .say("...You.", () -> { peter.face(lead.getEyePosition()); peter.pose(Pose.KNEEL); })
                 .say("I saw you. A few minutes ago, down the street. You asked me about the man under the rubble.")
                 .ask("Who are you? How are you moving? Nothing's moving.", () -> peter.pose(Pose.TALK),
@@ -268,7 +274,7 @@ public final class WayBackPeter {
         StoryActorEntity peter = s.peter;
         t.then(() -> { s.stage = Stage.DECIDED; s.taken = false; })
                 .say("Okay. Okay. That's the right call.", () -> peter.pose(Pose.KNEEL))
-                .say("Listen. Claire is going to need someone. Not tonight. Later.")
+                .say("Listen. Claire. Whoever took her, wherever he put her, she's going to need someone.")
                 .say("A week ago I drew something in my sleep. I woke up with charcoal on my hands and a picture I didn't make.", () -> peter.pose(Pose.TALK))
                 .say("It was her. In a room made of bones, under ribs bigger than buildings, and above it a hole in the sky that kept falling away.")
                 .say("She was in a cage, hung up over something with three heads. Every time it got hurt, it drank from her. And she healed. And it drank again.")
@@ -282,7 +288,7 @@ public final class WayBackPeter {
         StoryActorEntity peter = s.peter;
         t.then(() -> { s.stage = Stage.DECIDED; s.taken = true; })
                 .say("...Okay.", () -> peter.pose(Pose.KNEEL))
-                .say("Then don't let go of me.")
+                .say("Then don't let go of me. And then we find Claire.")
                 .then(() -> take(s));
     }
 
@@ -292,7 +298,9 @@ public final class WayBackPeter {
         s.stage = Stage.DECIDED;
         s.taken = false;
         MinecraftServer server = s.city.getServer();
-        PeterHome.left(server, WayBack.travellers(server));
+        java.util.List<ServerPlayer> there = WayBack.travellers(server);
+        PeterHome.left(server, there);
+        award(there, LEFT);
         WayBackHold.release(server, WayBack.Ending.PETER_LEFT, "wayback.heroesevolved.peter_let_go");
     }
 
@@ -303,10 +311,22 @@ public final class WayBackPeter {
         s.taken = true;
         MinecraftServer server = s.city.getServer();
         s.savers.clear();
-        for (ServerPlayer p : WayBack.travellers(server)) s.savers.add(p.getUUID());
+        java.util.List<ServerPlayer> there = WayBack.travellers(server);
+        for (ServerPlayer p : there) s.savers.add(p.getUUID());
+        award(there, TAKEN);
         com.jayptucker.heroesevolved.time.TimeGeometry.show(s.city, Piece.TIME_RELEASE, s.peter.position(), s.peter.getEyePosition(), 2, s.peter);
         s.city.playSound(null, s.peter.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1, 1.3F);
         WayBack.home(server, WayBack.Ending.PETER_TAKEN);
+    }
+
+    /** The choice's advancements (hidden until earned): everyone there when Peter was taken home, or left as he asked. */
+    public static final String TAKEN = "time/peter_taken", LEFT = "time/peter_left";
+
+    static void award(java.util.List<ServerPlayer> players, String id) {
+        for (ServerPlayer p : players) {
+            var advancement = p.server.getAdvancements().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
+            if (advancement != null) p.getAdvancements().award(advancement, "chosen");
+        }
     }
 
     /** Everyone is home ({@link WayBack#home}): taken, Peter lands beside the Space-Time owner. The scene is over either way. */

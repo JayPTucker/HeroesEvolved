@@ -118,9 +118,9 @@ public final class EclipseService {
 
     /**
      * The intro story is over for {@code player}: they have climbed out of the stasis bunker into the world. The first
-     * time anyone does, in a world that has never had an Eclipse, the calendar is anchored on the next day: the night
-     * they spend outside is the starfall night before it, and the first Eclipse (always Space-Time's) comes at the
-     * noon after. Later players, and worlds that have already seen an Eclipse, keep their calendar.
+     * time anyone does, in a world that has never had an Eclipse, the calendar is anchored on the next day: they spend
+     * one night outside, and the first Eclipse (always Space-Time's) comes at the noon after. Later players, and worlds
+     * that have already seen an Eclipse, keep their calendar.
      */
     public static void storyEnded(ServerPlayer player) {
         MinecraftServer server = player.getServer();

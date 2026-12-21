@@ -67,8 +67,10 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
-                float t=EndClientState.age(partial);if(t<4||t>=EndGeometry.RUPTURE_TICK)return;
-                int frame=Math.clamp((int)t/18,0,3);ResourceLocation cracks=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
+                float t=EndClientState.age(partial);
+                // His last words (below zero): light leaks through the first cracks from his second line on.
+                if(t<0?t<EndGeometry.WORD_AT[1]-EndGeometry.WORDS_TICKS:t<4||t>=EndGeometry.RUPTURE_TICK)return;
+                int frame=t<0?0:Math.clamp((int)t/18,0,3);ResourceLocation cracks=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
                 getParentModel().renderToBuffer(poses,buffers.getBuffer(RenderType.eyes(cracks)),15728880,OverlayTexture.NO_OVERLAY,-1);
             }
         });

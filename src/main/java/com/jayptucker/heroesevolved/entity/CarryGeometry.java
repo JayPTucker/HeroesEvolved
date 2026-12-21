@@ -34,7 +34,8 @@ import net.minecraft.world.phys.Vec3;
  * where their head is drawn; the model itself is posed by the renderer around the same points.</p>
  */
 public final class CarryGeometry {
-    public enum Hold { ARMS, CRADLE, OVERHEAD }
+    /** TALONS: hung under a flier's talons (the End Dragon's Talon Snatch); never chosen by {@link #hold}. */
+    public enum Hold { ARMS, CRADLE, OVERHEAD, TALONS }
 
     /** The most a person can carry in their arms; larger cargo needs Flight's overhead lift. */
     public static final double ARMS_WIDTH = 1.0, ARMS_HEIGHT = 2.1, LIFT_WIDTH = 2.0, LIFT_HEIGHT = 3.0;
@@ -95,6 +96,7 @@ public final class CarryGeometry {
             case ARMS -> new Vec3(ARMS_HIP.x * side, ARMS_HIP.y, ARMS_HIP.z);
             case CRADLE -> new Vec3(0, CRADLE_HEIGHT, dimension(carrierWidth, .6) * .5 + dimension(width, .6) * .5 + .05);
             case OVERHEAD -> new Vec3(0, dimension(carrierHeight, 1.8) + .15, 0);
+            case TALONS -> new Vec3(0, -com.jayptucker.heroesevolved.endgame.SealGeometry.SNATCH_HANG, 0);
         };
     }
 
@@ -107,7 +109,7 @@ public final class CarryGeometry {
                 yield pivot.add(spine(side).scale(eyes - HIP_HEIGHT)).subtract(0, eyes, 0);
             }
             case CRADLE -> pivot.subtract(0, dimension(height, 1.8) * .5, 0);
-            case OVERHEAD -> pivot;
+            case OVERHEAD, TALONS -> pivot;
         };
     }
 

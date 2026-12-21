@@ -257,11 +257,12 @@ public final class BunkerBuilder {
                     Block.UPDATE_ALL);
         if (level.getBlockEntity(lectern) instanceof LecternBlockEntity desk && !desk.hasBook()) {
             level.setBlock(lectern, level.getBlockState(lectern).setValue(LecternBlock.HAS_BOOK, true), Block.UPDATE_ALL);
-            if (level.getBlockEntity(lectern) instanceof LecternBlockEntity filled) filled.setBook(BunkerLogs.claireNote());
+            if (level.getBlockEntity(lectern) instanceof LecternBlockEntity filled)
+                filled.setBook(BunkerLogs.claireNote(com.jayptucker.heroesevolved.story.companion.PeterData.taken(level.getServer())));
         }
         // Her note comes back if it's taken; her copy of Activating Evolution, which shares the chest, doesn't (EvolutionBooks).
         if (level.getBlockEntity(lectern) instanceof ChestBlockEntity box && box.getItem(13).isEmpty() && log(level, lectern).isEmpty())
-            box.setItem(13, BunkerLogs.claireNote());
+            box.setItem(13, BunkerLogs.claireNote(com.jayptucker.heroesevolved.story.companion.PeterData.taken(level.getServer())));
         BlockPos cell = layout.podSign(claire);
         if (cell == null) return;
         BlockPos pos = origin.offset(cell);

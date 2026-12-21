@@ -44,7 +44,12 @@ public final class StoryActorEntity extends PathfinderMob {
         /** The Last Day's neighbour at the City Market, his wife and their little girl ({@code story/prologue/LastDayFamily}). */
         GUYNORMAN("Guynorman", ChatFormatting.GREEN), THERESA("Theresa", ChatFormatting.GREEN),
         /** Peter after the fight: soot and blood (the Last Day's ending). */
-        PETER_WORN("Peter Petrelli", ChatFormatting.DARK_AQUA);
+        PETER_WORN("Peter Petrelli", ChatFormatting.DARK_AQUA),
+        /**
+         * Claire in the clothes of her years at the refuge. Nobody wears it since Sylar takes her out of the Last Day
+         * instead (December 19, 2026: the cage holds {@link #CLAIRE}); kept so the roles' numbers stay put.
+         */
+        CLAIRE_REFUGE("Claire Bennet", ChatFormatting.GOLD);
 
         public final String display;
         public final ChatFormatting color;
@@ -145,6 +150,12 @@ public final class StoryActorEntity extends PathfinderMob {
         setCustomNameVisible(true);
     }
 
+    /**
+     * A film's client-made double that shows no name over its head (the Last Day's strangers who take Peter). Never saved
+     * or synced: set only on stand-ins a client makes for itself.
+     */
+    public boolean unnamed;
+
     /** The player this actor is a double of, if any. */
     public java.util.Optional<java.util.UUID> doubleOf() { return entityData.get(PLAYER); }
 
@@ -238,13 +249,34 @@ public final class StoryActorEntity extends PathfinderMob {
     }
 
     /**
-     * Speaks a line: in chat to {@code listeners}, as {@code <Name> line}, and over the actor's head for anyone
-     * nearby. {@code shout} makes the bubble bold and red.
+     * Speaks a line to {@code listeners}, in their dialogue box (story/dialogue/Speech: no character speaks in chat any
+     * more). {@code shout} makes it bold and red, and the box jolts. For a line said in the background (mid-fight, across
+     * a crowd), {@link #aside}.
      */
     public void say(String line, boolean shout, Collection<ServerPlayer> listeners, String bubbleTag) {
-        Component chat = Component.literal("<").append(Component.literal(displayName()).withStyle(role().color))
-                .append(Component.literal("> " + line));
-        for (ServerPlayer listener : listeners) listener.sendSystemMessage(chat);
+        com.jayptucker.heroesevolved.story.dialogue.Speech.say(this, speakerName(), voice(), line, shout, listeners);
+    }
+
+    /** A line said in the background (a taunt mid-fight, a cry across the street): in chat, as {@code <Name> line}. */
+    public void aside(String line, Collection<ServerPlayer> listeners) {
+        com.jayptucker.heroesevolved.story.dialogue.Speech.aside(speakerName(), line, listeners);
+    }
+
+    /** The name over the dialogue box and before a line in chat, in the role's colour. */
+    public Component speakerName() { return Component.literal(displayName()).withStyle(role().color); }
+
+    /** The pitch of the box's typing blips for this role, in hundredths (as each scene's own conversations use). */
+    public int voice() {
+        return switch (role()) {
+            case NOAH -> 80;
+            case CLAIRE, CLAIRE_REFUGE -> 112;
+            case PETER, PETER_WORN -> 95;
+            case TED -> 70;
+            case SYLAR -> 70;
+            case GUYNORMAN -> 82;
+            case THERESA -> 108;
+            case TRAVELER -> 100;
+        };
     }
 
     @Override public void remove(RemovalReason reason) {

@@ -89,7 +89,7 @@ public final class EndPortalRitual {
             return refuse(player, "unawakened");
         if (PlayerProgressionService.getPowerLevel(player) < PortalGeometry.MINIMUM_LEVEL)
             return refuse(player, "level");
-        if (!com.jayptucker.heroesevolved.endgame.EndBattle.storyReady(player.getServer())) return refuse(player, "story");
+        if (!com.jayptucker.heroesevolved.endgame.EndBattle.storyReady(player.getServer())) return refuse(player, com.jayptucker.heroesevolved.endgame.EndBattle.storyKey(player.getServer()));
         if (PlayerEnergyService.hasUnlimitedEnergy(player)) return refuse(player, "unlimited");
         if (!usable(player, power.get().getKey())) return refuse(player, "suppressed");
         if (!PortalGeometry.clear(level, center)) return refuse(player, "obstructed");

@@ -10,4 +10,7 @@ public interface TimedParticle {
 
     /** The partial tick to draw with: how far the particle's own clock is between its last two real ticks. */
     float heroes$partial(float partial);
+
+    /** Marks it as a breaking block's debris, which the way back's frozen moment holds in the air ({@code FrozenDebris}). */
+    void heroes$debris();
 }

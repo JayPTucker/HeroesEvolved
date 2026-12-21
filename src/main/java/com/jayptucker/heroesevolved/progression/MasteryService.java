@@ -326,7 +326,8 @@ public final class MasteryService {
         return PlayerProgressionService.getData(player).encounters().getOrDefault(encounter(target), 0);
     }
 
-    private static boolean boss(LivingEntity target) {
+    /** Whether {@code target} is a boss: tagged as one ({@code c:bosses}), or an evil gift of a boss's rarity. */
+    public static boolean boss(LivingEntity target) {
         Gift gift = Gift.read(target);
         return target.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES)
                 || gift != null && gift.evil() && gift.rarity().boss();

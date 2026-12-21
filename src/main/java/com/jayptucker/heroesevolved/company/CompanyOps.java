@@ -215,11 +215,25 @@ public final class CompanyOps {
             if (subject != null) subject.sendSystemMessage(c);
         }
 
-        /** An agent's words, over his head and in chat to everyone within {@code reach}. */
+        /**
+         * An agent's words to the players within {@code reach}: over his head, and in their dialogue box (no character
+         * speaks in chat, story/dialogue/Speech).
+         */
         void speak(CompanyAgentEntity agent, String words, double reach) {
             Shouts.talk(level, agent, words, 70);
-            Component c = Component.literal("Agent: " + words).withStyle(ChatFormatting.GRAY);
-            for (ServerPlayer p : level.players()) if (p.distanceToSqr(agent) <= reach * reach) p.sendSystemMessage(c);
+            for (ServerPlayer p : level.players())
+                if (p.distanceToSqr(agent) <= reach * reach)
+                    com.jayptucker.heroesevolved.story.dialogue.Speech.say(p, agent, AGENT, AGENT_VOICE, words, false);
+        }
+
+        /**
+         * An agent's words in the background (to his team, mid-fight, on the move, muttered): over his head, and in chat
+         * to everyone within {@code reach}.
+         */
+        void call(CompanyAgentEntity agent, String words, double reach) {
+            Shouts.talk(level, agent, words, 70);
+            for (ServerPlayer p : level.players())
+                if (p.distanceToSqr(agent) <= reach * reach) com.jayptucker.heroesevolved.story.dialogue.Speech.aside(p, AGENT, words);
         }
     }
 
@@ -233,6 +247,10 @@ public final class CompanyOps {
     private static final List<Pending> PENDING = new ArrayList<>();
     /** Agents and prisoners of live operations. */
     static final Set<UUID> LIVE = new HashSet<>();
+
+    /** An agent's name over the dialogue box and before his words in chat, and the pitch of his voice in the box. */
+    public static final Component AGENT = Component.literal("Agent").withStyle(ChatFormatting.GRAY);
+    public static final int AGENT_VOICE = 84;
 
     private CompanyOps() {}
 

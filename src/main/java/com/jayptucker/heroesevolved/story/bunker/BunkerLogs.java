@@ -32,13 +32,23 @@ public final class BunkerLogs {
     }
 
     /** Left in Pod 14 by the one sleeper who woke early (Claire healed through the cold). */
-    public static ItemStack claireNote() {
+    public static ItemStack claireNote() { return claireNote(false); }
+
+    /**
+     * Her note as the world remembers the Last Day: in a world where the way back took Peter home ({@code peterTaken},
+     * PeterData.taken) she saw strangers take him in a violet flash, not the dust.
+     */
+    public static ItemStack claireNote(boolean peterTaken) {
         return book("For Whoever Wakes Next", "Claire",
                 "I woke up. The counter on my pod said sixty-one years. I guess I healed through the cold. Of course I did.",
-                "I saw Uncle Peter die. Through the breach, the second before it closed. Sylar, with a sword. I've seen it every night since.",
+                peterTaken
+                        ? "I saw Sylar put a sword through Uncle Peter, through the breach, the second before it closed. Then a flash, "
+                                + "strangers round him, and he was gone before the dust got there. I've seen it every night since."
+                        : "I saw Uncle Peter die. Through the breach, the second before it closed. Sylar, with a sword. I've seen it every night since.",
                 "I wasn't the first one up. Guynorman's pod was already open. The man from the market, the one you carried in. He's been "
                         + "in the Helix Ward with Weir's notes. He took one of you in there.",
-                "He thinks one of you can undo it. Go back and save his wife. Save Peter. Stop the light. He says the Formula makes "
+                "He thinks one of you can undo it. Go back and save his wife. " + (peterTaken ? "Find Peter." : "Save Peter.")
+                        + " Stop the light. He says the Formula makes "
                         + "people like us, and one of us could be the one.",
                 "I don't know if he's right. I don't know if I want him to be. Everyone else is still asleep, and the panel says opening "
                         + "a pod early could kill you, so I didn't. I'm sorry.",

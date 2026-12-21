@@ -200,7 +200,7 @@ public final class TimeRewindBlocks {
         for (BlockPos pos : BlockPos.betweenClosed(
                 BlockPos.containing(destination.minX - 1, destination.minY - 1, destination.minZ - 1),
                 BlockPos.containing(destination.maxX + 1, destination.maxY + 1, destination.maxZ + 1))) {
-            BlockSnapshot snapshot = plan.blocks.get(pos);
+            BlockSnapshot snapshot = FixedInTime.ground(level, pos) ? null : plan.blocks.get(pos);
             BlockState state = snapshot == null ? level.getBlockState(pos) : snapshot.getState();
             var shape = state.getCollisionShape(level, pos, CollisionContext.of(player))
                     .move(pos.getX(), pos.getY(), pos.getZ());
@@ -228,6 +228,8 @@ public final class TimeRewindBlocks {
         try {
             for (BlockSnapshot snapshot : plan.blocks.values()) {
                 BlockPos pos = snapshot.getPos();
+                // A fight's own ground stays as the fight left it (FixedInTime): its altars, its refuge, its scars.
+                if (FixedInTime.ground(level, pos)) continue;
                 if (!com.jayptucker.heroesevolved.effects.WorldMutationPolicy.canEdit(player, level, pos)) continue;
                 if (level.getBlockState(pos) != snapshot.getState()) {
                     // Avoid spilling a container a second time during rollback.

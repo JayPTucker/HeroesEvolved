@@ -69,14 +69,9 @@ public final class ConfiguredText {
             ? "across the whole server" : "within " + blocks(com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius()) + " of where you started it");
     public static final Value SECOND_SELF_TIME = value("time.secondSelfSeconds", () -> duration(config().timeSecondSelfSeconds.get()));
 
-    // The world.
-    public static final Value SYLAR_NOTICE = value("sylar.noticePowerLevel", () -> String.valueOf(config().sylarNoticePowerLevel.get()));
-    public static final Value ECLIPSE_EVERY = value("eclipse.intervalDays", () -> {
-        int days = config().eclipseIntervalDays.get();
-        return days == 1 ? "every day" : "every " + days + " days";
-    });
-    public static final Value GREAT_METEOR_TIME = value("meteors.greatTicks", () -> duration(Math.round(config().meteorGreatTicks.get() / 20D)));
-    public static final Value DOSE_WAIT = value("formula.doseWaitDays", () -> days(config().formulaDoseWaitDays.get()));
+    // The world. (The Guide's pages on Sylar's notice, the Eclipse's interval, the great meteor's time, the Formula's wait
+    // and the away-from-keys rule left the book on December 19, 2026, and their values with them: the book's writer
+    // lived before the explosion.)
     public static final Value SHANTI_IMMUNITY = value("shanti.immunityDays", () -> days(config().shantiImmunityDays.get()));
 
     // Monsters keeping pace with Power Levels (mobs.levelScaling, levelScalingStrength): what they gain at 10 and 20.
@@ -114,7 +109,6 @@ public final class ConfiguredText {
     /** The card header's own scale: PowerBalance.describe reads it so a remote client shows the server's drains. */
     public static final Value COST_SCALE = value("energy.staminaCostScale", () -> plain(config().staminaCostScale.get()));
     public static final Value STRAIN_WEAKNESS = value("overexertion.weaknessIISeconds", () -> duration(config().overexertionWeaknessDurationSeconds.get()));
-    public static final Value AWAY_AFTER = value("events.afkMinutes", () -> duration(config().afkMinutes.get() * 60L));
     public static final Value DAILY_FULL = value("progression.fullMasteryEachDay",
             () -> String.format(java.util.Locale.ROOT, "%,d", config().fullMasteryEachDay.get()));
     public static final Value DAILY_PAST = value("progression.percentPastDailyMastery",
@@ -134,15 +128,9 @@ public final class ConfiguredText {
         fill("action.heroesevolved.power_absorption_absorb.desc", ABSORB_DRAIN);
         fill("guide.heroesevolved.trouble.5", FIELD_EXTENT);
         fill("guide.heroesevolved.controls.5", SECOND_SELF_TIME);
-        fill("guide.heroesevolved.watched.1", SYLAR_NOTICE);
-        fill("guide.heroesevolved.world.8", ECLIPSE_EVERY);
-        fill("guide.heroesevolved.world.5", GREAT_METEOR_TIME);
-        fill("guide.heroesevolved.gear.9", DOSE_WAIT);
-        fill("guide.heroesevolved.gear.11", SHANTI_IMMUNITY);
         fill("item.heroesevolved.shanti_cure.tooltip", SHANTI_IMMUNITY);
         fill("guide.heroesevolved.growth.9", MOB_HEALTH_10, MOB_DAMAGE_10, MOB_HEALTH_20, MOB_DAMAGE_20);
         fill("guide.heroesevolved.growth.10", STRAIN_WEAKNESS);
-        fill("guide.heroesevolved.world.2", AWAY_AFTER);
         fill("guide.heroesevolved.growth.11", DAILY_FULL, DAILY_PAST);
     }
 

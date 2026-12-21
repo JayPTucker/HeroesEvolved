@@ -26,6 +26,9 @@ import java.util.Locale;
  * ({@code guidance/EvolutionBookItem}). The left page holds the title, the contents and the Key bindings and Tips buttons;
  * the right page the chapter, a line of Chandra's own under its heading, then the Guide's text, turned page by page.
  * Claire's copy has her lines inside the cover. Teaches inputs and signposts discoveries without solving the story.
+ * Chandra wrote it before the explosion, and his only window on later days is Isaac Mendez's paintings: the End, its
+ * dragon, the Wither's cage, the Asylum and the sun are canvases he saw, and no boss's moves, phases or locks are listed
+ * (the user, December 19, 2026). The fights show those themselves.
  * <p>
  * Two parts (Trello #295): Chandra's field notes (the Guide's topics) and <i>The Gifts</i>, a chapter for every power:
  * his notes in his own voice ({@code guide.heroesevolved.power.<path>.N}), then a catalogue read from the game's own
@@ -33,9 +36,13 @@ import java.util.Locale;
  * part; turning pages runs from the last note into the first gift.
  */
 public final class GuideScreen extends Screen {
-    /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 16 in December 2026. */
-    static final int MAX_LINES = 20;
-    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "watched", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
+    /** The highest line number a topic may use ({@code guide.heroesevolved.<topic>.N}); world reached 21 in December 2026. */
+    static final int MAX_LINES = 24;
+    /**
+     * The field notes. "Being watched" left the book, and most of Following leads and Gear with it, when the user ruled
+     * that a writer from before the explosion can't seem to know the world after it (December 19, 2026).
+     */
+    private static final String[] TOPICS = {"start", "controls", "growth", "combat", "team", "world", "gear", "portal", "wither", "dragon", "asylum", "trouble"};
     /** A chapter of The Gifts is {@code power:<path>} in the chapter list. */
     private static final String GIFT = "power:";
     /** The book's colours: an indigo cloth cover with a gilt rule, cream paper, brown-black ink and a red rubric. */
@@ -396,36 +403,15 @@ public final class GuideScreen extends Screen {
             while (!lines.isEmpty() && lines.getLast() == FormattedCharSequence.EMPTY) lines.removeLast();
             return lines;
         }
-        // Lines 5 and on are optional, and a topic may skip a number (each subject keeps its own line).
+        // Only line 1 is required: a topic may skip any later number (each subject keeps its own line, and pages
+        // about the later world were taken out without renumbering what stayed).
         for (int i = 1; i <= MAX_LINES; i++) {
             String key = "guide.heroesevolved." + id + "." + i;
-            if (i > 4 && !net.minecraft.client.resources.language.I18n.exists(key)) continue;
+            if (i > 1 && !net.minecraft.client.resources.language.I18n.exists(key)) continue;
             lines.addAll(font.split(text(key), room));
             lines.add(FormattedCharSequence.EMPTY);
         }
         AbilitySnapshot power = HeroScreen.power();
-        boolean wither = id.equals("wither"), seal = id.equals("dragon");
-        if ((wither || seal) && power != null && power.unlocked()) {
-            // What this player's own power answers in each phase (combat/BossLocks, the table the fight reads).
-            String boss = wither ? "wither" : "seal";
-            lines.addAll(font.split(Component.translatable("guide.heroesevolved." + id + ".yours", Component.translatable(
-                    "ability." + power.abilityId().getNamespace() + "." + power.abilityId().getPath())), room));
-            for (int phase = 1; phase <= 3; phase++) {
-                lines.addAll(font.split(Component.translatable(wither ? "wither.heroesevolved.phase_name." + phase : "endgame.heroesevolved.dragon.phase_name." + phase), room));
-                for (var lock : wither ? com.jayptucker.heroesevolved.wither.WitherGeometry.locks(phase) : com.jayptucker.heroesevolved.endgame.SealGeometry.locks(phase)) {
-                    var key = com.jayptucker.heroesevolved.combat.BossLocks.key(power.abilityId(), lock);
-                    if (key == null) continue;
-                    String name = lock.name().toLowerCase(Locale.ROOT), role = key.role().name().toLowerCase(Locale.ROOT);
-                    String how = lock == com.jayptucker.heroesevolved.combat.BossLocks.Lock.CURSE ? "cleanse"
-                            : key.role() == com.jayptucker.heroesevolved.combat.BossLocks.Role.BRING_DOWN ? "bring_down." + key.strength().name().toLowerCase(Locale.ROOT)
-                            : key.channel().name().toLowerCase(Locale.ROOT) + "." + key.strength().name().toLowerCase(Locale.ROOT);
-                    lines.addAll(font.split(Component.translatable("guide.heroesevolved." + id + ".key",
-                            Component.translatable("lock.heroesevolved." + boss + "." + name), Component.translatable("lock.heroesevolved.role." + role),
-                            Component.translatable("lock.heroesevolved.channel." + how)), room));
-                }
-            }
-            lines.add(FormattedCharSequence.EMPTY);
-        }
         if (id.equals("combat") && power != null && power.unlocked()) {
             // The combos this player's own power is part of (combat/PowerCombos), and the partner each one needs.
             var own = power.abilityId();

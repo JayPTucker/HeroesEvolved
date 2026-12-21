@@ -39,7 +39,7 @@ import java.util.function.BiConsumer;
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ProloguePreview {
-    private static boolean started, overworld;
+    private static boolean started, overworld, taken;
     private static int ticks, step, wakeTicks;
     private static String pending, shot, shotPhase;
     private static int shotAt = -1;
@@ -594,6 +594,11 @@ public final class ProloguePreview {
             onFinale(826, null, "9xd-sylar-appears"),
             onFinale(846, null, "9xe-wind"),
             onFinale(856, null, "9xf-stab"),
+            // In a world where the way back took Peter (-Ptaken): Sylar folds away and strangers stand round him; then
+            // the flash that takes them all, and nobody is lifted. Without it, the stab held and the lift beginning. (A
+            // step runs a few ticks late while the last shot is written, and one two ticks before the next is lost.)
+            onFinale(866, null, "9xf2-strangers"),
+            onFinale(874, null, "9xf3-gone"),
             onFinale(892, null, "9xg-lifted"),
             onFinale(926, null, "9xh-claire-screams"),
             onFinale(966, null, "9xi-on-the-sword"),
@@ -647,6 +652,13 @@ public final class ProloguePreview {
         }
         if (mc.player == null || mc.level == null) return;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        // -Ptaken: a world where the way back took Peter home, by this player and two strangers (default skins).
+        if (Boolean.getBoolean("heroes.preview.prologue.taken") && !taken) {
+            taken = true;
+            onServer(mc, (s, p) -> System.out.println("PROLOGUE_TAKEN " + com.jayptucker.heroesevolved.story.companion.PeterHome.remember(s,
+                    java.util.List.of(p.getUUID(), java.util.UUID.fromString("6f2b9c1e-7d1a-4c5e-9b0a-3e1f2d4c5b6a"),
+                            java.util.UUID.fromString("0a9e8d7c-6b5a-4f3e-8d2c-1b0a9f8e7d6c")))));
+        }
         if (overworld) {
             // Handed back: the bunker under spawn, 103 years later.
             if (++wakeTicks == 70) pending = "prologue-19-bunker-wake.png";

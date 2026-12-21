@@ -26,6 +26,18 @@ public record DialoguePayload(int talk, int page, int speaker, Component name, C
     public static final int HELD = 16;
     /** A vote: everyone in the conversation picks a reply, not only its leader (with a {@link DialogueVotePayload} tally). */
     public static final int VOTE = 32;
+    /** A line said in passing (story/dialogue/Speech): the server moves it on; the box shows it as any other. */
+    public static final int PASSING = 64;
+    /**
+     * The most replies one page can carry, on the network and in the box (story/dialogue/Dialogue pages a longer menu).
+     * Encoding a page with more threw and dropped the connection: Claire's nine at home (December 20, 2026).
+     */
+    public static final int MAX_REPLIES = 8;
+
+    /** Never more than {@link #MAX_REPLIES} replies, so encoding can't fail (Dialogue pages longer menus before this). */
+    public DialoguePayload {
+        if (options.size() > MAX_REPLIES) options = List.copyOf(options.subList(0, MAX_REPLIES));
+    }
 
     public static final Type<DialoguePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "dialogue"));
     public static final StreamCodec<RegistryFriendlyByteBuf, DialoguePayload> STREAM_CODEC = StreamCodec.ofMember(DialoguePayload::write, DialoguePayload::read);
@@ -39,14 +51,14 @@ public record DialoguePayload(int talk, int page, int speaker, Component name, C
         buf.writeVarInt(speaker);
         ComponentSerialization.STREAM_CODEC.encode(buf, name);
         ComponentSerialization.STREAM_CODEC.encode(buf, text);
-        ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(8)).encode(buf, options);
+        ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_REPLIES)).encode(buf, options);
         buf.writeVarInt(flags);
         buf.writeVarInt(voice);
     }
 
     private static DialoguePayload read(RegistryFriendlyByteBuf buf) {
         return new DialoguePayload(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf),
-                ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(8)).decode(buf),
+                ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_REPLIES)).decode(buf),
                 buf.readVarInt(), buf.readVarInt());
     }
 

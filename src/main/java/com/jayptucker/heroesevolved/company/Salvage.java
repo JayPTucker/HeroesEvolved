@@ -251,9 +251,9 @@ public final class Salvage extends CompanyOps.Op {
         stage = next;
         stageAge = 0;
         switch (next) {
-            case DIGGING -> speak(carrier, "This is it. Get it out of the ground, quickly.", 48);
+            case DIGGING -> call(carrier, "This is it. Get it out of the ground, quickly.", 48);
             case SEARCHING -> {
-                speak(carrier, "Somebody got here first. Find them.", 48);
+                call(carrier, "Somebody got here first. Find them.", 48);
                 for (CompanyDrone d : drones()) d.sweep(site, 24, 10);
             }
             case LEAVING -> {
@@ -281,7 +281,7 @@ public final class Salvage extends CompanyOps.Op {
         haul.addAll(take(level, site));
         if (haul.isEmpty()) { to(Stage.SEARCHING); return; }
         took = true;
-        speak(carrier, "Got it. We're leaving.", 48);
+        call(carrier, "Got it. We're leaving.", 48);
         tell(site, 96, "The agent lifts the meteorite out of the crater in both arms. They're taking it.");
         to(Stage.LEAVING);
     }
@@ -301,7 +301,7 @@ public final class Salvage extends CompanyOps.Op {
                 if (a.getTarget() == null) a.walkTo(CompanyOps.out(level, site, level.random.nextDouble() * Math.PI * 2, 6 + level.random.nextInt(10)), 0.9);
         }
         if (stageAge >= SEARCH_TICKS) {
-            speak(standing.getFirst(), "It's gone. Pack it up.", 48);
+            call(standing.getFirst(), "It's gone. Pack it up.", 48);
             for (CompanyAgentEntity a : agents) CompanyOps.leave(a);
             tell(site, 96, "The recovery team gives up and goes back the way it came, empty-handed.");
             finish(CompanyOps.AFTER_INVESTIGATION);

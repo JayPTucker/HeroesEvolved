@@ -29,13 +29,13 @@ public final class EndEvents {
             var back=p.findRespawnPositionAndUseSpawnBlock(false,net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);
             if(!back.newLevel().dimension().equals(Level.OVERWORLD)){var o=server.overworld();
                 back=new net.minecraft.world.level.portal.DimensionTransition(o,net.minecraft.world.phys.Vec3.atBottomCenterOf(o.getSharedSpawnPos()),net.minecraft.world.phys.Vec3.ZERO,p.getYRot(),p.getXRot(),net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING);}
-            p.changeDimension(back);p.sendSystemMessage(Component.translatable("endgame.heroesevolved.story"));
+            p.changeDimension(back);p.sendSystemMessage(Component.translatable("endgame.heroesevolved."+EndBattle.storyKey(server)));
         }
     }
     @SubscribeEvent public static void travel(EntityTravelToDimensionEvent event){
         if(!(event.getEntity() instanceof ServerPlayer p)||!event.getDimension().equals(Level.END)||p.level().dimension().equals(Level.END))return;
         if(!p.isCreative()&&!p.isSpectator()&&!EndBattle.eligible(p)){event.setCanceled(true);p.sendSystemMessage(Component.translatable("endgame.heroesevolved.level",EndGeometry.MIN_LEVEL));return;}
-        if(!p.isCreative()&&!p.isSpectator()&&!EndBattle.storyReady(p.getServer())){event.setCanceled(true);p.sendSystemMessage(Component.translatable("endgame.heroesevolved.story"));return;}
+        if(!p.isCreative()&&!p.isSpectator()&&!EndBattle.storyReady(p.getServer())){event.setCanceled(true);p.sendSystemMessage(Component.translatable("endgame.heroesevolved."+EndBattle.storyKey(p.getServer())));return;}
         EndData.get(p.getServer()).home(p.getUUID(),new EndData.Home(p.level().dimension(),p.position(),p.getYRot(),p.getXRot()));
     }
     @SubscribeEvent public static void attack(AttackEntityEvent event){
@@ -62,7 +62,9 @@ public final class EndEvents {
         if(p.isAlive())EndBattle.deliver(p);
     }}
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event){if(event.getEntity() instanceof ServerPlayer p){EndChannel.cancel(p);EndBattle.deliver(p);}}
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof ServerPlayer p)EndChannel.cancel(p);}
+    /** Off the Dragon's talons first: vanilla saves and removes a leaving player's whole mount if they ride it alone. */
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof ServerPlayer p){EndChannel.cancel(p);
+        var e=EndBattle.current();if(e!=null)e.seal.release(p);}}
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event){if(event.getEntity() instanceof ServerPlayer p){EndChannel.cancel(p);
         if(event.getFrom().equals(Level.END)&&!EndBattle.moving(p)){EndData.get(p.getServer()).forgetHome(p.getUUID());EndBattle.deliver(p);}
     }}

@@ -15,8 +15,11 @@ import java.util.UUID;
  * a world, and after that the sword never pulls again (December 2026, the user).
  */
 public final class WayBackData extends SavedData {
-    private boolean travelled, won;
+    private boolean travelled, won, read;
     private int trips;
+    /** Whom Sylar read as he escaped (December 18, 2026): their power is how he went forward and took Claire. */
+    private @Nullable UUID readFrom;
+    private String readName = "";
     private @Nullable UUID owner;
     private String ownerName = "";
 
@@ -28,6 +31,18 @@ public final class WayBackData extends SavedData {
     public boolean travelled() { return travelled; }
     /** Whether a trip has beaten Sylar: the sword won't pull anyone back again (the console still can, and resets it). */
     public boolean won() { return won; }
+    /** Whether Sylar escaped the frozen city with the Space-Time owner's power (the way back's win, since December 18). */
+    public boolean read() { return read; }
+    public @Nullable UUID readFrom() { return readFrom; }
+    public String readName() { return readName; }
+
+    /** Sylar read {@code who} (null: nobody was there to read) and folded away. */
+    public void read(@Nullable UUID who, String name) {
+        read = true;
+        readFrom = who;
+        readName = name == null ? "" : name;
+        setDirty();
+    }
     public int trips() { return trips; }
     public @Nullable UUID owner() { return owner; }
     public String ownerName() { return ownerName; }
@@ -57,6 +72,9 @@ public final class WayBackData extends SavedData {
     public void reset() {
         travelled = false;
         won = false;
+        read = false;
+        readFrom = null;
+        readName = "";
         trips = 0;
         setDirty();
     }
@@ -68,6 +86,9 @@ public final class WayBackData extends SavedData {
         data.trips = tag.getInt("trips");
         if (tag.hasUUID("owner")) data.owner = tag.getUUID("owner");
         data.ownerName = tag.getString("owner_name");
+        data.read = tag.getBoolean("read");
+        if (tag.hasUUID("read_from")) data.readFrom = tag.getUUID("read_from");
+        data.readName = tag.getString("read_name");
         return data;
     }
 
@@ -77,6 +98,9 @@ public final class WayBackData extends SavedData {
         tag.putInt("trips", trips);
         if (owner != null) tag.putUUID("owner", owner);
         tag.putString("owner_name", ownerName);
+        tag.putBoolean("read", read);
+        if (readFrom != null) tag.putUUID("read_from", readFrom);
+        tag.putString("read_name", readName);
         return tag;
     }
 }

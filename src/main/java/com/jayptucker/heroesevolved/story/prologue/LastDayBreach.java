@@ -150,7 +150,9 @@ public final class LastDayBreach {
     /** The last of them is through: the cinematic starts at light tick {@code t}. */
     void finale(ServerLevel city, int t, List<ServerPlayer> members) {
         if (finale.on() || !rescue.on()) return;
-        finale = new Finale(t, rescue.entry(), rescue.exit());
+        // A world where the way back took Peter remembers who did: they take him in the film (the butterfly effect); and
+        // a world where Sylar took Claire remembers that.
+        finale = new Finale(t, rescue.entry(), rescue.exit(), LastDayFinale.takers(city.getServer()), LastDayFinale.stolen(city.getServer()));
         holdAt.clear();
         Vec3 mouth = LastDayFinale.mouth(finale.exit());
         int i = 0;

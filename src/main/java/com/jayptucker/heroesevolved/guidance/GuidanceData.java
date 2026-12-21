@@ -14,10 +14,12 @@ public record GuidanceData(boolean enabled, long seen) {
     public enum Hint {
         WELCOME(0, "start"), AWAKENED(1, "controls"), STAMINA(2, "growth"),
         SKILLS(3, "growth"), STYLE(4, "combat"), PORTAL(5, "portal"),
-        DISTRESS(6, "world"), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
+        DISTRESS(6, null), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
         MOVEMENT(11, "combat");
 
         public final int id;
+        /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the
+         *  explosion, which Chandra never wrote about (December 19, 2026). */
         public final String topic;
         Hint(int id, String topic) { this.id = id; this.topic = topic; }
         public String key() { return "guide.heroesevolved.hint." + name().toLowerCase(java.util.Locale.ROOT); }

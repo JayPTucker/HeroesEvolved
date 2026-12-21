@@ -72,6 +72,8 @@ public final class WayBackPast {
         final Map<UUID, Integer> crossed = new HashMap<>(), touched = new HashMap<>();
         BreachSnapshot hallSeen, streetSeen;
         final Map<UUID, ServerPlayer> viewing = new HashMap<>();
+        /** Columns of the city travellers broke or built in (BlockPos.asLong at y 0), put back when everyone goes home. */
+        final Set<Long> changed = new HashSet<>();
     }
 
     private static @Nullable Moment moment;
@@ -124,15 +126,35 @@ public final class WayBackPast {
             if (p != owner && Allies.allied(owner, p)) next.visit.add(new Figure(p.getUUID(), p.getGameProfile().getName()));
     }
 
+    /**
+     * A traveller breaks or builds at {@code pos} (by hand, or with a power once Sylar's fight is on): allowed for the
+     * whole trip from the street up, and that column of the city is put back when everyone goes home, as his blows' are.
+     * Below the street the city isn't redrawn, so the road stays (as it does under his blows). December 2026, the user:
+     * "Blocks should be able to be broken"; only his fight allowed it, so before the stab and after he fell nobody could.
+     *
+     * @return whether the change may happen
+     */
+    public static boolean changed(BlockPos pos) {
+        Moment current = moment;
+        if (current == null || pos.getY() < com.jayptucker.heroesevolved.time.intro.city.CityGrid.STREET_Y) return false;
+        current.changed.add(BlockPos.asLong(pos.getX(), 0, pos.getZ()));
+        return true;
+    }
+
     /** Everyone has gone home: the moment's people go, the breach's views end, and the hall is let go. */
     static void end(ServerLevel city) {
         Moment current = moment;
         moment = null;
         com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.end(city);
+        WayBackTheft.end();
         WayBackPeter.end();
         WayBackHold.end();
         WayBackDust.clear();
         if (current == null) return;
+        // What the travellers broke and built goes back as the frozen moment had it.
+        if (city != null) for (long column : current.changed)
+            com.jayptucker.heroesevolved.time.intro.FractureCity.buildColumn(city, BlockPos.getX(column), BlockPos.getZ(column));
+        current.changed.clear();
         current.walkers.forEach(Entity::discard);
         current.hall.values().forEach(Entity::discard);
         for (ServerPlayer p : current.viewing.values()) {
@@ -214,6 +236,7 @@ public final class WayBackPast {
         if (m >= WayBackMoment.STABBED) {
             WayBackHold.tick(city.getServer(), travellers);
             com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.tick(city, travellers);
+            WayBackTheft.tick(city, travellers);
             WayBackPeter.tick(city, travellers);
         }
         // The past selves never move: time is stopped round them.
@@ -244,9 +267,9 @@ public final class WayBackPast {
         Moment current = moment;
         if (current == null) return "";
         String hold = WayBackHold.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status(),
-                peter = WayBackPeter.status();
+                theft = WayBackTheft.status(), peter = WayBackPeter.status();
         return WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold)
-                + (fight.isEmpty() ? "" : "; " + fight) + (peter.isEmpty() ? "" : "; " + peter);
+                + (fight.isEmpty() ? "" : "; " + fight) + (theft.isEmpty() ? "" : "; " + theft) + (peter.isEmpty() ? "" : "; " + peter);
     }
 
     // ------------------------------------------------------------------

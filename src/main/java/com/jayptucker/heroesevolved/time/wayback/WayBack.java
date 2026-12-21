@@ -11,7 +11,7 @@ import com.jayptucker.heroesevolved.network.TimeIntroPayload;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.sounds.ModSounds;
-import com.jayptucker.heroesevolved.story.future.FutureWarning;
+import com.jayptucker.heroesevolved.story.QuietMoment;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import com.jayptucker.heroesevolved.team.Allies;
 import com.jayptucker.heroesevolved.team.HeroTeams;
@@ -144,12 +144,28 @@ public final class WayBack {
     /** Called once by the client, so the city's rules can ask {@link #fighting} there too without naming client classes. */
     public static void clientFight(java.util.function.BooleanSupplier fight) { clientFight = fight; }
 
+    /** On a client, whether its own player is in the way back's frozen moment now (IntroScene.inMoment). */
+    private static java.util.function.BooleanSupplier clientPast = () -> false;
+
+    /** Called once by the client, so the city's rules can ask {@link #changing} there too. */
+    public static void clientPast(java.util.function.BooleanSupplier past) { clientPast = past; }
+
+    /**
+     * Whether {@code player} may break and build in the frozen city now: a traveller standing in the past, for the whole
+     * trip (everything changed is put back when they go home, {@code WayBackPast.changed}). On a client it is the client's
+     * own view, for the same events' predictions.
+     */
+    public static boolean changing(net.minecraft.world.entity.player.Player player) {
+        if (player.level().isClientSide()) return clientPast.getAsBoolean();
+        return player instanceof ServerPlayer p && inPast(p);
+    }
+
     /**
      * Whether {@code player} is fighting Sylar in the frozen city now: a traveller in the past while his second fight is
      * on. The one question the city's rules ask (December 2026: the city's own "nothing is touched here" rules turned
      * off every power, blow and block break, so nobody could fight him): powers ({@code TimeIntroService.blocksPowers}),
-     * blows, breaking and placing (everything changed is put back, {@code FrozenCityFight.changed}) and using items and
-     * blocks ({@code TimeIntroEvents}). On a client it is the client's own view, for the same events' predictions.
+     * blows, and using items and blocks ({@code TimeIntroEvents}); breaking and placing are allowed the whole trip
+     * ({@link #changing}). On a client it is the client's own view, for the same events' predictions.
      */
     public static boolean fighting(net.minecraft.world.entity.player.Player player) {
         if (player.level().isClientSide()) return clientFight.getAsBoolean();
@@ -274,7 +290,7 @@ public final class WayBack {
     static @Nullable String pullRefused(MinecraftServer server, ServerPlayer player) {
         if (WayBackData.get(server).won()) return "wayback.heroesevolved.done";
         if (trip != null || !cityFree(server)) return "wayback.heroesevolved.city_busy";
-        if (!FutureWarning.eligible(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
+        if (!QuietMoment.now(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
         return null;
     }
 
@@ -428,7 +444,7 @@ public final class WayBack {
             placed.add(member);
             member.setPortalCooldown();
             TimeIntroService.persist(member);
-            PacketDistributor.sendToPlayer(member, heldCue(true));
+            PacketDistributor.sendToPlayer(member, heldCue(true, com.jayptucker.heroesevolved.story.claire.ClaireStory.stolen(server)));
             member.playNotifySound(ModSounds.TIME_BLINK.get(), SoundSource.PLAYERS, .9F, .8F);
             member.playNotifySound(ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, .7F, .5F);
             ScreenTintPayload.send(member, 0x887E58B8, 24, ScreenTintPayload.Style.FLASH);
@@ -448,10 +464,12 @@ public final class WayBack {
      * {@code moment}: the trip itself, whose film runs on through the stab and whose past selves make the world swim
      * ({@link WayBackMoment}); the Vibe vision only holds the frame.
      */
-    static TimeIntroPayload heldCue(boolean moment) {
+    static TimeIntroPayload heldCue(boolean moment, boolean stolen) {
         List<Integer> data = new ArrayList<>(VisionGeometry.finale().encode());
         data.add(Math.round(VisionGeometry.STILL * 10));
         data.add(moment ? 1 : 0);
+        // A world where Sylar took Claire (an earlier trip's theft): Noah's arms are already empty.
+        data.add(stolen ? 1 : 0);
         return new TimeIntroPayload(TimeIntroPayload.PAST_HELD, List.copyOf(data));
     }
 
@@ -555,9 +573,11 @@ public final class WayBack {
         ServerPlayer owner = server.getPlayerList().getPlayer(current.owner);
         TimeIntroVisit ownerHome = owner == null ? null : owner.getData(ModDataAttachments.WAY_BACK_VISIT);
         int ring = 0;
+        List<ServerPlayer> landed = new java.util.ArrayList<>();
         for (UUID id : current.travellers) {
             ServerPlayer member = server.getPlayerList().getPlayer(id);
             if (member == null) continue;
+            landed.add(member);
             TimeIntroVisit ticket = member.getData(ModDataAttachments.WAY_BACK_VISIT);
             if (!ticket.pending()) continue;
             TimeIntroVisit land = ticket;
@@ -576,7 +596,12 @@ public final class WayBack {
             member.sendSystemMessage(Component.translatable(ending.line).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
         // Beaten, the moment is finished for this world; while Sylar still stands the owner may go back, and is told how.
-        if (ending.won()) WayBackData.get(server).win();
+        if (ending.won()) {
+            WayBackData.get(server).win();
+            // Sylar left on the owner's power and took Claire: her call comes a minute from now (story/claire).
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.schedule(server, owner, landed);
+            for (ServerPlayer member : landed) com.jayptucker.heroesevolved.journal.Objectives.complete(member, com.jayptucker.heroesevolved.journal.Objectives.WAY_BACK);
+        }
         if (owner != null && !ending.won())
             owner.sendSystemMessage(Component.translatable("wayback.heroesevolved.try_again").withStyle(ChatFormatting.GRAY));
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);

@@ -564,8 +564,10 @@ no migration (there were no worlds to keep): `TemporalSnapshot*`, `TemporalEcho*
   `boolean self()` doesn't compile against it (hence `secondSelf()`).
 - **Dying in one body wakes you in the other** with a `LivingDeathEvent` handler at `EventPriority.HIGH` that cancels
   the death (`SecondSelf.dying`). It skips `BYPASSES_INVULNERABILITY` (the void, `/kill`), so those deaths stand.
-  `TimeRewindService.died` listens at `LOWEST` and checks nothing else, so a cancelled death never offers the death
-  rewind: keep any new "this death didn't happen" handler above it.
+  `TimeRewindService.died` listens at `LOWEST`, so a cancelled death never offers the death rewind: keep any new
+  "this death didn't happen" handler above it. `BossLives.died` is the one at `LOWEST` too (it must run after every
+  life-saver), so the rewind's listener asks `BossLives.spares` instead of trusting the order (see "Rewind and
+  bosses").
 - **A follow-up press is free, and swallowed while it can't act.** `SecondSelfAction.followUp` is V's swap or (Shift)
   the job while the body stands; while it is still tearing out (`active` but not standing) it returns true so the press
   isn't read as a second cast.
@@ -705,6 +707,55 @@ is [kit-design.md](../kit-design.md), "More actives"); their slots hold three ne
   Game-test players aren't in the player list, so a test registers one with `watchFor`. A lost foe's blows are cancelled
   in `blows` and its target cleared each tick until `BACK_LOST`.
 
+## Rewind and bosses: fixed in time (December 2026)
+
+The user: "if a Space-time user dies during a boss fight, when they go back the boss disappears and such. Make sure
+rewind works perfect on bosses." A rewind put back only what an entity saves (`load(tag)`), and a boss's phase, bar,
+party, arena and moves live in its fight's own classes. What it broke, and the rule now (`time/FixedInTime`, one
+question for "does a rewind touch this?"):
+
+- **Bosses and their fights are never recorded, reloaded, re-created or un-made.** `FixedInTime.entity` is asked by
+  `TimeRewindEntities.capture`, `born`, `unmake` and `restore`. Before: a live boss loaded its old health but kept its
+  new phase; a dead or carried-off one came back as an inert copy nobody ran (a Dragon the frozen `Encounter.dragon`
+  never saw, a Riftwing that threw on its first tick and crashed the server, a Sylar no fight directed); one born since
+  was discarded (Inheritance Sylar un-made counted as `!isAlive()`, so the finale was won for free). Fixed: any
+  `PartEntity` (the Dragon's eight parts have the Dragon's type, so each rewind near it made eight new Dragons:
+  NeoForge's `Level.getEntities` includes parts), bosses (`TelepathySkills.boss`), shots whose owner is fixed,
+  story actors and civilians anywhere, Riftwings, Sylar's echoes, the Wither's brood, End crystals in the End, and
+  everything in a scene's own world (the city, Sylar's hall, Level Five, the Ossuary, the Asylum) except items,
+  experience, falling blocks and lit TNT. A new fight entity whose state lives outside its NBT goes here. A Riftwing
+  that isn't its brood's (`SealBrood.wings`) discards itself before reading its path.
+- **A fight's ground stays as the fight left it.** `FixedInTime.ground` (the End's arena while `EndBattle.current()`
+  is set) is skipped by `TimeRewindBlocks.restore` and `canOccupy`. The Ossuary, the hall and Level Five already
+  refuse every `BreakEvent`, which the restore's `WorldMutationPolicy.canEdit` posts, so their scars were safe.
+- **A finished fight is settled.** Every end of a fight calls `FixedInTime.settle` (Wither victory, `EndBattle.settle`
+  at victory, completion and cleanup, `SylarDuel` win and `clear`, `CollectionArena.close`, `FrozenCityFight.end`)
+  with its place, reach and fighters. `TimeRewindService.rewind` asks `FixedInTime.refusal` first: no rewind back
+  across it from or into that place, nor by its fighters anywhere (their prizes are in their packs, and a rewind
+  reloads inventories; the city's put-back would be undone). It also refuses crossing into or out of a scene's world,
+  except a death undone back into the Ossuary while the Wither still fights (`FixedInTime.undoable`, which `died`
+  asks before offering).
+- **A respawn is a new `ServerPlayer`:** fights that held the old object lost the player. The Wither kept the dead body
+  in `MEMBERS` and its party, counted nobody fighting, and `resetAttempt` discarded the Wither twenty seconds later
+  (the user's "the boss disappears"); the respawn handler had also cleared their way home. Now every landing ends in
+  `restorePlayer`, which calls `FixedInTime.landed` (`WitherArena.landed`: back in `MEMBERS` and `boss.join` as the
+  new body); the End and the duel re-join anyone standing in them on their own tick. Outcomes credit the live player
+  (`WitherArena.members`, `Encounter.live`), so a fighter who died and came back keeps their rematch tier.
+- **Nothing fires while a death can be undone.** `FixedInTime.returning(id)` (an offered death rewind, or a trip back
+  under way) holds the Wither's `emptyTicks` and idle heal, the End's `empty` and idle heal, and the duel's "everyone
+  down"; `WitherEvents.respawn` keeps the way home.
+- **A death undone gives its life back** (the user: "Give it back"). The rewind's copy of a player
+  (`TimeRewindEntities.tag`) keeps the lives they had spent then, and `restorePlayer`, where every landing ends, calls
+  `BossLives.rewound`: it lowers each fight's count to what it was then, never raises it (a life restored since stays
+  restored), and never touches a spent last light or anyone in the Asylum.
+- **The last light is no death.** `BossLives.died` and the rewind's death listener both run at `LOWEST`, in an order
+  nobody chose. When the rewind's ran first it offered to undo a last life, and the rewind carried the player out of
+  the Asylum back into the fight. `BossLives.spares` answers in either order (`COUNTED` marks a death it has counted
+  as one that goes on; `Asylum.held` is `fell` without its side effects).
+- Tests: `FixedInTimeGameTests` (the rule, the reach), `WitherGameTests` "Rewind" (the Wither keeps its wound; a death
+  rewind back into the same fight; no rewind past its fall; the last light isn't offered), `EndBattleGameTests`
+  "Rewind" (one Dragon after a rewind beside it; Inheritance Sylar can't be un-made; a pending death holds the finale).
+
 ## The way back: time travel as a story event (December 2026)
 
 The plan, and every decision behind it, is [docs/time-travel-plan.md](../../time-travel-plan.md); build step 1 (the
@@ -829,11 +880,30 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   its test asked `pressInPast` alone; the fight tests called `SylarEntity.hurt` directly, past the attack event. Now
   every one of those rules asks **`WayBack.fighting(player)`** (in the past while `FrozenCityFight.running()`). On a
   client it reads `IntroScene.fightOn` through a supplier `IntroDirector` registers, so the item and block events
-  predict as the server decides without naming client classes. Breaks and builds from `STREET_Y` up go through
-  `FrozenCityFight.changed`, which keeps the column; `end` redraws each with `FractureCity.buildColumn` beside his own
-  patches. Below the street the city isn't redrawn, so the road is refused. Test through the real gates:
+  predict as the server decides without naming client classes. Test through the real gates:
   `inTheFightPowersBlowsAndBlocksWorkAndTheCityIsPutBack` (`PowerRules.canAct`, a posted `AttackEntityEvent`,
   `gameMode.destroyBlock`, `WorldMutationPolicy.place`).
+- **Breaking and building are the whole trip's, not the fight's** (December 2026, the user: "Players cannot break
+  blocks for some reason when they go back in time"; then "Blocks should be able to be broken. Obviously time is
+  frozen, so the particles may freeze in mid air as it breaks"). Breaks were allowed only while `WayBack.fighting`,
+  so before the stab and after Sylar fell they were cancelled with no word. Now `TimeIntroEvents.breaking` and
+  `placing` ask **`WayBack.changing(player)`** (in the past, any time; the client reads `IntroScene.inMoment` through
+  `WayBack.clientPast`), and `rightBlock` lets a `BlockItem` be used on a block outside the fight
+  (`setUseBlock(TriState.FALSE)`: placing goes through RightClickBlock first, and it cancelled everything). A change from
+  `STREET_Y` up is recorded by `WayBackPast.changed` (the trip's `Moment`, not the fight, so it lasts the whole trip)
+  and `WayBackPast.end` redraws each column with `FractureCity.buildColumn` after the fight's own patches. Below the
+  street is refused with `wayback.heroesevolved.road_holds` on the bar (at most every `ROAD_REST` ticks: a power's area
+  break or a rewind's put-back asks for many blocks at once); a client only predicts the street rule and never
+  writes the server's record (in single player they share the static). The debris hangs: `mixin/FrozenDebrisMixin`
+  marks what `ParticleEngine.destroy` and `crack` add, and `TemporalParticleMixin` ticks a marked particle at
+  `client/effects/intro/FrozenDebris.rate(age, lifetime)` (full pace to nothing over `BURST_TICKS`, or a tick before
+  the chip's own lifetime ends: a breaking chip can live 4 ticks, and the short-lived ones vanished mid-burst, so a
+  third of what burst out never hung) while `FrozenDebris.hangs()`;
+  a new world clears it, and a lost hold lets it fall. Only breaking's particles: running dust and hits keep their
+  clocks, or the city would fill with them. Test: `beforeTheStabATravellerBreaksAndBuildsAndItIsPutBack` (a real
+  `useItemOn` for the build); photographs and the chip count with a real client: `tools/way-back-dig-preview.init.gradle`
+  (it digs before the stab and in the fight, shoots the debris from the side at 3, 20 and 80 ticks, and checks every
+  chip that burst out still hangs, unmoved).
 - **Sylar is beaten in the past once a world** (the user, December 2026). `WayBackData.won` is set in `WayBack.home` for
   any `Ending.won()`; `pullRefused` answers `done` first, so a hold says so, and `freeze` skips the first-press pull. The
   console's begin ignores it and its Reset clears it. **A win outlasts the test that made it:** Peter's tests win, so a
@@ -890,6 +960,10 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   `AdminEvents` and `time/wayback/WayBackCommands` (`/heroesevolved wayback ...`, `next` moves the moment on a beat,
   `slip` and `lose` work the hold, `sylar phase|stagger|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
   buttons do all but `cast`).
+- **After the trip.** Sylar escapes by reading the holder (`FrozenCityFight`'s `ESCAPE_*` beats, `WayBackData.read`), and
+  `WayBack.home` (a won trip) schedules Claire's call beside the Space-Time owner and marks the Journal's **The Way
+  Back** for everyone who landed. The chapter that follows (her call, her cage, the flare) is in
+  [story-and-scenes.md](../story-and-scenes.md), "After the way back".
 - **Photographs:** `tools/way-back-preview.init.gradle` (`uitest/.../time/wayback/WayBackPreview`, flag
   `heroes.preview.timetrip`). Space-Time's Freeze is key 2 (H, `time_slow` with Shift), not key 1: find it with
   `Loadout.onKey` rather than assuming. A press made by calling `AbilityUseService.activateKey` skips the key

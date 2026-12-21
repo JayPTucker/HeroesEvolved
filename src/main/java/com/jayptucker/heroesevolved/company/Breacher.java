@@ -51,7 +51,7 @@ final class Breacher extends Goal {
         windup = 0;
         a.crouch(false);
         a.getNavigation().stop();
-        if (CompanyOps.of(a) instanceof Raid raid) raid.speak(a, "Flash out!", 32);
+        if (CompanyOps.of(a) instanceof Raid raid) raid.call(a, "Flash out!", 32);
     }
 
     @Override public void tick() {

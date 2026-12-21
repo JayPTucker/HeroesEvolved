@@ -7,11 +7,13 @@ city, Peter is still lying in the road. You can leave him there, as he asks, or 
 
 | Beat | What happens |
 | --- | --- |
-| Sylar kneels | He folds away. The hold stops draining: whoever holds time stays slow and spent, but can't lose it now. |
+| Sylar kneels | One hit left, he drops to a knee. The hold stops draining: whoever holds time stays slow and spent, but can't lose it now. |
+| Sylar escapes | He rises out of black smoke in front of the one holding time, who can't move. He looks at them, reads their power with a ring of gears turning round them ("You hold it in the space between one second and the next"), thanks them, and **folds out of the stopped moment on their own power**. He is gone, and he can travel now. |
+| Sylar takes Claire | A short film (hold Sneak to skip): he folds back in at the breach, crosses to the hall below, lays a hand on Claire's shoulder in Noah's arms, and folds away with her. The frozen night lurches ([claire.md](claire.md), "Sylar takes her"). In a world where he already took her, this is skipped. |
 | The thread | A thread of light leads everyone to Peter. A chat line says who has to touch him. |
 | The touch | **Only the one holding time** can bring him in. They right-click him. Anyone else is told who it has to be. |
 | Everyone gathers | Anyone more than six blocks away is drawn into a half ring round him, so everyone hears him. |
-| His talk | It opens in the dialogue box. The holder picks the replies and everyone reads along. He asks who you are and tells you not to save him. |
+| His talk | It opens in the dialogue box. The holder picks the replies and everyone reads along. He notices first: he was looking at Claire through the breach when everything stopped, and now Noah is holding nobody. Then he asks who you are and tells you not to save him. |
 | The loophole | One reply says it: he died here, and nobody ever saw him again, so taking him out of this second changes nothing downstream. |
 | The vote | Everyone's box shows **Let Peter die** and **Take Peter with you**, with a 20-second clock and the tally. Anyone can change their vote until it closes. |
 
@@ -20,43 +22,122 @@ didn't vote. A vote closes early once everyone has voted. Once it is decided it 
 off during his last lines still leaves him or takes him, as voted. Walking away from the talk before the vote just leaves Peter
 waiting on his knees, and the holder can right-click him again to hear him out from the start.
 
-- **Let Peter die:** he gives his last words, which tell you where to look for Claire. Then the holder lets go and
-  everyone goes home ahead of the dust.
-- **Take Peter with you:** everyone goes home together, and Peter lands beside the one who held time. He is pale and
+- **Let Peter die:** he gives his last words: whoever took Claire, she will need someone, and his drawing of where she
+  is. Then the holder lets go and everyone goes home ahead of the dust.
+
+**Home again, either way:** a minute later, Claire's broken call comes over every radio, from wherever Sylar put her.
+See [claire.md](claire.md).
+- **Take Peter with you:** *"Then don't let go of me. And then we find Claire."* Everyone goes home together, and Peter lands beside the one who held time. He is pale and
   bandaged and lies still for a few seconds before he gets up.
+
+## What the world remembers
+
+The choice stays with the world, and with everyone who made it.
+
+| | Left on the street | Taken home |
+| --- | --- | --- |
+| **Advancement** (hidden until earned; everyone in the past gets it) | **The Right Call** | **Don't Let Go** |
+| **The Last Day**, for anyone who plays it afterwards | As it always was: the dust takes Peter and Sylar | At the moment the way back held, just after the sword goes in, Sylar folds away in a violet flash and the ones who took Peter stand round him for an instant, hands on him, in their own skins and with no names over them. Then a second flash, and they and he are gone. Nobody is lifted on the sword, and the dust finds an empty street |
+| **Claire's note** in Pod 14 | She saw him die | She saw strangers take him before the dust got there, and Guynorman's plan reads *Find Peter* |
+| **Claire's log** in the ruins | Her Day 590 dreams of the second before the breach closed | Day 590 sees him taken, and she has been looking for him ever since; her last day speaks to him, in case he is the one reading it |
+| **Sylar at the End**, as he takes the Dragon's inheritance | *"You left Petrelli in that street, as he asked..."* | *"Petrelli is alive because of you..."* |
+
+Books are written as they are found, so a note or log someone already picked up stays as it was. The Last Day's film
+changes only for players who live it after the choice.
 
 ## Peter at home
 
 Peter is a saved character: there is one per world, and he never despawns. Right-click him at any time to talk. The
-talk always opens in the dialogue box, never in chat.
+talk always opens in the dialogue box, never in chat. When he lands, a grey line under the landing says so: use on him to
+talk, and he can follow you, wait or go home, and a free bed beside you can be his. (The Guide, written before the
+explosion, says nothing of him.)
 
 - **Anyone** can say hello.
 - **The people who took him**, and anyone on a team with them, get the full talk: how he is holding up, that night,
-  whether you should have brought him, Claire (and where she might be), and orders.
+  whether you should have brought him, Claire (what his drawing shows, her call and her breach while she is caged, and that she is home once she is free), and orders.
 
 | Order | What he does |
 | --- | --- |
 | **Follow me** | He follows whoever asked last. At first he follows the one who held time. If you get far ahead, he folds through time to catch up. |
 | **Wait here** | He stays where he is. |
 | **Go home** | He walks home. If home is far away, or in another dimension, he folds there. |
-| **This bed is yours** | Only offered with a bed near him. From then on, the bed is his home. |
+| **This bed is yours** | Only offered with a free bed within 6 blocks of you: not Claire's, and not one a villager has claimed. From then on, the bed is his home, and no villager will take it. |
 
-Until you show him a bed, home is where he landed.
+Until you show him a bed, home is where he landed. If someone breaks his bed, he forgets it, and the next time you
+talk he asks for another.
 
-**In a fight:** while he follows you, Peter goes for hostile mobs that attack you or that you hit, using his gift: he
-is an empath (Empathic Mimicry) and copies the powers around him. Players can't hurt him.
+**At home** he guards everything within 24 blocks of it: a monster that comes that close gets a fight. At night (in a
+world with days) he goes to bed, and he gets up at dawn, or sooner for a monster near home, a blow, an order or a word
+(the talk opens with him waking up).
 
-**He can't be lost.** A blow that would kill him puts him down instead, and he heals, gets up and goes home (unless you
-told him to wait). If something kills him outright (`/kill`), he is back at home a few seconds later.
+**Following you,** he goes for hostile mobs that attack you or that you hit, and anything within 16 blocks of you. He
+fights with his gift: he is an empath (Empathic Mimicry) and copies powers from the people near him. Ask him "How do
+you fight?" and he tells you this himself.
+
+**Whose powers.** His friends' within 16 blocks: whoever saved him, the one he follows, and anyone allied to them.
+Never from someone he can't see as they are: invisible, hidden in a force field or in another shape. He also has his
+own, kept from the Last Day (the telekinetic throw, flight and lightning) and Claire's healing, which he picked up from
+her long before: it is why the blade didn't kill him.
+
+**What he picks:**
+
+| When | He copies | And |
+| --- | --- | --- |
+| A boss fight with a lock open (a Wither heart, a Seal knot, Claire's spool, a renegade's ward, Sylar's shell) | the power near him whose blows break that lock best (strong before good; yours, your friends', the foe's, then his own) | goes for the lock before the boss's body; his blows count against it as yours would, but he wears it down and leaves the breaking to you |
+| A friend within 16 blocks is falling to their death, burning, drowning, or by a creeper or TNT about to go off | the first power near him that answers that danger (only some catch a fall, put out fire or give air; every power answers a blast; his own healing mends wounds but answers none of these by itself) | saves them as an awakening would, without placing or breaking a block: a held catch, a doused flame and a lift, air, the explosive thrown or defused. If no one near him has such a power, he can't. Once a second at most |
+| A friend near him is under half their health (or he is under a third of his) | Claire's healing, his own | goes to them and sends a blood thread from his chest: 6 health to each friend within 6 blocks, and a quarter of his own. At most every 15 seconds, in a fight or out of one. A friend with a healer beside them (Claire, or a Regeneration player, themselves included) is left to them unless they are under a third |
+| Three or more foes together | the power near him with the most area blows (a ground pound, a cold snap, a sonic burst, a drench, a dive, a thunderstrike) | throws the area blow at the crowd |
+| A foe in the air (a phantom, a ghast, a Wither, anything high off the ground) | the power near him whose blows reach it (aimed from afar, or able to hit something out of reach) | throws the blow that reaches |
+| Anything else | a friend's power before his own, and before the foe's: whichever fits the distance best | |
+
+He keeps a power at least 5 seconds before trading it for a better one (a lock, a danger or a friend to mend can't
+wait). Held 15 seconds, it gives way to a friend's that is just as good, so your powers take turns.
+
+**You can see what he took.** When he takes your power it flies to him along a thread from you, with a chime. While he
+holds it, a faint thread with a heartbeat runs from you to him, with a ring of your power's colour round your chest
+(while he fights, and for 10 seconds after he takes it). He makes your power's own gestures as he throws it. Jade names
+it: "Using Ana's Pyrokinesis", or "Using his own Telekinesis".
+
+**How he moves.** Every blow that lands on an area is marked before it lands (a gifted mob's ring or lane, Sylar's
+marks, the Wither's, the End's lanes and impacts), and Peter gets out of the marked ground before it lands, letting his
+own windup go if he must, and stays out until it has landed. In a fight he keeps the range the power he holds reaches
+from, stands off to the side of you so you come at the foe from two sides, takes a new spot round it every second and
+a half, and goes the other way round when something blocks him. Winding a blow up, he stands still, as you would.
+
+The admin status shows the power he fights with.
+
+**Through portals:** if he was near you when you changed worlds (a Nether or End portal, the End's way out after the
+credits, the Wither's breach, a command, another mod's world), he steps out beside you. He never goes through a portal
+on his own. He doesn't follow you into this story's own places (the past, the Asylum, Sylar's): he goes home instead.
+
+**Story-safe:** he never hurts a player, whatever the server's PvP setting, nor a villager or an animal. A monster you
+were fighting that he finishes is still your kill, with your Mastery and drops. Against a boss he does a third of his
+damage, at most a twentieth of its health a blow, and stops once it is down to 15% of its health: the last blow, the
+kill and its rewards are yours. A lock is part of its boss, so the same holds there. Players can't hurt him.
+
+**A boss is tougher with him there.** Following someone in a boss's fight (the Wither, the Living Seal, Inheritance
+Sylar, Sylar's duel, a renegade), he counts as a third of a fighter in its party scaling: on its health only, never on
+how hard it hits you.
+
+**He can't be lost.** A blow that would kill him puts him down instead: after two seconds he folds home and sleeps in
+his bed until he is mended, and he gets up at home (told to wait, he mends where he lies). If something kills him
+outright (`/kill`), he is back in his bed a few seconds later: it is his spawn point. A chunk unloading under him, or a
+restart, only sends him after you, or home if you have gone where he can't follow; if he still can't be found after ten
+seconds, he is back at home.
 
 ## Admin controls
 
 In the admin console, the **way back** row has **Touch Peter**, which skips to the talk as the holder. The **Peter
-(brought home)** row shows where he is and who leads him, and has **Bring Peter here**, **Reset Peter** and, to cancel,
-send him home. The same controls exist as commands:
+(brought home)** row shows where he is and who leads him, and has **Bring Peter here**, **Reset Peter**,
+**Remember: taken** and **Remember: left** and, to cancel, send him home. The two Remember buttons set what the world
+remembers (the Last Day's film, Claire's note and log, Sylar's line at the End; see above) without a trip: taken by the
+selected player, with no Peter placed until **Bring Peter here**, or left (any Peter is reset first). The same controls
+exist as commands:
 
 - `/heroesevolved wayback peter`: touch him as the holder.
-- `/heroesevolved peter status`: where he is, who leads him, and his order.
+- `/heroesevolved peter status`: where he is, who leads him, and what he is doing (following, waiting, at home,
+  guarding home, asleep in his bed, down and mending, or held in an unloaded chunk while he catches up).
 - `/heroesevolved peter here [target]`: bring him to a player (or make him, if nobody took him).
 - `/heroesevolved peter home`: send him home.
-- `/heroesevolved peter reset`: forget him, as if nobody had ever gone back.
+- `/heroesevolved peter reset`: forget him, as if nobody had ever gone back. His bed is free for villagers again.
+- `/heroesevolved peter remember taken|left`: what the world remembers of the way back, without a trip.

@@ -234,17 +234,37 @@ public final class TelekinesisBaseGameTests {
         } finally { cleanup(p, target); }
     }
 
-    @GameTest(template = "rewind_empty", batch = "tk.base_long_reach", timeoutTicks = 60)
+    /**
+     * The target stands 38 blocks out, in a chunk this test forces. Under the full suite's load a freshly forced chunk can
+     * take longer than the old 60-tick limit to generate and start ticking (it failed one full run that way, and passed
+     * alone), so the target is spawned only once its chunk is entity-ticking, spawned again if anything removes it, and
+     * the wait reports which of those it is still waiting for.
+     */
+    @GameTest(template = "rewind_empty", batch = "tk.base_long_reach", timeoutTicks = 240)
     public static void longReachExtendsGripAcquisitionWithoutBreakingItsMaintenance(GameTestHelper h) {
         ServerPlayer p = player(h);
         Vec3 position = p.position().add(0, 0, 38);
         var chunk = new net.minecraft.world.level.ChunkPos(BlockPos.containing(position));
         h.getLevel().setChunkForced(chunk.x, chunk.z, true);
-        Mob target = mob(h, position);
-        aim(p, target);
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(h.getLevel().getEntities(p,
-                new net.minecraft.world.phys.AABB(p.position(), position).inflate(2), Entity::isAlive).contains(target),
-                "The far target's entity section must be available")).thenExecute(() -> {
+        Mob[] far = new Mob[1];
+        java.util.List<String> lost = new java.util.ArrayList<>();
+        // A step that throws is retried until the timeout, so a test that never gets there cleans up just before it.
+        h.runAtTickTime(236, () -> {
+            if (far[0] != null) cleanup(p, far[0]);
+            h.getLevel().setChunkForced(chunk.x, chunk.z, false);
+        });
+        h.startSequence().thenWaitUntil(() -> {
+            h.assertTrue(h.getLevel().isPositionEntityTicking(BlockPos.containing(position)),
+                    "The far target's chunk never started ticking (loaded " + h.getLevel().hasChunk(chunk.x, chunk.z) + ")");
+            if (far[0] == null || far[0].isRemoved()) {
+                if (far[0] != null) lost.add(String.valueOf(far[0].getRemovalReason()));
+                far[0] = mob(h, position);
+                aim(p, far[0]);
+            }
+            h.assertTrue(h.getLevel().getEntities(p, new net.minecraft.world.phys.AABB(p.position(), position).inflate(2),
+                    Entity::isAlive).contains(far[0]), "The far target is never seen (at " + far[0].position() + ", removed before: " + lost + ")");
+        }).thenExecute(() -> {
+            Mob target = far[0];
             try {
                 h.assertTrue(TelekinesisService.findGripTarget(p) == null, "Ordinary Grip stops at its 32-block reach");
                 p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(ModAbilities.TELEKINESIS_ID.toString(),
