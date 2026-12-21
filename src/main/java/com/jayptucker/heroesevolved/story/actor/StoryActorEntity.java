@@ -84,7 +84,12 @@ public final class StoryActorEntity extends PathfinderMob {
          * RESTRAIN is Noah holding her. SURGE is Ted's last six seconds in the film: up off his knees, staggering open,
          * folded round the light, and thrown open as he goes.
          */
-        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN, SURGE
+        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN, SURGE,
+        /**
+         * The butterfly effect (time/wayback/WayBackButterfly): VANISH looks down at both hands as they go; LAUGH is
+         * Sylar thrown back laughing, then leaning in to say what is so funny.
+         */
+        VANISH, LAUGH
     }
 
     private Vec3 walkTarget;

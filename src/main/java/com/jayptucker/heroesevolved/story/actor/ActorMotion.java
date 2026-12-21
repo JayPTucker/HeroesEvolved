@@ -38,7 +38,7 @@ public final class ActorMotion {
      * pixels (thigh and shin 6 each, 4 thick): the back knee puts the hips 6 cos(back) + 2 up, the front thigh is then
      * acos((hips - 6) / 6) forward, and the drop is what is left of the standing 12, at 0.9375/16 of a block a pixel.
      */
-    private static final float KNEE_BACK = .15F, FOLD_BACK = HALF - KNEE_BACK, KNEE_FRONT = -1.243F, FOLD_FRONT = 1.243F,
+    static final float KNEE_BACK = .15F, FOLD_BACK = HALF - KNEE_BACK, KNEE_FRONT = -1.243F, FOLD_FRONT = 1.243F,
             KNEE_DROP = .238F;
 
     private ActorMotion() {}
@@ -84,7 +84,7 @@ public final class ActorMotion {
     }
 
     /** A pose's frames at ages in ticks, eased between, like {@link Beats} for the whole body. */
-    private static final class Track {
+    static final class Track {
         private record Key(float age, float[] frame, Ease ease) {}
         private final List<Key> keys = new ArrayList<>();
 
@@ -340,6 +340,28 @@ public final class ActorMotion {
                 .body(BodyPose.torso(-8, 0, 0).hips(0, -1).stand(1.5, -1.5, 1.5, 2)).head(8, 0)));
     }
 
+    static {
+        // The butterfly effect (time/wayback/WayBackButterfly) -------------------------------------------------------------
+
+        // The arm that was thrown out at him comes back, and both hands turn over in front of the face: they can see through
+        // them. The weight goes back onto the heels, the head down to look.
+        TRACKS.put(Pose.VANISH, new Track(shape().arms(-1.35F, -.1F, 0, -.4F, .1F, -.2F)
+                .body(BodyPose.torso(6, 10, 0).stand(1.2, -2, 1.2, 1.6)).head(4, 0))
+                .to(7, shape().arms(-1.2F, -.42F, .12F, -1.12F, .46F, -.12F)
+                        .body(BodyPose.torso(-2, 0, 0).hips(0, -.8).stand(1.4, -1.2, 1.4, 1.4)).head(26, 0), Ease.SMOOTH)
+                .to(26, shape().arms(-1.32F, -.34F, -.2F, -1.24F, .38F, .2F)
+                        .body(BodyPose.torso(5, 0, 0).hips(0, -.4).stand(1.4, -1.2, 1.4, 1.4)).head(20, 0), Ease.SMOOTH));
+        // It takes him by surprise: a breath in, thrown back from the hips with the arms loose and out, face to the sky;
+        // then he folds forward out of it, leaning in at them, one hand turned up as if to hand them the joke.
+        TRACKS.put(Pose.LAUGH, new Track(shape().arms(-.35F, -.1F, .12F, -.3F, .1F, -.12F).body(BodyPose.torso(12, 0, 0)).head(10, 0))
+                .to(5, shape().arms(.22F, .1F, .42F, .22F, -.1F, -.42F)
+                        .body(BodyPose.torso(-15, 0, 0).hips(0, 1.4).stand(1.6, -1, 1.6, 1)).head(-24, 0), Ease.SNAP)
+                .to(20, shape().arms(.14F, .1F, .36F, .14F, -.1F, -.36F)
+                        .body(BodyPose.torso(-11, 0, 0).hips(0, 1).stand(1.6, -1, 1.6, 1)).head(-18, 0), Ease.SMOOTH)
+                .to(33, shape().arms(-.95F, -.3F, .5F, .12F, 0, -.22F)
+                        .body(BodyPose.torso(17, 14, 0).hips(0, 1).stand(1.6, -2.4, 1.6, 1.8)).head(-6, 0), Ease.SMOOTH));
+    }
+
     /** How long it takes to come into each pose from the one before, in ticks: quick for a blow, slow for a fall. */
     public static float blendTicks(Pose pose) {
         return switch (pose) {
@@ -445,6 +467,13 @@ public final class ActorMotion {
                 s.add(RIGHT_ARM, pull).add(LEFT_ARM, -pull).add(BODY + 1, (float) Math.toRadians(wave(age, 13, 7)))
                         .add(HEAD + 1, wave(age, 17, .1));
             }
+            case VANISH -> s.add(RIGHT_ARM, wave(age, 2.7F, .035)).add(LEFT_ARM, -wave(age, 3.1F, .035)).add(HEAD + 1, wave(age, 31, .16));
+            case LAUGH -> {
+                // The laugh itself: the ribs and shoulders jerk with each "ha", hard while he is thrown back, a chuckle after.
+                float hard = Beats.settled(age, 4) * (1 - .7F * Beats.settled(age, 26));
+                float ha = (float) Math.pow(Math.max(0, Math.sin(age * 2 * Math.PI / 4.6)), 2) * hard;
+                s.add(BODY, -ha * .1F).add(HEAD, -ha * .09F).add(RIGHT_ARM + 2, ha * .09F).add(LEFT_ARM + 2, -ha * .09F);
+            }
             case RESTRAIN -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 13, 5))).add(RIGHT_ARM + 1, wave(age, 7, .05));
             case LIMP -> s.add(RIGHT_ARM, wave(age, 31, .06)).add(LEFT_ARM, wave(age + 9, 31, .06)).add(HEAD + 1, wave(age, 43, .05));
             default -> { }
@@ -467,7 +496,7 @@ public final class ActorMotion {
     }
 
     /** Vanilla's own body, in a frame shaped like {@code like}: nothing replaced, nothing bent. */
-    private static float[] vanillaLike(float[] like) {
+    static float[] vanillaLike(float[] like) {
         float[] v = new Shape().v;
         // The angles stay where the other frame has them, so only the weights blend: vanilla's own swing comes back.
         System.arraycopy(like, RIGHT_ARM, v, RIGHT_ARM, LEFT_LEG + 3 - RIGHT_ARM);

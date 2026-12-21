@@ -283,6 +283,9 @@ As he takes the inheritance he speaks of Peter, if the way back reached him: in 
 Peter is alive because of you; in one that left him, that it was a mercy that knew when to stop ([peter.md](peter.md),
 "What the world remembers").
 
+**Planned:** he is to fight here the way he does in the frozen city since December 21, 2026 (strings of cuts, a guard to
+break, footwork that never waits), only stronger: [todo.md](todo.md), "Sylar in the End".
+
 ### The End remembers the watching
 
 What happened on the Overworld follows the party in (`SylarStalk`, read once when his battle begins):

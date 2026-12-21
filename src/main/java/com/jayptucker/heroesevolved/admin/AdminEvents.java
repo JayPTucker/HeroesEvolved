@@ -319,7 +319,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.time.wayback.WayBack.running()
                         || com.jayptucker.heroesevolved.time.wayback.WayBackVision.staging(), player,
                 "Start trip", "Vibe vision", "Reset", "Next beat", "Slip the grip", "Lose the hold",
-                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter"));
+                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter", "Sylar: break his guard"));
         out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: send him home",
                 com.jayptucker.heroesevolved.story.companion.PeterHome.status(server),
                 com.jayptucker.heroesevolved.story.companion.PeterHome.find(server) != null, player,
@@ -591,6 +591,7 @@ public final class AdminEvents {
                 case 10 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.liftAll();
                 // The Peter scene (after Sylar is beaten): time/wayback/WayBackPeter.
                 case 11 -> com.jayptucker.heroesevolved.time.wayback.WayBack.touchPeter(server);
+                case 12 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.breakGuardNow();
                 default -> com.jayptucker.heroesevolved.time.wayback.WayBack.reset(server, target);
             };
             case "peter" -> switch (variant) {

@@ -8,7 +8,7 @@ city, Peter is still lying in the road. You can leave him there, as he asks, or 
 | Beat | What happens |
 | --- | --- |
 | Sylar kneels | One hit left, he drops to a knee. The hold stops draining: whoever holds time stays slow and spent, but can't lose it now. |
-| Sylar escapes | He rises out of black smoke in front of the one holding time, who can't move. He looks at them, reads their power with a ring of gears turning round them ("You hold it in the space between one second and the next"), thanks them, and **folds out of the stopped moment on their own power**. He is gone, and he can travel now. |
+| The butterfly effect | A short film (hold Sneak to skip). **You fold in from some later day**, a hand out: *"NO!"* Before you can say more, you start to go, in and out, until there is nobody there. Sylar has always been able to stop time and never knew it could travel; now he has watched somebody do it. He laughs, *"Oh, the butterfly effect... you idiot"*, and **folds out of the stopped moment**. Nothing is taken from you. |
 | Sylar takes Claire | A short film (hold Sneak to skip): he folds back in at the breach, crosses to the hall below, lays a hand on Claire's shoulder in Noah's arms, and folds away with her. The frozen night lurches ([claire.md](claire.md), "Sylar takes her"). In a world where he already took her, this is skipped. |
 | The thread | A thread of light leads everyone to Peter. A chat line says who has to touch him. |
 | The touch | **Only the one holding time** can bring him in. They right-click him. Anyone else is told who it has to be. |

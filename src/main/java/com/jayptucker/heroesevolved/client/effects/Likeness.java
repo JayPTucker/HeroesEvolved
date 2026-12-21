@@ -174,6 +174,9 @@ public final class Likeness {
                 : new Fade(buffers.getBuffer(type), alpha, (tint >> 16 & 255) / 255F, (tint >> 8 & 255) / 255F, (tint & 255) / 255F);
     }
 
+    /** {@code buffers} with everything drawn into them see-through at {@code alpha}, coloured {@code tint}: a whole renderer's work, faded. */
+    public static MultiBufferSource faded(MultiBufferSource buffers, float alpha, int tint) { return new Faded(buffers, alpha, tint); }
+
     /** True when what is written for {@code asked} can be sent to {@code into} as it is: one vertex format, one mode. */
     static boolean redrawable(RenderType asked, RenderType into) {
         return asked.format().equals(into.format()) && asked.mode() == into.mode();
