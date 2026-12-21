@@ -179,7 +179,8 @@ every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` 
   (`createPath(target, 0)`), and the foe is shunned for `SHUN_TICKS`, filtered in `GiftedMob.target()` both from the
   mob's own target and the scan (a pillager's goals set the player back as target every few ticks).
 - **Nullified is a branch of the dampened return**, not a second tick: `wits.nullified(target())` with a sword
-  (drop chance 0, removed by `restored()` and by `Renegades.disarm` on reload) and `doHurtTarget` every `SWING`, or a
+  (drop chance 0, removed by `restored()`, by `GiftedMob.falter` and by `Renegades.disarm` on reload; `nullified` is not
+  called while it reels, so without the falter it kept the sword whenever `Mercy` ticked first) and `doHurtTarget` every `SWING`, or a
   run (`RUN_HEALTH`, `CROWD_SIZE`). Villagers it swings at still go through `Renegades.mayHurt`.
 - **Wrecking is paced like killing.** `Renegades.wreck` runs in the siege's second tick only between marks
   (`t.prey == null`), every `WRECK_EVERY`, at most `WRECK_MOST` blocks, and not while a player it can reach is its

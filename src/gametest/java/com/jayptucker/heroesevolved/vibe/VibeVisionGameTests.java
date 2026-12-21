@@ -709,6 +709,22 @@ public final class VibeVisionGameTests {
         }, p, owner);
     }
 
+    /**
+     * What a vision shows can be somewhere that isn't loaded: a coming disaster's ground, or a friend whose surroundings
+     * are still loading. It is loaded before the viber is stood there: with no ground to find, they were put down in the
+     * bedrock. (GitHub's quick ticks got there before the ally's chunks in anAllyInDangerPullsTheViber...)
+     */
+    @GameTest(template = "rewind_empty", batch = "vibe.vision.unloaded")
+    public static void aVisionLoadsTheGroundItStandsTheViberOn(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        // Four hundred blocks to the side of the tests, where nobody is.
+        Vec3 seen = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(-400, 0, 5)));
+        Vec3 feet = VibeVisions.stand(level, seen, new Vec3(1, 0, 0), true);
+        h.assertTrue(BreachGround.standable(level, BlockPos.containing(feet)) && feet.distanceTo(seen) < 7,
+                "The viber stands on the ground beside what they see: " + feet + " for " + seen);
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "vibe.vision.history", timeoutTicks = 40)
     public static void blocksRememberWhoChangedThemAndAReadShowsIt(GameTestHelper h) {
         VibeVisions.clear();

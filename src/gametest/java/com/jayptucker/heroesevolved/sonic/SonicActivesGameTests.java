@@ -7,6 +7,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -116,14 +118,21 @@ public final class SonicActivesGameTests {
         String[] plan = {""};
         try {
             var legs = Slapback.path(p);
-            h.assertTrue(legs.size() >= 2 && legs.get(0).face() != null, "The note's path bounces off the wall: " + legs.size() + " legs");
+            h.assertTrue(legs.size() >= 2 && legs.get(0).face() == Direction.WEST, "The note's path bounces off the wall: " + legs);
+            // From here the note meets the wall right on the joint between two of its blocks, and whether the game calls that
+            // the wall's face or the farther block's covered side depends on where in the world the test stands.
+            BlockPos far = h.absolutePos(new BlockPos(7, 3, 6));
+            var joint = new BlockHitResult(new Vec3(far.getX() + 1e-7, far.getY() + .5, far.getZ()), Direction.NORTH, far, false);
+            h.assertTrue(Slapback.face(h.getLevel(), joint, p.getLookAngle()) == Direction.WEST, "A joint in the wall is still the wall");
+            BlockPos end = h.absolutePos(new BlockPos(7, 3, 0));
+            var corner = new BlockHitResult(new Vec3(end.getX() + .5, end.getY() + .5, end.getZ()), Direction.NORTH, end, false);
+            h.assertTrue(Slapback.face(h.getLevel(), corner, p.getLookAngle()) == Direction.NORTH, "and the wall's open end is its end");
             h.assertTrue(Slapback.cast(p, 3), "Slapback is thrown");
             h.assertTrue(Slapback.flying(p), "and flies on its own schedule");
             plan[0] = "planned strikes: " + Slapback.plan(p) + "(thrown at " + SonicService.now(p) + ", foe at " + foe.position() + ")";
         } catch (RuntimeException e) { done(p, foe, behind); throw e; }
-        // A note in flight is dropped the moment its singer can't act (Slapback.tick asks SonicService.singer). It failed one
-        // full run with the echo never landing (December 19, 2026) and passed alone: if a neighbouring test's stopped time,
-        // dampener or suppressor reaches the singer, the message says which, and when.
+        // A note in flight is dropped the moment its singer can't act (Slapback.tick asks SonicService.singer): if a
+        // neighbouring test's stopped time, dampener or suppressor reaches the singer, the message says which, and when.
         String[] stopped = {null};
         for (int t = 1; t < 20; t++) {
             int tick = t;

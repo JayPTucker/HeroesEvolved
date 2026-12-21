@@ -181,7 +181,7 @@ final class RenegadeWits {
     /** Its power is back: the sword goes, and it fights with the gift again. */
     void restored() { sheathe(); }
 
-    private void sheathe() {
+    void sheathe() {
         if (!armed) return;
         armed = false;
         g.mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);

@@ -569,10 +569,14 @@ public final class VibeVisions {
      * toward the viber's side, on a solid floor with room for a body, seeing it. Spots nearer the scene's own height come
      * first, so they stand on the same ground as what they watch. When the scene is under the open sky, a spot under the
      * surface (a cave pocket in the hill beside it) never counts: testers were put in random spots underground. If no
-     * spot sees it, the first one that stands; if none stands, on the surface beside it.
+     * spot sees it, the first one that stands; if none stands, on the surface beside it. The ground it looks over is
+     * loaded first: an unloaded place has no floor and no surface, so the watcher was put down in the bedrock.
      */
     static Vec3 stand(ServerLevel level, Vec3 center, Vec3 from, boolean person) {
         double[] backs = person ? new double[] {4, 3, 2, 5, 6} : new double[] {7, 5, 3, 9};
+        int reach = person ? 6 : 9;
+        for (int cx = (int) Math.floor(center.x - reach) >> 4; cx <= (int) Math.floor(center.x + reach) >> 4; cx++)
+            for (int cz = (int) Math.floor(center.z - reach) >> 4; cz <= (int) Math.floor(center.z + reach) >> 4; cz++) level.getChunk(cx, cz);
         Vec3 target = center.add(0, 1, 0), firstStand = null;
         boolean outdoors = outdoors(level, center);
         int[] rises = {0, 1, -1, 2, -2, 3, -3, 4, -4};

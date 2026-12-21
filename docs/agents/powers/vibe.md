@@ -294,7 +294,8 @@ two-way Breaches, Read the Vibe, Breach Guard → Return Fire and Rift Fall (the
   player's persisted data before anything changes, spawns a `StoryActorEntity` double (`Role.TRAVELER`, `doubleOf`),
   and teleports. Since Trello #278 (December 2026) the watcher is not a spectator: a tester flew through the ground and
   saw caves. They are put in adventure mode (`WATCHING`), invulnerable, standing on ground beside the scene
-  (`VibeVisions.stand`: never underground when the scene is outdoors), and walk; past `LEASH` they are put back at the
+  (`VibeVisions.stand`: never underground when the scene is outdoors, and it loads that ground first, or the search finds
+  no floor and leaves them in the bedrock), and walk; past `LEASH` they are put back at the
   last spot they stood. What spectator gave for free is rebuilt: `mixin/VisionHiddenMixin` hides them from every other
   player (`ServerPlayer.broadcastToPlayer`), `VibeEvents`' ghost guards cancel every use, hit, pickup, blow and target,
   and `MindVoice` drops their proximity voice. **Every gate that asked `isSpectator()` must also ask `VibeVisions.ghost`:**

@@ -131,8 +131,9 @@ mechanic)` stays for the older techniques and their tests). `SonicSkills.tick`, 
   nothing a foe can see. The boom's timing is one function, `SonicGeometry.supersonicBoomAt(along)`, which the server
   strikes by and `SonicArt.supersonic` draws the rings and the head by: that is what keeps the warning ring at each block
   filling exactly as the boom gets there.
-- **`sonic/Slapback`**: the whole flight is planned at the throw (`path`: `level.clip`, reflect off `hit.getDirection()`,
-  restart 0.05 off the face). Each foe is struck by the earliest leg that passes it, at `SonicGeometry.slapbackAt`
+- **`sonic/Slapback`**: the whole flight is planned at the throw (`path`: `level.clip`, reflect off `Slapback.face`,
+  restart 0.05 off it). Never reflect off a bare `hit.getDirection()`: on the joint between two blocks of a wall it can name
+  the side the next block covers, and the note stayed inside the joint (December 2026). Each foe is struck by the earliest leg that passes it, at `SonicGeometry.slapbackAt`
   ticks, and re-checked then (a foe that walked well off the line is missed). Each leg is its own `SONIC_SLAPBACK`
   piece sent with `delay` = the whole ticks before it starts; the fraction of a tick (in sixteenths) and the face it
   ends on are packed in the seed, so a 4-blocks-a-tick note doesn't jump a block at each bounce. Bounce sounds ride
