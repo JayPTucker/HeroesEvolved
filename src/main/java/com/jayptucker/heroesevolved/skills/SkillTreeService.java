@@ -215,7 +215,9 @@ public final class SkillTreeService {
         return PlayerAbilityService.getData(player).assignedPower().filter(e -> e.getValue().isUnlocked())
                 .map(e -> SkillCatalog.innate(e.getKey().getPath(), id)
                         || player.getData(ModDataAttachments.SKILL_TREES).build(e.getKey().toString()).learned().contains(id))
-                .orElse(false) || com.jayptucker.heroesevolved.mimicry.MimicSets.has(player, id);
+                .orElse(false) || com.jayptucker.heroesevolved.mimicry.MimicSets.has(player, id)
+                // An absorber's held power brings what every holder of it has for free (its learned tree stays its owner's).
+                || com.jayptucker.heroesevolved.mimicry.MimicryService.hasInnate(player, id);
     }
 
     /**

@@ -105,6 +105,13 @@ abilities will meet. Reuse these instead of starting again. What the player sees
 - **The HUD ring.** An innate node has no key tile, so `LoadoutPayload.innate` carries its live cost and cooldown
   (`PlayerPowerSyncService.innate`), and `FlightRollClient.gauges` adds a ROLL ring. `status()` checks in the server's
   order so OK means Movement + a direction would roll. Any later innate node gets the payload entry for free.
+- **A borrower rolls too** (the user's report, December 2026: an empath's roll did nothing). Three places each asked only
+  the owner: the client's `airborne` (owns Flight), `FlightSkillService.eligible`, and `activateInnate`, which looked for
+  the node under the *assigned* power. Now `MimicryService.hasInnate` answers for an empath's or absorber's channeled
+  power, `MimicryService.innate` wraps the action like an Echo, and `PlayerPowerSyncService.innate` sends it. **The client
+  gate is simply "was I sent the entry",** so the server alone decides. `activateInnate` also releases the action at
+  once: no key is held, and a borrowed press left down refuses the next one. `eligible` had refused every learned Flight
+  skill of a copied set as well.
 - The roll needs a live flight session. The old key-bound version started one if you were merely airborne; on a movement
   key that would turn a jump plus a strafe into a takeoff.
 
@@ -365,6 +372,30 @@ abilities will meet. Reuse these instead of starting again. What the player sees
   that widens and fades over `LIFE` (34) ticks, a CORE in GLOW near the boot, and cloud billows off the older half
   (fewer on Decreased, none on Minimal). A jump of over `CUT` (48) blocks in one sample (a teleport) cuts the
   strand instead of drawing a line across the world. `FlightVaporClient` now only clears this state on level unload.
+- **The water's answer to a low pass is `client/effects/setpiece/SurfaceWake`,** all on the client (December 2026, the user:
+  "like a jet flying across the water"). It copies `FlightContrails`' shape: sampled once a frame in the SOFT pass,
+  never on the tick. A speedster running on water uses it too ([superspeed.md](superspeed.md)), so it draws from
+  `SetPieceClient`, not from `FlightArt`. What to reuse:
+  - **A sample is a point of the surface with a throw, not a drawing.** Each column of the walls is one sample at its own
+    age under one ballistic (`lift * age - G * age² / 2`), so the wake climbs, hangs and falls as it trails back, at any
+    frame rate, with nothing simulated. Height goes by the *square* of `lift`, so a lift that is linear in speed
+    already grows steeply; `power`, `lift`, `height` and `reach` are the only numbers to tune.
+  - `under` finds the surface (water, lava, sand, snow) and stops at the first solid block. Fluid tops come from
+    `FluidState.getHeight`, not the block's top, or the foam floats.
+  - A new kind of surface or a jump in height cuts the strand, as a teleport does.
+  - `front` adds the ring on the water to `FLIGHT_BARRIER` and `FLIGHT_SKYBURST` where they are drawn, so no new payload.
+  - Water is matter: drawn lit in SOFT (Hydrokinesis's palette, mostly foam), nothing in GLOW. Everything fades near the
+    camera (`clear`), because a third-person view rides inside the wake.
+  - **What the first photographs got wrong:** a glint in GLOW over five layers of sheet read as neon; smooth sheets read
+    as glass until tongues of foam (`jets`) and uneven columns tore them; mist and sand drawn with `c.cloud` were grey
+    stones (thin haze has no faces to light: use `c.glow` in the SOFT pass, a soft disc, lifted by its radius); a ring of
+    spray whose foot stayed behind its lip lay down like a dish.
+  - **A slow frame must not break or facet it.** The wake carries on if they skimmed last frame *or* within `REJOIN`
+    ticks (either rule alone cut it), and a gap is filled with samples interpolated along the path. A strand's ends taper (`ends`).
+  - **A dive's crown looks for the surface from `player.position()`,** not the drawn (interpolated) position: that is still
+    over the water in the first frame `isInWater()` is true, so the search found none and most fast dives had no splash.
+  - The loop is `client/sound/SkimSound`, one per flyer, driven by `SurfaceWake.loudness`.
+  - Photographs and checks: `tools/flight-water-preview.init.gradle`.
 - **Past the barrier, the art follows the server's piece.** `Piece.FLIGHT_BARRIER` is bound to the flyer: origin
   where it broke, target origin plus direction, scale the speed. `FlightArt.barrier` draws a vapor cone flash and three
   fronts opening on the plane across the path (an ease-out cubic): Flight's `arc` crest over a soft ring with a thin

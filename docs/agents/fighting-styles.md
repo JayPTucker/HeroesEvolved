@@ -130,6 +130,13 @@ player sees is in [docs/fighting-styles.md](../../docs/fighting-styles.md).
   fall only: `push` used to send the fall a body would have built up in the air (over half a block a tick by a skid's
   seventh tick), which the ground ignores but the speedster's water surface reads as a long fall and lets go of, so
   a skid dodge on water dropped them in (Trello #214).
+- **A push along the ground must press down, the first one too.** `onGround` is only true after a move with some fall in
+  it, so a level push (`y = 0`) puts a standing body "in the air" for a tick, and whatever asks `onGround` that tick gets
+  the wrong answer. The skid's first push was level, and on water more than half of a speedster's dodges fell in. It hid
+  because the second push, one server tick later, usually covered it: whether the client ticks **between** two pushes
+  depends only on when in its tick the key went down. So test a pushed move at every phase of the tick
+  (`SpeedWaterPreview.skids` sends the dodge 0 to 40 ms late), not once, and in a game test move the body on the first
+  push alone (`aSkidsVeryFirstPushKeepsTheRunnersFeetOnTheWater`).
 - **A run's stop is a client-owned skid.** `client/SpeedSkid` sees Forward released at speed and keeps an easing slide
   on the runner's own client (a server push would stop and restart them), then sends `SpeedSkidPayload`;
   `SpeedService.skidStop` checks the run and shows everyone `SPEED_SKID_STOP`. A runner at full pace is off the ground

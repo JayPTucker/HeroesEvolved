@@ -230,7 +230,8 @@ windups run up to 15% longer.
 - **It never stands stuck.** If it makes no headway toward you for four seconds it jumps; if it still can't reach you
   (shut in, up where no path goes), it leaves you be for ten seconds and goes back to the town, so you have to come to it.
 - **Nullified, it isn't helpless.** With its power off it draws a sword and comes at you; badly hurt (under 40%), or
-  facing two players or more within 12 blocks, it runs instead. The sword goes when its power comes back.
+  facing two players or more within 12 blocks, it runs instead. The sword goes when its power comes
+  back, or when it falters.
 - **It ruins the town.** Between its kills, when nobody is keeping it busy, it walks to the nearest house and tears a
   hole in it every eight seconds (an explosion of splinters and a villager crying "It's tearing the houses down!"). It
   never touches your own blocks, a bed, a door, a chest, a bell or anyone's workstation, and nothing under

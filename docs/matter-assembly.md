@@ -174,7 +174,7 @@ Construction begins with at most four cells. Normal jobs place at most 24 cells 
 
 There are at most 128 active Shards globally and twelve launch Shards per owner. They move 2.8 blocks per tick, render a small effect every other tick and end at 64 blocks. Secondary fragments and sentinel volleys have hard caps. Sentinel Engine anchors its turrets to the original cast location. Logout, death, dimension changes, power removal and respecialization cancel runtime jobs and remove the owner's loaded geometry; unloaded geometry becomes orphaned and cleans itself on chunk load. Shutdown clears runtime objects. All sounds are vanilla events, preserving the mod's imported audio.
 
-The awakening is a brief amber construction bloom and a visible-enemy repulsion burst. It creates no free blocks. The evolution trial counts forty successful Shard hits.
+The awakening is a brief amber construction bloom and a visible-enemy repulsion burst. It creates no free blocks. The Evolved trial counts forty successful hits with Shards, Round Trip or Felled Span.
 
 ## Verification
 

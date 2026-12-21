@@ -146,10 +146,12 @@ public final class GiftedMob {
 
     /**
      * It falters: any windup breaks and it reels for {@code ticks}, standing still (a renegade near the end of its
-     * strength, {@code Renegades}). A longer stagger already under way is kept.
+     * strength, {@code Renegades}). A longer stagger already under way is kept. A renegade that drew a sword with its
+     * power off lets it go: nothing else would until the stagger passed ({@link RenegadeWits#nullified} waits it out).
      */
     public void falter(int ticks) {
         if (casting != null) cancelCast(true);
+        if (wits != null) wits.sheathe();
         staggerUntil = Math.max(staggerUntil, now() + ticks);
         standStill();
         sync();

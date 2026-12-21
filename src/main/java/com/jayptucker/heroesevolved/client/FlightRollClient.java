@@ -1,7 +1,7 @@
 package com.jayptucker.heroesevolved.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
-import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.PowerResources;
 import com.jayptucker.heroesevolved.flight.FlightSkillService;
 import com.jayptucker.heroesevolved.gui.HudGauges;
 import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
@@ -37,14 +37,16 @@ public final class FlightRollClient {
 
     private FlightRollClient() {}
 
-    /** In the air on the player's own Flight, where the server would consider a roll. */
+    /**
+     * In the air on Flight, where the server would consider a roll: the player's own, or one an empath or an absorber
+     * borrowed (the server names the roll among their innate skills only while they channel Flight).
+     */
     private static boolean airborne(Minecraft mc) {
         return mc.player != null && mc.level != null && mc.player.isAlive()
                 && !mc.player.isSpectator() && !mc.player.onGround() && !mc.player.isPassenger()
                 && !mc.player.isInWaterOrBubble() && !mc.player.isFallFlying() && TelepathyClient.role() == 0
                 && ClientFlightVisualState.isFlightEnabled(mc.player.getId())
-                && ClientPowerState.getSnapshot().abilities().stream()
-                        .anyMatch(a -> a.unlocked() && a.abilityId().equals(ModAbilities.FLIGHT_ID));
+                && ClientPowerState.holds(PowerResources.Resource.FLIGHT) && ClientLoadout.innate(FlightSkillService.ROLL) != null;
     }
 
     private static boolean flying(Minecraft mc) {

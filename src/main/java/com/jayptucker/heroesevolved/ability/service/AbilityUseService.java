@@ -91,11 +91,16 @@ public final class AbilityUseService {
 
     /**
      * Fires a skill every holder of the power has, on an input of its own rather than a key. It pays, cools down and
-     * ranks up like any other action. Never overexerts: nobody chooses that by tapping a movement key.
+     * ranks up like any other action. Never overexerts: nobody chooses that by tapping a movement key. A borrower fires
+     * the innate skills of the power they channel ({@code action} is then {@code MimicryService.innate}'s).
      */
     public static AbilityUseResult activateInnate(ServerPlayer player, AbilityAction action) {
         String id = action.definition().id().getPath();
-        return activate(player, power -> com.jayptucker.heroesevolved.skills.SkillCatalog.innate(power.getPath(), id) ? action : null, false);
+        AbilityUseResult result = activate(player, power -> com.jayptucker.heroesevolved.skills.SkillCatalog.innate(power.getPath(), id)
+                || com.jayptucker.heroesevolved.mimicry.MimicryService.hasInnate(player, id) ? action : null, false);
+        // No key is held, so nothing will ever let it go: a borrowed press would stay down and refuse the next one.
+        action.release(new AbilityUseContext(player, action.definition().id(), PlayerProgressionService.getLevel(player), false));
+        return result;
     }
 
     /** A press syncs the HUD once, at its end, however many parts of it asked (PlayerPowerSyncService.hold). */

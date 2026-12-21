@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.expansion.Signatures;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,16 +68,45 @@ public final class Slapback {
                 break;
             }
             Vec3 at = hit.getLocation();
-            legs.add(new Leg(from, at, before, bounce, hit.getDirection()));
+            Direction face = face(level, hit, dir);
+            legs.add(new Leg(from, at, before, bounce, face));
             double length = from.distanceTo(at);
             before += length;
             left -= length;
             // Off the face like light off a mirror.
-            Vec3 n = Vec3.atLowerCornerOf(hit.getDirection().getNormal());
+            Vec3 n = Vec3.atLowerCornerOf(face.getNormal());
             dir = dir.subtract(n.scale(2 * dir.dot(n)));
             from = at.add(n.scale(.05));
         }
         return legs;
+    }
+
+    /**
+     * The face a note flying along {@code dir} bounces off. One that lands exactly on the joint between two blocks of a
+     * wall can be told it struck the farther block's side, which the nearer one covers (rounding decides, so it depends
+     * on where in the world the wall stands): it then rattled about inside the joint instead of flying back. So a
+     * covered face gives way to the open one at that spot that the note flies into most squarely.
+     */
+    static Direction face(ServerLevel level, BlockHitResult hit, Vec3 dir) {
+        BlockPos pos = hit.getBlockPos();
+        if (!covered(level, pos, hit.getDirection())) return hit.getDirection();
+        Vec3 off = hit.getLocation().subtract(Vec3.atCenterOf(pos));
+        Direction best = hit.getDirection();
+        double most = 0;
+        for (Direction d : Direction.values()) {
+            Vec3 normal = Vec3.atLowerCornerOf(d.getNormal());
+            double into = -dir.dot(normal);
+            if (into <= most || off.dot(normal) < .499 || covered(level, pos, d)) continue;
+            best = d;
+            most = into;
+        }
+        return best;
+    }
+
+    /** Whether the block next to {@code pos} on that side hides its face completely. */
+    private static boolean covered(ServerLevel level, BlockPos pos, Direction side) {
+        BlockPos next = pos.relative(side);
+        return level.getBlockState(next).isCollisionShapeFullBlock(level, next);
     }
 
     static boolean cast(ServerPlayer p, int tier) {

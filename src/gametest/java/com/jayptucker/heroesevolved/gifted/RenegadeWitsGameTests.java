@@ -99,6 +99,11 @@ public final class RenegadeWitsGameTests {
                 h.assertTrue(Dampening.dampened(mob) && g.wits != null, "It is a dampened renegade");
                 h.assertTrue(mob.getMainHandItem().is(Items.IRON_SWORD) && g.wits.armed, "Nullified, it draws a sword");
                 mob.setHealth(mob.getMaxHealth() * .3F);
+                // Mercy and GiftedMobs both listen to the server tick, and which goes first is up to the order the files
+                // were listed in: on GitHub it is Mercy, here GiftedMobs. Mercy first is the harder one (the falter begins
+                // before the sword is put away), so it is staged here whatever the machine.
+                Mercy.tick(g);
+                h.assertTrue(g.staggered(), "At 30% it falters");
             } catch (RuntimeException | AssertionError e) { cleanup(h, made); throw e; }
             h.runAfterDelay(4, () -> {
                 try {

@@ -1,5 +1,6 @@
 // A Level 3 speedster on water: a skid dodge with A alone stays up, then sinks once stopped; a swimmer climbs back out
-// and runs on (uitest/SpeedWaterPreview, Trello #214). Shots in build/speed-water-preview/screenshots/. Never bundled into the mod JAR.
+// and runs on; then the dodge at every phase of the tick, and the wake (uitest/SpeedWaterPreview, Trello #214).
+// -Ppart=skids or -Ppart=wakes runs only that part. Shots in build/speed-water-preview/screenshots/. Never bundled into the mod JAR.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
         afterEvaluate {
@@ -15,6 +16,7 @@ allprojects {
                         gameDirectory = project.file('build/speed-water-preview')
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.speed.water', 'true')
+                        systemProperty('heroes.preview.speed.water.part', project.findProperty('part') ?: 'all')
                     }
                 }
             }

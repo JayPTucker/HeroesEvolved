@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.speed;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.events.SpeedEvents;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
@@ -100,6 +101,24 @@ public final class SpeedWaterFoodGameTests {
             dummy.discard();
             h.succeed();
         } finally { SpeedService.forget(p); }
+    }
+    @GameTest(template="rewind_empty", batch="speed.water_skid")
+    public static void aSkidsVeryFirstPushKeepsTheRunnersFeetOnTheWater(GameTestHelper h) {
+        var p = player(h, 3); BlockPos water = p.blockPosition().below();
+        try {
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++)
+                h.getLevel().setBlock(water.offset(x, 0, z), Blocks.WATER.defaultBlockState(), 2);
+            p.setPos(water.getX() + .5, water.getY() + 1, water.getZ() + .5); p.fallDistance = 0;
+            p.move(MoverType.SELF, new Vec3(0, -.3, 0));
+            h.assertTrue(SpeedMovement.onWaterRun(p), "Standing on the water at a run");
+            // A client often moves on the first push alone, before the second arrives: level, it left them "in the air" for
+            // a tick, vanilla dropped the sprint and the water let go.
+            StyleMotion.skid(p, new Vec3(1.8, 0, 0), SpeedStyle.SIDE_TICKS);
+            p.move(MoverType.SELF, p.getDeltaMovement());
+            h.assertTrue(p.onGround(), "The first push presses down, so the feet stay on the water");
+            h.assertTrue(SpeedMovement.keepsWaterRun(p, false), "So the run on the water is kept");
+            h.succeed();
+        } finally { StyleMotion.forget(p); SpeedService.forget(p); }
     }
     @GameTest(template="rewind_empty", batch="speed.water_surfacing")
     public static void aSwimmerClimbsBackOntoTheWaterOnlyFromNearTheTopUnderOpenSky(GameTestHelper h) {

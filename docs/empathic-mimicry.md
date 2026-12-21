@@ -45,6 +45,8 @@ opens it, and pressing it says so.
   again. Which creatures you can learn still follows the Set Level.
 - **Borrowed Water fills as its owner's does.** Carrying Hydrokinesis, your Water fills in water, in rain and beside
   open water, so its Echoes aren't drawn thin. Healing in water and breathing under it stay the hydrokinetic's own.
+- **Barrel Roll comes with a copy of Flight.** While you fly on Echo I, hold **Movement** (Left Alt) and press Strafe Left,
+  Strafe Right or Back, as a flyer does. The **ROLL** ring shows when it is ready.
 - **The copy tax.** An Echo costs the copied ability's stamina plus **a fifth** (×1.2), and waits **1.5×** its
   cooldown. Light Heart halves the extra (×1.1), Peter's Burden lifts the tax everywhere, and Kindred Echo lifts it within 8 blocks of whoever you copied the
   set from; an Echo you overcharge with Twin Echo waits only as long as its owner's move. So an Echo never costs less

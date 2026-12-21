@@ -4,12 +4,16 @@ import com.jayptucker.heroesevolved.ability.AbilityAction;
 import com.jayptucker.heroesevolved.ability.AbilityActivationResult;
 import com.jayptucker.heroesevolved.ability.AbilitySlot;
 import com.jayptucker.heroesevolved.ability.AbilityUseContext;
+import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.PowerResources;
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.AbilityRegistry;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
+import com.jayptucker.heroesevolved.flight.FlightService;
+import com.jayptucker.heroesevolved.flight.FlightSkillService;
+import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.pyro.PyroFlightService;
 import com.jayptucker.heroesevolved.shapeshift.ShapeshiftForm;
@@ -300,6 +304,44 @@ public final class BorrowedMoveGameTests {
                 } finally { ShapeshiftService.forget(p); MimicryService.forget(p); }
             });
         } catch (RuntimeException e) { ShapeshiftService.forget(p); MimicryService.forget(p); throw e; }
+    }
+
+    /**
+     * Barrel Roll comes with Flight for free, so a copy of Flight has it too (the user's report, December 2026: an
+     * empath's roll did nothing). Left, right and a backflip, one straight after the other, at the copy's price.
+     */
+    @GameTest(template = "rewind_empty", batch = "borrowed.barrel_roll")
+    public static void aCopyOfFlightBarrelRolls(GameTestHelper h) {
+        ServerPlayer p = empath(h, ModAbilities.FLIGHT_ID);
+        p.setPos(p.position().add(0, 30, 0)); p.setOnGround(false);
+        try {
+            h.assertTrue(FlightSkillService.requestRoll(p, 1) == AbilityUseResult.CANNOT_USE, "No roll before taking off");
+            tap(h, p, AbilitySlot.PRIMARY);
+            h.assertTrue(FlightService.hasActiveSession(p), "The Echo of Free Flight takes off");
+            var hud = PlayerPowerSyncService.innate(p, ModAbilities.MIMICRY_ID);
+            h.assertTrue(hud.size() == 1 && hud.get(0).actionKey().equals(FlightSkillService.ROLL),
+                    "The client is told a borrowed flight can roll (it shows the ring and reads the keys): " + hud);
+            for (int side : new int[] {-1, 1, 0}) {
+                double before = PlayerEnergyService.getStamina(p);
+                h.assertTrue(FlightSkillService.requestRoll(p, side) == AbilityUseResult.SUCCESS && FlightSkillService.isRolling(p),
+                        "A borrowed flight rolls (side " + side + ")");
+                h.assertTrue(FlightSkillService.isFlipping(p) == (side == 0), "Back is the backflip");
+                double paid = before - PlayerEnergyService.getStamina(p);
+                h.assertTrue(paid > 0 && Math.abs(paid - hud.get(0).energy()) <= 1.01, "It pays what the ring says: " + paid + " of " + hud.get(0).energy());
+                for (int i = 0; i < 3; i++) FlightSkillService.tick(p);
+                h.assertTrue(FlightSkillService.isRolling(p) && p.getDeltaMovement().length() > .3, "It is still rolling three ticks on");
+                for (int i = 0; i < 25; i++) FlightSkillService.tick(p);
+                h.assertTrue(!FlightSkillService.isRolling(p), "The roll ends");
+            }
+            MimicryService.remember(p, ModAbilities.PYROKINESIS_ID, 5);
+            h.assertTrue(PlayerPowerSyncService.innate(p, ModAbilities.MIMICRY_ID).isEmpty(), "Channeling another set takes the roll away");
+            h.assertTrue(FlightSkillService.requestRoll(p, 1) == AbilityUseResult.CANNOT_USE && !FlightSkillService.isRolling(p),
+                    "And no roll goes without Flight channeled");
+            h.succeed();
+        } finally {
+            FlightSkillService.forget(p); FlightService.stopForPowerRemoval(p); FlightService.forgetCruise(p);
+            com.jayptucker.heroesevolved.flight.FlightDynamicsService.forget(p); MimicryService.forget(p);
+        }
     }
     private static ResourceLocation channeled(ServerPlayer p) {
         return MimicryService.memory(p).current();
