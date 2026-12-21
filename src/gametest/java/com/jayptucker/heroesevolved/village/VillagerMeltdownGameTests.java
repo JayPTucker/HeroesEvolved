@@ -41,6 +41,8 @@ public final class VillagerMeltdownGameTests {
         v.setPos(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(5, 0, 5))).add(dx, 0, 0).with(net.minecraft.core.Direction.Axis.Y, height));
         v.setNoGravity(true);
         v.setNoAi(false);
+        // No gift of their own: one in twenty is born with a power, and a time traveller's own clock never slows.
+        com.jayptucker.heroesevolved.mimicry.GiftedVillagers.give(v, null);
         helper.getLevel().addFreshEntity(v);
         return v;
     }

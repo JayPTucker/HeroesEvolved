@@ -732,10 +732,12 @@ public final class VibeVisionGameTests {
         ServerPlayer owner = player(h, "vibe-miner", 0, 5, 80);
         BlockPos stone = new BlockPos(5, 2, 3), furnace = new BlockPos(5, 2, 6);
         ServerLevel level = h.getLevel();
-        ChunkPos chunk = new ChunkPos(h.absolutePos(stone));
+        // Memory is kept by chunk, and the stone may stand on a chunk's edge (where a test is placed changes every run).
+        Set<ChunkPos> chunks = new java.util.HashSet<>();
+        for (BlockPos at : List.of(stone, stone.west(), stone.east(), furnace)) chunks.add(new ChunkPos(h.absolutePos(at)));
+        java.util.function.IntSupplier kept = () -> chunks.stream().mapToInt(chunk -> BlockMemory.count(level, chunk)).sum();
         guarded(() -> {
-            BlockMemory.clear(level, chunk);
-            BlockMemory.clear(level, new ChunkPos(h.absolutePos(furnace)));
+            chunks.forEach(chunk -> BlockMemory.clear(level, chunk));
             h.setBlock(stone, Blocks.STONE);
             h.setBlock(furnace, Blocks.FURNACE);
             // The real path: a player's break posts the event the memory listens to.
@@ -758,13 +760,13 @@ public final class VibeVisionGameTests {
             // A crater's worth of breaks by one hand at once is one entry.
             for (int i = 1; i <= 4; i++)
                 BlockMemory.note(level, h.absolutePos(stone.above(i)), Blocks.DIRT.defaultBlockState(), BlockMemory.Kind.BROKE, owner);
-            h.assertTrue(BlockMemory.count(level, chunk) == 1
+            h.assertTrue(kept.getAsInt() == 1
                     && BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(stone)), 1, null).getFirst().count() == 5,
                     "Changes by one hand in one way, together, merge into one entry");
             // Nature and the reader's own work aren't shown.
             BlockMemory.note(level, h.absolutePos(stone.east()), Blocks.STONE.defaultBlockState(), BlockMemory.Kind.PLACED, null);
             BlockMemory.note(level, h.absolutePos(stone.west()), Blocks.STONE.defaultBlockState(), BlockMemory.Kind.PLACED, p);
-            h.assertTrue(BlockMemory.count(level, chunk) == 2, "No hand, nothing remembered; the reader's own change is kept");
+            h.assertTrue(kept.getAsInt() == 2, "No hand, nothing remembered; the reader's own change is kept: " + kept.getAsInt());
             h.assertTrue(BlockMemory.near(level, Vec3.atCenterOf(h.absolutePos(stone)), 2.5, p.getUUID()).size() == 1,
                     "but a read never shows the reader their own");
             // A plain read on the spot replays it.
@@ -776,7 +778,7 @@ public final class VibeVisionGameTests {
             h.assertTrue(VibeVisions.touch(p, true) && VibeVisions.kind(p) == VibeVisions.Kind.TOUCH,
                     "Shift + Read the Vibe where they changed it gives a vision of them");
             VibeVisions.wake(p);
-            BlockMemory.clear(level, chunk);
+            chunks.forEach(chunk -> BlockMemory.clear(level, chunk));
         }, p, owner));
     }
 

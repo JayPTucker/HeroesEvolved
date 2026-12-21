@@ -155,7 +155,7 @@ public final class DiscordLinkGameTests {
      * The real worker thread, with the bot's status off so it never dials Discord: the first count renames the channel,
      * a change within five minutes waits, and stopping names the channel offline.
      */
-    @GameTest(template = "rewind_empty", batch = "discord", timeoutTicks = 400)
+    @GameTest(template = "rewind_empty", batch = "discord")
     public static void workerPacesRenamesAndNamesTheChannelOfflineOnStop(GameTestHelper h) {
         Queue<String> seen = new ConcurrentLinkedQueue<>();
         HttpServer api = discord(seen, () -> 200);
@@ -163,37 +163,46 @@ public final class DiscordLinkGameTests {
         DiscordLink.api = "http://127.0.0.1:" + api.getAddress().getPort() + "/api/v10";
         var settings = values("secret-token", false, CHANNEL);
         var worker = new DiscordLink.Worker();
-        Runnable cleanup = () -> {
-            worker.stop(null);
-            api.stop(0);
-            DiscordLink.api = was;
-        };
         var one = new DiscordLink.Snapshot(settings, true, 1, 20, List.of("Ana"));
         var two = new DiscordLink.Snapshot(settings, true, 2, 20, List.of("Ana", "Bo"));
-        worker.post(one);
-        h.runAfterDelay(40, () -> {
+        try {
+            worker.post(one);
+            await(() -> worker.channelLine(one).contains("named \"Online 1/20\""));
+            h.assertTrue(names(seen).equals(List.of("Online 1/20")), "The first count renames the channel at once: " + seen);
+            h.assertTrue(worker.channelLine(one).contains("named \"Online 1/20\""), "The console shows the name: " + worker.channelLine(one));
+            h.assertTrue(worker.statusLine(one).contains("off"), "With showStatus off the bot never logs in");
+            worker.post(two);
+            var looked = new java.util.concurrent.CountDownLatch(1);
+            worker.run(looked::countDown); // Behind the second count in the worker's line, so it has been dealt with by then.
+            await(() -> looked.getCount() == 0);
+            h.assertTrue(looked.getCount() == 0, "The worker takes the second count");
+            h.assertTrue(names(seen).equals(List.of("Online 1/20")), "A second rename waits out Discord's limit: " + seen);
+            String line = worker.channelLine(two);
+            h.assertTrue(line.contains("becomes \"Online 2/20\" in 5 min"), "The console says when it changes: " + line);
+            worker.stop(two);
+            h.assertTrue(names(seen).equals(List.of("Online 1/20", "Offline")), "Stopping names the channel offline: " + seen);
+        } finally {
+            worker.stop(null); // Stopping twice is a no-op.
+            api.stop(0);
+            DiscordLink.api = was;
+        }
+        h.succeed();
+    }
+
+    /**
+     * Holds the test until the worker's own thread has got there, for up to ten real seconds. Game ticks can't time it: a
+     * test server runs them as fast as it can, so 40 of them could pass before the thread had made its first request.
+     */
+    private static void await(java.util.function.BooleanSupplier done) {
+        long until = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        while (!done.getAsBoolean() && System.nanoTime() < until) {
             try {
-                h.assertTrue(names(seen).equals(List.of("Online 1/20")), "The first count renames the channel at once: " + seen);
-                h.assertTrue(worker.channelLine(one).contains("named \"Online 1/20\""), "The console shows the name: " + worker.channelLine(one));
-                h.assertTrue(worker.statusLine(one).contains("off"), "With showStatus off the bot never logs in");
-                worker.post(two);
-            } catch (Throwable failure) {
-                cleanup.run();
-                throw failure;
+                Thread.sleep(5);
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+                return;
             }
-            h.runAfterDelay(60, () -> {
-                try {
-                    h.assertTrue(names(seen).equals(List.of("Online 1/20")), "A second rename waits out Discord's limit: " + seen);
-                    String line = worker.channelLine(two);
-                    h.assertTrue(line.contains("becomes \"Online 2/20\" in 5 min"), "The console says when it changes: " + line);
-                    worker.stop(two);
-                    h.assertTrue(names(seen).equals(List.of("Online 1/20", "Offline")), "Stopping names the channel offline: " + seen);
-                } finally {
-                    cleanup.run(); // Stopping twice is a no-op.
-                }
-                h.succeed();
-            });
-        });
+        }
     }
 
     @GameTest(template = "rewind_empty", batch = "discord")

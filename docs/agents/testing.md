@@ -182,13 +182,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   `longreachextendsgripacquisitionwithoutbreakingitsmaintenance` (Telekinesis) failed one full run waiting 60 ticks for
   its target 38 blocks out: it spawned the target before its forced chunk existed. It now waits for the chunk to be
   entity-ticking, spawns the target then (again if anything removes it), allows 240 ticks and says which it waited for.
-  `slapbackbouncesoffawallandstrikesaroundcoverlouder` (Sonic) failed one full run the same day with the echo never
-  landing ("0.0"), and once more in three runs of its own class, with the singer able to act throughout; it passed ten
-  runs alone. Its geometry has no near-miss (the echo reaches the foe two ticks after the throw, far from any block edge),
-  so the cause is still unknown. Its message now names what stopped the singer if anything did, the strikes the note
-  planned (`Slapback.plan`), whether it is still flying and the foe's state. Read that before changing anything.
-  December 21, 2026: failed one full run and its re-run alone, then passed twice; both messages had **no planned strikes**,
-  so `cast` never found the foe at the throw (the entity search or `Signatures.clear`), rather than the blow missing later.
+  `slapbackbouncesoffawallandstrikesaroundcoverlouder` (Sonic) failed 7 of 40 GitHub builds with the echo never
+  landing ("0.0", no planned strikes) until December 21, 2026. The note met the wall exactly on the joint between two of
+  its blocks, and rounding, which depends on the world position, sometimes called that the farther block's covered side:
+  the note rattled about inside the joint. Fixed in the mod (`Slapback.face`). What found it: the same throw staged at the
+  exact positions GitHub's failures name, printing every step as the move itself saw it. Measured after the cast, the
+  gesture had already moved the mouth, and everything looked right.
   `SylarCollectionGameTests.breakingTheCaseHeDrawsFromBackfiresAndALockedCaseMends` waits on "The hall comes alive" and
   failed three full runs in eight (never alone), each after its full 300 ticks; the hall's tests share one hall, and each
   one's `reset` removes every live test player and discards his Sylar. The wait's message now names the corners not
@@ -403,6 +402,24 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   - *A failed test that never cleans up* breaks the next one: `succeedWhen` that times out skips its cleanup, and the
     convoy it left took the escort test's ground. For long waits use `onEachTick` that cleans up and calls `h.fail`
     itself before the timeout (`aConvoysDroneSeesWhoeverComes`).
+- **Five more ways CI differed from this machine** (December 21, 2026: no green build on GitHub since December 17, while
+  every full run here passed):
+  - *Two listeners on one event run in another order there.* `@EventBusSubscriber` classes of equal priority register in
+    the order their files are listed, which differs between Linux and Windows, and so between a jar and a dev run. On
+    GitHub `Mercy` ticks before `GiftedMobs`, here after, so `nullifiedItFightsWithASwordOrRuns` failed every build there
+    and never here. If the order matters, make the code right for both, and have the test call the other listener itself
+    (`Mercy.tick(g)`) so it is staged on every machine. The order is in `debug.log`
+    ("Subscribing @EventBusSubscriber class").
+  - *Ticks are no clock.* The server runs them flat out: 18 ticks took 53 ms on GitHub. Nothing on another thread can be
+    waited for in ticks. For a worker, wait on its own answer in real time, with a limit (`DiscordLinkGameTests.await`);
+    a player added with `addNewPlayer` loads the chunks round them in the background, so they may not be there yet.
+  - *What the mod keeps by chunk is split when the test sits on a chunk's edge.* Count every chunk the test touches
+    (`blocksRememberWhoChangedThemAndAReadShowsIt`).
+  - *A villager or monster can be born gifted.* One villager in twenty is, and a speedster or time traveller keeps up with
+    slowed time (`TemporalMobTime.perceives`): "one tick in three: 1, 3". Before adding one whose nature matters, call
+    `GiftedVillagers.give(villager, null)`, or put `GiftedMobs.ROLLED` on a monster.
+  - *A shape that is exact on paper* (a 45 degree line meeting a wall on a whole number) goes either way with the world
+    position. Aim a test off the joint, or make the code settle the tie and test the tie itself.
 - **Replay CI's run here.** Vanilla starts the tests at a random spot within 15 million blocks, so which test meets a
   chunk border (or a neighbour) changes every run, and CI's failures may not show here. Every test writes its position
   (`AT name x y z`) to `build/test-run-world/test-results.txt`. A CI failure's message gives its position: CI's origin =

@@ -262,7 +262,10 @@ public final class SpeedGameTests {
         var p = player(h);
         var near = dummy(h, p.position().add(0, 0, 4));
         var far = dummy(h, p.position().add(0, 0, com.jayptucker.heroesevolved.time.TimeFlow.perceptionRadius() + 10));
-        var villager = EntityType.VILLAGER.create(h.getLevel()); villager.setPos(p.position().add(2, 0, 0)); h.getLevel().addFreshEntity(villager);
+        var villager = EntityType.VILLAGER.create(h.getLevel()); villager.setPos(p.position().add(2, 0, 0));
+        // No gift: one villager in twenty is born with a power, and a speedster (or a time traveller) keeps up with the runner.
+        com.jayptucker.heroesevolved.mimicry.GiftedVillagers.give(villager, null);
+        h.getLevel().addFreshEntity(villager);
         int[] ran = {0}, villagerRan = {0};
         com.jayptucker.heroesevolved.expansion.AdvancedTechniques.startPerception(p);
         for (int tick = 0; tick < 3; tick++) h.runAfterDelay(tick, () -> {
