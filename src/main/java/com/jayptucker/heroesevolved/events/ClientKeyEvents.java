@@ -234,7 +234,9 @@ public final class ClientKeyEvents {
     private static void predictTakeoff(Minecraft minecraft) {
         var player = minecraft.player;
         if (player == null || player.onGround() || player.getAbilities().flying
-                || ClientFlightVisualState.isFlightEnabled(player.getId())) return;
+                || ClientFlightVisualState.isFlightEnabled(player.getId())
+                // Nobody takes off in Sylar's death (thrown back by the burst, they hung in the air).
+                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()) return;
         player.getAbilities().flying = true;
         var motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, Math.max(0, motion.y), motion.z);

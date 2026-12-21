@@ -215,6 +215,16 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
      */
     @Override public void aiStep() { updateSwingTime(); super.aiStep(); }
 
+    /**
+     * Down on his knee he only turns his head to whoever talks to him (endgame/Reckoning): the body stays as the scene has
+     * it, where a mob's own would swing round under the head.
+     */
+    @Override protected float tickHeadTurn(float yaw, float step) {
+        if (!inheritance() || castPose() != Pose.KNEEL) return super.tickHeadTurn(yaw, step);
+        yBodyRot = getYRot();
+        return step;
+    }
+
     /** Crouched (a friend's hello: down, up, down) or standing, as the face he wears is drawn. */
     public void crouch(boolean on) {
         setShiftKeyDown(on);

@@ -15,6 +15,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Picking a landing (on land, 1 to 2 km from the others) | `newworld/LandingSpots` |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
+| Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |

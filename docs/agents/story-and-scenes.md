@@ -843,6 +843,12 @@ and his reveal pays them off). The Guide holds none of it. The beats, the held s
 bosses skill ([built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The fall, the change
 and the black hole").
 
+**Peter and Claire at his death (December 21, 2026).** Whichever of them is in the End faces him before his last words and
+goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`; the bosses skill's
+[built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "Peter and Claire at his death").
+`PeterData.crossed` and `ClaireData.crossed` remember it: ask those before placing, homing or talking about either of them
+(`PeterHome`/`ClaireHome` already do), and whatever finds them in 2.0 clears them with `comeBack`.
+
 | Piece | Classes |
 | --- | --- |
 | Sylar's escape, reading the holder | `story/sylar/FrozenCityFight` (`ESCAPE_*` beats in `FrozenCityGeometry`), `WayBackData.read` |
@@ -1083,12 +1089,12 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 | Piece | Classes |
 | --- | --- |
 | Beds, sleep, guarding, being beaten | `CompanionEntity` (`claimBed`, `bedNear`, `tickHome`, `tickSleep`, `mendAtHome`, `downTicks`, `gotUp`) |
-| Crossing worlds, never lost | `CompanionTravel` (`crossed`, `flush`, `watch`, `STAYS_OUT`) |
+| Following through any change of world, never lost | `CompanionTravel` (`apart`: the one question of what keeps a follower from its leader; `mayFollow`, `STAYS_OUT`, `crossed`, `rejoin`, `flush`, `beside`, `watch`, `lost`, `twice`), `CompanionEntity` (`tickFollow`, `waitApart`, `keepsHome`, `toHome`, `moveWorlds`, `resume`) |
 | Fighting story-safe, Claire's touches | `CompanionFight` (`blow`, `leaves`, `keepClaim`, `mend`, `caught`); branches in `gifted/MobMoves` (`foe`, `allies`, `hurt`, `magic`), `GuardianDown` (Claire's `trulyKills`) |
 | Peter's pick | `PeterPick` (`against`, `choose` with its five-second `HOLD`, `suits`, `move`, `mendee`/`mend`, `lockTarget`, `answer`, `peril`, `near`, `unseen`), called from `GiftedMob.copy` (every second), `GiftedMob.choose` (his blow), the gifted tick (`mend`, before the no-target idle) and `CompanionEntity` (`customServerAiStep`, `tickFollow`); `GiftedMob.imprint` calls `CompanionEntity.copying` (the synced name Jade reads); `BossLocks.hitFactor(CompanionEntity, Lock)` and `BossLocks.lockables`; `intro/PerilRelease.gentle` |
 | Peter's footwork and cues | `PeterMoves` (`fight`: `dodging`, the band from the power's known moves, `flank` off the leader's line, `unstick`; `link`, the faint MIMIC_ATTUNE thread; `cast` and `GESTURES`, the players' own `ArmPose` per gifted move, sent for his entity id); `combat/Telegraphs` (where a hit on the players' side is about to land); `GiftedMob.breakOff` |
 | In a boss's party | `combat/BossScaling` (`COMPANION`, `companions`, `companionWeight`), `CompanionEntity.fights`; read by `RiftWitherEntity`, `SealFight`, `EndBattle.sylarHealth`, `SylarDuel.begin`, `RenegadeFight.party` |
-| Console | the "peter" and "claire" rows (bring here, send home as cancel, reset); their `status` says asleep, guarding, down and mending, or held |
+| Console | the "peter" and "claire" rows (bring here, send home as cancel, reset); their `status` says asleep, guarding, down and mending, held, or waiting at home for whom and why |
 
 - **A bed is a villager's home point.** Taking it (`PoiManager.take` on `PoiTypes.HOME` at the bed's head) keeps
   villagers off it, and `bedNear` skips a bed with no free ticket and the other companion's bed. Release only what is
@@ -1107,13 +1113,37 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 - **Two crossing together are given their own sides.** `CompanionTravel.beside` took the first open spot round the
   leader for each, so Peter and Claire stepped out inside each other (only the photographs showed it). Each now starts
   its search from its own side (`role().ordinal() * 4` of the eight spots).
+- **An order is a promise: keep it, and act on what is true now** (December 21, 2026; the user: "Make sure Claire and
+  Peter cannot get lost between dimensions if told to follow you"). A follower used to turn its order into "home" the
+  first tick its leader wasn't in its world, and only one within 24 blocks in the last two seconds crossed: far behind,
+  beaten, unloaded, or after the leader's death, a log-out or a story place, it was left at home for good and nobody was
+  told. Now `FOLLOW` stays until another order, and `CompanionTravel.apart` says each tick whether anything keeps them
+  apart (offline, dead, spectating, a story place, the black hole, Sylar's last scene). Something does: five seconds
+  where they stand (`APART_HOME`), then at home as if told to (`keepsHome`, synced for Jade), and `toHome` keeps the
+  order. Nothing does: `rejoin`, every second, from any distance. Add a new reason to `apart`, never a second check.
 - **Cross at the end of the tick, from the event.** `PlayerChangedDimensionEvent` (and `PlayerRespawnEvent` with
-  `isEndConquered` for the End's credits) queues the followers that were near their leader in the last two seconds;
-  `ServerTickEvent.Post` moves them, after every level ticked, so the follower can't first decide its leader is gone and
-  walk home. `canUsePortal` is false: a follower never takes a portal on its own.
-- **An unload is held, then given up.** `EntityLeaveLevelEvent` with `UNLOADED_TO_CHUNK` saves the place; while the
-  leader is on and the follower is loaded nowhere, `CompanionTravel.watch` holds its last chunk (`VillageTickets`, key
-  `companion:<role>`) and after `HOLD_TICKS` calls `lost`, which brings it back at home as after a death.
+  `isEndConquered` for the End's credits) queues the followers; `ServerTickEvent.Post` moves them, after every level
+  ticked. It is only the fast way: `tickFollow` compares worlds itself, so a change of world with no event is caught too.
+  `canUsePortal` is false: a follower never takes a portal on its own.
+- **A respawned player is a new body.** The companion kept its leader as a `ServerPlayer`, and after a death that one is
+  removed for good, so its leader looked gone for ever. `CompanionTravel.leader` asks the player list first, and the
+  player last seen only for fake players. There is one copy of that question.
+- **Step out onto something.** The arrival fell back to the leader's own position, so a leader in the air or over the
+  void dropped the follower. `beside` returns null with nowhere safe (`SpaceTimeService.safe`, ground or water underfoot,
+  nothing between them and the leader), and the follower waits and asks again.
+- **The ground under a follower on its way is held.** `CompanionTravel.watch` holds the chunk (`VillageTickets`, key
+  `companion:<role>`) of any follower that isn't beside its leader, loaded or not, until it is there or home; one waiting
+  at home for a leader it can't be with is not held. **A held chunk is not enough:** a world with no player in it stops
+  ticking its creatures after 300 ticks, tickets or not (only forced chunks count), so a follower whose leader left the
+  Nether and stayed in the air for 15 seconds froze there for good. `CompanionTravel.hold` calls `resetEmptyTime` too. `EntityLeaveLevelEvent` with `UNLOADED_TO_CHUNK` saves the place.
+- **A move between worlds can fail after the old body is gone.** `moveWorlds` removes the old body, as vanilla does, and
+  then adds the new one; another mod cancelling `EntityJoinLevelEvent` left no Peter in any world, and nothing looked for
+  him. It checks `isAddedToLevel()` and calls `lost`: a new body at home (`resume` keeps who they follow), as after ten
+  seconds of holding a chunk without finding them. `lost` keeps the promise; a death (`PeterData.killed`) ends it. And a
+  crash between two saves can leave the same id on disk in two worlds: `twice` turns the second away as it loads,
+  and a body that was given up for lost and turns up after all goes by itself (`PeterHome.own`, `ClaireHome.own`).
+- **What a sleeper is doing hides why he is there.** The console said only "asleep in his bed" for a follower waiting at
+  home at night, and a test that polled for "waiting" passed or failed by luck. The status gives both.
 - **A companion's blow is shaped in one place.** Every gifted hit goes through `MobMoves.hurt` or `magic`, so
   `CompanionFight.blow` there covers every move: nothing on players, a share on bosses and nothing below their last
   stretch (`MasteryService.boss` is the one boss question, now public), and `keepClaim` renews the player's
@@ -1167,8 +1197,8 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 - **Companions weigh in a boss's health, not its blows.** Each counts `BossScaling.COMPANION` (their third) in the
   boss's strengths map under their own id, merged with `Math::max` as fighters are, so it is never lowered; the average
   that scales blows and warnings stays players only.
-- **Tests:** `story/companion/CompanionGameTests` (beds, sleep and guard, crossing to the Nether and back, an unload,
-  down and mending, Claire's mend and catch, story-safe blows and the creeper, Peter's pick and answer, their party
+- **Tests:** `story/companion/CompanionGameTests` (beds, sleep and guard, crossing to the Nether and back from any distance, a leader in the air, Claire beaten as they left, the void, a leader
+  offline, dead or in a story place, another mod's refusal, a second body, an unload, down and mending, Claire's mend and catch, story-safe blows and the creeper, Peter's pick and answer, their party
   weight), `PeterAllyGameTests` (friends' powers and whose, the hold and turns, a crowd and a flier, mending and the
   healers beside, stepping out of a mark, keeping range and moving, the warnings themselves; a world keeps one Peter
   and a batch shares a world, so a test that waits for ticks gets its own batch or another test's summon replaces its

@@ -66,6 +66,8 @@ public final class PeterTalks {
         if (peter.wokeNow()) return "Hm? No, I'm awake. I'm awake. What's wrong?";
         if (peter.order() == CompanionEntity.Order.HOME && peter.bedLost() && peter.bed() == null)
             return "Someone broke my bed. If you've got another one, show me and it's home.";
+        if (peter.order() == CompanionEntity.Order.FOLLOW && peter.keepsHome())
+            return "Holding the fort. The second I can get to them, I'm gone. What is it?";
         return switch (peter.order()) {
             case FOLLOW -> player.getUUID().equals(peter.leader()) ? "I'm right behind you. What is it?" : "Hey. I'm with someone else right now, but go ahead.";
             case WAIT -> "Still here. Where you told me. What is it?";
@@ -76,6 +78,13 @@ public final class PeterTalks {
     /** Claire: the drawing, then her call and how to reach her, then her home (story/claire/ClaireData). */
     private static void claire(Dialogue.Script t, ServerPlayer player, CompanionEntity peter) {
         var claire = com.jayptucker.heroesevolved.story.claire.ClaireData.get(player.getServer());
+        // The black hole took her, with whoever was in the End; he wasn't there.
+        if (claire.crossed()) {
+            menu(t.say("She went into that thing, and I wasn't there to hold on to her.")
+                    .say("You can't hurt Claire. That's what everybody tells me. They say it like it means you can't lose her.")
+                    .say("If there's another side to it, I'll find it."), player, peter, false);
+            return;
+        }
         if (claire.freed()) {
             menu(t.say("She's home. She's actually here, and that drawing finally ran out of future.")
                     .say("If you see her before I do, tell her I'm not going anywhere this time."), player, peter, false);

@@ -1,0 +1,414 @@
+package com.jayptucker.heroesevolved.endgame;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast;
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Line;
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
+import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.mimicry.MimicColors;
+import com.jayptucker.heroesevolved.network.CameraShakePayload;
+import com.jayptucker.heroesevolved.network.LastCutPayload;
+import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.claire.ClaireHome;
+import com.jayptucker.heroesevolved.story.companion.CompanionEntity;
+import com.jayptucker.heroesevolved.story.companion.PeterHome;
+import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
+import com.jayptucker.heroesevolved.story.dialogue.Speech;
+import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
+import com.jayptucker.heroesevolved.story.sylar.SylarVoice;
+import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Peter and Claire in Sylar's death, on the server (docs/the-living-seal.md; the lines, places and beats are
+ * {@link ReckoningGeometry}'s): whichever of them came to the End with the party faces him between the last cut and his
+ * last words, then the hole takes them before it takes any player. While it plays each is a story actor and the
+ * companion's own body is gone from the world; once the hole has them they are gone from the old world with everyone
+ * else ({@code PeterData.crossed}, {@code ClaireData.crossed}). If the scene is cut off before that (the fight called
+ * off, the server stopped), they are back at home a few seconds later, as after a death.
+ *
+ * <p>{@link LastCut} drives it from his last hit until the hole opens; {@link BlackHole} from then on, because the
+ * fight's own clock is over before the hole is done with them.</p>
+ */
+public final class Reckoning {
+    public static final String TAG = "heroesevolved_reckoning";
+    private static @Nullable Reckoning current;
+
+    final ServerLevel level;
+    final SylarEntity sylar;
+    final Cast cast;
+    /** Where he kneels, the way to the one he cracked on, and the side of him they stand on (flat). */
+    final Vec3 ground, facing, to;
+    /** Where the hole catches them, and its heart. */
+    final Vec3 hold, core;
+    private final Map<Who, StoryActorEntity> actors = new EnumMap<>(Who.class);
+    private final Set<Who> gone = EnumSet.noneOf(Who.class);
+    /** Where his head is turned, in degrees. */
+    private float head;
+
+    private Reckoning(ServerLevel level, SylarEntity sylar, Cast cast, Vec3 ground, Vec3 facing, Vec3 to, Vec3 hold, Vec3 core) {
+        this.level = level;
+        this.sylar = sylar;
+        this.cast = cast;
+        this.ground = ground;
+        this.facing = facing;
+        this.to = to;
+        this.hold = hold;
+        this.core = core;
+        this.head = LastCutGeometry.yaw(facing);
+    }
+
+    // ------------------------------------------------------------------
+    // The questions
+    // ------------------------------------------------------------------
+
+    /** The scene playing now, or null: with neither of them in the End there is none. */
+    static @Nullable Reckoning current() { return current; }
+
+    /** Whether {@code role} is in his death's scene now, as an actor (their own body is out of the world meanwhile). */
+    public static boolean holds(CompanionEntity.Role role) {
+        Who who = role == CompanionEntity.Role.PETER ? Who.PETER : Who.CLAIRE;
+        return current != null && current.has(who) && !current.gone.contains(who);
+    }
+
+    /** How long the hole deals with the two of them before it turns on the players: 0 with neither there. */
+    public static int pairing() { return current == null ? 0 : ReckoningGeometry.pair(current.cast); }
+
+    private boolean has(Who who) { return who == Who.PETER ? cast.peter() : who == Who.CLAIRE && cast.claire(); }
+
+    /** What the film needs to know of them. */
+    LastCutPayload.Company company() { return new LastCutPayload.Company(cast, id(Who.PETER), id(Who.CLAIRE), to, hold); }
+
+    private int id(Who who) { return actors.get(who) == null ? -1 : actors.get(who).getId(); }
+
+    /** For tests and the console: the stand-in for {@code who}, or null. */
+    @Nullable StoryActorEntity actor(Who who) { return actors.get(who); }
+
+    // ------------------------------------------------------------------
+    // Beginning it, and cutting it off
+    // ------------------------------------------------------------------
+
+    /**
+     * His last hit has landed: whichever of the two is in the End with the party steps into the scene. Null (and
+     * nothing changes) with neither.
+     */
+    static @Nullable Reckoning begin(ServerLevel level, SylarEntity sylar, Vec3 ground, Vec3 facing, double floor) {
+        abort();
+        MinecraftServer server = level.getServer();
+        CompanionEntity peter = here(level, PeterHome.find(server)), claire = here(level, ClaireHome.find(server));
+        Cast cast = Cast.of(peter != null, claire != null);
+        if (cast == Cast.NONE) return null;
+        Vec3 to = side(level, cast, ground, facing), core = HoleGeometry.spot(ground, floor);
+        Reckoning r = new Reckoning(level, sylar, cast, ground, facing, to, hold(level, cast, ground, facing, to, core), core);
+        current = r;
+        // Their own bodies go while the actors play them (never both at once: one Peter, one Claire).
+        if (peter != null) { r.enter(Who.PETER, StoryActorEntity.Role.PETER_BANDAGED); PeterHome.inScene(peter); }
+        if (claire != null) { r.enter(Who.CLAIRE, StoryActorEntity.Role.CLAIRE); ClaireHome.inScene(claire); }
+        HeroesEvolved.LOGGER.info("Sylar's death: {} came to the End; {} ticks to face him, {} before the hole takes the players",
+                cast, ReckoningGeometry.talk(cast), ReckoningGeometry.pair(cast));
+        return r;
+    }
+
+    /** In the End with the party: near the arena, or following someone there from anywhere in it. */
+    private static @Nullable CompanionEntity here(ServerLevel level, @Nullable CompanionEntity c) {
+        return c != null && c.level() == level && c.isAlive() && (c.order() == CompanionEntity.Order.FOLLOW
+                || Math.hypot(c.getX(), c.getZ()) <= EndGeometry.ARENA_RADIUS + 16) ? c : null;
+    }
+
+    private void enter(Who who, StoryActorEntity.Role role) {
+        Vec3 at = rest(level, ReckoningGeometry.watch(cast, who, ground, facing, to));
+        StoryActorEntity actor = StoryActorEntity.spawn(level, role, at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing)), TAG);
+        if (actor != null) actors.put(who, actor);
+    }
+
+    /** Cut off before the hole had them (called off, reset, a new fight): the actors go, and the two are back at home shortly. */
+    public static void abort() {
+        Reckoning r = current;
+        if (r == null) return;
+        for (StoryActorEntity actor : r.actors.values()) actor.discard();
+        current = null;
+        MinecraftServer server = r.level.getServer();
+        if (r.cast.peter() && !r.gone.contains(Who.PETER)) PeterHome.lost(server);
+        if (r.cast.claire() && !r.gone.contains(Who.CLAIRE)) ClaireHome.lost(server);
+    }
+
+    /** The server is another's now: nothing of the last one's scene is left (their data already sends them home). */
+    public static void forget() { current = null; }
+
+    // ------------------------------------------------------------------
+    // Where they stand
+    // ------------------------------------------------------------------
+
+    /**
+     * The side of him they stand on: his left as he faces the stabber or his right, turned a little either way, whichever
+     * is most nearly level with him. (A mark a block down, over an edge the lens can't see, drew Peter buried to the waist.)
+     */
+    private static Vec3 side(ServerLevel level, Cast cast, Vec3 ground, Vec3 facing) {
+        Vec3 left = new Vec3(0, 1, 0).cross(facing).normalize(), best = left;
+        double least = Double.MAX_VALUE;
+        for (int turn : new int[]{0, 15, -15, 30, -30, 45, -45}) for (Vec3 way : new Vec3[]{left, left.reverse()}) {
+            Vec3 to = way.yRot((float) Math.toRadians(turn));
+            double off = Math.abs(turn) * .004;
+            for (Who who : new Who[]{Who.CLAIRE, Who.PETER}) {
+                if (who == Who.CLAIRE ? !cast.claire() : !cast.peter()) continue;
+                off += uneven(level, ReckoningGeometry.mark(cast, who, ground, facing, to)) + .15 * uneven(level, ReckoningGeometry.watch(cast, who, ground, facing, to));
+            }
+            if (off < least - 1e-6) { least = off; best = to; }
+        }
+        return best;
+    }
+
+    /** How far the ground at {@code at} is from level with it; far worse with no room to stand there. */
+    private static double uneven(ServerLevel level, Vec3 at) {
+        Double top = LastCut.top(level, at, at.y + 1.5, at.y - 2);
+        return top != null && stands(level, at) ? Math.abs(top - at.y) : 10;
+    }
+
+    /**
+     * Where the hole catches them: across from under it on the side they stood, turned as little as gives ground there
+     * and for his run at it, with nothing overhead; else where they stood.
+     */
+    private static Vec3 hold(ServerLevel level, Cast cast, Vec3 ground, Vec3 facing, Vec3 to, Vec3 core) {
+        Vec3 under = new Vec3(core.x, ground.y, core.z);
+        for (double across : ReckoningGeometry.ACROSS) for (int turn = 0; turn < 12; turn++) {
+            Vec3 out = to.yRot((float) ((turn + 1) / 2 * (Math.PI / 6) * (turn % 2 == 0 ? 1 : -1)));
+            Double top = LastCut.top(level, under.add(out.scale(across)), ground.y + 5, ground.y - 6);
+            if (top == null) continue;
+            Vec3 at = new Vec3(under.x + out.x * across, top, under.z + out.z * across);
+            // Level under him as it drags him (their hands stay clasped), and somewhere to run at it from.
+            Double near = LastCut.top(level, at.subtract(out.scale(1.2)), top + 2, top - 2.5), run = LastCut.top(level, at.subtract(out.scale(4)), top + 2, top - 2.5);
+            AABB room = new AABB(at.x - .9, top + .1, at.z - .9, at.x + .9, top + 4, at.z + .9);
+            if (near != null && Math.abs(near - top) < .01 && run != null && level.noCollision(room)) return at;
+        }
+        return rest(level, ReckoningGeometry.mark(cast, cast.claire() ? Who.CLAIRE : Who.PETER, ground, facing, to));
+    }
+
+    private static boolean stands(ServerLevel level, Vec3 at) {
+        Double top = LastCut.top(level, at, at.y + 1.5, at.y - 2);
+        if (top == null) return false;
+        return level.noCollision(new AABB(at.x - .3, top + .05, at.z - .3, at.x + .3, top + 1.8, at.z + .3));
+    }
+
+    /** {@code at}, set down on the ground there (a step or two up or down), or as it is with none. */
+    private static Vec3 rest(ServerLevel level, Vec3 at) {
+        if (!level.hasChunkAt(BlockPos.containing(at))) return at;
+        Double top = LastCut.top(level, at, at.y + 3, at.y - 4);
+        return top == null ? at : new Vec3(at.x, top, at.z);
+    }
+
+    // ------------------------------------------------------------------
+    // His death: watching the last cut, walking up to him, facing him
+    // ------------------------------------------------------------------
+
+    /** One tick of the last cut, {@code t} ticks after his last hit. */
+    void cut(int t) {
+        for (Who who : actors.keySet()) stand(who, t, t >= LastCutGeometry.BLAST && t < ReckoningGeometry.WALK_FROM - 6
+                ? StoryActorEntity.Pose.STARTLE : StoryActorEntity.Pose.IDLE);
+    }
+
+    /** One tick of what they say to him, {@code u} ticks after the last cut. */
+    void talk(int u) {
+        Line[] lines = ReckoningGeometry.lines(cast);
+        int now = ReckoningGeometry.current(cast, u);
+        boolean begun = u >= lines[0].at();
+        for (Who who : actors.keySet()) stand(who, LastCutGeometry.CUT_TICKS + u, LastCutGeometry.CUT_TICKS + u < ReckoningGeometry.ARRIVED ? StoryActorEntity.Pose.IDLE
+                : begun && lines[now].who() == who && ReckoningGeometry.thrown(cast, now) ? StoryActorEntity.Pose.ACCUSE : StoryActorEntity.Pose.DEFY);
+        if (begun) for (Line line : lines) if (line.at() == u) say(line.who(), line.text(), false);
+        // On his knee, he turns his face to whoever is talking to him.
+        StoryActorEntity heard = begun ? actors.get(ReckoningGeometry.heard(cast, now)) : null;
+        turn(heard == null ? facing : heard.position().subtract(ground));
+    }
+
+    /** Through his last words they stand over him still; he looks past them, at the one he cracked on. */
+    void words() {
+        for (Who who : actors.keySet()) stand(who, ReckoningGeometry.ARRIVED, StoryActorEntity.Pose.DEFY);
+        turn(facing);
+    }
+
+    /** {@code who} on the ground where {@code t} has them, turned to him. */
+    private void stand(Who who, float t, StoryActorEntity.Pose pose) {
+        StoryActorEntity actor = actors.get(who);
+        actor.glide(rest(level, ReckoningGeometry.coming(cast, who, ground, facing, to, t)), sylar.position());
+        actor.pose(pose);
+    }
+
+    private void turn(Vec3 look) {
+        float front = LastCutGeometry.yaw(facing);
+        head = Mth.approachDegrees(head, LastCutGeometry.yaw(look), 9);
+        // His shoulders come a third of the way round with it.
+        float yaw = Mth.approachDegrees(sylar.getYRot(), front + Mth.wrapDegrees(head - front) / 3, 3);
+        sylar.setYRot(yaw);
+        sylar.yBodyRot = yaw;
+        sylar.setYHeadRot(head);
+    }
+
+    private void say(Who who, String key, boolean shout) {
+        StoryActorEntity actor = actors.get(who);
+        for (ServerPlayer p : LastCut.scene()) {
+            if (who == Who.SYLAR) SylarVoice.tell(p, sylar, key);
+            else if (actor != null) Speech.say(p, actor, actor.speakerName(), actor.voice(), Component.translatable(key), shout, EndGeometry.ARENA_RADIUS * 2);
+        }
+    }
+
+    /** Shouted over whatever the box still shows of the two of them or him: nobody waits their turn here. */
+    private void cry(Who who, String key) {
+        hush();
+        say(who, "endgame.heroesevolved.reckoning." + key, true);
+    }
+
+    /** What the two of them were saying is cut off (the console's skips; a cry over it). */
+    void hush() {
+        for (ServerPlayer p : LastCut.scene()) {
+            Dialogue.Talk talk = Dialogue.of(p);
+            if (talk != null && talk.passing() && (talk.speaker == sylar || actors.containsValue(talk.speaker))) Dialogue.end(talk);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // The hole
+    // ------------------------------------------------------------------
+
+    /** One tick once he is on his feet, {@code a} ticks on the victory's clock, until the hole opens. */
+    void after(int a) {
+        if (a < ReckoningGeometry.RUN_FROM) { for (Who who : actors.keySet()) stand(who, ReckoningGeometry.ARRIVED, StoryActorEntity.Pose.DEFY); return; }
+        if (a >= ReckoningGeometry.CAUGHT) { hole(a - EndGeometry.HOLE_OPEN - HoleGeometry.INRUSH_FROM); return; }
+        // He raises his hands: they run for it, and get no farther than where it catches them.
+        float k = (a - ReckoningGeometry.RUN_FROM) / (float) (ReckoningGeometry.CAUGHT - ReckoningGeometry.RUN_FROM);
+        for (Map.Entry<Who, StoryActorEntity> e : actors.entrySet()) {
+            Vec3 from = ReckoningGeometry.mark(cast, e.getKey(), ground, facing, to), at = place(e.getKey(), ReckoningGeometry.LIFT);
+            e.getValue().glide(rest(level, from.lerp(at, k)), at.add(at.subtract(from)));
+            e.getValue().pose(StoryActorEntity.Pose.RUN);
+        }
+    }
+
+    /** From BlackHole's own tick, {@code since} ticks after it opened: it has them first. */
+    public static void pull(ServerLevel end, int since) {
+        if (current == null || current.level != end || since < 0) return;
+        current.after(EndGeometry.HOLE_OPEN + since);
+    }
+
+    private Vec3 place(Who who, float h) {
+        return who == Who.PETER ? ReckoningGeometry.peter(cast, hold, core, h) : ReckoningGeometry.claire(cast, hold, core, h);
+    }
+
+    /** One tick of its hold on them, {@code h} ticks after it turns on everyone. */
+    private void hole(int h) {
+        if (h >= ReckoningGeometry.pair(cast)) { end(); return; }
+        for (Who who : actors.keySet()) if (!gone.contains(who)) {
+            if (h >= ReckoningGeometry.gone(cast, who)) { taken(who); continue; }
+            int tear = cast == Cast.BOTH && who == Who.CLAIRE ? TEAR : ReckoningGeometry.FLIGHT;
+            if (h == ReckoningGeometry.gone(cast, who) - tear) tear(who, who == Who.CLAIRE ? "regeneration" : "mimicry", tear);
+            pulled(who, h);
+        }
+        if (cast == Cast.BOTH) both(h);
+        else alone(h);
+    }
+
+    /** Where the hole has {@code who} at {@code h}, the way they are turned, and what their body does. */
+    private void pulled(Who who, int h) {
+        StoryActorEntity actor = actors.get(who);
+        Vec3 at = place(who, h), across = ReckoningGeometry.across(hold, core);
+        boolean flying = h >= ReckoningGeometry.flies(cast, who), held = who == Who.CLAIRE && cast == Cast.BOTH && h > ReckoningGeometry.LIFT;
+        if (!flying && !held) at = rest(level, at);
+        // In the air: he goes head first into it; she goes feet first, her face and her hand still turned back.
+        Vec3 in = flying ? core.subtract(0, ReckoningGeometry.MIDDLE, 0).subtract(at) : held ? ReckoningGeometry.stream(hold, core) : across;
+        if (in.lengthSqr() < 1e-4) in = across;
+        Vec3 look = who == Who.CLAIRE ? in.reverse() : in;
+        float pitch = !flying && !held ? 0 : (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
+        actor.hang(at, LastCutGeometry.yaw(look), pitch);
+        actor.pose(cast == Cast.BOTH
+                ? who == Who.CLAIRE ? h >= ReckoningGeometry.LIFT ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.BRACE
+                : h < ReckoningGeometry.SLIP ? StoryActorEntity.Pose.HOLD_ON : h < ReckoningGeometry.CHASE ? StoryActorEntity.Pose.CRY_OUT
+                : h < ReckoningGeometry.LEAP ? StoryActorEntity.Pose.RUN : StoryActorEntity.Pose.LEAP
+                : flying ? who == Who.CLAIRE ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.TUMBLE
+                : who == Who.CLAIRE ? StoryActorEntity.Pose.BRACE : StoryActorEntity.Pose.HOLD_BACK);
+    }
+
+    /** He has hold of her; he loses her; he goes after her. */
+    private void both(int h) {
+        // MUSIC HOOK (the user's own cue): h 0, he has her by the arm; SLIP, she is torn away; CRY, "NO!".
+        if (h == ReckoningGeometry.LIFT) sound(Who.CLAIRE, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .6F);
+        // (Nothing over the first sight of them.)
+        if (h == 14) cry(Who.PETER, "got_you");
+        if (h == 40) cry(Who.CLAIRE, "dont_let_go");
+        if (h == 63) cry(Who.PETER, "wont");
+        if (h == ReckoningGeometry.SLIDE + 10) cry(Who.CLAIRE, "uncle_peter");
+        if (h > 0 && h < ReckoningGeometry.SLIP && h % 22 == 11) sound(Who.PETER, SoundEvents.BREEZE_INHALE, 1.6F, .5F);
+        if (h == ReckoningGeometry.SLIP) {
+            sound(Who.PETER, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .45F);
+            CameraShakePayload.sendAround(level, hold, 48, .35F, 14);
+            HeroesEvolved.LOGGER.info("The black hole tears Claire out of Peter's hands");
+        }
+        if (h == ReckoningGeometry.CRY) cry(Who.PETER, "no");
+        // Said and gone: nothing over him as he runs for it.
+        if (h == ReckoningGeometry.CHASE) hush();
+        if (h == ReckoningGeometry.LEAP) sound(Who.PETER, SoundEvents.BREEZE_JUMP, 1.6F, .7F);
+    }
+
+    /** Only one of them came: a warning to the players, and it has them. */
+    private void alone(int h) {
+        Who who = cast.claire() ? Who.CLAIRE : Who.PETER;
+        if (h == 3) cry(who, cast.claire() ? "hold_on" : "run");
+        if (h == ReckoningGeometry.TORN) {
+            hush();
+            sound(who, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .45F);
+            CameraShakePayload.sendAround(level, hold, 48, .3F, 12);
+        }
+    }
+
+    private void sound(Who who, SoundEvent sound, float volume, float pitch) {
+        StoryActorEntity actor = actors.get(who);
+        if (actor != null) level.playSound(null, actor.getX(), actor.getY() + 1, actor.getZ(), sound, SoundSource.NEUTRAL, volume, pitch);
+    }
+
+    /**
+     * Their gift is torn out of them too, in its own colour, as it has them (as the players' are: BlackHole.tearPower), never
+     * before they fly: its strands ran down her whole body and hid her at the end of his arms. Hers, on his face, only in
+     * the last of it.
+     */
+    private static final int TEAR = 16;
+
+    private void tear(Who who, String power, int ticks) {
+        StoryActorEntity actor = actors.get(who);
+        if (actor != null) SetPiecePayload.sendSeeded(level, Piece.END_HOLE_POWER, core, actor.position(), ticks / 10F, actor, 0,
+                MimicColors.color(power) & 0xFFFFFF);
+    }
+
+    /** {@code who} is gone into its heart, and from the old world. */
+    private void taken(Who who) {
+        if (!gone.add(who)) return;
+        StoryActorEntity actor = actors.get(who);
+        if (actor != null && !actor.isRemoved()) {
+            BlackHole.swallow(level, actor);
+            actor.discard();
+        }
+        if (who == Who.PETER) PeterHome.crossed(level.getServer());
+        else ClaireHome.crossed(level.getServer());
+        HeroesEvolved.LOGGER.info("The black hole takes {}", who);
+    }
+
+    /** It is done with them; now the players. */
+    private void end() {
+        if (cast.claire()) taken(Who.CLAIRE);
+        if (cast.peter()) taken(Who.PETER);
+        current = null;
+    }
+}

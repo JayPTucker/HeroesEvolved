@@ -84,7 +84,9 @@ public final class BlackHole {
         for (ServerPlayer p : drawn) if (drawable(p)) { ids.add(p.getUUID()); PLAYERS.put(p.getUUID(), p); }
         data.draw(ids, now);
         // Everyone who watched his death's film fights its inrush instead of being drawn round its ring.
-        Inrush.begin(com.jayptucker.heroesevolved.endgame.LastCut.scene().stream().filter(p -> ids.contains(p.getUUID())).toList(), end.random);
+        // With Peter or Claire there, it has them first (endgame/Reckoning).
+        Inrush.begin(com.jayptucker.heroesevolved.endgame.LastCut.scene().stream().filter(p -> ids.contains(p.getUUID())).toList(), end.random,
+                com.jayptucker.heroesevolved.endgame.Reckoning.pairing());
         show(end, data, now);
         end.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 6, .4F);
         end.playSound(null, at.x, at.y, at.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 6, .5F);
@@ -186,6 +188,10 @@ public final class BlackHole {
         READY.clear();
         Inrush.forget();
         com.jayptucker.heroesevolved.endgame.LastCut.forget();
+        // Peter and Claire too: out of their scene, or back out of the hole, and home.
+        com.jayptucker.heroesevolved.endgame.Reckoning.abort();
+        com.jayptucker.heroesevolved.story.companion.PeterHome.comeBack(server);
+        com.jayptucker.heroesevolved.story.claire.ClaireHome.comeBack(server);
         HoleEater.reset(server);
         HoleData.get(server).close();
     }
@@ -231,6 +237,8 @@ public final class BlackHole {
         if (data.old() && !data.seen()) for (ServerPlayer p : end.players()) if (!p.isSpectator()) { oldScene(end, data, now); break; }
         // It eats the End (HoleEater), once it has begun to.
         HoleEater.tick(end, data, now);
+        // Peter and Claire, if they came to the End: the first it takes.
+        com.jayptucker.heroesevolved.endgame.Reckoning.pull(end, (int) (now - data.drawnAt()));
         long age = now - data.openedAt();
         if (age < HoleGeometry.OPEN_TICKS / 2) return;
         Vec3 core = data.at();
@@ -440,6 +448,7 @@ public final class BlackHole {
         READY.clear();
         Inrush.forget();
         com.jayptucker.heroesevolved.endgame.LastCut.forget();
+        com.jayptucker.heroesevolved.endgame.Reckoning.forget();
         update(event.getServer());
     }
 

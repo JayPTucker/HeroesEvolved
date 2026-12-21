@@ -30,6 +30,37 @@ public final class LastCutGeometry {
     /** Then his last words begin. */
     public static final int CUT_TICKS = 176;
 
+    /**
+     * With his last strength he pulls everyone here to the island's heart as the film begins: he comes out of the air
+     * {@link #DROP} blocks over his mark and is on his feet by {@link #DOWN}, and what brought them there is drawn until
+     * {@link #GATHERED}.
+     */
+    public static final int DOWN = 12, GATHERED = 18;
+    public static final double DROP = 2;
+    /** Where he is {@code t} ticks in, coming down onto his mark at {@code ground}. The film moves him by it too. */
+    public static Vec3 arriving(Vec3 ground, float t) {
+        float k = Mth.clamp(t / DOWN, 0, 1);
+        return ground.add(0, DROP * (1 - k * k), 0);
+    }
+    /** How far from the exact middle he may stand (the exit portal's pillar fills that), and the rough size of the stage. */
+    public static final double[] HEART = {9, 10, 11, 12, 8};
+    /** Where the watching are set down: rows out from him, between the stabber's way and Peter's and Claire's. */
+    private static final double ROW = 8.6, ROWS = 1.8, APART = 1.7, FROM = Math.toRadians(22), TO = Math.toRadians(50);
+
+    /**
+     * The {@code slot}th mark for the watching, before him along {@code facing} and off to the side {@code to}: clear of
+     * the way the stabber is thrown, of Peter's and Claire's marks, and of the lens (which keeps to the other side).
+     */
+    public static Vec3 gathered(int slot, Vec3 sylar, Vec3 facing, Vec3 to) {
+        double radius = ROW;
+        for (int n = row(radius); slot >= n; n = row(radius)) { slot -= n; radius += ROWS; }
+        double angle = FROM + slot * APART / radius;
+        return sylar.add(facing.scale(Math.cos(angle) * radius)).add(to.scale(Math.sin(angle) * radius));
+    }
+
+    /** How many stand in the row {@code radius} out. */
+    private static int row(double radius) { return (int) ((TO - FROM) * radius / APART) + 1; }
+
     /** Centre to centre, how far before him the stabber stands. */
     public static final double FRONT = 1.2;
     /** How far the fists on the grip are ahead of the stabber's middle in the thrust, and how long the blade is. */

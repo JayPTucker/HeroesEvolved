@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import com.jayptucker.heroesevolved.client.hole.LastCutClient;
 import com.jayptucker.heroesevolved.endgame.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -88,7 +89,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                     // Spent, down or dying: on one knee (the right foot planted, the left knee and shin on the ground),
                     // a forearm across the raised knee, the other hand hanging.
                     case KNEEL -> {
-                        body.xRot = .2F; head.xRot = .3F;
+                        // His head hangs, but for Peter and Claire: he lifts his face to them (endgame/Reckoning).
+                        body.xRot = .2F; head.xRot = Mth.lerp(LastCutClient.faceUp(age - (int) age), .3F, -.38F);
                         rightArm.xRot = -.75F; rightArm.zRot = .15F; leftArm.xRot = .3F; leftArm.zRot = -.2F;
                         rightLeg.xRot = KNEE_FRONT; rightLeg.z = -1;
                         leftLeg.xRot = KNEE_BACK; leftLeg.z = .5F;
@@ -113,7 +115,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
-                float t=EndClientState.age(partial),cut=t+LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS;
+                float t=EndClientState.age(partial),cut=t+LastCutClient.before();
                 // His death (2.0 part one): the light breaks through him as the burst cracks him (LastCutGeometry.CRACK),
                 // runs all through him by the time he kneels, leaks through his last words, and burns while his black
                 // hole pulls him in, until it swallows him.
@@ -159,7 +161,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
 
     /** Ticks since his last hit landed (the last cut's clock), from the victory's, {@code age}'s fraction its partial tick. */
     private static float cut(float age) {
-        return EndClientState.age(age - (int) age) + LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS;
+        return EndClientState.age(age - (int) age) + LastCutClient.before();
     }
 
     @Override public ResourceLocation getTextureLocation(SylarEntity entity) { return SKIN; }

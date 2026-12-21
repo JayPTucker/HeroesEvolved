@@ -119,12 +119,19 @@ public final class PeterHome {
     // One per world, never lost
     // ------------------------------------------------------------------
 
+    /**
+     * Whether {@code c} is the world's own Peter: not an old copy, one left by a reset, one a new body has replaced, or one
+     * from before the black hole took him.
+     */
+    static boolean own(CompanionEntity c) {
+        PeterData data = PeterData.get(c.getServer());
+        return data.fate() == PeterData.Fate.TAKEN && !data.crossed() && (data.peter() == null || data.peter().equals(c.getUUID()));
+    }
+
     @SubscribeEvent
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof CompanionEntity c) || c.role() != CompanionEntity.Role.PETER) return;
-        PeterData data = PeterData.get(c.getServer());
-        // Another Peter than the world's own: an old copy, or one left by a reset.
-        if (data.fate() != PeterData.Fate.TAKEN || data.peter() != null && !data.peter().equals(c.getUUID())) { event.setCanceled(true); return; }
+        if (!own(c) || CompanionTravel.twice(c)) { event.setCanceled(true); return; }
         gift(c);
     }
 
@@ -132,8 +139,7 @@ public final class PeterHome {
     public static void died(LivingDeathEvent event) {
         if (event.isCanceled() || !(event.getEntity() instanceof CompanionEntity c) || c.level().isClientSide()) return;
         PeterData data = PeterData.get(c.getServer());
-        if (c.getUUID().equals(data.peter())) data.died();
-        diedAt = c.getServer().getTickCount();
+        if (c.getUUID().equals(data.peter())) { data.killed(); diedAt = c.getServer().getTickCount(); }
     }
 
     private static int diedAt = -1000;
@@ -150,10 +156,35 @@ public final class PeterHome {
         if (server.getTickCount() % 20 != 0) return;
         PeterData data = PeterData.get(server);
         if (data.fate() != PeterData.Fate.TAKEN || !data.dead() || server.getTickCount() - diedAt < BACK_TICKS) return;
+        // An actor is playing him in Sylar's death: he comes home if that is cut off, and not at all if the hole has him.
+        if (com.jayptucker.heroesevolved.endgame.Reckoning.holds(CompanionEntity.Role.PETER)) return;
         respawn(server, data);
     }
 
-    /** Back at home after being killed: a new body, the same savers, at home and waiting there. */
+    /**
+     * An actor plays him in Sylar's death (endgame/Reckoning): his own body leaves the world, marked as after a death, so a
+     * scene that never ends (the server stopped under it) still finds him back at home.
+     */
+    public static void inScene(CompanionEntity c) {
+        gone(c.getServer(), PeterData.get(c.getServer()));
+        c.discard();
+    }
+
+    /** The black hole took him (docs/2.0-plan.md: Claire and Peter are pulled through too): he is nowhere in this world. */
+    public static void crossed(MinecraftServer server) {
+        PeterData data = PeterData.get(server);
+        if (data.fate() == PeterData.Fate.TAKEN) data.cross();
+    }
+
+    /** The console put the black hole back as it was: if it had taken him, he is back at home shortly. */
+    public static void comeBack(MinecraftServer server) {
+        PeterData data = PeterData.get(server);
+        if (!data.crossed()) return;
+        data.back();
+        diedAt = server.getTickCount();
+    }
+
+    /** Back at home, a new body with the same savers: killed, he stays there; lost, he goes on to whoever he followed. */
     private static @Nullable CompanionEntity respawn(MinecraftServer server, PeterData data) {
         ServerLevel level = server.getLevel(data.homeWorld());
         if (level == null) level = server.overworld();
@@ -165,6 +196,7 @@ public final class PeterHome {
         if (c == null) return null;
         // Back in his bed: it is still his (his spawn point).
         c.keepHome(level.dimension(), home, data.hasBed());
+        c.resume(data.order(), data.leader());
         data.respawned(c.getUUID());
         if (!level.addFreshEntity(c)) { gone(server, data); return null; }
         data.changed(c);
@@ -206,6 +238,8 @@ public final class PeterHome {
             case NONE -> "Not met yet: the way back hasn't reached him";
             case LEFT -> "Left on the street, as he asked";
             case TAKEN -> {
+                if (com.jayptucker.heroesevolved.endgame.Reckoning.holds(CompanionEntity.Role.PETER)) yield "In the End, in Sylar's last scene (the hole takes him after it)";
+                if (data.crossed()) yield "Gone into the black hole with the party: Bring Peter here, or Reset the hole, brings him back";
                 CompanionEntity c = find(server);
                 BlockPos at = c != null ? c.blockPosition() : data.at();
                 String where = at == null ? "somewhere" : at.getX() + " " + at.getY() + " " + at.getZ() + " in "
@@ -213,9 +247,8 @@ public final class PeterHome {
                 if (c == null && data.peter() == null && !data.dead())
                     yield "Taken home (remembered, by " + name(server, data.savers().isEmpty() ? null : data.savers().getFirst())
                             + "), no Peter placed yet: Bring Peter here places him";
-                String doing = c == null ? (data.dead() ? "coming back home"
-                        : CompanionTravel.holding(CompanionEntity.Role.PETER) ? "held loaded where he was last seen, to catch up with " + name(server, data.leader())
-                        : "his chunk is unloaded") : doing(server, c, "his");
+                String doing = c != null ? doing(server, c, "his") : data.dead() ? "coming back home"
+                        : CompanionTravel.unloaded(server, CompanionEntity.Role.PETER, "his", name(server, data.leader()));
                 yield "Taken home: " + where + ", " + doing;
             }
         };
@@ -225,7 +258,9 @@ public final class PeterHome {
     public static String doing(MinecraftServer server, CompanionEntity c, String their) {
         if (com.jayptucker.heroesevolved.gifted.GuardianDown.down(c))
             return "down and mending" + (c.isSleeping() ? " asleep in " + their + " bed" : "") + " (" + com.jayptucker.heroesevolved.gifted.GuardianDown.left(c) / 20 + " s)";
-        if (c.isSleeping()) return "asleep in " + their + " bed";
+        String apart = c.order() == CompanionEntity.Order.FOLLOW ? CompanionTravel.apart(c.level().dimension(), c.leaderPlayer()) : null;
+        String waitingFor = apart == null ? "" : "for " + name(server, c.leader()) + ", who is " + apart;
+        if (c.isSleeping()) return "asleep in " + their + " bed" + (apart == null ? "" : ", waiting " + waitingFor);
         String home = c.bed() != null ? " (" + their + " bed)" : " (where " + (their.equals("his") ? "he" : "she") + " landed, no bed yet" + (c.bedLost() ? ": it was broken" : "") + ")";
         // Peter's pick (PeterPick): the power he holds now and whose it is, shown while he fights.
         var gift = com.jayptucker.heroesevolved.gifted.GiftedMobs.of(c);
@@ -233,7 +268,10 @@ public final class PeterHome {
         String fighting = c.getTarget() == null ? "" : ", fighting" + (c.role() == CompanionEntity.Role.PETER && gift != null
                 ? " with " + whose + gift.power().getPath().replace('_', ' ') : "");
         return switch (c.order()) {
-            case FOLLOW -> "following " + name(server, c.leader()) + fighting;
+            case FOLLOW -> {
+                yield (apart != null ? "waiting " + (c.keepsHome() ? "at home " : "") + waitingFor
+                        : "following " + name(server, c.leader()) + (c.leaderPlayer().level() != c.level() ? " into " + c.leaderPlayer().level().dimension().location().getPath() : "")) + fighting;
+            }
             case WAIT -> "waiting where " + (their.equals("his") ? "he" : "she") + " was told" + fighting;
             case HOME -> (c.getTarget() != null ? "guarding home" : "at home") + home;
         };
@@ -286,6 +324,7 @@ public final class PeterHome {
     /** The console's Send Peter home. */
     public static String sendHome(MinecraftServer server) {
         CompanionEntity c = find(server);
+        if (c == null && PeterData.get(server).crossed()) return "The black hole has Peter: Bring Peter here brings him back.";
         if (c == null) return PeterData.get(server).fate() == PeterData.Fate.TAKEN ? "Peter isn't loaded (he is at home or near it)." : "There is no Peter at home.";
         c.sendHome();
         return "Peter is sent home.";

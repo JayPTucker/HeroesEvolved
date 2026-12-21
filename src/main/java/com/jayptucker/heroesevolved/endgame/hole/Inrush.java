@@ -32,7 +32,9 @@ import java.util.UUID;
  * ({@link LastCut#scene()}): as it takes him they turn from it and fight it, leaning hard away, yanked back a step at a
  * time ({@link HoleGeometry#JOLT_EVERY}), while it tears things out of their packs; then it sweeps them off their feet
  * one after another and hauls them tumbling into its heart, where it holds them ({@link BlackHole#take}). Their film
- * goes on to the island being eaten. What it tears out is gone for good. Beats are {@link HoleGeometry}'s.
+ * goes on to the island being eaten. What it tears out is gone for good. Beats are {@link HoleGeometry}'s. With Peter or
+ * Claire in the scene it takes them first (endgame/Reckoning): the players brace against it all through that, and it only
+ * begins to drag, tear and sweep them once the two are gone.
  */
 public final class Inrush {
     private Inrush() {}
@@ -40,14 +42,20 @@ public final class Inrush {
     /** Each one's place in the order it sweeps them in, and how many there are. */
     private static final Map<UUID, Integer> SLOT = new HashMap<>();
     private static int count;
+    /** How long it deals with Peter and Claire before it turns on the players (0 with neither there). */
+    private static int first;
     /** When (ticks into the inrush) it tears something out of each one's pack. */
     private static final Map<UUID, int[]> TEARS = new HashMap<>();
     /** Where each was as it swept them off their feet, and the way they swing round it. */
     private static final Map<UUID, Vec3> SWEPT_FROM = new HashMap<>();
 
     /** It opens: everyone in his death's film fights it, in the film's order (the wounded stabber last). */
-    static void begin(List<ServerPlayer> scene, RandomSource random) {
+    static void begin(List<ServerPlayer> scene, RandomSource random) { begin(scene, random, 0); }
+
+    /** As above, {@code pair} ticks after it has taken Peter and Claire. */
+    static void begin(List<ServerPlayer> scene, RandomSource random, int pair) {
         forget();
+        first = pair;
         count = scene.size();
         for (int i = 0; i < scene.size(); i++) {
             UUID id = scene.get(i).getUUID();
@@ -65,7 +73,7 @@ public final class Inrush {
     /** Whether {@code id} fights it as part of his death's film (not drawn round its ring). */
     public static boolean in(UUID id) { return SLOT.containsKey(id); }
 
-    static void forget() { SLOT.clear(); TEARS.clear(); SWEPT_FROM.clear(); count = 0; }
+    static void forget() { SLOT.clear(); TEARS.clear(); SWEPT_FROM.clear(); count = first = 0; }
 
     /** One tick of it on {@code p}, {@code since} ticks after it opened, its heart at {@code core}. */
     static void tick(ServerPlayer p, ServerLevel end, Vec3 core, int since) {
@@ -74,15 +82,20 @@ public final class Inrush {
         p.fallDistance = 0;
         Vec3 mid = p.position().add(0, p.getBbHeight() / 2, 0);
         int sweep = HoleGeometry.swept(slot, count);
+        // On their feet against it: nobody flies out of it, or hangs in the air bracing.
+        com.jayptucker.heroesevolved.endgame.LastCut.down(p);
         if (since < HoleGeometry.INRUSH_FROM) return;
         if (since == HoleGeometry.INRUSH_FROM) {
             // Turned from it, braced, leaning hard away.
             Vec3 away = LastCutGeometry.facing(core, p.position(), p.getLookAngle());
             EndBattle.place(p, end, p.position(), LastCutGeometry.yaw(away), 14);
-            ArmPosePayload.show(p, ArmPose.END_RESIST, sweep - HoleGeometry.INRUSH_FROM + 4);
-            // And it begins to tear their power out of them, until it takes them.
-            BlackHole.tearPower(p, core, sweep + HoleGeometry.SWEEP_TICKS - HoleGeometry.INRUSH_FROM);
+            ArmPosePayload.show(p, ArmPose.END_RESIST, first + sweep - HoleGeometry.INRUSH_FROM + 4);
         }
+        // Peter and Claire first.
+        since -= first;
+        if (since < HoleGeometry.INRUSH_FROM) return;
+        // Then it begins to tear their power out of them, until it takes them.
+        if (since == HoleGeometry.INRUSH_FROM) BlackHole.tearPower(p, core, sweep + HoleGeometry.SWEEP_TICKS - HoleGeometry.INRUSH_FROM);
         if (since < sweep) {
             int into = since - HoleGeometry.INRUSH_FROM - (int) com.jayptucker.heroesevolved.endgame.LastCutMotion.BRACED;
             Vec3 flat = new Vec3(core.x - p.getX(), 0, core.z - p.getZ());

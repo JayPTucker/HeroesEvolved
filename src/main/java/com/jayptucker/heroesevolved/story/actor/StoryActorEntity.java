@@ -49,7 +49,9 @@ public final class StoryActorEntity extends PathfinderMob {
          * Claire in the clothes of her years at the refuge. Nobody wears it since Sylar takes her out of the Last Day
          * instead (December 19, 2026: the cage holds {@link #CLAIRE}); kept so the roles' numbers stay put.
          */
-        CLAIRE_REFUGE("Claire Bennet", ChatFormatting.GOLD);
+        CLAIRE_REFUGE("Claire Bennet", ChatFormatting.GOLD),
+        /** Peter as he is at home, bandaged where the sword went in: he faces Sylar at the End (endgame/Reckoning). */
+        PETER_BANDAGED("Peter Petrelli", ChatFormatting.DARK_AQUA);
 
         public final String display;
         public final ChatFormatting color;
@@ -84,7 +86,15 @@ public final class StoryActorEntity extends PathfinderMob {
          * RESTRAIN is Noah holding her. SURGE is Ted's last six seconds in the film: up off his knees, staggering open,
          * folded round the light, and thrown open as he goes.
          */
-        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN, SURGE
+        HOLD_BACK, STAND_UP, STAGGER, IMPALED, LIMP, STAB, SWORD_LIFT, RUN, SCREAM, PULLED_BACK, RESTRAIN, SURGE,
+        /**
+         * Sylar's death (endgame/Reckoning): DEFY stands over him squared up, fists down; ACCUSE throws an arm out at him and
+         * lets it fall again. In the black hole's pull: BRACE leans against it with both hands out; HOLD_ON is Peter hauling
+         * back on Claire's arm with his heels dug in, and HELD is Claire at the end of it, stretched out in the air feet
+         * first toward the hole; CRY_OUT is him as her hand goes, thrown back and then after her with the scream; LEAP is
+         * him in the air after her, head first.
+         */
+        DEFY, ACCUSE, BRACE, HOLD_ON, HELD, CRY_OUT, LEAP
     }
 
     private Vec3 walkTarget;
@@ -218,6 +228,18 @@ public final class StoryActorEntity extends PathfinderMob {
         setXRot(step.lengthSqr() > 0.04 ? pitch : 0);
     }
 
+    /**
+     * Held where the scene has it, turned exactly {@code yaw} and {@code pitch} whichever way it is being moved (the black
+     * hole's pull carries someone feet first: a {@link #glide} would turn them to their line of flight).
+     */
+    public void hang(Vec3 at, float yaw, float pitch) {
+        glide(at, null);
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+        setXRot(pitch);
+    }
+
     /** Back on the ground after flying: gravity again, and upright. */
     public void land() {
         setNoGravity(false);
@@ -270,7 +292,7 @@ public final class StoryActorEntity extends PathfinderMob {
         return switch (role()) {
             case NOAH -> 80;
             case CLAIRE, CLAIRE_REFUGE -> 112;
-            case PETER, PETER_WORN -> 95;
+            case PETER, PETER_WORN, PETER_BANDAGED -> 95;
             case TED -> 70;
             case SYLAR -> 70;
             case GUYNORMAN -> 82;

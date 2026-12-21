@@ -134,8 +134,14 @@ her after the Company.
 She does everything Peter does at home ([peter.md](peter.md)): a bed of her own (each of them needs their own, and not
 one a villager has claimed), asleep in it at night, guarding everything within 24 blocks of home, following you and
 fighting beside you, and crossing with you into any world you go to (the Nether, the End, the Wither's breach, other
-mods' worlds) if she was near you, but never into this story's own places (the past, the Asylum, Sylar's) or into
-Sylar's black hole at the End (she goes home and waits). She never
+mods' worlds), however far behind she was. Told to follow you, she always ends up at your side again: she waits at home
+while you are somewhere she can't be (offline, dead, or in this story's own places: the past, the Asylum, Sylar's) and
+comes to you as soon as she can ([peter.md](peter.md), "Following you anywhere"). Beaten, she doesn't go home: she is
+back on her feet in three seconds, and comes after you if you have left. If she is with
+you in the End when Sylar dies, she makes him look at her and tells him what he did, and then **the black hole takes her
+first of anyone**, out of Peter's hands if he is there ([the-living-seal.md](the-living-seal.md), "How it takes Peter and
+Claire"); she isn't at home after that, and can't be found in the new world yet. If she wasn't in the End, she stays
+home. She never
 hurts a player or a villager, a kill she finishes for you is yours, and she leaves a boss's last 15% to you. Like
 Peter, she makes a boss she fights beside you a little tougher: a third of a fighter in its party scaling, on its health
 only. If someone breaks her bed, she asks for another.
@@ -177,4 +183,4 @@ The console's **Claire** row, and `/heroesevolved claire ...`:
 | Reset Claire | `claire reset` | As if Sylar never took her (her books stay again) |
 | Sylar took her | `claire stolen` | The timeline changes now, as if the theft had been seen: her books fade from now on |
 | Hand me one of her books | `claire book [player]` | The first day of her log, to watch it fade (or keep, before the theft) |
-| Status | `claire status` | Whether Sylar has taken her, her stage, her call's time, her breach; once home, where she is and what she is doing (following, waiting, at home, guarding home, asleep in her bed, down and mending, or held in an unloaded chunk while she catches up) and when she can catch a death again |
+| Status | `claire status` | Whether Sylar has taken her, her stage, her call's time, her breach; once home, where she is and what she is doing (following, waiting, at home, guarding home, asleep in her bed, down and mending, held in an unloaded chunk while she catches up, or waiting at home for a leader she can't be with, and why) and when she can catch a death again |

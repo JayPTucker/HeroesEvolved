@@ -48,6 +48,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 case THERESA -> "theresa";
                 case PETER_WORN -> "peter_worn";
                 case CLAIRE_REFUGE -> "claire_refuge";
+                case PETER_BANDAGED -> "peter_bandaged";
             } + ".png");
     }
 
@@ -129,7 +130,9 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 limb(leftArm, f, ActorMotion.LEFT_ARM, arms, f[ActorMotion.AIM_LEFT] * lookX, f[ActorMotion.AIM_LEFT] * lookY);
                 limb(rightLeg, f, ActorMotion.RIGHT_LEG, legs, 0, 0);
                 limb(leftLeg, f, ActorMotion.LEFT_LEG, legs, 0, 0);
-                head.xRot += f[ActorMotion.HEAD];
+                // Stretched along the pull, the whole body already has the look's tilt: added to the nod as well, it turned
+                // Claire's face to the ground instead of back to Peter.
+                head.xRot = f[ActorMotion.HEAD] + lookX * (1 - stretched(entity, age - entity.tickCount));
                 head.yRot += f[ActorMotion.HEAD + 1];
                 rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); jacket.copyFrom(body); hat.copyFrom(head);
                 rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
@@ -181,6 +184,13 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         feet = null;
     }
 
+    /** How far {@code actor} has gone over from upright to stretched out in the air along the pull, 0 to 1. */
+    private static float stretched(StoryActorEntity actor, float partial) {
+        if (actor.pose() != StoryActorEntity.Pose.HELD && actor.pose() != StoryActorEntity.Pose.LEAP) return 0;
+        float over = Mth.clamp(actor.poseAge(partial) / ActorMotion.OVER, 0, 1);
+        return over * over * (3 - 2 * over);
+    }
+
     /**
      * Player-sized, as a player is drawn (the player renderer's own 15/16): a mob's renderer draws the model two blocks
      * tall, and Claire's head came out through the lid of her pod.
@@ -202,6 +212,13 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
             case FLY -> {
                 pose.translate(0, 0.9, 0);
                 pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-90 - actor.getViewXRot(partial)));
+                pose.translate(0, -0.9, 0);
+            }
+            // Off their feet into it: over from upright to stretched along the pull, head at the end they are turned to.
+            case HELD, LEAP -> {
+                float over = stretched(actor, partial);
+                pose.translate(0, 0.9, 0);
+                pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees((-90 - actor.getViewXRot(partial)) * over));
                 pose.translate(0, -0.9, 0);
             }
             case TUMBLE -> {

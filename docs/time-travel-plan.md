@@ -1076,15 +1076,20 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
   waiting, within 16 blocks of where they wait; following, within 16 blocks of their leader.
 - **They leave your blocks alone.** Their moves never break or place blocks, and a creeper that went for one of them
   explodes without breaking any.
-- **They cross with you.** Following, and within 24 blocks of their leader in the last two seconds, they cross at once
+- **Follow me is a promise** (December 21, 2026; the user: "Make sure Claire and Peter cannot get lost between dimensions
+  if told to follow you"). It replaces what the next two bullets said about being near, and about being left behind: from
+  any distance, and after anything that came between them, a follower ends up beside its leader, or waits at home until it
+  can. It ends with another order, or when Peter is beaten and goes home to mend. Players: [peter.md](peter.md),
+  "Following you anywhere".
+- **They cross with you.** Following, they cross at once
   to their leader's side on the other side of any change of world: Nether and End portals, the End's way out (its
   credits too), the Wither's breach into the Ossuary, commands, other mods' worlds. Not into this mod's other story
   places (the past of the way back, the Asylum, Sylar's Collection, Level Five, the retired episodes): left behind,
-  they go home. They never use a portal on their own.
+  they wait at home until their leader is out. They never use a portal on their own.
 - **They can't be lost.** An unload is not a death: a follower's place is saved when its chunk unloads. While its
-  leader is online and it is loaded nowhere, its last chunk is held loaded so it can catch up (or go home, if its leader
-  is in another world); if it still isn't found after ten seconds held, it is back at home, as after a death. A
-  restart, a long fold, an ender pearl or a leader logging in somewhere else all end with it beside its leader or home.
+  leader is online and it is loaded nowhere, its last chunk is held loaded so it can go to them; if it still isn't found
+  after ten seconds held, it is back at home and goes on from there. A
+  restart, a long fold, an ender pearl or a leader logging in somewhere else all end with it beside its leader.
 - **Their friends** are their savers, their leader and anyone allied to any of them (`Allies.allied`).
 - **They fight, story-safe.** Only what a good guardian fights (monsters, raiders, evil gifts, Company agents hunting
   one): never a player, even with PvP on, nor a villager, golem or animal, and their area moves skip everyone else.
