@@ -69,6 +69,13 @@ public final class Impact {
     /** How a tree goes: whole (by the crater), burnt (inside the blast: no crown), or felled (its crown with it). */
     enum Fell { GONE, BURNT, FELLED }
 
+    /**
+     * What is left at the bottom of the crater: a Helixite meteorite (Starfall's), a heap of the End's stone veined with
+     * Aerolite (a piece of the End that came through Sylar's black hole: docs/the-new-world.md), or nothing (someone who
+     * fell out of the sky: newworld/Landfall).
+     */
+    public enum Seat { HELIXITE, END, NONE }
+
     final ServerLevel level;
     final Vec3 at;
     final BlockPos center;
@@ -80,6 +87,9 @@ public final class Impact {
      * off it in steam (the drawing's), and its meteorite sinks to the bed ({@link MeteorGeometry#SEABED}), scorched round.
      */
     final boolean wet;
+    final Seat seat;
+    /** Who it never touches: whoever struck the ground themselves (null for a meteor). */
+    private final @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity spare;
     /** What was left of the rock ({@link MeteorGeometry#left}), and the sizes it gives. */
     final float left, blast, shock, trees;
     final int crater;
@@ -101,8 +111,11 @@ public final class Impact {
     /** The busiest tick's time in milliseconds (tests: it must stay well under a tick). */
     double slowest;
 
-    private Impact(ServerLevel level, Vec3 at, boolean great, float left, boolean griefing, boolean braced) {
+    private Impact(ServerLevel level, Vec3 at, boolean great, float left, boolean griefing, boolean braced, Seat seat,
+                   @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity spare) {
         this.level = level;
+        this.seat = seat;
+        this.spare = spare;
         this.braced = braced;
         this.at = at;
         this.center = BlockPos.containing(at);
@@ -129,7 +142,13 @@ public final class Impact {
     }
 
     static Impact start(ServerLevel level, Vec3 at, boolean great, float left, boolean griefing, boolean braced) {
-        Impact impact = new Impact(level, at, great, left, griefing, braced);
+        return start(level, at, great, left, griefing, braced, Seat.HELIXITE, null);
+    }
+
+    /** As above, leaving {@code seat} at the bottom and never touching {@code spare}. */
+    static Impact start(ServerLevel level, Vec3 at, boolean great, float left, boolean griefing, boolean braced, Seat seat,
+                        @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity spare) {
+        Impact impact = new Impact(level, at, great, left, griefing, braced, seat, spare);
         // Out to the ring's edge, in chunks, and one more.
         VillageTickets.hold(level, impact.center, impact.key, Math.max(VillageTickets.SPOT, (int) Math.ceil(impact.shock / 16) + 2));
         if (griefing && !impact.wet) {
@@ -212,7 +231,7 @@ public final class Impact {
         float brace = braced ? MeteorGeometry.BRACED : 1;
         float least = (great ? GREAT_LEAST : LEAST) * left * brace, most = (great ? GREAT_MOST : MOST) * left * brace;
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(reach + 1),
-                e -> e.isAlive() && !e.isSpectator())) {
+                e -> e.isAlive() && !e.isSpectator() && e != spare)) {
             double d = e.position().distanceTo(at);
             if (d > reach || !struck.add(e.getId())) continue;
             Vec3 out = e.position().subtract(at);
@@ -255,7 +274,9 @@ public final class Impact {
             for (int x = -r; x <= r; x++)
                 for (int z = -r; z <= r; z++) {
                     int d2 = x * x + y * y + z * z;
-                    if (d2 > r * r) continue;
+                    // The sphere's lowest layer is one block: a pit the width of a body at the bottom of the bowl, which
+                    // held anyone lying where it struck out of sight and walled in (the landfall, December 21, 2026).
+                    if (d2 > r * r || y == -r) continue;
                     p.setWithOffset(top, x, y, z);
                     if (!level.hasChunkAt(p)) continue;
                     BlockState s = level.getBlockState(p);
@@ -373,9 +394,11 @@ public final class Impact {
                 BlockState was = level.getBlockState(bottom);
                 if (was.isAir() || !was.getFluidState().isEmpty() || was.getDestroySpeed(level, bottom) < 0 || level.getBlockEntity(bottom) != null) continue;
                 if (d <= r * 0.75) {
-                    // Magma under water would drag swimmers down (its bubbles): the bed is scorched to stone instead.
+                    // Magma under water would drag swimmers down (its bubbles): the bed is scorched to stone instead. Nor
+                    // under someone who struck the ground themselves: they lie dazed where they fell, and it burned them
+                    // to death in the hole preview (December 21, 2026).
                     float roll = random.nextFloat();
-                    if (roll < 0.12F && !wet) level.setBlockAndUpdate(bottom, Blocks.MAGMA_BLOCK.defaultBlockState());
+                    if (roll < 0.12F && !wet && spare == null) level.setBlockAndUpdate(bottom, Blocks.MAGMA_BLOCK.defaultBlockState());
                     else if (roll < 0.55F) level.setBlockAndUpdate(bottom, (random.nextBoolean() ? Blocks.BLACKSTONE : Blocks.BASALT).defaultBlockState());
                 } else if (!wet) com.jayptucker.heroesevolved.hazard.Scorch.column(level, bottom);
             }
@@ -391,6 +414,8 @@ public final class Impact {
             float roll = random.nextFloat();
             level.setBlockAndUpdate(top, (roll < 0.45F ? Blocks.COARSE_DIRT : roll < 0.75F ? Blocks.COBBLED_DEEPSLATE : Blocks.BLACKSTONE).defaultBlockState());
         }
+        if (seat == Seat.NONE) return;
+        if (seat == Seat.END) { endHeap(floor); return; }
         // The meteorite sits in the floor, or on it where the floor can't be broken (bedrock).
         BlockState meteorite = ModBlocks.HELIXITE_METEORITE.get().defaultBlockState();
         BlockPos seat = level.getBlockState(floor).getDestroySpeed(level, floor) < 0 ? floor.above() : floor;
@@ -402,6 +427,40 @@ public final class Impact {
             }
             level.setBlockAndUpdate(seat.above(), meteorite);
         }
+    }
+
+    /**
+     * A piece of the End, lying in its crater (newworld/Landfall): a rough lump of End stone half sunk in the floor, cracked
+     * open, with Aerolite ore through it and on its faces, and a little of the island's obsidian fused into it.
+     */
+    private void endHeap(BlockPos floor) {
+        int r = com.jayptucker.heroesevolved.newworld.NewWorldGeometry.CHUNK_RADIUS;
+        BlockPos middle = level.getBlockState(floor).getDestroySpeed(level, floor) < 0 ? floor.above() : floor;
+        List<BlockPos> placed = new ArrayList<>();
+        for (int dx = -r; dx <= r; dx++)
+            for (int dy = -r; dy <= r; dy++)
+                for (int dz = -r; dz <= r; dz++) {
+                    // Squat and rough: wider than tall, its edge broken by noise.
+                    double d = Math.sqrt(dx * dx + dy * dy * 2.2 + dz * dz) + random.nextDouble() * .9;
+                    if (d > r + .2) continue;
+                    BlockPos p = middle.offset(dx, dy + 1, dz);
+                    BlockState was = level.getBlockState(p);
+                    if (was.getDestroySpeed(level, p) < 0 || level.getBlockEntity(p) != null) continue;
+                    if (!was.isAir() && !was.canBeReplaced() && dy > 0) continue;
+                    level.setBlockAndUpdate(p, (random.nextFloat() < .06F ? Blocks.OBSIDIAN : Blocks.END_STONE).defaultBlockState());
+                    placed.add(p);
+                }
+        if (placed.isEmpty()) { level.setBlockAndUpdate(middle, Blocks.END_STONE.defaultBlockState()); placed.add(middle); }
+        int ores = com.jayptucker.heroesevolved.newworld.NewWorldGeometry.ORES_LEAST
+                + random.nextInt(com.jayptucker.heroesevolved.newworld.NewWorldGeometry.ORES_MOST - com.jayptucker.heroesevolved.newworld.NewWorldGeometry.ORES_LEAST + 1);
+        BlockState ore = ModBlocks.AEROLITE_ORE.get().defaultBlockState();
+        // Its heart first (so it is always there to dig for), then scattered through it, some showing on its faces: each
+        // on a block of its own (picking with repeats once left four where five were promised).
+        BlockPos heart = middle.above();
+        level.setBlockAndUpdate(heart, ore);
+        placed.remove(heart);
+        net.minecraft.Util.shuffle(placed, random);
+        for (int i = 1; i < ores && i - 1 < placed.size(); i++) level.setBlockAndUpdate(placed.get(i - 1), ore);
     }
 
     // ------------------------------------------------------------------

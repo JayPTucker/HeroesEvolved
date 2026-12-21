@@ -101,17 +101,17 @@ numbers a sword could tank.
   renderer while keeping Collection state, Claire/Ted outcomes and earlier wins intact. A broken echo prism cancels
   the sampled pattern; it never removes the player's real gift.
 - **Make the body crack before hiding it.** `SylarRenderer` draws generated emissive cracks on both base and outer
-  PlayerModel UVs (base-only cracks were occluded by the coat). `BodyCopies` hides the real model precisely at
-  `EndGeometry.RUPTURE_TICK`; `EndRuptureArt` uses the prologue's `CloudMesh` through `Canvas.cloud` for the ability wave.
-  The server waits the complete eight seconds before progression and rewards; its blast is visual and leaves builds intact.
+  PlayerModel UVs (base-only cracks were occluded by the coat); since 2.0 part one they glow until the black hole
+  swallows him (`EndGeometry.SWALLOWED`). The old rupture (`END_BATTLE_RELEASE`, `EndRuptureArt`'s cloud wave, and
+  `BodyCopies` hiding him at `RUPTURE_TICK`) is no longer sent; its art is kept but nothing draws it.
 - **Keep victory art on the encounter clock.** The release reads `EndClientState.age`, so a slowed boss animation does
   not desynchronize the detonation, the 3.6-second score impact and the server's reward beat. `EndBattleMusic` uses
   six original 100 BPM arrangements and 48-tick bar transitions; restart silent stems after volume or sound reload.
 - **Unloaded is not defeated.** The encounter checks `getRemovalReason().shouldDestroy()` before treating a removed
   Inheritance actor as dead. Unloading abandons the attempt and retains its checkpoint, without rewards. The focused
   tests also complete native progression and use the crafted Worldline Sigil against the real four-crystal respawn.
-- **End a boss's hazards when its scene begins.** `Encounter.clearHazards` discards bolts and waves on Dragon death,
-  absorption and victory; `EndMoves.hit` also refuses cinematic stages. Reflected `EndBolt` damage retains its player
+- **End a boss's hazards when its scene begins.** `Encounter.clearHazards` discards bolts and waves at the fall, the
+  change and victory; `EndMoves.hit` also refuses cinematic stages. Reflected `EndBolt` damage retains its player
   source and uses the existing `FlightSkillService.hostile` rule, so disabled PvP and allies remain protected.
 - **Return beside a saved source portal.** The home saved on End entry can be inside its portal block. `returnHome`
   finds adjacent walkable ground when needed and sets portal cooldown, instead of immediately sending the player back.
@@ -178,6 +178,122 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
 - **Tests must hold the boss's chunks.** Fake players load nothing, and an entity in an unloaded section is invisible to
   `getEntities`: the Dragon's parts vanished from the level, so returned globs flew through it and the breach test
   failed at random. `EndBattleGameTests.fight` force-loads the four chunks round the origin and leaves them held.
+
+### The fall, the change and the black hole (2.0 part one, December 20, 2026)
+
+The Dragon was Sylar all along: at zero health it falls (`EndBattle.FALL`), laughs, changes into him (`CHANGE`), then
+his Inheritance runs as before; his death opens a black hole (`endgame/hole`). Player doc:
+[the-living-seal.md](../../../../docs/the-living-seal.md). What it taught:
+
+- **A twist must leave no trace before it lands.** No Guide line, painting, sound, colour or tell may hint at it, and
+  text that names the twist has to be hidden too: the `false_victory` and `inheritance` advancements are `hidden`, the
+  Inheritance Core's JEI page doesn't name Sylar, the hilt (`hiro_sword_shards`) is out of the creative tab and JEI.
+  `EndBattleGameTests.nothingHintsAtSylarBeforeTheFall` checks the keys and the advancements. `tools/generate-end-assets.py`
+  is stale against `en_us.json` (lines were edited there by hand); never rerun it without bringing its texts in step.
+- **Replace a vanilla death by never reaching it.** `dragonDown` sets health 1 and a hovering phase on the lethal blow
+  and credits every fighter at once (`BossCredit.slain`), so vanilla's `DYING` phase and its light show never start;
+  `deferDragonCompletion` still catches a body ended outright (a kill command) and has Sylar stand where it was
+  (`unmasked`, the change's shell already shedding).
+- **One line of narration may go in the dialogue box, in italics,** through `Dialogue.Script.seen` (the NARRATION and
+  PASSING flags): the laugh is that exception, on purpose; every other narration still goes to chat.
+- **A scale-up of a power's effect is the power's own art with a size.** The change reuses Shapeshifting's shell
+  (`ShapeArt`'s shell code takes a size and a yaw) through `EndChangeArt`, timed by `EndGeometry.shell`/`fold`, so the
+  body folds on the same clock the server swaps the Dragon for Sylar (`SYLAR_AT`).
+- **A spoken beat must wait for the line before it to be read.** Lines from one speaker append to their open box
+  (`Speech`), each holding for its typing plus `Speech.LINGER`; the first preview showed his reveal (4 lines from tick
+  150, 65 apart) running into his fight and his last words (4 lines, 70 apart) still typing after the hole had
+  swallowed him. `REVEAL_AT`, `ARRIVAL_AT`, `CHANGE_TICKS`, `WORD_AT` and `WORDS_TICKS` are now spaced by each English
+  line's time, and `EndBattleGameTests.hisLinesHaveTimeToBeRead` fails when a longer line needs its beats moved. The
+  console's skips end his open box (`Encounter.hush`), or the skipped words play on over the next beat.
+- **A death scene's beats live in one geometry class.** `EndGeometry` holds `STRIKE_LAND`, `HOLE_LINE`, `HOLE_OPEN`,
+  `SWALLOWED`, `PAID`; `HoleGeometry` the hole's size, reach and pull. The server (`EndBattle`'s victory, `BlackHole`)
+  and the art (`HoleArt`, `EruptionArt`'s first shot) read the same numbers.
+- **Cracking time is one world flag, read where each power asks.** `time/TimeCrack.cracked` is asked by
+  `WayBack.pullRefused`/`begin`, `TimeStopService.start` (shorter, and `TimeGeometry.lapsing` stutters) and
+  `TimeSlowService`'s drain; the sword turns to shards wherever it is (packs, bags, ender chests, item entities,
+  frames, a chest's first opening, an offline owner's login). Pass the fighters too (`crack(server, audience())`):
+  test and fake players aren't in the player list.
+- **Held players are spectators pinned at the hole, kept as the object.** `BlackHole` keeps the drawn and the held as
+  `ServerPlayer` objects (forgotten at logout), so game-test players are held and released like real ones;
+  `HoleData` records who, how and from where. Since December 21, 2026 the hold ends in the crossing: the client's word
+  that its films are over (`CrossReadyPayload`), a fallback timer, or the next login (`BlackHole.cross`;
+  docs/agents/new-world.md). Its one-time update (`BlackHole.update`,
+  on `ServerStartedEvent`, `HoleData.updated`) clears a running flare and opens the hole in a world that won its End.
+- **Prizes go straight into packs when the scene ends in a hole:** nobody is left standing to pick up an item entity,
+  so `Encounter.prize` adds to the inventory and stashes the overflow (delivered at login by `EndEvents`). The native
+  fight's Dragon egg too (`Encounter.takeEgg`): it lands on the exit portal, which the hole eats.
+- **Eating a whole landscape: one walker, one schedule, sent once.** The hole eats every block within 192 of the End's
+  heart (about a million on a real island). Three things made it cheap and exact: `EatFront` walks 16-block sections
+  nearest first and sorts each section's blocks by distance only when the edge reaches it (no sphere enumeration per
+  tick); the pace is a table of ticks per block of distance (`HoleGeometry.schedule`, from each section's non-air count
+  via `PalettedContainer.count`, since `LevelChunkSection`'s count is private in 1.21.1), so the server removes a steady
+  ~1,400 blocks a tick (`setBlock` with `UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE | UPDATE_SUPPRESS_DROPS`: no neighbour
+  updates or drops) at about 1 ms a tick; and the table goes to each client once (`HoleEatPayload`), which walks the same
+  `EatFront` 3 ticks ahead, reads each block before the server's change arrives, and flies a share of them
+  (`HoleEatClient`, budget by particle setting) leaving at `HoleGeometry.leaves`, the server's own tick. A section
+  whose chunk wasn't loaded, or anything placed after the edge passed (a traveller's platform), is swept up every second
+  (`EatFront.stragglers`, shown with `END_HOLE_BIT`). The chunks stay loaded while it eats (`VillageTickets.hold`, 13
+  chunks). Tests eat only a box high over the test End (`HoleEater.only`), never the island other End tests stand on,
+  and the console's Eat asks twice.
+- **Players watch a long scene from a ring, not a cage.** While it eats, everyone it drew is sprung each tick toward a
+  turning spot on a ring outside the disc (`HoleGeometry.orbit`, `BlackHole.draw`): velocity eased toward
+  `(spot - them) * .14`, firmer as the draw grows; nothing hurts them (`BlackHole.drawing` in `harm`). They are hauled
+  in only after the last block (`TAKE_AFTER`, `HAUL_TICKS`), and a latecomer's haul counts from their own arrival, or
+  they'd be taken the tick they land.
+
+### The last cut and the inrush (December 21, 2026)
+
+The user asked for a proper cut scene of his death: whoever lands the last blow, the Space-Time user blinks in and runs
+him through face to face (as he ran Peter through from behind), he grips the blade, it heats red and bursts off the
+hilt into them, throwing them back; he cracks, says his last words, opens the hole, and its inrush tears things from
+packs and sweeps everyone in while the film watches the island follow. Classes: `endgame/LastCut` (the server's beats),
+`LastCutGeometry` (every tick and place), `LastCutPayload`, `client/hole/LastCutClient` and `LastCutFilm`,
+`client/effects/setpiece/LastCutArt` (crossing, blade, heat, burst), `client/hole/WoundLayer` (shards and blood on the
+body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
+`LastCutMotion` and `client/CutPoses`. What it taught:
+
+- **Who acts in a cut scene is one question with fallbacks, asked once at its start** (`LastCut.choose`): the
+  Space-Time user holding Hiro's sword, else the Space-Time user with any sword, else whoever struck last with a sword,
+  else the nearest with one, else nobody (then his own dying strike cracks time, as before). The chosen sword moves into
+  their selected slot. Tests cover each branch (`LastCutGameTests`).
+- **A blade that must sit exactly in a wound is drawn, not held.** The held item's place depends on the arm pose; the
+  art draws the sword itself at `LastCutGeometry.hilt`/`along` (the server places the stabber so the tip lands in him)
+  and `FistsHandItemMixin` hides the held one while `LastCutClient.hides` says so. Its pose keeps both fists on the
+  grip until the burst: a pose that hauled the hands back showed them off the drawn hilt.
+- **The victory clock counts before the beat runs.** `EndBattle` increments `stageAge` at the top of its tick and then
+  calls `cut.tick(stageAge + ...)`, so a test that loops "until the beat" must stop one tick short (`BLAST - 1`).
+- **A cut scene's film owns the screen.** `DialogueScreen.hidePlayers` would have hidden the actors during his words;
+  Jade's tooltip must stand down (`JadeClient`); the HUD and hands are cancelled; `HeldClient` waits to show the
+  eruption film until `LastCutFilm` ends. A shot placed beside a body that a burst can throw must not be close to
+  where it lands: the first photographs put the lens inside the thrown player.
+- **A broken relic keeps its id.** The shattered sword is still `hiro_sword_shards` (loadouts, saves, `TimeCrack`'s
+  sweep), now modelled as a hilt with a stub (`tools/generate-hiro-sword.py`, `shard_parts`) and named "Hilt of Hiro's
+  Sword"; `TimeCrack.crack(server, there, quiet)` skips the shatter piece for the stabber, whose blade the art bursts.
+- **A preview's fixed lens overrides every film.** `TempestCamera.fix` wins over the films, so a preview that fixed
+  the camera for an earlier beat must clear it (`fix(null, null)`) before a film it photographs; and a film clock read
+  each client tick can skip a value, so a preview acts on every beat between the last one seen and now.
+- **Torn items are gone, and the relics are never torn.** `Inrush.tearable` skips Hiro's sword and hilt, the necklace,
+  the Guide, the Inheritance Core, anchors, discs and the Dragon egg; the art flies the real item (`Canvas.item`) from
+  the player's pack into the hole on `HoleGeometry.flying`, so the server's removal and the drawing agree.
+- **A set piece needs both ends, and only the network says so.** `SetPiecePayload` writes `target` unchecked, so a
+  piece sent with a null target encodes fine in single player and drops a real client with an `EncoderException` on a
+  server (the dedicated-server check caught `Inrush.tear` called with no hole). A public helper that sends a piece
+  returns early without one. And a check that gives Space-Time sets `TIME_INTRO_SEEN` first
+  ([servers.md](../../../../docs/agents/servers.md)), or the city vision takes the player out of the End.
+- **Whatever drags players drags them into what's on the ground.** The hole hangs over the island's heart, where the
+  End's exit portal opens as he dies; the inrush's jolts pulled the dedicated-server check's player right onto it, and
+  vanilla took them out (the credits, a new player object, no death logged: the old one just reads `isAlive` false and
+  the hole dropped them). The jolts now stop `HoleGeometry.JOLT_NEAREST` (5) short of the spot under it, and
+  `LastCut.travel` cancels any dimension change for someone still in the film. The integrated preview never showed it:
+  its player was placed away from the heart.
+- **A kneel needs knees.** His KNEEL (spent, down, and all through his last words) put a straight right leg out level
+  in front, which read as a leg held up for no reason (the user, December 21, 2026). `SylarRenderer` now folds the shins
+  with `entity/client/KneeLeg` (the story actors' knee, shared) and drops the whole body 4 pixels to put the back knee
+  and the front foot on the ground, instead of sinking the torso into straight legs; CRACKING sinks into the same pose.
+  Any mob that kneels on a player model takes the same leg.
+- **A throw looks for room, not the first way that fits.** `LastCut.front` takes the least turn that gives a spot
+  before him and the whole throw behind; failing that, the way with the most room (the exit portal's bedrock pillar
+  stopped one throw at 1.6 blocks).
 
 ## Containment Failure: reusable patterns
 

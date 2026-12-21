@@ -80,6 +80,8 @@ final class JadeClient {
         HeroesJadePlugin.guard("dampener", () -> registration.registerBlockComponent(JadeProviders.Dampener.INSTANCE, AbilityDampenerBlock.class));
         HeroesJadePlugin.guard("eclipse calendar", () -> registration.registerBlockComponent(JadeProviders.Calendar.INSTANCE,
                 com.jayptucker.heroesevolved.events.EclipseCalendarBlock.class));
+        HeroesJadePlugin.guard("aerolite lift", () -> registration.registerBlockComponent(JadeProviders.AeroliteLift.INSTANCE,
+                com.jayptucker.heroesevolved.aerolite.AeroliteBlock.class));
         HeroesJadePlugin.guard("frost icon", () -> registration.registerBlockIcon(FrostIcon.INSTANCE, FrostConstructBlock.class));
         HeroesJadePlugin.guard("lab progress", () -> registration.registerProgressClient(JadeProviders.LabProgress.INSTANCE));
     }
@@ -91,7 +93,8 @@ final class JadeClient {
         // tooltip over the film.
         if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
                 || com.jayptucker.heroesevolved.client.effects.EruptionFilm.playing()
-                || com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.playing()) return null;
+                || com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.playing()
+                || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()) return null;
         try {
             Minecraft mc = Minecraft.getInstance();
             Player viewer = mc.player;

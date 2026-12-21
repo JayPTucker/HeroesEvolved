@@ -56,7 +56,16 @@
     "VisionHiddenMixin",
     "TimeLevelTicksMixin",
     "TimeBlockTicksMixin",
-    "ExplosionAccess"
+    "ExplosionAccess",
+    "NewWorldSeedMixin",
+    "NewWorldPortalFireMixin",
+    "NewWorldNetherPortalMixin",
+    "NewWorldEndPortalMixin",
+    "NewWorldStructuresMixin",
+    "NewWorldTerrainMixin",
+    "NewWorldFeaturesMixin",
+    "NewWorldLootMixin",
+    "MultiNoiseBiomeSourceAccessor"
   ],
   "client": [
     "MismatchScreenMixin",

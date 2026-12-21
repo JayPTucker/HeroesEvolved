@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minecraft:netherite_sword"
+  },
+  "addition": {
+    "item": "heroesevolved:aerolite_ingot"
+  },
+  "result": {
+    "id": "heroesevolved:aerolite_sword",
+    "count": 1
+  }
+}

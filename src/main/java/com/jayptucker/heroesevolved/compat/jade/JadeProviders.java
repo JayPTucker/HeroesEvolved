@@ -106,6 +106,36 @@ final class JadeProviders {
     }
 
     /**
+     * A Block of Aerolite: how high its column lifts (aerolite/AeroliteLift), or that something sits on top of it. Read
+     * from the blocks the client already has, so it needs no server data.
+     */
+    enum AeroliteLift implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final ResourceLocation UID = HeroesJadePlugin.id("aerolite_lift");
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            try {
+                var level = accessor.getLevel();
+                var top = accessor.getPosition().mutable();
+                var block = com.jayptucker.heroesevolved.registry.ModBlocks.AEROLITE_BLOCK.get();
+                for (int i = 0; i < com.jayptucker.heroesevolved.aerolite.AeroliteLift.MAX_STACK * 4 && level.getBlockState(top.above()).is(block); i++)
+                    top.move(net.minecraft.core.Direction.UP);
+                var above = top.above();
+                if (!com.jayptucker.heroesevolved.aerolite.AeroliteLift.open(level, above, level.getBlockState(above)))
+                    tooltip.add(Component.translatable("jade.heroesevolved.lift.blocked").withStyle(ChatFormatting.GRAY));
+                else
+                    tooltip.add(Component.translatable("jade.heroesevolved.lift",
+                            com.jayptucker.heroesevolved.aerolite.AeroliteLift.reach(level, top)).withStyle(ChatFormatting.LIGHT_PURPLE));
+            } catch (Throwable t) {
+                HeroesJadePlugin.fail("aerolite lift tooltip", t);
+            }
+        }
+
+        @Override public ResourceLocation getUid() { return UID; }
+    }
+
+    /**
      * A monster toughened for the players it appeared near (combat/MobScaling): the level it keeps pace with and what
      * that gave it. The scale is saved on the mob on the server only, so the server sends it.
      */

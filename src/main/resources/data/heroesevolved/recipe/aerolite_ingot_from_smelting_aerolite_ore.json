@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "heroesevolved:aerolite_ore"
+  },
+  "result": {
+    "id": "heroesevolved:aerolite_ingot"
+  },
+  "experience": 2.0,
+  "cookingtime": 200
+}

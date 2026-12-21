@@ -1,0 +1,167 @@
+package com.jayptucker.heroesevolved.endgame;
+
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
+import com.jayptucker.heroesevolved.time.TimeCrack;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import static com.jayptucker.heroesevolved.endgame.EndBattleGameTests.*;
+
+/**
+ * Sylar's last cut (endgame/LastCut; docs/the-living-seal.md, "His death and the black hole"): whoever lands his last
+ * hit, the one shown running him through is the Space-Time owner, blinking in, with Hiro's sword; with none, whoever
+ * struck last with their own best sword, which the burst destroys; with no sword here at all, his dying strike cracks
+ * time on its own. Nobody in the film can be hurt or use a power; the console's skips do everything it would have.
+ */
+@GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
+public final class LastCutGameTests {
+    private static void spaceTime(ServerPlayer p) {
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
+    }
+
+    private static int cut() { return LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS; }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_cut1", timeoutTicks = 400)
+    public static void theSpaceTimeOwnerBlinksInWhoeverStruckLast(GameTestHelper h) {
+        clean(h);
+        try {
+            var striker = player(h, 16);
+            var owner = player(h, 16);
+            spaceTime(owner);
+            owner.setPos(-10.5, 66, .5);
+            striker.getInventory().add(new ItemStack(Items.DIAMOND_SWORD));
+            owner.getInventory().setItem(20, new ItemStack(ModItems.HIRO_SWORD.get()));
+            owner.getInventory().setItem(owner.getInventory().selected, new ItemStack(Items.BREAD, 3));
+            var e = fight(h, striker);
+            e.party.put(owner.getUUID(), owner);
+            toSylar(e);
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(striker), 20);
+            h.assertTrue(e.cut != null && e.cut.stabber() == owner && e.cut.blink, "The Space-Time owner is shown running him through, blinking in");
+            h.assertTrue(owner.getMainHandItem().is(ModItems.HIRO_SWORD.get()) && owner.getInventory().getItem(20).is(Items.BREAD),
+                    "Hiro's sword is in the hand that strikes, what was there put where it was");
+            h.assertTrue(LastCut.watching(striker) && LastCut.watching(owner) && LastCut.order().getLast().equals(owner.getUUID()),
+                    "Both watch it; the wounded one is the last the hole sweeps in");
+            while (e.stageAge + cut() <= LastCutGeometry.BLAST) e.tick();
+            h.assertTrue(TimeCrack.cracked(h.getLevel().getServer()) && owner.getMainHandItem().is(ModItems.HIRO_SWORD_SHARDS.get()),
+                    "The blade bursts off the hilt in the owner's hand: time cracks");
+            h.assertTrue(striker.getInventory().countItem(Items.DIAMOND_SWORD) == 1, "The one who struck last keeps their own sword");
+        } finally { clean(h); }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_cut2", timeoutTicks = 400)
+    public static void withoutSpaceTimeTheStrikerUsesTheirOwnSwordAndLosesIt(GameTestHelper h) {
+        clean(h);
+        try {
+            var p = player(h, 16);
+            p.getInventory().setItem(30, new ItemStack(Items.IRON_SWORD));
+            p.getInventory().setItem(31, new ItemStack(Items.NETHERITE_SWORD));
+            var e = fight(h, p);
+            toSylar(e);
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            h.assertTrue(e.cut != null && e.cut.stabber() == p && !e.cut.blink && e.cut.blade.is(Items.NETHERITE_SWORD),
+                    "They rush in with the hardest-hitting sword they carry");
+            h.assertTrue(e.sylar.hurt(e.sylar.damageSources().playerAttack(p), 5) == false || e.sylar.isAlive(), "He can't be hurt in it");
+            float health = p.getHealth();
+            p.hurt(p.damageSources().generic(), 10);
+            h.assertTrue(p.getHealth() == health, "Nothing hurts the watching");
+            while (e.stageAge + cut() <= LastCutGeometry.BLAST) e.tick();
+            h.assertTrue(p.getInventory().countItem(Items.NETHERITE_SWORD) == 0 && p.getInventory().countItem(Items.IRON_SWORD) == 1,
+                    "Their own sword is gone in the burst; the other stays");
+            h.assertTrue(TimeCrack.cracked(h.getLevel().getServer()), "Time cracks all the same");
+            h.assertTrue(e.sylar.castPose() == SylarEntity.Pose.CRACKING, "And he cracks");
+        } finally { clean(h); }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_cut3", timeoutTicks = 400)
+    public static void withNoSwordHereHisDyingStrikeCracksTime(GameTestHelper h) {
+        clean(h);
+        try {
+            var p = player(h, 16);
+            var e = fight(h, p);
+            toSylar(e);
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            h.assertTrue(e.cut != null && e.cut.stabber() == null && LastCut.watching(p), "Nobody to run him through; they still watch");
+            while (e.stageAge + cut() < LastCutGeometry.BLAST - 1) e.tick();
+            h.assertTrue(!TimeCrack.cracked(h.getLevel().getServer()), "Whole until he bursts");
+            e.tick();
+            h.assertTrue(TimeCrack.cracked(h.getLevel().getServer()) && e.sylar.castPose() == SylarEntity.Pose.CRACKING, "His dying strike lands as he cracks");
+            while (e.stageAge < 0) e.tick();
+            h.assertTrue(e.words == EndGeometry.WORD_AT.length, "His last words all the same");
+        } finally { clean(h); }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_cut4", timeoutTicks = 400)
+    public static void theConsoleSkipsDoEverythingItWouldHave(GameTestHelper h) {
+        clean(h);
+        try {
+            var server = h.getLevel().getServer();
+            var p = player(h, 16);
+            p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
+            var e = fight(h, p);
+            toSylar(e);
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            for (int i = 0; i < LastCutGeometry.THRUST + 2; i++) e.tick();
+            String said = EndBattle.operatorStart(p, 9);
+            h.assertTrue(said.contains("cut short"), "Skipping the last cut: " + said);
+            h.assertTrue(TimeCrack.cracked(server) && p.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 1
+                    && p.getInventory().countItem(ModItems.HIRO_SWORD.get()) == 0, "Skipped, the blade has still burst and time cracked");
+            h.assertTrue(e.stageAge == -1 && LastCut.watching(p), "He rises; they still watch");
+            e.tick();
+            String hole = EndBattle.operatorStart(p, 10);
+            h.assertTrue(hole.contains("opens"), "Skipping to the hole: " + hole);
+            e.tick();
+            h.assertTrue(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server), "The hole is open");
+        } finally { clean(h); }
+        h.succeed();
+    }
+
+    /** The exit opens under his hole and the inrush drags them toward it: nobody in the film is carried out by a portal. */
+    @GameTest(template = "rewind_empty", batch = "endgame_cut5", timeoutTicks = 400)
+    public static void nobodyInTheFilmLeavesByAPortal(GameTestHelper h) {
+        clean(h);
+        try {
+            var server = h.getLevel().getServer();
+            var p = player(h, 16);
+            p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
+            var e = fight(h, p);
+            toSylar(e);
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            e.tick();
+            h.assertTrue(LastCut.watching(p), "They watch his death's film");
+            var overworld = server.overworld();
+            var left = p.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(overworld,
+                    net.minecraft.world.phys.Vec3.atBottomCenterOf(overworld.getSharedSpawnPos()), net.minecraft.world.phys.Vec3.ZERO, 0, 0,
+                    net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
+            h.assertTrue(left == null && p.level().dimension() == net.minecraft.world.level.Level.END && LastCut.watching(p),
+                    "The exit (or any portal) doesn't take them out of it");
+        } finally { clean(h); }
+        h.succeed();
+    }
+}

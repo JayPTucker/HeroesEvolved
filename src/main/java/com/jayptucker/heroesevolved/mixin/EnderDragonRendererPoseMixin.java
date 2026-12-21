@@ -22,5 +22,6 @@ public abstract class EnderDragonRendererPoseMixin {
         stack.translate(0, pose.lift - pose.crouch * .9F, 0);
         stack.mulPose(Axis.XP.rotationDegrees(pose.pitch));
         stack.mulPose(Axis.ZP.rotationDegrees(pose.roll));
+        if (pose.scale != 1) stack.scale(Math.max(1e-3F, pose.scale), Math.max(1e-3F, pose.scale), Math.max(1e-3F, pose.scale));
     }
 }

@@ -64,7 +64,7 @@ public final class EndEvents {
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event){if(event.getEntity() instanceof ServerPlayer p){EndChannel.cancel(p);EndBattle.deliver(p);}}
     /** Off the Dragon's talons first: vanilla saves and removes a leaving player's whole mount if they ride it alone. */
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof ServerPlayer p){EndChannel.cancel(p);
-        var e=EndBattle.current();if(e!=null)e.seal.release(p);}}
+        var e=EndBattle.current();if(e!=null&&e.seal!=null)e.seal.release(p);}}
     @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event){if(event.getEntity() instanceof ServerPlayer p){EndChannel.cancel(p);
         if(event.getFrom().equals(Level.END)&&!EndBattle.moving(p)){EndData.get(p.getServer()).forgetHome(p.getUUID());EndBattle.deliver(p);}
     }}

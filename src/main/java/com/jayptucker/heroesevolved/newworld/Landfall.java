@@ -1,0 +1,265 @@
+package com.jayptucker.heroesevolved.newworld;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.meteor.Meteors;
+import com.jayptucker.heroesevolved.network.CameraShakePayload;
+import com.jayptucker.heroesevolved.network.LandfallPayload;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Landfall (docs/the-new-world.md): someone who crossed falls out of the new world's sky wrapped in the hole's light and
+ * strikes the ground like a falling star. The server keeps the fall's clock: it watches for them reaching the ground,
+ * then strikes (a crater dug round them, the ring and the dust, the boom heard far off: {@code meteor/Impact}, sparing
+ * them), holds them flat in the crater while they come round ({@link NewWorldGeometry#DOWN}; shown flat to everyone by
+ * {@code motion/LaidFlat}), says the narrator's lines one beat at a time, and brings down the pieces of the End that
+ * came through the hole with them, the first across the sky they open their eyes on. Nothing hurts them from the moment
+ * they come out of the sky until they are on their feet. Their client films it ({@code client/newworld/LandfallClient}).
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class Landfall {
+    private Landfall() {}
+
+    /** One fall, kept as the player object even outside the player list (game-test players). */
+    static final class Fall {
+        final ServerPlayer player;
+        final ServerLevel world;
+        final Vec3 aim;
+        final boolean debris, lost;
+        int ticks;
+        long struck = -1;
+        /** Whether this fall laid the body flat (and so stands it up again). */
+        boolean flat;
+        @Nullable Vec3 at;
+        final List<Vec3> pieces = new ArrayList<>();
+
+        Fall(ServerPlayer player, ServerLevel world, Vec3 aim, boolean debris, boolean lost) {
+            this.player = player; this.world = world; this.aim = aim; this.debris = debris; this.lost = lost;
+        }
+    }
+
+    private static final Map<UUID, Fall> FALLS = new HashMap<>();
+    private static @Nullable Fall last;
+
+    /** {@code p} has just come out of the sky over {@code landing}: the fall begins. */
+    static void begin(ServerPlayer p, ServerLevel world, BlockPos landing, boolean debris) {
+        NewWorldData.Crossed c = NewWorldData.get(world.getServer()).crossed(p.getUUID());
+        Fall fall = new Fall(p, world, NewWorld.ground(world, landing), debris, c != null && c.power() != null);
+        FALLS.put(p.getUUID(), fall);
+        last = fall;
+        // MUSIC HOOK (the user's own cue): the fall into the new world.
+        LandfallPayload.send(p, LandfallPayload.FALLING, fall.aim);
+        world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, 2, .6F);
+    }
+
+    /** Whether {@code p} is falling, or has struck within {@link NewWorldGeometry#SAFE_AFTER} (nothing hurts them). */
+    public static boolean falling(ServerPlayer p) { return FALLS.containsKey(p.getUUID()); }
+
+    /** Whether {@code p} has struck the ground and is still being looked after. */
+    public static boolean struck(ServerPlayer p) { Fall f = FALLS.get(p.getUUID()); return f != null && f.struck >= 0; }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) { tick(event.getServer()); }
+
+    static void tick(MinecraftServer server) {
+        if (FALLS.isEmpty()) return;
+        for (Fall f : List.copyOf(FALLS.values())) {
+            if (f.world.getServer() != server) continue;
+            ServerPlayer p = f.player;
+            if (p.hasDisconnected() || !p.isAlive()) { FALLS.remove(p.getUUID()); stand(f); continue; }
+            f.ticks++;
+            p.fallDistance = 0;
+            if (f.struck < 0) {
+                if (p.level() != f.world) { FALLS.remove(p.getUUID()); continue; }
+                // Down: on the ground (the client's word), in water, at the ground the fall was aimed at, or out of time.
+                boolean down = p.onGround() || p.isInWater() || p.isInLava() || p.getY() <= f.aim.y + .6 || f.ticks >= NewWorldGeometry.FALL_MOST;
+                if (down && f.ticks > 2) strike(f);
+                else if (f.ticks % 4 == 0) f.world.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, .6F, .5F + f.world.random.nextFloat() * .2F);
+                continue;
+            }
+            after(f, f.world.getGameTime() - f.struck);
+        }
+    }
+
+    /** They strike. */
+    private static void strike(Fall f) {
+        ServerPlayer p = f.player;
+        ServerLevel world = f.world;
+        BlockPos column = p.blockPosition();
+        // Their ground, loaded (a real player's always is; a fake player's chunk may have gone).
+        world.getChunk(column.getX() >> 4, column.getZ() >> 4);
+        int ground = world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+        Vec3 at = new Vec3(p.getX(), Math.min(p.getY(), Math.max(ground, world.getMinBuildHeight() + 1)), p.getZ());
+        f.at = at;
+        f.struck = world.getGameTime();
+        // MUSIC HOOK (the user's own cue): the strike, and the new world's first quiet after it.
+        // A falling star's landing, a little smaller, sparing the one who fell.
+        Meteors.landing(world, at, p, NewWorldGeometry.STRIKE);
+        CameraShakePayload.sendAround(world, at, 64, .9F, 40);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.hurtMarked = true;
+        // Down: sprawled in the crater, until they come round.
+        p.setForcedPose(Pose.SLEEPING);
+        f.flat = true;
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, NewWorldGeometry.DAZED, 1, false, false, true));
+        p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, NewWorldGeometry.WEAK, 0, false, false, true));
+        LandfallPayload.send(p, LandfallPayload.STRUCK, at);
+        NewWorldData.get(world.getServer()).landed(p.getUUID(), BlockPos.containing(at), world.getGameTime());
+        // The pieces of the End that came through with them, each round them at its own bearing and distance.
+        if (f.debris) for (int i = 0; i < NewWorldGeometry.DEBRIS; i++) {
+            double a = (i + world.random.nextDouble() * .6) * Math.PI * 2 / NewWorldGeometry.DEBRIS;
+            double d = NewWorldGeometry.DEBRIS_NEAR + world.random.nextDouble() * (NewWorldGeometry.DEBRIS_FAR - NewWorldGeometry.DEBRIS_NEAR);
+            int x = Mth.floor(at.x + Math.cos(a) * d), z = Mth.floor(at.z + Math.sin(a) * d);
+            f.pieces.add(new Vec3(x + .5, LandingSpots.height(world, x, z), z + .5));
+        }
+        HeroesEvolved.LOGGER.info("{} strikes the new world at {} {} {}", p.getGameProfile().getName(), Mth.floor(at.x), Mth.floor(at.y), Mth.floor(at.z));
+    }
+
+    /** {@code since} ticks after the strike: down, the lines, the pieces of the End, and then they're on their own. */
+    private static void after(Fall f, long since) {
+        ServerPlayer p = f.player;
+        if (since < NewWorldGeometry.SAFE_AFTER) {
+            // Held flat where they lie (they may still sink into the crater as it is dug).
+            p.setForcedPose(Pose.SLEEPING);
+            Vec3 v = p.getDeltaMovement();
+            p.setDeltaMovement(0, Math.min(0, v.y), 0);
+            // As the film ends they lie facing where the first piece of the End will come down, so it is the first
+            // thing they see across the sky when their eyes open (it comes in from beyond it: first()).
+            if (since == NewWorldGeometry.AFTER - 2 && !f.pieces.isEmpty() && f.at != null) {
+                Vec3 to = f.pieces.getFirst().subtract(f.at);
+                float yaw = (float) (Mth.atan2(-to.x, to.z) * Mth.RAD_TO_DEG);
+                p.setYRot(yaw);
+                p.setYHeadRot(yaw);
+                p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, 8);
+            }
+        } else if (since == NewWorldGeometry.SAFE_AFTER) stand(f);
+        if (since == NewWorldGeometry.SAID_STRUCK) say(p, "newworld.heroesevolved.struck");
+        if (since == NewWorldGeometry.SAID_LOST) say(p, f.lost ? "newworld.heroesevolved.lost" : "newworld.heroesevolved.nothing");
+        if (since == NewWorldGeometry.SAID_WHERE) say(p, "newworld.heroesevolved.where");
+        for (int i = 0; i < f.pieces.size(); i++) {
+            if (since != NewWorldGeometry.DEBRIS_FROM + (long) i * NewWorldGeometry.DEBRIS_GAP) continue;
+            Vec3 piece = f.pieces.get(i);
+            if (i == 0 && f.at != null) Meteors.endChunk(f.world, piece, NewWorldGeometry.DEBRIS_FALL, first(f.at, piece));
+            else Meteors.endChunk(f.world, piece, NewWorldGeometry.DEBRIS_FALL);
+            if (i == 0) say(p, "newworld.heroesevolved.debris");
+        }
+        long done = Math.max(NewWorldGeometry.SAFE_AFTER, NewWorldGeometry.SAID_WHERE + 1);
+        if (f.debris) done = Math.max(done, NewWorldGeometry.DEBRIS_FROM + (long) (f.pieces.size() - 1) * NewWorldGeometry.DEBRIS_GAP + 1);
+        if (since >= done) {
+            FALLS.remove(p.getUUID());
+            stand(f);
+            LandfallPayload.send(p, LandfallPayload.DONE, f.at == null ? p.position() : f.at);
+        }
+    }
+
+    /**
+     * Where the first piece of the End comes in from (radians, as {@code MeteorGeometry.start}): from beyond it, seen
+     * from {@code at} where they lie, so it crosses the sky in front of them and comes down toward them.
+     */
+    static double first(Vec3 at, Vec3 piece) { return Math.atan2(piece.z - at.z, piece.x - at.x); }
+
+    /** Up again, if this fall laid them down (and nothing else holds them down now). */
+    private static void stand(Fall f) {
+        if (!f.flat) return;
+        f.flat = false;
+        if (f.player.getForcedPose() == Pose.SLEEPING) f.player.setForcedPose(null);
+    }
+
+    /** Whether {@code p} is lying where they struck, coming round (tests, previews). */
+    public static boolean down(ServerPlayer p) { Fall f = FALLS.get(p.getUUID()); return f != null && f.flat; }
+
+    private static void say(ServerPlayer p, String key) {
+        p.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+    }
+
+    /** Nothing hurts the falling, nor those just struck, while the crater is dug round them. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void harm(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        Fall f = FALLS.get(p.getUUID());
+        if (f != null && (f.struck < 0 || f.world.getGameTime() - f.struck <= NewWorldGeometry.SAFE_AFTER)) event.setCanceled(true);
+    }
+
+    /**
+     * Someone who left while falling (or before they could strike) comes back to it: still in the sky, or wherever they
+     * are, the fall goes on from there.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void login(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || p.getServer() == null) return;
+        NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
+        if (c == null || c.landed() || FALLS.containsKey(p.getUUID())) return;
+        ServerLevel world = NewWorld.world(p.getServer());
+        if (world == null) return;
+        if (p.level() != world) Crossing.drop(p, world, c.landing(), p.gameMode.getGameModeForPlayer() == net.minecraft.world.level.GameType.SPECTATOR
+                ? net.minecraft.world.level.GameType.SURVIVAL : p.gameMode.getGameModeForPlayer());
+        begin(p, world, c.landing(), "sylar".equals(c.how()) || "walked".equals(c.how()));
+    }
+
+    @SubscribeEvent
+    public static void stopping(ServerStoppingEvent event) { FALLS.clear(); last = null; }
+
+    /** The last fall begun (tests, previews), or null. */
+    public static @Nullable Vec3 lastStrike() { return last == null ? null : last.at; }
+
+    /** Pieces of the End still to come down after the last fall (tests, previews). */
+    public static List<Vec3> lastPieces() { return last == null ? List.of() : List.copyOf(last.pieces); }
+
+    /** A line for the console. */
+    public static String status() {
+        if (FALLS.isEmpty()) return "Nobody is falling.";
+        List<String> out = new ArrayList<>();
+        for (Fall f : FALLS.values()) out.add(f.player.getGameProfile().getName() + (f.struck < 0 ? " falling" : " down"));
+        return String.join(", ", out) + ".";
+    }
+
+    /** Whether anyone is falling or just down (the console's row is active). */
+    public static boolean anyFalling() { return !FALLS.isEmpty(); }
+
+    /** The console's cancel: every fall still in the sky strikes where it is now, and nobody is looked after any more. */
+    public static String endAll() {
+        int n = 0;
+        for (Fall f : List.copyOf(FALLS.values())) {
+            if (f.struck < 0 && !f.player.hasDisconnected()) { strike(f); n++; }
+            FALLS.remove(f.player.getUUID());
+            stand(f);
+            LandfallPayload.send(f.player, LandfallPayload.DONE, f.player.position());
+        }
+        return n == 0 ? "Nobody was falling." : n + " fall(s) struck where they were.";
+    }
+
+    /** {@code p}'s fall is over, wherever it had got to (the console undoing their crossing). */
+    static void end(ServerPlayer p) {
+        Fall f = FALLS.remove(p.getUUID());
+        if (f != null) { stand(f); LandfallPayload.send(p, LandfallPayload.DONE, p.position()); }
+    }
+
+    /** Tests: forget every fall. */
+    static void forget() { FALLS.clear(); last = null; }
+}

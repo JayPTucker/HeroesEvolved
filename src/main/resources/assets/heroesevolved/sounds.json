@@ -1591,5 +1591,15 @@
         "name": "heroesevolved:electro/fry_3"
       }
     ]
+  },
+  "item.armor.equip_aerolite": {
+    "subtitle": "subtitles.heroesevolved.item.armor.equip_aerolite",
+    "sounds": [
+      { "name": "minecraft:item/armor/equip_chain1", "pitch": 1.25, "volume": 0.8 },
+      { "name": "minecraft:item/armor/equip_chain3", "pitch": 1.25, "volume": 0.8 },
+      { "name": "minecraft:item/armor/equip_chain5", "pitch": 1.25, "volume": 0.8 },
+      { "name": "minecraft:block/amethyst/place1", "pitch": 1.1, "volume": 0.7 },
+      { "name": "minecraft:block/amethyst/place3", "pitch": 1.1, "volume": 0.7 }
+    ]
   }
 }

@@ -699,7 +699,7 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
   never while they queue at Primatech's door or stair.
 - **Actors have knees.** A vanilla player model's legs are single blocks, so a one-knee kneel read as a lunge from every
   side. `ActorMotion` frames carry `knees(right, left)` (radians the shin folds back) and `StoryActorRenderer` draws a
-  folded leg as `Knee`: thigh and shin cut from the skin's own leg (the shin's sides from the lower rows, its sole from the
+  folded leg as `entity/client/KneeLeg` (shared with `SylarRenderer`): thigh and shin cut from the skin's own leg (the shin's sides from the lower rows, its sole from the
   leg's sole, a hair narrower so the thigh wins where they overlap), trousers too, only while it folds. For a kneel with
   thigh and shin of 6 px, the back knee down at `b` from vertical puts the hips `6 cos b + 2` px up; the front thigh is
   then `acos((hips - 6) / 6)` forward with its shin folded back the same amount (upright); the drop is the rest of 12 px at
@@ -827,6 +827,21 @@ are `story/prologue/LastDayFinale` (`Rescue`, `Finale`), shared by `LastDayBreac
 The chapter from the way back's end to the flare, as the user settled it (the whole chain, their answers and the loose
 ends: [time-travel-plan.md](../time-travel-plan.md), "The story to the flare"). Players: [claire.md](../claire.md) and
 [solar-flare.md](../solar-flare.md).
+
+**2.0 part one (December 20, 2026) changed its end.** Sylar's death no longer starts the flare: whoever lands the last
+blow, the cut scene (`endgame/LastCut`, filmed by `client/hole/LastCutFilm`) has the Space-Time user blink in and run
+him through face to face; he grips the blade, it heats red and bursts off the hilt into them, which cracks time
+(`time/TimeCrack`); after his last words he opens a black hole (`endgame/hole/BlackHole`) whose inrush
+(`endgame/hole/Inrush`) tears things from packs and sweeps everyone in the End inside, and the film watches the island
+go in after them. Inside it the eruption film plays (`EruptionPayload` through `HeldPayload`, opening from the hole
+in `EruptionArt.leave`); when the films end, `client/hole/HeldClient` tells the server (`CrossReadyPayload`) and the
+player crosses into the new world ([new-world.md](new-world.md); December 21, 2026: the *To be Continued...* screen
+is gone). `SolarFlare.tick` no longer
+begins a flare by itself; its code waits for 2.0's new world, and the console still starts it for tests. Story text
+that said he "fed the Dragon" now says he kept the light in its shape (Claire's lines stay: they are his cover story,
+and his reveal pays them off). The Guide holds none of it. The beats, the held state and what it taught are in the
+bosses skill ([built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The fall, the change
+and the black hole").
 
 | Piece | Classes |
 | --- | --- |
@@ -959,8 +974,9 @@ ends: [time-travel-plan.md](../time-travel-plan.md), "The story to the flare"). 
   suit, catching fire past the gauge, undead, the days after the hit and the console's marks for them, the land column
   by column (grass, snow, parching, boiling, fires, a roof, mobGriefing off), fire twice as hot, boiling water scalding
   and no shelter, mobs lying down and getting up on Clear, bosses spared, brownouts without drain and closing in, the
-  film for everyone and the fighters, its protection, late logins, replay, the console), `EndBattleGameTests` (his last words in order before the rupture; Sylar's death starts the flare once
-  and its film), `FrozenCityGameTests` (his escape reads the holder), `PortalRitualGameTests` (the End
+  film for everyone and the fighters, its protection, late logins, replay, the console), `EndBattleGameTests` (his last words in order before the dying strike; the strike shatters the sword and
+  cracks time, the hole opens and takes him, and no flare starts), `endgame/hole/BlackHoleGameTests`,
+  `time/TimeCrackGameTests`, `FrozenCityGameTests` (his escape reads the holder), `PortalRitualGameTests` (the End
   waits for Claire). The multiplayer check's `story` step (`-PcheckOnly=story`, both runs) carries all of it over a
   real network and photographs each moment ([servers.md](servers.md)).
 - **Game-test traps met here** (and in [testing.md](testing.md)): a new `ServerPlayer` is spawn-invulnerable until it

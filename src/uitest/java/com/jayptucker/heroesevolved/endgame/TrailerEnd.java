@@ -92,11 +92,10 @@ public final class TrailerEnd {
         e.seal.start(move);
     }
 
-    /** The false victory: the Dragon's light drawn out of it into Sylar's brass, the Inheritance beginning. */
+    /** The fall: the Dragon crashes and lies still, then laughs and changes into Sylar (2.0 part one). */
     public static void inherit() {
         var e = EndBattle.current();
-        e.startAbsorption(e.dragon.position());
-        e.dragon.discard();
+        e.dragonDown(e.dragon.damageSources().magic());
     }
 
     /** Where the Dragon's chest is now (for a camera), or the island's middle if it is gone. */

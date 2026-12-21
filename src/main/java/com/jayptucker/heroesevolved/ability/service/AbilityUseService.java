@@ -190,6 +190,10 @@ public final class AbilityUseService {
         if (EclipseService.arePowersSuppressed(player)) {
             return AbilityUseResult.POWER_SUPPRESSED;
         }
+        // Sylar's death is a film (endgame/LastCut): nobody casts in it, through the inrush until the hole has them.
+        if (com.jayptucker.heroesevolved.endgame.LastCut.watching(player)) {
+            return AbilityUseResult.CANNOT_USE;
+        }
 
         Optional<Map.Entry<ResourceLocation, AbilityProgress>> assignment =
                 PlayerAbilityService.getData(player).assignedPower();

@@ -98,7 +98,7 @@ became rewards, and Stopped Clock, Shortcut and Take It Back took their places. 
 8. **Docs:** the power's player page gets a "Rank rewards" table (reward, the move that earns it, what it does) and the
    new actives' rows in place of the old passives'; its agent notes say what the new classes are.
 
-Lessons from doing 17 powers at once (what's left is in [todo.md](../todo.md)):
+Lessons from doing 17 powers at once (the other three, Hydrokinesis, Power Amplification and Power Absorption, were dropped on December 20, 2026, for 2.0):
 
 - `rewind_empty` has barrier walls about 10 blocks ahead and a lid overhead (a foe at y=6 was hurt by it); keep test
   foes close and low. Zombies burn in the daytime test world and spoil damage counts and "any hurt wakes it" checks:

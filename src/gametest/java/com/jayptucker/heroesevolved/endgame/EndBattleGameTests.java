@@ -30,8 +30,8 @@ import java.util.*;
 public final class EndBattleGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
-    static void clean(GameTestHelper h){
-        EndBattle.reset(h.getLevel().getServer(),false);EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
+    public static void clean(GameTestHelper h){
+        EndBattle.reset(h.getLevel().getServer(),false);com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(h.getLevel().getServer());com.jayptucker.heroesevolved.time.TimeCrack.mend(h.getLevel().getServer());EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
@@ -39,7 +39,7 @@ public final class EndBattleGameTests {
         }
         h.getLevel().getServer().overworld().getDataStorage().set(EndData.NAME,new EndData());
     }
-    static ServerPlayer player(GameTestHelper h,int powerLevel){
+    public static ServerPlayer player(GameTestHelper h,int powerLevel){
         return player(h,powerLevel,false);
     }
     static ServerPlayer player(GameTestHelper h,int powerLevel,boolean real){
@@ -67,6 +67,8 @@ public final class EndBattleGameTests {
         e.still(true);dragon.aiStep();e.holdOff(10000);return e;
     }
     private static void done(GameTestHelper h){clean(h);h.succeed();}
+    /** Straight to Sylar's Inheritance: the Dragon ended outright (no body to change), then his fight. */
+    static void toSylar(EndBattle.Encounter e){e.unmasked(new Vec3(0,64,0));e.beginSylar();}
     /** Test fighters who refuse every potion effect, as some items from other mods make their wearers. */
     private static final Set<UUID> SHRUGS=new HashSet<>();
     /** What one blow takes from a fighter healed to full. */
@@ -128,17 +130,17 @@ public final class EndBattleGameTests {
         p.setPos(safe.add(0,-.9,0));float hp=p.getHealth();for(int i=0;i<72;i++)e.tick();h.assertTrue(p.getHealth()==hp,"Safe orbit protects at flight height");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_06",timeoutTicks=400)
-    public static void falseVictoryDefersNativeExitAndSurvivesRuntimeRestart(GameTestHelper h){clean(h);try{
+    public static void endedDragonDefersNativeExitAndSurvivesRuntimeRestart(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);var dragon=e.dragon;
-        e.level.getDragonFight().setDragonKilled(dragon);h.assertTrue(e.stage==EndBattle.ABSORPTION&&e.sylar!=null,"Native completion intercepted and Sylar arrives");
+        e.level.getDragonFight().setDragonKilled(dragon);e.tick();h.assertTrue(e.stage==EndBattle.CHANGE&&e.sylar!=null,"Native completion intercepted: Sylar stands where it was");
         h.assertTrue(!e.data.completed&&EndBattle.holdNativeFight(e.level),"Exit progression held while inheritance remains");
         CompoundTag saved=e.data.save(new CompoundTag(),e.level.registryAccess());var loaded=EndData.load(saved,e.level.registryAccess());h.assertTrue(loaded.checkpoint==EndBattle.SYLAR&&loaded.dragon.equals(dragon.getUUID()),"Checkpoint survives NBT");
         EndBattle.reset(p.getServer(),true);h.assertTrue(EndData.get(p.getServer()).checkpoint==EndBattle.SYLAR,"Runtime reset preserves defeated Dragon checkpoint");
-        var resumed=new EndBattle.Encounter(end(h),EndData.get(p.getServer()),null);resumed.startAbsorption(new Vec3(0,90,0));h.assertTrue(resumed.sylar!=null,"Reload can spawn inheritance actor without original Dragon");resumed.cleanup();
+        var resumed=new EndBattle.Encounter(end(h),EndData.get(p.getServer()),null);resumed.waiting();h.assertTrue(resumed.sylar!=null&&resumed.stage==EndBattle.CHANGE,"Reload brings him back waiting, without the original Dragon");resumed.cleanup();
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_07",timeoutTicks=400)
     public static void echoPrismBackfiresWithoutTakingPlayerPower(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.sampled=10;e.spawnPrism();float hp=e.sylar.getHealth();
+        var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.sampled=10;e.spawnPrism();float hp=e.sylar.getHealth();
         h.assertTrue(e.prism.hurt(e.prism.damageSources().playerAttack(p),12),"Echo prism accepts power strike");
         h.assertTrue(e.prism==null&&e.stagger>0&&e.sylar.getHealth()<hp,"Broken prism backfires and exposes Sylar");
         h.assertTrue(p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isPresent(),"Player retains real gift");
@@ -162,7 +164,7 @@ public final class EndBattleGameTests {
     private static void face(ServerPlayer p,Vec3 focus){p.setPos(focus.add(0,-3.5,2.4));Vec3 d=focus.subtract(p.getEyePosition());p.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));p.setXRot((float)-Math.toDegrees(Math.atan2(d.y,Math.sqrt(d.x*d.x+d.z*d.z))));}
     private static void fill(ServerPlayer p){com.jayptucker.heroesevolved.energy.PlayerEnergyService.consumeUpTo(p,100000);com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p,100);}
     /** The altars are Sylar's counter-resonators: move a fresh fight to his stage. */
-    private static EndBattle.Encounter sylarStage(GameTestHelper h,ServerPlayer p){var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;return e;}
+    private static EndBattle.Encounter sylarStage(GameTestHelper h,ServerPlayer p){var e=fight(h,p);toSylar(e);e.transition=0;return e;}
     @GameTest(template="rewind_empty",batch="endgame_11",timeoutTicks=400)
     public static void soloChannelPaysFractionalStaminaAndSwallowsKeyUp(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=sylarStage(h,p);face(p,e.data.anchors.get(0));fill(p);
@@ -195,7 +197,7 @@ public final class EndBattleGameTests {
         e.clock+=200;e.seal.stagger=0;e.seal.start(SealGeometry.Move.UNMAKING);
         for(int i=0;i<3;i++){e.clock+=25;e.dragon.invulnerableTime=0;e.dragon.hurt(e.dragon.damageSources().playerAttack(p),9);}
         h.assertTrue(e.seal.casting==SealGeometry.Move.UNMAKING,"The Unmaking keeps its whole warning");
-        e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=e.stagger=0;e.clock+=120;e.sampled=6;e.start(EndGeometry.Move.PATTERN);e.sylar.invulnerableTime=0;e.sylar.hurt(e.sylar.damageSources().playerAttack(p),8);h.assertTrue(e.casting==EndGeometry.Move.PATTERN,"Sampled radiation has the same ultimate rule");
+        toSylar(e);e.transition=e.stagger=0;e.clock+=120;e.sampled=6;e.start(EndGeometry.Move.PATTERN);e.sylar.invulnerableTime=0;e.sylar.hurt(e.sylar.damageSources().playerAttack(p),8);h.assertTrue(e.casting==EndGeometry.Move.PATTERN,"Sampled radiation has the same ultimate rule");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_15",timeoutTicks=400)
     public static void refugeCannotDamageBossAndDistantDamageFallsOff(GameTestHelper h){clean(h);try{
@@ -204,14 +206,78 @@ public final class EndBattleGameTests {
         e.dragon.setPos(-90,80,0);p.setPos(90,80,0);e.dragon.hurt(e.dragon.damageSources().playerAttack(p),100);h.assertTrue(e.dragon.getHealth()==hp,"Distant hits inside opposing arena edges fall to zero");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_16",timeoutTicks=400)
-    public static void nativeLethalHitEntersDyingPhaseAndDefersExperience(GameTestHelper h){clean(h);try{
+    /**
+     * The fall (docs/the-living-seal.md, "The fall"; 2.0 part one): at zero health the Dragon crashes and lies still, with
+     * no vanilla death; the checkpoint is saved and its experience held; then it laughs, changes into Sylar and his fight
+     * starts.
+     */
+    public static void lethalHitFellsTheDragonAndItChangesIntoSylar(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);e.seal.shattered=true;e.grounded=200;e.dragon.setHealth(2);p.setPos(e.dragon.position().add(0,0,10));e.dragon.hurt(e.dragon.damageSources().playerAttack(p),10);
-        h.assertTrue(e.stage==EndBattle.DRAGON_DEATH&&e.data.checkpoint==EndBattle.SYLAR&&e.dragon.getHealth()==1,"Lethal native hit records checkpoint and preserves death flight");
-        h.assertTrue(e.dragon.getPhaseManager().getCurrentPhase().getPhase()==net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.DYING,"Native dying phase retained");
-        e.dragon.setHealth(0);for(int i=0;i<202&&!e.dragon.isRemoved();i++)e.dragon.tick();
-        h.assertTrue(e.stage==EndBattle.ABSORPTION&&e.data.pendingXP==e.data.expectedXP,"Native 200 tick death creates inheritance and captures native XP");
-        h.assertTrue(e.level.getEntitiesOfClass(ExperienceOrb.class,new AABB(-20,40,-20,20,120,20)).isEmpty(),"No early XP escape");
+        h.assertTrue(e.stage==EndBattle.FALL&&e.data.checkpoint==EndBattle.SYLAR&&e.dragon.getHealth()==1&&e.dragon.isAlive(),"Lethal hit fells it: checkpoint saved, the body kept");
+        h.assertTrue(e.dragon.getPhaseManager().getCurrentPhase().getPhase()!=net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.DYING,"No vanilla death");
+        h.assertTrue(e.data.pendingXP==e.data.expectedXP,"Its experience is held for the end");
+        for(int i=0;i<EndGeometry.FALL_TICKS+2&&e.stage==EndBattle.FALL;i++)e.tick();
+        h.assertTrue(e.stage==EndBattle.CHANGE&&e.dragon.dragonDeathTime==0,"It lies still, laughs, and begins to change ("+e.stage+")");
+        for(int i=0;i<EndGeometry.SYLAR_AT+1;i++)e.tick();
+        h.assertTrue(e.dragon.isRemoved()&&e.sylar!=null&&e.sylar.isAlive(),"The Dragon's body is gone and Sylar stands in its place");
+        for(int i=0;i<EndGeometry.CHANGE_TICKS&&e.stage==EndBattle.CHANGE;i++)e.tick();
+        h.assertTrue(e.stage==EndBattle.SYLAR&&e.sylar.isAlive(),"His reveal ends in the Inheritance");
+        h.assertTrue(e.level.getEntitiesOfClass(ExperienceOrb.class,new AABB(-40,30,-40,40,140,40)).isEmpty(),"No early XP escape");
     }finally{clean(h);}h.succeed();}
+    /** No hint before the fall (2.0 part one): the Guide, the item pages and the advancement tree keep the secret. */
+    @GameTest(template="rewind_empty",batch="endgame_secret",timeoutTicks=100)
+    public static void nothingHintsAtSylarBeforeTheFall(GameTestHelper h){
+        var lang=net.minecraft.locale.Language.getInstance();
+        for(String key:new String[]{"jei.heroesevolved.info.inheritance_core","advancement.heroesevolved.false_victory","advancement.heroesevolved.inheritance",
+                "endgame.heroesevolved.dragon.1","endgame.heroesevolved.dragon.2","endgame.heroesevolved.dragon.3","endgame.heroesevolved.arrive"}){
+            String text=lang.getOrDefault(key);
+            h.assertTrue(!text.equals(key)&&!text.contains("Sylar")&&!text.toLowerCase(java.util.Locale.ROOT).contains("human"),"No hint in "+key+": "+text);
+        }
+        for(int i=0;i<40;i++){String key="guide.heroesevolved.dragon."+i;String text=lang.getOrDefault(key);
+            h.assertTrue(text.equals(key)||!text.contains("Sylar")&&!text.toLowerCase(java.util.Locale.ROOT).contains("mask"),"No hint in the Guide's "+key+": "+text);}
+        var advancements=h.getLevel().getServer().getAdvancements();
+        for(String id:new String[]{"false_victory","inheritance"}){
+            var held=advancements.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved",id));
+            h.assertTrue(held!=null&&held.value().display().map(d->d.isHidden()).orElse(false),"The "+id+" advancement is hidden until it is earned");
+        }
+        h.succeed();
+    }
+    /**
+     * Each of Sylar's lines in the change and his last words gets its whole time in the dialogue box (typing plus
+     * Speech.LINGER) before his next beat: lines said sooner pile up in the box and play late (his reveal ran into his
+     * fight, and his last words were still typing after the hole had swallowed him).
+     */
+    @GameTest(template="rewind_empty",batch="endgame_secret",timeoutTicks=100)
+    public static void hisLinesHaveTimeToBeRead(GameTestHelper h){
+        var lang=net.minecraft.locale.Language.getInstance();
+        java.util.function.Function<String,String> text=key->{String t=lang.getOrDefault(key);if(t.equals(key))throw new GameTestAssertException("No English for "+key);return t;};
+        int[] reveal=EndGeometry.REVEAL_AT;
+        h.assertTrue(reveal[0]>EndGeometry.SYLAR_AT,"He speaks once he stands in the shell");
+        for(int i=0;i<reveal.length;i++){
+            int next=i+1<reveal.length?reveal[i+1]:EndGeometry.ARRIVAL_AT;
+            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.reveal."+i));
+            h.assertTrue(next-reveal[i]>=needs,"Reveal line "+i+" needs "+needs+" ticks in the box before his next line, and has "+(next-reveal[i]));
+        }
+        // What he watched of them, with numbers as long as a real stalk's: typed out before his fight begins.
+        String watched=String.format(text.apply("endgame.heroesevolved.arrival.watched"),"12","3");
+        for(String arrival:new String[]{watched,text.apply("endgame.heroesevolved.arrival.new"),text.apply("endgame.heroesevolved.arrival.remembered")}){
+            int typed=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(arrival);
+            h.assertTrue(EndGeometry.CHANGE_TICKS-EndGeometry.ARRIVAL_AT>=typed,"His arrival line is typed out before his fight ("+typed+" ticks): "+arrival);
+            h.assertTrue(EndGeometry.RETURN_TICKS-EndGeometry.RETURN_LINE>=typed,"And before it begins again for a party that comes back");
+        }
+        int[] words=EndGeometry.WORD_AT;
+        for(int i=0;i<words.length;i++){
+            int needs=com.jayptucker.heroesevolved.story.dialogue.Speech.ticks(text.apply("endgame.heroesevolved.last_words."+i));
+            // The last one's time ends where his last line comes, as he opens the hole.
+            int next=i+1<words.length?words[i+1]:EndGeometry.WORDS_TICKS+EndGeometry.HOLE_LINE;
+            h.assertTrue(next-words[i]>=needs,"Last words line "+i+" needs "+needs+" ticks in the box, and has "+(next-words[i]));
+        }
+        h.assertTrue(EndGeometry.WORDS_TICKS-words[words.length-1]>=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.last_words."+(words.length-1))),
+                "He finishes his last words before the dying strike");
+        int hole=com.jayptucker.heroesevolved.story.dialogue.DialogueTiming.ticks(text.apply("endgame.heroesevolved.hole.line"));
+        h.assertTrue(EndGeometry.HOLE_LINE+hole<=EndGeometry.SWALLOWED,"His last line is typed out before the hole takes him");
+        h.succeed();
+    }
     @GameTest(template="rewind_empty",batch="endgame_17",timeoutTicks=400)
     public static void realDeathDropsAreSavedAndDeliveredOnce(GameTestHelper h){clean(h);try{
         var p=player(h,16,true);var e=fight(h,p);p.setPos(15,72,15);p.getInventory().add(new ItemStack(Items.DIAMOND,7));p.hurt(p.damageSources().genericKill(),10000);
@@ -237,51 +303,73 @@ public final class EndBattleGameTests {
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_20",timeoutTicks=400)
     public static void finishingVictoryReleasesNativeExitAndPaysOnce(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.phase=3;e.sylar.setHealth(1);EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);
-        h.assertTrue(e.stage==EndBattle.VICTORY&&!e.data.completed,"The killing blow starts a death scene before reward");for(int i=0;i<EndGeometry.WORDS_TICKS+EndGeometry.DEATH_TICKS;i++)e.tick();
+        var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.phase=3;e.sylar.setHealth(1);EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);
+        h.assertTrue(e.stage==EndBattle.VICTORY&&!e.data.completed,"The killing blow starts a death scene before reward");for(int i=0;i<LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS+EndGeometry.PAID+1;i++)e.tick();
         h.assertTrue(e.data.completed&&e.data.paid&&e.data.checkpoint==0,"Final win clears checkpoint and pays captured XP");h.assertTrue(e.level.getDragonFight().hasPreviouslyKilledDragon(),"Native egg/gateway/exit progression completed");
-        int prizes=e.prizes.size();e.complete();h.assertTrue(prizes==2&&e.prizes.size()==prizes,"One core and first anchor, with no duplicate completion");
+        int cores=p.getInventory().countItem(ModItems.INHERITANCE_CORE.get()),anchors=p.getInventory().countItem(ModItems.ANCHOR_OF_RETURN.get());e.complete();
+        h.assertTrue(cores==1&&anchors==1,"One core and first anchor, straight into the pack (the hole leaves nothing to pick up): "+cores+" "+anchors);
+        h.assertTrue(p.getInventory().countItem(ModItems.INHERITANCE_CORE.get())==1&&p.getInventory().countItem(ModItems.ANCHOR_OF_RETURN.get())==1,"No duplicate completion");
         var server=h.getLevel().getServer();
-        h.assertTrue(com.jayptucker.heroesevolved.flare.SolarFlare.begun(server)&&com.jayptucker.heroesevolved.flare.SolarFlare.stage(server)==com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.STORM,
-                "Sylar's final death sends the light home: the solar flare is on its way");
-        long length=com.jayptucker.heroesevolved.flare.FlareData.get(server).length();e.complete();
-        h.assertTrue(com.jayptucker.heroesevolved.flare.FlareData.get(server).length()==length&&com.jayptucker.heroesevolved.flare.FlareData.get(server).progress()<.01F,"Once: no second flare");
+        h.assertTrue(!com.jayptucker.heroesevolved.flare.SolarFlare.begun(server),"No flare in the old world (2.0 part one): it belongs to the new one");
+        h.assertTrue(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server)&&e.sylar.isRemoved(),"His black hole is open, and it has taken him");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_21",timeoutTicks=400)
-    public static void ruptureWaveIsADeathSceneAndLeavesPlayersAndTerrainIntact(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.sylar.setPos(12,70,0);p.setPos(14,70,0);BlockPos marker=new BlockPos(12,69,0);e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
+    public static void deathSceneLeavesPlayersAndTerrainIntact(GameTestHelper h){clean(h);try{
+        var p=player(h,16);var e=fight(h,p);toSylar(e);e.sylar.setPos(12,70,0);p.setPos(14,70,0);BlockPos marker=new BlockPos(12,69,0);e.level.setBlock(marker,Blocks.DIAMOND_BLOCK.defaultBlockState(),3);
         var lingering=com.jayptucker.heroesevolved.registry.ModEntities.END_BOLT.get().create(e.level);e.bolts.add(lingering);e.startVictory();h.assertTrue(lingering.isRemoved()&&!EndMoves.hit(e,p,8,-1),"Victory clears lingering boss hazards and rejects cinematic damage");
-        for(int i=0;i<EndGeometry.WORDS_TICKS+EndGeometry.RUPTURE_TICK+35;i++)e.tick();
-        h.assertTrue(!e.data.completed&&e.sylar.isAlive()&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE,"Cracking body and blast finish before rewards");
-        h.assertTrue(p.getHealth()==20&&e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK),"Victory wave does not damage players or their builds");h.assertTrue(EndGeometry.releaseRadius(e.stageAge)>EndGeometry.ARENA_RADIUS,"Power front crosses the whole island");
+        for(int i=0;i<LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS+EndGeometry.HOLE_OPEN+20;i++)e.tick();
+        h.assertTrue(!e.data.completed&&e.sylar.isAlive()&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE,"The hole opens and draws him before the rewards");
+        h.assertTrue(p.getHealth()==20&&e.level.getBlockState(marker).is(Blocks.DIAMOND_BLOCK),"His death scene does not damage players or their builds");
     }finally{clean(h);}h.succeed();}
     /**
-     * His last words (docs/time-travel-plan.md, "The eruption and the countdown"): the killing blow brings him to one knee
-     * for four lines, one a beat, untouchable and with nothing of his left to hurt anyone; the rupture starts only after
-     * them, and the eruption film only when the light has broken.
+     * His death (docs/the-living-seal.md, "His death and the black hole"): the killing blow starts the last cut, the one
+     * who struck it running him through with Hiro's sword; he takes hold of the blade, it bursts off the hilt and time
+     * cracks; he cracks and goes to one knee for four lines, one a beat, untouchable and with nothing of his left to hurt
+     * anyone; then the black hole opens and takes him (2.0 part one). The flare's own film never plays in the old world.
      */
     @GameTest(template="rewind_empty",batch="endgame_words",timeoutTicks=400)
-    public static void hisLastWordsComeBeforeTheRupture(GameTestHelper h){clean(h);try{
+    public static void hisLastWordsComeAfterTheLastCut(GameTestHelper h){clean(h);try{
         var server=h.getLevel().getServer();com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
-        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
         EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);
-        h.assertTrue(e.stage==EndBattle.VICTORY&&e.stageAge==-EndGeometry.WORDS_TICKS&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,
-                "The killing blow brings him to one knee for his last words: "+e.stageAge+" "+e.sylar.castPose());
-        h.assertTrue(EndBattle.status(server).contains("His last words"),"The console says so: "+EndBattle.status(server));
+        int cut=LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS;
+        h.assertTrue(e.stage==EndBattle.VICTORY&&e.stageAge==-cut&&e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.STAGGER,
+                "The killing blow starts the last cut, him reeling: "+e.stageAge+" "+e.sylar.castPose());
+        h.assertTrue(EndBattle.status(server).contains("The last cut"),"The console says so: "+EndBattle.status(server));
+        h.assertTrue(e.cut!=null&&e.cut.stabber()==p&&LastCut.watching(p),"Whoever struck last runs him through, and watches it as a film");
+        h.assertTrue(p.getMainHandItem().is(ModItems.HIRO_SWORD.get()),"With Hiro's sword in the hand it strikes with");
+        while(e.stageAge+cut<=LastCutGeometry.THRUST)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.IMPALED,"The blade goes in: "+e.sylar.castPose());
+        h.assertTrue(p.position().distanceTo(LastCutGeometry.front(e.cut.ground,e.cut.facing))<.3,"Face to face before him: "+p.position());
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.carries(p)&&!com.jayptucker.heroesevolved.time.TimeCrack.cracked(server),"Time is whole while the blade is in him");
+        h.assertTrue(!EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),50)&&e.sylar.isAlive(),"Nothing hurts him in it");
+        while(e.stageAge+cut<=LastCutGeometry.GRAB)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.GRAB,"He takes hold of the blade");
+        while(e.stageAge+cut<=LastCutGeometry.BLAST)e.tick();
+        h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.cracked(server),"It bursts: time cracks");
+        h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD.get())==0&&p.getMainHandItem().is(ModItems.HIRO_SWORD_SHARDS.get()),"Hiro's sword is left a hilt in their hand");
+        h.assertTrue(p.getDeltaMovement().y>.3&&p.getDeltaMovement().horizontalDistance()>.2,"The burst throws them back: "+p.getDeltaMovement());
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.CRACKING,"Then he cracks");
+        while(e.stageAge+cut<=LastCutGeometry.KNELT)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,"And goes down on one knee");
         for(int i=0;i<EndGeometry.WORD_AT.length;i++){
             while(e.stageAge+EndGeometry.WORDS_TICKS<EndGeometry.WORD_AT[i])e.tick();
             h.assertTrue(e.words==i+1,"Line "+(i+1)+" at its beat ("+e.words+" said)");
             h.assertTrue(!EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),50)&&e.sylar.isAlive(),"Nothing hurts him while he speaks");
             h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,"Still on one knee");
         }
+        h.assertTrue(EndBattle.status(server).contains("His last words"),"The console says so: "+EndBattle.status(server));
         for(String key:new String[]{"endgame.heroesevolved.last_words.0","endgame.heroesevolved.last_words.3"})
             h.assertTrue(!net.minecraft.locale.Language.getInstance().getOrDefault(key).equals(key),"His lines are written: "+key);
         h.assertTrue(net.minecraft.locale.Language.getInstance().getOrDefault("endgame.heroesevolved.last_words.3").contains("Dead or alive"),"He promises to haunt them, dead or alive");
-        while(e.stageAge<0)e.tick();
-        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.RUPTURE&&!e.data.completed,"Then the light breaks");
-        h.assertTrue(com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0,"The eruption waits for the light to break");
+        while(e.stageAge<=0)e.tick();
+        h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.NONE&&!e.data.completed,"Then he gets up");
+        while(e.stageAge<=EndGeometry.HOLE_OPEN)e.tick();
+        h.assertTrue(com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server)&&EndBattle.status(server).contains("black hole"),"Then he opens the black hole: "+EndBattle.status(server));
+        h.assertTrue(LastCut.watching(p),"They still watch: the hole hasn't taken them");
         while(!e.data.completed)e.tick();
-        h.assertTrue(com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)==0&&com.jayptucker.heroesevolved.flare.SolarFlare.watching(p),"Then the eruption film plays, and its watchers are kept safe");
+        h.assertTrue(e.sylar.isRemoved()&&com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0&&!com.jayptucker.heroesevolved.flare.SolarFlare.begun(server),"It takes him; no flare starts");
     }finally{clean(h);com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_22",timeoutTicks=400)
     public static void ordinaryJumpClearsTerrainFollowingPressureWave(GameTestHelper h){clean(h);try{
@@ -290,12 +378,12 @@ public final class EndBattleGameTests {
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_23",timeoutTicks=400)
     public static void unloadedInheritanceActorIsNotCountedAsDefeated(GameTestHelper h){clean(h);try{
-        var p=player(h,16);var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.beginSylar();e.sylar.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);e.tick();
+        var p=player(h,16);var e=fight(h,p);toSylar(e);e.sylar.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);e.tick();
         h.assertTrue(EndBattle.current()==null&&!e.data.completed&&e.data.checkpoint==EndBattle.SYLAR&&!e.data.paid,"Chunk unload preserves checkpoint without awarding a victory");
     }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_24",timeoutTicks=220)
     public static void craftedSigilStartsActualNativeResurrection(GameTestHelper h){clean(h);
-        ServerPlayer p=player(h,16);try{var e=fight(h,p);e.startAbsorption(new Vec3(0,90,0));e.dragon.discard();e.beginSylar();e.complete();}
+        ServerPlayer p=player(h,16);try{var e=fight(h,p);toSylar(e);e.complete();}
         catch(RuntimeException|Error failure){clean(h);throw failure;}
         h.runAtTickTime(100,()->{try{
             var level=end(h);var access=(EndFightAccess)level.getDragonFight();BlockPos fountain=access.heroes$portal();h.assertTrue(fountain!=null,"Native final victory created its fountain");
@@ -543,7 +631,7 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_44",timeoutTicks=400)
     public static void adminConsoleStartsControlsAndCancelsTheEndFight(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entry=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p).stream().filter(x->x.id().equals("dragon")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==6&&!entry.active(),"The End fight is listed with its six controls");
+        h.assertTrue(entry.starts().size()==11&&!entry.active(),"The End fight is listed with its eleven controls (six for the Dragon, five for the beats after its fall)");
         String started=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",0);
         h.assertTrue(EndBattle.active()&&EndBattle.current().stage==EndBattle.DRAGON,"Start wakes the Living Seal ("+started+")");
         h.assertTrue(EndBattle.status(p.getServer()).contains("Living Seal"),"Its status reads live");

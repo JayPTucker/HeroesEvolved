@@ -394,6 +394,11 @@ public final class WayBackGameTests {
                     h.assertTrue(WayBack.pullRefused(server, p).equals("wayback.heroesevolved.not_now"), "Off their feet, not now");
                     p.setOnGround(true);
                     h.assertTrue(WayBack.pullRefused(server, p) == null, "On the ground, home, it can pull: " + WayBack.pullRefused(server, p));
+                    // Cracked time (Sylar's dying strike, 2.0 part one): closed for good, before anything else is asked.
+                    com.jayptucker.heroesevolved.time.TimeCrack.crack(server, java.util.List.of());
+                    h.assertTrue("wayback.heroesevolved.cracked".equals(WayBack.pullRefused(server, p)), "Cracked time: the way back is closed");
+                    com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
+                    p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HIRO_SWORD.get()));
                     // The real press, as the keys send it (December 2026: the hold never pulled in play): Shift + the
                     // Freeze key, at a level with Freeze open, through AbilityUseService.
                     com.jayptucker.heroesevolved.progression.PlayerProgressionService.setLevel(p, 15);

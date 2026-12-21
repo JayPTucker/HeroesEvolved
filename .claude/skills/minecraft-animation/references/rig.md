@@ -129,8 +129,8 @@ separately makes an arm swing the long way round whenever one of them passes ±1
 
 ## Feet on the ground
 
-A player's legs are straight 12-pixel sticks with no knees (story actors can fold theirs: `ActorMotion.knees` and
-`StoryActorRenderer.Knee`, a thigh and shin cut from the skin's own leg, which a true one-knee kneel needed; players
+A player's legs are straight 12-pixel sticks with no knees (story actors and Sylar can fold theirs: `ActorMotion.knees`
+and `entity/client/KneeLeg`, a thigh and shin cut from the skin's own leg, which a true one-knee kneel needed; players
 keep vanilla's legs). A leg tilted away from straight down reaches less far, so **the hips
 have to drop by exactly that much, or the feet float.** `BodyPose.stand` plants both feet and `BodyRig.drop` lowers the
 hips by exactly what the longer leg needs, so to crouch deeper, set the feet wider. Five of the six older stances

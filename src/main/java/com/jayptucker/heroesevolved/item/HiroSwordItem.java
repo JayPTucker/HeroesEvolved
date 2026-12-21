@@ -32,7 +32,16 @@ public final class HiroSwordItem extends SwordItem {
     @Override public int getEntityLifespan(ItemStack stack, net.minecraft.world.level.Level level) { return Integer.MAX_VALUE; }
     @Override public boolean onEntityItemUpdate(ItemStack stack, net.minecraft.world.entity.item.ItemEntity entity) {
         Relics.keep(entity);
+        // Lying somewhere unloaded when time cracked (time/TimeCrack): it shatters as soon as it is here again.
+        if (entity.level() instanceof net.minecraft.server.level.ServerLevel level && com.jayptucker.heroesevolved.time.TimeCrack.cracked(level.getServer()))
+            com.jayptucker.heroesevolved.time.TimeCrack.shatter(entity);
         return false;
+    }
+
+    /** Carried somehow past the crack (time/TimeCrack): it shatters in the pack it is in. */
+    @Override public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level level, net.minecraft.world.entity.Entity entity, int slot, boolean selected) {
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player && com.jayptucker.heroesevolved.time.TimeCrack.cracked(player.getServer()))
+            com.jayptucker.heroesevolved.time.TimeCrack.shatter(player);
     }
 
     @Override

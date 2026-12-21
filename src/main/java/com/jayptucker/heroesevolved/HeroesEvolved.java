@@ -29,6 +29,9 @@ public final class HeroesEvolved {
         // The Discord link's bot token lives in its own COMMON file: never a SERVER config, which goes to every player.
         modContainer.registerConfig(ModConfig.Type.COMMON, com.jayptucker.heroesevolved.discord.DiscordSettings.SPEC,
                 com.jayptucker.heroesevolved.discord.DiscordSettings.FILE);
+        // The new world's terrain and what its generation leaves out (2.0): its own COMMON file, read by the server alone.
+        modContainer.registerConfig(ModConfig.Type.COMMON, com.jayptucker.heroesevolved.newworld.NewWorldSettings.SPEC,
+                com.jayptucker.heroesevolved.newworld.NewWorldSettings.FILE);
         AbilityRegistry.register(modEventBus);
         ModAbilities.register(modEventBus);
         com.jayptucker.heroesevolved.assembly.AssemblyBlocks.register(modEventBus);

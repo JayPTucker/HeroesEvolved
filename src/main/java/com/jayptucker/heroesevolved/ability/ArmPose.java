@@ -359,5 +359,14 @@ public enum ArmPose {
      *  them, and they drop onto one knee by the breach, the sword fist drawn in to the chest and the other hand slapped
      *  onto the forward knee. Knelt: held there, dead still (held). Slip: the grip slips: pitched forward and down, the
      *  free hand thrown at the ground to catch it, shaking; then hauled back up onto the knee. */
-    TIME_KNEEL, TIME_KNELT, TIME_SLIP
+    TIME_KNEEL, TIME_KNELT, TIME_SLIP,
+    /** Sylar's last cut and the black hole (endgame/LastCutMotion, client/CutPoses). Stab: arriving coiled before him,
+     *  both hands on the grip low at the hip, then the whole body driven in behind the blade, held there; as he grips it
+     *  and it heats, leaning back hauling on it. Thrown: flung off it by the burst, back arched and arms thrown out,
+     *  down flat on the back, then up onto an elbow. Wounded: on one knee, folded over the shards in the chest, a hand
+     *  pressed to the wound, the hilt low in the other (held). Flinch: an arm thrown up across the face against the
+     *  burst, turned from it. Resist: turned from the hole and leaning hard away from it, braced, an arm over the face and
+     *  the other clawing ahead, dragged back a step at a time (held). Swept: torn off the feet, arms and legs thrown out,
+     *  tumbling (held). */
+    END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT
 }

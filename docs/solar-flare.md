@@ -1,25 +1,27 @@
 # The solar flare
 
-Sylar spent years taking: twenty powers from the people he killed, and the light of every Eclipse, which he fed the End
-Dragon a mouthful at a time (Claire heard him call it his savings). When he dies for the last time at the end of the
-Inheritance ([the-living-seal.md](the-living-seal.md)), all of it lets go at once. The wave tears out of the End,
-crosses space and strikes the sun. **The sun erupts, and a solar flare starts toward Earth.** It is the last event of
-the story so far.
+Sylar spent years taking: twenty powers from the people he killed, and the light of every Eclipse, which he kept in the
+Dragon's shape he wore, a mouthful at a time (Claire heard him call it his savings). When he dies for the last time at
+the end of the Inheritance ([the-living-seal.md](the-living-seal.md)), he is pulled into his own black hole, and inside
+it all of it lets go at once. The wave tears out of the hole, crosses space and strikes a sun. **The sun erupts, and a
+solar flare starts toward an Earth.**
 
-## His last words
+**In this world the flare never comes** (2.0 part one, December 2026). The film plays inside the black hole for the
+players it takes, just before they fall into the new world, and nothing follows it here: no countdown, no storm, no heat. Which
+Earth it is heading for is the story of 2.0 ([2.0-plan.md](2.0-plan.md)). Everything below the film is built and
+waits for 2.0's new world; the admin console can still start it here to test it.
 
-The killing blow drops him to one knee. For fourteen seconds he speaks in the dialogue box, one line a beat: the twenty gifts still
-pulling inside him, the Eclipse light he saved, that nobody can kill what he carries, only let it go, and that dead or
-alive he will haunt every one of you. Then the light breaks ([the-living-seal.md](the-living-seal.md), "The light
-breaks").
+- **A world with a countdown already running** has it cleared when it updates, and everyone is told once, as they log
+  in, that the light went somewhere else.
 
 ## The eruption
 
-As the light breaks, **everyone online watches a 32-second film** of where it goes, in five shots:
+As Sylar's light bursts inside the black hole, **each player it takes watches a 32-second film** of where it goes, in
+five shots:
 
 | Shot | Length | What you see |
 | --- | --- | --- |
-| Out of the End | 5 s | The island and its pillars, lit gold from below; the light swells in its heart and tears straight up, the twenty gifts' colours wound round the column |
+| Out of the hole | 5 s | The black hole in the dark, its burning disc ringed with light; gold cracks race through it, the light swells in its heart and tears straight out, the twenty gifts' colours wound round the column |
 | Across space | 6.5 s | Chasing the wave's front through space, stars streaking past, the sun growing ahead |
 | The strike | 5 s | The sun's face; the wave sinks into it and it flares white, rings running out over its surface |
 | The eruption | 7 s | A loop of fire lifts off the sun's edge, strains and breaks open into a vast bubble of plasma with a bright front and a twisted core |
@@ -28,19 +30,17 @@ As the light breaks, **everyone online watches a 32-second film** of where it go
 - **Black bars, no HUD, the game's own sounds only.** Your character stays where they are and **nothing can hurt you**
   while it plays (except the void and `/kill`).
 - **Hold Sneak for a second to skip it.** You stay protected until the film would have ended.
-- The fighters see it straight after his last words, even as the island sends them home.
+- In the hole the film ends with the fall into the new world ([the-new-world.md](the-new-world.md)). Started from the console, it plays for everyone online, as below.
 - **Logging in while it plays:** you see the rest of it, if at least five seconds are left.
-- A world whose End was won before this update gets no film; it is told the flare has begun.
 - The film's music has a marked hook in the code; its theme is still to be written.
 
 ## It begins
 
-When the film ends, chat says it, one line per beat: what he let go, the sun erupting, and a flare on its way. **The
-countdown appears at the top of the screen**, for everyone, from then on.
+(Built for 2.0's new world; in this world only the console starts it.) When the film ends, chat says it, one line per
+beat: what he let go, the sun erupting, and a flare on its way. **The countdown appears at the top of the screen**, for
+everyone, from then on.
 
-- **One flare per world.** Fighting the Inheritance again starts nothing new.
-- **A world whose End was won before this update** gets its flare when the update loads, with a line saying the light
-  Sylar stole long ago has only now reached the sun.
+- **One flare per world.**
 - Anyone who logs in during the countdown is told it is on its way.
 
 ## The countdown
@@ -129,12 +129,12 @@ flare does not undo what it did to the land: grass grows back over dirt in time,
 | Journal's next step, on its last day | Its heat has reached the ground and is building: where the gauge rises and where it doesn't, grass dying, fires in the open |
 | Journal's next step, in its last hours | Its heat is building fast: anything in the open burns; keep under a roof or in a suit; fire burns hotter |
 | Journal's next step, after it hits | It holds at its peak and the land gets worse each day: parched ground, boiling water (no shelter then), mobs lying down; no way around it yet |
-| Journal objective **The Flare** | Done when it arrives |
 | Guide, *Following leads* | Chandra, written before the explosion: the storm of 1859, then two canvases Isaac began beside his black sun (a night of lights in the sky and sparking radios; a swollen white sun, brown grass, fires, burning dead, lying cattle, a steaming river, people only under roofs, in shade or waiting for night). Isaac couldn't say when or why |
 
 ## For admins
 
-The console's **Solar flare** row, and `/heroesevolved flare ...`. Cancel All keeps the flare (it is part of the story).
+The console's **Solar flare** row, and `/heroesevolved flare ...`: in this world the flare never starts by itself, so
+these test its code for 2.0. Cancel All keeps the flare (it is part of the story).
 
 | Control | Command | What it does |
 | --- | --- | --- |

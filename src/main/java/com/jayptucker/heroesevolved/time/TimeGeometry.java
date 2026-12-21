@@ -91,6 +91,17 @@ public final class TimeGeometry {
      * while the field is up. Freeze (Still World) is Shift + H from {@code time_stop}'s tier (Level 6).
      */
     public static final int[] SPEED_INTERVALS = {5, 10, 20}, SPEED_LEVELS = {1, 3, 5};
+
+    /**
+     * Cracked time (time/TimeCrack, after Sylar's dying strike): a held Freeze gives out after {@code CRACKED_HOLD}
+     * ticks, and a fixed one lasts {@code CRACKED_SHORT} of its length; every {@code CRACKED_STUTTER_EVERY} ticks it
+     * lapses for {@code CRACKED_STUTTER_TICKS} and what it holds moves; slowed time drains {@code CRACKED_SLOW_COST}
+     * times as much. A world's state, not a price: the table's costs are untouched.
+     */
+    public static final int CRACKED_HOLD = 100, CRACKED_STUTTER_EVERY = 24, CRACKED_STUTTER_TICKS = 3;
+    public static final double CRACKED_SHORT = .5, CRACKED_SLOW_COST = 1.5;
+    /** Whether a Freeze {@code age} ticks old is in one of its cracked lapses. */
+    public static boolean lapsing(int age) { return age > 0 && age % CRACKED_STUTTER_EVERY >= CRACKED_STUTTER_EVERY - CRACKED_STUTTER_TICKS; }
     public static final double[] SPEED_DRAINS = {3, 4, 5};
     public static final String[] SPEED_NAMES = {"slow", "slower", "slowest"};
 

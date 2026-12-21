@@ -21,7 +21,8 @@ import java.util.List;
  */
 public record MeteorPayload(int id, int entity, boolean great, Vec3 start, Vec3 land, float elapsed, int fall, float pace, float mass,
                             int marks, List<Integer> grips, boolean ended) implements CustomPacketPayload {
-    public static final int HOT = 1, RINGING = 2;
+    /** Marks: white-hot, ringing, and {@link #END} a piece of the End (newworld/Landfall), drawn in the End's light. */
+    public static final int HOT = 1, RINGING = 2, END = 4;
     /** No more hands than this are sent (no more than this many can be drawn at once anyway). */
     public static final int MOST_GRIPS = 4;
 
@@ -60,6 +61,7 @@ public record MeteorPayload(int id, int entity, boolean great, Vec3 start, Vec3 
     public boolean held() { return pace <= 0; }
     public boolean hot() { return (marks & HOT) != 0; }
     public boolean ringing() { return (marks & RINGING) != 0; }
+    public boolean end() { return (marks & END) != 0; }
 
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 

@@ -608,6 +608,21 @@ public final class Canvas {
         blocks.add(new BlockPiece(state, at.x, at.y, at.z, sx, sy, sz, yaw, pitch, roll));
     }
 
+    /**
+     * An item drawn with its own model: {@code size} times its fixed (item frame) size, turned by {@code turn} about
+     * {@code at}, after moving its model by {@code offset} (in its own units, after the size). Full bright if
+     * {@code bright}, else lit where it is. SOLID pass only; drawn with the blocks, right after the pass.
+     */
+    public void item(net.minecraft.world.item.ItemStack stack, Vec3 at, org.joml.Quaternionf turn, float size, org.joml.Vector3f offset,
+                     net.minecraft.world.item.ItemDisplayContext context, boolean bright) {
+        if (pass != Pass.SOLID || stack == null || stack.isEmpty() || size <= .005F) return;
+        items.add(new ItemPiece(stack, at.x, at.y, at.z, new org.joml.Quaternionf(turn), size, new org.joml.Vector3f(offset), context, bright));
+    }
+
+    record ItemPiece(net.minecraft.world.item.ItemStack stack, double x, double y, double z, org.joml.Quaternionf turn, float size,
+                     org.joml.Vector3f offset, net.minecraft.world.item.ItemDisplayContext context, boolean bright) {}
+    final List<ItemPiece> items = new ArrayList<>();
+
     // ------------------------------------------------------------------
     // Cloud
     // ------------------------------------------------------------------

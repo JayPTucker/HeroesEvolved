@@ -557,6 +557,19 @@ friend who is down lifts that friend at once. Once Sylar is beaten, everyone goe
 leave him or take him home ([peter.md](peter.md)). What you do with Sylar himself comes later
 ([time-travel-plan.md](time-travel-plan.md)).
 
+### Cracked time (after Sylar's death)
+
+As Sylar dies at the End, Hiro's sword bursts off its hilt in his hands (the last cut: [the-living-seal.md](the-living-seal.md)),
+is left a hilt wherever it is ([relics.md](relics.md)), and **cracks time for good**, for the whole world: anyone who owns Space-Time now or later (by the Formula, for one) is told once.
+
+| What | Whole time | Cracked time |
+| --- | --- | --- |
+| The way back | The sword takes you into the past | **Closed for good.** The hilt can't open it, and the hold says so |
+| Freeze (Still World) | Holds until you let go or your body gives out | Gives out after **5 seconds** at most; a fixed stop lasts **half** as long. Every 1.2 seconds it **stutters**: for a few ticks everything it holds moves, with a sound like breaking glass |
+| Between Seconds (slowed time) | 3, 4 or 5 stamina a second | **Half as much again** (4.5, 6 or 7.5) |
+
+The admin console's **Black hole** row can mend time (and crack it again) for testing; mending leaves the hilt a hilt.
+
 Milestones can be earned out of order and survive death and relogging. Existing witnesses of the city receive its milestone on login. The bunker receiver offers directions to the Overworld relay ruins.
 
 Future missions can query `TemporalStoryService.has(player, milestone)` to branch dialogue, gate evidence, or choose a mission stage. Flags are independent from telepathy's existing memory sequence and do not reset it. Suggested continuation: a telepath identifies a survivor's memory, the traveller records the meeting place, and the group revisits that record to discover who triggered the disaster. Existing successful power activations still attract Sylar's attention.

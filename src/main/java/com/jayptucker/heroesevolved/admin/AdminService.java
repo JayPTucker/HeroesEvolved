@@ -116,8 +116,8 @@ public final class AdminService {
      * marked the End as never won and cleared its checkpoint even with no fight running (Sylar's Collection re-fight
      * needs it won). The prologue and raids are cancelled their own way below; the End only while it runs.
      */
-    /** Rows Cancel All leaves alone: they are the world's story, not a run (the flare is cleared only on purpose). */
-    static final java.util.Set<String> KEPT_BY_CANCEL_ALL = java.util.Set.of("prologue", "raid", "objectives", "eclipse_armour", "dragon", "flare");
+    /** Rows Cancel All leaves alone: they are the world's story, not a run (the flare is cleared, and the held let go, only on purpose). */
+    static final java.util.Set<String> KEPT_BY_CANCEL_ALL = java.util.Set.of("prologue", "raid", "objectives", "eclipse_armour", "dragon", "flare", "hole");
 
     public static final java.util.Set<AdminActionPayload.Action> WAITS = java.util.EnumSet.of(
             AdminActionPayload.Action.GIVE_POWER, AdminActionPayload.Action.GIVE_DORMANT_POWER,

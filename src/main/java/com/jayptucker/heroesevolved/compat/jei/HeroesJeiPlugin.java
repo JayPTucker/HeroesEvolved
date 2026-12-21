@@ -64,6 +64,10 @@ public final class HeroesJeiPlugin implements IModPlugin {
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_HELM.get(), com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_GREAVES.get(),
                     com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_SABATONS.get());
             info(registration, SuitItems.RAW_LEAD.get(), "lead", SuitItems.LEAD_ORE_ITEM.get(), SuitItems.DEEPSLATE_LEAD_ORE_ITEM.get());
+            info(registration, ModItems.RAW_AEROLITE.get(), "aerolite", ModItems.AEROLITE_ORE.get(), ModItems.AEROLITE_INGOT.get());
+            info(registration, ModItems.AEROLITE_BLOCK.get(), "aerolite_block");
+            info(registration, com.jayptucker.heroesevolved.aerolite.AeroliteItems.HELMET.get(), "aerolite_gear",
+                    com.jayptucker.heroesevolved.aerolite.AeroliteItems.gear().stream().skip(1).map(item -> (ItemLike) item.get()).toArray(ItemLike[]::new));
             info(registration, ModItems.BLOOD_SAMPLE.get(), "blood_sample");
             info(registration, ModItems.HIRO_SWORD.get(), "hiro_sword");
             info(registration, ModItems.REPAIR_TICKET.get(), "repair_ticket", ModItems.BRASS_MOVEMENT.get());

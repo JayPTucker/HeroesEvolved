@@ -23,9 +23,17 @@ import java.util.UUID;
  * so the body can come and go with the chunks it passes over.
  */
 public final class Meteor {
+    /**
+     * What it is: a lump of Helixite (Starfall's), or a piece of the End's island that came through Sylar's black hole
+     * with the players (docs/the-new-world.md): veined with Aerolite, drawn in the End's light, landing as a heap of End
+     * stone.
+     */
+    public enum Kind { HELIXITE, END }
+
     final int id;
     final ServerLevel level;
     final boolean great;
+    Kind kind = Kind.HELIXITE;
     final Vec3 start;
     Vec3 land;
     final int fall;
@@ -85,6 +93,7 @@ public final class Meteor {
 
     public int id() { return id; }
     public boolean great() { return great; }
+    public Kind kind() { return kind; }
     public Vec3 land() { return land; }
     public Vec3 start() { return start; }
     public BlockPos bell() { return bell; }

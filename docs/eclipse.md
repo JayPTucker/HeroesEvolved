@@ -4,8 +4,9 @@ The Eclipse is how powers enter the world. It is a total solar eclipse that fall
 Minecraft day (`eclipse.intervalDays`, default 10), with totality centred on noon. The first comes
 the noon after the first night anyone spends out of the bunker.
 
-Sylar has been stealing its light for years and feeding it to the End Dragon. When he dies for the last time, that
-light goes back to the sun, and the sun flares: [solar-flare.md](solar-flare.md).
+Sylar has been stealing its light for years and keeping it in the End Dragon's shape he wore. When he dies for the last
+time, that light bursts inside the black hole he opens, and a sun beyond it flares: [solar-flare.md](solar-flare.md).
+This world never gets the flare.
 
 ## Calendar and moon
 

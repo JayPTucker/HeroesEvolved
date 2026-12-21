@@ -1,0 +1,260 @@
+package com.jayptucker.heroesevolved.newworld;
+
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.endgame.EndData;
+import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.meteor.Meteors;
+import com.jayptucker.heroesevolved.registry.ModBlocks;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
+
+/**
+ * The new world (docs/the-new-world.md; docs/2.0-plan.md, "Built so far in 2.0"): its own three levels and seed, its
+ * portals, the crossing (the power torn out, the ender chest left behind, the fall), landings apart, landfall sparing the
+ * one who strikes, pieces of the End leaving Aerolite, newcomers falling in, the hole letting its held go across, and the
+ * console undoing it.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class NewWorldGameTests {
+    private NewWorldGameTests() {}
+
+    /** Every crossing and fall forgotten, old powers barred again. */
+    public static void clean(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        NewWorldData data = NewWorldData.get(server);
+        for (UUID id : java.util.List.copyOf(data.crossed().keySet())) data.forget(id);
+        data.oldPowers(false);
+        Landfall.forget();
+    }
+
+    private static ServerLevel world(GameTestHelper h) {
+        ServerLevel world = NewWorld.world(h.getLevel().getServer());
+        h.assertTrue(world != null, "The server has the new world");
+        return world;
+    }
+
+    /** Three levels of its own, from a seed of its own; its End has no Dragon fight; villages and old ruins are left out. */
+    @GameTest(template = "rewind_empty", batch = "newworld_levels", timeoutTicks = 100)
+    public static void theNewWorldHasItsOwnLevelsSeedAndStructures(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        ServerLevel world = world(h), nether = server.getLevel(NewWorld.NETHER), end = server.getLevel(NewWorld.END);
+        h.assertTrue(nether != null && end != null, "Its own Nether and End");
+        h.assertTrue(world.getSeed() != server.overworld().getSeed() && world.getSeed() == NewWorld.seed(NewWorld.WORLD, server.overworld().getSeed()),
+                "Its land comes from a seed of its own");
+        h.assertTrue(server.overworld().getSeed() == server.getWorldData().worldGenOptions().seed(), "The old world's seed is untouched");
+        h.assertTrue(end.getDragonFight() == null, "No Dragon fight in its End yet");
+        h.assertTrue(world.getChunkSource().getGeneratorState().possibleStructureSets().stream().noneMatch(s -> s.is(BuiltinStructureSets.VILLAGES)),
+                "No villages in the new world");
+        h.assertTrue(server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE_SET).getHolderOrThrow(BuiltinStructureSets.VILLAGES)
+                .is(NewWorld.LEFT_OUT), "Villages are on the list left out (the test's flat old world has none to compare)");
+        h.assertTrue(world.getChunkSource().getGeneratorState().possibleStructureSets().stream().anyMatch(s -> s.is(BuiltinStructureSets.STRONGHOLDS)),
+                "It keeps the rest (strongholds: the way to its End)");
+        h.succeed();
+    }
+
+    /** Its portals pair with its own Nether and End; the old world's are vanilla's. */
+    @GameTest(template = "rewind_empty", batch = "newworld_portals", timeoutTicks = 200)
+    public static void itsPortalsLeadToItsOwnNetherAndEnd(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerLevel world = world(h);
+        try {
+            h.assertTrue(NewWorld.NETHER.equals(NewWorld.netherPortalTo(NewWorld.WORLD)) && NewWorld.WORLD.equals(NewWorld.netherPortalTo(NewWorld.NETHER)),
+                    "Nether portals pair the new world with its Nether");
+            h.assertTrue(NewWorld.netherPortalTo(Level.OVERWORLD) == null && NewWorld.netherPortalTo(Level.NETHER) == null, "The old world's are vanilla's");
+            h.assertTrue(NewWorld.litPortals(world) && !NewWorld.litPortals(server.overworld()), "A portal lights in the new world");
+            ServerPlayer p = EndBattleGameTests.player(h, 5);
+            var into = NewWorld.endPortal(world, p);
+            h.assertTrue(into != null && NewWorld.END.equals(into.newLevel().dimension()), "Its End portal leads to its End");
+            h.assertTrue(NewWorld.endPortal(server.overworld(), p) == null, "The old world's leads where vanilla's does");
+            var out = NewWorld.endPortal(server.getLevel(NewWorld.END), p);
+            h.assertTrue(out != null && NewWorld.WORLD.equals(out.newLevel().dimension()), "Its End's way out leads home to the new world");
+        } finally {
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /**
+     * Crossing tears out the power (on record), leaves the ender chest behind (on record), keeps what is carried, drops
+     * them high over a landing in the new world, and bars the way back and the old powers. A second lands far off.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_cross", timeoutTicks = 300)
+    public static void crossingTakesThePowerLeavesTheChestAndDropsThem(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            p.getEnderChestInventory().addItem(new ItemStack(Items.DIAMOND, 5));
+            p.getInventory().add(new ItemStack(Items.IRON_INGOT, 3));
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+            NewWorldData.Crossed c = NewWorldData.get(server).crossed(p.getUUID());
+            h.assertTrue(c != null && ModAbilities.PYROKINESIS_ID.equals(c.power()) && c.how().equals("admin"), "The record keeps the power they left: " + c);
+            h.assertTrue(p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isEmpty(), "Their power is torn out");
+            h.assertTrue(p.getEnderChestInventory().isEmpty() && c.enderChest().size() == 1, "The ender chest stays behind, its things on record");
+            h.assertTrue(p.getInventory().countItem(Items.IRON_INGOT) == 3, "What they carry comes with them");
+            h.assertTrue(NewWorld.is(p.level()) && p.getY() > c.landing().getY() + 100, "High over the new world: " + p.position());
+            h.assertTrue(Landfall.falling(p) && p.getDeltaMovement().y < 0, "Falling");
+            h.assertTrue(NewWorld.crossed(p) && NewWorld.barred(p) && !PlayerAbilityService.availableTo(p, ModAbilities.PYROKINESIS_ID),
+                    "No old power can be theirs again");
+            NewWorldAdmin.oldPowers(server, true);
+            h.assertTrue(PlayerAbilityService.availableTo(p, ModAbilities.PYROKINESIS_ID), "Unless the console allows it (testing)");
+            NewWorldAdmin.oldPowers(server, false);
+            EntityTravelToDimensionEvent back = new EntityTravelToDimensionEvent(p, Level.OVERWORLD);
+            NewWorld.travel(back);
+            h.assertTrue(back.isCanceled(), "There's no way back to the old world");
+            EntityTravelToDimensionEvent nether = new EntityTravelToDimensionEvent(p, NewWorld.NETHER);
+            NewWorld.travel(nether);
+            h.assertTrue(!nether.isCanceled(), "Its own Nether is fine");
+            ServerPlayer q = EndBattleGameTests.player(h, 12);
+            h.assertTrue(Crossing.cross(q, "admin", GameType.SURVIVAL, false), "A second crosses");
+            BlockPos a = c.landing(), b = NewWorldData.get(server).crossed(q.getUUID()).landing();
+            double apart = Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ());
+            h.assertTrue(apart >= NewWorldGeometry.NEVER_NEARER, "Landings far apart: " + Math.round(apart));
+            h.assertTrue(apart <= NewWorldGeometry.APART_MOST + 200 || !LandingSpots.land(world(h), b.getX(), b.getY(), b.getZ()),
+                    "And no further than a walk: " + Math.round(apart));
+            h.assertTrue(LandingSpots.land(world(h), a.getX(), a.getY(), a.getZ()), "On land: " + a);
+            // The console gives it all back.
+            h.assertTrue(NewWorldAdmin.undo(p).contains("undone"), "Undo");
+            h.assertTrue(!NewWorld.crossed(p) && p.level().dimension() == Level.OVERWORLD, "Back in the old world");
+            h.assertTrue(p.getEnderChestInventory().countItem(Items.DIAMOND) == 5, "Their ender chest back");
+            h.assertTrue(p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().map(e -> e.getKey().equals(ModAbilities.PYROKINESIS_ID)).orElse(false),
+                    "Their power back");
+        } finally {
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /** They strike like a falling star, untouched by it, and lie in the crater coming round; the record marks them down. */
+    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420)
+    public static void theyStrikeTheGroundAndLiveThroughIt(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+        BlockPos landing = NewWorldData.get(server).crossed(p.getUUID()).landing();
+        Vec3 aim = NewWorld.ground(world(h), landing);
+        // A test player isn't ticked, so it never falls by itself: put it at the ground it was falling toward.
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecuteAfter(10, () -> {
+                    h.assertTrue(p.isAlive() && p.getHealth() == p.getMaxHealth(), "Their own strike never hurts them: " + p.getHealth());
+                    p.invulnerableTime = 0;
+                    h.assertTrue(!p.hurt(p.damageSources().fall(), 6), "Nothing hurts them just after");
+                    h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && p.hasEffect(MobEffects.WEAKNESS), "Dazed and weak");
+                    h.assertTrue(Landfall.down(p) && p.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "Lying where they struck");
+                    h.assertTrue(NewWorldData.get(server).crossed(p.getUUID()).landed() && NewWorldData.get(server).firstLandfall() >= 0, "Marked down");
+                    BlockPos down = NewWorldData.get(server).crossed(p.getUUID()).landing();
+                    h.assertTrue(Vec3.atBottomCenterOf(down).distanceTo(aim) < 2, "Where they were aimed: " + down + " for " + aim);
+                })
+                // Still down, and still untouchable, while they come round; then up.
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30, () -> {
+                    p.invulnerableTime = 0;
+                    h.assertTrue(Landfall.down(p) && !p.hurt(p.damageSources().fall(), 6), "Nothing hurts them lying there");
+                })
+                .thenWaitUntil(() -> h.assertTrue(!Landfall.down(p) && p.getForcedPose() == null, "On their feet once they come round"))
+                .thenExecute(() -> h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Still slowed a while after"))
+                .thenExecute(() -> { clean(h); EndBattleGameTests.clean(h); })
+                .thenSucceed();
+    }
+
+    /** A piece of the End leaves a heap of End stone round a heart of Aerolite ore. */
+    @GameTest(template = "rewind_empty", batch = "newworld_piece", timeoutTicks = 200)
+    public static void aPieceOfTheEndLeavesAeroliteOre(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Vec3 land = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
+        Meteors.endChunk(level, land, 20);
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    int ore = count(level, land, ModBlocks.AEROLITE_ORE.get()), stone = count(level, land, Blocks.END_STONE);
+                    h.assertTrue(ore >= NewWorldGeometry.ORES_LEAST && ore <= NewWorldGeometry.ORES_MOST && stone >= 20,
+                            "A heap of End stone (" + stone + ") round Aerolite ore (" + ore + ")");
+                })
+                .thenSucceed();
+    }
+
+    private static int count(ServerLevel level, Vec3 at, Block block) {
+        int n = 0;
+        BlockPos c = BlockPos.containing(at);
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-6, -5, -6), c.offset(6, 5, 6))) if (level.getBlockState(q).is(block)) n++;
+        return n;
+    }
+
+    /** Once the End is won, someone joining for the first time falls into the new world with no power. */
+    @GameTest(template = "rewind_empty", batch = "newworld_newcomer", timeoutTicks = 200)
+    public static void newcomersFallInOnceTheEndIsWon(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        EndData end = EndData.get(server);
+        boolean was = end.completed;
+        try {
+            end.completed = false;
+            ServerPlayer early = EndBattleGameTests.player(h, 1);
+            NewWorld.join(new PlayerEvent.PlayerLoggedInEvent(early));
+            h.assertTrue(!NewWorld.crossed(early), "Before the End is won, newcomers start in the old world");
+            end.completed = true;
+            ServerPlayer p = EndBattleGameTests.player(h, 1);
+            NewWorld.join(new PlayerEvent.PlayerLoggedInEvent(p));
+            h.assertTrue(NewWorld.crossed(p) && NewWorld.is(p.level()) && Landfall.falling(p), "After, they fall into the new world");
+            h.assertTrue("newcomer".equals(NewWorldData.get(server).crossed(p.getUUID()).how()), "As a newcomer");
+            h.assertTrue(p.getData(ModDataAttachments.BUNKER_AWOKEN), "The old world's waking in the bunker never starts for them");
+            h.assertTrue(p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isEmpty(), "With no power");
+        } finally {
+            end.completed = was;
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /** Held by the hole, once their films are over, they cross into the new world in the game mode they had. */
+    @GameTest(template = "rewind_empty", batch = "newworld_held", timeoutTicks = 200)
+    public static void theHeldCrossWhenTheirFilmsAreOver(GameTestHelper h) {
+        clean(h);
+        BlackHole.reset(h.getLevel().getServer());
+        var server = h.getLevel().getServer();
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            BlackHole.take(p, "admin", false);
+            h.assertTrue(BlackHole.held(p) && p.isSpectator(), "Held");
+            BlackHole.tick(server);
+            h.assertTrue(BlackHole.held(p), "Held while their films play");
+            BlackHole.ready(p);
+            BlackHole.tick(server);
+            h.assertTrue(!BlackHole.held(p) && NewWorld.crossed(p) && NewWorld.is(p.level()), "Their films over, they cross");
+            h.assertTrue(p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Landfall.falling(p), "Falling, in the mode they had");
+            h.assertTrue("admin".equals(NewWorldData.get(server).crossed(p.getUUID()).how()), "The record says how they went in");
+        } finally {
+            BlackHole.reset(server);
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+}

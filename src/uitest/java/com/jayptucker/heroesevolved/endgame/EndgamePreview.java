@@ -278,7 +278,7 @@ public final class EndgamePreview {
         }
         // Sylar: Inheritance, after the Dragon.
         switch(age-SHIFT){
-            case 1290 -> {camera(21,86,27,0,80,8);server(p->{var e=EndBattle.current();e.startAbsorption(e.dragon.position());e.dragon.discard();});}
+            case 1290 -> {camera(21,86,27,0,80,8);server(p->{var e=EndBattle.current();e.dragonDown(e.dragon.damageSources().playerAttack(p));});}
             case 1320 -> capture="17-false-victory.png";
             case 1390 -> capture="18-dragon-inheritance.png";
             case 1455 -> capture="19-wing-unfurling.png";

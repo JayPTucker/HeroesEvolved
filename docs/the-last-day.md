@@ -476,7 +476,7 @@ Commands:
     the time-slow rings, and Space-Time's own slowed time round Peter: `ClientTimeFlow.scene` slows the client's time
     round him so `SlowTimeEffects` lifts the ground and hangs the dust, the `TIME_SLOW_PULSE` ring and clock every ten
     ticks, and the amber screen cast while the camera is within reach). Actors kneel on real knees: `ActorMotion`'s
-    `knees` and `StoryActorRenderer`'s `Knee`, a leg drawn as thigh and shin.
+    `knees` and `entity/client/KneeLeg`, a leg drawn as thigh and shin.
   - `story/dialogue/Dialogue`: face-to-face conversations (pages, replies and what they lead to, held lines, group
     talks with one leader who goes on and picks replies and can hand the lead over; a non-leader leaving is a chat line,
     the leader leaving ends it for all and `Talk.again` puts the story back); `DialogueTiming` is the typing speed, shared with the box

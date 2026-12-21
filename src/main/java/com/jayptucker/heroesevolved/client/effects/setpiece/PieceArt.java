@@ -9,9 +9,12 @@ final class PieceArt {
     static void draw(Canvas c, Active a, float t) {
         switch (a.piece()) {
             case END_BATTLE_FIELD, END_BATTLE_WARNING, END_BATTLE_CHANNEL, END_BATTLE_CANCEL,
-                    END_BATTLE_GROUNDED, END_BATTLE_PHASE, END_BATTLE_ABSORB, END_BATTLE_RELEASE,
+                    END_BATTLE_GROUNDED, END_BATTLE_PHASE, END_BATTLE_RELEASE,
                     END_BATTLE_REFUGE, END_BATTLE_BACKFIRE, END_BATTLE_STRIKE, END_BATTLE_NOVA,
                     END_BATTLE_IMPACT, END_BATTLE_WAVE, END_BATTLE_DASH, END_BATTLE_BOLT, END_BATTLE_POOL -> EndBattleArt.draw(c,a,t);
+            case END_CHANGE -> EndChangeArt.draw(c, a, t);
+            case END_HOLE, END_HOLE_TAKE, END_DYING_STRIKE, END_SWORD_SHATTER, END_HOLE_BIT, END_HOLE_ITEM -> HoleArt.draw(c, a, t);
+            case END_HOLE_POWER -> TornPowerArt.draw(c, a, t);
             case END_SEAL_WARNING, END_SEAL_KEY, END_SEAL_CRACK, END_SEAL_SHATTER, END_SEAL_SPARED -> SealArt.draw(c, a, t);
             case END_BROOD -> RiftwingArt.draw(c, a, t);
             case KINETIC_SEND, KINETIC_SHOVE, KINETIC_GRIP, KINETIC_THROW, KINETIC_IMPACT, KINETIC_CATCH, KINETIC_SHOT,
@@ -86,7 +89,7 @@ final class PieceArt {
             case GIFT_AWAKEN, GIFT_TURN, GIFT_UNBOUND, GIFT_MARK, GIFT_MARK_BROKEN, GIFT_RETURN, GIFT_BEHEAD -> GiftArt.draw(c, a, t);
             case BLACKOUT_RISE, BLACKOUT_SINK, BLACKOUT_SURGE -> BlackoutArt.draw(c, a, t);
             case OVERLOAD_EMBER, OVERLOAD_FIRESTORM, OVERLOAD_DEEP_FREEZE -> OverloadArt.draw(c, a, t);
-            case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT -> MeteorArt.draw(c, a, t);
+            case METEOR_IMPACT, METEOR_SHATTER, METEOR_HIT, LANDFALL_IMPACT, END_CHUNK_IMPACT -> MeteorArt.draw(c, a, t);
             case COMPANY_CAMP_LIGHTS -> CompanyArt.campLights(c, a, t);
             case METEOR_QUENCH, METEOR_BRACE -> MeteorAnswerArt.draw(c, a, t);
             case METEOR_STRIKE -> MeteorStrikeArt.draw(c, a, t);

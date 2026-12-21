@@ -104,7 +104,8 @@ public final class TimeSlowService {
     }
 
     private static void drain(ServerPlayer player, int speed) {
-        com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, drainPerSecond(speed), true, () -> {
+        // Cracked time (TimeCrack) makes it dearer.
+        com.jayptucker.heroesevolved.energy.StaminaDrain.start(player, DRAIN, drainPerSecond(speed) * TimeCrack.slowCost(player.getServer()), true, () -> {
             if (!hasActiveField(player)) return;
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.slowed_out"), true);
             stop(player);
@@ -150,7 +151,7 @@ public final class TimeSlowService {
         TemporalVoiceState.publish(player.getServer());
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable("time.heroesevolved.speed",
                 net.minecraft.network.chat.Component.translatable("time.heroesevolved.speed." + TimeGeometry.SPEED_NAMES[next]),
-                field.tickInterval, String.format("%.0f", drainPerSecond(next)
+                field.tickInterval, String.format("%.0f", drainPerSecond(next) * TimeCrack.slowCost(player.getServer())
                         * com.jayptucker.heroesevolved.ability.PowerBalance.costScale())), true);
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
                 net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(), net.minecraft.sounds.SoundSource.PLAYERS,

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "heroesevolved:aerolite_ingot"
+    }
+  },
+  "result": {
+    "id": "heroesevolved:aerolite_block",
+    "count": 1
+  }
+}

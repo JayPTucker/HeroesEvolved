@@ -60,7 +60,7 @@ public final class PlayerAbilityService {
     public static boolean assignShared(ServerPlayer player, ResourceLocation abilityId) {
         validateRegisteredAbility(abilityId);
         PlayerAbilityData data = getData(player);
-        if (data.hasAssignedPower()) return false;
+        if (data.hasAssignedPower() || com.jayptucker.heroesevolved.newworld.NewWorld.barred(player)) return false;
         var ownership = PowerOwnershipSavedData.get(player.getServer());
         if (!ownership.claim(abilityId, player.getUUID())) ownership.share(abilityId, player.getUUID());
         saveData(player, data.assignDormant(abilityId));
@@ -225,6 +225,7 @@ public final class PlayerAbilityService {
     }
 
     public static boolean availableTo(ServerPlayer player, ResourceLocation abilityId) {
+        if (com.jayptucker.heroesevolved.newworld.NewWorld.barred(player)) return false;
         return PowerOwnershipSavedData.get(player.getServer()).available(abilityId, player.getUUID());
     }
     /**
@@ -244,6 +245,8 @@ public final class PlayerAbilityService {
 
     /** Takes or keeps {@code abilityId} for {@code player}: theirs to own, or already theirs as a Formula share. */
     private static boolean claim(ServerPlayer player, ResourceLocation abilityId) {
+        // Nobody who crossed into the new world gets one of the old powers back (newworld/NewWorld.barred).
+        if (com.jayptucker.heroesevolved.newworld.NewWorld.barred(player)) return false;
         var ownership = PowerOwnershipSavedData.get(player.getServer());
         return ownership.claim(abilityId, player.getUUID()) || ownership.shares(abilityId, player.getUUID());
     }

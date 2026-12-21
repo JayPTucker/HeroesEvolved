@@ -385,7 +385,18 @@ public enum Piece {
     WITHER_FORM(158), WITHER_BREACH(14), WITHER_AURA(14), WITHER_WARNING(80), WITHER_PULSE(90),
     WITHER_IMPACT(24), WITHER_NOVA(24), WITHER_BACKFIRE(36), WITHER_PHASE(50), WITHER_DEATH(116), WITHER_CANCEL(84),
     END_BATTLE_FIELD(14), END_BATTLE_WARNING(130), END_BATTLE_CHANNEL(14), END_BATTLE_CANCEL(150),
-    END_BATTLE_GROUNDED(50), END_BATTLE_PHASE(60), END_BATTLE_ABSORB(200), END_BATTLE_RELEASE(180),
+    END_BATTLE_GROUNDED(50), END_BATTLE_PHASE(60),
+    // The Dragon changing back into Sylar (client/effects/setpiece/EndChangeArt): origin where it lay, target the Seal's
+    // centre; seed bit 0 his return after a wipe, bit 1 no body to change, the Dragon's yaw in degrees above them.
+    END_CHANGE(com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 12), END_BATTLE_RELEASE(180),
+    // Sylar's death (client/effects/setpiece/HoleArt). END_HOLE: origin the hole's heart, seed its age in ticks, sent
+    // again every second. END_HOLE_TAKE: someone taken (target where they were; seed 1 for Sylar). END_DYING_STRIKE:
+    // origin his chest, bound to the sword's holder (target straight up with none). END_SWORD_SHATTER: bound to the holder.
+    // END_HOLE_BIT: one block it swept up late flying in (origin where it was, target its heart, seed the block's state id);
+    // the blocks of its main eating fly from the schedule every client keeps (client/hole/HoleEatClient), not from these.
+    // END_HOLE_ITEM: one thing its inrush tears out of a pack (endgame/hole/Inrush), gone for good: origin the pack, target
+    // its heart, seed the item's id. The last cut itself (endgame/LastCut) is drawn live, by client/effects/setpiece/LastCutArt.
+    END_HOLE(30), END_HOLE_TAKE(24), END_DYING_STRIKE(26), END_SWORD_SHATTER(40), END_HOLE_BIT(100), END_HOLE_ITEM(100),
     END_BATTLE_REFUGE(14), END_BATTLE_BACKFIRE(40), END_BATTLE_STRIKE(20), END_BATTLE_NOVA(30),
     END_BATTLE_IMPACT(24), END_BATTLE_WAVE(180), END_BATTLE_DASH(16), END_BATTLE_BOLT(10),
     // A breath pool on the ground: origin its centre, scale its radius, seed its lifetime in ticks.
@@ -912,7 +923,15 @@ public enum Piece {
     // wing: gone if it dies before spitting). SPEW: an arc from the jaw to where a wing will take wing (origin the jaw,
     // target the place; bound to the Dragon). HOME: the thread from a homing wing to the Dragon's head (bound to the wing).
     // GLOB: a glob's trail (bound to it). BURST: a wing coming apart (origin it). MEND: a wing swallowed (origin the head).
-    END_BROOD(60);
+    END_BROOD(60),
+    // The new world (newworld/Landfall), drawn by MeteorArt's landing in the End's light: someone striking the ground out
+    // of the sky (origin where they struck; scale its blast), and a piece of the End coming down with them (the same).
+    LANDFALL_IMPACT(300), END_CHUNK_IMPACT(300),
+    // A power torn out of someone as the black hole draws them in (endgame/hole/BlackHole.tearPower; drawn by
+    // TornPowerArt, their body glowing by render/TornPowerLayer): bound to them, origin the hole's heart, target where they
+    // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB). Long enough for the longest
+    // pull (64 scale) and the rip after it.
+    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

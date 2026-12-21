@@ -18,8 +18,14 @@ What makes it read as a katana rather than a stick:
 The texture is a 512 by 256 sheet at 16 texels per model unit, one padded region per face, packed by a shelf packer; each face's
 painter gets the texel's place on the sword and paints by it, so the temper line and the wrap run on across segments.
 
+The hilt (December 2026, 2.0 part one): what is left once Sylar's last cut bursts the blade off it (endgame/LastCut). The
+blade broke just off the guard and its pieces went into whoever held it, so only the fittings are left, with a short
+jagged stub of blade above the collar, painted the same way, its broken end raw steel. (The item keeps the id
+hiro_sword_shards.)
+
 Run: py -3 tools/generate-hiro-sword.py
-Writes textures/item/hiro_sword.png and models/item/hiro_sword.json. Deterministic: regenerating changes nothing.
+Writes textures/item/hiro_sword.png and models/item/hiro_sword.json, and the hilt's hiro_sword_shards.png and .json.
+Deterministic: regenerating changes nothing.
 """
 import json
 import math
@@ -32,6 +38,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/heroesevolved"
 TEX = ASSETS / "textures/item/hiro_sword.png"
 MODEL = ASSETS / "models/item/hiro_sword.json"
+SHARDS_TEX = ASSETS / "textures/item/hiro_sword_shards.png"
+SHARDS_MODEL = ASSETS / "models/item/hiro_sword_shards.json"
 
 WIDTH, HEIGHT = 512, 256   # the sheet
 PER = 16                   # texels per model unit
@@ -192,6 +200,13 @@ def edge(p):
 
 def steel_end(p):
     return STEEL
+
+
+def broken(p):
+    """A broken end: raw, crystalline steel, bright grains on dark."""
+    n = math.sin(p.i * 12.9898 + p.j * 78.233 + p.box.seg * 3.1) * 43758.5453
+    n -= math.floor(n)
+    return lerp(STEEL_DARK, STEEL_BRIGHT, n * n)
 
 
 def tip_flat(p):
@@ -396,18 +411,36 @@ def parts():
     hb = 0.3, 0.68
     boxes.append(Box("blade collar", (CX - hb[0], HABAKI_Y0, CZ - hb[1]), (CX + hb[0], HABAKI_Y1, CZ + hb[1]),
                      {"north": brass, "south": brass, "east": habaki, "west": habaki, "up": brass}))
-    # the blade, in segments: each a flat spine box and a thinner edge box, placed on the bowing centreline
-    step = (BODY_Y1 - BLADE_Y0) / SEGMENTS
-    for i in range(SEGMENTS):
-        ya, yb = BLADE_Y0 + i * step, BLADE_Y0 + (i + 1) * step
+    boxes.extend(blade(0, SEGMENTS))
+    boxes.extend(tip())
+    return boxes
+
+
+STEP = (BODY_Y1 - BLADE_Y0) / SEGMENTS
+
+
+def blade(first, last, top=None, prefix=""):
+    """Blade segments first..last-1: each a flat spine box and a thinner edge box, placed on the bowing centreline.
+    {@code top} (optional) cuts the last segment's flat and edge short at those heights, a jagged break."""
+    boxes = []
+    for i in range(first, last):
+        ya, yb = BLADE_Y0 + i * STEP, BLADE_Y0 + (i + 1) * STEP
         ym = (ya + yb) / 2
         c, w, t = centre(ym), width(ym), thickness(ym)
+        fy, ey = yb, yb
+        if top and i == last - 1:
+            fy, ey = ya + top[0] * STEP, ya + top[1] * STEP
         # No "down" face on the first segment: it sits on the collar's top and could never be seen.
-        boxes.append(Box("blade %d, flat" % (i + 1), (CX - t / 2, ya, c - w / 2), (CX + t / 2, yb, c + w / 2 - BEVEL),
+        boxes.append(Box(prefix + "blade %d, flat" % (i + 1), (CX - t / 2, ya, c - w / 2), (CX + t / 2, fy, c + w / 2 - BEVEL),
                          {"north": mune, "east": flat, "west": flat}, shade=False, seg=i))
-        boxes.append(Box("blade %d, edge" % (i + 1), (CX - EDGE_T / 2, ya, c + w / 2 - BEVEL), (CX + EDGE_T / 2, yb, c + w / 2),
+        boxes.append(Box(prefix + "blade %d, edge" % (i + 1), (CX - EDGE_T / 2, ya, c + w / 2 - BEVEL), (CX + EDGE_T / 2, ey, c + w / 2),
                          {"south": edge, "east": bevel, "west": bevel}, shade=False, seg=i))
-    # the tip: four steps back from the edge to the point, on the spine line
+    return boxes
+
+
+def tip(prefix=""):
+    """The tip: four steps back from the edge to the point, on the spine line."""
+    boxes = []
     lengths = (0.8, 0.7, 0.6, 0.5)
     widths = (0.7, 0.5, 0.31, 0.14)
     thick = (0.26, 0.23, 0.2, 0.16)
@@ -418,9 +451,20 @@ def parts():
         faces = {"north": mune, "south": edge, "east": tip_flat, "west": tip_flat}
         if i == len(lengths) - 1:
             faces["up"] = edge
-        boxes.append(Box("tip %d" % (i + 1), (CX - th / 2, y, spine), (CX + th / 2, y + ln, spine + wd), faces,
+        boxes.append(Box(prefix + "tip %d" % (i + 1), (CX - th / 2, y, spine), (CX + th / 2, y + ln, spine + wd), faces,
                          shade=False, tip=i / (len(lengths) - 1), first_tip=i == 0))
         y += ln
+    return boxes
+
+
+def shard_parts():
+    """The hilt: the fittings and a stub of blade broken off jagged just above the collar, a segment and a half, the
+    spine's flat standing higher than the edge. The rest of the blade is gone (in whoever held it)."""
+    boxes = [b for b in parts() if not b.name.startswith(("blade ", "tip "))]
+    stump = blade(0, 2, top=(0.55, 0.12))
+    for b in stump[-2:]:
+        b.faces["up"] = broken
+    boxes.extend(stump)
     return boxes
 
 
@@ -496,7 +540,7 @@ def r3(v):
     return round(v + 0.0, 3)
 
 
-def model(boxes):
+def model(boxes, texture="hiro_sword", credit=None):
     elements = []
     for box in boxes:
         el = {"name": box.name, "from": [r3(v) for v in box.lo], "to": [r3(v) for v in box.hi]}
@@ -508,11 +552,11 @@ def model(boxes):
         el["faces"] = {face: {"uv": [r3(v) for v in box.uv[face]], "texture": "#s"} for face in box.faces}
         elements.append(el)
     return {
-        "credit": "Heroes Evolved: Hiro Nakamura's sword, our own katana, written by tools/generate-hiro-sword.py with its "
+        "credit": credit or "Heroes Evolved: Hiro Nakamura's sword, our own katana, written by tools/generate-hiro-sword.py with its "
                   "texture. Grip low on +Y, blade up +Y, so it points forward from a hanging hand; the grip's middle is "
                   "where the Last Day's film puts Sylar's palm. The gold mark on the grip is our own.",
         "parent": "minecraft:block/block",
-        "textures": {"s": "heroesevolved:item/hiro_sword", "particle": "heroesevolved:item/hiro_sword"},
+        "textures": {"s": "heroesevolved:item/" + texture, "particle": "heroesevolved:item/" + texture},
         "elements": elements,
         "display": {
             # The hand's frame (ItemInHandLayer: translateToHand, X -90, Y 180, then 1/16 right, 2/16 forward, 10/16
@@ -547,6 +591,14 @@ def main():
     MODEL.write_text(json.dumps(model(boxes), indent=2) + "\n", encoding="utf-8", newline="\n")
     quads = sum(len(b.faces) for b in boxes)
     print("wrote %s and %s: %d boxes, %d faces" % (TEX.relative_to(ROOT), MODEL.relative_to(ROOT), len(boxes), quads))
+    shards = shard_parts()
+    img = paint(shards, pack(shards))
+    img.save(SHARDS_TEX, optimize=True)
+    SHARDS_MODEL.write_text(json.dumps(model(shards, "hiro_sword_shards",
+        "Heroes Evolved: Hiro Nakamura's sword after Sylar's last cut, written by tools/generate-hiro-sword.py with its "
+        "texture from the sword's own parts: the hilt, the blade broken off just above the collar."),
+        indent=2) + "\n", encoding="utf-8", newline="\n")
+    print("wrote %s and %s: %d boxes" % (SHARDS_TEX.relative_to(ROOT), SHARDS_MODEL.relative_to(ROOT), len(shards)))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ import static net.minecraft.util.Mth.*;
 final class EndBattleArt {
     private static final Vec3 UP=new Vec3(0,1,0);
     private static final float[] PALE=rgb(0xE8E3FF),VIOLET=rgb(0xB18AFF),CYAN=rgb(0x7BE8F4),GOLD=rgb(0xFFD58A),RED=rgb(0xFF8B9A),DARK=rgb(0x20112F);
-    private static final Set<Piece> CANCEL=Set.of(Piece.END_BATTLE_CANCEL,Piece.END_BATTLE_PHASE,Piece.END_BATTLE_RELEASE,Piece.END_BATTLE_ABSORB);
+    private static final Set<Piece> CANCEL=Set.of(Piece.END_BATTLE_CANCEL,Piece.END_BATTLE_PHASE,Piece.END_BATTLE_RELEASE,Piece.END_CHANGE);
     private static final Set<Piece> FIELD=Set.of(Piece.END_BATTLE_FIELD),CHANNEL=Set.of(Piece.END_BATTLE_CHANNEL);
     static void draw(Canvas c,Active a,float t){
         float alpha=Math.min(smooth(0,2,t),1-smooth(a.piece().ticks-4,a.piece().ticks,t));
@@ -26,7 +26,6 @@ final class EndBattleArt {
             case END_BATTLE_WARNING -> warning(c,a,t);
             case END_BATTLE_CHANNEL -> {if(!SetPieceClient.superseded(a,CHANNEL,c.level.getGameTime()))channel(c,a,alpha);}
             case END_BATTLE_REFUGE -> {if(!SetPieceClient.superseded(a,Piece.END_BATTLE_REFUGE,c.level.getGameTime()))gate(c,a.origin(),alpha,c.time());}
-            case END_BATTLE_ABSORB -> absorption(c,a,t);
             case END_BATTLE_RELEASE -> release(c,a,t);
             case END_BATTLE_GROUNDED,END_BATTLE_BACKFIRE -> {
                 if(c.glow()){arc(c,a.origin(),a.target(),.13F*alpha,PALE,alpha,c.time());c.ring(a.target(),t*.3F,.07F,CYAN,alpha);star(c,a.target(),(.5F+t*.035F)*alpha,GOLD,alpha,t);}
@@ -191,15 +190,6 @@ final class EndBattleArt {
     private static void wave(Canvas c,Vec3 at,float radius,float alpha){
         Vec3[] rim=new Vec3[97],top=new Vec3[97];for(int i=0;i<rim.length;i++){double ang=i*Math.PI*2/96,x=at.x+Math.cos(ang)*radius,z=at.z+Math.sin(ang)*radius;double y=EndGeometry.waveHeight(c.level,x,z,at.y);rim[i]=new Vec3(x,y,z);top[i]=rim[i].add(0,EndGeometry.WAVE_HEIGHT,0);}
         c.ribbon(rim,1.4F,VIOLET,alpha*.15F,alpha*.15F);c.ribbon(rim,.045F,PALE,alpha,alpha);c.ribbon(top,.018F,GOLD,alpha*.45F,alpha*.45F);
-    }
-    private static void absorption(Canvas c,Active a,float t){
-        Vec3 chest=a.at(c).add(0,1.3,0),source=a.origin();float draw=smooth(10,100,t),finish=1-smooth(160,180,t);
-        if(c.glow()){
-            for(int i=0;i<7;i++){float ang=i*TWO_PI/7+t*.018F;Vec3 start=source.add(cos(ang)*(12-9*draw),sin(ang*.7F)*5,sin(ang)*(12-9*draw));Vec3[] curve=new Vec3[25];for(int n=0;n<25;n++){float k=n/24F;curve[n]=start.lerp(chest,k).add(sin(k*PI)*cos(ang)*5,sin(k*PI)*8,sin(k*PI)*sin(ang)*5);}c.ribbon(curve,.06F+.1F*draw,i%2==0?GOLD:VIOLET,finish*.7F,finish);}
-            star(c,chest,.3F+draw*.7F,GOLD,finish,t*2);c.ring(source,UP,Math.max(.1F,12*(1-draw)),.07F,0,TWO_PI,VIOLET,finish*.5F);
-        }
-        wings(c,chest,a.bound(c)==null?180:a.bound(c).getYRot(),1,smooth(70,150,t)*finish,t);
-        if(c.soft()&&t<120)for(int i=0;i<14;i++){float ang=i*TWO_PI/14;Vec3 p=source.add(cos(ang)*8*(1-draw),4*(1-draw),sin(ang)*8*(1-draw));c.shard(p,p.lerp(chest,.15).add(0,1,0),.35F*(1-draw),3,ang,PALE,.3F*finish);}
     }
     private static void release(Canvas c,Active a,float t){
         if(EndClientState.view().stage()==EndBattle.VICTORY)t=EndClientState.age(c.partial);

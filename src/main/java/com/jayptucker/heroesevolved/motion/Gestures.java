@@ -34,7 +34,8 @@ public final class Gestures {
             ArmPose.EARTH_LISTEN, ArmPose.WATER_OCTOPUS, ArmPose.WATER_SURF, ArmPose.WATER_CALL, ArmPose.WATER_AWAKEN, ArmPose.RAD_AWAKEN, ArmPose.WATER_PUSH,
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
-            ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT);
+            ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT,
+            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -120,6 +121,8 @@ public final class Gestures {
                     MATTER_AWAKEN -> com.jayptucker.heroesevolved.assembly.AssemblyMotion.body(pose, age);
             case ABSORB_SENSE, ABSORB_DRAW, ABSORB_TAKE, ABSORB_GRIP, ABSORB_HURL, ABSORB_SHED, ABSORB_BREATH, ABSORB_PRESS,
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
+            case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST,
+                    END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

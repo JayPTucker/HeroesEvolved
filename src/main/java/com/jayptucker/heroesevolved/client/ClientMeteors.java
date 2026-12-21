@@ -36,6 +36,8 @@ public final class ClientMeteors {
         /** How fast it falls now (1 its own pace, 0 held); white-hot from a firebender, ringing from a sonic blow. */
         public float pace = 1;
         public boolean hot, ringing;
+        /** A piece of the End (newworld/Landfall), drawn in the End's light. */
+        public boolean end;
         /** The telekinetics gripping it (entity ids). */
         public java.util.List<Integer> grips = java.util.List.of();
         public Vec3 start = Vec3.ZERO, land = Vec3.ZERO;
@@ -114,6 +116,7 @@ public final class ClientMeteors {
         v.pace = Mth.clamp(p.pace(), 0, 1);
         v.hot = p.hot();
         v.ringing = p.ringing();
+        v.end = p.end();
         v.grips = p.grips();
         v.massGoal = Mth.clamp(p.mass(), 0, 1);
         if (v.heard == 0) v.mass = v.massGoal;

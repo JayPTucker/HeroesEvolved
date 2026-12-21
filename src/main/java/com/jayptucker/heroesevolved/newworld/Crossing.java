@@ -1,0 +1,89 @@
+package com.jayptucker.heroesevolved.newworld;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.ability.service.PowerWipe;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+
+/**
+ * The crossing (docs/the-new-world.md): the black hole lets someone go into the new world. Their power is torn out of
+ * them (kept on record with the Mastery they had in it, never usable), what was in their ender chest stays behind with
+ * the old world, the bed or anchor they woke at there is forgotten, and they come out of the sky over a spot of their
+ * own, a kilometre or two from everyone else, and fall ({@link Landfall}). Only what they carry comes with them.
+ */
+public final class Crossing {
+    private Crossing() {}
+
+    /**
+     * {@code p} crosses now. {@code how}: "sylar", "walked", "newcomer" or "admin"; {@code mode} the game mode to come down
+     * in (survival if none, or if it was spectator); {@code debris}: pieces of the End come down round them after they
+     * strike (everyone the hole took). False if there is no new world to cross into.
+     */
+    public static boolean cross(ServerPlayer p, String how, @Nullable GameType mode, boolean debris) {
+        MinecraftServer server = p.getServer();
+        ServerLevel world = server == null ? null : NewWorld.world(server);
+        if (world == null) {
+            HeroesEvolved.LOGGER.error("{} can't cross: this server has no new world (heroesevolved:new_world)", p.getGameProfile().getName());
+            return false;
+        }
+        NewWorldData data = NewWorldData.get(server);
+        // What stays behind: the power (on record, with its Mastery), and the ender chest.
+        ResourceLocation power = PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).orElse(null);
+        long mastery = power == null ? 0 : p.getData(ModDataAttachments.PLAYER_PROGRESSION).mastery();
+        ListTag chest = p.getEnderChestInventory().createTag(p.registryAccess());
+        p.getEnderChestInventory().clearContent();
+        if (power != null) {
+            PowerWipe.strip(p);
+            PlayerPowerSyncService.sync(p);
+        }
+        // The bed or anchor they woke at in the old world means nothing now.
+        p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
+        BlockPos landing = LandingSpots.pick(world, data.landings(), world.random);
+        data.cross(p.getUUID(), new NewWorldData.Crossed(p.getGameProfile().getName(), server.overworld().getGameTime(), System.currentTimeMillis(),
+                how, power, mastery, chest, landing, false));
+        drop(p, world, landing, mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode);
+        Landfall.begin(p, world, landing, debris);
+        HeroesEvolved.LOGGER.info("{} crosses into the new world ({}{}), coming down at {} {}", p.getGameProfile().getName(), how,
+                power == null ? ", with no power" : ", leaving " + power, landing.getX(), landing.getZ());
+        return true;
+    }
+
+    /** Someone joining for the first time after the End was won: they come down into the new world, with nothing. */
+    public static boolean newcomer(ServerPlayer p) {
+        // The old world's waking in the bunker never comes for them.
+        p.setData(ModDataAttachments.BUNKER_AWOKEN, true);
+        return cross(p, "newcomer", p.gameMode.getGameModeForPlayer(), false);
+    }
+
+    /**
+     * Out of the sky over {@code landing}: the ground there is made (its chunk), they are put {@link NewWorldGeometry#FALL_FROM}
+     * over it and thrown down.
+     */
+    static void drop(ServerPlayer p, ServerLevel world, BlockPos landing, GameType mode) {
+        world.getChunk(landing);
+        int top = world.getMaxBuildHeight() - NewWorldGeometry.CEILING_GAP;
+        Vec3 ground = NewWorld.ground(world, landing);
+        double y = Math.min(top, ground.y + NewWorldGeometry.FALL_FROM);
+        p.stopRiding();
+        p.ejectPassengers();
+        // And put there outright: a fake player's (a test's, another mod's) connection ignores the teleport (EndBattle.place).
+        NewWorld.moving(p, () -> { p.teleportTo(world, ground.x, y, ground.z, p.getYRot(), 70); if (p.level() == world) p.absMoveTo(ground.x, y, ground.z, p.getYRot(), 70); });
+        if (p.gameMode.getGameModeForPlayer() != mode) p.setGameMode(mode);
+        p.fallDistance = 0;
+        p.setDeltaMovement(0, -NewWorldGeometry.THROWN, 0);
+        p.hurtMarked = true;
+    }
+}

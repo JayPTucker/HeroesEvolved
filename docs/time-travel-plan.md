@@ -1,5 +1,10 @@
 # Time travel as a story event: the plan so far
 
+**2.0 part one, built December 20, 2026, changes the last beats:** the Dragon is Sylar, his death shatters Hiro's sword
+and closes the way back for good, and the flare no longer comes to this world: he opens a black hole instead, which
+takes everyone in the End ([the-living-seal.md](the-living-seal.md), [2.0-plan.md](2.0-plan.md)). Beats 8 and 9 below
+are as they were built for 1.6.
+
 **Status: built to its last event (December 18, 2026); Sylar's theft of Claire built December 19, 2026. The whole story is settled and built to the solar flare ("The
 story to the flare", just below). Build steps 1 to 5, Peter, Claire and the flare are built; steps 6 to 8 are dropped;
 what is still open is at the end of this chapter's build order.** **Decided** means the user chose it. **Decided in detail** was
@@ -139,6 +144,10 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 - The Wither's containment notes (its first win's prize) still point the same way.
 
 ### The flare (replaces "After the End: the light let loose", "Decided" and "Decided in detail", for now)
+
+**Changed for 2.0** (December 20, 2026): the flare never reaches the old world. Sylar opens a black hole as he dies,
+and the flare starts in the new world beyond it. What follows is how it was built for 1.x; see
+[2.0-plan.md](2.0-plan.md).
 
 - **It starts** when Sylar dies for good at the end of the Inheritance (`EndBattle` victory), once a world: his last
   words, the rupture, then the eruption film ("The eruption and the countdown", above).
@@ -889,6 +898,9 @@ go?** becomes **We found her**, and he asks to see her.
   back.
 
 ### Later trips
+
+**Dropped** (the user, December 20, 2026): in 2.0 the sword shatters as Sylar dies in the End, closing the way back for good, so no trip can
+open after it ([2.0-plan.md](2.0-plan.md)). Kept below for reference.
 
 - **They open once the End is won** (the Dragon, then Sylar carrying its energy), as Claire says ("After the End"
   below).

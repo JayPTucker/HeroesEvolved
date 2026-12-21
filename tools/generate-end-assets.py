@@ -1,4 +1,9 @@
-"""Original finale icons, registration data, dialogue, journal and rewards. No external art or dialogue."""
+"""Original finale icons, registration data, dialogue, journal and rewards. No external art or dialogue.
+
+Stale against en_us.json since its first run: lines were edited by hand there afterwards (December 2026), so running this
+again would put old text back. Its texts are kept in step for the lines that matter most: the Dragon's fall and Sylar's
+reveal (2.0 part one) must never be hinted at before the fall, so nothing here may bring back the old hints (the false
+victory line, "There Is Always Someone Else", a visible advancement, "Sylar: Inheritance" in a JEI page)."""
 from pathlib import Path
 import sys,json
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'build/title-asset-tools'))
@@ -36,24 +41,29 @@ lang=json.loads((A/'lang/en_us.json').read_text(encoding='utf-8'))
 texts={
  'dragon.1':'The Living Seal — Tethered Sky','dragon.2':'The Living Seal — Riftstorm','dragon.3':'The Living Seal — Dying Star',
  'sylar.1':'Sylar — Inheritance','sylar.2':'Sylar — Collector of Worlds','sylar.3':'Sylar — One More Future',
- 'absorption':'The light is moving…','release':'Sylar — The Light Breaks','complete':'The End, at last',
- 'rupture':'There is too much of it.',
+ 'release':'Sylar — Dying','complete':'The End, at last',
  'arrive':'The towers answer your presence. Face a lit altar and hold an ability key to ground the Dragon. Gold orbits shelter you from its largest discharges.',
  'grounded':'The feeding filament breaks. The Dragon is grounded — strike while the star is exposed.',
  'phase.dragon.2':'The broken seal reaches into the sky. The Dragon commits its weight to every charge.',
  'phase.dragon.3':'The star beneath its ribs opens. Find a golden orbit, the lit sector, or solid cover.',
  'phase.sylar.2':'You brought whole worlds into this fight. Let me show you what they look like together.',
  'phase.sylar.3':'I can see every ending. I only need one of them to belong to me.',
- 'false_victory':'The Dragon falls. Its light stops short of the ground, then bends toward someone behind you.',
- 'arrival.new':'You broke something that was keeping all of this in place. I felt it from the other side.',
+ 'arrival.new':'You broke the Seal. I felt every crack of it, from the inside.',
  'arrival.remembered':'I remember dying in your world. There are other versions of a moment.',
- 'inheritance':'That was a remarkable creature. Now, show me what you can do.',
+ 'inheritance':'That was only a shape. Now, show me what you can do.',
+ # The fall and the reveal (2.0 part one; Sylar's lines are drafts for the user to edit).
+ 'laugh':'The Dragon begins laughing... almost... human-like.',
+ 'reveal.0':'You should have seen your faces.',
+ 'reveal.1':"The Dragon died years ago, on this island. I killed it, I took what it was, and I've worn its shape ever since.",
+ 'reveal.2':'You were told I fed it the light. I did. Every Eclipse, I fed it to me, and kept it where nobody would ever look.',
+ 'reveal.3':"You didn't kill a monster today. You took off my mask.",
+ 'hole.line':"If I'm going, I'm taking every one of you with me.",
  'interference':'His interference catches your gift for two seconds. Keep moving; the pattern has already been fixed.',
  'level':'The End answers awakened players at Power Level %s or above.',
  'channel.unavailable':'The focus does not answer yet. Follow the feeding filament or wait for its light to return.',
  'channel.stamina':'You need enough stamina to hold a complete grounding channel.',
  'prism':'Echo Prism: %s','anchor_saved':'The anchor breaks. The refuge catches you above the void.',
- 'won':'The borrowed light unravels. This ending belongs to you.',
+ 'won':'He is gone into the dark he opened, and the light he carried with him. The dark is still pulling.',
 }
 read={
  'quake':'The ground was never still. You simply learned to hear where it wanted to break.',
@@ -85,17 +95,17 @@ lang['entity.heroesevolved.end_bolt']='Falling Constellation'
 lang['entity.heroesevolved.riftwing']='Riftwing'
 lang['entity.heroesevolved.rift_glob']='Riftwing Spit'
 infos={
- 'inheritance_core':'Won by completing The Living Seal and Sylar: Inheritance in the End. Each participant receives a core. Craft it with four End Crystals into a Worldline Sigil to challenge the entire encounter again.',
+ 'inheritance_core':"Won by seeing the End's last fight through to its finish. Each participant receives a core. Craft it with four End Crystals into a Worldline Sigil to challenge the entire encounter again.",
  'anchor_of_return':'Your first Inheritance victory awards this anchor. Hold it in either hand while exploring the End. A fatal fall into the void consumes it and recalls you to the refuge. It does not grant general immortality.',
  'worldline_sigil':'After an Inheritance victory, use beside the central End fountain with an awakened gift at Power Level 16 or above. It places the four crystals and starts the native Dragon respawn. The usual four-crystal ritual also works.',
  'inheritance_record':'A rare reward from repeat Inheritance victories. An original six-part arrangement of the encounter score. Play it in a jukebox or through a compatible radio.',
 }
 for k,v in infos.items():lang['jei.heroesevolved.info.'+k]=v
 for key,title,desc,icon in [
- ('false_victory','There Is Always Someone Else','Defeat the Living Seal and witness what answers its falling light.','minecraft:dragon_breath'),
- ('inheritance','One More Future','Defeat Sylar carrying the Dragon’s inheritance.','heroesevolved:inheritance_core')]:
+ ('false_victory','Under the Scales','Bring down the Living Seal, and see whose face it was.','minecraft:dragon_breath'),
+ ('inheritance','One More Future',"Defeat Sylar after he sheds the Dragon's shape.",'heroesevolved:inheritance_core')]:
     lang['advancement.heroesevolved.'+key]=title;lang['advancement.heroesevolved.'+key+'.desc']=desc
-    write(D/f'advancement/{key}.json',{'parent':'minecraft:end/kill_dragon' if key=='false_victory' else 'heroesevolved:false_victory','display':{'icon':{'id':icon},'title':{'translate':'advancement.heroesevolved.'+key},'description':{'translate':'advancement.heroesevolved.'+key+'.desc'},'frame':'challenge','show_toast':True,'announce_to_chat':True,'hidden':False},'criteria':{'observed':{'trigger':'minecraft:impossible'}}})
+    write(D/f'advancement/{key}.json',{'parent':'minecraft:end/kill_dragon' if key=='false_victory' else 'heroesevolved:false_victory','display':{'icon':{'id':icon},'title':{'translate':'advancement.heroesevolved.'+key},'description':{'translate':'advancement.heroesevolved.'+key+'.desc'},'frame':'challenge','show_toast':True,'announce_to_chat':True,'hidden':True},'criteria':{'observed':{'trigger':'minecraft:impossible'}}})
 write(A/'lang/en_us.json',lang)
 write(D/'recipe/worldline_sigil.json',{'type':'minecraft:crafting_shaped','category':'misc','pattern':[' C ','CIC',' C '],'key':{'C':{'item':'minecraft:end_crystal'},'I':{'item':'heroesevolved:inheritance_core'}},'result':{'id':'heroesevolved:worldline_sigil','count':1}})
 sounds=json.loads((A/'sounds.json').read_text(encoding='utf-8'))

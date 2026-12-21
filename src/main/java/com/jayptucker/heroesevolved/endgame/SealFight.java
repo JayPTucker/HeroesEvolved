@@ -1396,6 +1396,30 @@ public final class SealFight {
         };
         legs.add(fall);
     }
+    /**
+     * The fall (EndBattle.FALL): every lock, mark and Riftwing goes with its last health, and the body drops out of the
+     * sky onto the island to lie still. Nothing of the fight runs after this ({@link #fallTick}).
+     */
+    void fall() {
+        cleanup();
+        casting = null; windup = 0; chain.clear(); e.transition = 0;
+        if (airborne() || !legs.isEmpty()) crashDown(Integer.MAX_VALUE / 4);
+        else { crash = Integer.MAX_VALUE / 4; settle(Integer.MAX_VALUE / 4); }
+    }
+    /** The fallen body: it finishes its fall and lies where it landed, turning to nobody. */
+    void fallTick() {
+        EnderDragon d = dragon();
+        if (d == null || !d.isAlive()) return;
+        if (d.getPhaseManager().getCurrentPhase().getPhase() != EnderDragonPhase.HOVERING) d.getPhaseManager().setPhase(EnderDragonPhase.HOVERING);
+        Leg leg = legs.peekFirst();
+        if (leg != null) {
+            leg.age++;
+            double t = Math.min(1, leg.age / (double) leg.len);
+            if (leg.accelerate) t = t * t;
+            place(leg.at(t), leg.face);
+            if (leg.age >= leg.len && legs.peekFirst() == leg) { legs.removeFirst(); if (leg.end != null) leg.end.run(); }
+        } else d.setDeltaMovement(Vec3.ZERO);
+    }
     private void impact(Vec3 at, float radius) {
         CameraShakePayload.sendAround(e.level, at, 160, .5F, 20);
         sound(at, SoundEvents.GENERIC_EXPLODE.value(), 5, .45F);

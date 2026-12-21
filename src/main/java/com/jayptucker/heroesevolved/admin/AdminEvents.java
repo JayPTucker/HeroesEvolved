@@ -247,7 +247,29 @@ public final class AdminEvents {
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
         out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
                 com.jayptucker.heroesevolved.endgame.EndBattle.status(server), com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
-                "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood"));
+                "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
+                "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole"));
+        // Sylar's black hole and cracked time (2.0 part one: endgame/hole/BlackHole, time/TimeCrack).
+        out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
+                com.jayptucker.heroesevolved.endgame.hole.BlackHole.status(server) + " " + com.jayptucker.heroesevolved.time.TimeCrack.status(server)
+                        + " Held players cross into the new world when their films end (the New world row); Release puts them back where"
+                        + " they came into the End from instead, keeping their power, items, level and Mastery."
+                        + " Offline players are let go at their next login (/heroesevolved hole release <name>)."
+                        + " Open over the island doesn't eat anything; Eat the End starts the eating Sylar's death starts, and what it"
+                        + " eats never comes back (Reset stops it).",
+                com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server) || !com.jayptucker.heroesevolved.endgame.hole.BlackHole.heldIds(server).isEmpty(), true,
+                "Release selected", "Release everyone", "Take selected in (film, then the fall)", "Open over the island",
+                "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
+        // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
+        out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Cross, End pieces, Visit and Undo / Allow and Bar: the whole world / cancel: end every fall in progress",
+                com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
+                        + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
+                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world.",
+                com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
+                "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
+                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -305,7 +327,7 @@ public final class AdminEvents {
                         || com.jayptucker.heroesevolved.story.claire.ClaireHome.find(server) != null, player,
                 "Call now", "Cage her", "Free her", "Bring Claire here", "Reset Claire", "Sylar took her", "Hand me one of her books"));
         out.add(entry("flare", "Solar flare", true, "the whole world (Replay the eruption: " + (player ? target.getName().getString() + " only" : "select a player") + ") / cancel: clear it",
-                com.jayptucker.heroesevolved.flare.SolarFlare.status(server),
+                com.jayptucker.heroesevolved.flare.SolarFlare.status(server) + " In this world it never starts by itself any more (2.0 part one: the flare is the new world's); these buttons test its code.",
                 com.jayptucker.heroesevolved.flare.SolarFlare.begun(server), true,
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
@@ -584,7 +606,29 @@ public final class AdminEvents {
                 case 6 -> target == null ? "Select an online player to hand her book to." : com.jayptucker.heroesevolved.story.claire.ClaireStory.bookNow(target);
                 default -> com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             };
-            // The solar flare (flare/SolarFlare).
+            case "newworld" -> switch (variant) {
+                case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
+                case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
+                default -> target == null ? "Select an online player." : switch (variant) {
+                    case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.crossNow(target);
+                    case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
+                    case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
+                    default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
+                };
+            };
+            case "hole" -> switch (variant) {
+                case 0 -> target == null ? "Select an online held player to let go."
+                        : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
+                        ? target.getName().getString() + " is let go, back where they came into the End from." : target.getName().getString() + " isn't held.";
+                case 1 -> "Let go " + com.jayptucker.heroesevolved.endgame.hole.BlackHole.releaseAll(server) + " held player(s) (offline ones at their next login).";
+                case 2 -> target == null ? "Select an online player to send in." : com.jayptucker.heroesevolved.endgame.hole.BlackHole.takeNow(target);
+                case 3 -> com.jayptucker.heroesevolved.endgame.hole.BlackHole.openHere(server);
+                case 4 -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
+                case 5 -> com.jayptucker.heroesevolved.time.TimeCrack.mend(server) ? "Time is whole again: the way back, Freeze and slowed time work as before (shards stay shards)." : "Time wasn't cracked.";
+                case 7 -> com.jayptucker.heroesevolved.endgame.hole.HoleEater.beginNow(server);
+                default -> com.jayptucker.heroesevolved.time.TimeCrack.crack(server).size() + " player(s) online carried Hiro's sword; time is cracked.";
+            };
+            // The solar flare (flare/SolarFlare). In part one it never starts by itself: these test its code for 2.0.
             case "flare" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.flare.SolarFlare.start(server);
                 case 1 -> com.jayptucker.heroesevolved.flare.SolarFlare.jump(server, .9F);
@@ -702,6 +746,8 @@ public final class AdminEvents {
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+            case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
+            case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."

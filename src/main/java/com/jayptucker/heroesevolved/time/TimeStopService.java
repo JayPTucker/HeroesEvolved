@@ -168,6 +168,12 @@ public final class TimeStopService {
 
     public static void clear() { ACTIVE_FIELDS.clear(); OWNERS.clear(); ProjectileTimeService.releaseInactive(); STORED_IMPACTS.clear(); }
 
+    /** How many ticks {@code player}'s Freeze has left, or -1 (game tests). */
+    static int remaining(ServerPlayer player) {
+        TimeStopField field = ACTIVE_FIELDS.get(player.getUUID());
+        return field == null ? -1 : field.remainingTicks;
+    }
+
     public static boolean hasActiveField(ServerPlayer player) {
         return ACTIVE_FIELDS.containsKey(player.getUUID());
     }
@@ -227,6 +233,9 @@ public final class TimeStopService {
 
     private static void start(ServerPlayer player, int powerLevel, boolean carryCompanion, int ticks, boolean held) {
         ServerLevel level = player.serverLevel();
+        // Cracked time (TimeCrack): it gives out early.
+        boolean cracked = TimeCrack.cracked(player.getServer());
+        if (cracked) ticks = held ? Math.min(ticks, TimeGeometry.CRACKED_HOLD) : Math.max(20, (int) (ticks * TimeGeometry.CRACKED_SHORT));
         UUID companion = carryCompanion ? level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
                 player.getBoundingBox().inflate(TimeGeometry.COMPANY_TOUCH), e -> SpaceTimeService.takes(player, e))
                 .stream().min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)))
@@ -244,6 +253,7 @@ public final class TimeStopService {
                         ticks, companion, held
                 )
         );
+        ACTIVE_FIELDS.get(player.getUUID()).cracked = cracked;
         TimeVeil.begin(player, TimeVeil.Style.TIME, TimeVeil.STOP);
 
         playTemporalCue(level, player.position(), player);
@@ -272,6 +282,16 @@ public final class TimeStopService {
                 com.jayptucker.heroesevolved.network.AbilityEffectPayload.Kind.TEMPORAL_FIELD, center, center.add(0, 1, 0),
                 TimeFlow.radius());
         TemporalVoiceState.publish(player.getServer());
+    }
+
+    /** Time cracks (TimeCrack): every Freeze running gives out at once. */
+    static void crack(MinecraftServer server) {
+        for (UUID id : java.util.List.copyOf(ACTIVE_FIELDS.keySet())) {
+            ServerPlayer owner = owner(server, id);
+            if (owner != null) stop(owner);
+            else ACTIVE_FIELDS.remove(id);
+        }
+        TimeFlow.regather();
     }
 
     public static void stop(ServerPlayer player) {
@@ -316,6 +336,11 @@ public final class TimeStopService {
                     TimeVeil.end(owner, TimeVeil.STOP);
                     com.jayptucker.heroesevolved.energy.StaminaDrain.stop(owner, DRAIN);
                 }
+            } else if (field.cracked && level != null && field.age % TimeGeometry.CRACKED_STUTTER_EVERY == TimeGeometry.CRACKED_STUTTER_EVERY - TimeGeometry.CRACKED_STUTTER_TICKS) {
+                // A cracked Freeze stutters: for a moment everything it holds moves, with a sound like glass.
+                level.playSound(null, field.center().x, field.center().y, field.center().z, net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_BREAK,
+                        SoundSource.PLAYERS, 1.2F, .5F + level.random.nextFloat() * .2F);
+                TimeFlow.regather();
             } else if (level != null && level.getGameTime() % 10 == 0) {
                 if (field.held) {
                     // Held: what's left is however long the stamina lasts.
@@ -418,6 +443,7 @@ public final class TimeStopService {
                     && !entity.isSpectator()
                     && !com.jayptucker.heroesevolved.speed.SpeedService.outrunsTime(entity)
                     && !field.hasEnded()
+                    && !(field.cracked && TimeGeometry.lapsing(field.age))
                     && field.crosses(level, entity.position(), end)) {
                 return field;
             }
@@ -468,6 +494,9 @@ public final class TimeStopService {
         }
         /** Started from the key: lasts while stamina is paid. */
         private final boolean held;
+        /** Started in cracked time (TimeCrack): it stutters. How long it has run. */
+        private boolean cracked;
+        private int age;
 
         private TimeStopField(
                 UUID ownerId,
@@ -497,6 +526,7 @@ public final class TimeStopService {
 
         private boolean advanceTimer() {
             remainingTicks--;
+            age++;
             return hasEnded();
         }
 

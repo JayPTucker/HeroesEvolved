@@ -1,0 +1,25 @@
+// 2.0 part one in a real client (endgame/HolePreview): the fall, the laugh, the change, the reveal, the dying strike, the black hole, the film from it and To be Continued.... Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('holePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/hole-preview')
+                        programArguments.addAll('--width', '1600', '--height', '1000')
+                        systemProperty('heroes.preview.hole', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('holePreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

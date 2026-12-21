@@ -50,6 +50,21 @@ public final class ModBlocks {
             () -> new DropExperienceBlock(UniformInt.of(5, 10), BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_DIAMOND_ORE)
                     .lightLevel(state -> 9).emissiveRendering((state, level, pos) -> true).sound(SoundType.AMETHYST)));
 
+    /**
+     * Aerolite ore: End stone threaded with pearl-violet crystal, found only in the new world's End
+     * ({@code aerolite/InDimensionFilter}). As hard as ancient debris; needs a diamond pickaxe. See docs/aerolite.md.
+     */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.aerolite.AeroliteOreBlock> AEROLITE_ORE = BLOCKS.register("aerolite_ore",
+            () -> new com.jayptucker.heroesevolved.aerolite.AeroliteOreBlock(UniformInt.of(3, 7),
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE).strength(30F, 1200F).requiresCorrectToolForDrops()
+                            .lightLevel(state -> 3).sound(SoundType.CALCITE)));
+
+    /** A Block of Aerolite: the lift (aerolite/AeroliteLift). Six blocks of lift for each block stacked, up to 48. */
+    public static final DeferredBlock<com.jayptucker.heroesevolved.aerolite.AeroliteBlock> AEROLITE_BLOCK = BLOCKS.register("aerolite_block",
+            () -> new com.jayptucker.heroesevolved.aerolite.AeroliteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.NETHERITE_BLOCK)
+                    .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).lightLevel(state -> 5)
+                    .sound(SoundType.AMETHYST)));
+
     /** Spins Regeneration blood into the Formula's catalyst. Built with Helixite. */
     public static final DeferredBlock<LabBlock> CENTRIFUGE = BLOCKS.register("centrifuge",
             () -> new LabBlock(BlockBehaviour.Properties.of().strength(3.5F).requiresCorrectToolForDrops()

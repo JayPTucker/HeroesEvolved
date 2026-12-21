@@ -110,6 +110,12 @@ public final class TempestCamera {
         // The eruption film turns the lens to its stage.
         Shot eruption = EruptionFilm.shot(partial);
         if (eruption != null) return eruption;
+        // Sylar's death, the last cut to the island eaten, plays its own shots.
+        Shot death = com.jayptucker.heroesevolved.client.hole.LastCutFilm.shot(partial);
+        if (death != null) return death;
+        // Landfall: out of the new world's sky and into its ground.
+        Shot landfall = com.jayptucker.heroesevolved.client.newworld.LandfallClient.shot(partial);
+        if (landfall != null) return landfall;
         // Sylar's theft in the way back plays its own shots, over the held film.
         Shot theft = com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.shot(partial);
         if (theft != null) return theft;

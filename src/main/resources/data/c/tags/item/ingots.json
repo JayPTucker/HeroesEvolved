@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "#c:ingots/lead"
+    "#c:ingots/lead",
+    "#c:ingots/aerolite"
   ]
 }

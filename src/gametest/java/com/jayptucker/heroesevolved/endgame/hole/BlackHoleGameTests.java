@@ -1,0 +1,234 @@
+package com.jayptucker.heroesevolved.endgame.hole;
+
+import com.jayptucker.heroesevolved.admin.AdminEvents;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
+import com.jayptucker.heroesevolved.endgame.EndData;
+import com.jayptucker.heroesevolved.flare.SolarFlare;
+import com.jayptucker.heroesevolved.newworld.Landfall;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.newworld.NewWorldGameTests;
+import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.List;
+
+/**
+ * Sylar's black hole (2.0 part one; docs/the-living-seal.md, "The black hole"): it draws everyone in the End, holds them
+ * safe with nothing taken until their films end, lets them go back by the console or on into the new world
+ * (newworld/NewWorldGameTests has the crossing itself), and opens in a world that won its End before the update.
+ */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class BlackHoleGameTests {
+    private static ServerLevel end(GameTestHelper h) { return h.getLevel().getServer().getLevel(Level.END); }
+
+    private static void clean(GameTestHelper h) {
+        BlackHole.reset(h.getLevel().getServer());
+        NewWorldGameTests.clean(h);
+        EndBattleGameTests.clean(h);
+    }
+
+    /** Everyone in the End when he dies is drawn in, the nearest first, the rest by the end of the draw; held, they are safe. */
+    @GameTest(template = "rewind_empty", batch = "hole_draw", timeoutTicks = 400)
+    public static void theDrawnAreTakenAndHeldSafeWithNothingLost(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerLevel end = end(h);
+        Vec3 at = new Vec3(.5, 90, .5);
+        ServerPlayer near = EndBattleGameTests.player(h, 16), far = EndBattleGameTests.player(h, 22);
+        near.setPos(at.subtract(0, near.getBbHeight() / 2, 0));
+        far.setPos(60, 70, 0);
+        far.getInventory().add(new ItemStack(Items.DIAMOND, 9));
+        ServerPlayer creative = EndBattleGameTests.player(h, 16);
+        creative.setGameMode(GameType.CREATIVE);
+        var power = far.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().orElseThrow().getKey();
+        int level = PlayerProgressionService.getPowerLevel(far);
+        EndData.get(server).home(far.getUUID(), new EndData.Home(Level.OVERWORLD, new Vec3(5.5, 120, 5.5), 0, 0));
+        BlackHole.open(end, at, List.of(near, far, creative));
+        h.assertTrue(BlackHole.open(server) && HoleData.get(server).drawn().size() == 2, "It opens and draws the two who can be drawn (not creative)");
+        h.startSequence()
+                .thenExecuteAfter(HoleGeometry.DRAW_FROM + 5, () -> {
+                    h.assertTrue(BlackHole.held(near), "The one at its heart is taken as the draw begins");
+                    h.assertTrue(!BlackHole.held(far) && !BlackHole.held(creative), "The far one is still being drawn; creative never is");
+                })
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(far), "Everyone drawn is taken by the end of the draw"))
+                .thenExecute(() -> {
+                    h.assertTrue(far.isSpectator() && near.isSpectator(), "Held as spectators: unseen and untouchable");
+                    h.assertTrue(far.position().distanceTo(at) < 1.5, "Held at its heart: " + far.position());
+                    far.invulnerableTime = 0;
+                    h.assertTrue(!far.hurt(far.damageSources().magic(), 10) && far.getHealth() == 20, "Nothing hurts the held");
+                    far.getFoodData().addExhaustion(30);
+                    BlackHole.tick(server);
+                    h.assertTrue(far.getFoodData().getExhaustionLevel() == 0, "And they never get hungry");
+                    h.assertTrue(far.getInventory().countItem(Items.DIAMOND) == 9, "Nothing is taken: their items");
+                    h.assertTrue(far.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().map(e -> e.getKey().equals(power)).orElse(false),
+                            "Nothing is taken: their power");
+                    h.assertTrue(PlayerProgressionService.getPowerLevel(far) == level, "Nothing is taken: their level (" + level + ")");
+                    var record = HoleData.get(server).held(far.getUUID());
+                    h.assertTrue(record != null && record.how().equals("sylar") && record.mode() == GameType.SURVIVAL
+                            && Level.OVERWORLD.equals(record.homeIn()), "The world records who, when, how and from where");
+                    h.assertTrue(BlackHole.held(server).stream().anyMatch(line -> line.contains("SealTester")), "The console lists them");
+                    // The console lets one go: home, as they were.
+                    h.assertTrue(BlackHole.release(server, far.getUUID()) && !BlackHole.held(far), "Released");
+                    h.assertTrue(far.gameMode.getGameModeForPlayer() == GameType.SURVIVAL, "In the game mode they had");
+                    h.assertTrue(far.level().dimension() == Level.OVERWORLD && far.position().distanceTo(new Vec3(5.5, 120, 5.5)) < 2,
+                            "Back where they came into the End from: " + far.position());
+                    h.assertTrue(far.getInventory().countItem(Items.DIAMOND) == 9, "With everything they had");
+                    // The other logs in again while held: their films long over, they cross into the new world.
+                    BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(near));
+                    h.assertTrue(!BlackHole.held(near) && NewWorld.crossed(near) && NewWorld.is(near.level()),
+                            "Held when they come back: they cross into the new world (" + near.level().dimension().location() + ")");
+                    h.assertTrue(near.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isEmpty(), "Their power is torn out");
+                    h.assertTrue(near.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && Landfall.falling(near), "Falling, in the mode they had");
+                    h.assertTrue(BlackHole.releaseAll(server) == 0, "Nobody is left to let go");
+                })
+                .thenExecute(() -> clean(h))
+                .thenSucceed();
+    }
+
+    /** Someone held who is away when the console lets them go is let go as they come back. */
+    @GameTest(template = "rewind_empty", batch = "hole_later", timeoutTicks = 100)
+    public static void releasingSomeoneAwayLetsThemGoAtLogin(GameTestHelper h) {
+        clean(h);
+        try {
+            var server = h.getLevel().getServer();
+            ServerPlayer p = EndBattleGameTests.player(h, 16);
+            BlackHole.take(p, "admin", false);
+            h.assertTrue(BlackHole.held(p) && p.isSpectator(), "Taken by the console");
+            BlackHole.logout(new PlayerEvent.PlayerLoggedOutEvent(p));
+            h.assertTrue(BlackHole.release(server, p.getUUID()) && HoleData.get(server).releasing().contains(p.getUUID()) && BlackHole.held(p),
+                    "Away: let go at their next login");
+            BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(p));
+            h.assertTrue(!BlackHole.held(p) && !p.isSpectator(), "Let go as they log in");
+        } finally {
+            clean(h);
+        }
+        h.succeed();
+    }
+
+    /** A world that won its End before part one: no flare countdown, and the hole over the island. Once. */
+    @GameTest(template = "rewind_empty", batch = "hole_update", timeoutTicks = 100)
+    public static void anOldWorldGetsTheHoleAndLosesItsFlare(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        HoleData data = HoleData.get(server);
+        try {
+            data.updated(false);
+            SolarFlare.begin(server, true);
+            EndData.get(server).completed = true;
+            BlackHole.update(server);
+            h.assertTrue(!SolarFlare.begun(server) && data.flareCleared(), "A running flare countdown is cleared");
+            h.assertTrue(BlackHole.open(server) && data.old() && !data.seen()
+                    && data.at().distanceTo(HoleGeometry.oldSpot(EndData.get(server).floor)) < 1e-6, "The hole opens over the island, its scene waiting");
+            ServerPlayer p = EndBattleGameTests.player(h, 16);
+            p.setPos(200, 70, 200);
+            BlackHole.login(new PlayerEvent.PlayerLoggedInEvent(p));
+            h.assertTrue(data.toldFlare(p.getUUID()), "Players are told once where the flare went");
+            BlackHole.reset(server);
+            BlackHole.update(server);
+            h.assertTrue(!BlackHole.open(server), "Once: a closed hole stays closed after the update ran");
+        } finally {
+            data.updated(true);
+            data.flareCleared(false);
+            SolarFlare.clear(server);
+            clean(h);
+        }
+        h.succeed();
+    }
+
+    /** Its pull reaches only so far, and grows toward its heart. */
+    @GameTest(template = "rewind_empty", batch = "hole_pull", timeoutTicks = 100)
+    public static void itsPullGrowsTowardItsHeart(GameTestHelper h) {
+        h.assertTrue(HoleGeometry.pull(HoleGeometry.REACH + 1) == 0, "Nothing past its reach");
+        h.assertTrue(HoleGeometry.pull(HoleGeometry.CORE + .5) > HoleGeometry.pull(HoleGeometry.REACH - 1)
+                && HoleGeometry.pull(HoleGeometry.REACH - 1) > 0, "Stronger near its heart");
+        h.assertTrue(HoleGeometry.draw(HoleGeometry.DRAW_TICKS) > HoleGeometry.draw(0), "His death's draw grows");
+        h.succeed();
+    }
+
+    /** The console: open it, list it, close it; crack and mend time. */
+    @GameTest(template = "rewind_empty", batch = "hole_admin", timeoutTicks = 100)
+    public static void theConsoleOpensListsAndClosesIt(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        try {
+            var row = AdminEvents.describe(server, null).stream().filter(e -> e.id().equals("hole")).findFirst().orElseThrow();
+            h.assertTrue(!row.active() && row.starts().size() == 8, "Its row, idle");
+            h.assertTrue(AdminEvents.start(server, null, "hole", 3).startsWith("The black hole is open") && BlackHole.open(server), "Open over the island");
+            h.assertTrue(AdminEvents.describe(server, null).stream().anyMatch(e -> e.id().equals("hole") && e.active()), "Active now");
+            h.assertTrue(!HoleData.get(server).eats(), "Opening it from the console eats nothing");
+            h.assertTrue(AdminEvents.start(server, null, "hole", 7).startsWith("Eating the End can't be undone") && !HoleData.get(server).eats(),
+                    "Eat asks twice: what it eats never comes back");
+            HoleEater.only = new net.minecraft.world.level.levelgen.structure.BoundingBox(0, 300, 0, 0, 300, 0);
+            h.assertTrue(AdminEvents.start(server, null, "hole", 7).startsWith("The black hole is eating the End") && HoleData.get(server).eats(),
+                    "Pressed again, it begins eating");
+            h.assertTrue(BlackHole.status(server).contains("eat"), "The console says so: " + BlackHole.status(server));
+            h.assertTrue(AdminEvents.start(server, null, "hole", 0).startsWith("Select"), "Release needs a player");
+            h.assertTrue(AdminEvents.cancel(server, null, "hole").startsWith("Everyone held") && !BlackHole.open(server) && !HoleData.get(server).eats(),
+                    "Cancel closes it, and it stops eating");
+            h.assertTrue(AdminEvents.start(server, null, "hole", 6).contains("time is cracked") && com.jayptucker.heroesevolved.time.TimeCrack.cracked(server), "Crack time");
+            h.assertTrue(AdminEvents.start(server, null, "hole", 5).startsWith("Time is whole") && !com.jayptucker.heroesevolved.time.TimeCrack.cracked(server), "Mend time");
+        } finally {
+            HoleEater.only = null;
+            clean(h);
+        }
+        h.succeed();
+    }
+
+    /**
+     * The inrush (endgame/hole/Inrush): everyone who watched his death fights it, braced, while it tears a few things out
+     * of their packs (never the one-of-a-kind or what was just won), then it sweeps them off their feet one after another
+     * and takes them, the last of them by the end of its spread.
+     */
+    @GameTest(template = "rewind_empty", batch = "hole_inrush", timeoutTicks = 500)
+    public static void theInrushTearsThingsLooseAndSweepsEveryoneIn(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerLevel end = end(h);
+        Vec3 at = new Vec3(.5, 80, .5);
+        ServerPlayer first = EndBattleGameTests.player(h, 16), last = EndBattleGameTests.player(h, 16);
+        first.setPos(8.5, 66, .5);
+        last.setPos(-8.5, 66, .5);
+        last.getInventory().add(new ItemStack(Items.DIAMOND, 9));
+        last.getInventory().add(new ItemStack(Items.COBBLESTONE, 64));
+        last.getInventory().add(new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
+        last.getInventory().add(new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HAITIAN_NECKLACE.get()));
+        last.getInventory().add(new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.INHERITANCE_CORE.get()));
+        BlackHole.open(end, at, List.of(first, last));
+        Inrush.begin(List.of(first, last), net.minecraft.util.RandomSource.create(7));
+        h.assertTrue(Inrush.in(first.getUUID()) && Inrush.in(last.getUUID()), "Both fight it instead of being drawn round its ring");
+        // What it may tear out: everything but the one-of-a-kind and what was just won.
+        for (int i = 0; i < 6; i++) Inrush.tear(last, end, at);
+        h.assertTrue(last.getInventory().countItem(Items.DIAMOND) == 0 && last.getInventory().countItem(Items.COBBLESTONE) == 0,
+                "It tears out what it can, gone for good");
+        h.assertTrue(last.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()) == 1
+                && last.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HAITIAN_NECKLACE.get()) == 1
+                && last.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.INHERITANCE_CORE.get()) == 1,
+                "Never the hilt, the necklace or the core");
+        int lastSwept = HoleGeometry.swept(1, 2) + HoleGeometry.SWEEP_TICKS;
+        h.startSequence()
+                .thenExecuteAfter(HoleGeometry.SWEEP_FROM - 4, () -> h.assertTrue(!BlackHole.held(first) && !BlackHole.held(last),
+                        "Nobody is taken while they fight it"))
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(first), "Swept in"))
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(last), "The last of them too"))
+                .thenExecute(() -> {
+                    long since = end.getGameTime() - HoleData.get(server).drawnAt();
+                    h.assertTrue(since <= lastSwept + 4, "By the end of its spread (" + since + " ticks, " + lastSwept + " at most)");
+                    h.assertTrue(!Inrush.in(first.getUUID()) || BlackHole.held(first), "Held once it has them");
+                })
+                .thenExecute(() -> clean(h))
+                .thenSucceed();
+    }
+}

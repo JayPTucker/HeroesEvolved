@@ -134,7 +134,8 @@ her after the Company.
 She does everything Peter does at home ([peter.md](peter.md)): a bed of her own (each of them needs their own, and not
 one a villager has claimed), asleep in it at night, guarding everything within 24 blocks of home, following you and
 fighting beside you, and crossing with you into any world you go to (the Nether, the End, the Wither's breach, other
-mods' worlds) if she was near you, but never into this story's own places (the past, the Asylum, Sylar's). She never
+mods' worlds) if she was near you, but never into this story's own places (the past, the Asylum, Sylar's) or into
+Sylar's black hole at the End (she goes home and waits). She never
 hurts a player or a villager, a kill she finishes for you is yours, and she leaves a boss's last 15% to you. Like
 Peter, she makes a boss she fights beside you a little tougher: a third of a fighter in its party scaling, on its health
 only. If someone breaks her bed, she asks for another.

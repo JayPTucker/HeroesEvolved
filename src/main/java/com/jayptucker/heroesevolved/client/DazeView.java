@@ -50,6 +50,13 @@ public final class DazeView {
     private static boolean ringing;
     /** How muffled the world was last tick, so volumes are re-applied only while it changes. */
     private static float lastDuck = 1;
+    /**
+     * A quiet come-round ({@link #comeRound}): no screaming while out cold, and the chat (the narrator's lines) stays
+     * on screen, over the shut eyes.
+     */
+    private static boolean quiet;
+    /** Whether this frame's eyelids were drawn already, under the chat. */
+    private static boolean drewLids;
 
     private DazeView() {}
 
@@ -57,7 +64,16 @@ public final class DazeView {
     public static void begin(int length, int grace, boolean ringing) { begin(length, grace, ringing, 0); }
 
     /** As {@link #begin(int, int, boolean)}, out cold for the first {@code blackout} ticks. */
-    public static void begin(int length, int grace, boolean ringing, int blackout) {
+    public static void begin(int length, int grace, boolean ringing, int blackout) { begin(length, grace, ringing, blackout, false); }
+
+    /**
+     * Coming round somewhere quiet (the new world's landfall, {@code client/newworld/LandfallClient}): out cold for
+     * {@code blackout} ticks with nothing heard but the world, then the blinks, {@code length} ticks in all; the
+     * narrator's lines stay on screen over the shut eyes.
+     */
+    public static void comeRound(int length, int blackout) { begin(length, 0, false, blackout, true); }
+
+    private static void begin(int length, int grace, boolean ringing, int blackout, boolean quiet) {
         clear();
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
@@ -69,6 +85,7 @@ public final class DazeView {
         DazeView.grace = Math.max(0, grace);
         DazeView.ringing = ringing;
         DazeView.blackout = Math.clamp(blackout, 0, Math.max(0, DazeView.length - 40));
+        DazeView.quiet = quiet;
         before = mc.options.getCameraType();
         beforePose = owner.getForcedPose();
         owner.setForcedPose(Pose.SLEEPING);
@@ -79,7 +96,7 @@ public final class DazeView {
             mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.LASTDAY_RINGING.get(), 1, 0.85F));
         }
         // Out cold: the screaming goes on, slowed and smeared, until they come to.
-        if (DazeView.blackout > 0) {
+        if (DazeView.blackout > 0 && !quiet) {
             dazed = com.jayptucker.heroesevolved.client.sound.PanicSounds.dazed(DazeView.blackout);
             if (dazed != null) mc.getSoundManager().play(dazed);
         }
@@ -103,6 +120,7 @@ public final class DazeView {
         owner = null;
         world = null;
         ringing = false;
+        quiet = false;
     }
 
     /**
@@ -149,7 +167,7 @@ public final class DazeView {
             return;
         }
         owner.setForcedPose(Pose.SLEEPING);
-        Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+        if (!clearSight) Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
         restoreVolumes();
     }
 
@@ -182,7 +200,10 @@ public final class DazeView {
     /** How fast the eyes go back to his, per second (about 18% a tick). */
     static final double LOOK_RATE = 4;
     private static long lastFrame = -1;
-    /** For previews photographing someone else's view of it: no blur or closing in. */
+    /**
+     * For previews photographing someone else's view of it: no blur or closing in, and while you're down no eyelids and
+     * no steering of the camera (a preview's own lens and camera type stand).
+     */
     public static boolean clearSight;
     /**
      * The Space-Time vision's swimming sight, 0 to 1, set each tick by {@code VisionReach}: the held moment blurring the
@@ -225,7 +246,17 @@ public final class DazeView {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void hands(RenderHandEvent event) { if (active()) event.setCanceled(true); }
 
-    @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (active()) event.setCanceled(true); }
+    /** Nothing of the HUD while down; in a quiet come-round the chat stays, drawn over the eyelids (drawn just before it). */
+    @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) {
+        if (!active()) return;
+        if (quiet && event.getName().equals(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CHAT)) {
+            if (clearSight) return;
+            lids(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(true));
+            drewLids = true;
+            return;
+        }
+        event.setCanceled(true);
+    }
 
     @SubscribeEvent public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
         if (!active()) return;
@@ -235,12 +266,14 @@ public final class DazeView {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void camera(ViewportEvent.ComputeCameraAngles event) {
-        if (!active()) return;
+        if (!active() || clearSight) return;
         float age = age((float) event.getPartialTick());
         float rise = smooth(110, 140, age);
         float sway = (1 - rise) * VisualComfort.shakeScale();
-        // On their back, looking up; the head wanders before they can focus.
-        event.setPitch(Mth.lerp(rise, -68 + 7 * smooth(24, 100, age), owner.getXRot()) + Mth.sin(age * .07F) * 2 * sway);
+        // On their back, looking up; the head wanders before they can focus. Come round in a crater, nearly straight up
+        // at the sky (at the Last Day's angle its walls filled the view).
+        float lie = quiet ? -80 : -68;
+        event.setPitch(Mth.lerp(rise, lie + 7 * smooth(24, 100, age), owner.getXRot()) + Mth.sin(age * .07F) * 2 * sway);
         event.setYaw(Mth.rotLerp(rise, yaw, owner.getYRot()) + Mth.sin(age * .045F) * 4 * sway);
         event.setRoll((10 + Mth.sin(age * .055F) * 3) * sway);
     }
@@ -252,10 +285,11 @@ public final class DazeView {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void blur(RenderGuiEvent.Pre event) {
+        drewLids = false;
         if (!active() && strangled <= 0 && fuzzy <= 0) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
         float age = active() ? age(partial) : 1000;
-        int radius = active() ? Math.round(8 * (1 - smooth(92, 136, age)) * (0.6F + 0.4F * Mth.sin(age * 0.09F) * Mth.sin(age * 0.09F))) : 0;
+        int radius = active() && !clearSight ? Math.round(8 * (1 - smooth(92, 136, age)) * (0.6F + 0.4F * Mth.sin(age * 0.09F) * Mth.sin(age * 0.09F))) : 0;
         // Choking: the world swims, worse in waves with the pulse.
         Minecraft mc = Minecraft.getInstance();
         if (strangled > 0 && mc.level != null && !clearSight) {
@@ -281,7 +315,13 @@ public final class DazeView {
         if (strangled > 0 && !clearSight) vignette(event.getGuiGraphics(), strangled, 0x1A0204);
         if (heat > 0 && !clearSight) vignette(event.getGuiGraphics(), Math.min(1, heat) * 0.8F, 0x8A2A06);
         if (!active()) return;
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        // Quiet, they were drawn under the chat; drawn here only if the chat layer was skipped this frame.
+        if ((!quiet || !drewLids) && !clearSight) lids(event.getGuiGraphics(), event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        drewLids = false;
+    }
+
+    /** The eyelids over the view, as open as the come-round has got. */
+    private static void lids(net.minecraft.client.gui.GuiGraphics g, float partial) {
         float age = age(partial);
         float open = .82F * smooth(12, 34, age) + .18F * smooth(82, 114, age);
         open *= 1 - blink(age, 38, 45, 58);
@@ -292,7 +332,6 @@ public final class DazeView {
             float b = blackout;
             open = .06F * blink(since, b * .45F, b * .52F, b * .62F) + .13F * blink(since, b * .74F, b * .82F, b * .94F);
         }
-        var g = event.getGuiGraphics();
         int w = g.guiWidth(), h = g.guiHeight();
         // Curved upper and lower eyelids, with a soft edge; fully shut at first.
         for (int x = 0; x < w; x += 4) {

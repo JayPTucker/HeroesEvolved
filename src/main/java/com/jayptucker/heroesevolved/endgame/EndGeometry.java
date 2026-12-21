@@ -5,16 +5,72 @@ import java.util.List;
 
 /** The End encounter's island and Sylar's Inheritance, shared with their art and tests (the Dragon's numbers: SealGeometry). */
 public final class EndGeometry {
-    public static final int MIN_LEVEL=16, ABSORPTION_TICKS=180, DEATH_TICKS=160, RUPTURE_TICK=72, CHECKPOINT=4;
+    public static final int MIN_LEVEL=16, DEATH_TICKS=160, RUPTURE_TICK=72, CHECKPOINT=4;
     public static final double RELEASE_WAVE_SPEED=3.8;
     public static double releaseRadius(double age){return Math.max(0,age-RUPTURE_TICK)*RELEASE_WAVE_SPEED;}
     /**
-     * His last words, before the rupture (docs/time-travel-plan.md, "The eruption and the countdown"): the victory's clock
-     * starts this many ticks below zero, he kneels with light leaking through him, and his four lines come at these ticks
-     * of it, one beat each; the rupture starts at zero, as it always has.
+     * The fall (docs/the-living-seal.md, "The fall and the change"): at zero health the Dragon crashes onto the island and
+     * lies still. The victory chord starts as it lands and breaks off at {@link #CHORD_BREAK}; the italic line comes at
+     * {@link #LAUGH_AT} and the body shakes with the laugh until the change begins at {@link #FALL_TICKS}.
      */
-    public static final int WORDS_TICKS=290;
-    public static final int[] WORD_AT={10,80,150,220};
+    public static final int FALL_TICKS=170, CHORD_BREAK=38, LAUGH_AT=58, LAUGH_LINE_TICKS=FALL_TICKS-LAUGH_AT+30;
+    /** Each laugh after {@link #LAUGH_AT}: a chuckle, then it builds, rolls on and trails off. The sound and the heaving chest share them. */
+    public static final int[] LAUGH={0,12,20,27,33,48,53,58,63,68,73,78,96,104};
+    /** Whether a laugh starts {@code since} ticks after {@link #LAUGH_AT}. */
+    public static boolean laughs(int since){return laughIndex(since)>=0;}
+    public static int laughIndex(int since){for(int i=0;i<LAUGH.length;i++)if(LAUGH[i]==since)return i;return -1;}
+    /** How hard the chest heaves {@code since} ticks after {@link #LAUGH_AT}, 0 to 1: a quick lift on each laugh, falling away. */
+    public static float laugh(float since){
+        float v=0;for(int t:LAUGH){float x=since-t;if(x<0)continue;v=Math.max(v,x<2?x/2:(float)Math.exp(-(x-2)/4));}return Math.min(1,v);
+    }
+    /**
+     * The change: Shapeshifting's change (client/effects/setpiece/ShapeArt), scaled up to the Dragon. Its plates close
+     * over the coiled body from the feet up ({@link #shell}, the same fractions as a Shapeshifter's change:
+     * shapeshift/ShapeshiftGeometry), the shell shrinks to a man's size with the Dragon folding inside it, and at
+     * {@link #SYLAR_AT} (the change's swap) the Dragon's body is gone and Sylar stands inside; then the plates shed from
+     * the feet up. The Seal's three rings close on him between {@link #RINGS_FROM} and {@link #RINGS_TO}; his reveal
+     * lines come at {@link #REVEAL_AT}, what he watched of each of them at {@link #ARRIVAL_AT}, and the Inheritance
+     * begins at {@link #CHANGE_TICKS}. A party that wiped against
+     * him comes back to {@link #RETURN_TICKS} of him waiting instead.
+     * <p>
+     * Each line's beat leaves the line before it its whole time in the dialogue box (typing plus
+     * {@code Speech.LINGER}, from the English text): lines said sooner pile up and play late, his reveal into his fight
+     * and his last words after the hole has swallowed him. {@code EndBattleGameTests.hisLinesHaveTimeToBeRead} checks
+     * it, so a longer line moves its beats here.
+     */
+    public static final int SHELL_TICKS=140, RINGS_FROM=30, RINGS_TO=104, ARRIVAL_AT=574, CHANGE_TICKS=648, RETURN_LINE=20, RETURN_TICKS=90;
+    /** The shell's size round the coiled Dragon (it shrinks to his, Sylar's own hitbox, through the change). */
+    public static final float SHELL_WIDTH=12, SHELL_HEIGHT=7;
+    /** The swap: the Dragon's body goes and Sylar stands in the shell. */
+    public static final int SYLAR_AT=Math.round(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SWAP*SHELL_TICKS);
+    public static final int[] REVEAL_AT={120,194,334,479};
+    /** The change's shell from 0 to 1 over {@link #SHELL_TICKS} (ShapeshiftGeometry's COVERED, SWAP and SHED are fractions of it). */
+    public static float shell(float age){return Math.clamp(age/SHELL_TICKS,0,1);}
+    /** How far the Dragon has coiled (wings in, neck and tail wrapped round it) {@code age} ticks into the change, 0 to 1. */
+    public static float fold(float age){float k=Math.clamp(age/(com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.COVERED*SHELL_TICKS),0,1);return k*k*(3-2*k);}
+    /** The Dragon's size inside the closing shell: a little smaller as it coils, then pulling in to nothing by the swap. */
+    public static float foldScale(float age){
+        float u=shell(age),covered=com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.COVERED,swap=com.jayptucker.heroesevolved.shapeshift.ShapeshiftGeometry.SWAP;
+        float k=Math.clamp((u-covered)/(swap-covered),0,1);return Math.max(0,1-.25F*fold(age)-.75F*k*k*(3-2*k));
+    }
+    /** How far the Seal's rings have closed on him, 0 round the Dragon's chest to 1 round his. */
+    public static float ringsClosed(float age){float k=Math.clamp((age-RINGS_FROM)/(float)(RINGS_TO-RINGS_FROM),0,1);return k*k*(3-2*k);}
+    /** The reveal line said {@code age} ticks into the change, or -1. */
+    public static int reveal(int age){for(int i=0;i<REVEAL_AT.length;i++)if(REVEAL_AT[i]==age)return i;return -1;}
+    /**
+     * His death after his last words (docs/the-living-seal.md, "His death"): the dying strike at 0, the line as he opens
+     * the hole at {@link #HOLE_LINE}, the hole tearing open over him at {@link #HOLE_OPEN}, and the hole taking him at
+     * {@link #SWALLOWED}; the win is paid as he goes ({@link #PAID}), and everyone in the End is pulled in after him.
+     */
+    public static final int STRIKE_LAND=12, HOLE_LINE=26, HOLE_OPEN=58, SWALLOWED=120, PAID=124, END_TICKS=150;
+    /**
+     * His last words, before the dying strike (docs/the-living-seal.md, "His death and the black hole"): the victory's
+     * clock starts this many ticks below zero, he kneels with light leaking through him, and his four lines come at these
+     * ticks of it, each when the one before has had its time in the box (see {@link #CHANGE_TICKS}); the strike comes at
+     * zero, and {@link #HOLE_LINE} after it the box is free for his last line.
+     */
+    public static final int WORDS_TICKS=480;
+    public static final int[] WORD_AT={10,127,274,397};
     /** The line said {@code since} ticks into his last words, or -1. */
     public static int word(int since){for(int i=0;i<WORD_AT.length;i++)if(WORD_AT[i]==since)return i;return -1;}
     public static final double ARENA_RADIUS=120,FLIGHT_HEIGHT=96,FALLOFF_FULL=96,FALLOFF_NONE=160;

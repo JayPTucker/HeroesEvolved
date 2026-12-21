@@ -209,11 +209,12 @@ public final class DialogueScreen extends Screen {
     /**
      * While the box is up, the other players in the scene aren't drawn: everyone listening stands on the same spot in front
      * of the speaker, and would otherwise stand in each other's way. A golden statue's figure is a player body too, and
-     * stays: the mayor unveils it in this box.
+     * stays: the mayor unveils it in this box. Not in a film that places its own shots (Sylar's death,
+     * client/hole/LastCutFilm): everyone there is in them.
      */
     @net.neoforged.bus.api.SubscribeEvent
     public static void hidePlayers(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
-        if (open() && event.getEntity() != Minecraft.getInstance().player
+        if (open() && event.getEntity() != Minecraft.getInstance().player && !com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()
                 && !com.jayptucker.heroesevolved.client.HeroStatueRenderer.figure(event.getEntity())) event.setCanceled(true);
     }
 

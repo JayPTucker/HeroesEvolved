@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:villages",
+    "heroesevolved:ruins",
+    "heroesevolved:story_ruins",
+    "heroesevolved:signal_sites"
+  ]
+}

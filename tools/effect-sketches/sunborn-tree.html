@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunborn skill tree sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0705;--panel:#16110c;--line:#2e2418;--ink:#f6ecdd;--dim:#bfae98;--gold:#ffd36b;--rose:#ff9a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:calc(100vh - 86px);min-height:560px;border-top:1px solid var(--line);background:#070504}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:calc(100vh - 86px)}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#120d09;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--gold);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffc3a8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#241a10;border:1px solid #45351f;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--gold);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Sunborn's skill tree</h1>
+<p>The same compass as Aurora's, in Sunborn's own art: four branches of sunlight round a sun that grows with you. Hover a node to read it; click to learn or unlearn it; move the Level to see what opens. <a href="sunborn.html">Sunborn's effect sketches</a> · <a href="tree.html">Aurora's tree</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Sunborn's skill tree drawn as a compass of four branches of sunlight round a sun"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button></div>
+<div id="count"></div>
+<h2>Sunborn's theme</h2>
+<ul>
+<li><b>Branches are sunbeams.</b> Each branch is a fan of rays from the sun in the middle, white at the root, gold, then amber. They reach out to the furthest thing you have learned in that branch, and stay a faint haze beyond it. Corona, at the north, is rose-gold and dark until Level 20.</li>
+<li><b>A lens follows your mouse.</b> It swings round the sun to face your cursor and focuses the sunlight to a burning point right where you point, like a magnifying glass. Leave the tree and it goes back north.</li>
+<li><b>It never stands still:</b> rays sway and flicker, halos of light run out along each beam (as they do down Burning Glass), and learning a node sends a flash out through its branch.</li>
+<li><b>Nodes are drops of Daylight:</b> learned ones burn white-gold with a sunburst; ones you can learn now pulse gold; ones not open yet are dim discs.</li>
+<li><b>The sun grows with you:</b> more corona rays at Levels 1, 10, 20 and 30, a halo round it at 20, and an aureole at 30, like the body itself. Its rays lean toward the lens.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a drop of light</span>
+<b>Active</b><span>a drop in a halo</span>
+<b>Signature</b><span>a small sun, its rays turning</span>
+<b>Evolution</b><span>two drops held in one lens ("or")</span>
+<b>Capstone</b><span>a drop with a four-point glint</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as Aurora's tree: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  const WHITE = '255,250,236', CORE = '255,237,184', GOLD = '255,199,87', AMBER = '255,148,51', ROSE = '255,128,112';
+  const BRS = [
+    { id: 'corona', name: 'Corona', ang: -Math.PI / 2, red: true, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'gunslinger', name: 'Gunslinger', ang: 0, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'lens', name: 'Lens', ang: Math.PI / 2, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'daylight', name: 'Daylight', ang: Math.PI, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('gunslinger', 1, 'Quick Draw', 'Passive', 'The first Sunshot after another move, or after a flash step, crits.'),
+    N('gunslinger', 3, 'Glancing Shot', 'Passive', 'Sunshot glances once off stone, glass, ice or water toward the nearest foe.'),
+    N('gunslinger', 6, 'Light Step', 'Active', 'A long flash step: become light and travel up to 12 blocks where you aim, through foes, dazzling them.'),
+    N('gunslinger', 6, 'Halo Rounds', 'Passive', 'Each shot leaves a halo on a foe; the third halo bursts.'),
+    N('gunslinger', 10, 'Six-Gun', 'Evolution', 'Sunshot evolves: six fast shots before you must draw again, each faster than the last.', 'sunshot'),
+    N('gunslinger', 10, 'Long Gun', 'Evolution', 'Sunshot evolves: every shot is charged, pierces and reaches twice as far.', 'sunshot'),
+    N('gunslinger', 14, 'Bank Shot', 'Passive', 'Shots that pass through your Prism or glance off something seek the nearest haloed foe.'),
+    N('gunslinger', 14, 'Sun Dogs', 'Active', 'Two mock suns appear at your shoulders for 10 seconds and fire with you.'),
+    N('gunslinger', 18, 'Golden Hour', 'Capstone', 'Shots on haloed foes give back the Daylight they cost; in the hour after sunrise and before sunset they never miss.'),
+    N('lens', 1, 'Heat Haze', 'Passive', 'A foe held in your beam shimmers and takes more the longer you hold it.'),
+    N('lens', 3, 'Sun Lamp', 'Active', 'Hang a lens of saved light in the air: it lights the area like day for minutes, no monsters spawn under it, and undead beneath are seared.'),
+    N('lens', 6, 'Searing Point', 'Active', 'Fix a ring of light on a foe you can see; it tightens while you keep it in sight and bursts when it closes.'),
+    N('lens', 6, 'Clear Through', 'Passive', 'Beams pass through glass, ice and leaves, melting snow and ice as they go.'),
+    N('lens', 10, 'Scythe', 'Evolution', 'Burning Glass evolves: the beam becomes a sweeping blade of light.', 'glass'),
+    N('lens', 10, 'Cutting Focus', 'Evolution', 'Burning Glass evolves: the beam narrows to a white-hot focus that cuts through blocks (never ore or story blocks).', 'glass'),
+    N('lens', 14, 'Solar Lance', 'Evolution', 'Sunspot evolves: a longer focus and one far bigger strike.', 'sunspot'),
+    N('lens', 14, 'Sun Trail', 'Evolution', 'Sunspot evolves: the spot follows the foe you mark.', 'sunspot'),
+    N('lens', 14, 'Focal Point', 'Passive', 'A beam aimed into your own Sunspot turns its column into a pillar twice as wide.'),
+    N('lens', 18, 'Burning Sky', 'Capstone', 'Sunspot comes down in three places at once, and you can walk at full speed while holding Burning Glass.'),
+    N('daylight', 1, 'Lantern', 'Passive', 'At night your veins light the ground round you, and friends near you see clearly.'),
+    N('daylight', 3, 'Sunblind', 'Passive', 'Monsters blinded by Flash turn on the nearest other creature.'),
+    N('daylight', 6, 'Sun Shield', 'Active', 'A disc of light in front of you drinks incoming light, fire and lightning (refilling you) and stops arrows dead.'),
+    N('daylight', 6, 'Share the Sun', 'Active', 'Pass saved Daylight to a friend: it refills their stamina by as much.'),
+    N('daylight', 10, 'Second Dawn', 'Signature', 'Hold to drink every light around you; release to send it all back, as a pillar into the sky that blinds everything near or one huge beam where you aim. At the turning, this is how Sunborn drinks the flare.'),
+    N('daylight', 14, 'Daybreak', 'Evolution', 'Flash evolves: it leaves a pool of daylight where monsters are weakened and undead are seared.', 'flash'),
+    N('daylight', 14, 'Afterglow', 'Evolution', 'Flash evolves: blinded foes stay marked and take more from your shots.', 'flash'),
+    N('daylight', 14, 'Dawn', 'Active', 'A pool of morning light round your party: friends in it regain stamina faster and see in the dark.'),
+    N('daylight', 18, 'Midsummer', 'Capstone', 'Your Dawn goes with you, and inside it your veins fill as if in full sun, at night too.'),
+    N('corona', 20, 'Long Light', 'Passive', 'Zenith runs 4 seconds longer before it burns, and Sunspent is shorter.'),
+    N('corona', 21, 'Prominence', 'Active', 'An arch of light leaps from your hand in a great loop and comes down on a far foe, then the next.'),
+    N('corona', 23, 'Spectrum', 'Evolution', 'Prism evolves: the prism splits into a fan of seven.', 'prism'),
+    N('corona', 23, 'Mirror Hall', 'Evolution', 'Prism evolves: prisms you set reflect each other, and beams bounce among them.', 'prism'),
+    N('corona', 23, 'Photosphere', 'Passive', 'During Zenith, anything that strikes you is dazzled.'),
+    N('corona', 25, 'Sunburst', 'Signature', 'The sun\'s disc opens behind you and a ring of lenses unfolds. A ring of light tightens on every foe you can see over two seconds, then every lens fires at once.'),
+    N('corona', 27, 'Coronal Rain', 'Passive', 'When Zenith ends, your spent light falls as shots on marked foes instead of fading.'),
+    N('corona', 27, 'Sun Walk', 'Active', 'In flight, become a streak of light for a few seconds: three times as fast, passing through foes and dazzling them.'),
+    N('corona', 30, 'Daystar', 'Capstone', 'Once a minute you can start Zenith without a full halo, and during it Sunspot follows your aim.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '';
+  const learned = new Set(), ripples = [];
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const mouse = { x: 0, y: 0, in: false }, lens = { a: -Math.PI / 2, v: 0, focus: 0 };
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const MOTES = Array.from({ length: 120 }, (_, i) => [hash1(i * 3.1 + 1), hash1(i * 7.7 + 2), 0.8 + hash1(i * 1.3) * 1.6, hash1(i * 5.9) * TAU]);
+  const ringR = k => R * (0.2 + 0.156 * k);
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; });
+    });
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as Aurora's tree)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'corona' && lv < 20 ? 'The Corona branch opens at Level 20.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) {
+    learned.add(n);
+    ripples.push({ n, t0: t0 == null ? now : t0 });
+  }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Sunborn</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Each branch's sunlight reaches out to the furthest thing you have learned in it.</p><p>Flying is not in the tree: every Sunborn flies on Sunwings from Level 10.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- drawing
+  const mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const C = { w: [255, 250, 236], c: [255, 237, 184], g: [255, 199, 87], a: [255, 148, 51], r: [255, 128, 112], d: [255, 80, 96] };
+  /** Sunlight's colour out along a beam: white at the root, gold, amber, rose at the end (rose sooner in Corona). */
+  const sunCol = (u, red) => red
+    ? (u < 0.12 ? mix3(C.w, C.g, u / 0.12) : u < 0.45 ? mix3(C.g, C.r, (u - 0.12) / 0.33) : mix3(C.r, C.d, Math.min(1, (u - 0.45) / 0.4)))
+    : (u < 0.12 ? mix3(C.w, C.g, u / 0.12) : u < 0.55 ? mix3(C.g, C.a, (u - 0.12) / 0.43) : mix3(C.a, C.r, Math.min(1, (u - 0.55) / 0.45)));
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+  function band(a0, a1, r0, r1, alphaAt, colAt) {
+    if (r1 <= r0 + 1) return;
+    const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    for (let q = 0; q <= 10; q++) { const u = q / 10; g.addColorStop(u, rgba(colAt(u), alphaAt(u))); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r1, a0, a1); ctx.arc(cx, cy, r0, a1, a0, true); ctx.closePath(); ctx.fill();
+  }
+  function blob(x, y, r, rgb, a) {
+    if (a <= 0 || r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${Math.min(1, a)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function donut(x, y, r, rgb, a) {
+    const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 1.4);
+    g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.45, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.4, 0, TAU); ctx.fill();
+  }
+  /** A tapered wedge of light from r0 to r1 out of x,y along ang (half-width w at its base): the one ray shape. */
+  function ray(x, y, ang, r0, r1, w, rgb, a) {
+    if (a <= 0.003) return;
+    const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+    const g = ctx.createLinearGradient(x + dx * r0, y + dy * r0, x + dx * r1, y + dy * r1);
+    g.addColorStop(0, `rgba(${rgb},${Math.min(1, a)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath();
+    ctx.moveTo(x + dx * r0 + px * w, y + dy * r0 + py * w); ctx.lineTo(x + dx * r1, y + dy * r1); ctx.lineTo(x + dx * r0 - px * w, y + dy * r0 - py * w);
+    ctx.closePath(); ctx.fill();
+  }
+  function sunburst(x, y, n, r0, r1, w, spin, rgb, a, t) {
+    for (let i = 0; i < n; i++) {
+      const ang = spin + i / n * TAU, L = r0 + (r1 - r0) * (i % 2 ? 0.55 : 1) * (0.85 + 0.15 * Math.sin(t * 2.1 + i * 1.7));
+      ray(x, y, ang, r0, L, w, rgb, a);
+    }
+  }
+  /** A branch is a fan of sunbeams: a soft fill and swaying rays out to the furthest learned node, a haze beyond, halos running out. */
+  function beam(b, t) {
+    const lit = NODES.filter(n => n.b === b.id && learned.has(n)), locked = lv < b.opens;
+    const r0 = ringR(0) - R * 0.085, top = ringR(5) + R * 0.1;
+    const topLit = lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.09 : r0 + R * 0.05;
+    const span = 0.62, S = 40, mine = ripples.filter(p => p.n.b === b.id && now - p.t0 < 1.6);
+    const pull = lens.focus, lAng = lens.a;
+    const boostAt = am => {
+      let boost = 0;
+      for (const p of mine) {
+        const dt = now - p.t0, x = cx + Math.cos(am) * p.n.r, y = cy + Math.sin(am) * p.n.r, d = Math.hypot(x - p.n.x, y - p.n.y);
+        boost += 1.5 * Math.exp(-(((d - dt * 260) / 34) ** 2)) * Math.max(0, 1 - dt / 1.6) + 1.2 * Math.max(0, 1 - dt / 0.5) * Math.exp(-((d / 40) ** 2));
+      }
+      return boost + 0.6 * pull * Math.exp(-((wrap(am - lAng) / 0.22) ** 2));
+    };
+    // the haze over the whole branch (all of it, learned or not)
+    for (let j = 0; j < S; j++) {
+      const a0 = b.ang - span + 2 * span * j / S, a1 = b.ang - span + 2 * span * (j + 1.04) / S, am = (a0 + a1) / 2;
+      const open = Math.min(1, Math.min(j, S - 1 - j) / 6), boost = locked ? 0 : boostAt(am);
+      band(a0, a1, r0, top, u => (locked ? 0.05 : 0.07) * open * (1 - u) * (1 + boost), u => sunCol(0.5 + 0.5 * u, b.red));
+      if (locked) continue;
+      const A = 0.2 * open * (1 + boost) * (lit.length ? 1 : 0.5);
+      band(a0, a1, r0, topLit, u => A * (u < 0.05 ? 1.2 : 1.1 * (1 - u) ** 1.2), u => mix3(sunCol(u, b.red), C.w, Math.min(1, boost * 0.35)));
+    }
+    // the rays: they sway, flicker and leave the sun at a slant, widening as they go
+    const n = 13;
+    for (let j = 0; j < n; j++) {
+      const c = b.ang - span * 0.9 + 2 * span * 0.9 * (j + 0.5) / n + 0.035 * Math.sin(t * 0.45 + j * 1.7 + b.seed);
+      const w = 0.016 + 0.026 * (0.5 + 0.5 * Math.sin(j * 2.3 + b.seed));
+      let k = 0.5 + 0.5 * Math.sin(t * 1.7 + j * 1.9 + b.seed * 3);
+      k = 0.35 + 0.65 * k * k;
+      const boost = locked ? 0 : boostAt(c), len = (topLit - r0) * (0.8 + 0.3 * (0.5 + 0.5 * Math.sin(j * 3.1 + b.seed + t * 0.5)));
+      band(c - w, c + w, r0, top, u => (locked ? 0.05 : 0.06) * k * (1 - u), u => sunCol(0.4 + 0.6 * u, b.red));
+      if (locked) continue;
+      const A = (lit.length ? 0.62 : 0.3) * k * (1 + boost);
+      band(c - w, c + w, r0, r0 + len, u => A * (u < 0.04 ? 1 : (1 - u) ** 1.1), u => mix3(sunCol(u, b.red), C.w, Math.min(1, boost * 0.4)));
+    }
+    if (locked) return;
+    // halos of light running out along the beam, as they do down Burning Glass
+    for (let k = 0; k < 3; k++) {
+      const f = (t * 0.2 + k / 3 + b.seed) % 1, rr = r0 + (topLit - r0) * f, th = R * 0.016;
+      for (let j = 0; j < 24; j++) {
+        const a0 = b.ang - span + 2 * span * j / 24, a1 = b.ang - span + 2 * span * (j + 1.04) / 24, open = Math.min(1, Math.min(j, 23 - j) / 5);
+        band(a0, a1, rr - th, rr + th, u => 0.42 * open * Math.sin(Math.PI * f) * Math.sin(Math.PI * u) * (lit.length ? 1 : 0.4), () => C.c);
+      }
+    }
+  }
+  function nodeArt(n, t) {
+    const L = learned.has(n), w = why(n), open = !L && !w, soon = !L && lv < n.lv, red = n.b === 'corona';
+    const size = { Passive: 7, Active: 8.5, Evolution: 8, Signature: 11, Capstone: 9 }[n.kind];
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3 + n.r * 0.05), tint = red ? ROSE : GOLD;
+    const twin = twinOf(n);
+    if (twin && twin.a > n.a && (L || open || learned.has(twin) || !why(twin))) {
+      // an evolution's pair is held in one lens
+      const mx = (n.x + twin.x) / 2, my = (n.y + twin.y) / 2, ang = Math.atan2(twin.y - n.y, twin.x - n.x), half = Math.hypot(twin.x - n.x, twin.y - n.y) / 2 + size * 2.2;
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(ang); ctx.scale(1, 0.38);
+      const g = ctx.createRadialGradient(0, 0, half * 0.55, 0, 0, half);
+      g.addColorStop(0, `rgba(${tint},0.05)`); g.addColorStop(0.85, `rgba(${CORE},0.32)`); g.addColorStop(1, `rgba(${CORE},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, half, 0, TAU); ctx.fill(); ctx.restore();
+    }
+    if (L) blob(n.x, n.y, size * 3.4, tint, 0.42);
+    if (open) blob(n.x, n.y, size * 2.6, GOLD, 0.16 * pulse);
+    if (n.kind === 'Active' && (L || open)) donut(n.x, n.y, size * 1.7, tint, L ? 0.4 : 0.18);
+    if (hover === n) donut(n.x, n.y, size * 2.2, WHITE, 0.28);
+    if (L) sunburst(n.x, n.y, n.kind === 'Signature' ? 12 : 8, size * 0.8, size * (n.kind === 'Signature' ? 3.4 : 2.1), size * 0.28, t * (n.kind === 'Signature' ? 0.5 : 0.25) + n.a, CORE, 0.85, t);
+    else if (n.kind === 'Signature' && open) sunburst(n.x, n.y, 12, size * 0.8, size * 2.4, size * 0.25, t * 0.3, GOLD, 0.35 * pulse, t);
+    if (n.kind === 'Capstone' && (L || open)) {
+      const g = L ? 1 : 0.4 * pulse, s = size * (L ? 3.6 : 2.6), sp = t * 0.15 + 0.4;
+      for (let i = 0; i < 4; i++) ray(n.x, n.y, sp + i * Math.PI / 2, size * 0.4, s * (i % 2 ? 0.7 : 1), size * 0.32, WHITE, g);
+    }
+    const r = size * (L ? 0.95 : 0.8), g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r);
+    if (L) { g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, `rgb(${CORE})`); g.addColorStop(1, `rgb(${tint})`); }
+    else if (open) { g.addColorStop(0, `rgba(${CORE},${0.7 + 0.3 * pulse})`); g.addColorStop(1, `rgba(${GOLD},${0.45 + 0.3 * pulse})`); }
+    else { const a = soon ? 0.55 : 0.32; g.addColorStop(0, `rgba(150,136,118,${a})`); g.addColorStop(1, `rgba(96,86,74,${a})`); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, TAU); ctx.fill();
+  }
+  function labels() {
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      const L = learned.has(n), w = why(n);
+      ctx.fillStyle = L ? '#fff6e2' : !w ? '#ffd98a' : lv < n.lv ? 'rgba(191,174,152,0.75)' : 'rgba(191,174,152,0.45)';
+      const sz = { Signature: 15, Capstone: 12 }[n.kind] || 10, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
+      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (edge && !side) {
+        // two or three side by side on a north or south branch: the outer ones are labelled outward, beside them
+        const left = n.x < cx;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
+        ctx.textAlign = 'center';
+      } else {
+        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
+        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
+        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'corona', dy = edge && side ? (n.k % 2) * 13 : 0;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        ctx.fillText(n.name, n.x, above ? n.y - sz - 5 - dy : n.y + sz + 5 + dy);
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = 'rgba(191,174,152,0.75)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
+        ctx.fillText('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
+        ctx.font = F;
+      }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
+      const side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(235,160,140,0.85)' : '#fff6e2';
+      ctx.fillText(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(191,174,152,0.9)';
+      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(191,174,152,0.55)';
+      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+  /** The sun in the middle: it grows with Level (more corona rays, a halo at 20, an aureole at 30), its rays leaning toward the lens. */
+  function sun(t) {
+    const n = lv >= 30 ? 20 : lv >= 20 ? 16 : lv >= 10 ? 12 : 8, rd = R * (0.045 + 0.0007 * lv);
+    if (lv >= 30) sunburst(cx, cy, 24, rd * 1.1, R * 0.19, rd * 0.12, -t * 0.04, CORE, 0.22, t);
+    blob(cx, cy, R * 0.2, AMBER, 0.28);
+    for (let i = 0; i < n * 2; i++) {
+      const a = i / (n * 2) * TAU + t * 0.06, lean = 1 + 1.1 * lens.focus * Math.exp(-((wrap(a - lens.a) / 0.4) ** 2));
+      const L = rd + R * (i % 2 ? 0.035 : 0.07) * (0.85 + 0.15 * Math.sin(t * 1.6 + i * 1.3)) * lean;
+      ray(cx, cy, a, rd * 0.85, L, rd * (i % 2 ? 0.16 : 0.24), GOLD, 0.75);
+      ray(cx, cy, a, rd * 0.85, rd + (L - rd) * 0.6, rd * (i % 2 ? 0.07 : 0.1), WHITE, 0.9);
+    }
+    if (lv >= 20) donut(cx, cy, R * 0.115, CORE, 0.32 + 0.08 * Math.sin(t * 1.4));
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rd);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, `rgb(${CORE})`); g.addColorStop(1, `rgb(${GOLD})`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rd, 0, TAU); ctx.fill();
+    blob(cx, cy, rd * 2.2, WHITE, 0.35);
+  }
+  /** The lens: it swings round the sun to face the cursor and focuses its light to a burning point where you point. */
+  function drawLens(t) {
+    const a = lens.a, Ro = R * 0.155, lx = cx + Math.cos(a) * Ro, ly = cy + Math.sin(a) * Ro, half = R * 0.055, px = -Math.sin(a), py = Math.cos(a);
+    const f = lens.focus;
+    if (f > 0.01) {
+      const fx = mouse.x, fy = mouse.y;
+      const g = ctx.createLinearGradient(lx, ly, fx, fy);
+      g.addColorStop(0, `rgba(${GOLD},${0.1 * f})`); g.addColorStop(0.8, `rgba(${CORE},${0.32 * f})`); g.addColorStop(1, `rgba(${WHITE},${0.6 * f})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx + px * half, ly + py * half); ctx.lineTo(fx, fy); ctx.lineTo(lx - px * half, ly - py * half); ctx.closePath(); ctx.fill();
+      blob(fx, fy, 30, GOLD, 0.45 * f); blob(fx, fy, 11, WHITE, 0.95 * f);
+      for (let i = 0; i < 4; i++) ray(fx, fy, t * 0.8 + i * Math.PI / 2, 2, i % 2 ? 16 : 26, 2.6, WHITE, 0.8 * f);
+      sunburst(fx, fy, 10, 4, 15, 2.2, -t * 0.6, GOLD, 0.5 * f, t);
+    }
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(a); ctx.scale(0.3, 1);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, half);
+    g.addColorStop(0, `rgba(${CORE},0.28)`); g.addColorStop(0.75, `rgba(${GOLD},0.4)`); g.addColorStop(0.92, `rgba(${WHITE},0.95)`); g.addColorStop(1, `rgba(${WHITE},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, half, 0, TAU); ctx.fill(); ctx.restore();
+    blob(lx, ly, half * 1.4, GOLD, 0.25 + 0.15 * Math.min(1, Math.abs(lens.v) / 4));
+  }
+  let now = 0, last = 0;
+  function frame(ms) {
+    now = ms / 1000;
+    const t = reduce ? now * 0.25 : now, dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016);
+    last = ms;
+    const far = mouse.in && Math.hypot(mouse.x - cx, mouse.y - cy) > R * 0.22;
+    const target = (far ? Math.atan2(mouse.y - cy, mouse.x - cx) : -Math.PI / 2) + 0.02 * Math.sin(t * 2.3);
+    lens.v += (40 * wrap(target - lens.a) - 7.5 * lens.v) * dt;
+    lens.a += lens.v * dt;
+    lens.focus += ((far ? 1 : 0) * Math.max(0, 1 - Math.abs(wrap(target - lens.a)) / 0.5) - lens.focus) * Math.min(1, dt * 8);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#070504'; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, z, ph] of MOTES) {
+      const yy = ((y - t * 0.006 * z) % 1 + 1) % 1, xx = x + 0.01 * Math.sin(t * 0.5 + ph);
+      ctx.fillStyle = `rgba(255,214,150,${(0.08 + 0.3 * (0.5 + 0.5 * Math.sin(t * 1.3 + ph))).toFixed(3)})`; ctx.fillRect(xx * W, yy * H, z, z);
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    blob(cx, cy, R * 1.2, '60,34,12', 0.4);
+    for (const b of BRS) beam(b, t);
+    sun(t);
+    for (const n of NODES) nodeArt(n, t);
+    drawLens(t);
+    ctx.globalCompositeOperation = 'source-over';
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), n = nodeAt(e.clientX - r.left, e.clientY - r.top);
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.in = true;
+    cv.style.cursor = n ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), n = nodeAt(e.clientX - r.left, e.clientY - r.top);
+    if (!n) return;
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['Quick Draw', 'Glancing Shot', 'Light Step', 'Six-Gun', 'Heat Haze', 'Sun Lamp', 'Lantern', 'Sun Shield', 'Second Dawn']) learn(NODES.find(n => n.name === name), 0.3);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

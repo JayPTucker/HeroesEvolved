@@ -16,6 +16,8 @@
     "heroesevolved:eclipsed_helixite",
     "heroesevolved:helixite_lamp",
     "heroesevolved:meteor_radar",
-    "heroesevolved:meteor_deflector"
+    "heroesevolved:meteor_deflector",
+    "heroesevolved:aerolite_ore",
+    "heroesevolved:aerolite_block"
   ]
 }

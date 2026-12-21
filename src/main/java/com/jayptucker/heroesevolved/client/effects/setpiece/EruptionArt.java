@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.client.effects.EruptionFilm;
+import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.flare.EruptionGeometry;
 import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -33,7 +34,8 @@ import static net.minecraft.util.Mth.*;
  * palette: the gold of the Eclipse light, the white of the strike, the sun's orange, and the twenty gifts' own colours
  * in the threads of the wave until the sun takes it.
  * <ol>
- *   <li>Out of the End: the island and its pillars; the core swells in its heart and the wave tears up out of the void.</li>
+ *   <li>Out of the hole (2.0 part one): the dark Sylar opened as he died; his light swells through it and the wave tears
+ *   up out of it.</li>
  *   <li>Across space: chasing the wave's front, its threads streaming past, stars streaking by, the sun ahead.</li>
  *   <li>The strike: the sun's face; the wave sinks into it and it flares white, rings running over its surface.</li>
  *   <li>The eruption: a loop of plasma lifts off its edge and blows open into the ejection: a bright front, a dark
@@ -45,7 +47,7 @@ import static net.minecraft.util.Mth.*;
 public final class EruptionArt {
     private static final float[] GOLD = Canvas.rgb(0xFFC94A), WHITE = Canvas.rgb(0xFFF7E4), ORANGE = Canvas.rgb(0xFF7A22), HOT = Canvas.rgb(0xFFD866),
             PLASMA = Canvas.rgb(0xFFAE45), DEEP = Canvas.rgb(0xC8361A), CORONA = Canvas.rgb(0xFFE6A6), STAR = Canvas.rgb(0xDCE6FF),
-            VOID = Canvas.rgb(0x2A1440), STONE = Canvas.rgb(0xCFCF96), OBSIDIAN = Canvas.rgb(0x1C1428), SEA = Canvas.rgb(0x1A4A8E),
+            VOID = Canvas.rgb(0x2A1440), SEA = Canvas.rgb(0x1A4A8E),
             LAND = Canvas.rgb(0x3F6E34), DESERT = Canvas.rgb(0xA88C5A), ICE = Canvas.rgb(0xE8F0F6), CLOUD = Canvas.rgb(0xF2F5FA),
             AIR = Canvas.rgb(0x6FAEFF), NIGHT = Canvas.rgb(0x0A1020), CITY = Canvas.rgb(0xFFC76A), AURORA = Canvas.rgb(0x5BFF9A);
     private static final int GIFTS = 21;
@@ -151,10 +153,9 @@ public final class EruptionArt {
         if (!c.glow()) return;
         Vec3 eye = c.camera();
         boolean end = shot == Shot.LEAVE;
-        for (int i = 0; i < 520; i++) {
-            float u = Canvas.hash(701, i) * 2 - 1, a = Canvas.hash(703, i) * TWO_PI, r = sqrt(1 - u * u);
-            Vec3 dir = new Vec3(r * cos(a), u, r * sin(a));
-            float bright = .25F + .75F * Canvas.hash(707, i) * Canvas.hash(709, i);
+        for (int i = 0; i < com.jayptucker.heroesevolved.flare.Starfield.COUNT; i++) {
+            Vec3 dir = com.jayptucker.heroesevolved.flare.Starfield.dir(i);
+            float bright = com.jayptucker.heroesevolved.flare.Starfield.bright(i);
             c.glow(eye.add(dir.scale(3000)), 3.2F + 5 * bright, end && i % 3 == 0 ? Canvas.mix(STAR, VOID, .4F) : STAR, (end ? .45F : .8F) * bright);
         }
         // The End's sky has a violet haze below the island; open space has none.
@@ -165,22 +166,33 @@ public final class EruptionArt {
     // 1. Out of the End
     // ------------------------------------------------------------------
 
+    /** The hole on the film's stage: at the origin, this many times its size in the End, so it fills the frame as the island did. */
+    private static final float HOLE_SIZE = 2.3F;
+    private static final Vec3 HOLE_AT = new Vec3(0, 4, 0);
+
+    /**
+     * Out of the hole (2.0 part one, docs/the-living-seal.md, "His death"): the dark Sylar opened, with him inside it.
+     * His light swells through the dark in cracks of gold and the gifts' colours, the dark flashes white, and the wave
+     * tears up out of it, its column and threads behind it, as it once tore up out of the island.
+     */
     private static void leave(Canvas c, float s) {
         float swell = EruptionGeometry.smooth(SWELL, LIFT, s), lift = Math.max(0, s - LIFT);
         float front = frontHeight(s);
-        // How brightly the core lights the island: swelling, held while the column stands, easing as the front leaves.
-        float light = swell * (1 - .55F * EruptionGeometry.smooth(40, 100, s));
-        if (c.solid()) island(c, light);
-        Vec3 core = new Vec3(0, 3, 0);
+        Vec3 core = HOLE_AT;
+        Vec3 face = c.camera().subtract(core).normalize();
+        // The hole, long open; it shrinks a little as what was in it breaks out.
+        float shrink = 1 - .3F * EruptionGeometry.smooth(LIFT, LIFT + 30, s);
+        HoleArt.hole(c, core, HOLE_SIZE * shrink, 1000 + s, c.camera(), false);
         if (c.glow()) {
             float comfort = VisualComfort.reduceFlashing() ? .45F : 1;
-            c.glow(core, 2 + 12 * swell + (lift > 0 ? 6 : 0), WHITE, (.4F + .6F * swell) * comfort);
-            c.glow(core, 8 + 30 * swell, GOLD, .55F * swell);
-            // The twenty gifts reaching out of him before it lifts.
+            Vec3 front0 = core.add(face.scale(HoleGeometry.CORE * HOLE_SIZE * .6));
+            // His light breaking through the dark: cracks of gold and the gifts' colours, then the white flash.
+            c.glow(front0, 2 + 10 * swell + (lift > 0 ? 6 : 0), WHITE, (.15F + .75F * swell) * comfort);
+            c.glow(core, 8 + 28 * swell, GOLD, .5F * swell);
             if (lift <= 0) for (int i = 0; i < GIFTS; i++) {
                 float a = i * TWO_PI / GIFTS, tilt = (Canvas.hash(711, i) - .3F) * 1.2F;
                 Vec3 dir = new Vec3(cos(a), tilt, sin(a)).normalize();
-                c.line(core, core.add(dir.scale(4 + 26 * swell * (.6F + .4F * Canvas.hash(713, i)))), .5F + .8F * swell, gift(i), swell, 0);
+                c.line(front0, front0.add(dir.scale(3 + 22 * swell * (.6F + .4F * Canvas.hash(713, i)))), .4F + .8F * swell, gift(i), swell, 0);
             }
         }
         if (lift <= 0) return;
@@ -188,8 +200,8 @@ public final class EruptionArt {
         Vec3 top = new Vec3(0, front, 0);
         // The column it leaves behind, widening as it climbs.
         float fade = 1 - .5F * EruptionGeometry.smooth(75, 100, s);
-        if (c.soft()) c.revolve(new Vec3(0, 2, 0), front - 2, u -> 3 + u * radius * .55F, GOLD, .22F * fade, Canvas.PLAIN);
-        if (c.glow()) c.revolve(new Vec3(0, 1, 0), front - 1, u -> 1.2F + u * radius * .16F, WHITE, .5F * fade, Canvas.PLAIN);
+        if (c.soft()) c.revolve(core.add(0, 2, 0), front - 6, u -> 3 + u * radius * .55F, GOLD, .22F * fade, Canvas.PLAIN);
+        if (c.glow()) c.revolve(core.add(0, 1, 0), front - 5, u -> 1.2F + u * radius * .16F, WHITE, .5F * fade, Canvas.PLAIN);
         if (c.glow()) {
             // Its front: a bright dome, white at its crown, the gifts' colours round its rim.
             cap(c, top.subtract(0, radius * .35, 0), UP, radius, 1.25F, GOLD, .75F, 2);
@@ -198,71 +210,23 @@ public final class EruptionArt {
                 float a = i * TWO_PI / GIFTS + s * .04F;
                 c.ring(top.subtract(0, radius * .2, 0), UP, radius * (.8F + .15F * Canvas.hash(717, i)), radius * .04F, a, a + TWO_PI / GIFTS * .7F, gift(i), .75F);
             }
-            // The gifts' threads, wound round the column from the island to the front.
+            // The gifts' threads, wound round the column from the hole to the front.
             int steps = 18;
             for (int i = 0; i < GIFTS; i++) {
                 Vec3[] thread = new Vec3[steps];
                 for (int k = 0; k < steps; k++) {
-                    float u = k / (float) (steps - 1), h = 2 + u * (front - 2);
+                    float u = k / (float) (steps - 1), h = (float) core.y + u * (front - (float) core.y);
                     float a = i * TWO_PI / GIFTS + u * 1.3F + s * .05F, r = 2.5F + u * radius * .8F;
                     thread[k] = new Vec3(cos(a) * r, h, sin(a) * r);
                 }
                 c.ribbon(thread, .6F + radius * .03F, gift(i), .2F, .9F);
             }
-            // The blast across the island's top.
-            float out = lift * 3.4F;
+            // The blast across the hole's disc.
+            float out = HoleGeometry.DISC_OUT * HOLE_SIZE * .5F + lift * 3.4F;
             float blast = 1 - EruptionGeometry.smooth(0, 40, lift);
-            c.ring(new Vec3(0, .8, 0), UP, out, 1.6F, 0, TWO_PI, GOLD, .8F * blast);
-            c.ring(new Vec3(0, .8, 0), UP, out * .9F, .7F, 0, TWO_PI, WHITE, .6F * blast);
+            c.ring(core, UP, out, 1.6F, 0, TWO_PI, GOLD, .8F * blast);
+            c.ring(core, UP, out * .9F, .7F, 0, TWO_PI, WHITE, .6F * blast);
         }
-    }
-
-    /** The End's island: a pale top, a jagged underside tapering into the void, and its ring of dark pillars. */
-    private static void island(Canvas c, float light) {
-        int around = 48;
-        float[] col = new float[3];
-        for (int j = 0; j < around; j++) {
-            float a0 = j * TWO_PI / around, a1 = (j + 1) * TWO_PI / around;
-            float r0 = ISLAND_RADIUS * (.86F + .14F * Canvas.hash(721, j)), r1 = ISLAND_RADIUS * (.86F + .14F * Canvas.hash(721, (j + 1) % around));
-            // The top: lit by the core, brightest round it.
-            for (int ring = 0; ring < 6; ring++) {
-                float u0 = ring / 6F, u1 = (ring + 1) / 6F;
-                double x00 = cos(a0) * r0 * u0, z00 = sin(a0) * r0 * u0, x01 = cos(a1) * r1 * u0, z01 = sin(a1) * r1 * u0;
-                double x10 = cos(a0) * r0 * u1, z10 = sin(a0) * r0 * u1, x11 = cos(a1) * r1 * u1, z11 = sin(a1) * r1 * u1;
-                float k0 = .2F + light * 1.3F * (float) Math.exp(-u0 * 2.6F), k1 = .2F + light * 1.3F * (float) Math.exp(-u1 * 2.6F);
-                float[] near = top(k0, col.clone()), far = top(k1, new float[3]);
-                c.v(x00, 0, z00, near, 1); c.v(x10, 0, z10, far, 1); c.v(x11, 0, z11, far, 1);
-                c.v(x00, 0, z00, near, 1); c.v(x11, 0, z11, far, 1); c.v(x01, 0, z01, near, 1);
-            }
-            // The underside: rings narrowing to a point far below, ragged.
-            int rows = 8;
-            for (int row = 0; row < rows; row++) {
-                float u0 = row / (float) rows, u1 = (row + 1) / (float) rows;
-                float w0 = (float) Math.pow(1 - u0, 1.4), w1 = (float) Math.pow(1 - u1, 1.4);
-                float j0 = .8F + .25F * Canvas.hash(731 + row, j), j1 = .8F + .25F * Canvas.hash(731 + row, (j + 1) % around);
-                float k0 = .2F + .15F * light * (1 - u0), k1 = .2F + .15F * light * (1 - u1);
-                float[] upper = Canvas.mix(STONE, OBSIDIAN, .35F + .5F * u0).clone(), lower = Canvas.mix(STONE, OBSIDIAN, .35F + .5F * u1).clone();
-                for (int q = 0; q < 3; q++) { upper[q] *= k0 / .35F; lower[q] *= k1 / .35F; }
-                double y0 = -u0 * ISLAND_DEPTH, y1 = -u1 * ISLAND_DEPTH;
-                double ax = cos(a0) * r0 * w0 * j0, az = sin(a0) * r0 * w0 * j0, bx = cos(a1) * r1 * w0 * j1, bz = sin(a1) * r1 * w0 * j1;
-                double cx = cos(a1) * r1 * w1 * j1, cz = sin(a1) * r1 * w1 * j1, dx = cos(a0) * r0 * w1 * j0, dz = sin(a0) * r0 * w1 * j0;
-                c.v(ax, y0, az, upper, 1); c.v(bx, y0, bz, upper, 1); c.v(cx, y1, cz, lower, 1);
-                c.v(ax, y0, az, upper, 1); c.v(cx, y1, cz, lower, 1); c.v(dx, y1, dz, lower, 1);
-            }
-        }
-        // The pillars, standing dark against the light.
-        for (int i = 0; i < PILLARS; i++) {
-            float a = i * TWO_PI / PILLARS + .3F, h = 14 + 16 * Canvas.hash(741, i);
-            float[] dark = OBSIDIAN.clone();
-            for (int q = 0; q < 3; q++) dark[q] = Math.min(1, dark[q] * (1 + 2.4F * light));
-            c.box(new Vec3(cos(a) * PILLAR_RING, h / 2, sin(a) * PILLAR_RING), 2.2F, h / 2, 2.2F, a, 0, 0, dark, 1);
-        }
-    }
-
-    private static float[] top(float k, float[] into) {
-        float warm = Math.min(1, Math.max(0, k - .2F));
-        for (int q = 0; q < 3; q++) into[q] = Math.min(1, Mth.lerp(warm * .5F, STONE[q], GOLD[q]) * k);
-        return into;
     }
 
     // ------------------------------------------------------------------

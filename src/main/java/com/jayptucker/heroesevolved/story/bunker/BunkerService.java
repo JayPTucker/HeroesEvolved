@@ -87,6 +87,7 @@ public final class BunkerService {
         // Anyone who woke before Activating Evolution replaced the Guide tab gets a copy, once (EvolutionBooks).
         if (event.getEntity() instanceof ServerPlayer player) EvolutionBooks.veteran(player);
         if (event.getEntity() instanceof ServerPlayer player && !player.getData(ModDataAttachments.BUNKER_AWOKEN)
+                && !com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player)
                 && com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.bunkerEnabled.get())
             SESSIONS.put(player.getUUID(), -START_DELAY);
     }

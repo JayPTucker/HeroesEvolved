@@ -231,6 +231,23 @@ public final class FightingStylePoseRenderer {
                 drop = .22F * Beats.move(age, .5F, SpeedMotion.TUCKED, Ease.SMOOTH)
                         * (1 - Beats.move(age, SpeedMotion.FLIPPED - 2, SpeedMotion.FLIPPED + 2, Ease.SMOOTH));
             }
+            case END_THROWN -> {
+                // Sylar's last cut (endgame/LastCutMotion): flung back off the blade, tipping over backward in the air,
+                // down flat on the back as they land, then sat up onto the knee.
+                float over = Beats.move(age, 0, com.jayptucker.heroesevolved.endgame.LastCutMotion.LANDED, Ease.SMOOTH);
+                float up = Beats.move(age, com.jayptucker.heroesevolved.endgame.LastCutMotion.RISING,
+                        com.jayptucker.heroesevolved.endgame.LastCutMotion.KNELT, Ease.SMOOTH);
+                float flat = Beats.move(age, com.jayptucker.heroesevolved.endgame.LastCutMotion.LANDED - 3,
+                        com.jayptucker.heroesevolved.endgame.LastCutMotion.LANDED, Ease.SMOOTH);
+                pitch = -(80 + 10 * flat) * over * (1 - up);
+                drop = .76F * flat * (1 - up);
+            }
+            case END_SWEPT -> {
+                // The black hole's inrush: off the feet, tumbling over backward and rolling as it hauls them in.
+                pitch = -16 * age;
+                roll = 25 * Mth.sin(age * .2F);
+                twist = 5 * age * handed;
+            }
             default -> posed = false;
         }
         // Carried across every change of gesture, so a dodge cut short or a blow thrown out of a stance never snaps.

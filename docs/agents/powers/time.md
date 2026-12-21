@@ -756,6 +756,23 @@ question for "does a rewind touch this?"):
   rewind back into the same fight; no rewind past its fall; the last light isn't offered), `EndBattleGameTests`
   "Rewind" (one Dragon after a rewind beside it; Inheritance Sylar can't be un-made; a pending death holds the finale).
 
+## Cracked time: after Sylar's dying strike (2.0 part one, December 20, 2026)
+
+Player page: [space-time-manipulation.md](../../space-time-manipulation.md), "Cracked time". One world flag,
+`time/TimeCrack` (saved data `heroesevolved_time_crack`), set by the blade's burst in Sylar's last cut (`endgame/LastCut.burst`;
+his dying strike only with no sword there) and asked where each piece
+of the power decides:
+
+- `WayBack.pullRefused` (first, `wayback.heroesevolved.cracked`) and `WayBack.begin` (the console too) refuse.
+- `TimeStopService.start` caps a held Freeze at `TimeGeometry.CRACKED_HOLD` and halves a fixed one
+  (`CRACKED_SHORT`); the field remembers it started cracked and, by its own `age`, lapses for
+  `CRACKED_STUTTER_TICKS` of every `CRACKED_STUTTER_EVERY` (`TimeGeometry.lapsing`): `getContainingField` skips a
+  lapsing field, and the lapse's first tick plays the glass sound and calls `TimeFlow.regather()` so the client's
+  picture follows. Cracking time ends every running Freeze (`TimeStopService.crack`).
+- `TimeSlowService`'s drain (and the action-bar number) multiply by `TimeCrack.slowCost`.
+- Owners of the power are told once each (`TimeCrack.tell`, at the crack and at login). Mending (`TimeCrack.mend`,
+  console only) leaves the hilt a hilt (item id `hiro_sword_shards`). Tests: `time/TimeCrackGameTests`, and `WayBackGameTests`' hold test.
+
 ## The way back: time travel as a story event (December 2026)
 
 The plan, and every decision behind it, is [docs/time-travel-plan.md](../../time-travel-plan.md); build step 1 (the

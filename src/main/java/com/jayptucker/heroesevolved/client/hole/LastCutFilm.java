@@ -1,0 +1,305 @@
+package com.jayptucker.heroesevolved.client.hole;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.client.effects.EruptionFilm;
+import com.jayptucker.heroesevolved.client.effects.TempestCamera;
+import com.jayptucker.heroesevolved.endgame.EndGeometry;
+import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.network.ClientArmPoseState;
+import com.jayptucker.heroesevolved.network.LastCutPayload;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CalculatePlayerTurnEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHandEvent;
+import org.jetbrains.annotations.Nullable;
+
+import static com.jayptucker.heroesevolved.endgame.LastCutGeometry.*;
+
+/**
+ * Sylar's death as a film on this client (docs/the-living-seal.md, "His death and the black hole"; endgame/LastCut): from
+ * his last hit to the island eaten, then the eruption film and *To be Continued...* ({@link HeldClient}). The last cut
+ * from beside them both, his last words between him and the one he ran through, the hole tearing open and taking him;
+ * then this client's own fight against the inrush, swept off their feet and in; then, from inside, the island going in
+ * piece by piece until nothing is left. You are held still and the game's screen is hidden; it can't be skipped. Every
+ * shot is placed from the server's numbers ({@link LastCutGeometry}, {@link HoleGeometry}, the eating's schedule), so it
+ * finds what the server does when it does it. No music: MUSIC HOOKs are on the server's beats.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
+public final class LastCutFilm {
+    /** The film's beats after the cut, on its clock: his last words, the hole opening, it taking him, the inrush. */
+    static final int WORDS = CUT_TICKS, AFTER = CUT_TICKS + EndGeometry.WORDS_TICKS, OPEN = AFTER + EndGeometry.HOLE_OPEN,
+            TAKEN = AFTER + EndGeometry.SWALLOWED, INRUSH = OPEN + HoleGeometry.INRUSH_FROM;
+    /** The longest it waits for the hole to take this client before it gives up (a scene the console broke). */
+    static final int GIVE_UP = OPEN + HoleGeometry.SWEEP_FROM + HoleGeometry.SWEEP_SPREAD + HoleGeometry.SWEEP_TICKS + 200;
+    /** Once inside: the island's shots last until the last block is eaten and this long after, and at least the least. */
+    static final int ISLAND_TAIL = 40, ISLAND_LEAST = 160;
+    private static final Vec3 UP = new Vec3(0, 1, 0);
+
+    private static boolean on;
+    /** The level tick this client was taken, or -1. */
+    private static long heldAt = -1;
+    private static long endAt = -1;
+    private static @Nullable CameraType before;
+
+    private LastCutFilm() {}
+
+    /** The server's word arrived ({@code fresh}: a new film, not its clock moved). */
+    static void begin(boolean fresh) {
+        on = true;
+        if (fresh) { heldAt = -1; endAt = -1; }
+    }
+
+    public static boolean playing() { return on && LastCutClient.cut() != null && LastCutClient.t(0) >= 0; }
+
+    /** Ticks inside the hole, or -1 before it took this client. */
+    static float inside(float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        return heldAt < 0 || mc.level == null ? -1 : mc.level.getGameTime() + partial - heldAt;
+    }
+
+    private static void stop() {
+        Minecraft mc = Minecraft.getInstance();
+        on = false;
+        heldAt = -1;
+        endAt = -1;
+        LastCutClient.forget();
+        if (before != null) {
+            mc.options.setCameraType(before);
+            before = null;
+        }
+    }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        if (!on) return;
+        Minecraft mc = Minecraft.getInstance();
+        LastCutPayload cut = LastCutClient.cut();
+        if (cut == null || mc.level == null || mc.player == null || !LastCutClient.inEnd()) { stop(); return; }
+        float t = LastCutClient.t(0);
+        if (t < 0) return;
+        long now = mc.level.getGameTime();
+        if (HeldClient.held() && heldAt < 0) heldAt = now;
+        if (heldAt >= 0) {
+            long start = HoleEatClient.start();
+            float length = HoleEatClient.length();
+            long eaten = start >= 0 && length > 0 ? start + (long) Math.ceil(length) + ISLAND_TAIL : heldAt + ISLAND_LEAST;
+            endAt = Math.max(eaten, heldAt + ISLAND_LEAST);
+        }
+        if (heldAt >= 0 && now >= endAt || heldAt < 0 && t > GIVE_UP) {
+            boolean held = HeldClient.held();
+            stop();
+            // Then what his explosion inside it starts (flare/EruptionGeometry), and To be Continued.
+            if (held) EruptionFilm.start(0);
+            return;
+        }
+        if (before == null) before = mc.options.getCameraType();
+        if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        mc.getToasts().clear();
+    }
+
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { if (on) stop(); }
+
+    // ------------------------------------------------------------------
+    // The shots
+    // ------------------------------------------------------------------
+
+    /** The lens for this frame: the shot's own place and look; null with no film. */
+    public static @Nullable TempestCamera.Shot shot(float partial) {
+        if (!playing()) return null;
+        LastCutPayload cut = LastCutClient.cut();
+        Minecraft mc = Minecraft.getInstance();
+        if (cut == null || mc.player == null) return null;
+        float t = LastCutClient.t(partial);
+        Vec3 s = cut.ground(), f = cut.facing(), side = f.cross(UP).normalize(), p = front(s, f);
+        float in = inside(partial);
+        if (in >= 0) return island(in);
+        if (cut.stabber() < 0 && t < 150) {
+            // Nobody here to run him through: closing in on him as his dying strike goes up, and he bursts and cracks.
+            float k = ease(t / 150);
+            return look(s.add(f.scale(6.5 - 3 * k)).add(side.scale(2.6 - 1.2 * k)).add(0, 1.7 - .5 * k, 0), s.add(0, 1.35, 0));
+        }
+        if (t < BLINK_OUT) {
+            // He staggers, falling out of the air onto his feet.
+            Entity sylar = LastCutClient.sylar();
+            Vec3 at = sylar == null ? s : sylar.getPosition(partial);
+            float k = t / BLINK_OUT;
+            return look(s.add(f.scale(5.5 - k)).add(side.scale(3 - .6 * k)).add(0, 1.7, 0), at.add(0, 1.3, 0));
+        }
+        if (t < LOOK_DOWN) {
+            // Beside them both, in profile: they appear before him and run him through.
+            Vec3 mid = s.lerp(p, .5);
+            float k = ease((t - BLINK_OUT) / (LOOK_DOWN - BLINK_OUT));
+            return look(mid.add(side.scale(4.6 - .6 * k)).add(0, 1.4, 0), mid.add(0, 1.15, 0));
+        }
+        if (t < HEAT) {
+            // Past the stabber's shoulder, onto his face as he looks down at the blade and takes hold of it.
+            float k = ease((t - LOOK_DOWN) / (HEAT - LOOK_DOWN));
+            return look(p.add(f.scale(1.3 + .3 * (1 - k))).subtract(side.scale(1.1)).add(0, 1.8, 0), s.add(0, 1.35, 0));
+        }
+        if (t < BLAST) {
+            // Low on the blade from beside them, pushing in as it heats in his hands.
+            Vec3 blade = hilt(s, f).add(along(f).scale(.45));
+            float k = ease((t - HEAT) / (BLAST - HEAT));
+            return look(blade.add(side.scale(2.6 - .8 * k)).add(f.scale(.2)).add(0, -.25, 0), blade.add(0, .1, 0));
+        }
+        if (t < CRACK) {
+            // Wide from the side: the burst throws them clear across.
+            return look(s.add(f.scale(3.8)).add(side.scale(8.5)).add(0, 2.3, 0), s.add(f.scale(3.8)).add(0, 1, 0));
+        }
+        Vec3 wounded = stabberAt(cut, partial);
+        if (t < 150) {
+            // He cracks, low and off to one side of him (the one he threw lies along the other way).
+            float k = ease((t - CRACK) / (150 - CRACK));
+            return look(s.add(f.scale(1.6)).subtract(side.scale(2.8 - .5 * k)).add(0, .8, 0), s.add(0, 1.4 - .2 * k, 0));
+        }
+        if (t < KNELT) {
+            // The one he cracked on, up on one knee over the shards in their chest.
+            return look(wounded.subtract(f.scale(1.9)).add(side.scale(.9)).add(0, 1.15, 0), wounded.add(0, .85, 0));
+        }
+        if (t < WORDS) return look(s.add(f.scale(1.2)).add(side.scale(2.8)).add(0, 1.1, 0), s.add(0, 1, 0));
+        if (t < AFTER) {
+            float w = t - WORDS;
+            int[] at = EndGeometry.WORD_AT;
+            if (w < at[1] - 3) {
+                // His first words, close on him, drifting across his face.
+                float k = w / (at[1] - 3);
+                return look(s.add(f.scale(1.7)).add(side.scale(1.5 - .6 * k)).add(0, 1.15, 0), s.add(0, 1.05, 0));
+            }
+            if (w < at[2] - 3) {
+                // Past his shoulder, onto the one he cracked on, listening.
+                return look(s.subtract(f.scale(1.9)).subtract(side.scale(1.2)).add(0, 1.75, 0), wounded.add(0, .8, 0));
+            }
+            if (w < at[3] - 3) {
+                // Everyone, from high behind him.
+                float k = (w - at[2] + 3) / (at[3] - at[2]);
+                return look(s.subtract(f.scale(10 - k)).add(side.scale(4 - 2 * k)).add(0, 6, 0), s.add(f.scale(3)).add(0, 1, 0));
+            }
+            float k = ease((w - at[3] + 3) / (EndGeometry.WORDS_TICKS - at[3] + 3));
+            return look(s.add(f.scale(2.2 - .7 * k)).add(side.scale(.9)).add(0, 1.2, 0), s.add(0, 1.15, 0));
+        }
+        Vec3 hole = LastCutClient.hole();
+        if (t < AFTER + 44) {
+            // His last line, low and close, from his other side.
+            return look(s.add(f.scale(1.6)).subtract(side.scale(2.6)).add(0, .5, 0), s.add(0, 1.4, 0));
+        }
+        if (t < INRUSH) {
+            // Wide and low: the hole tears open over him and pulls him up into it, the lens following him up.
+            Entity sylar = LastCutClient.sylar();
+            Vec3 him = sylar != null && !sylar.isRemoved() ? sylar.getPosition(partial).add(0, 1.2, 0) : hole;
+            float k = ease((t - AFTER - 40) / 30);
+            Vec3 from = s.add(f.scale(16)).add(side.scale(9)).add(0, 2.5, 0);
+            return look(from, s.add(0, 1.2, 0).lerp(him, .35 + .65 * k).add(0, 2.5 * (1 - k), 0));
+        }
+        // The inrush: this client's own fight against it.
+        Vec3 me = mc.player.getPosition(partial);
+        Vec3 away = new Vec3(me.x - hole.x, 0, me.z - hole.z);
+        away = away.lengthSqr() < 1e-3 ? f : away.normalize();
+        Vec3 right = away.cross(UP).normalize();
+        if (ClientArmPoseState.get(mc.player.getId()) == ArmPose.END_SWEPT) {
+            // Off their feet: chasing them in.
+            Vec3 out = me.subtract(hole);
+            out = out.lengthSqr() < 1e-3 ? UP : out.normalize();
+            return look(me.add(out.scale(5.5)).add(0, 1.5, 0), me.lerp(hole, .3));
+        }
+        float i = t - INRUSH;
+        if (i < 50) {
+            // Low before them, looking up past them as they lean away from it, the hole looming over them.
+            return look(me.add(away.scale(2.6)).add(right.scale(.6)).add(0, .25, 0), me.add(0, 2.3, 0));
+        }
+        // Wide and low from the side, tilted up: them (and everyone near them) dragged back under it.
+        return look(me.add(right.scale(15)).add(away.scale(4)).add(0, 1, 0), me.add(away.scale(4)).add(0, 7.3, 0));
+    }
+
+    /** From inside it: the island going in, piece by piece, until nothing is left. */
+    private static TempestCamera.Shot island(float in) {
+        Vec3 hole = LastCutClient.hole(), centre = LastCutClient.centre();
+        Vec3 out = new Vec3(hole.x - centre.x, 0, hole.z - centre.z);
+        out = out.lengthSqr() < 4 ? new Vec3(1, 0, 0) : out.normalize();
+        if (in < 100) {
+            // Out across it, low: the ground under the hole tearing loose.
+            Vec3 dir = out.yRot((float) Math.toRadians(40));
+            return look(hole.add(dir.scale(80 - in * .1)).add(0, -8, 0), hole.add(0, -14, 0));
+        }
+        if (in < 300) {
+            // Round it, slowly, as the island goes in.
+            double a = Math.toRadians(40 + (in - 100) * .35);
+            Vec3 dir = out.yRot((float) a);
+            return look(hole.add(dir.scale(65)).add(0, 12, 0), hole.add(0, -10, 0));
+        }
+        // Rising and pulling back as the last of it goes.
+        double a = Math.toRadians(110 + (in - 300) * .08);
+        Vec3 dir = out.yRot((float) a);
+        float k = Math.min(1, (in - 300) / 400);
+        return look(hole.add(dir.scale(65 + 45 * k)).add(0, 12 + 30 * k, 0), hole.add(0, -16, 0));
+    }
+
+    /** Where the stabber is now (where the burst threw them, if not known). */
+    private static Vec3 stabberAt(LastCutPayload cut, float partial) {
+        Entity e = LastCutClient.stabber();
+        return e != null ? e.getPosition(partial) : front(cut.ground(), cut.facing()).add(cut.facing().scale(cut.thrown()));
+    }
+
+    private static TempestCamera.Shot look(Vec3 from, Vec3 at) {
+        Vec3 look = at.subtract(from);
+        return new TempestCamera.Shot(from, (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG),
+                (float) (-Mth.atan2(look.y, look.horizontalDistance()) * Mth.RAD_TO_DEG));
+    }
+
+    private static float ease(float k) { k = Mth.clamp(k, 0, 1); return k * k * (3 - 2 * k); }
+
+    // ------------------------------------------------------------------
+    // Held still, nothing of the game's screen, a letterbox
+    // ------------------------------------------------------------------
+
+    @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
+        if (!playing()) return;
+        event.getInput().forwardImpulse = 0;
+        event.getInput().leftImpulse = 0;
+        event.getInput().jumping = false;
+        event.getInput().shiftKeyDown = false;
+    }
+
+    @SubscribeEvent public static void turn(CalculatePlayerTurnEvent event) { if (playing()) event.setMouseSensitivity(-1 / 3D); }
+
+    @SubscribeEvent public static void hands(InputEvent.InteractionKeyMappingTriggered event) {
+        if (playing()) { event.setCanceled(true); event.setSwingHand(false); }
+    }
+
+    @SubscribeEvent public static void hand(RenderHandEvent event) { if (playing()) event.setCanceled(true); }
+
+    @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
+
+    /** The letterbox; in from black, a white flash as the blade bursts, a dip as the hole takes you, and out to black. */
+    @SubscribeEvent public static void bars(RenderGuiEvent.Post event) {
+        if (!playing()) return;
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+        float t = LastCutClient.t(partial), in = inside(partial);
+        var g = event.getGuiGraphics();
+        int w = g.guiWidth(), h = g.guiHeight(), bar = Math.round(h * .11F);
+        float black = 1 - Mth.clamp(t / 6, 0, 1);
+        if (in >= 0) {
+            black = Math.max(black, 1 - Mth.clamp(in / 8, 0, 1));
+            Minecraft mc = Minecraft.getInstance();
+            if (endAt >= 0 && mc.level != null) black = Math.max(black, Mth.clamp((mc.level.getGameTime() + partial - (endAt - 14)) / 14, 0, 1));
+        }
+        if (black > 0) g.fill(0, 0, w, h, Math.round(255 * black) << 24);
+        float white = (t < BLAST ? 0 : Math.max(0, 1 - (t - BLAST) / 5)) * (com.jayptucker.heroesevolved.client.VisualComfort.reduceFlashing() ? .35F : .8F);
+        white = Math.max(white, Math.max(0, 1 - Math.abs(t - TAKEN) / 5) * .6F);
+        if (white > 0 && in < 0) g.fill(0, 0, w, h, Math.round(255 * white) << 24 | 0xFFF4E4);
+        g.fill(0, 0, w, bar, 0xFF000000);
+        g.fill(0, h - bar, w, h, 0xFF000000);
+    }
+}

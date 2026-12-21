@@ -65,9 +65,6 @@
     },
     "inheritance": {
       "trigger": "minecraft:impossible"
-    },
-    "flare": {
-      "trigger": "minecraft:impossible"
     }
   },
   "requirements": [
@@ -93,8 +90,7 @@
       "wither",
       "claire",
       "seal",
-      "inheritance",
-      "flare"
+      "inheritance"
     ]
   ]
 }

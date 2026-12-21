@@ -121,10 +121,8 @@ public final class Objectives {
             new Objective("seal", Part.FIGHTS, "minecraft:dragon_egg", List.of(r("netherite_ingot", 1), r("totem_of_undying", 1)), 500,
                     p -> advanced(p, "false_victory")),
             new Objective("inheritance", Part.FIGHTS, "minecraft:end_crystal", List.of(r("netherite_ingot", 2), r("enchanted_golden_apple", 2)), 800,
-                    p -> advanced(p, "inheritance")),
-            // The flare has arrived (flare/SolarFlare): for everyone, whether they fought or not.
-            new Objective("flare", Part.FIGHTS, "minecraft:sunflower", List.of(r("netherite_ingot", 1), r("golden_apple", 4)), 200,
-                    p -> com.jayptucker.heroesevolved.flare.SolarFlare.arrived(p.getServer())));
+                    p -> advanced(p, "inheritance")));
+    // The flare's objective ("flare": live to see it arrive) waits for 2.0's new world, where the flare now is.
 
     private Objectives() {}
 

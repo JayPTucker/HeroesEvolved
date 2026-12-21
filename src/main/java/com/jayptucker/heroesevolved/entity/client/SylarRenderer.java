@@ -25,8 +25,17 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
 
     public SylarRenderer(EntityRendererProvider.Context context) {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false) {
+            /** His legs cut at the knee, for a kneel (KneeLeg); how far each shin folds back in the frame being drawn. */
+            private final KneeLeg rightKnee = KneeLeg.right(), leftKnee = KneeLeg.left();
+            private float rightFold, leftFold;
+
             @Override public void setupAnim(SylarEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
+                float kneel = kneel(entity, age);
+                // On one knee: the right thigh out in front with its shin straight down to the foot, the left knee on the
+                // ground with its shin flat behind (the renderer drops the whole body to put it there).
+                rightFold = KNEE_RIGHT * kneel;
+                leftFold = KNEE_LEFT * kneel;
                 switch (entity.castPose()) {
                     case RUPTURE -> {
                         float t=EndClientState.age(age-(int)age),open=Mth.clamp(t/EndGeometry.RUPTURE_TICK,0,1);
@@ -50,30 +59,107 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                         leftArm.xRot = -2.2F; leftArm.yRot = .55F; rightArm.xRot = -.9F; rightArm.yRot = -.75F;
                         body.xRot = -.18F + sway * .5F; head.xRot = -.35F; head.zRot = sway;
                     }
-                    // Spent, down or dying: on one knee, a hand on the floor.
+                    // His death (endgame/LastCut, on LastCutGeometry's beats): run through from the front, he folds over
+                    // the blade with a gasp, arms jolted out; then looks down at it.
+                    case IMPALED -> {
+                        float t=cut(age),jolt=Mth.clamp((t-LastCutGeometry.THRUST)/3F,0,1),look=Mth.clamp((t-LastCutGeometry.LOOK_DOWN)/6F,0,1);
+                        float shake=Mth.sin(age*2.3F)*.03F*(1-look);
+                        body.xRot=.22F*jolt;head.xRot=Mth.lerp(look,-.35F*jolt,.55F)+shake;
+                        rightArm.xRot=-.45F*jolt+shake;leftArm.xRot=-.45F*jolt-shake;rightArm.zRot=.65F*jolt;leftArm.zRot=-.65F*jolt;
+                    }
+                    // Both hands closed on the blade before his chest; as it heats he looks up from it, at whoever holds it.
+                    case GRAB -> {
+                        float t=cut(age),close=Mth.clamp((t-LastCutGeometry.GRAB)/3F,0,1),up=Mth.clamp((t-LastCutGeometry.HEAT-8)/10F,0,1);
+                        float shake=Mth.sin(age*2.9F)*.04F*Mth.clamp((t-LastCutGeometry.HEAT)/40F,0,1);
+                        body.xRot=.18F;head.xRot=Mth.lerp(up,.55F,-.05F);
+                        rightArm.xRot=Mth.lerp(close,-.4F,-1.05F)+shake;leftArm.xRot=Mth.lerp(close,-.4F,-1.05F)-shake;
+                        rightArm.yRot=-.55F*close;leftArm.yRot=.55F*close;rightArm.zRot=.3F*(1-close);leftArm.zRot=-.3F*(1-close);
+                    }
+                    // Rocked back by the burst, his hands open and smoking; the cracks run through him and he goes down.
+                    case CRACKING -> {
+                        float t=cut(age),rock=Mth.clamp((LastCutGeometry.BLAST+10-t)/10F,0,1),crack=LastCutGeometry.cracked(t);
+                        float sink=Mth.clamp((t-LastCutGeometry.CRACKED+4)/(LastCutGeometry.KNELT-LastCutGeometry.CRACKED+4F),0,1);
+                        float shake=Mth.sin(age*3.3F)*.05F*crack*(1-sink);
+                        body.xRot=-.22F*rock+.2F*sink;head.xRot=Mth.lerp(crack,-.4F*rock+.35F,-.45F)*(1-sink)+.3F*sink+shake;
+                        rightArm.xRot=Mth.lerp(sink,-.9F+.4F*rock,-.75F)+shake;leftArm.xRot=Mth.lerp(sink,-.9F+.4F*rock,.3F)-shake;
+                        rightArm.yRot=-.35F*(1-sink);leftArm.yRot=.35F*(1-sink);rightArm.zRot=.35F+(.15F-.35F)*sink;leftArm.zRot=-.35F+(-.2F+.35F)*sink;
+                        rightLeg.xRot=KNEE_FRONT*sink;rightLeg.z=-1*sink;leftLeg.xRot=KNEE_BACK*sink;leftLeg.z=.5F*sink;
+                    }
+                    // Spent, down or dying: on one knee (the right foot planted, the left knee and shin on the ground),
+                    // a forearm across the raised knee, the other hand hanging.
                     case KNEEL -> {
-                        body.xRot = .35F; head.y = 4; head.xRot = .3F;
-                        body.y = 4; rightArm.y = 6; leftArm.y = 6;
-                        rightArm.xRot = -.5F; rightArm.zRot = .15F; leftArm.xRot = .4F; leftArm.zRot = -.25F;
-                        rightLeg.xRot = -1.55F; rightLeg.y = 13; rightLeg.z = -1.5F;
-                        leftLeg.xRot = -.15F; leftLeg.y = 13; leftLeg.z = 3;
+                        body.xRot = .2F; head.xRot = .3F;
+                        rightArm.xRot = -.75F; rightArm.zRot = .15F; leftArm.xRot = .3F; leftArm.zRot = -.2F;
+                        rightLeg.xRot = KNEE_FRONT; rightLeg.z = -1;
+                        leftLeg.xRot = KNEE_BACK; leftLeg.z = .5F;
                     }
                     default -> { return; }
                 }
                 rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); jacket.copyFrom(body); hat.copyFrom(head);
                 rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
             }
+
+            /** A folded leg is drawn as thigh and shin in place of the straight one (and its trouser layer with it). */
+            @Override public void renderToBuffer(PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
+                boolean right = rightFold > .01F, left = leftFold > .01F;
+                rightLeg.visible = rightPants.visible = !right;
+                leftLeg.visible = leftPants.visible = !left;
+                super.renderToBuffer(pose, buffer, light, overlay, color);
+                rightLeg.visible = rightPants.visible = leftLeg.visible = leftPants.visible = true;
+                if (right) rightKnee.render(rightLeg, rightPants, rightFold, pose, buffer, light, overlay, color);
+                if (left) leftKnee.render(leftLeg, leftPants, leftFold, pose, buffer, light, overlay, color);
+            }
         }, .45F);
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
-                float t=EndClientState.age(partial);
-                // His last words (below zero): light leaks through the first cracks from his second line on.
-                if(t<0?t<EndGeometry.WORD_AT[1]-EndGeometry.WORDS_TICKS:t<4||t>=EndGeometry.RUPTURE_TICK)return;
-                int frame=t<0?0:Math.clamp((int)t/18,0,3);ResourceLocation cracks=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
+                float t=EndClientState.age(partial),cut=t+LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS;
+                // His death (2.0 part one): the light breaks through him as the burst cracks him (LastCutGeometry.CRACK),
+                // runs all through him by the time he kneels, leaks through his last words, and burns while his black
+                // hole pulls him in, until it swallows him.
+                if(cut<LastCutGeometry.CRACK||t>=EndGeometry.SWALLOWED)return;
+                int frame=cut<LastCutGeometry.CUT_TICKS?Math.min(1,(int)(LastCutGeometry.cracked(cut)*2)):t<4?2:3;
+                ResourceLocation cracks=ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID,"textures/entity/sylar_rupture_"+frame+".png");
                 getParentModel().renderToBuffer(poses,buffers.getBuffer(RenderType.eyes(cracks)),15728880,OverlayTexture.NO_OVERLAY,-1);
             }
         });
+    }
+
+    /**
+     * How far down onto one knee he is, 0 to 1: all the way in KNEEL, sinking as the cracks take him in CRACKING
+     * (LastCutGeometry's beats). Its thighs are set in the poses below; this folds the shins and drops the body.
+     */
+    private static float kneel(SylarEntity entity, float age) {
+        return switch (entity.castPose()) {
+            case KNEEL -> 1;
+            case CRACKING -> Mth.clamp((cut(age) - LastCutGeometry.CRACKED + 4) / (LastCutGeometry.KNELT - LastCutGeometry.CRACKED + 4F), 0, 1);
+            default -> 0;
+        };
+    }
+
+    /**
+     * A full kneel, worked out on the 6-pixel thigh and shin with the ground 24 pixels under the hips' pivot: the front
+     * (right) thigh reaches forward almost level ({@code KNEE_FRONT}) and its shin folds straight down under it to the
+     * foot; the back (left) thigh hangs nearly straight ({@code KNEE_BACK}) and its shin folds flat behind. The whole
+     * body drops {@code KNEE_DROP} pixels to put that knee, and that foot, on the ground. The story actors' sum
+     * (docs/agents/story-and-scenes.md, "Actors have knees"): the back knee nearly straight down puts the hips 6 cos b + 2
+     * = 8 pixels up, so the front thigh is acos((8 - 6) / 6) forward and the drop the rest of 12.
+     */
+    private static final float KNEE_FRONT = -1.23F, KNEE_BACK = -.1F, KNEE_RIGHT = 1.23F, KNEE_LEFT = 1.65F, KNEE_DROP = 4;
+
+    /** Kneeling, the whole body drops so the knee is on the ground and the front foot flat (the model hangs from the hips). */
+    @Override public void render(SylarEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        float kneel = kneel(entity, entity.tickCount + partial);
+        if (kneel <= 0) { super.render(entity, yaw, partial, pose, buffers, light); return; }
+        pose.pushPose();
+        pose.translate(0, -KNEE_DROP / 16F * kneel * entity.getScale(), 0);
+        super.render(entity, yaw, partial, pose, buffers, light);
+        pose.popPose();
+    }
+
+    /** Ticks since his last hit landed (the last cut's clock), from the victory's, {@code age}'s fraction its partial tick. */
+    private static float cut(float age) {
+        return EndClientState.age(age - (int) age) + LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS;
     }
 
     @Override public ResourceLocation getTextureLocation(SylarEntity entity) { return SKIN; }

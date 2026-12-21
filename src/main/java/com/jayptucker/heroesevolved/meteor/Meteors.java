@@ -152,10 +152,44 @@ public final class Meteors {
         return launch(level, MeteorGeometry.start(land, azimuth, great), land, great, fall, bell);
     }
 
+    /**
+     * A piece of the End's island coming down at {@code land} over {@code fall} ticks (docs/the-new-world.md): it came
+     * through Sylar's black hole with the players and strikes near where they did, leaving a heap of End stone veined with
+     * Aerolite in its crater. A falling star in every other way: anyone can strike it in the sky.
+     */
+    public static Meteor endChunk(ServerLevel level, Vec3 land, int fall) {
+        return endChunk(level, land, fall, level.random.nextDouble() * Math.PI * 2);
+    }
+
+    /** As {@link #endChunk(ServerLevel, Vec3, int)}, coming in from {@code azimuth} (radians, as {@code MeteorGeometry.start}). */
+    public static Meteor endChunk(ServerLevel level, Vec3 land, int fall, double azimuth) {
+        return launch(level, MeteorGeometry.start(land, azimuth, false), land, false, fall, null, Meteor.Kind.END);
+    }
+
+    /**
+     * Someone striking the ground out of the sky (newworld/Landfall): a falling star's landing, {@code strike} of its size,
+     * with no meteorite in its crater, that never touches {@code who}. Drawn in the End's light ({@code Piece.LANDFALL_IMPACT}).
+     */
+    public static void landing(ServerLevel level, Vec3 at, net.minecraft.world.entity.Entity who, float strike) {
+        float blast = MeteorGeometry.blast(false) * strike;
+        boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), blast, null);
+        Impact.start(level, at, false, strike, griefing, false, Impact.Seat.NONE, who);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, 2.5F, 0.6F);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.5F, 0.5F);
+        if (wet(level, at)) level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.WEATHER, 3, 0.5F);
+        boom(level, at, false, MeteorGeometry.Boom.LANDED, strike);
+    }
+
     private static Meteor launch(ServerLevel level, Vec3 start, Vec3 land, boolean great, int fall, BlockPos bell) {
+        return launch(level, start, land, great, fall, bell, Meteor.Kind.HELIXITE);
+    }
+
+    private static Meteor launch(ServerLevel level, Vec3 start, Vec3 land, boolean great, int fall, BlockPos bell, Meteor.Kind kind) {
         // A great one far from anyone falls slower, so help can get there (EmergencyBand.grace).
         if (great) fall += EmergencyBand.grace(level, bell != null ? bell : BlockPos.containing(land));
         Meteor m = new Meteor(++sequence, level, great, start, land, fall, bell);
+        m.kind = kind;
         if (great) {
             // A great meteor is raised for whoever can reach it, as a boss is for its party (BossScaling).
             float weight = 0;
@@ -558,14 +592,18 @@ public final class Meteors {
             if (m.great && m.bell != null && at.distanceTo(Vec3.atBottomCenterOf(m.bell)) <= Villages.RADIUS)
                 m.site = com.jayptucker.heroesevolved.village.Rebuild.note(level, m.bell, BlockPos.containing(at).above(Math.round(r * 0.45F)), r + 1);
         }
+        else if (m.kind == Meteor.Kind.END) {
+            for (int i = 0; i < 3; i++) drop(level, at, new ItemStack(ModItems.RAW_AEROLITE.get()));
+            drop(level, at, new ItemStack(net.minecraft.world.item.Items.END_STONE, 4));
+        }
         else for (int i = 0; i < (m.great ? 14 : 3); i++) drop(level, at, new ItemStack(ModItems.HELIXITE_SHARD.get()));
         // A quake user using their power inside its ring as it lands braces the ground under it (usually already, in its
         // last moments: see tick).
         ServerPlayer bracer = m.bracedBy != null && m.bracedBy.isAlive() && m.bracedBy.level() == level ? m.bracedBy : bracer(m);
         if (bracer != null && bracer != m.bracedBy) brace(m, bracer);
         // The drawing's ring and dust run on the same clock as the landing (MeteorGeometry.front).
-        SetPiecePayload.send(level, Piece.METEOR_IMPACT, at, at.add(0, 1, 0), blast, null);
-        Impact.start(level, at, m.great, left, griefing, bracer != null);
+        SetPiecePayload.send(level, m.kind == Meteor.Kind.END ? Piece.END_CHUNK_IMPACT : Piece.METEOR_IMPACT, at, at.add(0, 1, 0), blast, null);
+        Impact.start(level, at, m.great, left, griefing, bracer != null, m.kind == Meteor.Kind.END ? Impact.Seat.END : Impact.Seat.HELIXITE, null);
         // Only those close by hear these at once; everyone in earshot hears the boom when it reaches them.
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, m.great ? 3 : 2, m.great ? 0.45F : 0.8F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.WEATHER, m.great ? 6 : 2, 0.6F);
@@ -799,7 +837,7 @@ public final class Meteors {
     static void sync(Meteor m, boolean ended) {
         List<Integer> grips = new ArrayList<>();
         for (ServerPlayer p : m.grips) if (grips.size() < MeteorPayload.MOST_GRIPS) grips.add(p.getId());
-        int marks = (m.hot() ? MeteorPayload.HOT : 0) | (m.ringing() ? MeteorPayload.RINGING : 0);
+        int marks = (m.hot() ? MeteorPayload.HOT : 0) | (m.ringing() ? MeteorPayload.RINGING : 0) | (m.kind == Meteor.Kind.END ? MeteorPayload.END : 0);
         MeteorPayload payload = new MeteorPayload(m.id, m.body == null || m.body.isRemoved() ? -1 : m.body.getId(), m.great, m.start, m.land,
                 m.elapsed + m.progress, m.fall, m.pace, m.mass(), marks, grips, ended);
         for (ServerPlayer p : m.level.players())

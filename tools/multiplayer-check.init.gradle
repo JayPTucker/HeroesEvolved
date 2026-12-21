@@ -21,7 +21,9 @@
 // ImpulsePayload: the server sends a tide's worth and watches the client carry itself; both runs) and -PcheckOnly=dragon
 // (the End fight: the Dragon wakes over the player, its Riftwing brood and their spit reach the client, Wing Gale, Talon
 // Snatch carrying the real player, Breath Maelstrom; both runs) and -PcheckOnly=story (Claire's call, her cage in a real
-// Wither fight, her talk and landing, then the solar flare's stages to its clearing; both runs) do the same. Never
+// Wither fight, her talk and landing, then the solar flare's stages to its clearing; both runs) and -PcheckOnly=hole (2.0
+// part one: the Dragon's fall and change into Sylar, his dying strike, the black hole taking the real player, the film
+// and To be Continued..., then let go home; both runs) do the same. Never
 // bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.
@@ -37,7 +39,10 @@ allprojects {
             def port = (findProperty('checkPort') ?: '25599').toString()
             def only = (findProperty('checkOnly') ?: '').toString()
             def serverDir = project.file('build/multiplayer-check/server')
-            def clientDir = project.file('build/multiplayer-check/client')
+            // -PcheckName=Name (a client run): one more player, with its own name and game folder, for a server run given
+            // -PcheckPlayers=N (the lead plus N-1 of these). Start the lead's client first, then each other a minute apart.
+            def checkName = (findProperty('checkName') ?: '').toString()
+            def clientDir = project.file(checkName.isEmpty() ? 'build/multiplayer-check/client' : "build/multiplayer-check/client-${checkName}")
             neoForge {
                 mods { heroesevolved { sourceSet(check) } }
                 runs {
@@ -45,10 +50,16 @@ allprojects {
                         gameDirectory = serverDir
                         systemProperty('heroes.check.server', 'true')
                         if (!only.isEmpty()) systemProperty('heroes.check.only', only)
+                        if (findProperty('checkPlayers')) systemProperty('heroes.check.players', findProperty('checkPlayers').toString())
                     }
                     client {
                         gameDirectory = clientDir
-                        programArguments.addAll('--width', '1100', '--height', '800', '--username', 'HeroCheck')
+                        programArguments.addAll('--width', '1100', '--height', '800', '--username', checkName.isEmpty() ? 'HeroCheck' : checkName)
+                        if (!checkName.isEmpty()) {
+                            systemProperty('heroes.check.companion', 'true')
+                            // Three games and a server on one machine: keep each companion's heap modest.
+                            jvmArguments.add('-Xmx2G')
+                        }
                         systemProperty('heroes.preview.multiplayer', 'true')
                         systemProperty('heroes.check.port', port)
                         if (findProperty('checkMismatch')) systemProperty('heroes.check.mismatch', 'true')

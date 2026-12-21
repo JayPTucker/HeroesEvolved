@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": [],
+  "base": {
+    "item": "minecraft:netherite_pickaxe"
+  },
+  "addition": {
+    "item": "heroesevolved:aerolite_ingot"
+  },
+  "result": {
+    "id": "heroesevolved:aerolite_pickaxe",
+    "count": 1
+  }
+}

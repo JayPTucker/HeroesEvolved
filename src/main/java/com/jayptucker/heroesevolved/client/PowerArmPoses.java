@@ -57,6 +57,8 @@ public final class PowerArmPoses {
         if (!(entity instanceof Player player)) return 0;
         // Dampener Cuffs: hands behind the back, nothing else (capture/Cuffs).
         if (CuffsClient.cuffed(id)) return 1 << 16;
+        // Falling into the new world (render/FreefallPoseRenderer): the whole body, nothing else.
+        if (com.jayptucker.heroesevolved.render.FreefallPoseRenderer.falling(player)) return 1 << 17;
         int state = CryoRideClient.isRiding(id) ? 8 : 0;
         if (SetPieceClient.cryoCastTarget(id) != null) state |= 16;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
@@ -98,6 +100,26 @@ public final class PowerArmPoses {
         if (entity instanceof Player && CuffsClient.cuffed(id) && ageInTicks != 0) {
             CuffsClient.pose(model, entity, ageInTicks);
             return;
+        }
+        // Falling into the new world: FreefallPoseRenderer turns the whole body; the limbs and head are set here from the
+        // same stance. Vanilla's own first-person hand (age 0) is left as it is.
+        if (entity instanceof Player faller && ageInTicks != 0) {
+            var fall = com.jayptucker.heroesevolved.render.FreefallPoseRenderer.stance(faller, Mth.clamp(ageInTicks - entity.tickCount, 0, 1));
+            if (fall != null) {
+                set(model.rightArm, fall.rightArmX(), fall.rightArmY(), fall.rightArmZ());
+                set(model.leftArm, fall.leftArmX(), fall.leftArmY(), fall.leftArmZ());
+                set(model.rightLeg, fall.rightLegX(), 0, fall.rightLegZ());
+                set(model.leftLeg, fall.leftLegX(), 0, fall.leftLegZ());
+                model.head.xRot = fall.headX();
+                model.head.yRot = 0;
+                model.head.zRot = 0;
+                model.hat.copyFrom(model.head);
+                model.rightSleeve.copyFrom(model.rightArm);
+                model.leftSleeve.copyFrom(model.leftArm);
+                model.rightPants.copyFrom(model.rightLeg);
+                model.leftPants.copyFrom(model.leftLeg);
+                return;
+            }
         }
         if (entity.getVehicle() instanceof CarryAnchorEntity held && held.hold() == CarryGeometry.Hold.ARMS) {
             carried(model, CarryGeometry.side(held.getVehicle()));
@@ -238,6 +260,14 @@ public final class PowerArmPoses {
             AbsorbPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
+        if (CutPoses.owns(pose)) {
+            CutPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            model.rightPants.copyFrom(model.rightLeg);
+            model.leftPants.copyFrom(model.leftLeg);
             return;
         }
         if (KineticPoses.owns(pose)) {

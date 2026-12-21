@@ -24,6 +24,8 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
  */
 public final class DragonPose {
     public float pitch, roll, lift, head, jaw, raise, spread, sweep, hold, front, crouch, neck, tail, curl, sway, throat;
+    /** The whole model's size about its feet (the change folds it to nothing: EndGeometry.foldScale). */
+    public float scale = 1;
     /** How far the tail's tip swings at {@code tail} 1, and how high its curl lifts the tip, in blocks of the model's history. */
     public static final float TAIL_SWING = 34, CURL_RISE = 4.2F;
 
@@ -129,12 +131,24 @@ public final class DragonPose {
     private static final DragonPose SLUMPED = p().head(.4F).neck(3).wings(-.5F, 0, .2F).crouch(.5F).jaw(.2F);
     /** Thrown out of the sky. */
     private static final DragonPose FALLING = p().pitch(-30).roll(22).wings(1, .2F, 0).jaw(.7F).head(-.3F);
+    /** Where it fell (EndBattle.FALL), the head lifting off the ground to laugh: wings still sprawled, jaw loose. */
+    private static final DragonPose PROPPED = p().head(-.2F).neck(-2.5F).crouch(.85F).jaw(.3F).wings(-.65F, .3F, .2F).roll(4).tail(.2F, .25F);
+    /** Folding in on itself (EndBattle.CHANGE): wings wrapped close, neck bowed and tail coiled round the body. */
+    private static final DragonPose FOLDED = p().head(.65F).neck(4.5F).crouch(1).wings(-.3F, 0, 1).tail(.95F, 1).sway(16).roll(-3);
 
     /** The pose for this Dragon now, or null when it isn't the Living Seal (vanilla poses it). */
     public static DragonPose of(EnderDragon dragon, float partial) {
         if (!dragon.level().isClientSide) return null;
         EndView view = EndClientState.view();
         if (!view.dragonFight() || view.dragon() != dragon.getId()) return null;
+        if (view.stage() == EndBattle.CHANGE) {
+            // The change: from where the laugh left it, coiling in on itself as it shrinks inside the shell.
+            float age = EndClientState.age(partial);
+            DragonPose folded = mix(PROPPED, FOLDED, EndGeometry.fold(age));
+            folded.scale = EndGeometry.foldScale(age);
+            folded.lift += Mth.sin((dragon.tickCount + partial) * .5F) * .05F * EndGeometry.fold(age); // a shudder as it gives
+            return folded;
+        }
         SealView s = view.seal();
         float since = EndClientState.since(partial);
         DragonPose pose = p();
@@ -167,6 +181,15 @@ public final class DragonPose {
         else if (s.has(SealView.SLUMPED)) pose = mix(pose, SLUMPED, .8F);
         if (s.has(SealView.FALLING)) pose = mix(pose, FALLING, .9F);
         if (s.has(SealView.STAGGERED)) pose.head += Mth.sin((dragon.tickCount + partial) * 1.3F) * .12F;
+        if (view.stage() == EndBattle.FALL) {
+            // Lying where it fell; then the head comes up off the ground and the chest heaves with each laugh
+            // (EndGeometry.LAUGH, the same ticks as the sound).
+            float laughing = EndClientState.age(partial) - EndGeometry.LAUGH_AT;
+            pose = mix(pose, PROPPED, smooth(-6, 30, laughing));
+            float heave = EndGeometry.laugh(laughing);
+            pose.lift += .5F * heave; pose.pitch += 6 * heave; pose.head -= .3F * heave; pose.neck -= 1.4F * heave;
+            pose.jaw = Math.min(1, pose.jaw + .6F * heave);
+        }
         return pose;
     }
 }

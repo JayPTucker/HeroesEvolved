@@ -13,12 +13,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** In third person, a fighter's fists are bare while they are up: a block or a photo is not drawn in a punching hand. */
+/**
+ * In third person, a fighter's fists are bare while they are up: a block or a photo is not drawn in a punching hand. And
+ * the blade of Sylar's last cut is drawn running him through, not lying across the fist (client/hole/LastCutClient).
+ */
 @Mixin(ItemInHandLayer.class)
 public abstract class FistsHandItemMixin {
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void heroesevolved$stowed(LivingEntity entity, ItemStack stack, ItemDisplayContext context, HumanoidArm arm,
                                       PoseStack pose, MultiBufferSource buffers, int light, CallbackInfo callback) {
-        if (ClientFists.hides(entity, stack)) callback.cancel();
+        if (ClientFists.hides(entity, stack) || com.jayptucker.heroesevolved.client.hole.LastCutClient.hides(entity, stack)) callback.cancel();
     }
 }

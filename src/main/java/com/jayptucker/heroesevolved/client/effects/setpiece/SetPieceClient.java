@@ -301,7 +301,8 @@ public final class SetPieceClient {
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
-                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive()) return;
+                && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
+                && !LandfallArt.live()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -318,6 +319,7 @@ public final class SetPieceClient {
                 RenderSystem.disableBlend();
                 pass(c, Canvas.Pass.SOLID);
                 blocks(c, event.getPoseStack());
+                items(c, event.getPoseStack());
                 // Creatures drawn from their own models (Worst Fear's), after the mesh: their render types change the
                 // state the mesh is drawn with.
                 BodyCopies.figures();
@@ -386,9 +388,39 @@ public final class SetPieceClient {
         }
     }
 
+    /** The items the SOLID pass queued ({@link Canvas#item}), each with its own model. */
+    private static void items(Canvas c, PoseStack pose) {
+        if (c.items.isEmpty()) return;
+        Minecraft mc = Minecraft.getInstance();
+        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+        RenderSystem.enableCull();
+        try {
+            for (Canvas.ItemPiece i : c.items) {
+                int light = i.bright() ? LightTexture.FULL_BRIGHT : LevelRenderer.getLightColor(c.level, BlockPos.containing(i.x(), i.y(), i.z()));
+                pose.pushPose();
+                try {
+                    pose.translate(i.x() - c.cx, i.y() - c.cy, i.z() - c.cz);
+                    pose.mulPose(i.turn());
+                    pose.scale(i.size(), i.size(), i.size());
+                    pose.translate(i.offset().x, i.offset().y, i.offset().z);
+                    mc.getItemRenderer().renderStatic(i.stack(), i.context(), light, OverlayTexture.NO_OVERLAY, pose, buffers, c.level, 0);
+                } finally {
+                    pose.popPose();
+                }
+            }
+            buffers.endBatch();
+        } catch (RuntimeException broken) {
+            HeroesEvolved.LOGGER.warn("Set piece items failed to draw", broken);
+        } finally {
+            c.items.clear();
+            RenderSystem.disableCull();
+        }
+    }
+
     private static void pass(Canvas c, Canvas.Pass pass) {
         c.pass = pass;
         c.blocks.clear();
+        c.items.clear();
         c.sprites.clear();
         c.out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         long now = c.level.getGameTime();
@@ -425,6 +457,7 @@ public final class SetPieceClient {
             VillageArt.flares(c);
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
+            LandfallArt.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             ChargeArt.drawLive(c);
@@ -434,6 +467,7 @@ public final class SetPieceClient {
             TimeArt.guests(c);
             AmpArt.drawLive(c);
             SonicArt.drawLive(c);
+            LastCutArt.drawLive(c);
         } catch (RuntimeException broken) {
             HeroesEvolved.LOGGER.warn("Live power effects failed to draw", broken);
         }

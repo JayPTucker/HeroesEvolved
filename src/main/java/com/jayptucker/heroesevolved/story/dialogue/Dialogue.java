@@ -84,6 +84,14 @@ public final class Dialogue {
             pages.add(new Page(text, DialoguePayload.NARRATION, null, List.of(), ticks));
             return this;
         }
+        /**
+         * What the player sees, said in passing: italic with no portrait like {@link #narrate(Component)}, but over the
+         * HUD while they go on moving, and on by itself {@code ticks} after it appeared (the Dragon's laugh: EndBattle).
+         */
+        public Script seen(Component text, int ticks) {
+            pages.add(new Page(text, DialoguePayload.NARRATION | DialoguePayload.PASSING, null, List.of(), ticks));
+            return this;
+        }
         /** As {@link #shout(String, Runnable)}, going on by itself {@code ticks} after it appeared. */
         public Script shout(String text, Runnable onShow, int ticks) {
             pages.add(new Page(Component.literal(text), DialoguePayload.SHOUT | DialoguePayload.SHAKE, onShow, List.of(), ticks));

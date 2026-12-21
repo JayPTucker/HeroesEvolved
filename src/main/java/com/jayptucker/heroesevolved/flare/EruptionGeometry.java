@@ -4,9 +4,9 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The eruption, the film everyone online sees as Sylar's death lets go of everything he stored (docs/time-travel-plan.md,
- * "The eruption and the countdown"): out of the End, across space, into the sun, the sun erupting, and the ejection
- * heading for Earth. Its clock and its stage, shared by the server ({@link SolarFlare}: how long it protects and when the
+ * The eruption, the film everyone taken by Sylar's black hole sees as he explodes inside it (2.0 part one,
+ * docs/the-living-seal.md, "His death"): out of the hole, across space, into a sun, the sun erupting, and the ejection
+ * heading for an Earth. Its clock and its stage, shared by the server ({@link SolarFlare}: how long it protects and when the
  * flare's first lines come) and the drawing ({@code client/effects/EruptionFilm}, {@code client/effects/setpiece/EruptionArt}).
  * <p>
  * The stage is its own space, in blocks, drawn round the camera over a black sky, never in the world: each shot is its
@@ -46,12 +46,10 @@ public final class EruptionGeometry {
     }
 
     // ------------------------------------------------------------------
-    // Out of the End: the island at the origin, its top at y 0.
+    // Out of the hole (2.0 part one): the hole Sylar opened as he died at the origin, the wave leaving it upward.
     // ------------------------------------------------------------------
 
-    public static final float ISLAND_RADIUS = 46, ISLAND_DEPTH = 42, PILLAR_RING = 34;
-    public static final int PILLARS = 10;
-    /** The core swells in the island's heart from this tick, and the wave leaves it upward from {@link #LIFT}. */
+    /** His light swells in the hole's heart from this tick, and the wave leaves it upward from {@link #LIFT}. */
     public static final int SWELL = 6, LIFT = 34;
 
     /** The wave's front over the island at {@code s} ticks into the shot: rising faster and faster out of the void. */
@@ -136,7 +134,7 @@ public final class EruptionGeometry {
         float s = into(t);
         return switch (shot(t)) {
             case LEAVE -> {
-                // Wide on the island while it swells, then tilting up after the front until it is gone.
+                // Wide on the hole while it swells, then tilting up after the front until it is gone.
                 float up = Math.min(110, frontHeight(s) * .4F);
                 yield new Vec3[] {new Vec3(95 - s * .12, 14 + s * .1, -100 + s * .08), new Vec3(0, 8 + up, 0)};
             }

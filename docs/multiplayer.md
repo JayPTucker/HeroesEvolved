@@ -27,6 +27,8 @@ shows instead, with Heroes Evolved as one line in it.
 - **Gameplay settings belong to the server:** `config/heroesevolved-common.toml` in the server's folder (or the host's
   game folder for a hosted world) decides costs, durations, events and everything else that changes play. A player's
   own copy of that file has no effect on someone else's server.
+- **The new world's ground (2.0):** `config/heroesevolved-new-world.toml` sets the new world's terrain and which mods
+  its generation leaves out ([the-new-world.md](the-new-world.md), "For server owners"). It is the server's too.
 - **Away from the keys:** a player who hasn't moved, looked round, clicked or typed for five minutes is left out of
   story and world events (Sylar, the Company, village calls, storms, meteors, travellers, visions, Isaac's paintings).
   Nothing new starts for them, though what is already under way carries on. Servers can change the time or switch

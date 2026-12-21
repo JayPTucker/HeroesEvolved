@@ -8,7 +8,9 @@ every number here are our own.
 
 **What he wants from you:** to see how your power works, and to keep it.
 
-**Where you fight him for real: the End.** He is the finale of [The Living Seal](the-living-seal.md). Before that he
+**Where you fight him for real: the End.** He is the finale of [The Living Seal](the-living-seal.md): he was the Ender
+Dragon all along. He killed the real one long ago, on its island, and has worn its shape ever since; when it falls, it
+laughs and changes back into him (nothing hints at it before). Before that he
 never takes you anywhere you can't get your things back from. He watches you, now and then, and once he has seen enough
 he wants one look at your power up close, on open ground, where nobody dies. His Collection is the re-fight, opened
 once he has been beaten at the End.
@@ -294,8 +296,13 @@ At the finale of [The Living Seal](the-living-seal.md) he starts:
 - **with the powers he emptied** out of the list's people among the pages he reads;
 - and he greets each of you with how many times he watched you, and how often you caught him.
 
-When he is beaten at the End, the story is over: the people he emptied get their gifts back, and his name is crossed
-off the list. **Gray & Sons opens:** from then on the Repair Ticket takes you to his Collection for a re-fight.
+When he is beaten at the End, the people he emptied get their gifts back, and his name is crossed off the list. **How he
+dies:** the one who finishes him (shown as the Space-Time owner, whoever landed the last hit) runs him through with
+Hiro's sword; he takes hold of the blade, it bursts off the hilt into them and cracks time for good
+([relics.md](relics.md)), and he cracks. After his last words he opens a black hole over the island and is pulled into
+it, and its inrush sweeps in everyone in the End with him. Inside it he explodes, and the players taken fall into a new world, their powers torn out ([the-new-world.md](the-new-world.md))
+([the-living-seal.md](the-living-seal.md), "His death and the black hole"). **Gray & Sons opens:** from then on the
+Repair Ticket takes anyone still in the world to his Collection for a re-fight.
 
 ## The Collection
 

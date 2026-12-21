@@ -91,6 +91,18 @@ public final class ModItems {
     public static final DeferredItem<?> HELIXITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_ORE);
     public static final DeferredItem<?> DEEPSLATE_HELIXITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_HELIXITE_ORE);
     public static final DeferredItem<?> HELIXITE_METEORITE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_METEORITE);
+
+    /** Aerolite, End matter that falls up (aerolite/): dropped, these three rise and hover (AeroliteFloat). See docs/aerolite.md. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem> RAW_AEROLITE = ITEMS.register("raw_aerolite",
+            () -> new com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem> AEROLITE_INGOT = ITEMS.register("aerolite_ingot",
+            () -> new com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> AEROLITE_ORE = ITEMS.register("aerolite_ore",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.AEROLITE_ORE.get(), new Item.Properties().fireResistant()));
+    public static final DeferredItem<com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem.Block> AEROLITE_BLOCK = ITEMS.register("aerolite_block",
+            () -> new com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem.Block(ModBlocks.AEROLITE_BLOCK.get(),
+                    new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
+
     public static final DeferredItem<?> CENTRIFUGE = ITEMS.registerSimpleBlockItem(ModBlocks.CENTRIFUGE);
     public static final DeferredItem<?> SYNTHESIS_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.SYNTHESIS_STATION);
     public static final DeferredItem<net.minecraft.world.item.DoubleHighBlockItem> CRYOCHAMBER = ITEMS.register("cryochamber",
@@ -150,6 +162,13 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HiroSwordItem> HIRO_SWORD = ITEMS.register("hiro_sword",
             com.jayptucker.heroesevolved.item.HiroSwordItem::new);
 
+    /**
+     * Hiro's sword after Sylar's dying strike (time/TimeCrack): the hilt and the broken blade, kept like a relic. Out of
+     * the creative tab and hidden from recipe viewers: it would give the ending away.
+     */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.HiroSwordShardsItem> HIRO_SWORD_SHARDS = ITEMS.register("hiro_sword_shards",
+            com.jayptucker.heroesevolved.item.HiroSwordShardsItem::new);
+
     /** The Haitian's necklace: one in a world (item/Relics), dropped by the first man in the gray suit killed. Worn, your power is quiet. */
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HaitianNecklaceItem> HAITIAN_NECKLACE = ITEMS.register("haitian_necklace",
             com.jayptucker.heroesevolved.item.HaitianNecklaceItem::new);
@@ -186,6 +205,7 @@ public final class ModItems {
                         output.accept(HELIXITE_METEORITE.get());
                         com.jayptucker.heroesevolved.helix.HelixItems.tab(output);
                         com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);
+                        com.jayptucker.heroesevolved.aerolite.AeroliteItems.tab(output);
                         com.jayptucker.heroesevolved.capture.CaptureItems.tab(output);
                         output.accept(CENTRIFUGE.get());
                         output.accept(SYNTHESIS_STATION.get());
@@ -256,6 +276,7 @@ public final class ModItems {
         ITEMS.register(modEventBus);
         com.jayptucker.heroesevolved.hazard.SuitItems.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixItems.register(modEventBus);
+        com.jayptucker.heroesevolved.aerolite.AeroliteItems.register(modEventBus);
         com.jayptucker.heroesevolved.helix.HelixMachines.register(modEventBus);
         com.jayptucker.heroesevolved.capture.CaptureItems.register(modEventBus);
         TABS.register(modEventBus);

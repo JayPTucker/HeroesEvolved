@@ -86,7 +86,11 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     public static final int FROZEN_CITY = 4096, SHELLED = 8192, PERCHED = 16384;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
-    public enum Pose { NONE, ONE_HAND, TWO_HANDS, RAISED, CROUCH, STAGGER, HOLD, KNEEL, RUPTURE }
+    public enum Pose {
+        NONE, ONE_HAND, TWO_HANDS, RAISED, CROUCH, STAGGER, HOLD, KNEEL, RUPTURE,
+        /** His death (endgame/LastCut): run through from the front; his hands on the blade as it heats; cracking. */
+        IMPALED, GRAB, CRACKING
+    }
 
     // ------------------------------------------------------------------
     // The rules of his fight (the bosses skill's defaults, tuned to the Collection)

@@ -12,7 +12,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -24,8 +23,6 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import java.util.EnumSet;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -118,7 +115,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     private PlayerModel<StoryActorEntity> posedModel(EntityRendererProvider.Context context, boolean slimArms) {
         return new PlayerModel<>(context.bakeLayer(slimArms ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slimArms) {
             /** Each leg cut at the knee, for a frame that folds it; how far each folds in the frame being drawn. */
-            private final Knee rightKnee = new Knee(0, 16, 0, 32), leftKnee = new Knee(16, 48, 0, 48);
+            private final KneeLeg rightKnee = KneeLeg.right(), leftKnee = KneeLeg.left();
             private float rightFold, leftFold;
 
             @Override public void setupAnim(StoryActorEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
@@ -161,50 +158,6 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 part.zRot = Mth.lerp(weight, part.zRot, f[at + 2]);
             }
         };
-    }
-
-    /**
-     * A leg that bends at the knee: the skin's own leg cut at its middle into a thigh and a shin, each 6 pixels long, the
-     * shin hinged at the knee's centre. The thigh is the top half of the texture with its cut face left open; the shin
-     * takes its four sides from the lower rows and its sole from the leg's sole, and is a hair narrower so the thigh's
-     * sides win where the two overlap in the bend. A vanilla player model has no knees, so a kneel on straight legs read
-     * as a lunge (the Last Day's Peter, December 2026).
-     */
-    private static final class Knee {
-        private final ModelPart thigh, shin, pantsThigh, pantsShin;
-
-        /** The leg's box at ({@code u}, {@code v}) on the 64 by 64 skin, its trouser layer at ({@code pu}, {@code pv}). */
-        Knee(int u, int v, int pu, int pv) {
-            shin = shin(u, v, 0);
-            thigh = thigh(u, v, 0, shin);
-            pantsShin = shin(pu, pv, .25F);
-            pantsThigh = thigh(pu, pv, .25F, pantsShin);
-        }
-
-        private static ModelPart thigh(int u, int v, float grow, ModelPart shin) {
-            var cube = new ModelPart.Cube(u, v, -2, 0, -2, 4, 6, 4, grow, grow, grow, false, 64, 64,
-                    EnumSet.complementOf(EnumSet.of(Direction.UP)));
-            return new ModelPart(List.of(cube), Map.of("shin", shin));
-        }
-
-        private static ModelPart shin(int u, int v, float grow) {
-            float side = grow - .01F;
-            var sides = new ModelPart.Cube(u, v + 6, -2, 0, -2, 4, 6, 4, side, grow, side, false, 64, 64,
-                    EnumSet.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST));
-            var sole = new ModelPart.Cube(u, v, -2, 6, -2, 4, 0, 4, side, grow, side, false, 64, 64, EnumSet.of(Direction.UP));
-            ModelPart part = new ModelPart(List.of(sides, sole), Map.of());
-            part.setPos(0, 6, 0);
-            return part;
-        }
-
-        void render(ModelPart leg, ModelPart pants, float fold, PoseStack pose, VertexConsumer buffer, int light, int overlay, int color) {
-            thigh.copyFrom(leg);
-            shin.xRot = fold;
-            thigh.render(pose, buffer, light, overlay, color);
-            pantsThigh.copyFrom(pants);
-            pantsShin.xRot = fold;
-            pantsThigh.render(pose, buffer, light, overlay, color);
-        }
     }
 
     /** The frame of motion for the actor being drawn, worked out in {@link #render} and read by the model's pose. */

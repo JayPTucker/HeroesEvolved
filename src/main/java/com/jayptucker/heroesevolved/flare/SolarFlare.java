@@ -215,14 +215,11 @@ public final class SolarFlare {
         long now = overworld.getGameTime();
         if (filmAt >= 0 && now - filmAt >= EruptionGeometry.LENGTH) filmAt = -1;
         if (now % 200 == 0) WATCHING.values().removeIf(until -> until <= now);
-        if (!data.begun()) {
-            // A world that won its End before the flare existed gets it now (docs/time-travel-plan.md).
-            if (!data.checkedOld()) {
-                data.checkOld();
-                if (com.jayptucker.heroesevolved.endgame.EndData.get(server).completed) begin(server, true);
-            }
-            return;
-        }
+        // No flare starts by itself in this world any more (2.0 part one): Sylar's explosion inside the black hole starts
+        // the new world's, and that waits for 2.0. A world that won its End before gets the hole instead
+        // (endgame/hole/BlackHole), and a countdown already running was cleared by the update. The console can still
+        // start one, to test the flare's code for 2.0.
+        if (!data.begun()) return;
         if (announceAt >= 0 && now >= announceAt) announce(server);
         if (now % 20 != 0) return;
         float progress = data.progress();

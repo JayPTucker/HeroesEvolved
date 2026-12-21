@@ -90,8 +90,11 @@ final class ShapeArt {
      * plates on an ellipse that follows the body's outline, each row offset half a plate from the last so the tips
      * sit between the plates below. The hull turns with the body, so the plates don't swim as it turns.
      */
-    static void hull(Vec3 feet, float bodyYaw, float w, float h, int seed, Visitor visitor) {
-        float plate = Math.max(.12F, h / 24F) * (minimal() ? 1.6F : 1);
+    static void hull(Vec3 feet, float bodyYaw, float w, float h, int seed, Visitor visitor) { hull(feet, bodyYaw, w, h, seed, 1, visitor); }
+
+    /** As above, with plates {@code plateScale} times their usual size (the Dragon's change: EndChangeArt). */
+    static void hull(Vec3 feet, float bodyYaw, float w, float h, int seed, float plateScale, Visitor visitor) {
+        float plate = Math.max(.12F, h / 24F) * (minimal() ? 1.6F : 1) * plateScale;
         int rows = Math.max(5, ceil(h / (plate * .7F)));
         float rowHeight = h / rows;
         Vec3 forward = new Vec3(-sin(bodyYaw), 0, cos(bodyYaw)), side = new Vec3(cos(bodyYaw), 0, sin(bodyYaw));
@@ -237,32 +240,42 @@ final class ShapeArt {
      */
     private static void morph(Canvas c, Entity body, MorphClient.Transition t, float u) {
         Vec3 feet = body.getPosition(c.partial);
-        float bodyYaw = yawOf(body, c.partial);
+        boolean inside = insideOf(body);
+        shell(c, feet, yawOf(body, c.partial), t.fromWidth(), t.fromHeight(), t.toWidth(), t.toHeight(), t.down(),
+                t.entity() * 31 + (int) t.start(), u, inside, inside ? (float) (body.getEyePosition(c.partial).y - feet.y) : 0, 1);
+    }
+
+    /**
+     * The change itself on any outline: a body {@code fromW} by {@code fromH} standing at {@code feet} becomes one
+     * {@code toW} by {@code toH} as {@code u} runs from 0 to 1, from the head down if {@code down}. {@code inside} draws
+     * it as seen from within, with the eye {@code eye} above the feet. Also the Dragon's change back into Sylar, with
+     * plates {@code plateScale} times their size (EndChangeArt).
+     */
+    static void shell(Canvas c, Vec3 feet, float bodyYaw, float fromW, float fromH, float toW, float toH, boolean down, int seed,
+                      float u, boolean inside, float eye, float plateScale) {
         float covered = ShapeshiftGeometry.COVERED, shedAt = ShapeshiftGeometry.SHED;
         // The shell grows into the new body with a little overshoot, so it bulges as the body changes inside.
         float grow = snap(smooth(covered, shedAt + .04F, u));
-        float w = Math.max(.2F, lerp(grow, t.fromWidth(), t.toWidth())), h = Math.max(.3F, lerp(grow, t.fromHeight(), t.toHeight()));
+        float w = Math.max(.2F, lerp(grow, fromW, toW)), h = Math.max(.3F, lerp(grow, fromH, toH));
         float p = clamp(u / covered, 0, 1);
         float closing = (1 - (1 - p) * (1 - p)) * 1.32F - .12F;
         float q = clamp((u - shedAt) / (1 - shedAt), 0, 1);
         float opening = u < shedAt ? -1 : (float) Math.pow(q, 1.15) * 1.38F - .14F;
         float sealed = smooth(covered - .05F, covered, u) * (1 - smooth(shedAt - .02F, shedAt + .06F, u));
         float wave = (u - covered + .03F) / (shedAt - covered) * 1.5F - .25F;
-        boolean down = t.down(), inside = insideOf(body), detail = detail();
+        boolean detail = detail();
         float eyeLimit = Float.MAX_VALUE, seamLimit = Float.MAX_VALUE;
         if (inside) {
             // From inside, the shell is a wider curtain round you that rises to just under your eyes, so you see it
             // climb and close without it filling the screen. The eye already sits at the new body's height.
-            float eye = (float) (body.getEyePosition(c.partial).y - feet.y);
             w = Math.max(w, 1.7F);
             h = Math.max(h, eye + .35F);
             eyeLimit = (float) feet.y + eye - .28F;
             seamLimit = (float) feet.y + eye - .4F;
         }
-        int seed = t.entity() * 31 + (int) t.start();
         final float plateLimit = eyeLimit;
 
-        hull(feet, bodyYaw, w, h, seed, s -> {
+        hull(feet, bodyYaw, w, h, seed, plateScale, s -> {
             float k = (down ? 1 - s.fy : s.fy) + (s.hash - .5F) * .1F;
             float closed = clamp((closing - k) / .2F, 0, 1);
             if (closed <= 0) return;

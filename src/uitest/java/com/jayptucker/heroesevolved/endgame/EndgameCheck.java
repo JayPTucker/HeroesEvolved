@@ -83,4 +83,40 @@ public final class EndgameCheck {
     public static void end(ServerPlayer p) {
         EndBattle.reset(p.server, false);
     }
+
+    /** The encounter's stage now ({@link EndBattle#DRAGON} to {@link EndBattle#COMPLETE}), or -1 when none runs. */
+    public static int stage() {
+        var e = EndBattle.current();
+        return e == null ? -1 : e.stage;
+    }
+
+    /** 2.0 part one's step: whether the change has stood Sylar up in the Dragon's place. */
+    public static boolean sylarStands() {
+        var e = EndBattle.current();
+        return e != null && e.sylar != null && !e.sylar.isRemoved();
+    }
+
+    /** Whether the Dragon is still in the world (it never dies the vanilla death: it changes). */
+    public static boolean dragonLeft() {
+        var e = EndBattle.current();
+        return e != null && e.dragon != null && !e.dragon.isRemoved();
+    }
+
+    /** Who runs Sylar through in the last cut now (endgame/LastCut), or null. */
+    public static ServerPlayer stabber() {
+        var e = EndBattle.current();
+        return e == null || e.cut == null ? null : e.cut.stabber();
+    }
+
+    /** Whether the last cut blinks its stabber in (a Space-Time owner). */
+    public static boolean blinks() {
+        var e = EndBattle.current();
+        return e != null && e.cut != null && e.cut.blink;
+    }
+
+    /** Where the stabber stands to run him through. */
+    public static net.minecraft.world.phys.Vec3 front() {
+        var e = EndBattle.current();
+        return e == null || e.cut == null ? null : LastCutGeometry.front(e.cut.ground, e.cut.facing);
+    }
 }

@@ -1,13 +1,14 @@
 # The Living Seal and Inheritance
 
-The End is the mod's largest encounter: the native Dragon over its main island, a false victory, then Sylar carrying
-the Dragon's energy. Six phases share the island and its airspace. The central island stays where it is; player
+The End is the mod's largest encounter: the native Dragon over its main island, its fall, then the truth: the Dragon
+was Sylar all along, and he fights on in his own shape. Six phases share the island and its airspace. The central island stays where it is; player
 builds are left alone. All dialogue, effects, music and new artwork are original.
 
 ## The idea
 
-**Power held in orbit, then pulled into the wrong hands.** The Dragon's warnings are violet orbits and white fracture
-lines. When Sylar takes them, his brass schematics close around those same shapes. Dragon colours: violet `A78AF2`,
+**Power held in orbit, then shown to be in the wrong hands all along.** The Dragon's warnings are violet orbits and
+white fracture lines. When it falls and changes back into Sylar, the Seal's three violet rings close around him (they
+were his stolen powers), and his brass schematics close around those same shapes. Dragon colours: violet `A78AF2`,
 pale cyan `A6F3E8`, bone white `F0F2DC`; Sylar adds brass `E9BC6A` and a dangerous coral `FF8F87` in the last phase.
 
 The powered stronghold portal and the Wither's containment notes lead here. Entry to the encounter requires an
@@ -189,12 +190,20 @@ seconds of the brand's drink at once, through armour, and the Seal mends by as m
 send 30% past armour too (his own gift, as in the Collection), and The Every Possible Ending and his charge are heavy
 blows that also take 5% of your maximum health. The admin console's live line says when either has happened.
 
-## The false victory
+## The fall
 
-The Dragon still falls through its native death animation. Its experience light is caught instead of awarded early.
-The apparent victory chord hangs. Then the light bends sideways. A worldline breach opens, Sylar steps out, raises one
-hand, and the Dragon's dying streams enter his chest. Violet ribs of light become the frame of a pair of vast wings.
-The Dragon's motif returns inside Sylar's theme. Story lines go to chat, one beat at a time.
+Nothing before this hints at it: no Guide page, painting, sound, tell or colour. The Dragon fights exactly like a dragon
+until it falls.
+
+| Beat | What players see |
+| --- | --- |
+| **The fall** (0 s) | At zero health there is no vanilla death and no light show. The Dragon crashes onto the island and lies still. The victory chord starts, then breaks off |
+| **The laugh** (about 3 s) | One line in the dialogue box, in italics: *The Dragon begins laughing... almost... human-like.* (the one line of narration that goes in the box, not chat), and a low laugh from its head |
+| **The change** (8.5 s) | Shapeshifting's change, scaled up: a shell closes over the coiled body, the wings draw in, the neck shortens and the bulk pulls inward until Sylar stands where it lay. The Seal's three violet rings close around him |
+| **The reveal** (from about 15 s; the change and the reveal take about 32 s in all) | His lines in the dialogue box, each given its time to be read: he killed the Dragon long ago, on this island, and has worn its shape since; the Eclipse light he was said to feed it went into him; you took off his mask. Then the Inheritance begins |
+
+Every fighter is credited with killing the Ender Dragon at the fall. Its experience is caught instead of awarded early.
+A Dragon ended outright (a kill command) has no body to change: he stands where it was, the shell already shedding.
 
 The ordinary exit, egg and gateway completion wait for the full encounter. The refuge still offers retreat. Reaching
 Sylar records a checkpoint: a wipe, retreat or restart during his battle starts a fresh Sylar attempt, rather than
@@ -249,29 +258,69 @@ Large discharges give every fighter a golden safe orbit seven blocks from where 
 These shelters have a 3.5-block radius and work at flight height too. The sector and orbits remain fixed throughout
 the warning; standing still in the original marked position is not automatically safe.
 
-## The light breaks
+## His death and the black hole
 
-**His last words.** The killing blow doesn't end him at once. He drops to one knee, the cracks already glowing under
-his skin, and for fourteen seconds he talks, one line in the dialogue box every three and a half seconds: twenty gifts he took, every one of them
-still in him and pulling; the Eclipse light he fed the Dragon for years, his "savings"; that nobody can kill what he is
-carrying, only let it go; and that dead or alive he isn't finished with you, and will haunt every one of you. Nothing
-can hurt him and nothing of his hurts anyone while he speaks. Then the light breaks.
+**The last cut.** Whoever lands his last hit, his death plays as a film for everyone in the End: the screen goes to a
+letterbox, the game's screen and hands are hidden, and nobody can move, cast or be hurt until the hole has them. It
+can't be skipped. It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
+face to face with him, and run him through from the front with Hiro's sword, a two-handed thrust driven up into his
+chest, its point out of his back. If nobody in the End has Space-Time, whoever struck last does it, rushing in with the
+best sword they carry (Hiro's first). If nobody there carries a sword at all, he bursts and cracks on his own, a bolt of
+his energy going up from his chest at whoever carries Hiro's sword.
 
-Sylar's final death lasts eight seconds. He arches back, his arms spread and white fractures widen across his actual
-face, coat and limbs. His chest splits into light-edged fragments. Rays of the twenty gifts pour out through the
-cracks, growing into a brilliant white core.
+| Beat | When (from his last hit) | What players see |
+| --- | --- | --- |
+| **He reels** | 0 s | He drops out of the air onto his feet and staggers, facing whoever will finish him |
+| **Run through** | 0.7 to 1.1 s | The Space-Time owner folds out of where they stood and into the spot before him (anyone else rushes in, a pale streak behind them) and drives the blade in. He folds over it with a gasp |
+| **He takes the blade** | 2.5 s | He looks down at it, then closes both hands on it. It heats from his grip outward: dull red, orange, then white, hissing and spitting sparks, as he looks up at the one holding it |
+| **It bursts** | 4.8 s | A white flash, a ring of light, and the blade bursts off the hilt. Its pieces go into the one who held it, with blood, and the blast throws them back about seven blocks onto their back. Hiro's sword is left a **hilt** in their hand, and time is cracked for good ([relics.md](relics.md), [space-time-manipulation.md](space-time-manipulation.md)); any other sword is gone |
+| **The wounds** | from 4.8 s | They get up onto one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them |
+| **He cracks** | 5.8 to 8.4 s | Rocked back, hands smoking, light breaks through cracks across him until he goes down on one knee |
 
-At 3.6 seconds his silhouette breaks apart. A huge three-dimensional energy wave races across and beyond the island,
-with lightning, crystalline shards, pressure rings and colored filaments woven into the front. Rolling translucent
-billows and a rising crown use the prologue explosion's volumetric technique; the released abilities replace its
-fire and smoke. The light disperses, then the saved experience, rewards and native exit are released.
+**His last words.** Then, on one knee, the cracks glowing, for about twenty-four seconds he talks, one line in the
+dialogue box after another: twenty gifts he took, every one of them still in him and pulling; the Eclipse light he kept
+in the Dragon's shape for years, his "savings"; that nobody can kill what he is carrying, only let it go; and that dead
+or alive he isn't finished with you, and will haunt every one of you. The film cuts between him, the one he cracked on
+and everyone there.
 
-The victory wave leaves players and their builds intact. The existing reduced-flashing option softens its flash.
+| Beat | When (after his last words) | What players see |
+| --- | --- | --- |
+| **His last line** | 1.3 s | He gets up and says *If I'm going, I'm taking every one of you with me*, and raises both hands |
+| **The black hole** | 2.9 s | A white seam tears over him and opens into a black hole: a black disc ringed with light, a burning disc of gift-coloured streaks, threads of the twenty powers spiralling in. It pulls him up into it first |
+| **He is gone** | 6 s | He reaches its heart: a flash, and no body. The kill, the saved experience, the rewards and the native exit are released. The Dragon egg goes into the pack of whoever struck the last blow |
+| **The inrush** | from 6 s | Everyone in the film turns from it and fights it, braced and leaning hard away, and is dragged back toward it a step at a time (never right under it, and no portal takes anyone out of the film). It tears things out of their packs at random (none to three each) and they fly into it: **gone for good**. **It tears their power out of them too:** their whole body lights up in their power's colour, and strands of that colour are dragged out of the chest, shoulders and head into its heart, with beads of light running down them and chips of colour peeling off the body; the strands thicken as the pull grows, and at the end the last of it rips off them in one stretched piece and the hole's disc flares in its colour as it goes in. (The power is gone for good once they come out of the hole into the new world; [the-new-world.md](the-new-world.md).) It never takes what they wear, the hilt, the Haitian's necklace, the Guide, or what this fight just gave them (the Inheritance Core, the Anchor of Return, the record, the egg) |
+| **Swept in** | from 11 s | It sweeps them off their feet one after another, the wounded one last, and hauls them tumbling round it into its heart |
+| **The island goes in** | from 11 s | From inside it, the film watches the End go: the ground under it tears loose and flies in, blocks pop up out of the island, swing round the hole faster and faster, burn across its disc and vanish into the dark. A bowl of nothing opens under it and spreads, nearest first: the island, the pillars, the exit portal, the gateways, everything built there, until nothing is left. Loose things (endermen, items, crystals) are dragged in too. About 35 to 40 s for a whole island |
 
-**What his death lets go.** Everything he stored goes at once: the twenty powers he stole and the Eclipse light he fed
-the Dragon for years. As the light breaks, **everyone online watches it go** in a 32-second film: the wave tears up out
-of the End, crosses space, strikes the sun, and the sun erupts, throwing **a solar flare toward Earth**. Then a
-countdown sits at the top of everyone's screen. It happens once per world. See [solar-flare.md](solar-flare.md).
+**Anyone else in the End** (who came in after his death began, or wasn't in the film) is lifted off their feet and
+hauled up to a ring round the hole, just outside its burning disc, and held there, turning slowly with it, until nothing
+is left; then it takes them at its heart. Nothing can hurt them there. Leaving the End doesn't save them.
+
+**Inside the hole.** Once the island is gone, each player taken sees the explosion: as Sylar's light bursts inside the hole, the eruption film
+plays (the wave tears out of the hole, crosses space, strikes a sun, and the sun erupts toward an Earth). Then the
+screen goes black, and **the hole lets them go into a new world**: they fall out of its sky with their power torn out
+of them, strike the ground, and pieces of the End come down after them ([the-new-world.md](the-new-world.md)).
+
+**While they are held** (only as long as the films take) their body waits unseen at the hole's heart, with no damage
+and no hunger, and the world records who is held, when, how and where they came into the End from. Anyone who leaves
+while held crosses at their next login. The admin console can still let a held player go back to the old world instead,
+with everything they had.
+
+**The hole stays open.** It hangs over the empty End for good. Anyone who comes into the End later is pulled in from
+wherever they arrive (the little platform they land on is eaten under them) and taken the same way. A world that won
+its End before this update gets the hole over the island; it tears open with a short scene for the first player who
+comes into the End, draws everyone there up round it, and eats the End the same way.
+
+**What it eats never comes back:** everything within 192 blocks of the island's heart, at every height, so the
+outer islands can only be reached through the gateways it eats. Builds there are gone (a chest's items go in with it).
+A tamed or named creature is spat out at the world's spawn instead of going in.
+
+**No flare here.** His death no longer starts the solar flare in this world; a countdown already running when the
+world updates is cleared, and players are told once ([solar-flare.md](solar-flare.md)).
+
+The death scene itself hurts nobody and leaves builds alone; the eating comes after it. The existing reduced-flashing
+option softens its flashes (the burst's flash too), and the particle setting thins the blocks drawn flying (each one
+still leaves the world on time).
 
 ## The twenty powers
 
@@ -317,9 +366,9 @@ after ten quiet seconds. Twenty seconds with no fighters resets the current chec
 
 | Outcome | What happens | Return |
 | --- | --- | --- |
-| Full victory | Sylar fractures and explodes in an island-wide ability wave, saved Dragon XP pays once, the native exit/egg/gateway finish, and participant rewards are delivered | Normal End exploration and a crafted re-fight |
+| Full victory | The last cut leaves Hiro's sword a hilt and cracks time, his black hole takes him, saved Dragon XP is shared out, the native exit/egg/gateway finish, and participant rewards go straight into each fighter's pack. Then its inrush sweeps everyone in and it eats the End | Held until 2.0 (the console can let them go) |
 | All down or retreat during Dragon | Belongings are saved for respawn; the Dragon attempt resets | A fresh Dragon attempt |
-| All down or retreat after absorption | Belongings are returned; the Sylar checkpoint remains | A fresh Sylar attempt |
+| All down or retreat after the fall | Belongings are returned; the Sylar checkpoint remains | A fresh Sylar attempt: he is waiting for you, the Seal's rings closing on him |
 | Restart | Temporary scenery is restored, powers and belongings are preserved, checkpoint state survives | Resume the correct stage with a fresh boss attempt |
 
 When the Dragon falls, every fighter is credited with killing the Ender Dragon, for vanilla's Free the End and for
@@ -333,7 +382,13 @@ under the ability tiles while they fight here.
 Operators have an **End: The Living Seal** entry in the admin menu: live status (phase, health and party scaling, the
 knots, whether it flies, its move and stance), and controls to wake the Dragon for the selected player (bringing them to
 the main island and summoning a fresh Dragon if the last one died), advance a phase, break its locks (the Seal, or a
-feeding knot's backfire), ground it, finish the Dragon (straight to Sylar), or cancel the attempt.
+feeding knot's backfire), ground it, finish the Dragon (its fall), skip to the change, skip to Sylar's fight, finish
+Sylar, skip the last cut and his words, skip to the hole, or cancel the attempt (`/heroesevolved end beat fall|change|sylar|finish|strike|hole`
+does the same). A **Black hole** entry lists who is held and since when, lets one player or everyone go (back where
+they came into the End from, as they were; someone offline at their next login), sends a player in (film and screen,
+to test it), opens a hole over the island (it eats nothing), starts the eating (**Eat the End**, which asks twice
+because it can't be undone), resets it (it stops eating; what it ate stays gone), and cracks or mends time
+(`/heroesevolved hole …`).
 
 Every participant earns an **Inheritance Core**, which crafts a **Worldline Sigil** for a re-fight. First-time winners
 also earn an **Anchor of Return**: hold it in either hand to survive one fall into the End void and return to safety.
@@ -342,8 +397,9 @@ The vanilla four-crystal Dragon respawn remains supported.
 
 ## Music and verification
 
-Six original 100 BPM phase loops share a tempo and key, with a nine-second false-victory/absorption cue, phase stingers
-and a nine-second rupture cue timed to the detonation. The Gemini: Heroes Reborn Gameplay Score states, transitions and short cues are structural and instrumental
+Six original 100 BPM phase loops share a tempo and key, with phase stingers. The victory chord at the fall breaks off
+as the Dragon lies still. The reveal, the last cut (the blade going in, the blade bursting) and the hole are left for
+the user's own cues (`MUSIC HOOK` in `client/sound/EndBattleMusic`, `endgame/EndBattle` and `endgame/LastCut`). The Gemini: Heroes Reborn Gameplay Score states, transitions and short cues are structural and instrumental
 references. No recording or melody from that library is shipped. Each loop is measured for loudness, clipping and
 seams; all music follows the Music slider.
 
@@ -352,7 +408,8 @@ crystals that feed them, aimed bring-downs, the feeding knot's backfire, Riftbra
 power answers, feints and every windup's floor, strength scaling and armour-piercing blows, the admin controls,
 counter-resonator charging and cancellation, Sylar's shapes, party scaling beyond the attribute limit, all twenty
 patterns, checkpoint recovery, preserved player blocks, death drops, vanilla progression and reward duplication. A real client preview photographs every warning,
-phase, the absorption, aerial combat, prism backfire and the ending.
+phase, the fall, the laugh, the change, aerial combat, prism backfire, the last cut (the blade through him, glowing,
+bursting, the wounds), the inrush and the sweep, the island eaten from inside, the film, and the fall into the new world.
 
 Visual references for the ruins include Mojang's [End city overview](https://www.minecraft.net/en-us/article/end-city)
 and the builder's [Epic World: The End](https://www.planetminecraft.com/project/epic-world-the-end-minecraft-1-9x-1-12x/).

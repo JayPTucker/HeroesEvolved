@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora skill tree sketch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#060a11;--panel:#0c1420;--line:#1c2a3a;--ink:#e4efec;--dim:#9fb3b0;--green:#5dffb0;--violet:#a78bff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--green)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:calc(100vh - 86px);min-height:560px;border-top:1px solid var(--line);background:#03060b}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:calc(100vh - 86px)}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0a111b;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--green);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffd2a8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#132033;border:1px solid #24364b;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--green);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Aurora's skill tree, in a new look</h1>
+<p>A sketch of the tree screen as a compass instead of columns. Hover a node to read it; click to learn or unlearn it; move the Level to see what opens. <a href="index.html">Back to the effect sketches</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Aurora's skill tree drawn as a compass of four branches of aurora"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button></div>
+<div id="count"></div>
+<h2>What is different</h2>
+<ul>
+<li><b>A compass, not columns.</b> The four branches are its four points, and every step out from the middle is a step up the tree. Storm sits at the north, where the needle rests, and stays dark until Level 20.</li>
+<li><b>The needle follows your mouse,</b> like iron to a magnet, swinging and settling like a real compass, and goes back north when you leave. The Lodes in the middle turn to face it, and the aurora brightens where it points.</li>
+<li><b>No lines between nodes.</b> Each branch is a curtain of aurora rising from its first ring. It climbs outward as you learn, and every new node sends a ripple through it. It never stands still: folds travel along the hem, rays slide and flicker, and waves of light run outward.</li>
+<li><b>Nodes are Lodes,</b> standing along the field like iron filings. Learned ones burn cyan-white; ones you can learn now pulse; ones not open yet are plain grey pins.</li>
+<li><b>Forks lean together.</b> An evolution's two choices lean toward each other; take one and the other goes grey until a respec.</li>
+<li><b>The middle grows with you:</b> the Lode ring round the compass has 8, 12, 16 and 20 Lodes at Levels 1, 10, 20 and 30.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a small Lode</span>
+<b>Active</b><span>a Lode in a soft halo</span>
+<b>Signature</b><span>a large Lode in a ring of aurora</span>
+<b>Evolution</b><span>two Lodes leaning together ("or")</span>
+<b>Capstone</b><span>a star of crossed Lodes</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The same compass could hold any of 2.0's ten powers, drawn in that power's own art.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  const GREEN = '77,255,153', TEAL = '46,217,219', VIOLET = '153,92,255', RED = '255,51,66', ROSE = '255,120,140', SEAM = '184,255,255';
+  const BRS = [
+    { id: 'storm', name: 'Storm', ang: -Math.PI / 2, red: true, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'ribbons', name: 'Ribbons', ang: 0, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'lodestone', name: 'Lodestone', ang: Math.PI / 2, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'shelter', name: 'Shelter', ang: Math.PI, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('lodestone', 1, 'Strip', 'Passive', 'Pull on an armoured foe tears a piece of its armour off into your orbit. Players\' armour only loses durability: nothing is ever stolen from a player.'),
+    N('lodestone', 3, 'Rail Line', 'Active', 'Fire a rail of aurora to iron (or any block, shorter) and ride it like a zipline; foes on the line are dragged along.'),
+    N('lodestone', 6, 'Magnetize', 'Passive', 'A foe struck by a Lode is magnetized for 6 seconds: the next iron thrown curves into it.'),
+    N('lodestone', 6, 'Anvil Call', 'Active', 'Mark a spot (a ring shows where); an anvil of Lodes forms high above and drops on it.'),
+    N('lodestone', 10, 'Lodestar', 'Evolution', 'Pull evolves: held, everything iron and every armoured foe in a cone keeps drifting toward you, and Lodes refill fast.', 'pull'),
+    N('lodestone', 10, 'Mass Driver', 'Evolution', 'Pull evolves: hold to charge a slug through hoops of aurora, release to fire it through everything in a line.', 'pull'),
+    N('lodestone', 14, 'Flechettes', 'Evolution', 'Lode Volley evolves: needle-thin, long range, precise, with crits on weak spots.', 'volley'),
+    N('lodestone', 14, 'Sawring', 'Evolution', 'Lode Volley evolves: the orbit becomes a whirling blade ring for close fighting.', 'volley'),
+    N('lodestone', 14, 'Lodestone Mail', 'Active', 'Lodes lock on as plates of armour; each blow knocks one off, and it flies back after a moment.'),
+    N('lodestone', 18, 'True North', 'Capstone', 'Lodes never miss a magnetized foe, and Rail Line can be fired at a foe: pull yourself to it, or sneak to pull it to you.'),
+    N('ribbons', 1, 'Tether', 'Passive', 'A bound foe is tied to the nearest iron and can\'t move far from it.'),
+    N('ribbons', 3, 'Curtain', 'Active', 'A hanging wall of aurora: foes that cross it slow down and glow for your party.'),
+    N('ribbons', 6, 'Hang', 'Active', 'Lift a bound foe into the air and hold it there (held drain).'),
+    N('ribbons', 6, 'Polar Glow', 'Passive', 'Bound or Curtain-lit foes show through walls to your party for 10 seconds and take more from them.'),
+    N('ribbons', 10, 'Lash', 'Evolution', 'Ribbons evolves: the ribbon becomes a whip with its own three-hit combo.', 'ribbons'),
+    N('ribbons', 10, 'Web', 'Evolution', 'Ribbons evolves: ribbons cast as a net across an area, binding everyone inside.', 'ribbons'),
+    N('ribbons', 10, 'Scrapstorm', 'Signature', 'Every loose iron thing, Lode and armoured foe nearby whirls up in a storm of ribbons and iron that shreds what it holds, then throws it all out. Second press: throw it early.'),
+    N('ribbons', 14, 'Short Circuit', 'Passive', 'A gifted creature bound in Ribbons can\'t use its power for 2 seconds.'),
+    N('ribbons', 18, 'Living Aurora', 'Capstone', 'Ribbons you leave behind stay as traps, each catching the next foe that passes.'),
+    N('shelter', 1, 'Bend', 'Passive', 'Shots passing within 3 blocks of you curve a little away.'),
+    N('shelter', 3, 'Catch', 'Passive', 'A friend falling within 16 blocks of you is slowed to a safe landing.'),
+    N('shelter', 6, 'Anchor Friend', 'Active', 'Anchor a friend instead of yourself: no knockback, no pulls, no throws, for a few seconds.'),
+    N('shelter', 6, 'Grounding', 'Passive', 'Blasts and lightning that strike your dome are drawn down into the ground and do less.'),
+    N('shelter', 10, 'Lift', 'Active', 'Magnetic lift for the party: friends near you float when they jump and glide down slowly.'),
+    N('shelter', 14, 'Mirror', 'Evolution', 'Deflection Field evolves: bent shots curve back to whoever fired them.', 'deflect'),
+    N('shelter', 14, 'Haven', 'Evolution', 'Deflection Field evolves: the dome is twice as wide and friends inside recover stamina faster.', 'deflect'),
+    N('shelter', 14, 'Field Lens', 'Active', 'Hold a ring of ribbons in the air: light and shots passing through bend toward where you aim (the base of the combo with Sunborn).'),
+    N('shelter', 18, 'Shelter of the World', 'Capstone', 'Your dome follows you, and friends inside it can\'t be knocked down.'),
+    N('storm', 20, 'Storm Sense', 'Passive', 'Your Storm runs 4 seconds longer before it hurts, and Demagnetised is shorter.'),
+    N('storm', 21, 'Flux Tap', 'Active', 'Draw the iron out of every armoured foe in a cone at once, filling your orbit.'),
+    N('storm', 23, 'Shockfront', 'Evolution', 'Repulse evolves: a cone that drives a line of foes into the wall behind them.', 'repulse'),
+    N('storm', 23, 'Recoil', 'Evolution', 'Repulse evolves: aimed, it throws foes one way and you the other, a long launch you can chain in the air.', 'repulse'),
+    N('storm', 23, 'Induction', 'Passive', 'Iron thrown through your own Curtain or Field Lens comes out white-hot.'),
+    N('storm', 25, 'Pole Shift', 'Signature', 'The field flips: everything within 20 blocks is thrown skyward and hangs while shots in flight turn back. Second press: slam it all down.'),
+    N('storm', 27, 'Solar Wind', 'Active', 'Ride the storm: for a few seconds Field Surf goes three times as fast, a wall of storm-red aurora behind you.'),
+    N('storm', 27, 'Iron Rain', 'Passive', 'When a Storm ends, your Lodes rain down on marked foes instead of dropping at your feet.'),
+    N('storm', 30, 'Magnetar', 'Capstone', 'Once a minute you can start a Storm without the glow, and during it Pull reaches every iron thing within 40 blocks.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '';
+  const learned = new Set(), ripples = [];
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), lerpAng = (a, b, k) => a + wrap(b - a) * k;
+  const mouse = { x: 0, y: 0, in: false }, needle = { a: -Math.PI / 2, v: 0 };
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const STARS = Array.from({ length: 170 }, (_, i) => [hash1(i * 3.1 + 1), hash1(i * 7.7 + 2), 0.6 + hash1(i * 1.3) * 1.2, hash1(i * 5.9) * TAU]);
+  const ringR = k => R * (0.2 + 0.156 * k);
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; });
+    });
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'storm' && lv < 20 ? 'The Storm branch opens at Level 20.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) {
+    learned.add(n);
+    ripples.push({ n, t0: t0 == null ? now : t0 });
+  }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = '<h3>Aurora</h3><div class="kind">Four branches, 37 nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Each branch\'s aurora climbs out to the furthest thing you have learned in it.</p><p>Getting around is not in the tree: every Aurora rides Field Surf from Level 6 and flies on it from Level 20.</p>';
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- drawing
+  function wedge(a0, a1, r0, r1, stops, alpha) {
+    if (alpha <= 0.003 || r1 <= r0 + 1) return;
+    const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    for (const [o, rgb, m] of stops) g.addColorStop(o, `rgba(${rgb},${Math.min(1, alpha * m)})`);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, r1, a0, a1); ctx.arc(cx, cy, r0, a1, a0, true); ctx.closePath(); ctx.fill();
+  }
+  function blob(x, y, r, rgb, a) {
+    if (a <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function donut(x, y, r, rgb, a) {
+    const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 1.4);
+    g.addColorStop(0, `rgba(${rgb},0)`); g.addColorStop(0.45, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.4, 0, TAU); ctx.fill();
+  }
+  function spindle(x, y, ang, h, w, fill, alpha) {
+    const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+    ctx.globalAlpha = alpha; ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.moveTo(x + dx * h, y + dy * h);
+    ctx.quadraticCurveTo(x + px * w * 2, y + py * w * 2, x - dx * h, y - dy * h);
+    ctx.quadraticCurveTo(x - px * w * 2, y - py * w * 2, x + dx * h, y + dy * h);
+    ctx.fill(); ctx.globalAlpha = 1;
+  }
+  const AUR = [[0, GREEN, 1.3], [0.07, GREEN, 1.1], [0.35, TEAL, 0.7], [0.7, VIOLET, 0.36], [1, VIOLET, 0]];
+  const STORM = [[0, GREEN, 1.3], [0.07, GREEN, 1.05], [0.35, ROSE, 0.66], [0.7, RED, 0.36], [1, RED, 0]];
+  const GHOST = [[0, VIOLET, 1], [0.5, VIOLET, 0.6], [1, VIOLET, 0]];
+  const GHOST_RED = [[0, '150,70,90', 1], [0.5, '150,70,90', 0.6], [1, '150,70,90', 0]];
+
+  const mix3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const C = { g: [77, 255, 153], t: [46, 217, 219], v: [153, 92, 255], r: [255, 51, 66], o: [255, 120, 140], s: [210, 255, 255] };
+  /** Colour up a curtain: a green hem, then teal, then violet (rose and red in a storm). */
+  const hue = (u, red) => { const mid = red ? C.o : C.t, hi = red ? C.r : C.v; return u < 0.12 ? C.g : u < 0.4 ? mix3(C.g, mid, (u - 0.12) / 0.28) : mix3(mid, hi, Math.min(1, (u - 0.4) / 0.35)); };
+  function band(a0, a1, r0, r1, alphaAt, colAt) {
+    if (r1 <= r0 + 1) return;
+    const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    for (let q = 0; q <= 10; q++) { const u = q / 10, c = colAt(u), a = Math.max(0, Math.min(1, alphaAt(u))); g.addColorStop(u, `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r1, a0, a1); ctx.arc(cx, cy, r0, a1, a0, true); ctx.closePath(); ctx.fill();
+  }
+  function curtain(b, t) {
+    const lit = NODES.filter(n => n.b === b.id && learned.has(n)), locked = lv < b.opens;
+    const r0 = ringR(0) - R * 0.075, top = ringR(5) + R * 0.08;
+    const topLit = lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.09 : r0 + R * 0.05;
+    const S = 60, span = 0.66, mine = ripples.filter(p => p.n.b === b.id && now - p.t0 < 1.6);
+    const pull = mouse.in ? Math.min(1, Math.hypot(mouse.x - cx, mouse.y - cy) / (R * 0.4)) : 0, mAng = Math.atan2(mouse.y - cy, mouse.x - cx);
+    const prof = u => (u < 0.06 ? 1.3 : 1.25 * Math.pow(1 - u, 1.3));
+    for (let j = 0; j < S; j++) {
+      const a0 = b.ang - span + 2 * span * j / S, a1 = b.ang - span + 2 * span * (j + 1.04) / S, am = (a0 + a1) / 2;
+      // the hem folds, and the folds travel along it; the rays slide sideways and flicker
+      const fold = R * 0.024 * Math.sin(am * 11 - t * 1.3 + b.seed) + R * 0.012 * Math.sin(am * 23 + t * 1.9);
+      const s = j - t * 3.2 + b.seed * 13;
+      let k = Math.sin(s * 0.93 + t * 1.7) * Math.sin(s * 0.41 - t * 0.9 + b.seed) * 0.5 + 0.5;
+      k = Math.pow(k, 2) * (0.6 + 0.4 * Math.sin(s * 2.7 + t * 4 + b.seed));
+      const open = Math.min(1, Math.min(j, S - 1 - j) / 7);
+      wedge(a0, a1, r0 + fold, top + fold, b.red ? GHOST_RED : GHOST, (locked ? 0.1 : 0.08) * open * (0.6 + 0.6 * k) * (0.8 + 0.2 * Math.sin(t * 1.1 + j * 0.2)));
+      if (locked) continue;
+      let boost = 0;
+      for (const p of mine) {
+        const dt = now - p.t0, x = cx + Math.cos(am) * p.n.r, y = cy + Math.sin(am) * p.n.r, d = Math.hypot(x - p.n.x, y - p.n.y);
+        boost += 1.5 * Math.exp(-(((d - dt * 260) / 34) ** 2)) * Math.max(0, 1 - dt / 1.6) + 1.2 * Math.max(0, 1 - dt / 0.5) * Math.exp(-((d / 40) ** 2));
+      }
+      boost += 0.55 * pull * Math.exp(-((wrap(am - mAng) / 0.24) ** 2)); // the field leans toward the cursor
+      const A = (0.3 + 0.9 * k) * open * (0.85 + boost) * (lit.length ? 1 : 0.55);
+      const rt = topLit + fold * 1.5 + R * 0.035 * Math.sin(am * 5 + t * 0.9 + b.seed);
+      // waves of light running out from the hem, their fronts rippling across the curtain
+      const w1 = (t * 0.22 + 0.12 * Math.sin(am * 3 + t * 0.5) + b.seed) % 1, w2 = (w1 + 0.5) % 1;
+      const wave = u => 0.9 * (Math.exp(-(((u - w1) / 0.07) ** 2)) + Math.exp(-(((u - w2) / 0.07) ** 2))) * (1 - u);
+      band(a0, a1, r0 + fold, rt, u => A * (prof(u) + wave(u) * (0.5 + k)), u => mix3(hue(u, b.red), C.s, Math.min(1, wave(u) * 0.8 + boost * 0.3)));
+    }
+  }
+  function nodeArt(n, t) {
+    const L = learned.has(n), w = why(n), open = !L && !w, soon = !L && lv < n.lv;
+    const twin = twinOf(n), lean = twin ? (twin.a > n.a ? 1 : -1) * 0.38 : 0, ang = n.a + lean;
+    const size = { Passive: 10, Active: 12, Evolution: 11, Signature: 16, Capstone: 13 }[n.kind];
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3 + n.r * 0.05);
+    const core = L ? '#effffd' : open ? `rgba(${TEAL},1)` : '#6b7480';
+    const a = L ? 1 : open ? 0.55 + 0.4 * pulse : soon ? 0.55 : 0.28;
+    const red = n.b === 'storm';
+    if (L) blob(n.x, n.y, size * 2.6, red ? ROSE : TEAL, 0.35);
+    if (open) blob(n.x, n.y, size * 2, TEAL, 0.12 * pulse);
+    if (n.kind === 'Active' && (L || open)) donut(n.x, n.y, size * 1.5, red ? ROSE : TEAL, L ? 0.35 : 0.15);
+    if (n.kind === 'Signature' && (L || open)) donut(n.x, n.y, size * 1.6, GREEN, L ? 0.55 + 0.2 * Math.sin(t * 2) : 0.2);
+    if (hover === n) donut(n.x, n.y, size * 1.9, SEAM, 0.25);
+    const h = size, wd = size * 0.16;
+    if (n.kind === 'Capstone') { spindle(n.x, n.y, ang, h, wd, core, a); spindle(n.x, n.y, ang + Math.PI / 2, h * 0.8, wd, core, a); }
+    else spindle(n.x, n.y, ang, h, wd, core, a);
+    if (L) spindle(n.x, n.y, ang, h * 0.7, wd * 0.45, '#ffffff', 1);
+  }
+  function labels() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      const L = learned.has(n), w = why(n);
+      ctx.fillStyle = L ? '#eafff7' : !w ? '#9cf5cf' : lv < n.lv ? 'rgba(159,179,176,0.75)' : 'rgba(159,179,176,0.45)';
+      const sz = { Signature: 16, Capstone: 13 }[n.kind] || 11, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, above = side ? n.k % 2 === 0 : n.b === 'storm';
+      ctx.textBaseline = above ? 'bottom' : 'top';
+      ctx.fillText(n.name, n.x, above ? n.y - sz - 5 : n.y + sz + 5);
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = 'rgba(159,179,176,0.7)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
+        ctx.fillText('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
+        ctx.font = F;
+      }
+    }
+    // branch names at the rim, and each branch's Levels along its edge
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
+      const side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(220,150,160,0.8)' : '#eafff7';
+      ctx.fillText(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(159,179,176,0.9)';
+      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.textAlign = 'center'; ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(159,179,176,0.55)';
+      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+  }
+  function rose(t) {
+    for (const b of BRS) {
+      const x = cx + Math.cos(b.ang) * R * 0.06, y = cy + Math.sin(b.ang) * R * 0.06;
+      spindle(x, y, b.ang, R * 0.05, R * 0.008, b.red ? '#b8606c' : '#6f7d8a', 0.9);
+    }
+    const n = lv >= 30 ? 20 : lv >= 20 ? 16 : lv >= 10 ? 12 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + t * 0.12, x = cx + Math.cos(a) * R * 0.135, y = cy + Math.sin(a) * R * 0.135;
+      const ang = mouse.in ? lerpAng(a, Math.atan2(mouse.y - y, mouse.x - x), 0.75) : a; // iron filings turn to the field
+      blob(x, y, 7, TEAL, mouse.in ? 0.5 : 0.35);
+      spindle(x, y, ang, 6.5, 1.1, '#e8fffd', 0.95);
+    }
+  }
+  /** The compass needle: red end toward the cursor (north when it leaves), swinging and settling like a real one. */
+  function drawNeedle() {
+    const a = needle.a, L1 = R * 0.16, L2 = R * 0.11, w = Math.max(3, R * 0.022), px = -Math.sin(a), py = Math.cos(a);
+    ctx.globalCompositeOperation = 'lighter';
+    blob(cx + Math.cos(a) * L1 * 0.7, cy + Math.sin(a) * L1 * 0.7, R * 0.08, RED, 0.3 + 0.15 * Math.min(1, Math.abs(needle.v) / 4));
+    ctx.globalCompositeOperation = 'source-over';
+    const half = (dir, L, col) => {
+      ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(cx + px * w, cy + py * w); ctx.lineTo(cx + Math.cos(dir) * L, cy + Math.sin(dir) * L); ctx.lineTo(cx - px * w, cy - py * w); ctx.closePath(); ctx.fill();
+    };
+    half(a + Math.PI, L2, '#dfe6ea'); half(a, L1, '#ff4656');
+    ctx.fillStyle = '#26313d'; ctx.beginPath(); ctx.arc(cx, cy, w * 0.9, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#b9c7cc'; ctx.beginPath(); ctx.arc(cx, cy, w * 0.45, 0, TAU); ctx.fill();
+  }
+  let now = 0, last = 0;
+  function frame(ms) {
+    now = ms / 1000;
+    const t = reduce ? now * 0.25 : now, dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016);
+    last = ms;
+    const far = mouse.in && Math.hypot(mouse.x - cx, mouse.y - cy) > 8;
+    const target = (far ? Math.atan2(mouse.y - cy, mouse.x - cx) : -Math.PI / 2) + 0.025 * Math.sin(t * 2.3);
+    needle.v += (55 * wrap(target - needle.a) - 6.5 * needle.v) * dt;
+    needle.a += needle.v * dt;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#03060b'; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, z, ph] of STARS) { ctx.fillStyle = `rgba(220,235,255,${(0.12 + 0.4 * (0.5 + 0.5 * Math.sin(t * 1.3 + ph))).toFixed(3)})`; ctx.fillRect(x * W, y * H, z, z); }
+    ctx.globalCompositeOperation = 'lighter';
+    blob(cx, cy, R * 1.15, '20,40,60', 0.35);
+    for (const b of BRS) curtain(b, t);
+    rose(t);
+    for (const n of NODES) nodeArt(n, t);
+    drawNeedle();
+    ctx.globalCompositeOperation = 'source-over';
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), n = nodeAt(e.clientX - r.left, e.clientY - r.top);
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.in = true;
+    cv.style.cursor = n ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), n = nodeAt(e.clientX - r.left, e.clientY - r.top);
+    if (!n) return;
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['Strip', 'Rail Line', 'Anvil Call', 'Tether', 'Curtain', 'Hang', 'Lash', 'Bend', 'Catch']) learn(NODES.find(n => n.name === name), 0.3);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -39,6 +39,18 @@ public final class MultiplayerCheckServer {
     private static final TreeMap<Integer, List<Runnable>> PLAN = new TreeMap<>();
     private static final List<Mob> FOES = new ArrayList<>();
     private static ServerPlayer player;
+    /**
+     * The other players a run waits for before it starts (-PcheckPlayers=N on the server run: N-1 more clients, each
+     * started with its own -PcheckName). The lead is the client named {@link #LEAD}; the hole step takes the others
+     * through the fight, the hole, the crossing and the landing beside it.
+     */
+    private static final List<ServerPlayer> COMPANIONS = new ArrayList<>();
+    public static final String LEAD = "HeroCheck";
+    private static boolean planned;
+    /** Companions the hole step has seen through to their landing (the lead's clean-up waits for them all). */
+    private static int companionsLanded;
+
+    private static int expected() { return Math.max(1, Integer.getInteger("heroes.check.players", 1)); }
     private static int clock, idle, failures, fired, haltIn = -1;
     private static boolean finished;
 
@@ -51,17 +63,26 @@ public final class MultiplayerCheckServer {
 
     @SubscribeEvent
     public static void join(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!on() || player != null || !(event.getEntity() instanceof ServerPlayer joined)) return;
-        player = joined;
-        line("MULTIPLAYER_CHECK " + joined.getGameProfile().getName() + " joined from "
-                + joined.connection.getConnection().getRemoteAddress());
-        plan(joined);
+        if (!on() || planned || !(event.getEntity() instanceof ServerPlayer joined)) return;
+        String name = joined.getGameProfile().getName();
+        if (expected() > 1 && !LEAD.equals(name)) {
+            COMPANIONS.add(joined);
+            line("MULTIPLAYER_CHECK " + name + " joined as a companion (" + COMPANIONS.size() + " of " + (expected() - 1) + ")");
+        } else if (player == null) {
+            player = joined;
+            line("MULTIPLAYER_CHECK " + name + " joined from " + joined.connection.getConnection().getRemoteAddress());
+        } else return;
+        // The run starts once everyone it waits for is in.
+        if (player != null && COMPANIONS.size() >= expected() - 1) {
+            planned = true;
+            plan(player);
+        }
     }
 
     @SubscribeEvent
     public static void leave(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!on() || finished || event.getEntity() != player) return;
-        fail("the client left before the check finished (its log has the reason)");
+        if (!on() || finished || event.getEntity() != player && !COMPANIONS.contains(event.getEntity())) return;
+        fail(event.getEntity().getName().getString() + "'s client left before the check finished (its log has the reason)");
         finish(event.getEntity().getServer());
     }
 
@@ -74,9 +95,10 @@ public final class MultiplayerCheckServer {
             return;
         }
         if (finished) return;
-        if (player == null) {
+        if (!planned) {
             if (++idle > JOIN_TIMEOUT) {
-                fail("no client joined within five minutes");
+                fail(player == null ? "no client joined within five minutes"
+                        : "only " + COMPANIONS.size() + " of " + (expected() - 1) + " companions joined within five minutes");
                 finish(server);
             }
             return;
@@ -126,6 +148,13 @@ public final class MultiplayerCheckServer {
             dragon(p, 300);
             return;
         }
+        if ("hole".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            for (ServerPlayer c : COMPANIONS) at(40, "stage " + c.getGameProfile().getName(), () -> stage(c));
+            // After the client's own screens (up to its tick 200).
+            hole(p, 300);
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -145,7 +174,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -784,6 +813,332 @@ public final class MultiplayerCheckServer {
     }
 
     /**
+     * 2.0 part one over the network (-PcheckOnly=hole; both runs): the Dragon woken over the player and brought down by
+     * the console, its fall and change into Sylar (his entity and the change's shell must reach the client), his fight
+     * finished by the console, then his death's film played out whole: the player (a Space-Time owner with Hiro's sword)
+     * blinks in and runs him through, the blade bursts and throws them back (the client must move them), the sword is a
+     * hilt and time is cracked; his last words, the hole, the inrush (it tears things out of the pack, gone for good)
+     * and the sweep that takes them in before the island is gone (they must not be kicked for flying while it hauls),
+     * held as a spectator with power and level untouched while it eats the End; then, the island eaten, the film from
+     * the hole on the client (HeldPayload), the client's word that it is over (CrossReadyPayload), the crossing into the
+     * new world with the power gone, the fall and the strike (LandfallPayload), and the console undoing the crossing.
+     */
+    /** The power a player holds, or null. */
+    private static Object powerOf(ServerPlayer p) {
+        return p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES).assignedPower().map(e -> e.getKey()).orElse(null);
+    }
+
+    private static void hole(ServerPlayer p, int t) {
+        String name = p.getGameProfile().getName();
+        MinecraftServer server = p.server;
+        int[] before = {0};
+        Object[] power = {null};
+        int fall = t + 100, sylar = fall + com.jayptucker.heroesevolved.endgame.EndGeometry.FALL_TICKS
+                + com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 20;
+        int cut = sylar + 80;
+        int open = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
+                + com.jayptucker.heroesevolved.endgame.EndGeometry.HOLE_OPEN;
+        int inrush = open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM;
+        at(t, "hole grant", () -> {
+            com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server);
+            com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
+            // Space-Time's own awakening (the city vision) would take them out of the End: seen already.
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
+            p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                    p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY)
+                            .with(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID));
+            EveryPowerDrill.command(p, "heroesevolved power replace " + name + " time_manipulation");
+            EveryPowerDrill.command(p, "heroesevolved power level " + name + " " + com.jayptucker.heroesevolved.endgame.EndGeometry.MIN_LEVEL);
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get()));
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 12));
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, 16));
+        });
+        // The companions: each a power of their own (torn out of them in its own colour), at the End's level, with things
+        // in the pack for the inrush, and never Space-Time (the last cut is the lead's).
+        for (int i = 0; i < COMPANIONS.size(); i++) {
+            ServerPlayer c = COMPANIONS.get(i);
+            var id = COMPANION_POWERS[i % COMPANION_POWERS.length];
+            at(t + 2, "hole grant " + c.getGameProfile().getName(), () -> {
+                String cname = c.getGameProfile().getName();
+                c.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                        c.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(id));
+                EveryPowerDrill.command(c, "heroesevolved power replace " + cname + " " + id.getPath());
+                EveryPowerDrill.command(c, "heroesevolved power level " + cname + " " + com.jayptucker.heroesevolved.endgame.EndGeometry.MIN_LEVEL);
+                c.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 12));
+                c.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, 16));
+            });
+        }
+        at(t + 10, "hole dragon wakes", () -> {
+            String refused = com.jayptucker.heroesevolved.endgame.EndgameCheck.begin(p);
+            if (!refused.isEmpty()) fail("the Dragon didn't wake: " + refused);
+            // The companions go in beside the lead.
+            var end = server.getLevel(net.minecraft.world.level.Level.END);
+            for (int i = 0; i < COMPANIONS.size(); i++) {
+                ServerPlayer c = COMPANIONS.get(i);
+                var at = p.position().add(i % 2 == 0 ? 3 : -3, 0, 2 + i);
+                end.getChunk(net.minecraft.core.BlockPos.containing(at));
+                com.jayptucker.heroesevolved.endgame.EndBattle.place(c, end, at, p.getYRot(), 0);
+            }
+        });
+        at(fall, "hole fall", () -> {
+            if (p.level().dimension() != net.minecraft.world.level.Level.END) {
+                fail("the player never reached the End (they are in " + p.level().dimension().location() + ")");
+                return;
+            }
+            before[0] = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
+            power[0] = powerOf(p);
+            line("MULTIPLAYER_CHECK hole: " + com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(p, 4));
+        });
+        at(fall + 40, "hole fallen", () -> {
+            if (com.jayptucker.heroesevolved.endgame.EndgameCheck.stage() != com.jayptucker.heroesevolved.endgame.EndBattle.FALL) fail("the Dragon isn't lying fallen");
+            else if (!com.jayptucker.heroesevolved.endgame.EndgameCheck.dragonLeft()) fail("the fallen Dragon left the world");
+            else line("MULTIPLAYER_CHECK hole: the Dragon lies fallen, still in the world");
+        });
+        at(sylar, "hole sylar", () -> {
+            if (com.jayptucker.heroesevolved.endgame.EndgameCheck.stage() != com.jayptucker.heroesevolved.endgame.EndBattle.SYLAR || !com.jayptucker.heroesevolved.endgame.EndgameCheck.sylarStands())
+                fail("the change didn't end in Sylar's fight (stage " + com.jayptucker.heroesevolved.endgame.EndgameCheck.stage() + ")");
+            else line("MULTIPLAYER_CHECK hole: the Dragon changed into Sylar and his Inheritance began");
+        });
+        at(cut, "hole cut", () -> {
+            line("MULTIPLAYER_CHECK hole: " + com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(p, 8));
+            if (com.jayptucker.heroesevolved.endgame.EndgameCheck.stabber() != p || !com.jayptucker.heroesevolved.endgame.EndgameCheck.blinks())
+                fail("the last cut didn't choose the Space-Time owner to blink in");
+            else if (!com.jayptucker.heroesevolved.endgame.LastCut.watching(p)) fail("the player isn't watching the last cut");
+            else line("MULTIPLAYER_CHECK hole: the last cut begins; the player blinks in to run him through");
+            for (ServerPlayer c : COMPANIONS)
+                if (!com.jayptucker.heroesevolved.endgame.LastCut.watching(c)) fail(c.getGameProfile().getName() + " isn't watching the last cut");
+                else line("MULTIPLAYER_CHECK hole: " + c.getGameProfile().getName() + " watches the last cut too");
+        });
+        at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.THRUST + 2, "hole thrust", () -> {
+            var front = com.jayptucker.heroesevolved.endgame.EndgameCheck.front();
+            if (front == null || p.position().distanceTo(front) > .6) fail("the player isn't before him for the thrust: " + p.position() + " vs " + front);
+            else line("MULTIPLAYER_CHECK hole: face to face with him for the thrust");
+        });
+        at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 14, "hole burst", () -> {
+            int hilt = p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get());
+            int whole = p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get());
+            var front = com.jayptucker.heroesevolved.endgame.EndgameCheck.front();
+            double thrown = front == null ? 0 : p.position().distanceTo(front);
+            if (hilt != 1 || whole != 0) fail("the burst left " + whole + " whole sword(s) and " + hilt + " hilt(s) in the pack");
+            else if (!com.jayptucker.heroesevolved.time.TimeCrack.cracked(server)) fail("time isn't cracked after the burst");
+            else if (thrown < 2) fail("the burst didn't throw the player back (" + String.format("%.1f", thrown) + " blocks)");
+            else line("MULTIPLAYER_CHECK hole: the blade burst off the hilt, threw the player " + String.format("%.1f", thrown) + " blocks back, and time is cracked");
+        });
+        at(open + 10, "hole open", () -> {
+            if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(server) == null) fail("the black hole didn't open");
+            else if (!com.jayptucker.heroesevolved.endgame.hole.Inrush.in(p.getUUID())) fail("the player doesn't fight its inrush");
+            else line("MULTIPLAYER_CHECK hole: the black hole is open at " + com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(server));
+            for (ServerPlayer c : COMPANIONS)
+                if (!com.jayptucker.heroesevolved.endgame.hole.Inrush.in(c.getUUID())) fail(c.getGameProfile().getName() + " doesn't fight its inrush");
+                else line("MULTIPLAYER_CHECK hole: " + c.getGameProfile().getName() + " fights its inrush too");
+        });
+        at(inrush + 30, "hole inrush", () -> {
+            if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(server) == null) return;
+            if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) { fail("the hole took the player before they fought it"); return; }
+            int had = p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) + p.getInventory().countItem(net.minecraft.world.item.Items.ENDER_PEARL);
+            for (int i = 0; i < 2; i++) com.jayptucker.heroesevolved.endgame.hole.Inrush.tear(p, p.serverLevel(), com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(server));
+            int has = p.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) + p.getInventory().countItem(net.minecraft.world.item.Items.ENDER_PEARL);
+            if (has >= had && had > 0) fail("the inrush tore nothing out of the pack");
+            else if (p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()) != 1) fail("the inrush tore out the hilt");
+            else line("MULTIPLAYER_CHECK hole: the inrush tears things out of the pack (" + had + " to " + has + "), never the hilt");
+        });
+        for (ServerPlayer c : COMPANIONS) {
+            int[] had = {0};
+            Object[] own = {null};
+            at(fall, "hole note " + c.getGameProfile().getName(), () -> {
+                had[0] = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(c);
+                own[0] = powerOf(c);
+            });
+            at(inrush + 60, "hole swept " + c.getGameProfile().getName(), () -> companionTaken(c, had[0], own[0], clock + 6000));
+        }
+        at(inrush + 60, "hole swept", () -> holeTaken(p, before[0], power[0], open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM
+                + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_SPREAD + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + 200));
+    }
+
+    /** Waits for the sweep to take the player, checks what it took (only what it tore out), then waits for the island to go. */
+    private static void holeTaken(ServerPlayer p, int before, Object power, int deadline) {
+        MinecraftServer server = p.server;
+        if (p.hasDisconnected()) { fail("the player was disconnected while the inrush hauled them in"); return; }
+        if (!com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) {
+            if (clock < deadline) at(clock + 10, "hole swept", () -> holeTaken(p, before, power, deadline));
+            else {
+                var data = com.jayptucker.heroesevolved.endgame.hole.HoleData.get(server);
+                fail("the sweep never took the player (" + p.position() + "; " + com.jayptucker.heroesevolved.endgame.hole.HoleEater.status(server)
+                        + "; in the inrush " + com.jayptucker.heroesevolved.endgame.hole.Inrush.in(p.getUUID()) + ", drawn " + data.drawn().contains(p.getUUID())
+                        + ", " + (server.overworld().getGameTime() - data.drawnAt()) + " ticks since it drew them, " + p.gameMode.getGameModeForPlayer()
+                        + ", alive " + p.isAlive() + ", in " + p.level().dimension().location() + ")");
+            }
+            return;
+        }
+        if (com.jayptucker.heroesevolved.endgame.hole.HoleEater.eaten(server)) fail("the island was gone before the sweep took the player");
+        if (!p.isSpectator()) fail("the held player isn't a spectator");
+        int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p);
+        if (level != before || !java.util.Objects.equals(power, powerOf(p)))
+            fail("the hole took something: level " + before + " -> " + level + ", power " + power + " -> " + powerOf(p));
+        else line("MULTIPLAYER_CHECK hole: swept in and held, power and level untouched, while it eats; " + String.join("; ", com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(server)));
+        holeEaten(p, clock + 6000);
+    }
+
+    /** Waits for the last block, then for the client's films and the crossing they end in. */
+    private static void holeEaten(ServerPlayer p, int deadline) {
+        MinecraftServer server = p.server;
+        if (p.hasDisconnected()) { fail("the player was disconnected while the hole held them"); return; }
+        if (!com.jayptucker.heroesevolved.endgame.hole.HoleEater.eaten(server)) {
+            if (clock < deadline) at(clock + 20, "hole eaten", () -> holeEaten(p, deadline));
+            else fail("the hole never finished eating the End (" + com.jayptucker.heroesevolved.endgame.hole.HoleEater.status(server) + ")");
+            return;
+        }
+        line("MULTIPLAYER_CHECK hole: " + com.jayptucker.heroesevolved.endgame.hole.HoleEater.status(server));
+        // The death film's tail (client/hole/LastCutFilm.ISLAND_TAIL), the eruption film, then the client says it is ready
+        // (CrossReadyPayload) and the player crosses; the server's own fallback comes later (HoleGeometry.CROSS_AFTER).
+        holeCrossed(p, clock + 60 + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 260);
+    }
+
+    /** Waits for the crossing the client's word starts, then for the strike. */
+    private static void holeCrossed(ServerPlayer p, int deadline) {
+        MinecraftServer server = p.server;
+        if (p.hasDisconnected()) { fail("the player was disconnected before they crossed"); return; }
+        if (!com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p)) {
+            if (clock < deadline) at(clock + 10, "hole cross", () -> holeCrossed(p, deadline));
+            else fail("the player never crossed: the client's ready word never came (" + com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p) + " held)");
+            return;
+        }
+        if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) fail("the player crossed but is still held");
+        else if (!com.jayptucker.heroesevolved.newworld.NewWorld.is(p.level())) fail("the player crossed but is in " + p.level().dimension().location());
+        else if (powerOf(p) != null) fail("the player crossed with their power: " + powerOf(p));
+        else if (p.isSpectator()) fail("the player crossed as a spectator");
+        else line("MULTIPLAYER_CHECK hole: the films over, the player crossed into the new world, power gone, falling from " + Math.round(p.getY()));
+        holeStruck(p, clock + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.FALL_MOST + 40);
+    }
+
+    private static void holeStruck(ServerPlayer p, int deadline) {
+        MinecraftServer server = p.server;
+        if (p.hasDisconnected()) { fail("the player was disconnected while falling"); return; }
+        if (com.jayptucker.heroesevolved.newworld.Landfall.falling(p) && !com.jayptucker.heroesevolved.newworld.Landfall.struck(p)) {
+            if (clock < deadline) at(clock + 5, "hole strike", () -> holeStruck(p, deadline));
+            else fail("the player never struck the ground (" + p.position() + ")");
+            return;
+        }
+        var record = com.jayptucker.heroesevolved.newworld.NewWorldData.get(server).crossed(p.getUUID());
+        if (!p.isAlive()) fail("the strike killed the player");
+        else if (record == null || !record.landed()) fail("the strike wasn't recorded");
+        else line("MULTIPLAYER_CHECK hole: struck the new world at " + record.landing().toShortString() + " with " + p.getHealth() + " health");
+        at(clock + 60, "hole down", () -> {
+            if (!com.jayptucker.heroesevolved.newworld.Landfall.down(p) || !com.jayptucker.heroesevolved.motion.LaidFlat.flat(p))
+                fail("the player wasn't lying where they struck (" + p.getForcedPose() + ")");
+            else line("MULTIPLAYER_CHECK hole: lying in the crater, coming round");
+        });
+        at(clock + 200, "hole clean", () -> holeClean(p, clock + 3000));
+    }
+
+    /** Once every companion has landed and been seen lying there: where each came down, and everyone's crossing undone. */
+    private static void holeClean(ServerPlayer p, int deadline) {
+        MinecraftServer server = p.server;
+        if (companionsLanded < COMPANIONS.size() && clock < deadline) {
+            at(clock + 20, "hole clean", () -> holeClean(p, deadline));
+            return;
+        }
+        if (companionsLanded < COMPANIONS.size()) fail("only " + companionsLanded + " of " + COMPANIONS.size() + " companions landed");
+        if (!COMPANIONS.isEmpty()) {
+            // Everyone lands on their own, one to two kilometres from the nearest other.
+            List<ServerPlayer> all = new ArrayList<>(COMPANIONS);
+            all.add(0, p);
+            var data = com.jayptucker.heroesevolved.newworld.NewWorldData.get(server);
+            for (ServerPlayer a : all) {
+                var mine = data.crossed(a.getUUID());
+                if (mine == null || !mine.landed()) continue;
+                double nearest = Double.MAX_VALUE;
+                for (ServerPlayer b : all) {
+                    var theirs = data.crossed(b.getUUID());
+                    if (b == a || theirs == null || !theirs.landed()) continue;
+                    double dx = mine.landing().getX() - theirs.landing().getX(), dz = mine.landing().getZ() - theirs.landing().getZ();
+                    nearest = Math.min(nearest, Math.sqrt(dx * dx + dz * dz));
+                }
+                if (nearest < com.jayptucker.heroesevolved.newworld.NewWorldGeometry.APART_LEAST - 50)
+                    fail(a.getGameProfile().getName() + " landed only " + Math.round(nearest) + " blocks from another player");
+                else line("MULTIPLAYER_CHECK hole: " + a.getGameProfile().getName() + " landed alone, " + Math.round(nearest) + " blocks from the nearest other");
+            }
+        }
+        // A few seconds for every client to settle in the old world before the check's last word.
+        if (!COMPANIONS.isEmpty()) at(clock + 80, "hole settled", () -> line("MULTIPLAYER_CHECK hole: everyone is home"));
+        for (ServerPlayer c : COMPANIONS) {
+            String undone = com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(c);
+            if (c.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) fail("the console's undo left " + c.getGameProfile().getName() + " in " + c.level().dimension().location());
+            else line("MULTIPLAYER_CHECK hole: " + undone);
+            stage(c);
+        }
+        {
+            String undone = com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(p);
+            if (p.level().dimension() != net.minecraft.world.level.Level.OVERWORLD) fail("the console's undo left the player in " + p.level().dimension().location());
+            else if (p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()) != 1) fail("the player lost the hilt crossing");
+            else line("MULTIPLAYER_CHECK hole: " + undone);
+            com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server);
+            com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
+            com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
+            stage(p);
+        }
+    }
+
+    /** The powers the companions are given for the hole step, in turn: each torn out in its own colour. */
+    private static final net.minecraft.resources.ResourceLocation[] COMPANION_POWERS = {
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.PYROKINESIS_ID,
+            com.jayptucker.heroesevolved.ability.registry.ModAbilities.HYDROKINESIS_ID};
+
+    /** A companion, swept in: held as a spectator, power and level untouched, then on to their crossing. */
+    private static void companionTaken(ServerPlayer c, int before, Object power, int deadline) {
+        String name = c.getGameProfile().getName();
+        if (c.hasDisconnected()) { fail(name + " was disconnected while the inrush hauled them in"); return; }
+        if (!com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(c)) {
+            if (clock < deadline) at(clock + 10, "hole swept " + name, () -> companionTaken(c, before, power, deadline));
+            else fail("the sweep never took " + name + " (" + c.position() + ", in " + c.level().dimension().location() + ")");
+            return;
+        }
+        if (!c.isSpectator()) fail("the held " + name + " isn't a spectator");
+        int level = com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(c);
+        if (level != before || !java.util.Objects.equals(power, powerOf(c)))
+            fail("the hole took something from " + name + ": level " + before + " -> " + level + ", power " + power + " -> " + powerOf(c));
+        else line("MULTIPLAYER_CHECK hole: " + name + " swept in and held, " + power + " and level untouched");
+        companionCrossed(c, clock + 6000 + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 400);
+    }
+
+    /** A companion's own client ends its films and says so; they cross, power gone, and fall. */
+    private static void companionCrossed(ServerPlayer c, int deadline) {
+        String name = c.getGameProfile().getName();
+        if (c.hasDisconnected()) { fail(name + " was disconnected before they crossed"); return; }
+        if (!com.jayptucker.heroesevolved.newworld.NewWorld.crossed(c)) {
+            if (clock < deadline) at(clock + 10, "hole cross " + name, () -> companionCrossed(c, deadline));
+            else fail(name + " never crossed: their client's ready word never came");
+            return;
+        }
+        if (!com.jayptucker.heroesevolved.newworld.NewWorld.is(c.level())) fail(name + " crossed but is in " + c.level().dimension().location());
+        else if (powerOf(c) != null) fail(name + " crossed with their power: " + powerOf(c));
+        else if (c.isSpectator()) fail(name + " crossed as a spectator");
+        else line("MULTIPLAYER_CHECK hole: " + name + " crossed into the new world, power gone, falling from " + Math.round(c.getY()));
+        companionStruck(c, clock + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.FALL_MOST + 40);
+    }
+
+    /** A companion strikes the ground, lives, and lies there coming round. */
+    private static void companionStruck(ServerPlayer c, int deadline) {
+        String name = c.getGameProfile().getName();
+        if (c.hasDisconnected()) { fail(name + " was disconnected while falling"); return; }
+        if (com.jayptucker.heroesevolved.newworld.Landfall.falling(c) && !com.jayptucker.heroesevolved.newworld.Landfall.struck(c)) {
+            if (clock < deadline) at(clock + 5, "hole strike " + name, () -> companionStruck(c, deadline));
+            else { fail(name + " never struck the ground (" + c.position() + ")"); companionsLanded++; }
+            return;
+        }
+        var record = com.jayptucker.heroesevolved.newworld.NewWorldData.get(c.server).crossed(c.getUUID());
+        if (!c.isAlive()) fail("the strike killed " + name);
+        else if (record == null || !record.landed()) fail(name + "'s strike wasn't recorded");
+        else line("MULTIPLAYER_CHECK hole: " + name + " struck the new world at " + record.landing().toShortString() + " with " + c.getHealth() + " health");
+        at(clock + 60, "hole down " + name, () -> {
+            if (!com.jayptucker.heroesevolved.newworld.Landfall.down(c) || !com.jayptucker.heroesevolved.motion.LaidFlat.flat(c))
+                fail(name + " wasn't lying where they struck (" + c.getForcedPose() + ")");
+            else line("MULTIPLAYER_CHECK hole: " + name + " is lying in their crater, coming round");
+            companionsLanded++;
+        });
+    }
+
+    /**
      * The story after the way back, over the network (-PcheckOnly=story; both runs): Claire's call comes in beats on a
      * real server and tears its breach open beside the player; through it, the Wither's fight with Claire caged over
      * the dais (her cage and spool are our own entities and synced state the client must decode); a blow it drinks her
@@ -983,8 +1338,14 @@ public final class MultiplayerCheckServer {
         } catch (IOException e) {
             System.out.println("MULTIPLAYER_CHECK could not write its report: " + e);
         }
-        if (player != null && !player.hasDisconnected())
-            player.connection.disconnect(Component.literal(DONE + " failures=" + failures));
+        // The verdict goes first as a message, then as the kick's reason: with three clients on one machine one of them
+        // now and then lost the kick's reason (a bare "Disconnected"), while a message before it always arrives.
+        List<ServerPlayer> everyone = new ArrayList<>(COMPANIONS);
+        if (player != null) everyone.add(0, player);
+        for (ServerPlayer c : everyone)
+            if (!c.hasDisconnected()) c.sendSystemMessage(Component.literal(DONE + " failures=" + failures));
+        for (ServerPlayer c : everyone)
+            if (!c.hasDisconnected()) c.connection.disconnect(Component.literal(DONE + " failures=" + failures));
         haltIn = 40;
     }
 }

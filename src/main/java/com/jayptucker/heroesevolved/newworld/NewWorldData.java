@@ -1,0 +1,120 @@
+package com.jayptucker.heroesevolved.newworld;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * What a world keeps of the crossing (docs/the-new-world.md): everyone who has come down into the new world, how and
+ * when, where they struck, and what stayed behind with the old world (the power they had, its Mastery, what was in their
+ * ender chest), kept for the way back a later update brings. Also whether the new End's way out has been set down.
+ */
+public final class NewWorldData extends SavedData {
+    public static final String NAME = "heroesevolved_new_world";
+
+    /**
+     * One player who crossed. {@code how}: "sylar" (taken at his death), "walked" (went into the hole later), "newcomer"
+     * (joined after the End was won), "admin". {@code power}: the power the crossing took (null for none), with the
+     * Mastery they had in it. {@code enderChest}: what their ender chest held, left in the old world.
+     */
+    public record Crossed(String name, long when, long whenMillis, String how, @Nullable ResourceLocation power, long mastery,
+                          ListTag enderChest, BlockPos landing, boolean landed) {
+        Crossed landedAt(BlockPos at) { return new Crossed(name, when, whenMillis, how, power, mastery, enderChest, at, true); }
+    }
+
+    private final Map<UUID, Crossed> crossed = new LinkedHashMap<>();
+    private boolean podium, oldPowers;
+    private long firstLandfall = -1;
+
+    public static NewWorldData get(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(NewWorldData::new, NewWorldData::load), NAME);
+    }
+
+    public Map<UUID, Crossed> crossed() { return crossed; }
+    public @Nullable Crossed crossed(UUID id) { return crossed.get(id); }
+    public boolean has(UUID id) { return crossed.containsKey(id); }
+    public boolean any() { return !crossed.isEmpty(); }
+
+    /** Every landing so far, for spacing the next one. */
+    public List<BlockPos> landings() {
+        List<BlockPos> out = new ArrayList<>();
+        for (Crossed c : crossed.values()) out.add(c.landing());
+        return out;
+    }
+
+    void cross(UUID id, Crossed record) { crossed.put(id, record); setDirty(); }
+
+    void landed(UUID id, BlockPos at, long now) {
+        Crossed c = crossed.get(id);
+        if (c == null) return;
+        crossed.put(id, c.landedAt(at));
+        if (firstLandfall < 0) firstLandfall = now;
+        setDirty();
+    }
+
+    /** The console's undo: forgets {@code id} crossed (their power and ender chest are not given back). */
+    boolean forget(UUID id) { boolean was = crossed.remove(id) != null; if (was) setDirty(); return was; }
+
+    /** Whether the new End's way out (its exit portal) has been set down. */
+    public boolean podium() { return podium; }
+    void podium(boolean placed) { podium = placed; setDirty(); }
+
+    /** The console's switch: old powers may be given to those who crossed (testing only; off by default). */
+    public boolean oldPowers() { return oldPowers; }
+    void oldPowers(boolean allowed) { oldPowers = allowed; setDirty(); }
+
+    /** When the world's first player struck the new world's ground (game time), or -1. */
+    public long firstLandfall() { return firstLandfall; }
+
+    public static NewWorldData load(CompoundTag t, HolderLookup.Provider access) {
+        NewWorldData d = new NewWorldData();
+        d.podium = t.getBoolean("podium");
+        d.oldPowers = t.getBoolean("old_powers");
+        d.firstLandfall = t.contains("first_landfall") ? t.getLong("first_landfall") : -1;
+        for (Tag raw : t.getList("crossed", Tag.TAG_COMPOUND)) {
+            CompoundTag c = (CompoundTag) raw;
+            if (!c.hasUUID("id")) continue;
+            ResourceLocation power = c.contains("power") ? ResourceLocation.tryParse(c.getString("power")) : null;
+            BlockPos landing = NbtUtils.readBlockPos(c, "landing").orElse(BlockPos.ZERO);
+            d.crossed.put(c.getUUID("id"), new Crossed(c.getString("name"), c.getLong("when"), c.getLong("when_millis"), c.getString("how"),
+                    power, c.getLong("mastery"), c.getList("ender_chest", Tag.TAG_COMPOUND), landing, c.getBoolean("landed")));
+        }
+        return d;
+    }
+
+    @Override public CompoundTag save(CompoundTag t, HolderLookup.Provider access) {
+        t.putBoolean("podium", podium);
+        t.putBoolean("old_powers", oldPowers);
+        t.putLong("first_landfall", firstLandfall);
+        ListTag list = new ListTag();
+        crossed.forEach((id, c) -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("id", id);
+            e.putString("name", c.name());
+            e.putLong("when", c.when());
+            e.putLong("when_millis", c.whenMillis());
+            e.putString("how", c.how());
+            if (c.power() != null) e.putString("power", c.power().toString());
+            e.putLong("mastery", c.mastery());
+            e.put("ender_chest", c.enderChest());
+            e.put("landing", NbtUtils.writeBlockPos(c.landing()));
+            e.putBoolean("landed", c.landed());
+            list.add(e);
+        });
+        t.put("crossed", list);
+        return t;
+    }
+}

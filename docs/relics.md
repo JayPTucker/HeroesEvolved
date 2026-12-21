@@ -38,6 +38,16 @@ temper line wandering along its edge.
 In the hands of whoever owns Space-Time Manipulation, the sword won't let time stop: it pulls them into the past
 instead ([space-time-manipulation.md](space-time-manipulation.md), "Going back"). Its tooltip says so in violet.
 
+**It bursts as Sylar dies.** In the last cut at the End, the one who finishes him runs him through with it; he takes
+hold of the blade, it glows white-hot and bursts off the hilt, and its pieces go into whoever held it
+([the-living-seal.md](the-living-seal.md), "His death and the black hole"). What is left is the **Hilt of Hiro's
+Sword**: the grip, guard and collar with a short jagged stub of blade. Wherever else the sword is at that moment, it is
+left a hilt too: in a pack, a bag inside one, the ender chest, on the ground or in a frame at once; in a chest the first
+time that chest is opened; an owner who is offline finds the hilt when they log in. The hilt stays where the sword was,
+keeps a relic's protections and can't be used for anything yet; its tooltip says the way back is closed. Time is
+cracked from then on ([space-time-manipulation.md](space-time-manipulation.md), "Cracked time"). The hilt is kept out
+of the creative tab and JEI, so it doesn't give the ending away.
+
 ## They can't be lost
 
 Dropped on the ground, a relic can't be burned, blown up or cut, and it never despawns. One that falls out of the world

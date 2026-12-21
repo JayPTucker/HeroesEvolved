@@ -288,6 +288,7 @@ public final class WayBack {
 
     /** Why the sword can't pull {@code player} back now (a lang key), or null if it can. */
     static @Nullable String pullRefused(MinecraftServer server, ServerPlayer player) {
+        if (com.jayptucker.heroesevolved.time.TimeCrack.cracked(server)) return "wayback.heroesevolved.cracked";
         if (WayBackData.get(server).won()) return "wayback.heroesevolved.done";
         if (trip != null || !cityFree(server)) return "wayback.heroesevolved.city_busy";
         if (!QuietMoment.now(player) || !TimeGather.fetchable(player)) return "wayback.heroesevolved.not_now";
@@ -312,6 +313,7 @@ public final class WayBack {
         MinecraftServer server = owner.getServer();
         if (server == null) return "No server.";
         if (trip != null) return "A trip into the past is already under way.";
+        if (com.jayptucker.heroesevolved.time.TimeCrack.cracked(server)) return "Time is cracked (Sylar's dying strike): the way back is closed for good. Mend time from the admin console to test it.";
         if (!cityFree(server)) return "Odessa's city is busy or still being built; try again in a moment.";
         if (!TimeGather.fetchable(owner)) return owner.getName().getString() + " is in another scene or can't travel now.";
         Trip next = new Trip(owner.getUUID(), operator);
