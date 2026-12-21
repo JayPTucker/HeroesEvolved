@@ -166,7 +166,9 @@ Echoes free with no cooldown at all; and the stamina passive was a flat refill t
   on), and **Rewind's history records while an empath carries Space-Time** (`MimicryService.carries`, the question
   `PowerResources.holds` also asks), or a borrowed Rewind never had anything to fold back. A new power with a held
   state: give its tick the owner-or-borrowing gate and add a test to `mimicry/BorrowedMoveGameTests` that runs the
-  Echo and then the power's real tick. Services that read
+  Echo and then the power's real tick. **A move with an input of its own (no Echo key) is the easy one to miss:** Flight's
+  Barrel Roll stayed owner-only on both sides until a report. Ask `MimicryService.hasInnate`/`innate`
+  ([flight.md](flight.md), "Barrel Roll is an innate node"). Services that read
   `PlayerProgressionService.getLevel` instead of the context's level now ask `MimicryService.workingTier` (below).
 - **Set Levels: each copied power levels on its own (December 2026, 1.2, approved by the user).** The report: copies
   gave every move at once, with no class, and the Build page had nothing for them. `mimicry/MimicSets` holds it all,

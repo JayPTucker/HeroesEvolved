@@ -134,13 +134,22 @@ public final class PlayerPowerSyncService {
                 power.getPath(), innate(player, power), com.jayptucker.heroesevolved.progression.MasteryService.fullLeftToday(player));
     }
 
-    /** Skills this power has with no key (Flight's Barrel Roll), with their live cost and cooldown for the HUD. */
+    /**
+     * Skills this power has with no key (Flight's Barrel Roll), with their live cost and cooldown for the HUD. A borrower
+     * gets those of the power they channel, at what the copy charges.
+     */
     public static List<LoadoutPayload.Entry> innate(ServerPlayer player, ResourceLocation power) {
         if (PlayerAbilityService.getData(player).assignedPower().isEmpty()) return List.of();
         int tier = PlayerProgressionService.getLevel(player);
         AbilityUseContext preview = previewContext(player, false);
-        return com.jayptucker.heroesevolved.skills.Loadout.innate(power).stream()
-                .map(entry -> entry(player, power, tier, preview, entry)).toList();
+        ResourceLocation borrowed = com.jayptucker.heroesevolved.mimicry.MimicryService.channel(player);
+        List<LoadoutPayload.Entry> entries = new java.util.ArrayList<>();
+        for (var entry : com.jayptucker.heroesevolved.skills.Loadout.innate(power)) entries.add(entry(player, power, tier, preview, entry));
+        if (borrowed != null && !borrowed.equals(power)) for (var entry : com.jayptucker.heroesevolved.skills.Loadout.innate(borrowed))
+            if (com.jayptucker.heroesevolved.mimicry.MimicryService.hasInnate(player, entry.key()))
+                entries.add(entry(player, power, tier, preview, new com.jayptucker.heroesevolved.skills.Loadout.Entry(entry.key(),
+                        com.jayptucker.heroesevolved.mimicry.MimicryService.innate(player, entry.node(), entry.action()), null, entry.node())));
+        return List.copyOf(entries);
     }
 
     private static LoadoutPayload.Entry entry(ServerPlayer player, ResourceLocation power, int tier, AbilityUseContext preview,

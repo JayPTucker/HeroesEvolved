@@ -16,6 +16,7 @@ they did, at your own level, until you let it go, take another, or they kill you
 A taken move is the whole power, not a copy: it costs what it costs its owner and waits as long, and it runs at your
 own Power Level. Its moves open as its own do, by your Level, not theirs: at Level 1 you have only its Level 1 moves.
 Its own store (Charge, Core and the like) shows as a ring at the top left while you hold it.
+A taken Flight [Barrel Rolls](flight.md#barrel-roll) too, on the same Movement and strafe keys.
 
 ## The draw
 

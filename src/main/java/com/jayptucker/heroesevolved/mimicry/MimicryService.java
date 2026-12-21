@@ -952,6 +952,28 @@ public final class MimicryService {
                 c -> Component.translatable("mimicry.heroesevolved.set_skill_elsewhere", node.name(), name(power))));
     }
 
+    /**
+     * Whether {@code id} is a skill every holder of the power this player borrows has for free (Flight's Barrel Roll):
+     * an empath's once the channeled set's Level opens it, an absorber's while they hold the power.
+     */
+    public static boolean hasInnate(ServerPlayer player, String id) {
+        ResourceLocation power = channel(player);
+        return power != null && com.jayptucker.heroesevolved.skills.SkillCatalog.innate(power.getPath(), id)
+                && (!isMimic(player) || MimicSets.has(player, id));
+    }
+
+    /**
+     * {@code action}, an innate skill's own, as this player casts it: their own power's as it is, a borrowed power's
+     * through the borrowed wrapper, so it runs at the copy's tier and pays the copy tax like the keys beside it.
+     */
+    public static AbilityAction innate(ServerPlayer player, com.jayptucker.heroesevolved.skills.SkillCatalog.Node node, AbilityAction action) {
+        ResourceLocation power = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, node.power());
+        if (ownsPower(player, power) || !power.equals(channel(player))) return action;
+        return borrowed(action.definition(), c -> c.player().isRemoved() || !PowerRules.canAct(c.player())
+                        || !power.equals(channel(c.player())) || !hasInnate(c.player(), node.id()) ? null : cast(c, power, action),
+                false, c -> Component.translatable("mimicry.heroesevolved.set_skill_elsewhere", node.name(), name(power)));
+    }
+
     private static EchoCast selectedSkill(AbilityUseContext c, ResourceLocation power,
                                           com.jayptucker.heroesevolved.skills.SkillCatalog.Node node) {
         if (c.player().isRemoved() || !isMimic(c.player()) || !PowerRules.canAct(c.player())

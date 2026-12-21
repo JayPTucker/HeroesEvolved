@@ -110,8 +110,7 @@ public final class PlayerGuidance {
                 // A class can be chosen (from awakening, before any skill): the Build page's corners and the Super.
                 ClientLoadout.known(),
                 // Dodges, rolls and the backflip on Movement (Left Alt) with a direction.
-                FightingStyleClient.styled() || ClientPowerState.getSnapshot().abilities().stream()
-                        .anyMatch(a -> a.unlocked() && a.abilityId().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.FLIGHT_ID))));
+                FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT)));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

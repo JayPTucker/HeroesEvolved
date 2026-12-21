@@ -13,6 +13,7 @@ import com.jayptucker.heroesevolved.ability.service.PowerFeedback;
 import com.jayptucker.heroesevolved.ability.service.PowerRules;
 import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.mimicry.MimicryService;
 import com.jayptucker.heroesevolved.network.ArmPosePayload;
 import com.jayptucker.heroesevolved.network.FlightVisualSyncService;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
@@ -90,7 +91,9 @@ public final class FlightSkillService {
         if (side < -1 || side > 1) return AbilityUseResult.CANNOT_USE;
         var node = SkillCatalog.find("flight", ROLL).orElse(null);
         if (node == null) return AbilityUseResult.CANNOT_USE;
-        AbilityAction action = action(node, side);
+        // Refused here first, in silence: a borrowed key says so when it finds nothing to perform.
+        if (!canUse(player, ROLL)) return AbilityUseResult.CANNOT_USE;
+        AbilityAction action = MimicryService.innate(player, node, action(node, side));
         var context = new AbilityUseContext(player, ModAbilities.FLIGHT_ID, PlayerProgressionService.getLevel(player), false);
         if (!action.canUse(context) || CooldownService.isOnCooldown(player, action.cooldownId(context)))
             return AbilityUseResult.CANNOT_USE;
@@ -315,8 +318,11 @@ public final class FlightSkillService {
     private static boolean eligible(ServerPlayer player) {
         return PowerRules.canAct(player) && !player.isRemoved() && !player.isPassenger()
                 && !player.isInWaterOrBubble() && !player.isFallFlying()
-                && PlayerAbilityService.getAbility(player, ModAbilities.FLIGHT_ID)
-                        .map(progress -> progress.isUnlocked()).orElse(false);
+                // The owner, or a borrower flying on (or casting through) their copy: an empath's Barrel Roll and a copied
+                // set's learned skills were refused here, and their state dropped the next tick (December 2026).
+                && (PlayerAbilityService.getAbility(player, ModAbilities.FLIGHT_ID)
+                        .map(progress -> progress.isUnlocked()).orElse(false)
+                    || MimicryService.isBorrowing(player, ModAbilities.FLIGHT_ID));
     }
 
     private static boolean isLaunching(ServerPlayer player) {

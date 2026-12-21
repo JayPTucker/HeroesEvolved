@@ -19,6 +19,9 @@ import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.gifted.Rarity;
 import com.jayptucker.heroesevolved.mimicry.GiftedVillagers;
 import com.jayptucker.heroesevolved.mimicry.MimicryService;
+import com.jayptucker.heroesevolved.flight.FlightService;
+import com.jayptucker.heroesevolved.flight.FlightSkillService;
+import com.jayptucker.heroesevolved.network.PlayerPowerSyncService;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import net.minecraft.gametest.framework.GameTest;
@@ -301,6 +304,37 @@ public final class AbsorptionGameTests {
             h.assertTrue(PlayerEnergyService.getStamina(absorber) < before, "It pays stamina");
             h.succeed();
         } finally {
+            cleanUp(absorber, victim);
+        }
+    }
+
+    /** The Barrel Roll every flyer has comes with a taken Flight, at its owner's price. */
+    @GameTest(template = "rewind_empty", batch = "absorption.barrel_roll")
+    public static void aTakenFlightBarrelRolls(GameTestHelper h) {
+        ServerPlayer absorber = hero(h, "absorb-roller", ModAbilities.ABSORPTION_ID, 5, 0);
+        ServerPlayer victim = hero(h, "absorb-flyer", ModAbilities.FLIGHT_ID, 5, 2);
+        pvpOn(h);
+        try {
+            h.assertTrue(PlayerPowerSyncService.innate(absorber, ModAbilities.ABSORPTION_ID).isEmpty(), "Holding nothing, there is no roll");
+            h.assertTrue(AbsorptionService.takeAtOnce(absorber, victim), "Flight is taken");
+            absorber.setPos(absorber.position().add(0, 30, 0));
+            absorber.setOnGround(false);
+            h.assertTrue(AbilityUseService.activateAssignedAction(absorber, AbilitySlot.SECONDARY, false) == AbilityUseResult.SUCCESS
+                    && FlightService.hasActiveSession(absorber), "Taken I takes off");
+            var hud = PlayerPowerSyncService.innate(absorber, ModAbilities.ABSORPTION_ID);
+            h.assertTrue(hud.size() == 1 && hud.get(0).actionKey().equals(FlightSkillService.ROLL) && hud.get(0).energy() <= 4,
+                    "The client is told of the roll, with no copy tax: " + hud);
+            for (int side : new int[] {-1, 1}) {
+                h.assertTrue(FlightSkillService.requestRoll(absorber, side) == AbilityUseResult.SUCCESS && FlightSkillService.isRolling(absorber),
+                        "A taken flight rolls (side " + side + ")");
+                for (int i = 0; i < 20; i++) FlightSkillService.tick(absorber);
+                h.assertTrue(!FlightSkillService.isRolling(absorber), "The roll ends");
+            }
+            h.succeed();
+        } finally {
+            FlightSkillService.forget(absorber);
+            FlightService.stopForPowerRemoval(absorber);
+            FlightService.forgetCruise(absorber);
             cleanUp(absorber, victim);
         }
     }
