@@ -140,8 +140,10 @@ public final class StyleMotion {
         if (!dash.flying) for (int i = 0; i < age; i++) vertical = (vertical - .08) * .98;
         // A flat dash (a skid) on the ground presses down by one tick's fall, not the fall it would have built up in the
         // air: by its seventh tick that was over half a block a tick, which the water's surface takes for a long fall and
-        // lets go of, so a speedster's skid dodge on the water dropped them in (Trello #214).
-        if (!dash.flying && dash.lift == 0 && player.onGround()) vertical = Math.max(vertical, -.0784);
+        // lets go of, so a speedster's skid dodge on the water dropped them in (Trello #214). The first push presses too:
+        // sent level, it put the feet "in the air" for any client that ticked before the second one came, vanilla dropped
+        // the sprint in that tick, and the water let go.
+        if (!dash.flying && dash.lift == 0 && player.onGround()) vertical = -.0784;
         Vec3 along = dash.ease > 0 ? dash.push.scale(Math.pow(1 - age / (double) dash.pushTicks, dash.ease)) : dash.push;
         push(player, along.add(0, dash.flying ? 0 : vertical, 0));
     }
