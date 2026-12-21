@@ -73,6 +73,13 @@ that feeds its altar's knot, and a knot with no beam never re-forms. The four cy
 At each phase change it roars, a white fracture shockwave crosses the ground under it, and everyone near is thrown
 back; it can't be hurt for two seconds.
 
+Its bar is its own, painted like the Wither's from its shapes: a crystal blade under its spread wings, shards of
+Starfall hanging under the blade, and the Seal on its chest, three orbit rings round a star with a spark riding each
+ring. The fill, the rings and the star burn violet, blue or ember with the phase, flash white as a new phase seats and
+turn white as it falls; a fracture-white mark at each third shows where its phases turn, and a pale trail shows the
+health just lost. A socket on each wing holds a knot: lit cyan while it wards, burning while the Dragon drinks from it,
+dim while it sleeps, empty once broken.
+
 ### Locks
 
 | Phase | Lock | What it looks like | Power answers | The slow answer | What answering it pays |
@@ -212,6 +219,10 @@ Dragon-sized web of energy, not an enlarged ordinary zombie.
 | **Inheritance** | 100–67% | One-handed telekinesis, Dragon lances and the first sampled power. Brass joins violet, the altars become counter-resonators, and his theme takes over. |
 | **The Collector of Worlds** | 67–33% | Wing frames unfold, multiple silhouettes precede his dash, and prisms hold sampled patterns. The room and score become more urgent. |
 | **One More Future** | 33–0% | His body cannot contain the star. The wing web sheds shards, the altars flare, and a final broad signature has a readable safe answer. |
+
+His bar is the watch his Collection shows ([sylar.md](sylar.md)) with the Seal's light inside it: the star shut in his
+watch case, its three orbit rings turning round the case with a spark on each, and violet cracks running through the
+brass. It burns violet, blue, then coral, and white as the light breaks.
 
 | Move | Windup | What it does | Answer |
 | --- | --- | --- | --- |

@@ -1,0 +1,27 @@
+// Photographs the painted boss bars (uitest/BossBarPreview): Sylar's in each fight and phase, the Living Seal's in each
+// phase with its knots, the Wither's beside them, a trail, a phase seating and the bars that stay vanilla, at GUI scales
+// 2 and 3. Shots: build/boss-bar-preview/screenshots/.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('bossBarPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/boss-bar-preview')
+                        programArguments.addAll('--width', '1920', '--height', '1080')
+                        systemProperty('heroes.preview.bossbars', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('bossBarPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

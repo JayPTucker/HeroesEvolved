@@ -130,7 +130,7 @@ a shield, food and golden apples, and fighting them in order of health.
   a melee window. Leaving the ship sends a runaway tentacle after you. Its trident hits everything within 5 blocks and
   pulls them together.
 - **Every boss has its own boss bar, built from its own shapes** (its gallery): a great sword, a pair of dragon wings
-  with a head emblem, icy claws with the Yeti's face. Ours: `client/WitherBossBar`.
+  with a head emblem, icy claws with the Yeti's face. Ours: `client/PaintedBossBar` (the Wither's, Sylar's, the Living Seal's).
 - **Short scenes, but too long here**: an invulnerable opening and a scene at each phase (Helvar's is about 19 s, his
   resurrection about 22 s).
 

@@ -341,6 +341,13 @@ numbers as constants at the top of its entity class and in its doc.
 
 - **A boss bar** (`ServerBossEvent`, `NOTCHED_10`) for everyone within 48 blocks, its colour and name changing each
   phase. A second resource (Cataclysm's rage meter, Sylar's standing cases) can ride in the bar's name ("9 cases").
+- **A bar built from the boss's shapes** (Bosses'Rise): a story boss gets a painted bar, one `PaintedBossBar.Style`.
+  Its frame and glow map are painted by a generator on `tools/bar_canvas.py` (256 x 48, the channel always at x 24..232,
+  y 30..36); the code fills the channel in the phase colour, tints the glow map with it, eases a pale trail after a
+  hit and flashes the glow white as a new phase seats. The bar is found on the client by its name's translation key in
+  `combat/BossBars.of` (the one place, which a game test asks too), so **name every bar with a translation key from its
+  first frame**, never a literal. Other bars stay vanilla. Details in [built-bosses.md](references/built-bosses.md),
+  "A boss bar built from the boss".
 - **A paced voice.** Everything the boss says and every line about them goes through one queue per player, at least eight
   seconds apart, narration giving way to speech (`SylarVoice`). Warnings the player must act on now
   ("She's drinking bank 3. Pull its breaker!") are the one thing that goes to the action bar.

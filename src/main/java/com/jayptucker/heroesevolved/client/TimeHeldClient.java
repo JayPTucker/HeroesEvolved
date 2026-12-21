@@ -97,8 +97,11 @@ public final class TimeHeldClient {
         var lines = mc.font.split(text, Math.min(g.guiWidth() - 24, 300));
         int width = 0;
         for (var line : lines) width = Math.max(width, mc.font.width(line));
-        int bosses = ((com.jayptucker.heroesevolved.mixin.BossOverlayAccess) mc.gui.getBossOverlay()).heroes$events().size();
-        int target = 8 + 19 * bosses, x = (g.guiWidth() - width) / 2;
+        // A painted boss bar (Sylar's in the frozen city) is taller than vanilla's.
+        int bosses = 0;
+        for (var boss : ((com.jayptucker.heroesevolved.mixin.BossOverlayAccess) mc.gui.getBossOverlay()).heroes$events().values())
+            bosses += PaintedBossBar.height(boss);
+        int target = 8 + bosses, x = (g.guiWidth() - width) / 2;
         // Toasts are drawn over the whole HUD down the top right, and the advancement for being frozen pops up there just
         // as this note does: when the note would reach under them, it sits below them until they go.
         int toasts = ((com.jayptucker.heroesevolved.mixin.ToastsAccess) mc.getToasts()).heroes$occupied().length() * TOAST_SLOT;

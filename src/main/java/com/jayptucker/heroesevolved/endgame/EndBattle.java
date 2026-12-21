@@ -259,7 +259,7 @@ public final class EndBattle {
         public final ServerLevel level;public final EndData data;
         public final EnderDragon dragon;public SylarEntity sylar;public final SealFight seal;
         public final Map<UUID,ServerPlayer> party=new LinkedHashMap<>();
-        final EndDamage damage=new EndDamage();final ServerBossEvent bar=new ServerBossEvent(Component.literal("The Living Seal"),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_10);
+        final EndDamage damage=new EndDamage();final ServerBossEvent bar=new ServerBossEvent(Component.translatable("endgame.heroesevolved.dragon.1"),BossEvent.BossBarColor.PURPLE,BossEvent.BossBarOverlay.NOTCHED_10);
         final List<EndCrystal> crystals=new ArrayList<>();EndCrystal prism;float prismHealth;
         final List<Vec3> marks=new ArrayList<>();final List<EndMoves.Wave> waves=new ArrayList<>();final List<EndBolt> bolts=new ArrayList<>();
         final Map<UUID,Integer> suppressed=new HashMap<>();final Map<ItemEntity,UUID> prizes=new LinkedHashMap<>();

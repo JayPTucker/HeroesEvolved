@@ -135,7 +135,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     private static final int[] REST = {0, 44, 32, 24};
     private static final ResourceLocation PARTY_HEALTH = ResourceLocation.fromNamespaceAndPath("heroesevolved", "sylar_party_health");
 
-    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Sylar"), BossEvent.BossBarColor.PURPLE,
+    private final ServerBossEvent bar = new ServerBossEvent(Component.translatable("story.heroesevolved.sylar.bar"), BossEvent.BossBarColor.PURPLE,
             BossEvent.BossBarOverlay.NOTCHED_10);
 
     // The fight's state.

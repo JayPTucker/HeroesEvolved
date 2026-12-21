@@ -383,6 +383,11 @@ spent for six seconds. He doesn't try again.
 Each phase change is a short transition (two seconds into Unlocked, three into the Masterwork) in which he can't be hurt,
 marked by a stinger. The bar's name counts the cases still standing.
 
+His bar is his own, painted like the Wither's from his idea: the works of a watch laid out flat, a brass movement plate
+with rack teeth, a wheel seated at each end and a pocket watch over the middle between two smaller wheels, its hands
+stopped at 6:14. Its hour marks and jewels burn violet, red, then gold with the phase, its second hand ticks, each new
+phase seats with a white flash, and a pale trail shows the health just lost.
+
 ## Echoes
 
 When his cases unlock, what is left of the people their powers were taken from steps out of them and fights for him:
@@ -588,6 +593,8 @@ through, him included.
 | 1 | 100% to 67% | purple, *Sylar* | the breach and the crossroads south of it | the debris shell, rings of sound, and wreckage hanging over the street |
 | 2 | 67% to 33% | red, *Sylar, for the holder* | down the avenue and over its rooftops | he goes for the holder: a brass line from his hand to them, leaps onto roofs, sheets of fire, dashes, throws through walls; near the holder the hold drains half again as fast |
 | 3 | 33% to one hit | white, *Sylar, cornered* | Primatech Paper's forecourt, at the avenue's end | the shell and the wreckage again, the Light (or the fireball's breath), shorter rests and moves chained two at a time |
+
+His bar is the same brass watch as in his Collection, burning violet, red, then white.
 
 **Every move is drawn on the ground in brass before it lands, and the mark fills exactly as it lands.** Step out of it.
 
