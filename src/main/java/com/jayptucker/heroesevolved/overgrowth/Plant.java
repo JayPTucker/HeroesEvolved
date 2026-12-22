@@ -158,6 +158,7 @@ public abstract class Plant extends Casts.Cast implements Grown {
     }
 
     void speed() {
+        if (!level.isLoaded(BlockPos.containing(root))) return;
         long now = level.getGameTime();
         boolean snow = level.getBlockState(BlockPos.containing(root)).is(BlockTags.SNOW) || level.getBiome(BlockPos.containing(root)).value().coldEnoughToSnow(BlockPos.containing(root));
         double next = GrowthGeometry.rate(soil, drinks(), now < tendedUntil, snow, Garden.flare(level), stage()) * faster();
