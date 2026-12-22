@@ -179,7 +179,7 @@ public final class Underhand {
         LivingEntity from = first;
         for (int i = 1; i < 8; i++) {
             Shadows.Fall a = Shadows.fall(from);
-            LivingEntity at = from, next = StyleHits.foes(p, from.position(), 12).stream().filter(t -> !done.contains(t) && touch(a, Shadows.fall(t)))
+            LivingEntity at = from, next = StyleHits.foes(p, from.position(), 12).stream().filter(t -> !done.contains(t) && touch(p.level(), a, Shadows.fall(t)))
                     .min(Comparator.comparingDouble(t -> t.distanceToSqr(at))).orElse(null);
             if (next == null) return;
             done.add(next);
@@ -196,8 +196,10 @@ public final class Underhand {
         }
     }
     /** Whether one shadow lies on another. In the dark they are all the same one, within reason. */
-    static boolean touch(Shadows.Fall a, Shadows.Fall b) {
+    static boolean touch(net.minecraft.world.level.Level level, Shadows.Fall a, Shadows.Fall b) {
         if (!a.lies() && !b.lies()) return a.foot().distanceTo(b.foot()) < 5;
+        // By moonlight they lie apart, but the ground between is as dark as they are.
+        if (a.foot().distanceTo(b.foot()) < 5 && Shadows.walk(level, a.foot(), b.foot(), 1, 1, 8).lit() <= .8) return true;
         for (double k = 0; k <= 1; k += .125) if (a.off(b.foot().lerp(b.tip(), k)) < HALF * 2 || b.off(a.foot().lerp(a.tip(), k)) < HALF * 2) return true;
         return false;
     }

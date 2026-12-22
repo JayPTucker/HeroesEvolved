@@ -4,7 +4,7 @@ Fourteen powers fight hand to hand on the same controls. Pyrokinesis (firebendin
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
 page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
-Telekinesis, and the new world's Aurora, Sunborn and Worldwalking. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
+Telekinesis, and the new world's Aurora, Sunborn, Worldwalking and Shade. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
 ## The controls
@@ -176,6 +176,22 @@ A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, tur
 Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
 lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
 there is no dodge.
+
+## Shadowboxing (Shade)
+
+You box with their shadow. Your fist stops a hand's width short, or goes into the ground, and the foe's head snaps round
+all the same.
+
+| Move | What happens |
+| --- | --- |
+| **Jab** (lead) | A jab at the air; your shadow's fist lands on theirs. |
+| **Cross** (rear) | Thrown low, at the shadow lying at their feet. |
+| **Behind You** (finisher) | Your open hand lifts, and their own shadow gets up behind them and hits them with it. |
+| **Low** (low) | Your shadow sweeps the feet from under everyone it crosses. |
+| **Duck** (any direction) | You drop flat into your own shadow, the blow goes over, and you come up to one side of it. |
+| **Counter** | Whoever struck is leaning over your shadow, looking for you. A hand comes up out of it, under the chin. |
+
+While you and your shadow have changed places (Turnabout), every blow reaches twice as far.
 
 ## For developers
 

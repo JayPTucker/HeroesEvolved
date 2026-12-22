@@ -425,7 +425,8 @@ public final class MultiplayerCheckServer {
      */
     private static void newPowers(ServerPlayer p, int t) {
         for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
+                com.jayptucker.heroesevolved.newpower.NewPowers.SHADE)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
@@ -458,6 +459,25 @@ public final class MultiplayerCheckServer {
                 t += 32;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            // Shade has no ride either: a held Go Under instead, with the client crawling and saying where it has got to.
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.SHADE)) {
+                boolean[] under = {false};
+                String go = com.jayptucker.heroesevolved.skills.Loadout.available(p, power).stream().filter(e -> e.action().definition().id().getPath().equals("shade_go_under")).map(com.jayptucker.heroesevolved.skills.Loadout.Entry::key).findFirst().orElse(moves.get(1));
+                at(t + 40, path + " under", () -> {
+                    stage(p);
+                    com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                    com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, go, false);
+                });
+                for (int i = 50; i <= 80; i += 5) at(t + i, path + " lying", () -> under[0] |= com.jayptucker.heroesevolved.shade.Under.is(p));
+                at(t + 82, path + " up", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, go));
+                at(t + 100, path + " went under", () -> {
+                    if (!under[0] || com.jayptucker.heroesevolved.shade.Under.is(p)) fail(path + " never went under and came up again");
+                    else line("MULTIPLAYER_CHECK " + path + " went under and came up again");
+                    stage(p);
+                });
+                t += 120;
+                continue;
+            }
             // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
             boolean[] rode = {false};
             at(t + 40, path + " ride", () -> {

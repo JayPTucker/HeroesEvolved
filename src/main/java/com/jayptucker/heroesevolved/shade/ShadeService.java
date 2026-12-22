@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -156,10 +157,18 @@ public final class ShadeService {
         if (!Casts.foe(p, t)) return;
         boolean unseen = unseen(p, t);
         ShadeNodes.before(p, t, unseen);
-        Casts.hurt(p, t, damage);
+        strike(p, t, damage, from);
         answer(p, Casts.centre(t).add(from.subtract(t.position()).multiply(1, 0, 1).normalize().scale(t.getBbWidth() * .5)), from.subtract(t.position()), Math.min(1.4, .5 + damage * .05));
         if (unseen) Umbra.UMBRA.glow(p, .13);
         ShadeNodes.after(p, t, unseen);
+    }
+
+    /** Harm that comes from {@code from} and not from where the owner stands: a shield raised at them faces the wrong way. */
+    static void strike(ServerPlayer p, LivingEntity t, double damage, Vec3 from) {
+        if (!Casts.foe(p, t)) return;
+        StyleHits.hurt(t, new DamageSource(p.damageSources().playerAttack(p).typeHolder(), p, p) {
+            @Override public Vec3 getSourcePosition() { return from; }
+        }, (float) damage);
     }
 
     /** The mark of a touch: a pale crescent on the face that was struck, facing {@code out}. */

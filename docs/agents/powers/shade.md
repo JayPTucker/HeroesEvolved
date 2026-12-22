@@ -1,0 +1,125 @@
+# Shade: notes for agents
+
+What your shadow touches, you touch, and only lit ground counts as distance (`shade/`; art in
+`client/effects/setpiece/Shade*`; the view and the crawl in `client/ClientShade`). Stealth and assassination. Built
+December 22, 2026, on the kit Aurora set up. What the player sees: [shade.md](../../shade.md). What it shares:
+[new-powers.md](../new-powers.md).
+
+Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
+
+## Where things are
+
+| Part | Class |
+| --- | --- |
+| Is this ground dark, which way does a shadow fall, can one get there | `Shadows` (both sides, each with its own cache) |
+| Keys, damage, a blow from behind, the synced flags | `ShadeService` (`blow`, `strike`, `unseen`) |
+| The shadows they cast: home, out, sliding back, the glow, Turnabout as its surge | `Umbra` (a `Reserve`), `Turnabout`, `Runaway` |
+| Lights covered, carried off and set down | `Lights`, `mixin/CoveredLightMixin`; the move is `LightsOut` |
+| Ground made dark by day | `Dusk` |
+| The other moves | `Underhand`, `GoUnder`, `StayPut`, `HandShadows` |
+| Lying flat: the state, and the mover that climbs walls and ceilings | `Under`, `Crawl`; `client/ClientShade` moves the local player |
+| What a body has had done to it, for the client | `Marks` (gripped, blind, parted, sheltered, doubled) |
+| The skills, the hidden techniques, what other powers' light does to it | `ShadeNodes`, `ShadeSkills`, `Scout` (Go On Ahead) |
+| Signatures and Supers | `LowSun`, `CutLoose`, `ShadeUltimates` |
+| Jab, cross, their own shadow; Duck; the counter | `ShadowboxingStyle` |
+| Every reach and tick both sides read | `ShadeGeometry` |
+| The tree with the lamp for a pointer | `gui/LampCompass` (a `CompassTree` theme) |
+| Admin row | `ShadeAdmin` |
+
+## One place looks at light: `Shadows`
+
+- **Sky light is no help** (15 under open sky and 14 beside a wall at noon). One ray goes from the ground toward the sun
+  or, after dusk, the moon; lit means it gets out, or block light is 8 or more. Rain halves what lit ground costs.
+- **Lamps: climb the light, don't search for the block.** Block light grows by one a block toward its lamp, so stepping
+  to the brightest neighbour ends at the lamp itself. The design's shortcut (the difference across the six neighbours)
+  gave a direction but no height, and near a wall it pointed at the wall.
+- **What nobody can see throws no shadow.** The ray skips every block whose `RenderShape` is INVISIBLE. Before that a
+  barrier roof (every game-test arena has one) made it night underneath.
+- **By moonlight bodies lie apart though the ground between is dark.** `Down the Line` asked only whether two shadows
+  overlap, and stopped at the first foe on every moonlit night. Ask `Shadows.walk(...).lit()` for "is it all one shadow".
+- Both sides answer from a cache a few ticks old. Whatever changes light or time at once must call `Shadows.changed(level)`.
+
+## Lights are never touched
+
+- **No block changes.** `Lights` keeps positions in the level's saved data with the tick each opens; the light engine is
+  told 0 there. NeoForge asks `BlockState.getLightEmission(level, pos)` through an interface default, which a mixin can't
+  inject into, so `CoveredLightMixin` adds the same method on the state class itself. Everything that asks how bright a
+  block is goes through it, on any thread; with nothing covered it costs one read of a flag.
+- **The client must hear of it before it works its light out again** (`ShadeLightPayload`), or the two sides disagree until
+  the chunk is sent again.
+- `Lights.made` is what stops natural spawning in a dark somebody made. `Lights.coverable` refuses beacons, portals, story
+  blocks and protected ground.
+
+## Being under
+
+- A state (`Under.State`) with a mode: dropping, flat, riding, on a dash, rising. The hitbox is a flat box, the body and
+  its armour are hidden, and only a blow with somebody behind it can hurt them. `Crawl` holds a spot on a block's **face**,
+  so a floor, a wall and a ceiling are one surface to it.
+- **The local player moves themselves** and says where they have got to (`ShadeCrawlPayload`); the server checks how far.
+- **Riding is a body carried by an entity id.** It follows through teleports and dimensions, and lets go when the host dies
+  or is gone for good, not when it unloads.
+- **A blow from behind has its own source position.** A shield is checked against `DamageSource.getSourcePosition`, which
+  for a player's attack is where the player stands, so "shields face the wrong way" needs a source that says where the hand
+  is (`ShadeService.strike`). Copy it for any blow that doesn't come from its owner.
+
+## The look: five rules
+
+1. **Ink is your shadow, midnight blue is deep enough to go into, moonlight is the edge that faces the light.**
+2. **Flat, always.** It lies on whatever is there, or peels up off it.
+3. **Hands and people, never blobs.**
+4. **Every shadow is a real one,** thrown by the body that casts it, away from the light that is there (`ShadeOutline`).
+5. **The shadow moves first,** and the body a moment later.
+
+- **Glow can't draw black.** Each flat piece is filled twice in the SOFT pass: in moonlight, moved a little toward the
+  light, then in ink on top. What is left showing is a crescent.
+- **See-through things write no depth,** so `ShadeArt.flush` keeps the order: the ground first, then what stands from far
+  to near, then any veil, then what shines through one.
+- **`ShadeOutline` draws the body once more into nothing** (its own renderer, pose, armour and held things) and keeps the
+  corners of each box, so a raised sword is a raised sword and another mod's mob is itself. Up to eight bodies near a
+  Shade, once a frame. A renderer that throws is left out for good.
+- **`rows` joins overlapping polygons** before anything is filled, so an arm over a body never darkens it twice.
+
+## How their body moves
+
+`ShadeMotion`, arms in `client/ShadePoses`. Four families: **the stalk** (low, side-on, the head turned to the ground, not
+the foe), **the reach** (one long line from the back heel to the fingertips; the hand stops and the shadow's goes on), **the
+drop** (no jump and no dive: the knees go) and **the snap** (small and sharp; the big movement is the shadow's).
+
+## Numbers that were moved for balance
+
+Cut Loose's shadow strikes for `1.2 + .25` a tier every 22 ticks, and the style's counter does `.95 + .05` a Level: at their
+first numbers the Signature out-damaged a Super. Hand Shadows' cost is `fixed` in `tools/balance.py`, because the fifth
+key's band priced one gesture and one beat like a five-second move.
+
+## Rules for whoever builds what comes next
+
+- **Never hand this power to someone who had Invisibility** when the crossing gives the sets out (the plan: nobody gets
+  something close to what they had). Nothing hands out a 2.0 power yet, so nothing checks it yet.
+- **Keep it ours.** Never let a held foe copy the holder's movements, never raise an army out of fallen foes' shadows, and
+  never let a Hand Shadow stay and fight on its own.
+- **Players:** no hold over 1.5 seconds, never pulled right under, no blindness over 1 second, nothing taken from a hand.
+- **An outline worked out in 3D belongs to `ShadeOutline`,** and light belongs to `Shadows`. The powers that react with it
+  later should ask those, not look for lamps themselves.
+
+## Reactions
+
+Built: Sunborn (`Flash`, `Sunspot` and a burning glass call `ShadeNodes.flash`; `Dusk.dims` weakens a beam; a hung flare can
+be covered), Aurora (her Curtain calls `ShadeNodes.shown`; her glow at night counts as a light) and Worldwalking (an open
+seam is a low evening light: `Shadows` asks `Seams`).
+
+**Waiting for powers on other branches:** Redshift (every late image casts a shadow to step into), Heavyweight (what is held
+overhead throws a great shadow), Duplication (every body is a way in), Overgrowth (a grown tree is a patch of dark at
+noon), Mirage (what isn't there casts no shadow; lend one to a false one) and Entropy (a lamp it has aged burns low and
+throws long shadows).
+
+## Defaults waiting for the user
+
+The list in [shade.md](../../shade.md), "Waiting for the user". Also chosen here: Turnabout costs nothing if it is laid down
+while it still listens, with a warning two seconds before; covered lights are kept through a server restart.
+
+## Not done
+
+- The awakening is written but nothing in play starts it until the crossing does.
+- "The flare's last days" (every shadow black and sharp, and holding twice as long) from the design page: no place in the
+  code says "the last days of the flare" for a power to ask yet.
+- A team can't switch Lights Out off for its own base; the page leaves that question to the user.

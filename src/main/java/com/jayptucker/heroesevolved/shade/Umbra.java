@@ -43,9 +43,9 @@ public final class Umbra extends Reserve {
     @Override public double capacity(ServerPlayer p) { return ShadeGeometry.shadows(ShadeService.level(p)) + (extra.containsKey(p.getUUID()) ? 1 : 0); }
     @Override protected double income(ServerPlayer p, Pool pool) { return 0; }
     @Override protected int safeTicks(ServerPlayer p) { return ShadeGeometry.LISTENS + (ShadeService.has(p, "long_leash") ? ShadeGeometry.LONG_LEASH : 0); }
-    /** Five seconds, and one more for each second past the safe time; on good terms it never leaves. */
+    /** Nothing while it still listens. After that five seconds, and one more for each second past it; on good terms it never leaves. */
     @Override protected int spentTicks(ServerPlayer p, int held) {
-        return ShadeService.has(p, "on_good_terms") ? 0 : 100 + Math.clamp(held - safeTicks(p), 0, ShadeGeometry.RUNS_BY + 20);
+        return held <= safeTicks(p) || ShadeService.has(p, "on_good_terms") ? 0 : 100 + Math.clamp(held - safeTicks(p), 0, ShadeGeometry.RUNS_BY + 20);
     }
     @Override protected int flags(ServerPlayer p) { return ShadeService.flags(p); }
     @Override public double strength(ServerPlayer p) { return surging(p) ? 1.35 : 1; }
@@ -113,6 +113,7 @@ public final class Umbra extends Reserve {
     @Override protected void surgeStarted(ServerPlayer p, Pool pool) { Turnabout.started(p); }
     @Override protected void surged(ServerPlayer p, Pool pool, int over) {
         Turnabout.tick(p, over);
+        if (over == 0 && pool.surgeAt + safeTicks(p) - now(p) == ShadeGeometry.RESTLESS) Turnabout.restless(p);
         if (ShadeService.has(p, "on_good_terms")) {
             // The clock stands still while they both keep to the dark, and it never runs: it lies down again.
             if (!Shadows.lit(p.level(), p.position())) { if (over == 0) pool.surgeAt++; }

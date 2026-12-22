@@ -85,7 +85,7 @@ public final class ShadowboxingStyle extends ComboStyle {
     private static void hit(ServerPlayer p, LivingEntity t, double damage, Vec3 from) {
         boolean unseen = ShadeService.unseen(p, t);
         ShadeNodes.before(p, t, unseen);
-        StyleHits.hurt(p, t, (float) damage);
+        ShadeService.strike(p, t, damage, from);
         Vec3 out = from.subtract(t.position()).multiply(1, 0, 1).normalize();
         ShadeService.answer(p, Casts.centre(t).add(out.scale(t.getBbWidth() * .5)).add(0, t.getBbHeight() * .25, 0), out, .5);
         ShadeNodes.after(p, t, unseen);

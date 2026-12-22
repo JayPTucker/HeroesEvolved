@@ -110,7 +110,7 @@ public final class ShadeGeometry {
 
     // ---- Turnabout
 
-    public static final int STANDS_UP = 12, LISTENS = 160, LONG_LEASH = 80, RUNS_BY = 80;
+    public static final int STANDS_UP = 12, LISTENS = 160, LONG_LEASH = 80, RUNS_BY = 80, RESTLESS = 40;
     /** How much taller than its owner a shadow stands. */
     public static final double TALL = 2;
     /** The runaway: blocks a tick, and how near you have to tread. */

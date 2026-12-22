@@ -167,7 +167,8 @@ public final class Shadows {
             // Above everything in its column, most of the way there is only air.
             if (pos.getY() > l.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ())) return null;
             BlockState state = l.getBlockState(pos);
-            if (state.isAir()) return null;
+            // What nobody can see (a barrier, water) throws no shadow.
+            if (state.isAir() || state.getRenderShape() == net.minecraft.world.level.block.RenderShape.INVISIBLE) return null;
             VoxelShape shape = state.getVisualShape(l, pos, CollisionContext.empty());
             return !shape.isEmpty() && shape.clip(from, end, pos) != null ? Boolean.FALSE : null;
         }, l -> Boolean.TRUE);

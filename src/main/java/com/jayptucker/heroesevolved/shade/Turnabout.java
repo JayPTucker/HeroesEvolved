@@ -41,6 +41,13 @@ public final class Turnabout {
         ShadeService.shake(p, p.position(), 12, .25F, 12);
     }
 
+    /** Two seconds before it stops listening: the last chance to lay it down for nothing. */
+    static void restless(ServerPlayer p) {
+        if (ShadeService.has(p, "on_good_terms")) return;
+        ShadeService.say(p, "shade.heroesevolved.restless");
+        ShadeService.sound(p, p.position(), SoundEvents.WOOL_STEP, .8F, .5F);
+    }
+
     static void tick(ServerPlayer p, int over) {
         if (over <= 0) return;
         if (WARNED.add(p.getUUID())) {

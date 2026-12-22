@@ -283,7 +283,7 @@ public final class ShadeNodes {
                 if (!t.isAlive()) return;
                 show(p, Piece.SHADE_TOUCH, Casts.centre(t), Casts.centre(t).add(d.at.subtract(t.position()).normalize()), 1, null);
                 echoing = true;
-                try { Casts.hurt(p, t, hit); } finally { echoing = false; }
+                try { strike(p, t, hit, d.at); } finally { echoing = false; }
             }));
         }
     }

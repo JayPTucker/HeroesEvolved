@@ -1,9 +1,9 @@
-# Shade (design draft)
+# Shade
 
-**Status:** designed December 22, 2026; **not built.** One of 2.0's ten new power sets
-([2.0-plan.md](2.0-plan.md), section 5), on the kit Aurora, Sunborn and [Worldwalking](worldwalking.md) share. Its
-moving effect sketches and its skill tree are drawn (see "For agents"). It waits for the user's review; every name,
-number and line of text here is a suggestion.
+The fourth of 2.0's ten new power sets to be built ([2.0-plan.md](2.0-plan.md), section 5), on the kit [Aurora](aurora.md),
+[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md) share. Built December 22, 2026. The crossing's awakening doesn't
+exist yet, so for now only an admin can give it. Its names, numbers and lines wait for the user ("Waiting for the user"
+at the end).
 
 ## The idea: what your shadow touches, you touch
 
@@ -90,7 +90,9 @@ sitting up, press Underhand and Go Under together.
 - **You change places.** Your shadow stands up, twice your height, flat as a cut-out, and you lie down where it was. For 8
   seconds you move as it: it strikes twice as far, your moves use no shadows, and blows go straight through it.
 - **The risk is lying at its feet.** You're the dark shape on the ground now. Anyone who thinks to look down can hit you.
-- **It likes it up there.** After 8 seconds it stops listening, and then it runs. You sit up without it, **Shadowless**: grey
+- **Lay it down while it still listens** (both keys again) and nothing is lost. It grows restless 2 seconds before the end,
+  and you are told.
+- **It likes it up there.** After 8 seconds it stops listening, and 4 seconds later at most it runs. You sit up without it, **Shadowless**: grey
   in the face, casting nothing, and none of your moves will answer.
 - **You have to catch it.** It makes for the nearest dark, and it won't cross light. Step on it and it's yours again.
   Friends with torches can pen it in. Leave it alone and it slinks back by itself: 5 seconds, and one more for each
@@ -266,8 +268,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Shade's element is shadow. Reactions happen on their own. Aurora's, Sunborn's, Redshift's and Overgrowth's pages already
-promise theirs; the others arrive with the powers they need.
+Shade's element is shadow. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now; the others
+arrive with the powers they need.
 
 | With | What happens |
 | --- | --- |
@@ -289,7 +291,6 @@ promise theirs; the others arrive with the powers they need.
 | The first and last hour of the day: long shadows everywhere | Rooms lit from every side: shadows are thin there and hold for half as long |
 | Woods, streets and roofs: shade to go between, at any hour | Snow and sand in full sun: a shadow shows from twice as far |
 | Rain and heavy cloud: no sun to stand in, so lit ground counts for half | The Nether, where lava lights everything from below: shadows fall up the walls, and take some finding |
-| The flare's last days: the light is so hard that every shadow is black and sharp, and holds twice as long | |
 
 **It still works at noon.** You carry a shadow with you, everyone you fight is standing on one, and Lights Out makes more.
 
@@ -328,75 +329,23 @@ These wait for the crossing and the story of 2.0.
 - **At the turning** (suggested): while the array charges, its towers throw the only shadows left under a white sky, and
   Shade is the one who can get between them, carrying people.
 
-## Open for the user
+## Waiting for the user
 
-1. **The rule.** The plan said "step into one shadow and out of another", which on its own is a blink with a skin. I made
-   the light matter: what your shadow touches, you touch, and only lit ground counts as distance. Is that the power you
-   want?
-2. **Your shadow running off** after Turnabout, and having to catch it. Is that a good price, or a nuisance? *Suggested:
-   keep it; with friends it's the funniest thing in the set.*
-3. **Count the shadows.** Is that fair enough for the players being hunted, with torches and cats on their side?
-4. **Other people's lights.** *Suggested: covered for 30 seconds, never broken, and no monsters appear in a dark you made.*
-   Should a team be able to switch it off for its own base?
-5. **Noon.** *Suggested: 6 blocks of lit ground at Level 1.* Weak in sunlight, but never helpless. Too weak?
-6. **Hand Shadows.** Five animals from five shapes of your arms. Do you like it, or is it too playful for an assassin?
+Everything here was built the way the design page suggested, because the page was to be built as it stood. Each is easy to
+change.
+
+1. **The rule itself:** what your shadow touches, you touch, and only lit ground counts as distance. The plan had said
+   "step into one shadow and out of another".
+2. **Your shadow runs off** if you leave it up too long, and has to be caught.
+3. **Count the shadows** is what a hunted player gets, with torches and cats on their side.
+4. **Other people's lights** are covered for 30 seconds, never broken, and no monster appears in a dark you made. Still
+   open: should a team be able to switch it off for its own base?
+5. **Noon:** 6 blocks of lit ground at Level 1.
+6. **Hand Shadows:** the Crocodile, the Owl, the Stag, the Tortoise and the Heron.
 7. **The names:** Underhand, Go Under, Stay Put, Lights Out, Hand Shadows; Turnabout, Shadowless; Shadowboxing, Duck; the
    branches Knife, Hush, Dusk and Midnight.
-8. **Invisibility's old player.** *Suggested: they never draw this one.*
-9. Anything to cut, or any move you want that isn't here.
+8. **Whoever had Invisibility never draws this one,** once the crossing hands the sets out.
+9. Chosen while building: every damage number and cost ([stamina-balance.md](stamina-balance.md)), all the lines of text
+   and all the sounds.
 
-## For agents (when building)
-
-- Read [new-powers.md](agents/new-powers.md) first, then [worldwalking.md](agents/powers/worldwalking.md) (the closest
-  model for a body that is away), [invisibility.md](agents/powers/invisibility.md) (what may see a hidden player),
-  [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md) and the animation skill. The
-  power id is `shade`.
-- **One question, one place: `Shadows`.** Every move asks the same class three things: is this ground dark, which way does a
-  body's shadow fall and how far, and can a shadow get from here to there. Nothing else in the power looks at light.
-  - *Dark:* sky light is no help (it's 15 under open sky at noon and 14 beside a wall). Cast one ray from the ground
-    toward the sun (`level.getSunAngle`; the sun passes straight overhead, east to west, so shadows only ever fall east or
-    west) or, after dusk, toward the moon. Lit means the ray gets out, or block light is 8 or more there. Rain halves it.
-  - *Which way it falls:* the brighter of the two lights wins. For the sun it's the angle. For lamps don't search for the
-    block: block light drops by one a block, so the way it falls off between the six neighbours *is* the way the shadow
-    points. Length is the body's height over the tangent of the light's height, 1 to 16 blocks.
-  - *Can it get there:* walk the line half a block at a time, following the ground up and down one block, and add up only
-    the lit steps. A foe's own shadow is dark ground. Cache it for 2 ticks per caster; the aiming line asks every tick.
-- **Covering a light changes no block.** Keep the covered positions in saved data with the tick they open again. NeoForge's
-  `BlockState.getLightEmission(level, pos)` is asked with a position, so wrap it there (MixinExtras, never a redirect),
-  answer 0 for a covered one, and have the light engine check the block again on covering and on opening. Reopen on
-  chunk load if the time is past, and on server stop. Clients need the same list before the light packet arrives. Never
-  save a changed block state. Refuse beacons, portals, story blocks and anything `WorldMutationPolicy` protects, and stop
-  natural spawning inside a dark you made.
-- **By day dusk is a drawing and a list.** The lightmap can't dim one place. The ground is darkened by a soft decal, and
-  `Shadows` counts it as dark.
-- **Being under** is the body hidden and held (as walking in the old land does), a flat box 0.2 high for a hitbox, and its
-  own mover that carries the block face it lies on, so walls and ceilings work. It fits where a 0.2 box fits. It ends with
-  the power, the level, a light thrown on it, or a blow.
-- **Riding** is a body carried by an entity id; follow it through teleports and dimensions, and let go when it unloads
-  (`getRemovalReason().shouldDestroy()`).
-- **What it takes from the shared kit:** `Press`, `Casts`, `Reserve` (the shadows you cast; Turnabout is its surge),
-  `Captives` (Stay Put; hand it the light it depends on, and free the foe when that moves), `Techniques`, the compass tree's
-  `Theme`, and `Cast.stands`.
-- **Vanilla's own round shadow** is hidden for a Shade and for anyone Shade has hold of (`VeiledShadowMixin` is where), and
-  the real one drawn instead. With a shader pack on, the pack throws its own shadow for the body: draw only the extra ones.
-- **Drawing a real shadow:** the model's boxes, each pushed along the light onto the ground, their hulls joined into rows so
-  a see-through shape never darkens twice. `shade.js` does it (`outline`, `rows`, `fill`) from about 12 boxes a
-  body. In the mod take the boxes from the posed model once a frame, up to 8 bodies near a Shade, and time it: that cost
-  hasn't been measured. An arm and the body it reaches out of are one shadow, so no edge shows where they cross.
-- **Black over cream.** Glow can't draw black. Each flat piece is drawn twice in the SOFT pass: in moonlight, moved a
-  little toward the light, then in ink on top. What's left showing is a crescent, which is why it reads on night grass and
-  says where the light is. Draw far pieces before near ones; the pass doesn't sort.
-- **Keep it ours.** Never let a held foe copy the holder's movements, never raise an army out of fallen foes' shadows, and
-  never let a Hand Shadow stay and fight on its own. Each of those is someone else's famous idea. A Hand Shadow is one
-  gesture and one beat.
-- **Players:** no hold over 1.5 seconds, never pulled right under, no blindness over 1 second, nothing taken from a hand.
-- **Effect sketches** (December 22, 2026): `tools/effect-sketches/shade.html` (`shade.js`), the themed tree
-  `shade-tree.html`, and this page as `shade-plan.html` (made from this file by `plan-page.py shade`: change this file and
-  run it again), on the same private page as the first four (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its five
-  rules are the power's look:
-  1. **Ink is your shadow, midnight blue is deep enough to go into, moonlight is the edge that faces the light.**
-  2. **Flat, always.** It lies on whatever is there, or peels up off it.
-  3. **Hands and people, never blobs.**
-  4. **Every shadow is a real one,** thrown by the body that casts it, away from the light that is there.
-  5. **The shadow moves first,** and the body a moment later.
-- **The tree's pointer is a lamp:** every node, and the figure in the middle, throws its shadow away from the mouse.
+For how it is made, see the agents' notes: [agents/powers/shade.md](agents/powers/shade.md).

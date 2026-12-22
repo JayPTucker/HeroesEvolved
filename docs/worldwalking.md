@@ -262,6 +262,7 @@ with the powers they need.
 | Mirage (illusion) | Seams show what is real: a decoy seen through one vanishes |
 | Entropy (decay) | An exiled foe comes back aged, its armour rusted |
 | Overgrowth (growth) | Vines grown into a seam come out of every other |
+| Shade (shadow) | The evening light through a seam falls on this side too, so everything near one throws a long shadow, at noon and at midnight |
 
 ## The world feeds it (never switches it off)
 
