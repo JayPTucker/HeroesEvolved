@@ -151,6 +151,18 @@ public final class Crawl {
         face = Direction.UP; across = null;
     }
 
+    /** Whether a spot a client says it lies on can be one: real numbers, and not in the middle of something solid. */
+    static boolean open(Level level, Vec3 at, Direction face) {
+        Vec3 over = at.add(normal(face).scale(OFF));
+        if (!Double.isFinite(over.x) || !Double.isFinite(over.y) || !Double.isFinite(over.z)) return false;
+        BlockPos pos = BlockPos.containing(over);
+        if (!level.hasChunkAt(pos)) return false;
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || Shadows.passes(state)) return true;
+        Vec3 in = over.subtract(pos.getX(), pos.getY(), pos.getZ());
+        return state.getCollisionShape(level, pos).toAabbs().stream().noneMatch(box -> box.contains(in));
+    }
+
     /** The first solid face between two points, for something that slips under doors. */
     static @Nullable BlockHitResult clip(Level level, Vec3 from, Vec3 to) {
         return BlockGetter.traverseBlocks(from, to, level, (l, pos) -> {

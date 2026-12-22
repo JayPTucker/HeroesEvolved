@@ -55,7 +55,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 - A state (`Under.State`) with a mode: dropping, flat, riding, on a dash, rising. The hitbox is a flat box, the body and
   its armour are hidden, and only a blow with somebody behind it can hurt them. `Crawl` holds a spot on a block's **face**,
   so a floor, a wall and a ceiling are one surface to it.
-- **The local player moves themselves** and says where they have got to (`ShadeCrawlPayload`); the server checks how far.
+- **The local player moves themselves** and says where they have got to (`ShadeCrawlPayload`); the server checks how far, and
+  that the spot isn't inside something solid (`Crawl.open`).
 - **Riding is a body carried by an entity id.** It follows through teleports and dimensions, and lets go when the host dies
   or is gone for good, not when it unloads.
 - **A blow from behind has its own source position.** A shield is checked against `DamageSource.getSourcePosition`, which

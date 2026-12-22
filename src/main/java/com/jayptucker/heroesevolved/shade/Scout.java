@@ -47,7 +47,7 @@ public final class Scout extends Casts.Cast {
     /** Its owner's client has steered it there. */
     public static void crawl(ServerPlayer p, Vec3 at, int face) {
         Scout s = Casts.running(p, Scout.class);
-        if (s == null || at.distanceToSqr(s.at) > 16 || at.distanceToSqr(s.stood) > (FAR + 2) * (FAR + 2)) return;
+        if (s == null || at.distanceToSqr(s.at) > 16 || at.distanceToSqr(s.stood) > (FAR + 2) * (FAR + 2) || !Crawl.open(p.level(), at, Direction.from3DDataValue(face))) return;
         s.at = at; s.face = Direction.from3DDataValue(face);
     }
 

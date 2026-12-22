@@ -247,7 +247,7 @@ public final class Under {
         State s = of(p);
         if (s == null || s.mode != Mode.FLAT || at.distanceToSqr(p.position()) > 9) return;
         Direction on = Direction.from3DDataValue(face);
-        if (on != Direction.UP && ShadeService.level(p) < ShadeGeometry.WALLS || !p.level().getWorldBorder().isWithinBounds(at.x, at.z)) return;
+        if (on != Direction.UP && ShadeService.level(p) < ShadeGeometry.WALLS || !p.level().getWorldBorder().isWithinBounds(at.x, at.z) || !Crawl.open(p.level(), at, on)) return;
         boolean turned = s.face != on;
         s.face = on;
         p.setPos(Crawl.body(at, on));

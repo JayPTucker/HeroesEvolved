@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.sunborn.SunbornNodes;
 import com.jayptucker.heroesevolved.worldwalking.Seams;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -256,6 +257,27 @@ public final class ShadeGameTests {
             hero.ok(foe.getTarget() == null, "They have lost them");
         });
         hero.finish(28, () -> hero.ok(hero.p.position().distanceTo(from) > 4, "Somewhere else"));
+    }
+
+    /** Their own game says where they have crawled to, and is not believed about the middle of a wall, or nowhere at all. */
+    @GameTest(template = "rewind_empty", batch = "shade.crawl", timeoutTicks = 120)
+    public static void noShadowInsideStone(GameTestHelper h) {
+        hour(h, NIGHT_TIME);
+        NewHero hero = hero(h, 12);
+        BlockPos wall = BlockPos.containing(hero.p.position().add(1, 0, 0));
+        hero.check(() -> { hero.look(hero.p.position().add(0, 1.6, 5)); hero.press(UNDER); });
+        hero.finish(DROP + 12, () -> {
+            hero.p.serverLevel().setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+            Vec3 was = hero.p.position();
+            hero.ok(Under.lying(hero.p), "Down there");
+            Under.crawl(hero.p, wall.getCenter(), Direction.UP.get3DDataValue());
+            Under.crawl(hero.p, new Vec3(was.x, Double.NaN, was.z), Direction.UP.get3DDataValue());
+            hero.ok(hero.p.position().equals(was), "Not in there");
+            Vec3 side = new Vec3(wall.getX(), wall.getY() + .5, wall.getZ() + .5);
+            Under.crawl(hero.p, side, Direction.WEST.get3DDataValue());
+            hero.ok(Crawl.spot(hero.p.position(), Direction.WEST).distanceTo(side) < .01, "But up the side of it");
+            hero.release(UNDER);
+        });
     }
 
     /** Held, they stay down: in the light anyone can strike the shadow, half as hard again; a torch throws them out. */
