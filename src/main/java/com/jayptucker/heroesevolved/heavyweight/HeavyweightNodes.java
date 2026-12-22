@@ -55,8 +55,9 @@ final class HeavyweightNodes {
         /** Who has the other end of what they hold, or whose other end they have. */
         ServerPlayer helper, helps;
         int crouched;
-        /** The last thing they threw, for Go With It. */
+        /** The last thing they threw, for Go With It, and when they last jumped. */
         Throws.Flight threw;
+        long jumped = -1000;
     }
     private static final Map<UUID, State> STATES = new HashMap<>();
     /** Golems that think well of somebody for a while. */
@@ -246,17 +247,22 @@ final class HeavyweightNodes {
     /** Whether they were running no more than a moment ago: what a caber needs. */
     static boolean ranJustNow(ServerPlayer p) { return p.serverLevel().getGameTime() - state(p).ran < 14; }
 
-    /** Go With It: a jump, just as it leaves your hands. */
+    /** Go With It: a jump, just as it leaves your hands or just after. */
     static void threw(ServerPlayer p, Throws.Flight f) { state(p).threw = f; }
-    static void jumped(ServerPlayer p) {
-        State s = STATES.get(p.getUUID());
-        if (s == null || s.p != p || s.threw == null || s.threw.over() || s.threw.age > 9 || Casts.running(p, Hurl.Whirl.class) != null) return;
+    static void jumped(ServerPlayer p) { state(p).jumped = p.serverLevel().getGameTime(); }
+    /**
+     * Two ticks after the throw at the soonest. Every game that draws it has to hear that it left their shoulder before it hears
+     * that they are on it: told both at once it still has the load riding them, refuses the loop, and is never told again.
+     */
+    private static void go(ServerPlayer p, State s) {
         Throws.Flight f = s.threw;
-        s.threw = null;
+        if (f == null || f.age < 2) return;
+        if (f.over() || f.age > 9) { s.threw = null; return; }
+        if (p.serverLevel().getGameTime() - s.jumped > f.age + THROWS_BIG || Casts.running(p, Hurl.Whirl.class) != null) return;
+        s.threw = null; s.jumped = -1000;
         int level = level(p);
         if (level < 6 && !p.isCreative()) return;
-        if (f.h.kind == Load.Kind.SLAB && level >= 20) { f.aboard(); return; }
-        f.ride(p, GO_WITH_IT);
+        if (f.h.kind == Load.Kind.SLAB && level >= 20) f.aboard(); else f.ride(p, GO_WITH_IT);
     }
 
     /** Take an End: what a friend carries counts for whoever has the other end of it. */
@@ -323,6 +329,7 @@ final class HeavyweightNodes {
         if (went > .2 && p.onGround()) s.ran = p.serverLevel().getGameTime();
         end(p, s);
         Handholds.tick(p);
+        go(p, s);
     }
     /** Looks for a friend who has crouched to the other end of what they hold. */
     private static void end(ServerPlayer p, State s) {

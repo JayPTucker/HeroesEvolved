@@ -83,6 +83,9 @@ held are scored (`HeavyweightPoses.score`) and mixed by weight, not swapped.
 - **A NeoForge `FakePlayer` never rides anything** (`startRiding` is always false): a test of a ride needs
   `HeavyFixture.hero(h, level, true)`. And a push up from the server is not a jump to it, so the preview presses the jump
   key (`Scene.jump`).
+- **Never let somebody ride what is still on their shoulder in another game's eyes.** Take-off and mounting go out in no fixed
+  order, a client refuses a loop, and nobody tells it again: the slab flew off and left its rider standing, in their own
+  view only. `HeavyweightNodes.go` starts a ride two ticks after the throw, and remembers a jump made a little early.
 - **Where a ride ends, say so.** A rider's own game is a step or two behind what carried them, so `landRiders` puts them on
   the ground there (`StyleHits.blink`) and gives them no hop: a push up off the ground reads as a jump to the server, and
   it sends back a whole one.

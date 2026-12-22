@@ -475,6 +475,7 @@ public final class NewPowersPreview {
         s.add(new Scene("h02-handholds-first", FIRST).hud().set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(10, 18, 26, 34));
         s.add(new Scene("h03-go-with-it", Lens.along(-5, 1.2, 1.5, 0, 1.2, .8)).with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 5, 8, 12, 18, 24, 30, 36));
         s.add(new Scene("h04-all-aboard", Lens.along(-7, 1.8, 3, 0, 0, 0)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); wolf(p, 1, 1); look(p, 0, 4, 16); }).tap(HURL).jump(5).shoot(3, 6, 10, 16, 24, 34, 44, 52, 60));
+        for (int j = 3; j <= 8; j++) s.add(new Scene("h09-jump-" + j, Lens.along(-7, 1.8, 3, 0, 0, 0)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); look(p, 0, 4, 16); }).tap(HURL).jump(j).shoot(16, 30));
         s.add(new Scene("h07-aboard-first", FIRST).hud().with(20).set(p -> { HeavyweightPreviewLink.slab(p); look(p, 0, 4, 16); }).tap(HURL).jump(5).shoot(6, 10, 18, 30));
         s.add(new Scene("h08-go-with-it-first", FIRST).hud().with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 5, 16); }).tap(HURL).jump(5).shoot(6, 10, 16, 24, 32));
         s.add(new Scene("h05-chalk-cloud", SIDE).set(p -> { foe(p, 0, 3, false); foe(p, 1.6, 2, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 4, 6, 10, 20, 40));
@@ -741,6 +742,8 @@ public final class NewPowersPreview {
     private static void trace(String scene, int tick, ServerPlayer p) {
         StringBuilder b = new StringBuilder("TRACE " + scene + " " + tick + " at " + short3(p.position().subtract(anchor)) + (p.onGround() ? " ground" : " air") + " going " + short3(p.getDeltaMovement()) + (p.isSprinting() ? " sprint" : ""));
         for (var h : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.entity.HeftEntity.class, p.getBoundingBox().inflate(64))) b.append(" | load mode ").append(h.mode()).append(" at ").append(short3(h.position().subtract(anchor)));
+        var own = Minecraft.getInstance().player;
+        if (own != null) b.append(" | own view ").append(short3(own.position().subtract(anchor))).append(own.isPassenger() ? " riding" : "");
         System.out.println(b);
     }
     private static String short3(Vec3 v) { return String.format("%.2f,%.2f,%.2f", v.x, v.y, v.z); }

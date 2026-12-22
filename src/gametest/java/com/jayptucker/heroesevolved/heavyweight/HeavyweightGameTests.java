@@ -204,8 +204,8 @@ public final class HeavyweightGameTests {
         });
         hero.check(() -> { hero.look(hero.at(5, 1, 4)); hero.press(HOLD); });
         hero.after(STRAINS + 6, () -> { hero.release(HOLD); hero.ready(); hero.look(hero.p.getEyePosition().add(0, 6, 1)); tap(hero, HURL); });
-        hero.after(STRAINS + 6 + THROWS_BIG + 2, () -> HeavyweightNodes.jumped(hero.p));
-        hero.after(STRAINS + 6 + THROWS_BIG + 6, () -> {
+        hero.after(STRAINS + 6 + THROWS_BIG, () -> HeavyweightNodes.jumped(hero.p));
+        hero.after(STRAINS + 6 + THROWS_BIG + 7, () -> {
             Throws.Flight f = Throws.near(hero.p, hero.p.position(), 8);
             hero.ok(f != null && f.ridden() && f.h.heft.mode() == com.jayptucker.heroesevolved.entity.HeftEntity.LEVEL, "It carries them, and doesn't turn over: " + (f == null ? "no flight" : f.ridden() + " " + f.h.heft.mode()));
             hero.ok(f != null && hero.p.getY() > f.h.heft.getY() + .3, "They stand on top of it");
