@@ -7937,7 +7937,7 @@
         {
           "id": "shade_follow_me_down",
           "name": "Follow Me Down",
-          "description": "Friends within 8 blocks go under with you and travel in your shadow. You all come up together, and each of them has one free blow.",
+          "description": "Friends within 8 blocks go under with you and travel in your shadow. Hold it to crawl, or tap it to come up in the shade you look at. You all come up together, and each of them has one free blow.",
           "icon": "minecraft:minecart",
           "level": 5,
           "cost": 2,

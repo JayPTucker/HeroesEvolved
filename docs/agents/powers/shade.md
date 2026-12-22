@@ -62,6 +62,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 - **A blow from behind has its own source position.** A shield is checked against `DamageSource.getSourcePosition`, which
   for a player's attack is where the player stands, so "shields face the wrong way" needs a source that says where the hand
   is (`ShadeService.strike`). Copy it for any blow that doesn't come from its owner.
+- **A skill that starts another move's cast is held by its own key** (`GoUnder.Go.key`). Follow Me Down first marked Go
+  Under's key as down; letting go of Follow Me Down released its own, so everyone stayed under until their breath ran out,
+  and the next Underhand read as both keys together. No test named the move, so only the multiplayer check caught it: every
+  active node and Super now has a test of its own in `ShadeGameTests`.
 
 ## The look: five rules
 

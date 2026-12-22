@@ -231,7 +231,7 @@ same branch opens the next.
 | 23 | **Larger Than Life / Both Hands** | Evolution | See above |
 | 25 | **Cut Loose** | Signature | See "Signatures" |
 | 27 | **Heel** | Passive | Shadowless, stand still and your shadow comes when it's called: 3 seconds, wherever it ran |
-| 27 | **Follow Me Down** | Active | Friends within 8 blocks go under with you and travel in your shadow. You all come up together, and each of them has one free blow |
+| 27 | **Follow Me Down** | Active | Friends within 8 blocks go under with you and travel in your shadow. Hold it to crawl, or tap it to come up in the shade you look at. You all come up together, and each of them has one free blow |
 | 30 | **On Good Terms** | Capstone | Your shadow never runs from you again, and Turnabout lasts as long as you both keep to the dark |
 
 ## Signatures
