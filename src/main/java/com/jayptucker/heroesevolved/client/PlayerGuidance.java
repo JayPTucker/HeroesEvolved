@@ -115,7 +115,20 @@ public final class PlayerGuidance {
                 walks && ClientSeams.all().stream().anyMatch(s -> s.land == mc.player.getId()),
                 walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.WholeSword.LEVEL
                         && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get())),
-                ClientReserves.get(mc.player.getId(), "redshift") instanceof ClientReserves.Held light && light.amount >= 2));
+                ownNotes(mc)));
+    }
+
+    /** The new powers' own notes whose moment has come. */
+    private static java.util.Set<Hint> ownNotes(Minecraft mc) {
+        java.util.Set<Hint> due = java.util.EnumSet.noneOf(Hint.class);
+        int me = mc.player.getId();
+        if (ClientReserves.get(me, "redshift") instanceof ClientReserves.Held light && light.amount >= 2) due.add(Hint.LATE_LIGHT);
+        if (ClientReserves.get(me, "heavyweight") instanceof ClientReserves.Held load && load.away >= 1) {
+            due.add(Hint.LOAD);
+            if (load.away >= load.capacity && !load.surging()) due.add(Hint.ONE_MORE);
+        }
+        //OWN
+        return due;
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

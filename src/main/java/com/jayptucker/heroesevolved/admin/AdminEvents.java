@@ -332,6 +332,12 @@ public final class AdminEvents {
                         + " is in; Start it again shuts every gate; Unseal and forget it lets its blocks be broken and a new one be placed.",
                 com.jayptucker.heroesevolved.dungeon.DungeonAdmin.fighting(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 com.jayptucker.heroesevolved.dungeon.DungeonAdmin.STARTS));
+        // Heavyweight's one move that takes real blocks away (heavyweight/WholeHouse).
+        out.add(entry("houses", "Carried homes (Heavyweight)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " for Put selected's back / the rest and cancel: every world",
+                com.jayptucker.heroesevolved.heavyweight.WholeHouse.status(server),
+                com.jayptucker.heroesevolved.heavyweight.WholeHouse.anyUp(server), com.jayptucker.heroesevolved.heavyweight.WholeHouse.anyUp(server),
+                "Put selected's home back", "Put every home back"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -693,6 +699,8 @@ public final class AdminEvents {
                 case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
                 default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
             };
+            case "houses" -> variant == 0 && target == null ? "Select an online player."
+                    : com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, variant == 0 ? target : null) + " home(s) are back where they stood.";
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
@@ -868,6 +876,7 @@ public final class AdminEvents {
             case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
+            case "houses" -> com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, null) + " home(s) are back where they stood.";
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."

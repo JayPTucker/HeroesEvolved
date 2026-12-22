@@ -192,6 +192,7 @@ public final class ModPayloads {
             .playToClient(BuildModelPayload.TYPE, BuildModelPayload.STREAM_CODEC, BuildModelPayload::handle)
             .playToClient(BuildFallPayload.TYPE, BuildFallPayload.STREAM_CODEC, BuildFallPayload::handle)
             .playToClient(BuildBoxPayload.TYPE, BuildBoxPayload.STREAM_CODEC, BuildBoxPayload::handle)
+            .playToClient(HousePayload.TYPE, HousePayload.STREAM_CODEC, HousePayload::handle)
             .playToClient(StayedPayload.TYPE, StayedPayload.STREAM_CODEC, StayedPayload::handle)
             .playToClient(OldWalkPayload.TYPE, OldWalkPayload.STREAM_CODEC, OldWalkPayload::handle)
             .playToClient(ExilePayload.TYPE, ExilePayload.STREAM_CODEC, ExilePayload::handle)

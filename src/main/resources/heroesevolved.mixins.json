@@ -22,6 +22,8 @@
     "ChunkMapAccess",
     "FilmChunkFocusMixin",
     "CreeperSwellAccess",
+    "HandholdsMixin",
+    "JumpingAccess",
     "StoppedTimeInputMixin",
     "TemporalMobTargetMixin",
     "TemporalMobBrainMixin",

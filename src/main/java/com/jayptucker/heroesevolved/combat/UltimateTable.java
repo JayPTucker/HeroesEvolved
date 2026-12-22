@@ -114,6 +114,10 @@ final class UltimateTable {
         m.put("redshift_dark_star", com.jayptucker.heroesevolved.redshift.RedshiftUltimates.OFFENSE);
         m.put("redshift_too_late", com.jayptucker.heroesevolved.redshift.RedshiftUltimates.DEFENSE);
         m.put("redshift_everybody_run", com.jayptucker.heroesevolved.redshift.RedshiftUltimates.SUPPORT);
+        // Heavyweight
+        m.put("heavyweight_big_swing", com.jayptucker.heroesevolved.heavyweight.HeavyweightUltimates.OFFENSE);
+        m.put("heavyweight_hold_up_the_sky", com.jayptucker.heroesevolved.heavyweight.HeavyweightUltimates.DEFENSE);
+        m.put("heavyweight_many_hands", com.jayptucker.heroesevolved.heavyweight.HeavyweightUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

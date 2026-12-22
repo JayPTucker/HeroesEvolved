@@ -1388,6 +1388,57 @@
       "heroesevolved:power/redshift/dodge_2"
     ]
   },
+  "power.heavyweight.cast": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.cast",
+    "sounds": [
+      "heroesevolved:power/heavyweight/cast_1",
+      "heroesevolved:power/heavyweight/cast_2",
+      "heroesevolved:power/heavyweight/cast_3"
+    ]
+  },
+  "power.heavyweight.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.heavy",
+    "sounds": [
+      "heroesevolved:power/heavyweight/heavy_1",
+      "heroesevolved:power/heavyweight/heavy_2"
+    ]
+  },
+  "power.heavyweight.charge": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.charge",
+    "sounds": [
+      "heroesevolved:power/heavyweight/charge_1"
+    ]
+  },
+  "power.heavyweight.impact": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.impact",
+    "sounds": [
+      "heroesevolved:power/heavyweight/impact_1",
+      "heroesevolved:power/heavyweight/impact_2",
+      "heroesevolved:power/heavyweight/impact_3"
+    ]
+  },
+  "power.heavyweight.end": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.end",
+    "sounds": [
+      "heroesevolved:power/heavyweight/end_1",
+      "heroesevolved:power/heavyweight/end_2"
+    ]
+  },
+  "power.heavyweight.strike": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.strike",
+    "sounds": [
+      "heroesevolved:power/heavyweight/strike_1",
+      "heroesevolved:power/heavyweight/strike_2",
+      "heroesevolved:power/heavyweight/strike_3"
+    ]
+  },
+  "power.heavyweight.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.heavyweight.dodge",
+    "sounds": [
+      "heroesevolved:power/heavyweight/dodge_1",
+      "heroesevolved:power/heavyweight/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [

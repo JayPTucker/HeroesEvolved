@@ -46,9 +46,16 @@ public final class GuidanceGameTests {
         var sword = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(sword) == GuidanceData.Hint.WHOLE_SWORD, "And the hilt that answers them");
         h.assertTrue(data.mark(GuidanceData.Hint.WHOLE_SWORD).next(sword) == null, "Once");
-        var light = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, false, false, false, true);
-        h.assertTrue(data.next(light) == GuidanceData.Hint.LATE_LIGHT, "A Redshift's first late images are explained");
-        h.assertTrue(data.mark(GuidanceData.Hint.LATE_LIGHT).next(light) == null, "Once");
+        for (GuidanceData.Hint own : java.util.List.of(GuidanceData.Hint.LATE_LIGHT, GuidanceData.Hint.SHADOWS, GuidanceData.Hint.OLD_THINGS, GuidanceData.Hint.RIPE)) {
+            h.assertTrue(data.next(GuidanceData.Context.of(own)) == own, "A new power's own first moment is explained: " + own);
+            h.assertTrue(data.mark(own).next(GuidanceData.Context.of(own)) == null, "Once: " + own);
+        }
+        var loaded = GuidanceData.Context.of(GuidanceData.Hint.LOAD, GuidanceData.Hint.ONE_MORE);
+        h.assertTrue(data.next(loaded) == GuidanceData.Hint.LOAD, "A Heavyweight's first load is explained");
+        h.assertTrue(data.mark(GuidanceData.Hint.LOAD).next(loaded) == GuidanceData.Hint.ONE_MORE, "And then what full hands are for");
+        h.assertTrue(data.mark(GuidanceData.Hint.LOAD).mark(GuidanceData.Hint.ONE_MORE).next(loaded) == null, "Once");
+        h.assertTrue(java.util.Arrays.stream(GuidanceData.Hint.values()).mapToInt(x -> x.id).distinct().count() == GuidanceData.Hint.values().length,
+                "No two notes share a number: it is what the save remembers");
         var mover = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(mover) == GuidanceData.Hint.MOVEMENT,
                 "A flyer or fighter, even one who read the style note before, learns Movement + a direction");

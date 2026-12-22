@@ -3,7 +3,7 @@
 The ten power sets of 2.0 ([2.0-plan.md](../2.0-plan.md), section 5) share one kit, built once with Aurora as its first
 user and Sunborn and Worldwalking after it (December 2026). Building the next means one subclass or one class of each
 thing below, never a second system. The powers' own notes: [aurora.md](powers/aurora.md), [sunborn.md](powers/sunborn.md),
-[worldwalking.md](powers/worldwalking.md), [redshift.md](powers/redshift.md).
+[worldwalking.md](powers/worldwalking.md), [redshift.md](powers/redshift.md), [heavyweight.md](powers/heavyweight.md).
 
 **Designing** one (the plan, its moving sketches and its tree, which the user reviews before any Java) has its own guide:
 [tools/effect-sketches/README.md](../../tools/effect-sketches/README.md).
@@ -75,7 +75,7 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
 
 ## Checking
 
-- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift` (a few minutes). `NewPowerSweepGameTests` presses every move of every
+- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;
   `"-Pscenes=(b03|c0).*"` picks scenes. Two powers can be shot at once: each has its own game folder.

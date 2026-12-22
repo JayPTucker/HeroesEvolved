@@ -1,7 +1,9 @@
 package com.jayptucker.heroesevolved.mixin;
 
 import com.jayptucker.heroesevolved.entity.CarryAnchorEntity;
+import com.jayptucker.heroesevolved.entity.HeftEntity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -16,6 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class CarriedPickMixin {
     @Inject(method = "isPickable", at = @At("HEAD"), cancellable = true)
     private void heroesevolved$carriedIsNotPickable(CallbackInfoReturnable<Boolean> result) {
-        if (((LivingEntity) (Object) this).getVehicle() instanceof CarryAnchorEntity) result.setReturnValue(false);
+        var vehicle = ((LivingEntity) (Object) this).getVehicle();
+        if (vehicle instanceof CarryAnchorEntity) result.setReturnValue(false);
+        // A foe on a Heavyweight's shoulder can still be hit, but not by the hands that hold them.
+        else if (vehicle instanceof HeftEntity load && load.getVehicle() instanceof Player by && by.isLocalPlayer()) result.setReturnValue(false);
     }
 }

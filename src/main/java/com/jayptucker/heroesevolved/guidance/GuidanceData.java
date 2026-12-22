@@ -17,7 +17,14 @@ public record GuidanceData(boolean enabled, long seen) {
         DISTRESS(6, null), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
         MOVEMENT(11, "combat"),
         /** Worldwalking's: what a seam is for, with the first one open; and the hilt, once it answers (from Level 20). */
-        SEAMS(12, null), WHOLE_SWORD(13, null), LATE_LIGHT(14, null);
+        SEAMS(12, null), WHOLE_SWORD(13, null),
+        /** The new world's other powers', each when its moment first comes ({@link Context#own}): Redshift's late images, which way
+         *  a Shade's shadow falls, the first thing an Entropy made old, an Overgrowth's plant in blossom, what a Heavyweight's
+         *  load does, and One More with every place full. */
+        LATE_LIGHT(14, null), SHADOWS(15, null), OLD_THINGS(16, null), RIPE(17, null), LOAD(18, null), ONE_MORE(19, null);
+
+        /** The new powers' own notes, in the order they are given. */
+        private static final java.util.List<Hint> OWN = java.util.List.of(LATE_LIGHT, SHADOWS, OLD_THINGS, RIPE, LOAD, ONE_MORE);
 
         public final int id;
         /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the
@@ -35,7 +42,7 @@ public record GuidanceData(boolean enabled, long seen) {
     /** Observations use existing client state; no second set of gameplay eligibility rules. */
     public record Context(boolean portal, boolean awake, boolean needsRest, boolean distress,
                           boolean skills, boolean styled, boolean evolve, boolean playmate, boolean gifts, boolean classes,
-                          boolean mover, boolean seams, boolean sword, boolean light) {
+                          boolean mover, boolean seams, boolean sword, java.util.Set<Hint> own) {
         /** {@code playmate}: another player is near and you are on no team, so your powers would treat them as anyone else.
          *  {@code gifts}: a coat or armour has opened but is on no key.
          *  {@code classes}: a class can be chosen (from awakening). Its note comes before the skills note, because no
@@ -44,10 +51,14 @@ public record GuidanceData(boolean enabled, long seen) {
          *  direction; the note reaches flyers (who never get the style note) and players who read it before the
          *  taps became a held key (December 2026).
          *  {@code seams}: a Worldwalker with one of their own seams open. {@code sword}: a Worldwalker the hilt answers, carrying it.
-         *  {@code light}: a Redshift with late images of their own out. */
+         *  {@code own}: the notes of a new power whose moment has come. */
         public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled,
                        boolean evolve, boolean playmate, boolean gifts, boolean classes, boolean mover, boolean seams, boolean sword) {
-            this(portal, awake, needsRest, distress, skills, styled, evolve, playmate, gifts, classes, mover, seams, sword, false);
+            this(portal, awake, needsRest, distress, skills, styled, evolve, playmate, gifts, classes, mover, seams, sword, java.util.Set.of());
+        }
+        /** Somebody awake whose power's own notes are due, and nothing else. */
+        public static Context of(Hint... own) {
+            return new Context(false, true, false, false, false, false, false, false, false, false, false, false, false, java.util.Set.of(own));
         }
         public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled,
                        boolean evolve, boolean playmate, boolean gifts, boolean classes, boolean mover) {
@@ -80,7 +91,7 @@ public record GuidanceData(boolean enabled, long seen) {
         if (!hasSeen(Hint.AWAKENED)) return Hint.AWAKENED;
         if (c.seams && !hasSeen(Hint.SEAMS)) return Hint.SEAMS;
         if (c.sword && !hasSeen(Hint.WHOLE_SWORD)) return Hint.WHOLE_SWORD;
-        if (c.light && !hasSeen(Hint.LATE_LIGHT)) return Hint.LATE_LIGHT;
+        for (Hint hint : Hint.OWN) if (c.own.contains(hint) && !hasSeen(hint)) return hint;
         if (c.playmate && !hasSeen(Hint.TEAM)) return Hint.TEAM;
         if (c.classes && !hasSeen(Hint.SUPER)) return Hint.SUPER;
         if (c.skills && !hasSeen(Hint.SKILLS)) return Hint.SKILLS;

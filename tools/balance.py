@@ -296,11 +296,19 @@ act("redshift_orbit", "redshift", 1, "quick", "round whatever they look at and o
 act("redshift_dead_stop", "redshift", 2, "quick", "the late light brought home, 1.5 for each image that goes through somebody (three at Level 3); held, Slow Light, 3 a second and an image a second", fixed=10, cd=1, drain=3)
 act("redshift_wake", "redshift", 3, "heavy", "foes, shots and TNT towed along the road, 1.8 as they are thrown off it; held, a road for friends for 10 s", fixed=14, cd=3)
 act("redshift_bow_shock", "redshift", 4, "quick", "a front of 4.6 up to 16 blocks out, turning shots; held, carried ahead as they run (4 a second)", fixed=16, cd=4, drain=4)
+# --- Heavyweight (2.0, December 2026). Every weight held adds 15% to a blow and slows whoever holds it, and each past the
+# first costs 1 stamina a second for as long as it is held: that is the other half of every price here.
+act("heavyweight_take_hold", "heavyweight", 1, "basic", "a foe or a thing up on the shoulder (2.5 as its feet leave the ground), 1 a second for each weight past the first", fixed=8, cd=.7)
+act("heavyweight_hurl", "heavyweight", 1, "basic", "a throw of 6, 25% more for each weight past the first; held, a whirl of 3.2 a turn (2 a second)", fixed=10, cd=.6, drain=2)
+act("heavyweight_come_down", "heavyweight", 2, "heavy", "a leap of up to 12 blocks (40 held) and a dent of 5.5 round where it ends", dmg=5.5, n=2, cd=2.5, fixed=14)
+act("heavyweight_barge", "heavyweight", 3, "heavy", "8 blocks through whatever stands there, 5 and 2 more for the wall; held, up to 5 s (3 a second)", dmg=7, blocks=8, cd=3, drain=3, fixed=16)
+act("heavyweight_got_it", "heavyweight", 4, "quick", "one blow or shot caught in a second; held, the load is a shield (3 a second)", fixed=12, cd=2, drain=3)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
                 "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
-                "redshift"]
+                "redshift",
+                "heavyweight"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -703,6 +711,16 @@ reviewed("worldwalking_splinter", "worldwalking/WorldwalkingNodes#splinter", "3 
 utility_reviews("worldwalking/WorldwalkingNodes", [("worldwalking_take_a_hand", "Take a Hand: a friend comes apart with the bearer for 10 s"),
     ("worldwalking_pocket", "Pocket: nine things kept in the old land"),
     ("worldwalking_skip", "Skip: foes within 8 frozen for 1 s; cracks two shards")])
+# Heavyweight (2.0). Base damage, before NewPowers.grown and the 15% a weight adds.
+reviewed("heavyweight_carry_this", "heavyweight/HeavyweightNodes#carryThis", "3, 25% more for each weight past the first, after 4 s of standing there holding it; a boss takes 6 at once", 0, 3, ctrl=4,
+         note="The 4 s are what it is for (2 s for a player). It costs the load too.")
+reviewed("heavyweight_punt", "heavyweight/HeavyweightNodes#punt", "3.5 off the boot and 4 where it lands", 0, 7.5, factor=.9, ctrl=.5, blocks=6)
+utility_reviews("heavyweight/HeavyweightNodes", [("heavyweight_up_you_get", "Up You Get: a friend who is down is up at once, or 8 health back"),
+    ("heavyweight_the_whole_house", "The Whole House: your own home moved, 10 s to lift")])
+reviewed("heavyweight_pull_the_rug", "heavyweight/PullTheRug#tick", "2.5 as the ground is pulled, then 7+.8*tier as the wave throws them and 3 as they land", 0, 2.5 + 10.2 + 3, n=3, factor=.8, ctrl=1, util=2,
+         note="Telegraphed for a second, and jumping the wave beats it.")
+reviewed("heavyweight_is_that_all", "heavyweight/IsThatAll#tick", "4 in the bowl, then 7.5+.9*tier+1.2 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5", 0, 4 + 7.5 + 4.5 + 4.8, n=3, factor=.8, ctrl=1.5,
+         note="Telegraphed for 2.2 s, and anyone can walk out of the bowl before it closes. A boss takes the heap thrown at it and is never in it.")
 reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*tier as the cage slams; 2 to whoever tries to walk out of it", 0, 12.2, n=3, factor=.9, ctrl=.5, util=4,
          note="Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2.")
 reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam", 0, 11 * 2.8, factor=.7, extra=11 * .45, old_extra=0, ctrl=1, util=4,
@@ -754,6 +772,8 @@ reviewed("aurora_iron_tide", "aurora/AuroraUltimates.IronTide", "5+tier/2 as the
          note="Only foes in iron ride it all the way; anyone else is bowled aside before the crash.")
 reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.ThousandDoors", "ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near", 0, 10 * 1.8 + 13,
          factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
+reviewed("heavyweight_big_swing", "heavyweight/HeavyweightUltimates.BigSwing", "11+tier to everything it meets going round, 9 blocks out, then 15+1.6*tier down a line", 0, 16 + 23 * .6, n=3, ctrl=1,
+         note="The two halves only both land on someone in front; the line is counted at .6.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 reviewed("redshift_dark_star", "redshift/RedshiftUltimates.DarkStar", ".6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out", 0, 5 * 1.1 + 20, n=3, factor=.9, ctrl=3,
          note="Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck.")
@@ -766,6 +786,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("sunborn_long_day", "Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared"),
     ("worldwalking_other_side", "Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional)"),
     ("worldwalking_crossroads", "Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend"),
+    ("heavyweight_hold_up_the_sky", "Hold Up the Sky: 8 s under a roof of earth nine blocks wide that nothing gets through from above; then 9+tier+.7 a hit taken (9 more at most) where it is thrown (conditional)"),
+    ("heavyweight_many_hands", "Many Hands: 12 s of lifting and throwing for friends within 24, 6+tier healed, and any who were down are up"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -817,7 +839,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "superspeed":"speed/SpeedStyle", "quake":"quake/QuakeStyle", "cryokinesis":"cryo/CryoStyle",
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
-               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle"}
+               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
+               "heavyweight":"heavyweight/GrapplerStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -943,6 +966,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "the pieces cut on their way back .9, then a cut at 2x")),
     ("redshift", .87, 1.5, 1, 1.05, 3, .98 + .87 * 2, ("palm or elbow in passing .75+.12*tier", "shoulder 1.3+.2*tier, and two images after it at .6 (earned by running)", "low sweep .9+.15*tier, off their feet",
         "the image they hit runs through them for .98, then a palm at 2x")),
+    ("heavyweight", .93, 1.62, 1, 1.46, 2, .95 + .87 * 2, ("forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held)", "up, over and down 1.4+.22*tier, on their back",
+        "boot 1.3+.16*tier, shoved", "over backwards .8+.15*tier, then a strike at 2x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1082,7 +1107,8 @@ CAPSTONE_POWER_LEVEL = 18
 POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # The new world's powers (2.0): four branches, every node at the Level its page gives it (the tree's own "power_level"),
 # up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
-NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift")
+NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
+              "heavyweight")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1099,7 +1125,8 @@ def opening(power, n, level):
 # 10 + 5/s; its 3 seconds of cooldown only stop a restart straight after ending it (Trello, December 2026).
 # Share the Sun gives away the wielder's own Daylight one for one, so the stamina is only the effort of passing it on.
 # Pocket is a bag: opening it costs a cut's effort.
-SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn_share_the_sun": (8, 100), "worldwalking_pocket": (8, 60)}
+SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn_share_the_sun": (8, 100), "worldwalking_pocket": (8, 60),
+               "heavyweight_the_whole_house": (40, 1200)}
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {

@@ -74,6 +74,32 @@ public final class TemporaryBlocks {
         return place(level, pos, state, durationTicks, null, false, true, quiet ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL);
     }
 
+    /**
+     * Takes any natural block up for a while and leaves air (a Heavyweight's trees, walls and slabs of ground,
+     * {@code heavyweight/Ground}). Unlike {@link #scenery} it takes logs and leaves too, and tells no neighbour, so a
+     * crown isn't shed and a plant beside it doesn't pop. Put back like everything here, a crash included, unless
+     * {@link #keep} says whoever took it has built with it.
+     */
+    public static boolean lift(ServerLevel level, BlockPos pos, int durationTicks, ServerPlayer player) {
+        if (!level.isLoaded(pos) || PLACED.size() >= MAXIMUM_PLACED) return false;
+        Key key = new Key(level, pos.immutable());
+        BlockState original = level.getBlockState(pos), air = Blocks.AIR.defaultBlockState();
+        Placed previous = PLACED.get(key);
+        if (original.isAir() || original.getDestroySpeed(level, pos) < 0 || level.getBlockEntity(pos) != null
+                || !original.getFluidState().isEmpty() || previous != null && previous.placed.equals(original)
+                || !WorldMutationPolicy.canEdit(player, level, pos)) return false;
+        long expires = level.getGameTime() + durationTicks;
+        remember(level, new FrostRecovery(key.pos, original, air, expires));
+        if (!level.setBlock(pos, air, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) { forgetRecovery(level, pos); return false; }
+        put(key, new Placed(level, key.pos, original, air, expires, false));
+        return true;
+    }
+
+    /** What stood at {@code pos} is gone for good: whoever took it up has put it down somewhere else. */
+    public static void keep(ServerLevel level, BlockPos pos) {
+        if (PLACED.remove(new Key(level, pos.immutable())) != null && level.hasChunkAt(pos)) forgetRecovery(level, pos);
+    }
+
     static boolean freezeSolid(ServerLevel level, BlockPos pos, int durationTicks, ServerPlayer player) {
         return freezeSolid(level, pos, FrostConstructBlock.Form.SURFACE, durationTicks, player);
     }

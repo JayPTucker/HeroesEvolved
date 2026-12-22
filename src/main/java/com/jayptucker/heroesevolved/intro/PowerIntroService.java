@@ -104,7 +104,8 @@ public final class PowerIntroService {
             Map.entry("sunborn", new Spec(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED, 30, 0xFFD36B, ArmPose.SUN_AWAKEN, null, null)),
             Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED,
                     com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_SETTLES, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)),
-            Map.entry("redshift", new Spec(com.jayptucker.heroesevolved.redshift.RedshiftMotion.AWAKENED, 50, 0xFF33A8, ArmPose.RS_AWAKEN, null, null)));
+            Map.entry("redshift", new Spec(com.jayptucker.heroesevolved.redshift.RedshiftMotion.AWAKENED, 50, 0xFF33A8, ArmPose.RS_AWAKEN, null, null)),
+            Map.entry("heavyweight", new Spec(com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.AWAKENED, 30, 0xECE6D8, ArmPose.HEAVY_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */
@@ -391,6 +392,7 @@ public final class PowerIntroService {
             case "aurora" -> SoundEvents.CONDUIT_ACTIVATE;
             case "sunborn" -> SoundEvents.BEACON_ACTIVATE;
             case "redshift" -> SoundEvents.BREEZE_INHALE;
+            case "heavyweight" -> SoundEvents.ANVIL_PLACE;
             default -> SoundEvents.WIND_CHARGE_BURST.value();
         };
         sound(player, sound, 0.9F, 0.7F);
@@ -602,6 +604,7 @@ public final class PowerIntroService {
             case "sunborn" -> com.jayptucker.heroesevolved.sunborn.SunbornService.awaken(player);
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Waking.release(player);
             case "redshift" -> com.jayptucker.heroesevolved.redshift.RedshiftService.awaken(player);
+            case "heavyweight" -> com.jayptucker.heroesevolved.heavyweight.HeavyweightService.awaken(player);
             case "vibe" -> {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.vibe.VibeService.awaken(player, saved, Danger.threats(player, saved, 10));
@@ -648,6 +651,7 @@ public final class PowerIntroService {
             case "sunborn" -> 10;
             case "matter_assembly" -> 7;
             case "invisibility" -> 6;
+            case "heavyweight" -> 7;
             case "regeneration", "shapeshifting" -> 5;
             default -> 8;
         };

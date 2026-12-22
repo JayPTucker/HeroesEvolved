@@ -54,6 +54,8 @@ public final class PowerResources {
         SHARDS(ModAbilities.WORLDWALKING_ID, true),
         /** Redshift: late images, the light still on its way down their road ({@code redshift/LateImages}, the same). */
         IMAGES(ModAbilities.REDSHIFT_ID, true),
+        /** Heavyweight: what is on their back ({@code heavyweight/Weights}, the same). */
+        WEIGHTS(ModAbilities.HEAVYWEIGHT_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

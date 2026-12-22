@@ -177,6 +177,7 @@ Shapeshifting** (`shapeshift/ShapeMotion`: curled up unevenly, unrolled through 
 weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, rises with it, checks it with one foot
 back). **Every power is now on the rig**, and the new world's Aurora, Sunborn, Worldwalking and Redshift were built on it
 from the start (December 2026: `aurora/AuroraMotion`, `sunborn/SunbornMotion`, `worldwalking/WorldwalkingMotion`, `redshift/RedshiftMotion`;
+then `heavyweight/HeavyweightMotion`, December 22: somebody who has carried things all their life;
 507 gestures in all, 497 of them bending the body).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in

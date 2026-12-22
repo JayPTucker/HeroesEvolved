@@ -152,6 +152,7 @@ public final class SetPieceClient {
             ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
             if (payload.scale() >= 1) return;
         }
+        if (com.jayptucker.heroesevolved.client.HeavyBodies.takes(payload, piece, level)) return;
         // A standing thing whose cast ended early goes to its last moments, and fades as it would have.
         if (piece == Piece.CAST_OVER) {
             long begun = level.getGameTime() - Math.max(0, (long) payload.target().x - 12);
@@ -316,6 +317,7 @@ public final class SetPieceClient {
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
                 && !LandfallArt.live() && !NoonArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
+                && !HeavyweightBody.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -392,7 +394,9 @@ public final class SetPieceClient {
                     pose.mulPose(Axis.ZP.rotation(b.roll()));
                     pose.scale(b.sx() * 2, b.sy() * 2, b.sz() * 2);
                     pose.translate(-.5, -.5, -.5);
-                    renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                    // A stage of its own has no country round it to take its green from.
+                    if (lit >= 0) renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                    else LooseBlock.draw(renderer, b.state(), pose, buffers, light, c.level, at);
                 } finally {
                     // Popped even when a block fails to draw: the frame's stack must end as deep as it began.
                     pose.popPose();
@@ -484,6 +488,7 @@ public final class SetPieceClient {
             WorldwalkingBody.drawLive(c);
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
+            HeavyweightBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             FreighterArt.drawLive(c);

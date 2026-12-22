@@ -63,6 +63,7 @@ final class JadeClient {
         client = registration;
         HeroesJadePlugin.guard("hidden entities", () -> {
             registration.hideTarget(ModEntities.CARRY_ANCHOR.get());
+            registration.hideTarget(ModEntities.HEFT.get());
             registration.hideTarget(ModEntities.TEMPORAL_GHOST_BLOCK.get());
             registration.hideTarget(ModEntities.QUAKE_DEBRIS.get());
             registration.hideTarget(ModEntities.RIFT_SKULL.get());

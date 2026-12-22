@@ -61,6 +61,8 @@ public final class MimicUltimates {
             case "quake", "power_amplification", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
             case "telepathy", "vibe", "sunborn" -> MobEffects.NIGHT_VISION;
             case "matter_assembly", "invisibility" -> MobEffects.ABSORPTION;
+            // The new world's: what they lift, they weigh.
+            case "heavyweight" -> MobEffects.DAMAGE_RESISTANCE;
             default -> MobEffects.DAMAGE_RESISTANCE;
         };
     }

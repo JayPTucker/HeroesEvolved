@@ -39,7 +39,8 @@ FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
           ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ConjurePoses.java",
            "AbsorbPoses.java", "CutPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
-           "RedshiftPoses.java")]
+           "RedshiftPoses.java",
+           "HeavyweightPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
@@ -128,6 +129,10 @@ def audit():
     for name in re.findall(r"\bWW_[A-Z_]+\b", blade.group(1)) if blade else ():
         if name in info:
             info[name].update(arms=True, legs=True, first=True)
+
+    # Heavyweight's are scores: poses on a timeline, each begun with score(GESTURE, ...).
+    for name in re.findall(r"(?:\bscore\(|pose == )(HEAVY_[A-Z_]+)", code(JAVA / "client/HeavyweightPoses.java")):
+        info[name].update(arms=True, legs=True)
 
     for found, _ in cases(code(BODY), known):
         for name in found:
@@ -218,6 +223,7 @@ POWERS = {
     "pyrokinesis": ("Pyrokinesis", ["pyro"]), "hydrokinesis": ("Hydrokinesis", ["hydro"]),
     "aurora": ("Aurora", ["aurora"]), "sunborn": ("Sunborn", ["sunborn"]),
     "worldwalking": ("Worldwalking", ["worldwalking"]), "redshift": ("Redshift", ["redshift"]),
+    "heavyweight": ("Heavyweight", ["heavyweight"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
 ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}

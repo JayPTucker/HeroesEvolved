@@ -29,7 +29,8 @@ public final class GiftNames {
             Map.entry("shapeshifting", "Shapeshifting"), Map.entry("hydrokinesis", "Hydrokinesis"),
             Map.entry("power_amplification", "Power Amplification"),
             Map.entry("aurora", "Aurora"), Map.entry("sunborn", "Sunborn"), Map.entry("worldwalking", "Worldwalking"),
-            Map.entry("redshift", "Redshift"));
+            Map.entry("redshift", "Redshift"),
+            Map.entry("heavyweight", "Heavyweight"));
 
     private static final Map<String, String[]> EPITHETS = Map.ofEntries(
             Map.entry("regeneration", new String[]{"the Unkillable", "Bloodmend", "the Undying"}),
@@ -55,7 +56,8 @@ public final class GiftNames {
             Map.entry("aurora", new String[]{"the Lodestone", "Ironcall", "the Northern"}),
             Map.entry("sunborn", new String[]{"the Dawn", "Brightvein", "the Noonday"}),
             Map.entry("worldwalking", new String[]{"the Shardbearer", "Seamcutter", "the Between"}),
-            Map.entry("redshift", new String[]{"the Late", "Longroad", "the Afterlight"}));
+            Map.entry("redshift", new String[]{"the Late", "Longroad", "the Afterlight"}),
+            Map.entry("heavyweight", new String[]{"the Immovable", "Slabhand", "the Longshoreman"}));
 
     private GiftNames() {}
 

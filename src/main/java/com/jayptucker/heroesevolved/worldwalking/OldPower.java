@@ -29,7 +29,8 @@ public enum OldPower {
     /** Too quick to count. */
     SLASHES;
 
-    private static final List<String> NEW = List.of("aurora", "sunborn", "worldwalking");
+    private static final List<String> NEW = List.of("aurora", "sunborn", "worldwalking",
+            "heavyweight");
 
     public static OldPower of(int index) {
         if (index < 0) return SLASHES;
@@ -37,6 +38,7 @@ public enum OldPower {
             case "pyrokinesis", "hydrokinesis", "radiation", "regeneration", "empathic_mimicry", "aurora", "sunborn" -> JET;
             case "cryokinesis", "matter_assembly", "phasing" -> LANCES;
             case "electrokinesis", "power_amplification" -> BOLT;
+            case "heavyweight" -> LANCES;
             case "quake", "sonic_resonance", "vibe", "flight", "invisibility" -> RINGS;
             case "telekinesis", "telepathy", "time_manipulation", "power_absorption" -> GRIP;
             default -> SLASHES;

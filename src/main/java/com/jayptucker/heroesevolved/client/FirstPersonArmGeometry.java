@@ -88,6 +88,10 @@ public final class FirstPersonArmGeometry {
             RedshiftPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (HeavyweightPoses.owns(pose)) {
+            HeavyweightPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (KineticPoses.owns(pose)) {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;

@@ -43,7 +43,10 @@ public final class Gestures {
             ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
             ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
             ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN,
-            ArmPose.RS_CARRY, ArmPose.RS_HANG, ArmPose.RS_AWAKEN);
+            ArmPose.RS_CARRY, ArmPose.RS_HANG, ArmPose.RS_AWAKEN,
+            ArmPose.HEAVY_CARRY_ONE, ArmPose.HEAVY_CARRY_BOTH, ArmPose.HEAVY_CARRY_OVER, ArmPose.HEAVY_SPIN, ArmPose.HEAVY_SINK, ArmPose.HEAVY_FALL,
+            ArmPose.HEAVY_KNEES, ArmPose.HEAVY_PIN, ArmPose.HEAVY_BARGE, ArmPose.HEAVY_PUSH, ArmPose.HEAVY_READY, ArmPose.HEAVY_SHIELD, ArmPose.HEAVY_PLOUGH,
+            ArmPose.HEAVY_ROOF, ArmPose.HEAVY_HOUSE, ArmPose.HEAVY_CLIMB, ArmPose.HEAVY_RIDE, ArmPose.HEAVY_BUCKLED, ArmPose.HEAVY_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -152,6 +155,16 @@ public final class Gestures {
                     RS_STOP, RS_LEAN, RS_HANG, RS_MEET, RS_HOLD, RS_RESUME, RS_WAKE, RS_OPEN, RS_CURL, RS_LUNGE, RS_PUSH, RS_LET_GO, RS_THROW,
                     RS_CARRY, RS_SLAM, RS_STAND, RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE,
                     RS_ESCAPE, RS_PAST_RED, RS_EXPOSE, RS_AWAY, RS_RING, RS_CLAP, RS_WAVE_ON, RS_AWAKEN -> com.jayptucker.heroesevolved.redshift.RedshiftMotion.body(pose, age);
+            case HEAVY_GRAB, HEAVY_HEAVE, HEAVY_SNATCH, HEAVY_SCOOP, HEAVY_GENTLE, HEAVY_ARMLOCK, HEAVY_SLAB,
+                    HEAVY_TWO, HEAVY_CARRY_ONE, HEAVY_CARRY_BOTH, HEAVY_CARRY_OVER, HEAVY_THROW, HEAVY_THROW_BIG,
+                    HEAVY_SHOVE, HEAVY_SPIN, HEAVY_SPIN_OUT, HEAVY_SPIKE, HEAVY_ROLL_OUT, HEAVY_SET, HEAVY_HIP,
+                    HEAVY_SINK, HEAVY_LEAP, HEAVY_FALL, HEAVY_LAND, HEAVY_KNEES, HEAVY_ELBOW, HEAVY_PIN,
+                    HEAVY_BARGE, HEAVY_BARGE_END, HEAVY_PUSH, HEAVY_UNDER_ARM, HEAVY_READY, HEAVY_CAUGHT,
+                    HEAVY_SHIELD, HEAVY_PLOUGH, HEAVY_ROOF, HEAVY_SQUEEZE, HEAVY_FOREARM, HEAVY_RIBS, HEAVY_OVER,
+                    HEAVY_CLUB, HEAVY_CLUB_BACK, HEAVY_BOOT, HEAVY_SLIP, HEAVY_TUCK, HEAVY_LEAN, HEAVY_SUPLEX,
+                    HEAVY_GIVE, HEAVY_PUNT, HEAVY_HAUL, HEAVY_RUG, HEAVY_CLAP, HEAVY_HOUSE, HEAVY_CLIMB, HEAVY_RIDE,
+                    HEAVY_ONE_MORE, HEAVY_BUCKLED, HEAVY_SHRUG, HEAVY_HEAP, HEAVY_ULT_SWING, HEAVY_ULT_SKY,
+                    HEAVY_ULT_HANDS, HEAVY_AWAKEN -> com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

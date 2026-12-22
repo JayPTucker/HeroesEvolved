@@ -47,6 +47,12 @@ public final class ModEntities {
                                     .build(id.toString())
             );
 
+    /** One thing a Heavyweight has hold of, or has thrown (heavyweight/Load). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.entity.HeftEntity>> HEFT =
+            ENTITY_TYPES.register("heft", id -> EntityType.Builder.<com.jayptucker.heroesevolved.entity.HeftEntity>of(
+                    com.jayptucker.heroesevolved.entity.HeftEntity::new, MobCategory.MISC)
+                    .sized(.8F, .8F).noSummon().noSave().clientTrackingRange(96).updateInterval(1).build(id.toString()));
+
     public static final DeferredHolder<EntityType<?>, EntityType<QuakeDebrisEntity>>
             QUAKE_DEBRIS = ENTITY_TYPES.register("quake_debris", id ->
                     EntityType.Builder.<QuakeDebrisEntity>of(

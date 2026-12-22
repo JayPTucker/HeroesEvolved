@@ -1002,6 +1002,12 @@ public enum Piece {
     NOON_RING_MARK(120), NOON_LANE_MARK(80), NOON_RING(20), NOON_LANE(14), NOON_SWEEP(9), NOON_FLASH_MARK(80), NOON_FLASH(16),
     NOON_BURST_MARK(140), NOON_BURST(26), NOON_WICK(200), NOON_CRACK(16), NOON_BACKFIRE(18), NOON_FALL(50), NOON_FEED(24),
     NOON_TURN(com.jayptucker.heroesevolved.turning.NoonGeometry.FINISH),
+    // Heavyweight (heavyweight/*, drawn by HeavyweightArt), the same way: slate presses, chalk plans, bruise gives way.
+    HEAVY_GRIP(16), HEAVY_STACK(30), HEAVY_DENT(70), HEAVY_SMACK(16), HEAVY_MARK(80), HEAVY_PATH(24), HEAVY_TEAR(26), HEAVY_LETGO(22), HEAVY_LIGHT(44),
+    HEAVY_WHIRL(16), HEAVY_BREACH(30), HEAVY_PALMS(26), HEAVY_CATCH(18), HEAVY_SLIP(14), HEAVY_KNOCK(16), HEAVY_HOLDS(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.HOLDS_STAY),
+    HEAVY_ROAD(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.ROAD_STAYS), HEAVY_RUG(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.RUG_TICKS + 24), HEAVY_SAG(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.HEAP_THROWS + 14), HEAVY_HEAP_OUT(36),
+    HEAVY_CLAP(26), HEAVY_ONE_MORE(30), HEAVY_BUCKLE(40), HEAVY_SHRUG(40), HEAVY_BELL(40), HEAVY_FOOTING(24), HEAVY_OUTLINE(24), HEAVY_CABER(30), HEAVY_TUMBLE(80), HEAVY_FLAT(80),
+    HEAVY_ULT_SWING(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.SWING_LANDS + 40), HEAVY_ULT_SKY(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.SKY_TICKS + 50), HEAVY_ULT_HANDS(com.jayptucker.heroesevolved.heavyweight.HeavyweightGeometry.HANDS_TICKS),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
 

@@ -13,9 +13,11 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.redshift.RedshiftPreviewLink;
+import com.jayptucker.heroesevolved.heavyweight.HeavyweightPreviewLink;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Soaring;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.Loadout;
@@ -68,10 +70,10 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Photographs Aurora, Sunborn or Worldwalking (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
+ * Photographs Aurora, Sunborn, Worldwalking or Heavyweight (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
  * list of scenes, each staged afresh in a flat world 150 blocks from the spawn bunker, pressing the real keys on the
  * server and shooting at set ticks after the press. To add a move, add a {@link Scene} to {@link #aurora} or
- * {@link #sunborn} or {@link #worldwalking}; nothing else changes. A press that is refused fails the run.
+ * {@link #sunborn} or {@link #worldwalking} or {@link #heavyweight}; nothing else changes. A press that is refused fails the run.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class NewPowersPreview {
@@ -96,7 +98,7 @@ public final class NewPowersPreview {
         Consumer<ServerPlayer> build = p -> {};
         final TreeMap<Integer, Consumer<ServerPlayer>> acts = new TreeMap<>();
         final List<Integer> shots = new ArrayList<>();
-        int forwardFrom = -1, forwardTo = -1;
+        int forwardFrom = -1, forwardTo = -1, jumps = -1;
         boolean sprints;
         Scene(String name, Lens lens) { this.name = name; this.lens = lens; }
         Scene time(int t) { time = t; return this; }
@@ -110,6 +112,8 @@ public final class NewPowersPreview {
         Scene walk(int from, int to) { forwardFrom = from; forwardTo = to; return this; }
         Scene run(int from, int to) { sprints = true; return walk(from, to); }
         Scene each(int from, int to, Consumer<ServerPlayer> act) { for (int i = from; i <= to; i++) at(i, act); return this; }
+        /** The jump key itself: a push up from the server is never a jump to it, since it moves them off the ground first. */
+        Scene jump(int tick) { jumps = tick; return this; }
         Scene shoot(int... ticks) { for (int t : ticks) shots.add(t); return this; }
         int length() { return Math.max(shots.isEmpty() ? 0 : shots.getLast(), acts.isEmpty() ? 0 : acts.lastKey()) + GAP; }
     }
@@ -514,6 +518,181 @@ public final class NewPowersPreview {
         });
     }
 
+    private static final String HOLD = "heavyweight_take_hold", HURL = "heavyweight_hurl", DOWN = "heavyweight_come_down", BARGE = "heavyweight_barge", GOT = "heavyweight_got_it";
+    private static final net.minecraft.world.level.block.Block IRON = net.minecraft.world.level.block.Blocks.IRON_BLOCK, STONE = net.minecraft.world.level.block.Blocks.STONE, ANVIL = net.minecraft.world.level.block.Blocks.ANVIL;
+
+    private static List<Scene> heavyweight() {
+        List<Scene> s = new ArrayList<>();
+        Lens beside = Lens.along(-5, 1.9, 1.6, 0, 1.1, .4), ahead = Lens.along(-3.2, 1.7, 4.4, 0, 1.1, 0), LOW = Lens.still(-5.6, 1.3, 3, 0, 1, 2.4), HIGH = Lens.still(-8, 8.5, -2, 0, .4, 5), ROAD = Lens.still(-10, 4.2, 3, 0, 1.2, 6);
+        Consumer<ServerPlayer> one = p -> foe(p, 0, 3, false), far = p -> foe(p, 0, 9, false), three = p -> { foe(p, 0, 5, false); foe(p, .8, 8, false); foe(p, -.7, 11, false); };
+        // Standing, and carrying
+        s.add(new Scene("a01-rest", CLOSE).with(1).shoot(10));
+        s.add(new Scene("a02-rest-10", CLOSE).with(10).shoot(10));
+        s.add(new Scene("a03-rest-30-night", CLOSE).time(NIGHT).with(30).shoot(10));
+        s.add(new Scene("a04-one", CLOSE).with(10).set(p -> HeavyweightPreviewLink.load(p, STONE)).shoot(4, 14, 24));
+        s.add(new Scene("a05-two", FRONT).with(10).set(p -> HeavyweightPreviewLink.load(p, STONE, STONE)).shoot(14));
+        s.add(new Scene("a06-foe", CLOSE).with(10).set(p -> HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false)).shoot(6, 20));
+        s.add(new Scene("a07-slab", FRONT).with(20).set(HeavyweightPreviewLink::slab).shoot(6, 20));
+        s.add(new Scene("a08-tree", Lens.still(-7, 3, 5, 0, 1.6, 0)).with(20).set(HeavyweightPreviewLink::tree).shoot(6, 20));
+        s.add(new Scene("a09-golem", FRONT).with(20).set(p -> HeavyweightPreviewLink.lift(p, golem(p, 1, 2), false)).shoot(6, 20));
+        s.add(new Scene("a10-full-30", Lens.still(-5.4, 2.4, 6, 0, 1.6, 0)).with(30).set(p -> { HeavyweightPreviewLink.lift(p, golem(p, 1, 2), false); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); HeavyweightPreviewLink.load(p, IRON); }).shoot(6, 20));
+        s.add(new Scene("a11-walk", beside).with(10).set(p -> HeavyweightPreviewLink.load(p, IRON)).walk(0, 60).shoot(14, 20, 26, 32, 38, 44, 50));
+        s.add(new Scene("a12-walk-front", ahead).with(20).set(p -> { HeavyweightPreviewLink.load(p, IRON); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); }).walk(0, 60).shoot(20, 26, 32, 38));
+        s.add(new Scene("a13-first-empty", FIRST).hud().with(12).shoot(10));
+        s.add(new Scene("a14-first-one", FIRST).hud().with(12).set(p -> HeavyweightPreviewLink.load(p, STONE)).shoot(10));
+        s.add(new Scene("a15-first-foe", FIRST).hud().with(12).set(p -> HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false)).shoot(10));
+        s.add(new Scene("a16-first-full", FIRST).hud().with(30).set(p -> { HeavyweightPreviewLink.lift(p, golem(p, 1, 2), false); HeavyweightPreviewLink.load(p, IRON, IRON); }).walk(0, 50).shoot(10, 24, 36));
+        s.add(new Scene("a17-first-tree-night", FIRST).hud().time(NIGHT).with(20).set(HeavyweightPreviewLink::tree).shoot(10));
+        s.add(new Scene("a18-back", BACK).hud().with(20).set(p -> { HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); HeavyweightPreviewLink.load(p, ANVIL); }).walk(0, 40).shoot(20, 34));
+        s.add(new Scene("a19-light", beside).with(10).set(p -> HeavyweightPreviewLink.load(p, STONE)).tap(HURL).walk(6, 44).shoot(6, 12, 20, 30, 40));
+        // Take Hold
+        s.add(new Scene("b01-foe", LOW).set(one).tap(HOLD).shoot(1, 2, 3, 4, 5, 6, 8, 11, 16, 24));
+        s.add(new Scene("b02-tree", Lens.still(-8, 3, 3, 0, 2, 2)).with(12).set(p -> { oak(p, 0, 3); look(p, 0, 1.4, 3); }).hold(HOLD, 30).shoot(3, 8, 13, 16, 19, 22, 26, 34));
+        s.add(new Scene("b03-golem", LOW).with(12).set(p -> { golem(p, 0, 2.6); look(p, 0, 1.4, 2.6); }).hold(HOLD, 30).shoot(4, 10, 15, 18, 21, 24, 28, 36));
+        s.add(new Scene("b04-slab", LOW).with(12).set(p -> look(p, 0, 0, 2.4)).hold(HOLD, 30).shoot(4, 10, 15, 17, 19, 22, 26, 34));
+        s.add(new Scene("b05-air", SIDE).set(p -> { foe(p, 0, 4.4, false); look(p, 0, -.6, 4.4); }).at(-5, p -> Casts.launch(p, new Vec3(0, .5, .2))).tap(HOLD).shoot(1, 2, 4, 6, 9, 14));
+        s.add(new Scene("b06-scoop", SIDE).set(p -> foe(p, 0, 5.4, false)).walk(0, 30).at(7, p -> p.setSprinting(true)).tap(8, HOLD).shoot(1, 3, 5, 7, 9, 12, 16));
+        s.add(new Scene("b07-friend", LOW).set(p -> { wolf(p, 0, 2.4); look(p, 0, .5, 2.4); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HOLD).at(6, p -> p.setShiftKeyDown(false)).shoot(2, 4, 7, 10, 18));
+        s.add(new Scene("b08-arm", LOW).set(p -> foe(p, 0, 2.4, false)).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(HOLD).shoot(1, 3, 5, 8, 14, 24, 36, 44));
+        s.add(new Scene("b09-two", LOW).with(12, "heavyweight_two_at_once").set(p -> { foe(p, -.9, 2.8, false); foe(p, .9, 2.8, false); }).tap(HOLD).shoot(2, 4, 5, 6, 8, 11, 16));
+        s.add(new Scene("b10-big-one", WIDE).with(12, "heavyweight_the_big_one").set(p -> look(p, 0, 0, 2.6)).hold(HOLD, 40).shoot(10, 16, 20, 26, 34));
+        s.add(new Scene("b11-foe-first", FIRST).hud().set(one).tap(HOLD).shoot(1, 2, 3, 4, 5, 6, 8, 11, 16));
+        s.add(new Scene("b12-tree-first", FIRST).hud().with(12).set(p -> { oak(p, 0, 3); look(p, 0, 1.4, 3); }).hold(HOLD, 30).shoot(4, 10, 15, 17, 20, 24, 32));
+        s.add(new Scene("b13-foe-night", LOW).time(NIGHT).with(30).set(one).tap(HOLD).shoot(2, 4, 6, 9, 16));
+        // Hurl
+        s.add(new Scene("c01-shove", SIDE).set(p -> foe(p, 0, 2, false)).tap(HURL).shoot(1, 2, 3, 4, 6, 9, 13));
+        s.add(new Scene("c02-block", SIDE).set(p -> foe(p, 0, 7, false)).set(p -> HeavyweightPreviewLink.load(p, STONE)).tap(HURL).shoot(1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 20));
+        s.add(new Scene("c03-foe-at-foe", ROAD).set(far).set(p -> { Mob m = foe(p, 1, 1, false); HeavyweightPreviewLink.lift(p, m, false); }).tap(HURL).shoot(2, 4, 6, 8, 10, 13, 18));
+        s.add(new Scene("c04-golem", ROAD).with(20).set(p -> { foe(p, 0, 9, false); foe(p, 1.2, 10, false); HeavyweightPreviewLink.lift(p, golem(p, 1, 2), false); }).tap(HURL).shoot(2, 4, 6, 8, 10, 12, 15, 20));
+        s.add(new Scene("c05-tree", WIDE).with(20).set(p -> { foe(p, 0, 9, false); foe(p, 1.2, 10, false); HeavyweightPreviewLink.tree(p); }).tap(HURL).shoot(2, 5, 7, 9, 11, 14, 20));
+        s.add(new Scene("c06-whirl", HIGH).with(12).set(p -> { foe(p, 0, 2.6, false); foe(p, 2.2, 1, false); HeavyweightPreviewLink.lift(p, foe(p, -1, 1, false), false); }).hold(HURL, 44).shoot(6, 12, 18, 24, 30, 36, 42, 45, 48, 52));
+        s.add(new Scene("c07-whirl-side", SIDE).with(12).set(p -> HeavyweightPreviewLink.load(p, ANVIL)).hold(HURL, 44).shoot(8, 14, 20, 26, 32, 38, 44, 46, 50));
+        s.add(new Scene("c08-spike", SIDE).set(p -> { foe(p, 0, 2, false); HeavyweightPreviewLink.load(p, IRON); look(p, 0, 0, 1.6); }).at(-5, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(HURL).shoot(1, 2, 4, 6, 9, 14));
+        s.add(new Scene("c09-roll", ROAD).set(three).set(p -> HeavyweightPreviewLink.load(p, STONE)).at(0, p -> p.setSprinting(true)).tap(HURL).shoot(2, 4, 6, 9, 13, 18, 24));
+        s.add(new Scene("c10-put-down", SIDE).set(p -> { HeavyweightPreviewLink.load(p, STONE); look(p, 0, 0, 3); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(4, p -> p.setShiftKeyDown(false)).shoot(1, 3, 5, 8, 14));
+        s.add(new Scene("c11-over-hip", SIDE).set(p -> { foe(p, 0, 2, false); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); }).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(HURL).shoot(1, 3, 5, 7, 9, 12, 16));
+        s.add(new Scene("c12-first", FIRST).hud().set(p -> { foe(p, 0, 7, false); HeavyweightPreviewLink.load(p, STONE); }).tap(HURL).shoot(1, 2, 3, 4, 5, 7, 9, 12, 20));
+        s.add(new Scene("c13-shove-first", FIRST).hud().set(p -> foe(p, 0, 2, false)).tap(HURL).shoot(1, 2, 3, 5, 8, 12));
+        s.add(new Scene("c14-whirl-first", FIRST).hud().with(12).set(p -> HeavyweightPreviewLink.load(p, IRON)).hold(HURL, 40).shoot(8, 14, 20, 28, 36, 41, 45));
+        s.add(new Scene("c15-golem-night", ROAD).time(NIGHT).with(30).set(p -> { foe(p, 0, 9, false); HeavyweightPreviewLink.lift(p, golem(p, 1, 2), false); }).tap(HURL).shoot(4, 7, 9, 11, 14, 20));
+        s.add(new Scene("c16-straight", ROAD).with(12, "heavyweight_dead_straight").set(three).set(p -> HeavyweightPreviewLink.load(p, ANVIL)).tap(HURL).shoot(2, 4, 5, 6, 7, 9, 14));
+        s.add(new Scene("c17-caber", WIDE).with(12).set(p -> { foe(p, 0, 11, false); HeavyweightPreviewLink.tree(p); }).walk(-12, 6).tap(9, HURL).shoot(8, 14, 20, 26, 30, 34, 38, 44));
+        // Come Down
+        s.add(new Scene("d01-leap", WIDE).set(far).set(p -> look(p, 0, 0, 9)).tap(DOWN).shoot(1, 3, 5, 8, 11, 13, 14, 15, 16, 18, 21, 26, 34));
+        s.add(new Scene("d02-loaded", WIDE).with(20).set(p -> { foe(p, 0, 9, false); foe(p, 2, 10, false); foe(p, -2, 8, false); HeavyweightPreviewLink.load(p, IRON, IRON, IRON); look(p, 0, 0, 9); }).tap(DOWN).shoot(4, 8, 11, 13, 15, 17, 19, 22, 26, 34));
+        s.add(new Scene("d03-long", Lens.still(-16, 6, 10, 0, 4, 12)).set(p -> { foe(p, 0, 24, false); look(p, 0, 0, 24); }).hold(DOWN, 28).shoot(6, 14, 24, 30, 34, 40, 46, 50, 54, 58));
+        s.add(new Scene("d04-drop", SIDE).set(p -> foe(p, 0, 1.6, false)).at(-7, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).tap(DOWN).shoot(1, 2, 3, 4, 5, 6, 8, 12, 20));
+        s.add(new Scene("d05-knees", SIDE).set(p -> foe(p, 0, 7, false)).at(0, p -> p.setSprinting(true)).tap(DOWN).shoot(1, 3, 5, 7, 9, 11, 14, 20));
+        s.add(new Scene("d06-pin", LOW).set(p -> foe(p, 0, 1.6, false)).at(-1, p -> p.setShiftKeyDown(true)).hold(DOWN, 44).at(3, p -> p.setShiftKeyDown(false)).shoot(1, 3, 5, 8, 14, 26, 40, 48));
+        s.add(new Scene("d07-elbow", SIDE).set(p -> foe(p, 0, 2, false)).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(DOWN).shoot(1, 3, 5, 7, 9, 11, 13, 16, 22));
+        s.add(new Scene("d08-first", FIRST).hud().set(p -> { foe(p, 0, 9, false); look(p, 0, 0, 9); }).tap(DOWN).shoot(1, 3, 6, 10, 13, 15, 17, 20, 26));
+        s.add(new Scene("d09-dent-high", HIGH).with(20).set(p -> { HeavyweightPreviewLink.load(p, IRON, IRON); look(p, 0, 0, 7); }).tap(DOWN).shoot(14, 16, 18, 20, 26, 40));
+        s.add(new Scene("d10-night", WIDE).time(NIGHT).with(30).set(p -> { foe(p, 0, 9, false); HeavyweightPreviewLink.load(p, IRON, IRON); look(p, 0, 0, 9); }).tap(DOWN).shoot(8, 13, 15, 17, 20, 28));
+        s.add(new Scene("d11-twice", WIDE).with(16, "heavyweight_twice_down").set(p -> { foe(p, 0, 9, false); HeavyweightPreviewLink.load(p, IRON, IRON); look(p, 0, 0, 9); }).tap(DOWN).shoot(6, 10, 12, 14, 16, 18, 22));
+        s.add(new Scene("d12-jumps", WIDE).with(20, "heavyweight_everything_jumps").set(p -> { foe(p, 0, 9, false); foe(p, 4, 6, false); foe(p, -4, 11, false); look(p, 0, 0, 8); }).tap(DOWN).shoot(14, 16, 18, 21, 25, 32));
+        s.add(new Scene("d13-high-striker", WIDE).set(p -> { block(p, 0, 0, 9, STONE.defaultBlockState()); block(p, 0, 1, 9, STONE.defaultBlockState()); block(p, 0, 2, 9, STONE.defaultBlockState()); block(p, 1, 3, 9, STONE.defaultBlockState()); block(p, 0, 3, 9, STONE.defaultBlockState());
+                block(p, 1, 2, 9, net.minecraft.world.level.block.Blocks.BELL.defaultBlockState().setValue(net.minecraft.world.level.block.BellBlock.ATTACHMENT, net.minecraft.world.level.block.state.properties.BellAttachType.CEILING)); foe(p, 4, 11, false); look(p, 1, 0, 8); }).tap(DOWN).shoot(12, 15, 18, 24, 34));
+        // Barge
+        Consumer<ServerPlayer> wall = p -> { for (int x = -3; x <= 3; x++) for (int y = 0; y < 4; y++) block(p, x, y, 6, (x + y & 3) == 0 ? net.minecraft.world.level.block.Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); };
+        s.add(new Scene("e01-barge", SIDE).set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(1, 3, 5, 6, 7, 9, 11, 14, 18));
+        s.add(new Scene("e02-wall", Lens.still(-6, 3.4, 11, 0, 1.2, 5)).set(wall).set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(3, 5, 7, 8, 9, 10, 12, 15, 22, 40));
+        s.add(new Scene("e03-long", WIDE).with(12).set(three).hold(BARGE, 50).shoot(4, 8, 14, 20, 30, 44, 54));
+        s.add(new Scene("e04-slant", SIDE).set(p -> { foe(p, 0, 5.4, false); look(p, 0, -2.4, 5.4); }).at(-7, p -> Casts.launch(p, new Vec3(0, .95, .1))).tap(BARGE).shoot(1, 3, 5, 7, 9, 12, 18));
+        s.add(new Scene("e05-push", Lens.still(-7, 3, 3, 0, 1.4, 5)).with(12).set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 4; y++) block(p, x, y, 2, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState()); foe(p, 0, 4.4, false); }).at(-1, p -> p.setShiftKeyDown(true)).tap(BARGE).at(20, p -> p.setShiftKeyDown(false)).shoot(3, 8, 13, 16, 20, 24, 28, 34, 44));
+        s.add(new Scene("e06-under-arm", SIDE).set(p -> { foe(p, 0, 2.2, false); foe(p, .4, 7, false); foe(p, -.6, 7.6, false); }).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(BARGE).shoot(1, 3, 5, 7, 9, 12, 16));
+        s.add(new Scene("e07-loaded", Lens.still(-6, 3.4, 12, 0, 1.2, 5)).with(20).set(wall).set(p -> { for (int x = -3; x <= 3; x++) for (int y = 0; y < 4; y++) for (int z = 7; z <= 8; z++) block(p, x, y, z, STONE.defaultBlockState()); HeavyweightPreviewLink.load(p, IRON, IRON); }).tap(BARGE).shoot(4, 6, 8, 10, 12, 16, 24));
+        s.add(new Scene("e08-first", FIRST).hud().set(wall).set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(1, 3, 5, 6, 7, 8, 9, 11, 14, 20));
+        s.add(new Scene("e09-make-way", HIGH).with(16, "heavyweight_make_way").set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(4, 7, 10, 14, 20, 40));
+        s.add(new Scene("e10-night", SIDE).time(NIGHT).with(30).set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(4, 6, 8, 11, 16));
+        // Got It
+        s.add(new Scene("f01-arrow", LOW).set(p -> foe(p, 0, 11, false)).tap(GOT).at(3, p -> arrow(p, 0, 8)).shoot(2, 6, 8, 9, 10, 12, 16, 24));
+        s.add(new Scene("f02-shield", FRONT).set(p -> { foe(p, 0, 8, false); HeavyweightPreviewLink.load(p, STONE); }).hold(GOT, 44).at(14, p -> arrow(p, 0, 8)).at(24, p -> arrow(p, .2, 8)).shoot(6, 12, 18, 20, 22, 28, 40));
+        s.add(new Scene("f03-under", SIDE).set(p -> { foe(p, 0, 1.4, false); HeavyweightPreviewLink.load(p, IRON); }).at(-7, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).tap(GOT).shoot(1, 4, 8, 12, 16, 20, 24, 30));
+        s.add(new Scene("f04-plough", ROAD).set(three).set(p -> HeavyweightPreviewLink.load(p, STONE)).at(0, p -> p.setSprinting(true)).hold(GOT, 34).walk(0, 34).shoot(3, 7, 12, 17, 24, 34));
+        s.add(new Scene("f05-roof", Lens.still(-5, 2, 4.4, 0, 1, 0)).with(12).set(p -> { wolf(p, 1.4, 1); HeavyweightPreviewLink.slab(p); }).at(-1, p -> p.setShiftKeyDown(true)).hold(GOT, 40).at(40, p -> p.setShiftKeyDown(false)).at(16, p -> rain(p)).shoot(4, 10, 20, 24, 28, 38));
+        s.add(new Scene("f06-fist", LOW).set(p -> foe(p, 0, 1.8, false)).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(GOT).at(6, p -> HeavyweightPreviewLink.blow(p, ACTORS.getFirst(), 6)).shoot(2, 6, 8, 10, 12, 14, 18, 24));
+        s.add(new Scene("f07-first", FIRST).hud().set(p -> foe(p, 0, 11, false)).tap(GOT).at(3, p -> arrow(p, 0, 8)).shoot(2, 6, 8, 9, 10, 12, 18));
+        s.add(new Scene("f08-shield-first", FIRST).hud().set(p -> { foe(p, 0, 8, false); HeavyweightPreviewLink.load(p, STONE); }).hold(GOT, 34).at(14, p -> arrow(p, 0, 8)).shoot(6, 12, 20, 22, 30));
+        // One More, and the price
+        s.add(new Scene("g01-one-more", FRONT).with(12).set(p -> { charge(p); foe(p, 1.4, 2.6, false); }).at(0, p -> both(p, HOLD, HURL)).shoot(1, 3, 5, 8, 12, 20, 40));
+        s.add(new Scene("g02-one-more-first", FIRST).hud().with(12).set(NewPowersPreview::charge).at(0, p -> both(p, HOLD, HURL)).walk(10, 60).shoot(2, 5, 10, 20, 40, 56));
+        s.add(new Scene("g03-buckled", LOW).with(12).set(p -> { charge(p); foe(p, 0, 2.4, false); foe(p, 1.8, 1.4, false); }).at(0, p -> both(p, HOLD, HURL)).at(30, HeavyweightPreviewLink::endSurge).shoot(31, 33, 35, 38, 42, 50, 64, 80, 92, 96, 100));
+        s.add(new Scene("g04-buckled-first", FIRST).hud().with(12).set(NewPowersPreview::charge).at(0, p -> both(p, HOLD, HURL)).at(30, HeavyweightPreviewLink::endSurge).shoot(31, 34, 38, 46, 70, 94, 100));
+        s.add(new Scene("g05-one-more-night", BACK).hud().time(NIGHT).with(30).set(NewPowersPreview::charge).at(0, p -> both(p, HOLD, HURL)).walk(8, 50).shoot(3, 8, 24, 44));
+        s.add(new Scene("g06-shrug", WIDE).with(30, "heavyweight_shrug").set(p -> { charge(p); foe(p, 0, 2.4, false); foe(p, 2.8, 1.4, false); foe(p, -2, 3, false); }).at(0, p -> both(p, HOLD, HURL)).at(30, HeavyweightPreviewLink::endSurge).shoot(32, 36, 39, 42, 46, 52));
+        // Getting about
+        s.add(new Scene("h01-handholds", Lens.along(-4.4, 1.4, -2.4, 0, 1.2, .4)).set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(6, 10, 16, 22, 28, 34, 40, 50));
+        s.add(new Scene("h02-handholds-first", FIRST).hud().set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(10, 18, 26, 34));
+        s.add(new Scene("h03-go-with-it", Lens.along(-5, 1.2, 1.5, 0, 1.2, .8)).with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 5, 8, 12, 18, 24, 30, 36));
+        s.add(new Scene("h04-all-aboard", Lens.along(-7, 1.8, 3, 0, 0, 0)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); wolf(p, 1, 1); look(p, 0, 4, 16); }).tap(HURL).jump(5).shoot(3, 6, 10, 16, 24, 34, 44, 52, 60));
+        for (int j = 3; j <= 8; j++) s.add(new Scene("h09-jump-" + j, Lens.along(-7, 1.8, 3, 0, 0, 0)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); look(p, 0, 4, 16); }).tap(HURL).jump(j).shoot(16, 30));
+        s.add(new Scene("h07-aboard-first", FIRST).hud().with(20).set(p -> { HeavyweightPreviewLink.slab(p); look(p, 0, 4, 16); }).tap(HURL).jump(5).shoot(6, 10, 18, 30));
+        s.add(new Scene("h08-go-with-it-first", FIRST).hud().with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 5, 16); }).tap(HURL).jump(5).shoot(6, 10, 16, 24, 32));
+        s.add(new Scene("h05-chalk-cloud", SIDE).set(p -> { foe(p, 0, 3, false); foe(p, 1.6, 2, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 4, 6, 10, 20, 40));
+        s.add(new Scene("h06-chalk-cloud-first", FIRST).hud().set(p -> { foe(p, 0, 3, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 5, 12, 30));
+        // The tree's own moves
+        s.add(new Scene("i01-carry-this", LOW).with(12, "heavyweight_carry_this").set(p -> { foe(p, 0, 2.2, false); HeavyweightPreviewLink.load(p, ANVIL); }).tap("heavyweight_carry_this").shoot(2, 4, 6, 9, 16, 40, 84, 90));
+        s.add(new Scene("i02-punt", SIDE).with(12, "heavyweight_punt").set(p -> { foe(p, 0, 1.8, false); foe(p, 0, 9, false); }).tap("heavyweight_punt").shoot(2, 4, 5, 6, 7, 9, 12, 16));
+        s.add(new Scene("i03-punt-first", FIRST).hud().with(12, "heavyweight_punt").set(p -> foe(p, 0, 1.8, false)).tap("heavyweight_punt").shoot(2, 4, 6, 8, 12));
+        s.add(new Scene("i04-up-you-get", SIDE).with(12, "heavyweight_up_you_get").set(p -> { wolf(p, 0, 5); ((LivingEntity) ACTORS.getFirst()).setHealth(2); }).tap("heavyweight_up_you_get").shoot(2, 5, 8, 11, 16, 22));
+        s.add(new Scene("i05-good-cover", FRONT).with(12, "heavyweight_good_cover").set(p -> { foe(p, 9, 0, false); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); }).at(4, p -> arrowFrom(p, 9, 0)).shoot(8, 12, 14, 18));
+        s.add(new Scene("i06-load-bearing", WIDE).with(20, "heavyweight_load_bearing").set(p -> { HeavyweightPreviewLink.load(p, IRON); wolf(p, 2, 2); }).shoot(30, 50));
+        // Fighting
+        s.add(new Scene("k01-style", LOW).set(p -> foe(p, 0, 2.2, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(1, 3, 5, 8, 10, 12, 14, 17, 19, 21, 23, 25, 28, 34));
+        s.add(new Scene("k02-style-loaded", LOW).set(p -> { foe(p, 0, 2.4, false); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); }).at(0, NewPowersPreview::strike).at(11, NewPowersPreview::strike).at(22, NewPowersPreview::strike).shoot(2, 4, 6, 9, 12, 14, 16, 20, 23, 25, 28, 32));
+        s.add(new Scene("k03-slip", Lens.still(-7, 2.4, 1.5, 0, 1, 1.5)).set(p -> foe(p, 0, 2.6, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.FORWARD)).shoot(1, 2, 4, 6, 8, 11));
+        s.add(new Scene("k04-roll", Lens.still(-1, 2.4, 6.5, 0, 1, 0)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(1, 2, 4, 6, 8, 11));
+        s.add(new Scene("k05-over-we-go", SIDE).set(p -> foe(p, 0, 2.2, false)).at(-2, p -> FightingStyles.dodge(p, FightingStyles.Dodge.FORWARD)).at(1, p -> HeavyweightPreviewLink.blow(p, ACTORS.getFirst(), 5)).at(5, NewPowersPreview::strike).shoot(2, 5, 7, 9, 11, 13, 15, 18, 24));
+        s.add(new Scene("k06-style-first", FIRST).hud().set(p -> foe(p, 0, 2.2, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(1, 3, 5, 8, 10, 12, 14, 19, 21, 23, 26));
+        // The two signatures
+        Consumer<ServerPlayer> crowd = p -> { foe(p, 0, 7, false); foe(p, 1.6, 10, false); foe(p, -1.8, 9, false); foe(p, .6, 14, false); };
+        s.add(new Scene("m01-rug", Lens.still(-12, 5.4, 6, 0, 1, 8)).with(12).set(crowd).at(0, HeavyweightPreviewLink::rug).shoot(3, 7, 9, 11, 14, 18, 20, 22, 25, 28, 32, 36, 40, 46, 56));
+        s.add(new Scene("m02-rug-first", FIRST).hud().with(12).set(crowd).at(0, HeavyweightPreviewLink::rug).shoot(4, 9, 14, 20, 23, 28, 34, 42));
+        s.add(new Scene("m03-rug-night", Lens.still(-10, 3.6, 3, 0, 1, 9)).time(NIGHT).with(30).set(crowd).at(0, HeavyweightPreviewLink::rug).shoot(9, 20, 24, 28, 34));
+        Consumer<ServerPlayer> ring = p -> { foe(p, 0, 4, false); foe(p, 4, 1, false); foe(p, -4, 3, false); foe(p, 2, -4, false); foe(p, -3, -3, false); golem(p, 4, 5); };
+        s.add(new Scene("m04-all", Lens.still(-11, 6.4, 8, 0, .8, 0)).with(26).set(ring).at(0, HeavyweightPreviewLink::all).shoot(3, 8, 14, 20, 28, 36, 44, 52, 60, 66, 70, 74, 76, 78, 82, 88, 100));
+        s.add(new Scene("m05-all-first", FIRST).hud().with(26).set(ring).at(0, HeavyweightPreviewLink::all).shoot(4, 12, 24, 36, 46, 60, 68, 74, 78, 86));
+        s.add(new Scene("m06-all-night", Lens.still(-9, 5, 7, 0, .8, 0)).time(NIGHT).with(30).set(ring).at(0, HeavyweightPreviewLink::all).shoot(14, 30, 50, 68, 75, 80));
+        // The Supers
+        s.add(new Scene("n01-swing", Lens.still(-14, 9, -6, 0, 1.5, 3)).with(20).set(p -> { oak(p, 2, 3); foe(p, 0, 6, false); foe(p, 5, 0, false); foe(p, -5, 2, false); foe(p, 0, -5, false); foe(p, .5, 9, false); }).at(0, p -> ultimate(p, "heavyweight_big_swing")).shoot(4, 10, 16, 21, 25, 29, 32, 35, 39, 44, 50, 56, 60, 63, 65, 66, 67, 69, 73, 80));
+        s.add(new Scene("n02-swing-back", BACK).with(20).set(p -> { foe(p, 0, 6, false); foe(p, 5, 0, false); foe(p, .5, 9, false); }).at(0, p -> ultimate(p, "heavyweight_big_swing")).shoot(10, 21, 28, 33, 40, 52, 62, 66, 70));
+        s.add(new Scene("n03-swing-first", FIRST).time(NIGHT).with(30).set(p -> { oak(p, 2, 3); foe(p, 0, 6, false); foe(p, 5, 0, false); }).at(0, p -> ultimate(p, "heavyweight_big_swing")).shoot(10, 21, 28, 33, 40, 52, 62, 66, 70));
+        s.add(new Scene("n04-sky", Lens.still(-12, 4, 10, 0, 2, 0)).with(20).set(p -> { foe(p, 0, 9, false); wolf(p, 2, 1); wolf(p, -2, 2); }).at(0, p -> ultimate(p, "heavyweight_hold_up_the_sky")).at(40, p -> rain(p)).at(60, p -> rain(p)).shoot(4, 8, 12, 16, 20, 30, 44, 48, 64, 70, 100, 150, 158, 162, 166, 172, 180));
+        s.add(new Scene("n05-sky-first", FIRST).hud().with(20).set(p -> foe(p, 0, 9, false)).at(0, p -> ultimate(p, "heavyweight_hold_up_the_sky")).at(40, p -> rain(p)).shoot(8, 16, 30, 46, 80, 150, 162, 170));
+        s.add(new Scene("n06-sky-night", Lens.still(-9, 2.2, 7, 0, 2.4, 0)).time(NIGHT).with(30).set(p -> { foe(p, 0, 9, false); wolf(p, 2, 1); }).at(0, p -> ultimate(p, "heavyweight_hold_up_the_sky")).at(40, p -> rain(p)).shoot(14, 30, 48, 100, 164));
+        s.add(new Scene("n07-hands", WIDE).with(20).set(p -> { wolf(p, 2, 3); wolf(p, -2, 4); }).at(0, p -> ultimate(p, "heavyweight_many_hands")).shoot(4, 8, 10, 12, 16, 24, 60));
+        s.add(new Scene("n08-hands-first", FIRST).hud().time(NIGHT).with(20).set(p -> wolf(p, 1, 3)).at(0, p -> ultimate(p, "heavyweight_many_hands")).shoot(6, 10, 12, 18, 40));
+        // The house, last and biggest
+        Consumer<ServerPlayer> home = p -> { HeavyweightPreviewLink.cottage(p, BlockPos.containing(anchor.add(-3, 0, 3)), BLOCKS::add); look(p, 0, 1.6, 4); };
+        s.add(new Scene("q01-house", Lens.still(-14, 7, -5, 0, 3, 4)).with(22, "heavyweight_the_whole_house").set(home).tap("heavyweight_the_whole_house").shoot(4, 30, 60, 120, 180, 196, 202, 210, 220, 230, 240));
+        s.add(new Scene("q02-house-walk", Lens.along(-13, 5, 12, 0, 4, 1)).with(22, "heavyweight_the_whole_house").set(home).tap("heavyweight_the_whole_house").walk(240, 330).tap(340, "heavyweight_the_whole_house").shoot(236, 260, 290, 330, 342, 348, 354, 360, 380));
+        s.add(new Scene("q03-house-first", FIRST).hud().time(DUSK).with(22, "heavyweight_the_whole_house").set(home).tap("heavyweight_the_whole_house").walk(240, 300).shoot(20, 100, 205, 225, 250, 290));
+        // Reactions with the three that are here
+        s.add(new Scene("r01-seam", WIDE).with(20).set(p -> { foe(p, 0, 11, false); HeavyweightPreviewLink.load(p, IRON); com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(-2.4, 0, .5), anchor.add(0, 1.5, 4), anchor.add(3.4, 1.6, 9)); look(p, 0, 1.5, 4); }).at(60, p -> { press(p, "r01", HURL); release(p, HURL); }).shoot(58, 61, 63, 65, 67, 70, 76));
+        return s;
+    }
+    private static void oak(ServerPlayer p, int x, int z) { HeavyweightPreviewLink.oak((at, state) -> block(p, x + at.getX(), at.getY(), z + at.getZ(), state)); }
+    /** An iron golem with no plans, as heavy as one gets. */
+    private static Mob golem(ServerPlayer p, double dx, double dz) {
+        Mob golem = EntityType.IRON_GOLEM.create(p.serverLevel());
+        golem.goalSelector.removeAllGoals(g -> true); golem.targetSelector.removeAllGoals(g -> true);
+        float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
+        golem.moveTo(anchor.x + dx, anchor.y, anchor.z + dz, yaw, 0); golem.setYHeadRot(yaw); golem.yBodyRot = yaw;
+        p.serverLevel().addFreshEntity(golem);
+        ACTORS.add(golem);
+        return golem;
+    }
+    /** Arrows out of the sky, on them and round them. */
+    private static void rain(ServerPlayer p) {
+        LivingEntity by = (LivingEntity) ACTORS.stream().filter(a -> a instanceof net.minecraft.world.entity.monster.Pillager).findFirst().orElse(null);
+        for (int i = 0; i < 9; i++) {
+            Arrow arrow = new Arrow(p.serverLevel(), anchor.x + (i % 3 - 1) * 1.7, anchor.y + 11 + i * .3, anchor.z + (i / 3 - 1) * 1.7, new ItemStack(Items.ARROW), null);
+            arrow.setOwner(by); arrow.setDeltaMovement(0, -1.2, 0);
+            p.serverLevel().addFreshEntity(arrow);
+            ACTORS.add(arrow);
+        }
+    }
+
     private static void hilt(ServerPlayer p, boolean drawn) { WorldwalkingPreviewLink.hilt(p, drawn); }
     private static void hang(ServerPlayer p, double x, double y, double z) { WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z)); }
     private static void again(ServerPlayer p, String move) { CooldownService.clearAll(p); PlayerEnergyService.restore(p, 9999); press(p, "again", move); release(p, move); }
@@ -551,6 +730,7 @@ public final class NewPowersPreview {
     private static void charge(ServerPlayer p) {
         if (power().equals(NewPowers.AURORA)) { Lodes.LODES.fill(p); Lodes.LODES.glow(p, 1); Lodes.LODES.sync(p, true); }
         else if (power().equals(NewPowers.SUNBORN)) { Daylight.DAYLIGHT.fill(p); Daylight.DAYLIGHT.glow(p, 1); Daylight.DAYLIGHT.sync(p, true); }
+        else if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.full(p);
         else WorldwalkingPreviewLink.crack(p);
     }
     private static void look(ServerPlayer p, double x, double y, double z) {
@@ -592,6 +772,11 @@ public final class NewPowersPreview {
         p.serverLevel().addFreshEntity(wolf);
         ACTORS.add(wolf);
     }
+    /** One from anywhere round them, straight at the middle of them. */
+    private static void arrowFrom(ServerPlayer p, double dx, double dz) {
+        arrow(p, dx, dz);
+        ACTORS.getLast().setDeltaMovement(new Vec3(-dx, 0, -dz).normalize().scale(1.1));
+    }
     private static void arrow(ServerPlayer p, double dx, double dz) {
         LivingEntity by = (LivingEntity) ACTORS.stream().filter(a -> a instanceof net.minecraft.world.entity.monster.Pillager).findFirst().orElse(null);
         Arrow arrow = new Arrow(p.serverLevel(), anchor.x + dx, anchor.y + 1.3, anchor.z + dz, new ItemStack(Items.ARROW), null);
@@ -605,6 +790,7 @@ public final class NewPowersPreview {
         Casts.forget(p); com.jayptucker.heroesevolved.expansion.Signatures.forget(p); Soaring.stop(p, false); FightingStyles.forget(p);
         ACTORS.forEach(Entity::discard); ACTORS.clear();
         ServerLevel world = world(p);
+        if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.sweep(world, anchor);
         BLOCKS.forEach(b -> world.removeBlock(b, false)); BLOCKS.clear();
         CooldownService.clearAll(p);
         int slot = number % 9;
@@ -622,6 +808,7 @@ public final class NewPowersPreview {
         Lodes.LODES.clear(); Daylight.DAYLIGHT.clear();
         if (power().equals(NewPowers.AURORA)) Lodes.LODES.fill(p); else if (power().equals(NewPowers.SUNBORN)) Daylight.DAYLIGHT.fill(p);
         else if (power().equals(NewPowers.REDSHIFT)) RedshiftPreviewLink.reset(p);
+        else if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
@@ -669,7 +856,7 @@ public final class NewPowersPreview {
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
-            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : power().equals(NewPowers.REDSHIFT) ? redshift() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
+            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }
         // The server is seconds behind after making two worlds, and hurries to catch up: a scene photographed meanwhile runs too fast.
         if (age < (across() ? 440 : 170)) return;
@@ -690,10 +877,12 @@ public final class NewPowersPreview {
         boolean walking = scene.forwardFrom >= 0 && clock >= scene.forwardFrom && clock < scene.forwardTo;
         mc.options.keyUp.setDown(walking);
         mc.options.keySprint.setDown(walking && scene.sprints);
+        mc.options.keyJump.setDown(scene.jumps >= 0 && clock >= scene.jumps && clock < scene.jumps + 2);
         lens(mc, scene);
         var act = scene.acts.get(clock);
         if (act != null) server(mc, act);
         // The server acts on its next tick, and its word reaches the client on the one after.
+        if (Boolean.getBoolean("heroes.preview.trace") && clock > -9) server(mc, p -> trace(scene.name, clock, p));
         if (scene.shots.contains(clock - 1)) capture = scene.name + "-t" + String.format("%03d", clock - 1) + ".png";
         if (clock > scene.length()) {
             mc.options.keyUp.setDown(false);
@@ -703,6 +892,16 @@ public final class NewPowersPreview {
             stage(mc);
         }
     }
+
+    /** Where the server has them, and everything of theirs, a line a tick: for a move that does one thing in a test and another here. */
+    private static void trace(String scene, int tick, ServerPlayer p) {
+        StringBuilder b = new StringBuilder("TRACE " + scene + " " + tick + " at " + short3(p.position().subtract(anchor)) + (p.onGround() ? " ground" : " air") + " going " + short3(p.getDeltaMovement()) + (p.isSprinting() ? " sprint" : ""));
+        for (var h : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.entity.HeftEntity.class, p.getBoundingBox().inflate(64))) b.append(" | load mode ").append(h.mode()).append(" at ").append(short3(h.position().subtract(anchor)));
+        var own = Minecraft.getInstance().player;
+        if (own != null) b.append(" | own view ").append(short3(own.position().subtract(anchor))).append(own.isPassenger() ? " riding" : "");
+        System.out.println(b);
+    }
+    private static String short3(Vec3 v) { return String.format("%.2f,%.2f,%.2f", v.x, v.y, v.z); }
 
     private static void stage(Minecraft mc) {
         Scene scene = scenes.get(index);
