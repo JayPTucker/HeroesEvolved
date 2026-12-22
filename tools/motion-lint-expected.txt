@@ -7,3 +7,9 @@ QUAKE_DASH        behind  the shoulder charge: the trailing arm swung back past 
 SPEED_GUARD       fills   a 16-tick block: forearms crossed in front of the face are the guard
 WW_HEAVY          behind  the overhead wind-up of a two-handed cut: the hilt behind the head, the blade down the back (Worldwalking, photographed)
 WW_WORLDCUT       face    both hands on the hilt pass before the face for a quarter tick as the overhead cut comes down (Worldwalking, photographed)
+SHADE_LAND         behind  the drop's landing: one hand flat on the ground, the off arm up behind for balance (Shade, photographed)
+SHADE_LOW_SUN      behind  one hand on the ground and the head up at the sun, the off arm back as a counterweight (Shade, photographed)
+SHADE_LOW_SUN_SHUT behind  the same crouch as the hand on the ground closes (Shade, photographed)
+SHADE_REACH        behind  the reach: one long line from the back heel to the fingertips, the off arm trailing it (Shade, photographed)
+SHADE_SCYTHE       behind  the low sweep has gone past the knee and the off arm swings out behind (Shade, photographed)
+SHADE_SNAP         behind  comes out of the reach, whose off arm is still trailing for its first ticks (Shade, photographed)
