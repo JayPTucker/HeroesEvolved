@@ -48,6 +48,8 @@ public final class NewHero {
     public final GameTestHelper h;
     public final ServerPlayer p;
     private final List<Entity> added = new ArrayList<>();
+    /** The last thing the game told them: why a move was refused, for a failure's message. */
+    public String told = "nothing";
 
     public NewHero(GameTestHelper h, ResourceLocation power, int level, String... nodes) { this(h, power, level, false, nodes); }
 
@@ -57,7 +59,9 @@ public final class NewHero {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "hero" + IDS++);
         try {
             if (real) {
-                p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault());
+                p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), profile, net.minecraft.server.level.ClientInformation.createDefault()) {
+                    @Override public void displayClientMessage(net.minecraft.network.chat.Component text, boolean bar) { told = text.getString(); super.displayClientMessage(text, bar); }
+                };
                 Connection connection = new Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND);
                 new EmbeddedChannel(connection);
                 p.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(p.getServer(), connection, p,
@@ -66,7 +70,10 @@ public final class NewHero {
                 };
                 p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
             } else {
-                p = new FakePlayer(h.getLevel(), profile) { @Override public boolean isInvulnerableTo(DamageSource damage) { return false; } };
+                p = new FakePlayer(h.getLevel(), profile) {
+                    @Override public boolean isInvulnerableTo(DamageSource damage) { return false; }
+                    @Override public void displayClientMessage(net.minecraft.network.chat.Component text, boolean bar) { told = text.getString(); }
+                };
                 Connection connection = p.connection.getConnection();
                 Field channel = Connection.class.getDeclaredField("channel");
                 channel.setAccessible(true);

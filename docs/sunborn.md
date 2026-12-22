@@ -222,7 +222,6 @@ Mirage's and Duplication's, which arrive with those powers.
 | Redshift (speed) | A Sunshot fired into a Redshift's wake is carried along it, and leaves the end of it a third harder |
 | Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
 | Duplication (copies) | A Sunshot thrown to one of them is passed hand to hand, and leaves from every hand at once |
-| Entropy (decay) | Old things dry out in your light, and crumble without being hit |
 
 ## The flare (planned)
 

@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.List;
 
 /**
  * The power a Worldwalker had before the crossing took it: which it was, and the shape its strikes have in the hands of the
@@ -29,16 +28,12 @@ public enum OldPower {
     /** Too quick to count. */
     SLASHES;
 
-    private static final List<String> NEW = List.of("aurora", "sunborn", "worldwalking",
-            "heavyweight");
-
     public static OldPower of(int index) {
         if (index < 0) return SLASHES;
         return switch (MimicColors.power(index)) {
             case "pyrokinesis", "hydrokinesis", "radiation", "regeneration", "empathic_mimicry", "aurora", "sunborn" -> JET;
             case "cryokinesis", "matter_assembly", "phasing" -> LANCES;
             case "electrokinesis", "power_amplification" -> BOLT;
-            case "heavyweight" -> LANCES;
             case "quake", "sonic_resonance", "vibe", "flight", "invisibility" -> RINGS;
             case "telekinesis", "telepathy", "time_manipulation", "power_absorption" -> GRIP;
             default -> SLASHES;
@@ -52,5 +47,5 @@ public enum OldPower {
         PowerIntroHistory history = p.getData(ModDataAttachments.POWER_INTRO_HISTORY);
         return history.seen().stream().filter(OldPower::old).map(ResourceLocation::getPath).sorted().findFirst().map(MimicColors::index).orElse(-1);
     }
-    private static boolean old(ResourceLocation id) { return !NEW.contains(id.getPath()) && !id.equals(NewPowers.WORLDWALKING) && id.getPath().equals(MimicColors.power(MimicColors.index(id.getPath()))); }
+    private static boolean old(ResourceLocation id) { return !NewPowers.is(id.getPath()) && id.getPath().equals(MimicColors.power(MimicColors.index(id.getPath()))); }
 }

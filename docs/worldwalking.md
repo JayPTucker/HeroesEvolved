@@ -309,7 +309,6 @@ Mirage's and Duplication's, which arrive with those powers.
 | Overgrowth (growth) | Vines grown into a seam come out of every other |
 | Shade (shadow) | The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
 | Duplication (copies) | One of them can walk the old land for as long as another stays out here to hold on to |
-| Shade (shadow) | The evening light through a seam falls on this side too, so everything near one throws a long shadow, at noon and at midnight |
 
 ## The world feeds it (never switches it off)
 

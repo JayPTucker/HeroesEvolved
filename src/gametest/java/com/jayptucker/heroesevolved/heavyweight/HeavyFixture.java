@@ -4,6 +4,8 @@ import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
+import com.jayptucker.heroesevolved.village.VillageMemory;
+import com.jayptucker.heroesevolved.village.Villages;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -59,6 +61,7 @@ public final class HeavyFixture {
     public static void house(NewHero hero, BlockPos corner) {
         ServerLevel level = hero.h.getLevel();
         BlockPos at = hero.h.absolutePos(corner);
+        leaveTheVillage(hero, at);
         for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++) {
             set(level, at.offset(x, 0, z), Blocks.OAK_PLANKS.defaultBlockState());
             set(level, at.offset(x, 3, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
@@ -69,6 +72,15 @@ public final class HeavyFixture {
         set(level, at.offset(1, 1, 1), bed.setValue(BlockStateProperties.BED_PART, BedPart.HEAD).setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH));
         set(level, at.offset(0, 1, 1), Blocks.CHEST.defaultBlockState());
         hero.p.setRespawnPosition(level.dimension(), at.offset(1, 1, 1), 0, false, false);
+    }
+    /** A house in a village is never lifted, and in the full suite a village test's bell is often still standing next door. */
+    private static void leaveTheVillage(NewHero hero, BlockPos at) {
+        ServerLevel level = hero.h.getLevel();
+        for (int i = 0; i < 32 && Villages.inVillage(level, at); i++) {
+            Villages.nearestBell(level, at, Villages.RADIUS).ifPresent(bell -> level.setBlock(bell, Blocks.AIR.defaultBlockState(), 18));
+            VillageMemory.forget(level, at);
+        }
+        hero.ok(!Villages.inVillage(level, at), "Fixture: the house stands outside every village");
     }
     static void set(ServerLevel level, BlockPos at, BlockState state) { level.setBlock(at, state, 18); PlayerBuilt.mark(level, at); }
 

@@ -44,7 +44,7 @@ public final class HeavyweightGameTests {
     private static final String HOLD = "heavyweight_take_hold", HURL = "heavyweight_hurl", DOWN = "heavyweight_come_down", BARGE = "heavyweight_barge", GOT = "heavyweight_got_it";
 
     private static NewHero hero(GameTestHelper h, int level, String... nodes) { return HeavyFixture.hero(h, level, false, nodes); }
-    private static void tap(NewHero hero, String move) { hero.ok(hero.press(move) == AbilityUseResult.SUCCESS, move + " casts"); hero.release(move); }
+    private static void tap(NewHero hero, String move) { AbilityUseResult did = hero.press(move); hero.ok(did == AbilityUseResult.SUCCESS, move + " casts: " + did + ", told " + hero.told); hero.release(move); }
     private static double walk(NewHero hero) { return hero.p.getAttributeValue(Attributes.MOVEMENT_SPEED) / hero.p.getAttributeBaseValue(Attributes.MOVEMENT_SPEED); }
 
     // ---- The rule

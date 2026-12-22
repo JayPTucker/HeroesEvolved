@@ -67,9 +67,12 @@ public final class ShadeGameTests {
     public static void theLightSaysWhereAShadowFalls(GameTestHelper h) {
         NewHero hero = hero(h, 1);
         Pillager foe = hero.foe(0, 5, true);
-        hero.check(() -> {
+        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("TEMP light at tick 0: sky {}, dusk {}", h.getLevel().getBrightness(LightLayer.SKY, foe.blockPosition().above()), Dusk.at(h.getLevel(), foe.position()));
+        // The light over new ground is worked out a few ticks after it is laid, so the first tick has no sky.
+        hero.after(10, () -> {
             hour(h, NOON);
             Shadows.Fall noon = Shadows.fall(foe);
+            hero.ok(h.getLevel().getBrightness(LightLayer.SKY, foe.blockPosition().above()) > 0 && Dusk.at(h.getLevel(), foe.position()) == null, "Fixture: open sky, and nobody's dusk");
             hero.ok(noon.light().kind() == Shadows.Kind.SUN && noon.lies() && noon.length() < 1, "A puddle at noon: " + noon);
             hero.ok(Shadows.lit(h.getLevel(), hero.p.position().add(2, 0, 2)), "The open ground is lit");
             hour(h, EVENING_LIGHT);
@@ -80,7 +83,7 @@ public final class ShadeGameTests {
             hero.ok(!Shadows.lit(h.getLevel(), hero.p.position()), "The whole land is dark");
             h.setBlock(5, 3, 4, Blocks.GLOWSTONE);
         });
-        hero.finish(20, () -> {
+        hero.finish(30, () -> {
             Shadows.clear();
             Shadows.Fall lamp = Shadows.fall(foe);
             hero.ok(lamp.light().kind() == Shadows.Kind.LAMP && lamp.along().z > .9, "Outward from the lamp: " + lamp);
