@@ -6,8 +6,11 @@ import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry;
 import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.Grown;
 import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.Kind;
 import com.jayptucker.heroesevolved.overgrowth.GrowthSolids;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -107,6 +110,7 @@ public final class ClientPlants {
 
     private static final Map<Integer, Plant> PLANTS = new HashMap<>();
     private static List<Plant> standing = List.of();
+    private static final Map<Integer, Long> HUNG = new HashMap<>();
 
     static {
         GrowthSolids.client = () -> standing;
@@ -139,7 +143,30 @@ public final class ClientPlants {
         }
         restand();
     }
-    private static void restand() { standing = PLANTS.values().stream().filter(p -> !p.gone()).toList(); }
+    private static void restand() {
+        standing = PLANTS.values().stream().filter(p -> !p.gone()).toList();
+        // Who hangs from a sprung sapling, and since when.
+        Map<Integer, Long> were = Map.copyOf(HUNG);
+        HUNG.clear();
+        for (Plant p : standing) if (p.kind == Kind.SNARE && p.held()) HUNG.put(p.on, were.getOrDefault(p.on, now()));
+    }
+
+    /**
+     * Whoever a snare has caught hangs by the ankles: turned right over as the sapling springs, then swinging to a stop.
+     * Called at the end of the renderer's own rotations ({@code mixin/PlantHangMixin}), as {@code SonicDazeClient.reel} is.
+     */
+    public static void hang(LivingEntity body, PoseStack pose, float partial, float scale) {
+        if (HUNG.isEmpty()) return;
+        Long at = HUNG.get(body.getId());
+        if (at == null || com.jayptucker.heroesevolved.newpower.Casts.boss(body)) return;
+        float t = Math.max(0, now() - at + partial), k = Math.clamp(t / 4.5F, 0, 1), over = k * k * (3 - 2 * k);
+        float swing = (float) (Math.exp(-t * .045) * 24 * Math.sin(t * .34) + 2.5 * Math.sin(t * .09)) * over;
+        float high = body.getBbHeight() / scale;
+        // It swings from the ankles, which are where the vine has it.
+        pose.translate(0, high * .9F * over, 0);
+        pose.mulPose(Axis.ZP.rotationDegrees(180 * over + swing));
+        pose.translate(0, -high * .1F * over, 0);
+    }
 
     public static Collection<Plant> all() { return PLANTS.values(); }
     public static boolean any() { return !PLANTS.isEmpty(); }

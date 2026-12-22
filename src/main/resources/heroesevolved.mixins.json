@@ -144,6 +144,7 @@
     "SoundEngineDuckMixin",
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",
+    "PlantHangMixin",
     "OnboardingDingMixin"
   ],
   "injectors": {
