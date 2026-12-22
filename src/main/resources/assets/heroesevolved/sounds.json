@@ -1601,5 +1601,55 @@
       { "name": "minecraft:block/amethyst/place1", "pitch": 1.1, "volume": 0.7 },
       { "name": "minecraft:block/amethyst/place3", "pitch": 1.1, "volume": 0.7 }
     ]
+  },
+  "katana.draw": {
+    "subtitle": "subtitles.heroesevolved.katana.draw",
+    "sounds": [
+      {
+        "name": "heroesevolved:katana/draw_1"
+      },
+      {
+        "name": "heroesevolved:katana/draw_2"
+      }
+    ]
+  },
+  "katana.sheathe": {
+    "subtitle": "subtitles.heroesevolved.katana.sheathe",
+    "sounds": [
+      {
+        "name": "heroesevolved:katana/sheathe_1"
+      },
+      {
+        "name": "heroesevolved:katana/sheathe_2"
+      }
+    ]
+  },
+  "katana.cut": {
+    "subtitle": "subtitles.heroesevolved.katana.cut",
+    "sounds": [
+      {
+        "name": "heroesevolved:katana/cut_1"
+      },
+      {
+        "name": "heroesevolved:katana/cut_2"
+      },
+      {
+        "name": "heroesevolved:katana/cut_3"
+      },
+      {
+        "name": "heroesevolved:katana/cut_4"
+      }
+    ]
+  },
+  "katana.heavy": {
+    "subtitle": "subtitles.heroesevolved.katana.heavy",
+    "sounds": [
+      {
+        "name": "heroesevolved:katana/heavy_1"
+      },
+      {
+        "name": "heroesevolved:katana/heavy_2"
+      }
+    ]
   }
 }

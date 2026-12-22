@@ -123,6 +123,8 @@ public final class Gestures {
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
             case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST,
                     END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
+            case KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW,
+                    KATANA_SHEATHE -> com.jayptucker.heroesevolved.sword.KatanaMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

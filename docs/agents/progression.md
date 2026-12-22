@@ -24,7 +24,11 @@ wrong.
 - **Max stamina comes from levels.** `PlayerEnergyService.getMaximumEnergy` is `baseEnergy + (level - 1) *
   energyPerPowerLevel` (100 to 176), times two factors that live with their own systems: the Shanti strain
   (`ShantiService.maximum`, shrinks it) and charged Eclipse armour (`EclipseArmour.stamina`, up to a quarter more,
-  only with the cuirass charged). An item or skill that raises it adds a factor in that one method. The stamina
+  only with the cuirass charged), plus a flat 100 for Hiro's sword in its Space-Time owner's hand
+  (`HiroSwordItem.stamina`, outside the factors so it is always 100). An item or skill that raises it adds a factor or
+  a flat part in that one method. **Whatever compares shares of the bar must notice the bar changing length:** drawing
+  the sword made the same stamina a smaller share, and the way back's grip slipped with nothing spent
+  (`WayBackHold.Hold.max`). The stamina
   payload already resends when the maximum changes, so a factor that changes mid-fight needs no sync of its own.
 
 ## Reusable patterns

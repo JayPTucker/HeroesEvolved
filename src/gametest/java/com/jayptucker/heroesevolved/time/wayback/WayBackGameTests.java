@@ -592,6 +592,23 @@ public final class WayBackGameTests {
                     FakePlayer p = owner[0];
                     h.assertTrue(WayBackHold.kneeling(), "Still for a moment, they kneel again");
                     h.assertTrue(WayBackHold.slips() == 0, "No slip yet");
+                    // Hiro's sword makes the bar longer in hand: put away with the bar full, then drawn again, the same
+                    // stamina is a smaller share of a longer bar, and nothing was spent.
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, full(p));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> owner[0].setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get())))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
+                    h.assertTrue(WayBackHold.slips() == 0, "Drawing the sword is no slip: " + WayBackHold.slips());
+                    com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, full(p));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
                     // The bar falls past its first share: the grip slips.
                     double down = bar(p) - full(p) * (1 - WayBackHold.SLIP_EVERY) + 0.5;
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.spend(p, down);

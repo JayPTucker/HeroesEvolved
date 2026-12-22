@@ -119,6 +119,10 @@ def audit():
     if "PORTAL_CHANNEL" in info:  # drawn by an if, not a case: both palms and a braced stance
         info["PORTAL_CHANNEL"].update(arms=True, legs=True)
 
+    for name in names:  # Hiro's sword: every move from one shape function (sword/KatanaMotion, client/KatanaClient)
+        if name.startswith("KATANA_"):
+            info[name].update(arms=True, legs=True, first=True)
+
     for found, _ in cases(code(BODY), known):
         for name in found:
             info[name]["body"] = True

@@ -18,6 +18,8 @@ public final class ModPayloads {
         RegisterPayloadHandlersEvent event
     ) {
         event.registrar(VersionMismatch.NETWORK)
+            .playToClient(SwordWornPayload.TYPE, SwordWornPayload.STREAM_CODEC, SwordWornPayload::handle)
+            .playToServer(SwordMovePayload.TYPE, SwordMovePayload.STREAM_CODEC, SwordMovePayload::handle)
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
             .playToClient(ConfiguredTextPayload.TYPE, ConfiguredTextPayload.STREAM_CODEC, ConfiguredTextPayload::handle)

@@ -15,7 +15,8 @@ This skill is the body. The light, fire and shapes round it are
 the body arrives.
 
 **Only abilities and mod content move differently.** The user said so on November 28, 2026. Vanilla's own motion
-(walking, running, idling, mining, swinging, eating, bows, shields) stays exactly as it is, and we add no emotes. Fresh
+(walking, running, idling, mining, swinging, eating, bows, shields) stays exactly as it is, and we add no emotes.
+(The one exception they asked for: attacks with Hiro's sword, December 2026. Mining with it is still vanilla's.) Fresh
 Animations shows how good motion should feel; it is not a request to restyle everyday movement. With no gesture and
 nothing of ours moving the player (flight, carrying, riding ice), the body must match vanilla's once the last move has
 eased away (0.3 seconds). `MotionPreview` checks that and prints `MOTION FAIL vanilla` if it ever stops being true.
@@ -185,6 +186,7 @@ back). **Every power is now on the rig.**
   Telepathy's 12, Superspeed's 14 (her wall run, December 2026), Flight's 11, Empathic Mimicry's 10, Pyrokinesis's 18, Shapeshifting's 10, Matter Assembly's 9, Induced Radioactivity's 9 and Power Amplification's 9;**
   `Gestures.body`
   gives every other gesture `BodyPose.NONE`.
+- **Hiro's sword adds 7 `KATANA_` gestures** on the rig, belonging to the item rather than to a power.
 - **1 of the 332 gestures still moves only the arms:** the plain shared `TWO_HANDS` (the flight rescue's carry).
   `ARMS_WIDE` went in December 2026, when Quake's awakening release became its own held `QUAKE_AWAKEN`. Every power's
   awakening is its own held gesture, release included; every fighting style's counter shows a gesture.
@@ -214,6 +216,7 @@ Extend the system that owns the body. Never add a second one.
 | Blending between gestures | `client/BodyMotion` (third person) and `client/HandMotion` (first person) | Nothing to add for a new gesture. Anything new that poses the body without one needs a bit in `PowerArmPoses.ambient` |
 | First-person hands | `FirstPersonArmGeometry` | Only moves and turns (no scale or mirror): `HandMotion` splits each into a position and a rotation. Aim with pitch and yaw: a roll there swings the whole arm sideways ([rig.md](references/rig.md), "First-person hands") |
 | The whole model turning (spins, flips, leans, skids) | `render/FightingStylePoseRenderer` | One rigid turn about the hip, blended by `BodyMotion.whole`. Keep it for spins and flips; lean with the rig |
+| Hiro's sword: its cuts, draw and sheathe | `sword/KatanaMotion` (body, both arms, wrist, first-person path, all from one shape per age), drawn by `client/KatanaClient` and `client/SwordBackLayer` | The one weapon with swings of its own (the user asked, December 2026); every other item keeps vanilla's. The pattern to copy when a held item must turn in the hand: [formula.md](../../../docs/agents/formula.md) |
 | Flight, Glacier Ride, carrying, the fall into the new world | `FlightPoseRenderer`, `CryoRidePoseRenderer`, `EntityCarryPoseRenderer`, `FreefallPoseRenderer` | Driven by state, not by gestures. The freefall: [new-world.md](../../../docs/agents/new-world.md), "How the body falls" |
 | Story actors | `StoryActorEntity.Pose`, moved by `story/actor/ActorMotion` (whole-body frames, blended, waist bent with `BodyMotion.bend`, knees folded with `knees`) and drawn by `StoryActorRenderer` (a folded leg is drawn as thigh and shin) | [story-and-scenes.md](../../../docs/agents/story-and-scenes.md), "Guynorman's family" |
 | Sylar, Company agents, illagers | `SylarRenderer`, `CompanyAgentRenderer`, `IllagerCastPoseMixin` | the bosses skill |

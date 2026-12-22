@@ -89,6 +89,8 @@ public final class WayBackHold {
         int still;
         /** Which share of the bar it is in ({@link #band}); falling a share slips the grip. */
         int band;
+        /** The bar's length last tick: drawing or putting away Hiro's sword changes it, and with it every share. */
+        double max;
         int slips;
         /** Stamina a second the drain runs at now (-1 before it starts). */
         double rate = -1;
@@ -155,6 +157,7 @@ public final class WayBackHold {
         Hold h = new Hold(holder);
         hold = h;
         h.band = band(holder);
+        h.max = PlayerEnergyService.getMaximumEnergy(holder);
         h.last = holder.position();
         // They drop at once where they stand by the breach; anywhere else they hold it on their feet until they come back.
         if (nearBreach(holder.position())) {
@@ -221,8 +224,10 @@ public final class WayBackHold {
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
         int band = band(p);
-        if (band < h.band) slip(h, travellers, false);
+        // A longer or shorter bar moves the share without anything being spent: that is no slip.
+        if (band < h.band && max == h.max) slip(h, travellers, false);
         h.band = band;
+        h.max = max;
     }
 
     /** Down on one knee, or up: the gesture, and the drain's rate with it. */

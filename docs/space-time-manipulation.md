@@ -454,6 +454,7 @@ The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [T
 
 Whoever owns Space-Time and holds **Hiro's sword** (either hand) can go back to the Last Day's ending: the instant
 before Sylar runs Peter through, held still. Time travel is a story event, not a power you can spend.
+(While they hold it, the sword also adds 100 to their maximum stamina: [relics.md](relics.md).)
 
 | When | What to do | What happens |
 | --- | --- | --- |

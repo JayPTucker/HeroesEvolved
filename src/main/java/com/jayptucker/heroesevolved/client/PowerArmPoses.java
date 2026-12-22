@@ -270,6 +270,12 @@ public final class PowerArmPoses {
             model.leftPants.copyFrom(model.leftLeg);
             return;
         }
+        if (KatanaClient.owns(pose)) {
+            KatanaClient.third(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
         if (KineticPoses.owns(pose)) {
             KineticPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
             model.rightSleeve.copyFrom(model.rightArm);

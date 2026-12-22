@@ -42,6 +42,10 @@ public final class FirstPersonArmEvents {
             return;
         }
 
+        if (com.jayptucker.heroesevolved.client.KatanaClient.first(event, player)) {
+            event.setCanceled(true);
+            return;
+        }
         boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
         if (!mainHand) {
             // Both hands are drawn in the main hand's pass; one made by the main hand alone leaves this one to vanilla.
@@ -51,6 +55,8 @@ public final class FirstPersonArmEvents {
         }
 
         ArmPose pose = ClientArmPoseState.get(player.getId());
+        // Hiro's sword, past the part of its move that shows: vanilla's own hand again.
+        if (pose != null && com.jayptucker.heroesevolved.sword.KatanaMotion.owns(pose)) pose = null;
         if (SetPieceClient.cryoCastTarget(player.getId()) != null) pose = ArmPose.CRYO_WEAVE;
         // Carrying leaves the normal low hands/items available; cargo is beside the shoulder.
         boolean carrying = CarryVisuals.isCarrying(player);

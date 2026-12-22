@@ -368,5 +368,11 @@ public enum ArmPose {
      *  burst, turned from it. Resist: turned from the hole and leaning hard away from it, braced, an arm over the face and
      *  the other clawing ahead, dragged back a step at a time (held). Swept: torn off the feet, arms and legs thrown out,
      *  tumbling (held). */
-    END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT
+    END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT,
+    /** Hiro's sword (sword/KatanaMotion, client/KatanaClient). Kesa: down from the main shoulder to the far hip. Kiriage:
+     *  back up the same line, edge first. Yoko: flat across, hips and all. Karatake: raised overhead and brought straight
+     *  down with both hands, sinking into a long stance. Tsuki: drawn back at the hip and driven in, on the run. Draw: the
+     *  hand over the shoulder to the grip, the other on the sheath, pulled out and cut down into the hand. Sheathe: a flick
+     *  to the side, up and over, the tip into the mouth and down home. */
+    KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW, KATANA_SHEATHE
 }
