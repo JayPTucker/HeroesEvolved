@@ -149,7 +149,12 @@ public final class WakingGameTests {
             has(p, ModAbilities.TIME_MANIPULATION_ID);
             p.setRespawnPosition(Level.OVERWORLD, bed, 0, true, false);
             NewWorldData.get(server).bearer(other.getUUID(), "SealTester");
+            SteelHearts.settle(other);
+            h.assertTrue(other.getMaxHealth() == 16, "Whoever has the shards has the steel");
             h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+            // (A game-test player is in no list, so nobody looks them over once a second.)
+            SteelHearts.settle(other);
+            h.assertTrue(p.getMaxHealth() == 16 && other.getMaxHealth() == 20, "and it goes with them: " + p.getMaxHealth() + ", " + other.getMaxHealth());
             NewWorldTestSupport.landed();
             WalkerData.Walker w = WalkerData.get(server).of(p.getUUID());
             h.assertTrue(Bearer.is(p) && !PlayerAbilityService.getData(p).hasAssignedPower(), "The shards are theirs, and Space-Time is gone");
@@ -193,6 +198,37 @@ public final class WakingGameTests {
             h.assertTrue(w.woke, "and that is kept");
         } catch (RuntimeException | AssertionError failure) { clean.run(); throw failure; }
         clean.run();
+        h.succeed();
+    }
+
+    /** The console sends a Space-Time player across with no last cut: the shards are theirs, as nobody's choice; undone, all of it is. */
+    @GameTest(template = "rewind_empty", batch = "worldwalking.undone")
+    public static void undoingAConsolesCrossingTakesTheShardsBack(GameTestHelper h) {
+        NewWorldGameTests.clean(h);
+        Before was = Before.of(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        // (Another test may have left time cracked; then the shards came of a last cut, and stay.)
+        com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
+        try {
+            has(p, ModAbilities.TIME_MANIPULATION_ID);
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+            NewWorldTestSupport.landed();
+            h.assertTrue(Bearer.is(p) && p.getMaxHealth() == 16 && !WalkerData.get(server).chosen(), "The blade went into them, and nobody chose it");
+            // Awake by the time it is undone.
+            has(p, NewPowers.WORLDWALKING);
+            WalkerData.get(server).of(p.getUUID()).woke = true;
+            h.assertTrue(com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(p).contains("undone"), "Undone");
+            h.assertTrue(NewWorldData.get(server).bearer() == null && p.getMaxHealth() == 20, "Nobody has the shards, and their hearts are their own");
+            h.assertTrue(PlayerAbilityService.getData(p).ability(ModAbilities.TIME_MANIPULATION_ID).isPresent() && !awake(p), "Space-Time is back, and Worldwalking gone");
+        } finally {
+            AwakeningService.forget(p); WorldwalkingService.forget(p);
+            WalkerData.get(server).all().remove(p.getUUID());
+            PowerOwnershipTestSupport.release(p);
+            was.back();
+            NewWorldGameTests.clean(h);
+            EndBattleGameTests.clean(h);
+        }
         h.succeed();
     }
 

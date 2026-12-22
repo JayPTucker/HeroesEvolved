@@ -608,7 +608,7 @@ public final class ShapeshiftService {
      * ({@link ShapeshiftForms#FORM_ATTACK_SPEED}), so a held form's fists match a good weapon, not four mob blows a second.
      */
     private static void apply(ServerPlayer player, ShapeshiftForms.Body body, float healthCap, float attackCap, boolean hands) {
-        set(player, Attributes.MAX_HEALTH, HEALTH, Math.min(body.health(), healthCap) - base(player, Attributes.MAX_HEALTH), AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.MAX_HEALTH, HEALTH, com.jayptucker.heroesevolved.worldwalking.SteelHearts.shape(player, Math.min(body.health(), healthCap)) - base(player, Attributes.MAX_HEALTH), AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.ATTACK_DAMAGE, ATTACK, Math.min(body.attack(), attackCap) - base(player, Attributes.ATTACK_DAMAGE), AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.ATTACK_SPEED, SWING, hands ? 0 : ShapeshiftForms.FORM_ATTACK_SPEED - base(player, Attributes.ATTACK_SPEED), AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.ARMOR, ARMOR, body.armor(), AttributeModifier.Operation.ADD_VALUE);

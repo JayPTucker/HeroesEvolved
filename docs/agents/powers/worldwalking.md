@@ -37,6 +37,10 @@ The power goes to whoever had Space-Time and has to wake in them again in its ow
   Space-Time player claim them later from someone who never had it, unless the power is awake there (`woke`) or an
   admin chose (`WalkerData.chosen`). `Bearer.hadTime` asks the crossing's record first, because the crossing takes the
   power away.
+- **The steel hearts go with the shards.** `SteelHearts` belongs to the shards, not the power: there from the last cut,
+  before it wakes, whatever is learned. Whoever moves the shards goes through `Bearer.move`, which settles both players'
+  hearts (`Bearer.sent` for a console crossing with no last cut, `undone` for taking that back). See
+  [new-world.md](../new-world.md), "Reusable patterns".
 - **Asleep.** `Bearer.tick` gives it dormant at the first pair of beats after landfall, once (`Walker.given`, a day of
   `village/Days`), so an admin who takes it away isn't undone. Moved while they are offline, it is marked `TAKEN` and taken out
   at their next login. It is an ordinary dormant power from there: `AwakeningService` wakes it for danger, with

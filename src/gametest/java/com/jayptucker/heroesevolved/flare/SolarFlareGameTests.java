@@ -259,6 +259,7 @@ public final class SolarFlareGameTests {
             h.assertTrue(AdminEvents.start(server, late, "flare", 3).startsWith("Playing the eruption for fl-late") && SolarFlare.watching(late),
                     "The console plays it again for one player");
             SolarFlare.clear(server);
+            h.assertTrue(!SolarFlare.watching(fighter) && !SolarFlare.watching(early) && !SolarFlare.watching(late), "The flare cleared, its film is over for everyone");
             SolarFlare.begin(server, true);
             h.assertTrue(SolarFlare.filmPlayed(server) < 0, "A world that won its End before the flare existed gets no film");
             // Switched off at the console: the flare begins all the same, and nobody is shown the sun struck.

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * the wind rising in your ears, roll over and see the land ({@link #eyes}); then you fall out of that sky wrapped in the
  * hole's light ({@code client/effects/setpiece/LandfallArt}), filmed from over your shoulder with the land rushing up,
  * then from the ground as you come down on it; the strike's flash; the crater from where the camera stands, you sprawled
- * in it; then black, and you come round in your own eyes, lying there ({@code client/DazeView}: out cold, two tries at
+ * in it; the volume's title, from above ({@link VolumeTitle}); then black, and you come round in your own eyes, lying there ({@code client/DazeView}: out cold, two tries at
  * opening your eyes, slow blurred blinks at the sky, then up). You are held still until then. Its clock is this client's
  * own ticks.
  */
@@ -45,6 +45,8 @@ public final class LandfallClient {
     /** What shut eyes see with the sun on them. */
     private static final int LIDS = 0x2A0B06;
     private static @Nullable CameraType before;
+    /** Whether the volume's title comes between the strike's film and the daze; and whether it is all there is (a showing of it). */
+    private static boolean titled, alone;
     /** Whether the daze has taken over from the film's black (it is never black again after). */
     private static boolean cameRound;
     /** The ground camera, chosen once as the camera cuts to it. */
@@ -88,7 +90,7 @@ public final class LandfallClient {
             ticks = 0;
             since = -1;
             ground = null;
-            cameRound = false;
+            cameRound = titled = alone = false;
             light = com.jayptucker.heroesevolved.client.hole.HeldClient.light();
             // In your own eyes first, if there is sky enough under you for it.
             eyes = mc.player.getY() - at.y >= NewWorldGeometry.EYES_LEAST ? 0 : -1;
@@ -96,10 +98,22 @@ public final class LandfallClient {
             if (before == null) before = mc.options.getCameraType();
             mc.getSoundManager().play(new Wind());
             HeroesEvolved.LOGGER.info("Falling into the new world toward {}", at);
-        } else if (what == LandfallPayload.STRUCK) {
+        } else if (what == LandfallPayload.STRUCK || what == LandfallPayload.TITLED) {
             stage = Stage.STRUCK;
             struckAt = at;
             since = 0;
+            titled = what == LandfallPayload.TITLED;
+            alone = false;
+            if (ground == null) ground = groundCamera(mc, at);
+        } else if (what == LandfallPayload.TITLE) {
+            stage = Stage.STRUCK;
+            struckAt = at;
+            since = NewWorldGeometry.AFTER;
+            ticks = 0;
+            eyes = -1;
+            titled = alone = true;
+            woke = cameRound = false;
+            if (before == null) before = mc.options.getCameraType();
             if (ground == null) ground = groundCamera(mc, at);
         } else stop();
     }
@@ -114,13 +128,36 @@ public final class LandfallClient {
     public static float ticks(float partial) { return ticks + partial; }
 
     /** Whether the film's own shots are up (before you come round in your own eyes). */
-    private static boolean filming() { return stage == Stage.FALLING || stage == Stage.STRUCK && since < NewWorldGeometry.AFTER; }
+    private static boolean filming() { return stage == Stage.FALLING || stage == Stage.STRUCK && (since < out() || alone); }
+
+    /**
+     * How far along the flare the sun looks in the film, or -1 when none is on ({@code render/FlareSkyRenderer}): the sun the
+     * powers struck hangs over all of it, from the moment your eyes open to the black before you come round.
+     */
+    public static float flare(float partial) {
+        if (!filming()) return -1;
+        float title = VolumeTitle.flare(partial);
+        if (title >= 0) return title;
+        if (stage == Stage.STRUCK) return com.jayptucker.heroesevolved.newworld.VolumeGeometry.FLARE_FROM;
+        float e = eyes(partial);
+        return com.jayptucker.heroesevolved.newworld.VolumeGeometry.falling(e >= 0 ? e : (woke ? NewWorldGeometry.EYES : 0) + ticks + partial);
+    }
+
+    /** Ticks from the strike to coming round in your own eyes. */
+    private static int out() { return NewWorldGeometry.AFTER + (titled ? com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE : 0); }
+
+    /** Ticks into the volume's title, or -1 when it isn't up. */
+    static float title(float partial) {
+        if (stage != Stage.STRUCK || !titled || since < NewWorldGeometry.AFTER || !filming()) return -1;
+        return Math.min(since - NewWorldGeometry.AFTER + (Minecraft.getInstance().isPaused() ? 0 : partial), com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE);
+    }
 
     private static void stop() {
         Minecraft mc = Minecraft.getInstance();
         // Ended while still down (the console's cancel or undo): up at once, as the server has stood them up.
         if (cameRound && com.jayptucker.heroesevolved.client.DazeView.active()) com.jayptucker.heroesevolved.client.DazeView.clear();
-        cameRound = false;
+        cameRound = titled = alone = false;
+        VolumeTitle.end();
         stage = Stage.NONE;
         since = eyes = -1;
         woke = false;
@@ -163,10 +200,13 @@ public final class LandfallClient {
         mc.getToasts().clear();
         // Down from the strike: this client works out its own player's pose, so it lays the body flat itself (the
         // server holds it flat for everyone else) until the daze takes it over.
-        if (stage == Stage.STRUCK && since < NewWorldGeometry.AFTER) mc.player.setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
+        if (stage == Stage.STRUCK && filming()) mc.player.setForcedPose(net.minecraft.world.entity.Pose.SLEEPING);
+        if (title(0) == 0 || alone && !VolumeTitle.on()) VolumeTitle.begin(struckAt);
+        if (title(0) >= 0) VolumeTitle.tick();
         if (filming()) {
             if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         } else if (before != null) {
+            VolumeTitle.end();
             mc.options.setCameraType(before);
             before = null;
             // You get up looking out at the land, not at your feet (you fell looking down): the daze rises to it.
@@ -219,6 +259,8 @@ public final class LandfallClient {
             float[] look = look(mc, e, partial);
             return new TempestCamera.Shot(mc.player.getEyePosition(partial), look[0], look[1]);
         }
+        TempestCamera.Shot title = VolumeTitle.shot(partial);
+        if (title != null) return title;
         if (ground != null) {
             // From the ground: up at you coming in, then on the crater and you lying in it.
             Vec3 look = stage == Stage.STRUCK ? struckAt.add(0, .6, 0) : me.add(0, 1, 0);
@@ -348,7 +390,7 @@ public final class LandfallClient {
 
     /** Held still: you are falling, then you are down (and then the daze holds you). */
     @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
-        if (stage == Stage.NONE || stage == Stage.STRUCK && since > NewWorldGeometry.AFTER) return;
+        if (stage == Stage.NONE || stage == Stage.STRUCK && since > out() && !alone) return;
         event.getInput().forwardImpulse = 0;
         event.getInput().leftImpulse = 0;
         event.getInput().jumping = false;
@@ -377,10 +419,13 @@ public final class LandfallClient {
                 int alpha = Math.round(255 * com.jayptucker.heroesevolved.client.VisualComfort.flashAlpha(255) / 255F * white);
                 if (alpha > 0) g.fill(0, 0, w, h, alpha << 24 | 0xF6F0FF);
             }
-            float out = NewWorldGeometry.AFTER;
+            // To black between the strike's film and the title, up from it and down again.
+            float title = title(partial);
+            if (title >= 0) black = Math.max(black, com.jayptucker.heroesevolved.newworld.VolumeGeometry.black(title));
+            float out = titled && s < NewWorldGeometry.AFTER ? NewWorldGeometry.AFTER : out();
             // Black from the end of the film until the shut eyes take over (only that long: it held black over the
             // world once they were on their feet).
-            if (!cameRound) black = Math.max(black, Mth.clamp((s - (out - 8)) / 8, 0, 1));
+            if (!cameRound) black = Math.max(black, com.jayptucker.heroesevolved.newworld.VolumeGeometry.soft((s - (out - com.jayptucker.heroesevolved.newworld.VolumeGeometry.CLOSE)) / (com.jayptucker.heroesevolved.newworld.VolumeGeometry.CLOSE - 1F)));
         }
         if (black > 0) g.fill(0, 0, w, h, Math.round(255 * Math.min(1, black)) << 24);
         if (filming()) {

@@ -40,7 +40,7 @@ import java.util.function.Consumer;
  * From the black hole into the new world in the player's own eyes (client/hole/DriftFilm, client/newworld/LandfallClient):
  * the console sends them into the hole at midnight, in the rain; adrift in space, the turn to
  * the sun, the powers going by and striking it, the rift bursting behind them, the pull, the light; their eyes opening on a sunny sky, the land as they roll over, and the camera
- * leaving them for the fall as it always was, to the strike. Run:
+ * leaving them for the fall as it always was, to the strike; the volume's title over the crater; and up. Run:
  * {@code ./gradlew runClient --init-script tools/drift-preview.init.gradle}, about a minute; photographs in
  * {@code build/drift-preview/screenshots/}, numbered by their clocks. HolePreview has the whole death.
  */
@@ -50,6 +50,10 @@ public final class DriftPreview {
     private static boolean started;
     private static int startup, age, drifted, woke, out = -1, struck = -1;
     private static double height;
+    /** Ticks from the strike to their being on their feet. */
+    private static boolean sunSeen;
+    private static int seen, whole;
+    private static final int up = NewWorldGeometry.SAFE_AFTER + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE + 4;
     private static String capture;
 
     private static void server(Consumer<ServerPlayer> task) {
@@ -84,7 +88,7 @@ public final class DriftPreview {
         if (age == 104) server(PrologueService::skip);
         if (age == 120) server(p -> {
             CryoChamberService.release(p);
-            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
             // Something to burn: armor on, a full pack, the story's sword.
             p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
             p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
@@ -136,11 +140,46 @@ public final class DriftPreview {
                 PreviewQuiet.check("DRIFT_BURNT", ash == 19 && left == 6 && p.getArmorValue() == 0, "of 24 stacks " + ash + " are ash, " + left + " left with the sword, and no armor (" + p.getArmorValue() + ")");
             });
         }
-        // On their feet: what is left in the pack.
-        if (struck >= 0 && age - struck == 230) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
-        if (struck >= 0 && age - struck == 240) capture = "5-the-pack.png";
-        if (struck >= 0 && age - struck == 246) PreviewQuiet.quit();
-        if (age > 1800) { PreviewQuiet.report("DRIFT FAIL it never got to the ground (drift " + t + ", eyes " + e + ")"); PreviewQuiet.quit(); }
+        // The struck sun over all of it.
+        if (LandfallClient.on() && LandfallClient.falling() && !sunSeen && LandfallClient.flare(0) > .12F) {
+            sunSeen = true;
+            PreviewQuiet.check("DRIFT_FALL_SUN", true, "the sun is the flaring one as they fall");
+        }
+        if (struck >= 0 && age == struck && !sunSeen) PreviewQuiet.check("DRIFT_FALL_SUN", false, "the sun was calm all the way down");
+        // The volume's title, from above.
+        float title = com.jayptucker.heroesevolved.client.newworld.VolumeTitle.t(0);
+        for (int at : new int[]{15, 40, 70, 100, 130, 160, 200, 235, 259, 300, 350, 390, 425, 490}) if (title == at) capture = String.format(Locale.ROOT, "4b-title-%03d.png", at);
+        if (title == 259) PreviewQuiet.check("DRIFT_TITLE", LandfallClient.on() && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "the volume's title, over them lying in their crater");
+        // Coming round, and then on their feet: the sun is still the struck one, with no countdown on.
+        int awake = struck < 0 ? -1 : age - struck - NewWorldGeometry.AFTER - com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE;
+        for (int at : new int[]{60, 100, 130, 160}) if (awake == at) capture = String.format(Locale.ROOT, "4c-awake-%03d.png", at);
+        if (struck >= 0 && age - struck >= up && age - struck < up + 12) {
+            var sun = com.jayptucker.heroesevolved.render.FlareSkyRenderer.sunAt(mc.level.getDayTime());
+            mc.player.setYRot((float) Math.toDegrees(Math.atan2(-sun.x, sun.z)));
+            mc.player.setXRot((float) -Math.toDegrees(Math.asin(sun.y)) + 12);
+        }
+        if (struck >= 0 && age - struck == up + 10) {
+            capture = "4d-the-sun-after.png";
+            float shown = com.jayptucker.heroesevolved.client.FlareClient.shown(0);
+            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown >= .3F && !com.jayptucker.heroesevolved.client.FlareClient.active() && com.jayptucker.heroesevolved.client.FlareClient.countdown().isEmpty(),
+                    "on their feet, the sun is still the struck one (" + shown + ") and no countdown is on");
+        }
+        // The blade's pieces and the blood, in every one of these scenes and gone once they are up (endgame/BladeWounds).
+        boolean filmed = t >= 0 || LandfallClient.on();
+        if (filmed && struck < 0 || struck >= 0 && age - struck < up - 10) {
+            seen++;
+            if (com.jayptucker.heroesevolved.client.hole.LastCutClient.wounded(mc.player, 0) < 0) whole++;
+        }
+        if (struck >= 0 && age - struck == up - 10) PreviewQuiet.check("DRIFT_WOUNDED", seen > 1000 && whole == 0,
+                "the blade's pieces are in them from space until they come round (" + seen + " ticks, missing in " + whole + ")");
+        if (struck >= 0 && age - struck == up + 48) PreviewQuiet.check("DRIFT_HEALED", com.jayptucker.heroesevolved.client.hole.LastCutClient.wounded(mc.player, 0) < 0, "and gone once they are up");
+        if (struck >= 0 && age - struck == up + 48) PreviewQuiet.check("DRIFT_HEARTS", mc.player.getMaxHealth() == 16 && com.jayptucker.heroesevolved.worldwalking.SteelHearts.in(mc.player),
+                "eight hearts, and two of steel for good (" + mc.player.getMaxHealth() + ")");
+        // What is left in the pack.
+        if (struck >= 0 && age - struck == up + 14) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        if (struck >= 0 && age - struck == up + 24) capture = "5-the-pack.png";
+        if (struck >= 0 && age - struck == up + 52) PreviewQuiet.quit();
+        if (age > 2000) { PreviewQuiet.report("DRIFT FAIL it never got to the ground (drift " + t + ", eyes " + e + ")"); PreviewQuiet.quit(); }
     }
 
     /** How much of the land round where they fall the server has made, and this client has been given and has drawn. */

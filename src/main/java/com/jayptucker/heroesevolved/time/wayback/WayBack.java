@@ -527,7 +527,7 @@ public final class WayBack {
                 WayBackPast.show(p.serverLevel(), p, scene);
             }
 
-            @Override public boolean tick(ServerPlayer p, int t) { return trip != mine || !WayBackButterfly.running() && !WayBackTheft.running(); }
+            @Override public boolean tick(ServerPlayer p, int t) { return trip != mine || !WayBackWake.running() && !WayBackButterfly.running() && !WayBackTheft.running(); }
 
             @Override public void end(ServerPlayer p) {
                 if (trip == null || trip != mine) return;

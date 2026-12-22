@@ -16,7 +16,10 @@ public final class NewWorldGeometry {
     public static final int APART_LEAST = 1000, APART_MOST = 2000;
     /** A spot this close to someone else's landing is never chosen, even when nothing better is found. */
     public static final int NEVER_NEARER = 700;
-    /** The first landing in a world is looked for within this far of the new world's middle. */
+    /**
+     * The first landing in a world is looked for within this far of the new world's middle; a third of the way through the
+     * tries with no open country found, twice as far, and then three times (a middle that is all jungle).
+     */
     public static final int FIRST_WITHIN = 600;
     /** Spots tried before settling for the best land found, then for anything. */
     public static final int TRIES = 96;

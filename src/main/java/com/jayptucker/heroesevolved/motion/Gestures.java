@@ -105,7 +105,7 @@ public final class Gestures {
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
                     TIME_CRUSH, TIME_BLINK,
-                    TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
+                    TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
                     EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,

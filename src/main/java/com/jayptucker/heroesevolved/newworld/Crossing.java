@@ -42,6 +42,8 @@ public final class Crossing {
             return false;
         }
         NewWorldData data = NewWorldData.get(server);
+        // (Asked while they still have the power.)
+        if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         NewWorldData.Crossed before = data.crossed(p.getUUID());
         if (before != null) return again(p, world, data, before, mode, debris);
         // What stays behind: the power (on record, with its Mastery), and the ender chest.

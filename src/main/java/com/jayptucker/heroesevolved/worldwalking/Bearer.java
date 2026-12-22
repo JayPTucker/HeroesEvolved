@@ -37,6 +37,7 @@ import java.util.UUID;
  * whoever had Space-Time (the sword kept that power's time, and followed it home): at the last cut
  * ({@code endgame/LastCut.burst}), or as that player crosses if it couldn't be told then. Only in a world where nobody had
  * it do they go to whoever held the sword. They wait for a bearer who stops playing; only an admin moves them after that.
+ * Two of the bearer's hearts are steel for as long as they carry them ({@link SteelHearts}).
  *
  * <p>The bearer lands with no power, like everyone. At the first of the two slow beats that aren't quite their own,
  * Worldwalking lies down to sleep in them ({@link #give}), and it wakes in its own way: when their heart stops
@@ -71,6 +72,7 @@ public final class Bearer {
         ServerPlayer held = stabber != null && hiros ? stabber : !holders.isEmpty() ? holders.getFirst() : stabber;
         if (to != null) move(server, to, stabber != null && stabber.getUUID().equals(to) ? stabber.getGameProfile().getName() : name(server, to));
         else if (held != null) move(server, held.getUUID(), held.getGameProfile().getName());
+        if (stabber != null) SteelHearts.settle(stabber);
     }
 
     /** Whether Space-Time was {@code id}'s power: the one the crossing took, or before they cross the one they have. */
@@ -108,6 +110,7 @@ public final class Bearer {
         if (p.getUUID().equals(has) || WalkerData.get(server).chosen() && (has != null || !now)) return;
         if (has != null && (hadTime(server, has) || woke(server, has))) return;
         move(server, p.getUUID(), p.getGameProfile().getName());
+        SteelHearts.settle(p);
     }
 
     /** Worldwalking has woken in {@code id} (or was given to them awake by the console): the shards stay where they are. */
@@ -146,6 +149,19 @@ public final class Bearer {
         }
         walkers.setDirty();
         next = -1;
+        // The steel in two of their hearts goes where the shards go.
+        SteelHearts.settle(server);
+        for (UUID id : new UUID[]{was, to}) if (id != null && online(server, id) instanceof ServerPlayer p) SteelHearts.settle(p);
+    }
+
+    /** The console sends {@code p}, who has Space-Time, on without a last cut, and nobody has the shards: the blade went into them. */
+    public static void sent(ServerPlayer p) { if (NewWorldData.get(p.getServer()).bearer() == null) claim(p, true); }
+
+    /** The console undoes the crossing of {@code p}, who was given the shards by no last cut: they and what slept or woke with them are gone, and nobody has chosen. */
+    public static void undone(ServerPlayer p) {
+        if (awake(p)) take(p);
+        move(p.getServer(), null, "");
+        SteelHearts.settle(p);
     }
 
     /** What sleeps in {@code was} goes with the shards; someone who isn't there loses it when they next join. */
@@ -161,11 +177,13 @@ public final class Bearer {
     /** Whether Worldwalking sleeps in {@code p}; {@code take}: and it is taken out of them, free for someone else. */
     private static boolean asleep(ServerPlayer p, boolean take) {
         boolean asleep = PlayerAbilityService.getData(p).ability(POWER).filter(a -> !a.isUnlocked()).isPresent();
-        if (!asleep || !take) return asleep;
+        if (asleep && take) take(p);
+        return asleep;
+    }
+    private static void take(ServerPlayer p) {
         PlayerAbilityService.removeAssignedAbility(p);
         PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
         if (owners.owner(POWER).filter(p.getUUID()::equals).isPresent()) owners.release(POWER);
-        return true;
     }
     private static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).ability(POWER).filter(a -> a.isUnlocked()).isPresent(); }
 
@@ -190,9 +208,10 @@ public final class Bearer {
         if (was != null && (p == null || !was.equals(p.getUUID())) && holdsAwake(server, was))
             return "Worldwalking has woken in " + data.bearerName() + ": remove that power from them first (Powers tab), then move the shards.";
         move(server, p == null ? null : p.getUUID(), p == null ? "" : p.getGameProfile().getName());
+        if (p != null) SteelHearts.settle(p);
         WalkerData.get(server).chosen(true);
         if (p == null) return "Nobody carries the blade's shards now; the next last cut, or the next Space-Time player to cross, decides.";
-        return p.getGameProfile().getName() + " carries the blade's shards now" + (awake(p) ? ", and Worldwalking is awake in them."
+        return p.getGameProfile().getName() + " carries the blade's shards now, two of their hearts are steel" + (awake(p) ? ", and Worldwalking is awake in them."
                 : NewWorld.is(p.level().dimension()) ? ": Worldwalking goes to sleep in them in a few seconds, and wakes when something is about to kill them, or at dawn." : ": Worldwalking will sleep in them once they are in the new world.");
     }
     private static boolean holdsAwake(MinecraftServer server, UUID id) {

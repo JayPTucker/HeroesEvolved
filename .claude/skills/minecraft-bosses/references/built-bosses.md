@@ -271,7 +271,7 @@ hilt into them, throwing them back; he cracks, says his last words, opens the ho
 packs and sweeps everyone in while the film watches the island follow. Classes: `endgame/LastCut` (the server's beats),
 `LastCutGeometry` (every tick and place), `LastCutPayload`, `client/hole/LastCutClient` and `LastCutFilm`,
 `client/effects/setpiece/LastCutArt` (crossing, blade, heat, burst), `client/hole/WoundLayer` (shards and blood on the
-body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
+body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps them on through the fall), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
 `LastCutMotion` and `client/CutPoses`. What it taught:
 
 - **A scene that protects its watchers must let them go however it ends.** They can't be hurt and have no powers or portals
@@ -901,6 +901,18 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
   never waits, greed punished with a tell: the rules and classes are in
   [story-and-scenes.md](../../../../docs/agents/story-and-scenes.md), "The second fight". The End's Sylar is to get the
   same, stronger ([todo.md](../../../../docs/todo.md)); start any new hand-to-hand boss from it.
+- **A throw needs somewhere to throw people.** Through the Wall went straight away from him, which on an avenue is along
+  the avenue, so nobody met a wall. `FrozenCityThrow.into` looks sixteen ways from the *victim* for the nearest building
+  front with nothing before it, never back over his own head, and he wants the move more when there is one. The mark is a
+  ring where they stand and a lane into the building, fixed when his hand comes up.
+- **Destruction in steps, all through one door.** A body-wide ragged hole at each wall, loose blocks (`SylarMoves.Debris`)
+  thrown out of it, a crater where they land, and the front over the hole crumbling from the bottom up over the next
+  second, floors and all, its dust going up and its rubble lying in the road for a few seconds. The first build broke a
+  tidy hole nine blocks high at most and photographed as nothing much; a gash nine wide, fourteen high and five deep reads
+  as a building destroyed. Only a building's wall is a wall: a railing on the pavement once used up the "first wall", and
+  the front never fell. `FrozenCityThrow.take` is the only thing that
+  removes them: no neighbour updates, no drops, containers cleared first, the road never, and the patch remembered
+  (`dent` merges overlapping ones) for `FractureCity.rebuild`. The test compares every block before and after.
 - **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.

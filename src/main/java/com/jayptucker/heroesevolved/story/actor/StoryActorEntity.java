@@ -101,7 +101,12 @@ public final class StoryActorEntity extends PathfinderMob {
          */
         VANISH, LAUGH,
         /** After HOLD_ON, his power torn out of him: LOSING is Peter going down on one knee, still hanging on to her arm. */
-        LOSING
+        LOSING,
+        /**
+         * Sylar steps into the stopped second (time/wayback/WayBackWake), each the whole film long on its clock: WAKES is him
+         * from the held thrust to the sword up between him and everyone; RELEASED is Peter sliding off the blade to the road.
+         */
+        WAKES, RELEASED
     }
 
     private Vec3 walkTarget;

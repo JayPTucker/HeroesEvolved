@@ -788,7 +788,8 @@ public final class MultiplayerCheckClient {
             PreviewQuiet.report("MULTIPLAYER_CHECK hole-strike PASS the strike reached this client in " + mc.level.dimension().location());
         }
         if (strikeAt >= 0 && age == strikeAt + 4) capture = "multiplayer-hole-strike.png";
-        if (strikeAt >= 0 && age == strikeAt + 110) {
+        if (strikeAt >= 0 && age == strikeAt + 46 + com.jayptucker.heroesevolved.newworld.VolumeGeometry.OVER_BODY) capture = "multiplayer-hole-title.png";
+        if (strikeAt >= 0 && age == strikeAt + 110 + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE) {
             capture = "multiplayer-hole-come-round.png";
             PreviewQuiet.check("MULTIPLAYER_CHECK hole-down", com.jayptucker.heroesevolved.client.DazeView.active()
                     && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "lying where they struck, coming round in their own eyes");

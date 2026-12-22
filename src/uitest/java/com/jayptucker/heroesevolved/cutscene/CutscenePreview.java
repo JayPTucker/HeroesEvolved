@@ -66,10 +66,11 @@ public final class CutscenePreview {
     private static boolean filming(Cutscene c) {
         return switch (c) {
             case LAST_DAY -> com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing();
-            case BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
+            case WAKE, BUTTERFLY, THEFT -> com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing();
             case DEATH -> com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing();
             case SPACE -> com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
             case FALL -> com.jayptucker.heroesevolved.client.newworld.LandfallClient.on();
+            case VOLUME -> com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on();
         };
     }
 
@@ -111,7 +112,7 @@ public final class CutscenePreview {
         if (age == 104) server(PrologueService::skip);
         if (age == 120) server(p -> {
             CryoChamberService.release(p);
-            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.PYROKINESIS_ID));
+            p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
             var world = p.getServer().overworld();
             p.teleportTo(world, 200.5, -60, 200.5, 30, 5);
             p.getInventory().clearContent();

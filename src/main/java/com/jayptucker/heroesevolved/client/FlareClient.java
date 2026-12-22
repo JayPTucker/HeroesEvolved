@@ -69,6 +69,19 @@ public final class FlareClient {
     }
 
     /**
+     * How far along the flare the sun over this client looks, or -1 for a calm one ({@code render/FlareSkyRenderer}): the fall
+     * into the new world and its title have their own; a flare that is on, its own; and the new world's sun hangs struck from
+     * then on, countdown or none.
+     */
+    public static float shown(float partial) {
+        float film = com.jayptucker.heroesevolved.client.newworld.LandfallClient.flare(partial);
+        if (film >= 0) return film;
+        float on = overhead() ? progress(partial) : -1;
+        var level = Minecraft.getInstance().level;
+        return level != null && level.dimension() == com.jayptucker.heroesevolved.newworld.NewWorld.WORLD ? Math.max(FlareGeometry.WAITING, on) : on;
+    }
+
+    /**
      * How hot the sun looks, 0 to 1: its heat, from faint on its last day to all of it as it hits
      * ({@link FlareGeometry#heat}), so the sun whitens and the sky bleaches as the heat builds.
      */
