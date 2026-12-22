@@ -428,6 +428,8 @@ public final class MultiplayerCheckServer {
                 com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
                 com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
+            // -PcheckPower=overgrowth: that one alone.
+            if (!System.getProperty("heroes.check.power", path).equals(path)) continue;
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,

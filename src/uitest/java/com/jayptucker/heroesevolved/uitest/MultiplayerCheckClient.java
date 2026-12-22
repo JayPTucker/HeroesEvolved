@@ -177,7 +177,12 @@ public final class MultiplayerCheckClient {
                     if (only.equals("dragon")) dragonVerdict();
                     if (only.equals("story")) storyVerdict();
                     if (only.equals("hole")) holeVerdict();
-                    if (only.equals("newpowers") && reserves.size() < 2) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
+                    if (only.equals("newpowers") && reserves.size() < (System.getProperty("heroes.check.power") == null ? 2 : 1)) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
+                    // Overgrowth's garden: every sort of plant its moves put in the ground has to have arrived here whole.
+                    if (only.equals("newpowers") && System.getProperty("heroes.check.power", "overgrowth").equals("overgrowth")) {
+                        System.out.println("MULTIPLAYER_CHECK newpowers saw plants " + plants);
+                        if (plants.size() < 5) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only saw plants " + plants);
+                    }
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
@@ -407,7 +412,7 @@ public final class MultiplayerCheckClient {
         return text.toString();
     }
 
-    private static final java.util.Set<String> reserves = new java.util.TreeSet<>();
+    private static final java.util.Set<String> reserves = new java.util.TreeSet<>(), plants = new java.util.TreeSet<>();
     private static String ride;
     private static int rideAge;
 
@@ -420,6 +425,7 @@ public final class MultiplayerCheckClient {
         var held = mc.player == null ? null : com.jayptucker.heroesevolved.client.ClientReserves.get(mc.player.getId());
         if (held != null && held.capacity > 1 && reserves.add(held.power))
             System.out.println("MULTIPLAYER_CHECK newpowers heard of " + held.power + ": " + held.amount + " of " + held.capacity);
+        for (var plant : com.jayptucker.heroesevolved.client.ClientPlants.all()) plants.add(plant.kind().name());
         if (ride == null) return;
         rideAge++;
         if (rideAge == 5) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
