@@ -63,10 +63,13 @@
     "NewWorldNetherPortalMixin",
     "NewWorldEndPortalMixin",
     "NewWorldStructuresMixin",
+    "NewWorldStructureMixin",
     "NewWorldTerrainMixin",
     "NewWorldFeaturesMixin",
     "NewWorldLootMixin",
-    "MultiNoiseBiomeSourceAccessor"
+    "MultiNoiseBiomeSourceAccessor",
+    "LevelBiomesAccess",
+    "StructureManagerAccess"
   ],
   "client": [
     "MismatchScreenMixin",

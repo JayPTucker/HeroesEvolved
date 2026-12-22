@@ -74,6 +74,14 @@ public final class TownGameTests {
         });
     }
 
+    /** No lot is laid over the WELCOME signs at the ends of main street, nor over the ground they are read across. */
+    private static void signsStandClear(GameTestHelper h, String what, TownPlan p) {
+        for (TownPlan.Welcome w : p.welcomes()) for (int i = -2; i <= 2; i++) for (int out = 0; out <= 4; out++) {
+            BlockPos at = w.foot().relative(w.facing().getClockWise(), i).relative(w.facing(), out), in = p.in(at.getX(), at.getZ());
+            for (TownPlan.Lot l : p.lots()) h.assertTrue(!l.rect().holds(in.getX(), in.getZ()), what + ": " + l + " stands where the town's sign does");
+        }
+    }
+
     /** On level and on rolling land: nothing overlaps, everything stays in reach of its start, and it has what a town needs. */
     @GameTest(template = "rewind_empty", batch = "town.plans", timeoutTicks = 200)
     public static void plansFitTogetherOnAnyLand(GameTestHelper h) {
@@ -99,6 +107,7 @@ public final class TownGameTests {
                 h.assertTrue(p.lots().stream().filter(l -> l.design() == d).count() == 1, "Seed " + seed + ": one " + d.id());
             long homes = p.lots().stream().filter(l -> l.design() != null && l.design().id().startsWith("houses/")).count();
             h.assertTrue(homes >= 5 && !p.vacant().isEmpty(), "Seed " + seed + ": homes to live in (" + homes + ") and lots to build on (" + p.vacant().size() + ")");
+            signsStandClear(h, "Seed " + seed, p);
             CompoundTag saved = p.save();
             h.assertTrue(saved.equals(TownPlan.load(saved).save()), "Saved with its structure and read back the same");
             // It can lay lanes when it fills up: each clear of all it has, with lots of its own, and never the same one twice.
@@ -116,6 +125,12 @@ public final class TownGameTests {
         }
         h.assertTrue(drawn >= 45, "Rolling hills suit most towns: " + drawn + " of 60");
         h.assertTrue(lanes >= drawn, "Most towns have room for a lane or more: " + lanes + " in " + drawn);
+        // Main street cut short at both ends, the land beside it open: the side streets' houses reach past its ends.
+        for (int seed = 0; seed < 60; seed++) {
+            TownPlan p = TownPlan.draw(0, 0, (x, z) -> Math.abs(x) >= 60 && Math.abs(z) <= 3 || Math.abs(z) >= 60 && Math.abs(x) <= 3 ? TownPlan.Land.WATER : 70, RandomSource.create(seed));
+            h.assertTrue(p != null, "A short main street is still a town (seed " + seed + ")");
+            for (TownPlan next = p; next != null; next = next.grown(flat)) signsStandClear(h, "Short street, seed " + seed, next);
+        }
         System.out.println("TOWN PLANS " + drawn + " of 60, " + lanes + " lanes");
         h.assertTrue(TownPlan.draw(0, 0, (x, z) -> x > 10 ? TownPlan.Land.WATER : 70, RandomSource.create(1)) == null, "Never in the water");
         h.succeed();

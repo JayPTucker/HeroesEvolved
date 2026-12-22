@@ -10,7 +10,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | --- | --- |
 | The three levels | `data/heroesevolved/dimension/new_world.json`, `new_nether.json`, `new_end.json` (vanilla's dimension types and noise) |
 | Keys, routing, respawn, the travel bar, sleep, its End's way out, newcomers, the ender chest line | `newworld/NewWorld` |
-| Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing) | `newworld/NewWorldData` |
+| Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
 | Picking a landing (on land, 1 to 2 km from the others) | `newworld/LandingSpots` |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
@@ -19,7 +19,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
-| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor` |
+| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor` |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
@@ -107,6 +107,11 @@ Photographs: `town-preview.init.gradle`.
   `McaCompatGameTests.arrive` first. A test's own villager goes in through `Villagers.enter`, or the test hits a removed body.
 - **`Growth.surface` looks through the air under branches.** It stopped at the first air under a log, so a bough over a
   field made it "not ground", and half the towns (and any village by an oak wood) found no room to build.
+- **Anything a town builds outside its lots needs its ground kept in `TownPlan.free`.** The WELCOME signs stand just past
+  main street's last lot, and nothing kept that ground, so where main street was short a side street's house reached it and
+  the sign's post was built through its corner. It depends on how a town is drawn, so the walk test failed only now and
+  then. `TownPlan.signs` keeps it now, for lanes laid later too, and `TownGameTests.plansFitTogetherOnAnyLand` draws sixty
+  towns with a short main street to check.
 - **Lots, buildings and turns:** a building fills its lot exactly, facing its street. Ask `TownPlan.turn(lot)` and
   `origin(lot)`; `Site.corner(size)` seats a building the town adds later on an empty lot.
 
@@ -142,7 +147,8 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   With only the usual 64 blocks, shops at the ends of main street had no members to keep them.
 - **Officers** (`PoliceOfficerEntity`) are mobs of ours, never villagers, so nothing trades with them or turns them.
   `Police` alone decides whom they go after (`protects`, `hostile`, `wanted`, `dangerous`). They get their guns on their
-  first tick, since a new town's are created on a generation thread. `Holstered` and `HolsterLayer` draw the gun on the
+  first tick, since a new town's are created on a generation thread. A killing blow is heard twice, as harm and then as
+  a death, so `Police.struck` counts the death as one more, not two (three in all brought the guns out at once). `Holstered` and `HolsterLayer` draw the gun on the
   hip for them and for the Company's agents.
 
 ## Reusable patterns
@@ -183,10 +189,21 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   datapack (`WorldDimensions.bake` merges the registry with `level.dat`). Add a new dimension to both.
 - **A dimension of its own needs its own seed by hand.** `ChunkMap`'s noise and structure state and decoration all ask
   `ServerLevel.getSeed`, which every level answers with the world's seed; `NewWorldSeedMixin` salts it for the three new
-  levels only (`NewWorld.seed`). The old world's seed stays untouched (a test checks).
+  levels only (`NewWorld.seed`). The old world's seed stays untouched (a test checks). Biome edges are blurred by a seed
+  of their own that `MinecraftServer.createLevels` hands every level, so the mixin gives those three a `BiomeManager` made
+  from theirs: without it the server's spawns, snow and rain kept to edges a few blocks off from the ground's.
 - **Leaving structures out of one dimension:** wrap `ChunkGenerator.createState` in `ChunkMap`'s constructor and pass a
   `HolderLookup.RegistryLookup.filterElements` of the structure sets (`NewWorldStructuresMixin`). A tag lists what is left
   out, so more can be added without code.
+  That answers for whole sets only. One structure of a set that keeps others is refused where the set begins it
+  (`ChunkGenerator.tryGenerateStructure`, `NewWorldStructureMixin`), and vanilla then tries the set's next one.
+- **What someone left behind is on record once, so nothing may write over it.** `Crossing.cross` is asked for anyone the
+  hole lets go of, crossed before or not (an admin can put them back in the End). A second crossing used to strip and
+  stash again, replacing the only copy of their old ender chest, power and Mastery with what they had since; now
+  `Crossing.again` drops them and leaves the record alone.
+- **Something promised over the next half minute is saved until it has happened.** The pieces of the End come down 7 to 25
+  seconds after the strike and lived only in memory, so leaving in between lost them. `NewWorldData.owe` keeps where each
+  will land until it starts down (`came`), and `Landfall.stopping` owes again those still in the sky as the server stops.
 - **Vanilla's portals know only the Overworld and the Nether.** `BaseFireBlock.inPortalDimension` decides where a
   portal lights; `NetherPortalBlock.getPortalDestination` picks the pair and calls its private `getExitPortal` (shadowed,
   with vanilla's scale and border clamp); `EndPortalBlock.getPortalDestination` hands credits only to `Level.END`. Each

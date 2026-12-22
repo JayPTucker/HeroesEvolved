@@ -17,7 +17,7 @@ you are falling.
 | **Coming round** | Black, then you're lying on your back in the crater, out cold. Twice your eyes almost open on a slit of light and fall shut again; then they open slowly, blinking up at the sky over the crater's rim, everything swimming out of focus and your head lolling. After about nine seconds you get to your feet, facing the way the first piece of the End will come in. You can't move while you're down, but nothing can hurt you, and the narrator's lines show over your closed eyes. Anyone near sees you lying there. Then you're **dazed** (slowed) for 5 more seconds and **weak** for about 12 |
 | **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again |
 | **What you kept** | Everything you carried and wore, your levels of experience and your items. Your ender chest is empty here: what was in it stayed in the old world |
-| **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)) |
+| **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
 
@@ -110,7 +110,7 @@ out. Each has a **pistol in a holster on their hip**, and it stays there until i
 - **Monsters** near them are shot. They hold their fire while a townsperson or a player is in the way, and their bullets
   never hurt the town's people.
 - **Hurt one of the town's people** where they can see it, and they draw and warn you. Do it again and they **tase** you.
-  Keep on after that and they shoot. Get away, or stop, and the chase ends after 20 seconds; after five minutes it's
+  Keep on after that and they shoot. Killing someone at a blow counts as two, so the taser comes at once. Get away, or stop, and the chase ends after 20 seconds; after five minutes it's
   forgotten. Dying settles it at once.
 - An officer who dies is replaced the next day, and the radio says so.
 
@@ -177,8 +177,8 @@ An id the server doesn't know is ignored, and that level keeps its usual land.
 | `excludedMods` | Whole mods, by id, for example `["create", "mekanism"]`: their ores, trees, plants and rocks, their structures, their biomes and their mobs spawning by themselves. `minecraft` and `heroesevolved` can't be left out |
 | `excludedBiomes` | Single biomes, for example `"minecraft:mushroom_fields"`; the biomes round them take their place |
 | `excludedFeatures` | Single features, for example `"minecraft:ore_diamond"` |
-| `excludedStructures` | Single structures, by set or structure, for example `"minecraft:pillager_outposts"` |
-| `excludedMobs` | Single mobs that never spawn there by themselves, for example `"minecraft:phantom"`. Spawn eggs, commands and spawners players place still work |
+| `excludedStructures` | Single structures, by set or structure, for example `"minecraft:pillager_outposts"` (a whole set) or `"minecraft:fortress"` (one of a set: the others in it, here bastions, stand in its places) |
+| `excludedMobs` | Single mobs that never spawn there by themselves, for example `"minecraft:witch"`. Spawn eggs, commands and spawners players place still work |
 | `alwaysKeep` | Things kept even though their mod is left out, for example one ore from a mod you otherwise leave out |
 | `leaveOutLoot` | Also takes the left-out mods' items out of chests, barrels and other loot made in the new world, including what they add to vanilla's chests (on by default) |
 

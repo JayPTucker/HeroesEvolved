@@ -307,7 +307,7 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
 
     /** A wild tree or giant mushroom, and what grows on one. */
     private static boolean tree(BlockState s) {
-        return s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) && !s.getValue(LeavesBlock.PERSISTENT) || s.is(Blocks.VINE) || s.is(Blocks.BEE_NEST) || s.is(Blocks.COCOA)
+        return s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) && !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT)) || s.is(Blocks.VINE) || s.is(Blocks.BEE_NEST) || s.is(Blocks.COCOA)
                 || s.getBlock() instanceof HugeMushroomBlock;
     }
 
@@ -453,7 +453,7 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
                 c.set(x, y + 3, z, CityCanvas.slab(Blocks.DARK_OAK_SLAB, false));
                 if (!post) c.sign(x + w.facing().getStepX(), y + 2, z + w.facing().getStepZ(), w.facing(), Blocks.DARK_OAK_WALL_SIGN, DyeColor.WHITE, false, i == 0 ? "WELCOME" : "");
                 // Nothing grows in front of it.
-                for (int out = 1; out <= 4; out++) for (int up = 0; up <= 3; up++) c.cut(x + w.facing().getStepX() * out, y + up, z + w.facing().getStepZ() * out);
+                for (int out = 1; out <= TownPlan.SIGN_READ; out++) for (int up = 0; up <= 3; up++) c.cut(x + w.facing().getStepX() * out, y + up, z + w.facing().getStepZ() * out);
             }
         }
         for (Street arm : streets) if (!arm.main()) post(c, arm);

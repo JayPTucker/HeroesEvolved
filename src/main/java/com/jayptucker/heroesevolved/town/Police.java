@@ -49,7 +49,12 @@ public final class Police {
     /** A chase ends this long after the last blow, and it is all forgotten after this long. */
     static final int CHASE = 400, FORGIVEN = 6_000;
 
-    private static final class Offence { int blows; long last; }
+    private static final class Offence {
+        int blows;
+        long last;
+        /** Whether the blow being struck now has been counted as one already, and hasn't killed anyone yet. */
+        boolean counted;
+    }
     private static final Map<UUID, Offence> OFFENCES = new HashMap<>();
 
     private Police() {}
@@ -95,9 +100,16 @@ public final class Police {
         if (p.isCreative() || p.isSpectator()) return;
         Offence o = offence(p);
         if (o == null) OFFENCES.put(p.getUUID(), o = new Offence());
-        boolean first = o.blows == 0;
-        // One swing can land as several hits (a gun's burst, a burning power): that is one blow.
-        if (first || level.getGameTime() - o.last > 10 || blows > 1) o.blows += first ? Math.min(blows, 2) : blows;
+        // One swing can land as several hits (a gun's burst, a burning power): that is one blow. A killing one counts for two
+        // in all: its harm is heard first (hurt), then the death, and counted apart they were three, and guns out at once.
+        boolean same = o.blows > 0 && level.getGameTime() - o.last <= 10;
+        if (blows > 1) {
+            o.blows += same && o.counted ? blows - 1 : blows;
+            o.counted = false;
+        } else if (!same) {
+            o.blows++;
+            o.counted = true;
+        }
         o.last = level.getGameTime();
         PoliceOfficerEntity nearest = near.stream().min(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(p))).orElseThrow();
         if (o.blows < 2) {

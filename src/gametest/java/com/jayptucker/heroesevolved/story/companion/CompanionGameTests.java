@@ -653,6 +653,41 @@ public final class CompanionGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * A singleplayer world closed while they are marked dead: the next one's ticks start again from nothing, so the tick
+     * they died on goes with it. They are back at once, not once the new world has run as long as the old one had.
+     */
+    @GameTest(template = "rewind_empty", batch = "companion.reopened", timeoutTicks = 90)
+    public static void aWorldClosedWhileTheyAreDeadBringsThemStraightBack(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        boolean wasWon = WayBackData.get(server).won();
+        Friend a = player(h, "cr-ana", new BlockPos(2, 2, 2));
+        Runnable clean = () -> cleanUp(server, wasWon, -1, a);
+        h.runAtTickTime(88, clean);
+        CompanionEntity[] both = new CompanionEntity[2];
+        guarded(clean, () -> {
+            PeterHome.reset(server);
+            ClaireStory.reset(server);
+            WayBackData.get(server).win();
+            PeterHome.summon(a);
+            ClaireStory.freeNow(a);
+            both[0] = PeterHome.find(server);
+            both[1] = ClaireHome.find(server);
+            h.assertTrue(both[0] != null && both[1] != null, "Both are here");
+            both[0].kill();
+            both[1].kill();
+            h.assertTrue(PeterData.get(server).dead() && ClaireData.get(server).dead(), "A command kills them");
+            var closing = new net.neoforged.neoforge.event.server.ServerStoppingEvent(server);
+            PeterHome.stop(closing);
+            ClaireHome.stop(closing);
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(PeterHome.find(server) != null && PeterHome.find(server) != both[0]
+                        && ClaireHome.find(server) != null && ClaireHome.find(server) != both[1], "Waiting for them to be back at home"))
+                .thenExecute(clean)
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "companion.claire", timeoutTicks = 200)
     public static void claireMendsHerFriendsAndCatchesADeath(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

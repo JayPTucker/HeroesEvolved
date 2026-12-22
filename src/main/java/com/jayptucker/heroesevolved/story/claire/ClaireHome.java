@@ -152,7 +152,7 @@ public final class ClaireHome {
     }
 
     @SubscribeEvent
-    public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) { WAITING.clear(); }
+    public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) { WAITING.clear(); diedAt = -1000; }   // the next world's ticks start again from nothing
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {

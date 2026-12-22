@@ -40,6 +40,8 @@ public final class Crossing {
             return false;
         }
         NewWorldData data = NewWorldData.get(server);
+        NewWorldData.Crossed before = data.crossed(p.getUUID());
+        if (before != null) return again(p, world, data, before, mode, debris);
         // What stays behind: the power (on record, with its Mastery), and the ender chest.
         ResourceLocation power = PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).orElse(null);
         long mastery = power == null ? 0 : p.getData(ModDataAttachments.PLAYER_PROGRESSION).mastery();
@@ -58,6 +60,19 @@ public final class Crossing {
         Landfall.begin(p, world, landing, debris);
         HeroesEvolved.LOGGER.info("{} crosses into the new world ({}{}), coming down at {} {}", p.getGameProfile().getName(), how,
                 power == null ? ", with no power" : ", leaving " + power, landing.getX(), landing.getZ());
+        return true;
+    }
+
+    /**
+     * Someone who has crossed already, taken again (an admin had put them back in the End): down they come, with all they
+     * have now. The record of what they first left behind is the only copy of it, so it stays as it is.
+     */
+    private static boolean again(ServerPlayer p, ServerLevel world, NewWorldData data, NewWorldData.Crossed before, @Nullable GameType mode, boolean debris) {
+        BlockPos landing = LandingSpots.pick(world, data.landings(), world.random);
+        data.cross(p.getUUID(), before.again(landing));
+        drop(p, world, landing, mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode);
+        Landfall.begin(p, world, landing, debris);
+        HeroesEvolved.LOGGER.info("{} falls into the new world again, coming down at {} {}", p.getGameProfile().getName(), landing.getX(), landing.getZ());
         return true;
     }
 

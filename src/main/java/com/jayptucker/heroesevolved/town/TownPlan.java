@@ -31,6 +31,8 @@ public final class TownPlan {
     static final int MAIN_FURTHEST = 88, SIDE_FURTHEST = 72;
     /** Half the width of main street's road and of a side street's, and the width of a sidewalk. */
     public static final int MAIN = 3, SIDE = 2, WALK = 2;
+    /** How far in front of the signs at the ends of main street the ground is kept clear, to read them. */
+    static final int SIGN_READ = 4;
     /** How far, in blocks, a street may be cut into the land or stand above it before it ends instead, and how uneven its middle may be. */
     static final int CUT = 5, UNEVEN = 14;
     /** Vacant lots for the town to build on ({@code village/Growth}). */
@@ -190,6 +192,19 @@ public final class TownPlan {
     public record Welcome(BlockPos foot, Direction facing) {
         /** Its three signs as they are read, left (0) to right (2). */
         public BlockPos sign(int i) { return foot.above(2).relative(facing).relative(facing.getClockWise(), 1 - i); }
+    }
+
+    /**
+     * The ground each of those signs stands on and is read across, which no lot is ever laid over: a house on a side street
+     * near a short main street's end once had one built through it.
+     */
+    private boolean signs(Rect r) {
+        Street main = streets.getFirst();
+        for (int side : new int[] {1, -1}) {
+            int post = side > 0 ? main.to() + 1 : main.from() - 1, read = post + side * SIGN_READ, v = side * (MAIN + WALK);
+            if (new Rect(Math.min(post, read), v - 2, Math.max(post, read), v + 2).meets(r)) return true;
+        }
+        return false;
     }
 
     /** The world column of {@code u, v}. */
@@ -513,6 +528,7 @@ public final class TownPlan {
 
     /** Whether nothing is laid out over {@code r}. */
     private boolean free(Rect r) {
+        if (signs(r)) return false;
         for (Street s : streets) if (s.rect().meets(r)) return false;
         for (Rect k : kept) if (k.meets(r)) return false;
         for (Lot l : lots) if (l.rect.meets(r)) return false;

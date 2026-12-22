@@ -105,7 +105,7 @@ public final class LastCut {
     /** {@code id} is out of the film: taken by the hole, gone from the End, or logged out. */
     public static void leave(UUID id) { SCENE.remove(id); }
 
-    /** The console's resets, and tests. */
+    /** Nobody is watching any more: the fight called off in it (EndBattle's clean-up), the console's resets, and tests. */
     public static void forget() { SCENE.clear(); }
 
     // ------------------------------------------------------------------
