@@ -67,15 +67,20 @@ public final class Ageing {
     public static int old(Stuff of, int base, float h2, float m) {
         float l = light(base);
         return switch (of) {
-            case IRON -> dim(m < .4F ? mix(RUST_D, RUST, m / .4F * .9F) : mix(RUST, RUST_L, (m - .4F) * 1.5F), .72F + .42F * l);
+            case IRON -> dim(m < .4F ? mix(RUST_D, RUST, m / .4F * .9F) : mix(RUST, RUST_L, (m - .4F) * 1.5F), .5F + .85F * l);
             case COPPER -> dim(m < .45F ? mix(VERD_D, 0x5F8F72, m / .45F) : mix(0x5F8F72, 0x8FB79A, (m - .45F) * 1.1F), .7F + .4F * l);
             case STONE -> h2 > .9F ? EARTH_D : dim(mix(mix(base, EARTH, .62F), 0x8B7458, m * .7F), .8F + .3F * l);
-            case WOOD -> h2 > .86F ? LEAF_D : dim(mix(LEAF_D, LEAF, .35F + .75F * m), .7F + .6F * l);
+            case WOOD -> dim(mix(LEAF_D, LEAF, .25F + .85F * m), (.55F + .95F * l) * (m < .42F && h2 > .6F ? .6F : 1));
             // Diamond and its kind don't rust: the shine goes, and they craze.
             case HARD -> h2 > .82F ? ASH_D : mix(dim(base, .5F), h2 < .3F ? RUST_D : ASH, .35F + .3F * m);
             case NEVER -> h2 > .85F ? 0x2E2512 : mix(dim(base, .55F), 0x5A4A22, .4F + .4F * m);
             // Skin, cloth, leather and bone go brown and papery, like a leaf in winter.
-            default -> h2 > .87F ? LEAF_D : mix(dim(LEAF, .75F + .8F * l), dim(LEAF_L, .8F + .4F * l), m);
+            // Its own lights and darks are kept, or a face goes blank; the dark spots come in patches, never a sprinkle.
+            default -> {
+                float k = l * 1.35F + (m - .5F) * .42F - .04F;
+                int c = k < .3F ? mix(LEAF_D, LEAF, k / .3F * .8F) : k < .62F ? mix(mix(LEAF_D, LEAF, .8F), LEAF_L, (k - .3F) / .32F) : mix(LEAF_L, 0xC2A272, (k - .62F) / .45F);
+                yield dim(mix(c, base, .16F), m < .34F && h2 > .5F ? .62F : m > .7F && h2 > .7F ? 1.12F : 1);
+            }
         };
     }
 

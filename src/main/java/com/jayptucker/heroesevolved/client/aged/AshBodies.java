@@ -44,6 +44,9 @@ public final class AshBodies {
     /** Leaves the dying body itself undrawn until {@code until} (game time): it would lie down and turn red under its own ash. */
     public static void hides(LivingEntity body, long until) { HIDDEN.put(body.getId(), until); }
 
+    /** Whether a shape of ash stands where this body died. */
+    public static boolean standsFor(LivingEntity body) { return HIDDEN.containsKey(body.getId()); }
+
     @net.neoforged.fml.common.EventBusSubscriber(modid = com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID, value = net.neoforged.api.distmarker.Dist.CLIENT)
     static final class Keeper {
         private Keeper() {}

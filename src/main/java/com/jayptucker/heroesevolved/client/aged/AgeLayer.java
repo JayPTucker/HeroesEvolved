@@ -65,7 +65,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     public static void armour(LivingEntity e, EquipmentSlot slot, ItemStack stack, Model model, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() || IrisLink.shadowPass()) return;
         ResourceLocation id = AgedSkin.worn(e, slot, stack, model, texture, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
-        if (id != null) model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.type(id)), light, OverlayTexture.NO_OVERLAY, -1);
+        if (id != null) model.renderToBuffer(pose, buffers.getBuffer(AgedSkin.over(id)), light, OverlayTexture.NO_OVERLAY, -1);
     }
 
     /** Whether your own hands show anything, so vanilla's empty arm is drawn through us. */

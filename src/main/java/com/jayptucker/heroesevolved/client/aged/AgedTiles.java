@@ -20,6 +20,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -79,7 +82,12 @@ public final class AgedTiles {
 
     private AgedTiles() {}
 
-    static { net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent e) -> SPRITES.clear()); }
+    /** A resource pack changed: every sprite is read again. (This one event comes on the mod's own bus.) */
+    @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+    public static final class Packs {
+        private Packs() {}
+        @SubscribeEvent public static void stitched(net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent e) { SPRITES.clear(); }
+    }
 
     /** The visible faces of a block as it stands (as if {@code gone} weren't there: a wall seen through), each with a tile of its own while there are any. */
     public static List<Face> faces(ClientLevel level, BlockPos pos, BlockState state, @Nullable Map<BlockPos, ?> gone) {

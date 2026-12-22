@@ -85,17 +85,18 @@ final class EntropyShapes {
 
     static float[] pick(float[][] of, int seed, int i) { return of[Math.min(of.length - 1, (int) (hash(seed, i * 7 + 5) * of.length))]; }
 
-    /** A knock: a flat puff of dust pressed out along the struck face, and grit off it. No flash. */
+    /** A knock: dust pressed out flat along the struck face, slowing as it goes, and grit off it. No flash and no ring. */
     static void knock(Canvas c, Vec3 at, Vec3 n, float t, double size, float[][] of, int seed) {
         if (t < 0 || t > 26) return;
         Vec3[] b = across(n);
-        if (c.soft() && t < 9) {
-            float k = 1 - t / 9, light = light(c, at);
-            c.ring(at.add(n.scale(.05)), n, (float) ((.12 + .11 * t) * size), (float) ((.07 + .02 * t) * size), 0, TWO_PI, dim(mix(ASH_L, ASH, t / 9), light * c.daylight), .6F * k);
-            if (t < 3) c.disc(at.add(n.scale(.06)), n, (float) (.32 * size), dim(ASH_L, light * c.daylight), .5F * (1 - t / 3), 0);
-        }
         if (!c.solid()) return;
         float k = light(c, at);
+        for (int i = 0, m = steps(c, at, (int) Math.min(44, 22 * size)); i < m && t < 13; i++) {
+            float life = 6 + 7 * hash(seed + 51, i), u = t / life;
+            if (u >= 1) continue;
+            double a = hash(seed + 50, i) * 6.28, r = size * (.06 + (.3 + .55 * hash(seed + 52, i)) * easeOut(u));
+            flake(c, on(at.add(n.scale(.05 + .1 * hash(seed + 53, i) * u)), b, a, r), .05 * Math.sqrt(size) * (.5 + hash(seed + 54, i)) * (1 - u * u), t * .5F, false, pick(GREYS, seed + 55, i), k, seed + i);
+        }
         double low = floor(c, at, 4);
         int many = steps(c, at, (int) Math.min(40, 16 * size));
         for (int i = 0; i < many; i++) {

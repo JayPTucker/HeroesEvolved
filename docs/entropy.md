@@ -113,7 +113,7 @@ What you spend is on your hands. Grey comes up from your fingertips in **streaks
 
 ## Gone Grey (the overcharge)
 
-With every streak full, press Handprint and Bare Hand together (Z and X), and let it have the rest of you.
+With every streak full, press Handprint and Bare Hand together (G and H), and let it have the rest of you.
 
 - **For 8 seconds you're grey from head to foot.** Touches cost nothing. A print crosses a whole body in a second. A
   blade that hits you is the one that breaks. The ground goes old where you walk.

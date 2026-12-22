@@ -68,7 +68,6 @@ final class EntropyArt {
         Vec3 n = norm(a.target().subtract(a.origin()));
         float s = a.scale();
         int seed = seed(a);
-        if (c.soft() && t < 7) c.ring(a.origin().add(n.scale(.04)), n, (.1F + .05F * t) * s, .05F * s, 0, TWO_PI, dim(mix(VERD_L, ASH_L, t / 7), light(c, a.origin()) * c.daylight), .5F * (1 - t / 7));
         if (!c.solid()) return;
         Vec3[] b = across(n);
         float k = light(c, a.origin());
@@ -128,7 +127,8 @@ final class EntropyArt {
                 // It lets go a little at a time, from the struck side round.
                 float e = t - 5 * hash(q, 2);
                 Vec3 p = new Vec3(mid.x + Math.cos(turn) * wide, foot + tall * HEIGHT[i] + (hash(q, 3) - .5) * tall * .22, mid.z + Math.sin(turn) * wide);
-                Vec3 v = new Vec3(Math.cos(turn) * .035, .02 + .05 * hash(q, 4), Math.sin(turn) * .035).add(way.scale(.05 + .06 * hash(q, 5)));
+                double off = .008 + .055 * hash(q, 9) * hash(q, 9);
+                Vec3 v = new Vec3(Math.cos(turn) * off, .02 + .05 * hash(q, 4), Math.sin(turn) * off).add(way.scale(.02 + .11 * hash(q, 5)));
                 float s = .05F * big * (.6F + hash(q, 6)) * gone;
                 // Plates off armour, splinters off wood, crumbs off the rest.
                 boolean plate = of == RUSTS || of == GREENS, splinter = of == WOODS;
@@ -138,7 +138,8 @@ final class EntropyArt {
                 int q = seed + 400 + i * 60 + j;
                 double turn = hash(q, 1) * 6.28;
                 Vec3 p = new Vec3(mid.x + Math.cos(turn) * wide, foot + tall * HEIGHT[i] + (hash(q, 3) - .5) * tall * .25, mid.z + Math.sin(turn) * wide);
-                falls(c, p, new Vec3(Math.cos(turn) * .05, .03 * hash(q, 4), Math.sin(turn) * .05).add(way.scale(.05)), t - 8 * hash(q, 2), .04 * big * gone, FALLS, low, j % 3 == 0 ? pick(GREYS, q, 8) : pick(of, q, 8), k, q);
+                double off = .004 + .06 * hash(q, 9);
+                falls(c, p, new Vec3(Math.cos(turn) * off, .03 * hash(q, 4), Math.sin(turn) * off).add(way.scale(.09 * hash(q, 10))), t - 8 * hash(q, 2), .04 * big * gone, FALLS, low, j % 3 == 0 ? pick(GREYS, q, 8) : pick(of, q, 8), k, q);
             }
         }
     }

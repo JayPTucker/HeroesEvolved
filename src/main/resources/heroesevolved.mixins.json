@@ -81,6 +81,7 @@
     "DisconnectedScreenAccess",
     "AgedArmorMixin",
     "AgedItemMixin",
+    "AshPoofMixin",
     "ImbueCoatMixin",
     "BossOverlayAccess",
     "ToastsAccess",

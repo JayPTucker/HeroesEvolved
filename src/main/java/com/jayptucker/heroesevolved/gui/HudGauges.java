@@ -274,12 +274,14 @@ public final class HudGauges {
         // Under it, pips for a setting and a label.
         float under = y + SIZE + 2;
         if (gauge.pips > 0) {
-            int w = 3, gap = 1, total = gauge.pips * (w + gap) - gap;
+            // More than fit under the ring stand in two rows.
+            int rows = gauge.pips > 7 ? 2 : 1, row = (gauge.pips + rows - 1) / rows, w = 3, gap = 1, total = row * (w + gap) - gap;
             int px = Math.round(cx - total / 2F);
-            for (int i = 0; i < gauge.pips; i++)
-                g.fill(px + i * (w + gap), (int) under + 1, px + i * (w + gap) + w, (int) under + 3,
-                        i < gauge.pipsLit ? gauge.pipColor : 0x60FFFFFF);
-            small(g, gauge.label, cx, under + 4, 0.5F, gauge.labelColor);
+            for (int i = 0; i < gauge.pips; i++) {
+                int x0 = px + i % row * (w + gap), y0 = (int) under + 1 + i / row * 3;
+                g.fill(x0, y0, x0 + w, y0 + 2, i < gauge.pipsLit ? gauge.pipColor : 0x60FFFFFF);
+            }
+            small(g, gauge.label, cx, under + 1 + 3 * rows, 0.5F, gauge.labelColor);
         } else {
             small(g, gauge.label, cx, under + 1, 0.5F, gauge.labelColor);
         }

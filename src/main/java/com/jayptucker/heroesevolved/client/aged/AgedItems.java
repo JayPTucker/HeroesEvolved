@@ -47,7 +47,6 @@ public final class AgedItems {
         Paint(DynamicTexture texture, ResourceLocation id) { this.texture = texture; this.id = id; }
     }
     private static final Map<Key, Paint> PAINTS = new HashMap<>();
-    private static int made;
     private static boolean drawing;
 
     private AgedItems() {}
@@ -81,7 +80,7 @@ public final class AgedItems {
         for (var e : faces.faces.entrySet()) {
             ResourceLocation id = paint(new Key(holder.getId(), left, e.getKey()), b, Stuff.of(stack, Stuff.WOOD), now, ash);
             if (id == null) continue;
-            VertexConsumer out = buffers.getBuffer(AgedSkin.type(id));
+            VertexConsumer out = buffers.getBuffer(AgedSkin.over(id));
             for (float[] f : e.getValue()) for (int i = 0; i < 4; i++)
                 out.addVertex(f[i * 5], f[i * 5 + 1], f[i * 5 + 2]).setColor(255, 255, 255, 255).setUv(f[i * 5 + 3], f[i * 5 + 4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(f[20], f[21], f[22]);
         }
@@ -92,7 +91,7 @@ public final class AgedItems {
         if (w > 128 || h > 128) return null;
         Paint p = PAINTS.computeIfAbsent(key, k -> {
             DynamicTexture texture = new DynamicTexture(new NativeImage(w, h, true));
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "aged_item/" + made++);
+            ResourceLocation id = AgedSkin.name();
             Minecraft.getInstance().getTextureManager().register(id, texture);
             return new Paint(texture, id);
         });
@@ -165,7 +164,7 @@ public final class AgedItems {
             var level = Minecraft.getInstance().level;
             PAINTS.values().removeIf(p -> {
                 if (level != null && Math.abs(level.getGameTime() - p.used) < 120) return false;
-                Minecraft.getInstance().getTextureManager().release(p.id);
+                AgedSkin.release(p.id);
                 return true;
             });
         }

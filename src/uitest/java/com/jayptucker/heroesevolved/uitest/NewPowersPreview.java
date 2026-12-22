@@ -367,7 +367,7 @@ public final class NewPowersPreview {
     private static List<Scene> entropy() {
         String print = "entropy_handprint", hand = "entropy_bare_hand", give = "entropy_give_way", pass = "entropy_hand_it_on", ground = "entropy_old_ground";
         // Close enough to see the age itself, on the foe and on the hands.
-        Lens near = Lens.still(-3.2, 1.7, 1.1, .1, 1.05, 2.2), hands = Lens.still(-1.9, 1.5, 1.7, 0, 1.05, .1), low = Lens.still(-7.5, 4.2, .4, 0, .3, 4.6), wall = Lens.still(-5.5, 2.4, -.6, 0, 1.4, 3.6), over = Lens.still(-7, 10.5, -1.5, 0, 0, 6);
+        Lens near = Lens.still(-4.1, 1.8, 1.2, 0, 1, 1.15), hands = Lens.still(-1.45, 1.4, 1.35, 0, 1, .1), low = Lens.still(-7.5, 4.2, .4, 0, .3, 4.6), wall = Lens.still(-5.5, 2.4, -.6, 0, 1.4, 3.6), over = Lens.still(-7, 10.5, -1.5, 0, 0, 6);
         List<Scene> s = new ArrayList<>();
         // The arms, at every growth
         s.add(new Scene("a01-arms-1", hands).with(1).shoot(6));
@@ -467,7 +467,7 @@ public final class NewPowersPreview {
         return s;
     }
     /** A foe in iron with a sword in its hand: everything there is to age. */
-    private static Mob armed(ServerPlayer p, double dx, double dz) { Mob foe = foe(p, dx, dz, true); foe.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD)); return foe; }
+    private static Mob armed(ServerPlayer p, double dx, double dz) { Mob foe = foe(p, EntityType.PIGLIN, dx, dz, true); foe.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD)); return foe; }
     /** Things already broken off somebody far to one side. */
     private static void spoils(ServerPlayer p) { Mob from = armed(p, 9, 3); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.spoils(p, from); ACTORS.remove(from); from.discard(); }
     private static void ground(ServerPlayer p) {}
@@ -488,14 +488,14 @@ public final class NewPowersPreview {
         ACTORS.add(m);
     }
     private static void bodies(ServerPlayer p) {
-        being(p, EntityType.ZOMBIE, -4.5, 5); being(p, EntityType.SKELETON, -3, 5); being(p, EntityType.CREEPER, -1.5, 5); being(p, EntityType.SPIDER, .4, 5); being(p, EntityType.IRON_GOLEM, 2.8, 5.5); being(p, EntityType.WITCH, 4.8, 5);
+        being(p, EntityType.HUSK, -4.5, 5); being(p, EntityType.STRAY, -3, 5); being(p, EntityType.CREEPER, -1.5, 5); being(p, EntityType.SPIDER, .4, 5); being(p, EntityType.IRON_GOLEM, 2.8, 5.5); being(p, EntityType.WITCH, 4.8, 5);
         being(p, EntityType.BLAZE, -5, 8); being(p, EntityType.SLIME, -2.5, 8); being(p, EntityType.ENDERMAN, -.6, 8); being(p, EntityType.RAVAGER, 2.6, 9); being(p, EntityType.PILLAGER, 5.6, 8);
     }
     private static void armours(ServerPlayer p) {
         net.minecraft.world.item.Item[][] sets = {{Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS, Items.WOODEN_AXE}, {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS, Items.STONE_SWORD}, {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.IRON_SWORD},
                 {Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS, Items.GOLDEN_AXE}, {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, Items.DIAMOND_SWORD}, {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS, Items.BOW}};
         for (int i = 0; i < sets.length; i++) {
-            being(p, EntityType.ZOMBIE, -4 + 1.6 * i, 5);
+            being(p, EntityType.HUSK, -4 + 1.6 * i, 5);
             LivingEntity z = (LivingEntity) ACTORS.getLast();
             EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
             for (int k = 0; k < slots.length; k++) z.setItemSlot(slots[k], new ItemStack(sets[i][k]));
@@ -559,8 +559,11 @@ public final class NewPowersPreview {
     }
 
     /** Someone who stands there with no plans of their own, but can be thrown, pulled and lifted. */
-    private static Mob foe(ServerPlayer p, double dx, double dz, boolean armoured) {
-        Mob foe = EntityType.PILLAGER.create(p.serverLevel());
+    private static Mob foe(ServerPlayer p, double dx, double dz, boolean armoured) { return foe(p, EntityType.PILLAGER, dx, dz, armoured); }
+    private static Mob foe(ServerPlayer p, EntityType<? extends Mob> type, double dx, double dz, boolean armoured) {
+        Mob foe = type.create(p.serverLevel());
+        // A pillager wears no armour that shows; a piglin does, but thinks with its brain and turns out here.
+        if (foe instanceof net.minecraft.world.entity.monster.piglin.Piglin piglin) { piglin.setImmuneToZombification(true); piglin.getBrain().removeAllBehaviors(); }
         foe.getPersistentData().putBoolean(GiftedMobs.ROLLED, true);
         foe.goalSelector.removeAllGoals(g -> true);
         foe.targetSelector.removeAllGoals(g -> true);

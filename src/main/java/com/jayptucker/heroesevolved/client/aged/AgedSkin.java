@@ -81,11 +81,18 @@ public final class AgedSkin {
     private static final Set<ResourceLocation> UNREADABLE = new HashSet<>();
     /** What is drawn of a body that has fallen to ash: only this ({@link AshBodies}). */
     private static final Set<RenderType> TYPES = new HashSet<>();
+    private static final java.util.ArrayDeque<ResourceLocation> FREE = new java.util.ArrayDeque<>();
     private static int painted, made;
 
     private AgedSkin() {}
 
     static RenderType type(ResourceLocation id) { RenderType type = RenderType.entityTranslucent(id); TYPES.add(type); return type; }
+    /** The same for what lies over something drawn a hair in front of the body or later than it: armour, and things in hands. */
+    static RenderType over(ResourceLocation id) { RenderType type = RenderType.armorCutoutNoCull(id); TYPES.add(type); return type; }
+    /** Lets a texture go, and its name with it. */
+    static void release(ResourceLocation id) { TYPES.remove(RenderType.entityTranslucent(id)); TYPES.remove(RenderType.armorCutoutNoCull(id)); Minecraft.getInstance().getTextureManager().release(id); FREE.push(id); }
+    /** A name for a new one: used again, since the game keeps every render type it was ever asked for. */
+    static ResourceLocation name() { return FREE.isEmpty() ? ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "aged/" + made++) : FREE.pop(); }
     static boolean ours(RenderType type) { return TYPES.contains(type); }
 
     // ---- What to paint
@@ -165,7 +172,7 @@ public final class AgedSkin {
         int times = size[0] <= 64 ? 2 : 1;
         BodyMap fine = times == 1 ? null : BodyMap.of(model, size[0] * 2, size[1] * 2);
         DynamicTexture texture = new DynamicTexture(new NativeImage(size[0] * times, size[1] * times, true));
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "aged/" + made++);
+        ResourceLocation id = name();
         Minecraft.getInstance().getTextureManager().register(id, texture);
         return new Paint(map, fine, base, times, texture, id);
     }
@@ -267,10 +274,11 @@ public final class AgedSkin {
             b = top - up - .05F * side * side + map.wob[i] * .28F;
             // Between two streaks the skin still shows, in a crack a pixel wide.
             if (up > 1.8F * PX && side > .82F && b < CLIMBS[look.growth] * .8F) b = -1;
-        } else if (at == Place.HEAD.ordinal() && look.growth >= 2) b = .15F + map.wob[i] * .5F - near(map, i, 4.1F * PX, 25.5F * PX, -1.5F * PX);
+        } else if (at == Place.HEAD.ordinal() && look.growth >= 2) b = .13F + map.wob[i] * .5F - near(map, i, 4.1F * PX, 27 * PX, -1.2F * PX);
         else if (at == Place.CHEST.ordinal() && look.growth >= 3) b = .17F + map.wob[i] * .5F - near(map, i, 3.4F * PX, 23.5F * PX, -2 * PX);
         if (look.over > 0) b = Math.max(b, look.over * 1.5F - near(map, i, 6 * PX, 12 * PX, 0) + map.wob[i]);
         if (b <= 0) return b > -.05F && b > -9 && at == Place.HOLDS.ordinal() ? Ageing.mix(base, Ageing.ASH_D, .25F) : Ageing.FRESH;
+        if (at != Place.HOLDS.ordinal() && look.over <= 0) return map.h3[i] < b * 7 ? Ageing.mix(base, Ageing.ash(map.mottle[i], map.h2[i]), .8F) : Ageing.FRESH;
         b *= 3.2F;
         int c = b < Ageing.SETTLED ? Ageing.tone(Stuff.FLESH, base, b, map.h1[i], map.h2[i], map.h3[i], map.mottle[i], .35F, 0) : 0;
         return b < Ageing.EDGE || b < Ageing.SETTLED && map.h3[i] > (b - Ageing.EDGE) / Ageing.FLECKS ? c : Ageing.ash(map.mottle[i], map.h2[i]);
@@ -293,8 +301,7 @@ public final class AgedSkin {
             for (Iterator<Paint> it = PAINTS.values().iterator(); it.hasNext(); ) {
                 Paint p = it.next();
                 if (level != null && level.getGameTime() - p.used < KEPT && level.getGameTime() >= p.used) continue;
-                TYPES.remove(RenderType.entityTranslucent(p.id));
-                Minecraft.getInstance().getTextureManager().release(p.id);
+                release(p.id);
                 it.remove();
             }
             if (PAINTS.isEmpty()) UNREADABLE.clear();
