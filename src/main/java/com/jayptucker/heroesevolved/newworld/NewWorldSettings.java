@@ -66,9 +66,9 @@ public final class NewWorldSettings {
                         "(for example \"minecraft:ore_diamond\").")
                 .defineListAllowEmpty("excludedFeatures", List.of(), () -> "", NewWorldSettings::isId);
         EXCLUDED_STRUCTURES = b.comment("Single structures to leave out, by structure set or structure id",
-                        "(for example \"minecraft:pillager_outposts\" or \"minecraft:pillager_outpost\").")
+                        "(for example \"minecraft:pillager_outposts\", or \"minecraft:fortress\": the others of its set take its places).")
                 .defineListAllowEmpty("excludedStructures", List.of(), () -> "", NewWorldSettings::isId);
-        EXCLUDED_MOBS = b.comment("Single mobs that never spawn naturally there, by id (for example \"minecraft:phantom\").",
+        EXCLUDED_MOBS = b.comment("Single mobs that never spawn naturally there, by id (for example \"minecraft:witch\").",
                         "Spawn eggs, spawners players place and commands still work.")
                 .defineListAllowEmpty("excludedMobs", List.of(), () -> "", NewWorldSettings::isId);
         ALWAYS_KEEP = b.comment("Ids kept even though their mod is left out: a biome, feature, structure, mob or item",

@@ -67,12 +67,14 @@ import java.util.function.Consumer;
  * Freeze; an ally is warned with the seam behind her, another crouches to stay; the owner folds to the two who come; they
  * stand in the held Last Day; powers rest; the owner holds Freeze and they come home together. Then the console's row,
  * its Vibe vision button, and the vision itself: the viber, the Space-Time owner and one more facing Sylar.
+ * {@code -PwayBackOnly=sword} plays only Sylar's sword, his guard and the butterfly effect (two minutes, not ten), and
+ * {@code -PwayBackOnly=throw} only him throwing Claire through buildings.
  * Flag {@code heroes.preview.timetrip}; shots in {@code build/way-back-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class WayBackPreview {
     private static final String TAG = "WAY_BACK_PREVIEW";
-    private static final int LIMIT = 20 * 60 * 10, PHOTOS = 58;
+    private static final int LIMIT = 20 * 60 * 10;
     private static final Vec3 HOME = new Vec3(210.5, -60, 0.5);
 
     private static boolean started, staged, asked;
@@ -329,7 +331,7 @@ public final class WayBackPreview {
         return from.add(toward().scale(along)).add(across().scale(side)).add(0, up, 0);
     }
 
-    private static final List<Step> STEPS = new ArrayList<>(List.of(
+    private static final List<Step> FULL = new ArrayList<>(List.of(
             // ------------------------------------------------------------ Freeze with the sword: the pull and the warning
             act(() -> staged && blocker() == null, 40, mc -> {
                 mc.gui.getChat().clearMessages(false);
@@ -457,7 +459,7 @@ public final class WayBackPreview {
                     "13h-icefall-rings-at-each-fighter"),
             act(NEXT, 2, onServer(p -> FrozenCityFight.pause(true)), null),
             act(NEXT, 22, mc -> {
-                // The slab over the avenue just south of the breach; the other two hang over the cross street either side.
+                // The slab over the avenue just south of the crossroads; the other two hang over the cross street either side.
                 Vec3 w = FrozenCityGeometry.wrecks(1)[0], street = new Vec3(w.x, FrozenCityGeometry.stab().y, w.z);
                 clearView(mc, w.add(0, -0.6, 0), street.add(-2.0, 3.0, 8.0), street.add(1.5, 3.0, 8.0), street.add(0, 2.4, 6.0));
             }, "13i-the-hanging-wreckage"),
@@ -480,6 +482,8 @@ public final class WayBackPreview {
                 // To where he presses toward the holder: his ground's edge nearest them, up the avenue from the fight.
                 var sylar = FrozenCityFight.sylar();
                 Vec3 to = FrozenCityGeometry.edgeToward(2, p.position());
+                // Standing at the change, the holder came down the avenue too: then from up the avenue, not on top of them.
+                if (Math.hypot(to.x - p.getX(), to.z - p.getZ()) < 8) to = FrozenCityGeometry.edgeToward(2, p.position().add(0, 0, p.getZ() > 84 ? -11 : 11));
                 sylar.teleportTo(to.x, FrozenCityGeometry.stand(sylar.level(), to.x, p.getY() + 3, to.z), to.z);
             }), null),
             act(NEXT, 2, onServer(p -> check(FrozenCityFight.castNow("reach").startsWith("Sylar winds up"), "the console has him reach for the holder ("
@@ -842,6 +846,153 @@ public final class WayBackPreview {
                 server(mc, AdminService::open);
             }, null),
             act(NEXT, 20, mc -> {}, "36-console-peter")));
+
+    // ------------------------------------------------------------------
+    // The short run (-PwayBackOnly=sword): Sylar's sword, his guard, and the butterfly effect
+    // ------------------------------------------------------------------
+
+    /** Stands Sylar in the middle of his ground and Claire {@code away} blocks from him on open road, everyone else out of it. */
+    private static void square(ServerPlayer p, double away) {
+        var s = FrozenCityFight.sylar();
+        var city = p.serverLevel();
+        Vec3 at = FrozenCityGeometry.anchor(FrozenCityFight.phase());
+        at = new Vec3(at.x, FrozenCityGeometry.stand(city, at.x, at.y + 1, at.z), at.z);
+        s.teleportTo(at.x, at.y, at.z);
+        s.setDeltaMovement(Vec3.ZERO);
+        ServerPlayer claire = fake("Claire"), matt = fake("Matt");
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8;
+            Vec3 to = at.add(Math.cos(a) * away, 0, Math.sin(a) * away);
+            to = new Vec3(to.x, FrozenCityGeometry.stand(city, to.x, at.y + 0.5, to.z), to.z);
+            Vec3 past = at.add(Math.cos(a) * (away + 4), 0, Math.sin(a) * (away + 4));
+            if (Math.abs(to.y - at.y) > 0.6 || com.jayptucker.heroesevolved.speed.SpeedService.swept(s, past.subtract(at)).distanceTo(past) > 1.5) continue;
+            claire.moveTo(to.x, to.y, to.z, (float) Math.toDegrees(Math.atan2(to.x - at.x, at.z - to.z)), 0);
+            claire.setYHeadRot(claire.getYRot());
+            claire.setYBodyRot(claire.getYRot());
+            claire.setOnGround(true);
+            s.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, claire.getEyePosition());
+            matt.moveTo(at.x + Math.cos(a + 2.6) * 16, at.y, at.z + Math.sin(a + 2.6) * 16, 0, 0);
+            matt.setOnGround(true);
+            ring = to;
+            return;
+        }
+        check(false, "no open road round him for the sword's shots");
+    }
+    private static Vec3 ring = Vec3.ZERO;
+
+    /** Side on to him and Claire, {@code back} blocks off and {@code up} above the road, from whichever side is open. */
+    private static Consumer<Minecraft> sideOn(double back, double up) {
+        return mc -> {
+            Vec3 a = sylarAt(), to = ring.subtract(a).multiply(1, 0, 1), dir = to.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : to.normalize(), side = new Vec3(-dir.z, 0, dir.x);
+            Vec3 mid = a.add(dir.scale(Math.min(2.5, to.length() / 2)));
+            clearView(mc, mid.add(0, 1.0, 0), mid.add(side.scale(back)).add(0, up, 0), mid.add(side.scale(-back)).add(0, up, 0),
+                    mid.add(side.scale(back * 0.7)).add(0, up + 1.2, 0), mid.add(side.scale(-back * 0.7)).add(0, up + 1.2, 0));
+        };
+    }
+
+    /** One move of his at Claire, {@code away} blocks off, shot side on at each tick of {@code at} after it starts. */
+    private static List<Step> swing(String move, double away, double back, double up, int... at) {
+        List<Step> out = new ArrayList<>();
+        out.add(act(NEXT, 12, onServer(p -> { FrozenCityFight.pause(true); square(p, away); }), null));
+        out.add(act(NEXT, 8, sideOn(back, up), null));
+        out.add(act(NEXT, 2, onServer(p -> check(FrozenCityFight.castNow(move).startsWith("Sylar winds up"), "the console casts " + move
+                + " (" + FrozenCityFight.status() + ")")), null));
+        int last = 0;
+        for (int t : at) {
+            // Each photograph takes four ticks of its own (three before the frame, one after).
+            out.add(at(NEXT, Math.max(0, t - last - 4), "s-" + move + "-" + String.format("%02d", t)));
+            last = t;
+        }
+        return out;
+    }
+
+    private static Step butterfly(int t, String name) {
+        return at(() -> com.jayptucker.heroesevolved.client.effects.intro.ButterflyFilm.t(0) >= t - 3, 0, "b-" + String.format("%03d", t) + "-" + name);
+    }
+
+    private static List<Step> sword() {
+        List<Step> out = new ArrayList<>(List.of(
+                act(() -> staged && blocker() == null, 40, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(true);
+                    String refused = WayBack.begin(p, true);
+                    check(refused == null, "the console starts the trip (" + refused + ")");
+                }), null),
+                act(() -> stage(WayBack.Stage.THERE), 30, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(false);
+                    while (!WayBack.next(p.getServer()).startsWith("The moment is already")) { }
+                }), null),
+                act(FrozenCityFight::running, 20, onServer(p -> { FrozenCityFight.pause(true); square(p, 5); }), null),
+                act(NEXT, 14, sideOn(5, 1.5), "s-guard")));
+        out.addAll(swing("movement", 3.2, 5.0, 1.7, 11, 16, 24, 28, 42, 52, 64));
+        out.addAll(swing("cadence", 3.2, 5.0, 1.7, 14, 24, 34));
+        out.addAll(swing("drawn", 5.5, -6.0, 1.8, 13, 19, 25));
+        out.addAll(swing("above", 7, -7.5, 2.4, 11, 21, 29));
+        out.addAll(swing("circle", 3, 5.5, 2.6, 11, 16));
+        out.addAll(swing("backstep", 3, 6.5, 1.7, 6));
+        out.addAll(swing("second", 5, -7.5, 4.5, 11, 20, 28));
+        out.addAll(List.of(
+                // His guard, over the shoulder of someone fighting him: the strip under his bar, then broken.
+                act(NEXT, 30, onServer(p -> {
+                    square(p, 3);
+                    var s = FrozenCityFight.sylar();
+                    for (int i = 0; i < 3; i++) s.hurt(s.damageSources().playerAttack(fake("Claire")), 60);
+                }), null),
+                act(NEXT, 4, mc -> { sideOn(4.5, 1.6).accept(mc); mc.options.hideGui = false; mc.gui.getChat().clearMessages(false); }, "s-guard-worn"),
+                act(NEXT, 2, onServer(p -> check(FrozenCityFight.breakGuardNow().startsWith("Sylar's guard breaks"), "the console breaks his guard")), null),
+                act(NEXT, 0, mc -> {}, "s-guard-breaks"),
+                act(NEXT, 20, mc -> mc.options.hideGui = true, "s-guard-broken-kneeling"),
+                // Beaten, and the butterfly effect's own six shots.
+                act(NEXT, 60, mc -> server(mc, p -> {
+                    square(p, 4);
+                    check(FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "the console pins Sylar");
+                    mc.execute(() -> mc.gui.getChat().clearMessages(false));
+                }), null),
+                act(NEXT, 16, sideOn(4.5, 1.4), "s-beaten"),
+                act(WayBackButterfly::running, 2, mc -> { TempestCamera.fix(null, null); mc.options.hideGui = false; }, null),
+                butterfly(26, "the-last-blow"), butterfly(50, "over-him"), butterfly(58, "no"), butterfly(70, "in-the-way"), butterfly(78, "their-own-face"), butterfly(98, "their-hands"), butterfly(124, "fading"),
+                butterfly(144, "he-sees"), butterfly(166, "assembling"), butterfly(194, "the-piece"), butterfly(212, "gets-up"), butterfly(234, "laughs"), butterfly(256, "you-idiot"),
+                butterfly(280, "wide"), butterfly(302, "alone"), butterfly(314, "folds-away"),
+                act(WayBackTheft::running, 6, mc -> server(mc, p -> check(!WayBackButterfly.running() && WayBackPast.walkers() != null, "the theft follows")), null)));
+        return out;
+    }
+
+    /** The short run (-PwayBackOnly=throw): Claire thrown through the front of a building, twice, from across the road and down it. */
+    private static List<Step> thrown() {
+        List<Step> out = new ArrayList<>(List.of(
+                act(() -> staged && blocker() == null, 40, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(true);
+                    String refused = WayBack.begin(p, true);
+                    check(refused == null, "the console starts the trip (" + refused + ")");
+                }), null),
+                act(() -> stage(WayBack.Stage.THERE), 30, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(false);
+                    while (!WayBack.next(p.getServer()).startsWith("The moment is already")) { }
+                }), null),
+                act(FrozenCityFight::running, 20, onServer(p -> FrozenCityFight.pause(true)), null)));
+        for (int take = 0; take < 2; take++) {
+            int side = take == 0 ? 1 : -1;
+            String name = "t" + (take + 1) + "-";
+            out.add(act(NEXT, 14, onServer(p -> {
+                FrozenCityFight.pause(true);
+                fake("Matt").moveTo(FrozenCityGeometry.anchor(1).x, FrozenCityGeometry.anchor(1).y, FrozenCityGeometry.anchor(1).z + 22);
+                check(com.jayptucker.heroesevolved.story.sylar.ThrowStage.beside(fake("Claire"), side), "Claire stands near a building");
+            }), null));
+            out.add(act(NEXT, 2, onServer(p -> check(FrozenCityFight.castNow("throw").startsWith("Sylar winds up"), "the console casts the throw")), null));
+            out.add(act(NEXT, 0, mc -> { var c = com.jayptucker.heroesevolved.story.sylar.ThrowStage.camera(side); camera(c[0], c[1]).accept(mc); }, null));
+            for (int t : new int[] {12, 21, 25, 29, 34, 40, 48, 60, 95}) {
+                out.add(at(() -> com.jayptucker.heroesevolved.story.sylar.ThrowStage.since() >= t - 3, 0, name + String.format("%02d", t)));
+            }
+            out.add(act(NEXT, 30, mc -> {}, null));
+        }
+        return out;
+    }
+
+    private static final List<Step> STEPS = switch (System.getProperty("heroes.preview.timetrip.only", "")) {
+        case "sword" -> sword();
+        case "throw" -> thrown();
+        default -> FULL;
+    };
+    private static final int PHOTOS = (int) STEPS.stream().filter(s -> s.shot() != null).count();
 
     private static Minecraft mc() { return Minecraft.getInstance(); }
 

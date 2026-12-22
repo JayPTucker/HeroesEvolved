@@ -18,6 +18,8 @@ public final class ModPayloads {
         RegisterPayloadHandlersEvent event
     ) {
         event.registrar(VersionMismatch.NETWORK)
+            .playToClient(SwordWornPayload.TYPE, SwordWornPayload.STREAM_CODEC, SwordWornPayload::handle)
+            .playToServer(SwordMovePayload.TYPE, SwordMovePayload.STREAM_CODEC, SwordMovePayload::handle)
             .playToClient(ConjurePayload.TYPE, ConjurePayload.STREAM_CODEC, ConjurePayload::handle)
             .playToClient(GuidanceStatePayload.TYPE, GuidanceStatePayload.STREAM_CODEC, GuidanceStatePayload::handle)
             .playToClient(ConfiguredTextPayload.TYPE, ConfiguredTextPayload.STREAM_CODEC, ConfiguredTextPayload::handle)
@@ -37,8 +39,10 @@ public final class ModPayloads {
             .playToClient(EruptionPayload.TYPE, EruptionPayload.STREAM_CODEC, EruptionPayload::handle)
             .playToClient(HeldPayload.TYPE, HeldPayload.STREAM_CODEC, HeldPayload::handle)
             .playToServer(CrossReadyPayload.TYPE, CrossReadyPayload.STREAM_CODEC, CrossReadyPayload::handle)
+            .playToServer(FilmSkippedPayload.TYPE, FilmSkippedPayload.STREAM_CODEC, FilmSkippedPayload::handle)
             .playToClient(LandfallPayload.TYPE, LandfallPayload.STREAM_CODEC, LandfallPayload::handle)
             .playToClient(HoleEatPayload.TYPE, HoleEatPayload.STREAM_CODEC, HoleEatPayload::handle)
+            .playToClient(BladeWoundsPayload.TYPE, BladeWoundsPayload.STREAM_CODEC, BladeWoundsPayload::handle)
             .playToClient(LastCutPayload.TYPE, LastCutPayload.STREAM_CODEC, LastCutPayload::handle)
             .playToClient(GodModePayload.TYPE, GodModePayload.STREAM_CODEC, GodModePayload::handle)
             .playToClient(MobTimePayload.TYPE, MobTimePayload.STREAM_CODEC, MobTimePayload::handle)
@@ -182,6 +186,18 @@ public final class ModPayloads {
                 CameraShakePayload.STREAM_CODEC,
                 CameraShakePayload::handle
             )
+            .playToClient(SeamPayload.TYPE, SeamPayload.STREAM_CODEC, SeamPayload::handle)
+            .playToClient(OldLandPayload.TYPE, OldLandPayload.STREAM_CODEC, OldLandPayload::handle)
+            .playToClient(BuildModelPayload.TYPE, BuildModelPayload.STREAM_CODEC, BuildModelPayload::handle)
+            .playToClient(BuildFallPayload.TYPE, BuildFallPayload.STREAM_CODEC, BuildFallPayload::handle)
+            .playToClient(BuildBoxPayload.TYPE, BuildBoxPayload.STREAM_CODEC, BuildBoxPayload::handle)
+            .playToClient(StayedPayload.TYPE, StayedPayload.STREAM_CODEC, StayedPayload::handle)
+            .playToClient(OldWalkPayload.TYPE, OldWalkPayload.STREAM_CODEC, OldWalkPayload::handle)
+            .playToClient(ExilePayload.TYPE, ExilePayload.STREAM_CODEC, ExilePayload::handle)
+            .playToClient(WaymarkPayload.TYPE, WaymarkPayload.STREAM_CODEC, WaymarkPayload::handle)
+            .playToClient(WorldcutPayload.TYPE, WorldcutPayload.STREAM_CODEC, WorldcutPayload::handle)
+            .playToClient(com.jayptucker.heroesevolved.dungeon.SealedPayload.TYPE, com.jayptucker.heroesevolved.dungeon.SealedPayload.STREAM_CODEC, com.jayptucker.heroesevolved.dungeon.SealedPayload::handle)
+            .playToClient(com.jayptucker.heroesevolved.dungeon.NeedlePayload.TYPE, com.jayptucker.heroesevolved.dungeon.NeedlePayload.STREAM_CODEC, com.jayptucker.heroesevolved.dungeon.NeedlePayload::handle)
             .playToClient(SetPiecePayload.TYPE, SetPiecePayload.STREAM_CODEC, SetPiecePayload::handle)
             .playToClient(ImpulsePayload.TYPE, ImpulsePayload.STREAM_CODEC, ImpulsePayload::handle)
             .playToClient(SylarGripPayload.TYPE, SylarGripPayload.STREAM_CODEC, SylarGripPayload::handle)
@@ -200,6 +216,8 @@ public final class ModPayloads {
                 EclipseStatePayload::handle
             )
             .playToClient(StaminaPayload.TYPE, StaminaPayload.STREAM_CODEC, StaminaPayload::handle)
+            .playToClient(ReserveStatePayload.TYPE, ReserveStatePayload.STREAM_CODEC, ReserveStatePayload::handle)
+            .playToServer(SoarPayload.TYPE, SoarPayload.STREAM_CODEC, SoarPayload::handle)
             .playToClient(SuperMeterPayload.TYPE, SuperMeterPayload.STREAM_CODEC, SuperMeterPayload::handle)
             .playToClient(
                 OverexertionEffectPayload.TYPE,

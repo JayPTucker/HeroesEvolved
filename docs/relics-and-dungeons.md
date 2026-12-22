@@ -1,0 +1,172 @@
+# Relics, dungeons and new ores (2.0)
+
+**The rule for everything on this page** (the user, December 21, 2026): 2.0 needs new items and ores that help players,
+and "a reason to make every single thing". There are no meteor showers in 2.0, so nothing here depends on them. The
+user approved the ideas below the same day ("I love all those ideas"). Names, numbers and lines are Claude's defaults
+until the user has played them.
+
+Each part is marked **Built**, **Next** or **Planned**. How it is built is in
+[agents/dungeons.md](agents/dungeons.md).
+
+## Why relics
+
+Hiro's sword gives its Space-Time holder 100 more stamina, but it bursts at the End and the black hole tears Space-Time
+out of them, so that reason never reaches the new world. In 2.0 every new power gets a relic of its own.
+
+The light the hole tore out of people fell with them. Where it struck, it soaked into something ordinary and the place
+round it warped. That thing is the relic, and the place is its dungeon.
+
+- **In the hands of its power:** 100 more maximum stamina while held, and one move changed.
+- **In anyone else's:** one small use, so finding a friend's relic is still worth it.
+- **One of each in a world.** It can't be lost or destroyed ([relics.md](relics.md)).
+
+| Power | Relic | Dungeon | What it changes for its power | For anyone else | State |
+| --- | --- | --- | --- | --- | --- |
+| Aurora | **Ship's Compass** | A freighter lying on dry land, its magnets turning the ceiling into the floor | Thrown Lodes fly home twice as fast | Its needle finds your nearest teammate | **Built** |
+| Sunborn | **Lighthouse Lens** | A lighthouse with no sea. Its beam is steered by mirrors | A second bar of Daylight to store (only the sun fills it) | Lights the way ahead | Planned |
+| Worldwalking | **Hiro's hilt** (they already carry it) | None: putting the sword back together, from Level 20, is the quest | The whole sword gives its 100 stamina again | Nothing | Planned |
+| Redshift | **Red Signal Lamp** | A railway tunnel with a train still running in it | Stop for three seconds without losing speed | Warns of what is coming at you | Planned |
+| Heavyweight | **Wrecker's Chain** | A quarry with its crusher running | Grabs foes one size bigger | Hauls heavy things | Planned |
+| Shade | **Dark Lantern** | A mine where light wakes what sleeps in it | Casts a shadow to step into, even at noon | Hides you while it is shut | Planned |
+| Duplication | **Cracked Hand Mirror** | A hall of mirrors, where you fight yourself | One more copy | Shows who is a copy or a disguise | Planned |
+| Overgrowth | **Seed Tin** | A greenhouse that has eaten its town | Full strength in the desert and at sea | Crops near it grow faster | Planned |
+| Mirage | **Film Reel** | A cinema whose rooms lie | Illusions stay after you leave | Replays what happened in a place | Planned |
+| Entropy | **Rusted Key** | A sunken bank vault where gear wears out | Rusts any lock open | Opens a locked door once a day | Planned |
+
+## The dungeons
+
+**Decided** (the user, December 21, 2026): a dungeon can't be broken into, its blocks can't be destroyed, and people are
+forced to fight their way through.
+
+### Sealed ground: built
+
+What the fallen light struck is sealed. In a dungeon:
+
+- **Nothing breaks and nothing is placed.** Not by hand, tool, explosion, fire, water, piston, a machine or any power.
+  Mining it does nothing at all. The ground outside it is ordinary, so you can dig all round it and still not get in.
+- **There is one way in**, and the rooms open in order. Each gate opens when its room is won.
+- **Getting past a gate any other way doesn't work.** Step through a wall, fold space, throw an ender pearl or open a
+  door into a room that isn't open yet, and the place puts you back where you were. This holds for other mods'
+  teleports too.
+- **Every room can be won by every power**, and by someone with no power at all, more slowly.
+- Doors, levers and chests work as usual. An **Ability Dampener** can be set down in a room you have reached (and taken
+  up again): while its field covers the room's machinery, that room's hazard sleeps. It quiets your powers there too.
+
+If everyone falls or leaves, rooms already won stay won for one Minecraft day, and the room you fell in starts again.
+
+### Who is in them: the Endborn
+
+**The user's idea** (December 21, 2026): variations of endermen that the black hole swallowed along with the Eclipse's
+energy, their blood mixed with people's: a race half enderman and half human, able to wield abilities.
+
+The hole ate the End with its endermen still in it, and it tore the powers out of everyone it took. In the dark between
+the worlds the two ran together. What fell out on the other side stands as tall as an enderman, wears what is left of
+somebody's clothes, and has one human eye. They are the **Endborn**.
+
+**Their story** (the user, December 21, 2026): they came out of the same black hole as you, but **years ago**. Time
+skipped inside it, so what was one fall for you was years apart at the other end, and they have lived in this world ever
+since. **They still remember you**, and they want revenge for the home you ruined: the End.
+
+They carry the **old twenty powers**, the ones the hole tore out: so the first to turn up are the powers your own
+group lost. Someone who used to be a Cryokinetic will meet an Endborn that freezes them.
+
+| | |
+| --- | --- |
+| **Strider** | Thin and quick. Folds through space to your side (a violet seam shows where it will step out), and rakes with long arms |
+| **Hauler** | Broad and slow. Tears up a block of cargo, holds it in front of itself as a shield, then throws it at a marked spot |
+| **Gifted** | Either kind, carrying one of the old powers: named, crowned, tougher, with that power's moves |
+
+What they took from the enderman and what they took from the person both matter:
+
+- **Arrows and bullets** make one fold away, once every few seconds. It comes out off balance, and that is the moment to
+  hit it.
+- **Water** burns them and pins them: a wet one can't fold. Rain, a splash bottle, a bucket or Hydrokinesis all do it.
+- **Look one in the eye** and it comes for you first. In a group, one person can hold its attention.
+- **They only fold inside rooms that are open,** so a gate holds them too.
+
+**Planned:** Endborn outside the dungeons (a few in the new world at night, and some that aren't enemies at all).
+
+### Keepers: one per dungeon
+
+Whoever touched the relic first is its keeper: an Endborn with more left of the person than the others. A keeper is a
+real boss: every blow is shown before it lands, it can't be beaten by standing still, and it scales with the group.
+
+**What everyone who fought gets:** ore and Mastery. **Next:** a piece of fallen light, which pushes the flare back
+([2.0-plan.md](2.0-plan.md)). The relic comes out once in a world; the dungeon wakes again three Minecraft days later
+for whoever wants the rest.
+
+**Next:** wait too long and the government camps outside (the Bureau of Meridian Survey, [2.0-plan.md](2.0-plan.md), section 7).
+
+### The Freighter: built
+
+The *Halcyon Drift*, a cargo ship, ran aground years ago, when the light struck its compass. It lies at the water's edge
+wherever there is water to be had, its stern or side in the shallows and sand heaped against it. Where there is none, it
+has sunk four blocks into the ground, with earth and grass grown up its sides and a way worn down to the torn bow. Inside,
+the magnets still work.
+
+**Finding her.** Hold an ordinary compass anywhere in the new world and it isn't pointing home: her magnets drag the
+needle round to her, wherever you stand. (One tuned to a lodestone isn't dragged.) She lies 450 to 850 blocks from the
+first person to come down in the new world, and it stops once the Navigator is beaten.
+
+| Room | What happens |
+| --- | --- |
+| **The Forepeak** | The torn bow, where you walk in. Nobody is here. The first mate's log is, in a chest |
+| **Number One Hold** | Striders. The deck plates hum, their lights run up the walls, and **the hold turns over**: everything in it falls to the ceiling, and a while later falls back. Three breakers cut the gate's power. Two are up on the ceiling's gantry, so ride the turn up to them (or climb, fly, or reach them your own way). The turning itself never hurts you. While you stand on the ceiling your view turns over with you, so it is simply the floor: move, look and jump as usual. (With **Camera shake** at 0 in the settings, the view stays as it was) |
+| **The Crew Deck** | Dark cabins on a narrow passage. They wait in them. A Gifted one among them carries a power one of you lost |
+| **The Engine Room** | Haulers, with cargo to throw, and another Gifted. Steam bursts from the pipes on marked lines |
+| **The After Hold** | The bridge has fallen in here, and the compass with it. **The Navigator** is holding it |
+
+**The Navigator** steered the ship and wouldn't let go of the wheel. Everything she does is a compass:
+
+| Move | What you see | What it does |
+| --- | --- | --- |
+| **Bearing** | A needle on the deck swings round and stops on you | Iron spears down the line it points along |
+| **Drift** | A violet seam opens beside you | She folds to it and rakes |
+| **Deadfall** | A ring closes on the deck under each of you | Cargo torn off the ceiling lands in it |
+| **True North** | A compass rose covers the whole deck; its needle spins and slows | Every point of it is struck except north, which turns gold. Stand there |
+| **The Turn** (second half) | The deck lights run up the walls | The hold turns over, and Bearing and Deadfall go on while you're up there |
+
+- **Four coils** stand round the hold and feed her. While any is lit, most of every blow slides off her. **Break a
+  coil** with anything (a fist, a bullet, a power): it bursts, wounds her and throws her off balance for three seconds.
+  At half her health two of them light again.
+- A heavy blow while she winds up a Bearing or a Deadfall breaks it.
+- After True North she is spent, and takes more.
+
+## New ores
+
+Each does something nothing else can.
+
+| Ore | Where | Why you'd mine it | State |
+| --- | --- | --- | --- |
+| **Polarite** | The new world's mountains | Magnetic. Set beside machines or redstone, it holds them steady when the flare makes power falter | Next |
+| **Dayglass** | Desert sand, fused by the sun's flashes. More of it appears as the flare nears | Stored sunlight. Burns the undead, grows crops underground, drives off the dark | Planned |
+| **Nightglass** | The deepest caves. It only shows where there is no light | Hides you from the government's searches | Planned |
+| **Ballast** | The new Nether | Very heavy. Slams harder, can't be knocked back, holds things down | Planned |
+| **Aerolite** | The new End ([aerolite.md](aerolite.md)) | Lighter than air. Fused with Ballast: boots that change between heavy and light | Built (the fusing is planned) |
+
+Dayglass takes the place of the meteor showers, as what the sky brings.
+
+## Reasons for what is already there
+
+| Item | Why there was no reason for it in 2.0 | What it becomes | State |
+| --- | --- | --- | --- |
+| **Meteor Radar** | No meteors | The **Fallfinder**: points to the dungeons and to fallen light | Planned |
+| **Meteor Deflector** | No meteors | The **Flare Shield**: a dome that keeps the flare's heat off a base. It is the Overcharged Coil's only use, so the coil keeps one too | Planned |
+| **Eclipse armour** | Aerolite armour wants the same netherite | The cuirass gets a slot for one core. Each of the new ores makes a core with a different gift | Planned |
+| **Ability Dampener** | None: it keeps its uses | Also calms a dungeon's machinery (above) | Built |
+| **Helixite Lamp** | Only decoration | Set with Dayglass, it burns as real sunlight | Planned |
+
+## Admin controls
+
+`/heroesevolved dungeon` ([admin-menu.md](admin-menu.md)), and the **Dungeons** row of the console:
+
+| Command | What it does |
+| --- | --- |
+| `dungeon status` | Where each dungeon is, whether it is built, which room is open and who is inside |
+| `dungeon go <name>` | Takes you to its door (building it first if it isn't there yet) |
+| `dungeon build <name>` | Builds it where you stand |
+| `dungeon open <name>` | Wins the room its party is in |
+| `dungeon reset <name>` | Starts it again from the first room, whole |
+| `dungeon sendout` | Puts everyone inside any dungeon outside its door; the room they were in starts again |
+| `dungeon remove <name>` | Unseals it and forgets it, so the blocks can be broken and it can be placed again |
+| `endborn spawn <strider\|hauler> [power] [rarity]` | Puts one in front of you, gifted if you name a power |

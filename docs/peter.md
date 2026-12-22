@@ -8,7 +8,7 @@ city, Peter is still lying in the road. You can leave him there, as he asks, or 
 | Beat | What happens |
 | --- | --- |
 | Sylar kneels | One hit left, he drops to a knee. The hold stops draining: whoever holds time stays slow and spent, but can't lose it now. |
-| Sylar escapes | He rises out of black smoke in front of the one holding time, who can't move. He looks at them, reads their power with a ring of gears turning round them ("You hold it in the space between one second and the next"), thanks them, and **folds out of the stopped moment on their own power**. He is gone, and he can travel now. |
+| The butterfly effect | A short film (hold Sneak to skip). Sylar is on one knee, and you stand over him with the last blow raised. As it falls, **you fold in from some later day**, between him and yourself, a hand out in your own face: *"NO!"* Before that other you can say more, they start to go, in and out, until there is nobody there. Sylar has always been able to stop time and never knew it could travel; now he has watched somebody do it. He laughs, *"Oh, the butterfly effect... you idiot"*, and **folds out of the stopped moment**. Nothing is taken from you. |
 | Sylar takes Claire | A short film (hold Sneak to skip): he folds back in at the breach, crosses to the hall below, lays a hand on Claire's shoulder in Noah's arms, and folds away with her. The frozen night lurches ([claire.md](claire.md), "Sylar takes her"). In a world where he already took her, this is skipped. |
 | The thread | A thread of light leads everyone to Peter. A chat line says who has to touch him. |
 | The touch | **Only the one holding time** can bring him in. They right-click him. Anyone else is told who it has to be. |
@@ -58,7 +58,7 @@ explosion, says nothing of him.)
 
 | Order | What he does |
 | --- | --- |
-| **Follow me** | He follows whoever asked last. At first he follows the one who held time. If you get far ahead, he folds through time to catch up. |
+| **Follow me** | He follows whoever asked last. At first he follows the one who held time. If you get far ahead, he folds through time to catch up. It holds until someone gives him another order, or he is beaten and goes home to mend ("Following you anywhere" below). |
 | **Wait here** | He stays where he is. |
 | **Go home** | He walks home. If home is far away, or in another dimension, he folds there. |
 | **This bed is yours** | Only offered with a free bed within 6 blocks of you: not Claire's, and not one a villager has claimed. From then on, the bed is his home, and no villager will take it. |
@@ -106,11 +106,28 @@ a half, and goes the other way round when something blocks him. Winding a blow u
 
 The admin status shows the power he fights with.
 
-**Through portals:** if he was near you when you changed worlds (a Nether or End portal, the End's way out after the
-credits, the Wither's breach, a command, another mod's world), he steps out beside you. He never goes through a portal
-on his own. He doesn't follow you into this story's own places (the past, the Asylum, Sylar's): he goes home instead.
-If Sylar's black hole takes you at the End, he goes home too and waits there; whether he crosses with you is 2.0's
-story ([the-living-seal.md](the-living-seal.md)).
+### Following you anywhere
+
+Told to follow you, he always ends up at your side again, or safe at home waiting for you:
+
+| When | What he does |
+| --- | --- |
+| **You change worlds** (a Nether or End portal, the End's way out after the credits, the Wither's breach, a command, another mod's world) | He steps out beside you, however far behind he was. If there is nowhere to stand beside you yet (you are high in the air, or over the void), he comes the moment there is. He never goes through a portal on his own. |
+| **You go where he can't follow:** this story's own places (the past, the Asylum, Sylar's) | He waits at home, and is back at your side when you come out. The first time, a grey line in chat tells you so. |
+| **You die, log out or spectate** | He holds his ground for five seconds, then waits at home (asleep at night, guarding it otherwise). When you respawn or log back in, he comes to you, whichever world you are in. |
+| **He falls into the void** | He folds home, and from there straight back to you. |
+| **He was in ground that unloaded, or the server restarted** | The same: he comes to you. |
+| **He is beaten** | He folds home to mend and stays there until you ask him again; a grey line tells you. In the End's fight he comes back by himself. |
+
+**The black hole.** He never crosses between the old world and the new one on his own. If he is with you in the End when Sylar dies, he tells him to his face what he did, and then **the black hole takes him
+before it takes you**; if Claire is there too he is holding on to her when it does, and goes in after her
+([the-living-seal.md](the-living-seal.md), "How it takes Peter and Claire"). He isn't at home after that, and can't be
+found in the new world yet. He is always there for it, wherever he was when the fight
+began (below).
+
+**At the End he comes whatever you told him.** Waiting, sent home, asleep or worlds away, he folds into the End's fight
+about five seconds after it starts, brings Claire, and says in chat that you don't fight it without them
+([the-living-seal.md](the-living-seal.md), "Peter and Claire"). Beaten there, he mends at home and comes back.
 
 **Story-safe:** he never hurts a player, whatever the server's PvP setting, nor a villager or an animal. A monster you
 were fighting that he finishes is still your kill, with your Mastery and drops. Against a boss he does a third of his
@@ -123,9 +140,9 @@ how hard it hits you.
 
 **He can't be lost.** A blow that would kill him puts him down instead: after two seconds he folds home and sleeps in
 his bed until he is mended, and he gets up at home (told to wait, he mends where he lies). If something kills him
-outright (`/kill`), he is back in his bed a few seconds later: it is his spawn point. A chunk unloading under him, or a
-restart, only sends him after you, or home if you have gone where he can't follow; if he still can't be found after ten
-seconds, he is back at home.
+outright (`/kill`), he is back in his bed a few seconds later, and stays there: it is his spawn point. While he follows
+you from a distance, the ground under him is kept loaded until he is beside you. If he still can't be found after ten
+seconds (or another mod kept him out of the world he was crossing to), he is put back at home and comes to you from there.
 
 ## Admin controls
 
@@ -138,7 +155,8 @@ exist as commands:
 
 - `/heroesevolved wayback peter`: touch him as the holder.
 - `/heroesevolved peter status`: where he is, who leads him, and what he is doing (following, waiting, at home,
-  guarding home, asleep in his bed, down and mending, or held in an unloaded chunk while he catches up).
+  guarding home, asleep in his bed, down and mending, held in an unloaded chunk while he catches up, or waiting at home
+  for a leader he can't be with, and why: offline, dead, spectating or where they are).
 - `/heroesevolved peter here [target]`: bring him to a player (or make him, if nobody took him).
 - `/heroesevolved peter home`: send him home.
 - `/heroesevolved peter reset`: forget him, as if nobody had ever gone back. His bed is free for villagers again.

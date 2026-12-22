@@ -92,6 +92,13 @@ public final class ModItems {
     public static final DeferredItem<?> DEEPSLATE_HELIXITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_HELIXITE_ORE);
     public static final DeferredItem<?> HELIXITE_METEORITE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_METEORITE);
 
+    /** What a stack that burned on the way into the new world leaves (newworld/Burning). */
+    public static final DeferredItem<Item> ASH = ITEMS.register("ash", () -> new Item(new Item.Properties().fireResistant()) {
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.heroesevolved.ash.lore").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+        }
+    });
+
     /** Aerolite, End matter that falls up (aerolite/): dropped, these three rise and hover (AeroliteFloat). See docs/aerolite.md. */
     public static final DeferredItem<com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem> RAW_AEROLITE = ITEMS.register("raw_aerolite",
             () -> new com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
@@ -173,6 +180,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HaitianNecklaceItem> HAITIAN_NECKLACE = ITEMS.register("haitian_necklace",
             com.jayptucker.heroesevolved.item.HaitianNecklaceItem::new);
 
+    /** The freighter's compass: Aurora's relic, one in a world, held by the Navigator (dungeon/Freighter). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.ShipsCompassItem> SHIPS_COMPASS = ITEMS.register("ships_compass",
+            com.jayptucker.heroesevolved.item.ShipsCompassItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -202,6 +213,7 @@ public final class ModItems {
                         output.accept(HELIXITE_SHARD.get());
                         output.accept(HELIXITE_ORE.get());
                         output.accept(DEEPSLATE_HELIXITE_ORE.get());
+                        output.accept(ASH.get());
                         output.accept(HELIXITE_METEORITE.get());
                         com.jayptucker.heroesevolved.helix.HelixItems.tab(output);
                         com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);
@@ -233,6 +245,7 @@ public final class ModItems {
                         output.accept(HORN_RIMMED_GLASSES.get());
                         output.accept(HIRO_SWORD.get());
                         output.accept(HAITIAN_NECKLACE.get());
+                        output.accept(SHIPS_COMPASS.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());

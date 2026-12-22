@@ -61,6 +61,7 @@ public final class PaintedBossBar {
             case WITHER -> WitherBossBar.STYLE;
             case SEAL -> SealBossBar.STYLE;
             case SYLAR, SYLAR_INHERITANCE -> SylarBossBar.STYLE;
+            case NAVIGATOR -> NavigatorBossBar.STYLE;
             case DIRECTOR -> DirectorBossBar.STYLE;
         };
     }

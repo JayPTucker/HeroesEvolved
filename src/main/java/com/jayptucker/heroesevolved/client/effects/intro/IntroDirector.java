@@ -121,10 +121,20 @@ public final class IntroDirector {
             }
             // The hold is lost: time runs, and the blast comes on down the avenue.
             case TimeIntroPayload.PAST_LOST -> { if (IntroScene.inMoment()) IntroScene.lostAt = now; }
+            // Sylar wakes in the held frame: the film's own two move again, and only they do (WakeFilm).
+            case TimeIntroPayload.PAST_WAKE -> {
+                if (!IntroScene.inMoment()) break;
+                IntroScene.wakeAt = now;
+                WakeFilm.start(now);
+            }
             // Sylar's second fight: the real Sylar takes the film's place, and Peter lies where he fell.
             case TimeIntroPayload.PAST_FIGHT -> { if (IntroScene.inMoment()) IntroScene.fightAt = now; }
             // Sylar is gone: the real Peter lies where the film's did, and the film's stands down.
             case TimeIntroPayload.PAST_PETER -> { if (IntroScene.inMoment()) IntroScene.peterAt = now; }
+            // Sylar is down to one hit: his fight's music ends (client/sound/WayBackMusic).
+            case TimeIntroPayload.PAST_BEATEN -> { if (IntroScene.inMoment()) IntroScene.beatenAt = now; }
+            // The player's later self comes back to stop him, and shows him how: its film (ButterflyFilm).
+            case TimeIntroPayload.PAST_BUTTERFLY -> { if (IntroScene.inMoment()) ButterflyFilm.start(now, players.isEmpty() ? -1 : players.getFirst()); }
             // Sylar's theft: its film plays (TheftFilm), and at the take she is gone from the hall.
             case TimeIntroPayload.PAST_THEFT -> { if (IntroScene.inMoment()) TheftFilm.start(now); }
             case TimeIntroPayload.PAST_TAKEN -> { if (IntroScene.inMoment()) IntroScene.claireGoneAt = now; }
@@ -197,7 +207,7 @@ public final class IntroDirector {
             }
             case TimeIntroPayload.PROLOGUE_SNATCH -> IntroScene.snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.decode(players, 0);
             case TimeIntroPayload.PROLOGUE_LIGHT -> {
-                boolean fresh = !IntroScene.prologue || IntroScene.light < 0;
+                boolean fresh = !IntroScene.prologue || IntroScene.light == IntroScene.DARK;
                 if (!IntroScene.prologue) { clear(); IntroScene.active = IntroScene.prologue = true; IntroScene.arrival = now; }
                 // The run's length, how far into the light we already are (a late cue, a jump), and the fight's facades.
                 if (!players.isEmpty()) IntroScene.run = Math.max(1, players.getFirst());
@@ -220,7 +230,8 @@ public final class IntroDirector {
             case TimeIntroPayload.PROLOGUE_UNDERGROUND -> {
                 IntroScene.underground = true;
                 underground();
-                instruct("prologue_hall", -1);
+                // (Nothing to do for someone only being shown the film.)
+                if (players.isEmpty()) instruct("prologue_hall", -1);
             }
             case TimeIntroPayload.PROLOGUE_POD, TimeIntroPayload.PROLOGUE_WARD -> {
                 // Out cold and sealed in: nothing of the city reaches them (no sirens, no screaming), only the music

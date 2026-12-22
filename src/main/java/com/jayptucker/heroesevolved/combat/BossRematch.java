@@ -30,6 +30,7 @@ public final class BossRematch {
         END("end", "the Living Seal and Sylar's Inheritance"),
         SYLAR("sylar", "Sylar in his Collection"),
         RENEGADE("renegade", "renegades"),
+        NAVIGATOR("navigator", "the Navigator"),
         DIRECTOR("director", "the Director");
 
         public final String id, title;

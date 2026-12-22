@@ -750,8 +750,10 @@ public final class VillagerMeltdown {
     private static void eclipse(MinecraftServer server) {
         EclipseTimeline.Phase phase = EclipseService.phase(server);
         long now = server.overworld().getGameTime();
+        boolean on = com.jayptucker.heroesevolved.events.WorldEvent.MELTDOWN.on(server.overworld());
+        if (!on) awakenAt = Long.MIN_VALUE;
         if (phase != lastPhase) {
-            if (phase == EclipseTimeline.Phase.DEPARTURE && server.overworld().random.nextDouble()
+            if (on && phase == EclipseTimeline.Phase.DEPARTURE && server.overworld().random.nextDouble()
                     < HeroesEvolvedConfig.COMMON.villagerMeltdownChance.get()) {
                 awakenAt = now + AWAKEN_MIN + server.overworld().random.nextInt(AWAKEN_SPREAD);
                 awakenTries = 0;

@@ -833,8 +833,8 @@ blow, the cut scene (`endgame/LastCut`, filmed by `client/hole/LastCutFilm`) has
 him through face to face; he grips the blade, it heats red and bursts off the hilt into them, which cracks time
 (`time/TimeCrack`); after his last words he opens a black hole (`endgame/hole/BlackHole`) whose inrush
 (`endgame/hole/Inrush`) tears things from packs and sweeps everyone in the End inside, and the film watches the island
-go in after them. Inside it the eruption film plays (`EruptionPayload` through `HeldPayload`, opening from the hole
-in `EruptionArt.leave`); when the films end, `client/hole/HeldClient` tells the server (`CrossReadyPayload`) and the
+go in after them. Inside it they drift in space and see the sun struck (`HeldPayload`, `client/hole/DriftFilm`;
+[new-world.md](new-world.md), "Adrift in space"); when that ends, `client/hole/HeldClient` tells the server (`CrossReadyPayload`) and the
 player crosses into the new world ([new-world.md](new-world.md); December 21, 2026: the *To be Continued...* screen
 is gone). `SolarFlare.tick` no longer
 begins a flare by itself; its code waits for 2.0's new world, and the console still starts it for tests. Story text
@@ -843,15 +843,21 @@ and his reveal pays them off). The Guide holds none of it. The beats, the held s
 bosses skill ([built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "The fall, the change
 and the black hole").
 
+**Peter and Claire at his death (December 21, 2026).** Whichever of them is in the End faces him before his last words and
+goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`; the bosses skill's
+[built-bosses.md](../../.claude/skills/minecraft-bosses/references/built-bosses.md), "Peter and Claire at his death").
+`PeterData.crossed` and `ClaireData.crossed` remember it: ask those before placing, homing or talking about either of them
+(`PeterHome`/`ClaireHome` already do), and whatever finds them in 2.0 clears them with `comeBack`.
+
 | Piece | Classes |
 | --- | --- |
-| Sylar's escape, reading the holder | `story/sylar/FrozenCityFight` (`ESCAPE_*` beats in `FrozenCityGeometry`), `WayBackData.read` |
+| Sylar's escape: the butterfly effect | `time/wayback/WayBackButterfly`, `ButterflyGeometry`, `client/effects/intro/ButterflyFilm` ("The butterfly effect" below) |
 | Her call, one minute after a won trip | `story/claire/ClaireStory` (beats, static, the breach), `ClaireData` (her stage, saved) |
 | Her cage and the drink | `wither/ClaireCage` (cage, actor, bar, drink, freed scene), `wither/ClaireSpool` (the SHIELD lock), `RiftWitherEntity.CLAIRE` (synced bits) |
 | Her home | `story/claire/ClaireHome`, `ClaireTalks`, `CompanionEntity.Role.CLAIRE` |
 | The flare | `flare/SolarFlare`, `FlareData`, `FlareGeometry`; `client/FlareClient`, `render/FlareSkyRenderer`, `gui/FlareHudOverlay`, `network/FlarePayload` |
 | Its heat on the land and the living (December 19, 2026) | `flare/FlareLand` (grass, snow, parching, fires), `flare/HeatFatigue` (mobs lying down), `SolarFlare.around`/`world`/`spares`/`fire`; `client/FlareBoiling` (open water boiling); `village/Shouts.shelter` |
-| His last words and the eruption film | `endgame/EndBattle` (VICTORY's lead-in), `EndGeometry.WORDS_TICKS`, `WORD_AT`; `flare/EruptionGeometry` (shots, stage, camera), `network/EruptionPayload`, `client/effects/EruptionFilm`, `client/effects/setpiece/EruptionArt` |
+| His last words, and the sun struck | `endgame/EndBattle` (VICTORY's lead-in), `EndGeometry.WORDS_TICKS`, `WORD_AT`; `endgame/hole/DriftGeometry`, `client/hole/DriftFilm`, `client/effects/setpiece/DriftArt` and `DriftSunArt` ([new-world.md](new-world.md), "Adrift in space"); `network/EruptionPayload` plays it from the console. It replaced the five-shot eruption film on December 21, 2026 (the user: "the old cinematic ... is really low quality") |
 | Console | the "claire" and "flare" rows in `AdminEvents`; `story/claire/ClaireCommands` (`/heroesevolved claire ...`, `flare ...`) |
 
 - **A world that is already past a step is owed it once, checked once.** Claire's call is scheduled by
@@ -908,28 +914,28 @@ and the black hole").
   `IrisLink.roundSun()`), the flare's disc, glows, rays, prominences and bloom all take their outline from
   `FlareSkyRenderer.edge` (1 round; `1/max(|cos|,|sin|)` square, its 48-step fans landing on the corners so edges are
   straight), and the round corona sprites are left out for a second square glow.
-- **The flare coming is a tidal wave, not a ring.** A shell round the sun growing evenly read as a halo; the user wanted
-  it to feel like "a powerful tidal wave coming toward you" (December 19, 2026). `FlareSkyRenderer.wave` draws a level
-  wall of fire spreading sideways out of the sun: a deep orange face under a cream crest, swells, streaks and lumps that
-  run outward, spray off the lip, and each end rolling over like a breaker. It grows with `FlareGeometry.front` and its
-  crest stands taller as it nears, so in the last hours it towers overhead. Its top must face the zenith, and the sun's
-  frame turns over at noon (its local z is up in the morning and down in the afternoon), so the wave is drawn toward
-  `-sin(timeOfDay * 2 pi)`, and round noon the two ways are crossfaded instead of flipping. What it took:
-  - **Lay a wall along great circles.** Points at a fixed angle above a line round the sun bow upward at the sides, and
-    the first wave read as a pair of wings. `point(along, high, side)` puts each column on the great circle through the
-    sun (`sin a, cos a, tan(high) cos a`), so the crest is straight on screen. Heights there shrink by `cos(along)`, so it
-    stops at 58 degrees (`WAVE_REACH`); further out its ends flattened into slivers.
-  - **Roll the wave's own top, don't add a curl.** A curl drawn on top of each end (a hollow disc and a spiral lip)
-    read as ram's horns. Now the face's upper rows carry on past the end and roll out, down and back under
-    (`roll`), lip outermost, its sideways reach divided by `1/cos(end)` so it is round as seen.
-  - **Where one mesh hands over to another, match alphas on the shared edge.** The roll starts at the face's row 2,
-    but the face's rows below it still ended at the roll's axis, and that showed as a hard seam inside the curl. The
-    roll's innermost band now starts clear at its axis, the face's rows up to that one fade toward the end (`below`),
-    a soft glow with no edge of its own fills the hollow, and the lip's last quarter fades instead of stopping in a cut.
+- **The flare coming is an energy wave: not a ring, not a curling breaker, not flames.** What the user has turned down,
+  in order: a shell growing evenly round the sun (a halo; they wanted "a powerful tidal wave coming toward you"),
+  ends that curl over like a breaker ("I don't like how that flare looks on the edges"), and a wall of flame tongues
+  ("Needs to be an energy wave... not flames..."). `FlareSkyRenderer.wave(Ink, size, seconds, strength, side)` is what
+  stands: ten smooth sheets of light one behind another over a filled body, each a gradient hanging from a thin bright
+  crest line, brightness running outward along every crest (`flow`), all of it thinning to a point at each end
+  (`thin`). No sparks, no spray, no lumps, no tongues. `Ink` takes the corners, so the space scene draws the very same
+  wave on its own sun (`DriftSunArt.wave`): change the look in one place. It grows with `FlareGeometry.front`. Its top
+  must face the zenith, and the sun's frame turns over at noon (its local z is up in the morning and down in the
+  afternoon), so it is drawn toward `-sin(timeOfDay * 2 pi)`, and round noon the two ways are crossfaded instead of
+  flipping. What it took:
+  - **Far wider than high** (`WAVE_WIDE`): at 1.9 times its size each way and a crest .9 of its size it stood over the
+    sun like a hat or a bell. 2.7 times and a crest near .6 read as a front.
+  - **The two sides must not mirror each other** (`own` in `sheet`): the same swells left and right read as wings.
+  - **A crest nearly level, then sweeping down** (`keeps`): a crest that falls away evenly made a tent with a point.
+  - **Fill it.** Sheets alone were hollow wires; the body behind them carries the colour.
+  - **Lay it along great circles.** Points at a fixed angle above a line round the sun bow upward at the sides.
+    `point(along, high, side)` puts each column on the great circle through the sun, so the foot is straight on screen;
+    heights shrink by `cos(along)`, which narrows the ends by itself.
 - **A thin warm colour over a blue sky goes mauve.** The front's body, first drawn as faint orange, photographed as a
   lilac haze: translucent orange blended over daylight blue mixes toward purple. The wave's colour lives where it is
-  solid (`FlareSkyRenderer.FACE_COLOUR`, alphas .7 and up), and the roll's hollow, which went pink at half alpha, is a
-  glow of .8 to .9. A
+  dense (its filled body and the light under each crest). A
   wide translucent warm layer over the day sky needs gold or white in it;
   save strong orange for thin, bright edges. Likewise `ParticleTypes.CLOUD` over water reads as snowflakes from a few
   blocks away; steam is `WHITE_SMOKE`, with `SPLASH` for a rolling surface.
@@ -938,25 +944,22 @@ and the black hole").
   knew VICTORY (`active()`, `EndView.active`, the bar, who may be hurt) stayed right, and the rupture's own timings,
   art and tests needed no change but to wait `WORDS_TICKS` more. A new stage number would have meant finding every
   `stage<=VICTORY` and the client's copies. The payload already carried the age as a signed int.
-- **A film that leaves the world is drawn over a cleared screen, with its own lens.** `EruptionArt` draws at
-  `AFTER_LEVEL`: it clears colour and depth (black space over whatever the world drew), loads the event's model-view
-  (the camera's turn) and its own projection with a 6000-block far plane (the world's ends at the render distance, two
-  chunks in a check), then restores both. The camera itself never leaves the player: `EruptionFilm.shot` gives
-  `TempestCamera` the player's eye turned to the stage camera's yaw and pitch, and the stage is drawn with the
-  `Canvas` origin at the stage camera, so nothing round the player unloads and their own chunks keep ticking.
-- **What the eruption film's first photographs got wrong** (`tools/eruption-preview.init.gradle` films it in two
-  minutes; use it, not the whole story check, to judge a change). The player's field of view (70 and wider) stretched
-  the sun and Earth into ovals toward the frame's sides: a film takes its own lens (`EruptionGeometry.LENS`, 50°) and
-  frames its shots for it. A camera that follows a rising column too closely sees a flat band: frame it wide, and let
-  the front leave the top of the frame. A full-screen white held for more than a few frames reads as grey fog
-  (`whiteout` peaks in two frames and is gone in about ten). A camera-facing glow on a sphere's face is cut off by the
-  sphere's own depth into a hard crescent: move it toward the lens by its radius (`EruptionArt.lifted`). Patterns made
-  of sines sampled per vertex alias into stripes on a sphere: use value noise (`EruptionArt.noise`, `fbm`) no finer
-  than the mesh can carry. And Earth lit from behind, true to where the sun is, read as a dark disc with a blue rim:
-  light it from between the sun and the lens, and its seas, land and clouds say what it is.
+- **A film that leaves the world is drawn over a cleared screen, with its own lens.** `setpiece/SpaceStage.stage` does
+  it for any scene, at `AFTER_LEVEL`: it clears colour and depth (black space over whatever the world drew), loads the
+  event's model-view (the camera's turn) and its own projection with a 6000-block far plane (the world's ends at the
+  render distance, two chunks in a check), then restores both. The camera itself never leaves the player: the film gives
+  `TempestCamera` a turn, and the stage is drawn with the `Canvas` origin at the stage's own eye, so nothing round the
+  player unloads and their own chunks keep ticking.
+- **Bodies in space** (from the retired eruption film's photographs; `SpaceStage.globe`, `noise`, `fbm`). A wide lens
+  stretches spheres into ovals toward the frame's sides. A camera-facing glow on a body's face is cut off by its depth
+  into a hard crescent: move it toward the lens by the body's radius. Patterns made of sines sampled per vertex alias
+  into stripes on a sphere: use value noise no finer than the mesh can carry. A planet lit from behind, true to where the
+  sun is, reads as a dark disc with a rim: light it from between the sun and the lens. A full-screen white held for more
+  than a few frames reads as grey fog, and half-clear white over black space is a grey sheet from the first frame: tint a
+  flash with the light's own colour.
 - **A film's clock is the client's own ticks.** The fighters are sent home from the End mid-film; a new `ClientLevel`
   starts its game time at 0 until the server's time packet lands, so a clock read from the level jumped and blanked
-  the film. `EruptionFilm` counts its own ticks from the server's `into`.
+  the film. `DriftFilm` counts its own ticks from the server's `into`.
 - **Someone watching a film can't be hurt, by an event, not invulnerability flags.** `SolarFlare.spared` cancels
   `LivingIncomingDamageEvent` for anyone in `WATCHING` (until a server tick, kept as the `ServerPlayer`'s UUID with an
   end time, pruned now and then), except damage that bypasses invulnerability (the void, `/kill`). A skip ends the film
@@ -964,7 +967,7 @@ and the black hole").
 - **A held stage is a stage, not an end.** At zero the flare holds at its peak (the user's answer): `heat(1)` from
   arrival on, with the arrival lines said once (`FlareData.arrivedSaid`) and the Journal's objective by check.
 - **Hooks where music belongs.** The flare's announcement, Claire's freeing, his last words
-  (`EndBattle.startVictory`) and the eruption film (`EruptionFilm.sounds`) carry a `MUSIC HOOK` comment where the user's
+  (`EndBattle.startVictory`) and the drift in space (`DriftFilm`) carry a `MUSIC HOOK` comment where the user's
   own cue goes; nothing is synthesized.
 - **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats and breach beside the owner, an open
   Wither fight taking her in instead, the receiver's recording, the Journal's leads, freeing and home, the console row,
@@ -976,7 +979,7 @@ and the black hole").
   and no shelter, mobs lying down and getting up on Clear, bosses spared, brownouts without drain and closing in, the
   film for everyone and the fighters, its protection, late logins, replay, the console), `EndBattleGameTests` (his last words in order before the dying strike; the strike shatters the sword and
   cracks time, the hole opens and takes him, and no flare starts), `endgame/hole/BlackHoleGameTests`,
-  `time/TimeCrackGameTests`, `FrozenCityGameTests` (his escape reads the holder), `PortalRitualGameTests` (the End
+  `time/TimeCrackGameTests`, `WayBackTheftGameTests` (the butterfly effect, the theft), `PortalRitualGameTests` (the End
   waits for Claire). The multiplayer check's `story` step (`-PcheckOnly=story`, both runs) carries all of it over a
   real network and photographs each moment ([servers.md](servers.md)).
 - **Game-test traps met here** (and in [testing.md](testing.md)): a new `ServerPlayer` is spawn-invulnerable until it
@@ -1039,6 +1042,100 @@ them all: `PeterData.taken(server)` (the fate and savers `PeterHome.left`/`arriv
 - **A NeoForge `FakePlayer` earns no advancements** (`FakePlayerAdvancements.award` returns false). Test an award with
   a real `ServerPlayer` (`WayBackOutcomeGameTests.real`), as `EndBattleGameTests.player(h, n, true)` does for riding.
 
+## The second fight: Sylar with a sword (December 21, 2026)
+
+The user: *"improve this fight overall to where it feels like a Souls-like boss"*. What the player sees is in
+[sylar.md](../sylar.md), "The sword"; the fight it was built into is in [powers/time.md](powers/time.md), "Sylar's second
+fight". Copy these for any boss that fights hand to hand.
+
+| Piece | Class |
+| --- | --- |
+| The strings, the cuts, where they land | `story/sylar/FrozenCityBlade` (`Cut` records on one clock) |
+| Between moves: circling, stalking, running, greed | `story/sylar/FrozenCityFootwork` |
+| His guard, the shield and the dodge | `story/sylar/FrozenCityStance` |
+| His body for each cut | `story/actor/SwordMotion` (drawn by `SylarRenderer`), synced as one swing and its length |
+| Marks, slashes, the clash | `SylarArt` (`SYLAR_BLADE_MARK`, `SYLAR_THRUST*`, `SYLAR_SLAM_MARK`, `SYLAR_CLASH`), the strip in `client/SylarBossBar` |
+| Every number | `FrozenCityGeometry` |
+
+- **A string is a list of cuts on one clock, with a breath after the last.** Not one move after another: the choosing
+  happens once, so the party can learn the string. Each cut aims again as its own windup starts and is fixed from then.
+- **Rhythm is the difficulty, not speed.** Quick, quick, then one held long past where you'd guess. No windup is under 9
+  ticks; the third cut of Three Movements takes 22 so that a dodge on the beat of the first two is early.
+- **Limit how far he can turn between cuts** (80 degrees). It is what makes going *past* him the best dodge, and it costs
+  one line.
+- **Step him into the cut in its last ticks, never during the mark:** he lands where the mark says, and the mark is true.
+- **A charged hit no longer stops everything.** It breaks a gift (the glint at his eye), never a string, and he is braced
+  for 160 ticks after; before, a party could keep him in a permanent flinch.
+- **A guard is a second bar that everything wears:** blows (more when charged, or in his breath), a dodge *through* a
+  blow, a shield raised within 11 ticks of it. It holds 70 ticks after the last blow, then comes back, so it rewards
+  staying in. A shield takes 5 ticks to come up, so the window is really 6. Each break costs 15% more than the last.
+- **He never stands and waits.** Peter's circling (`CompanionEntity`) on the boss's side: his own movement set each tick,
+  not a path, so he goes sideways and faces you. Leave a fast push alone (over 0.32), or he can't be thrown.
+- **Greed is answered, with a tell and a limit:** eating or drinking near him makes him choose the lunge or the leap next,
+  still marked, once in 120 ticks.
+- **Test the marks against the harm.** `hisCutsLandWhereTheirMarksSaidAndHisGuardBreaks` stands one mortal fake player in
+  each cut and one just outside. A NeoForge `FakePlayer` is invulnerable: override `isInvulnerableTo` and zero its spawn
+  protection, or the test proves nothing.
+
+## Sylar wakes: a film over the held moment, with its own actors (December 21, 2026)
+
+Between the stab and his fight ([time-travel-plan.md](../time-travel-plan.md), "Sylar wakes"). `WayBackPast` begins
+`WayBackWake` at `STABBED`; when it ends (or everyone has skipped it, or its switch is off) it begins `FrozenCityFight` at
+`WakeGeometry.stands()`, where the film leaves him.
+
+| Piece | Class |
+| --- | --- |
+| Beats, places, his walk, the blade's line, nine shots | `time/wayback/WakeGeometry` |
+| The server's half: who stands where, his lines, the hand-over | `time/wayback/WayBackWake` |
+| Camera and sounds; the clock everything else reads | `client/effects/intro/WakeFilm` |
+| The two bodies and the sword | `client/effects/intro/WakeStage`, with one track each in `ActorMotion` (`WAKES`, `RELEASED`) |
+| The clock, the breaking stillness, the blood | `client/effects/setpiece/WakeArt` |
+
+- **When the film's people are the client's own stand-ins, keep them.** The held frame's Sylar and Peter are drawn by
+  `LastDayCinematic.street`, not entities. Swapping in server actors for one film would pop; instead `street` hands the
+  same two to `WakeStage` while `WakeFilm.awake()`.
+- **One pose for a whole film, on the film's clock.** `WAKES` is a single `ActorMotion` track as long as the scene, with
+  `poseSince = 0` and `tickCount` = the film's tick, so the body, the sword, the art and the sounds can't drift apart, and
+  every beat in the track is named by its `WakeGeometry` constant.
+- **A sword that must point somewhere is drawn from the palm along a line,** not held as an item: through Peter until
+  `FREE`, then along `WakeGeometry.blade(t)` (keyed by angles from his facing). Whatever flies off it starts from where the
+  palm was drawn on that tick (`WakeStage.palmAt`), so the blood leaves the blade.
+- **Live art over a held frame was never drawn on its own.** `SetPieceClient.render` leaves early unless something says it
+  is live, and a held frame wasn't on the list: the first photographs had no clock, no glass and no blood, and Peter's
+  breach had lost its rim. `IntroScene.isStill()` is on it now. New live art needs its own line in that condition.
+- **Check what a new starting place stands under.** He ended the film beneath a hanging slab, so the fight's first good hit
+  dropped it on him: a crash for nothing. A test that had nothing to do with the film found it (his cuts never landed). The
+  slab hangs south of the crossroads now, and `WayBackWakeGameTests` measures the distance.
+- **A film's lens isn't the player.** The blur of standing near your own past self (`VisionReach.echo`) kept running, so
+  every film over the moment was soft; it stops while `MomentFilm.playing()`.
+- **End the last line a few ticks before the film.** A passing line outlives it otherwise, in the big box, over the fight.
+- **A film before a fight that can be lost must be skippable by the party.** `Reel.skipped()` tells the server
+  (`FilmSkippedPayload`), and it ends once everyone has.
+
+## The butterfly effect (December 21, 2026)
+
+Sylar has always had Space-Time and never knew it could travel; the holder's later self, come back to stop him, shows him
+([time-travel-plan.md](../time-travel-plan.md), "The butterfly effect"). `FrozenCityFight` hands over at one hit left:
+`WayBackButterfly` (the server's scene) → `WayBackTheft` → `WayBackPeter`.
+
+- **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
+  to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
+  class the server reads too, so the server's lines and the client's cuts agree.
+- **Someone half here is the player, faded:** `StoryActorEntity.doubleOf` names whose skin and armour they wear,
+  `StoryActorRenderer.later` draws them through `Likeness.faded` at `ButterflyGeometry.presence(t)`, plus two pale copies
+  sliding apart as they go. Their hands are drawn empty: the sword stood across the hands they look down at.
+- **Who is shouted at is the player,** stood over Sylar with the last blow raised: `ArmPose.TIME_EXECUTE`, a gesture of
+  their own body begun at `STRIKES` so that it starts to fall (`TimeMotion.BLOW_FALLS`) on the tick the visitor folds in. It
+  works with whatever they hold, or a bare hand. The holder must be on their feet for it: `WayBackHold.stand` lets them up
+  for nothing until `moved()`, or the hold would kneel them again after a second of standing still.
+- **The visitor is spawned when the scene begins, invisible, not on their beat:** an entity takes a moment to reach every
+  client, and the shout must not wait for it.
+- **A line said during a film gets the small box.** The passing dialogue box covered the whole middle of the first
+  photographs. While `MomentFilm.playing()`, `DialogueScreen` draws only a name plate and the line along the bottom bar, no
+  portrait (the speaker is on screen), and the skip hint moved to the top bar. End a passing talk when its speaker leaves
+  (`Dialogue.end`), or their words stay up after them.
+- **Keep a glow away from the lens.** `SYLAR_INSIGHT` filled the screen from 0.7 blocks off; it reads from three.
+
 ## Sylar takes Claire: the theft (December 19, 2026)
 
 The user's story change: after his escape Sylar folds back into the held moment, crosses the breach and takes Claire
@@ -1048,7 +1145,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 | Piece | Classes |
 | --- | --- |
 | The beats, places and shots (shared) | `time/wayback/TheftGeometry` (`ARRIVE` ... `END`, `SHOTS`, `sylar(t)`, `camera(t)`), `LastDayFinale.Finale.thief()` |
-| The server's scene | `time/wayback/WayBackTheft` (between `FrozenCityFight.escape` and `WayBackPeter.begin`; ticked by `WayBackPast.tick`, ended by `WayBackPast.end`) |
+| The server's scene | `time/wayback/WayBackTheft` (between `WayBackButterfly` and `WayBackPeter.begin`; ticked by `WayBackPast.tick`, ended by `WayBackPast.end`) |
 | The film | `client/effects/intro/TheftFilm` (camera through `TempestCamera.shot`, letterbox, Sneak skip, its own UI sounds); `TimeIntroPayload.PAST_THEFT`, `PAST_TAKEN`; `IntroScene.claireGoneAt` |
 | The timeline, one question | `ClaireStory.stolen(server)` (`ClaireData.stolenAt`, or her stage past NONE); `stealNow`, `bookNow` for the console |
 | What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`, her inscribed guide) |
@@ -1063,7 +1160,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 - **A far stage's sounds are the film's own.** `level.playSound` reaches 16 blocks and the hall is about 90 from the
   street, so `TheftFilm` plays its beats as UI sounds; set pieces reach 128 blocks and are sent by the server.
 - **A film timed on the level's clock lines up with a server scene.** `TheftFilm.t` is `IntroScene.now - startedAt`
-  (the tick its payload came), as the server counts its beats from the same tick; `EruptionFilm` counts its own client
+  (the tick its payload came), as the server counts its beats from the same tick; `DriftFilm` counts its own client
   ticks because its players change level while it plays.
 - **A changed past fades what was written in it, by its author.** One test (`ClaireEchoes.hers`: a written book signed
   "Claire", or her inscribed guide) covers every kind of her book, whatever made it. The progress lives on the stack
@@ -1083,12 +1180,13 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 | Piece | Classes |
 | --- | --- |
 | Beds, sleep, guarding, being beaten | `CompanionEntity` (`claimBed`, `bedNear`, `tickHome`, `tickSleep`, `mendAtHome`, `downTicks`, `gotUp`) |
-| Crossing worlds, never lost | `CompanionTravel` (`crossed`, `flush`, `watch`, `STAYS_OUT`) |
+| Following through any change of world, never lost | `CompanionTravel` (`apart`: the one question of what keeps a follower from its leader; `mayFollow`, `STAYS_OUT`, `crossed`, `rejoin`, `flush`, `beside`, `watch`, `lost`, `twice`), `CompanionEntity` (`tickFollow`, `waitApart`, `keepsHome`, `toHome`, `moveWorlds`, `resume`) |
+| Always in the End's fight | `EndArrival` (`tick` on `EndBattle.current()`, `due`, `spots`, `bring`, `greet`, `lastMoment`), `EndBattle.Encounter.companionsCame` |
 | Fighting story-safe, Claire's touches | `CompanionFight` (`blow`, `leaves`, `keepClaim`, `mend`, `caught`); branches in `gifted/MobMoves` (`foe`, `allies`, `hurt`, `magic`), `GuardianDown` (Claire's `trulyKills`) |
 | Peter's pick | `PeterPick` (`against`, `choose` with its five-second `HOLD`, `suits`, `move`, `mendee`/`mend`, `lockTarget`, `answer`, `peril`, `near`, `unseen`), called from `GiftedMob.copy` (every second), `GiftedMob.choose` (his blow), the gifted tick (`mend`, before the no-target idle) and `CompanionEntity` (`customServerAiStep`, `tickFollow`); `GiftedMob.imprint` calls `CompanionEntity.copying` (the synced name Jade reads); `BossLocks.hitFactor(CompanionEntity, Lock)` and `BossLocks.lockables`; `intro/PerilRelease.gentle` |
 | Peter's footwork and cues | `PeterMoves` (`fight`: `dodging`, the band from the power's known moves, `flank` off the leader's line, `unstick`; `link`, the faint MIMIC_ATTUNE thread; `cast` and `GESTURES`, the players' own `ArmPose` per gifted move, sent for his entity id); `combat/Telegraphs` (where a hit on the players' side is about to land); `GiftedMob.breakOff` |
 | In a boss's party | `combat/BossScaling` (`COMPANION`, `companions`, `companionWeight`), `CompanionEntity.fights`; read by `RiftWitherEntity`, `SealFight`, `EndBattle.sylarHealth`, `SylarDuel.begin`, `RenegadeFight.party` |
-| Console | the "peter" and "claire" rows (bring here, send home as cancel, reset); their `status` says asleep, guarding, down and mending, or held |
+| Console | the "peter" and "claire" rows (bring here, send home as cancel, reset); their `status` says asleep, guarding, down and mending, held, or waiting at home for whom and why |
 
 - **A bed is a villager's home point.** Taking it (`PoiManager.take` on `PoiTypes.HOME` at the bed's head) keeps
   villagers off it, and `bedNear` skips a bed with no free ticket and the other companion's bed. Release only what is
@@ -1107,13 +1205,37 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 - **Two crossing together are given their own sides.** `CompanionTravel.beside` took the first open spot round the
   leader for each, so Peter and Claire stepped out inside each other (only the photographs showed it). Each now starts
   its search from its own side (`role().ordinal() * 4` of the eight spots).
+- **An order is a promise: keep it, and act on what is true now** (December 21, 2026; the user: "Make sure Claire and
+  Peter cannot get lost between dimensions if told to follow you"). A follower used to turn its order into "home" the
+  first tick its leader wasn't in its world, and only one within 24 blocks in the last two seconds crossed: far behind,
+  beaten, unloaded, or after the leader's death, a log-out or a story place, it was left at home for good and nobody was
+  told. Now `FOLLOW` stays until another order, and `CompanionTravel.apart` says each tick whether anything keeps them
+  apart (offline, dead, spectating, a story place, the black hole, Sylar's last scene). Something does: five seconds
+  where they stand (`APART_HOME`), then at home as if told to (`keepsHome`, synced for Jade), and `toHome` keeps the
+  order. Nothing does: `rejoin`, every second, from any distance. Add a new reason to `apart`, never a second check.
 - **Cross at the end of the tick, from the event.** `PlayerChangedDimensionEvent` (and `PlayerRespawnEvent` with
-  `isEndConquered` for the End's credits) queues the followers that were near their leader in the last two seconds;
-  `ServerTickEvent.Post` moves them, after every level ticked, so the follower can't first decide its leader is gone and
-  walk home. `canUsePortal` is false: a follower never takes a portal on its own.
-- **An unload is held, then given up.** `EntityLeaveLevelEvent` with `UNLOADED_TO_CHUNK` saves the place; while the
-  leader is on and the follower is loaded nowhere, `CompanionTravel.watch` holds its last chunk (`VillageTickets`, key
-  `companion:<role>`) and after `HOLD_TICKS` calls `lost`, which brings it back at home as after a death.
+  `isEndConquered` for the End's credits) queues the followers; `ServerTickEvent.Post` moves them, after every level
+  ticked. It is only the fast way: `tickFollow` compares worlds itself, so a change of world with no event is caught too.
+  `canUsePortal` is false: a follower never takes a portal on its own.
+- **A respawned player is a new body.** The companion kept its leader as a `ServerPlayer`, and after a death that one is
+  removed for good, so its leader looked gone for ever. `CompanionTravel.leader` asks the player list first, and the
+  player last seen only for fake players. There is one copy of that question.
+- **Step out onto something.** The arrival fell back to the leader's own position, so a leader in the air or over the
+  void dropped the follower. `beside` returns null with nowhere safe (`SpaceTimeService.safe`, ground or water underfoot,
+  nothing between them and the leader), and the follower waits and asks again.
+- **The ground under a follower on its way is held.** `CompanionTravel.watch` holds the chunk (`VillageTickets`, key
+  `companion:<role>`) of any follower that isn't beside its leader, loaded or not, until it is there or home; one waiting
+  at home for a leader it can't be with is not held. **A held chunk is not enough:** a world with no player in it stops
+  ticking its creatures after 300 ticks, tickets or not (only forced chunks count), so a follower whose leader left the
+  Nether and stayed in the air for 15 seconds froze there for good. `CompanionTravel.hold` calls `resetEmptyTime` too. `EntityLeaveLevelEvent` with `UNLOADED_TO_CHUNK` saves the place.
+- **A move between worlds can fail after the old body is gone.** `moveWorlds` removes the old body, as vanilla does, and
+  then adds the new one; another mod cancelling `EntityJoinLevelEvent` left no Peter in any world, and nothing looked for
+  him. It checks `isAddedToLevel()` and calls `lost`: a new body at home (`resume` keeps who they follow), as after ten
+  seconds of holding a chunk without finding them. `lost` keeps the promise; a death (`PeterData.killed`) ends it. And a
+  crash between two saves can leave the same id on disk in two worlds: `twice` turns the second away as it loads,
+  and a body that was given up for lost and turns up after all goes by itself (`PeterHome.own`, `ClaireHome.own`).
+- **What a sleeper is doing hides why he is there.** The console said only "asleep in his bed" for a follower waiting at
+  home at night, and a test that polled for "waiting" passed or failed by luck. The status gives both.
 - **A companion's blow is shaped in one place.** Every gifted hit goes through `MobMoves.hurt` or `magic`, so
   `CompanionFight.blow` there covers every move: nothing on players, a share on bosses and nothing below their last
   stretch (`MasteryService.boss` is the one boss question, now public), and `keepClaim` renews the player's
@@ -1164,11 +1286,32 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
   entity id and `PowerArmPoses.apply` runs on every `PlayerModel`, so `PacketDistributor.sendToPlayersTrackingEntity`
   with Peter's id gives him the players' real gesture for the power (`PeterMoves.GESTURES`, one per gifted move, a test
   keeps it complete). Before this he had no cast pose at all (only illagers get one, `IllagerCastPoseMixin`).
+- **Following and the End's fight are two promises, and the fight wins while it runs.** `CompanionTravel` keeps a follower
+  with its leader; `EndArrival` keeps both of them in the fight whatever they were told, and whoever it brings follows a
+  fighter from then on. `EndArrival.atFight` is the one answer to who is on the island (`Reckoning` asks it for the
+  ending's cast), and `comes` says no once the black hole has taken them (`crossed`): without that, a later fight would
+  have brought them back out of it. The multiplayer check's hole step (`-PcheckOnly=hole`) plays both at once over a real
+  connection; its beats wait for `ReckoningGeometry.talk` and `pair`, so a longer talk needs no change there.
+- **Film at the GUI scale players have (Auto).** `ReckoningPreview` filmed at scale 2 in a 1600 by 1000 window, where the
+  dialogue box is small; on Auto it covered Peter's hold on Claire. A film's lines use the slim box along the bottom bar
+  (`DialogueScreen`, `film`): add a new film's `playing()` there.
+- **They are in the End whatever they were told** (the user, December 21, 2026: "make sure peter and claire end up at the
+  end fight with you regardless"). `EndArrival` watches `EndBattle.current()` from outside: `FIRST` (100) ticks with a
+  fighter there, whoever `comes` (Peter taken, Claire freed) and isn't `here` steps in; `BACK` (300) after leaving the fight
+  they return silently; `lastMoment`, called first thing in `startVictory`, puts anyone missing there for his death. Loaded,
+  they `crossTo`; in an unloaded chunk or on the way back from a death nothing can be waited for, so `PeterHome.bring` /
+  `ClaireHome.bring` place a new body with the old bed (the old one is turned away as a copy). Place a body straight on its
+  mark: added beside the player and then moved, the client draws it sliding there. `spots` takes the island's own ground
+  only (within `LEVEL` of the floor), so a leader on a tower or in the air still gets them.
+- **A fold is `TIME_SPLIT` with nobody bound to it:** origin and target are where the two stand, and the bodies appear at
+  `SecondSelf.SOLID`, the tick its drawing says. Claire alone uses the portal's own particles and sound, never time's.
+  Their lines are `Speech.aside`, the one case the user asked to have in chat. `EndArrivalGameTests`,
+  `tools/end-arrival-preview.init.gradle`.
 - **Companions weigh in a boss's health, not its blows.** Each counts `BossScaling.COMPANION` (their third) in the
   boss's strengths map under their own id, merged with `Math::max` as fighters are, so it is never lowered; the average
   that scales blows and warnings stays players only.
-- **Tests:** `story/companion/CompanionGameTests` (beds, sleep and guard, crossing to the Nether and back, an unload,
-  down and mending, Claire's mend and catch, story-safe blows and the creeper, Peter's pick and answer, their party
+- **Tests:** `story/companion/CompanionGameTests` (beds, sleep and guard, crossing to the Nether and back from any distance, a leader in the air, Claire beaten as they left, the void, a leader
+  offline, dead or in a story place, another mod's refusal, a second body, an unload, down and mending, Claire's mend and catch, story-safe blows and the creeper, Peter's pick and answer, their party
   weight), `PeterAllyGameTests` (friends' powers and whose, the hold and turns, a crowd and a flier, mending and the
   healers beside, stepping out of a mark, keeping range and moving, the warnings themselves; a world keeps one Peter
   and a batch shares a world, so a test that waits for ticks gets its own batch or another test's summon replaces its
@@ -1302,6 +1445,8 @@ generator, infirmary, containment, maintenance, and the sealed Helix Ward with o
   `ScatteredRuinsGameTests.aHillNeverSwallowsTheStoryChest` buries every ruin to check. Every ruin needs some wooden
   slabs where `RuinWater.looseBoard` picks them (the first diner and gas station had none, so nothing floated when
   flooded).
+- **How rare they are** is in `worldgen/structure_set/ruins.json` and `story_ruins.json`. When a blueprint changes, keep
+  its loot and painting markers.
 - **Books in ruins are written by `tools/generate-ruin-loot.py`** (each kind's own tales plus the shared `ruin_tales`
   and `survivor_journals` pools; pages at most 236 characters, titles 32). Every signed one is a `StoryDiscoveries`
   note (`RUIN_TALES`). **Claire's days are per reader:** `story/bunker/ClaireLoot` is a global loot modifier

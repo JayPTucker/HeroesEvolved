@@ -29,10 +29,13 @@ import java.util.*;
 @GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
 public final class EndBattleGameTests {
     private static final List<ServerPlayer> LIVE=new ArrayList<>();
+    /** What each test fighter was told in chat. */
+    private static final Map<UUID,List<String>> HEARD=new HashMap<>();
+    static long heard(ServerPlayer p,String part){return HEARD.getOrDefault(p.getUUID(),List.of()).stream().filter(m->m.contains(part)).count();}
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
     public static void clean(GameTestHelper h){
-        EndBattle.reset(h.getLevel().getServer(),false);com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(h.getLevel().getServer());com.jayptucker.heroesevolved.time.TimeCrack.mend(h.getLevel().getServer());EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
-        for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();
+        EndBattle.reset(h.getLevel().getServer(),false);com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(h.getLevel().getServer());com.jayptucker.heroesevolved.time.TimeCrack.mend(h.getLevel().getServer());com.jayptucker.heroesevolved.newworld.NewWorldData.get(h.getLevel().getServer()).wounded(null,-1);com.jayptucker.heroesevolved.newworld.NewWorldData.get(h.getLevel().getServer()).bearer(null,"");EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
+        for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();HEARD.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
                 if(e instanceof EnderDragon||e instanceof EndCrystal||e instanceof EndBolt||e instanceof SealKnot||e instanceof Riftwing||e instanceof ExperienceOrb)e.discard();
@@ -45,6 +48,7 @@ public final class EndBattleGameTests {
     static ServerPlayer player(GameTestHelper h,int powerLevel,boolean real){
         ServerLevel level=end(h);GameProfile profile=new GameProfile(UUID.randomUUID(),"SealTester");
         ServerPlayer p=real?new ServerPlayer(level.getServer(),level,profile,ClientInformation.createDefault()):new FakePlayer(level,profile){@Override public boolean isInvulnerableTo(DamageSource s){return false;}
+            @Override public void sendSystemMessage(net.minecraft.network.chat.Component m){HEARD.computeIfAbsent(getUUID(),k->new ArrayList<>()).add(m.getString());}
             // As an item from another mod that makes its wearer immune to potion effects.
             @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect){return !SHRUGS.contains(getUUID())&&super.canBeAffected(effect);}};
         try{
@@ -349,7 +353,8 @@ public final class EndBattleGameTests {
         while(e.stageAge+cut<=LastCutGeometry.BLAST)e.tick();
         h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.cracked(server),"It bursts: time cracks");
         h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD.get())==0&&p.getMainHandItem().is(ModItems.HIRO_SWORD_SHARDS.get()),"Hiro's sword is left a hilt in their hand");
-        h.assertTrue(p.getDeltaMovement().y>.3&&p.getDeltaMovement().horizontalDistance()>.2,"The burst throws them back: "+p.getDeltaMovement());
+        while(e.stageAge+cut<=LastCutGeometry.LANDED+5)e.tick();
+        h.assertTrue(p.position().distanceTo(LastCutGeometry.front(e.cut.ground,e.cut.facing))>2,"The burst throws them back: "+p.position());
         h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.CRACKING,"Then he cracks");
         while(e.stageAge+cut<=LastCutGeometry.KNELT)e.tick();
         h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,"And goes down on one knee");
@@ -371,6 +376,16 @@ public final class EndBattleGameTests {
         while(!e.data.completed)e.tick();
         h.assertTrue(e.sylar.isRemoved()&&com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0&&!com.jayptucker.heroesevolved.flare.SolarFlare.begun(server),"It takes him; no flare starts");
     }finally{clean(h);com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());}h.succeed();}
+    /** The console calls the fight off while his death's film plays: nobody is left in it, unhurt and with no powers or portals. */
+    @GameTest(template="rewind_empty",batch="endgame_called_off",timeoutTicks=200)
+    public static void calledOffInTheLastCutItLetsEveryoneGo(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);for(int i=0;i<10;i++)e.tick();
+        h.assertTrue(e.stage==EndBattle.VICTORY&&LastCut.watching(p),"They are watching his death's film");
+        EndBattle.reset(server,true);
+        h.assertTrue(!LastCut.watching(p)&&LastCut.scene().isEmpty(),"Called off, nobody is left watching it");
+        p.invulnerableTime=0;h.assertTrue(p.hurt(p.damageSources().magic(),2),"and they can be hurt again");
+    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_22",timeoutTicks=400)
     public static void ordinaryJumpClearsTerrainFollowingPressureWave(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);landed(e,.5,.5,0);double ground=EndGeometry.waveHeight(e.level,12,.5,64);p.setPos(12,ground+1.15,.5);e.seal.start(SealGeometry.Move.BUFFET);for(int i=0;i<e.seal.castTotal+14;i++)e.tick();
@@ -631,7 +646,9 @@ public final class EndBattleGameTests {
     @GameTest(template="rewind_empty",batch="endgame_44",timeoutTicks=400)
     public static void adminConsoleStartsControlsAndCancelsTheEndFight(GameTestHelper h){clean(h);try{
         var p=player(h,16);var entry=com.jayptucker.heroesevolved.admin.AdminEvents.describe(p.getServer(),p).stream().filter(x->x.id().equals("dragon")).findFirst().orElseThrow();
-        h.assertTrue(entry.starts().size()==11&&!entry.active(),"The End fight is listed with its eleven controls (six for the Dragon, five for the beats after its fall)");
+        h.assertTrue(entry.starts().size()==12&&!entry.active(),"The End fight is listed with its twelve controls (six for the Dragon, five for the beats after its fall, one for Peter and Claire)");
+        String bring=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES);
+        h.assertTrue(entry.starts().get(com.jayptucker.heroesevolved.admin.AdminEvents.END_ALLIES).equals("Bring Peter and Claire")&&bring.equals("Nobody is fighting in the End now."),"Bring Peter and Claire needs a fight ("+bring+")");
         String started=com.jayptucker.heroesevolved.admin.AdminEvents.start(p.getServer(),p,"dragon",0);
         h.assertTrue(EndBattle.active()&&EndBattle.current().stage==EndBattle.DRAGON,"Start wakes the Living Seal ("+started+")");
         h.assertTrue(EndBattle.status(p.getServer()).contains("Living Seal"),"Its status reads live");
@@ -759,4 +776,33 @@ public final class EndBattleGameTests {
         EndBattle.tick(server);
         h.assertTrue(e.fighters().contains(p),"and they fight on in it");
     }finally{clean(h);}h.succeed();}
+
+    /** Sylar closes in whatever is under him or in his way: he once hung for good on any block higher than his quarry. */
+    @GameTest(template="rewind_empty",batch="endgame_64",timeoutTicks=400)
+    public static void blocksDontHoldInheritanceSylar(GameTestHelper h){clean(h);List<BlockPos> placed=new ArrayList<>();ServerLevel level=end(h);try{
+        ServerPlayer p=player(h,16);var e=fight(h,p);toSylar(e);stand(e,p,20.5,.5);double ground=p.getY();
+        // On a pillar well above them.
+        place(level,placed,0,0,(int)ground+6,(int)ground+6,0);
+        chase(e,new Vec3(.5,ground+7,.5),80);
+        h.assertTrue(gap(e,p)<11&&e.sylar.getY()<ground+2.5,"He steps off a pillar and comes down to them: "+e.sylar.position());
+        // A wall between them, too tall to look over, met dead centre.
+        place(level,placed,5,6,(int)ground-1,(int)ground+12,4);
+        chase(e,new Vec3(.5,ground+1,.5),160);
+        h.assertTrue(e.sylar.getX()>7&&gap(e,p)<11,"He goes round a wall: "+e.sylar.position());
+        // They stand above the wall: he goes up and over it.
+        p.setPos(20.5,ground+14,.5);
+        chase(e,new Vec3(.5,ground+1,.5),160);
+        h.assertTrue(e.sylar.getX()>7&&gap(e,p)<11&&e.sylar.getY()>ground+12,"He rises past it to someone above: "+e.sylar.position());
+        h.assertTrue(level.noCollision(e.sylar),"and never ends inside a block");
+    }finally{for(BlockPos at:placed)level.setBlockAndUpdate(at,Blocks.AIR.defaultBlockState());clean(h);}h.succeed();}
+    private static double gap(EndBattle.Encounter e,ServerPlayer p){return e.sylar.position().subtract(p.position()).horizontalDistance();}
+    /** Sylar after his fighter from {@code from} for so many ticks, casting nothing. */
+    private static void chase(EndBattle.Encounter e,Vec3 from,int ticks){
+        e.still(false);e.sylar.setPos(from);
+        for(int i=0;i<ticks;i++){e.transition=e.stagger=0;e.rest=1000;e.tick();}
+    }
+    /** Bedrock from x0 to x1 and y0 to y1, {@code half} blocks to each side of the middle, where there is only air. */
+    private static void place(ServerLevel level,List<BlockPos> placed,int x0,int x1,int y0,int y1,int half){
+        for(BlockPos at:BlockPos.betweenClosed(x0,y0,-half,x1,y1,half))if(level.getBlockState(at).isAir()){level.setBlockAndUpdate(at,Blocks.BEDROCK.defaultBlockState());placed.add(at.immutable());}
+    }
 }

@@ -75,6 +75,8 @@ final class TownAudit {
                 if (is.is(drawn.getBlock()) || drawn.isAir() && is.isAir()) continue;
                 // Grass under a building's own floor may have turned to dirt, and snow lies on roofs.
                 if (is.is(net.minecraft.world.level.block.Blocks.SNOW) && drawn.isAir()) continue;
+                // A garden's open water freezes in cold country.
+                if (is.is(net.minecraft.world.level.block.Blocks.ICE) && drawn.is(net.minecraft.world.level.block.Blocks.WATER)) continue;
                 String what = l.design().id() + ": " + name(is) + " instead of " + name(drawn);
                 wrong.merge(what, 1, Integer::sum);
                 first.putIfAbsent(what, at.immutable());

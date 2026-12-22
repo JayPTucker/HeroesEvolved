@@ -40,6 +40,12 @@ public final class GuidanceGameTests {
         var classes = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(classes) == GuidanceData.Hint.SUPER, "Once a class can be chosen, the note explains it and the Super key");
         h.assertTrue(data.mark(GuidanceData.Hint.SUPER).next(classes) == null, "Once");
+        var seams = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, false, true, false);
+        h.assertTrue(data.next(seams) == GuidanceData.Hint.SEAMS, "A Worldwalker's first open seam is explained");
+        h.assertTrue(data.mark(GuidanceData.Hint.SEAMS).next(seams) == null, "Once");
+        var sword = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, false, false, true);
+        h.assertTrue(data.next(sword) == GuidanceData.Hint.WHOLE_SWORD, "And the hilt that answers them");
+        h.assertTrue(data.mark(GuidanceData.Hint.WHOLE_SWORD).next(sword) == null, "Once");
         var mover = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(mover) == GuidanceData.Hint.MOVEMENT,
                 "A flyer or fighter, even one who read the style note before, learns Movement + a direction");

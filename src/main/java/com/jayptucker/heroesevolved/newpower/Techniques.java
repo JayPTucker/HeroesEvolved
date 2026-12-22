@@ -1,0 +1,53 @@
+package com.jayptucker.heroesevolved.newpower;
+
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Hidden techniques: found by experimenting, never bought. The first time the conditions meet, the technique works and is
+ * the player's for good, and a line says what they found. Saved beside the power's move counts ({@code PowerJourney.uses}
+ * under {@code technique_<id>}), so it survives death and goes when the power is burned out of them.
+ */
+public final class Techniques {
+    /** Every technique by power, for the console and the tree screen. */
+    public static final Map<ResourceLocation, List<String>> ALL = Map.of(
+            NewPowers.AURORA, List.of("ore_tear", "rail_rider", "magnet_boots", "golem_strings", "compass_needle", "bullet_bend", "minecart_cannon"),
+            NewPowers.SUNBORN, List.of("glassmaker", "sun_cooking", "beacon_drinker", "mirror_shot", "signal_flare", "sundial", "burning_mirror"),
+            NewPowers.WORLDWALKING, List.of("someone_stayed", "the_long_drop", "clockwatcher", "in_tune", "short_fall", "out_of_harms_way", "pearl_through"));
+
+    private Techniques() {}
+
+    private static String key(String technique) { return "technique_" + technique; }
+
+    public static boolean found(ServerPlayer p, ResourceLocation power, String technique) {
+        return p.getData(ModDataAttachments.POWER_JOURNEY).uses(power.getPath(), key(technique)) > 0;
+    }
+
+    public static int count(ServerPlayer p, ResourceLocation power) {
+        return (int) ALL.getOrDefault(power, List.of()).stream().filter(t -> found(p, power, t)).count();
+    }
+
+    /** The conditions met: it is theirs now. Returns true every time, so a caller can do {@code if (find(...)) act();}. */
+    public static boolean find(ServerPlayer p, ResourceLocation power, String technique) {
+        if (found(p, power, technique)) return true;
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses(power.getPath(), key(technique), 1));
+        String base = "technique.heroesevolved." + power.getPath() + "." + technique;
+        p.sendSystemMessage(Component.translatable("technique.heroesevolved.found", Component.translatable(base)).withStyle(ChatFormatting.GOLD));
+        p.sendSystemMessage(Component.translatable(base + ".desc").withStyle(ChatFormatting.GRAY));
+        p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, .6F, 1.5F);
+        return true;
+    }
+
+    /** An operator's hand: gives or takes back one technique. */
+    public static void set(ServerPlayer p, ResourceLocation power, String technique, boolean known) {
+        p.setData(ModDataAttachments.POWER_JOURNEY, p.getData(ModDataAttachments.POWER_JOURNEY).withUses(power.getPath(), key(technique), known ? 1 : 0));
+    }
+}

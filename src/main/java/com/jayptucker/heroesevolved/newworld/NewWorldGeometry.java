@@ -16,7 +16,10 @@ public final class NewWorldGeometry {
     public static final int APART_LEAST = 1000, APART_MOST = 2000;
     /** A spot this close to someone else's landing is never chosen, even when nothing better is found. */
     public static final int NEVER_NEARER = 700;
-    /** The first landing in a world is looked for within this far of the new world's middle. */
+    /**
+     * The first landing in a world is looked for within this far of the new world's middle; a third of the way through the
+     * tries with no open country found, twice as far, and then three times (a middle that is all jungle).
+     */
     public static final int FIRST_WITHIN = 600;
     /** Spots tried before settling for the best land found, then for anything. */
     public static final int TRIES = 96;
@@ -25,13 +28,30 @@ public final class NewWorldGeometry {
     // The fall
     // ------------------------------------------------------------------
 
-    /** You come out of the sky this high over where you land (never above the world's top less {@link #CEILING_GAP}). */
+    /** You come out of the sky this high over where you land , once the camera has left your own eyes. */
     public static final int FALL_FROM = 220;
-    public static final int CEILING_GAP = 8;
+    /**
+     * First you open your eyes, falling (the user, December 21, 2026: "still in first person to hear the wind and see the
+     * sunny sky as they fall"): this long in your own eyes before the camera leaves them. They open from
+     * {@link #EYES_OPEN}, and you roll over from the sky to the land from {@link #EYES_TURN}. You fall slower meanwhile,
+     * this many blocks a tick, from {@link #EYES_DROP} higher up, so the rest of the fall is what it was. Too near the
+     * ground for it (a fall gone on with after leaving), the camera has the whole fall.
+     */
+    public static final int EYES = 156, EYES_OPEN = 34, EYES_TURN = 104;
+    public static final double EYES_FALL = .8, EYES_DROP = EYES * EYES_FALL, EYES_LEAST = EYES_DROP + 70;
     /** How fast you are thrown down as you come out of the sky, blocks a tick (then gravity takes you). */
     public static final double THROWN = 1.4;
     /** A fall that hasn't reached the ground in this long (chunks that never came, a ledge) lands where it is. */
     public static final int FALL_MOST = 30 * 20;
+    /** And that is counted from when they first move: until then their game is loading the new world, at most this long. */
+    public static final int HANG_MOST = 60 * 20;
+    /**
+     * How high over the ground each thing you wear catches (boots, leggings, chest, helmet) and then what you carry: all
+     * of it seen from outside, and over before the camera goes down to the ground ({@link #STRIKE_SHOT}).
+     */
+    public static final double[] BURN_AT = {186, 158, 130, 104, 80};
+    /** Ticks from a worn piece catching until it is burnt through and comes off you. */
+    public static final int BURN_GONE = 12;
     /** The camera leaves you for the ground this high over the landing, and watches you strike from there. */
     public static final double STRIKE_SHOT = 42;
     /** The ground camera: this far out from the landing and this high over the ground there. */
@@ -49,12 +69,22 @@ public final class NewWorldGeometry {
     /** How much of a falling star's landing yours is ({@code meteor/MeteorGeometry}'s sizes times this). */
     public static final float STRIKE = 0.85F;
 
+    /** The day they fall into: the sun well up; between these hours the sky is left as it is, else it is made this one of the next morning. */
+    public static final int MORNING = 2500, AFTERNOON = 9500, SUNNY = 3800;
+
+    /** The day time (the save's clock) someone falling out of the sky at {@code day} sees: the same, or the next sunny morning. */
+    public static long sunny(long day, boolean raining) {
+        long hour = Math.floorMod(day, 24000L);
+        if (!raining && hour >= MORNING && hour <= AFTERNOON) return day;
+        return day - hour + (hour > SUNNY ? 24000 : 0) + SUNNY;
+    }
+
     // ------------------------------------------------------------------
     // After
     // ------------------------------------------------------------------
 
     /** The narrator's lines after the strike, ticks after it: you struck, what you lost, where you are. */
-    public static final int SAID_STRUCK = 8, SAID_LOST = 70, SAID_WHERE = 150, SAID_DEBRIS = 230;
+    public static final int SAID_STRUCK = 8, SAID_LOST = 60, SAID_BURNT = 110, SAID_WHERE = 160, SAID_DEBRIS = 230;
     /** Dazed after the strike: slowed this long (a while after you get up), weakened this long. */
     public static final int DAZED = SAFE_AFTER + 100, WEAK = SAFE_AFTER + 240;
 

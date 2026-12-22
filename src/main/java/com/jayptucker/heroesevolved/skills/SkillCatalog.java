@@ -12,9 +12,12 @@ public final class SkillCatalog {
     public record Node(String id, String power, int branch, int tier, String name, String description,
                        int energy, int cooldown, int cost, int level, boolean active, String prerequisite,
                        String mechanic, boolean capstone, String icon, boolean signature, String role, boolean style,
-                       boolean innate, int opensAt) {
-        /** Branch index of the class abilities, which sit beside the three branches. */
-        public static final int STYLE_BRANCH = 3;
+                       boolean innate, int opensAt, String rival) {
+        /** Branch index of the class abilities, which sit beside the branches (a new-world tree has four of those). */
+        public static final int STYLE_BRANCH = 9;
+
+        /** One of the two versions of a core move a build must choose between: {@code rival} is the other one's id. */
+        public boolean evolution() { return !rival.isEmpty(); }
 
         /** What the node does, with any number the server configures put in ({@code ConfiguredText}). */
         @Override public String description() {
@@ -34,7 +37,11 @@ public final class SkillCatalog {
                 return SimpleAction.builder(id, level()).cost(() -> energy, () -> cooldown)
                         .canUse(c -> com.jayptucker.heroesevolved.expansion.Signatures.canUse(c, mechanic))
                         .activate(c -> com.jayptucker.heroesevolved.expansion.Signatures.activate(c, mechanic))
-                        .followUp(c -> com.jayptucker.heroesevolved.expansion.Signatures.press(c.player(), mechanic)).build();
+                        .followUp(c -> com.jayptucker.heroesevolved.expansion.Signatures.press(c.player(), mechanic))
+                        .release(c -> com.jayptucker.heroesevolved.expansion.Signatures.release(c.player(), mechanic)).build();
+            if (power.equals("aurora")) return com.jayptucker.heroesevolved.aurora.AuroraSkills.action(this);
+            if (power.equals("sunborn")) return com.jayptucker.heroesevolved.sunborn.SunbornSkills.action(this);
+            if (power.equals("worldwalking")) return com.jayptucker.heroesevolved.worldwalking.WorldwalkingSkills.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);
@@ -131,7 +138,8 @@ public final class SkillCatalog {
                                 // A signature ability is a showpiece beyond the eighteen-node tree: always active, never a capstone.
                                 n.has("signature") && n.get("signature").getAsBoolean(),
                                 n.has("role") ? n.get("role").getAsString() : "", false,
-                                n.has("innate") && n.get("innate").getAsBoolean(), opensAt(n, tier)));
+                                n.has("innate") && n.get("innate").getAsBoolean(), opensAt(n, tier),
+                                n.has("rival") ? n.get("rival").getAsString() : ""));
                         parent = id; tier++;
                     }
                     if (tier < 1 || tier > 12) throw new IllegalStateException("Invalid branch length");
@@ -148,7 +156,7 @@ public final class SkillCatalog {
                                 n.has("cost") ? n.get("cost").getAsInt() : 3, n.has("level") ? n.get("level").getAsInt() : 1, true, "",
                                 n.get("mechanic").getAsString(), false, n.has("icon") ? n.get("icon").getAsString() : "", false,
                                 n.get("role").getAsString(), true, false,
-                                com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.has("level") ? n.get("level").getAsInt() : 1)));
+                                com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.has("level") ? n.get("level").getAsInt() : 1), ""));
                     }
                 }
                 if (styles.stream().anyMatch(n -> !ROLES.contains(n.role)) || styles.stream().map(Node::role).distinct().count() != styles.size()
@@ -172,9 +180,13 @@ public final class SkillCatalog {
                 }
                 PERKS.put(power, List.copyOf(perks));
                 INNATE.put(power, nodes.stream().filter(Node::innate).map(Node::id).collect(java.util.stream.Collectors.toUnmodifiableSet()));
-                if (branch != 3 || nodes.stream().map(Node::id).distinct().count() != nodes.size()
+                // A new-world power has a fourth branch, and evolutions: pairs that name each other, same branch and Level.
+                if (branch != (com.jayptucker.heroesevolved.newpower.NewPowers.is(power) ? 4 : 3)
+                        || nodes.stream().anyMatch(n -> n.evolution() && nodes.stream().noneMatch(o -> o.id.equals(n.rival) && o.rival.equals(n.id)
+                                && o.branch == n.branch && o.opensAt == n.opensAt && !o.id.equals(n.id)))
+                        || nodes.stream().map(Node::id).distinct().count() != nodes.size()
                         || nodes.stream().anyMatch(n -> n.cost < 1 || n.level < 1 || n.opensAt < com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(n.level)
-                                || n.opensAt > com.jayptucker.heroesevolved.progression.PowerLevels.MAX || !n.prerequisite.isEmpty() && nodes.stream().noneMatch(parent -> parent.id.equals(n.prerequisite) && parent.tier < n.tier
+                                || n.opensAt > com.jayptucker.heroesevolved.progression.PowerLevels.top(power) || !n.prerequisite.isEmpty() && nodes.stream().noneMatch(parent -> parent.id.equals(n.prerequisite) && parent.tier < n.tier
                                         // Never before its parent (balance.py's unlock_order opens both when what they need does).
                                         && parent.opensAt <= n.opensAt))
                         || nodes.stream().anyMatch(n -> n.signature && (!n.active || n.capstone))
@@ -191,9 +203,13 @@ public final class SkillCatalog {
         int start = com.jayptucker.heroesevolved.progression.PowerLevels.levelForTier(tier);
         return n.has("power_level") ? Math.max(start, n.get("power_level").getAsInt()) : start;
     }
-    /** How many capstones a build may hold at this Power Level: one, and a second once the power has Evolved. */
+    /** How many branches a power's tree has: three, or four for a power of the new world. */
+    public static int branches(String power) { return com.jayptucker.heroesevolved.newpower.NewPowers.is(power) ? 4 : 3; }
+    /** Whether {@code learned} already holds the other version of {@code node}'s move, which locks this one until a respec. */
+    public static boolean locked(Node node, Set<String> learned) { return node.evolution() && learned.contains(node.rival()); }
+    /** How many capstones a build may hold at this Power Level: one, a second once Evolved, and a third at Level 30. */
     public static int capstones(int powerLevel) {
-        return powerLevel >= com.jayptucker.heroesevolved.progression.PowerLevels.EVOLVED ? 2 : 1;
+        return powerLevel >= com.jayptucker.heroesevolved.progression.PowerLevels.NEW_MAX ? 3 : powerLevel >= com.jayptucker.heroesevolved.progression.PowerLevels.EVOLVED ? 2 : 1;
     }
     /** The Power Level a skill action opens at, if it is one of this power's nodes (else empty: a core move or gift). */
     public static OptionalInt opensAt(String power, String actionPath) {
@@ -256,9 +272,31 @@ public final class SkillCatalog {
         }
         return out.toString();
     }
+    /**
+     * Whether a build has learned what {@code node} grows from. The older trees: its parent. A new-world tree has no lines
+     * between its nodes (the user chose the compass tree, December 2026): anything learned earlier in the same branch will
+     * do, and {@code requires} names a skill only where the node does nothing without it.
+     */
+    public static boolean reached(Node node, Set<String> learned) {
+        if (!satisfied(node.power, learned, node.prerequisite)) return false;
+        if (!compass(node.power)) return true;
+        List<Node> branch = nodes(node.power).stream().filter(n -> n.branch == node.branch).toList();
+        return branch.stream().noneMatch(n -> n.opensAt < node.opensAt) || branch.stream().anyMatch(n -> n.opensAt < node.opensAt && learned.contains(n.id));
+    }
+    /** Whether a power's tree is a compass of four branches ({@code gui/screen/CompassTree}) instead of columns. */
+    public static boolean compass(String power) { return com.jayptucker.heroesevolved.newpower.NewPowers.is(power); }
+    /** What a node still waits for, in words, or "" when nothing is in its way but its Level and points. */
+    public static String waitsFor(Node node, Set<String> learned) {
+        if (reached(node, learned)) return "";
+        if (!satisfied(node.power, learned, node.prerequisite))
+            return "Learn " + find(node.power, node.prerequisite).map(Node::name).orElse("the skill before it") + " first.";
+        return "Learn something earlier in " + branchName(node.power, node.branch) + " first.";
+    }
     /** Whether a node's parent is met. An innate parent is always owned, so the node above it is what counts. */
     public static boolean satisfied(String power, Set<String> learned, String prerequisite) {
         if (prerequisite.isEmpty() || learned.contains(prerequisite)) return true;
+        // What grows past an evolution grows past either version of it.
+        if (find(power, prerequisite).filter(n -> locked(n, learned)).isPresent()) return true;
         return find(power, prerequisite).filter(Node::innate)
                 .map(parent -> satisfied(power, learned, parent.prerequisite)).orElse(false);
     }

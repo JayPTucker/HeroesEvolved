@@ -157,12 +157,21 @@ public final class SealGeometry {
      * A Riftwing circles {@code WING_ORBIT} round and {@code WING_HEIGHT} over its fighter. Its spit's ring fills over
      * {@link #spitWindup}; the glob leaves its jaw {@code GLOB_FLIGHT} ticks before the ring fills and lands as it does,
      * bursting into a pool and hitting {@link #globDamage} within {@code GLOB_RADIUS}. It stalls {@code STALL_HEIGHT} over
-     * the spot for {@code STALL_TICKS} (the window), then climbs. One that lives {@code HOME_AFTER} ticks flies home and
-     * mends {@code MEND_SHARE} of the Dragon's health within {@code HOME_REACH} of its head.
+     * the spot for {@code STALL_TICKS} (the window), then climbs for {@code CLIMB_TICKS}. One that lives {@code HOME_AFTER}
+     * ticks flies home and mends {@code MEND_SHARE} of the Dragon's health within {@code HOME_REACH} of its head; with
+     * nothing left to feed the Dragon (SealFight.mends) it falls apart instead.
+     * <p>
+     * Its speeds are a fighter's, not the Dragon's (the user, December 21, 2026: "way too fast and you cannot keep up with
+     * them"): it flew at 18 blocks a second and hung in reach for half a second. A sprint is 5.6 blocks a second, and it
+     * circles slower than that; {@code HOME_SPEED} only has to beat the Dragon's own hunting circle (11).
      */
     public static final float WING_HEALTH = 16, GLOB_RADIUS = 2.6F, MEND_SHARE = .02F, HOME_REACH = 4;
-    public static final int GLOB_FLIGHT = 8, STALL_TICKS = 10, LAUNCH_TICKS = 16, FIRST_DIVE = 30, DIVE_STAGGER = 20, HOME_AFTER = 400;
-    public static final double WING_ORBIT = 11, WING_HEIGHT = 11, STALL_HEIGHT = 3.5, WING_SPEED = .9, WING_ACCEL = .14, HOME_SPEED = 1.1;
+    public static final int GLOB_FLIGHT = 8, STALL_TICKS = 30, CLIMB_TICKS = 24, LAUNCH_TICKS = 24, LAUNCH_MOST = 60, FIRST_DIVE = 30, DIVE_STAGGER = 20, HOME_AFTER = 400;
+    public static final double WING_ORBIT = 11, WING_HEIGHT = 11, STALL_HEIGHT = 3.5, WING_SPEED = .45, WING_ACCEL = .07, HOME_SPEED = .65, LAUNCH_SPEED = 1;
+    /** How far round its circle it goes in a tick (radians): circling, and slower while it climbs back to it. */
+    public static final float WING_TURN = .02F, CLIMB_TURN = .01F;
+    /** A new wing's flight to its place takes a tick for every {@code LAUNCH_SPEED} blocks, within bounds: it came from the Dragon's jaw in under a second, however far off that was. */
+    public static int launchTicks(double distance) { return (int) Math.clamp(Math.round(distance / LAUNCH_SPEED), LAUNCH_TICKS, LAUNCH_MOST); }
     /** The most wings gear from other mods adds to a spew (combat/BossGear); each adds one to it and two to the cap. */
     public static final int BROOD_GEAR_MAX = 2;
     /**
@@ -189,7 +198,7 @@ public final class SealGeometry {
     /** Ticks between one wing's dives, by phase. */
     public static int diveCooldown(int phase) { return phase <= 1 ? 70 : phase == 2 ? 60 : 50; }
     /** A spit's windup: its ring fills over this (never under the 12-tick floor for an area mark). */
-    public static int spitWindup(int phase) { return phase >= 3 ? 18 : 22; }
+    public static int spitWindup(int phase) { return phase >= 3 ? 26 : 32; }
     /** How many wings may dive at once: two more for every three fighters past the first, one more in the last phase. */
     public static int divers(int fighters, int phase) { return 1 + Math.max(0, fighters - 1) * 2 / 3 + (phase >= 3 ? 1 : 0); }
     /** A new wing's first dive waits {@code DIVE_STAGGER} more for each earlier wing, up to this many (so a big brood never outlives its turn). */

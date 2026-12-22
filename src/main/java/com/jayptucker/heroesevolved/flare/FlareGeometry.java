@@ -19,6 +19,13 @@ public final class FlareGeometry {
 
     public enum Stage { NONE, STORM, ARRIVED }
 
+    /**
+     * How far along the new world's flare looks from the moment anyone wakes there, with no countdown started (the user:
+     * "The sun needs to be eclipsed upon waking up in 2.0 - its just the countdown doesnt start yet"): its light only, no
+     * storm and no heat. A countdown that starts there never shows less.
+     */
+    public static final float WAITING = .3F;
+
     /** The stage at {@code progress} (negative: none yet). */
     public static Stage stage(float progress) {
         if (progress < 0) return Stage.NONE;

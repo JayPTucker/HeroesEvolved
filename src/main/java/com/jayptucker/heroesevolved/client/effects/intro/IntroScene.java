@@ -24,7 +24,12 @@ public final class IntroScene {
      * goes off while anyone is there to see it. {@link #underground} once this player is down in the safe house.
      */
     static boolean prologue, underground;
-    static long light = -1;
+    static long light = IntroScene.DARK;
+    /**
+     * {@link #light} when it hasn't come. Not -1: a day jumped far into its light in a world minutes old (the console showing
+     * the film) began before the world did, and the whole film once went undrawn for it.
+     */
+    static final long DARK = Long.MIN_VALUE / 2;
     static int run = 1800;
     /** The fight's facades, as the server found them when the light came (story/prologue/LastDayFight). */
     static com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.GUESS;
@@ -57,8 +62,12 @@ public final class IntroScene {
      */
     static float crept, creptFrom;
     static long slipAt = -1, lostAt = -1;
+    /** When Sylar began to wake in the held frame (WakeFilm: the film's own two move on its clock from here), or -1. */
+    public static long wakeAt = -1;
     /** When Sylar's second fight began (the film's Sylar stands down, Peter lies in the road), or -1. */
     public static long fightAt = -1;
+    /** When Sylar was beaten in the second fight (the music turns there: client/sound/WayBackMusic), or -1. */
+    public static long beatenAt = -1;
     /** When the real Peter took the film's Peter's place in the road (the way back's Peter scene), or -1. */
     public static long peterAt = -1;
     /**
@@ -86,7 +95,8 @@ public final class IntroScene {
         active = false;
         vision = false;
         prologue = underground = false;
-        arrival = detonation = freeze = light = -1;
+        arrival = detonation = freeze = -1;
+        light = DARK;
         facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.GUESS;
         snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.NONE;
         rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.NONE;
@@ -97,7 +107,7 @@ public final class IntroScene {
         moment = false;
         stabAt = -1;
         crept = creptFrom = 0;
-        slipAt = lostAt = fightAt = peterAt = claireGoneAt = -1;
+        slipAt = lostAt = wakeAt = fightAt = beatenAt = peterAt = claireGoneAt = -1;
         stillSpun = wave = -1;
         waveLead = 30;
         rewind = IntroBlast.REWIND_TICKS;
@@ -137,6 +147,9 @@ public final class IntroScene {
 
     /** Whether the held moment's Claire is gone from Noah's arms: Sylar took her (the way back's theft, or an earlier one). */
     public static boolean claireGone() { return active && claireGoneAt >= 0; }
+
+    /** Whether the way back's hold is lost: time is running, and the blast is coming on. */
+    public static boolean lost() { return lostAt >= 0; }
 
     /** Whether this is the way back's frozen moment (not the awakening, nor Vibe's vision of it). */
     public static boolean inMoment() { return active && moment && still >= 0; }
@@ -212,7 +225,7 @@ public final class IntroScene {
     }
 
     /** Ticks since the prologue's light appeared, or -1 before it. */
-    static float sinceLight(float partial) { return prologue && light >= 0 ? now(partial) - light : -1; }
+    static float sinceLight(float partial) { return prologue && light != DARK ? now(partial) - light : -1; }
 
     /**
      * How much of the Last Day's dust is on {@code body}, from 0 to 1: settling over the second after the wave reached

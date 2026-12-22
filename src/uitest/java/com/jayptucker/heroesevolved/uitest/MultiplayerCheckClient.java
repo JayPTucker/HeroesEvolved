@@ -81,8 +81,8 @@ public final class MultiplayerCheckClient {
     private static int callAt = -1, cageAt = -1, spoolAt = -1, talkAt = -1, homeAt = -1, stormAt = -1, heatAt = -1, nightAt = -1,
             arrivedAt = -1, filmShots;
     private static boolean filmSeen, filmOver;
-    /** The eruption film's photographs: its ticks, one or two in each shot (flare/EruptionGeometry). */
-    private static final int[] FILM_PHOTOS = {12, 60, 92, 160, 215, 268, 300, 372, 420, 500, 600};
+    /** The sun struck: its photographs' ticks, through every beat (endgame/hole/DriftGeometry). */
+    private static final int[] FILM_PHOTOS = {12, 40, 70, 100, 114, 130, 143, 158, 176, 192, 206};
     private static boolean flareCleared, cutSeen, drankSeen;
     private static int fovWas = -1;
     private static float heatMost;
@@ -91,11 +91,14 @@ public final class MultiplayerCheckClient {
      * *To be Continued...* showed and it went again once the server let this player go (-1 until then), and the film's
      * photographs taken.
      */
-    private static int sylarAt = -1, holeFilmAt = -1, fallAt = -1, strikeAt = -1, holeShots, eatAt = -1;
+    private static int sylarAt = -1, holeFilmAt = -1, fallAt = -1, strikeAt = -1, movedAt = -1, holeShots, eatAt = -1;
     /** His death's film here (client/hole/LastCutFilm): when it began, the beat photographed last, the inrush and the sweep. */
     private static int cutAt = -1, cutShot = -1, resistAt = -1, sweptAt = -1;
     private static boolean woundSeen;
-    private static final int[] HOLE_FILM = {20, 120, 330, 560};
+    private static final int[] HOLE_FILM = {40, 114, 150, 200};
+    /** Peter and Claire in the film (endgame/Reckoning): how many of their two photographs are taken, and whether both were here. */
+    private static int companyShot;
+    private static boolean companySeen;
     /** The dragon step (-PcheckOnly=dragon): the ages Riftwings and their spit were first seen here. */
     private static int wingsAt = -1, spitAt = -1;
     /**
@@ -174,6 +177,9 @@ public final class MultiplayerCheckClient {
                     if (only.equals("dragon")) dragonVerdict();
                     if (only.equals("story")) storyVerdict();
                     if (only.equals("hole")) holeVerdict();
+                    if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
+                            new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
+                    if (only.equals("newpowers") && reserves.size() < 2) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
@@ -304,6 +310,9 @@ public final class MultiplayerCheckClient {
                 capture = "multiplayer-mayor.png";
             }
         }
+        // Aurora and Sunborn (-PcheckOnly=newpowers): their Lodes and Daylight reach this client, and it asks for its own ride.
+        if ("newpowers".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) newPowers(mc);
+        if ("builds".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) builds(mc);
         if ("dragon".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) dragon(mc);
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
@@ -401,6 +410,28 @@ public final class MultiplayerCheckClient {
         return text.toString();
     }
 
+    private static final java.util.Set<String> reserves = new java.util.TreeSet<>();
+    private static String ride;
+    private static int rideAge;
+
+    @SubscribeEvent public static void rideAsked(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
+        String said = event.getMessage().getString();
+        if (said.startsWith(MultiplayerCheckServer.RIDE)) { ride = said.substring(MultiplayerCheckServer.RIDE.length()); rideAge = 0; }
+    }
+
+    private static void newPowers(net.minecraft.client.Minecraft mc) {
+        var held = mc.player == null ? null : com.jayptucker.heroesevolved.client.ClientReserves.get(mc.player.getId());
+        if (held != null && held.capacity > 1 && reserves.add(held.power))
+            System.out.println("MULTIPLAYER_CHECK newpowers heard of " + held.power + ": " + held.amount + " of " + held.capacity);
+        if (ride == null) return;
+        rideAge++;
+        if (rideAge == 5) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                com.jayptucker.heroesevolved.network.SoarPayload.of(com.jayptucker.heroesevolved.network.SoarPayload.TOGGLE));
+        if (rideAge == 10) mc.options.keyUp.setDown(true);
+        if (rideAge == 60) capture = "multiplayer-ride-" + ride + ".png";
+        if (rideAge == 95) { mc.options.keyUp.setDown(false); ride = null; }
+    }
+
     /** The breach views this client holds (private to {@code BreachViewClient}: read for the check only). */
     private static java.util.Collection<?> views() throws ReflectiveOperationException {
         Field views = com.jayptucker.heroesevolved.client.effects.BreachViewClient.class.getDeclaredField("VIEWS");
@@ -472,6 +503,19 @@ public final class MultiplayerCheckClient {
             }
         }
         return text.toString();
+    }
+
+    /** The box being marked, two builds adrift and one coming down (-PcheckOnly=builds). */
+    private static final boolean[] buildsSeen = new boolean[3];
+
+    private static void builds(Minecraft mc) {
+        var box = com.jayptucker.heroesevolved.client.BuildBoxClient.shown();
+        boolean[] now = {box != null && box.a() != null && box.b() != null, com.jayptucker.heroesevolved.client.effects.setpiece.BuildArt.adrift() == 2
+                && com.jayptucker.heroesevolved.client.hole.DriftFilm.t(0) > 40, com.jayptucker.heroesevolved.client.effects.setpiece.BuildArt.falling() == 1};
+        for (int i = 0; i < 3; i++) if (now[i] && !buildsSeen[i]) {
+            buildsSeen[i] = true;
+            capture = "multiplayer-builds-" + (i + 1) + ".png";
+        }
     }
 
     /** The dragon step, each tick: the brood and its spit arriving, and whether the talons carry this player now. */
@@ -598,8 +642,8 @@ public final class MultiplayerCheckClient {
         }
         if (homeAt >= 0 && age == homeAt + 40 && claire != null) face(mc, claire.getEyePosition());
         if (homeAt >= 0 && age == homeAt + 44) capture = "multiplayer-claire-home.png";
-        // The eruption film: each shot photographed with its letterbox (the film hides the rest of the HUD itself).
-        float film = com.jayptucker.heroesevolved.client.effects.EruptionFilm.t(0);
+        // The sun struck: each beat photographed (the film hides the rest of the HUD itself).
+        float film = com.jayptucker.heroesevolved.client.hole.DriftFilm.t(0);
         if (film >= 0) {
             if (!filmSeen) {
                 filmSeen = true;
@@ -699,6 +743,21 @@ public final class MultiplayerCheckClient {
                 if (woundSeen) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound PASS the blade's pieces are drawn in this player after the burst");
             }
         }
+        // Peter and Claire's stand-ins: known to the film by id, and here on this client, facing him and at the hole's edge.
+        if (cut != null) {
+            float t = com.jayptucker.heroesevolved.client.hole.LastCutClient.t(0);
+            if (companyShot == 0 && t >= cut.words() - cut.talk() + 200) {
+                companyShot = 1;
+                companySeen = cut.company().cast() == com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH
+                        && mc.level.getEntity(cut.company().peter()) instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity
+                        && mc.level.getEntity(cut.company().claire()) instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+                PreviewQuiet.check("MULTIPLAYER_CHECK hole-company", companySeen, "Peter and Claire face him on this client (" + cut.company() + ")");
+                capture = "multiplayer-hole-company.png";
+            } else if (companyShot == 1 && t >= cut.inrush() + 40) {
+                companyShot = 2;
+                capture = "multiplayer-hole-hold-on.png";
+            }
+        }
         var pose = com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId());
         if (resistAt < 0 && pose == com.jayptucker.heroesevolved.ability.ArmPose.END_RESIST) {
             resistAt = age;
@@ -720,12 +779,12 @@ public final class MultiplayerCheckClient {
             face(mc, com.jayptucker.heroesevolved.client.hole.HoleEatClient.core().add(0, -14, 0));
             capture = "multiplayer-hole-eating.png";
         }
-        if (com.jayptucker.heroesevolved.client.effects.EruptionFilm.playing()) {
+        if (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()) {
             if (holeFilmAt < 0) {
                 holeFilmAt = age;
                 PreviewQuiet.report("MULTIPLAYER_CHECK hole-film PASS the film from the hole began on this client");
             }
-            float t = com.jayptucker.heroesevolved.client.effects.EruptionFilm.t(0);
+            float t = com.jayptucker.heroesevolved.client.hole.DriftFilm.t(0);
             if (holeShots < HOLE_FILM.length && t >= HOLE_FILM[holeShots]) capture = "multiplayer-hole-film-" + (++holeShots) + ".png";
         }
         // Then the crossing: the fall into the new world and the strike (LandfallPayload).
@@ -733,13 +792,20 @@ public final class MultiplayerCheckClient {
             fallAt = age;
             PreviewQuiet.check("MULTIPLAYER_CHECK hole-fall", holeFilmAt >= 0, "the fall into the new world began" + (holeFilmAt >= 0 ? " after the film" : " without the film"));
         }
-        if (fallAt >= 0 && age == fallAt + 30) capture = "multiplayer-hole-falling.png";
+        if (fallAt >= 0 && movedAt < 0 && com.jayptucker.heroesevolved.client.newworld.LandfallClient.eyes(0) > 0) {
+            movedAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK hole-loaded PASS the new world was loaded and they began to fall " + (age - fallAt) + " ticks after they crossed");
+        }
+        // Their eyes open, on the sky, then the land.
+        if (movedAt >= 0 && age == movedAt + 90) capture = "multiplayer-hole-falling.png";
+        if (movedAt >= 0 && age == movedAt + 145) capture = "multiplayer-hole-land-below.png";
         if (fallAt >= 0 && strikeAt < 0 && !com.jayptucker.heroesevolved.client.newworld.LandfallClient.falling()) {
             strikeAt = age;
             PreviewQuiet.report("MULTIPLAYER_CHECK hole-strike PASS the strike reached this client in " + mc.level.dimension().location());
         }
         if (strikeAt >= 0 && age == strikeAt + 4) capture = "multiplayer-hole-strike.png";
-        if (strikeAt >= 0 && age == strikeAt + 110) {
+        if (strikeAt >= 0 && age == strikeAt + 46 + com.jayptucker.heroesevolved.newworld.VolumeGeometry.OVER_BODY) capture = "multiplayer-hole-title.png";
+        if (strikeAt >= 0 && age == strikeAt + 110 + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE) {
             capture = "multiplayer-hole-come-round.png";
             PreviewQuiet.check("MULTIPLAYER_CHECK hole-down", com.jayptucker.heroesevolved.client.DazeView.active()
                     && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "lying where they struck, coming round in their own eyes");
@@ -762,6 +828,7 @@ public final class MultiplayerCheckClient {
         if (sylarAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-sylar FAIL Sylar never reached this client");
         if (cutAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-cut FAIL the last cut's film never began here");
         if (!woundSeen && !companion()) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound FAIL no wounds were drawn on this player");
+        if (companyShot == 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-company FAIL Peter and Claire never faced him on this client");
         if (resistAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-inrush FAIL this player never braced against the inrush");
         if (sweptAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-swept FAIL the inrush never swept this player in");
         if (eatAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-eat FAIL no block flew into the hole on this client");

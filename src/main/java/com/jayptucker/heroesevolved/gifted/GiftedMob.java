@@ -246,7 +246,8 @@ public final class GiftedMob {
         lastCombat = now;
         if (gift.power().equals(ModAbilities.MIMICRY_ID)) copy(target);
         if (directed) return;
-        if (now >= readyAt) choose(target);
+        // Bound in Aurora's Ribbons with Short Circuit, its gift doesn't answer it yet.
+        if (now >= readyAt && !com.jayptucker.heroesevolved.aurora.Ribbons.shorted(mob)) choose(target);
         // A renegade has no weapon (Renegades.disarm): it walks to where its gift reaches.
         if (casting == null && wits != null) wits.position(target);
         else if (casting == null && (gift.origin() == Gift.Origin.RENEGADE || gift.origin() == Gift.Origin.ASSET)) close(target);
@@ -678,7 +679,7 @@ public final class GiftedMob {
     @SuppressWarnings("unchecked")
     private void follower(int i) {
         ServerLevel level = level();
-        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED ? (EntityType<? extends Mob>) mob.getType()
+        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
                 : i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
         Mob follower = type.create(level);
         if (follower == null) return;

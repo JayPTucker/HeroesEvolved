@@ -25,7 +25,7 @@ import static com.jayptucker.heroesevolved.time.wayback.TheftGeometry.*;
 
 /**
  * Sylar takes Claire (the user, December 19, 2026; docs/time-travel-plan.md, "The theft"). Beaten in the frozen city, he
- * read the Space-Time holder and folded away on their power (story/sylar/FrozenCityFight.escape); now he folds back into
+ * was shown how to travel by the one who came back to stop him, and folded away ({@link WayBackButterfly}); now he folds back into
  * the held moment at the street's mouth of the breach, steps through it, comes out of the hall's mouth, lays a hand on
  * Claire's shoulder where Noah holds her, and folds away with her. That changes the timeline: the years she lived after
  * the Last Day never happen (ClaireStory.stolen), which is how she comes to hang in the Wither's cage in the present.
@@ -55,7 +55,7 @@ public final class WayBackTheft {
     public static @Nullable StoryActorEntity sylar() { return theft == null ? null : theft.sylar; }
 
     /**
-     * Sylar has folded away with the holder's power: he takes Claire now, and Peter's scene follows once he has. With her
+     * Sylar has folded away: he takes Claire now, and Peter's scene follows once he has. With her
      * already taken in this world, Peter's scene begins at once.
      */
     public static void begin(ServerLevel city, List<ServerPlayer> travellers) {
@@ -64,6 +64,22 @@ public final class WayBackTheft {
             WayBackPeter.begin(city, travellers);
             return;
         }
+        if (!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.THEFT)) {
+            // Its film is off: she is gone from the hall, and Peter's scene comes next.
+            gone(city.getServer(), travellers);
+            WayBackPeter.begin(city, travellers);
+            return;
+        }
+        play(city, travellers);
+    }
+
+    /** The console showing it to {@code p} ({@code WayBackPast.show}), whether or not this world's Sylar has done it. */
+    static void show(ServerLevel city, ServerPlayer p) {
+        end();
+        play(city, List.of(p));
+    }
+
+    private static void play(ServerLevel city, List<ServerPlayer> travellers) {
         theft = new Theft(city);
         for (ServerPlayer p : travellers) PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.PAST_THEFT));
     }
@@ -88,7 +104,7 @@ public final class WayBackTheft {
         if (t == LURCH) lurch(travellers);
         if (t >= END) {
             theft = null;
-            WayBackPeter.begin(city, travellers);
+            if (!WayBackPast.showing()) WayBackPeter.begin(city, travellers);
         }
     }
 
@@ -101,6 +117,8 @@ public final class WayBackTheft {
         actor.setNoAi(true);
         actor.glide(at, toward.add(0, 1.5, 0));
         actor.pose(StoryActorEntity.Pose.IDLE);
+        // Hiro's sword, still in his hand from the street: the left, so the right is free for her shoulder.
+        actor.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get()));
         SetPiecePayload.send(s.city, Piece.TIME_SNAP, at.add(0, 1, 0), at.add(0, 1.62, 0), 3, null);
         return actor;
     }
@@ -119,7 +137,12 @@ public final class WayBackTheft {
         Vec3 her = claire();
         SetPiecePayload.send(s.city, Piece.TIME_SNAP, her.add(0, 1, 0), her.add(0, 1.5, 0), 3.5F, null);
         vanish(s);
-        MinecraftServer server = s.city.getServer();
+        if (WayBackPast.showing()) for (ServerPlayer p : travellers) PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.PAST_TAKEN));
+        else gone(s.city.getServer(), travellers);
+    }
+
+    /** She was never there: the world remembers it, everyone's view of the hall loses her, and they are told. */
+    private static void gone(MinecraftServer server, List<ServerPlayer> travellers) {
         ClaireStory.steal(server);
         for (ServerPlayer p : travellers) {
             PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.PAST_TAKEN));
@@ -133,7 +156,7 @@ public final class WayBackTheft {
             PacketDistributor.sendToPlayer(p, new CameraShakePayload(0.7F, 18));
             ScreenTintPayload.send(p, 0x707E58B8, 18, ScreenTintPayload.Style.FLASH);
             p.playNotifySound(ModSounds.TIME_UNSLOW.get(), SoundSource.PLAYERS, 1, 0.3F);
-            p.sendSystemMessage(Component.translatable("wayback.heroesevolved.theft.lurch").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            if (!WayBackPast.showing()) p.sendSystemMessage(Component.translatable("wayback.heroesevolved.theft.lurch").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         }
     }
 

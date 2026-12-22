@@ -35,7 +35,14 @@ public final class Gestures {
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
             ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT,
-            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT);
+            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT,
+            ArmPose.AURORA_REEL, ArmPose.AURORA_AIM, ArmPose.AURORA_HOVER, ArmPose.AURORA_FIELD,
+            ArmPose.AURORA_DOME, ArmPose.AURORA_GATHER, ArmPose.AURORA_SPIN, ArmPose.AURORA_GUARD,
+            ArmPose.AURORA_SWING, ArmPose.AURORA_SLIDE, ArmPose.AURORA_AWAKEN, ArmPose.SUN_AIM,
+            ArmPose.SUN_GATHER, ArmPose.SUN_BLAST_HOLD, ArmPose.SUN_BEAM, ArmPose.SUN_FLASH_HOLD,
+            ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
+            ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
+            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -98,7 +105,7 @@ public final class Gestures {
                     TELE_AWAKEN -> com.jayptucker.heroesevolved.telepathy.TeleMotion.body(pose, age);
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
                     TIME_CRUSH, TIME_BLINK,
-                    TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
+                    TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> com.jayptucker.heroesevolved.time.TimeMotion.body(pose, age);
             case EARTH_STANCE, EARTH_LIFT, EARTH_STRIKE, EARTH_STOMP, EARTH_RAISE, EARTH_WALL, EARTH_SHOVE, EARTH_HEAVE,
                     EARTH_SLAM, EARTH_CLAW, EARTH_GAUNTLET, EARTH_SURF, EARTH_LISTEN, EARTH_CRUSH, EARTH_TENT, EARTH_SLIDE_LEFT,
                     EARTH_SLIDE_RIGHT, EARTH_SINK, EARTH_CROSS, EARTH_AWAKEN, DENSITY_BRACE, DENSITY_BURST,
@@ -123,6 +130,23 @@ public final class Gestures {
                     ABSORB_AWAKEN -> com.jayptucker.heroesevolved.absorption.AbsorbMotion.body(pose, age);
             case END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST,
                     END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
+            case KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW,
+                    KATANA_SHEATHE -> com.jayptucker.heroesevolved.sword.KatanaMotion.body(pose, age);
+            case AURORA_PULL, AURORA_REEL, AURORA_FLING, AURORA_KNEE, AURORA_PUSH, AURORA_SLIDE, AURORA_SLIDE_LEFT,
+                    AURORA_SLIDE_RIGHT, AURORA_AIM, AURORA_STORM, AURORA_RING, AURORA_GATHER, AURORA_LEAP, AURORA_HOVER,
+                    AURORA_ANCHOR, AURORA_FIELD, AURORA_DOME, AURORA_WHIP, AURORA_WHIP_BACK, AURORA_CRACK, AURORA_CAST,
+                    AURORA_SWING, AURORA_THROW, AURORA_SPIN, AURORA_GUARD, AURORA_SLAM, AURORA_CALL, AURORA_JAB,
+                    AURORA_CROSS, AURORA_KICK, AURORA_SWEEP, AURORA_BACKFLIP, AURORA_AWAKEN -> com.jayptucker.heroesevolved.aurora.AuroraMotion.body(pose, age);
+            case SUN_DRAW, SUN_DRAW_OFF, SUN_GATHER, SUN_AIM, SUN_BLAST, SUN_BLAST_HOLD, SUN_FAN, SUN_HOLSTER,
+                    SUN_BEAM, SUN_SWEEP, SUN_SLASH, SUN_FLASH, SUN_FLASH_HOLD, SUN_COVER, SUN_THROW, SUN_CALL, SUN_STEER,
+                    SUN_PRISM, SUN_PRISM_HOLD, SUN_SHIELD, SUN_GIVE, SUN_CRESCENT, SUN_STEP, SUN_HOVER, SUN_DRINK,
+                    SUN_ARRAY, SUN_ZENITH, SUN_AWAKEN -> com.jayptucker.heroesevolved.sunborn.SunbornMotion.body(pose, age);
+            case WW_CUT_DOWN, WW_CUT_UP, WW_CUT_ACROSS, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH, WW_ONE_CUT, WW_THROW,
+                    WW_STEP, WW_COUNTER, WW_SHEATHE, WW_SHEATHE_ON, WW_SHEATHE_ONE, WW_SHEATHE_HANG, WW_LEAP,
+                    WW_SHOVE, WW_EXILE_HOLD, WW_EXILE_OUT, WW_EXILE_DOWN, WW_CARRY, WW_CATCH, WW_RAISE, WW_DRAW_OUT,
+                    WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
+                    WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT,
+                    WW_CAGE, WW_SELF, WW_DOORS, WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

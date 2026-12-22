@@ -35,16 +35,8 @@ public final class FrozenCityGeometry {
     public static final float PHASE_TWO = SylarEntity.PHASE_TWO, PHASE_THREE = SylarEntity.PHASE_THREE;
     /** One hit left: his health stops falling here (the pin, step 6). A share of his maximum: one capped hit. */
     public static final float PIN = SylarEntity.HIT_CAP;
-    /**
-     * Beaten, he escapes (the user, December 18, 2026; docs/time-travel-plan.md, "The story to the flare"): ticks after one
-     * hit is left. On one knee until {@code ESCAPE_RISE}; then out of black smoke in front of the holder, his ring under
-     * them at {@code ESCAPE_READ} and his gears turning round them until {@code ESCAPE_FOLD}, when he folds away on their
-     * own power. His lines land at {@code ESCAPE_LOOK}, {@code ESCAPE_SAY_READ} and {@code ESCAPE_THANKS}.
-     */
-    public static final int ESCAPE_RISE = 40, ESCAPE_LOOK = 44, ESCAPE_READ = 56, ESCAPE_SAY_READ = 90, ESCAPE_THANKS = 150,
-            ESCAPE_FOLD = 190;
-    /** How far in front of the holder he steps out of the smoke to read them. */
-    public static final double ESCAPE_STAND = 2.5;
+    /** One hit left: he stays down on one knee this long before the butterfly effect begins (time/wayback/WayBackButterfly). */
+    public static final int BEATEN_TICKS = 40;
     /** Ticks of each window: a stagger (+25%), spent after a big move (+50%), a crash into a wall or under wreckage (+25%). */
     public static final int STAGGER_TICKS = 45, SPENT_TICKS = 40, CRASH_TICKS = 55;
     /** The share of his health a crash takes through the caps (the room's answer pays big). */
@@ -98,7 +90,7 @@ public final class FrozenCityGeometry {
     // His moves (ticks and blocks); the windups are their marks' lengths
     // ------------------------------------------------------------------
 
-    public static final int BLADE_WINDUP = Piece.SYLAR_BLADE_MARK.ticks, SMOKE_WINDUP = Piece.SYLAR_SMOKE.ticks,
+    public static final int BLADE_WINDUP = 14, SMOKE_WINDUP = Piece.SYLAR_SMOKE.ticks,
             SMOKE_BLADE = 10, SHELL_WINDUP = 30, HURL_WINDUP = Piece.SYLAR_HURL_MARK.ticks, REEL_WINDUP = Piece.SYLAR_REEL_MARK.ticks,
             LATTICE_WINDUP = Piece.SYLAR_LATTICE_MARK.ticks, ICE_WINDUP = Piece.SYLAR_ICE_MARK.ticks,
             FAULT_WINDUP = Piece.SYLAR_FAULT_MARK.ticks, RING_WINDUP = Piece.SYLAR_RING_MARK.ticks,
@@ -123,9 +115,17 @@ public final class FrozenCityGeometry {
     public static final double HAND_OUTER = 12, HAND_SWEEP = Math.PI;
     /** Blur: three dashes through fighters, each this long at most. */
     public static final double BLUR_LENGTH = 14;
-    /** Through the Wall: how far along the line the one caught is thrown, over how many ticks. */
-    public static final double THROW_LENGTH = 14;
-    public static final int THROW_TICKS = 12;
+    /**
+     * Through the Wall (FrozenCityThrow): how far the one caught is thrown and how fast (blocks a tick; each wall takes some
+     * of it), how slow is stopped, the longest it can take, how far he looks for a building to throw them into, how far
+     * apart two walls are for the second to hurt, and how high over the hole the front of the building comes down.
+     */
+    public static final double THROW_LENGTH = 19, THROW_SPEED = 1.5, THROW_SLOWEST = 0.6, THROW_FINDS = 14, THROW_WALL_APART = 3.5;
+    public static final int THROW_TICKS = 32, THROW_FRONT = 14;
+    /** The gash it leaves in the building, from the road: half its width, and how far in (it is THROW_FRONT high). */
+    public static final double THROW_GASH = 4.6, THROW_DEEP = 5.4;
+    /** How near the lane's line (from where they stood when it was laid) someone is still caught. */
+    public static final double THROW_WIDTH = 1.3;
     /** The Light at 6:14: how high he rises for it, and how far its rays reach. */
     public static final double LIGHT_RISE = 3.2, LIGHT_REACH = SylarGeometry.FLOOR_R;
     /** Black Smoke: how far behind someone he steps out. */
@@ -133,12 +133,49 @@ public final class FrozenCityGeometry {
 
     /** His blows, before armour (+15% a phase, then {@code BossScaling.blowScale}). 30% of each pierces armour. */
     public static final float BLADE = 10, HURL = 9, REEL = 4, LATTICE = 7, ICE = 7, FAULT = 8, RING = 6, HAND = 7,
-            BLUR = 6, THROW = 6, THROWN_INTO_WALL = 8, LIGHT = 16, LIGHT_SHARE = 0.05F;
+            BLUR = 6, THROW = 5, THROWN_INTO_WALL = 7, THROWN_THROUGH = 3, LIGHT = 16, LIGHT_SHARE = 0.05F;
     /** The share of each blow that pierces armour. */
     public static final float PIERCE = 0.3F;
 
-    /** The rest between moves, by phase. */
-    public static int rest(int phase) { return phase == 1 ? 30 : phase == 2 ? 22 : 14; }
+    /** The rest between moves, by phase: never the same length twice running, so nobody can count him. */
+    public static int rest(int phase, net.minecraft.util.RandomSource random) {
+        return phase == 1 ? 18 + random.nextInt(17) : phase == 2 ? 12 + random.nextInt(15) : 6 + random.nextInt(13);
+    }
+
+    // ------------------------------------------------------------------
+    // The sword and his feet (FrozenCityBlade, FrozenCityFootwork)
+    // ------------------------------------------------------------------
+
+    /** Ticks he is open after a string, after one that ends on a heavy cut, and when he cuts it short with something else. */
+    public static final int RECOVER = 22, RECOVER_HEAVY = 30, CHAINED = 9;
+    /** Stolen Second: when its first waiting cut lands, how far apart the rest do, each one's length and half width, its blow. */
+    public static final int SECOND_LANDS = 26, SECOND_APART = 5;
+    public static final double SECOND_LENGTH = 12, SECOND_WIDTH = 0.9;
+    public static final float SECOND_CUT = 11;
+    /** How far he hops back, how far he leaps, how far off he starts to run, and how far off he likes to circle. */
+    public static final double BACKSTEP_LENGTH = 5.5, LEAP_FAR = 15, RUNS = 11, KEEPS = 6.4;
+    /** How often he may come at someone for eating or drinking near him. */
+    public static final int GREED_EVERY = 120;
+
+    // ------------------------------------------------------------------
+    // His guard (FrozenCityStance)
+    // ------------------------------------------------------------------
+
+    /** Damage past the caps that breaks it, as a share of his maximum health; how much more each break, and at most. */
+    public static final float STANCE_SHARE = 0.14F;
+    public static final double STANCE_LEARNS = 1.15, STANCE_MOST = 1.6;
+    /** It holds this long after the last blow, then comes back by this much of the whole a tick. */
+    public static final int STANCE_KEEPS = 70;
+    public static final float STANCE_BACK = 0.008F;
+    /** How long he is down when it breaks, and how much harder everything lands. */
+    public static final int BROKEN_TICKS = 70;
+    public static final float BROKEN_BONUS = 1.5F;
+    /** A shield raised no more than this many ticks before a cut lands turns it (a shield takes 5 to come up). */
+    public static final int GUARD_WINDOW = 11;
+    /** What turning a cut, dodging through a blow, and breaking a gift off wear off his guard. */
+    public static final float GUARD_WEARS = 0.16F, DODGE_WEARS = 0.09F, FLINCH_WEARS = 0.3F;
+    /** A charged hit mid-gift: he flinches this long, and is braced against the next one for this long after. */
+    public static final int FLINCH_TICKS = 26, STEADY_TICKS = 160;
 
     /** How much harder his blows land in {@code phase}. */
     public static float power(int phase) { return phase == 1 ? 1 : phase == 2 ? 1.15F : 1.3F; }
@@ -199,11 +236,14 @@ public final class FrozenCityGeometry {
         return new Vec3(Math.clamp(toward.x, g[0] + 2, g[1] - 2), CityGrid.STREET_Y, Math.clamp(toward.z, g[2] + 2, g[3] - 2));
     }
 
-    /** Where the hanging wreckage is in phases 1 and 3: slabs of the city hanging still over the street. */
+    /**
+     * Where the hanging wreckage is in phases 1 and 3: slabs of the city hanging still over the street. None over where his
+     * waking leaves him (time/wayback/WakeGeometry.stands), or the first good hit of the fight would bring it down on him.
+     */
     public static Vec3[] wrecks(int phase) {
         int y = CityGrid.STREET_Y;
         return switch (phase) {
-            case 1 -> new Vec3[] {new Vec3(3.5, y + 6.5, 61), new Vec3(16, y + 7, 67.5), new Vec3(-9, y + 6.5, 68)};
+            case 1 -> new Vec3[] {new Vec3(3.5, y + 6.5, 77), new Vec3(16, y + 7, 67.5), new Vec3(-9, y + 6.5, 68)};
             case 3 -> new Vec3[] {new Vec3(4, y + 7, 99.5), new Vec3(-14, y + 6.5, 100), new Vec3(22, y + 7, 99)};
             default -> new Vec3[0];
         };

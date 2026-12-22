@@ -301,7 +301,7 @@ public final class FlightArt {
 
     private static boolean hasAir(Player player) {
         int id = player.getId();
-        return player.isAlive() && !ClientFlightVisualState.isPyroFlight(id)
+        return player.isAlive() && !ClientFlightVisualState.isPyroFlight(id) && !ClientFlightVisualState.isSunflight(id)
                 && (ClientFlightVisualState.isFlightActive(id) || ClientFlightVisualState.isCharging(id)
                     || ClientFlightVisualState.isGatheringVacuum(id));
     }

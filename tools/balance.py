@@ -268,10 +268,31 @@ act("quake_resonate", "quake", 2, "skill", "3 s of shaking (1.5 + tier/2 a pulse
 act("quake_fault_line", "quake", 3, "skill", "a racing crack: (4 + tier) and a launch", dmg=7, n=3, ctrl=.5)
 act("quake_blast", "quake", 4, "basic", "held beam; it drains per second", fixed=10, cd=0)
 act("quake_earthquake", "quake", 5, "ultimate", "seconds of shaking, then an aftershock", dmg=12, n=4, ctrl=2, ult=True)
+# --- Aurora (2.0, December 2026). The new-world powers grow by newpower/NewPowers.grown (x1 at Level 1 to x2 at 30)
+# instead of a "+ tier" in each move, so every number here and in the reviews is the base, before that growth; and most
+# moves also spend the power's own reserve (Lodes, Daylight), which is why none is priced at the top of its band.
+act("aurora_pull", "aurora", 1, "quick", "yanks a foe about 10 blocks: 1.6, or 3 in iron; held, a reel (4 a second)", dmg=2.2, blocks=12, cd=1.2, drain=4)
+act("aurora_ribbons", "aurora", 1, "skill", "a whip of 2 that binds the legs about 2 s; held, hung up (5 a second)", dmg=2, ctrl=2, drain=5)
+act("aurora_volley", "aurora", 2, "quick", "three Lodes that go out and come home; held, a grinding ring (5 a second)", dmg=6 * .85, cd=1.25, drain=5)
+act("aurora_repulse", "aurora", 3, "quick", "a ring that throws foes and turns shots; held, a bigger one", dmg=2.2, n=3, ctrl=.5, util=4, cd=3.5)
+act("aurora_field", "aurora", 4, "quick", "a quick field in front; held, a dome over friends (5 a second)", fixed=12, cd=2.5, drain=5)
+# --- Sunborn (2.0, December 2026)
+act("sunborn_sunshot", "sunborn", 1, "basic", "a shot of 4 a foe can step out of; also spends Daylight", dmg=4 * .75, cd=.5)
+act("sunborn_burning_glass", "sunborn", 1, "quick", "a short beam of about 4; held, it burns on (4 a second and Daylight)", dmg=4, cd=1.25, drain=4)
+act("sunborn_flash", "sunborn", 2, "heavy", "blinds a cone: foes can still move and swing, so it counts as a third of its 3 s", ctrl=1, n=3, util=7, cd=5)
+act("sunborn_sunspot", "sunborn", 3, "heavy", "a telegraphed column on a fixed spot; held, steered (4 a second and Daylight)", dmg=6, n=3, cd=4.5, drain=4, fixed=18)
+act("sunborn_prism", "sunborn", 4, "quick", "splits the next three shots; each shot is paid for by itself", fixed=12, cd=4)
+# --- Worldwalking (2.0, December 2026). It has no reserve to spend: a shard sent out is missing from the blade until it
+# comes home, and one sent out again too soon cracks. That is the other half of every price here.
+act("worldwalking_drawing_cut", "worldwalking", 1, "basic", "a cut of 5 that leaves a seam; held, a shard thrown up to 24 blocks", dmg=5 * .9, cd=.6)
+act("worldwalking_step_aside", "worldwalking", 1, "quick", "up to 4 blocks in pieces, or out of a seam up to 48 off; held, 5 s in the old land", fixed=8, cd=.8)
+act("worldwalking_sheathe", "worldwalking", 2, "quick", "3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move", fixed=11, cd=1.2)
+act("worldwalking_exile", "worldwalking", 3, "heavy", "a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second)", dmg=2.5, ctrl=3, cd=3.5, drain=4.4)
+act("worldwalking_borrowed_ground", "worldwalking", 4, "quick", "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands", fixed=16, cd=4.5)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
-                "regeneration", "invisibility", "telekinesis", "vibe"]
+                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -637,6 +658,45 @@ reviewed("power_absorption_nullify", "absorption/AbsorptionSkills#nullify", "4+t
          ctrl=2, util=3)
 utility_reviews("absorption/AbsorptionSkills", [("power_absorption_2_1", "Stolen Breath weakens and slows foes within 8 for 4 s and heals 2 each (8 at most)")])
 
+# Aurora (2.0). Base damage, before NewPowers.grown, as said beside its core moves.
+reviewed("aurora_rail_line", "aurora/AuroraNodes.Rail", "3 to each foe on the line, once, and dragged along", 0, 3, n=2, blocks=22, note="Travel is what it is for: up to 40 blocks to iron, 24 to anything else.")
+reviewed("aurora_anvil_call", "aurora/AuroraNodes#anvil", "(7+.8 a Lode, up to 5)*(1-.4*distance) within 3.2 of a spot fixed at the press, 26 ticks later", 0, 11, n=3, factor=.65,
+         note="Telegraphed for 1.3 s; its Lodes are spent and fly home.")
+reviewed("aurora_curtain", "aurora/AuroraNodes.Curtain", "1 to each foe that crosses, Slowness III for 3 s", 0, 1, n=3, ctrl=1.5, util=6)
+utility_reviews("aurora/AuroraNodes", [("aurora_hang", "Hang holds one bound foe in the air (4.4 a second, 8 s at most); it must be bound first"),
+    ("aurora_anchor_friend", "Anchor Friend: 6 s of nothing moving a friend"), ("aurora_lift", "Lift: 12 s of Jump Boost and Slow Falling for friends"),
+    ("aurora_field_lens", "Field Lens bends shots already paid for"), ("aurora_solar_wind", "Solar Wind: 5 s of triple speed on the board"),
+    ("aurora_lodestone_mail", "Lodestone Mail: conjured plates that a blow knocks off and that fly back; 2 a second")])
+reviewed("aurora_scrapstorm", "aurora/Scrapstorm#tick,let", "nine turns of .4+.05*tier, then 4+tier/2; 2.5 more on what they are thrown into", 0, 9 * .6 + 6, n=3, factor=.75, ctrl=4.5,
+         note="The storm holds everything it catches for 4.7 s, which is most of its price; the wall it throws them into is conditional.")
+reviewed("aurora_flux_tap", "aurora/AuroraNodes#tap", "2+1.2 a piece of armour (two counted); as many Lodes back", 0, 4.4, n=3, util=8, note="Does nothing at all to a foe without iron.")
+reviewed("aurora_pole_shift", "aurora/PoleShift#tick", "2 as they rise, 7+.4*tier as they are slammed down", 0, 2 + 7 + .4 * 5, n=3, factor=.9, ctrl=4.6,
+         note="Everyone within 20 blocks hangs for up to 4.6 s and is rooted 1.2 s more.")
+# Sunborn (2.0). Base damage, before NewPowers.grown.
+reviewed("sunborn_light_step", "sunborn/SunbornNodes#lightStep", "3 to each foe passed through, blinded 2.5 s", 0, 3, n=2, blocks=12, ctrl=.75, util=4)
+utility_reviews("sunborn/SunbornNodes", [("sunborn_sun_dogs", "Sun Dogs: two weak shots beside each Sunshot already paid for, 10 s"),
+    ("sunborn_sun_lamp", "Sun Lamp: light and no spawning for 3 minutes; undead under it take 1.5 a second"),
+    ("sunborn_sun_shield", "Sun Shield: 5 s that stops shots and drinks light, fire and lightning"),
+    ("sunborn_share_the_sun", "Share the Sun: the giver's Daylight becomes a friend's stamina, one for one"),
+    ("sunborn_dawn", "Dawn: 15 s of stamina and night vision for friends")])
+reviewed("sunborn_searing_point", "sunborn/SunbornNodes.Sear", "10 to the foe kept in sight for 2.5 s; 4 to anyone within 3", 0, 10, factor=.9, extra=4 * .8, note="Lost if it is out of sight for 1.5 s.")
+reviewed("sunborn_prominence", "sunborn/SunbornNodes.Prominence", "8 to the first, 4 to those beside it; two more leaps at three quarters", 0, 8, n=3, factor=.9)
+reviewed("sunborn_sun_walk", "sunborn/SunbornNodes#walk", "3 to each foe passed through, blinded 3 s", 0, 3, n=2, blocks=30)
+reviewed("sunborn_second_dawn", "sunborn/SecondDawn#tick", "nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds", 0, 9 * 2.2, n=2, factor=.85, util=6,
+         note="Half as much let go at once; what it drinks adds up to 40% (conditional).")
+reviewed("sunborn_sunburst", "sunborn/Sunburst#tick", "8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each)", 0, (8 + 3) * 1.24, n=3,
+         note="One foe alone takes all twelve lenses: x1.88. Twelve foes take one each.")
+# Worldwalking (2.0). Base damage, before NewPowers.grown.
+reviewed("worldwalking_splinter", "worldwalking/WorldwalkingNodes#splinter", "3 as the shard goes in; then a seam that goes wherever they go, for 12 s", 0, 3, ctrl=.5, util=16,
+         note="The seam is what it is for: stepping to them, sheathing through them.")
+utility_reviews("worldwalking/WorldwalkingNodes", [("worldwalking_take_a_hand", "Take a Hand: a friend comes apart with the bearer for 10 s"),
+    ("worldwalking_pocket", "Pocket: nine things kept in the old land"),
+    ("worldwalking_skip", "Skip: foes within 8 frozen for 1 s; cracks two shards")])
+reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*tier as the cage slams; 2 to whoever tries to walk out of it", 0, 12.2, n=3, factor=.9, ctrl=.5, util=4,
+         note="Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2.")
+reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam", 0, 11 * 2.8, factor=.7, extra=11 * .45, old_extra=0, ctrl=1, util=4,
+         note="Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash).")
+
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
 # the usual 40%. Offense's compulsory 10% is included. Defense and Support Ultimates are shields, heals and buffs: their
@@ -667,7 +727,19 @@ for action, held, splash, ctrl, formula in [
     reviewed(action, "combat/Ultimates; " + formula[formula.rindex("(") + 1:-1], formula[:formula.rindex(" (")], 0, held,
              factor=1.1, extra=splash * .8, old_extra=0, ctrl=ctrl,
              note="An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%.")
+# The new world's Offense Ultimates sweep a stretch of ground instead of holding one foe, so three foes are counted in full.
+reviewed("aurora_iron_tide", "aurora/AuroraUltimates.IronTide", "5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes", 0, 7.5 + 6 + 13, n=3, factor=.9, ctrl=2,
+         note="Only foes in iron ride it all the way; anyone else is bowled aside before the crash.")
+reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.ThousandDoors", "ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near", 0, 10 * 1.8 + 13,
+         factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
+reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 utility_reviews("combat/Ultimates (Defense and Support)", [
+    ("aurora_magnetosphere", "Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12"),
+    ("aurora_northern_lights", "Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little"),
+    ("sunborn_aureole", "Aureole: 12 s of shots drunk, outside blows at 40% and inside ones at 75%, within 7"),
+    ("sunborn_long_day", "Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared"),
+    ("worldwalking_other_side", "Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional)"),
+    ("worldwalking_crossroads", "Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -718,7 +790,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
 STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/ElectroCombat", "hydrokinesis":"hydro/HydroCombat",
                "superspeed":"speed/SpeedStyle", "quake":"quake/QuakeStyle", "cryokinesis":"cryo/CryoStyle",
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
-               "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle"}
+               "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
+               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -834,6 +907,25 @@ DAMAGE_AUDIT["style_phasing_rear"].update(before=2.75*1.4, after=.85*1.4,
     formula="(2.4+.35*tier)*1.4 -> (.7+.15*tier)*1.4; the rear hand always wears its gauntlet, times Root")
 
 
+# The new world's two styles (2.0): written to the 2-per-point rule from the start, so there is no "before".
+for power, strike, fin, fin_n, low, low_n, counter, words in [
+    ("aurora", .8, 1.5, 1, 1.1, 3, 1 + .8 * 2, ("jab .7+.1*tier, pulling the foe onto the next", "kick 1.1+.2*tier; 1.5+.2*tier more on the wall it meets (conditional)",
+        "sweep .8+.15*tier, off their feet", "ring 1, then a jab at 2x")),
+    ("sunborn", .75, 1.6, 2, 1.4, 2, 1.2 + .75 * 2, ("shot from the hip .65+.1*tier, 18 blocks", "both hands 1.2+.2*tier, through the first foe",
+        "crescent kick 1+.2*tier, then a step out of reach", "the afterimage's shot 1.2, then a shot at 2x")),
+    ("worldwalking", .87, 1.5, 2, 1.05, 3, .9 + .87 * 2, ("cut .75+.12*tier", "the third cut 1.3+.2*tier, leaving a seam", "low turning cut .9+.15*tier",
+        "the pieces cut on their way back .9, then a cut at 2x")),
+]:
+    source = STYLE_FILES[power]
+    for hand in ("lead", "rear"):
+        reviewed(f"style_{power}_{hand}", source, words[0], 0, strike, cost=2)
+    reviewed(f"style_{power}_flourish", source, words[1], 0, fin, n=fin_n, util=1 if fin_n == 1 else 0, cost=5)
+    reviewed(f"style_{power}_low", source, words[2], 0, low, n=low_n, cost=5)
+    reviewed(f"style_{power}_dodge", source, "0: moves only", cost=8)
+    reviewed(f"style_{power}_back_dodge", source, "0: moves only", cost=11)
+    reviewed(f"style_{power}_counter", source, words[3], 0, counter, blocks=5, cost=8, note="Earned by a blow slipped; its price is the dodge's.")
+
+
 def damage_reviews(trees):
     """Fail closed on missing/obsolete reviews; render all measurements, not just the fixes."""
     nodes = {}
@@ -852,7 +944,7 @@ def damage_reviews(trees):
     for action, a in DAMAGE_AUDIT.items():
         node = nodes.get(action, {})
         cost = a["cost"] if a["cost"] is not None else node["energy"]
-        if a["cost"] is None and node.get("role"):
+        if a["cost"] is None and node.get("role") and not node.get("design_energy"):
             # A Super: priced by what a full meter is worth, not by stamina it doesn't cost.
             cost = SUPER_WORTH[node["role"]]
         spread = 1 + .4 * min(max(a["n"], 1) - 1, 4)
@@ -958,11 +1050,26 @@ LANE_LEVELS = [1, 2, 3, 3, 4, 5]
 # (SkillTreeService.capstones). The Super opens at 15 too (SuperMeter.UNLOCK) and grows through five Ultimate Levels.
 CAPSTONE_POWER_LEVEL = 18
 POWER_LEVEL_MAX = 20  # PowerLevels.MAX
+# The new world's powers (2.0): four branches, every node at the Level its page gives it (the tree's own "power_level"),
+# up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
+NEW_POWERS = ("aurora", "sunborn", "worldwalking")
+NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
+
+
+def opening(power, n, level):
+    """The Power Level a node opens at before anything it needs is asked: a new power's node keeps its own."""
+    if power in NEW_POWERS:
+        return n.get("power_level", LEVELS[level])
+    return CAPSTONE_POWER_LEVEL if n.get("capstone") else LEVELS[level]
+
+
 # Nodes priced outside the bands, as (stamina, cooldown ticks). Barrel Roll is a dodge: a little stamina each time and
 # no cooldown (Trello, November 2026); it can't be repeated while one is still under way. Perception is held: 14 to
 # start, then 3 a second (2 with Long Perception, Perception's Rank III reward, in AdvancedTechniques) while recovery waits, like Between Seconds'
 # 10 + 5/s; its 3 seconds of cooldown only stop a restart straight after ending it (Trello, December 2026).
-SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60)}
+# Share the Sun gives away the wielder's own Daylight one for one, so the stamina is only the effort of passing it on.
+# Pocket is a bag: opening it costs a cut's effort.
+SKILL_FIXED = {"flight_1_1": (4, 0), "superspeed_perception": (14, 60), "sunborn_share_the_sun": (8, 100), "worldwalking_pocket": (8, 60)}
 
 # Player-facing formulas belong beside the reviewed damage, so regeneration cannot restore old numbers.
 DESCRIPTION_EDITS = {
@@ -1036,10 +1143,14 @@ def normalize_skills(trees):
         for b, lane in enumerate(tree["branches"]):
             for tier, n in enumerate(lane):
                 nid = n.get("id", f"{power}_{b}_{tier}")
-                level = 1 if n.get("innate") else 4 if n.get("signature") else LANE_LEVELS[min(tier, 5)]
+                if power in NEW_POWERS:
+                    at = opening(power, n, n["level"])
+                    level = max(t for t, first in LEVELS.items() if first <= at)
+                else:
+                    level = 1 if n.get("innate") else 4 if n.get("signature") else LANE_LEVELS[min(tier, 5)]
                 n["level"] = level
                 # A Power Level only where it is past the tier's own start (SkillCatalog.Node.opensAt reads it).
-                opens = CAPSTONE_POWER_LEVEL if n.get("capstone") else LEVELS[level]
+                opens = opening(power, n, level)
                 if opens != LEVELS[level]:
                     n["power_level"] = opens
                 else:
@@ -1047,7 +1158,8 @@ def normalize_skills(trees):
                 active = n.get("active", tier == 1)
                 if not active:
                     continue
-                band = "signature" if n.get("signature") else "early" if tier <= 1 else "late"
+                early = level <= 2 if power in NEW_POWERS else tier <= 1
+                band = "signature" if n.get("signature") else "early" if early else "late"
                 lo, hi, centre = SKILL_BANDS[band]
                 # The designed numbers are kept beside the balanced ones, so a re-run starts from them again.
                 n.setdefault("design_energy", n["energy"])
@@ -1109,6 +1221,13 @@ USES = {
     "cryokinesis_1_0": ["~cryo_ice_wall"],
     "regeneration_1_0": ["regeneration_rapid_mending|regeneration_indestructible"],
     "sonic_resonance_2_0": ["sonic_wall|sonic_resonance_2_1"],
+    # The new world's powers: a skill in the same branch isn't above another (no lines), so what one names is optional here.
+    "aurora_true_north": ["~aurora_rail_line"],
+    "aurora_polar_glow": ["~aurora_curtain"],
+    "aurora_induction": ["~aurora_curtain", "~aurora_field_lens"],
+    "aurora_grounding": ["aurora_field"],
+    "aurora_short_circuit": ["aurora_ribbons"],
+    "sunborn_coronal_rain": [],
 }
 # Words that name a move without its name, by power. Gates are things a kit has from a Power Level without a key.
 ALIASES = {
@@ -1174,7 +1293,7 @@ def unlock_order(trees, language):
                 nodes[nid] = n
                 parent_of[nid] = n.get("requires", parent)
                 row_level[nid] = LEVELS[n["level"]]
-                base[nid] = CAPSTONE_POWER_LEVEL if n.get("capstone") else row_level[nid]
+                base[nid] = opening(power, n, n["level"])
                 parent = nid
 
         def above(nid):
@@ -1245,8 +1364,9 @@ def unlock_order(trees, language):
             if not changed:
                 break
         for nid, n in nodes.items():
-            if opens[nid] > POWER_LEVEL_MAX:
-                errors.append(f"{nid} would open at {opens[nid]}, past Level {POWER_LEVEL_MAX}")
+            top = NEW_LEVEL_MAX if power in NEW_POWERS else POWER_LEVEL_MAX
+            if opens[nid] > top:
+                errors.append(f"{nid} would open at {opens[nid]}, past Level {top}")
             if opens[nid] != base[nid]:
                 late[nid] = opens[nid]
             if opens[nid] != row_level[nid]:
@@ -1413,6 +1533,10 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 at 19) and 2 for Evolving (23),")
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
+    w("")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
+    w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")
     w("A skill never opens before the move it changes or needs (1.3): `unlock_order` reads each description, and a node")
     w("that would do nothing yet opens when its move does, with everything under it. These open later than their row:")

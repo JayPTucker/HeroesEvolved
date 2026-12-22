@@ -37,17 +37,26 @@ public final class TornPowerLayer extends RenderLayer<AbstractClientPlayer, Play
 
     @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player,
                                  float swing, float amount, float partial, float age, float yaw, float pitch) {
-        if (player.isInvisible()) return;
-        float glow = TornPowerArt.glow(player.getId(), partial);
-        int rgb = TornPowerArt.color(player.getId());
+        light(getParentModel(), pose, buffers, player, partial, age);
+    }
+
+    /** {@code body}, drawn by {@code model} as posed, lit in the colour of the power being torn out of it, if one is (story actors too). */
+    public static void light(net.minecraft.client.model.EntityModel<?> model, PoseStack pose, MultiBufferSource buffers,
+                             net.minecraft.world.entity.LivingEntity body, float partial, float age) {
+        if (body.isInvisible()) return;
+        float glow = TornPowerArt.glow(body.getId(), partial);
+        int rgb = TornPowerArt.color(body.getId());
         if (glow <= .01F || rgb < 0) return;
         // A pulse that quickens as it goes, with a stutter now and then, as if it were being yanked.
         float pulse = .78F + .22F * Mth.sin(age * (.25F + .35F * glow));
         float stutter = Mth.sin(age * 2.3F) > .93F ? .55F : 1;
         float k = Mth.clamp(glow * pulse * stutter, 0, 1);
-        // Additive: scale the colour itself rather than its alpha.
-        int r = Math.round((rgb >> 16 & 255) * k), g = Math.round((rgb >> 8 & 255) * k), b = Math.round((rgb & 255) * k);
-        getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(WHITE)), 0xF000F0, OverlayTexture.NO_OVERLAY,
+        // Additive: scale the colour itself rather than its alpha. Peter and Claire, filmed close, keep their faces and
+        // clothes under it: less of the white in the colour, which added to a pale skin left nothing but white.
+        float white = body instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity
+                ? .7F * Math.min(rgb >> 16 & 255, Math.min(rgb >> 8 & 255, rgb & 255)) : 0;
+        int r = Math.round(((rgb >> 16 & 255) - white) * k), g = Math.round(((rgb >> 8 & 255) - white) * k), b = Math.round(((rgb & 255) - white) * k);
+        model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(WHITE)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                 0xFF000000 | r << 16 | g << 8 | b);
     }
 }

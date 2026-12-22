@@ -505,7 +505,7 @@ public final class LastDayCinematic {
 
     /**
      * The film of a world where Sylar took Claire: at TAKEN he folds in in front of her (a second Sylar, the one who will
-     * have read the holder), at GONE both fold away. Bits 2 and 3 of {@link #takenPlayed}. Quiet if Peter's takers are
+     * have learned to travel), at GONE both fold away. Bits 2 and 3 of {@link #takenPlayed}. Quiet if Peter's takers are
      * sounding the same beats.
      */
     private static void stolen(Minecraft mc, Finale f, float c) {
@@ -721,6 +721,8 @@ public final class LastDayCinematic {
             if (beyond(eye, mouth, at)) draw(peter, eye, partial, pose, buffers, level);
             return;
         }
+        // Awake in the stopped second, before the fight: the two of them move on that film's clock.
+        if (WakeFilm.awake()) { WakeStage.draw(sylar, peter, sword, eye, mouth, pose, buffers, level); return; }
         // Sylar first: from his thrust on the sword is drawn from where his palm really is, through Peter, and Peter is put
         // on it. In his hand the sword lies square across the fist, as any held sword does, which can't run anyone through.
         // Both on the road: the film's places are a block above it (Odessa's road blocks lie under STREET_Y).
@@ -819,13 +821,13 @@ public final class LastDayCinematic {
     private static float ease(float k) { return k * k * (3 - 2 * k); }
 
     /** The middle of Peter's belly as last drawn, from his feet (until he has been drawn, where it is standing). */
-    private static Vec3 belly(StoryActorEntity a) {
+    static Vec3 belly(StoryActorEntity a) {
         Vec3 at = StoryActorRenderer.belly(a);
         return at != null ? at : new Vec3(0, 0.95, 0);
     }
 
     /** Hiro's sword with its grip in {@code palm} and its blade along {@code along}. */
-    private static void sword(Vec3 palm, Vec3 along, Vec3 eye, PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
+    static void sword(Vec3 palm, Vec3 along, Vec3 eye, PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
         pose.pushPose();
         pose.translate(palm.x - eye.x, palm.y - eye.y, palm.z - eye.z);
         pose.mulPose(new org.joml.Quaternionf().rotationTo(0, 1, 0, (float) along.x, (float) along.y, (float) along.z));
@@ -879,7 +881,7 @@ public final class LastDayCinematic {
     }
 
     /** Whether {@code at} lies beyond a far mouth from the eye carried through it (always, with no mouth). Mouths face along z. */
-    private static boolean beyond(Vec3 eye, Vec3 mouth, Vec3 at) {
+    static boolean beyond(Vec3 eye, Vec3 mouth, Vec3 at) {
         return mouth == null || (at.z - mouth.z) * (eye.z - mouth.z) < 0;
     }
 
@@ -1023,7 +1025,7 @@ public final class LastDayCinematic {
         if (a.pose() != pose) a.pose(pose);
     }
 
-    private static void draw(net.minecraft.world.entity.Entity a, Vec3 cam, float partial, PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
+    static void draw(net.minecraft.world.entity.Entity a, Vec3 cam, float partial, PoseStack pose, MultiBufferSource buffers, ClientLevel level) {
         if (a.position().distanceToSqr(cam) > 200 * 200) return;
         int light = LevelRenderer.getLightColor(level, BlockPos.containing(a.position().add(0, 1, 0)));
         Minecraft.getInstance().getEntityRenderDispatcher().render(a, a.getX() - cam.x, a.getY() - cam.y, a.getZ() - cam.z, a.getYRot(),
@@ -1102,6 +1104,7 @@ public final class LastDayCinematic {
         float t = drawn(c.partial());
         if (t < 0) return;
         Finale f = finale();
+        WakeStage.drawLive(c);
         // Held still, nothing turns but what the film's own tick turns (and that runs back as time spins).
         float time = c(c.partial()) < 0 ? t : (float) (Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getGameTime() % 24000) + c.partial();
         // Both mouths of the breach, shutting as time comes back.

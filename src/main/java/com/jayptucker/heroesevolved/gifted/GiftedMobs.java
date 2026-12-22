@@ -61,7 +61,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Gifted mobs: villagers and illagers (the only mobs that may, {@link #mayCarry}) carrying a power and using it. Every loaded one is ticked here
+ * Gifted mobs: people, or what is left of them (villagers, illagers, the Endborn: {@link #mayCarry}), carrying a power and using it. Every loaded one is ticked here
  * ({@link GiftedMob}); its gift is saved on it ({@link Gift}).
  * <p>
  * Where they come from (each rolled once per mob, then remembered with {@link #ROLLED}):
@@ -220,6 +220,7 @@ public final class GiftedMobs {
             if (GiftedRaids.champion(raider)) FRESH.add(mob);
             return;
         }
+        if (!com.jayptucker.heroesevolved.events.WorldEvent.GIFTED_RAIDERS.on(mob.level())) return;
         if (mob instanceof PatrollingMonster leader && leader.isPatrolLeader() && mob.getSpawnType() == MobSpawnType.PATROL) {
             if (random.nextDouble() < config.giftedPatrolLeaderChance.get()) {
                 bestow(mob, randomPower(random), Rarity.roll(random, Rarity.RARE), true, Gift.Origin.PATROL, null, null);
@@ -244,6 +245,8 @@ public final class GiftedMobs {
                 || entity instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
                 // And Peter (and later Claire), brought home from the way back with their own gifts (story/companion).
                 || entity instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity
+                // And the Endborn, who came out of the hole with other people's powers (dungeon/EndbornEntity).
+                || entity instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity
                 || entity instanceof Mob && entity.getPersistentData().getBoolean(TOUCHED);
     }
 

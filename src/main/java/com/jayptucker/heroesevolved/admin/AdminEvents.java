@@ -41,6 +41,9 @@ public final class AdminEvents {
     /** The row of mob scaling's settings (on or off, strength), a settings row like {@link #SETTINGS}. */
     public static final String MOB_SCALING = "mobscaling";
 
+    /** The rows that switch the old world's events on and off, in each world (events/WorldEventSettings): settings rows. */
+    public static final String EVENTS_OLD = "events_old", EVENTS_NEW = "events_new";
+
     /** The row that finds villages made into two towns and folds them into one (village/Towns): a tool, not an event. */
     public static final String TOWNS = "towns";
 
@@ -49,9 +52,16 @@ public final class AdminEvents {
 
     /** The row of a player's boss rematches (combat/BossRematch): a settings row, so "Cancel all events" leaves it alone. */
     public static final String REMATCH = "rematch";
+    /** The row that plays a cutscene for the selected player and stops it (cutscene/Cutscenes); its last button plays the whole ending. */
+    public static final String SHOW = "cutscene";
+    /** The row that switches each cutscene on or off for the server (cutscene/CutsceneSettings), a settings row. */
+    public static final String CUTSCENES = "cutscenes";
+    /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
+    public static final int END_ALLIES = 11;
 
     /** Whether {@code id} is a row of settings rather than an event. */
-    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id); }
+    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id)
+            || CUTSCENES.equals(id) || EVENTS_OLD.equals(id) || EVENTS_NEW.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id); }
@@ -66,6 +76,12 @@ public final class AdminEvents {
         boolean player = target != null;
         String near = player ? "Near " + target.getName().getString() : "Select an online player";
         List<EventEntry> out = new ArrayList<>();
+        for (boolean newWorld : new boolean[]{false, true})
+            out.add(new EventEntry(newWorld ? EVENTS_NEW : EVENTS_OLD, newWorld ? "Events: new world" : "Events: old world", false,
+                    "Entire server; saved to the config file; which events may start by themselves there",
+                    com.jayptucker.heroesevolved.events.WorldEventSettings.status(newWorld),
+                    com.jayptucker.heroesevolved.events.WorldEventSettings.changed(newWorld), true,
+                    com.jayptucker.heroesevolved.events.WorldEventSettings.buttons(newWorld)));
         out.add(entry("eclipse", "Eclipse", false, "Start / cancel: entire server", EclipseService.describe(server).getString(),
                 EclipseService.isActive(server), true, "First contact", "Totality"));
         out.add(entry("eclipse_armour", "Eclipse armour (Corona)", false, near + " / cancel: drains the selected player's set",
@@ -235,6 +251,20 @@ public final class AdminEvents {
                 player ? com.jayptucker.heroesevolved.time.SecondSelf.active(target)
                         : com.jayptucker.heroesevolved.time.SecondSelf.count() > 0,
                 player && !com.jayptucker.heroesevolved.time.SecondSelf.active(target), "Split"));
+        List<String> scenes = new ArrayList<>();
+        for (var c : com.jayptucker.heroesevolved.cutscene.Cutscene.values()) scenes.add(c.title);
+        scenes.add("The whole ending");
+        out.add(new EventEntry(SHOW, "Cutscenes", true, (player ? target.getName().getString() : "Select an online player")
+                + " / cancel: stops theirs (no selection: everyone's)",
+                com.jayptucker.heroesevolved.cutscene.Cutscenes.status()
+                        + " A button plays that scene for the selected player, whether or not they have come to it. Nothing in it counts,"
+                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall, with the volume's title.",
+                player ? com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target) : com.jayptucker.heroesevolved.cutscene.Cutscenes.any(),
+                player && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target), scenes));
+        out.add(new EventEntry(CUTSCENES, "Cutscenes: on or off", false, "Entire server; saved to the config file",
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.describe(),
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.changed(), true,
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.buttons()));
         out.add(new EventEntry(SETTINGS, "Time field settings", false, "Entire server; saved to the config file",
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Still World"
                         + " change size at once; a running Perception keeps its size. Reset puts back an area of 128 blocks"
@@ -257,14 +287,16 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
         out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
-                com.jayptucker.heroesevolved.endgame.EndBattle.status(server), com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
+                com.jayptucker.heroesevolved.endgame.EndBattle.status(server) + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server),
+                com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
-                "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole"));
+                "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
+                "Bring Peter and Claire"));
         // Sylar's black hole and cracked time (2.0 part one: endgame/hole/BlackHole, time/TimeCrack).
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.status(server) + " " + com.jayptucker.heroesevolved.time.TimeCrack.status(server)
-                        + " Held players cross into the new world when their films end (the New world row); Release puts them back where"
+                        + " Held players cross into the new world when their films (the explosion, then adrift in space until a rift opens) end (the New world row); Release puts them back where"
                         + " they came into the End from instead, keeping their power, items, level and Mastery."
                         + " Offline players are let go at their next login (/heroesevolved hole release <name>)."
                         + " Open over the island doesn't eat anything; Eat the End starts the eating Sylar's death starts, and what it"
@@ -272,15 +304,34 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server) || !com.jayptucker.heroesevolved.endgame.hole.BlackHole.heldIds(server).isEmpty(), true,
                 "Release selected", "Release everyone", "Take selected in (film, then the fall)", "Open over the island",
                 "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
+        // The old world's builds (2.0: builds/Builds, BuildKeeper, BuildFalls).
+        out.add(entry("builds", "Builds from the old world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
+                com.jayptucker.heroesevolved.builds.BuildAdmin.status(server)
+                        + " Mark lets the selected admin's empty hand set a box's corners (left click, right click); save it with"
+                        + " /heroesevolved builds save <name> <player>. Every build is copied again whenever anyone goes to the End."
+                        + " Drop is a test: a real crater and a real wreck near them.",
+                com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
+                "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit and Undo / Allow and Bar: the whole world / cancel: end every fall in progress",
+                        + " for Cross, End pieces, Visit, Undo, Carries / the rest: whole world / cancel: end every fall",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
-                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world.",
+                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
+                        + " The shards of Hiro's sword are what Worldwalking is made of: they go to whoever had Space-Time, sleep in them, and wake when their heart stops.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
-                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing"));
+                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
+                "Selected carries the sword's shards", "Nobody carries the shards"));
+        // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
+        out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.status(server)
+                        + " A dungeon can't be broken or built in, and its rooms open in order. Win this room opens the gate of the room its party"
+                        + " is in; Start it again shuts every gate; Unseal and forget it lets its blocks be broken and a new one be placed.",
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.fighting(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -326,7 +377,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.time.wayback.WayBack.running()
                         || com.jayptucker.heroesevolved.time.wayback.WayBackVision.staging(), player,
                 "Start trip", "Vibe vision", "Reset", "Next beat", "Slip the grip", "Lose the hold",
-                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter"));
+                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter", "Sylar: break his guard"));
         out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: send him home",
                 com.jayptucker.heroesevolved.story.companion.PeterHome.status(server),
                 com.jayptucker.heroesevolved.story.companion.PeterHome.find(server) != null, player,
@@ -352,6 +403,7 @@ public final class AdminEvents {
                         + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
                 com.jayptucker.heroesevolved.turning.NoonFight.now() != null, true,
                 "Go to Guynorman", "He has a plan", "Turn the nearest mast", "Turn every mast", "Start the fight", "Next stage", "Start the push", "Stop the fight"));
+        out.replaceAll(row -> com.jayptucker.heroesevolved.events.WorldEventSettings.marked(server, row));
         return List.copyOf(out);
     }
 
@@ -424,7 +476,8 @@ public final class AdminEvents {
         if (!entry.canStart()) return "This event cannot start now; select an online player or cancel its current run.";
         return switch (id) {
             case "wither" -> com.jayptucker.heroesevolved.wither.WitherArena.operatorStart(target,variant);
-            case "dragon" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
+            case "dragon" -> variant == END_ALLIES ? com.jayptucker.heroesevolved.story.companion.EndArrival.now(server)
+                    : com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
             case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
                     : com.jayptucker.heroesevolved.helix.EclipseArmourCommands.half(target);
             case "eclipse" -> (variant == 0 ? EclipseService.start(server) : EclipseService.beginTotality(server))
@@ -614,6 +667,7 @@ public final class AdminEvents {
                 case 10 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.liftAll();
                 // The Peter scene (after Sylar is beaten): time/wayback/WayBackPeter.
                 case 11 -> com.jayptucker.heroesevolved.time.wayback.WayBack.touchPeter(server);
+                case 12 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.breakGuardNow();
                 default -> com.jayptucker.heroesevolved.time.wayback.WayBack.reset(server, target);
             };
             case "peter" -> switch (variant) {
@@ -634,16 +688,24 @@ public final class AdminEvents {
                 case 6 -> target == null ? "Select an online player to hand her book to." : com.jayptucker.heroesevolved.story.claire.ClaireStory.bookNow(target);
                 default -> com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             };
+            case "builds" -> variant == 1 ? com.jayptucker.heroesevolved.builds.BuildAdmin.refreshAll(server) : target == null ? "Select an online player." : switch (variant) {
+                case 0 -> target.hasPermissions(2) ? com.jayptucker.heroesevolved.builds.BuildMarking.toggle(target) : target.getName().getString() + " isn't an admin, so they can't mark builds.";
+                case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
+                default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
+            };
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
+                case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
                 default -> target == null ? "Select an online player." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.crossNow(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
                     case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
+                    case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
+            case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "hole" -> switch (variant) {
                 case 0 -> target == null ? "Select an online held player to let go."
                         : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
@@ -699,6 +761,12 @@ public final class AdminEvents {
                     : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
+            case CUTSCENES -> com.jayptucker.heroesevolved.cutscene.CutsceneSettings.press(variant);
+            case SHOW -> {
+                var all = com.jayptucker.heroesevolved.cutscene.Cutscene.values();
+                yield com.jayptucker.heroesevolved.cutscene.Cutscenes.play(target, variant < all.length ? List.of(all[variant]) : com.jayptucker.heroesevolved.cutscene.Cutscenes.ENDING);
+            }
+            case EVENTS_OLD, EVENTS_NEW -> com.jayptucker.heroesevolved.events.WorldEventSettings.press(id.equals(EVENTS_NEW), variant);
             case REMATCH -> {
                 var boss = com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()[variant];
                 com.jayptucker.heroesevolved.combat.BossRematch.set(target, boss, com.jayptucker.heroesevolved.combat.BossRematch.wins(target, boss) + 1);
@@ -797,7 +865,9 @@ public final class AdminEvents {
             case "meridian" -> com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
             case "turning" -> com.jayptucker.heroesevolved.turning.TurningCommands.reset(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
+            case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
+            case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."
@@ -811,6 +881,9 @@ public final class AdminEvents {
                     : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
+            case CUTSCENES -> com.jayptucker.heroesevolved.cutscene.CutsceneSettings.defaults();
+            case SHOW -> target == null ? com.jayptucker.heroesevolved.cutscene.Cutscenes.stopAll() : com.jayptucker.heroesevolved.cutscene.Cutscenes.stop(target);
+            case EVENTS_OLD, EVENTS_NEW -> com.jayptucker.heroesevolved.events.WorldEventSettings.defaults(id.equals(EVENTS_NEW));
             case REMATCH -> {
                 if (target == null) yield "Select a player to forget their boss wins.";
                 com.jayptucker.heroesevolved.combat.BossRematch.reset(target);

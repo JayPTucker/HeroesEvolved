@@ -223,8 +223,8 @@ public final class WayBackGameTests {
                     .filter(e -> e.id().equals("wayback")).findFirst().orElse(null);
             h.assertTrue(entry != null && entry.story() && entry.starts().equals(List.of("Start trip", "Vibe vision", "Reset", "Next beat",
                             "Slip the grip", "Lose the hold", "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left",
-                            "Knock fighters down", "Lift everyone", "Touch Peter")), "The way back has its own row with its starts, Sylar's second fight's and Peter's too");
-            for (int variant = 6; variant <= 10; variant++)
+                            "Knock fighters down", "Lift everyone", "Touch Peter", "Sylar: break his guard")), "The way back has its own row with its starts, Sylar's second fight's and Peter's too");
+            for (int variant : new int[] {6, 7, 8, 9, 10, 12})
                 h.assertTrue(AdminEvents.start(h.getLevel().getServer(), target, "wayback", variant).startsWith("Sylar's second fight isn't running"),
                         "With no fight, the fight's buttons say so (" + variant + ")");
             h.assertTrue(AdminEvents.start(h.getLevel().getServer(), target, "wayback", 4).startsWith("Nobody is holding")
@@ -326,8 +326,9 @@ public final class WayBackGameTests {
                     WayBack.next(server);
                     h.assertTrue(WayBackPast.ticks() > WayBackMoment.LURCH, "The frame lurches: the stab runs");
                     WayBack.next(server);
-                    h.assertTrue(WayBackPast.ticks() > WayBackMoment.STABBED && WayBack.next(server).startsWith("The moment is already"),
-                            "Then it holds, past the last beat");
+                    h.assertTrue(WayBackPast.ticks() > WayBackMoment.STABBED && WayBackWake.running(), "Then it holds, past the last beat, and Sylar is waking in it");
+                    h.assertTrue(WayBack.next(server).startsWith("Skipped to: Sylar's fight") && WayBack.next(server).startsWith("The moment is already"),
+                            "The console skips his film, and there is nothing after it to skip to");
                     h.assertTrue(WayBackMoment.filmTick(WayBackPast.ticks()) == WayBackMoment.STAB_HELD, "The film holds after the thrust");
                     // The breach: a step across the street's mouth is turned back.
                     p.moveTo(entry.x, CityGrid.STREET_Y, entry.z + 0.6, 180, 0);
@@ -592,6 +593,23 @@ public final class WayBackGameTests {
                     FakePlayer p = owner[0];
                     h.assertTrue(WayBackHold.kneeling(), "Still for a moment, they kneel again");
                     h.assertTrue(WayBackHold.slips() == 0, "No slip yet");
+                    // Hiro's sword makes the bar longer in hand: put away with the bar full, then drawn again, the same
+                    // stamina is a smaller share of a longer bar, and nothing was spent.
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+                    com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, full(p));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> owner[0].setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get())))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
+                    h.assertTrue(WayBackHold.slips() == 0, "Drawing the sword is no slip: " + WayBackHold.slips());
+                    com.jayptucker.heroesevolved.energy.PlayerEnergyService.restore(p, full(p));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    FakePlayer p = owner[0];
                     // The bar falls past its first share: the grip slips.
                     double down = bar(p) - full(p) * (1 - WayBackHold.SLIP_EVERY) + 0.5;
                     com.jayptucker.heroesevolved.energy.PlayerEnergyService.spend(p, down);

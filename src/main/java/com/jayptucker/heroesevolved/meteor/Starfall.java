@@ -110,7 +110,7 @@ public final class Starfall {
     /** Whether the shower is falling now (its night, or an admin's). */
     public static boolean active(MinecraftServer server) {
         long clock = server.overworld().getDayTime();
-        return forced || HeroesEvolvedConfig.COMMON.meteorShowers.get() && night(server)
+        return forced || com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(server.overworld()) && night(server)
                 && EclipseCalendar.day(clock) != cancelledNight;
     }
 

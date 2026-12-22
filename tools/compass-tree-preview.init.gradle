@@ -1,0 +1,27 @@
+// Photograph the new-world powers' compass trees (Build page) at three GUI scales and four Levels, then exit. -Ppower=NAME: only that one.
+// This source set is never included in the released mod.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('compassTreePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/compass-tree-preview')
+                        systemProperty('heroes.preview.compass', 'true')
+                        systemProperty('heroes.preview.compass.only', project.findProperty('power') ?: '')
+                        programArguments.addAll('--width', '1600', '--height', '900')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('compassTreePreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

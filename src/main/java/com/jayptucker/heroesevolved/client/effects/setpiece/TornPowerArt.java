@@ -3,7 +3,10 @@ package com.jayptucker.heroesevolved.client.effects.setpiece;
 import com.jayptucker.heroesevolved.client.VisualComfort;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.mimicry.MimicColors;
 import com.jayptucker.heroesevolved.motion.BodyAnchors;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.styles.Piece;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -34,7 +37,10 @@ import static net.minecraft.util.Mth.sin;
  *   <li>As it takes them (or the pull's time is up) the rip: the last of it torn off them in one piece, a stretched shape
  *   of their body flung into the heart, a flash where they were and a ring as the dark swallows it.</li>
  * </ul>
- * The pull's length and the colour are the server's (the piece's scale and seed), so the rip lands as it takes them.
+ * The pull's length and the colour are the server's (the piece's scale and seed), so the rip lands as it takes them. An
+ * empath's (Peter's: endgame/Reckoning) is every gift's colour at once, each strand its own ({@link Piece#EVERY_GIFT}). From
+ * Claire, stretched out in the air at the end of Peter's arms, the strands bow out round her before they run on: straight
+ * down her, they hid her.
  */
 public final class TornPowerArt {
     private static final float[] WHITE = rgb(0xFFFFFF);
@@ -55,7 +61,17 @@ public final class TornPowerArt {
     /** The colour of the power being torn out of {@code entity} now (0xRRGGBB), or -1. */
     public static int color(int entity) {
         Active a = SetPieceClient.boundTo(com.jayptucker.heroesevolved.styles.Piece.END_HOLE_POWER, entity);
-        return a == null ? -1 : a.seed() & 0xFFFFFF;
+        if (a == null) return -1;
+        float[] c = tint(a.seed(), a.age(0), 0);
+        return Math.round(c[0] * 255) << 16 | Math.round(c[1] * 255) << 8 | Math.round(c[2] * 255);
+    }
+
+    /** The colour of its {@code i}th part now: the power's own; for an empath, one gift's after another, no two parts alike. */
+    private static float[] tint(int seed, float t, int i) {
+        if ((seed & Piece.EVERY_GIFT) == 0) return rgb(seed & 0xFFFFFF);
+        float at = t / 9 + i * 7;
+        int n = (int) Math.floor(at);
+        return mix(rgb(MimicColors.color(Math.floorMod(n, 20))), rgb(MimicColors.color(Math.floorMod(n + 1, 20))), Canvas.smooth(0, 1, at - n));
     }
 
     private static float length(Active a) { return Math.max(4, a.scale() * 10); }
@@ -65,7 +81,7 @@ public final class TornPowerArt {
         long key = (long) a.entity() << 32 ^ a.start();
         if (t < 1) { LAST.remove(key); GONE.remove(key); }
         if (LAST.size() > 64) { LAST.clear(); GONE.clear(); }
-        float[] accent = rgb(a.seed() & 0xFFFFFF), light = mix(accent, WHITE, .5F);
+        float[] accent = tint(a.seed(), t, 0), light = mix(accent, WHITE, .5F);
         Vec3 core = a.origin();
         Entity e = a.bound(c);
         boolean gone = e == null || !e.isAlive() || e.isSpectator();
@@ -91,40 +107,51 @@ public final class TornPowerArt {
                 feet.add(0, e.getBbHeight() * .9, 0).add(BodyAnchors.neck(body, c.partial))}
                 : new Vec3[]{chest, chest.add(0, .3, 0), chest.add(0, -.3, 0), chest.add(0, .6, 0)};
         int turn = (seed & 1) == 0 ? 1 : -1;
+        // Stretched out along the pull, feet to the hole: the strands leave the length of her, and bow out round her.
+        Vec3 along = null;
+        if (e instanceof StoryActorEntity actor && actor.pose() == StoryActorEntity.Pose.HELD) {
+            along = e.getViewVector(c.partial).reverse();
+            Vec3 middle = feet.add(0, .9, 0), across = along.cross(Canvas.UP).normalize();
+            chest = middle.subtract(along.scale(.35));
+            roots = new Vec3[]{middle.add(along.scale(.3)), chest.add(across.scale(.3)), chest.subtract(across.scale(.3)), middle.subtract(along.scale(.7))};
+        }
+        // Peter and Claire are filmed from two or three blocks away: at a player's strength they were only a white shape.
+        boolean close = e instanceof StoryActorEntity;
         if (c.glow()) {
             // The light round the body: the power stirring in it.
-            c.glow(chest, 1.6F + .6F * strength, accent, .38F * strength * comfort);
-            c.glow(chest, .7F, light, .3F * strength * comfort);
+            c.glow(chest, 1.6F + .6F * strength, accent, (close ? .2F : .38F) * strength * comfort);
+            if (!close) c.glow(chest, .7F, light, .3F * strength * comfort);
             int n = 18;
             for (int s = 0; s < roots.length; s++) {
                 Vec3 root = roots[s];
                 // The strand reaches out to the heart early on; near the end its body end tears free and follows it in.
                 float head = Canvas.smooth(0, .35F, k + s * .03F), tail = Canvas.smooth(HoleGeometry.TORN_DRAIN, 1, k);
                 if (head <= tail + .01F) continue;
+                float[] own = tint(seed, t, s), pale = mix(own, WHITE, close ? .15F : .45F);
                 Vec3[] points = new Vec3[n + 1];
                 float[] width = new float[n + 1], alpha = new float[n + 1], core0 = new float[n + 1];
                 float base = (s == 0 ? .22F : .14F) * (.4F + .9F * grip);
                 for (int i = 0; i <= n; i++) {
                     float q = tail + (head - tail) * i / n;
                     // Writhing as it's dragged: a twist round its own line, less where it's pulled taut.
-                    Vec3 p = HoleGeometry.flying(root, core, q, turn * (s % 2 == 0 ? 1 : -1));
+                    Vec3 p = strand(root, core, q, turn, s, along);
                     float wob = .18F * (1 - q) * sin(t * .5F + q * 9 + s * 2);
                     points[i] = p.add(wob * cos(s + q * 4), wob * .6F, wob * sin(s + q * 4));
                     float fade = 1 - clamp((q - .82F) / .18F, 0, 1);
-                    width[i] = base * (1 - .55F * q);
-                    alpha[i] = (.35F + .65F * strength) * fade;
+                    width[i] = base * (1 - .55F * q) * (along == null ? 1 : .35F + .65F * clamp(q / .4F, 0, 1));
+                    alpha[i] = (.35F + .65F * strength) * fade * (close ? .25F + .75F * clamp(q / .3F, 0, 1) : 1);
                     core0[i] = width[i] * .3F;
                 }
-                c.ribbon(points, scale(width, 2.4F), accent, scale(alpha, .35F * comfort));
-                c.ribbon(points, width, light, scale(alpha, .75F));
+                c.ribbon(points, scale(width, 2.4F), own, scale(alpha, .35F * comfort));
+                c.ribbon(points, width, pale, scale(alpha, .75F));
                 c.ribbon(points, core0, WHITE, scale(alpha, comfort));
                 // Beads of it running down the strand into the dark, faster as the pull grows.
                 int beads = 3;
                 for (int b = 0; b < beads; b++) {
                     float speed = .012F + .03F * grip;
                     float q = ((t * speed + b / (float) beads + hash(seed, s * 7 + b)) % 1F) * (head - tail) + tail;
-                    Vec3 at = HoleGeometry.flying(root, core, q, turn * (s % 2 == 0 ? 1 : -1));
-                    c.glow(at, .45F * (1 - .5F * q), light, .8F * (1 - q) * comfort);
+                    Vec3 at = strand(root, core, q, turn, s, along);
+                    c.glow(at, .45F * (1 - .5F * q), pale, .8F * (1 - q) * comfort * (close ? .2F + .5F * clamp(q / .3F, 0, 1) : 1));
                 }
             }
             // The disc round the heart takes the colour where it goes in.
@@ -141,9 +168,19 @@ public final class TornPowerArt {
                 Vec3 at = HoleGeometry.flying(root, core, phase * Canvas.smooth(0, .35F, k), (i & 1) == 0 ? turn : -turn);
                 float size = .13F * (1 - phase) * (.6F + .8F * hash(seed, i + 110)) * (.5F + .5F * strength);
                 if (size < .02F) continue;
-                c.box(at, size, size, size, t * .3F + i, t * .25F + i * 2, i, phase < .3F ? light : accent, 1);
+                float[] own = tint(seed, t, i);
+                c.box(at, size, size, size, t * .3F + i, t * .25F + i * 2, i, phase < .3F ? mix(own, WHITE, .5F) : own, 1);
             }
         }
+    }
+
+    /** Where strand {@code s} is, {@code q} of the way in; bowed out round a body that lies along the pull ({@code along}). */
+    private static Vec3 strand(Vec3 root, Vec3 core, float q, int turn, int s, Vec3 along) {
+        Vec3 p = HoleGeometry.flying(root, core, q, turn * (s % 2 == 0 ? 1 : -1));
+        if (along == null) return p;
+        Vec3 side = along.cross(Canvas.UP).normalize(), up = side.cross(along);
+        float round = s * TWO_PI / 4 + .8F, out = .55F * sin(clamp(q / .45F, 0, 1) * (float) Math.PI);
+        return p.add(side.scale(cos(round) * out)).add(up.scale(sin(round) * out));
     }
 
     /**

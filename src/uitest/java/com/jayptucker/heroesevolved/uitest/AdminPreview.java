@@ -338,7 +338,58 @@ public final class AdminPreview {
             case 985 -> click(mc, "Reset Claire");
             case 995 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
             case 1005 -> check(mc, "claire", false);
-            case 1015 -> PreviewQuiet.quit();
+            // The switches of the old world's events: the new world's row, the old world's, one switched off and put back.
+            case 1010 -> { AdminScreen.showEvent("events_new"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1018 -> { check(mc, "events_new", false); shot("36-events-new-world"); }
+            case 1020 -> { AdminScreen.showEvent("events_old"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1028 -> { check(mc, "events_old", false); shot("37-events-old-world"); }
+            case 1030 -> click(mc, "The Company: on > off");
+            case 1040 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1050 -> { check(mc, "events_old", true); scrollBottom(mc); }
+            case 1053 -> shot("38-events-company-off");
+            case 1056 -> {
+                AdminScreen.showEvent("company");
+                if (mc.screen instanceof AdminScreen s) { s.onStateUpdated(); s.mouseScrolled(s.width / 2.0 + 60, s.height / 2.0, 0, 100); }
+            }
+            case 1062 -> shot("39-company-switched-off");
+            case 1064 -> { AdminScreen.showEvent("events_old"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1068 -> click(mc, "Reset to defaults");
+            case 1078 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1088 -> check(mc, "events_old", false);
+            // The cutscenes: played from its button on the operator themself (the console gets out of its way), then stopped.
+            case 1100 -> { AdminScreen.showStory(com.jayptucker.heroesevolved.admin.AdminEvents.SHOW); onServer(mc, AdminService::open); }
+            case 1115 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, false); shot("40-cutscenes"); }
+            case 1120 -> click(mc, "Adrift in space");
+            case 1245 -> {
+                boolean on = com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
+                PreviewQuiet.report("ADMIN_CUTSCENE " + (on && mc.screen == null ? "PASS" : "FAIL") + ": Adrift in space plays (" + on + ") with nothing over it: "
+                        + (mc.screen == null ? "no screen" : mc.screen.getClass().getSimpleName()));
+                onServer(mc, AdminService::open);
+            }
+            case 1260 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, true); shot("41-cutscene-playing"); }
+            case 1265 -> click(mc, "Cancel event");
+            case 1280 -> {
+                PreviewQuiet.report("ADMIN_CUTSCENE " + (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing() ? "FAIL" : "PASS") + ": Cancel stops it");
+                mc.setScreen(null);
+                AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES);
+                onServer(mc, AdminService::open);
+            }
+            // Each one's switch.
+            case 1295 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, false); click(mc, "Claire taken: on"); }
+            case 1310 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, true); shot("42-cutscene-switches"); }
+            case 1315 -> click(mc, "Reset to defaults");
+            case 1330 -> check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, false);
+            // The new world's row, and who carries the shards of Hiro's sword.
+            case 1340 -> { AdminScreen.showStory("newworld"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1350 -> shot("43-new-world-row");
+            case 1352 -> scrollBottom(mc);
+            case 1357 -> shot("44-new-world-row-end");
+            case 1360 -> click(mc, "Selected carries the sword's shards");
+            case 1370 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "PASS" : "FAIL") + ": the selected player carries the shards")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
+            case 1380 -> shot("45-bearer-set");
+            case 1385 -> click(mc, "Nobody carries the shards");
+            case 1395 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "FAIL" : "PASS") + ": nobody does again"));
+            case 1405 -> PreviewQuiet.quit();
             default -> { }
         }
     }

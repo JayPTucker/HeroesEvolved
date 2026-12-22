@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.story.prologue.PrologueService;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +19,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -32,6 +34,8 @@ import java.util.TreeMap;
 public final class MultiplayerCheckServer {
     /** The kick message that tells the client the check finished, followed by {@code failures=N}. */
     public static final String DONE = "HEROES_CHECK_DONE";
+    /** Asks the client for a ride on the named power (-PcheckOnly=newpowers). */
+    static final String RIDE = "MULTIPLAYER_CHECK_RIDE ";
     /** The report in the server's directory: one line per step, and a line with FAIL in it per failure. */
     public static final String REPORT = "multiplayer-check-server.txt";
     private static final int JOIN_TIMEOUT = 20 * 60 * 5;
@@ -155,6 +159,11 @@ public final class MultiplayerCheckServer {
             hole(p, 300);
             return;
         }
+        if ("builds".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            builds(p, 220);
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -167,6 +176,11 @@ public final class MultiplayerCheckServer {
             charge(p, 300);
             return;
         }
+        if ("newpowers".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            newPowers(p, 300);
+            return;
+        }
         if (only != null && !only.equals("dialogue")) {
             if (only.equals("admin")) {
                 at(40, "stage the player", () -> stage(p));
@@ -174,7 +188,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -272,6 +286,17 @@ public final class MultiplayerCheckServer {
      * (MayorPayload) and the statue's synced likeness (hero, name, skin, power, veil) with its body. The client says when
      * it has seen both; a codec that can't carry them disconnects it.
      */
+    private static void builds(ServerPlayer p, int t) {
+        at(t, "builds marked", () -> line("MULTIPLAYER_CHECK builds " + com.jayptucker.heroesevolved.builds.BuildsCheck.mark(p)));
+        at(t + 40, "builds adrift", () -> line("MULTIPLAYER_CHECK builds " + com.jayptucker.heroesevolved.builds.BuildsCheck.space(p)));
+        int drop = t + 40 + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 40;
+        at(drop, "a build comes down", () -> com.jayptucker.heroesevolved.builds.BuildsCheck.drop(p));
+        at(drop + com.jayptucker.heroesevolved.builds.BuildsCheck.ticks() + 60, "its wreck", () -> {
+            String wrong = com.jayptucker.heroesevolved.builds.BuildsCheck.down();
+            if (!wrong.isEmpty()) fail(wrong);
+        });
+    }
+
     private static void mayor(ServerPlayer p, int t) {
         net.minecraft.world.entity.npc.Villager[] clerk = {null};
         net.minecraft.core.BlockPos[] bell = {null};
@@ -414,6 +439,119 @@ public final class MultiplayerCheckServer {
      * Electrokinesis's Charge over the network ({@code ChargeStatePayload}): set, refused, filled and emptied with the
      * operator commands, each a sync the client must decode, and a disconnect fails the check.
      */
+    private static void newPowers(ServerPlayer p, int t) {
+        for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+            String path = power.getPath(), name = p.getGameProfile().getName();
+            var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
+            at(t, "grant " + path, () -> {
+                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                        p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(power));
+                EveryPowerDrill.command(p, "heroesevolved power replace " + name + " " + path);
+                EveryPowerDrill.command(p, "heroesevolved power level " + name + " 30");
+                EveryPowerDrill.command(p, "heroesevolved stamina unlimited " + name + " true");
+                if (com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) != 30)
+                    fail(path + " stands at " + com.jayptucker.heroesevolved.progression.PlayerProgressionService.getPowerLevel(p) + ", not 30");
+                // The whole tree at once, one of each evolved pair: the point is every packet, not a build anyone could have.
+                Set<String> learned = new java.util.HashSet<>();
+                for (var node : nodes) if (node.rival() == null || node.rival().isEmpty() || !learned.contains(node.rival())) learned.add(node.id());
+                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.SKILL_TREES, com.jayptucker.heroesevolved.skills.SkillTreeData.empty()
+                        .with(power.toString(), new com.jayptucker.heroesevolved.skills.SkillTreeData.Build(30, learned, java.util.Map.of(), 0)));
+            });
+            t += 40;
+            List<String> moves = new ArrayList<>();
+            var ability = com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.get(power);
+            ability.actions().keySet().stream().sorted().forEach(slot -> moves.add(com.jayptucker.heroesevolved.skills.Loadout.base(slot)));
+            nodes.stream().filter(com.jayptucker.heroesevolved.skills.SkillCatalog.Node::active).forEach(node -> moves.add(node.id()));
+            for (String move : moves) {
+                at(t, path + " " + move, () -> {
+                    EveryPowerDrill.foes(p, FOES);
+                    com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                    fired++;
+                    line("MULTIPLAYER_CHECK " + path + " " + move + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, move, false));
+                });
+                at(t + 20, path + " " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
+                t += 32;
+            }
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
+            boolean[] rode = {false};
+            at(t + 40, path + " ride", () -> {
+                // Solar Wind has put them on the board already, and asking again would step off it.
+                com.jayptucker.heroesevolved.newpower.Soaring.stop(p, true);
+                stage(p);
+                p.sendSystemMessage(Component.literal(RIDE + path));
+            });
+            for (int i = 60; i <= 150; i += 5) at(t + i, path + " riding", () -> rode[0] |= com.jayptucker.heroesevolved.newpower.Soaring.ride(p) != null);
+            at(t + 155, path + " rode", () -> {
+                if (!rode[0]) fail(path + " never got off the ground when the client asked");
+                else line("MULTIPLAYER_CHECK " + path + " rode when the client asked");
+                com.jayptucker.heroesevolved.newpower.Soaring.stop(p, true);
+            });
+            at(t + 175, path + " back", () -> stage(p));
+            t += 190;
+        }
+        at(t, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " new-power moves fired"));
+    }
+
+    /**
+     * Worldwalking has no ride. In its place: whether a held Step Aside walked them in the old land (the snapshot, the walk
+     * and the client's own collision), then the whole sword drawn with the hilt, its five keys (a waymark and a door among
+     * them, each its own payload), and put back.
+     */
+    private static int wholeSword(ServerPlayer p, int t, List<String> moves) {
+        boolean[] walked = {false};
+        at(t, "worldwalking walk", () -> {
+            stage(p);
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY), false);
+        });
+        for (int i = 10; i <= 60; i += 5) at(t + i, "worldwalking walking", () -> walked[0] |= com.jayptucker.heroesevolved.worldwalking.Walk.walking(p));
+        at(t + 62, "worldwalking walked", () -> {
+            com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY));
+            if (walked[0]) line("MULTIPLAYER_CHECK worldwalking walked in the old land");
+            else fail("worldwalking never walked in the old land (snapshot " + (com.jayptucker.heroesevolved.worldwalking.OldLand.snapshot(p, p.blockPosition()) == null ? "missing" : "there") + ")");
+        });
+        at(t + 170, "worldwalking draws", () -> {
+            stage(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
+            if (!com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p)) fail("the hilt didn't answer");
+        });
+        t += 210;
+        List<String> order = new ArrayList<>(moves);
+        // The point goes into the ground first, so the door has somewhere to go.
+        String ground = com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.QUINARY);
+        String step = com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY);
+        order.remove(ground); order.addFirst(ground);
+        for (String move : order) {
+            at(t, "worldwalking whole " + move, () -> {
+                if (!com.jayptucker.heroesevolved.worldwalking.WholeSword.drawn(p)) fail("the whole sword is gone before " + move);
+                EveryPowerDrill.foes(p, FOES);
+                com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                fired++;
+                line("MULTIPLAYER_CHECK worldwalking whole " + move + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, move, false));
+            });
+            at(t + 30, "worldwalking whole " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
+            if (move.equals(ground)) at(t + 40, "worldwalking waymark", () -> {
+                // One far enough off to be offered as a door.
+                var far = p.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.blockPosition().offset(48, 0, 0));
+                com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.mark(p, far.getCenter());
+            });
+            if (move.equals(step)) at(t + 45, "worldwalking door", () -> {
+                if (com.jayptucker.heroesevolved.worldwalking.Doors.any(p)) line("MULTIPLAYER_CHECK worldwalking cut a door to a waymark");
+                else fail("worldwalking's door to a waymark never opened");
+            });
+            t += 50;
+        }
+        at(t + 10, "worldwalking sheathes the sword", () -> {
+            com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            com.jayptucker.heroesevolved.worldwalking.WalkerData.get(p.getServer()).forget(p.getUUID());
+        });
+        at(t + 60, "worldwalking back", () -> stage(p));
+        return t + 80;
+    }
+
     private static void charge(ServerPlayer p, int t) {
         String name = p.getGameProfile().getName();
         at(t, "charge grant", () -> {
@@ -817,7 +955,8 @@ public final class MultiplayerCheckServer {
      * the console, its fall and change into Sylar (his entity and the change's shell must reach the client), his fight
      * finished by the console, then his death's film played out whole: the player (a Space-Time owner with Hiro's sword)
      * blinks in and runs him through, the blade bursts and throws them back (the client must move them), the sword is a
-     * hilt and time is cracked; his last words, the hole, the inrush (it tears things out of the pack, gone for good)
+     * hilt and time is cracked; Peter and Claire, who stepped into the fight by themselves, face him; his last words, the
+     * hole, which takes those two first, the inrush (it tears things out of the pack, gone for good)
      * and the sweep that takes them in before the island is gone (they must not be kicked for flying while it hauls),
      * held as a spectator with power and level untouched while it eats the End; then, the island eaten, the film from
      * the hole on the client (HeldPayload), the client's word that it is over (CrossReadyPayload), the crossing into the
@@ -836,12 +975,20 @@ public final class MultiplayerCheckServer {
         int fall = t + 100, sylar = fall + com.jayptucker.heroesevolved.endgame.EndGeometry.FALL_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 20;
         int cut = sylar + 80;
-        int open = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
+        // Peter and Claire are in the End's fight whatever they were told (story/companion/EndArrival), and face him before
+        // his last words, and go into the hole before the players (endgame/Reckoning): the beats after the cut wait for them.
+        var cast = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH;
+        int talk = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS;
+        int open = talk + com.jayptucker.heroesevolved.endgame.ReckoningGeometry.talk(cast) + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.HOLE_OPEN;
-        int inrush = open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM;
+        int pair = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.pair(cast);
+        int inrush = open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + pair;
         at(t, "hole grant", () -> {
             com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server);
             com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
+            // Peter taken home, with no body anywhere: he and Claire (EndgameCheck.begin frees her) step into the fight.
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, p, true);
             // Space-Time's own awakening (the city vision) would take them out of the End: seen already.
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
@@ -914,7 +1061,7 @@ public final class MultiplayerCheckServer {
             if (front == null || p.position().distanceTo(front) > .6) fail("the player isn't before him for the thrust: " + p.position() + " vs " + front);
             else line("MULTIPLAYER_CHECK hole: face to face with him for the thrust");
         });
-        at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 14, "hole burst", () -> {
+        at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.LANDED + 5, "hole burst", () -> {
             int hilt = p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get());
             int whole = p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get());
             var front = com.jayptucker.heroesevolved.endgame.EndgameCheck.front();
@@ -923,6 +1070,17 @@ public final class MultiplayerCheckServer {
             else if (!com.jayptucker.heroesevolved.time.TimeCrack.cracked(server)) fail("time isn't cracked after the burst");
             else if (thrown < 2) fail("the burst didn't throw the player back (" + String.format("%.1f", thrown) + " blocks)");
             else line("MULTIPLAYER_CHECK hole: the blade burst off the hilt, threw the player " + String.format("%.1f", thrown) + " blocks back, and time is cracked");
+        });
+        at(talk + 20, "hole company", () -> {
+            if (com.jayptucker.heroesevolved.endgame.Reckoning.pairing() != pair) fail("Peter and Claire aren't both facing him ("
+                    + com.jayptucker.heroesevolved.endgame.Reckoning.pairing() + "; " + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server) + ")");
+            else line("MULTIPLAYER_CHECK hole: Peter and Claire stepped into the fight, and face him");
+        });
+        at(inrush + 10, "hole company gone", () -> {
+            if (!com.jayptucker.heroesevolved.story.companion.PeterData.get(server).crossed() || !com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).crossed())
+                fail("the hole didn't take Peter and Claire before the players");
+            else if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) fail("the hole took the player before Peter and Claire");
+            else line("MULTIPLAYER_CHECK hole: the hole took Claire and Peter before any player");
         });
         at(open + 10, "hole open", () -> {
             if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(server) == null) fail("the black hole didn't open");
@@ -952,7 +1110,7 @@ public final class MultiplayerCheckServer {
             at(inrush + 60, "hole swept " + c.getGameProfile().getName(), () -> companionTaken(c, had[0], own[0], clock + 6000));
         }
         at(inrush + 60, "hole swept", () -> holeTaken(p, before[0], power[0], open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM
-                + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_SPREAD + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + 200));
+                + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_SPREAD + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + pair + 200));
     }
 
     /** Waits for the sweep to take the player, checks what it took (only what it tore out), then waits for the island to go. */
@@ -991,7 +1149,7 @@ public final class MultiplayerCheckServer {
         line("MULTIPLAYER_CHECK hole: " + com.jayptucker.heroesevolved.endgame.hole.HoleEater.status(server));
         // The death film's tail (client/hole/LastCutFilm.ISLAND_TAIL), the eruption film, then the client says it is ready
         // (CrossReadyPayload) and the player crosses; the server's own fallback comes later (HoleGeometry.CROSS_AFTER).
-        holeCrossed(p, clock + 60 + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 260);
+        holeCrossed(p, clock + 60 + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 260);
     }
 
     /** Waits for the crossing the client's word starts, then for the strike. */
@@ -1008,7 +1166,7 @@ public final class MultiplayerCheckServer {
         else if (powerOf(p) != null) fail("the player crossed with their power: " + powerOf(p));
         else if (p.isSpectator()) fail("the player crossed as a spectator");
         else line("MULTIPLAYER_CHECK hole: the films over, the player crossed into the new world, power gone, falling from " + Math.round(p.getY()));
-        holeStruck(p, clock + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.FALL_MOST + 40);
+        holeStruck(p, clock + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.HANG_MOST + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.FALL_MOST + 40);
     }
 
     private static void holeStruck(ServerPlayer p, int deadline) {
@@ -1075,6 +1233,8 @@ public final class MultiplayerCheckServer {
             com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server);
             com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
             com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             stage(p);
         }
     }
@@ -1098,7 +1258,7 @@ public final class MultiplayerCheckServer {
         if (level != before || !java.util.Objects.equals(power, powerOf(c)))
             fail("the hole took something from " + name + ": level " + before + " -> " + level + ", power " + power + " -> " + powerOf(c));
         else line("MULTIPLAYER_CHECK hole: " + name + " swept in and held, " + power + " and level untouched");
-        companionCrossed(c, clock + 6000 + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 400);
+        companionCrossed(c, clock + 6000 + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 400);
     }
 
     /** A companion's own client ends its films and says so; they cross, power gone, and fall. */
@@ -1204,7 +1364,7 @@ public final class MultiplayerCheckServer {
             if (claire == null) fail("Claire never landed at home");
             else line("MULTIPLAYER_CHECK story: Claire landed " + String.format(java.util.Locale.ROOT, "%.1f", claire.distanceTo(p)) + " blocks from " + name);
         });
-        // The flare: its eruption film (the client photographs each shot), then its last hours (a storm, its heat building
+        // The flare: the sun struck (the client photographs each beat), then its last hours (a storm, its heat building
         // but not yet burning), a night of auroras, and the hit, felt in the morning sun (low in the east).
         int flare = talk + 260;
         at(flare, "story flare", () -> {
@@ -1216,7 +1376,7 @@ public final class MultiplayerCheckServer {
             if (!com.jayptucker.heroesevolved.flare.SolarFlare.watching(p)) fail("the eruption film isn't keeping its watcher safe");
             else line("MULTIPLAYER_CHECK story: " + name + " is watching the eruption, kept safe");
         });
-        int after = flare + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 60;
+        int after = flare + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 60;
         at(after, "story last hours", () -> {
             if (com.jayptucker.heroesevolved.flare.SolarFlare.watching(p)) fail("the film's protection outlived the film");
             server.overworld().setDayTime(2500);

@@ -190,6 +190,12 @@ every number in `RenegadeGeometry` and the move shapes the server and `GiftArt` 
   all of it. The list lives on the `Terror` only: a siege that unloads forgets what it tore (the houses' own repairs,
   `village/Repairs`, still notice the holes).
 
+## The Endborn carry gifts too (2.0, December 21, 2026)
+
+`GiftedMobs.mayCarry` also takes an `EndbornEntity`: they are half people, and what the hole tore out went into them. The
+powers they turn up with are the ones this world's players lost (`DungeonData.lost`). Their notes:
+[dungeons.md](../../../../docs/agents/dungeons.md).
+
 ## Guardians who go down (Trello #291, December 2026)
 
 - **A guardian with Regeneration is downed, not killed** (`gifted/GuardianDown`), the way `BodyService` downs a

@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.client.BodyMotion;
+import com.jayptucker.heroesevolved.story.actor.ActorMotion;
+import com.jayptucker.heroesevolved.story.actor.SwordMotion;
 import com.jayptucker.heroesevolved.story.sylar.SylarEntity;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -8,6 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import com.jayptucker.heroesevolved.client.hole.LastCutClient;
 import com.jayptucker.heroesevolved.endgame.*;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -31,6 +35,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
 
             @Override public void setupAnim(SylarEntity entity, float limbSwing, float limbAmount, float age, float yaw, float pitch) {
                 super.setupAnim(entity, limbSwing, limbAmount, age, yaw, pitch);
+                if (sword != null) { fight(sword); return; }
                 float kneel = kneel(entity, age);
                 // On one knee: the right thigh out in front with its shin straight down to the foot, the left knee on the
                 // ground with its shin flat behind (the renderer drops the whole body to put it there).
@@ -77,7 +82,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                     }
                     // Rocked back by the burst, his hands open and smoking; the cracks run through him and he goes down.
                     case CRACKING -> {
-                        float t=cut(age),rock=Mth.clamp((LastCutGeometry.BLAST+10-t)/10F,0,1),crack=LastCutGeometry.cracked(t);
+                        float t=cut(age),rock=Mth.clamp((10-LastCutGeometry.burst(t))/10F,0,1),crack=LastCutGeometry.cracked(t);
                         float sink=Mth.clamp((t-LastCutGeometry.CRACKED+4)/(LastCutGeometry.KNELT-LastCutGeometry.CRACKED+4F),0,1);
                         float shake=Mth.sin(age*3.3F)*.05F*crack*(1-sink);
                         body.xRot=-.22F*rock+.2F*sink;head.xRot=Mth.lerp(crack,-.4F*rock+.35F,-.45F)*(1-sink)+.3F*sink+shake;
@@ -88,7 +93,8 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                     // Spent, down or dying: on one knee (the right foot planted, the left knee and shin on the ground),
                     // a forearm across the raised knee, the other hand hanging.
                     case KNEEL -> {
-                        body.xRot = .2F; head.xRot = .3F;
+                        // His head hangs, but for Peter and Claire: he lifts his face to them (endgame/Reckoning).
+                        body.xRot = .2F; head.xRot = Mth.lerp(LastCutClient.faceUp(age - (int) age), .3F, -.38F);
                         rightArm.xRot = -.75F; rightArm.zRot = .15F; leftArm.xRot = .3F; leftArm.zRot = -.2F;
                         rightLeg.xRot = KNEE_FRONT; rightLeg.z = -1;
                         leftLeg.xRot = KNEE_BACK; leftLeg.z = .5F;
@@ -97,6 +103,25 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                 }
                 rightSleeve.copyFrom(rightArm); leftSleeve.copyFrom(leftArm); jacket.copyFrom(body); hat.copyFrom(head);
                 rightPants.copyFrom(rightLeg); leftPants.copyFrom(leftLeg);
+            }
+
+            /** In the frozen city: the whole body from {@link SwordMotion}'s frame, bent on the shared rig as the actors' are. */
+            private void fight(float[] f) {
+                limb(rightArm, f, ActorMotion.RIGHT_ARM, f[ActorMotion.ARMS]);
+                limb(leftArm, f, ActorMotion.LEFT_ARM, f[ActorMotion.ARMS]);
+                limb(rightLeg, f, ActorMotion.RIGHT_LEG, f[ActorMotion.LEGS]);
+                limb(leftLeg, f, ActorMotion.LEFT_LEG, f[ActorMotion.LEGS]);
+                head.xRot += f[ActorMotion.HEAD];
+                head.yRot += f[ActorMotion.HEAD + 1];
+                BodyMotion.bend(this, ActorMotion.body(f));
+                rightFold = f[ActorMotion.KNEES];
+                leftFold = f[ActorMotion.KNEES + 1];
+            }
+
+            private void limb(net.minecraft.client.model.geom.ModelPart part, float[] f, int at, float weight) {
+                part.xRot = Mth.lerp(weight, part.xRot, f[at]);
+                part.yRot = Mth.lerp(weight, part.yRot, f[at + 1]);
+                part.zRot = Mth.lerp(weight, part.zRot, f[at + 2]);
             }
 
             /** A folded leg is drawn as thigh and shin in place of the straight one (and its trouser layer with it). */
@@ -113,7 +138,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
         addLayer(new RenderLayer<SylarEntity,PlayerModel<SylarEntity>>(this){
             @Override public void render(PoseStack poses,MultiBufferSource buffers,int light,SylarEntity entity,float swing,float amount,float partial,float age,float yaw,float pitch){
                 if(!entity.inheritance()||EndClientState.view().stage()!=EndBattle.VICTORY)return;
-                float t=EndClientState.age(partial),cut=t+LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS;
+                float t=EndClientState.age(partial),cut=t+LastCutClient.before();
                 // His death (2.0 part one): the light breaks through him as the burst cracks him (LastCutGeometry.CRACK),
                 // runs all through him by the time he kneels, leaks through his last words, and burns while his black
                 // hole pulls him in, until it swallows him.
@@ -147,9 +172,21 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
      */
     private static final float KNEE_FRONT = -1.23F, KNEE_BACK = -.1F, KNEE_RIGHT = 1.23F, KNEE_LEFT = 1.65F, KNEE_DROP = 4;
 
+    /** The frame of his sword fighting being drawn (story/actor/SwordMotion), or null: worked out in {@link #render}, read by the model. */
+    private static float[] sword;
+
+    /** A spin turns all of him, not just his waist. */
+    @Override protected void setupRotations(SylarEntity entity, PoseStack pose, float bob, float bodyYaw, float partial, float scale) {
+        super.setupRotations(entity, pose, bob, bodyYaw, partial, scale);
+        if (sword == null) return;
+        float round = SwordMotion.spin(SwordMotion.swing(entity.swing()), SwordMotion.windup(entity.swing()), entity.swingAge(partial));
+        if (round != 0) pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(round));
+    }
+
     /** Kneeling, the whole body drops so the knee is on the ground and the front foot flat (the model hangs from the hips). */
     @Override public void render(SylarEntity entity, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-        float kneel = kneel(entity, entity.tickCount + partial);
+        sword = entity.frozenCity() ? SwordMotion.blend(entity.lastSwing(), entity.lastSwingAge(partial), entity.swing(), entity.swingAge(partial)) : null;
+        float kneel = sword != null ? sword[ActorMotion.DROP] * 16 / KNEE_DROP : kneel(entity, entity.tickCount + partial);
         if (kneel <= 0) { super.render(entity, yaw, partial, pose, buffers, light); return; }
         pose.pushPose();
         pose.translate(0, -KNEE_DROP / 16F * kneel * entity.getScale(), 0);
@@ -159,7 +196,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
 
     /** Ticks since his last hit landed (the last cut's clock), from the victory's, {@code age}'s fraction its partial tick. */
     private static float cut(float age) {
-        return EndClientState.age(age - (int) age) + LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS;
+        return EndClientState.age(age - (int) age) + LastCutClient.before();
     }
 
     @Override public ResourceLocation getTextureLocation(SylarEntity entity) { return SKIN; }

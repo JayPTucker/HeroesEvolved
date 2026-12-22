@@ -35,7 +35,7 @@ public final class LastCutArt {
 
     private LastCutArt() {}
 
-    static boolean live() { return LastCutClient.cut() != null && LastCutClient.t(0) >= 0 && LastCutClient.t(0) < CUT_TICKS + 700; }
+    static boolean live() { return LastCutClient.cut() != null && LastCutClient.t(0) >= 0 && LastCutClient.t(0) < LastCutClient.cut().words() + LastCutClient.cut().pair() + 700; }
 
     static void drawLive(Canvas c) {
         LastCutPayload cut = LastCutClient.cut();
@@ -44,10 +44,13 @@ public final class LastCutArt {
         if (t < 0) return;
         Vec3 s = cut.ground(), f = cut.facing();
         float comfort = VisualComfort.reduceFlashing() ? .5F : 1;
+        if (t < GATHERED && c.glow()) gathering(c, s, t, comfort);
         if (cut.stabber() >= 0) {
             crossing(c, cut, t, comfort);
             if (!cut.blade().isEmpty() && t >= THRUST - 2 && t < BLAST) blade(c, cut, s, f, t, comfort);
-            if (t >= BLAST && t < BLAST + 40) burst(c, cut, s, f, t - BLAST, comfort);
+            // (In slow motion, as LastCutGeometry has it.)
+            float since = com.jayptucker.heroesevolved.endgame.LastCutGeometry.burst(t);
+            if (since >= 0 && since < 40) burst(c, cut, s, f, since, comfort);
         }
         // The light inside him, through the cracks, until the hole has him.
         Entity sylar = LastCutClient.sylar();
@@ -63,6 +66,24 @@ public final class LastCutArt {
     // ------------------------------------------------------------------
     // Arriving
     // ------------------------------------------------------------------
+
+    /**
+     * He has pulled everyone to the island's heart: a clock face on the ground, drawn in to his feet as he comes out of
+     * the air over it, and a seam closing behind each of them.
+     */
+    private static void gathering(Canvas c, Vec3 s, float t, float comfort) {
+        float k = clamp(t / DOWN, 0, 1), in = 1 - (1 - k) * (1 - k), fade = 1 - clamp((t - DOWN) / (GATHERED - DOWN), 0, 1);
+        float radius = 11 - 9.6F * in;
+        Vec3 floor = s.add(0, .06, 0);
+        c.ring(floor, UP, radius, .1F, 0, TWO_PI, GOLD, .85F * fade);
+        c.ring(floor, UP, radius * .82F, .05F, 0, TWO_PI, AMBER, .6F * fade);
+        for (int i = 0; i < 12; i++) c.spoke(floor, UP, i * TWO_PI / 12 - in * 1.4F, radius * .84F, radius * .97F, .07F, PALE, .8F * fade);
+        // Its hands, run back to the hour.
+        c.spoke(floor, UP, -in * TWO_PI * 1.5F, .1F, radius * .7F, .06F, GOLD, .8F * fade);
+        c.spoke(floor, UP, -in * TWO_PI * .25F, .1F, radius * .45F, .09F, GOLD, .8F * fade);
+        // (Two ticks in: this client has them where they were put down by then.)
+        for (Entity e : LastCutClient.gathered()) seam(c, e.getPosition(c.partial), t - 2, comfort);
+    }
 
     /** Out of where they stood and into the spot before him: a fold of gold for a blink, a streak for a rush. */
     private static void crossing(Canvas c, LastCutPayload cut, float t, float comfort) {
@@ -156,8 +177,12 @@ public final class LastCutArt {
         Vec3 along = along(f), at = snap(s, f);
         float fade = 1 - clamp(age / 14, 0, 1);
         if (c.glow()) {
-            c.glow(at, 3.5F * (1 - clamp(age / 6, 0, 1)) + .3F, WHITE, fade * comfort);
-            c.glow(at, 1.6F + age * .25F, ORANGE, .5F * fade * comfort);
+            // The flash is over in a blink even slowed; what is left of it stays clear of the ground, where a wide glow
+            // held for a second showed a straight edge.
+            float flash = 1 - clamp(age / 1.6F, 0, 1);
+            if (flash > 0) c.glow(at, 1 + 2.5F * flash, WHITE, flash * comfort);
+            c.glow(at, .3F + .6F * fade, WHITE, fade * fade * comfort);
+            c.glow(at, .95F, ORANGE, .55F * fade * comfort);
             // A ring on the blade's own plane, and one flat on the ground under it.
             float k = clamp(age / 9, 0, 1);
             c.ring(at, along, .3F + 3.6F * (1 - (1 - k) * (1 - k)), .1F * (1 - k) + .02F, 0, TWO_PI, PALE, (1 - k) * comfort);
@@ -172,10 +197,10 @@ public final class LastCutArt {
             }
         }
         if (c.soft() && age < 30) {
-            // Smoke off the burst, rising and spreading.
+            // Smoke off the burst, rising and spreading, on the side away from his face.
             for (int i = 0; i < 4; i++) {
                 float k = clamp(age / 30, 0, 1);
-                Vec3 p = at.add((Canvas.hash(i, 5201) - .5) * 1.4 * k, .3 + 1.2 * k, (Canvas.hash(i, 5203) - .5) * 1.4 * k);
+                Vec3 p = at.add(f.scale(.2 + .9 * k)).add((Canvas.hash(i, 5201) - .5) * 1.4 * k, .3 + 1.2 * k, (Canvas.hash(i, 5203) - .5) * 1.4 * k);
                 c.cloud(p, .25F + .45F * k, .2F + .35F * k, .25F + .45F * k, i, k, .3F * (1 - k), Shades.smoke(c, SMOKE, 0));
             }
         }

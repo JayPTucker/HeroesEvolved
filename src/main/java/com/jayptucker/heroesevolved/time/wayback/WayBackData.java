@@ -17,7 +17,10 @@ import java.util.UUID;
 public final class WayBackData extends SavedData {
     private boolean travelled, won, read;
     private int trips;
-    /** Whom Sylar read as he escaped (December 18, 2026): their power is how he went forward and took Claire. */
+    /**
+     * Whose later self came back to stop Sylar, and by coming showed him how to travel (WayBackButterfly): how he went
+     * forward and took Claire. Named for the older story, in which he read them (its saves still load).
+     */
     private @Nullable UUID readFrom;
     private String readName = "";
     private @Nullable UUID owner;
@@ -31,12 +34,12 @@ public final class WayBackData extends SavedData {
     public boolean travelled() { return travelled; }
     /** Whether a trip has beaten Sylar: the sword won't pull anyone back again (the console still can, and resets it). */
     public boolean won() { return won; }
-    /** Whether Sylar escaped the frozen city with the Space-Time owner's power (the way back's win, since December 18). */
+    /** Whether Sylar escaped the frozen city, shown how to travel (the way back's win). */
     public boolean read() { return read; }
     public @Nullable UUID readFrom() { return readFrom; }
     public String readName() { return readName; }
 
-    /** Sylar read {@code who} (null: nobody was there to read) and folded away. */
+    /** Sylar learned to travel from {@code who}'s later self (null: nobody was there) and folded away. */
     public void read(@Nullable UUID who, String name) {
         read = true;
         readFrom = who;

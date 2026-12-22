@@ -90,9 +90,9 @@ public final class Riftwing extends FlyingMob implements Enemy {
         orbit = (float) Math.atan2(to.z - (fighter == null ? to.z : fighter.getZ()), to.x - (fighter == null ? to.x : fighter.getX()));
         moveTo(mouth.x, mouth.y, mouth.z, 0, 0);
         Vec3 out = to.subtract(mouth);
-        path(mouth, mouth.add(out.scale(.25)).add(0, 6, 0), to.subtract(out.scale(.2)).add(0, 3, 0), to, SealGeometry.LAUNCH_TICKS);
+        path(mouth, mouth.add(out.scale(.25)).add(0, 6, 0), to.subtract(out.scale(.2)).add(0, 3, 0), to, SealGeometry.launchTicks(out.length()));
         set(State.LAUNCH);
-        nextDive = SealGeometry.LAUNCH_TICKS + SealGeometry.FIRST_DIVE + Math.min(index, SealGeometry.STAGGER_MAX) * SealGeometry.DIVE_STAGGER;
+        nextDive = pathLen + SealGeometry.FIRST_DIVE + Math.min(index, SealGeometry.STAGGER_MAX) * SealGeometry.DIVE_STAGGER;
     }
     private void path(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int len) { this.a = a; this.b = b; this.c = c; this.d = d; pathLen = Math.max(1, len); pathAge = 0; }
     private Vec3 along(double t) { double u = 1 - t; return a.scale(u * u * u).add(b.scale(3 * u * u * t)).add(c.scale(3 * u * t * t)).add(d.scale(t * t * t)); }
@@ -125,7 +125,11 @@ public final class Riftwing extends FlyingMob implements Enemy {
         if (!seal.brood.wings.contains(this)) { discard(); return; }
         int phase = seal.phase();
         age++; stateAge++;
-        if (age >= SealGeometry.HOME_AFTER && state() != State.HOME && state() != State.DIVE && state() != State.STALL && state() != State.LAUNCH) set(State.HOME);
+        if (age >= SealGeometry.HOME_AFTER && state() != State.HOME && state() != State.DIVE && state() != State.STALL && state() != State.LAUNCH) {
+            // Its time is up: home to mend the Dragon, or, with nothing left to feed it, to pieces.
+            if (!seal.mends()) { crumble(); return; }
+            set(State.HOME);
+        }
         if (fighter == null || !fighter.isAlive() || !seal.fighters().contains(fighter)) fighter = seal.brood.fighterFor(this);
         switch (state()) {
             case LAUNCH -> {
@@ -133,7 +137,7 @@ public final class Riftwing extends FlyingMob implements Enemy {
                 if (pathAge >= pathLen) set(State.CIRCLE);
             }
             case CIRCLE -> {
-                orbit += .055F;
+                orbit += SealGeometry.WING_TURN;
                 steerTo(orbitPoint(seal), SealGeometry.WING_SPEED);
                 if (fighter != null && age >= nextDive && seal.casting != SealGeometry.Move.UNMAKING && seal.brood.mayDive(this)) dive(seal, phase);
             }
@@ -147,11 +151,12 @@ public final class Riftwing extends FlyingMob implements Enemy {
                 if (stateAge >= SealGeometry.STALL_TICKS) set(State.CLIMB);
             }
             case CLIMB -> {
-                orbit += .03F;
+                orbit += SealGeometry.CLIMB_TURN;
                 steerTo(orbitPoint(seal), SealGeometry.WING_SPEED);
-                if (stateAge >= 16) { set(State.CIRCLE); nextDive = age + SealGeometry.diveCooldown(phase) + Math.floorMod(index * 7, 20); }
+                if (stateAge >= SealGeometry.CLIMB_TICKS) { set(State.CIRCLE); nextDive = age + SealGeometry.diveCooldown(phase) + Math.floorMod(index * 7, 20); }
             }
             case HOME -> {
+                if (!seal.mends()) { crumble(); return; }
                 Vec3 head = battle.dragon.head.getBoundingBox().getCenter();
                 steerTo(head, SealGeometry.HOME_SPEED);
                 if (stateAge % 5 == 1) SetPiecePayload.sendSeeded((ServerLevel) level(), Piece.END_BROOD, position(), head, 1, this, 0, SealBrood.seed(SealBrood.HOME, 8));
@@ -169,14 +174,18 @@ public final class Riftwing extends FlyingMob implements Enemy {
     private void follow(boolean ease) {
         pathAge = Math.min(pathLen, pathAge + 1);
         double t = pathAge / (double) pathLen;
-        t = ease ? t * t * (3 - 2 * t) : t * (2 - t * .9) / 1.1;
+        t = ease ? t * t * (3 - 2 * t) : t * (1.5 - t * .5);
         Vec3 to = along(Math.min(1, t));
         setDeltaMovement(to.subtract(position()));
     }
-    /** Turns its velocity toward {@code goal}, no faster than {@code most} a tick and no harder than its acceleration. */
+    /**
+     * Turns its velocity toward {@code goal}, no faster than {@code most} a tick, no harder than its acceleration, and no
+     * faster than it can still brake for: it once overshot its place on the circle and darted back at full speed.
+     */
     private void steerTo(Vec3 goal, double most) {
         Vec3 want = goal.subtract(position());
-        if (want.length() > most) want = want.normalize().scale(most);
+        double away = want.length(), speed = Math.min(most, Math.min(away, Math.sqrt(2 * SealGeometry.WING_ACCEL * away)));
+        if (away > 1e-6) want = want.scale(speed / away);
         Vec3 v = getDeltaMovement(), change = want.subtract(v);
         if (change.length() > SealGeometry.WING_ACCEL) change = change.normalize().scale(SealGeometry.WING_ACCEL);
         setDeltaMovement(v.add(change));

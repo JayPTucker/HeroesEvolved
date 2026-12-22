@@ -26,6 +26,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   hand by `SLIPPED`, shaking until `CAUGHT`, back on the knee by `SLIP_DONE`). Players have no knees, so the kneel is a
   long stance (`stand(2, -9.5, 2, 8)`) with the hips dropped to it; the motion strips crop at the hips, so judge the
   legs from the way-back preview's side shot (`13b-the-holder-kneels`).
+- **The last blow, stopped** (`TIME_EXECUTE`, December 2026) is the player's own body in the butterfly film, with whatever is
+  in their hand: a step in (`BLOW_STEP`), up overhead (`BLOW_RAISED`) and held there, shaking, so everyone sees what is
+  about to happen; it falls at `BLOW_FALLS`, stops dead three ticks later, and the body shrinks back from it. A film's
+  gesture is timed backwards from the beat it serves: it starts at `ButterflyGeometry.STRIKES`, not when the film does.
 - **Space-Time has no awakening gesture of its own:** its awakening is the Odessa vision (`TimeIntroService`), a
   scene, not a `Spec` pose.
 
@@ -104,6 +108,19 @@ nodes, nine poses and ten pieces. What the player sees is in [docs/space-time-ma
   and zero stays zero, so from Power Level 6 folds chained as fast as the key. The defaults now run 3 s, 2 s, 1 s,
   0.5 s and 0.25 s by tier (`blinkTier<N>CooldownTicks`, renamed so old config files take them), and
   `BlinkCooldownGameTests` checks the charged numbers. Any move that scales with distance or tier needs a floor.
+
+- **A ledge overhead is aimed at by its lip (December 21, 2026).** From below, a tower's top can't be seen, so a
+  crosshair a hair over it hit nothing and Fold Space went to its full range (up to 300 blocks) into the sky; a hair
+  under, it stopped in the air beside the wall. `time/FoldAim.ledge` answers when the plain aim has nothing to stand on
+  and the look is 12 degrees or more up: the standable top whose near edge is closest to the crosshair by angle, in plain
+  sight, with headroom. Any "where would I land" aim that looks up needs this; a ray alone can't pick a top edge. It
+  skips chunk sections of only air, or a 300-block look would read half a million blocks. Copy `FoldAimGameTests` (its
+  tower stands 60 blocks up, clear of the test's own barrier walls).
+
+- **A boss driven from outside its own entity tick isn't stopped by stopping its tick.** The End's fight runs on the
+  server tick, so Still World froze the Dragon's picture while its fight went on moving and hitting. Ask
+  `TemporalMobTime.advances(boss)` once at the top of such a fight's tick and run everything of the boss's on its own
+  clock (`EndBattle.Encounter.bossTime`; the bosses skill's built-bosses has the pattern).
 
 - **Mobs have one temporal clock.** `time/TemporalMobTime.interval` is the strongest field's interval (0 stopped,
   1 normal); vanilla mob ticks and the whole gifted tick, including delayed steps, pulses and flurries, use it.
@@ -625,6 +642,10 @@ a block at a sprint), the client drew it standing stiff with arms down, and it t
   apart) runs at the slower of its two ends, and a mover's shot flies its first `leave` ticks (a third of the piece,
   at most 3) at full pace so it visibly leaves the hand. Ask `ClientTimeFlow.fieldRate`, never `rate` or `stopped`:
   `stopped` is true for the field's owner too, and `rate` includes a scene's film, which times its own pieces.
+- **A stopped creature still finishes the client's smoothing.** The client draws every creature about three ticks behind
+  the server, so cancelling its tick the moment time stopped left it short of where the server held it: 5.4 blocks for
+  the End Dragon on a breath run, and powers aimed at the one on screen met nothing. `ClientMobTime.settle` carries the
+  body and its hitboxes the last of the way over three ticks, then nothing moves. Measured by `SealTimePreview`.
 - **The art's own flicker holds too.** Art classes took flicker, crackle and spin from `c.level.getGameTime() +
   c.partial`, so a pinned jolt kept re-rolling its sparks. `Canvas.lag` is how far bent time has held the piece being
   drawn; `Canvas.tick()` / `tickPartial()` (and `time()`) are the world clock held back by it. New art uses those for
@@ -881,7 +902,7 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   (`KNELT`, `SLIP_DONE`) and every ten ticks after.
 - **Sylar's second fight (step 5) is a fight class beside the moment, not a mode of his hall** (`story/sylar/
   FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`). `WayBackPast` begins it at `STABBED` (after the hold
-  starts), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a
+  starts; since December 21, 2026 through `WayBackWake`, his film: [story-and-scenes.md](../story-and-scenes.md), "Sylar wakes"), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a
   `FROZEN_CITY` mode: `customServerAiStep` returns early, and `hurt` hands every blow to `FrozenCityFight.hurt` (locks,
   windows, caps, falloff, the pin); `frozenCityDamage` is the plain `super.hurt` the fight calls. He carries
   `WayBackPast.TAG` so the city lets him in and the moment's clean-up clears him. The trip's own rules ask the fight:
@@ -975,9 +996,10 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   out and everyone going home, a killing blow) and `FrozenCityGameTests` (the stab, caps, phases and the pin, kneeling
   and lifting, everyone down, the refunds, the wreckage, the shell, the line and the wrench). Admin: the "wayback" row in
   `AdminEvents` and `time/wayback/WayBackCommands` (`/heroesevolved wayback ...`, `next` moves the moment on a beat,
-  `slip` and `lose` work the hold, `sylar phase|stagger|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
+  `slip` and `lose` work the hold, `sylar phase|stagger|guard|pin|knockdown|lift|pause|resume|cast <move>` work the fight; the row's
   buttons do all but `cast`).
-- **After the trip.** Sylar escapes by reading the holder (`FrozenCityFight`'s `ESCAPE_*` beats, `WayBackData.read`), and
+- **After the trip.** Beaten, Sylar learns to travel from the holder's later self (`WayBackButterfly`, a film on
+  `ButterflyGeometry`'s clock; the story in [story-and-scenes.md](../story-and-scenes.md), "The butterfly effect"), and
   `WayBack.home` (a won trip) schedules Claire's call beside the Space-Time owner and marks the Journal's **The Way
   Back** for everyone who landed. The chapter that follows (her call, her cage, the flare) is in
   [story-and-scenes.md](../story-and-scenes.md), "After the way back".

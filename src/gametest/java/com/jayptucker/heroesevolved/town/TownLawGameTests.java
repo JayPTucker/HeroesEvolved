@@ -58,6 +58,35 @@ public final class TownLawGameTests {
                 .thenExecute(o::discard).thenSucceed();
     }
 
+    /** Killing one of them at a blow is as good as a second blow, not a third: the taser first, and the pistol only if they go on. */
+    @GameTest(template = "rewind_empty", batch = "town.police.killing", timeoutTicks = 200)
+    public static void someoneWhoKillsAtOneBlowIsTasedFirst(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        PoliceOfficerEntity o = officer(h, at(h, 1, 1));
+        Villager[] v = new Villager[2];
+        for (int i = 0; i < 2; i++) {
+            Villager someone = EntityType.VILLAGER.create(level);
+            someone.moveTo(at(h, 6, 5 + i));
+            someone.getPersistentData().putBoolean(com.jayptucker.heroesevolved.gifted.GiftedMobs.ROLLED, true);
+            v[i] = com.jayptucker.heroesevolved.village.Villagers.enter(level, someone);
+            h.assertTrue(v[i] != null, "They arrive");
+            v[i].setNoAi(true);
+        }
+        TownPeople.Visitor p = new TownPeople.Visitor(level, at(h, 5, 5));
+        h.startSequence().thenExecuteAfter(20, () -> {
+            v[0].hurt(level.damageSources().playerAttack(p), 1000);
+            h.assertTrue(!v[0].isAlive(), "Dead at a blow: " + v[0].getHealth());
+            h.assertTrue(Police.wanted(p) && !Police.dangerous(p) && o.getTarget() == p, "They're after them, with a taser");
+        }).thenExecuteAfter(12, () -> {
+            v[1].hurt(level.damageSources().playerAttack(p), 1);
+            h.assertTrue(Police.dangerous(p), "Another blow, and it's the pistol");
+            Police.standDown(level.getServer());
+            o.discard();
+            v[1].discard();
+            p.leave();
+        }).thenSucceed();
+    }
+
     /** Someone who hurts one of the town's people is warned, then tased, then shot at; the villager is never hit by any of it. */
     @GameTest(template = "rewind_empty", batch = "town.police.person", timeoutTicks = 600)
     public static void aPersonIsWarnedThenTasedThenShotAt(GameTestHelper h) {

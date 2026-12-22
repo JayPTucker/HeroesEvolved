@@ -316,6 +316,13 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   is RAID, which the server says to the raided and to anyone within `Raid.REACH` of their home (`CompanyOps.kind`,
   `Raid.around`); coming back while it fades brings it up where it is rather than from the top.
 
+- **The way back's three tracks** (December 21, 2026: the user's `sylar-wayback-intro`, `-fight` and `-fight-end` FLACs) are
+  `sounds/music/sylar_wayback_{intro,fight,end}.ogg`, made with `wav-to-ogg.py --normalize --peak 0.9 --loop` like the
+  raid's. `client/sound/WayBackMusic` asks one question each tick, `wanted()`: INTRO from landing in the frozen city, FIGHT
+  from the stab (`IntroScene.fightAt`), END from the blow that beats him until everyone is home (the butterfly effect, the
+  theft and Peter's scene). Each fades over the one before it; a lost hold fades whatever plays. His Collection's theme
+  (`SylarMusic`) now plays only in his hall.
+
 ## Reusable patterns from Sylar's theme
 
 Sylar's boss theme (`tools/generate-sylar-music.py`: three phase loops, a stinger, a last chord and the record in
@@ -345,6 +352,10 @@ and 08). What the player hears is in [sylar.md](../sylar.md#music).
   current) while the local player is in the hall, and null (silence) before he wakes and after his last chord.
 
 ## Reusable patterns from one-shot sounds
+
+- **A blade through air is swept noise, not metal.** Hiro's sword (`tools/generate-katana-audio.py`): a narrow band whose
+  pitch and loudness rise and fall together with the swing (Strouhal: about 0.2 × speed ÷ thickness, 0.5 to 2 kHz), loudest
+  on the motion's own beat, which `--check` measures. Only drawing it rings, once the blade is free of the sheath.
 
 - **A loop heard from a place in the world must be mono.** Minecraft places only mono sounds; a stereo file plays at
   full level wherever you stand. The breach hum (`client/sound/BreachHum`, from the user's `sfx_breach_loop_01.wav` by

@@ -1,0 +1,31 @@
+// Photographs a power of the new world in the real client: every move, skill, Super and flight, at the ticks that matter.
+//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking [-Pscenes=regex]
+// Shots land in build/new-powers-preview-<power>/screenshots/ (uitest/NewPowersPreview). Never in the released mod.
+def shown = startParameter.projectProperties.getOrDefault('power', 'aurora')
+def scenes = startParameter.projectProperties.getOrDefault('scenes', '.*')
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('newPowersPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/new-powers-preview-' + shown)
+                        programArguments.addAll('--width', '1100', '--height', '800')
+                        systemProperty('heroes.preview.newpowers', 'true')
+                        systemProperty('heroes.newpowers.power', shown)
+                        systemProperty('heroes.newpowers.scenes', scenes)
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('newPowersPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

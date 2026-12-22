@@ -121,7 +121,7 @@ public final class Blackout {
         MinecraftServer server = event.getServer();
         ServerLevel overworld = server.overworld();
         long now = overworld.getGameTime();
-        boolean totality = EclipseService.isTotality(server);
+        boolean totality = EclipseService.isTotality(server) && WorldEvent.BLACKOUT.on(overworld);
         if (totality && !dark && !calledOff) fall(server);
         else if (!totality && (dark || calledOff)) {
             calledOff = false;

@@ -52,8 +52,8 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 - Tests: `FormulaGameTests` (draws, the lab, order, tolerance, wait, a shared awakening, a healer's blood through the
   real right-click), `ShantiGameTests` (stages, silence, cure, loss and release, spread, carriers, a gift burning out,
   splash and PvP, brews) and `admin/FormulaAdminGameTests`.
-- **Relics** (`item/Relics`, SavedData `heroesevolved_relics`): the world's one-of-a-kind things, `Relic.HIRO_SWORD`
-  and `Relic.HAITIAN_NECKLACE`. `Relics.mint(server, relic, how)` is the only way one comes out: it returns the stack
+- **Relics** (`item/Relics`, SavedData `heroesevolved_relics`): the world's one-of-a-kind things, `Relic.HIRO_SWORD`,
+  `Relic.HAITIAN_NECKLACE` and 2.0's `Relic.SHIPS_COMPASS` ([dungeons.md](dungeons.md)). `Relics.mint(server, relic, how)` is the only way one comes out: it returns the stack
   and records it (how, and the day), or null once one is out. `available`, `reset` (admin `RESET_RELICS`, "Relics:
   found again") and `describe` (the diagnostics line). Where they come from: `Relics.drops` (the first lethal
   Suppressor's `LivingDropsEvent`) and `SylarDuel.win` (the first duel won). Both items refuse every damage on the
@@ -83,7 +83,23 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
   inside other boxes are left out. Keep the grip at -0.4..6.4 on +Y: `LastDayCinematic.GRIP` holds Sylar's palm at its
   middle. Its `display` block is worked out, not guessed, from the frames in [previews.md](previews.md), "Where a held
   item's axes point". Photograph with `sword-preview.init.gradle` (`uitest/HiroSwordPreview`).
-- Tests: `item/RelicGameTests` (worn quiets, hides the mind and the file; each relic once until reset; the Suppressor
+- **The sword on the back and in motion** (December 2026, the user's photos of a katana in a strapped black sheath):
+  - `sword/KatanaMotion` is the whole of it as pure maths (no client classes): seven gestures (`KATANA_KESA` to
+    `KATANA_SHEATHE`), the arms, wrist and body of each at any age, the sheath's place on the back, and the first-person
+    path. Server, body, first person, trail, sounds and tests all read it. One `sheath(main, out, off)` matrix places the
+    sheath and the sword in it, so they can't drift apart.
+  - `sword/Katana` holds the rules: the order of the cuts (`next`), who wears the sheath (`carries`, synced by
+    `SwordWornPayload` every four ticks when it changes and on tracking), and `show`, which checks and rate-limits what a
+    client says it swung (`SwordMovePayload`) before passing it on. Nothing about the blow is decided there.
+  - `client/KatanaClient` turns a click into the next cut (`HiroSwordItem.onEntitySwing` swallows vanilla's swing on the
+    client only), notices the sword entering and leaving the main hand, and draws first person.
+    `client/SwordBackLayer` draws the sheath, strap and, during a move, the sword itself;
+    `mixin/FistsHandItemMixin` leaves it out of vanilla's held-item layer then. `client/effects/KatanaTrail` is the line
+    in the air. `tools/generate-katana-audio.py` makes the sounds on the motion's own beats.
+  - Photograph with `katana-preview.init.gradle` (`-Ponly=worn,third,first,live`) and lay the strips out with
+    `py -3 tools/katana-sheet.py`.
+- Tests: `sword/KatanaGameTests` (the stamina, the sheath, the order of the cuts, the motion's promises);
+  `item/RelicGameTests` (worn quiets, hides the mind and the file; each relic once until reset; the Suppressor
   drop; nothing destroys one on the ground and the void gives it back).
 
 ## Reusable patterns
@@ -111,5 +127,13 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 - **One of a kind is a saved flag, not a structure.** A relic placed in a structure can be found twice (two copies of
   the structure) or never (a world that doesn't generate it). Mint it at an event that happens once per world and
   record it in world SavedData (`Relics.mint`), and make the item itself impossible to lose on the ground.
+- **A held item that must turn in the hand can't be drawn by vanilla's held-item layer.** It fixes the item to the arm,
+  so a cut with a turning wrist, or a blade passing between a sheath and a hand, needs the item drawn by a layer of
+  ours for the length of the move (`SwordBackLayer`), with vanilla's draw cancelled for exactly the same frames
+  (`KatanaClient.takes`), or there are two swords or none.
+- **`item.onEntitySwing` returning true on the server stops `swinging` too,** which other code reads (the way back's
+  Freeze). Cancel vanilla's swing on the client only.
+- **A static `ItemStack` of ours in an event class crashes the game at load** ("Trying to access unbound value"): the
+  class is loaded to register its events before items exist. Make it when first asked for (`KatanaClient.plain`).
 - **A wait measured on the calendar survives `/time set` backwards:** treat a clock earlier than the stamp as no wait
   (`FormulaService.waitLeft`), or a player is stranded for good.

@@ -80,12 +80,14 @@ public final class Travellers {
         nextRoll = now + minutes * 1200L;
         // One roll for each group of players, as for village incidents; never a second party on a group's roads.
         for (ServerLevel world : com.jayptucker.heroesevolved.village.Villages.worlds(server))
-        for (List<ServerPlayer> group : PlayerGroups.of(world, VillageIncidents.GROUP_RADIUS)) {
+        if (com.jayptucker.heroesevolved.events.WorldEvent.TRAVELLERS.on(world)) for (List<ServerPlayer> group : PlayerGroups.of(world, VillageIncidents.GROUP_RADIUS)) {
             if (busy(group) || level.random.nextDouble() >= HeroesEvolvedConfig.COMMON.travellerChance.get()) continue;
             ServerPlayer p = group.get(level.random.nextInt(group.size()));
             double roll = level.random.nextDouble();
             Party.Kind kind = roll < 0.27 ? Party.Kind.PEDLAR : roll < 0.47 ? Party.Kind.HEALER : roll < 0.66 ? Party.Kind.CARAVAN
                     : roll < 0.81 ? Party.Kind.WANDERER : roll < 0.92 ? Party.Kind.REFUGEES : Party.Kind.FUGITIVE;
+            // A fugitive runs from the Company: with no Company, there is nobody to run from.
+            if (kind == Party.Kind.FUGITIVE && !com.jayptucker.heroesevolved.events.WorldEvent.COMPANY.on(world)) kind = Party.Kind.WANDERER;
             start(p, kind);
         }
     }

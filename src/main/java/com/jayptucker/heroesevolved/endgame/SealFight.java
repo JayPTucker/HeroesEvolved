@@ -315,8 +315,7 @@ public final class SealFight {
             flung = null; fling = null;
         }
         tickKnots();
-        tickPools();
-        tickRings();
+        ground();
         tickBursts();
         brood.tick();
         tickBrand();
@@ -802,7 +801,7 @@ public final class SealFight {
         // NeoForge's FakePlayer (game tests, other mods' machines) refuses to ride: those keep the old carry.
         if (!seat.startRiding(d, true) || !p.startRiding(seat, true)) { seat.ejectPassengers(); seat.stopRiding(); seat.discard(); return; }
         talons = seat;
-        caught = e.clock;
+        caught = e.now();
         p.resetFallDistance();
     }
     /**
@@ -810,7 +809,7 @@ public final class SealFight {
      * anyone already crouching when caught (bracing against a Wing Gale) dropped off the next tick, never lifted.
      */
     boolean gripping(net.minecraft.world.entity.player.Player p) {
-        return p == snatched && talons != null && p.getVehicle() == talons && e.clock - caught < SealGeometry.SNATCH_GRIP;
+        return p == snatched && talons != null && p.getVehicle() == talons && e.now() - caught < SealGeometry.SNATCH_GRIP;
     }
     /** Lets go of the seat, if there is one: off it, and the seat gone. */
     private void letGo() {
@@ -1095,14 +1094,29 @@ public final class SealFight {
             } else if (unseen.merge(p.getUUID(), 20, Integer::sum) >= SealGeometry.BRAND_UNSEEN) { p.removeEffect(ModItems.RIFTBRAND); unseen.remove(p.getUUID()); }
         }
     }
-    /** Mends, never past the top of the phase it is in. */
+    /** How many tower crystals still stand. */
+    int crystals() { int n = 0; for (EndCrystal c : e.crystals) if (!c.isRemoved()) n++; return n; }
+    /**
+     * Whether anything can mend it: only while a tower crystal still stands and a knot is there to carry it. With either
+     * all broken nothing does, not its brood, not a Riftbrand, not being left alone (the user, December 21, 2026:
+     * "the dragon is healing when all the pylons are broken").
+     */
+    boolean mends() {
+        if (crystals() == 0) return false;
+        for (SealKnot k : knots) if (k != null && !k.isRemoved()) return true;
+        return false;
+    }
+    /** Mends if anything still feeds it ({@link #mends}), never past the top of the phase it is in. */
     void mendBy(float amount) {
+        if (!mends()) return;
         EnderDragon d = dragon();
         float top = d.getMaxHealth() * SealGeometry.phaseTop(phase());
         if (d.getHealth() < top) d.setHealth(Math.min(top, d.getHealth() + amount));
     }
 
     // ---- pools and rings ----
+    /** What lies on the ground keeps the time of its own place (Encounter.runs), so it goes on while the Dragon alone is held. */
+    void ground() { tickPools(); tickRings(); }
     void pool(Vec3 at, boolean strike) {
         int life = phase() == 3 ? SealGeometry.POOL_TICKS_LAST : SealGeometry.POOL_TICKS;
         pools.add(new Pool(at, life));
@@ -1115,6 +1129,7 @@ public final class SealFight {
     private void tickPools() {
         for (var it = pools.iterator(); it.hasNext(); ) {
             Pool pool = it.next();
+            if (!e.runs(pool.at)) continue;
             if (++pool.age >= pool.life) { it.remove(); continue; }
             if (pool.age % 10 == 0) for (ServerPlayer p : fighters()) if (inPool(p, pool.at) && hit(p, null, SealGeometry.poolDamage(phase()))) brand(p);
             if (pool.age % 4 == 0) e.level.sendParticles(ParticleTypes.DRAGON_BREATH, pool.at.x, pool.at.y + .25, pool.at.z, 4, SealGeometry.POOL_RADIUS * .45, .05, SealGeometry.POOL_RADIUS * .45, .004);
@@ -1123,6 +1138,7 @@ public final class SealFight {
     private void tickRings() {
         for (var it = rings.iterator(); it.hasNext(); ) {
             Ring ring = it.next();
+            if (!e.runs(ring.at)) continue;
             double radius = ++ring.age * SealGeometry.WAVE_SPEED;
             for (ServerPlayer p : fighters())
                 if (!ring.hit.contains(p.getUUID()) && Math.abs(p.position().multiply(1, 0, 1).distanceTo(ring.at.multiply(1, 0, 1)) - radius) < 1.4
@@ -1242,7 +1258,7 @@ public final class SealFight {
         e.level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 4, .6F);
         SetPiecePayload.sendSeeded(e.level, Piece.END_SEAL_CRACK, at.add(0, 1, 0), at, 3, null, 0, 16);
         for (int i = 0; i < 4; i++) if (feeders[i] == crystal) { feeders[i] = null; if (phase() == 1 && knots[i] == null) mend[i] = 0; }
-        tell("crystal");
+        tell(crystals() == 0 ? "starved" : "crystal");
     }
 
     // =========================================================================== the Dragon as a lock (out of reach)
@@ -1308,13 +1324,13 @@ public final class SealFight {
         if (warded()) factor *= SealGeometry.SEAL_TAKES[Math.min(4, warding())];
         float amount;
         if (returned) amount = e.damage.effective() * SealGeometry.RETURNED_SHARE / Math.max(1, e.damage.units(d));
-        else amount = e.damage.amount(d, source, incoming, e.clock, factor, false, SealGeometry.HIT_CAP, SealGeometry.SECOND_CAP);
+        else amount = e.damage.amount(d, source, incoming, e.now(), factor, false, SealGeometry.HIT_CAP, SealGeometry.SECOND_CAP);
         if (warded()) {
             float room = d.getHealth() - d.getMaxHealth() * SealGeometry.SEAL_GATE;
             amount = Math.min(amount, room);
             if (amount <= 0) {
-                if (e.clock - lastWardFlash > 6) {
-                    lastWardFlash = e.clock;
+                if (e.now() - lastWardFlash > 6) {
+                    lastWardFlash = e.now();
                     SetPiecePayload.send(e.level, Piece.END_SEAL_CRACK, SealGeometry.chest(d), SealGeometry.chest(d), 1, d);
                     e.level.playSound(null, d.getX(), d.getY(), d.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 3, .5F);
                     if (by != null) tell(by, "warded");
@@ -1327,8 +1343,8 @@ public final class SealFight {
         float actual = Math.min(amount, Math.max(0, d.getHealth() - 1));
         boolean landed = actual <= 0 || EndBattle.reallyHurt(d, source, lethal ? amount : actual);
         if (!landed) return false;
-        if (!returned) e.damage.paid(e.clock, amount);
-        e.lastHurt = e.clock;
+        if (!returned) e.damage.paid(e.now(), amount);
+        e.lastHurt = e.now();
         if (by != null) e.killer = by.getUUID();
         if (heavy && casting != null && !SealGeometry.committed(casting)) stanceHit();
         if (star) starHit();

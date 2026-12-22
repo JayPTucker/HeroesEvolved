@@ -73,7 +73,7 @@ produce a guardian leave the village at peace.
   | They are more than 32 blocks from the renegade (lead them off, or carry them) | anyone; Flight's carry, Superspeed |
   | You are carrying them | Flight, Telekinesis, anyone who can lift |
   | They are inside a force field | Invisibility |
-  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, a taser's stun, a Winchline reeling it in) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, a stun gun, an Ability Dampener, a heavy hit during its windup |
+  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, an Aurora's Ribbons, a taser's stun, a Winchline reeling it in) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, Aurora, a stun gun, an Ability Dampener, a heavy hit during its windup |
 
   Picked up or sheltered, they are saved at once. A ring left closed for thirty seconds without its blow landing opens
   again and it marks someone else.
@@ -298,7 +298,7 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 ## Admin commands
 
 - `/heroesevolved gifted give <power> [rarity] [evil|good]`: the nearest mob within 8 blocks gets a power.
-- `/heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]`. Only villagers and illagers can be given a power; `give` picks the nearest one.
+- `/heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]`. Only villagers and illagers (and, in 2.0, the [Endborn](relics-and-dungeons.md)) can be given a power; `give` picks the nearest one.
 - `/heroesevolved gifted cleanse`: the nearest gifted mob loses its power.
 - `/heroesevolved gifted cast <move>`: the nearest gifted mob winds a move up at you.
 - `/heroesevolved gifted renegade [status|phase|ward|wreck]`: the nearest renegade's phase, health, ward and party weight

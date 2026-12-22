@@ -421,7 +421,8 @@ final class BunkerStair {
         /** A natural tree's leaves or wood: a branch whose trunk was in the clearing hangs in the air just as its leaves do. */
         private static boolean treePart(BlockState state) {
             return state.is(BlockTags.LOGS)
-                    || state.is(BlockTags.LEAVES) && !state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
+                    || state.is(BlockTags.LEAVES) && !(state.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                    && state.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT));
         }
 
         /** The top of whatever stands in a column (trees included), relative to the origin: clear up to here, or a tall

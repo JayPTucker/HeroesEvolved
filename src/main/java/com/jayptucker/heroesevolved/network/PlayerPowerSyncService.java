@@ -117,7 +117,7 @@ public final class PlayerPowerSyncService {
         long mastery = PlayerProgressionService.getData(player).mastery();
         boolean evolved = PlayerProgressionService.evolved(player);
         long here = com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(level);
-        long next = level >= com.jayptucker.heroesevolved.progression.PowerLevels.MAX ? here
+        long next = level >= com.jayptucker.heroesevolved.progression.PowerLevels.top(power.getPath()) ? here
                 : com.jayptucker.heroesevolved.progression.PowerLevels.masteryFor(level + 1);
         var trial = com.jayptucker.heroesevolved.progression.EvolutionTrials.trial(power.getPath());
         AbilityUseContext preview = previewContext(player, false);

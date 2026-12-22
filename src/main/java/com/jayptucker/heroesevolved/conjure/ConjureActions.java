@@ -26,6 +26,7 @@ public final class ConjureActions {
 
     static {
         for (Element e : Element.values()) {
+            if (!e.gift()) continue;
             IMBUE.put(e, SimpleAction.builder(e.imbueId(), IMBUE_TIER)
                     .cost(() -> IMBUE_ENERGY, () -> IMBUE_COOLDOWN)
                     .canUse(c -> Imbue.canStart(c.player(), e))
@@ -44,7 +45,7 @@ public final class ConjureActions {
     /** The power's gifts, in the order the Loadout page lists them: the coat, then the armour. Empty for most powers. */
     public static List<AbilityAction> of(ResourceLocation power) {
         Element e = Element.of(power);
-        if (e == null) return List.of();
+        if (e == null || !e.gift()) return List.of();
         List<AbilityAction> list = new ArrayList<>(2);
         list.add(IMBUE.get(e));
         if (e.armors) list.add(ARMOR.get(e));

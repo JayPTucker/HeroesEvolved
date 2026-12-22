@@ -23,8 +23,15 @@ blade broke just off the guard and its pieces went into whoever held it, so only
 jagged stub of blade above the collar, painted the same way, its broken end raw steel. (The item keeps the id
 hiro_sword_shards.)
 
+The sheath (December 2026, from the user's second photo: black lacquer, two riveted leather collars, a wide strap with
+punched holes and a silver roller buckle) is worn on the back by whoever carries the sword (client/SwordBackLayer). It is
+built in the sword's own space along the same bowing centreline, its mouth just under the guard, so the sword drawn with the
+same matrix is in it, and sliding the sword along +Y takes it out. It is not an item: only a model and its texture. The strap
+is a flat texture the layer lays over the chest and shoulder.
+
 Run: py -3 tools/generate-hiro-sword.py
-Writes textures/item/hiro_sword.png and models/item/hiro_sword.json, and the hilt's hiro_sword_shards.png and .json.
+Writes textures/item/hiro_sword.png and models/item/hiro_sword.json, the hilt's hiro_sword_shards.png and .json, and the
+sheath's hiro_sword_sheath.png and .json with textures/entity/hiro_sword_strap.png.
 Deterministic: regenerating changes nothing.
 """
 import json
@@ -40,6 +47,9 @@ TEX = ASSETS / "textures/item/hiro_sword.png"
 MODEL = ASSETS / "models/item/hiro_sword.json"
 SHARDS_TEX = ASSETS / "textures/item/hiro_sword_shards.png"
 SHARDS_MODEL = ASSETS / "models/item/hiro_sword_shards.json"
+SHEATH_TEX = ASSETS / "textures/item/hiro_sword_sheath.png"
+SHEATH_MODEL = ASSETS / "models/item/hiro_sword_sheath.json"
+STRAP_TEX = ASSETS / "textures/entity/hiro_sword_strap.png"
 
 WIDTH, HEIGHT = 512, 256   # the sheet
 PER = 16                   # texels per model unit
@@ -468,6 +478,130 @@ def shard_parts():
     return boxes
 
 
+# ---------------------------------------------------------------- the sheath
+SHEATH_Y0, SHEATH_Y1 = 7.62, 26.7       # its mouth, against the guard, and its foot, a finger past the point
+SHEATH_SEGMENTS = 14
+# An oval from two boxes a segment, crossed: (half thickness, half width) of each.
+SHEATH_WIDE, SHEATH_THICK = (0.48, 0.98), (0.68, 0.72)
+COLLARS = ((9.4, 11.2), (15.0, 16.8))   # the two leather collars the strap is sewn to
+LACQUER_DARK, LACQUER, LACQUER_LIGHT, GLINT = (9, 9, 12), (19, 19, 25), (52, 54, 66), (132, 138, 156)
+HORN, HORN_LIGHT = (28, 25, 24), (62, 56, 52)
+LEATHER_DARK, LEATHER, LEATHER_LIGHT = (20, 18, 18), (38, 35, 34), (66, 61, 58)
+SILVER_DARK, SILVER, SILVER_LIGHT = (104, 108, 116), (170, 175, 184), (228, 232, 238)
+
+
+def around(p):
+    """Where a texel sits round the sheath, 0 at its spine to 1 at its edge side."""
+    return (p.z - (centre(p.y) - SHEATH_WIDE[1])) / (2 * SHEATH_WIDE[1])
+
+
+def lacquer(p):
+    """Polished black: a long soft light down the upper part of each flat with a thin bright glint in it."""
+    if p.face in ("north", "south"):
+        t = abs(p.fx - 0.5) * 2
+        return lerp(LACQUER_LIGHT if p.face == "north" else LACQUER, LACQUER_DARK, t)
+    t = around(p)
+    c = lerp(LACQUER_DARK, LACQUER, 1 - abs(t - 0.45) * 1.6)
+    band = max(0.0, 1 - abs(t - 0.32) / 0.13)
+    c = lerp(c, LACQUER_LIGHT, band)
+    if abs(t - 0.30) < 0.022:
+        c = lerp(c, GLINT, 0.55 + 0.25 * math.sin(p.y * 0.8))
+    return c
+
+
+def horn(p):
+    return edge_lit(p, HORN, HORN_LIGHT, LACQUER_DARK)
+
+
+def mouth(p):
+    """Looking into it: the slot the blade goes down, dark inside a horn rim."""
+    if abs(p.x - CX) < 0.26 and abs(p.z - CZ) < 0.72:
+        return (4, 4, 5)
+    return HORN_LIGHT if abs(p.x - CX) < 0.36 and abs(p.z - CZ) < 0.82 else HORN
+
+
+def leather(p):
+    """A collar: worn leather, a stitched line along both rims, two rivets on each flat."""
+    n = math.sin(p.i * 12.9898 + p.j * 78.233) * 43758.5453
+    n -= math.floor(n)
+    c = add(edge_lit(p, LEATHER, LEATHER_LIGHT, LEATHER_DARK), (n - 0.5) * 7)
+    if p.j in (3, p.H - 4) and p.i % 4 < 2:
+        c = (92, 86, 80)
+    if p.face in ("east", "west"):
+        for at in (0.27, 0.73):
+            d = math.hypot((p.a - at) * p.W, p.j - (p.H - 1) / 2)
+            if d < 2.1:
+                c = SILVER_LIGHT if d < 1 else SILVER
+            elif d < 3.1:
+                c = LEATHER_DARK
+    return c
+
+
+def sheath_parts():
+    boxes = []
+    sides = ("north", "south", "east", "west")
+
+    def ring(name, ya, yb, grow, painter, ends=(), about=None):
+        c = centre((ya + yb) / 2) if about is None else about
+        for part, (t, w) in (("wide", SHEATH_WIDE), ("thick", SHEATH_THICK)):
+            faces = {f: painter for f in sides}
+            faces.update({f: q for f, q in ends})
+            boxes.append(Box("%s, %s" % (name, part), (CX - t - grow, ya, c - w - grow), (CX + t + grow, yb, c + w + grow), faces))
+
+    ring("mouth", SHEATH_Y0, SHEATH_Y0 + 0.75, 0.07, horn, (("down", mouth), ("up", horn)))
+    step = (SHEATH_Y1 - 0.8 - SHEATH_Y0 - 0.7) / SHEATH_SEGMENTS
+    for i in range(SHEATH_SEGMENTS):
+        ya = SHEATH_Y0 + 0.7 + i * step
+        ring("sheath %d" % (i + 1), ya, ya + step, 0, lacquer)
+    for i, (ya, yb) in enumerate(COLLARS):
+        ring("leather collar %d" % (i + 1), ya, yb, 0.17, leather, (("down", leather), ("up", leather)))
+    ring("foot", SHEATH_Y1 - 0.85, SHEATH_Y1, 0.05, horn, (("down", horn), ("up", horn)))
+    return boxes
+
+
+STRAP_W, STRAP_H, STRAP_BAND = 128, 64, 20      # 8 texels a pixel of the body: the band is 2.5 px wide
+
+
+def strap():
+    """The strap's sheet: the front's band (holes punched along its lower half) on top, a plain band under it, and the roller
+    buckle below both, on clear."""
+    img = Image.new("RGBA", (STRAP_W, STRAP_H), (0, 0, 0, 0))
+    px = img.load()
+    for row in (0, 1):
+        for j in range(STRAP_BAND):
+            for i in range(STRAP_W):
+                n = math.sin(i * 12.9898 + (j + row * 40) * 78.233) * 43758.5453
+                n -= math.floor(n)
+                c = LEATHER_LIGHT if j == 0 else LEATHER_DARK if j == STRAP_BAND - 1 else LEATHER
+                c = add(c, (n - 0.5) * 7 + 2 * math.sin(i * 0.21 + j))
+                if j in (3, STRAP_BAND - 4) and i % 4 < 2:
+                    c = (92, 86, 80)
+                if row == 0 and 60 <= i < 123:                         # whole holes only
+                    d = math.hypot((i - 60) % 9 - 4, j - (STRAP_BAND - 1) / 2)
+                    if d < 1.7:
+                        c = (5, 5, 6)
+                    elif d < 2.7:
+                        c = SILVER_DARK if j < STRAP_BAND / 2 else SILVER
+                px[i, row * STRAP_BAND + j] = (*[int(round(v)) for v in c], 255)
+    # the buckle: a rounded frame, its roller on the near side, the pin across
+    x0, y0, W, H = 0, 40, 20, 24
+    for j in range(H):
+        for i in range(W):
+            rim = min(i, j, W - 1 - i, H - 1 - j)
+            corner = (i in (0, W - 1)) and (j in (0, H - 1))
+            c = None
+            if rim < 3 and not corner:
+                c = SILVER_LIGHT if i == 0 or j == 0 else SILVER_DARK if i == W - 1 or j == H - 1 else SILVER
+            if i >= W - 6 and 2 <= j < H - 2:                      # the roller
+                k = (i - (W - 6)) / 5
+                c = lerp(SILVER_LIGHT, SILVER_DARK, abs(k - 0.35) * 1.5)
+            if abs(j - (H - 1) / 2) < 1.6 and i < W - 1:           # the pin
+                c = SILVER_LIGHT if j < H / 2 else SILVER_DARK
+            if c:
+                px[x0 + i, y0 + j] = (*[int(round(v)) for v in c], 255)
+    return img
+
+
 # ---------------------------------------------------------------- packing and painting
 def face_size(box, face):
     if face in ("north", "south"):
@@ -572,7 +706,8 @@ def model(boxes, texture="hiro_sword", credit=None):
             # depth and the sword stood foreshortened; these angles are the X, Y, Z split of "flat side to the viewer,
             # blade up and across" (first person: up and 30 degrees left, leaning 15 degrees away).
             "firstperson_righthand": {"rotation": [90, -60, 105], "translation": [0.2, 2.4, 1.13], "scale": [0.58, 0.58, 0.58]},
-            "firstperson_lefthand": {"rotation": [90, 60, -105], "translation": [0.2, 2.4, 1.13], "scale": [0.58, 0.58, 0.58]},
+            # (vanilla mirrors a left hand's y and z itself, so the same numbers go in both)
+            "firstperson_lefthand": {"rotation": [90, -60, 105], "translation": [0.2, 2.4, 1.13], "scale": [0.58, 0.58, 0.58]},
             # corner to corner in a slot: the sword's middle (y 12.3) is 4.3 units up the blade, moved back to the centre
             "gui": {"rotation": [90, 45, -90], "translation": [-2.5, -2.5, 0], "scale": [0.82, 0.82, 0.82]},
             "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
@@ -599,6 +734,16 @@ def main():
         "texture from the sword's own parts: the hilt, the blade broken off just above the collar."),
         indent=2) + "\n", encoding="utf-8", newline="\n")
     print("wrote %s and %s: %d boxes" % (SHARDS_TEX.relative_to(ROOT), SHARDS_MODEL.relative_to(ROOT), len(shards)))
+    sheath = sheath_parts()
+    img = paint(sheath, pack(sheath))
+    img.save(SHEATH_TEX, optimize=True)
+    worn = model(sheath, "hiro_sword_sheath",
+        "Heroes Evolved: the sheath of Hiro Nakamura's sword, worn on the back (client/SwordBackLayer), written by "
+        "tools/generate-hiro-sword.py with its texture in the sword's own space, so one matrix draws both.")
+    del worn["display"]                  # never an item: the layer places it
+    SHEATH_MODEL.write_text(json.dumps(worn, indent=2) + "\n", encoding="utf-8", newline="\n")
+    strap().save(STRAP_TEX, optimize=True)
+    print("wrote %s, %s and %s: %d boxes" % (SHEATH_TEX.relative_to(ROOT), SHEATH_MODEL.relative_to(ROOT), STRAP_TEX.relative_to(ROOT), len(sheath)))
 
 
 if __name__ == "__main__":

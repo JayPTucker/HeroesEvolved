@@ -1,0 +1,27 @@
+// Peter and Claire in Sylar's death (endgame/ReckoningPreview): facing him, then the black hole taking Claire, Peter after her, and the players. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('reckoningPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/reckoning-preview')
+                        programArguments.addAll('--width', '1600', '--height', '1000')
+                        systemProperty('heroes.preview.reckoning', 'true')
+                        if (project.hasProperty('from')) systemProperty('heroes.preview.reckoning.from', project.property('from'))
+                        if (project.hasProperty('cast')) systemProperty('heroes.preview.reckoning.cast', project.property('cast'))
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('reckoningPreviewClasses')) }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

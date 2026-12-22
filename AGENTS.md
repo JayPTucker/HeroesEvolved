@@ -1,14 +1,13 @@
 # Notes for coding agents
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
-`com.jayptucker.heroesevolved`): twenty player powers with skill trees, classes, fighting styles and combos, story
+`com.jayptucker.heroesevolved`): twenty-one player powers (2.0: ten more, three built) with skill trees, classes, fighting styles and combos, story
 bosses, gifted mobs, village emergencies and a playable prologue. It needs TaCZ, Simple Voice Chat and Simple Radio
 (with Lexiconfig) on both sides.
 
 ## How these notes are organised (read this first)
 
-These notes are one body of knowledge split across files, because one file was too big to read (and Codex reads only
-the first 32 KiB of AGENTS.md). This file holds what applies to every task. Everything else is in:
+These notes are split across files because one was too big to read (Codex reads only the first 32 KiB of AGENTS.md). This file holds what applies to every task. Everything else is in:
 
 - **`docs/agents/`**: how things are built and the patterns to reuse, by topic, with one file per power in
   `docs/agents/powers/`.
@@ -16,9 +15,8 @@ the first 32 KiB of AGENTS.md). This file holds what applies to every task. Ever
   other agents read the `SKILL.md` named in the table below.
 - **`docs/*.md`**: what the player sees, one page per power or system. These are the specifications.
 
-**Before you start a task, find its rows in the table below and read those files.** They hold the rules that past work
-paid for (most of them a failure first), and code that ignores them gets redone. If a task touches several areas, read
-each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's class names before writing
+**Before you start a task, find its rows in the table below and read those files.** They hold the rules past work
+paid for, and code that ignores them gets redone. If a task touches several areas, read each one. If nothing matches, search `docs/agents/` and `.claude/skills/` for the system's class names before writing
 anything new.
 
 **When you review, reorganise or add to these notes, read every file in `docs/agents/` and `.claude/skills/` first**,
@@ -30,7 +28,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | --- | --- |
 | How a player's body moves: a gesture, cast, stance, dodge, held pose or first-person hands | **the animation skill**: [.claude/skills/minecraft-animation/SKILL.md](.claude/skills/minecraft-animation/SKILL.md). Bend bodies only with its rig (package `motion`); **never change vanilla's own motion**. Reworking a power: its "fast path" |
 | Any ability effect, set piece or camera | [docs/animation-guide.md](docs/animation-guide.md) (the quality bar, tools, body anchors, how to photograph), then "Drawing it" in [kit-design.md](docs/agents/kit-design.md). **Matter Assembly is the bar for effects** (see below) |
-| Designing, adding or reworking a power, a skill tree or a class | [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes |
+| Designing, adding or reworking a power, a skill tree or a class | [kit-design.md](docs/agents/kit-design.md) (the checklist and every reusable pattern), then the power's own notes. A 2.0 power: [new-powers.md](docs/agents/new-powers.md) first |
 | One power | its row in "Powers" below: its agent notes and its player doc |
 | A power that fights hand to hand | [fighting-styles.md](docs/agents/fighting-styles.md). **Pyrokinesis is the bar** (see below) |
 | Power combos (two players) | [power-combos.md](docs/agents/power-combos.md) |
@@ -40,21 +38,22 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Two powers acting on each other | [power-interactions.md](docs/agents/power-interactions.md) |
 | Opening the End portal, shared channeling or a solo offering | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
-| The new world (crossing, landfall, its Nether, End, its towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
-| Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from Cataclysm, Bosses'Rise and five more boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
+| The new world (crossing, landfall, old builds falling in, its Nether, End, towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
+| Relics and their sealed dungeons in the new world (the freighter), the Endborn, ground nothing can break | [dungeons.md](docs/agents/dungeons.md), [relics-and-dungeons.md](docs/relics-and-dungeons.md) |
+| Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from seven boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
-| Scattered Overworld ruins (the ten houses, shops and refuges), their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins". Edit `tools/generate-scattered-ruins.py` (all ten blueprints, NBT and worldgen) and `tools/generate-ruin-loot.py` (tales); keep loot and painting markers. Rarity lives in `worldgen/structure_set/ruins.json` and `story_ruins.json`; structures use `OCEAN_FLOOR_WG` and `RuinsWaterProcessor` for flooded rooms and floating salvage |
+| Scattered Overworld ruins and their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins": edit the generators it names, never their output |
 | Anything worn (armor, suits, helmets, costumes) | **the armor skill**: [.claude/skills/minecraft-armor/SKILL.md](.claude/skills/minecraft-armor/SKILL.md) |
 | The Last Day, Odessa, the bunker, story actors, scripted scenes; Claire's call and the solar flare; Peter and Claire as companions | [story-and-scenes.md](docs/agents/story-and-scenes.md) |
-| Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids, camps, salvage, door knocks, downed and captured players, cuffs), Isaac's paintings, the living radio, gifted villagers' work and favours, power traces, travellers on the road (wanderers too), villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone), who lives in a town (moving in, towns coming back, people walking between towns) | [village-events.md](docs/agents/village-events.md) |
+| Village distress calls, the radio, villager meltdowns, overloads, Starfall (meteors), what villages remember, scars, rebuilding, the Company noticing players (attention, investigators, convoys, raids, camps, salvage, door knocks, downed and captured players, cuffs), Isaac's paintings, the living radio, gifted villagers' work and favours, power traces, travellers on the road (wanderers too), villages that grow (notice boards, tiers, homes of your own, market days, leaving players' blocks alone), what is a village (`Villages`), who lives in a town (moving in, towns coming back, people walking between towns) | [village-events.md](docs/agents/village-events.md) |
 | Holes in the clouds (flyers, shots, blasts, storms, booms), Create: Sky | [sky.md](docs/agents/sky.md) |
 | Coats on held tools (Frost/Flame/Charged/Stone Edge), conjured armour (Rime/Bedrock Mail), loadout gifts | [conjuring.md](docs/agents/conjuring.md) |
 | TaCZ guns, machines (RF and Corona Cells, Helixite), the Ability Dampener | [weapons-and-dampener.md](docs/agents/weapons-and-dampener.md); players: [weapons.md](docs/weapons.md), [helixite.md](docs/helixite.md), [machines.md](docs/machines.md), [ability-dampener.md](docs/ability-dampener.md) |
 | Meltdown hazards, protective suits, HUD ring gauges | [hazards-and-suits.md](docs/agents/hazards-and-suits.md), [protective-suits.md](docs/protective-suits.md) |
 | Sounds, music, OGG files, voice chat | [audio.md](docs/agents/audio.md) (**music is never synthesized now**: recorded instruments only; the user's own recorded tracks now score the Last Day): start from the user's reference library it describes (`C:\Users\jaypa\OneDrive\Desktop\MYMUSIC`), never ship any of it; [powers/telepathy.md](docs/agents/powers/telepathy.md) for voice chat. Music is made in `tools/music/` (audio.md, "How music is made now") |
-| Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [docs/stamina-balance.md](docs/stamina-balance.md) |
+| Costs, cooldowns, drains, unlock levels | "Stamina and balance" below, and [stamina-balance.md](docs/stamina-balance.md) |
 | Mastery, Power Levels, max stamina, anything that rewards play (and stopping farms), monsters that keep pace with Power Levels (`MobScaling`) | [progression.md](docs/agents/progression.md) |
-| The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (Haitian's necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
+| The Formula, blood draws (players or gifted healers), shared powers, gaining or losing a power by science (the Shanti strain), the one-of-a-kind relics (necklace, Hiro's sword) | [formula.md](docs/agents/formula.md), [docs/formula.md](docs/formula.md) |
 | Player guidance, the Guide (the book *Activating Evolution*, its Gifts), the Journal's Objectives (and FTB Quests), contextual tips, civilian journals, admin controls or debug commands | [guidance-and-admin.md](docs/agents/guidance-and-admin.md), [player-guidance.md](docs/player-guidance.md), [admin-menu.md](docs/admin-menu.md) |
 | Adding or changing any item, block, entity, mob, machine, recipe or disguise; JEI or Jade themselves | [compat.md](docs/agents/compat.md) (its checklist) |
 | Spawning, replacing or special-casing a villager; Minecraft Comes Alive | [mca.md](docs/agents/mca.md). **Never `EntityType.VILLAGER.create` plus `addFreshEntity`:** use `Villagers.actor` or `Villagers.enter` |
@@ -62,7 +61,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Shader packs (Iris), render stages, the shaders or RenderTypes world effects draw with | [shaders.md](docs/agents/shaders.md) |
 | Writing, running or fixing game tests, or the effect geometry check | [testing.md](docs/agents/testing.md) |
 | Screenshots of anything in game | [previews.md](docs/agents/previews.md) |
-| A trailer, teaser or any video of the mod (shots, camera moves, slow motion, grade, titles, its music) | **the trailer skill**: [.claude/skills/minecraft-trailer/SKILL.md](.claude/skills/minecraft-trailer/SKILL.md), then the plan in [docs/trailer/storyboard.md](docs/trailer/storyboard.md) and the lessons in [previews.md](docs/agents/previews.md), "Filming the trailer". Its music: the skill's "Scoring" and [trailer-music.md](.claude/skills/minecraft-trailer/references/trailer-music.md) (researched trailer composition), or "A finished track instead" for a Suno track |
+| A trailer, teaser or any video of the mod (shots, camera moves, slow motion, grade, titles, its music) | **the trailer skill**: [.claude/skills/minecraft-trailer/SKILL.md](.claude/skills/minecraft-trailer/SKILL.md), then the plan in [docs/trailer/storyboard.md](docs/trailer/storyboard.md) and the lessons in [previews.md](docs/agents/previews.md), "Filming the trailer". Its music: the skill's "Scoring" and [trailer-music.md](.claude/skills/minecraft-trailer/references/trailer-music.md), or "A finished track instead" for a Suno track |
 
 ### Powers
 
@@ -89,6 +88,9 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Matter Assembly | [powers/matter-assembly.md](docs/agents/powers/matter-assembly.md) (Matter, paced building, the effects bar) | [matter-assembly.md](docs/matter-assembly.md) |
 | Telekinesis | [powers/telekinesis.md](docs/agents/powers/telekinesis.md) (the far hand; hits that land as the drawing reaches them) | [telekinesis.md](docs/telekinesis.md) |
 | Power Absorption | [powers/absorption.md](docs/agents/powers/absorption.md) (taking a power; borrowed keys ask `MimicryService.channel`) | [power-absorption.md](docs/power-absorption.md) |
+| Aurora | [powers/aurora.md](docs/agents/powers/aurora.md) | [aurora.md](docs/aurora.md) |
+| Sunborn | [powers/sunborn.md](docs/agents/powers/sunborn.md) | [sunborn.md](docs/sunborn.md) |
+| Worldwalking | [powers/worldwalking.md](docs/agents/powers/worldwalking.md) | [worldwalking.md](docs/worldwalking.md) |
 
 Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), [power-combos.md](docs/power-combos.md),
 [classes.md](docs/classes.md) (the Ultimates), [skill-trees.md](docs/skill-trees.md), [progression.md](docs/progression.md),
@@ -115,15 +117,14 @@ built yet: [todo.md](docs/todo.md); take a line off when you build it. Planned f
 
 Pyrokinesis has the best movement in the mod: firebending's combo of fists and kicks, jet-step dodges with an evasion
 window, a backflip kick, a counter that rewards a dodge, whole-body turns, and Flame Flight's jets on palms and boots.
-Many other abilities should move like it, though not all of them (a telepath or a healer has no business doing
-backflips). When a power should feel physical, start from firebending: the shared `combat/FightingStyles` engine gives
+Many other abilities should move like it, though not all (a telepath or a healer does no backflips). When a power should feel physical, start from firebending: the shared `combat/FightingStyles` engine gives
 any power the same input, dodges, evasion and counters (Electrokinesis's lightning style and Hydrokinesis's
 waterbending are each one class on it, plus art and poses), and `render/FightingStylePoseRenderer` turns the whole
-body. It is the best we have, not the ceiling: the animation skill sets the bar for new motion. See [fighting-styles.md](docs/agents/fighting-styles.md) and [docs/pyrokinesis.md](docs/pyrokinesis.md).
+body. It is not the ceiling: the animation skill sets the bar for new motion. See [fighting-styles.md](docs/agents/fighting-styles.md) and [docs/pyrokinesis.md](docs/pyrokinesis.md).
 
 ## Matter Assembly is the bar for effects
 
-The user's favourite effects (November 2026) are Matter Assembly's, and new effects should be built the same way
+The user's favourite effects are Matter Assembly's; build new ones the same way
 ([powers/matter-assembly.md](docs/agents/powers/matter-assembly.md), [animation-guide.md](docs/animation-guide.md)):
 
 - **Shapes, not particles,** in one art class with one palette, and **everything leaves the visible hand** (camera
@@ -141,14 +142,14 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
 
 - `src/main/java/com/jayptucker/heroesevolved/`: a package per power (`pyro`, `cryo`, `electro`, `hydro`, `speed`,
   `flight`, `quake`, `sonic`, `telepathy`, `telekinesis`, `time`, `radiation`, `regeneration`, `phasing` for Geokinesis,
-  `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `amplify` for Power
+  `invisibility`, `mimicry`, `shapeshift`, `assembly` for Matter Assembly, `vibe`, `aurora`, `sunborn`, `worldwalking` (on `newpower`), `amplify` for Power
   Amplification) and shared ones:
   `ability` (actions, use, balance), `combat` (fighting styles, combos), `skills` and `styles` (trees, classes),
   `energy` (stamina), `progression`, `intro` (awakenings), `motion` (how gestures bend the body, where hands are), `effects` and `client/effects` (set pieces; each power's art
   is `client/effects/setpiece/<Power>Art`), `network`, `story` (prologue, bunker, Sylar and his Collection, actors), `gifted`,
   `village` (with `village/overload`, the storms), `meteor` (Starfall), `company` (Company agents, attention and its operations), `trace` (power traces), `travel` (travellers on the road), `radio`, `weapons`, `dampener`, `hazard`, `structure` (blueprints),
   `mixin`, `compat` (the optional JEI and Jade plugins). Also: `admin` (the console), `guidance` (the Guide, tips),
-  `gui`, `team`, `conjure`, `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
+  `gui`, `team`, `conjure`, `dungeon`, `sky` (cloud holes), `wither`, `endgame` and `endportal` (the End), `expansion` (Signatures,
   power reactions), `foretold` (Isaac's paintings), `formula`, `grid`, `events` (awakenings, the blackout), `input`
   (keys), `data` (saved data, the Eclipse's calendar).
 - `src/main/resources/data/heroesevolved/`: `blueprints/`, `power_balance.json`, `skill_trees.json`, tags, damage types.
@@ -172,8 +173,8 @@ The user's favourite effects (November 2026) are Matter Assembly's, and new effe
   `build/<name>-preview/screenshots/`. A new preview script applies `tools/preview-result.gradle` so it passes or fails
   honestly. Rules and the list: [previews.md](docs/agents/previews.md). Trailers: the trailer skill.
 - **On this Windows machine** Python is `py -3` (or `python`, not `python3`), `JAVA_HOME` is already a Java 21 JDK, and
-  `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them; Python
-  pasted into a shell heredoc has had its `\n` escapes turned into real newlines. Git stores LF (`core.autocrlf`), so a
+  `PYTHONIOENCODING=utf-8` is needed for scripts that print Greek letters. Write scripts to a file and run them (a shell heredoc
+  has turned Python's `\n` escapes into real newlines). Git stores LF (`core.autocrlf`), so a
   file saved with LF commits unchanged: never write scripts to restore CRLF. Blender 5.0 is in
   `C:\Program Files\Blender Foundation\Blender 5.0\`.
 
@@ -183,7 +184,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 
 - **One question, one place.** Who is a friend (`Allies.allied`), who holds a creature in stopped time
   (`SpaceTimeService.holder`), who has a power (`MimicryService.imprintOf`), is this power switched off
-  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), what can a power answer (`Danger.answers`), what a power does to a boss's lock
+  (`Dampening.dampened`), is this gun jammed (`Jamming.jammed`), does a suit protect (`Suits`), may an old event start here (`WorldEvent.on`), what can a power answer (`Danger.answers`), what a power does to a boss's lock
   (`BossLocks.key`), what ends a boss or story actor outright (`BossGear.unstoppable`, never `BYPASSES_INVULNERABILITY`). Add a branch to
   the existing question; never write a second copy ([kit-design.md](docs/agents/kit-design.md)).
 - **Add a style, not a second system.** A new vortex is a style of the shared tornado; a new fighting style is one
@@ -239,8 +240,7 @@ Each rule cost a bug once. The file in brackets has the story and the code to co
 ## Stamina and balance
 
 Every cost, cooldown, per-second drain and unlock tier is set in one place. The rules and the full table are in
-[docs/stamina-balance.md](docs/stamina-balance.md). How the code is built (fractional stamina, held drains, distance
-costs, the HUD, the practice discount, menus, photographs) is in [kit-design.md](docs/agents/kit-design.md), "Stamina:
+[docs/stamina-balance.md](docs/stamina-balance.md). How the code is built is in [kit-design.md](docs/agents/kit-design.md), "Stamina:
 how it is built"; read it before touching a cost.
 
 - **Change numbers in `tools/balance.py`, never by hand.** It holds the rules (about 2 stamina per point of damage at

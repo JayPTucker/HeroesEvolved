@@ -72,6 +72,11 @@ public final class FlarePreview {
         SHOTS.add(new Shot("flare-13-lying.png", s -> {}, 20, HERD_VIEW, -35, 16, 60));
     }
 
+    static {
+        // Only the sky, while its drawing is being worked on: -PskyOnly.
+        if (Boolean.getBoolean("heroes.preview.flare.sky")) SHOTS.removeIf(s -> s.at() != SKY || s.name().compareTo("flare-07") > 0);
+    }
+
     static void sky(String name, float progress, int fov) {
         SHOTS.add(new Shot(name, s -> SolarFlare.jump(s, progress), 60, SKY, -90, -42, fov));
     }
@@ -139,7 +144,7 @@ public final class FlarePreview {
             shotAt = world;
             if (shot >= SHOTS.size()) {
                 // On the server's thread: it reads the land and the herd.
-                server.execute(() -> judge(server));
+                if (!Boolean.getBoolean("heroes.preview.flare.sky")) server.execute(() -> judge(server));
                 quitAt = world + 20;
                 return;
             }

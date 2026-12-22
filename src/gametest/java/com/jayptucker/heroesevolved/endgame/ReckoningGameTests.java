@@ -1,0 +1,309 @@
+package com.jayptucker.heroesevolved.endgame;
+
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast;
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Line;
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
+import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.HoleData;
+import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.endgame.hole.Inrush;
+import com.jayptucker.heroesevolved.network.LastCutPayload;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
+import com.jayptucker.heroesevolved.story.claire.ClaireData;
+import com.jayptucker.heroesevolved.story.claire.ClaireHome;
+import com.jayptucker.heroesevolved.story.claire.ClaireStory;
+import com.jayptucker.heroesevolved.story.companion.PeterData;
+import com.jayptucker.heroesevolved.story.companion.PeterHome;
+import com.jayptucker.heroesevolved.story.dialogue.Speech;
+import io.netty.buffer.Unpooled;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.jayptucker.heroesevolved.endgame.EndBattleGameTests.*;
+
+/**
+ * Peter and Claire in Sylar's death (endgame/Reckoning; docs/the-living-seal.md): whichever of them came to the End faces
+ * him before his last words, each line with its whole time in the box; then the hole takes Claire, then Peter after her,
+ * then the players; and a scene called off before that sends them home. With neither there nothing changes.
+ */
+@GameTestHolder("heroesevolved") @PrefixGameTestTemplate(false)
+public final class ReckoningGameTests {
+    private static void tidy(GameTestHelper h) {
+        clean(h);
+        PeterHome.reset(h.getLevel().getServer());
+        ClaireStory.reset(h.getLevel().getServer());
+    }
+
+    /** His last hit lands with {@code cast} in the End beside {@code p}. */
+    private static EndBattle.Encounter dying(GameTestHelper h, ServerPlayer p, Cast cast) {
+        MinecraftServer server = h.getLevel().getServer();
+        var e = fight(h, p);
+        toSylar(e);
+        if (cast.peter()) h.assertTrue(PeterHome.summon(p).contains("is here"), "Peter is in the End");
+        if (cast.claire()) {
+            ClaireData.get(server).freedOffstage();
+            h.assertTrue(ClaireHome.summon(p).contains("is here"), "Claire is in the End");
+        }
+        e.transition = 0;
+        e.phase = 3;
+        e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+        h.assertTrue(e.cut != null && e.stageAge == -e.before(), "The last cut begins");
+        return e;
+    }
+
+    /** Single player never encodes a packet: who came must reach a real client whole, and nothing be left over after it. */
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning1", timeoutTicks = 100)
+    public static void theFilmReachesARealClientWhole(GameTestHelper h) {
+        for (Cast cast : Cast.values()) {
+            var company = cast == Cast.NONE ? LastCutPayload.Company.NOBODY : new LastCutPayload.Company(cast, cast.peter() ? 71 : -1,
+                    cast.claire() ? 72 : -1, new Vec3(0, 0, 1), new Vec3(12.5, 64, -3));
+            var sent = new LastCutPayload(9_000_000_123L, 7, -1, true, new ItemStack(Items.DIAMOND_SWORD), new Vec3(1, 2, 3), new Vec3(1, 0, 0),
+                    new Vec3(7, 2.5, 3), new Vec3(4, 5, 6), company);
+            var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+            LastCutPayload.STREAM_CODEC.encode(buffer, sent);
+            var got = LastCutPayload.STREAM_CODEC.decode(buffer);
+            h.assertTrue(buffer.readableBytes() == 0, "Nothing left over: " + cast);
+            h.assertTrue(got.company().equals(company), "Who came: " + got.company());
+            h.assertTrue(got.start() == sent.start() && got.sylar() == 7 && got.stabber() == -1 && got.blink() && got.blade().is(Items.DIAMOND_SWORD)
+                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.land().equals(sent.land()) && got.left().equals(sent.left()), "The rest: " + cast);
+            h.assertTrue(got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning1", timeoutTicks = 100)
+    public static void everyLineHasTimeToBeReadAndNobodyJumps(GameTestHelper h) {
+        var lang = Language.getInstance();
+        for (Cast cast : Cast.values()) {
+            Line[] lines = ReckoningGeometry.lines(cast);
+            if (cast == Cast.NONE) {
+                h.assertTrue(lines.length == 0 && ReckoningGeometry.talk(cast) == 0 && ReckoningGeometry.pair(cast) == 0, "With neither, nothing is added");
+                continue;
+            }
+            h.assertTrue(LastCutGeometry.CUT_TICKS + lines[0].at() >= ReckoningGeometry.ARRIVED, "They stand over him before the first word");
+            for (int i = 0; i < lines.length; i++) {
+                String text = lang.getOrDefault(lines[i].text());
+                h.assertTrue(!text.equals(lines[i].text()), "English for " + lines[i].text());
+                h.assertTrue(lines[i].who() == Who.SYLAR || (lines[i].who() == Who.PETER ? cast.peter() : cast.claire()), "Only who came speaks: " + text);
+                h.assertTrue(cast != Cast.PETER || !text.contains("Peter"), "Peter doesn't name himself: " + text);
+                h.assertTrue(cast != Cast.CLAIRE || !text.contains("Peter"), "Claire alone says nothing of Peter, who may be home, left behind or never met: " + text);
+                int next = i + 1 < lines.length ? lines[i + 1].at() : ReckoningGeometry.talk(cast), needs = Speech.ticks(text);
+                h.assertTrue(next - lines[i].at() >= needs, cast + " line " + i + " needs " + needs + " ticks in the box, and has " + (next - lines[i].at()) + ": " + text);
+            }
+            h.assertTrue(ReckoningGeometry.pair(cast) % HoleGeometry.JOLT_EVERY == 0, "The players' fight against it stays in step");
+        }
+        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "peter", "no", "hold_on", "run"})
+            h.assertTrue(lang.has("endgame.heroesevolved.reckoning." + shout), "English for the cry " + shout);
+        // Claire first, Peter after her, and both gone before it turns on the players.
+        h.assertTrue(ReckoningGeometry.SLIP < ReckoningGeometry.CRY && ReckoningGeometry.CRY < ReckoningGeometry.LEAP
+                && ReckoningGeometry.gone(Cast.BOTH, Who.CLAIRE) < ReckoningGeometry.LEAP
+                && ReckoningGeometry.gone(Cast.BOTH, Who.PETER) <= ReckoningGeometry.pair(Cast.BOTH), "She goes, he cries out, he leaps, then the players");
+        // Nobody jumps from one part of it to the next, and she stays at the end of his arms until she slips.
+        Vec3 hold = new Vec3(0, 64, 0), core = new Vec3(9, 83, 8);
+        for (Cast cast : new Cast[]{Cast.BOTH, Cast.PETER, Cast.CLAIRE}) for (Who who : new Who[]{Who.PETER, Who.CLAIRE}) {
+            if (who == Who.PETER ? !cast.peter() : !cast.claire()) continue;
+            Vec3 before = null;
+            for (int t = ReckoningGeometry.LIFT - 6; t <= ReckoningGeometry.gone(cast, who); t++) {
+                Vec3 at = who == Who.PETER ? ReckoningGeometry.peter(cast, hold, core, t) : ReckoningGeometry.claire(cast, hold, core, t);
+                double fast = t > ReckoningGeometry.flies(cast, who) ? 2.6 : .5;
+                h.assertTrue(before == null || at.distanceTo(before) < fast, cast + " " + who + " moves " + (before == null ? 0 : at.distanceTo(before)) + " blocks at " + t);
+                before = at;
+            }
+            h.assertTrue(before.distanceTo(core.subtract(0, ReckoningGeometry.MIDDLE, 0)) < .5, cast + " " + who + " ends in its heart");
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning2", timeoutTicks = 600)
+    public static void theyFaceHimThenItTakesClaireThenPeterThenThePlayers(GameTestHelper h) {
+        tidy(h);
+        try {
+            MinecraftServer server = h.getLevel().getServer();
+            var p = player(h, 16);
+            var e = dying(h, p, Cast.BOTH);
+            Reckoning r = Reckoning.current();
+            h.assertTrue(r != null && r.cast == Cast.BOTH && e.cut.reckoning == r, "Both step into the scene");
+            h.assertTrue(e.before() == LastCutGeometry.CUT_TICKS + ReckoningGeometry.talk(Cast.BOTH) + EndGeometry.WORDS_TICKS, "The victory waits for them to have their say");
+            h.assertTrue(PeterHome.find(server) == null && ClaireHome.find(server) == null && !PeterHome.present(server) && !ClaireHome.present(server),
+                    "Their own bodies are out of the world: one Peter, one Claire");
+            StoryActorEntity peter = r.actor(Who.PETER), claire = r.actor(Who.CLAIRE);
+            h.assertTrue(peter.role() == StoryActorEntity.Role.PETER_BANDAGED && claire.role() == StoryActorEntity.Role.CLAIRE, "As they look at home");
+            while (e.stageAge < -EndGeometry.WORDS_TICKS - ReckoningGeometry.talk(Cast.BOTH) + ReckoningGeometry.lines(Cast.BOTH)[1].at() + 20) e.tick();
+            for (StoryActorEntity actor : new StoryActorEntity[]{peter, claire}) {
+                double far = actor.position().subtract(e.sylar.position()).horizontalDistance();
+                h.assertTrue(far > 1.6 && far < 3.4, "They stand over him: " + far + " blocks off");
+                h.assertTrue(Math.abs(Mth.wrapDegrees(actor.getYRot() - LastCutGeometry.yaw(LastCutGeometry.facing(actor.position(), e.sylar.position(), Vec3.ZERO)))) < 5, "Turned to him");
+            }
+            h.assertTrue(claire.pose() == Pose.ACCUSE && peter.pose() == Pose.DEFY, "She throws it at him, he stands by her");
+            h.assertTrue(e.words == 0 && Math.abs(Mth.wrapDegrees(e.sylar.getYHeadRot() - LastCutGeometry.yaw(LastCutGeometry.facing(e.sylar.position(), claire.position(), Vec3.ZERO)))) < 12,
+                    "He looks at her while she talks, and has none of his last words yet");
+            while (e.stageAge < 0) e.tick();
+            h.assertTrue(e.words == EndGeometry.WORD_AT.length, "Then his last words");
+            while (!BlackHole.open(server)) e.tick();
+            boolean claireFirst = false;
+            int whole = HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.BOTH);
+            for (int since = 1; since <= whole; since++) {
+                Reckoning.pull(e.level, since);
+                int at = since - HoleGeometry.INRUSH_FROM;
+                if (at == 40) {
+                    h.assertTrue(peter.pose() == Pose.HOLD_ON && claire.pose() == Pose.HELD, "He has her by the arm, and she is in the air");
+                    Vec3 hands = ReckoningGeometry.clasp(r.hold, r.core, at), middle = claire.position().add(0, ReckoningGeometry.MIDDLE, 0);
+                    h.assertTrue(claire.getY() > peter.getY() + .8 && Math.abs(hands.distanceTo(middle) - Math.hypot(ReckoningGeometry.REACHED + ReckoningGeometry.slid(40), ReckoningGeometry.RAISED)) < .01,
+                            "At the end of his arms");
+                    h.assertTrue(middle.distanceTo(r.core) < hands.distanceTo(r.core), "Out toward the hole");
+                }
+                if (at == ReckoningGeometry.CRY + 1) h.assertTrue(peter.pose() == Pose.CRY_OUT, "\"NO!\"");
+                if (ClaireData.get(server).crossed() && !PeterData.get(server).crossed()) claireFirst = true;
+                h.assertTrue(claireFirst || !PeterData.get(server).crossed(), "Never Peter before Claire");
+            }
+            h.assertTrue(claireFirst && PeterData.get(server).crossed() && Reckoning.current() == null, "Claire went first, then Peter, and it is done with them");
+            h.assertTrue(claire.isRemoved() && peter.isRemoved() && !BlackHole.held(p), "Gone, and the player not yet");
+            h.assertTrue(!PeterHome.present(server) && !ClaireHome.present(server) && PeterData.taken(server) && ClaireData.get(server).freed(),
+                    "Nowhere in this world, though it remembers saving them");
+            h.assertTrue(PeterHome.status(server).contains("black hole") && ClaireHome.status(server).contains("black hole"), "The console says where they are");
+            var saved = PeterData.load(PeterData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
+            var hers = ClaireData.load(ClaireData.get(server).save(new CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(saved.crossed() && hers.crossed(), "And it is saved");
+            // The console puts it all back: they are on their way home.
+            BlackHole.reset(server);
+            h.assertTrue(!PeterData.get(server).crossed() && !ClaireData.get(server).crossed() && PeterHome.status(server).contains("coming back home"), "Closing the hole gives them back");
+        } finally { tidy(h); }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning3", timeoutTicks = 600)
+    public static void thePlayersBraceUntilItIsDoneWithThem(GameTestHelper h) {
+        tidy(h);
+        var p = player(h, 16);
+        var e = dying(h, p, Cast.CLAIRE);
+        MinecraftServer server = h.getLevel().getServer();
+        h.assertTrue(Reckoning.current() != null && Reckoning.current().cast == Cast.CLAIRE && Reckoning.current().actor(Who.PETER) == null, "Only Claire came");
+        EndBattle.operatorStart(p, 10);
+        e.tick();
+        h.assertTrue(BlackHole.open(server) && Reckoning.current() != null, "Skipped to the hole, it still has her to take");
+        // The hole's own clock from here (the fight's is over long before): the world's ticks.
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(ClaireData.get(server).crossed(), "It takes Claire"))
+                .thenExecute(() -> h.assertTrue(!BlackHole.held(p) && !PeterData.get(server).crossed(), "Before the player; Peter wasn't there"))
+                .thenWaitUntil(() -> h.assertTrue(BlackHole.held(p), "Then the player"))
+                .thenExecute(() -> {
+                    long since = e.level.getGameTime() - HoleData.get(server).drawnAt();
+                    h.assertTrue(since >= HoleGeometry.SWEEP_FROM + ReckoningGeometry.pair(Cast.CLAIRE), "Swept in once it was done with her (" + since + ")");
+                    tidy(h);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning4", timeoutTicks = 400)
+    public static void calledOffTheyAreOnTheirWayHome(GameTestHelper h) {
+        tidy(h);
+        try {
+            MinecraftServer server = h.getLevel().getServer();
+            var p = player(h, 16);
+            var e = dying(h, p, Cast.BOTH);
+            StoryActorEntity peter = Reckoning.current().actor(Who.PETER);
+            while (e.stageAge < -EndGeometry.WORDS_TICKS - 300) e.tick();
+            h.assertTrue(EndBattle.operatorStart(p, 9).contains("cut short") && e.stageAge == -1, "The console skips what they say with the rest");
+            EndBattle.reset(server, false);
+            h.assertTrue(Reckoning.current() == null && peter.isRemoved(), "Called off, the scene is over");
+            h.assertTrue(!PeterData.get(server).crossed() && !ClaireData.get(server).crossed()
+                    && PeterHome.status(server).contains("coming back home") && ClaireHome.status(server).contains("coming back home"), "And they are on their way home");
+        } finally { tidy(h); }
+        h.succeed();
+    }
+
+    /** Every packet sent to {@code p} from here on. */
+    private static List<Packet<?>> sentTo(ServerPlayer p) {
+        List<Packet<?>> sent = new ArrayList<>();
+        p.connection = new ServerGamePacketListenerImpl(p.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override public void send(Packet<?> packet) { sent.add(packet); }
+        };
+        return sent;
+    }
+
+    /** How often his death's film was sent among {@code sent}. */
+    private static long films(List<Packet<?>> sent) {
+        return sent.stream().filter(s -> s instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof LastCutPayload).count();
+    }
+
+    /**
+     * The console's switch for this cutscene: off, nobody is sent its film, his last hit opens the hole, and all his death
+     * does is done. The hole still takes them as it takes those who saw the film: one after another, unhurt meanwhile.
+     */
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning6", timeoutTicks = 400)
+    public static void withItsCutsceneOffTheHoleOpensAtOnce(GameTestHelper h) {
+        tidy(h);
+        var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH);
+        try {
+            MinecraftServer server = h.getLevel().getServer();
+            var p = player(h, 16);
+            var sent = sentTo(p);
+            dying(h, p, Cast.NONE);
+            h.assertTrue(films(sent) == 1, "On, they are sent his film: " + films(sent));
+            tidy(h);
+            on.set(false);
+            p = player(h, 16);
+            sent = sentTo(p);
+            var e = fight(h, p);
+            toSylar(e);
+            ClaireData.get(server).freedOffstage();
+            h.assertTrue(ClaireHome.summon(p).contains("is here"), "Claire is in the End");
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1, "All of it is passed over: " + e.stageAge);
+            e.tick();
+            h.assertTrue(BlackHole.open(server), "The hole opens the next moment");
+            h.assertTrue(films(sent) == 0, "Nothing is played: " + films(sent));
+            h.assertTrue(Inrush.in(p.getUUID()), "It drags them in as it does those who saw the film");
+            float health = p.getHealth();
+            p.hurt(p.damageSources().generic(), 6);
+            h.assertTrue(LastCut.watching(p) && p.getHealth() == health, "Nothing hurts them meanwhile");
+            for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.CLAIRE); since++) Reckoning.pull(e.level, since);
+            h.assertTrue(ClaireData.get(server).crossed(), "And still takes Claire");
+        } finally { on.set(true); tidy(h); }
+        h.succeed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning5", timeoutTicks = 400)
+    public static void peterAloneSpeaksForHerAndNeitherChangesNothing(GameTestHelper h) {
+        tidy(h);
+        try {
+            MinecraftServer server = h.getLevel().getServer();
+            var p = player(h, 16);
+            var e = dying(h, p, Cast.PETER);
+            Reckoning r = Reckoning.current();
+            h.assertTrue(r != null && r.cast == Cast.PETER && r.actor(Who.CLAIRE) == null, "Only Peter came");
+            while (!BlackHole.open(server)) e.tick();
+            for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.PETER); since++) Reckoning.pull(e.level, since);
+            h.assertTrue(PeterData.get(server).crossed() && !ClaireData.get(server).crossed(), "It takes him, and Claire is wherever she was");
+            tidy(h);
+            p = player(h, 16);
+            e = dying(h, p, Cast.NONE);
+            h.assertTrue(Reckoning.current() == null && e.cut.talk() == 0 && Reckoning.pairing() == 0
+                    && e.stageAge == -(LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS), "With neither there his death is as it was");
+        } finally { tidy(h); }
+        h.succeed();
+    }
+}

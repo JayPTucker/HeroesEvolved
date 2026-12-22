@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worldwalking skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Worldwalking, a power planned for a Minecraft mod: four seams torn round the hilt of a broken sword, all opening on one and the same old land, shards for nodes, a blade that follows the mouse, and a heart that skips">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07060d;--panel:#110f1b;--line:#272238;--ink:#efedfb;--dim:#aaa5c2;--steel:#d6e0f2;--violet:#b48cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--violet)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:calc(100vh - 86px);min-height:560px;border-top:1px solid var(--line);background:#06050c}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:calc(100vh - 86px)}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0d0b16;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--violet);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#f0a8d8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#1d1830;border:1px solid #3a3058;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--violet)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--violet);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Worldwalking's skill tree</h1>
+<p>The same compass in Worldwalking's own art: four seams torn round the hilt of the broken sword, all opening on one place, the old land. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="worldwalking.html">Worldwalking's effect sketches</a> · <a href="sunborn-tree.html">Sunborn's tree</a> · <a href="tree.html">Aurora's tree</a></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Worldwalking's skill tree drawn as four seams torn round the hilt of a broken sword, with shards for nodes"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="stutter">Skip a beat</button></div>
+<div id="count"></div>
+<h2>Worldwalking's theme</h2>
+<ul>
+<li><b>One place behind every seam.</b> The whole chart lies over a single picture of the old land, in the evening you left it. Each branch is a tear onto its own part of that picture: sky to the north, the meadow to the south, hills to the west, the town to the east. It opens out to the furthest thing you have learned; past that it is still shut.</li>
+<li><b>The blade follows your mouse.</b> The hilt turns its broken blade toward your cursor, and where you point a small seam opens, so you can look round the old land behind the chart. Leave, and the blade goes back to rest.</li>
+<li><b>Your heart skips.</b> Every so often the hilt beats twice, glass gathers round it, and for a moment everything stops. Click the hilt (or the button) to make it happen, as the Skip node does. Steady Beat, once learned, makes it rarer.</li>
+<li><b>Nodes are shards:</b> learned ones are bright steel with a violet glow; ones you can learn now pulse violet; ones not open yet are dark glass. Learning one runs a sheen out along its seam.</li>
+<li><b>The blade grows with you:</b> 3, 5, 7, then 9 of its nine places are steel at Levels 1, 10, 20 and 30, as in the body. From Level 20, when you can draw the whole sword, the places still missing are violet light; at 30 it is whole but for its glowing cracks.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a shard</span>
+<b>Active</b><span>a shard in a ring of glass panes</span>
+<b>Signature</b><span>a shard before a small seam of its own</span>
+<b>Evolution</b><span>two shards held in one pane ("or")</span>
+<b>Capstone</b><span>a shard with a four-point glint</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as Aurora's and Sunborn's trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // colours as "r,g,b" strings: the blade's steel, the cracked time's violet, the old world's warm light and land
+  const WHITE = '246,248,255', STEEL = '214,224,242', STEEL_D = '118,128,152', PALE = '204,216,255', VIOLET = '168,107,255', VIOLET_D = '102,51,191', FR = '236,110,210';
+  const HAZE = '255,229,184';
+  const BRS = [
+    { id: 'heart', name: 'Heart', ang: -Math.PI / 2, hot: true, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'blade', name: 'Blade', ang: 0, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'land', name: 'Old Land', ang: Math.PI / 2, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'walker', name: 'Walker', ang: Math.PI, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('blade', 1, 'Keen Seam', 'Passive', 'A foe that walks into a seam is cut, and staggers the second time.'),
+    N('blade', 3, 'Full Edge', 'Passive', 'With every shard home, your first cut lands a critical hit.'),
+    N('blade', 6, 'Clean Cut', 'Passive', 'A cut through an arrow, a fireball or a thrown thing splits it in two, harmless.'),
+    N('blade', 10, 'Thousand Cuts', 'Evolution', 'Drawing Cut evolves: each cut leaves three small seams for one shard.', 'cut'),
+    N('blade', 10, 'One Cut', 'Evolution', 'Drawing Cut evolves: one slow draw that cuts everything along 20 blocks at once, through armour, and leaves one seam that long.', 'cut'),
+    N('blade', 10, 'Splinter', 'Active', 'Throw a shard into a foe. It stays there: a seam that goes wherever they go, to step to or sheathe through.'),
+    N('blade', 14, 'Crossing Cuts', 'Passive', 'Two seams that cross burst like glass when they are sheathed.'),
+    N('blade', 18, 'Iaido', 'Capstone', 'Stand still with every shard home for 2 seconds: your next Drawing Cut is instant, reaches twice as far and lands a critical hit.'),
+    N('walker', 1, 'Slip Free', 'Passive', 'Breaking apart slips you out of webs, snares, grabs and anything holding you.'),
+    N('walker', 3, 'Into the Blow', 'Passive', 'Stepping toward a blow, not away from it, makes the window that blows pass through longer.'),
+    N('walker', 6, 'Take a Hand', 'Active', 'A friend you touch breaks apart with you: step together, or walk the old land together.'),
+    N('walker', 10, 'Splinters', 'Evolution', 'Step Aside evolves: your pieces cut whoever they pass through.', 'step'),
+    N('walker', 10, 'Long Walk', 'Evolution', 'Step Aside evolves: 10 seconds in the old land, and you cover its ground twice as fast.', 'step'),
+    N('walker', 14, 'Open House', 'Passive', 'Friends who walk into any of your seams come out of the farthest one.'),
+    N('walker', 18, 'Held Together', 'Capstone', 'Once every two minutes, a blow that would kill you breaks you into shards instead. You re-form at your nearest seam with 4 hearts and every shard cracked.'),
+    N('land', 1, 'Old Sun', 'Passive', 'The old land\'s light through a seam slowly mends you and any friend standing in it.'),
+    N('land', 3, 'Undertow', 'Passive', 'Foes beside a seam as it slams are dragged off their feet toward it.'),
+    N('land', 6, 'Lost Footing', 'Passive', 'An exiled foe comes back unable to jump or sprint for 3 seconds.'),
+    N('land', 6, 'Pocket', 'Active', 'A ledge in the old land that keeps nine things for you, wherever you are.'),
+    N('land', 10, 'Long Fall', 'Evolution', 'Exile evolves: the longer a foe tumbles, the harder it comes out.', 'exile'),
+    N('land', 10, 'Return to Sender', 'Evolution', 'Exile evolves: a seam swallows every shot for 3 seconds and sends them all back at whoever fired.', 'exile'),
+    N('land', 10, 'Closing Seams', 'Signature', 'Your shards leave you and cut a cage of seams round a crowd; then every one slams shut at once.'),
+    N('land', 14, 'Old Stone', 'Evolution', 'Borrowed Ground evolves: ground from deep under the old land, deepslate, twice as tough and lasting a minute.', 'ground'),
+    N('land', 14, 'Landslide', 'Evolution', 'Borrowed Ground evolves: a whole slope pours out of the seam and carries foes away.', 'ground'),
+    N('land', 18, 'Crowded Sky', 'Capstone', 'Exile takes up to six foes at once. They knock into each other as they tumble, and all come out together.'),
+    N('heart', 20, 'Steady Beat', 'Passive', 'Cracks mend twice as fast while every shard is home.'),
+    N('heart', 21, 'Between Beats', 'Passive', 'Your own heart never freezes you again, and nothing you do in a skipped beat cracks a shard.'),
+    N('heart', 23, 'Twice Home', 'Evolution', 'Sheathe evolves: the shards fly back out to where they hung, then home a second time.', 'sheathe'),
+    N('heart', 23, 'Drag', 'Evolution', 'Sheathe evolves: the shards hook foes and haul them to you.', 'sheathe'),
+    N('heart', 25, 'Old Self', 'Signature', 'The you who never crossed still has the power you lost. For 10 seconds they stand in the old land behind your seams, and strike out through every open one with a move of it.'),
+    N('heart', 27, 'Skip', 'Active', 'Make your heart skip now: foes within 8 blocks freeze for a second. It cracks two shards.'),
+    N('heart', 27, 'Breaking Point', 'Passive', 'Shatterpoint lasts 4 seconds longer, and a foe struck down in it adds another.'),
+    N('heart', 30, 'Unbroken', 'Capstone', 'Once a day, every crack closes for 20 seconds: the blade cuts through anything, and nothing you do cracks it.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '';
+  const learned = new Set(), ripples = [];
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const mouse = { x: 0, y: 0, in: false }, REST = -Math.PI / 4, blade = { a: REST, v: 0, focus: 0 };
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const MOTES = Array.from({ length: 110 }, (_, i) => [hash1(i * 3.1 + 1), hash1(i * 7.7 + 2), 0.8 + hash1(i * 1.3) * 1.8, hash1(i * 5.9) * TAU, hash1(i * 2.3)]);
+  const ringR = k => R * (0.2 + 0.156 * k);
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; n.tilt = 0.5 * (hash1(n.r + n.a * 9) - 0.5); });
+    });
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    layout(); paintLand();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as Aurora's and Sunborn's trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'heart' && lv < 20 ? 'The Heart branch opens at Level 20, when the burden is yours to master.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) {
+    learned.add(n);
+    ripples.push({ n, t0: t0 == null ? now : t0 });
+  }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Worldwalking</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Every branch opens on the same old land.</p><p>The five moves come with your Level, outside this chart: Drawing Cut and Step Aside at 1, Sheathe at 3, Exile at 6, Borrowed Ground at 10, and the whole sword at 20. So does getting around: throw a shard and step to it, or hold Step Aside to walk in the old land.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- drawing helpers
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const easeOut = x => 1 - (1 - clamp01(x)) ** 3;
+  const rgba = (rgb, a) => `rgba(${rgb},${clamp01(a).toFixed(3)})`;
+  const add = () => { ctx.globalCompositeOperation = 'lighter'; };
+  const over = () => { ctx.globalCompositeOperation = 'source-over'; };
+  function blob(x, y, r, rgb, a) {
+    if (a <= 0 || r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function donut(x, y, r, rgb, a) {
+    const g = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 1.4);
+    g.addColorStop(0, rgba(rgb, 0)); g.addColorStop(0.45, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 1.4, 0, TAU); ctx.fill();
+  }
+  /** A tapered wedge from r0 to r1 out of x,y along ang: glints and the cut's path. */
+  function ray(x, y, ang, r0, r1, w, rgb, a) {
+    if (a <= 0.003) return;
+    const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+    const g = ctx.createLinearGradient(x + dx * r0, y + dy * r0, x + dx * r1, y + dy * r1);
+    g.addColorStop(0, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath();
+    ctx.moveTo(x + dx * r0 + px * w, y + dy * r0 + py * w); ctx.lineTo(x + dx * r1, y + dy * r1); ctx.lineTo(x + dx * r0 - px * w, y + dy * r0 - py * w);
+    ctx.closePath(); ctx.fill();
+  }
+  /**
+   * The old land, painted once over the whole chart: an evening sky with its sun, hills behind hills, a small town with lit
+   * windows to the east, a meadow with a stream and trees to the south. Every seam is a hole onto its own part of it.
+   */
+  let landArt = null;
+  function paintLand() {
+    const c = document.createElement('canvas'), M = 24; c.width = Math.round((W + 2 * M) * dpr); c.height = Math.round((H + 2 * M) * dpr);
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, M * dpr, M * dpr);
+    const hz = cy + R * 0.02, sky = g.createLinearGradient(0, cy - R * 1.1, 0, hz);
+    sky.addColorStop(0, '#5a6aa8'); sky.addColorStop(0.35, '#c98f9c'); sky.addColorStop(0.7, '#f7b483'); sky.addColorStop(1, '#ffe6b4');
+    g.fillStyle = sky; g.fillRect(-M, -M, W + 2 * M, hz + M);
+    const sunX = cx + R * 0.05, sunY = cy - R * 0.56, sg = g.createRadialGradient(sunX, sunY, 0, sunX, sunY, R * 0.5);
+    sg.addColorStop(0, 'rgba(255,246,214,1)'); sg.addColorStop(0.09, 'rgba(255,240,196,1)'); sg.addColorStop(0.13, 'rgba(255,220,160,0.55)'); sg.addColorStop(1, 'rgba(255,200,140,0)');
+    g.fillStyle = sg; g.fillRect(-M, -M, W + 2 * M, hz + M);
+    // blocky clouds, as Minecraft's are
+    for (let i = 0; i < 26; i++) {
+      const x = cx + (hash1(i * 3.3) - 0.5) * R * 2.6, y = cy - R * (0.16 + 0.85 * hash1(i * 5.1)), w = R * (0.08 + 0.16 * hash1(i * 7.9)), h = R * 0.026;
+      g.fillStyle = 'rgba(255,236,214,0.5)'; g.fillRect(x, y, w, h); g.fillRect(x + w * 0.2, y - h, w * 0.55, h);
+      g.fillStyle = 'rgba(214,140,130,0.35)'; g.fillRect(x, y + h * 0.7, w, h * 0.3);
+    }
+    // hills behind hills, each in steps
+    const S = Math.max(5, R * 0.022);
+    [[0.2, '#a98f94', 1.7], [0.13, '#7f8a72', 4.3], [0.06, '#5f7f4c', 8.1]].forEach(([k, col, sd]) => {
+      g.fillStyle = col;
+      for (let x = -M; x < W + M; x += S) {
+        const u = (x - cx) / R, y = k * (0.55 + 0.45 * Math.sin(u * 2.3 + sd) + 0.35 * Math.sin(u * 5.1 + sd * 2)) * R;
+        g.fillRect(x, hz - Math.round(Math.max(0, y) / S) * S, S + 0.6, H);
+      }
+    });
+    const land = g.createLinearGradient(0, hz, 0, cy + R * 1.1);
+    land.addColorStop(0, '#7fa257'); land.addColorStop(0.5, '#55803d'); land.addColorStop(1, '#335a2b');
+    g.fillStyle = land; g.fillRect(-M, hz, W + 2 * M, H);
+    for (let i = 0; i < 900; i++) { const x = cx + (hash1(i * 1.9) - 0.5) * W * 1.05, k = hash1(i * 4.7), y = hz + k * k * (H - hz + M), z = 2 + 7 * (y - hz) / R; g.fillStyle = hash1(i * 8.3) < 0.5 ? 'rgba(160,200,100,0.22)' : 'rgba(30,60,24,0.2)'; g.fillRect(x, y, z * 1.6, z); }
+    // a stream down the meadow, catching the sky
+    for (let y = hz + S; y < H + M; y += S * 0.7) { const u = (y - hz) / R, x = cx + R * (0.05 + 0.16 * Math.sin(u * 5)), w = R * (0.02 + 0.09 * u); g.fillStyle = 'rgba(250,196,150,0.85)'; g.fillRect(x - w, y, w * 2, S * 0.75); g.fillStyle = 'rgba(255,240,210,0.7)'; g.fillRect(x - w * 0.3, y, w * 0.5, S * 0.3); }
+    const tree = (x, y, z) => { g.fillStyle = '#4b3524'; g.fillRect(x - z * 0.12, y - z * 0.6, z * 0.24, z * 0.6); g.fillStyle = '#39602c'; g.fillRect(x - z * 0.55, y - z * 1.2, z * 1.1, z * 0.66); g.fillRect(x - z * 0.34, y - z * 1.5, z * 0.68, z * 0.34); g.fillStyle = 'rgba(255,220,150,0.35)'; g.fillRect(x - z * 0.55, y - z * 1.2, z * 0.3, z * 0.5); };
+    for (let i = 0; i < 46; i++) { const k = hash1(i * 6.1), y = hz + 3 + k * k * R * 1.05, x = cx + (hash1(i * 9.7) - 0.5) * W; tree(x, y, 9 + 34 * (y - hz) / R); }
+    // the town to the east, its windows lit
+    for (let i = 0; i < 13; i++) {
+      const z = R * (0.05 + 0.035 * hash1(i * 2.7)), x = cx + R * (0.16 + 0.068 * i), y = hz + R * (0.012 + 0.05 * hash1(i * 3.9)), h = z * (0.8 + 0.7 * hash1(i * 4.3));
+      g.fillStyle = i % 3 ? '#8a6a48' : '#8d8a86'; g.fillRect(x, y - h, z, h); g.fillStyle = '#5d3a2a'; for (let r = 0; r < 4; r++) g.fillRect(x - z * 0.12 + r * z * 0.15, y - h - (r + 1) * z * 0.13, z * 1.24 - r * z * 0.3, z * 0.14);
+      g.fillStyle = '#ffd98a'; for (let w = 0; w < 2; w++) g.fillRect(x + z * (0.2 + 0.4 * w), y - h * 0.62, z * 0.2, z * 0.22);
+    }
+    landArt = { c, M };
+  }
+  /** The path of a seam: an eye torn from x,y along ang for len, hw wide at its middle, its two lips a little ragged. */
+  function seamPath(x, y, ang, len, hw, seed, jag) {
+    const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx, S = 24;
+    ctx.beginPath();
+    for (let i = 0; i <= S; i++) {
+      const u = i / S, w = hw * Math.sin(Math.PI * u) ** 0.85 * (1 + jag * (hash1(seed + i * 1.7) - 0.5));
+      const X = x + dx * len * u + px * w, Y = y + dy * len * u + py * w;
+      i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+    }
+    for (let i = S - 1; i > 0; i--) {
+      const u = i / S, w = hw * Math.sin(Math.PI * u) ** 0.85 * (1 + jag * (hash1(seed + i * 2.9 + 5) - 0.5));
+      ctx.lineTo(x + dx * len * u - px * w, y + dy * len * u - py * w);
+    }
+    ctx.closePath();
+  }
+  /**
+   * A whole seam: the old land through it (its own part of the one picture), then the rim, violet
+   * outside and white at the lip, bright at both tips, and a little of the old world's light spilling out.
+   */
+  function seam(x, y, ang, len, hw, seed, a, rim, t) {
+    if (len < 2) return;
+    const dx = Math.cos(ang), dy = Math.sin(ang), ex = x + dx * len, ey = y + dy * len;
+    if (hw > 1.2) {
+      over();
+      ctx.save(); seamPath(x, y, ang, len, hw, seed, 0.35); ctx.clip();
+      // the one picture, wherever the seam is: it slides a little against the blade, so it reads as lying behind the chart
+      const px = landArt.M * 0.8 * Math.cos(blade.a) * blade.focus, py = landArt.M * 0.8 * Math.sin(blade.a) * blade.focus;
+      ctx.globalAlpha = 0.97 * a; ctx.drawImage(landArt.c, -landArt.M - px, -landArt.M - py, W + 2 * landArt.M, H + 2 * landArt.M); ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+    add();
+    seamPath(x, y, ang, len, hw, seed, 0.35);
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = rgba(rim, 0.22 * a); ctx.lineWidth = 7; ctx.stroke();
+    ctx.strokeStyle = rgba(rim, 0.7 * a); ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.strokeStyle = rgba(WHITE, 0.85 * a); ctx.lineWidth = 0.9; ctx.stroke();
+    blob(x, y, 9, rim, 0.6 * a); blob(x, y, 3.5, WHITE, 0.9 * a);
+    blob(ex, ey, 9, rim, 0.6 * a); blob(ex, ey, 3.5, WHITE, 0.9 * a);
+    if (hw > 1.2) blob(x + dx * len * 0.5, y + dy * len * 0.5, hw * 2.2, HAZE, 0.07 * a);
+  }
+  /** A shard: a steel kite in two tones, pointing along ang, with a violet edge behind it. */
+  function kite(x, y, ang, len, wid, lit, dark, a, edge, edgeA) {
+    const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+    const P = (f, s, grow) => [x + dx * len * f * grow + px * wid * s * grow, y + dy * len * f * grow + py * wid * s * grow];
+    if (edge) {
+      add(); ctx.fillStyle = rgba(edge, edgeA); ctx.beginPath();
+      [P(1, 0, 1.35), P(0.12, 1, 1.35), P(-0.6, 0, 1.35), P(0.12, -1, 1.35)].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill();
+    }
+    over();
+    ctx.fillStyle = rgba(lit, a); ctx.beginPath(); [P(1, 0, 1), P(0.12, 1, 1), P(-0.6, 0, 1)].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgba(dark, a); ctx.beginPath(); [P(1, 0, 1), P(0.12, -1, 1), P(-0.6, 0, 1)].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill();
+    add();
+  }
+  /** A ring of broken glass panes round x,y: the stutter's look, and an Active's mark. */
+  function panes(x, y, r, n, th, rgb, a, seed, spin) {
+    if (a <= 0.003) return;
+    for (let i = 0; i < n; i++) {
+      const c = spin + (i + 0.3 * hash1(seed + i)) / n * TAU, h = 0.42 * TAU / n * (0.7 + 0.5 * hash1(seed + i * 3.3));
+      const r0 = r - th * (0.5 + 0.4 * hash1(seed + i * 5.1)), r1 = r + th * (0.5 + 0.4 * hash1(seed + i * 7.7));
+      ctx.fillStyle = rgba(rgb, a * (0.55 + 0.45 * hash1(seed + i * 9.1)));
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(c - h) * r0, y + Math.sin(c - h) * r0); ctx.lineTo(x + Math.cos(c + h * 0.8) * r0 * 1.02, y + Math.sin(c + h * 0.8) * r0 * 1.02);
+      ctx.lineTo(x + Math.cos(c + h) * r1, y + Math.sin(c + h) * r1); ctx.lineTo(x + Math.cos(c - h * 0.7) * r1 * 0.98, y + Math.sin(c - h * 0.7) * r1 * 0.98);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+
+  // ---- a branch is a seam
+  function branch(b, t) {
+    const lit = NODES.filter(n => n.b === b.id && learned.has(n)), locked = lv < b.opens, rim = b.hot ? FR : VIOLET;
+    const r0 = ringR(0) - R * 0.085, top = ringR(5) + R * 0.1;
+    const topLit = lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.09 : r0 + R * 0.05;
+    const dx = Math.cos(b.ang), dy = Math.sin(b.ang), x0 = cx + dx * r0, y0 = cy + dy * r0;
+    add();
+    // the glass the branch is torn in: a faint wedge of violet haze over all of it
+    const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, top);
+    g.addColorStop(0, rgba(b.hot ? '120,40,110' : VIOLET_D, locked ? 0.05 : 0.12)); g.addColorStop(1, rgba(VIOLET_D, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, top, b.ang - 0.6, b.ang + 0.6); ctx.arc(cx, cy, r0, b.ang + 0.6, b.ang - 0.6, true); ctx.closePath(); ctx.fill();
+    // still shut: a hairline seam the whole way out
+    seam(x0, y0, b.ang, top - r0, 1.6, b.seed * 13, locked ? 0.3 : 0.45, rim, t);
+    if (locked) return;
+    // open to the furthest thing learned: it breathes, and the one the blade points along opens wider
+    const pull = blade.focus * Math.exp(-((wrap(b.ang - blade.a) / 0.45) ** 2));
+    let flare = 0;
+    for (const p of ripples) if (p.n.b === b.id) flare += Math.max(0, 1 - (now - p.t0) / 0.9);
+    const hw = (lit.length ? R * 0.098 : R * 0.035) * (1 + 0.06 * Math.sin(t * 1.3 + b.seed) + 0.3 * pull + 0.25 * Math.min(1, flare));
+    seam(x0, y0, b.ang, topLit - r0, hw, b.seed * 7, 1, rim, t);
+    // a sheen runs out along it when something is learned
+    for (const p of ripples) {
+      if (p.n.b !== b.id) continue;
+      const f = (now - p.t0) / 0.7;
+      if (f < 0 || f > 1) continue;
+      const rr = r0 + (p.n.r - r0) * easeOut(f);
+      blob(cx + dx * rr, cy + dy * rr, 26, WHITE, 0.8 * (1 - f)); blob(cx + dx * rr, cy + dy * rr, 50, rim, 0.35 * (1 - f));
+    }
+    // splinters of glass broken off the seam's lips, drifting
+    const n = b.hot ? 12 : 8;
+    for (let j = 0; j < n; j++) {
+      const u = 0.12 + 0.8 * hash1(b.seed * 3 + j), side = j % 2 ? 1 : -1, life = (t * 0.08 + hash1(j * 4.4 + b.seed)) % 1;
+      const rr = r0 + (topLit - r0) * u, w = hw * Math.sin(Math.PI * u) ** 0.85 + 5 + 26 * life;
+      const x = cx + dx * rr - dy * w * side, y = cy + dy * rr + dx * w * side, s = 3 + 4 * hash1(j + b.seed * 9), rot = t * (0.6 + hash1(j)) + j;
+      const a = 0.5 * Math.sin(Math.PI * life);
+      ctx.fillStyle = rgba(PALE, a * 0.55); ctx.beginPath();
+      ctx.moveTo(x + Math.cos(rot) * s, y + Math.sin(rot) * s); ctx.lineTo(x + Math.cos(rot + 2.3) * s * 0.7, y + Math.sin(rot + 2.3) * s * 0.7); ctx.lineTo(x + Math.cos(rot + 4.1) * s * 0.9, y + Math.sin(rot + 4.1) * s * 0.9);
+      ctx.closePath(); ctx.fill();
+      blob(x, y, s * 1.8, rim, a * 0.3);
+    }
+  }
+
+  // ---- a node is a shard
+  function nodeArt(n, t) {
+    const L = learned.has(n), w = why(n), open = !L && !w, soon = !L && lv < n.lv, rim = n.b === 'heart' ? FR : VIOLET;
+    const size = { Passive: 9, Active: 10, Evolution: 9.5, Signature: 12, Capstone: 11 }[n.kind];
+    const pulse = 0.55 + 0.45 * Math.sin(t * 3 + n.r * 0.05), ang = n.a + n.tilt - 0.35;
+    const twin = twinOf(n);
+    add();
+    if (twin && twin.a > n.a && (L || open || learned.has(twin) || !why(twin))) {
+      // an evolution's pair is held in one pane of glass
+      const mx = (n.x + twin.x) / 2, my = (n.y + twin.y) / 2, pa = Math.atan2(twin.y - n.y, twin.x - n.x), half = Math.hypot(twin.x - n.x, twin.y - n.y) / 2 + size * 2.1, h = size * 1.9;
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(pa);
+      ctx.beginPath(); ctx.moveTo(-half, 0); ctx.lineTo(-half * 0.72, -h); ctx.lineTo(half * 0.78, -h * 0.9); ctx.lineTo(half, 0); ctx.lineTo(half * 0.7, h); ctx.lineTo(-half * 0.76, h * 0.92); ctx.closePath();
+      const g = ctx.createLinearGradient(0, -h, 0, h);
+      g.addColorStop(0, rgba(PALE, 0.16)); g.addColorStop(0.5, rgba(VIOLET_D, 0.1)); g.addColorStop(1, rgba(PALE, 0.12));
+      ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = rgba(PALE, 0.3); ctx.lineWidth = 1; ctx.stroke();
+      ctx.restore();
+    }
+    if (n.kind === 'Signature') {
+      // a small seam of its own behind the shard
+      const k = L ? 1 : open ? 0.45 + 0.2 * pulse : 0;
+      seam(n.x, n.y + size * 2.1, -Math.PI / 2, size * 4.2, Math.max(1.2, size * 0.75 * k), n.r, L ? 1 : open ? 0.8 : 0.35, rim, t);
+    }
+    if (L) blob(n.x, n.y, size * 3.2, rim, 0.45);
+    if (open) blob(n.x, n.y, size * 2.6, rim, 0.2 * pulse);
+    if (n.kind === 'Active' && (L || open || soon)) panes(n.x, n.y, size * 1.95, 7, size * 0.5, PALE, L ? 0.42 : open ? 0.22 * pulse : 0.08, n.r, t * 0.15 + n.a);
+    if (hover === n) donut(n.x, n.y, size * 2.2, WHITE, 0.28);
+    if (n.kind === 'Capstone' && (L || open)) {
+      const g = L ? 1 : 0.4 * pulse, s = size * (L ? 3.4 : 2.5), sp = 0.4 + 0.1 * Math.sin(t * 0.7);
+      for (let i = 0; i < 4; i++) ray(n.x, n.y, sp + i * Math.PI / 2, size * 0.4, s * (i % 2 ? 0.65 : 1), size * 0.3, WHITE, g);
+      for (let i = 0; i < 4; i++) ray(n.x, n.y, sp + Math.PI / 4 + i * Math.PI / 2, size * 0.4, s * 0.45, size * 0.2, rim, g * 0.8);
+    }
+    if (L) kite(n.x, n.y, ang, size * 1.25, size * 0.5, STEEL, STEEL_D, 1, rim, 0.85);
+    else if (open) kite(n.x, n.y, ang, size * 1.15, size * 0.46, '200,186,255', '120,96,190', 0.55 + 0.35 * pulse, rim, 0.45 * pulse);
+    else kite(n.x, n.y, ang, size * 1.05, size * 0.42, soon ? '96,92,122' : '70,66,92', soon ? '64,60,86' : '48,45,66', soon ? 0.85 : 0.6, null, 0);
+    if (L) { const gx = n.x + Math.cos(ang) * size * 0.9, gy = n.y + Math.sin(ang) * size * 0.9; blob(gx, gy, 6, WHITE, 0.7 + 0.3 * Math.sin(t * 2 + n.r)); }
+  }
+  /** A label with a dark edge, so it reads over the old land too. */
+  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,6,16,0.82)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    over();
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      const L = learned.has(n), w = why(n);
+      ctx.fillStyle = L ? '#f4f2ff' : !w ? '#cdb6ff' : lv < n.lv ? 'rgba(190,185,212,0.9)' : 'rgba(180,175,204,0.72)';
+      const sz = { Signature: 15, Capstone: 13 }[n.kind] || 11, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
+      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (edge && !side) {
+        // two side by side on a north or south branch: the outer ones are labelled outward, beside them
+        const left = n.x < cx;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        word(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
+        ctx.textAlign = 'center';
+      } else {
+        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
+        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
+        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'heart', dy = edge && side ? (n.k % 2) * 13 : 0;
+        const sig = n.kind === 'Signature' && !above ? sz * 1.1 : 0;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        word(n.name, n.x, above ? n.y - sz - 5 - dy - (n.kind === 'Signature' ? sz * 1.1 : 0) : n.y + sz + 5 + dy + sig);
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = 'rgba(170,165,194,0.75)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
+        word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
+        ctx.font = F;
+      }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
+      const side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(240,150,210,0.85)' : '#f4f2ff';
+      ctx.fillText(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(170,165,194,0.9)';
+      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(170,165,194,0.55)';
+      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  /** The hilt in the middle: it turns its broken blade toward the cursor; 3, 5, 7 or 9 of its places steel by Level, the rest violet light from 20, cracks at 30. */
+  function hilt(t) {
+    const a = blade.a, dx = Math.cos(a), dy = Math.sin(a), px = -dy, py = dx;
+    const P = (f, s) => [cx + dx * f + px * s, cy + dy * f + py * s];
+    const poly = (pts, fill) => { ctx.fillStyle = fill; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.fill(); };
+    add();
+    blob(cx, cy, R * 0.2, VIOLET_D, 0.32);
+    const n = 9, have = lv >= 30 ? 9 : lv >= 20 ? 7 : lv >= 10 ? 5 : 3, L0 = R * 0.014, L = R * 0.185, W0 = R * 0.024;
+    const Wd = s => W0 * (1 - 0.55 * s);
+    // the places the shards fill, nearest the hilt first; from Level 20 the rest are violet light (the reformed sword)
+    const order = [0, 1, 2, 4, 5, 7, 8, 3, 6], steel = new Set(order.slice(0, have));
+    for (let i = 0; i < n; i++) {
+      const s0 = i / n + 0.09 / n, s1 = (i + 1) / n - 0.09 / n, off = (hash1(i * 3.7 + 1) - 0.5) * W0 * 0.35, tw = (hash1(i * 5.3) - 0.5) * 0.35;
+      const f0 = L0 + L * s0, f1 = L0 + L * s1, last = i === n - 1;
+      const pts = [P(f0, Wd(s0) + off + tw * 4), P(f1, last ? off * 0.3 : Wd(s1) + off - tw * 4), P(last ? f1 + L / n * 0.4 : f1, off), P(f1, last ? off * 0.3 : -Wd(s1) + off + tw * 3), P(f0, -Wd(s0) + off - tw * 3)];
+      if (steel.has(i)) {
+        over();
+        poly([pts[0], pts[1], pts[2], P(f0, off)], rgba(STEEL, 1));
+        poly([P(f0, off), pts[2], pts[3], pts[4]], rgba(STEEL_D, 1));
+        add();
+        if (lv >= 30) { const q = (f0 + f1) / 2, cw = Wd((s0 + s1) / 2); poly([P(q - 1.2, cw), P(q + 1.2, cw), P(q + 0.6 * Math.sin(i), off)], rgba(WHITE, 0.95)); blob(...P(q, cw * 0.5), W0 * 0.9, VIOLET, 0.7); }
+      } else if (lv >= 20) {
+        add();
+        poly(pts, rgba('200,170,255', 0.42 + 0.12 * Math.sin(t * 2 + i)));
+        blob(...P((f0 + f1) / 2, off), W0 * 1.8, VIOLET, 0.55);
+      }
+      if (i < n - 1 && (steel.has(i) || lv >= 20)) { const gx = P(L0 + L * (i + 1) / n, off); blob(...gx, W0 * 2.4, VIOLET, 0.75); blob(...gx, W0 * 0.8, WHITE, 0.8); }
+    }
+    blob(...P(L0 + L * 1.03, 0), W0 * 1.4, WHITE, 0.6 + 0.4 * Math.sin(t * 2.6));
+    // the guard, the grip and the pommel
+    over();
+    const gw = R * 0.066, gt = R * 0.016;
+    poly([P(L0, gw), P(-gt * 0.4, gw * 1.05), P(-gt * 0.4, -gw * 1.05), P(L0, -gw)], rgba(STEEL_D, 1));
+    poly([P(L0, gw), P(L0 * 0.4, gw * 1.12), P(L0 * 0.4, -gw * 1.12), P(L0, -gw)], rgba(STEEL, 1));
+    const gl = R * 0.075, gr = R * 0.012;
+    poly([P(-gt * 0.4, gr), P(-gl, gr * 0.9), P(-gl, -gr * 0.9), P(-gt * 0.4, -gr)], 'rgb(56,48,78)');
+    for (let k = 1; k < 5; k++) poly([P(-gl * k / 5 + gr * 0.4, gr), P(-gl * k / 5 - gr * 0.4, gr), P(-gl * k / 5 + gr * 0.2, -gr), P(-gl * k / 5 + gr, -gr)], 'rgb(84,74,112)');
+    const [qx, qy] = P(-gl - R * 0.014, 0);
+    ctx.fillStyle = rgba(STEEL, 1); ctx.beginPath(); ctx.arc(qx, qy, R * 0.019, 0, TAU); ctx.fill();
+    add();
+    blob(qx, qy, R * 0.012, VIOLET, 0.9); blob(qx, qy, R * 0.005, WHITE, 0.9);
+    blob(...P(L0 * 0.5, gw), 4, WHITE, 0.5); blob(...P(L0 * 0.5, -gw), 4, WHITE, 0.5);
+  }
+  /** Where you point, a small seam opens on the old world, and a faint cut runs to it from the blade's tip. */
+  function pointSeam(t) {
+    const f = blade.focus;
+    if (f < 0.02) return;
+    const a = blade.a, tip = [cx + Math.cos(a) * R * 0.2, cy + Math.sin(a) * R * 0.2];
+    add();
+    const d = Math.hypot(mouse.x - tip[0], mouse.y - tip[1]);
+    ray(mouse.x, mouse.y, Math.atan2(tip[1] - mouse.y, tip[0] - mouse.x), 0, d, 5 * f, VIOLET, 0.12 * f);
+    const len = 92, ang = a + Math.PI / 2 + 0.25;
+    seam(mouse.x - Math.cos(ang) * len / 2, mouse.y - Math.sin(ang) * len / 2, ang, len, 25 * f * (1 + 0.05 * Math.sin(t * 3)), 77, f, VIOLET, t);
+  }
+
+  // ---- the heart skips: two beats, glass gathers round the hilt for a second, then everything stops a moment
+  const WARN = 1.0, HOLD = 0.5;
+  const stut = { t0: -10, next: 5 };
+  function stutter() {
+    if (now - stut.t0 < WARN + HOLD) return;
+    stut.t0 = now;
+    const steady = [...learned].some(n => n.name === 'Steady Beat');
+    stut.next = now + WARN + (9 + 7 * Math.random()) * (steady ? 1.8 : 1);
+  }
+  const stopped = () => now >= stut.t0 + WARN && now < stut.t0 + WARN + HOLD;
+  function stutterArt() {
+    const e = now - stut.t0, seed = Math.floor(stut.t0 * 10);
+    if (e < 0 || e > WARN + HOLD + 0.6) return;
+    add();
+    for (const b of [0, 0.38]) { const k = (e - b) / 0.34; if (k > 0 && k < 1) { blob(cx, cy, R * (0.1 + 0.26 * easeOut(k)), FR, 0.5 * (1 - k)); blob(cx, cy, R * 0.08, WHITE, 0.8 * (1 - k)); } }
+    if (e < WARN) {
+      const k = easeOut(e / WARN), rr = R * (0.95 - 0.45 * k);
+      panes(cx, cy, rr, 20, R * 0.05, PALE, 0.55 * k, seed, stut.t0 + 0.5 * (1 - k)); panes(cx, cy, rr * 0.86, 14, R * 0.04, VIOLET, 0.4 * k, seed + 3, stut.t0 - 0.4 * (1 - k));
+      return;
+    }
+    const out = Math.max(0, (e - WARN - HOLD) / 0.6), a = 1 - out, rr = R * (0.5 + 0.55 * easeOut(out));
+    if (stopped()) { ctx.fillStyle = 'rgba(90,70,160,0.12)'; ctx.fillRect(0, 0, W, H); }
+    blob(cx, cy, R * 0.3, WHITE, 0.5 * Math.max(0, 1 - (e - WARN) * 5));
+    panes(cx, cy, rr, 20, R * 0.06, PALE, a * 0.8, seed, stut.t0); panes(cx, cy, rr * 1.02, 20, R * 0.013, WHITE, a * 0.9, seed, stut.t0); panes(cx, cy, rr * 0.86, 14, R * 0.045, VIOLET, a * 0.55, seed + 3, stut.t0);
+  }
+
+  let now = 0, last = 0, tA = 0;
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016);
+    last = ms;
+    if (!reduce && now > stut.next) stutter();
+    const frozen = stopped();
+    if (!frozen) {
+      tA += dt * (reduce ? 0.25 : 1);
+      const far = mouse.in && Math.hypot(mouse.x - cx, mouse.y - cy) > R * 0.22;
+      const target = (far ? Math.atan2(mouse.y - cy, mouse.x - cx) : REST) + 0.02 * Math.sin(tA * 2.3);
+      blade.v += (40 * wrap(target - blade.a) - 7.5 * blade.v) * dt;
+      blade.a += blade.v * dt;
+      blade.focus += ((far ? 1 : 0) * Math.max(0, 1 - Math.abs(wrap(target - blade.a)) / 0.5) - blade.focus) * Math.min(1, dt * 8);
+    }
+    const t = tA;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    over();
+    ctx.fillStyle = '#06050c'; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, z, ph, hue] of MOTES) {
+      const yy = ((y + t * 0.004 * z) % 1 + 1) % 1, xx = x + 0.01 * Math.sin(t * 0.5 + ph), tw = 0.5 + 0.5 * Math.sin(t * 1.3 + ph);
+      ctx.fillStyle = hue < 0.7 ? `rgba(200,180,255,${(0.06 + 0.3 * tw).toFixed(3)})` : `rgba(255,220,180,${(0.05 + 0.22 * tw).toFixed(3)})`;
+      ctx.save(); ctx.translate(xx * W, yy * H); ctx.rotate(ph + t * 0.2); ctx.fillRect(-z / 2, -z / 2, z, z); ctx.restore();
+    }
+    add();
+    blob(cx, cy, R * 1.2, '34,22,64', 0.45);
+    for (const b of BRS) branch(b, t);
+    for (const n of NODES) nodeArt(n, t);
+    hilt(t);
+    pointSeam(t);
+    stutterArt();
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onHilt = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.1;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onHilt(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onHilt(x, y)) stutter(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('stutter').onclick = () => stutter();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['Keen Seam', 'Full Edge', 'Thousand Cuts', 'Slip Free', 'Into the Blow', 'Long Walk', 'Old Sun', 'Undertow', 'Lost Footing', 'Closing Seams']) learn(NODES.find(n => n.name === name), 0.3);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

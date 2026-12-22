@@ -27,8 +27,9 @@ import org.joml.Vector3f;
 /**
  * The wounds Sylar's last cut leaves (endgame/LastCut): the burst drives the blade's pieces into whoever held it, and
  * here they stay, standing out of the chest, the belly and the sword arm, with blood spreading round each and running
- * down, from the burst until the hole takes them ({@link LastCutClient#wounded}). Drawn from the body parts as posed this
- * frame, so they follow every bend (the throw, the knee). The texture is {@code tools/generate-cut-wounds.py}'s.
+ * down, from the burst until they are on their feet in the new world ({@link LastCutClient#wounded}; endgame/BladeWounds).
+ * Drawn from the body parts as posed this frame, so they follow every bend (the throw, the knee, the fall), and on their
+ * own arm in front of their eyes ({@link #hand}). The texture is {@code tools/generate-cut-wounds.py}'s.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class WoundLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
@@ -74,12 +75,20 @@ public final class WoundLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         VertexConsumer v = buffers.getBuffer(RenderType.entityTranslucent(TEXTURE));
         // Over the shirt's outer layer, or a chestplate's.
         float skin = player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() ? 2.3F : 3.1F;
-        part(pose, v, light, getParentModel().body, BODY, skin, since);
+        float kept = LastCutClient.kept(player, partial);
+        part(pose, v, light, getParentModel().body, BODY, skin, since, kept);
         ModelPart arm = player.getMainArm() == HumanoidArm.RIGHT ? getParentModel().rightArm : getParentModel().leftArm;
-        part(pose, v, light, arm, ARM, skin, since);
+        part(pose, v, light, arm, ARM, skin, since, kept);
     }
 
-    private static void part(PoseStack pose, VertexConsumer v, int light, ModelPart part, Shard[] shards, float skin, float since) {
+    /** One of their own arms in front of their eyes ({@link FloatingArms}), as it was just posed and drawn. */
+    static void hand(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial) {
+        float since = LastCutClient.wounded(player, partial);
+        if (since < 0 || side != player.getMainArm()) return;
+        part(pose, buffers.getBuffer(RenderType.entityTranslucent(TEXTURE)), light, arm, ARM, 2.3F, since, LastCutClient.kept(player, partial));
+    }
+
+    private static void part(PoseStack pose, VertexConsumer v, int light, ModelPart part, Shard[] shards, float skin, float since, float kept) {
         pose.pushPose();
         part.translateAndRotate(pose);
         float spread = Mth.clamp(since / SPREAD, 0, 1), run = Mth.clamp((since - 10) / RUNS, 0, 1);
@@ -90,11 +99,11 @@ public final class WoundLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             // The blood round it: a splat that spreads, and a run down from it.
             float r = s.blood * (.35F + .65F * spread);
             float[] splat = s.splat == 0 ? SPLAT_A : s.splat == 1 ? SPLAT_B : SPLAT_C;
-            quad(v, pose, light, s.x - r, s.y - r, s.x + r, s.y + r, z, splat, 235);
+            quad(v, pose, light, s.x - r, s.y - r, s.x + r, s.y + r, z, splat, Math.round(235 * kept));
             float down = 1.2F + 5 * run * (.6F + .4F * ((i * 37) % 10) / 10F);
-            quad(v, pose, light, s.x - .6F, s.y, s.x + .6F, s.y + down, z - .005F, RUN, 220);
+            quad(v, pose, light, s.x - .6F, s.y, s.x + .6F, s.y + down, z - .005F, RUN, Math.round(220 * kept));
             // The piece, standing out of it, leaning.
-            shard(v, pose, light, s, z);
+            if (kept > 0) shard(v, pose, light, s, z, kept);
         }
         pose.popPose();
     }
@@ -111,12 +120,12 @@ public final class WoundLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     }
 
     /** One piece of the blade: a thin steel box from inside the body out past the face, its outer end broken. */
-    private static void shard(VertexConsumer v, PoseStack pose, int light, Shard s, float z) {
+    private static void shard(VertexConsumer v, PoseStack pose, int light, Shard s, float z, float kept) {
         pose.pushPose();
         pose.translate(s.x / 16, s.y / 16, z / 16);
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(s.leanX));
         pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(s.leanY));
-        float h = s.thick / 2 / 16, w = s.thick * 1.6F / 2 / 16, in = .6F / 16, out = s.out / 16;
+        float h = s.thick / 2 / 16, w = s.thick * 1.6F / 2 / 16, in = .6F / 16, out = s.out * kept / 16;
         Matrix4f m = pose.last().pose();
         // Its corners: across (x), along the blade's width (y), out from the body (-z).
         Vector3f[] c = new Vector3f[8];

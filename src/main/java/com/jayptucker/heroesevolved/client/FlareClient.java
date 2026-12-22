@@ -41,7 +41,7 @@ public final class FlareClient {
     /** Whether the old world's countdown is on (the new world's has a clock of its own, {@link FlareWatchClient}). */
     public static boolean counting() { return active() && sun == Sun.OLD; }
 
-    /** Whether this is the new world before anyone knows: a scar on the sun and lights in the sky, but no flare seen coming. */
+    /** Whether this is the new world before anyone knows: the sun hangs struck and there are lights in the sky, but nobody has said what it means. */
     public static boolean signs() { return active() && sun == Sun.SIGNS; }
 
     /** Whether the sun carries the scar the wave left (the new world's, until the flare is turned). */
@@ -88,6 +88,19 @@ public final class FlareClient {
     public static boolean overhead() {
         var level = Minecraft.getInstance().level;
         return active() && level != null && level.dimension() == (sun == Sun.OLD ? Level.OVERWORLD : NewWorld.WORLD);
+    }
+
+    /**
+     * How far along the flare the sun over this client looks, or -1 for a calm one ({@code render/FlareSkyRenderer}): the fall
+     * into the new world and its title have their own; a flare that is on, its own; and the new world's sun hangs struck from
+     * then on, countdown or none, until it is turned.
+     */
+    public static float shown(float partial) {
+        float film = com.jayptucker.heroesevolved.client.newworld.LandfallClient.flare(partial);
+        if (film >= 0) return film;
+        float on = overhead() ? progress(partial) : -1;
+        var level = Minecraft.getInstance().level;
+        return level != null && level.dimension() == NewWorld.WORLD && sun != Sun.TURNED ? Math.max(FlareGeometry.WAITING, on) : on;
     }
 
     /**

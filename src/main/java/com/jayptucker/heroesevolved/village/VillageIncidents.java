@@ -137,7 +137,7 @@ public final class VillageIncidents {
         // One roll for each group of players: friends together share theirs, players far apart each get their own, as
         // often as anyone playing alone would (events/PlayerGroups).
         for (ServerLevel level : Villages.worlds(server))
-            for (List<ServerPlayer> group : com.jayptucker.heroesevolved.events.PlayerGroups.of(level, GROUP_RADIUS))
+            if (com.jayptucker.heroesevolved.events.WorldEvent.AWAKENING.on(level)) for (List<ServerPlayer> group : com.jayptucker.heroesevolved.events.PlayerGroups.of(level, GROUP_RADIUS))
                 if (overworld.random.nextDouble() < HeroesEvolvedConfig.COMMON.villageIncidentChance.get()) request(server, group, Kind.AWAKENING);
     }
 
@@ -228,7 +228,7 @@ public final class VillageIncidents {
         EclipseTimeline.Phase phase = EclipseService.phase(server);
         if (phase == lastPhase) return;
         lastPhase = phase;
-        if (phase != EclipseTimeline.Phase.DEPARTURE) return;
+        if (phase != EclipseTimeline.Phase.DEPARTURE || !com.jayptucker.heroesevolved.events.WorldEvent.AWAKENING.on(server.overworld())) return;
         wakeNear(server, 3);
         for (List<ServerPlayer> group : com.jayptucker.heroesevolved.events.PlayerGroups.of(server.overworld(), GROUP_RADIUS))
             request(server, group, Kind.AWAKENING);

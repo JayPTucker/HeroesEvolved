@@ -12,12 +12,17 @@ sounds = json.loads((assets / "sounds.json").read_text(encoding="utf-8"))
 expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "telepathy",
             "regeneration", "time_manipulation", "radiation", "sonic_resonance", "superspeed", "pyrokinesis",
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
-            "power_amplification", "power_absorption"}
+            "power_amplification", "power_absorption", "aurora", "sunborn", "worldwalking"}
+# The new world's powers (2.0): four branches, and five evolutions, each a pair of which a build learns one.
+NEW = {"aurora", "sunborn", "worldwalking"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
 for tree in trees:
-    assert len(tree["branches"]) == 3
+    assert len(tree["branches"]) == (4 if tree["power"] in NEW else 3)
+    if tree["power"] in NEW:
+        forks = {node["id"]: node["rival"] for lane in tree["branches"] for node in lane if "rival" in node}
+        assert len(forks) == 10 and all(forks.get(rival) == one for one, rival in forks.items()), tree["power"]
     for branch, lane in enumerate(tree["branches"]):
         assert 3 <= len(lane) <= 12
         for tier, node in enumerate(lane):
@@ -89,7 +94,7 @@ lookups = 0
 for java in source.rglob("*.java"):
     text = java.read_text(encoding="utf-8")
     # These services' local has() helpers add a prefix; direct full ids remain valid too.
-    prefix = {"telekinesis": "telekinesis_", "assembly": "matter_assembly_"}.get(java.parent.name, "")
+    prefix = {"telekinesis": "telekinesis_", "assembly": "matter_assembly_", "aurora": "aurora_", "sunborn": "sunborn_", "worldwalking": "worldwalking_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)
         full = key if key.startswith(prefix) else prefix + key

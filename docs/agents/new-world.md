@@ -10,21 +10,76 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | --- | --- |
 | The three levels | `data/heroesevolved/dimension/new_world.json`, `new_nether.json`, `new_end.json` (vanilla's dimension types and noise) |
 | Keys, routing, respawn, the travel bar, sleep, its End's way out, newcomers, the ender chest line | `newworld/NewWorld` |
-| Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing) | `newworld/NewWorldData` |
+| Saved records (who crossed, how, the power and Mastery left, the ender chest's contents, the landing, the pieces of the End still to come down) | `newworld/NewWorldData` |
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
 | Picking a landing (on land, 1 to 2 km from the others) | `newworld/LandingSpots` |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
+| Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
+| The landing picked and its land made while the films play | `newworld/LandingAhead` |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
+| The volume's title after the strike (VOLUME TWO on the ground, over you in the crater, CHAPTER ONE before the flaring sun) | `newworld/VolumeGeometry` (every time and place, shared), `client/newworld/VolumeTitle` (camera, lettering, the film's own sky), the pictures `tools/generate-volume-title.py`; a showing's crater `meteor/ShownCrater` |
+| What the fall burns (half their armor piece by piece, the rest worn down, then the share of their stacks) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` |
+| Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
-| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor` |
+| The pieces of Hiro's blade in its bearer | `endgame/BladeWounds` (standing out of them, until they are up), `worldwalking/SteelHearts` (two hearts, for good), `client/hole/WoundLayer`, `client/SteelHeartsHud`, `tools/generate-steel-hearts.py` |
+| Mixins | `SteelHeartsMixin`, `ColorfulHeartsMaxMixin`, `ColorfulHeartsDrawMixin` (client: the bearer's health bar), `LaidFlatBoundsMixin` (client: a body lying flat drawn from as far as a standing one), `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldStructureMixin` (one structure of a set that keeps others), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
+| Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
+| Builds from the old world ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (when, where, the strike), `BuildGeometry` (its way down, shared with the art), `BuildSky` (sends them for space); client `client/effects/setpiece/BuildArt`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `builds/BuildsPreview`, `-PcheckOnly=builds` |
 | Relay stations and Noonday (the Bureau of Meridian Survey), the countdown | `outpost/OutpostStructure`, `OutpostGround`, `MeridianGuard`, `Meridian`, `flare/FlareWatch`; the drawings, papers and art are `tools/generate-outposts.py`, `generate-outpost-papers.py`, `generate-outpost-art.py` ([below](#relay-stations-noonday-and-the-countdown)) |
 | Guynorman, the masts, the Director, the push; the signs; towns at the end | `turning/`, `flare/FlareSky`, `PowerDip`, `FlareNews`, `town/LastDays`, `town/Observatory` ([below](#turning-the-flare-guynorman-the-masts-the-director-the-push)) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
-| Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview`; the dedicated server's `-PcheckOnly=hole` |
+| Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to coming round, two minutes), `cutscene-preview` with `-Pscenes=volume` (the title alone); the dedicated server's `-PcheckOnly=hole` |
+
+## Adrift in space
+
+The user (December 21, 2026): "Their point of view will be space for a moment, they're in first person floating around,
+then a rift breaks in space with a blinding light, pulling them in. They open their eyes, still in first person to hear
+the wind and see the sunny sky"; then, of the sun: "they look over to the sun, and then it shows the beam of powers going
+towards it and hitting the sun. But before they can react or anything, they get pulled into ... the rift", and "the sun
+in the cinematic should look like the first phase of the solar flare and show the damage."
+
+`HeldClient` starts `DriftFilm` when the island is gone; `EruptionPayload` starts it from the console (and then fades back
+to where they stand). Everything is on `DriftGeometry`'s clock, and `NewWorldGameTests` checks that the look is on the
+sun when the powers pass, strike and the rift opens, that the rift is behind them until then, and that they face it before
+the white. The sun reads `FlareGeometry` and draws `FlareSkyRenderer.wave`, so the sky's flare and the film's are one
+look; it is square unless `IrisLink.roundSun()`, and Earth with it (the user: "If the sun is square (no shaders) make the
+earth square, too"; `DriftSunArt.block`, in 16 pixels a side). `Landfall` then gives them `NewWorldGeometry.EYES` ticks in their own
+eyes, slower and from `EYES_DROP` higher, so the outside fall that follows is exactly what it was.
+
+- **Space sells by what is near.** Stars alone read as a flat backdrop; your own hands, dust going past and blocks of End
+  stone turning slowly gave it depth. Keep pieces off the sun's and Earth's lines (`DriftArt` skips those).
+- **Hands for a spectator.** The hole holds you as a spectator, whom vanilla gives no hands: `FloatingArms` draws both
+  with a hand's own lens, lit by the scene. Keep the shoulder end out of frame at every lens the scene uses.
+- **A beam across the sky needs its head timed on the angle, not the distance.** Moving evenly along its line it seemed to
+  arrive at once; `DriftGeometry.beam` is a sinh, so the head crosses the view evenly.
+- **Damage must stay.** Rings of colour that fade read as a planet (Jupiter); a hole pressed into the mesh with a black
+  rim, a white-hot heart, cracks and thrown blocks reads as a wound, and is still there when they are dragged off.
+- **The sky's own colours are too pale up close on black.** The sun with `FlareSkyRenderer`'s exact edge colours came out
+  peach; its film version is a shade deeper (`FLARE_CORE`, `FLARE_EDGE`).
+- **Make the land before they arrive.** From 350 blocks up, land made on arrival came in under them in patches with the
+  moon showing through. `LandingAhead` picks the spot as the hole takes them and holds its chunks through the film.
+- **Vanilla draws nothing more than a render distance below the camera** (`SectionOcclusionGraph.getRelativeFrom`), so from
+  the top there was only sky beneath: `LandBelowMixin` lifts that while falling. Sodium has its own graph with the same
+  rule (`LandBelowSodiumMixin`, on `OcclusionCuller.isWithinRenderDistance`), and a shader pack hazes over whatever is
+  farther than the view distance Iris reports (`LandBelowIrisMixin`, on `CameraUniforms.getRenderDistanceInBlocks`). Both
+  apply only when that mod is there (`HeroesMixinPlugin.NEEDS`) and fall back to its own limit if it changes. Film it with
+  `tools/shaders.init.gradle` as well as without: each of the three hid the land by itself.
+- **Sunny is the time, the weather and each level's rain level.** A change of weather fades in over seconds and per level,
+  so `NewWorld.sunny` sets the rain levels too, and only when nobody else is there to have their day changed.
+- **And the Eclipse.** The next morning could be the Eclipse's own day, which is total soon after `SUNNY`: the first full
+  run fell out of a black sky, powers handed out in mid-air. `EclipseService.clearSky` puts one due that day, or on its
+  way over the sun, off to the next, powers and all. Anything that moves the clock for a scene must ask it too.
+- **Test the way in that players take.** The console's Take showed the drift and Sylar's death didn't: `Inrush` still told
+  the client "no film", from when the death's film started the eruption itself. Only the whole scene, filmed end to end
+  (`tools/hole-preview.init.gradle`, the multiplayer `hole` step), found it. `BlackHoleGameTests` now reads what the
+  client is told.
+- **They hang in the sky while their game loads the new world** (seconds on a busy server). `Airborne` excuses anyone in
+  `Landfall.falling`, or a dedicated server kicks them for flying, and `Landfall` counts `FALL_MOST` only from when they
+  first move (`HANG_MOST`), or they strike the air they hang in.
 
 ## How the body falls
 
@@ -36,6 +91,50 @@ state-driven whole-body pose like Glacier Ride's skater, not a gesture. It turns
 the limbs shaking in the wind), the brace (from `BRACE_FROM` blocks over the ground: upright, feet first, forearms across
 the face). Everyone who sees them sees it: `LandfallPayload` carries the player's id and goes to them and whoever tracks
 them, and `LandfallClient.faller(id)` keeps each fall's start and aim.
+
+## The volume's title
+
+The user (December 21 and 22, 2026): "once the player hits the ground after the black hole, it will be a camera that faces
+down, looking at the player laying in the crater they caused. The camera would pan forward slowly, showing 2D flat text on
+the ground"; then "the camera will pan to the crater AFTER the title card is shown", "It will pan past the crater, then
+look to the sky, reading: CHAPTER ONE / REBORN", and "the chapter text should actually have the solar flared sun in the
+background". Everything after the strike waits `VolumeGeometry.TITLE` longer (`Fall.title`; 0 with its switch off).
+
+- **Slower than feels right while building it.** At 17 seconds the user said: "Make the camera panning and the black-to-white
+  transitions a bit slower. Feels rushed". It is 27 now, opening on bare ground ("start on the blank ground, then move up
+  to the volume, then the crater, etc.") in one glide that never rests on the title ("It doesnt need to stop on the volume
+  name, just keep panning by slow"): fades of 1.5 seconds with a breath of black, eased at both ends (`soft`), and the tilt
+  on the pan's own `glide`, whose quickest moment is far slower than a smootherstep's of the same length.
+- **Lettering that lies on real land is laid over the block tops and carried down each line of sight**
+  (`VolumeGeometry.uv`): from squarely over it, it reads as if flat, whatever the land does, and before and after
+  that it breaks over the steps, which is what makes it look painted there. A flat quad would cut into the first hill.
+  Paint only what is in sight from there (`Sheet.seen`): a line of sight goes on through a step, so the hidden ground behind
+  it was lettered too, and the camera coming up from the other side saw half of POWERLESS twice. Clip it fine, halving only
+  along the hidden edge: at an eighth of a block a strip of white still showed under the step.
+- **Grass and flowers cut holes in letters laid on the ground.** The mesh is drawn a little smaller and as much nearer the
+  lens (`CLEAR`): the same picture from there, over anything two blocks tall.
+- **Soft shadows need `getPositionTexShader`.** `getPositionTexColorShader` drops anything fainter than a tenth, and the
+  haze behind the letters came out with a hard outline.
+- **A sleeping player with no bed always lies with the head to the west,** whatever way they face:
+  `getBedOrientation` says `UP`, which vanilla turns into no turn at all. Setting the body's yaw did nothing; turn the
+  render (`VolumeTitle.turn`, with `PoseBracket`).
+- **The film has its own sky** (`VolumeTitle.sky`): each frame the client's hour is set so the sun stands half way up, east
+  or west, whichever is nearer the way the camera is going, and the rain is held off; the server's own hour and weather are
+  put back after. The way it faces is the most level, open, snowless ground within a third of a turn of that sun
+  (white letters are lost on snow). The struck sun is over the whole film, from the
+  eyes opening (`LandfallClient.flare`: the user saw a calm sun as they fell and said so). A
+  cloud hole (`ClientCloudHoles.local`) keeps the clouds off the sun, and the sun's place comes from
+  `FlareSkyRenderer.sunAt`, which knows a shader pack's tilted path.
+- **A body lying flat is a fifth of a block to the game,** so it isn't drawn past 13 to 20 blocks (less with a short render
+  distance), nor once its feet are out of view: whoever lay in the crater was gone from the shot, and from anyone watching
+  across a field. `LaidFlatBoundsMixin` counts a body we laid flat as its whole length.
+- **The struck sun stays.** One question says what the sky shows, `FlareClient.shown`: the film's, a flare that is on, or in
+  the new world `FlareGeometry.WAITING`, always (the user, December 22, 2026: "The sun needs to be eclipsed upon waking up in
+  2.0 - its just the countdown doesnt start yet. I noticed when we were waking up from the crater that the sun was normal").
+  Its light only: `overhead()`, the storm, the auroras and the heat still ask for a countdown. The new world's countdown,
+  not merged yet (worktree `towns-build`), draws only a scar before the readings are found (`FlareClient.signs`); when it
+  is merged, the wave must show then too.
+- **A showing digs a real crater and puts it back block for block** (`ShownCrater`), quietly: no drops, no neighbours told.
 
 ## How they come round
 
@@ -116,8 +215,8 @@ faltering), `FlareNews` (what anyone says at each stage), `town/LastDays`. Tests
 - **One table says what people know.** `FlareNews.stage` (SIGNS, WEEKS, WEEK, DAYS, LAST_DAY, HIT, TURNED) is asked by the radio, the
   street, the shops, Guynorman and `LastDays`. `TurningGameTests.nobodySaysMoreThanTheyKnow` reads every line of every
   stage: no "flare" before the readings are found, and nothing of the old world ever.
-- **Aurora and Sunborn are asked for by id,** never by class: their code is on another branch, and the push must work in
-  a world without either (any power fills a ring, theirs three times over).
+- **Aurora and Sunborn are asked for by id,** never by class: the push must work in a world without
+  either (any power fills a ring, theirs three times over).
 - **A brownout is `GridDisruption.brownout`,** a field that stops machines, Create and redstone and gives them back as they
   were. The lamps only look low, on the screens of whoever is near: no block changes.
 - **A lifelong flag is named by a constant** (`NoonFight.GLASS_FLAG`): `verify-skill-content.py` reads any
@@ -180,6 +279,11 @@ Photographs: `town-preview.init.gradle`.
   `McaCompatGameTests.arrive` first. A test's own villager goes in through `Villagers.enter`, or the test hits a removed body.
 - **`Growth.surface` looks through the air under branches.** It stopped at the first air under a log, so a bough over a
   field made it "not ground", and half the towns (and any village by an oak wood) found no room to build.
+- **Anything a town builds outside its lots needs its ground kept in `TownPlan.free`.** The WELCOME signs stand just past
+  main street's last lot, and nothing kept that ground, so where main street was short a side street's house reached it and
+  the sign's post was built through its corner. It depends on how a town is drawn, so the walk test failed only now and
+  then. `TownPlan.signs` keeps it now, for lanes laid later too, and `TownGameTests.plansFitTogetherOnAnyLand` draws sixty
+  towns with a short main street to check.
 - **Lots, buildings and turns:** a building fills its lot exactly, facing its street. Ask `TownPlan.turn(lot)` and
   `origin(lot)`; `Site.corner(size)` seats a building the town adds later on an empty lot.
 
@@ -215,10 +319,58 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   With only the usual 64 blocks, shops at the ends of main street had no members to keep them.
 - **Officers** (`PoliceOfficerEntity`) are mobs of ours, never villagers, so nothing trades with them or turns them.
   `Police` alone decides whom they go after (`protects`, `hostile`, `wanted`, `dangerous`). They get their guns on their
-  first tick, since a new town's are created on a generation thread. `Holstered` and `HolsterLayer` draw the gun on the
+  first tick, since a new town's are created on a generation thread. A killing blow is heard twice, as harm and then as
+  a death, so `Police.struck` counts the death as one more, not two (three in all brought the guns out at once). `Holstered` and `HolsterLayer` draw the gun on the
   hip for them and for the Company's agents.
 
 ## Reusable patterns
+
+- **What a film puts on a body doesn't belong to that film** (the user, December 22, 2026: "Make sure space-time users
+  still have the sword shards and blood on them during the cutscenes"). The wounds of the last cut were the End film's
+  own, read from its clock, so they were gone the moment the client left the End: a clean body in space, in the fall and
+  under the title. A mark that outlives its scene is the server's, saved, and sent to everyone: `endgame/BladeWounds` is
+  the one question (who has the pieces standing out of them, since when), `BladeWoundsPayload` tells each client, and
+  `client/hole/WoundLayer` draws them on the body and (`hand`) on the first-person hands `FloatingArms` draws. A new
+  scene between the last cut and their getting up adds itself to `BladeWounds.inThem`, or they fade 200 ticks into it.
+- **A heart that is gone for good** (the same day: "permanently has shards of the sword in their health bar on the 10
+  hearts. They'd spawn with 8, 2 lost"). `worldwalking/SteelHearts` is the class to copy: a transient modifier on maximum
+  health, put back at login and respawn and looked over once a second, never saved (a world that drops the mod would keep
+  eight hearts). Modifiers are synced with their ids, so the client needs no packet to know: `SteelHearts.in` answers on
+  both sides. Whose it is stays one question, `Bearer`.
+- **Draw in the game's health bar from inside it, not over it.** The bar shakes near death, waves under regeneration,
+  flashes, and moves for absorption and other mods, so an overlay at a worked-out place slides off. `SteelHeartsMixin` asks
+  the bar for the hearts that are gone (it reads max health once) and draws the steel right after that heart's own
+  container. Colorful Hearts (in the user's pack) cancels the game's bar and draws its own: two more mixins, applied only
+  with it (`HeroesMixinPlugin.NEEDS`), do the same there. It lays a second ten hearts over the first, so past ten the
+  steel is drawn without the dead heart round it (`steel_shard_*`). Check both: `steel-hearts-preview`.
+- **What a story scene takes from someone's pack** (the user, December 21, 2026: "their armor will burn off, all 80% of
+  inventory will be ash instead of items including baubles"). `Burning` is the class to copy. It takes whole stacks, a
+  share of them picked at random over the pack, the off hand and the baubles (`WornGear.take` / `give`) together, so the
+  share is exact and no slot is safer than another. What may be taken is one question, `Inrush.tearable` (the story's
+  one-of-a-kind things and vanishing gear say no). Every stack taken is written to the crossing's saved record **with
+  its slot** before it is replaced, so an operator can undo it. It happens once: someone taken in again falls with all
+  they have (`Crossed.again`), as their first crossing is the only one with anything of the old world's to take. What an open screen's cursor or crafting grid holds goes
+  back to the pack first (`closeContainer`), or it is the one safe place.
+- **Wearing an item down** (the user, December 22, 2026: two of four pieces burn, the others are left with very little
+  durability or charge). `Burning.wear` is the one to copy: durability never below 1, our Eclipse armour's Corona, then the
+  energy capability. Some mods refuse to let anyone draw on their items (AE2's); there it scales the item's own saved
+  `...energy` component. Tried on Mekanism's MekaSuit and an AE2 tool. The pieces burned already are counted from the crossing's
+  record, so leaving mid-fall and coming back doesn't burn more.
+- **Something burning off a body reads by its edges.** Plates drawn as plain dark squares vanished against the fall's
+  white tail. What reads: each plate keeps the armor's own colour, chars from its rim in, has one bright burning edge,
+  and stays on the body for a third of the time before it lifts off; the body bare beneath is the last beat.
+- **A test player isn't ticked,** so `getArmorValue()` stays 0 whatever it wears: look at the slots.
+- **1.0's world events never start here by themselves** (the user, December 21, 2026). `WorldEvent.on(level)` is the one
+  question, asked where an event rolls, never where an admin starts it. A new world event of the old kind adds a
+  constant there and gets its config line, its console switch and its command for free. A new event of 2.0's own does not
+  belong in it. `reachesNewWorld` is only for one that could truly run in a town; the others answer no there with no
+  switch, so nobody can half-start the Company in a world whose code never heard of it.
+- **"The Overworld only" is not enough for an event: look at who it tells and who it reaches.** The Eclipse checked its
+  dimension for the sky and for silencing powers, but announced itself to everyone online and handed dormant powers to
+  everyone online, so an old-world Eclipse gave an *old* power (the first of all, Space-Time) to a powerless player in the
+  new world. Use the level's players, or a filter such as `EclipseService.witnesses`, never `getPlayerList()`, for an
+  event with a place. The same went for things that follow a player (`CompanyOps.Op.subjectGone`) and for HUD rings
+  (`CompanyAttention.sync`), and `Salvage.landed` would have sent a Company team to a piece of the End.
 
 - **One question for "does the new world keep this?"** (the user, December 21, 2026: a config file for the new world's
   terrain and the mods to keep out of it, since they will be removed later). `NewWorldGen.Rules.keeps(kind, ids...)`
@@ -244,10 +396,21 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   datapack (`WorldDimensions.bake` merges the registry with `level.dat`). Add a new dimension to both.
 - **A dimension of its own needs its own seed by hand.** `ChunkMap`'s noise and structure state and decoration all ask
   `ServerLevel.getSeed`, which every level answers with the world's seed; `NewWorldSeedMixin` salts it for the three new
-  levels only (`NewWorld.seed`). The old world's seed stays untouched (a test checks).
+  levels only (`NewWorld.seed`). The old world's seed stays untouched (a test checks). Biome edges are blurred by a seed
+  of their own that `MinecraftServer.createLevels` hands every level, so the mixin gives those three a `BiomeManager` made
+  from theirs: without it the server's spawns, snow and rain kept to edges a few blocks off from the ground's.
 - **Leaving structures out of one dimension:** wrap `ChunkGenerator.createState` in `ChunkMap`'s constructor and pass a
   `HolderLookup.RegistryLookup.filterElements` of the structure sets (`NewWorldStructuresMixin`). A tag lists what is left
   out, so more can be added without code.
+  That answers for whole sets only. One structure of a set that keeps others is refused where the set begins it
+  (`ChunkGenerator.tryGenerateStructure`, `NewWorldStructureMixin`), and vanilla then tries the set's next one.
+- **What someone left behind is on record once, so nothing may write over it.** `Crossing.cross` is asked for anyone the
+  hole lets go of, crossed before or not (an admin can put them back in the End). A second crossing used to strip and
+  stash again, replacing the only copy of their old ender chest, power and Mastery with what they had since; now
+  `Crossing.again` drops them and leaves the record alone.
+- **Something promised over the next half minute is saved until it has happened.** The pieces of the End come down 7 to 25
+  seconds after the strike and lived only in memory, so leaving in between lost them. `NewWorldData.owe` keeps where each
+  will land until it starts down (`came`), and `Landfall.stopping` owes again those still in the sky as the server stops.
 - **Vanilla's portals know only the Overworld and the Nether.** `BaseFireBlock.inPortalDimension` decides where a
   portal lights; `NetherPortalBlock.getPortalDestination` picks the pair and calls its private `getExitPortal` (shadowed,
   with vanilla's scale and border clamp); `EndPortalBlock.getPortalDestination` hands credits only to `Level.END`. Each
@@ -297,3 +460,34 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   began last on the server; other batches begin theirs at the same time. Assert on the player's own record.
 - **Old powers are refused in one place:** `PlayerAbilityService.claim`, `assignShared` and `availableTo` ask
   `NewWorld.barred` (crossed, and the console hasn't allowed old powers). Every way of getting a power goes through them.
+
+## Builds from the old world: what was learned
+
+- **Whole blocks, drawn as the game draws a chunk:** `OldLandView.model(BreachSnapshot, level)` bakes any box of blocks into
+  the chunk layers off-thread, and `OldLandView.model(mc, piece, pose, tint)` draws it anywhere at any angle. It changes the
+  shader, blending, culling and depth writes, so inside a set piece's pass put them back (`BuildArt.adrift`). Block
+  entities (beds, chests, signs) aren't in those layers.
+- **Something falling must be looked at from where the player stands.** The first way down (a meteor's, from beyond the
+  landing toward them) made a house 200 blocks off the size of a thumbnail in a ball of fire. It now starts behind its owner
+  and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.
+- **"The ground" in a forest can be a tree trunk:** `MOTION_BLOCKING_NO_LEAVES` counts logs. `BuildFalls.surface` goes down
+  through them.
+- **The dust of a great strike hangs for 300 ticks** (`MeteorGeometry.GREAT_DUST_TICKS`): photograph what is under it later,
+  with the tick rate turned up while waiting.
+- **A test that waits for the new world's ground needs a very long limit in ticks:** the test server runs thousands of
+  ticks in the seconds a chunk takes to make.
+- **The biggest build is an 827 KB packet** (64 a side, no two neighbours alike); a house is about 2 KB.
+- **What a block holds is burned in its saved data** (`Stores`), wherever in it a compound has an item's `id` and a `count`.
+  That handles any mod's chest without a class of its own, and never counts a stack twice, as item handlers do (a drawer
+  controller or a vault shows its neighbours' contents). Which blocks: `Container`s, and the tag
+  `fall_brings_with_contents` for the rest. `fall_turns_to_ash` wins over both: ender chests and our own machines are there.
+- **A copied block's data can point at the block it was copied from.** Create's vaults save their controller's position, so a
+  landed vault opened the old one's contents, unburnt. `Stores.read` makes each a single new block that finds its
+  neighbours again. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
+  loading each at once took them apart, half joined.
+- **Trying real mods without adding them to the build:** put their jars in the `mods` folder of a test run's game directory
+  (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load
+  too. That is how the vault fault was found: Create, Farmer's Delight, Storage Drawers, Functional Storage, Iron Chests and
+  Sophisticated Storage, about 80 s.
+- **Measure lag without the camera:** saving a photograph costs its own frame, and `getFps()` after six in a second read 9.
+  `BuildsPreview` times frames with those left out (20 to 25 ms at worst at the strike) and prints `BUILDS_LAG`.

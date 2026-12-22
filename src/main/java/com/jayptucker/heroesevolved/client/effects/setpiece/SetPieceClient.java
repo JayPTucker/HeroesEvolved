@@ -102,6 +102,12 @@ public final class SetPieceClient {
     static float leave(Piece piece) { return Math.min(3, piece.ticks / 3F); }
 
     /**
+     * Hazards left on the ground, which are nobody's: a traveller standing in one doesn't lend it their pace, so it is
+     * drawn for exactly as long as the server keeps it (endgame/EndBattle.Encounter.runs).
+     */
+    private static final java.util.Set<Piece> HAZARDS = java.util.EnumSet.of(Piece.END_BATTLE_POOL, Piece.END_BATTLE_WAVE);
+
+    /**
      * The pace bent time lets {@code a} run at this tick: 0 stopped, 1/n slowed, 1 its own. A piece on a mob follows the
      * mob's own clock, which already bends; the time power's own pieces (TIME_*) keep their pace, as its field does. A
      * piece on someone who moves in bent time (the traveller, a speedster, a guest) keeps its pace, except one that
@@ -113,7 +119,7 @@ public final class SetPieceClient {
         Entity e = a.entity >= 0 ? level.getEntity(a.entity) : null;
         if (e instanceof net.minecraft.world.entity.Mob) return 1;
         boolean mover = e != null ? com.jayptucker.heroesevolved.client.ClientTimeFlow.style(e) != com.jayptucker.heroesevolved.time.TimeFlow.NONE
-                : com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
+                : !HAZARDS.contains(a.piece) && com.jayptucker.heroesevolved.client.ClientTimeFlow.moverNear(a.origin.x, a.origin.y, a.origin.z, 2.5);
         boolean flies = a.origin.distanceToSqr(a.target) > 2.25;
         if (!flies) return mover ? 1 : rateAt(e != null ? e.position() : a.origin);
         if (mover) return a.age(0) >= leave(a.piece) ? rateAt(a.target) : 1;
@@ -145,6 +151,13 @@ public final class SetPieceClient {
         if (piece == Piece.CRYO_TERRAIN_FROST) {
             ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
             if (payload.scale() >= 1) return;
+        }
+        // A standing thing whose cast ended early goes to its last moments, and fades as it would have.
+        if (piece == Piece.CAST_OVER) {
+            long begun = level.getGameTime() - Math.max(0, (long) payload.target().x - 12);
+            ACTIVE.replaceAll(a -> a.piece.ordinal() == payload.seed() && a.start > begun && a.origin.distanceToSqr(payload.origin()) < .01
+                    ? new Active(a.piece, a.origin, a.target, a.scale, a.entity, a.seed, begun) : a);
+            return;
         }
         // A combo cut short: every combo piece bound to that body stops for good (the cut itself lasts two ticks).
         if (piece == Piece.ULT_CUT && payload.entity() >= 0)
@@ -300,9 +313,10 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
+                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
-                && !LandfallArt.live() && !NoonArt.live()) return;
+                && !LandfallArt.live() && !NoonArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()
+                && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -353,7 +367,10 @@ public final class SetPieceClient {
      * The real blocks the SOLID pass queued ({@link Canvas#block}): each drawn with its own model, so rock torn out of the
      * ground wears that ground's texture, lit by the light where it is (or just above it, inside the ground).
      */
-    private static void blocks(Canvas c, PoseStack pose) {
+    private static void blocks(Canvas c, PoseStack pose) { blocks(c, pose, -1); }
+
+    /** The same, all in {@code lit} light (packed) if it isn't negative: a stage of its own has no light where its blocks are. */
+    static void blocks(Canvas c, PoseStack pose, int lit) {
         if (c.blocks.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -363,7 +380,9 @@ public final class SetPieceClient {
             for (Canvas.BlockPiece b : c.blocks) {
                 BlockPos at = BlockPos.containing(b.x(), b.y(), b.z());
                 int here = LevelRenderer.getLightColor(c.level, at), above = LevelRenderer.getLightColor(c.level, at.above());
-                int light = LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
+                // Where a real block has just been set down in the same place it is dark inside: the light beside it is what falls on this one.
+                if (here == 0 && above == 0) for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) here = Math.max(here, LevelRenderer.getLightColor(c.level, at.relative(side)));
+                int light = lit >= 0 ? lit : LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
                         Math.max(LightTexture.sky(here), LightTexture.sky(above)));
                 pose.pushPose();
                 try {
@@ -458,10 +477,15 @@ public final class SetPieceClient {
             VillageArt.flares(c);
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
+            BuildArt.drawLive(c);
             LandfallArt.drawLive(c);
+            AuroraBody.drawLive(c);
+            SunbornBody.drawLive(c);
+            WorldwalkingBody.drawLive(c);
             NoonArt.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
+            FreighterArt.drawLive(c);
             ChargeArt.drawLive(c);
             CryoConstructArt.draw(c);
             TemporalProjectileArt.draw(c);

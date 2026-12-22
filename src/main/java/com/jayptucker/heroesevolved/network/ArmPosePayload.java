@@ -83,6 +83,20 @@ public record ArmPosePayload(
 
     /** Holds a pose for a while, e.g. the moment a blast leaves the hand. */
     public static void show(ServerPlayer player, ArmPose pose, int durationTicks) {
+        remember(player, pose, durationTicks);
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                player,
+                new ArmPosePayload(player.getId(), pose, durationTicks)
+        );
+    }
+
+    /** The same for everyone but the player, who began it on their own screen already ({@code sword/Katana}). */
+    public static void showOthers(ServerPlayer player, ArmPose pose, int durationTicks) {
+        remember(player, pose, durationTicks);
+        PacketDistributor.sendToPlayersTrackingEntity(player, new ArmPosePayload(player.getId(), pose, durationTicks));
+    }
+
+    private static void remember(ServerPlayer player, ArmPose pose, int durationTicks) {
         if (player.getServer() != null) {
             long now = player.getServer().overworld().getGameTime();
             Playing playing = gesture(player);
@@ -92,10 +106,6 @@ public record ArmPosePayload(
                 SHOWN.put(player, new Shown(pose, same && Gestures.held(pose) ? SHOWN.get(player).since : now, now + durationTicks));
             else if (durationTicks == 0 || same) SHOWN.remove(player);
         }
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
-                player,
-                new ArmPosePayload(player.getId(), pose, durationTicks)
-        );
     }
 
     /** Drops any pose at once, e.g. when a held power is released. */

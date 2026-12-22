@@ -171,14 +171,29 @@ public final class Meteors {
      * with no meteorite in its crater, that never touches {@code who}. Drawn in the End's light ({@code Piece.LANDFALL_IMPACT}).
      */
     public static void landing(ServerLevel level, Vec3 at, net.minecraft.world.entity.Entity who, float strike) {
-        float blast = MeteorGeometry.blast(false) * strike;
         boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), blast, null);
         Impact.start(level, at, false, strike, griefing, false, Impact.Seat.NONE, who);
+        landingSeen(level, at, strike);
+        boom(level, at, false, MeteorGeometry.Boom.LANDED, strike);
+    }
+
+    /**
+     * A build from the old world striking the new one (builds/BuildFalls): {@code strike} of a great meteor's landing, in the
+     * hole's light, with nothing at the bottom of its crater but what is left of the build.
+     */
+    public static void crash(ServerLevel level, Vec3 at, float strike) {
+        Impact.start(level, at, true, strike, level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING), false, Impact.Seat.NONE, null);
+        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), MeteorGeometry.blast(true) * strike, null);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, 5, 0.5F);
+        boom(level, at, true, MeteorGeometry.Boom.LANDED, strike);
+    }
+
+    /** What {@link #landing} looks and sounds like close by, with nothing dug or hurt (a showing of the fall). */
+    public static void landingSeen(ServerLevel level, Vec3 at, float strike) {
+        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), MeteorGeometry.blast(false) * strike, null);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, 2.5F, 0.6F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.5F, 0.5F);
         if (wet(level, at)) level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.WEATHER, 3, 0.5F);
-        boom(level, at, false, MeteorGeometry.Boom.LANDED, strike);
     }
 
     private static Meteor launch(ServerLevel level, Vec3 start, Vec3 land, boolean great, int fall, BlockPos bell) {

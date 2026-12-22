@@ -72,9 +72,10 @@ public final class Danger {
     private static final Set<String> ANSWERS_DROWNING = Set.of("hydrokinesis", "regeneration", "time_manipulation");
     /**
      * Powers that wake only for their owner's own danger, never for an ally's (December 2026): Radiation's blast would
-     * take the ally with it, and Shapeshifting's change hides only the one who changes.
+     * take the ally with it, and Shapeshifting's change hides only the one who changes. Worldwalking wakes when its bearer's
+     * own heart stops, and nobody else's danger does that.
      */
-    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting");
+    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting", "worldwalking");
 
     /**
      * The one kill line for every awakening that cuts foes down (December 2026): anything with less health than this
@@ -130,15 +131,19 @@ public final class Danger {
      */
     public static boolean strike(ServerPlayer owner, LivingEntity threat, net.minecraft.world.damagesource.DamageSource source,
                                  float damage) {
+        if (lethal(threat)) { fell(owner, threat, source); return true; }
         threat.setLastHurtByPlayer(owner);
         threat.invulnerableTime = 0;
-        if (lethal(threat)) {
-            threat.hurt(source, threat.getHealth() + threat.getAbsorptionAmount() + 100);
-            if (threat.isAlive()) threat.kill();
-            return true;
-        }
         if (damage > 0) threat.hurt(source, damage);
         return !threat.isAlive();
+    }
+
+    /** Cuts a threat down however much it has left: never for a player, a boss or anybody the story needs. */
+    public static void fell(ServerPlayer owner, LivingEntity threat, net.minecraft.world.damagesource.DamageSource source) {
+        threat.setLastHurtByPlayer(owner);
+        threat.invulnerableTime = 0;
+        threat.hurt(source, threat.getHealth() + threat.getAbsorptionAmount() + 100);
+        if (threat.isAlive()) threat.kill();
     }
 
     /**

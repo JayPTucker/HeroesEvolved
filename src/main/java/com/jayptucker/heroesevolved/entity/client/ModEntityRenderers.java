@@ -30,6 +30,10 @@ public final class ModEntityRenderers {
         // Drawn as set-piece geometry by the Wither's aura (WitherArt), which knows its state.
         event.registerEntityRenderer(ModEntities.HUNGER_HEART.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.CLAIRE_SPOOL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.ENDBORN.get(), EndbornRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAVIGATOR.get(), EndbornRenderer::new);
+        // The freighter's coils: drawn as set-piece geometry by FreighterArt.
+        event.registerEntityRenderer(ModEntities.FREIGHTER_COIL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAL_KNOT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         // The Seal's brood and their globs: drawn as set-piece geometry by RiftwingArt (wings, jaw, throat, the glob's tail).
         event.registerEntityRenderer(ModEntities.RIFTWING.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

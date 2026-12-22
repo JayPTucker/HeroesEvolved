@@ -81,10 +81,13 @@ public final class ClaireHome {
     }
 
     private static @Nullable CompanionEntity place(ServerLevel level, Vec3 base, @Nullable ServerPlayer leader, List<UUID> savers) {
+        return placeAt(level, beside(level, base), leader, savers);
+    }
+
+    private static @Nullable CompanionEntity placeAt(ServerLevel level, Vec3 at, @Nullable ServerPlayer leader, List<UUID> savers) {
         MinecraftServer server = level.getServer();
         Entity old = find(server);
         if (old != null) old.discard();
-        Vec3 at = beside(level, base);
         // Turned to whoever she arrived beside: she lands to their side, so their own facing turned round (Peter's
         // rule, who lands in front) left her showing them her back (the multiplayer check's photograph).
         float yaw = 0;
@@ -96,7 +99,7 @@ public final class ClaireHome {
         if (c == null) return null;
         ClaireData data = ClaireData.get(server);
         // Called to someone (the console), she keeps the home and bed she had.
-        if (data.claire() != null) c.keepHome(data.homeWorld(), data.home(), data.hasBed());
+        if (data.claire() != null || data.crossed()) c.keepHome(data.homeWorld(), data.home(), data.hasBed());
         data.placed(c.getUUID());
         if (!level.addFreshEntity(c)) { data.died(); diedAt = server.getTickCount(); return null; }
         data.changed(c);
@@ -124,11 +127,19 @@ public final class ClaireHome {
     // One per world, never lost
     // ------------------------------------------------------------------
 
+    /**
+     * Whether {@code c} is the world's own Claire: not an old copy, one left by a reset, one a new body has replaced, or one
+     * from before the black hole took her.
+     */
+    public static boolean own(CompanionEntity c) {
+        ClaireData data = ClaireData.get(c.getServer());
+        return data.freed() && !data.crossed() && (data.claire() == null || data.claire().equals(c.getUUID()));
+    }
+
     @SubscribeEvent
     public static void joined(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || !(event.getEntity() instanceof CompanionEntity c) || c.role() != CompanionEntity.Role.CLAIRE) return;
-        ClaireData data = ClaireData.get(c.getServer());
-        if (!data.freed() || data.claire() != null && !data.claire().equals(c.getUUID())) { event.setCanceled(true); return; }
+        if (!own(c) || com.jayptucker.heroesevolved.story.companion.CompanionTravel.twice(c)) { event.setCanceled(true); return; }
         gift(c);
     }
 
@@ -137,11 +148,11 @@ public final class ClaireHome {
         if (event.isCanceled() || !(event.getEntity() instanceof CompanionEntity c) || c.level().isClientSide()
                 || c.role() != CompanionEntity.Role.CLAIRE) return;
         ClaireData data = ClaireData.get(c.getServer());
-        if (c.getUUID().equals(data.claire())) { data.died(); diedAt = c.getServer().getTickCount(); }
+        if (c.getUUID().equals(data.claire())) { data.killed(); diedAt = c.getServer().getTickCount(); }
     }
 
     @SubscribeEvent
-    public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) { WAITING.clear(); }
+    public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) { WAITING.clear(); diedAt = -1000; }   // the next world's ticks start again from nothing
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
@@ -150,7 +161,30 @@ public final class ClaireHome {
         ClaireData data = ClaireData.get(server);
         if (!data.freed()) return;
         if (data.arriving()) { land(server, WAITING.isEmpty() ? null : WAITING.getFirst()); return; }
-        if (data.dead() && server.getTickCount() - diedAt >= BACK_TICKS) respawn(server, data);
+        // Not while an actor plays her in Sylar's death: she comes home if that is cut off, and not at all if the hole has her.
+        if (data.dead() && server.getTickCount() - diedAt >= BACK_TICKS
+                && !com.jayptucker.heroesevolved.endgame.Reckoning.holds(CompanionEntity.Role.CLAIRE)) respawn(server, data);
+    }
+
+    /** An actor plays her in Sylar's death (endgame/Reckoning): her own body leaves the world, marked as after a death (as PeterHome.inScene). */
+    public static void inScene(CompanionEntity c) {
+        ClaireData.get(c.getServer()).died();
+        diedAt = c.getServer().getTickCount();
+        c.discard();
+    }
+
+    /** The black hole took her: she is nowhere in this world. */
+    public static void crossed(MinecraftServer server) {
+        ClaireData data = ClaireData.get(server);
+        if (data.freed()) data.cross();
+    }
+
+    /** The console put the black hole back as it was: if it had taken her, she is back at home shortly. */
+    public static void comeBack(MinecraftServer server) {
+        ClaireData data = ClaireData.get(server);
+        if (!data.crossed()) return;
+        data.back();
+        diedAt = server.getTickCount();
     }
 
     private static void respawn(MinecraftServer server, ClaireData data) {
@@ -164,6 +198,8 @@ public final class ClaireHome {
         if (c == null) return;
         // Back in her bed: it is still hers (her spawn point).
         c.keepHome(level.dimension(), home, data.hasBed());
+        // Lost, not killed: she goes on to whoever she followed.
+        c.resume(data.order(), data.leader());
         data.placed(c.getUUID());
         if (!level.addFreshEntity(c)) { data.died(); diedAt = server.getTickCount(); return; }
         data.changed(c);
@@ -199,13 +235,14 @@ public final class ClaireHome {
     public static String status(MinecraftServer server) {
         ClaireData data = ClaireData.get(server);
         if (data.arriving()) return "landing beside her leader once they are out of the Ossuary";
+        if (com.jayptucker.heroesevolved.endgame.Reckoning.holds(CompanionEntity.Role.CLAIRE)) return "in the End, in Sylar's last scene (the hole takes her after it)";
+        if (data.crossed()) return "gone into the black hole with the party: Bring Claire here, or Reset the hole, brings her back";
         CompanionEntity c = find(server);
         BlockPos at = c != null ? c.blockPosition() : data.at();
         String where = at == null ? "somewhere" : at.getX() + " " + at.getY() + " " + at.getZ() + " in "
                 + (c != null ? c.level().dimension() : data.world()).location().getPath();
-        String doing = c == null ? (data.dead() ? "coming back home"
-                : com.jayptucker.heroesevolved.story.companion.CompanionTravel.holding(CompanionEntity.Role.CLAIRE) ? "held loaded where she was last seen, to catch up with " + name(server, data.leader())
-                : "her chunk is unloaded") : com.jayptucker.heroesevolved.story.companion.PeterHome.doing(server, c, "her");
+        String doing = c != null ? com.jayptucker.heroesevolved.story.companion.PeterHome.doing(server, c, "her") : data.dead() ? "coming back home"
+                : com.jayptucker.heroesevolved.story.companion.CompanionTravel.unloaded(server, CompanionEntity.Role.CLAIRE, "her", name(server, data.leader()));
         long catchIn = com.jayptucker.heroesevolved.story.companion.CompanionFight.catchIn(server);
         return "home: " + where + ", " + doing + "; " + (catchIn == 0 ? "ready to catch a friend's death" : "catches a death again in " + catchIn / 20 + " s");
     }
@@ -227,9 +264,17 @@ public final class ClaireHome {
         return c == null ? "Claire couldn't be placed here." : "Claire is here, following " + player.getGameProfile().getName() + ".";
     }
 
+    /** A freed Claire standing at {@code at}, following {@code leader}, wherever she was (story/companion/EndArrival). */
+    public static @Nullable CompanionEntity bring(ServerPlayer leader, Vec3 at) {
+        ClaireData data = ClaireData.get(leader.getServer());
+        if (!data.freed()) return null;
+        return placeAt(leader.serverLevel(), at, leader, data.savers().isEmpty() ? List.of(leader.getUUID()) : data.savers());
+    }
+
     /** The console's Send Claire home. */
     public static String sendHome(MinecraftServer server) {
         CompanionEntity c = find(server);
+        if (c == null && ClaireData.get(server).crossed()) return "The black hole has Claire: Bring Claire here brings her back.";
         if (c == null) return ClaireData.get(server).freed() ? "Claire isn't loaded (she is at home or near it)." : "Claire isn't free yet.";
         c.sendHome();
         return "Claire is sent home.";

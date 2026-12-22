@@ -26,7 +26,7 @@ shown, and is marked *settled*.
 | 1 | **The Last Day**, the bunker, the first Eclipse (always Space-Time) | a new player | everything |
 | 2 | **The duel** on open ground ([sylar.md](sylar.md)): Hiro's sword is its prize ([relics.md](relics.md)) | Sylar's chapter | the sword |
 | 3 | **The way back:** the Space-Time owner holds the sword and Freezes; the frozen city, Sylar's second fight | the sword in a Space-Time owner's hand | beat 4 |
-| 4 | **Sylar escapes.** At one hit left he breaks free, reads the Space-Time owner as he did in his hall, and folds away on their own power. **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene and vote follow (built) | Sylar at one hit | Peter (left or taken); Sylar now has Space-Time, and Claire |
+| 4 | **The butterfly effect.** At one hit left, the Space-Time owner's own later self folds in shouting "NO!" to stop what comes next, and fades out of a time that no longer leads to them. Their coming is what shows Sylar that the power he already has can travel; he laughs and folds away (December 21, 2026: "The butterfly effect", below). **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene and vote follow (built) | Sylar at one hit | Peter (left or taken); Sylar now knows how to travel, and has Claire |
 | 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. As it ends the air tears open beside the Space-Time owner: a Wither breach, opened by her signal | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
 | 6 | **The Wither with Claire.** She hangs in a brass and bone cage over its dais, in the clothes she wore on the Last Day (she is the girl from the hall), and it drinks her life to heal. She can't be freed until it dies. Everyone fights it again, veterans too | beat 5 | beat 7 |
 | 7 | **Claire freed.** After its death she lands on the dais; her talk in the dialogue box: what Sylar told her (the Dragon he has fed the Eclipse's light, "his savings") and how to open the End. The Journal gains the steps. She comes home with you | the Wither dead with her in it | the End |
@@ -35,8 +35,8 @@ shown, and is marked *settled*.
 
 ### Why each beat follows the last
 
-- **Sylar takes Claire because you let him read you.** In the frozen city he leaves with the Space-Time owner's power
-  (beat 4). *Replaced December 19, 2026 ("The theft", below): he no longer goes forward to her last day in her log.*
+- **Sylar takes Claire because you came back to stop him.** In the frozen city your later self's arrival teaches him to
+  travel (beat 4; until December 21, 2026 he read the Space-Time owner instead). *Replaced December 19, 2026 ("The theft", below): he no longer goes forward to her last day in her log.*
   With it he folds straight back into the held moment and takes her out of the Last Day's hall, from Noah's arms, while
   everyone watches, and shuts her in with the Wither in the present: a butterfly effect, paid at once. That is why her
   call comes the minute you get home, why it never comes in a world nobody has taken back, and why a Wither already
@@ -54,6 +54,63 @@ shown, and is marked *settled*.
   all of it go, and it strikes the sun all at once. A real flare's first stage is an electromagnetic storm: radios die into static, power and machines
   fail, satellites go dark, and auroras light the sky far from the poles. That comes first, then the heat.
 
+### Sylar wakes (decided December 21, 2026; built)
+
+The user, December 21, 2026: *"We need a cutscene for the wayback scene for Sylar activating his space-time powers to
+get into the time-stop with everyone else. He pulls his sword out of Peter and flicks off the blood from the sword.
+He'll say something like "well, this is new." and some other dialogue that you make up before the fight."*
+
+What is built (`time/wayback/WayBackWake`, beats, places, the blade's line and nine shots in `WakeGeometry`,
+`client/effects/intro/WakeFilm` and `WakeStage`, the art in `WakeArt`), about 23 seconds for everyone in the past, two
+seconds after the stab is caught. Hold Sneak to skip; once everyone has skipped it he comes at once, so a party that
+lost and went back isn't made to sit through it.
+
+1. Everything is held. A clock face stands up behind him with its hands at ten past ten. The long hand sticks, and
+   sticks, and each try cracks the stillness round him like glass.
+2. It breaks off him. The pieces stop in the air. He breathes, looks at what hangs over the road, and over at you.
+3. A hand on Peter's shoulder; he draws Hiro's sword back out of him, and watches him fall.
+4. He reads the blade, and flicks it. The blood stops where it flew, and hangs there through the fight. *"Well. This is
+   new."*
+5. He walks round the breach to you: *"I stop the clock. Nobody stops it on me."* / *"And there are two of you. One in
+   there, watching him die. One out here. Now, how did you do that?"* / *"Somebody is holding all of this still. Let's see
+   what happens when they can't."* The sword comes up, the fight's music comes in, and he comes.
+
+Only the first line is the user's. The third plants what the butterfly effect answers: he can stop time and has no idea
+it can travel. The clock is his own Space-Time, which he has had for years (below); nothing is read off anyone.
+
+### The butterfly effect (decided December 21, 2026; built)
+
+The user, December 21, 2026: *"Sylar is somehow able to move when time is frozen and then he understands the space-time
+users powers at the end of the fight. That doesn't make sense. he already has space-time powers, just doesn't
+understand them fully to time travel."* And the fix: when he is almost dead, *"a future version of the space-time player
+teleporting in saying "NO!" holding a hand out, but before they could do more, they slowly fade away in and out of
+reality. Sylar laughing and saying "Oh the butterfly effect... you idiot." then just teleports away."*
+
+**The rule it sets:** Sylar has had Space-Time since long before the Last Day. It is how he moves in a stopped city and
+why his Collection holds it. All he ever learned was to stop time; nobody had shown him it could travel. So nothing is
+read off the player and nothing is taken from them. Someone arriving out of a later day is the lesson.
+
+**At the player, not at him** (the user, the same day): *"when the space-time user cutscene happens where a future
+version of them shouts no then fades out of time, they need to shout at the space-time user as they are about to kill
+Sylar"*.
+
+What is built (`time/wayback/WayBackButterfly`, beats and shots in `ButterflyGeometry`, `client/effects/intro/
+ButterflyFilm`), about 17 seconds for everyone in the past, hold Sneak to skip:
+
+1. He goes down on one knee, the sword in his hand, in the road. Whoever holds time steps up to him and raises whatever
+   is in their hand over their head to end it (`ArmPose.TIME_EXECUTE`).
+2. It falls. Their own later self folds in under it, between the two of them, a hand thrown out in their face: *"NO!"* The
+   blow stops dead, and they shrink back from it. The later self is the player: their skin and their armour (`Likeness`),
+   with empty hands.
+3. A step at them, and the later self starts to go: in and out, coming apart into two pale copies. They look down at their hands.
+4. Behind them, he watches it happen. Brass parts gather round them and seat as the works of a watch: *"Oh... there it is. The piece
+   I was missing."* (this line is mine, not the user's: it says out loud what he learned).
+5. He stands and laughs: *"Ha ha ha... Oh, the butterfly effect... you idiot."* The visitor is gone. He folds away.
+6. One line of chat says what happened. Then the theft (below), and Peter's scene.
+
+**Left open:** the player never yet goes back to shout it themselves. Whoever writes that later day has this scene to
+land in: it must match what is seen here (the hand out, one word, no time for another).
+
 ### The theft (decided December 19, 2026; built)
 
 The user, December 19, 2026: *"This happens once Sylar learns the Space-Time users powers, a cutscene will activate, he
@@ -70,7 +127,7 @@ already fought the first time without her)."* Asked the same day, the user answe
 
 What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 
-- **The film,** about ten seconds after his escape fold, for everyone in the past (hold Sneak to skip it): he folds in at
+- **The film,** about ten seconds, right after the butterfly effect, for everyone in the past (hold Sneak to skip it): he folds in at
   the street's mouth of the breach, steps into it, comes out of the hall's mouth, walks to her, lays a hand on her
   shoulder, and both fold away; the frozen night lurches, and two lines go to chat. Then Peter's scene begins. Four
   shots: the street, the hall past Noah and Claire, close on the hand, wide on Noah's empty arms.
@@ -83,7 +140,8 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 ### The user's answers (December 18, 2026)
 
 - **Sylar's pin, vote and loop are dropped** (old steps 6 to 8: the pin, the kill-or-spare vote, the kill loop and
-  the half-bar cost). At one hit left he breaks free, reads the Space-Time owner and folds away. "Sylar always lives"
+  the half-bar cost). At one hit left he breaks free and folds away (*replaced December 21, 2026:* he no longer reads the
+  Space-Time owner; their later self shows him, "The butterfly effect" above). "Sylar always lives"
   still holds, now without a vote.
 - **The End waits for Claire's rescue**, with no fallback (above).
 - **The flare burns creatures standing in the open, never blocks.** *Replaced December 19, 2026 by "The flare comes
@@ -150,7 +208,8 @@ and the flare starts in the new world beyond it. What follows is how it was buil
 [2.0-plan.md](2.0-plan.md).
 
 - **It starts** when Sylar dies for good at the end of the Inheritance (`EndBattle` victory), once a world: his last
-  words, the rupture, then the eruption film ("The eruption and the countdown", above).
+  words, the rupture, then the eruption film ("The eruption and the countdown", above; since December 21, 2026 the sun is
+  struck as they drift in space instead: [solar-flare.md](solar-flare.md)).
 - **The storm** (from its start until it hits): radio static from the first minutes; auroras at night and brownouts
   round each player (machines, Create's rotation and redstone stop for a few seconds, nothing drained, nothing broken)
   that start faint and rare and build toward the end; the sun's disc swelling a little and ringed. No heat.
@@ -254,7 +313,7 @@ the same day ([solar-flare.md](solar-flare.md)).
 
 | Loose end | How it is resolved |
 | --- | --- |
-| Sylar "kneels and fades" in the frozen city, with no reason he later has Space-Time | He escapes, reading the Space-Time owner; his Collection's Space-Time case is that read |
+| Sylar "kneels and fades" in the frozen city, with no reason he later has Space-Time | He always had it (that is how he moves in a stopped city); what he learns is that it can travel, from the visitor ("The butterfly effect") |
 | The pin, the vote, the kill loop and the half-bar cost were planned but never built | Dropped (the user) |
 | Noah touched into the stopped time in the frozen hall, for small parties | Dropped (the user, December 19, 2026): the breach lets nobody through |
 | Peter's "If Claire is already free" lines | Gone: Claire is never freed before the trip |
@@ -275,8 +334,8 @@ the same day ([solar-flare.md](solar-flare.md)).
 ### Build order for this chapter (all built, December 18, 2026)
 
 1. **This plan** (done).
-2. **Sylar's escape** (built): `story/sylar/FrozenCityFight`'s `ESCAPE_*` beats, the read (`WayBackData.read`), his
-   lines and the fold on the holder's power; then Peter's scene.
+2. **Sylar's escape** (built; rebuilt December 21, 2026 as `time/wayback/WayBackButterfly`, "The butterfly effect"); then
+   the theft and Peter's scene.
 3. **Claire's call** (built): `story/claire/ClaireStory` and `ClaireData`. A minute after a won trip, the broken call
    in chat and on every radio, the breach beside the owner (`WitherArena.openForSignal`), the bunker receiver's
    recording, the Journal's leads and objectives, admin controls (call, cage, free, bring here, home, reset), tests.
@@ -295,7 +354,8 @@ the same day ([solar-flare.md](solar-flare.md)).
 7. **The eruption and the countdown** (built, December 18, 2026, second round; "The eruption and the countdown" above):
    his last words (`endgame/EndBattle`'s VICTORY lead-in, `EndGeometry.WORDS_TICKS` and `WORD_AT`), the film
    (`flare/EruptionGeometry`, shared by the server and the drawing; `network/EruptionPayload`;
-   `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`), its
+   `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`; all three
+   replaced on December 21, 2026 by the drift in space, [new-world.md](agents/new-world.md)), its
    protection and late logins (`SolarFlare.watch`, `spared`, `login`), the countdown of four Minecraft days counted
    only while someone is online (`FlareData.advance`), the storm with no heat until it hits (`FlareGeometry.heat`),
    brownouts closing in (`brownoutGap`), the new chat beats, Journal lead and Guide lines, the console's row and
@@ -320,9 +380,9 @@ the same day ([solar-flare.md](solar-flare.md)).
     choice at the Inheritance; the console's Remember taken / left (`PeterHome.remember`); tests
     (`WayBackOutcomeGameTests`); the prologue preview's `-Ptaken`. One question for all of it: `PeterData.taken`.
 
-Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the eruption film
-and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`, `EruptionFilm`
-and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
+Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the drift in
+space and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`,
+`DriftFilm` and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
 "there's no way to avoid it right now, but we'll plan for this"), and whatever the story does after it hits.
 
 ## Peter (built, December 13, 2026)
@@ -594,6 +654,19 @@ to burn if we attempt to go into that"). So the fight runs away from it, south f
 - **Everyone back:** when every fighter is down, or the hold ends, the holder takes everyone back. Each player lands
   where they were taken from, with everything they carried, and the chat line plays.
 
+### Sylar with a sword (December 21, 2026)
+
+The user: *"improve this fight overall to where it feels like a Souls-like boss"*, using Peter's fighting AI if it helps.
+Built as strings of cuts with a breath after each, a guard to break, footwork that never waits, and answers for a
+shield and a dodge ([sylar.md](sylar.md), "The sword"; the rules for building one are in
+[agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"). The End's Sylar is to get the same,
+stronger ([todo.md](todo.md)).
+
+**He throws people through buildings** (the user, the same day: *"we want to make sure he throws people into buildings
+with telekenesis destroying them. It's ok to have destructive powers here"*). Through the Wall was a phase 2 move down
+whatever line he happened to stand on, and rarely met a wall. Now he picks the nearest building, from the first phase
+(`story/sylar/FrozenCityThrow`).
+
 ### Sylar's AI
 
 - **Distance decides the move:** something for close, mid, far and up high, so there is no safe distance.
@@ -630,8 +703,8 @@ smoke closes round every fighter on their feet, and they step out of it round hi
 
 | Phase | Health | Bar | Where | Locks (fight-design) | New moves |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 100–67% | purple, *Sylar* | the breach and the crossroads | **the debris shell** (`SHIELD`), **Resonance** (`UNBLOCKABLE`), **the hanging wreckage** (`ROOM_WEAPON`) | Hiro's Blade, Torn from the Air, Hurl, Reel In, Arc Lattice, Icefall, Fault Line, Resonance, Black Smoke |
-| 2 | 67–33% | red, *Sylar, for the holder* | the avenue and its roofs | **the line to the holder** (`SHIELD`), **the rooftops** (`OUT_OF_REACH`), **the Second Hand** (`UNBLOCKABLE`) | Reach for the Holder, Up on the Roofs, the Second Hand, Blur, Through the Wall |
+| 1 | 100–67% | purple, *Sylar* | the breach and the crossroads | **the debris shell** (`SHIELD`), **Resonance** (`UNBLOCKABLE`), **the hanging wreckage** (`ROOM_WEAPON`) | Hiro's Blade, Torn from the Air, Hurl, Through the Wall, Reel In, Arc Lattice, Icefall, Fault Line, Resonance, Black Smoke |
+| 2 | 67–33% | red, *Sylar, for the holder* | the avenue and its roofs | **the line to the holder** (`SHIELD`), **the rooftops** (`OUT_OF_REACH`), **the Second Hand** (`UNBLOCKABLE`) | Reach for the Holder, Up on the Roofs, the Second Hand, Blur |
 | 3 | 33% to one hit | white, *Sylar, cornered* | Primatech's forecourt | **the Light at 6:14** (or **the Fireball's Breath** if he never saw Ted's light) (`UNBLOCKABLE`), **the shell again** (`SHIELD`), **the hanging wreckage** (`ROOM_WEAPON`) | the Light; everything faster, chaining |
 
 **Every power has a strong answer in every phase** (from `combat/BossLocks`, the one table): every power holds a
@@ -666,7 +739,7 @@ faster by its shorter rests and its chains instead). Damage is before armour, sc
 | Up on the Roofs | telekinesis | phase 2, pressed or every 25 s | 20: he crouches | he leaps to a roof near the avenue (the rooftops, above) |
 | The Second Hand | Pyrokinesis | close to mid | 30: the hand's schematic and the way it turns | a sheet of fire a half turn round him, 4 to 12 blocks out: 7, burning |
 | Blur | Superspeed | mid to far | 24: three dashes | three dashes through fighters: 6 each |
-| Through the Wall | telekinesis | mid | 20: a line from him through someone | they are thrown 14 blocks along it: 6, and 8 more if a wall stops them; the wall bursts |
+| Through the Wall | telekinesis | mid | 20: a ring where someone stands and a line from it into the nearest building (whichever way that is) | they are thrown up to 19 blocks along it, through every wall in the way: 5, 7 for the first wall and 3 for each after; the front of the building comes down, fourteen blocks high and the floors behind it |
 | The Light at 6:14 | Radiation (Ted's) | phase 3 | 60: light rising round him | 16 and a twentieth of their maximum health to all who can see him |
 | The Fireball's Breath | the frozen blast | phase 3, if he never saw Ted's light | 60: the fireball brightens | the same, to all on the forecourt who can see the fireball over ground zero up the avenue |
 
@@ -699,7 +772,8 @@ They stand with a quarter of their health. The holder never drops: a killing blo
 When every fighter but a kneeling holder has been down for 3 s, the holder takes everyone back; a holder lifting
 someone counts as on their feet, so a party of two isn't sent home the instant the friend drops.
 
-**His blows break the city:** Through the Wall bursts the wall it stops at and a crash dents the wall he hits (the
+**His blows break the city:** Through the Wall takes people through walls and brings the front of the building down after
+them, Hurl's slabs break the building they land against, and a crash dents the wall he hits (the
 wreckage shatters on him and leaves the road whole); every patch is put back with `FractureCity.rebuild` when everyone
 goes home.
 
@@ -713,8 +787,8 @@ crash, the Light and the Fireball's Breath, and his last words at the pin.
 
 ### The pin and the vote (dropped, December 18, 2026)
 
-Dropped by the user: at one hit left he breaks free, reads the Space-Time owner and folds away ("The story to the
-flare"). The rest of this section is kept for reference.
+Dropped by the user: at one hit left the Space-Time owner's later self folds in, and he learns from it and folds away
+("The butterfly effect"). The rest of this section is kept for reference.
 
 
 - **At one hit left he drops to his knees** on Primatech's forecourt, and his health won't go lower. Blows from anyone else land
@@ -880,9 +954,8 @@ go?** becomes **We found her**, and he asks to see her.
 ### What it changes
 
 - **Two choices are the stake:** whether to kill Sylar, and what to do with Peter.
-- **Sylar always lives.** Kill him and time itself makes you undo it; spare him and he leaves. Either way he reads the
-  Space-Time owner before he goes and leaves through time on their power, which is why his Collection holds Space-Time
-  (*Every Hour*) in every world. (This replaces the earlier idea of a dark case.)
+- **Sylar always lives.** *Replaced December 21, 2026 ("The butterfly effect"):* he had Space-Time already, which is why
+  his Collection holds it (*Every Hour*) in every world; the visitor only shows him that it can travel. (This replaces the earlier idea of a dark case.)
 - **Peter, if he is taken,** lives in the world guarding a player's home, and you can talk to him. Left behind, he
   is gone, but his last words said the same thing.
 - **Either way, everyone who heard him knows where Claire is.** A saved flag on each of them, and a line in the Journal:
@@ -1076,15 +1149,20 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
   waiting, within 16 blocks of where they wait; following, within 16 blocks of their leader.
 - **They leave your blocks alone.** Their moves never break or place blocks, and a creeper that went for one of them
   explodes without breaking any.
-- **They cross with you.** Following, and within 24 blocks of their leader in the last two seconds, they cross at once
+- **Follow me is a promise** (December 21, 2026; the user: "Make sure Claire and Peter cannot get lost between dimensions
+  if told to follow you"). It replaces what the next two bullets said about being near, and about being left behind: from
+  any distance, and after anything that came between them, a follower ends up beside its leader, or waits at home until it
+  can. It ends with another order, or when Peter is beaten and goes home to mend. Players: [peter.md](peter.md),
+  "Following you anywhere".
+- **They cross with you.** Following, they cross at once
   to their leader's side on the other side of any change of world: Nether and End portals, the End's way out (its
   credits too), the Wither's breach into the Ossuary, commands, other mods' worlds. Not into this mod's other story
   places (the past of the way back, the Asylum, Sylar's Collection, Level Five, the retired episodes): left behind,
-  they go home. They never use a portal on their own.
+  they wait at home until their leader is out. They never use a portal on their own.
 - **They can't be lost.** An unload is not a death: a follower's place is saved when its chunk unloads. While its
-  leader is online and it is loaded nowhere, its last chunk is held loaded so it can catch up (or go home, if its leader
-  is in another world); if it still isn't found after ten seconds held, it is back at home, as after a death. A
-  restart, a long fold, an ender pearl or a leader logging in somewhere else all end with it beside its leader or home.
+  leader is online and it is loaded nowhere, its last chunk is held loaded so it can go to them; if it still isn't found
+  after ten seconds held, it is back at home and goes on from there. A
+  restart, a long fold, an ender pearl or a leader logging in somewhere else all end with it beside its leader.
 - **Their friends** are their savers, their leader and anyone allied to any of them (`Allies.allied`).
 - **They fight, story-safe.** Only what a good guardian fights (monsters, raiders, evil gifts, Company agents hunting
   one): never a player, even with PvP on, nor a villager, golem or animal, and their area moves skip everyone else.
@@ -1259,7 +1337,7 @@ answers", 3.)
    blow lands, time runs, the dust comes down the avenue and everyone goes home (*Not this time...*). Stagger refunds
    wait for step 5.
 5. **Sylar's second fight** (built, December 12, 2026, `story/sylar/FrozenCityFight`, `FrozenCityMoves`,
-   `FrozenCityGeometry`): at the stab the real Sylar turns on everyone, sword in hand, and Peter lies in the road; fifteen
+   `FrozenCityGeometry`): at the stab (since December 21, 2026 after a film of him waking, "Sylar wakes") the real Sylar turns on everyone, sword in hand, and Peter lies in the road; fifteen
    moves read from his brass schematics (eight new set pieces in `SylarArt`), three phases from the breach down the
    avenue to Primatech's forecourt (moved there from up the avenue to Kirby Plaza, inside the blast, the same day, once
    the blast's dust burned), the locks (the shell, the line to the holder, the roofs, the wreckage, the rings and the Light), down

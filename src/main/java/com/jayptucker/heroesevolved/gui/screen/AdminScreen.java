@@ -125,7 +125,7 @@ public final class AdminScreen extends Screen {
     }
 
     private void player(PlayerEntry p, AdminStatePayload state) {
-        label(0, p.name() + " / Level " + p.level() + " of " + state.maximumLevel() + (p.online() ? "" : "  (offline)"), GOLD);
+        label(0, p.name() + " / Level " + p.level() + " of " + top(p, state) + (p.online() ? "" : "  (offline)"), GOLD);
         label(15, powerName(p.powerId()) + (p.powerId().isEmpty() ? "" : p.awakened() ? " (awake)" : " (dormant)"), TEXT);
         label(30, "Mastery " + NumberFormat.getIntegerInstance().format(p.mastery()) + " / " + NumberFormat.getIntegerInstance().format(p.masteryForNextLevel()), MUTED);
         label(44, "Stamina " + (p.unlimitedEnergy() ? "unlimited" : p.energy() + " / " + p.maximumEnergy()), TEAL);
@@ -161,10 +161,12 @@ public final class AdminScreen extends Screen {
             at += 32;
         }
         heading(at, "PROGRESSION"); at += 16;
-        int[] levels = {p.level() - 1, 1, 10, 15, 20, p.level() + 1}; String[] names = {"-1", "Lv 1", "10", "15", "20", "+1"};
-        Spec[] buttons = new Spec[6];
-        for (int i = 0; i < 6; i++) buttons[i] = spec(names[i], Action.SET_LEVEL, "", levels[i],
-                levels[i] >= 1 && levels[i] <= state.maximumLevel() && levels[i] != p.level(), "Set Power Level to " + levels[i] + ".");
+        int top = top(p, state);
+        boolean climbs = top > com.jayptucker.heroesevolved.progression.PowerLevels.MAX;
+        int[] levels = climbs ? new int[] {p.level() - 1, 1, 10, 15, 20, 30, p.level() + 1} : new int[] {p.level() - 1, 1, 10, 15, 20, p.level() + 1};
+        Spec[] buttons = new Spec[levels.length];
+        for (int i = 0; i < levels.length; i++) buttons[i] = spec(i == 0 ? "-1" : i == levels.length - 1 ? "+1" : i == 1 ? "Lv 1" : "" + levels[i],
+                Action.SET_LEVEL, "", levels[i], levels[i] >= 1 && levels[i] <= top && levels[i] != p.level(), "Set Power Level to " + levels[i] + ".");
         row(at, buttons); at += 25;
         row(at, spec("+100", Action.ADD_MASTERY, "", 100, true, "Grant 100 Mastery."), spec("+1,000", Action.ADD_MASTERY, "", 1000, true, "Grant 1,000 Mastery."), spec("+10,000", Action.ADD_MASTERY, "", 10000, true, "Grant 10,000 Mastery."),
                 spec("Fresh day", Action.FRESH_DAY, true, "Today's everyday Mastery counts in full again (the daily limit starts over).")); at += 25;
@@ -380,7 +382,7 @@ public final class AdminScreen extends Screen {
         row(at, spec("Shanti: infect", Action.SHANTI_INFECT, player, "Give this body the Shanti strain, as a thrown vial would. The Story line shows its stage."),
                 spec("Shanti: worsen", Action.SHANTI_WORSEN, player, "Move their strain on to its next stage: strain, then silence, then (if the server allows it) the power is lost for good."),
                 spec("Shanti: cure", Action.SHANTI_CURE, player, "Cure the strain: a silenced power answers again as it was, and the cure protects them for a while.")); at += 25;
-        row(at, spec("Relics: found again", Action.RESET_RELICS, true, "Let Hiro's sword and the Haitian's necklace be found again in this world (the next duel won against Sylar, the next man in the gray suit killed). Use it only if the one that came out was deleted; the Diagnostics show where each stands."),
+        row(at, spec("Relics: found again", Action.RESET_RELICS, true, "Let Hiro's sword, the Haitian's necklace and the Ship's Compass be found again in this world (the next duel won against Sylar, the next man in the gray suit killed, the next time the Navigator falls). Use it only if the one that came out was deleted; the Diagnostics show where each stands."),
                 spec("Give back taken power", Action.ABSORPTION_RETURN, player, "Power Absorption: if this player holds someone's power, it goes back to them; if someone holds theirs, it comes back to them. The Story line shows who holds what.")); at += 32;
         heading(at, "PLAYER GUIDANCE"); at += 17;
         row(at, spec("Replay tips", Action.RESET_GUIDANCE, player, "Enable tips and clear this player's saved field-note receipts."),
@@ -438,6 +440,13 @@ public final class AdminScreen extends Screen {
                 || action == Action.REMOVE_FROM_TEAM || action == Action.CANCEL_PENDING || action == Action.CANCEL_ALL_EVENTS
                 || action == Action.RESET_RELICS;
     }
+    /** How far this player's power can climb: 30 for one of the new world, unless this server caps levels lower. */
+    private static int top(PlayerEntry p, AdminStatePayload state) {
+        int max = com.jayptucker.heroesevolved.progression.PowerLevels.MAX;
+        return state.maximumLevel() < max ? state.maximumLevel()
+                : com.jayptucker.heroesevolved.progression.PowerLevels.top(p.powerId().substring(p.powerId().indexOf(':') + 1));
+    }
+
     private void heading(int offset, String text) { label(offset, text, TEAL); }
     private void label(int offset, String text, int colour) { labels.add(new Label(x(), y(offset), w(), text, colour)); }
     private int wrap(int x, int offset, int width, String text, int colour) {

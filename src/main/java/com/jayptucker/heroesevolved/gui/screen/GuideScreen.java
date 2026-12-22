@@ -95,7 +95,9 @@ public final class GuideScreen extends Screen {
         List<net.minecraft.resources.ResourceLocation> gifts = new ArrayList<>();
         for (var id : com.jayptucker.heroesevolved.ability.registry.AbilityRegistry.ABILITIES.keySet())
             if (id.getNamespace().equals(com.jayptucker.heroesevolved.HeroesEvolved.MOD_ID)
-                    && com.jayptucker.heroesevolved.skills.SkillCatalog.powers().contains(id.getPath())) gifts.add(id);
+                    && com.jayptucker.heroesevolved.skills.SkillCatalog.powers().contains(id.getPath())
+                    // Chandra wrote before the explosion: he never knew the new world's powers.
+                    && !com.jayptucker.heroesevolved.newpower.NewPowers.is(id)) gifts.add(id);
         gifts.sort(java.util.Comparator.comparing(id -> I18n.get("ability." + id.getNamespace() + "." + id.getPath())));
         for (var id : gifts) out.add(GIFT + id.getPath());
         return List.copyOf(out);

@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -43,7 +42,8 @@ import static com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.*;
  * <p>
  * The hall's own drawings (Hurl's ring, the lattice, the ice, the fault, the ring of sound, the hand of fire, Blur's dashes,
  * the light) are reused where they fit; the street's own are the Blade's wedge, the smoke, the shell, the line to the
- * holder, the throw's lane, the trembling wreckage and the lift ({@code SylarArt}).
+ * holder, the throw's lane, the trembling wreckage and the lift ({@code SylarArt}). His sword's strings are
+ * {@link FrozenCityBlade}'s, on the same {@link Move}.
  */
 final class FrozenCityMoves {
     private FrozenCityMoves() {}
@@ -114,21 +114,19 @@ final class FrozenCityMoves {
 
     /** Hiro's Blade: a slash in a wedge in front of him, the wedge drawn on the road first. */
     static final Move BLADE = new Move("blade", Pose.ONE_HAND, BLADE_WINDUP, 40, false, true,
-            (f, t, d) -> d <= CLOSE ? 6 : 0,
+            (f, t, d) -> d <= CLOSE ? 2 : 0,
             (f, t) -> blade(f, t, BLADE_WINDUP),
-            f -> f.sylar.getLookControl().setLookAt(f.sylar.position().add(f.facing.scale(4)).add(0, 1.6, 0)),
+            f -> FrozenCityBlade.face(f, f.facing),
             f -> {
                 Vec3 at = f.mark;
-                f.sylar.swing(InteractionHand.MAIN_HAND);
-                SetPiecePayload.send(f.level, Piece.SYLAR_BLADE, at, at.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar);
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE, at, at.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar, 0, 0);
                 for (LivingEntity foe : f.foes(at, BLADE_REACH + 1)) {
                     Vec3 to = foe.position().subtract(at);
                     double flat = Math.hypot(to.x, to.z);
                     if (flat > BLADE_REACH + foe.getBbWidth() / 2 || Math.abs(foe.getY() - at.y) > 2.5) continue;
                     double angle = flat < 0.5 ? 0 : Math.acos(Math.clamp((to.x * f.facing.x + to.z * f.facing.z) / flat, -1, 1));
                     if (angle > BLADE_HALF) continue;
-                    hit(f, foe, FrozenCityGeometry.BLADE, false);
-                    SylarEntity.push(foe, SylarEntity.flat(to).scale(0.5).add(0, 0.25, 0));
+                    if (FrozenCityBlade.land(f, foe, FrozenCityGeometry.BLADE, false, at)) SylarEntity.push(foe, SylarEntity.flat(to).scale(0.5).add(0, 0.25, 0));
                 }
                 f.sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
                 f.sound(at, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.4F);
@@ -140,6 +138,7 @@ final class FrozenCityMoves {
         f.facing = SylarEntity.flat(t.position().subtract(feet(f)));
         f.mark = feet(f);
         f.castWindup = windup;
+        f.sylar.swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing.RIGHT, windup);
         SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE_MARK, f.mark, f.mark.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar, 0, windup);
         f.sound(f.mark, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, 1.8F);
         return true;
@@ -277,6 +276,8 @@ final class FrozenCityMoves {
             hit(f, foe, damage, false);
             SylarEntity.push(foe, SylarEntity.flat(foe.position().subtract(at)).scale(0.6).add(0, 0.5, 0));
         }
+        // Inside a building or against one, it takes the wall with it.
+        FrozenCityThrow.crack(f, at, radius, (int) Math.floor(at.y + 0.05));
         CameraShakePayload.sendAround(f.level, at, 40, 0.6F, 10);
         f.sound(at, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 0.6F);
         f.sound(at, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.5F);
@@ -379,7 +380,7 @@ final class FrozenCityMoves {
                 if (f.phase != 2 || f.perch != null) return 0;
                 int near = 0;
                 for (ServerPlayer p : f.fighters()) if (p.distanceTo(f.sylar) <= CLOSE) near++;
-                return near >= 2 ? 9 : 3;
+                return near >= 2 ? 9 : f.fighters().size() > 1 ? 3 : 1;
             },
             (f, t) -> {
                 Vec3 roof = perchFor(f);
@@ -432,28 +433,31 @@ final class FrozenCityMoves {
     }
 
     /**
-     * Through the Wall (phase 2): a lane from him through someone, and if they are still in it when it seats they are thrown
-     * fourteen blocks down it; a wall that stops them bursts, and hurts.
+     * Through the Wall: his grip closes on where someone stands (a ring), and a lane runs from it into the nearest building,
+     * whichever way that is. Still in it when it seats, they go through the front of it ({@link FrozenCityThrow}). With no
+     * building near he throws them down the road, straight away from him.
      */
-    static final Move THROW = new Move("throw", Pose.ONE_HAND, THROW_WINDUP, 180, false, true,
-            (f, t, d) -> f.phase >= 2 && d > CLOSE - 1 && d <= MID ? 3 : 0,
+    static final Move THROW = new Move("throw", Pose.ONE_HAND, THROW_WINDUP, 150, false, true,
+            (f, t, d) -> d <= CLOSE - 1 || d > MID + 2 ? 0 : FrozenCityThrow.into(f, t) != null ? 5 : f.phase >= 2 ? 2 : 0,
             (f, t) -> {
-                Vec3 from = feet(f), dir = SylarEntity.flat(t.position().subtract(from));
-                f.mark = from;
+                Vec3 into = FrozenCityThrow.into(f, t), dir = into != null ? into : SylarEntity.flat(t.position().subtract(feet(f)));
+                f.mark = floor(f, t.position());
                 f.throwDir = dir;
-                Vec3 end = from.add(dir.scale(from.distanceTo(t.position()) + THROW_LENGTH));
-                SetPiecePayload.send(f.level, Piece.SYLAR_THROW_MARK, from, end, 1.0F, null);
+                SetPiecePayload.sendSeeded(f.level, Piece.GIFT_LANDING_MARK, f.mark, f.mark, (float) THROW_WIDTH, null, 0, colour(ModAbilities.TELEKINESIS_ID));
+                SetPiecePayload.send(f.level, Piece.SYLAR_THROW_MARK, f.mark, f.mark.add(dir.scale(THROW_LENGTH)), 1.0F, null);
                 f.sound(t.position(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 0.9F, 0.8F);
+                if (!f.toldThrow) {
+                    f.toldThrow = true;
+                    SylarVoice.warn(t, "story.heroesevolved.sylar.city.warn.throw");
+                }
                 return true;
             },
             NOTHING,
             f -> {
                 ServerPlayer t = f.focus;
-                Vec3 end = f.mark.add(f.throwDir.scale(64));
-                if (t == null || !t.isAlive() || f.kneels(t) || FrozenCityGeometry.flatDistance(t.position(), f.mark, end) > 1.3) return;
-                f.thrown = t;
-                f.throwFrom = t.position();
-                f.throwAge = 0;
+                Vec3 end = f.mark.add(f.throwDir.scale(THROW_LENGTH));
+                if (t == null || !t.isAlive() || f.kneels(t) || FrozenCityGeometry.flatDistance(t.position(), f.mark, end) > THROW_WIDTH) return;
+                FrozenCityThrow.begin(f, t);
                 hit(f, t, FrozenCityGeometry.THROW, false);
                 SetPiecePayload.send(f.level, Piece.SYLAR_SHOVE, f.sylar.hand(), t.getBoundingBox().getCenter(), 1, f.sylar);
                 f.sound(t.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.5F);
@@ -672,7 +676,8 @@ final class FrozenCityMoves {
     private static void descend(Fight f) { f.hoverY = Double.NaN; f.sylar.setNoGravity(false); }
 
     /** Every move, in the order the docs list them. */
-    static final List<Move> ALL = List.of(BLADE, SMOKE, TORN, HURL, REEL, LATTICE, ICEFALL, FAULT, RESONANCE, REACH, ROOF, HAND, BLUR, THROW, LIGHT);
+    static final List<Move> ALL = java.util.stream.Stream.concat(FrozenCityBlade.ALL.stream(),
+            java.util.stream.Stream.of(BLADE, SMOKE, TORN, HURL, REEL, LATTICE, ICEFALL, FAULT, RESONANCE, REACH, ROOF, HAND, BLUR, THROW, LIGHT)).toList();
 
     static @Nullable Move byId(String id) {
         for (Move m : ALL) if (m.id().equals(id)) return m;
@@ -691,7 +696,8 @@ final class FrozenCityMoves {
     /**
      * His choice. Whom: anyone lifting a friend; whoever keeps landing the same trick; the holder, for the line; anyone
      * standing still; otherwise whoever is weakest, nearest first. What: by how far off they are (close, mid, far, high),
-     * never the same move twice, each move's own cooldown, weighted.
+     * never the same move twice, each move's own cooldown, weighted. After two gifts running he wants his sword; out of a
+     * string he cut short, or a hop back, he wants anything but.
      */
     static void choose(Fight f, List<ServerPlayer> fighters) {
         ServerPlayer target = target(f, fighters);
@@ -706,9 +712,13 @@ final class FrozenCityMoves {
             if (dampened && m.gift()) continue;
             if (f.perch != null && !FROM_A_ROOF.contains(m)) continue;
             int w = Math.max(0, m.want().of(f, target, d));
+            boolean sword = FrozenCityBlade.owns(m) || m == BLADE;
+            if (f.chained) w = sword && m != FrozenCityBlade.DRAWN && m != FrozenCityBlade.SECOND_CUT ? 0 : w * 2;
+            else if (f.spells >= 2 && w > 0) w = sword ? w * 3 : Math.max(1, w / 2);
             weights[i] = w;
             sum += w;
         }
+        f.chained = false;
         if (sum <= 0) { f.rest = 10; return; }
         int roll = f.level.random.nextInt(sum);
         for (int i = 0; i < ALL.size(); i++) {
@@ -723,6 +733,7 @@ final class FrozenCityMoves {
     private static @Nullable ServerPlayer target(Fight f, List<ServerPlayer> fighters) {
         if (fighters.isEmpty()) return null;
         for (ServerPlayer p : fighters) if (FrozenCityFight.lifting(f, p)) return p;
+        if (f.greedy != null && fighters.contains(f.greedy)) return f.greedy;
         if (f.punish != null && fighters.contains(f.punish)) return f.punish;
         for (ServerPlayer p : fighters) if (FrozenCityFight.stillFor(f, p) >= 60 && p.distanceTo(f.sylar) <= FAR) return p;
         ServerPlayer best = null;
@@ -746,6 +757,10 @@ final class FrozenCityMoves {
             f.casting = null;
             return false;
         }
+        if (!FrozenCityBlade.owns(move)) {
+            if (move == BLADE || move == SMOKE) f.spells = 0; else f.spells++;
+            if (move != BLADE) f.sylar.swing(FrozenCityFight.shape(move.pose()), f.castWindup);
+        }
         f.last = move.id();
         f.ready.put(move.id(), f.ticks + move.cooldown());
         FrozenCityFight.state(f);
@@ -764,7 +779,7 @@ final class FrozenCityMoves {
             return;
         }
         f.sylar.getNavigation().stop();
-        if (f.focus != null && move != BLADE) f.sylar.getLookControl().setLookAt(f.focus, 30, 30);
+        if (move != BLADE && !FrozenCityBlade.owns(move)) FrozenCityBlade.turn(f, f.focus, 14);
         f.castAge++;
         move.pulse().run(f);
         if (f.casting != move) return; // the pulse broke it off (a cut line)
@@ -773,9 +788,11 @@ final class FrozenCityMoves {
         move.land().run(f);
         if (f.casting != null) return; // it chained into another (the Blade out of the smoke)
         if (f.focus == f.punish) f.punish = null;
-        f.rest = FrozenCityGeometry.rest(f.phase);
-        // Cornered, he chains: two moves in five are followed by another after a quarter of a second.
-        if (f.phase == 3 && f.level.random.nextInt(5) < 2) f.rest = 5;
+        if (f.holdSwing < f.ticks) f.holdSwing = f.ticks + 9;
+        f.rest = f.chained ? 3 : FrozenCityGeometry.rest(f.phase, f.level.random);
+        // Cornered, he chains: two gifts in five are followed by another move after a quarter of a second.
+        if (f.phase == 3 && !FrozenCityBlade.owns(move) && f.level.random.nextInt(5) < 2) f.rest = 5;
+        FrozenCityFootwork.fresh(f);
     }
 
     /** The move winding up is broken off: whatever it started is put away. */
@@ -798,13 +815,14 @@ final class FrozenCityMoves {
     // ------------------------------------------------------------------
 
     static void tickLanding(Fight f) {
+        FrozenCityBlade.tickWaiting(f);
         tickFlights(f);
         tickShell(f);
         tickRing(f);
         tickHand(f);
         tickBlur(f);
         tickReel(f);
-        tickThrow(f);
+        FrozenCityThrow.tick(f);
         tickLeap(f);
         tickPerch(f);
         tickHover(f);
@@ -812,10 +830,15 @@ final class FrozenCityMoves {
 
     /** Everything still landing is put away (a phase change, the pin, the end). */
     static void clearLanding(Fight f) {
+        FrozenCityBlade.clear(f);
+        f.waiting.clear();
+        f.recover = 0;
+        f.chained = false;
+        f.greedy = null;
         f.flights.forEach(flight -> flight.slab.discard());
         f.flights.clear();
         discardShell(f);
-        f.ringAge = -1; f.handAge = -1; f.blurLeg = -1; f.throwAge = -1; f.thrown = null; f.reelAge = -1; f.reeled = null;
+        f.ringAge = -1; f.handAge = -1; f.blurLeg = -1; FrozenCityThrow.clear(f); f.reelAge = -1; f.reeled = null;
         f.leap = -1; f.perch = null; f.perchAge = -1; f.dropping = -1;
         f.reaching = false;
         descend(f);
@@ -931,35 +954,6 @@ final class FrozenCityMoves {
             f.reelAge = -1;
             f.reeled = null;
         }
-    }
-
-    /** Thrown down the lane: carried along it, and if a wall stops them, it bursts and they take the rest. */
-    private static void tickThrow(Fight f) {
-        if (f.throwAge < 0) return;
-        ServerPlayer t = f.thrown;
-        if (t == null || !t.isAlive() || t.level() != f.level || f.kneels(t)) { f.throwAge = -1; f.thrown = null; return; }
-        double step = THROW_LENGTH / THROW_TICKS;
-        Vec3 want = f.throwDir.scale(step).add(0, f.throwAge < THROW_TICKS / 2 ? 0.12 : -0.05, 0);
-        Vec3 to = SpeedService.swept(t, want);
-        double moved = Math.hypot(to.x - t.getX(), to.z - t.getZ());
-        SylarMoves.place(t, to);
-        t.setDeltaMovement(Vec3.ZERO);
-        t.fallDistance = 0;
-        f.throwAge++;
-        if (moved < step * 0.5) {
-            // A wall: it bursts, and they take the rest of the blow.
-            Vec3 wall = to.add(f.throwDir.scale(0.9)).add(0, 1, 0);
-            FrozenCityFight.breakWall(f, BlockPos.containing(wall), 1);
-            hit(f, t, FrozenCityGeometry.THROWN_INTO_WALL, false);
-            SetPiecePayload.send(f.level, Piece.SYLAR_IMPACT, wall, wall.add(0, 1, 0), 1.5F, null);
-            CameraShakePayload.sendAround(f.level, wall, 24, 0.6F, 10);
-            f.sound(wall, SoundEvents.GENERIC_EXPLODE.value(), 0.9F, 0.7F);
-            f.sound(wall, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.6F);
-            f.throwAge = -1;
-            f.thrown = null;
-            return;
-        }
-        if (f.throwAge >= THROW_TICKS) { f.throwAge = -1; f.thrown = null; }
     }
 
     /** The leap to a roof: an arc through the air, then he stands up there. */

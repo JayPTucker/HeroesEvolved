@@ -22,6 +22,8 @@ public final class BossBars {
         SYLAR,
         /** Sylar's Inheritance in the End: the same works, the Seal's light shut in his watch. */
         SYLAR_INHERITANCE,
+        /** The Navigator, the freighter's keeper: her ship's hull, a coil at each end, the compass over the middle. */
+        NAVIGATOR,
         /** The Director at Noonday: a brass sextant's arc, the noon line through a sun behind the shutters. */
         DIRECTOR
     }
@@ -38,6 +40,7 @@ public final class BossBars {
         if (key.equals("entity.heroesevolved.rift_wither")
                 || key.startsWith("wither.heroesevolved.") && !key.startsWith("wither.heroesevolved.claire")) return Look.WITHER;
         if (key.startsWith("endgame.heroesevolved.dragon.")) return Look.SEAL;
+        if (key.startsWith("dungeon.heroesevolved.navigator.bar")) return Look.NAVIGATOR;
         if (key.equals("story.heroesevolved.sylar.bar") || key.startsWith("story.heroesevolved.sylar.bar.")
                 || key.startsWith("story.heroesevolved.sylar.city.bar.")) return Look.SYLAR;
         if (key.startsWith("endgame.heroesevolved.sylar.") || key.equals("endgame.heroesevolved.absorption")

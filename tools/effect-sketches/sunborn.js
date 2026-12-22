@@ -699,84 +699,104 @@
     },
   });
 
-  // ---------------------------------------------------------------- Sunwings: getting around (every Sunborn, Level 10)
+  // ---------------------------------------------------------------- Sunflight: getting around (every Sunborn, Level 10)
   /**
-   * Wings of rays: from each shoulder blade a fan of tapered sunbeams opens up and out, a warm haze between them so the
-   * wing reads as one shape. open (0 to 1) unfolds the rays one by one from the spine; sweep lays them back for speed.
+   * The sun glow: the whole body lit. Gold laid thinly over the skin (the face and clothes still show) inside a smooth
+   * gold aura that feathers to nothing. The gold is in the soft pass, or a blue sky turns it white; the glow pass only
+   * adds its heart. k (0 to 1) is how lit the body is; stand (blocks) how far the aura stands off it, growing with Level.
    */
-  function wings(c, pos, yaw, pose, t, o = {}) {
-    const soft = c.soft(), glow = c.glow();
-    if (!soft && !glow) return;
-    const a = o.alpha == null ? 1 : o.alpha, open = o.open == null ? 1 : o.open, sweep = o.sweep || 0, span = o.span || 1.4, n = 8;
-    if (a <= 0.003 || open <= 0.003) return;
-    const lean = pose.lean || 0, W = (local) => K.bodyPoint(pos, yaw, local, lean);
-    for (const side of [1, -1]) {
-      const rootL = [-2.6 * PX, 20.5 * PX, side * 2.2 * PX], root = W(rootL), tips = [];
-      const beat = 0.09 * Math.sin(t * 0.22) * (1 - sweep);
-      for (let i = 0; i < n; i++) {
-        const u = i / (n - 1), k = smooth(i * 0.08, i * 0.08 + 0.45, open);
-        // spread: from nearly straight up (u 0) out past the shoulder to a little below level (u 1); folded, along the spine;
-        // swept (fast flight, body leaning flat), every ray turns toward the feet so the wings trail behind her
-        const ang = (0.3 + 1.5 * u + beat + 0.95 * sweep) * k + 0.08 * (1 - k), back = 0.3 + 0.15 * sweep + 0.25 * (1 - k);
-        const dl = norm([-back, Math.cos(ang), side * Math.sin(ang)]);
-        // a wing's outline: longest a little above level, like the long feathers of a wing
-        const L = span * (0.45 + 0.55 * Math.pow(Math.sin(Math.PI * (0.12 + 0.72 * u)), 0.8)) * (0.9 + 0.1 * Math.sin(t * 0.31 + i * 2.1 + side)) * k;
-        const tip = W(add(rootL, mul(dl, L)));
-        tips.push(tip);
-        if (L < 0.02) continue;
-        // each ray is a blade: narrow at the root, widest past the middle, then to a point
-        const d = sub(tip, root), perp = norm(cross(norm(d), camAxis(c, root))), w = (0.1 + 0.04 * span) * (0.7 + 0.3 * k);
-        const mid = add(root, mul(d, 0.58)), r0 = mul(perp, w * 0.35), m0 = mul(perp, w);
-        if (soft) {
-          c.quad(sub(root, r0), add(root, r0), add(mid, m0), sub(mid, m0), GOLD, 0.8 * a, 0.8 * a, 0.65 * a, 0.65 * a);
-          c.tri(sub(mid, m0), add(mid, m0), tip, AMBER, 0.65 * a, 0.65 * a, 0.1 * a);
-        } else {
-          c.quad(sub(root, r0), add(root, r0), add(mid, m0), sub(mid, m0), GOLD, 0.5 * a, 0.5 * a, 0.4 * a, 0.4 * a);
-          c.tri(sub(mid, m0), add(mid, m0), tip, GOLD, 0.4 * a, 0.4 * a, 0);
-          const c0 = mul(perp, w * 0.18), c1 = mul(perp, w * 0.4);
-          c.quad(sub(root, c0), add(root, c0), add(mid, c1), sub(mid, c1), WHITE, 0.9 * a, 0.9 * a, 0.7 * a, 0.7 * a);
-          c.tri(sub(mid, c1), add(mid, c1), add(root, mul(d, 0.85)), WHITE, 0.7 * a, 0.7 * a, 0);
-        }
-      }
-      // the haze between the rays: one warm sheet so the wing reads as a wing, not spikes
-      for (let i = 0; i < n - 1; i++) {
-        const m0 = lerp(root, tips[i], 0.82), m1 = lerp(root, tips[i + 1], 0.82);
-        if (soft) c.tri(root, m0, m1, CORE, 0.35 * a, 0.12 * a, 0.12 * a);
-        else c.tri(root, m0, m1, AMBER, 0.25 * a, 0.08 * a, 0.08 * a);
-      }
-      if (glow) bloom(c, root, 0.4 + 0.12 * span, 0.7 * a * open);
+  function sunGlow(c, pos, yaw, pose, t, o = {}) {
+    const k = o.k == null ? 1 : o.k, stand = o.stand || 0.12, breath = 0.92 + 0.08 * Math.sin(t * 0.17);
+    if (k <= 0.003 || (!c.soft() && !c.glow())) return;
+    const shell = (grow, col, a) => {
+      K.figure({
+        solid: () => true,
+        boxM: (at, h, M) => {
+          const p = [];
+          for (let i = 0; i < 8; i++) p.push(add(at, mv(M, [(i & 1 ? 1 : -1) * (h[0] + grow), (i & 2 ? 1 : -1) * (h[1] + grow), (i & 4 ? 1 : -1) * (h[2] + grow)])));
+          for (const f of BOX_FACES) c.quad(p[f[0]], p[f[1]], p[f[2]], p[f[3]], col, a, a, a, a);
+        },
+      }, 'hero', pos, yaw, pose);
+    };
+    // the aura: soft gold sheets along the body from past the feet to past the head, feathered to nothing at the edge
+    const lean = pose.lean || 0, at = y => K.bodyPoint(pos, yaw, [0, y * PX, 0], lean), spine = [], fat = [], fade1 = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12, y = -7 + 47 * u, dome = Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2));
+      const flow = 0.94 + 0.06 * Math.sin(t * 0.23 - u * 7);
+      spine.push(at(y)); fat.push((0.5 + 1.5 * stand) * (0.35 + 0.65 * dome) * flow); fade1.push(dome * dome);
+    }
+    if (c.soft()) {
+      c.ribbonW(spine, fat.map(x => x * 1.35), AMBER, fade1.map(x => 0.42 * k * breath * x));
+      c.ribbonW(spine, fat, GOLD, fade1.map(x => 0.6 * k * breath * x));
+      shell(0.012, GOLD, 0.3 * k);
+      return;
+    }
+    shell(0.015, GOLD, 0.16 * k * breath);
+    c.ribbonW(spine, fat.map(x => x * 1.1), AMBER, fade1.map(x => 0.3 * k * breath * x));
+    c.ribbonW(spine, fat.map(x => x * 0.45), CORE, fade1.map(x => 0.25 * k * x));
+  }
+  /**
+   * The beam behind a flyer: a wide shaft along the path really flown (path[0] is at the body, newest first), a white
+   * core in a gold sheath in an amber haze, swells of light running back along it. power (0 to 1) is how fast they fly.
+   */
+  function sunBeam(c, path, t, o = {}) {
+    const power = o.power == null ? 1 : o.power, a = (o.alpha == null ? 1 : o.alpha), n = path.length;
+    if (n < 2 || a <= 0.003 || (!c.soft() && !c.glow())) return;
+    const W = (o.width || 0.5) * (0.55 + 0.45 * power), k = path.map((_, i) => i / (n - 1));
+    // full at the body, swelling just behind it, then thinning and cooling to nothing
+    // (swells of light run back along it: halos across it turn to hairlines seen from the side)
+    const w = k.map(x => W * (0.55 + 0.75 * smooth(0, 0.18, x)) * (1 - 0.62 * x) * (1 + 0.24 * power * Math.sin(x * 19 - t * 0.85))), al = k.map(x => a * (1 - x) ** 1.25);
+    if (c.soft()) {
+      c.ribbonW(path, w.map(x => x * 1.55), AMBER, al.map(x => 0.75 * x));
+      c.ribbonW(path, w, GOLD, al.map(x => 0.95 * x));
+    } else {
+      c.ribbonW(path, w.map(x => x * 1.5), AMBER, al.map(x => 0.22 * x));
+      c.ribbonW(path, w.map(x => x * 0.42), CORE, al.map((x, i) => 0.95 * x * (1 - smooth(0.4, 0.9, k[i]))));
     }
   }
   scenes.push({
-    id: 'sunwings', name: 'Sunwings', kind: 'Getting around, every Sunborn: Level 10', length: 150, night: false,
-    cam: { target: [0.8, 2.0, -0.6], yaw: Math.PI + 0.5, pitch: 0.2, dist: 12 },
+    id: 'sunflight', name: 'Sunflight', kind: 'Getting around, every Sunborn: Level 10', length: 150, night: false,
+    cam: { target: [1.4, 2.0, -0.6], yaw: -Math.PI / 2 - 0.35, pitch: 0.1, dist: 9.5 },
     options: [{ key: 'lv', label: 'Level', start: 0, values: [[10, '10'], [20, '20'], [30, '30']] }],
-    about: 'Every Sunborn flies from Level 10. Double-tap jump and two fans of sunbeams open from her shoulder blades, ray by ray out from the spine, a warm haze between them so each reads as one wing. She hovers and shoots: every core move works in the air, and here Sunshot fires down on the foes below. Sprint and the wings sweep back and she flies fast and low, drinking the sun as she goes, so by day it costs nothing. Landing folds them away. The wings grow with her: short at 10, long at 20 with the halo, and at 30 the aureole turns between them.',
-    beats: [[0, 'She stands, the veins full'], [6, 'Double-tap jump'], [9, 'The wings open, ray by ray, out from the spine'], [24, 'She hovers: every move works in the air'], [32, 'Sunshot fired down from the air'], [62, 'Sprint: the wings sweep back'], [66, 'Fast and low; by day the sun pays for it'], [104, 'She slows and comes down upright'], [118, 'Landing folds the wings away']],
-    build: ['Sunwings is a flight state the power owns (the Flight power\'s movement code reused, not a second copy), unlocked at Level 10 for every Sunborn', 'Each tick in flight drains Daylight and, under open sky by day, refills it at the same rate; run dry and it turns to a slow glide', 'The wings are wings() in SunbornArt: seven tapered rays per side and a haze between, their span read from the Level'],
+    about: 'Every Sunborn flies from Level 10. Double-tap Jump and the light in her veins spreads over her skin until her whole body is lit like the sun, and a beam of sunlight streams out behind her as she flies. Hovering, the glow breathes and the beam is a short soft tail under her feet; every core move works in the air, and here Sunshot fires down on the foes below. Forward and she lies along her path and the beam lengthens with her speed, following the way she really flew. It handles like the Flight power: the wheel sets the speed, she banks into turns and brakes to a hover. By day the sun pays for it. The glow grows with her: close over the skin at 10, a corona and a longer beam at 20, and at 30 the aureole turns behind her back with the beam streaming from its middle.',
+    beats: [[0, 'She stands, the veins full'], [6, 'Double-tap Jump'], [8, 'The light spreads out of the veins over her whole body'], [24, 'She hovers, lit; every move works in the air'], [32, 'Sunshot fired down from the air'], [62, 'Forward: she lies along her path'], [66, 'The beam opens out behind her, longer with speed'], [104, 'She brakes; the beam shortens and cools'], [118, 'Landing puts the light back into the veins']],
+    build: ['Sunflight is a flight state of its own on the Flight power\'s movement (wheel speeds, banking, braking to a hover), unlocked at Level 10 for every Sunborn', 'Each tick in flight drains Daylight and, under open sky by day, refills it at the same rate; run dry and it turns to a slow glide', 'The glow is a shell on the posed player model, so it fits every skin, armour and pose; the beam is drawn along the positions the flyer really passed through', 'It is light, not flame: the beam hurts nothing'],
     draw(c, t) {
-      const lv = this.opt.lv || 10, span = { 10: 1.35, 20: 2.0, 30: 2.35 }[lv];
-      const x0 = -3.8, hoverX = -3.2, flyEnd = 6, flyZ = -2.4;
-      const takeoff = smooth(7, 24, t), sprint = smooth(62, 68, t) * (1 - smooth(100, 108, t)), land = smooth(104, 118, t);
-      const flyK = clamp((t - 64) / 40, 0, 1), fk = flyK * flyK * (3 - 2 * flyK);
-      const mixN = (a, b, k) => a + (b - a) * k, x = t < 64 ? mixN(x0, hoverX, takeoff) : mixN(hoverX, flyEnd, fk);
-      const hoverY = 2.6 + 0.12 * Math.sin(t * 0.18);
-      const y = t < 64 ? (t < 7 ? 0 : 0.4 * Math.sin(Math.PI * clamp((t - 6) / 3, 0, 1)) * (1 - takeoff) + hoverY * easeOut(takeoff)) : mixN(mixN(hoverY, 1.3, smooth(0, 0.5, fk)), 0, land);
-      const P = [x, y, flyZ * fk + 0.15 * Math.sin(t * 0.05) * (1 - fk)], yaw = -0.26 * sprint;
-      const open = smooth(8, 22, t) * (1 - smooth(117, 128, t));
+      const lv = this.opt.lv || 10, stand = { 10: 0.1, 20: 0.24, 30: 0.34 }[lv], reach = { 10: 15, 20: 21, 30: 27 }[lv];
+      const x0 = -3.8, hoverX = -3.2, flyEnd = 7.2, mixN = (a, b, k) => a + (b - a) * k;
+      // where she is at tick u: up to a hover, then a banked, rising and falling run, then down
+      const at = u => {
+        const takeoff = smooth(7, 24, u), land = smooth(104, 118, u), k = clamp((u - 62) / 44, 0, 1), fk = k * k * (3 - 2 * k);
+        const x = u < 62 ? mixN(x0, hoverX, takeoff) : mixN(hoverX, flyEnd, fk);
+        const hoverY = 2.5 + 0.12 * Math.sin(u * 0.18) * (1 - fk);
+        const y = u < 62 ? (u < 7 ? 0 : hoverY * easeOut(takeoff)) : mixN(hoverY + 0.7 * Math.sin(Math.PI * fk), 0, land);
+        return [x, y, -2.2 * Math.sin(Math.PI * fk)];
+      };
+      const P = at(t), before = at(t - 0.6), after = at(t + 0.6), v = sub(after, before), sprint = smooth(62, 70, t) * (1 - smooth(98, 107, t));
+      const yaw = sprint > 0.02 ? Math.atan2(v[2], v[0]) * sprint : 0, takeoff = smooth(7, 24, t), lit = smooth(7, 18, t) * (1 - smooth(116, 130, t));
       const aim = fade(t - 28, 30, 4, 6);
       const pose = {
-        lean: 0.12 * takeoff + 1.15 * sprint, legR: 0.18 * takeoff - 1.0 * sprint, legL: -0.22 * takeoff - 1.15 * sprint,
-        raiseR: 0.25 * takeoff + 1.0 * aim - 0.35 * sprint, raiseL: 0.15 * takeoff - 0.35 * sprint, spreadR: 0.12 * (1 - sprint), spreadL: 0.3 * takeoff * (1 - sprint),
+        lean: 0.1 * takeoff + 1.2 * sprint, legR: 0.18 * takeoff * (1 - sprint) - 1.2 * sprint, legL: -0.22 * takeoff * (1 - sprint) - 1.28 * sprint,
+        raiseR: 0.2 * takeoff + 1.0 * aim - 0.3 * sprint, raiseL: 0.15 * takeoff - 0.3 * sprint, spreadR: 0.16 * takeoff, spreadL: 0.28 * takeoff,
+        roll: -0.35 * sprint * Math.cos(Math.PI * clamp((t - 62) / 44, 0, 1)),
       };
       K.figure(c, 'hero', P, yaw, pose);
       sun(c);
-      const fill = 0.9;
-      sunBody(c, P, yaw, pose, t, { lv, fillR: fill, fillL: fill, zenith: lv >= 20 ? 0.6 : 0 });
-      wings(c, P, yaw, pose, t, { open, sweep: sprint, span, alpha: 1 });
-      // by day the wings drink as much as they spend: the sun streams into them while she flies
-      const roots = [1, -1].map(sd => K.bodyPoint(P, yaw, [-2.6 * PX, 20.5 * PX, sd * 2.2 * PX], pose.lean));
-      drink(c, roots[0], t, 0.8 * open, 3, 10); drink(c, roots[1], t, 0.8 * open, 4, 10);
+      sunBody(c, P, yaw, pose, t, { lv, fillR: 0.9, fillL: 0.9, zenith: lv >= 20 ? 0.6 : 0 });
+      sunGlow(c, P, yaw, pose, t, { k: lit, stand, speed: sprint });
+      if (lit > 0.01) {
+        // the beam: from the small of the back (30: the aureole's middle) back along the way she came; at a hover, down
+        const hipY = lv >= 30 ? 19 : 13, root = K.bodyPoint(P, yaw, [-1.5 * PX, hipY * PX, 0], pose.lean), fast = [], still = [];
+        const off = sub(root, P), hang = 2.1 + 0.2 * Math.sin(t * 0.2);
+        for (let i = 0; i <= 30; i++) {
+          const k = i / 30, q = at(t - k * reach);
+          fast.push(add(q, off));
+          still.push(add(root, [-0.12 * k, -hang * k, 0]));
+        }
+        const path = fast.map((p, i) => lerp(still[i], p, smooth(0.05, 0.6, sprint)));
+        sunBeam(c, path, t, { power: 0.3 + 0.7 * sprint, alpha: lit * (0.55 + 0.45 * sprint), width: { 10: 0.4, 20: 0.52, 30: 0.62 }[lv] });
+        drink(c, add(P, [0, 1.2, 0]), t, 0.7 * lit, 3, 14);
+      }
       // the take-off: a sunburst off the ground under her
       if (c.glow()) { const f = fade(t - 7, 14, 0.5, 12); if (f > 0) { burst(c, [x0, 0.06, 0], UP, 0.3, 1.9, 12, t, { alpha: f }); bloom(c, [x0, 0.3, 0], 1.2, f); } }
       // Sunshot from the air, down on the foes below
@@ -784,13 +804,11 @@
       zs.forEach((z, i) => {
         const tf = 32 + i * 9, from = palm(P, yaw, pose, 1);
         if (t >= tf - 3 && t < tf + 2) muzzle(c, from, sub(chest(z), from), tf, t);
-        const at = faceOf(from, z), t1 = t < tf ? 1e9 : shotAt(c, from, at, tf, t, { speed: 1.6, seed: 20 + i });
+        const hit = faceOf(from, z), t1 = t < tf ? 1e9 : shotAt(c, from, hit, tf, t, { speed: 1.6, seed: 20 + i });
         zombie(c, z, Math.PI * 0.95, t, t1, { push: 1.2, fall: true, over: 14, seed: i, heat: t > t1 ? 0.5 * (1 - smooth(t1 + 8, t1 + 40, t)) : 0 });
       });
-      // speed: motes thrown off the swept wings, cooling behind her
-      if (c.glow() && sprint > 0.1) for (let k = 0; k < 8; k++) motes(c, lerp(roots[0], roots[1], 0.5), 6, 64 + k * 5, t, 40 + k, { speed: 0.05, life: 22 });
-      // the landing: a soft ring on the ground as the wings fold
-      if (c.glow()) { const f = fade(t - 117, 16, 0.5, 14); if (f > 0) { c.ring([flyEnd, 0.05, flyZ], UP, 0.5 + 1.2 * (t - 117) / 16, 0.22, 0, TAU, GOLD, 0.7 * f); } }
+      // the landing: a soft ring on the ground as the light goes back into the veins
+      if (c.glow()) { const f = fade(t - 117, 16, 0.5, 14), g = at(118); if (f > 0) c.ring([g[0], 0.05, g[2]], UP, 0.5 + 1.2 * (t - 117) / 16, 0.22, 0, TAU, GOLD, 0.7 * f); }
     },
   });
 

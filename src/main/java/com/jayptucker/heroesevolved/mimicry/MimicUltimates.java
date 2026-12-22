@@ -59,7 +59,7 @@ public final class MimicUltimates {
             case "regeneration" -> MobEffects.REGENERATION;
             case "electrokinesis", "time_manipulation" -> MobEffects.DIG_SPEED;
             case "quake", "power_amplification", "sonic_resonance" -> MobEffects.DAMAGE_BOOST;
-            case "telepathy", "vibe" -> MobEffects.NIGHT_VISION;
+            case "telepathy", "vibe", "sunborn" -> MobEffects.NIGHT_VISION;
             case "matter_assembly", "invisibility" -> MobEffects.ABSORPTION;
             default -> MobEffects.DAMAGE_RESISTANCE;
         };

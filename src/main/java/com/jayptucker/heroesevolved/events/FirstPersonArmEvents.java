@@ -3,6 +3,7 @@ package com.jayptucker.heroesevolved.events;
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.client.HandMotion;
+import com.jayptucker.heroesevolved.client.ShardBlade;
 import com.jayptucker.heroesevolved.client.CarryVisuals;
 import com.jayptucker.heroesevolved.client.effects.RadiationVisuals;
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient;
@@ -42,7 +43,18 @@ public final class FirstPersonArmEvents {
             return;
         }
 
+        if (com.jayptucker.heroesevolved.client.KatanaClient.first(event, player)) {
+            event.setCanceled(true);
+            return;
+        }
         boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
+        ArmPose cutting = ClientArmPoseState.get(player.getId());
+        if (mainHand && cutting != null && com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.sword(cutting) && ShardBlade.firstPerson(player)) {
+            // Worldwalking's shards as a blade: both hands on it are drawn there.
+            event.setCanceled(true);
+            ShardBlade.first(event, player);
+            return;
+        }
         if (!mainHand) {
             // Both hands are drawn in the main hand's pass; one made by the main hand alone leaves this one to vanilla.
             ArmPose showing = HandMotion.showing(player);
@@ -51,13 +63,20 @@ public final class FirstPersonArmEvents {
         }
 
         ArmPose pose = ClientArmPoseState.get(player.getId());
+        // Hiro's sword, past the part of its move that shows: vanilla's own hand again.
+        if (pose != null && com.jayptucker.heroesevolved.sword.KatanaMotion.owns(pose)) pose = null;
+        if (pose != null && com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.sword(pose)) pose = null;
         if (SetPieceClient.cryoCastTarget(player.getId()) != null) pose = ArmPose.CRYO_WEAVE;
         // Carrying leaves the normal low hands/items available; cargo is beside the shoulder.
         boolean carrying = CarryVisuals.isCarrying(player);
         if (pose == ArmPose.TWO_HANDS && carrying) pose = null;
         if (pose != null && HandMotion.oneHanded(pose) && !event.getItemStack().isEmpty()) pose = null;
         HandMotion.Shown frame = HandMotion.frame(player, pose, carrying);
-        if (frame == null) return;
+        if (frame == null) {
+            // The shard blade waiting in the fist.
+            if (ShardBlade.firstPerson(player)) { event.setCanceled(true); ShardBlade.first(event, player); }
+            return;
+        }
 
         event.setCanceled(true);
         if (HandMotion.oneHanded(frame.pose())) {
@@ -106,6 +125,11 @@ public final class FirstPersonArmEvents {
             }
             return;
         }
+        if (side == player.getMainArm() && ShardBlade.firstPerson(player)) {
+            // The other hand makes the gesture; this one keeps the blade.
+            ShardBlade.first(event, player);
+            return;
+        }
         var oldArm = arm.storePose();
         var oldSleeve = sleeve.storePose();
         boolean showSleeve = player.isModelPartShown(side == HumanoidArm.RIGHT
@@ -141,6 +165,10 @@ public final class FirstPersonArmEvents {
             // An electrokinetic's stored Charge, worn on the arm as on the body.
             com.jayptucker.heroesevolved.client.ElectroChargeField.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm,
                     event.getPartialTick());
+            // A Sunborn's Daylight, in the veins of the arm.
+            com.jayptucker.heroesevolved.client.SunVeins.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm, event.getPartialTick());
+            // A Worldwalker's shards, in the skin of it.
+            ShardBlade.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
         } finally {
             arm.loadPose(oldArm);
             sleeve.loadPose(oldSleeve);

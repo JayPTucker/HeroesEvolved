@@ -15,8 +15,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 public record FlarePayload(Sun sun, long elapsed, long length, float heat, boolean flash, float swelter) implements CustomPacketPayload {
     public static final Type<FlarePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "flare"));
-    /** No flare; the old world's; the new world's before anyone knows of it (its signs only); the new world's. */
-    public enum Sun { QUIET, OLD, SIGNS, NEW }
+    /** No flare; the old world's; the new world's before anyone knows of it (its signs only); the new world's; and that one turned. */
+    public enum Sun { QUIET, OLD, SIGNS, NEW, TURNED }
     /** The new world's whole way, in parts. */
     public static final long WHOLE = 10_000_000;
     public static final StreamCodec<RegistryFriendlyByteBuf, FlarePayload> STREAM_CODEC = StreamCodec.composite(

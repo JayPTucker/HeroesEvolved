@@ -581,9 +581,14 @@ the people he emptied keep their gifts, and whoever beat him counts as having wo
 ## The second fight: the frozen city
 
 When the owner of Space-Time takes everyone back to the last seconds of the Last Day with Hiro's sword
-([the way back](time-travel-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter. Then the real
-Sylar turns from him, sword in hand, and fights everyone who came, while the owner of Space-Time holds the moment on one
-knee by the breach. Peter lies in the road. His bar shows to every traveller, and his theme plays. Every power works
+([the way back](time-travel-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter, and
+everything is held still. Then something in it moves. In a short film (hold Sneak to skip; it ends when everyone has) a clock
+stands up behind Sylar and the stillness breaks off him like glass. He draws the sword back out of Peter, flicks the blood off
+it (the drops stop in the air, and hang there), walks round to you and tells you what he thinks of it: *"Well. This is new."*
+Then he fights everyone who came, while the owner of Space-Time holds the moment on one
+knee. Peter lies in the road. His bar shows to every traveller. Music written for this
+night plays from the moment everyone lands: one piece while you walk up to him, one that comes in as his sword comes up, and
+one from the blow that beats him until everyone is home. Every power works
 here (except slowing or stopping time), blows land, and the city's blocks can be broken and built from the street up
 (by hand the whole trip, before the stab too; what breaks hangs frozen in the air); it is all put back when everyone
 goes home. He can be beaten here only once a world.
@@ -601,14 +606,48 @@ through, him included.
 | 2 | 67% to 33% | red, *Sylar, for the holder* | down the avenue and over its rooftops | he goes for the holder: a brass line from his hand to them, leaps onto roofs, sheets of fire, dashes, throws through walls; near the holder the hold drains half again as fast |
 | 3 | 33% to one hit | white, *Sylar, cornered* | Primatech Paper's forecourt, at the avenue's end | the shell and the wreckage again, the Light (or the fireball's breath), shorter rests and moves chained two at a time |
 
-His bar is the same brass watch as in his Collection, burning violet, red, then white.
+His bar is the same brass watch as in his Collection, burning violet, red, then white. The thin strip under it is **his
+guard** (below).
+
+### The sword
+
+He fights with Hiro's sword first and his gifts second. Between moves he circles you with it up, one way and then the
+other, now and then walks straight at you, gives ground if you crowd him, and runs if you run. **His cuts come in
+strings, he can't be stopped in the middle of one, and he is open for about a second after the last.** Every cut marks
+the road first, and the mark stays where it was drawn. He can only turn so far between two cuts: go past him or round him
+and the rest of the string misses.
+
+| String | When | Its cuts |
+| --- | --- | --- |
+| Hiro's Blade | close | one cut: 10 |
+| Three Movements | close | a cut, a cut back, then an overhead he holds until you have already dodged: 8, 8, 13. Cornered, a fourth all the way round: 9 |
+| Quick Hands | close | left, right, left: 7 each. From phase 2 he ends it running through you: 11 |
+| The Drawn Cut | a few steps off | he folds over the sword, then is past you, down a 9-block lane: 11. Cornered, he turns and comes back |
+| From Above | mid | he leaps and comes down where you stood: 14, and it throws you. Cornered, a cut all round as he lands |
+| Full Circle | close, above all with two of you there | all round him: 9. From phase 2, twice, the second wider |
+| Stolen Second | from phase 2 | he stops one second and leaves three cuts standing across the road round you in violet; they land one after another while he is already doing something else: 11 each |
+| Out of Reach | crowded | a hop back, often with something behind it |
+
+**From phase 2 he sometimes cuts his breath short** and starts another string at once: count to be sure before you commit.
+**Eat or drink near him and he comes for you.** So does lifting a friend.
+
+| Your answer | What it does |
+| --- | --- |
+| Step or dodge out of the mark | it misses. A fighting style's dodge *through* a cut also wears his guard |
+| Raise a shield just before a cut lands (about half a second) | the blade is turned: no harm, and it wears his guard a good deal |
+| Hold a shield up | takes a light cut; a heavy one (the overhead, the leap) knocks it aside |
+| Hit him after a string | he stands over his sword and can't answer; every blow wears his guard half again as fast |
+| **Break his guard** | he goes down on one knee for three and a half seconds, everything does half again, and the holder gets some of their bar back |
+
+Every blow wears his guard, charged ones more. Leave him alone for a few seconds and it comes back. Each time it breaks
+he learns, and the next takes a little more. A charged hit still breaks off a **gift** he is winding up (the moves below,
+not the sword) and takes a good piece of his guard; after that he is braced against another for eight seconds.
 
 **Every move is drawn on the ground in brass before it lands, and the mark fills exactly as it lands.** Step out of it.
 
 | Move | When | The mark | What it does |
 | --- | --- | --- | --- |
-| Hiro's Blade | you're close | a brass wedge in front of him (0.7 s) | a slash across it: 10 |
-| Black Smoke | you hit him twice in a second, stand still, or lift a friend | smoke gathers behind you (0.8 s) | he steps out behind you, and the wedge follows at once (0.5 s) |
+| Black Smoke | you hit him twice in a second, stand still, or lift a friend | smoke gathers behind you (0.8 s) | he steps out behind you, and a cut follows at once (0.5 s) |
 | Torn from the Air | phases 1 and 3 | slabs fly in out of the air (1.5 s) | they circle him: he takes a quarter damage until it breaks; unbroken after 10 s, he throws them at everyone |
 | Hurl | you're far | a ring at each fighter's feet (1.2 s) | a slab drops out of the air on each ring: 9 |
 | Reel In | you're high up or very far | rings closing round you (0.6 s) | pulled down in front of him: 4, slowed |
@@ -620,7 +659,7 @@ His bar is the same brass watch as in his Collection, burning violet, red, then 
 | Up on the Roofs | phase 2 | he crouches (1 s) | he leaps onto a roof and fights from up there for up to 8 s |
 | The Second Hand | close to mid | the hand's schematic, and the lane it will sweep marked in dashes along its inner, middle and outer edges (1.5 s) | a sheet of fire sweeps a half turn round him, 4 to 12 blocks out: 7, burning |
 | Blur | mid to far | three dashes (1.2 s) | three dashes through fighters: 6 each |
-| Through the Wall | mid | a line from him through you (1 s) | thrown 14 blocks along it: 6, and 8 more if a wall stops you; the wall bursts |
+| Through the Wall | mid | a ring where you stand and a line from it into the nearest building (1 s): step out of it sideways | thrown up to 19 blocks, through every wall in the way: 5, then 7 for the first wall and 3 for each one after. The front of the building comes down after you, fourteen blocks of it, and the floors behind. With no building near (from phase 2) he throws you down the road |
 | The Light at 6:14 | phase 3 | light rising round him (3 s) | everyone who can see him at the end is burned: 16 and a twentieth of their health |
 | The Fireball's Breath | phase 3, if he never took Ted's light | the frozen fireball brightens (3 s) | its glare comes down the avenue onto the forecourt: everyone there who can see the fireball is burned the same; any wall between you and it is cover |
 
@@ -632,7 +671,7 @@ the attempt.
 
 | Window | What to do | What it pays |
 | --- | --- | --- |
-| Break his concentration | a charged hit while he winds up | the move is gone and he reels for 2.25 s: every hit does a quarter more |
+| Break his concentration | a charged hit while he winds up a gift (not the sword) | the move is gone, he flinches, and a third of his guard goes with it |
 | Spent | after Torn from the Air, Through the Wall, the Reach and the Light | 2 s of hits doing half again |
 | Break the shell | hit him (shield-breaking powers count far more), or aim such a power at him | he reels |
 | Cut the line | hit him while he reaches, aim a power at him, put a building between him and the holder, or drag him over 40 blocks away | he reels |
@@ -662,7 +701,7 @@ top of his phase.
 
 | How it ends | What happens |
 | --- | --- |
-| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, then rises, reads the one holding time and folds away on their power. A moment later he folds back in at the breach, crosses to the hall below and takes Claire out of Noah's arms, a short film everyone watches ([claire.md](claire.md), "Sylar takes her"); then everyone goes to Peter ([peter.md](peter.md)). What you do with Sylar himself comes later |
+| Worn down to one hit | he goes down on one knee, the sword hanging in his hand, and **your own later self folds in shouting "NO!"**, fades out of a time that no longer leads to them, and shows him by coming that his power can travel. He laughs and folds away. A moment later he folds back in at the breach, crosses to the hall below and takes Claire out of Noah's arms, a second short film ([claire.md](claire.md), "Sylar takes her"); then everyone goes to Peter ([peter.md](peter.md)). What you do with Sylar himself comes later |
 | Everyone down | *All of you, on your knees.* Everyone goes home |
 | The hold is lost | the holder's body gives out, or a killing blow lands on them: time runs, the dust comes, everyone goes home |
 
@@ -689,9 +728,9 @@ claim, the clockwork and its bar, undoing it, the last seconds, the blast and a 
 while it assembles and as it lands, each phase, the backfire, Appraisal, the pillars and the great movement, Every
 Hour, the light, Claire's case, his death and the drop, into `build/sylar-preview/screenshots/`.
 
-`py -3 tools/test.py FrozenCityGameTests` runs the second fight's tests: the stab turning him on the travellers, his
+`py -3 tools/test.py FrozenCityGameTests WayBackWakeGameTests` runs the second fight's tests and his waking's: the stab turning him on the travellers, his
 caps, the phases moving up the city and one hit left sending everyone to Peter, a friend kneeling and being lifted by a
-held hand or Trade Places, everyone down, and every opening (a stagger, the wreckage, the shell, the line) refunding
+held hand or Trade Places, everyone down, someone thrown through a building that is whole again after, and every opening (a stagger, the wreckage, the shell, the line) refunding
 the holder, and the Reach wrenching the grip. `tools/way-back-preview.init.gradle` photographs it.
 
 `./gradlew runGameTestServer --init-script tools/sylar-gametest.init.gradle` runs `SylarCollectionGameTests`: the hall's

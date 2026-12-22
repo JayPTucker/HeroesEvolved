@@ -115,6 +115,9 @@ public final class AwakeningPreview {
             new Scene("pyrokinesis", Danger.LAVA, "Standing in lava: it doesn't burn you"),
             new Scene("hydrokinesis", Danger.DROWN, "Out of air at the bottom of a shaft"),
             new Scene("radiation", Danger.FIGHT, "Losing a fight: thirty seconds you can't hold in"),
+            // The heart stops: only for the bearer's own life, whatever is ending it.
+            new Scene("worldwalking", Danger.FIGHT, "Losing a fight: your heart stops, and so does everything"),
+            new Scene("worldwalking", Danger.BLAST, "A creeper is about to go off: your heart stops first"),
             // Last: time stops, then the vision.
             new Scene("time_manipulation", Danger.BLAST, "A creeper is about to go off: time stops"));
 
@@ -134,7 +137,7 @@ public final class AwakeningPreview {
     private static boolean photos() { return Boolean.getBoolean("heroes.preview.awakening.photos"); }
 
     /** The photograph to take on the next frame, and how many were taken. */
-    private static volatile String pending;
+    private static final java.util.Queue<String> pending = new java.util.concurrent.ConcurrentLinkedQueue<>();
     private static int taken, asked;
 
     // ------------------------------------------------------------------
@@ -407,7 +410,7 @@ public final class AwakeningPreview {
                         scene.danger + " " + shot + ": back in first person");
                 default -> { }
             }
-            pending = name;
+            pending.add(name);
         });
     }
 
@@ -459,7 +462,7 @@ public final class AwakeningPreview {
                             wardAt.add(side.scale(7)).subtract(along.scale(3)).add(0, 3.5, 0), wardAt.add(0, .8, 0));
                     fixedView = true;
                 }
-                pending = name;
+                pending.add(name);
             });
         }
     }
@@ -485,6 +488,7 @@ public final class AwakeningPreview {
             case "shapeshifting" -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED;
             case "power_amplification" -> com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED;
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadMotion.AWAKENED;
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED;
             default -> 40;
         };
     }
@@ -539,22 +543,37 @@ public final class AwakeningPreview {
                 }
             }
             case "empathic_mimicry" -> shots.add(new Shot(c - 2, "0-peak"));
+            case "worldwalking" -> {
+                int on = c + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON, shuts = c + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_SHUTS;
+                shots.add(new Shot(shuts - 18, "3-home"));
+                shots.add(new Shot(shuts - 2, "4-reach"));
+                shots.add(new Shot(shuts + 2, "5-shuts"));
+                shots.add(new Shot(shuts + 5, "6-splits"));
+                shots.add(new Shot(on - 1, "7-struck"));
+                shots.add(new Shot(on + 3, "8-goes-on"));
+                shots.add(new Shot(on + 9, "8-falls"));
+                shots.add(new Shot(on + 18, "9-after"));
+            }
             default -> shots.add(new Shot(release + 16, "3-after"));
         }
         return shots;
     }
 
     @SubscribeEvent public static void render(net.neoforged.neoforge.client.event.RenderFrameEvent.Post event) {
-        String name = pending;
+        String name = pending.poll();
         if (name == null) return;
-        pending = null;
         var mc = Minecraft.getInstance();
-        try (var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+        try {
+            var image = net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget());
             var path = mc.gameDirectory.toPath().resolve("screenshots").resolve(name);
             java.nio.file.Files.createDirectories(path.getParent());
-            image.writeToFile(path);
             taken++;
             log("photographed " + name);
+            // (Written beside the game: a tenth of a second each on this thread made the next ones late, or missed them.)
+            net.minecraft.Util.ioPool().execute(() -> {
+                try (image) { image.writeToFile(path); }
+                catch (Exception ex) { PreviewQuiet.report("AWAKENING FAIL screenshot " + ex); }
+            });
         } catch (Exception ex) { PreviewQuiet.report("AWAKENING FAIL screenshot " + ex); }
         if (fixedView) {
             fixedView = false;

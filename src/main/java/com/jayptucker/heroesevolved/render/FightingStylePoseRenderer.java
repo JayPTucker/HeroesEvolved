@@ -81,12 +81,12 @@ public final class FightingStylePoseRenderer {
         if (posed) switch (pose) {
             // Fire: the punches' turn, the kick's lean and Dragon Coil's turn are on the rig (pyro/PyroMotion); only the
             // whole body's turn, spin, roll, flip and drop are here.
-            case FIRE_KICK, VIBE_KICK -> {
+            case FIRE_KICK, VIBE_KICK, AURORA_KICK -> {
                 float swing = Mth.sin(Mth.PI * Mth.clamp(age / 10F, 0, 1));
                 twist = 48 * handed * swing;
                 pitch = -10 * swing;
             }
-            case FIRE_SWEEP_KICK -> {
+            case FIRE_SWEEP_KICK, AURORA_SWEEP -> {
                 float spin = Mth.clamp(age / PyroGeometry.SWEEP_SPIN, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
                 drop = .18F * smooth(age / 2F) * (1 - smooth((age - 10) / 4F));
@@ -99,7 +99,7 @@ public final class FightingStylePoseRenderer {
                 roll = (float) Math.clamp(sideways * 18, -16, 16) * lean;
             }
             // The Bounce turns over the same way; its tuck is invisibility/ForceMotion's.
-            case FIRE_FLIP, FORCE_FLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
+            case FIRE_FLIP, FORCE_FLIP, AURORA_BACKFLIP -> pitch = -360 * smooth(age / PyroGeometry.FLIP_SPIN);
             // Dragon Coil's landing: dropped into a low stance (the lean into the palm is pyro/PyroMotion's).
             case FIRE_PALM -> drop = .32F * smooth(age / 2F) * (1 - smooth((age - 11) / 4F));
             // Lightning: a lean along a flash sideways (the rest of her body is electro/ElectroMotion's).
@@ -154,6 +154,8 @@ public final class FightingStylePoseRenderer {
                 double sideways = travel.x * -Math.cos(yaw) + travel.z * -Math.sin(yaw);
                 roll = (float) Math.clamp(sideways * 14, -16, 16) * (1 - smooth((age - 3) / 5F));
             }
+            // The whole sword's great cut: once round under it (worldwalking/WorldwalkingGeometry.rend).
+            case WW_REND -> { twist = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.rendTurn(age) * handed; drop = .1F * smooth(age / 3F) * (1 - smooth((age - 12) / 5F)); }
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));

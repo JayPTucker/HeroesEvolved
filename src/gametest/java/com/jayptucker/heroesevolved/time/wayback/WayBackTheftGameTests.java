@@ -46,21 +46,84 @@ public final class WayBackTheftGameTests {
         h.assertTrue(ok, message);
     }
 
-    @GameTest(template = "rewind_empty", batch = "wayback.theft", timeoutTicks = 2400)
+    /** The console's switches for the two films of Odessa: off, what they tell has happened, and Peter's scene is next. */
+    @GameTest(template = "rewind_empty", batch = "wayback.films_off", timeoutTicks = 3000)
+    public static void withBothFilmsOffPetersSceneComesStraightAfterTheFight(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        var films = List.of(com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.BUTTERFLY),
+                com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.THEFT));
+        FrozenCityGameTests.toTheStab(h, owner, friend, "wo", 3000)
+                .thenExecute(() -> {
+                    ClaireStory.reset(server);
+                    films.forEach(f -> f.set(false));
+                    check(h, FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "The console pins him");
+                })
+                .thenWaitUntil(() -> {
+                    if (WayBackButterfly.running() || WayBackTheft.running()) films.forEach(f -> f.set(true));
+                    check(h, films.getFirst().get() || WayBackPeter.running(), "Waiting for Peter's scene");
+                })
+                .thenExecute(() -> {
+                    boolean off = !films.getFirst().get();
+                    films.forEach(f -> f.set(true));
+                    var way = WayBackData.get(server);
+                    boolean taught = way.read() && owner[0].getUUID().equals(way.readFrom()), taken = ClaireStory.stolen(server);
+                    WayBack.cancel(server);
+                    FrozenCityGameTests.cleanUp(server, owner[0], friend[0]);
+                    check(h, off, "Neither film played");
+                    check(h, taught, "He learned to travel all the same");
+                    check(h, taken, "And took Claire");
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "rewind_empty", batch = "wayback.theft", timeoutTicks = 3000)
     public static void sylarTakesClaireFromTheHallAndPeterNoticesSheIsGone(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
         StoryActorEntity[] seen = new StoryActorEntity[1];
-        FrozenCityGameTests.toTheStab(h, owner, friend, "wt", 2400)
+        FrozenCityGameTests.toTheStab(h, owner, friend, "wt", 3000)
                 .thenExecute(() -> {
                     ClaireStory.reset(server);
                     check(h, !ClaireStory.stolen(server), "Nobody has taken her yet");
                     check(h, FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "The console pins him");
                 })
+                .thenWaitUntil(() -> check(h, WayBackButterfly.running() && WayBackButterfly.sylar() != null, "Waiting for the butterfly effect"))
+                .thenExecute(() -> {
+                    check(h, !WayBackTheft.running() && !WayBackPeter.running(), "Nothing else plays over it");
+                    StoryActorEntity s = WayBackButterfly.sylar();
+                    check(h, s.position().distanceTo(ButterflyGeometry.sylar()) < 1.5, "He kneels in front of Primatech Paper: " + s.position());
+                    check(h, ButterflyGeometry.presence(WayBackButterfly.ticks()) == 0, "Nobody shows yet");
+                    check(h, owner[0].position().distanceTo(ButterflyGeometry.strikes()) < 1.5, "The Space-Time user stands over him: " + owner[0].position());
+                    check(h, friend[0].position().distanceTo(s.position()) > 5, "and their friend further off: " + friend[0].position());
+                    check(h, !WayBackHold.kneeling(), "The holder is on their feet for it");
+                    var city = (net.minecraft.server.level.ServerLevel) s.level();
+                    for (int shot = 0; shot < ButterflyGeometry.SHOTS.length; shot++) {
+                        float from = ButterflyGeometry.SHOTS[shot], to = shot + 1 < ButterflyGeometry.SHOTS.length ? ButterflyGeometry.SHOTS[shot + 1] : ButterflyGeometry.END;
+                        for (float t : new float[] {from, (from + to) / 2, to - 1}) {
+                            Vec3[] cam = ButterflyGeometry.camera(t);
+                            var at = net.minecraft.core.BlockPos.containing(cam[0]);
+                            check(h, city.getBlockState(at).getShape(city, at).isEmpty(), "Shot " + shot + " stands in the open at " + t + ": " + cam[0]);
+                            check(h, clear(city, cam[0], cam[1]), "Shot " + shot + " sees what it looks at, at " + t);
+                        }
+                    }
+                })
+                .thenWaitUntil(() -> check(h, WayBackButterfly.ticks() >= ButterflyGeometry.APPEAR + 3, "Waiting for the later self"))
+                .thenExecute(() -> {
+                    StoryActorEntity v = WayBackButterfly.visitor();
+                    check(h, ButterflyGeometry.presence(WayBackButterfly.ticks()) > 0.9F, "They are here");
+                    Vec3 him = WayBackButterfly.sylar().position(), me = owner[0].position();
+                    check(h, v.position().distanceTo(him) < me.distanceTo(him) && v.position().distanceTo(me) < me.distanceTo(him), "Between him and the player: " + v.position());
+                    check(h, v.getLookAngle().multiply(1, 0, 1).normalize().dot(me.subtract(v.position()).multiply(1, 0, 1).normalize()) > 0.95, "facing the player, not him");
+                    var blow = com.jayptucker.heroesevolved.network.ArmPosePayload.gesture(owner[0]);
+                    check(h, blow != null && blow.pose() == com.jayptucker.heroesevolved.ability.ArmPose.TIME_EXECUTE
+                            && blow.age() >= com.jayptucker.heroesevolved.time.TimeMotion.BLOW_FALLS, "whose last blow was already falling: " + blow);
+                })
                 .thenWaitUntil(() -> check(h, WayBackTheft.running(), "Waiting for him to fold away"))
                 .thenExecute(() -> {
                     check(h, !WayBackPeter.running(), "Peter's scene waits for the theft");
                     check(h, !FrozenCityFight.running() && FrozenCityFight.sylar() == null, "The fight is over");
+                    check(h, !WayBackButterfly.running() && WayBackButterfly.sylar() == null && WayBackButterfly.visitor() == null, "And nobody of the scene is left");
                     check(h, WayBack.status(server).contains("taking Claire"), "The console says so: " + WayBack.status(server));
                 })
                 .thenWaitUntil(() -> check(h, WayBackTheft.sylar() != null, "Waiting for him to fold in at the breach"))
@@ -130,11 +193,11 @@ public final class WayBackTheftGameTests {
                 == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
-    @GameTest(template = "rewind_empty", batch = "wayback.theft.again", timeoutTicks = 2000)
+    @GameTest(template = "rewind_empty", batch = "wayback.theft.again", timeoutTicks = 2600)
     public static void aWorldWhereHeTookHerGoesStraightToPeter(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
-        FrozenCityGameTests.toTheStab(h, owner, friend, "wta", 2000)
+        FrozenCityGameTests.toTheStab(h, owner, friend, "wta", 2600)
                 .thenExecute(() -> {
                     ClaireStory.reset(server);
                     check(h, ClaireStory.stealNow(server).startsWith("Sylar has taken"), "The console changes the timeline");

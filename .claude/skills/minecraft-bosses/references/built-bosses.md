@@ -170,6 +170,28 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   Dragon, its knots and the brood.
 - **A minion that flies home is a timer the party must beat.** After `HOME_AFTER` a living wing flies into the jaw and
   mends `MEND_SHARE`, never past `phaseTop`: kill speed matters, without letting the boss out-heal a slow party.
+- **A minion's speed is measured against the fighter, not the boss** (the user, December 21, 2026: "way too fast and you
+  cannot keep up with them"). It flew at 18 blocks a second and hung in reach for half a second, when a sprint is 5.6:
+  no blade ever met one. Circle slower than a sprint, dive slow enough to follow, and hold the window in reach for a
+  second or more (`SealGeometry`'s Riftwing numbers; `aFighterCanKeepUpWithARiftwing` measures it). The only speed tied to
+  the boss is flying home, which must beat the Dragon's hunting circle.
+- **Whatever heals a boss must be something you can break, and one question decides it** (the user, same day: "the dragon
+  is healing when all the pylons are broken"). A brood wing, Riftbrand and the idle recovery each healed it on their own,
+  crystals or not. All three now ask `SealFight.mends`: a tower crystal and a knot must both stand. New healing asks it too.
+- **A fight driven from the server tick keeps two clocks.** `EndEvents` ticks the encounter outside the Dragon's entity
+  tick, so stopped time froze the picture and not the fight: unseen, it went on moving and hitting. `Encounter.clock` is the
+  boss's own time (moves, cooldowns, marks), advancing only when `TemporalMobTime.advances(boss)`; `Encounter.now()` is the
+  server's (damage-cap windows, idle time, the bar, broadcasts). Pools and running rings ask `Encounter.runs(at)`, the
+  field where they lie, as their drawing does (`SetPieceClient.HAZARDS`), and the client's pose runs at
+  `ClientMobTime.rate` (`EndClientState.tick`). A new timer picks one of the two on purpose. `SealTimeGameTests`.
+- **A boss moved by the fight moves with `Entity.move`, never "the whole step or nothing".** Sylar's chase asked
+  `noCollision` for the full diagonal step, so standing on any block higher than his quarry he pressed into it and hung
+  there for good. `Encounter.closeIn` moves him along whatever he touches, lets him rise to someone above, and past
+  something flat and tall steps to one side until he is round it. `EndBattleGameTests.blocksDontHoldInheritanceSylar`.
+- **Story allies join by watching the fight, not from inside it.** `story/companion/EndArrival` polls
+  `EndBattle.current()` and brings Peter and Claire in; the encounter only learns their weight (`companionsCame`, which raises
+  health and never lowers it) and calls `lastMoment` as his last hit lands. Patterns: story-and-scenes.md, "Peter and Claire
+  as companions".
 - **Bend a vanilla body on the client by wrapping what it reads.** `DragonModelPoseMixin` wraps `getLatencyPos` inside
   `DragonModel.renderToBuffer` (`@WrapOperation`) and adds `DragonPose.bend`: a sway on the neck's samples (0 to 4) and a
   swing and curl on the tail's (12 to 23). Indices 5, 6, 10 and 11 are left alone, as the body's roll and the neck's and
@@ -208,7 +230,7 @@ his Inheritance runs as before; his death opens a black hole (`endgame/hole`). P
   console's skips end his open box (`Encounter.hush`), or the skipped words play on over the next beat.
 - **A death scene's beats live in one geometry class.** `EndGeometry` holds `STRIKE_LAND`, `HOLE_LINE`, `HOLE_OPEN`,
   `SWALLOWED`, `PAID`; `HoleGeometry` the hole's size, reach and pull. The server (`EndBattle`'s victory, `BlackHole`)
-  and the art (`HoleArt`, `EruptionArt`'s first shot) read the same numbers.
+  and the art (`HoleArt`) read the same numbers.
 - **Cracking time is one world flag, read where each power asks.** `time/TimeCrack.cracked` is asked by
   `WayBack.pullRefused`/`begin`, `TimeStopService.start` (shorter, and `TimeGeometry.lapsing` stutters) and
   `TimeSlowService`'s drain; the sword turns to shards wherever it is (packs, bags, ender chests, item entities,
@@ -250,13 +272,26 @@ hilt into them, throwing them back; he cracks, says his last words, opens the ho
 packs and sweeps everyone in while the film watches the island follow. Classes: `endgame/LastCut` (the server's beats),
 `LastCutGeometry` (every tick and place), `LastCutPayload`, `client/hole/LastCutClient` and `LastCutFilm`,
 `client/effects/setpiece/LastCutArt` (crossing, blade, heat, burst), `client/hole/WoundLayer` (shards and blood on the
-body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
+body, `tools/GenerateCutWounds.java`; after the End, `endgame/BladeWounds` keeps them on through the fall), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
 `LastCutMotion` and `client/CutPoses`. What it taught:
 
+- **A scene that protects its watchers must let them go however it ends.** They can't be hurt and have no powers or portals
+  while `LastCut.watching` says so, and only the hole taking them ended it: the fight called off mid-scene left them so
+  until they logged out. `EndBattle.cleanup` forgets the scene whenever the fight wasn't won.
 - **Who acts in a cut scene is one question with fallbacks, asked once at its start** (`LastCut.choose`): the
   Space-Time user holding Hiro's sword, else the Space-Time user with any sword, else whoever struck last with a sword,
   else the nearest with one, else nobody (then his own dying strike cracks time, as before). The chosen sword moves into
   their selected slot. Tests cover each branch (`LastCutGameTests`).
+- **A death scene picks its own stage.** It used to play wherever he fell: on a pillar, a slope, the island's edge. Now
+  he pulls everyone to the island's heart as the film fades in from black (`LastCut.heart` scores the ground round the
+  exit portal for the whole scene, `gather` sets the watching down on `LastCutGeometry.gathered`'s marks, clear of the
+  throw, the lens and Peter's and Claire's places). The teleport and its drawing share the film's first ticks, so nobody
+  sees a body slide across the island.
+- **Take flight off anyone a scene throws.** A thrown player whose Flight, Flame Flight, levitation or creative flying was
+  still on hung in the air through the wounded pose, because a push is not a fall. `LastCut.letGo` ends all of it at the
+  start, `down` keeps it ended every tick (and through the inrush), the client's takeoff guess is refused while the film
+  plays, and `keep` puts the wounded one on level ground if a whole body's width of it isn't under them (`rests`),
+  from the first shot they are out of. A preview of a scene like this should begin with the player flying.
 - **A blade that must sit exactly in a wound is drawn, not held.** The held item's place depends on the arm pose; the
   art draws the sword itself at `LastCutGeometry.hilt`/`along` (the server places the stabber so the tip lands in him)
   and `FistsHandItemMixin` hides the held one while `LastCutClient.hides` says so. Its pose keeps both fists on the
@@ -264,8 +299,8 @@ body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `P
 - **The victory clock counts before the beat runs.** `EndBattle` increments `stageAge` at the top of its tick and then
   calls `cut.tick(stageAge + ...)`, so a test that loops "until the beat" must stop one tick short (`BLAST - 1`).
 - **A cut scene's film owns the screen.** `DialogueScreen.hidePlayers` would have hidden the actors during his words;
-  Jade's tooltip must stand down (`JadeClient`); the HUD and hands are cancelled; `HeldClient` waits to show the
-  eruption film until `LastCutFilm` ends. A shot placed beside a body that a burst can throw must not be close to
+  Jade's tooltip must stand down (`JadeClient`); the HUD and hands are cancelled; `HeldClient` waits to start the
+  drift in space until `LastCutFilm` ends. A shot placed beside a body that a burst can throw must not be close to
   where it lands: the first photographs put the lens inside the thrown player.
 - **A broken relic keeps its id.** The shattered sword is still `hiro_sword_shards` (loadouts, saves, `TimeCrack`'s
   sweep), now modelled as a hilt with a stub (`tools/generate-hiro-sword.py`, `shard_parts`) and named "Hilt of Hiro's
@@ -295,6 +330,63 @@ body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `P
 - **A throw looks for room, not the first way that fits.** `LastCut.front` takes the least turn that gives a spot
   before him and the whole throw behind; failing that, the way with the most room (the exit portal's bedrock pillar
   stopped one throw at 1.6 blocks).
+
+### Peter and Claire at his death (December 21, 2026)
+
+The user: when Peter or Claire is there they tell Sylar what he did, then "we will first see Peter holding onto claire's
+arm as she's in the air and she's the first to fly into the black hole, peter jumps in after her screaming 'NO!' then all
+the other players go in". Then, the same day: "make sure it's visible of Claire's powers being sucked away and then Peter's as he
+loses the strength to hold on ... the camera should zoom in on their arms, too. Different camera angles of the other
+players then maybe a slow-mo scene of Peter losing grip of Claire ... particles of the end flowing into the black hole
+around all of us as if it's creating wind". Classes: `endgame/Reckoning` (the server's beats: it takes the real companions out of the world
+and puts story actors in their place), `ReckoningGeometry` (every line, tick and place, read by the film too),
+`LastCutPayload.Company` (who came and where), `LastCutFilm.facing` and `pair` (the shots), `StoryActorEntity` poses
+`DEFY, ACCUSE, BRACE, HOLD_ON, LOSING, HELD, CRY_OUT, LEAP`, `HoleWindArt` (the wind) and `TornPowerArt` with
+`TornPowerLayer.light` (the powers, on players and actors alike). What it taught:
+
+- **A scene that may have guests gets its own lengths, all 0 without them.** `LastCutPayload.words()`, `pair()` and
+  `players()` are the old beats moved by the guests' time, so nothing else in the scene asks who is there.
+- **Two bodies joined by the hands are solved from the hands, not the feet.** Place the clasp, hang the flyer's body
+  middle off it along the pull, then measure the drawn palms in the preview (`RECKONING_PALMS`) and put the numbers in
+  the geometry. Guessed ones were .29 blocks apart; measured ones hold through the slip.
+- **A set piece bound to a body can hide the body.** The torn-out light ran down Claire at the end of Peter's arms and
+  covered the one thing the shot was for. For a body lying along the pull the strands now leave its whole length and bow
+  out round it (`TornPowerArt.strand`), thin and faint near the body.
+- **Light made for a player ten blocks off is a white blob at three.** Additive gold on pale skin has nowhere to go but
+  white. For the filmed actors most of the white is taken out of the body's colour, the strands' middles and beads are
+  dimmer at the root, and the small bright glow on the chest is gone: the colour and the clothes both read.
+- **Slow motion is the drawing's, never the server's tick rate** (that would slow everyone on the server). One curve,
+  `ReckoningGeometry.lost(h)`, says how many ticks everything is held back; `moved(h)` is the time bodies go by. The
+  server moves the actors by it, and the client takes it off every clock it draws from: `LastCutClient.lag` for the
+  hole and the wind, `slowed(age)` for the actors' poses, `ClientArmPoseState` for the players'. Anything new in the
+  film must do the same or it will run at full speed through it. (The blade's burst has its own curve,
+  `LastCutGeometry.lost(t)`; `LastCutClient.lag` adds the two up.) The whole of Peter's and Claire's is 44 ticks, four of the hole's jolts,
+  so nobody's fight against the pull is out of step with the server after it.
+- **A real player's fall can't be slowed, so don't push them: carry them.** The burst used to throw the stabber with a
+  motion packet. Slowed, their own game would still have dropped them at full speed. Now the throw is an arc in the
+  geometry (`LastCutGeometry.thrown(front, land, t)`), `LastCutFilm.tick` sets the body on it every client tick (this tick's
+  place and the next's, so frames between are smooth), their own client's movement packets tell the server, and the server
+  only puts them right just after `LANDED` if they are anywhere else. Its gesture must go by the film's clock too
+  (`LastCutClient.thrown`): on real time it fell up to nine ticks behind the arc when the game stuttered.
+- **A flash made for six ticks is wrong for thirty.** Slowed, the burst's wide glow stood there long enough to show a
+  straight edge where it met the ground. Keep the big one to a blink of slowed time, and what lingers smaller than its
+  height off the ground. A static wide shot is also too far away for three seconds: the lens goes with the body.
+- **A block's flight is wrong for a slow-motion let-go.** `HoleGeometry.sweep` hardly moves at first, so she hung at his
+  fingertips; `ReckoningGeometry.wrenched` leaves at once and then speeds up.
+- **Wind is dust that all goes one way.** Grains alone read as floating specks. The lines, the low sheets and a second,
+  faster lot tearing past each body (`HoleWindArt.past`) make it a wind, and it needs a camera that shakes a little and
+  the sound. Nothing may be drawn within a block or so of the lens (`clear`): one grain filled a quarter of the shot.
+- **A shot of "a player" must pick its own side.** People stand in a row, so a fixed side view had someone's back in it;
+  `LastCutFilm.clear` takes the spot whose line of sight passes farthest from everyone else. Preview it with stand-ins.
+- **Actors stand on level ground with whoever they face.** `Reckoning.side` scores both sides and a turn of up to 45
+  degrees by how uneven the marks are. One block down, over an edge the lens can't see, Peter looked buried to the waist.
+- **The dialogue box covers the bottom third.** Aim shots with speech in them below the face (`LastCutFilm.over`), take the
+  box down (`hush`) before a beat that happens at the feet, and leave the first look at a big moment empty of words.
+- **A hand thrown out toward the lens hides the face behind it:** film a cry from the shoulder whose arm is down. The same
+  for a grip: film it from the side of the arm that is held (her free arm hid their hands), and open on the full side view,
+  because a body streaming away from the lens is foreshortened to a stub.
+- **A body laid along a line already carries the look's pitch.** Vanilla adds the pitch to the head as well, so Claire's
+  face turned to the ground instead of back to Peter; `StoryActorRenderer.stretched` takes it out for HELD and LEAP.
 
 ## Containment Failure: reusable patterns
 
@@ -815,6 +907,23 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
 - **A lock on a thing in the world is a `Lockable` the aimed-power check can find.** The hanging wreckage answers
   `BossLocks.used` through `FrozenCityFight.lockables`; a glint is sent only to players whose power can answer it (one
   packet per viewer, `seed` 1 or 0), so the room tells each player what their own power can do.
+- **He fights with a sword first since December 21, 2026** (the user: "feels like a Souls-like boss"). Strings of cuts he
+  can't be stopped in, a breath after each, a guard everything wears, a shield and a dodge that answer him, footwork that
+  never waits, greed punished with a tell: the rules and classes are in
+  [story-and-scenes.md](../../../../docs/agents/story-and-scenes.md), "The second fight". The End's Sylar is to get the
+  same, stronger ([todo.md](../../../../docs/todo.md)); start any new hand-to-hand boss from it.
+- **A throw needs somewhere to throw people.** Through the Wall went straight away from him, which on an avenue is along
+  the avenue, so nobody met a wall. `FrozenCityThrow.into` looks sixteen ways from the *victim* for the nearest building
+  front with nothing before it, never back over his own head, and he wants the move more when there is one. The mark is a
+  ring where they stand and a lane into the building, fixed when his hand comes up.
+- **Destruction in steps, all through one door.** A body-wide ragged hole at each wall, loose blocks (`SylarMoves.Debris`)
+  thrown out of it, a crater where they land, and the front over the hole crumbling from the bottom up over the next
+  second, floors and all, its dust going up and its rubble lying in the road for a few seconds. The first build broke a
+  tidy hole nine blocks high at most and photographed as nothing much; a gash nine wide, fourteen high and five deep reads
+  as a building destroyed. Only a building's wall is a wall: a railing on the pavement once used up the "first wall", and
+  the front never fell. `FrozenCityThrow.take` is the only thing that
+  removes them: no neighbour updates, no drops, containers cleared first, the road never, and the patch remembered
+  (`dent` merges overlapping ones) for `FractureCity.rebuild`. The test compares every block before and after.
 - **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.
@@ -915,6 +1024,20 @@ What a new boss must do:
   region to `FixedInTime.ground` (the End's arena).
 - Tests to copy: `WitherGameTests` and `EndBattleGameTests`, "Rewind". Let the cage's chunk load before recording
   (`runAfterDelay`): an entity in a section that isn't loaded yet isn't seen by the level, so a rewind never records it.
+
+## The Navigator: a keeper in a sealed dungeon (December 21, 2026)
+
+`dungeon/NavigatorEntity`, fought in the freighter's last hold ([dungeons.md](../../../../docs/agents/dungeons.md)). The
+smallest full boss so far, and the one to copy for the other nine keepers: one entity, one geometry class shared with the
+art, one fight object (`Freighter.AfterHold`) that owns her and takes her away when the room ends.
+
+- **One idea names every move:** she steered by a compass, so each is one (a needle that stops on you, a rose with one
+  safe point). A keeper takes hers from the relic.
+- **The lock is things anyone can hit.** Four coils, broken by a fist or a power alike, are what every power opens; until
+  one breaks, only 30% of a blow gets through.
+- **A new mob that uses the player's space must ask the place first.** Her Drift and the Endborn's fold go through
+  `Dungeons.mayReach`, or they would step out behind a shut gate.
+- **Light where she stands,** or she is a silhouette with purple eyes in every photograph.
 
 ## The Director at Noonday: reusable patterns (December 2026)
 

@@ -1,12 +1,13 @@
-# One of a kind: the Haitian's necklace and Hiro's sword
+# One of a kind: the necklace, Hiro's sword and the Ship's Compass
 
-Two things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
+Three things in the world are never made, only found, and **there is only ever one of each** in a world. Once one has
 come out, no second one ever will. Neither can be crafted.
 
 | Relic | Where it comes from |
 | --- | --- |
 | **The Haitian's necklace** | The first man in the gray suit (a Company **Suppressor**) killed in the world drops it. A Suppressor only knocked down, as in the past, keeps it. Everyone within 32 blocks reads *Something falls from the man in the gray suit's collar: a pale pendant on a suede cord.* |
 | **Hiro Nakamura's sword** | The first duel against Sylar won in the world. As he yields he leaves it point down in the ground, and it goes to the first of the fighters ([sylar.md](sylar.md), "The duel on open ground"). |
+| **The Ship's Compass** (2.0) | The Navigator, in the last hold of the freighter *Halcyon Drift* in the new world, the first time she is beaten ([relics-and-dungeons.md](relics-and-dungeons.md)). |
 
 ## The Haitian's necklace
 
@@ -35,6 +36,31 @@ A netherite-strength blade that never breaks. It is the sword Sylar carried on t
 sides of it, a dark eight-sided guard between brass spacers, a brass collar, and a bright, gently curved blade with a
 temper line wandering along its edge.
 
+**It's worn.** While the sword is anywhere in your inventory, its sheath is on your back: black lacquer on a wide
+strap across the chest with a silver buckle, the grip over the shoulder of your main hand. Everyone sees it, over
+armour, a cape or an elytra. Take the sword in your main hand and you reach over your shoulder, draw it and bring the
+point down in front of you; change to something else and you flick it clean, find the mouth of the sheath over your
+shoulder and slide it home. Scroll past it quickly and it stays in the sheath. The broken hilt has no sheath.
+
+**It's swung as a katana.** Clicks chain into cuts, each starting where the last one ended:
+
+| Click | Cut | What it looks like |
+| --- | --- | --- |
+| 1st | **Kesa-giri** | Down across the body from the shoulder |
+| 2nd | **Kiri-age** | Back up along the same line |
+| 3rd | **Yoko-giri** | Flat across at the waist, the whole body turning |
+| 4th | **Karatake-wari** | Straight down with both hands (one, if the other hand holds something) |
+| On the run | **Tsuki** | A thrust with everything behind it |
+| Falling, as for a critical hit | **Karatake-wari** | The same downward cut out of a jump |
+
+Wait a second and the chain starts again from the first. The cuts are for the eye: damage, recovery, reach, critical
+hits, sweeps and enchantments are any netherite sword's. Mining with it still uses Minecraft's own swing. The blade leaves a
+thin pale line in the air instead of the sweep's white puff.
+
+**It lends a hundred stamina.** In either hand of whoever owns Space-Time Manipulation, the sword adds 100 to their
+maximum stamina (136 becomes 236 at Level 10). It lengthens the bar and doesn't fill it: the extra stamina recovers as
+the rest does. On the back, or in anyone else's hands, it lends nothing.
+
 In the hands of whoever owns Space-Time Manipulation, the sword won't let time stop: it pulls them into the past
 instead ([space-time-manipulation.md](space-time-manipulation.md), "Going back"). Its tooltip says so in violet.
 
@@ -42,11 +68,20 @@ instead ([space-time-manipulation.md](space-time-manipulation.md), "Going back")
 hold of the blade, it glows white-hot and bursts off the hilt, and its pieces go into whoever held it
 ([the-living-seal.md](the-living-seal.md), "His death and the black hole"). What is left is the **Hilt of Hiro's
 Sword**: the grip, guard and collar with a short jagged stub of blade. Wherever else the sword is at that moment, it is
-left a hilt too: in a pack, a bag inside one, the ender chest, on the ground or in a frame at once; in a chest the first
+left a hilt too: in a pack, a bag or bundle inside one, the ender chest, on the ground or in a frame at once; in a chest the first
 time that chest is opened; an owner who is offline finds the hilt when they log in. The hilt stays where the sword was,
 keeps a relic's protections and can't be used for anything yet; its tooltip says the way back is closed. Time is
 cracked from then on ([space-time-manipulation.md](space-time-manipulation.md), "Cracked time"). The hilt is kept out
 of the creative tab and JEI, so it doesn't give the ending away.
+
+## The Ship's Compass
+
+The first of the new powers' relics; each will have one ([relics-and-dungeons.md](relics-and-dungeons.md)). Hold it in
+either hand:
+
+- **If your power is Aurora,** it adds **100 to your maximum stamina** while you hold it (the bar gets longer; the extra
+  stamina recovers as the rest does), and the **Lodes you throw fly home twice as fast**.
+- **For anyone,** its needle points to your nearest teammate in the same world. With no teammate there, it drifts.
 
 ## They can't be lost
 
@@ -56,5 +91,5 @@ comes back up to the surface above where it fell (or to the world's spawn if the
 ## Admin
 
 The admin menu's diagnostics say where each relic stands: still to be found, or out (how, and on which day).
-**Relics: found again** (Debug) lets both be found again, for a world whose relic was deleted by a command; the one
-already out stays out there. Both are in the creative tab and JEI has an information page for each.
+**Relics: found again** (Debug) lets all of them be found again, for a world whose relic was deleted by a command; one
+already out stays out there. All three are in the creative tab and JEI has an information page for each.

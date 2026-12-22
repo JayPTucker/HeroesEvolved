@@ -69,12 +69,24 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      */
     public static final int PAST_PETER = 64;
     /**
-     * Sylar's theft (time/wayback/WayBackTheft): read off the holder, he folds back into the moment, crosses the breach
+     * Sylar's theft (time/wayback/WayBackTheft): shown how to travel, he folds back into the moment, crosses the breach
      * and takes Claire. Its film starts now (client/effects/intro/TheftFilm), its shots on time/wayback/TheftGeometry.
      */
     public static final int PAST_THEFT = 65;
     /** He folded away with her: the hall's Claire is drawn no more, and Noah's arms hold nobody. */
     public static final int PAST_TAKEN = 66;
+    /** Sylar is beaten, one hit left (story/sylar/FrozenCityFight): the fight's music gives way to the end's. */
+    public static final int PAST_BEATEN = 67;
+    /**
+     * The butterfly effect (time/wayback/WayBackButterfly): the player's later self comes back to stop him, and shows him
+     * how. Its film starts now (client/effects/intro/ButterflyFilm). {@code players}: the later self's entity id.
+     */
+    public static final int PAST_BUTTERFLY = 68;
+    /**
+     * Sylar steps into the stopped second (time/wayback/WayBackWake): run through and held, the film's own Sylar moves.
+     * Its film starts now (client/effects/intro/WakeFilm), on time/wayback/WakeGeometry.
+     */
+    public static final int PAST_WAKE = 69;
     /**
      * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
      * get to the stair; and before the doors open, go down to the lobby.

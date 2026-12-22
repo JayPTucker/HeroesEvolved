@@ -297,7 +297,8 @@ public final class AwakeningService {
     /**
      * Whether this power can answer for this ward right now. Flight only wakes under open sky, and can
      * only carry off someone who is out under it too; Hydrokinesis only with water near (December 2026);
-     * Radiation and Shapeshifting only for their owner's own danger. Every other power answers anywhere.
+     * Radiation and Shapeshifting only for their owner's own danger; Worldwalking the same, and only with somebody
+     * near for the shards to go through and ground to stand on ({@code Waking.can}). Every other power answers anywhere.
      */
     public static boolean answers(ServerPlayer owner, LivingEntity ward, String power) {
         if (ward != owner && Danger.soloOnly(power)) {
@@ -308,6 +309,9 @@ public final class AwakeningService {
         }
         if ("hydrokinesis".equals(power)) {
             return Danger.nearWater(owner);
+        }
+        if ("worldwalking".equals(power)) {
+            return com.jayptucker.heroesevolved.worldwalking.Waking.can(owner);
         }
 
         return true;
@@ -324,6 +328,10 @@ public final class AwakeningService {
         float pool = player.getHealth() + player.getAbsorptionAmount();
         String power = dormantPower(player);
         Peril peril = Danger.of(source, player);
+        // Worldwalking answers no fire, but a blaze's is a blow like any other: somebody is killing them.
+        if (peril == Peril.FIRE && "worldwalking".equals(power) && source.getEntity() instanceof LivingEntity foe && foe != player) {
+            peril = Peril.FIGHT;
+        }
 
         if (damage <= 0 || power == null || peril == null || !Danger.answers(power, peril)
                 || peril == Peril.FIGHT && !inCombat(player)
@@ -490,6 +498,18 @@ public final class AwakeningService {
         SKY_HINTS.clear();
     }
 
+    /**
+     * Worldwalking, when nothing has tried to kill its bearer all through their first night: their heart stops by itself
+     * ({@code worldwalking/Bearer}). No danger, so nothing to be saved from; the same shield until the intro takes over.
+     */
+    public static boolean heartStops(ServerPlayer player) {
+        if (!"worldwalking".equals(dormantPower(player)) || EclipseService.arePowersSuppressed(player) || !awakenAssigned(player)) {
+            return false;
+        }
+        GRACE_UNTIL.put(player.getUUID(), player.serverLevel().getGameTime() + GRACE_TICKS);
+        return true;
+    }
+
     private static boolean awakenFromAdrenaline(ServerPlayer player, LivingEntity ward, Peril peril) {
         String power = dormantPower(player);
         boolean time = "time_manipulation".equals(power);
@@ -513,6 +533,8 @@ public final class AwakeningService {
                 + (time ? TimeAwakening.FREEZE_TICKS : 0);
         GRACE_UNTIL.put(player.getUUID(), until);
         if (time) TimeAwakening.begin(player, ward, peril);
+        // Worldwalking's is its own: the heart doesn't slam, it stops (worldwalking/Waking, from the intro's first tick).
+        if ("worldwalking".equals(power)) return true;
         // It doesn't ask. The heart slams, the edges of sight go red, and the power is already coming out.
         player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 1.4F);
         player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.8F);
