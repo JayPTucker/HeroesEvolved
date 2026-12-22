@@ -26,6 +26,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   hand by `SLIPPED`, shaking until `CAUGHT`, back on the knee by `SLIP_DONE`). Players have no knees, so the kneel is a
   long stance (`stand(2, -9.5, 2, 8)`) with the hips dropped to it; the motion strips crop at the hips, so judge the
   legs from the way-back preview's side shot (`13b-the-holder-kneels`).
+- **The last blow, stopped** (`TIME_EXECUTE`, December 2026) is the player's own body in the butterfly film, with whatever is
+  in their hand: a step in (`BLOW_STEP`), up overhead (`BLOW_RAISED`) and held there, shaking, so everyone sees what is
+  about to happen; it falls at `BLOW_FALLS`, stops dead three ticks later, and the body shrinks back from it. A film's
+  gesture is timed backwards from the beat it serves: it starts at `ButterflyGeometry.STRIKES`, not when the film does.
 - **Space-Time has no awakening gesture of its own:** its awakening is the Odessa vision (`TimeIntroService`), a
   scene, not a `Spec` pose.
 
@@ -898,7 +902,7 @@ trigger, the gather, the warning, return tickets, admin), step 2 (the frozen mom
   (`KNELT`, `SLIP_DONE`) and every ten ticks after.
 - **Sylar's second fight (step 5) is a fight class beside the moment, not a mode of his hall** (`story/sylar/
   FrozenCityFight`, `FrozenCityMoves`, `FrozenCityGeometry`). `WayBackPast` begins it at `STABBED` (after the hold
-  starts), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a
+  starts; since December 21, 2026 through `WayBackWake`, his film: [story-and-scenes.md](../story-and-scenes.md), "Sylar wakes"), ticks it after `WayBackHold.tick`, and ends it before the hold ends. Sylar is the same entity in a
   `FROZEN_CITY` mode: `customServerAiStep` returns early, and `hurt` hands every blow to `FrozenCityFight.hurt` (locks,
   windows, caps, falloff, the pin); `frozenCityDamage` is the plain `super.hurt` the fight calls. He carries
   `WayBackPast.TAG` so the city lets him in and the moment's clean-up clears him. The trip's own rules ask the fight:

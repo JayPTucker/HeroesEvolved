@@ -21,6 +21,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -132,11 +133,17 @@ public final class TimeCrack extends SavedData {
 
     public static ItemStack shards() { return new ItemStack(ModItems.HIRO_SWORD_SHARDS.get()); }
 
-    /** {@code stack} as the crack leaves it: the sword as its shards, a container item with the sword in it re-filled. */
+    /** {@code stack} as the crack leaves it: the sword as its shards, a container item or a bundle with the sword in it (however deep) re-filled. */
     static ItemStack cracked(ItemStack stack) {
         if (stack.is(ModItems.HIRO_SWORD.get())) return shards();
+        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null && bundle.itemCopyStream().anyMatch(s -> cracked(s) != s)) {
+            ItemStack copy = stack.copy();
+            copy.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(bundle.itemCopyStream().map(TimeCrack::cracked).toList()));
+            return copy;
+        }
         ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
-        if (contents == null || contents.stream().noneMatch(s -> s.is(ModItems.HIRO_SWORD.get()))) return stack;
+        if (contents == null || contents.stream().noneMatch(s -> cracked(s) != s)) return stack;
         // Slot for slot, as many as a container component can hold (256), so nothing moves.
         NonNullList<ItemStack> items = NonNullList.withSize(256, ItemStack.EMPTY);
         contents.copyInto(items);

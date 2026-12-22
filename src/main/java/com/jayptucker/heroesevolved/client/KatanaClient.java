@@ -309,7 +309,7 @@ public final class KatanaClient {
     /** Made when first asked for: this class loads before there are any items. */
     private static ItemStack plain;
 
-    private static void arm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm which, Matrix4f at) {
+    static void arm(PoseStack stack, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm which, Matrix4f at) {
         PlayerRenderer renderer = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         boolean right = which == HumanoidArm.RIGHT;
         ModelPart arm = right ? renderer.getModel().rightArm : renderer.getModel().leftArm;
@@ -334,6 +334,7 @@ public final class KatanaClient {
                 sleeve.copyFrom(arm);
                 sleeve.render(stack, buffer, light, OverlayTexture.NO_OVERLAY);
             }
+            ShardBlade.firstPersonArm(stack, buffers, light, player, which, arm, Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
         } finally {
             arm.loadPose(was);
             sleeve.loadPose(sleeveWas);

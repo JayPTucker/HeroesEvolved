@@ -29,9 +29,8 @@ public final class LastCutMotion {
 
     // The throw: shown at the burst.
 
-    /** Down on the back, up on one knee: as long as the throw is shown. */
-    public static final float LANDED = LastCutGeometry.LANDED - LastCutGeometry.BLAST, RISING = LANDED + 7,
-            KNELT = LastCutGeometry.WOUNDED - LastCutGeometry.BLAST;
+    /** Down on the back, up on one knee: as long as the throw is shown (at its own pace: the client slows the gesture's clock). */
+    public static final float LANDED = LastCutGeometry.AIRBORNE, RISING = LANDED + 7, KNELT = LastCutGeometry.KNEELING;
 
     // The inrush: shown as the hole turns them (HoleGeometry.INRUSH_FROM).
 

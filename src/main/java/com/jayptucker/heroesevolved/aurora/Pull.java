@@ -22,6 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import com.jayptucker.heroesevolved.worldwalking.Seams;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -82,6 +83,15 @@ public final class Pull extends Casts.Cast {
         if (has(p, "mass_driver")) Casts.start(new Driver(p));
         else if (has(p, "lodestar")) Casts.start(new Lodestar(p));
         LivingEntity foe = target(p, range, Press.TAP);
+        // A Worldwalker's shard is iron to her, and brings its seam along.
+        Seams.Seam seam = foe == null ? Seams.iron(p, range) : null;
+        if (seam != null) {
+            pose(p, ArmPose.AURORA_PULL, 18);
+            show(p, Piece.AURORA_PULL, hand(p), seam.pin(), .8, p, -1);
+            sound(p, p.position(), SoundEvents.TRIDENT_RETURN, .8F, .7F);
+            Casts.start(new Tow(p, seam));
+            return true;
+        }
         Entity thing = foe != null ? foe : loose(p, range);
         BlockPos ore = thing == null ? oreThrough(p, range) : null;
         BlockPos iron = thing == null && ore == null ? ironAimed(p, range) : null;
@@ -258,6 +268,23 @@ public final class Pull extends Casts.Cast {
             Lodes.LODES.pulled(p, Vec3.atCenterOf(from), 2);
             sound(p, Vec3.atCenterOf(from), SoundEvents.CHAIN_HIT, 1, 1.2F);
             return false;
+        }
+    }
+
+    /** A seam drawn along by the shard that pins it: it comes to rest in front of her, still open. */
+    private static final class Tow extends Casts.Cast {
+        private final Seams.Seam seam;
+        private final Vec3 to;
+        Tow(ServerPlayer p, Seams.Seam seam) {
+            super(p, NewPowers.AURORA);
+            this.seam = seam;
+            Vec3 way = seam.at().subtract(p.getEyePosition()).multiply(1, 0, 1);
+            to = p.getEyePosition().add((way.lengthSqr() < .01 ? StyleHits.level(p) : way.normalize()).scale(3)).add(0, seam.at().y - p.getEyeY(), 0);
+        }
+        @Override protected boolean tick() {
+            if (age < PULL_TEAR) return true;
+            if (age == PULL_TEAR) sound(p, seam.at(), SoundEvents.CHAIN_BREAK, 1, 1.3F);
+            return age < PULL_TEAR + 40 && Seams.drag(seam, to, .9);
         }
     }
 

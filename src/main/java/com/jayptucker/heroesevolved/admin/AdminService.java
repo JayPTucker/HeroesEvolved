@@ -309,6 +309,8 @@ public final class AdminService {
             case EVENT_START -> AdminEvents.start(server, target, request.argument(), request.value());
             case EVENT_CANCEL -> AdminEvents.cancel(server, target, request.argument());
             case CANCEL_ALL_EVENTS -> {
+                // Showings first: what they borrow (Odessa, the new End) isn't a story to end.
+                com.jayptucker.heroesevolved.cutscene.Cutscenes.stopAll();
                 for (var event : AdminEvents.describe(server, target))
                     if (!KEPT_BY_CANCEL_ALL.contains(event.id()) && !AdminEvents.setting(event.id()) && !AdminEvents.tool(event.id()))
                         AdminEvents.cancel(server, target, event.id());

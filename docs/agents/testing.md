@@ -134,6 +134,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   It is in the CI run, `tools/test.py` and every focused script. If a run still hangs (a script without the harness),
   stop the leftover `java.exe` (match `*<your build folder>*` in its command line, never the shared Gradle daemon).
 <!-- from rescue awakenings -->
+- **A rule about "whoever in this world has X" finds other tests' players.** Some tests leave a player in the server's
+  list with their power, and in the whole suite Worldwalking's shards went to one of them, not the test's own. Set those
+  players' power aside and give it back at the end (`WorldwalkingGameTests.theShardsGoIntoWhoeverHeldTheSword`), and
+  name who was picked in the failure message.
 - **The suite is order-sensitive.** Adding or renaming test batches reshuffles the run order, and about eight older
   tests (conduits, Sylar's escape, rapid punches, Long Winter, Fault, the Sentry Seal) then fail on power-ownership
   leaks with no code change. Check against the untouched code with stand-in tests of the same names before blaming a
@@ -317,6 +321,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   is false there whatever the chunk. Teleporting into a freshly forced chunk before its entities have loaded only passed
   when it happened to be ready (it failed every time in the smaller gifted suite): wait for `hasChunk` and
   `areEntitiesLoaded(chunk)` first (`VillagerMeltdownGameTests.villagersCarriedToTheSafePointCountAndStay`).
+  One added there too early isn't found by its id either (`WitherGameTests.peterGoesForTheHeartsAndCountsInTheParty`
+  failed on GitHub only): force the chunk, then wait for that and `isPositionEntityTicking`.
+- **Every `FakePlayer` shares one connection,** so a test that closes its fighters' channels closes everyone's, and vanilla
+  drops a chat line from a closed one without a word. The End's clean-up did, and a telepathy test run later failed every
+  time on GitHub and never alone. Give a test player a new channel when it has none **or it isn't open**
+  (`TelepathyGameTests.player`).
 - **Player marks outlive a test.** `PlayerBuilt` marks sit on the chunk, and later batches reuse test positions: a test
   that lays ground clears the marks in its box first (`PlayerBuilt.clear`), or a stall or house refuses ground an
   earlier test's player "built" (it flaked one run in three).

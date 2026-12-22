@@ -71,7 +71,16 @@ public final class ClientArmPoseState {
     /** Gesture phase survives hold refreshes, so hands do not snap back every server heartbeat. */
     public static float ageTicks(int entityId) {
         Entry entry = POSES.get(entityId);
-        return entry == null ? 0 : Math.max(0, (time(entityId) - entry.startMillis) / 50F);
+        if (entry == null) return 0;
+        // Thrown by the blade's burst, the body goes by the film's own clock, as the arc it is carried along does.
+        float thrown = entry.pose == ArmPose.END_THROWN ? com.jayptucker.heroesevolved.client.hole.LastCutClient.thrown(entityId) : -1;
+        return thrown >= 0 ? thrown : Math.max(0, (time(entityId) - entry.startMillis) / 50F);
+    }
+
+    /** How many ticks the gesture has left, or 0 for none. */
+    public static float remainingTicks(int entityId) {
+        Entry entry = POSES.get(entityId);
+        return entry == null ? 0 : Math.max(0, (entry.endMillis - time(entityId)) / 50F);
     }
 
     /** Which gesture this is, unlike every other one shown before or since, or 0 for none. */
@@ -95,7 +104,8 @@ public final class ClientArmPoseState {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level != null && mc.level.getEntity(entity) instanceof net.minecraft.world.entity.Mob)
             return (long) (com.jayptucker.heroesevolved.client.ClientMobTime.clock(entity, mc.level.getGameTime()) * 50);
-        return clock.getAsLong();
+        // Everyone's gestures slow with the slow motion in Sylar's death's film (client/hole/LastCutClient).
+        return clock.getAsLong() - (long) (com.jayptucker.heroesevolved.client.hole.LastCutClient.lag(mc.getTimer().getGameTimeDeltaPartialTick(false)) * 50);
     }
 
     private record Entry(ArmPose pose, long startMillis, long endMillis) {

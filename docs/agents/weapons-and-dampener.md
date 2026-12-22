@@ -37,7 +37,8 @@ for the Company's guards (`weapons/`, art in `client/effects/setpiece/WeaponArt`
   Keep the gun's magazine topped with `PowerWeapons.reload`.
 - **TaCZ times shots in real milliseconds.** Draws, fire rates and cooldowns read a wall clock, not game ticks. In
   play that is the same thing; in game tests the server runs ticks as fast as it can, so every shot comes back
-  `COOL_DOWN`. Tests that fire real TaCZ guns hold each tick to 50 ms (`WeaponGameTests.realTime`).
+  `COOL_DOWN`. Tests that fire real TaCZ guns hold each tick to 50 ms (`WeaponGameTests.realTime`); 10 ms was enough for
+  a pistol and a taser (`TownLawGameTests`). A test that skips this passes most of the time and fails on a fast run.
 - **Slowed time reaches a gun through `TaczLink` (December 2026).** A shooter slowed time holds fires at the gun's own
   gap stretched by their rate: `TaczLink.slowedTrigger` cancels `GunShootEvent` on both sides (each side keeps its own
   last-shot tick, since an integrated server shares the class) while `game time - last < slowedGap` (TaCZ's

@@ -83,6 +83,11 @@ public record TimeIntroPayload(int stage, java.util.List<Integer> players) imple
      */
     public static final int PAST_BUTTERFLY = 68;
     /**
+     * Sylar steps into the stopped second (time/wayback/WayBackWake): run through and held, the film's own Sylar moves.
+     * Its film starts now (client/effects/intro/WakeFilm), on time/wayback/WakeGeometry.
+     */
+    public static final int PAST_WAKE = 69;
+    /**
      * The Last Day after the wave, the instruction line as it changes: dig out whoever is trapped, lift them, carry them,
      * get to the stair; and before the doors open, go down to the lobby.
      */

@@ -106,6 +106,10 @@ final class UltimateTable {
         m.put("sunborn_sunspear", com.jayptucker.heroesevolved.sunborn.SunbornUltimates.OFFENSE);
         m.put("sunborn_aureole", com.jayptucker.heroesevolved.sunborn.SunbornUltimates.DEFENSE);
         m.put("sunborn_long_day", com.jayptucker.heroesevolved.sunborn.SunbornUltimates.SUPPORT);
+        // Worldwalking
+        m.put("worldwalking_thousand_doors", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.OFFENSE);
+        m.put("worldwalking_other_side", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.DEFENSE);
+        m.put("worldwalking_crossroads", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

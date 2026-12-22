@@ -7088,5 +7088,468 @@
         "design_cooldown": 0
       }
     ]
+  },
+  {
+    "power": "worldwalking",
+    "branch_names": [
+      "Blade",
+      "Walker",
+      "Old Land",
+      "Heart"
+    ],
+    "branches": [
+      [
+        {
+          "id": "worldwalking_keen_seam",
+          "name": "Keen Seam",
+          "description": "A foe that walks into one of your seams is cut by its edge, and staggers the second time.",
+          "icon": "minecraft:glass_pane",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_full_edge",
+          "name": "Full Edge",
+          "description": "With every shard home, your first cut lands a critical hit.",
+          "icon": "minecraft:iron_sword",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_clean_cut",
+          "name": "Clean Cut",
+          "description": "A cut through an arrow, a fireball or a thrown thing splits it in two, harmless.",
+          "icon": "minecraft:shears",
+          "level": 3,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_thousand_cuts",
+          "name": "Thousand Cuts",
+          "description": "Evolution of Drawing Cut. Each cut leaves three small seams for one shard.",
+          "icon": "minecraft:amethyst_cluster",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_one_cut"
+        },
+        {
+          "id": "worldwalking_one_cut",
+          "name": "One Cut",
+          "description": "Evolution of Drawing Cut. One slow draw cuts everything along 20 blocks at once, through armour, and leaves one seam that long.",
+          "icon": "minecraft:netherite_sword",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_thousand_cuts"
+        },
+        {
+          "id": "worldwalking_splinter",
+          "name": "Splinter",
+          "description": "Throw a shard into the foe you aim at, up to 24 blocks away. It stays there: a seam that goes wherever they go, to step to or sheathe through.",
+          "icon": "minecraft:prismarine_shard",
+          "level": 4,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "splinter",
+          "energy": 23,
+          "cooldown": 240,
+          "design_energy": 22,
+          "design_cooldown": 240,
+          "role": "offense"
+        },
+        {
+          "id": "worldwalking_crossing_cuts",
+          "name": "Crossing Cuts",
+          "description": "Two seams that cross burst like glass when they are sheathed, cutting everyone near.",
+          "icon": "minecraft:cobweb",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "worldwalking_iaido",
+          "name": "Iaido",
+          "description": "Capstone. Stand still with every shard home for 2 seconds: your next Drawing Cut is instant, reaches twice as far and lands a critical hit.",
+          "icon": "minecraft:diamond_sword",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "worldwalking_slip_free",
+          "name": "Slip Free",
+          "description": "Breaking apart slips you out of webs, snares, grabs and anything else holding you.",
+          "icon": "minecraft:feather",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_into_the_blow",
+          "name": "Into the Blow",
+          "description": "Stepping toward a blow, not away from it, makes the moment that blows pass through you longer.",
+          "icon": "minecraft:target",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_take_a_hand",
+          "name": "Take a Hand",
+          "description": "Take the hand of a friend within 4 blocks. For 10 seconds they break apart with you: you step together, or walk the old land together.",
+          "icon": "minecraft:lead",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "take_a_hand",
+          "energy": 18,
+          "cooldown": 260,
+          "design_energy": 16,
+          "design_cooldown": 260,
+          "role": "support"
+        },
+        {
+          "id": "worldwalking_splinters",
+          "name": "Splinters",
+          "description": "Evolution of Step Aside. Your pieces cut whoever they pass through.",
+          "icon": "minecraft:flint",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_long_walk"
+        },
+        {
+          "id": "worldwalking_long_walk",
+          "name": "Long Walk",
+          "description": "Evolution of Step Aside. You can walk in the old land for 10 seconds, and you cover its ground twice as fast.",
+          "icon": "minecraft:leather_boots",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_splinters"
+        },
+        {
+          "id": "worldwalking_open_house",
+          "name": "Open House",
+          "description": "Friends who walk into any of your seams come out of the farthest one.",
+          "icon": "minecraft:oak_door",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "worldwalking_held_together",
+          "name": "Held Together",
+          "description": "Capstone. Once every two minutes, a blow that would kill you breaks you into shards instead. You re-form at your nearest seam with 4 hearts and every shard cracked.",
+          "icon": "minecraft:totem_of_undying",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "worldwalking_old_sun",
+          "name": "Old Sun",
+          "description": "The old land's evening light slowly mends you and any friend standing by one of your seams.",
+          "icon": "minecraft:glowstone_dust",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_undertow",
+          "name": "Undertow",
+          "description": "Foes beside a seam as it slams are dragged off their feet toward it.",
+          "icon": "minecraft:nautilus_shell",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_lost_footing",
+          "name": "Lost Footing",
+          "description": "A foe that comes back from Exile can't jump or sprint for 3 seconds.",
+          "icon": "minecraft:slime_ball",
+          "level": 3,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "worldwalking_pocket",
+          "name": "Pocket",
+          "description": "Open a ledge in the old land that keeps nine things for you, wherever you are. Shulker boxes don't fit.",
+          "icon": "minecraft:bundle",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "pocket",
+          "energy": 8,
+          "cooldown": 60,
+          "design_energy": 12,
+          "design_cooldown": 60,
+          "role": "utility"
+        },
+        {
+          "id": "worldwalking_long_fall",
+          "name": "Long Fall",
+          "description": "Evolution of Exile. The longer a foe tumbles in the old land, the harder it comes out.",
+          "icon": "minecraft:pointed_dripstone",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_return_to_sender"
+        },
+        {
+          "id": "worldwalking_return_to_sender",
+          "name": "Return to Sender",
+          "description": "Evolution of Exile. Your swallowing seam takes every shot for 3 seconds and sends them all back at whoever fired.",
+          "icon": "minecraft:spectral_arrow",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_long_fall"
+        },
+        {
+          "id": "worldwalking_closing_seams",
+          "name": "Closing Seams",
+          "description": "Signature. Your shards leave you and cut a cage of seams round a crowd, up to 24 blocks away. Then every one slams shut at once.",
+          "icon": "minecraft:iron_bars",
+          "level": 4,
+          "cost": 3,
+          "active": true,
+          "requires": "",
+          "mechanic": "closing_seams",
+          "energy": 52,
+          "cooldown": 900,
+          "design_energy": 52,
+          "design_cooldown": 900,
+          "role": "offense",
+          "signature": true
+        },
+        {
+          "id": "worldwalking_old_stone",
+          "name": "Old Stone",
+          "description": "Evolution of Borrowed Ground. The ground comes from deep under the old land: deepslate, twice as tough, lasting a minute.",
+          "icon": "minecraft:deepslate",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_landslide",
+          "power_level": 14
+        },
+        {
+          "id": "worldwalking_landslide",
+          "name": "Landslide",
+          "description": "Evolution of Borrowed Ground. A whole slope pours out of the seam and carries foes away.",
+          "icon": "minecraft:coarse_dirt",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_old_stone",
+          "power_level": 14
+        },
+        {
+          "id": "worldwalking_crowded_sky",
+          "name": "Crowded Sky",
+          "description": "Capstone. Exile takes up to six foes at once. They knock into each other as they tumble, and all come out together.",
+          "icon": "minecraft:ender_eye",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "worldwalking_steady_beat",
+          "name": "Steady Beat",
+          "description": "Your shards' cracks mend twice as fast while every shard is home.",
+          "icon": "minecraft:clock",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 20
+        },
+        {
+          "id": "worldwalking_between_beats",
+          "name": "Between Beats",
+          "description": "Your own heart never freezes you again, and nothing you do in a skipped beat cracks a shard.",
+          "icon": "minecraft:comparator",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 21
+        },
+        {
+          "id": "worldwalking_twice_home",
+          "name": "Twice Home",
+          "description": "Evolution of Sheathe. The shards fly back out to where they hung, then home a second time.",
+          "icon": "minecraft:echo_shard",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_drag",
+          "power_level": 23
+        },
+        {
+          "id": "worldwalking_drag",
+          "name": "Drag",
+          "description": "Evolution of Sheathe. The shards hook foes on their way and haul them to you.",
+          "icon": "minecraft:fishing_rod",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "worldwalking_twice_home",
+          "power_level": 23
+        },
+        {
+          "id": "worldwalking_old_self",
+          "name": "Old Self",
+          "description": "Signature. The you who never crossed still has the power you lost. For 10 seconds they stand in the old land behind your seams and strike out through every open one with it.",
+          "icon": "minecraft:player_head",
+          "level": 5,
+          "cost": 3,
+          "active": true,
+          "requires": "",
+          "mechanic": "old_self",
+          "energy": 55,
+          "cooldown": 900,
+          "design_energy": 56,
+          "design_cooldown": 900,
+          "role": "offense",
+          "signature": true,
+          "power_level": 25
+        },
+        {
+          "id": "worldwalking_skip",
+          "name": "Skip",
+          "description": "Make your heart skip now: foes within 8 blocks freeze for a second. It cracks two shards.",
+          "icon": "minecraft:recovery_compass",
+          "level": 5,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "skip",
+          "energy": 21,
+          "cooldown": 240,
+          "design_energy": 20,
+          "design_cooldown": 240,
+          "role": "utility",
+          "power_level": 27
+        },
+        {
+          "id": "worldwalking_breaking_point",
+          "name": "Breaking Point",
+          "description": "Shatterpoint lasts 4 seconds longer, and every foe struck down in it adds another 4.",
+          "icon": "minecraft:end_crystal",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 27
+        },
+        {
+          "id": "worldwalking_unbroken",
+          "name": "Unbroken",
+          "description": "Capstone. Once a day, when the last shard would break, every crack closes instead. For 20 seconds the blade cuts through anything, and nothing you do cracks it.",
+          "icon": "minecraft:nether_star",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 30
+        }
+      ]
+    ],
+    "styles": [
+      {
+        "id": "worldwalking_thousand_doors",
+        "name": "Thousand Doors",
+        "description": "Offense Ultimate. Ten seams open all round your target, and out of each steps another you, who cuts once and is gone. You come last, straight through the middle, and every seam slams shut behind you.",
+        "icon": "minecraft:iron_door",
+        "level": 1,
+        "cost": 0,
+        "active": true,
+        "energy": 0,
+        "cooldown": 0,
+        "role": "offense",
+        "mechanic": "worldwalking_thousand_doors",
+        "design_energy": 0,
+        "design_cooldown": 0
+      },
+      {
+        "id": "worldwalking_other_side",
+        "name": "Other Side",
+        "description": "Defense Ultimate. For 8 seconds a ring of seams circles you and your friends. It swallows shots and blows from outside, and sends them back out at whoever made them.",
+        "icon": "minecraft:shield",
+        "level": 1,
+        "cost": 0,
+        "active": true,
+        "energy": 0,
+        "cooldown": 0,
+        "role": "defense",
+        "mechanic": "worldwalking_other_side",
+        "design_energy": 0,
+        "design_cooldown": 0
+      },
+      {
+        "id": "worldwalking_crossroads",
+        "name": "Crossroads",
+        "description": "Support Ultimate. The places you've stood today, your home and your waymarks hang in front of you. Look at one, and a door for everyone stands open to it for 15 seconds. Friends near it are mended.",
+        "icon": "minecraft:compass",
+        "level": 1,
+        "cost": 0,
+        "active": true,
+        "energy": 0,
+        "cooldown": 0,
+        "role": "support",
+        "mechanic": "worldwalking_crossroads",
+        "design_energy": 0,
+        "design_cooldown": 0
+      }
+    ]
   }
 ]

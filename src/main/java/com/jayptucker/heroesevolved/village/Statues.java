@@ -140,7 +140,8 @@ public final class Statues {
             Map.entry("vibe", ArmPose.VIBE_OPEN), Map.entry("shapeshifting", ArmPose.SHIFT_SLAM),
             Map.entry("hydrokinesis", ArmPose.WATER_RAISE), Map.entry("power_amplification", ArmPose.AMP_RAISE),
             Map.entry("power_absorption", ArmPose.ABSORB_DRAW),
-            Map.entry("aurora", ArmPose.AURORA_CALL), Map.entry("sunborn", ArmPose.SUN_CALL));
+            Map.entry("aurora", ArmPose.AURORA_CALL), Map.entry("sunborn", ArmPose.SUN_CALL),
+            Map.entry("worldwalking", ArmPose.WW_CUT_UP));
     /** The moment of each gesture the statue is frozen at, in ticks since it began (most peak at about 10). */
     private static final Map<ArmPose, Float> PEAKS = Map.of();
 

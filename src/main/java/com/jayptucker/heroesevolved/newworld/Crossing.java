@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.Cutscene;
+import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerWipe;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -40,6 +42,10 @@ public final class Crossing {
             return false;
         }
         NewWorldData data = NewWorldData.get(server);
+        // (Asked while they still have the power.)
+        if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
+        NewWorldData.Crossed before = data.crossed(p.getUUID());
+        if (before != null) return again(p, world, data, before, mode, debris);
         // What stays behind: the power (on record, with its Mastery), and the ender chest.
         ResourceLocation power = PlayerAbilityService.getData(p).assignedPower().map(Map.Entry::getKey).orElse(null);
         long mastery = power == null ? 0 : p.getData(ModDataAttachments.PLAYER_PROGRESSION).mastery();
@@ -50,16 +56,40 @@ public final class Crossing {
             PowerWipe.strip(p);
             PlayerPowerSyncService.sync(p);
         }
+        // Worldwalking: where they slept is what their first cut will open on, and the shards are whoever's had Space-Time.
+        com.jayptucker.heroesevolved.worldwalking.Bearer.crossed(p, power);
         // The bed or anchor they woke at in the old world means nothing now.
         p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
-        BlockPos landing = LandingSpots.pick(world, data.landings(), world.random);
+        NewWorld.sunny(p);
+        BlockPos landing = LandingAhead.take(p, world);
         data.cross(p.getUUID(), new NewWorldData.Crossed(p.getGameProfile().getName(), server.overworld().getGameTime(), System.currentTimeMillis(),
-                how, power, mastery, chest, landing, false));
-        drop(p, world, landing, mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode);
-        Landfall.begin(p, world, landing, debris);
+                how, power, mastery, chest, landing, false, new ListTag(), false));
+        down(p, world, landing, mode, debris);
         HeroesEvolved.LOGGER.info("{} crosses into the new world ({}{}), coming down at {} {}", p.getGameProfile().getName(), how,
                 power == null ? ", with no power" : ", leaving " + power, landing.getX(), landing.getZ());
         return true;
+    }
+
+    /**
+     * Someone who has crossed already, taken again (an admin had put them back in the End): down they come, with all they
+     * have now. The record of what they first left behind is the only copy of it, so it stays as it is.
+     */
+    private static boolean again(ServerPlayer p, ServerLevel world, NewWorldData data, NewWorldData.Crossed before, @Nullable GameType mode, boolean debris) {
+        NewWorld.sunny(p);
+        BlockPos landing = LandingAhead.take(p, world);
+        data.cross(p.getUUID(), before.again(landing));
+        down(p, world, landing, mode, debris);
+        HeroesEvolved.LOGGER.info("{} falls into the new world again, coming down at {} {}", p.getGameProfile().getName(), landing.getX(), landing.getZ());
+        return true;
+    }
+
+    /** Out of the sky over {@code landing}, or on the ground there at once if the fall's cutscene is off. */
+    private static void down(ServerPlayer p, ServerLevel world, BlockPos landing, @Nullable GameType mode, boolean debris) {
+        GameType as = mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode;
+        if (Cutscenes.on(Cutscene.FALL)) {
+            drop(p, world, landing, as);
+            Landfall.begin(p, world, landing, debris);
+        } else Landfall.land(p, world, landing, as, debris);
     }
 
     /** Someone joining for the first time after the End was won: they come down into the new world, with nothing. */
@@ -71,13 +101,12 @@ public final class Crossing {
 
     /**
      * Out of the sky over {@code landing}: the ground there is made (its chunk), they are put {@link NewWorldGeometry#FALL_FROM}
-     * over it and thrown down.
+     * over it, and as far again as they fall in their own eyes first ({@link NewWorldGeometry#EYES_DROP}), and thrown down.
      */
     static void drop(ServerPlayer p, ServerLevel world, BlockPos landing, GameType mode) {
         world.getChunk(landing);
-        int top = world.getMaxBuildHeight() - NewWorldGeometry.CEILING_GAP;
         Vec3 ground = NewWorld.ground(world, landing);
-        double y = Math.min(top, ground.y + NewWorldGeometry.FALL_FROM);
+        double y = ground.y + NewWorldGeometry.FALL_FROM + NewWorldGeometry.EYES_DROP;
         p.stopRiding();
         p.ejectPassengers();
         // And put there outright: a fake player's (a test's, another mod's) connection ignores the teleport (EndBattle.place).

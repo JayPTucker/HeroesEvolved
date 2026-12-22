@@ -109,12 +109,13 @@ public final class BlackHole {
 
     /**
      * {@code p} reaches the heart (or the console sends them in): they are held. {@code how}: "sylar" for his death,
-     * "walked" for later, "admin" for the console. {@code film}: whether their client plays the eruption film first.
+     * "walked" for later, "admin" for the console. {@code film}: whether their client shows them adrift in space first.
      */
     public static void take(ServerPlayer p, String how, boolean film) {
         MinecraftServer server = p.getServer();
         HoleData data = HoleData.get(server);
         if (data.holds(p.getUUID())) return;
+        if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         EndData.Home home = EndData.get(server).home(p.getUUID());
         Vec3 core = data.open() ? data.at() : p.position();
         ServerLevel end = server.getLevel(Level.END);
@@ -136,7 +137,10 @@ public final class BlackHole {
             SetPiecePayload.sendSeeded(level, Piece.END_HOLE_TAKE, core, p.position(), 1, null, 0, 0);
             level.playSound(null, core.x, core.y, core.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 3, .4F);
         }
-        PacketDistributor.sendToPlayer(p, new HeldPayload(true, film ? 0 : -1));
+        boolean drifts = film && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE);
+        PacketDistributor.sendToPlayer(p, new HeldPayload(true, drifts ? 0 : -1));
+        // Everyone's builds are out there with them.
+        if (drifts) com.jayptucker.heroesevolved.builds.BuildSky.send(p);
         HeroesEvolved.LOGGER.info("{} is held by the black hole ({})", p.getGameProfile().getName(), how);
     }
 
@@ -162,6 +166,7 @@ public final class BlackHole {
     }
 
     private static void letGo(ServerPlayer p) {
+        com.jayptucker.heroesevolved.newworld.LandingAhead.done(p.getUUID());
         HoleData data = HoleData.get(p.getServer());
         HoleData.Held was = data.release(p.getUUID());
         if (was == null) return;
@@ -172,6 +177,7 @@ public final class BlackHole {
         if (was.homeIn() != null && was.home() != null && end.home(p.getUUID()) == null)
             end.home(p.getUUID(), new EndData.Home(was.homeIn(), was.home(), p.getYRot(), 0));
         EndBattle.returnHome(p);
+        com.jayptucker.heroesevolved.endgame.BladeWounds.over(p);
         PacketDistributor.sendToPlayer(p, new HeldPayload(false, -1));
         p.sendSystemMessage(Component.translatable("endgame.heroesevolved.hole.released").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         HeroesEvolved.LOGGER.info("{} is let go by the black hole", p.getGameProfile().getName());
@@ -209,6 +215,8 @@ public final class BlackHole {
     /** The console's Take: {@code p} held now, film and all, wherever they are (no hole needed). */
     public static String takeNow(ServerPlayer p) {
         if (held(p)) return p.getGameProfile().getName() + " is already held.";
+        if (com.jayptucker.heroesevolved.newworld.NewWorld.crossed(p))
+            return p.getGameProfile().getName() + " has already crossed into the new world (undo that first to take them again).";
         take(p, "admin", true);
         return p.getGameProfile().getName() + " is held: the film, then the fall into the new world (or release them from the console first).";
     }
@@ -287,6 +295,11 @@ public final class BlackHole {
      * anyone whose client never said so a while after their films should have ended ({@link HoleGeometry#CROSS_AFTER}).
      */
     private static void crossReady(MinecraftServer server, HoleData data, long now) {
+        // Meanwhile the land each will come down on is made, one of them at a time.
+        for (UUID id : data.held().keySet()) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null && com.jayptucker.heroesevolved.newworld.LandingAhead.ready(p)) break;
+        }
         boolean eaten = !data.eats() || data.eatDone() >= 0;
         if (!eaten) return;
         for (Map.Entry<UUID, HoleData.Held> e : List.copyOf(data.held().entrySet())) {
@@ -334,6 +347,9 @@ public final class BlackHole {
         level.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.6F, .55F);
         level.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.4F, .5F);
     }
+
+    /** Their power is theirs to be torn out again (a showing of it is over, or it let them go). */
+    static void whole(UUID id) { TORN.remove(id); }
 
     /** Players it is drawing while it eats the End who aren't drawn by his death: when it caught each (game time). */
     private static final Map<UUID, Long> CAUGHT = new java.util.HashMap<>();
@@ -443,10 +459,7 @@ public final class BlackHole {
      */
     @SubscribeEvent
     public static void started(ServerStartedEvent event) {
-        PLAYERS.clear();
-        CAUGHT.clear();
-        READY.clear();
-        Inrush.forget();
+        forget();
         com.jayptucker.heroesevolved.endgame.LastCut.forget();
         com.jayptucker.heroesevolved.endgame.Reckoning.forget();
         update(event.getServer());
@@ -491,6 +504,7 @@ public final class BlackHole {
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         PLAYERS.remove(id); CAUGHT.remove(id); READY.remove(id); TORN.remove(id);
+        com.jayptucker.heroesevolved.newworld.LandingAhead.done(id);
     }
 
     /**
@@ -546,7 +560,7 @@ public final class BlackHole {
         return seconds / 86400 + " days";
     }
 
-    /** Tests: forget the drawn objects kept for players outside the player list. */
+    /** Everything kept only in memory, which outlives a world closed in singleplayer: forgotten as the next one starts (and in tests). */
     static void forget() { PLAYERS.clear(); CAUGHT.clear(); READY.clear(); TORN.clear(); Inrush.forget(); HoleEater.forget(); }
 
     /** Every held player's id (tests, the console). */
@@ -555,7 +569,11 @@ public final class BlackHole {
     /** For EndBattle: the entities it should treat as gone (Sylar pulled in). */
     public static void swallow(ServerLevel level, Entity e) {
         HoleData data = HoleData.get(level.getServer());
-        Vec3 core = data.open() ? data.at() : e.position();
+        swallow(level, e, data.open() ? data.at() : e.position());
+    }
+
+    /** As above, for a hole whose heart is at {@code core}. */
+    public static void swallow(ServerLevel level, Entity e, Vec3 core) {
         SetPiecePayload.sendSeeded(level, Piece.END_HOLE_TAKE, core, e.position(), 1.4F, null, 0, 1);
         level.playSound(null, core.x, core.y, core.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4, .4F);
     }

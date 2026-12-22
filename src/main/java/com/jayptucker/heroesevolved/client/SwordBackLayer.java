@@ -121,8 +121,11 @@ public final class SwordBackLayer extends RenderLayer<AbstractClientPlayer, Play
 
     /** The sword in the hand at an age of a cut, in the model's pixels, from the motion alone. */
     private static Matrix4f plain(ArmPose move, float age, float main, float still, boolean free) {
-        BodyPose body = KatanaMotion.body(move, age).grounded(still);
-        KatanaMotion.Frame frame = KatanaMotion.frame(move, age, main, free);
+        return inBody(KatanaMotion.body(move, age).grounded(still), KatanaMotion.frame(move, age, main, free), main);
+    }
+
+    /** A sword held as {@code frame} says by a body posed as {@code body} says (Worldwalking's shard blade too: {@link ShardBlade}). */
+    static Matrix4f inBody(BodyPose body, KatanaMotion.Frame frame, float main) {
         Quaternionf torso = BodyRig.torso(body, main);
         Vector3f shoulder = BodyRig.carry(torso, new Vector3f(0, 12, 0), new Vector3f(-KatanaMotion.SHOULDER_X * main, KatanaMotion.SHOULDER_Y, 0))
                 .add(BodyRig.moved(body, main));
@@ -135,7 +138,7 @@ public final class SwordBackLayer extends RenderLayer<AbstractClientPlayer, Play
         return arm.rotateX(-(float) Math.PI / 2).rotateY((float) Math.PI).translate(main, 2, -10);
     }
 
-    private static Matrix4f hand(PlayerModel<?> model, HumanoidArm arm, float main) {
+    static Matrix4f hand(PlayerModel<?> model, HumanoidArm arm, float main) {
         PoseStack stack = new PoseStack();
         model.translateToHand(arm, stack);
         return inHand(pixels(stack), main);

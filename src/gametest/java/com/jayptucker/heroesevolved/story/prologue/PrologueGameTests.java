@@ -635,6 +635,37 @@ public final class PrologueGameTests {
                 .thenSucceed();
     }
 
+    /** The console's switch for its ending: off, the breach shuts behind the last one through and the pods come next. */
+    @GameTest(template = "rewind_empty", batch = "PrologueGameTests.filmOff", timeoutTicks = 2400)
+    public static void withItsCutsceneOffTheDayGoesStraightToThePods(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
+        helper.assertTrue(city != null, "The city dimension loads");
+        var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.LAST_DAY);
+        ServerPlayer[] players = new ServerPlayer[1];
+        Runnable cleanup = () -> { on.set(true); for (ServerPlayer p : players) if (p != null) remove(p); };
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(FractureCity.get(city).ready() && !TimeIntroService.sceneRunning()
+                        && !PrologueService.running(), "Waiting for the city"))
+                .thenExecute(() -> {
+                    players[0] = player(helper, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3))), "lastday-nofilm");
+                    PrologueService.join(players[0]);
+                })
+                .thenIdle(5)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    on.set(false);
+                    helper.assertTrue(PrologueService.skipTo(server, "finale", 0), "To the end of the day");
+                    helper.assertTrue(PrologueService.phase().equals("pods") && !PrologueService.finaleNow().on(), "No film: straight to the pods: " + PrologueService.phase());
+                }))
+                .thenIdle(5)
+                .thenExecute(() -> guard(cleanup, () -> {
+                    helper.assertTrue(PrologueService.pod(players[0]) >= 0 && PrologueService.breachViewers() == 0, "In their own pod, the breach shut");
+                    helper.assertTrue(players[0].getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "Out cold, as the film leaves them");
+                }))
+                .thenExecute(cleanup)
+                .thenSucceed();
+    }
+
     /**
      * The admin menu's "To cryopod": pressed in the apartments, the day jumps to the pods (the vault shut, Claire
      * sealed in Pod 14, the player in their own pod), then plays on to the waking in the bunker.

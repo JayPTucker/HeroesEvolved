@@ -1,6 +1,9 @@
 package com.jayptucker.heroesevolved.village;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.town.TownLanes;
+import com.jayptucker.heroesevolved.town.TownPlan;
+import com.jayptucker.heroesevolved.town.TownStructure;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.radio.BandChatter;
 import com.jayptucker.heroesevolved.radio.EmergencyBand;
@@ -46,7 +49,7 @@ public final class Growth {
     public enum Mood { THRIVING, STEADY, STRUGGLING }
     public static final int THRIVING = 8, RECENT_DAYS = 10, WEAR_EVERY = 2, LEAVE_EVERY = 3, FEWEST = 3;
     /** A house goes this far from the bell, on ground at most {@link #SLOPE} blocks out of level. */
-    public static final int NEAREST = 20, FURTHEST = 48, SLOPE = 3;
+    public static final int NEAREST = 20, SLOPE = 3;
     private static final String[] FAMILIES = {"Halloran", "Pike", "Ashby", "Corrigan", "Mott", "Fenwick", "Larue", "Dunmore", "Quill", "Brand"};
     private static boolean templatesBroken;
 
@@ -87,7 +90,7 @@ public final class Growth {
 
     /** Guardians living there (loaded ones). */
     static int guardians(ServerLevel level, BlockPos bell) {
-        return level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(Villages.RADIUS), GiftedMobs::isGood).size();
+        return level.getEntitiesOfClass(Villager.class, new AABB(bell).inflate(Villages.reach(level, bell)), GiftedMobs::isGood).size();
     }
 
     /** A thriving village with a guardian: a haven. */
@@ -127,7 +130,10 @@ public final class Growth {
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
         if (server.overworld().getGameTime() % 200 != 0) return;
-        ServerLevel level = server.overworld();
+        for (ServerLevel level : Villages.worlds(server)) pass(server, level);
+    }
+
+    private static void pass(MinecraftServer server, ServerLevel level) {
         // Boards go up by themselves only in real worlds: on the game-test server every test's bell would get one on its
         // floor. Tests call Projects.consider themselves.
         boolean projects = !(server instanceof net.minecraft.gametest.framework.GameTestServer);
@@ -193,8 +199,12 @@ public final class Growth {
     // A new house
     // ------------------------------------------------------------------
 
-    /** The village's kind, for its houses: plains, desert, savanna, snowy or taiga. */
+    /** The kind of a town of the new world (town/TownStructure), which builds in its own style whatever the land. */
+    static final String TOWN = "town";
+
+    /** The village's kind, for its houses: plains, desert, savanna, snowy or taiga, or {@link #TOWN}. */
     static String kind(ServerLevel level, BlockPos bell) {
+        if (TownStructure.planAt(level, bell) != null) return TOWN;
         var biome = level.getBiome(bell);
         if (biome.is(BiomeTags.HAS_VILLAGE_DESERT)) return "desert";
         if (biome.is(BiomeTags.HAS_VILLAGE_SAVANNA)) return "savanna";
@@ -205,73 +215,108 @@ public final class Growth {
 
     /** Plans one of {@code v}'s kind's small houses now (tests, previews; villages build what their board asks for). */
     public static Rebuild.Site grow(ServerLevel level, VillageMemory.Village v) {
-        String kind = kind(level, v.bell);
-        int count = kind.equals("taiga") ? 5 : 8;
-        int first = level.random.nextInt(count);
-        for (int k = 0; k < count; k++) {
-            Rebuild.Site site = grow(level, v, ResourceLocation.withDefaultNamespace("village/" + kind + "/houses/" + kind + "_small_house_" + ((first + k) % count + 1)));
+        List<ResourceLocation> small = new ArrayList<>(smallHouses(kind(level, v.bell)));
+        net.minecraft.Util.shuffle(small, level.random);
+        for (ResourceLocation id : small) {
+            Rebuild.Site site = grow(level, v, id);
             if (site != null) return site;
+        }
+        return null;
+    }
+
+    /** The smallest houses a village of {@code kind} builds. */
+    static List<ResourceLocation> smallHouses(String kind) {
+        List<ResourceLocation> out = new ArrayList<>();
+        if (kind.equals(TOWN))
+            for (String look : new String[]{"brick", "clay", "pine"})
+                out.add(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "town/houses/bungalow_" + look));
+        else for (int i = 1; i <= (kind.equals("taiga") ? 5 : 8); i++)
+            out.add(ResourceLocation.withDefaultNamespace("village/" + kind + "/houses/" + kind + "_small_house_" + i));
+        return out;
+    }
+
+    /** Where a building goes: the corner of its footprint, at its floor's height, and which way it is turned. */
+    record Place(BlockPos corner, Rotation rotation) {}
+
+    /**
+     * Room for {@code template}: in a generated town, one of the lots it was laid out with and left empty, facing its street.
+     * With none left it lays a new lane with more ({@link TownLanes}), and the building waits for that. Where there is no
+     * land for one, and in every other village, anywhere open round the bell ({@link #spot}), turned whichever way fits.
+     */
+    private static Place place(ServerLevel level, BlockPos bell, StructureTemplate template) {
+        var town = TownStructure.planAt(level, bell);
+        if (town != null) {
+            if (Rebuild.laying(level, bell) != null) return null;   // its lots are in the plan before the lane is on the ground
+            for (TownPlan.Site lot : town.vacant()) {
+                BlockPos corner = lot.corner(template.getSize(lot.turn()));
+                BlockPos fits = corner == null ? null : fits(level, corner.getX(), corner.getZ(), template.getSize(lot.turn()));
+                if (fits != null) return new Place(fits, lot.turn());
+            }
+            if (TownLanes.lay(level, bell) != null) return null;
+        }
+        int turn = level.random.nextInt(4);
+        for (int k = 0; k < 4; k++) {
+            Rotation rotation = Rotation.values()[(turn + k) % 4];
+            BlockPos corner = spot(level, bell, template, rotation);
+            if (corner != null) return new Place(corner, rotation);
         }
         return null;
     }
 
     /**
      * Plans the building in template {@code id} for {@code v}, on open, level, natural ground {@link #NEAREST} to
-     * {@link #FURTHEST} blocks from its bell, turned whichever way fits, to go up from the next morning. Null if there is
+     * {@link #furthest} blocks from its bell, turned whichever way fits, to go up from the next morning. Null if there is
      * nowhere to put it (or {@code mobGriefing} is off).
      */
     public static Rebuild.Site grow(ServerLevel level, VillageMemory.Village v, ResourceLocation id) {
         if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || templatesBroken) return null;
         StructureTemplate template = level.getStructureManager().get(id).orElse(null);
         if (template == null) return null;
-        int turn = level.random.nextInt(4);
-        for (int k = 0; k < 4; k++) {
-            Rotation rotation = Rotation.values()[(turn + k) % 4];
-            BlockPos corner = spot(level, v.bell, template, rotation);
-            if (corner == null) continue;
-            // spot() checked the ground from this corner; a turned template is built out from its origin the other way.
-            BlockPos origin = originFor(template, rotation, corner);
-            List<StructureTemplate.StructureBlockInfo> blocks = blocks(level, template, origin, rotation);
+        Place place = place(level, v.bell, template);
+        if (place == null) return null;
+        BlockPos corner = place.corner();
+        Rotation rotation = place.rotation();
+        // spot() checked the ground from this corner; a turned template is built out from its origin the other way.
+        BlockPos origin = originFor(template, rotation, corner);
+        List<StructureTemplate.StructureBlockInfo> blocks = blocks(level, template, origin, rotation);
+        if (blocks == null) return null;
+        if (buriedEntrance(level, blocks, rotation.rotate(front(template, id)))) {
+            corner = corner.above();
+            origin = origin.above();
+            blocks = blocks(level, template, origin, rotation);
             if (blocks == null) return null;
-            if (buriedEntrance(level, blocks, rotation.rotate(front(template, id)))) {
-                corner = corner.above();
-                origin = origin.above();
-                blocks = blocks(level, template, origin, rotation);
-                if (blocks == null) return null;
-            }
-            restyle(level, v, id, blocks);
-            List<BlockPos> positions = new ArrayList<>();
-            List<BlockState> states = new ArrayList<>();
-            BlockPos anchor = origin;
-            blocks.sort(Comparator.<StructureTemplate.StructureBlockInfo>comparingInt(b -> b.pos().getY())
-                    .thenComparingDouble(b -> b.pos().distSqr(anchor)));
-            for (StructureTemplate.StructureBlockInfo b : blocks) {
-                if (b.state().is(Blocks.STRUCTURE_VOID) || b.state().is(Blocks.JIGSAW)) continue;
-                // The house's empty rooms are work only where they clear grass or flowers; over air there's nothing to do,
-                // and counting it would finish the house well inside its two days.
-                if (b.state().isAir() && level.getBlockState(b.pos()).isAir()) continue;
-                positions.add(b.pos().immutable());
-                states.add(b.state());
-            }
-            BlockPos center = corner.offset(rotated(template, rotation).getX() / 2, 0, rotated(template, rotation).getZ() / 2);
-            // On a slope: dig first, then the foundation, then the house.
-            List<BlockPos> dig = new ArrayList<>(), fill = new ArrayList<>();
-            List<BlockState> fillStates = new ArrayList<>();
-            grade(level, v, corner, rotated(template, rotation), dig, fill, fillStates);
-            Rebuild.Site site;
-            if (dig.isEmpty() && fill.isEmpty()) site = Rebuild.plan(level, v.bell, center, origin.getY(), positions, states);
-            else {
-                fill.addAll(positions);
-                fillStates.addAll(states);
-                List<BlockState> air = new ArrayList<>(java.util.Collections.nCopies(dig.size(), Blocks.AIR.defaultBlockState()));
-                site = Rebuild.replan(level, v.bell, center, origin.getY(), dig, air, fill, fillStates);
-            }
-            site.home = new Projects.Home(id, origin, rotation);
-            Rebuild.begin(level, site);
-            HeroesEvolved.LOGGER.info("Village {} will build {} at {}", v.name, id, origin);
-            return site;
         }
-        return null;
+        restyle(level, v, id, blocks);
+        List<BlockPos> positions = new ArrayList<>();
+        List<BlockState> states = new ArrayList<>();
+        BlockPos anchor = origin;
+        blocks.sort(Comparator.<StructureTemplate.StructureBlockInfo>comparingInt(b -> b.pos().getY())
+                .thenComparingDouble(b -> b.pos().distSqr(anchor)));
+        for (StructureTemplate.StructureBlockInfo b : blocks) {
+            if (b.state().is(Blocks.STRUCTURE_VOID) || b.state().is(Blocks.JIGSAW)) continue;
+            // The house's empty rooms are work only where they clear grass or flowers; over air there's nothing to do,
+            // and counting it would finish the house well inside its two days.
+            if (b.state().isAir() && level.getBlockState(b.pos()).isAir()) continue;
+            positions.add(b.pos().immutable());
+            states.add(b.state());
+        }
+        BlockPos center = corner.offset(rotated(template, rotation).getX() / 2, 0, rotated(template, rotation).getZ() / 2);
+        // On a slope: dig first, then the foundation, then the house.
+        List<BlockPos> dig = new ArrayList<>(), fill = new ArrayList<>();
+        List<BlockState> fillStates = new ArrayList<>();
+        grade(level, v, corner, rotated(template, rotation), dig, fill, fillStates);
+        Rebuild.Site site;
+        if (dig.isEmpty() && fill.isEmpty()) site = Rebuild.plan(level, v.bell, center, origin.getY(), positions, states);
+        else {
+            fill.addAll(positions);
+            fillStates.addAll(states);
+            List<BlockState> air = new ArrayList<>(java.util.Collections.nCopies(dig.size(), Blocks.AIR.defaultBlockState()));
+            site = Rebuild.replan(level, v.bell, center, origin.getY(), dig, air, fill, fillStates);
+        }
+        site.home = new Projects.Home(id, origin, rotation);
+        Rebuild.begin(level, site);
+        HeroesEvolved.LOGGER.info("Village {} will build {} at {}", v.name, id, origin);
+        return site;
     }
 
     private static net.minecraft.core.Vec3i rotated(StructureTemplate t, Rotation r) { return t.getSize(r); }
@@ -463,14 +508,17 @@ public final class Growth {
         return true;
     }
 
+    /** The furthest from its bell a village builds: as far as it reaches, so each house at its edge makes room for the next. */
+    static int furthest(ServerLevel level, BlockPos bell) { return Villages.reach(level, bell) - Villages.EDGE; }
+
     /** Where a house of {@code template}'s footprint fits: open, level ground, a block clear all round. Its corner, or null. */
     static BlockPos spot(ServerLevel level, BlockPos bell, StructureTemplate template, Rotation rotation) {
         net.minecraft.core.Vec3i size = template.getSize(rotation);
         // Level ground first; then gentle slopes, which the builders dig into and lay a foundation on.
         for (int slope : new int[]{1, SLOPE})
-            for (int ring = NEAREST; ring <= FURTHEST; ring += 3)
-                for (int i = 0; i < 20; i++) {
-                    double a = (i + level.random.nextDouble() * 0.5) * Math.PI * 2 / 20;
+            for (int ring = NEAREST, furthest = furthest(level, bell); ring <= furthest; ring += 3)
+                for (int i = 0, tries = Math.max(20, ring / 2); i < tries; i++) {
+                    double a = (i + level.random.nextDouble() * 0.5) * Math.PI * 2 / tries;
                     int x0 = bell.getX() + (int) Math.round(Math.cos(a) * ring), z0 = bell.getZ() + (int) Math.round(Math.sin(a) * ring);
                     BlockPos corner = fits(level, x0, z0, size, slope);
                     if (corner != null) return corner;
@@ -553,10 +601,12 @@ public final class Growth {
      * a tree trunk is not ground. The heightmap alone stops at a trunk, so a village in a wood once found no room for
      * anything and its board said "Finding room" for good (December 2026).
      */
-    static BlockPos surface(ServerLevel level, BlockPos column) {
+    public static BlockPos surface(ServerLevel level, BlockPos column) {
         BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
         int floor = level.getMinBuildHeight();
-        while (at.getY() > floor && wild(level.getBlockState(at)) && !PlayerBuilt.is(level, at)) at = at.below();
+        BlockState s;
+        // Through the air under a tree's branches, too: a bough over a field once made it no place to build.
+        while (at.getY() > floor && ((s = level.getBlockState(at)).isAir() || wild(s)) && !PlayerBuilt.is(level, at)) at = at.below();
         return at;
     }
 
@@ -624,10 +674,12 @@ public final class Growth {
         Projects.built(level, v, s);
         if (s.home() != null) Paths.plan(level, v, s.home());
         if (home) return;   // Homes.built has told the owner and the radio
+        BlockPos step = s.home() == null ? null : Paths.doorstep(level, s.bell(), s.home());
         for (int i = 0; i < beds; i++) {
             Villager newcomer = EntityType.VILLAGER.create(level);
             if (newcomer == null) break;
-            BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.center().offset(i * 2, 0, -4));
+            // At the front door: a few blocks from the middle was the roof of any house bigger than a hut.
+            BlockPos at = step != null ? step.above() : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, s.center().offset(i * 2, 0, -4));
             newcomer.moveTo(at.getX() + .5, at.getY(), at.getZ() + .5, 0, 0);
             Villagers.enter(level, newcomer);
         }

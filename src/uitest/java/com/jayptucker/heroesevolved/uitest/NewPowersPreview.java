@@ -56,6 +56,8 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -65,10 +67,10 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Photographs Aurora or Sunborn (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
+ * Photographs Aurora, Sunborn or Worldwalking (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
  * list of scenes, each staged afresh in a flat world 150 blocks from the spawn bunker, pressing the real keys on the
  * server and shooting at set ticks after the press. To add a move, add a {@link Scene} to {@link #aurora} or
- * {@link #sunborn}; nothing else changes. A press that is refused fails the run.
+ * {@link #sunborn} or {@link #worldwalking}; nothing else changes. A press that is refused fails the run.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class NewPowersPreview {
@@ -112,9 +114,17 @@ public final class NewPowersPreview {
     private static final List<BlockPos> BLOCKS = new ArrayList<>();
     private static List<Scene> scenes;
     private static boolean started;
-    private static int startup, age, index = -1, clock;
+    private static int startup, age, index = -1, clock, waited;
     private static String capture;
     private static Vec3 anchor = Vec3.ZERO;
+
+    /**
+     * Worldwalking is photographed where it is used: over the new world, on a wide lawn high above it, with a real old
+     * Overworld behind every seam. The others stand on a flat Overworld.
+     */
+    private static boolean across() { return power().equals(NewPowers.WORLDWALKING); }
+    private static int floor() { return across() ? 220 : -60; }
+    private static ServerLevel world(ServerPlayer p) { return across() ? com.jayptucker.heroesevolved.newworld.NewWorld.world(p.getServer()) : p.getServer().overworld(); }
 
     private static ResourceLocation power() { return ResourceLocation.fromNamespaceAndPath("heroesevolved", System.getProperty("heroes.newpowers.power", "aurora")); }
 
@@ -176,6 +186,7 @@ public final class NewPowersPreview {
         s.add(new Scene("j02-magnetosphere", FAR).with(20).set(p -> foe(p, 0, 9, true)).at(0, p -> ultimate(p, "aurora_magnetosphere")).at(30, p -> arrow(p, 0, 9)).shoot(10, 34, 42));
         s.add(new Scene("j03-northern-lights", Lens.still(-4, 1.5, -14, 0, 14, 10)).time(NIGHT).with(20).at(0, p -> ultimate(p, "aurora_northern_lights")).shoot(20, 60));
         s.add(new Scene("j04-northern-lights-noon", Lens.still(-4, 1.5, -14, 0, 12, 10)).with(20).at(0, p -> ultimate(p, "aurora_northern_lights")).shoot(60));
+        s.add(new Scene("r01-tow", WIDE).with(20).set(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(-2.4, 0, .5), anchor.add(.5, 1.5, 12)); look(p, .5, 1.5, 12); }).tap(20, pull).shoot(16, 24, 30, 33, 36, 42, 50));
         s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 2.6, true)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(2, 11, 20, 29, 38));
         s.add(new Scene("k02-dodge", SIDE).set(p -> foe(p, 0, 3, true)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(2, 5, 9));
         return s;
@@ -234,9 +245,144 @@ public final class NewPowersPreview {
         s.add(new Scene("j01-sunspear", FAR).with(20).set(p -> { foe(p, 0, 7, false); foe(p, 2, 11, false); }).at(0, p -> ultimate(p, "sunborn_sunspear")).shoot(12, 34, 42, 54, 80));
         s.add(new Scene("j02-aureole", FAR).with(20).set(p -> foe(p, 0, 8, false)).at(0, p -> ultimate(p, "sunborn_aureole")).shoot(10, 40));
         s.add(new Scene("j03-long-day", FAR).time(NIGHT).with(20).at(0, p -> ultimate(p, "sunborn_long_day")).shoot(20, 60));
+        s.add(new Scene("r01-through-seams", WIDE).with(20).set(p -> { foe(p, 4, 8, false); foe(p, -4, 9, false); foe(p, 0, 11, false); com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(-2.4, 0, .5), anchor.add(0, 1.5, 4), anchor.add(3.4, 1.6, 5), anchor.add(-3.4, 1.6, 6), anchor.add(.6, 2.8, 8)); look(p, 0, 1.5, 4); })
+                .at(20, p -> press(p, "seam-beam", glass)).at(56, p -> release(p, glass)).at(70, p -> { CooldownService.clearAll(p); press(p, "seam-shot", shot); release(p, shot); }).shoot(16, 34, 44, 54, 71, 73, 75));
         s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(1, 3, 11, 20, 29, 38));
         s.add(new Scene("k02-dodge", SIDE).set(p -> foe(p, 0, 4, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(2, 5, 9));
         return s;
+    }
+
+    private static List<Scene> worldwalking() {
+        String cut = "worldwalking_drawing_cut", step = "worldwalking_step_aside", sheathe = "worldwalking_sheathe", exile = "worldwalking_exile", ground = "worldwalking_borrowed_ground";
+        Lens seam = Lens.still(-3.4, 1.8, -1.2, .1, 1.25, 1.9), blade = Lens.still(-1.7, 1.5, 1.9, -.1, 1.05, .1), right = Lens.still(-3, 1.6, 2.2, 0, 1, .4);
+        List<Scene> s = new ArrayList<>();
+        s.add(new Scene("a01-rest-noon", CLOSE).shoot(-10, 2, 10, 24, 40));
+        s.add(new Scene("a02-rest-night", CLOSE).time(NIGHT).with(30).shoot(10));
+        s.add(new Scene("a03-rest-hud", BACK).time(DUSK).hud().set(p -> foe(p, 1, 6, false)).shoot(10));
+        s.add(new Scene("a04-blade", blade).tap(cut).at(30, p -> {}).shoot(20, 30, 36));
+        s.add(new Scene("a05-blade-right", right).time(DUSK).tap(cut).shoot(20, 34));
+        s.add(new Scene("b01-cut", SIDE).set(p -> foe(p, 0, 2.6, false)).tap(cut).shoot(0, 1, 2, 3, 4, 6, 9, 14, 30));
+        s.add(new Scene("b02-cut-three", FRONT).time(DUSK).set(p -> foe(p, 0, 2.6, false)).tap(cut).at(12, p -> again(p, cut)).at(24, p -> again(p, cut)).shoot(1, 2, 3, 5, 13, 14, 15, 17, 25, 26, 27, 29, 40));
+        s.add(new Scene("b03-seam", seam).tap(cut).shoot(5, 8, 20, 40));
+        s.add(new Scene("b04-seam-night", seam).time(NIGHT).tap(cut).shoot(20, 40));
+        s.add(new Scene("b05-cut-first", FIRST).hud().set(p -> foe(p, 0, 2.6, false)).tap(cut).at(12, p -> again(p, cut)).at(24, p -> again(p, cut)).shoot(1, 2, 3, 5, 9, 13, 14, 15, 18, 25, 26, 27, 30, 45));
+        s.add(new Scene("b06-throw", Lens.still(-8, 2.6, 5.5, 0, 1.2, 5.5)).set(p -> { foe(p, 0, 11, false); look(p, 0, 1.2, 11); }).hold(cut, 10).shoot(8, 10, 12, 15, 20, 30));
+        s.add(new Scene("b07-pit", Lens.still(-3.4, 2.6, -.4, 0, .5, 3.6)).set(p -> look(p, 0, 0, 4)).at(-1, p -> p.setShiftKeyDown(true)).tap(cut).at(3, p -> p.setShiftKeyDown(false)).shoot(3, 6, 10, 20, 40));
+        s.add(new Scene("b08-dash", Lens.still(-7, 2.4, 3.5, 0, 1, 3.5)).set(p -> { foe(p, 0, 3, false); foe(p, .4, 5, false); }).at(0, p -> p.setSprinting(true)).tap(cut).shoot(1, 3, 5, 8, 14, 24));
+        s.add(new Scene("b09-under", WIDE).set(p -> { throwAt(p, cut, 5, 2.6, 8); }).at(-1, p -> {}).at(18, p -> { look(p, 5, 2.6, 8); Casts.launch(p, new Vec3(0, .8, 0)); }).at(23, p -> again(p, cut)).shoot(23, 25, 27, 30, 33, 38));
+        // Step Aside, and the walk
+        s.add(new Scene("c01-step", SIDE).set(p -> foe(p, 0, 3, false)).tap(step).shoot(1, 3, 4, 5, 6, 8, 10, 13));
+        s.add(new Scene("c02-step-first", FIRST).hud().set(p -> foe(p, 0, 3, false)).tap(step).shoot(1, 3, 5, 7, 9, 12));
+        s.add(new Scene("c03-step-seam", Lens.still(-7, 3, 4, .5, 1.2, 4)).set(p -> hang(p, 1, 1.4, 8)).at(-3, p -> look(p, 1, 1.4, 8)).tap(step).shoot(2, 4, 5, 6, 8, 11));
+        s.add(new Scene("c04-behind", SIDE).set(p -> foe(p, 0, 5, false)).at(-1, p -> p.setShiftKeyDown(true)).tap(step).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 4, 6, 9, 13));
+        s.add(new Scene("c05-stream", SIDE).at(0, p -> p.setSprinting(true)).tap(step).shoot(2, 4, 5, 7, 10));
+        s.add(new Scene("c06-walk-first", FIRST).hud().set(p -> foe(p, 2, 6, false)).hold(step, 60).walk(12, 50).shoot(6, 9, 12, 15, 18, 24, 40, 56, 63, 67, 70, 76));
+        s.add(new Scene("c07-walk", new Lens(null, null, false, CameraType.THIRD_PERSON_FRONT)).time(NIGHT).hold(step, 40).walk(12, 36).shoot(9, 12, 15, 20, 30, 42, 46, 50));
+        s.add(new Scene("c08-walk-back", BACK).set(p -> hang(p, 2, 1.4, 7)).hold(step, 50).walk(12, 46).shoot(12, 18, 24, 40, 54));
+        // Sheathe
+        s.add(new Scene("d01-sheathe", Lens.still(-8, 3, 4.5, 0, 1.2, 4.5)).set(p -> { foe(p, 0, 4, false); hang(p, .8, 1.4, 7); hang(p, -1, 1.5, 9); hang(p, 0, 1.3, 4.3); look(p, 0, 1.4, 6); }).tap(sheathe).shoot(1, 3, 4, 5, 6, 7, 9, 12, 16));
+        s.add(new Scene("d02-sheathe-held", SIDE).time(DUSK).set(p -> { foe(p, 0, 5, false); hang(p, 2, 1.4, 7); hang(p, -2, 1.5, 8); hang(p, 0, 1.3, 8); look(p, 0, 1.2, 5); }).hold(sheathe, 30).shoot(8, 12, 17, 26, 31, 33, 35, 38, 42));
+        s.add(new Scene("d03-sheathe-first", FIRST).hud().set(p -> { foe(p, 0, 5, false); hang(p, 1.2, 1.4, 6); hang(p, -1.4, 1.5, 6); look(p, 0, 1.4, 5); }).tap(sheathe).shoot(2, 4, 6, 8, 11));
+        s.add(new Scene("d04-ring", FRONT).set(p -> foe(p, 1, 1.6, false)).tap(sheathe).shoot(3, 5, 7, 9, 12));
+        s.add(new Scene("d05-leap", SIDE).at(-3, p -> Casts.launch(p, new Vec3(0, .5, 0))).tap(sheathe).shoot(1, 3, 4, 6, 9, 13));
+        s.add(new Scene("d06-ahead", WIDE).set(p -> foe(p, 0, 6, false)).at(0, p -> p.setSprinting(true)).tap(sheathe).shoot(2, 4, 6, 9, 12, 15));
+        // Exile
+        s.add(new Scene("e01-exile", SIDE).set(p -> foe(p, 0, 2.4, false)).tap(exile).shoot(1, 3, 4, 6, 8, 12, 20, 36));
+        s.add(new Scene("e02-exile-out", Lens.still(-8, 3, 4, 0, 1.4, 4)).set(p -> { foe(p, 0, 2.4, false); hang(p, .5, 3.2, 8); }).tap(exile).at(29, p -> look(p, .5, 3.2, 8)).tap(32, exile).shoot(5, 24, 32, 34, 36, 38, 41, 46));
+        s.add(new Scene("e03-exile-first", FIRST).hud().set(p -> foe(p, 0, 2.4, false)).tap(exile).shoot(2, 4, 6, 9, 14, 26, 40));
+        s.add(new Scene("e04-exile-held", CLOSE).set(p -> foe(p, 0, 2.4, false)).hold(exile, 50).shoot(14, 30, 46, 52, 56));
+        s.add(new Scene("e05-catch", SIDE).set(p -> { foe(p, 0, 11, false); hang(p, 2.4, 1.6, 6); look(p, 0, 1.4, 9); }).at(-1, p -> p.setShiftKeyDown(true)).tap(exile).at(2, p -> p.setShiftKeyDown(false)).at(0, p -> arrow(p, 0, 8)).shoot(2, 5, 7, 9, 12));
+        s.add(new Scene("e06-carry", WIDE).set(p -> { foe(p, 0, 3, false); foe(p, .4, 5, false); }).at(0, p -> p.setSprinting(true)).tap(exile).shoot(2, 5, 8, 12, 18));
+        // Borrowed Ground
+        Lens land = Lens.still(-7.5, 3.4, 1.2, 0, 1, 5), over = Lens.still(-10, 5, 1, 0, 1.6, 7);
+        s.add(new Scene("f01-wall", land).set(p -> look(p, 0, .6, 6)).tap(ground).shoot(2, 4, 6, 8, 11, 16, 30));
+        s.add(new Scene("f02-bridge", over).set(p -> look(p, 0, 1.6, 12)).hold(ground, 30).shoot(10, 16, 24, 34, 44));
+        s.add(new Scene("f07-bridge-up", over).time(DUSK).set(p -> look(p, 0, 5.5, 10)).hold(ground, 34).shoot(12, 20, 28, 40));
+        s.add(new Scene("f03-boulder", over).set(p -> { foe(p, 0, 11, false); look(p, 0, 1.2, 11); }).at(-1, p -> p.setShiftKeyDown(true)).tap(ground).at(2, p -> p.setShiftKeyDown(false)).shoot(3, 6, 9, 12, 14, 16, 18, 22));
+        s.add(new Scene("f04-ramp", land).at(0, p -> p.setSprinting(true)).tap(ground).walk(0, 24).shoot(3, 6, 10, 16, 22));
+        s.add(new Scene("f05-platform", Lens.still(-7, 4.6, 3.4, 0, 3, 1.4)).at(-5, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(ground).shoot(2, 5, 8, 14));
+        s.add(new Scene("f06-wall-first", FIRST).hud().set(p -> look(p, 0, .6, 5)).tap(ground).shoot(3, 6, 9, 14));
+        // The burden, and breaking on purpose
+        s.add(new Scene("g01-beat", Lens.still(-8, 4, -2, 0, 1, 2.4)).set(p -> { foe(p, 0, 4, false); foe(p, -3, 2, false); foe(p, 3, 5, false); WorldwalkingPreviewLink.beat(p, 24); }).at(6, p -> arrow(p, .6, 9)).shoot(6, 14, 20, 24, 26, 29, 33, 36, 40));
+        s.add(new Scene("g02-beat-night", SIDE).time(NIGHT).with(30).set(p -> { foe(p, 0, 3, false); WorldwalkingPreviewLink.beat(p, 24); }).shoot(8, 20, 27, 32));
+        s.add(new Scene("g03-beat-first", FIRST).hud().set(p -> { foe(p, 0, 4, false); WorldwalkingPreviewLink.beat(p, 24); }).shoot(8, 20, 26, 31, 36));
+        s.add(new Scene("g04-shatterpoint", FRONT).at(-1, p -> charge(p)).at(0, p -> both(p, cut, step)).shoot(2, 4, 7, 12, 24, 44));
+        s.add(new Scene("g05-shatterpoint-back", BACK).time(DUSK).hud().set(p -> foe(p, 0, 3, false)).at(-1, p -> charge(p)).at(0, p -> both(p, cut, step)).at(16, p -> again(p, cut)).at(26, p -> again(p, cut)).shoot(3, 8, 14, 20, 30, 44));
+        s.add(new Scene("g06-broken", FRONT).at(-1, p -> charge(p)).tap(cut).shoot(1, 3, 6, 10, 20, 60));
+        // The whole sword, and Hiro's beside it to compare the hold and the edge
+        s.add(new Scene("h01-out", Lens.still(-2.6, 1.7, 2.9, 0, 1.15, .2)).with(22).set(p -> hilt(p, false)).at(0, WorldwalkingPreviewLink::use).shoot(-2, 3, 6, 8, 10, 12, 14, 16, 18, 20, 21, 22, 23, 25, 29, 36));
+        s.add(new Scene("h02-out-first", FIRST).hud().with(22).set(p -> hilt(p, false)).at(0, WorldwalkingPreviewLink::use).shoot(-2, 3, 6, 9, 12, 15, 18, 20, 22, 25, 30, 40));
+        s.add(new Scene("h03-back", FRONT).with(22).set(p -> hilt(p, true)).at(0, WorldwalkingPreviewLink::use).shoot(-1, 2, 4, 7, 10, 13, 16, 18, 21, 26));
+        s.add(new Scene("h04-heavy", SIDE).with(22).set(p -> { hilt(p, true); foe(p, 0, 3, false); foe(p, .3, 6, false); }).tap(cut).shoot(2, 4, 5, 6, 7, 8, 10, 13, 24));
+        s.add(new Scene("h05-heavy-first", FIRST).hud().with(22).set(p -> { hilt(p, true); foe(p, 0, 4, false); }).tap(cut).shoot(2, 5, 6, 7, 8, 10, 14, 24));
+        s.add(new Scene("h06-rend", WIDE).with(22).set(p -> { hilt(p, true); foe(p, 0, 4, false); foe(p, -4, 0, false); foe(p, 3, -3, false); foe(p, 5, 3, false); hang(p, 2, 1.4, 5); hang(p, -2, 1.5, 6); }).tap(sheathe).shoot(2, 4, 5, 6, 7, 8, 9, 11, 14, 18));
+        s.add(new Scene("h07-rend-first", FIRST).hud().with(22).set(p -> { hilt(p, true); foe(p, 0, 4, false); }).tap(sheathe).shoot(2, 4, 6, 8, 10, 13, 17));
+        s.add(new Scene("h08-guard", Lens.still(-3.6, 1.9, 3.2, 0, 1.2, .8)).with(22).set(p -> { hilt(p, true); foe(p, 1, 9, false); }).hold(exile, 40).at(12, p -> arrow(p, 0, 7)).shoot(2, 4, 9, 15, 17, 19, 21, 38, 43));
+        s.add(new Scene("h09-guard-first", FIRST).hud().with(22).set(p -> { hilt(p, true); foe(p, 1, 9, false); }).hold(exile, 40).at(12, p -> arrow(p, 0, 7)).shoot(3, 9, 16, 18, 20, 38));
+        s.add(new Scene("h10-plant", FRONT).with(22).set(p -> hilt(p, true)).tap(ground).shoot(3, 6, 8, 9, 10, 12, 16, 24, 50));
+        s.add(new Scene("h11-plant-night", WIDE).time(NIGHT).with(30).set(p -> { hilt(p, true); WorldwalkingPreviewLink.mark(p, anchor.add(0, 0, 9)); }).shoot(20, 40));
+        s.add(new Scene("h12-choose", FIRST).hud().with(22).set(p -> { hilt(p, true); WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, 0); }).hold(step, 36).walk(70, 110).shoot(4, 8, 14, 30, 38, 44, 48, 50, 52, 56, 66, 80, 86, 92, 98, 106));
+        s.add(new Scene("h13-door", Lens.still(-5, 2.4, -1.5, 0, 1.5, 2)).with(22).set(p -> { hilt(p, true); WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, 1); }).hold(step, 20).shoot(6, 14, 22, 26, 30, 32, 33, 34, 36, 40, 50, 70));
+        s.add(new Scene("h14-door-nether", Lens.still(-3, 1.9, -3.5, .2, 1.5, 2)).time(NIGHT).with(30).set(p -> { hilt(p, true); WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, -1); }).hold(step, 12).shoot(8, 26, 34, 50, 70));
+        s.add(new Scene("h15-whole-style", SIDE).with(22).set(p -> { hilt(p, true); foe(p, 0, 3.4, false); }).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(-2, 1, 2, 4, 10, 11, 13, 19, 20, 22, 28, 30, 40));
+        s.add(new Scene("h16-whole-rest", blade).with(22).set(p -> hilt(p, true)).shoot(-4, 10));
+        s.add(new Scene("h17-katana-rest", blade).with(22).set(WorldwalkingPreviewLink::katana).shoot(-4, 10));
+        s.add(new Scene("h18-whole-rest-first", FIRST).hud().with(30).set(p -> hilt(p, true)).shoot(-4, 10));
+        s.add(new Scene("h19-katana-rest-first", FIRST).hud().with(22).set(WorldwalkingPreviewLink::katana).shoot(-4, 10));
+        s.add(new Scene("h20-hilt", CLOSE).with(22).set(p -> hilt(p, false)).shoot(-4, 10));
+        // The two signatures
+        Consumer<ServerPlayer> crowd = p -> { foe(p, 0, 9, false); foe(p, 1.6, 10.5, false); foe(p, -1.8, 9.8, false); foe(p, .6, 7.6, false); look(p, 0, 1, 9); };
+        s.add(new Scene("m01-cage", Lens.still(-9.5, 5.2, 1.5, 0, 1.1, 8.6)).with(12).set(crowd).at(0, p -> WorldwalkingPreviewLink.cage(p)).shoot(4, 8, 11, 14, 18, 22, 28, 32, 34, 35, 37, 40, 46));
+        s.add(new Scene("m02-cage-night", Lens.still(-12, 7, -1, 0, .8, 8.8)).time(NIGHT).with(30).set(crowd).at(0, p -> WorldwalkingPreviewLink.cage(p)).shoot(10, 16, 24, 33, 35, 38));
+        s.add(new Scene("m03-cage-first", FIRST).hud().with(12).set(crowd).at(0, p -> WorldwalkingPreviewLink.cage(p)).shoot(3, 8, 14, 22, 30, 34, 36, 42));
+        Consumer<ServerPlayer> behind = p -> { hang(p, 1.7, 1.5, 5); hang(p, -2.2, 1.5, 6.4); foe(p, .4, 7.4, false); foe(p, -.6, 4.2, false); look(p, 0, 1.4, 6); };
+        s.add(new Scene("m04-old-self", BACK).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "pyrokinesis")).shoot(3, 8, 14, 18, 20, 22, 24, 27, 33, 38, 41, 60, 120, 180, 190, 198));
+        s.add(new Scene("m05-old-self-first", FIRST).hud().with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "pyrokinesis")).shoot(4, 14, 18, 20, 22, 24, 28, 38, 41, 184, 192));
+        s.add(new Scene("m06-old-self-night", FIRST).time(NIGHT).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "electrokinesis")).shoot(14, 20, 22, 24, 38));
+        s.add(new Scene("m07-old-self-ice", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "cryokinesis")).shoot(20, 21, 22, 24, 27));
+        s.add(new Scene("m08-old-self-rings", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "quake")).shoot(20, 21, 22, 24, 27));
+        s.add(new Scene("m09-old-self-grip", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, "telekinesis")).shoot(20, 22, 24, 27, 30));
+        s.add(new Scene("m10-old-self-none", FIRST).with(26).set(behind).at(0, p -> WorldwalkingPreviewLink.self(p, null)).shoot(20, 21, 22, 24, 27));
+        // The Supers, as their caster sees them and from outside
+        s.add(new Scene("n01-doors", BACK).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "worldwalking_thousand_doors")).shoot(6, 12, 17, 18, 20, 22, 26, 30, 38, 46, 54, 60, 66, 70, 74, 76, 77, 79, 84));
+        s.add(new Scene("n02-doors-side", Lens.still(-7.5, 3, 5.6, 0, 1.2, 7)).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "worldwalking_thousand_doors")).shoot(12, 18, 19, 22, 30, 42, 76, 78, 82));
+        s.add(new Scene("n03-doors-night", BACK).time(NIGHT).with(30).set(p -> foe(p, 0, 7, true)).at(0, p -> ultimate(p, "worldwalking_thousand_doors")).shoot(14, 22, 34, 76, 78));
+        s.add(new Scene("n04-other-side", Lens.still(-10, 6, -5, 0, 1, 0)).with(20).set(p -> foe(p, 3, 9, false)).at(0, p -> ultimate(p, "worldwalking_other_side")).at(40, p -> arrow(p, 0, 11)).at(70, p -> WorldwalkingPreviewLink.blow(p, ACTORS.getFirst())).shoot(8, 14, 20, 38, 44, 46, 48, 52, 70, 72, 75, 110, 160, 163, 168));
+        s.add(new Scene("n05-other-side-first", FIRST).hud().time(NIGHT).with(20).set(p -> foe(p, 0, 9, false)).at(0, p -> ultimate(p, "worldwalking_other_side")).at(60, p -> arrow(p, 0, 11)).shoot(46, 62, 64, 66, 70, 100));
+        s.add(new Scene("n06-crossroads", Lens.still(-7, 3, -4, 0, 1.8, 2.4)).with(20).set(p -> { WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, 0); }).at(0, p -> ultimate(p, "worldwalking_crossroads")).shoot(20, 44, 48, 52, 54, 55, 58, 66, 90, 140));
+        s.add(new Scene("n07-crossroads-first", FIRST).hud().time(NIGHT).with(20).set(p -> { WorldwalkingPreviewLink.places(p); WorldwalkingPreviewLink.last(p, 1); }).at(0, p -> ultimate(p, "worldwalking_crossroads")).shoot(10, 30, 44, 54, 58, 80, 120));
+        // What isn't bought, only found
+        s.add(new Scene("g07-broken-hud", FIRST).hud().at(-1, p -> charge(p)).tap(cut).shoot(2, 8, 30, 90, 200));
+        s.add(new Scene("p01-pocket", FRONT).with(12, "worldwalking_pocket").tap("worldwalking_pocket").shoot(4, 8));
+        s.add(new Scene("p02-pocket-first", FIRST).hud().with(12, "worldwalking_pocket").tap("worldwalking_pocket").shoot(4, 24).at(28, p -> p.closeContainer()));
+        s.add(new Scene("o01-stayed", Lens.still(-.6, 1.8, -.1, .02, 1.42, 4)).set(p -> { hang(p, 0, 1.4, 4); look(p, 0, 1.4, 4); }).at(0, p -> WorldwalkingPreviewLink.stayed(p, anchor.add(.6, 0, 9))).at(40, p -> WorldwalkingPreviewLink.stroll(-.3, -.2)).at(44, p -> WorldwalkingPreviewLink.stroll(-.3, -.2)).at(48, p -> WorldwalkingPreviewLink.stroll(-.3, -.2)).shoot(6, 16, 30, 44, 52, 70));
+        s.add(new Scene("o02-stayed-first", FIRST).hud().time(NIGHT).set(p -> { hang(p, 0, 1.5, 3.4); look(p, 0, 1.5, 3.4); }).at(0, p -> WorldwalkingPreviewLink.stayed(p, anchor.add(0, 0, 7))).shoot(16, 30, 60));
+        // How it wakes, last of all: the heart stops
+        Consumer<ServerPlayer> dying = p -> { foe(p, 1.4, 3, false); foe(p, -3.4, 2.4, false); foe(p, .6, -3, false); WorldwalkingPreviewLink.asleep(p); };
+        s.add(new Scene("w00-stir", CLOSE).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::stir).shoot(1, 3, 5, 8, 11));
+        s.add(new Scene("w01-wake", BACK).set(dying).at(-1, p -> arrow(p, -.8, 9)).at(0, WorldwalkingPreviewLink::heartStops).at(50, WorldwalkingPreviewLink::home)
+                .shoot(2, 5, 10, 14, 18, 26, 34, 42, 50, 54, 57, 59, 61, 63, 66, 69, 72, 78, 84, 90, 95, 98, 100, 101, 102, 103, 104, 105, 107, 111, 113, 115, 118, 122, 130, 145));
+        s.add(new Scene("w02-wake-side", Lens.still(-5.6, 2.2, -.6, 0, 1.3, 1)).set(dying).at(0, WorldwalkingPreviewLink::heartStops)
+                .shoot(1, 8, 15, 22, 40, 53, 57, 59, 61, 64, 68, 72, 76, 80, 84, 88, 92, 95, 98, 99, 100, 101, 102, 103, 104, 105, 106, 108, 111, 113, 114, 116, 119, 124, 130));
+        s.add(new Scene("w03-wake-front", Lens.still(-2.6, 1.9, 3.4, 0, 1.35, .3)).time(DUSK).set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(2, 6, 12, 14, 20, 36, 48, 53, 57, 60, 74, 86, 96, 100, 102, 104, 106, 111, 114, 120));
+        s.add(new Scene("w06-wake-first", FIRST).hud().set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(4, 14, 40, 57, 60, 72, 80, 90, 98, 100, 101, 103, 104, 106, 111, 113, 116, 122, 130));
+        s.add(new Scene("w04-home", Lens.still(.9, 2, -2.4, .1, 1.3, 3.5)).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(62, 70, 80, 95, 101, 104));
+        s.add(new Scene("w05-home-near", Lens.still(.2, 1.7, 1.2, 0, 1.1, 4)).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(74, 90));
+        s.add(new Scene("w07-stir-night", FRONT).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::stir).shoot(3, 9));
+        s.add(new Scene("o03-in-tune", SIDE).with(20).set(p -> { hilt(p, false); WorldwalkingPreviewLink.crack(p); block(p, 0, 0, 2, net.minecraft.world.level.block.Blocks.BELL.defaultBlockState()); look(p, 0, .6, 2); }).at(0, p -> WorldwalkingPreviewLink.bell(p, BlockPos.containing(anchor.add(0, 0, 2)))).shoot(1, 4, 8, 14));
+        s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(1, 2, 4, 10, 11, 13, 19, 20, 22, 28, 30));
+        s.add(new Scene("k02-dodge", Lens.still(-7, 2.4, -1, 0, 1, -1)).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 2, 4, 6, 9));
+        s.add(new Scene("k03-dodge-left", Lens.still(2.2, 2.4, 7.5, 2.2, 1, 0)).set(p -> foe(p, 0, 4, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(1, 2, 4, 6, 9));
+        return s;
+    }
+
+    private static void hilt(ServerPlayer p, boolean drawn) { WorldwalkingPreviewLink.hilt(p, drawn); }
+    private static void hang(ServerPlayer p, double x, double y, double z) { WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z)); }
+    private static void again(ServerPlayer p, String move) { CooldownService.clearAll(p); PlayerEnergyService.restore(p, 9999); press(p, "again", move); release(p, move); }
+    /** A shard already out there, before the scene starts. */
+    private static void throwAt(ServerPlayer p, String cut, double x, double y, double z) {
+        look(p, x, y, z);
+        WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z));
     }
 
     // ------------------------------------------------------------------ on the server
@@ -266,7 +412,8 @@ public final class NewPowersPreview {
     }
     private static void charge(ServerPlayer p) {
         if (power().equals(NewPowers.AURORA)) { Lodes.LODES.fill(p); Lodes.LODES.glow(p, 1); Lodes.LODES.sync(p, true); }
-        else { Daylight.DAYLIGHT.fill(p); Daylight.DAYLIGHT.glow(p, 1); Daylight.DAYLIGHT.sync(p, true); }
+        else if (power().equals(NewPowers.SUNBORN)) { Daylight.DAYLIGHT.fill(p); Daylight.DAYLIGHT.glow(p, 1); Daylight.DAYLIGHT.sync(p, true); }
+        else WorldwalkingPreviewLink.crack(p);
     }
     private static void look(ServerPlayer p, double x, double y, double z) {
         Vec3 to = anchor.add(x, y, z).subtract(anchor.add(0, p.getEyeHeight(), 0));
@@ -319,19 +466,24 @@ public final class NewPowersPreview {
     private static void reset(ServerPlayer p, Scene scene, int number) {
         Casts.forget(p); com.jayptucker.heroesevolved.expansion.Signatures.forget(p); Soaring.stop(p, false); FightingStyles.forget(p);
         ACTORS.forEach(Entity::discard); ACTORS.clear();
-        ServerLevel world = p.getServer().overworld();
+        ServerLevel world = world(p);
         BLOCKS.forEach(b -> world.removeBlock(b, false)); BLOCKS.clear();
         CooldownService.clearAll(p);
         int slot = number % 9;
-        anchor = new Vec3(STAGE + (slot % 3) * SPOT + .5, -60, STAGE + (slot / 3) * SPOT + .5);
-        world.setDayTime(scene.time);
+        anchor = new Vec3(STAGE + (slot % 3) * SPOT + .5, floor(), STAGE + (slot / 3) * SPOT + .5);
+        p.getServer().getAllLevels().forEach(l -> l.setDayTime(scene.time));
         PlayerProgressionService.setPowerLevel(p, scene.level);
         p.setData(ModDataAttachments.SKILL_TREES, SkillTreeData.empty().with(power().toString(), new SkillTreeData.Build(scene.level, Set.of(scene.nodes), Map.of(), 0)));
         p.teleportTo(world, anchor.x, anchor.y, anchor.z, 0, 0);
         p.setDeltaMovement(Vec3.ZERO); p.removeAllEffects(); p.setHealth(p.getMaxHealth()); p.setSprinting(false);
+        // No objective over the photographs, and no word of rewards.
+        for (String id : List.copyOf(com.jayptucker.heroesevolved.journal.Objectives.progress(p).done())) com.jayptucker.heroesevolved.journal.Objectives.claim(p, id);
+        p.getInventory().clearContent();
+        com.jayptucker.heroesevolved.journal.Objectives.track(p, com.jayptucker.heroesevolved.journal.Objectives.HIDDEN);
         PlayerEnergyService.restore(p, 9999);
         Lodes.LODES.clear(); Daylight.DAYLIGHT.clear();
-        if (power().equals(NewPowers.AURORA)) Lodes.LODES.fill(p); else Daylight.DAYLIGHT.fill(p);
+        if (power().equals(NewPowers.AURORA)) Lodes.LODES.fill(p); else if (power().equals(NewPowers.SUNBORN)) Daylight.DAYLIGHT.fill(p);
+        else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
     }
@@ -344,18 +496,23 @@ public final class NewPowersPreview {
         if (!started && ++startup >= 35 && mc.screen != null && mc.getOverlay() == null) {
             started = true;
             mc.options.pauseOnLostFocus = false;
+            // No story over the photographs: no Last Day, no bunker and its alarm.
+            com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.prologueEnabled.set(false);
+            com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.bunkerEnabled.set(false);
             mc.options.fov().set(70);
             mc.options.renderDistance().set(7);
+            if (across()) mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
             mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
             var rules = new GameRules();
             for (var rule : List.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_DOMOBSPAWNING, GameRules.RULE_WEATHER_CYCLE)) rules.getRule(rule).set(false, null);
             mc.createWorldOpenFlows().createFreshLevel("New-" + System.currentTimeMillis(),
                     new LevelSettings("New Powers", GameType.CREATIVE, false, Difficulty.EASY, true, rules, WorldDataConfiguration.DEFAULT),
                     new WorldOptions(73L, false, false),
-                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).createWorldDimensions(), mc.screen);
+                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(across() ? WorldPresets.NORMAL : WorldPresets.FLAT).createWorldDimensions(), mc.screen);
         }
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
-        if (mc.screen != null) mc.setScreen(null);
+        // Pocket is the one thing here that opens a window.
+        if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen)) mc.setScreen(null);
         if (++age < 100) return;
         mc.getToasts().clear();
         if (age % 20 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
@@ -365,17 +522,30 @@ public final class NewPowersPreview {
                 p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(power()).unlock(power()));
                 p.setData(ModDataAttachments.POWER_INTRO_HISTORY, p.getData(ModDataAttachments.POWER_INTRO_HISTORY).with(power()));
                 p.setGameMode(GameType.SURVIVAL);
-                ServerLevel world = p.getServer().overworld();
+                ServerLevel world = world(p);
                 for (int cx = (STAGE - 32) >> 4; cx <= (STAGE + 3 * SPOT + 48) >> 4; cx++) for (int cz = (STAGE - 32) >> 4; cz <= (STAGE + 3 * SPOT + 48) >> 4; cz++) world.setChunkForced(cx, cz, true);
-                p.teleportTo(world, STAGE + .5, -60, STAGE + .5, 0, 0);
+                if (across()) for (int x = -62; x <= 2 * SPOT + 62; x++) for (int z = -62; z <= 2 * SPOT + 62; z++) for (int y = 1; y <= 2; y++)
+                    world.setBlock(new BlockPos(STAGE + x, floor() - y, STAGE + z), (y == 1 ? net.minecraft.world.level.block.Blocks.GRASS_BLOCK : net.minecraft.world.level.block.Blocks.DIRT).defaultBlockState(), 2);
+                p.teleportTo(world, STAGE + .5, floor(), STAGE + .5, 0, 0);
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
-            scenes = (power().equals(NewPowers.AURORA) ? aurora() : sunborn()).stream().filter(s -> only.matcher(s.name).find()).toList();
+            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).toList();
         }
-        if (age < 170) return;
+        // The server is seconds behind after making two worlds, and hurries to catch up: a scene photographed meanwhile runs too fast.
+        if (age < (across() ? 440 : 170)) return;
         if (index < 0) { index = 0; clock = -SETTLE; stage(mc); return; }
         if (index >= scenes.size()) return;
         Scene scene = scenes.get(index);
+        // A Worldwalker's old land, theirs or a friend's, is read out of another dimension: nothing starts until it is there to be seen.
+        if (clock == -2 && !scene.name.startsWith("w0") && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01")) && (power().equals(NewPowers.WORLDWALKING)
+                ? !com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(mc.player.getId())
+                : com.jayptucker.heroesevolved.client.ClientSeams.all().stream().noneMatch(x -> com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(x.land)))) {
+            if (++waited > 900) { PreviewQuiet.report("NEW_POWERS FAIL " + scene.name + ": the old land never came; " + com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.searching() + "; seen by the client: "
+                        + com.jayptucker.heroesevolved.client.ClientSeams.all().stream().map(x -> "seam " + x.id + " land " + x.land + (com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(x.land) ? " ready" : com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.known(x.land) ? " known" : " unknown")).toList()); waited = 0; ++clock; }
+            lens(mc, scene);
+            return;
+        }
+        waited = 0;
         ++clock;
         boolean walking = scene.forwardFrom >= 0 && clock >= scene.forwardFrom && clock < scene.forwardTo;
         mc.options.keyUp.setDown(walking);
@@ -398,6 +568,9 @@ public final class NewPowersPreview {
         mc.options.setCameraType(scene.lens.type);
         // First person needs the HUD on, or the hand is hidden with it.
         mc.options.hideGui = !scene.hud;
+        // Neither the claims' chat nor a field note over the photographs (guidance-preview has the notes).
+        mc.gui.getChat().clearMessages(true);
+        if (com.jayptucker.heroesevolved.client.PlayerGuidance.enabled()) com.jayptucker.heroesevolved.client.PlayerGuidance.toggle();
         server(mc, p -> reset(p, scene, number));
     }
 

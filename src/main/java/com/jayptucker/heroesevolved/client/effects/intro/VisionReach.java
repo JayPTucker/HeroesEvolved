@@ -126,7 +126,9 @@ public final class VisionReach {
         // The nearer the held moment, the more it swims; and everything swims as time spins back.
         float fuzz = held() ? VisionGeometry.blur(flat(mc.player.position(), VisionGeometry.sylar())) : 0;
         // The way back: two of you in one moment. Near your own past self (in the hall, or walking up) it swims faintly.
-        if (IntroScene.inMoment()) fuzz = Math.max(fuzz, echo(mc));
+        // (Never over a film: the lens isn't you, and it is what everyone is meant to be looking at.)
+        if (MomentFilm.playing()) fuzz = 0;
+        else if (IntroScene.inMoment()) fuzz = Math.max(fuzz, echo(mc));
         DazeView.fuzzy = Math.max(fuzz, VisionSpin.blur(0));
         // The hand in Ted's light: the edges of sight burn, worst as it is thrown back.
         float heat = 0;

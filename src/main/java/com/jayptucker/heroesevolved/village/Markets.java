@@ -249,6 +249,7 @@ public final class Markets {
             case "taiga", "snowy" -> Blocks.SPRUCE_FENCE;
             case "savanna" -> Blocks.ACACIA_FENCE;
             case "desert" -> Blocks.BIRCH_FENCE;
+            case Growth.TOWN -> Blocks.DARK_OAK_FENCE;
             default -> Blocks.OAK_FENCE;
         };
         for (int dx : new int[]{-1, 1})
@@ -315,12 +316,24 @@ public final class Markets {
         return Math.max(1, Math.round(base * f));
     }
 
-    private static MerchantOffer sell(int emeralds, ItemStack what, Growth.Mood mood) {
-        return new MerchantOffer(new ItemCost(Items.EMERALD, cost(emeralds, mood)), what, 8, 1, 0.05F);
+    // No trading experience in either: a town's shopkeeper (town/Shops) is a villager, and would level up into vanilla trades.
+
+    /** {@code what} for about {@code emeralds}, as this place's prices are. */
+    public static MerchantOffer sell(int emeralds, ItemStack what, Growth.Mood mood) {
+        return new MerchantOffer(new ItemCost(Items.EMERALD, cost(emeralds, mood)), what, 8, 0, 0.05F);
     }
 
-    private static MerchantOffer buy(net.minecraft.world.item.Item item, int count, int emeralds, Growth.Mood mood) {
-        return new MerchantOffer(new ItemCost(item, count), new ItemStack(Items.EMERALD, pays(emeralds, mood)), 12, 1, 0.05F);
+    /** About {@code emeralds} for {@code count} of {@code item}. */
+    public static MerchantOffer buy(net.minecraft.world.item.Item item, int count, int emeralds, Growth.Mood mood) {
+        return new MerchantOffer(new ItemCost(item, count), new ItemStack(Items.EMERALD, pays(emeralds, mood)), 12, 0, 0.05F);
+    }
+
+    /** Sets {@code offers}' prices for {@code p}: a friend of {@code v} (standing {@link #FRIEND}) gets 15% off. Whether they are one. */
+    public static boolean friendly(VillageMemory.Village v, ServerPlayer p, MerchantOffers offers) {
+        boolean friend = v.standing(p.getUUID()) >= FRIEND;
+        for (MerchantOffer o : offers)
+            o.setSpecialPriceDiff(friend && o.getCostA().is(Items.EMERALD) ? -Math.max(1, Math.round(o.getBaseCostA().getCount() * 0.15F)) : 0);
+        return friend;
     }
 
     static void stock(ServerLevel level, WanderingTrader t, Kind k, String kind, Growth.Mood mood) {
@@ -353,6 +366,7 @@ public final class Markets {
                     case "taiga", "snowy" -> Items.SPRUCE_LOG;
                     case "savanna" -> Items.ACACIA_LOG;
                     case "desert" -> Items.BIRCH_LOG;
+                    case Growth.TOWN -> Items.DARK_OAK_LOG;
                     default -> Items.OAK_LOG;
                 };
                 offers.add(sell(3, new ItemStack(log, 8), mood));
@@ -382,10 +396,7 @@ public final class Markets {
         VillageMemory.Village v = null;
         for (VillageMemory.Village w : VillageMemory.all(p.serverLevel())) if (w.market != null && w.market.traders.contains(t.getUUID())) v = w;
         if (v == null) return;
-        boolean friend = v.standing(p.getUUID()) >= FRIEND;
-        for (MerchantOffer o : t.getOffers())
-            o.setSpecialPriceDiff(friend && o.getCostA().is(Items.EMERALD) ? -Math.max(1, Math.round(o.getBaseCostA().getCount() * 0.15F)) : 0);
-        if (friend && v.market.friends.add(p.getUUID()))
+        if (friendly(v, p, t.getOffers()) && v.market.friends.add(p.getUUID()))
             p.sendSystemMessage(Component.literal(t.getName().getString() + " knocks a bit off for a friend of " + v.name + ".").withStyle(ChatFormatting.GRAY));
     }
 

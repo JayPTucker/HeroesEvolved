@@ -89,6 +89,7 @@ public final class ConjuredArmorLayer extends RenderLayer<AbstractClientPlayer, 
         // Resources reloaded: copies bake their meshes again too.
         copyRimeOuter = copyRimeInner = copyBedrockOuter = copyBedrockInner = null;
         com.jayptucker.heroesevolved.client.effects.Likeness.reset();
+        com.jayptucker.heroesevolved.client.SelfFigure.reset();
         for (PlayerSkin.Model skin : event.getSkins())
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) renderer.addLayer(new ConjuredArmorLayer(renderer, event));
     }

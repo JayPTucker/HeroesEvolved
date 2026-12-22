@@ -1,0 +1,28 @@
+// Real generated towns of the new world, photographed by uitest/TownPreview into build/town-preview/screenshots/.
+// -Ptowns=<how many> -Pseed=<world seed>. Never bundled into the mod JAR.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('townPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file('build/town-preview')
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.towns', 'true')
+                        systemProperty('heroes.preview.towns.seed', project.findProperty('seed') ?: '20261221')
+                        systemProperty('heroes.preview.towns.count', project.findProperty('towns') ?: '2')
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('townPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

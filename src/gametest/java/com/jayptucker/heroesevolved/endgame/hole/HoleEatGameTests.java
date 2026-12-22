@@ -65,6 +65,26 @@ public final class HoleEatGameTests {
         h.succeed();
     }
 
+    /** Eat asks twice in the same world: a first press left from another one (singleplayer keeps it in memory) doesn't count. */
+    @GameTest(template = "rewind_empty", batch = "hole_armed", timeoutTicks = 100)
+    public static void aFirstPressOfEatInAnotherWorldDoesNotCount(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        HoleEater.only = BOX;
+        try {
+            BlackHole.started(new net.neoforged.neoforge.event.server.ServerStartedEvent(server));
+            BlackHole.openHere(server);
+            h.assertTrue(HoleEater.beginNow(server).contains("Press Eat again"), "The first press only asks");
+            BlackHole.started(new net.neoforged.neoforge.event.server.ServerStartedEvent(server));
+            if (!HoleData.get(server).open()) BlackHole.openHere(server);
+            h.assertTrue(HoleEater.beginNow(server).contains("Press Eat again") && !HoleData.get(server).eats(), "In the next world opened it asks again");
+            h.assertTrue(HoleEater.beginNow(server).startsWith("The black hole is eating") && HoleData.get(server).eats(), "Pressed twice there, it begins");
+        } finally {
+            clean(h);
+        }
+        h.succeed();
+    }
+
     /**
      * Every block goes just as the schedule says (nearest its heart first); loose things go in; a pet is spat out at the
      * world's spawn; anything placed after the edge passed is swept up; the players it drew wait round it until the last

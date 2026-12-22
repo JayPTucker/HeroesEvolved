@@ -91,12 +91,59 @@ class Grid:
             out.write("\n".join(lines) + "\n")
 
 
+AIR = (".", "_")
+# Not a full face: fences, panes and walls do not join to these.
+PARTIAL = ('slab', 'stairs', 'carpet', 'vine', 'fern', 'door', 'trapdoor', 'button', 'sign', '_bed', 'candle', 'pot',
+           'campfire', 'chest', 'leaves', 'grass', 'bush', 'poppy', 'dandelion', 'ladder', 'pressure_plate', 'rail',
+           'daisy', 'cornflower', 'bluet', 'peony', 'lilac', 'smoker', 'furnace')
+
+
+def base(state):
+    return state.split(' @')[0].split('[')[0]
+
+
 class StateGrid(Grid):
     """A Grid whose cells hold block states directly ("polished_deepslate", "chest[facing=east] @loot:lab"),
     with '.' for air and '_' to keep the existing block. Palette letters are assigned on write, so two
     blocks can never collide on one letter. Pass prefer={"state": "X"} to pin a readable letter."""
 
     POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!$%&*+=?^~<>/|;,{}()-αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΞΠΣΦΨΩ"
+
+    def empty(self, x, y, z):
+        return not (0 <= x < self.w and 0 <= y < self.h and 0 <= z < self.d) or self.get(x, y, z) in AIR or base(self.get(x, y, z)) == 'air'
+
+    def solid(self, x, y, z):
+        if self.empty(x, y, z):
+            return False
+        b = base(self.get(x, y, z))
+        return not any(p in b for p in PARTIAL) and not b.endswith(('_fence', '_wall', 'pane'))
+
+    def connect(self):
+        """Fences, panes and walls join what is beside them, as they would if placed by hand."""
+        dirs = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
+        for y in range(self.h):
+            for z in range(self.d):
+                for x in range(self.w):
+                    c = self.get(x, y, z)
+                    if c in AIR or ' @' in c:
+                        continue
+                    b = base(c)
+                    kind = 'fence' if b.endswith('_fence') else 'pane' if b.endswith('pane') else 'wall' if b.endswith('_wall') else None
+                    if not kind:
+                        continue
+                    props = []
+                    for d, (dx, dz) in dirs.items():
+                        nb = self.get(x + dx, y, z + dz) if 0 <= x + dx < self.w and 0 <= z + dz < self.d else '.'
+                        nbb = base(nb)
+                        join = self.solid(x + dx, y, z + dz) or (kind == 'fence' and nbb.endswith('_fence')) \
+                            or (kind != 'fence' and (nbb.endswith('pane') or nbb.endswith('_wall')))
+                        if kind == 'wall':
+                            props.append(f'{d}={"low" if join else "none"}')
+                        else:
+                            props.append(f'{d}={"true" if join else "false"}')
+                    if kind == 'wall':
+                        props.append('up=true')
+                    self.put(x, y, z, f'{b}[{",".join(sorted(props))}]')
 
     def write(self, path, name, palette=None, anchor=(0, 0, 0), notes=(), layer_notes=None, signs=None, prefer=None):
         prefer = dict(prefer or {})

@@ -80,6 +80,9 @@ public final class Projects {
     public static final int BOARD_NEAREST = 5, BOARD_FURTHEST = 28;
     /** A village builds (or rebuilds) at most this many things. */
     public static final int MOST = 16;
+    /** A generated town lays new streets as it fills up, so it goes on further. */
+    static final int MOST_IN_TOWN = 40;
+    static int most(ServerLevel level, VillageMemory.Village v) { return Growth.kind(level, v.bell).equals(Growth.TOWN) ? MOST_IN_TOWN : MOST; }
     /** Where a village's tier starts, counting a bed as 1 and each thing it has built as 2. */
     public static final int VILLAGE_FROM = 5, TOWN_FROM = 20;
     /** The most of any one material a project asks for. */
@@ -128,8 +131,7 @@ public final class Projects {
 
     /** {@code v}'s tier now: its beds (loaded ones, within the village) and twice what it has built. */
     public static Tier tier(ServerLevel level, VillageMemory.Village v) {
-        long beds = level.getPoiManager().getCountInRange(t -> t.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME),
-                v.bell, Villages.RADIUS, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
+        long beds = Settlers.beds(level, v.bell, false);
         long size = beds + 2L * v.houses;
         return size >= TOWN_FROM ? Tier.TOWN : size >= VILLAGE_FROM ? Tier.VILLAGE : Tier.HAMLET;
     }
@@ -161,22 +163,30 @@ public final class Projects {
 
     /** {@code v}'s homes that are still standing (at least {@link #STANDING} of their blocks), nearest the bell first. */
     public static List<Home> homes(ServerLevel level, VillageMemory.Village v) {
-        List<Home> found = new ArrayList<>();
-        try {
-            var start = level.structureManager().getStructureWithPieceAt(v.bell, net.minecraft.tags.StructureTags.VILLAGE);
-            if (start.isValid())
-                for (var piece : start.getPieces())
-                    if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe) {
-                        ResourceLocation id = templateOf(pe.getElement());
-                        if (id != null && id.getPath().contains("/houses/")) found.add(new Home(id, pe.getPosition(), pe.getRotation()));
-                    }
-        } catch (RuntimeException e) {
-            HeroesEvolved.LOGGER.debug("Couldn't read the village structure at {}", v.bell, e);
-        }
+        List<Home> found = new ArrayList<>(generated(level, v.bell));
+        found.removeIf(h -> !h.template().getPath().contains("/houses/"));
         found.addAll(v.homes);
-        found.removeIf(h -> v.replaced.contains(h.origin().asLong()) || h.origin().distSqr(v.bell) > (long) Villages.RADIUS * Villages.RADIUS);
+        found.removeIf(h -> v.replaced.contains(h.origin().asLong()) || h.origin().distSqr(v.bell) > (long) v.reach * v.reach);
         found.removeIf(h -> standing(level, v, h) < STANDING || touched(level, h));
         found.sort(java.util.Comparator.comparingDouble(h -> h.origin().distSqr(v.bell)));
+        return found;
+    }
+
+    /** The buildings the village round {@code bell} was generated with: its structure's rigid pieces, less its streets. */
+    private static List<Home> generated(ServerLevel level, BlockPos bell) {
+        List<Home> found = new ArrayList<>();
+        try {
+            var start = level.structureManager().getStructureWithPieceAt(bell, net.minecraft.tags.StructureTags.VILLAGE);
+            if (start.isValid())
+                for (var piece : start.getPieces())
+                    if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe
+                            && pe.getElement().getProjection() == net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection.RIGID) {
+                        ResourceLocation id = templateOf(pe.getElement());
+                        if (id != null && !id.getPath().contains("/streets/")) found.add(new Home(id, pe.getPosition(), pe.getRotation()));
+                    }
+        } catch (RuntimeException e) {
+            HeroesEvolved.LOGGER.debug("Couldn't read the village structure at {}", bell, e);
+        }
         return found;
     }
 
@@ -196,24 +206,12 @@ public final class Projects {
      * tore down to rebuild and the homes players own.
      */
     public static List<Home> pieces(ServerLevel level, VillageMemory.Village v) {
-        List<Home> found = new ArrayList<>();
-        try {
-            var start = level.structureManager().getStructureWithPieceAt(v.bell, net.minecraft.tags.StructureTags.VILLAGE);
-            if (start.isValid())
-                for (var piece : start.getPieces())
-                    if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece pe
-                            && pe.getElement().getProjection() == net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool.Projection.RIGID) {
-                        ResourceLocation id = templateOf(pe.getElement());
-                        if (id != null && !id.getPath().contains("/streets/")) found.add(new Home(id, pe.getPosition(), pe.getRotation()));
-                    }
-        } catch (RuntimeException e) {
-            HeroesEvolved.LOGGER.debug("Couldn't read the village structure at {}", v.bell, e);
-        }
+        List<Home> found = new ArrayList<>(generated(level, v.bell));
         found.addAll(v.homes);
         java.util.Set<Long> owned = new java.util.HashSet<>();
         for (var o : v.owned.values()) owned.add(o.home().origin().asLong());
         found.removeIf(h -> v.replaced.contains(h.origin().asLong()) || owned.contains(h.origin().asLong())
-                || h.origin().distSqr(v.bell) > (long) (Villages.RADIUS + 32) * (Villages.RADIUS + 32));
+                || h.origin().distSqr(v.bell) > (long) (v.reach + 32) * (v.reach + 32));
         return found;
     }
 
@@ -301,6 +299,7 @@ public final class Projects {
         return switch (kind) {
             case "savanna" -> new Wood(Blocks.ACACIA_LOG, Blocks.ACACIA_PLANKS, Blocks.ACACIA_SLAB, Blocks.ACACIA_WALL_SIGN);
             case "taiga", "snowy" -> new Wood(Blocks.SPRUCE_LOG, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_SLAB, Blocks.SPRUCE_WALL_SIGN);
+            case Growth.TOWN -> new Wood(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_SLAB, Blocks.BIRCH_WALL_SIGN);
             case "desert" -> new Wood(Blocks.BIRCH_LOG, Blocks.BIRCH_PLANKS, Blocks.BIRCH_SLAB, Blocks.BIRCH_WALL_SIGN);
             default -> new Wood(Blocks.OAK_LOG, Blocks.OAK_PLANKS, Blocks.OAK_SLAB, Blocks.OAK_WALL_SIGN);
         };
@@ -329,8 +328,28 @@ public final class Projects {
         return cells;
     }
 
-    /** Somewhere by {@code bell} with room for a board, or null: natural ground first, then paths and paving. */
+    private static final String HALL = "town/civic/town_hall";
+
+    /** A generated town's board: in the lobby of its hall, where the hall's blueprint marks it, facing the doors. Null in a village. */
+    private static Board hall(ServerLevel level, BlockPos bell) {
+        for (Home h : generated(level, bell)) {
+            if (!h.template().getPath().equals(HALL)) continue;
+            BlockPos cell = com.jayptucker.heroesevolved.structure.Blueprint.load(HALL).markerOffsets("board").getFirst();
+            BlockPos at = StructureTemplate.transform(cell, net.minecraft.world.level.block.Mirror.NONE, h.rotation(), BlockPos.ZERO).offset(h.origin());
+            return new Board(at, h.rotation().rotate(Direction.NORTH));
+        }
+        return null;
+    }
+
+    /** Where people are told {@code v}'s list is. */
+    private static String posted(ServerLevel level, VillageMemory.Village v) {
+        return Growth.kind(level, v.bell).equals(Growth.TOWN) ? "up in the town hall" : "up on the board by the bell";
+    }
+
+    /** Where {@code bell}'s board goes: a town's hall, or somewhere by the bell with room; natural ground first, then paths and paving. */
     static Board site(ServerLevel level, BlockPos bell) {
+        Board hall = hall(level, bell);
+        if (hall != null) return hall;
         int turn = (int) Math.floorMod(bell.asLong() * 31, 16);
         for (int pass = 0; pass < 2; pass++)
             for (int r = BOARD_NEAREST; r <= BOARD_FURTHEST; r++)
@@ -520,12 +539,30 @@ public final class Projects {
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "village/town_house_1"),
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "village/town_house_2"));
 
+    /** What a generated town of the new world builds: its own houses, flats and trades (tools/generate-town-buildings.py). */
+    private static final List<Plan> TOWN_PLANS = townPlans();
+
+    private static List<Plan> townPlans() {
+        // design, title, weight, and the tier it needs
+        Object[][] designs = {
+                {"houses/bungalow_brick", "A new house", 2, 0}, {"houses/bungalow_clay", "A new house", 2, 0}, {"houses/bungalow_pine", "A new house", 2, 0},
+                {"houses/porch_house_white", "A new house", 2, 0}, {"houses/porch_house_cream", "A new house", 2, 0}, {"houses/porch_house_blue", "A new house", 2, 0},
+                {"houses/foursquare_brick", "A bigger house", 2, 1}, {"houses/foursquare_tan", "A bigger house", 2, 1}, {"civic/garden", "A market garden", 2, 0},
+                {"houses/walkup_tan", "Flats", 1, 2}, {"shops/grocer", "A grocery", 1, 1}, {"shops/books", "A bookshop", 1, 1},
+                {"shops/butcher", "A butcher's shop", 1, 1}, {"shops/hardware", "A hardware store", 1, 1}, {"shops/tailor", "A tailor's", 1, 1}};
+        List<Plan> out = new ArrayList<>();
+        for (Object[] d : designs)
+            out.add(new Plan(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "town/" + d[0]), (String) d[1], (int) d[2], Tier.values()[(int) d[3]]));
+        return List.copyOf(out);
+    }
+
     public static final String UPGRADE = "A bigger home", STOREY = "A two-storey home";
 
     private static final Map<String, List<Plan>> PLANS = new HashMap<>();
 
     /** Every building a village of {@code kind} can put up: the vanilla templates under {@code village/<kind>/houses/}. */
     public static List<Plan> plans(ServerLevel level, String kind) {
+        if (kind.equals(Growth.TOWN)) return TOWN_PLANS;
         return PLANS.computeIfAbsent(kind, k -> {
             List<Plan> out = new ArrayList<>();
             String prefix = "village/" + k + "/houses/";
@@ -539,8 +576,7 @@ public final class Projects {
             }
             // Should listing ever fail, a village can still build its small houses.
             if (out.isEmpty())
-                for (int i = 1; i <= (k.equals("taiga") ? 5 : 8); i++)
-                    out.add(new Plan(ResourceLocation.withDefaultNamespace(prefix + k + "_small_house_" + i), "A new house", 4, Tier.HAMLET));
+                for (ResourceLocation id : Growth.smallHouses(k)) out.add(new Plan(id, "A new house", 4, Tier.HAMLET));
             for (ResourceLocation id : TOWN_HOUSES) out.add(new Plan(id, "A town house", 2, Tier.TOWN));
             return List.copyOf(out);
         });
@@ -690,7 +726,7 @@ public final class Projects {
         p.posted = Days.today(level);
         future(level, v);
         VillageMemory.get(level).setDirty();
-        BandChatter.news(level, v.bell, v.name + " is gathering for " + lower(p.title) + ". The list's up on the board by the bell.", (int) Days.DAY);
+        BandChatter.news(level, v.bell, v.name + " is gathering for " + lower(p.title) + ". The list's " + posted(level, v) + ".", (int) Days.DAY);
         signs(level, v);
         return p;
     }
@@ -720,7 +756,7 @@ public final class Projects {
 
     private static void future(ServerLevel level, VillageMemory.Village v) {
         int committed = v.project != null && !v.project.repair() && v.project.stage != Stage.DONE ? 1 : 0;
-        if (v.planned == null && v.houses + committed < MOST) {
+        if (v.planned == null && v.houses + committed < most(level, v)) {
             v.planned = choose(level, v);
             VillageMemory.get(level).setDirty();
         }
@@ -882,7 +918,7 @@ public final class Projects {
         if (r.need.isEmpty()) r.need.put(Material.PLANKS, 1);
         v.project = r;
         VillageMemory.get(level).setDirty();
-        BandChatter.news(level, v.bell, v.name + " needs help mending what was broken. The list's up on the board by the bell.", (int) Days.DAY);
+        BandChatter.news(level, v.bell, v.name + " needs help mending what was broken. The list's " + posted(level, v) + ".", (int) Days.DAY);
         signs(level, v);
         return r;
     }
@@ -1000,7 +1036,7 @@ public final class Projects {
         if (p == null || p.stage == Stage.DONE && day > p.finished) {
             if (v.paused != null) { p = v.project = v.paused; v.paused = null; VillageMemory.get(level).setDirty(); }
             else if (!v.orders.isEmpty()) p = Homes.post(level, v);
-            else if (v.houses < MOST) p = post(level, v);
+            else if (v.houses < most(level, v)) p = post(level, v);
         }
         Homes.tick(level, v);
         future(level, v);
@@ -1080,19 +1116,36 @@ public final class Projects {
         Component[][] text = text(level, v);
         Component[][] schedule = schedule(level, v);
         Component[][] posts = posts(level, v);
+        welcome(level, v);
         for (int i = 0; i < 14; i++) {
             BlockPos at = i < 6 ? v.board.sign(i) : i < 12 ? v.board.statusSign(i - 6) : v.board.postSign(i - 12);
-            Component[] lines = i < 6 ? text[i] : i < 12 ? schedule[i - 6] : posts[i - 12];
-            if (!level.hasChunkAt(at) || !(level.getBlockEntity(at) instanceof SignBlockEntity sign)) continue;
-            if (PlayerBuilt.is(level, at)) continue;
-            SignText now = sign.getFrontText();
-            boolean same = true;
-            for (int j = 0; j < 4; j++) if (!now.getMessage(j, false).equals(lines[j])) same = false;
-            if (same) continue;
-            SignText t = new SignText().setColor(DyeColor.BLACK);
-            for (int j = 0; j < 4; j++) t = t.setMessage(j, lines[j]);
-            sign.setText(t, true);
-            sign.setWaxed(true);
+            write(level, at, DyeColor.BLACK, i < 6 ? text[i] : i < 12 ? schedule[i - 6] : posts[i - 12]);
+        }
+    }
+
+    /** Puts {@code lines} on the sign at {@code at}, if there is one there that isn't a player's and doesn't say so already. */
+    private static void write(ServerLevel level, BlockPos at, DyeColor color, Component... lines) {
+        if (!level.hasChunkAt(at) || !(level.getBlockEntity(at) instanceof SignBlockEntity sign) || PlayerBuilt.is(level, at)) return;
+        SignText now = sign.getFrontText();
+        boolean same = true;
+        for (int j = 0; j < 4; j++) if (!now.getMessage(j, false).equals(lines[j])) same = false;
+        if (same) return;
+        SignText t = new SignText().setColor(color);
+        for (int j = 0; j < 4; j++) t = t.setMessage(j, lines[j]);
+        sign.setText(t, true);
+        sign.setWaxed(true);
+    }
+
+    /** The signs at the ends of a generated town's main street: its name, and how many live there. */
+    private static void welcome(ServerLevel level, VillageMemory.Village v) {
+        var town = com.jayptucker.heroesevolved.town.TownStructure.planAt(level, v.bell);
+        if (town == null) return;
+        Component none = Component.empty();
+        int people = v.people().people();   // below zero until its people have been counted
+        for (var w : town.welcomes()) {
+            write(level, w.sign(0), DyeColor.WHITE, none, Component.literal("Welcome"), Component.literal("to"), none);
+            write(level, w.sign(1), DyeColor.WHITE, none, Component.literal(v.name).withStyle(ChatFormatting.BOLD), none, none);
+            write(level, w.sign(2), DyeColor.WHITE, none, Component.literal("Population"), people < 0 ? none : Component.literal("" + people), none);
         }
     }
 
@@ -1113,7 +1166,7 @@ public final class Projects {
         lines[0][0] = Component.literal(v.name).withStyle(ChatFormatting.BOLD);
         Project p = v.project;
         if (p == null) {
-            if (v.houses >= MOST) { lines[0][1] = Component.literal("Thank you for"); lines[0][2] = Component.literal("everything!"); }
+            if (v.houses >= most(level, v)) { lines[0][1] = Component.literal("Thank you for"); lines[0][2] = Component.literal("everything!"); }
             else lines[0][2] = Component.literal("Notices soon");
             return lines;
         }
@@ -1144,7 +1197,7 @@ public final class Projects {
         lines[0][2] = Component.literal("Current & future");
         lines[0][3] = Component.literal(tier(level, v).label);
         if (v.project != null) notice(lines[1], "Current build", v.project.title, status(level, v, v.project));
-        else notice(lines[1], "Current build", "No project", v.houses >= MOST ? "All complete" : "Planning");
+        else notice(lines[1], "Current build", "No project", v.houses >= most(level, v) ? "All complete" : "Planning");
         List<Rebuild.Site> paths = Rebuild.all(level).stream().filter(s -> s.paving && s.bell().equals(v.bell)).toList();
         long pending = v.homes.stream().filter(h -> Paths.needsConnection(level, v, h)).count();
         String pathStatus = paths.isEmpty() ? pending > 0 ? "Finding a route" : "Connected" : siteStatus(level, paths.getFirst(), "Paving");
@@ -1160,7 +1213,7 @@ public final class Projects {
             if (slot == 5 && i + 1 < queued.size()) state = "+ " + (queued.size() - i - 1) + " more queued";
             notice(lines[slot], "Future build " + (i + 1), queued.get(i), state);
         }
-        if (slot < 6) notice(lines[slot], "Future builds", "No more queued", v.houses >= MOST ? "All complete" : "Updated daily");
+        if (slot < 6) notice(lines[slot], "Future builds", "No more queued", v.houses >= most(level, v) ? "All complete" : "Updated daily");
         return lines;
     }
 
@@ -1184,7 +1237,7 @@ public final class Projects {
     static String status(ServerLevel level, VillageMemory.Village v, Project p) {
         return switch (p.stage) {
             case GATHERING -> Math.min(99, (int) Math.floor(p.fraction() * 100)) + "% gathered";
-            case READY -> p.noRoom ? "Finding room" : "Starts at dawn";
+            case READY -> { Rebuild.Site street = Rebuild.laying(level, v.bell); yield street != null ? siteStatus(level, street, "New street") : p.noRoom ? "Finding room" : "Starts at dawn"; }
             case BUILDING -> {
                 if (p.repair()) {
                     int done = 0, all = 0;

@@ -27,9 +27,23 @@ public final class HiroSwordShardsItem extends Item {
         return false;
     }
 
+    /** For a Worldwalker the hilt draws the sword out of their own body, and puts it back ({@code worldwalking/WholeSword}). */
+    @Override public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (hand != net.minecraft.world.InteractionHand.MAIN_HAND) return net.minecraft.world.InteractionResultHolder.pass(stack);
+        // The server alone knows who wields what; the client's hand waits on it, so the off hand's item isn't used as well.
+        if (player instanceof net.minecraft.server.level.ServerPlayer p) {
+            if (!com.jayptucker.heroesevolved.newpower.NewPowers.wields(p, com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) return net.minecraft.world.InteractionResultHolder.pass(stack);
+            com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p);
+        } else if (!com.jayptucker.heroesevolved.network.ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS)) return net.minecraft.world.InteractionResultHolder.pass(stack);
+        return net.minecraft.world.InteractionResultHolder.consume(stack);
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.heroesevolved.hiro_sword_shards.lore").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         lines.add(Component.translatable("item.heroesevolved.hiro_sword_shards.closed").withStyle(ChatFormatting.DARK_PURPLE));
+        if (com.jayptucker.heroesevolved.network.ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS))
+            lines.add(Component.translatable("item.heroesevolved.hiro_sword_shards.draw", com.jayptucker.heroesevolved.worldwalking.WholeSword.LEVEL).withStyle(ChatFormatting.BLUE));
     }
 }

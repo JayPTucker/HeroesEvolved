@@ -6,7 +6,7 @@ Things decided but not built yet. Take a line off when it's done.
 
 The way back has its music since December 21, 2026 (the user's three tracks: landing, the fight, and from the last blow
 through the butterfly effect, the theft and Peter). The rest of the time-travel story is built and waits for its own. The user writes it; each spot is marked `MUSIC HOOK` in
-the code: Claire's call, her freeing, Sylar's last words, the eruption film and the flare, and from
+the code: Claire's call, her freeing, Sylar's last words, the drift in space and the flare, and from
 2.0 part one the Dragon's laugh and change, Sylar's reveal, the last cut (the blade going in, the blade bursting), the
 black hole opening, an old world's hole tearing open and the hole beginning to eat the End, and from 2.0 the fall into
 the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`, `endgame/LastCut`,
@@ -50,11 +50,11 @@ stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
 - **2.0 has begun** (December 21, 2026): the hole leads into the new world (no *To be Continued...* screen), with its
   own Nether and End, the crossing (powers stripped, ender chest left behind), the fall and strike, new players falling
   in, pieces of the End and Aerolite ([the-new-world.md](the-new-world.md), [aerolite.md](aerolite.md)). Since then:
-  towns, Aurora and Sunborn, the freighter and its relic ([relics-and-dungeons.md](relics-and-dungeons.md)), and the
-  flare's story up to its last fight. What is built, which branch it is on and what is left:
-  [2.0-plan.md](2.0-plan.md), "Where the work is" and "Built so far in 2.0".
-- **Still to do for 2.0,** the biggest first: new powers waking in danger (until then only an admin can give one), the new
-  world's own Eclipse, the other eight powers (Worldwalking is being built), the new End's Dragon, the other relics and
+  towns, Aurora, Sunborn and Worldwalking, the builds that fall with players ([falling-builds.md](falling-builds.md)), the
+  freighter and its relic ([relics-and-dungeons.md](relics-and-dungeons.md)), and the flare's story up to its last fight.
+  What is built and what is left: [2.0-plan.md](2.0-plan.md), "Built so far in 2.0".
+- **Still to do for 2.0,** the biggest first: new powers waking in danger (until then only an admin can give one; Worldwalking wakes by itself), the new
+  world's own Eclipse, the other seven powers, the slower flare, the new End's Dragon, the other relics and
   ores, the fallen light, rifts, finding Claire and Peter, Faded items.
 - **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): whether Aurora and Sunborn must
   both be there to stop the flare, whether its steps ask for Levels, and the Bureau's and the Director's names.

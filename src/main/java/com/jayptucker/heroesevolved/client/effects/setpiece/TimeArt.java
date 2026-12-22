@@ -133,7 +133,7 @@ final class TimeArt {
      * A clock face across {@code axis}: hands at {@code hour} and {@code minute} (fractions of a turn). The rim is a
      * halo, a body and a core; the marks and hands take the body's colour with pale cores.
      */
-    private static void face(Canvas c, Vec3 at, Vec3 axis, float r, float hour, float minute, float[] body, float alpha) {
+    static void face(Canvas c, Vec3 at, Vec3 axis, float r, float hour, float minute, float[] body, float alpha) {
         if (alpha <= .003F || r <= .02F) return;
         float k = Math.min(1, r / 1.5F) * .6F + .4F;
         float h = -hour * Mth.TWO_PI, m = -minute * Mth.TWO_PI;

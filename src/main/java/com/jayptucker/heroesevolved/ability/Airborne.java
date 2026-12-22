@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * kick counts a tick, so a client flying on its own is still caught.</p>
  *
  * <p>A player is excused while the server is moving them, a held power is draining their stamina, time around them is
- * stopped or slowed, and for {@link #GRACE_TICKS} after any of those or after they used a power. Powers that grant
+ * stopped or slowed, they are falling into the new world, and for {@link #GRACE_TICKS} after any of those or after they used a power. Powers that grant
  * flight outright (Flight, Flame Flight, Telekinesis, a winged morph) set creative flight instead, which vanilla
  * already accepts.</p>
  */
@@ -59,7 +59,9 @@ public final class Airborne {
                 || StaminaDrain.active(player)
                 || TimeStopService.isStopped(player)
                 || TimeStopService.hasActiveField(player)
-                || TimeSlowService.reaches(player);
+                || TimeSlowService.reaches(player)
+                // They hang where they come out of the sky for as long as their game takes to load the new world.
+                || com.jayptucker.heroesevolved.newworld.Landfall.falling(player);
     }
 
     /** Server pushes are sent and cleared between ticks; look for them on both sides of the players' own ticks. */

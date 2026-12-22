@@ -50,7 +50,7 @@ public final class IsaacLoot extends LootModifier {
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
         Float chance = chances.get(context.getQueriedLootTableId());
         Vec3 origin = context.getParamOrNull(LootContextParams.ORIGIN);
-        if (chance == null || origin == null || context.getRandom().nextFloat() >= chance) return loot;
+        if (chance == null || origin == null || !com.jayptucker.heroesevolved.events.WorldEvent.PAINTINGS.on(context.getLevel()) || context.getRandom().nextFloat() >= chance) return loot;
         ItemStack painting = Foretold.foretell(context.getLevel(), BlockPos.containing(origin), context.getRandom(), null,
                 1 + context.getRandom().nextInt(2));
         if (!painting.isEmpty()) loot.add(painting);

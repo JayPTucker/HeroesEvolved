@@ -120,6 +120,11 @@ public final class VillageMemory extends SavedData {
         final java.util.Set<Long> unbuilt = new java.util.HashSet<>();
         boolean baselined;
         long marketHeld = -1, marketNews = -1;
+        /** How far it reaches from its bell: it grows with the town ({@link Villages#measure}). */
+        int reach = Villages.RADIUS;
+        public int reach() { return reach; }
+        /** Whether another mod's village here has been given this town's name ({@link Villagers#shareName}). */
+        boolean nameShared;
         /** Who lives there, its beds and who is on the road to it (village/Settlers). */
         final Settlers.State people = new Settlers.State();
         public Settlers.State people() { return people; }
@@ -131,8 +136,8 @@ public final class VillageMemory extends SavedData {
         public Projects.Project project() { return project; }
         /** Sets how many things it has built, which moves its tier (previews). */
         public void setBuiltForPreview(int built) { houses = built; }
-        /** The homes it built itself (previews). */
-        public List<Projects.Home> homesForPreview() { return List.copyOf(homes); }
+        /** The buildings it put up itself, homes and shops alike. */
+        public List<Projects.Home> built() { return List.copyOf(homes); }
         public int houses() { return houses; }
         public int sheltered() { return sheltered; }
 
@@ -157,6 +162,23 @@ public final class VillageMemory extends SavedData {
     private final Map<Long, Village> villages = new LinkedHashMap<>();
     /** Bells of towns folded into another (village/Towns): each answers to the kept town's bell. */
     private final Map<Long, BlockPos> absorbed = new HashMap<>();
+    /** Bells players put down outside any village, which make none ({@link Villages#townBell}). */
+    private final java.util.Set<Long> homeBells = new java.util.HashSet<>();
+
+    /** The town remembered at exactly {@code bell}, or null (tests of a loaded copy). */
+    Village villageAt(BlockPos bell) { return villages.get(bell.asLong()); }
+
+    boolean isHomeBell(BlockPos bell) { return homeBells.contains(bell.asLong()); }
+
+    void homeBell(BlockPos bell, boolean home) {
+        if (home ? homeBells.add(bell.asLong()) : homeBells.remove(bell.asLong())) setDirty();
+    }
+
+    /** Whether a town is remembered at exactly {@code bell}, or one folded into another was. */
+    static boolean answers(ServerLevel level, BlockPos bell) {
+        VillageMemory data = get(level);
+        return data.villages.containsKey(bell.asLong()) || data.absorbed.containsKey(bell.asLong());
+    }
 
     public static VillageMemory get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new Factory<>(VillageMemory::new, VillageMemory::load), NAME);
@@ -184,15 +206,22 @@ public final class VillageMemory extends SavedData {
     /**
      * The village round {@code bell} as remembered, made (and named) if this is the first anyone heard of it. A second bell
      * of a village already remembered (two in one meeting place, one in a tower) is that village, never a town of its own
-     * ({@link Towns#same}).
+     * ({@link Towns#same}). Where there is no village and none can be founded ({@link Villages#canFound}: someone's home, open
+     * country) the answer is a place nobody will remember: safe to ask and to write to, and never saved.
      */
     public static Village of(ServerLevel level, BlockPos bell) {
         Village v = find(level, bell);
-        return v != null ? v : rememberApart(level, bell);
+        if (v != null) return v;
+        if (Villages.canFound(level, bell)) return rememberApart(level, bell);
+        v = new Village(bell.immutable());
+        v.name = "a homestead";
+        v.statued = true;
+        return v;
     }
 
     /**
-     * Remembers a town at exactly {@code bell}. Only {@link #of} should call it for a new village; previews and tests call
+     * Remembers a town at exactly {@code bell}, whoever put the bell there. Only {@link #of} should call it for a new
+     * village, and an admin who wants one there ({@code /heroesevolved village found}); previews and tests call
      * it to make a town twice, as versions before 1.2 did for a village with two bells ({@link Towns}).
      */
     public static Village rememberApart(ServerLevel level, BlockPos bell) {
@@ -205,6 +234,7 @@ public final class VillageMemory extends SavedData {
         v.firstDay = level.getDayTime() / 24_000 + 1;
         data.villages.put(bell.asLong(), v);
         data.setDirty();
+        Villages.measure(level, v, List.of());   // a town's streets run past the least a village reaches
         return v;
     }
 
@@ -241,13 +271,13 @@ public final class VillageMemory extends SavedData {
         get(level).setDirty();
     }
 
-    /** The remembered village whose bell is nearest {@code at} (within a village's reach), or null. */
+    /** The remembered village {@code at} is in (within its reach; the one whose bell is nearest, if two reach it), or null. */
     public static Village near(ServerLevel level, BlockPos at) {
         Village best = null;
-        double bestD = (double) Villages.RADIUS * Villages.RADIUS;
+        double bestD = Double.MAX_VALUE;
         for (Village v : get(level).villages.values()) {
             double d = v.bell.distSqr(at);
-            if (d <= bestD) { bestD = d; best = v; }
+            if (d <= (double) v.reach * v.reach && d < bestD) { bestD = d; best = v; }
         }
         return best;
     }
@@ -282,6 +312,7 @@ public final class VillageMemory extends SavedData {
         VillageThanks.pay(outcome, hero, present, masteryPaid);
         com.jayptucker.heroesevolved.radio.EmergencyBand.settle(level, v.bell, outcome);
         VillageMemory data = get(level);
+        if (data.villages.get(v.bell.asLong()) != v) return v;   // no village there: nobody to remember it, no stone, no statue
         long day = level.getDayTime() / 24000 + 1;
         v.history.add(new Entry(what, day, outcome, alive, total, hero == null ? null : hero.getName().getString(),
                 hero == null ? null : hero.getUUID()));
@@ -612,6 +643,8 @@ public final class VillageMemory extends SavedData {
             t.putLong("bell", v.bell.asLong());
             t.putString("name", v.name);
             t.putBoolean("fallen", v.fallen);
+            t.putInt("reach", v.reach);
+            t.putBoolean("name_shared", v.nameShared);
             ListTag history = new ListTag();
             for (Entry e : v.history) {
                 CompoundTag h = new CompoundTag();
@@ -694,6 +727,7 @@ public final class VillageMemory extends SavedData {
             folded.add(t);
         });
         tag.put("absorbed", folded);
+        tag.putLongArray("home_bells", homeBells.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }
 
@@ -704,6 +738,8 @@ public final class VillageMemory extends SavedData {
             Village v = new Village(BlockPos.of(t.getLong("bell")));
             v.name = t.getString("name").isEmpty() ? nameFor(v.bell) : t.getString("name");
             v.fallen = t.getBoolean("fallen");
+            v.nameShared = t.getBoolean("name_shared");
+            v.reach = Math.clamp(t.getInt("reach"), Villages.RADIUS, Villages.FURTHEST);
             for (Tag hr : t.getList("history", Tag.TAG_COMPOUND)) {
                 CompoundTag h = (CompoundTag) hr;
                 Outcome outcome;
@@ -757,6 +793,7 @@ public final class VillageMemory extends SavedData {
         }
         for (Tag raw : tag.getList("absorbed", Tag.TAG_COMPOUND))
             data.absorbed.put(((CompoundTag) raw).getLong("from"), BlockPos.of(((CompoundTag) raw).getLong("to")));
+        for (long bell : tag.getLongArray("home_bells")) data.homeBells.add(bell);
         return data;
     }
 

@@ -187,14 +187,20 @@ public final class ModAbilities {
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.SunbornAbility> SUNBORN =
             ABILITIES.register(SUNBORN_ID.getPath(), com.jayptucker.heroesevolved.ability.types.SunbornAbility::new);
 
+    /** Worldwalking (2.0): Hiro's blade, broken into its bearer at the border of two worlds; what it cuts opens on the old one. */
+    public static final ResourceLocation WORLDWALKING_ID = com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility> WORLDWALKING =
+            ABILITIES.register(WORLDWALKING_ID.getPath(), com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility::new);
+
     /**
      * Powers still being built, or only for the new world: Aurora and Sunborn (2.0) wait for the crossing's own awakening, which hands
-     * them out by the order things happen there. Admins can give them, but the
+     * them out by the order things happen there, and Worldwalking is only ever its one bearer's ({@code worldwalking/Bearer}). Admins can give them, but the
      * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and a power in here may still be
      * without its tree and classes. Take one out when players can come by it in play.
      */
     public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(
-            com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN);
+            com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
+            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING);
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

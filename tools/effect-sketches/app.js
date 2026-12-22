@@ -13,10 +13,11 @@
 
   // ---- camera: orbit round a target; drag to turn, wheel or pinch to zoom
   const camPos = () => {
-    const c = st.cam, cp = Math.cos(c.pitch);
-    return [c.target[0] - Math.cos(c.yaw) * cp * c.dist, c.target[1] + Math.sin(c.pitch) * c.dist, c.target[2] - Math.sin(c.yaw) * cp * c.dist];
+    // a scene may sway its camera a little, so depth can be seen
+    const c = st.cam, cp = Math.cos(c.pitch), yaw = c.yaw + (st.scene.sway || 0) * Math.sin(st.t * 0.045);
+    return [c.target[0] - Math.cos(yaw) * cp * c.dist, c.target[1] + Math.sin(c.pitch) * c.dist, c.target[2] - Math.sin(yaw) * cp * c.dist];
   };
-  const resetCam = () => { const s = st.scene.cam; st.cam = { target: s.target.slice(), yaw: s.yaw, pitch: s.pitch, dist: s.dist }; };
+  const resetCam = () => { const s = st.scene.camFor ? st.scene.camFor(st.opt) : st.scene.cam; st.cam = { target: s.target.slice(), yaw: s.yaw, pitch: s.pitch, dist: s.dist }; };
   let drag = null;
   const pointers = new Map();
   view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
@@ -39,7 +40,10 @@
   view.addEventListener('dblclick', resetCam);
 
   // ---- scenes
-  const restage = () => renderer.record(c => { K.ground(c); if (st.night) K.stars(c); if (st.scene.stage) st.scene.stage(c, st.opt); }, st.night);
+  const restage = () => {
+    renderer.record(c => { if (st.scene.ground !== false) K.ground(c); if (st.night) K.stars(c); if (st.scene.stage) st.scene.stage(c, st.opt); }, st.night);
+    renderer.recordLand(st.scene.land ? c => st.scene.land(c, st.opt) : null);
+  };
   const fmt = n => String(Math.round(n));
   function select(id, keepTime) {
     const s = book.scenes.find(x => x.id === id) || book.scenes[0];
@@ -58,7 +62,7 @@
     $('build').querySelectorAll('li').forEach((li, i) => { li.textContent = s.build[i]; });
     $('opts').innerHTML = (s.options || []).map(o => `<div class="seg" role="group" aria-label="${o.label}"><span>${o.label}</span>${o.values.map(([v, l]) => `<button type="button" data-k="${o.key}" data-v="${v}">${l}</button>`).join('')}</div>`).join('');
     $('opts').querySelectorAll('button').forEach(b => {
-      b.onclick = () => { st.opt[b.dataset.k] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; st.t = 0; restage(); markOpts(); listBeats(); };
+      b.onclick = () => { st.opt[b.dataset.k] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; st.t = 0; if (st.scene.camFor) resetCam(); restage(); markOpts(); listBeats(); };
     });
     markOpts();
     $('scrub').max = s.length;

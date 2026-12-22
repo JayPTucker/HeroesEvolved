@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.motion.Beats;
 import com.jayptucker.heroesevolved.motion.Beats.Ease;
 import com.jayptucker.heroesevolved.motion.BodyPose;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
+import com.jayptucker.heroesevolved.time.wayback.WakeGeometry;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -369,6 +370,14 @@ public final class ActorMotion {
                 .body(BodyPose.torso(8, 0, 0).stand(1.4, -1, 1.4, 1)).head(-6, 0))
                 .to(7, shape().arms(-2.02F, -.5F, 0, -1.96F, .5F, 0)
                         .body(BodyPose.torso(-12, 0, 0).hips(0, -1.6).stand(1.6, 4.4, 1.6, 1.2)).head(-10, 0), Ease.DRIVE));
+        // His strength goes with his power: the head drops, the pull has him up off his heels, and he goes down on one knee
+        // with both arms dragged out straight above him, looking up at her along them.
+        TRACKS.put(Pose.LOSING, new Track(shape().arms(-2.02F, -.5F, 0, -1.96F, .5F, 0)
+                .body(BodyPose.torso(-12, 0, 0).hips(0, -1.6).stand(1.6, 4.4, 1.6, 1.2)).head(-10, 0))
+                .to(6, shape().arms(-1.95F, -.46F, 0, -1.9F, .46F, 0)
+                        .body(BodyPose.torso(10, 0, 0).hips(0, .6).stand(1.6, 3, 1.6, -1)).head(22, 0), Ease.SNAP)
+                .to(14, shape().arms(-2.3F, -.42F, 0, -2.24F, .42F, 0).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                        .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(14, 0, 0)).head(-30, 0).drop(KNEE_DROP), Ease.SMOOTH));
         // At the end of his arms, face down along the pull: one arm straight back to him, the other reaching for his sleeve,
         // the back arched, the face up to him, the legs streaming.
         TRACKS.put(Pose.HELD, new Track(shape().arms(-1.6F, -.2F, .1F, -1.4F, .15F, -.1F).legs(.25F, .05F, -.1F, -.05F)
@@ -411,6 +420,105 @@ public final class ActorMotion {
                         .body(BodyPose.torso(-11, 0, 0).hips(0, 1).stand(1.6, -1, 1.6, 1)).head(-18, 0), Ease.SMOOTH)
                 .to(33, shape().arms(-.95F, -.3F, .5F, .12F, 0, -.22F)
                         .body(BodyPose.torso(17, 14, 0).hips(0, 1).stand(1.6, -2.4, 1.6, 1.8)).head(-6, 0), Ease.SMOOTH));
+    }
+
+    static {
+        // Sylar steps into the stopped second (time/wayback/WayBackWake): one track each, on that film's clock ---------------
+
+        Shape thrust = shape().arms(-.38F, -.05F, 0, .5F, 0, -.25F)
+                .body(BodyPose.torso(12, 16, 0).aim(1, 0).hips(0, 2.2).stand(1.5, -4, 1.5, 3.5)).head(-6, 0);
+        Shape low = shape().arms(-.06F, .12F, .26F, .06F, 0, -.1F).body(BodyPose.torso(4, -4, 0));
+        TRACKS.put(Pose.WAKES, new Track(thrust)
+                .to(WakeGeometry.STIRS + 8, thrust, Ease.SMOOTH)
+                // It strains at him before it gives: the chin first, then the shoulders, against something that holds.
+                .to(WakeGeometry.TRIES[1], shape().arms(-.38F, -.05F, 0, .46F, 0, -.27F)
+                        .body(BodyPose.torso(14, 14, 0).aim(1, 0).hips(0, 2.2).stand(1.5, -4, 1.5, 3.5)).head(3, 4), Ease.SMOOTH)
+                .to(WakeGeometry.BREAKS - 1, shape().arms(-.4F, -.05F, 0, .4F, 0, -.3F)
+                        .body(BodyPose.torso(19, 11, 0).aim(1, 0).hips(0, 2.6).stand(1.5, -4, 1.5, 3.5)).head(12, 6), Ease.SMOOTH)
+                // Loose: thrown open from the chest, his face to the sky, the first breath of it.
+                .to(WakeGeometry.BREAKS + 3, shape().arms(-.34F, -.02F, .04F, .3F, 0, -.62F)
+                        .body(BodyPose.torso(-9, 6, 0).aim(1, 0).hips(0, 1).stand(1.5, -4, 1.5, 3.5)).head(-34, 8), Ease.SNAP)
+                .to(WakeGeometry.BREAKS + 11, shape().arms(-.36F, -.03F, .02F, .16F, 0, -.34F)
+                        .body(BodyPose.torso(0, 8, 0).aim(1, 0).hips(0, 1.4).stand(1.5, -4, 1.5, 3.5)).head(-24, 16), Ease.SMOOTH)
+                // What hangs over the road; then everyone, over the other shoulder; and then what he is holding.
+                .to(58, shape().arms(-.38F, -.04F, 0, .12F, 0, -.22F)
+                        .body(BodyPose.torso(3, 8, 0).aim(1, 0).hips(0, 1.6).stand(1.5, -4, 1.5, 3.5)).head(-20, 42), Ease.SMOOTH)
+                .to(66, shape().arms(-.38F, -.04F, 0, .12F, 0, -.2F)
+                        .body(BodyPose.torso(3, 8, 0).aim(1, 0).hips(0, 1.6).stand(1.5, -4, 1.5, 3.5)).head(-16, 38), Ease.SMOOTH)
+                .to(75, shape().arms(-.38F, -.04F, 0, .12F, 0, -.2F)
+                        .body(BodyPose.torso(3, 12, -4).aim(1, 0).hips(0, 1.6).stand(1.5, -4, 1.5, 3.5)).head(-2, -40), Ease.SMOOTH)
+                .to(82, shape().arms(-.38F, -.04F, 0, .12F, 0, -.2F)
+                        .body(BodyPose.torso(4, 12, -5).aim(1, 0).hips(0, 1.6).stand(1.5, -4, 1.5, 3.5)).head(0, -36), Ease.SMOOTH)
+                // A hand on Peter's shoulder, almost kindly; and then all of him goes back with the blade.
+                .to(WakeGeometry.GRIP + 4, shape().arms(-.38F, -.05F, 0, -1.3F, .1F, 0)
+                        .body(BodyPose.torso(13, 4, 0).aim(1, 0).hips(0, 2.4).stand(1.5, -4, 1.5, 3.5)).head(15, 2), Ease.SMOOTH)
+                .to(WakeGeometry.PULL + 2, shape().arms(-.4F, -.05F, 0, -1.24F, .12F, 0)
+                        .body(BodyPose.torso(17, 9, 0).aim(1, 0).hips(0, 3).stand(1.5, -4, 1.5, 3.5)).head(13, 2), Ease.SMOOTH)
+                .to(WakeGeometry.FREE, shape().arms(.42F, .12F, .22F, -1.55F, .08F, 0)
+                        .body(BodyPose.torso(-7, -40, 3).hips(.6, -2.4).stand(2, 4, 2, -5)).head(9, 6), Ease.DRIVE)
+                .to(WakeGeometry.FREE + 4, shape().arms(.5F, .16F, .34F, -1.5F, .02F, -.05F)
+                        .body(BodyPose.torso(-4, -44, 4).hips(.8, -2.6).stand(2, 4, 2, -5)).head(12, 6), Ease.SNAP)
+                // He watches him all the way down.
+                .to(WakeGeometry.FREE + 16, shape().arms(.12F, .1F, .3F, -.1F, 0, -.14F)
+                        .body(BodyPose.torso(5, -14, 0).stand(.8, 1, .8, -1)).head(30, 6), Ease.SMOOTH)
+                .to(WakeGeometry.RAISE, low.copy().head(34, 4), Ease.SMOOTH)
+                // The sword laid across in front of his eyes, two fingers under the flat of it: he reads it.
+                .to(WakeGeometry.RAISE + 11, shape().arms(-1.42F, -.5F, .08F, -1.32F, .5F, 0)
+                        .body(BodyPose.torso(4, 10, 0).stand(.8, 1, .8, -1)).head(9, -16), Ease.SMOOTH)
+                .to(WakeGeometry.FLICK - 6, shape().arms(-1.46F, -.54F, .08F, -1.28F, .46F, 0)
+                        .body(BodyPose.torso(5, 13, 0).stand(.8, 1, .8, -1)).head(10, -22), Ease.SMOOTH)
+                // Wound across himself, and the whole arm thrown down and out.
+                .to(WakeGeometry.FLICK, shape().arms(-1.7F, -.95F, .1F, -.35F, .2F, -.2F)
+                        .body(BodyPose.torso(8, 40, -4).hips(-.6, 0).stand(1.4, -1.5, 1.4, 2)).head(4, -4), Ease.SMOOTH)
+                .to(WakeGeometry.FLICKED, shape().arms(-.72F, .7F, .5F, .4F, 0, -.5F)
+                        .body(BodyPose.torso(15, -34, 5).hips(1, 1).stand(1.8, 2, 1.8, -3)).head(4, 0), Ease.DRIVE)
+                .to(WakeGeometry.FLICK + 5, shape().arms(-.5F, .92F, .72F, .5F, 0, -.55F)
+                        .body(BodyPose.torso(17, -44, 7).hips(1.2, 1).stand(1.8, 2, 1.8, -3)).head(6, 4), Ease.SNAP)
+                .to(WakeGeometry.FLICK + 13, shape().arms(-.46F, .8F, .62F, .34F, 0, -.34F)
+                        .body(BodyPose.torso(12, -36, 5).hips(1, .8).stand(1.6, 1.6, 1.6, -2.4)).head(4, 12), Ease.SMOOTH)
+                // The drops stopped in the air beside him. His head goes over: he likes it.
+                .to(WakeGeometry.NEW + 4, low.copy().body(BodyPose.torso(3, -6, 4)).head(2, 34), Ease.SMOOTH)
+                .to(WakeGeometry.NEW + 16, low.copy().body(BodyPose.torso(1, -4, 6)).head(-5, 26), Ease.SMOOTH)
+                .to(WakeGeometry.SETS_OFF, low.copy().body(BodyPose.torso(5, 0, 0)).head(-4, 6), Ease.SMOOTH)
+                .to(WakeGeometry.SETS_OFF + 14, low.copy().body(BodyPose.torso(7, 0, 0)).head(-6, -24), Ease.SMOOTH)
+                .to(WakeGeometry.STOPPED + 26, low.copy().body(BodyPose.torso(7, 0, 0)).head(-7, -8), Ease.SMOOTH)
+                .to(WakeGeometry.STANDS, low.copy().body(BodyPose.torso(3, -4, 0).stand(.8, 1, .8, -1)).head(-4, 0), Ease.SMOOTH)
+                // "One in there": the open hand goes to the breach with his eyes; "one out here": and comes round to you.
+                .to(WakeGeometry.LOOKS_IN + 6, shape().arms(-.02F, .12F, .26F, -1.22F, -.12F, -.08F)
+                        .body(BodyPose.torso(5, -16, 0).stand(1, 1.5, 1, -1.5)).head(0, -42), Ease.SMOOTH)
+                .to(WakeGeometry.LOOKS_BACK - 4, shape().arms(-.02F, .12F, .26F, -1.12F, -.18F, -.14F)
+                        .body(BodyPose.torso(4, -14, 0).stand(1, 1.5, 1, -1.5)).head(0, -40), Ease.SMOOTH)
+                .to(WakeGeometry.LOOKS_BACK + 10, shape().arms(0, .1F, .26F, -.72F, -.1F, -.5F)
+                        .body(BodyPose.torso(8, -8, 0).stand(1, 1.5, 1, -1.5)).head(-2, 0), Ease.SMOOTH)
+                // "Now, how did you do that?": the head over, the hand dropping.
+                .to(WakeGeometry.LOOKS_BACK + 26, shape().arms(.02F, .1F, .26F, -.2F, 0, -.24F)
+                        .body(BodyPose.torso(5, -4, 7).stand(1, 1.2, 1, -1.2)).head(4, 9), Ease.SMOOTH)
+                .to(WakeGeometry.HOLDING + 10, shape().arms(0, .1F, .24F, .02F, 0, -.12F)
+                        .body(BodyPose.torso(6, 0, 0).stand(1, 1.2, 1, -1.2)).head(10, 0), Ease.SMOOTH)
+                .to(WakeGeometry.GUARD - 6, shape().arms(.3F, .1F, .3F, -.1F, .05F, -.16F)
+                        .body(BodyPose.torso(12, -24, 0).hips(0, -.6).stand(1.8, 2.6, 1.8, -2.6)).head(-2, 0), Ease.SMOOTH)
+                .to(WakeGeometry.GUARD + 2, shape().arms(-1.12F, -.3F, .06F, -.4F, .16F, -.34F)
+                        .body(BodyPose.torso(8, -10, 0).stand(2.2, 2.6, 2.2, -2.8)).head(-8, 0), Ease.SNAP)
+                .to(WakeGeometry.GUARD + 9, shape().arms(-.95F, -.28F, .06F, -.35F, .15F, -.3F)
+                        .body(BodyPose.torso(12, -16, 0).stand(2.2, 2.6, 2.2, -2.8)).head(-6, 0), Ease.SMOOTH));
+
+        // Peter: as still as the rest of it until the hand that has him moves. The blade drags him back with it; his knees go,
+        // and he goes over off them onto his back.
+        Shape run = shape().arms(-.35F, 0, .6F, -.35F, 0, -.6F).legs(.15F, .05F, -.05F, -.05F).body(BodyPose.torso(-16, 0, 0)).head(-24, 0);
+        TRACKS.put(Pose.RELEASED, new Track(run)
+                .to(WakeGeometry.PULL + 2, run, Ease.SMOOTH)
+                .to(WakeGeometry.PULL + 6, shape().arms(-.6F, 0, .5F, -.6F, 0, -.5F).legs(.05F, .05F, .12F, -.05F)
+                        .body(BodyPose.torso(-24, 4, 0)).head(-36, 0), Ease.SNAP)
+                .to(WakeGeometry.FREE + 1, shape().arms(.1F, 0, .4F, .15F, 0, -.4F).legs(-.18F, .05F, .1F, -.05F).knees(.2F, .1F)
+                        .body(BodyPose.torso(-20, 0, 0)).head(-20, 6), Ease.SMOOTH)
+                .to(WakeGeometry.FREE + 9, shape().arms(.2F, 0, .3F, .25F, 0, -.3F).legs(-.5F, .1F, -.38F, -.1F).knees(1.5F, 1.45F)
+                        .body(BodyPose.torso(6, 0, 4)).head(20, 10).drop(.3F), Ease.DRIVE)
+                .to(WakeGeometry.FREE + 13, shape().arms(.15F, 0, .35F, .2F, 0, -.3F).legs(-.45F, .1F, -.3F, -.1F).knees(1.5F, 1.5F)
+                        .body(BodyPose.torso(-6, 0, 5)).head(-4, 20).drop(.32F), Ease.SMOOTH)
+                .to(WakeGeometry.DOWN, shape().arms(.1F, 0, .7F, -.25F, 0, -.3F).legs(-.1F, .08F, -.2F, -.1F).knees(.2F, .35F)
+                        .head(-6, 38).laid(1), Ease.DRIVE)
+                .to(WakeGeometry.DOWN + 6, shape().arms(.1F, 0, .55F, -.25F, 0, -.18F).legs(.05F, .08F, -.05F, -.1F)
+                        .head(0, 43).laid(1), Ease.SNAP));
     }
 
     /** How long it takes to come into each pose from the one before, in ticks: quick for a blow, slow for a fall. */
@@ -532,6 +640,17 @@ public final class ActorMotion {
                 s.add(BODY, hard).add(HEAD, -hard * .5F).add(RIGHT_ARM, wave(age, 34, .03)).add(LEFT_ARM, wave(age + 3, 34, .03))
                         .add(HEAD + 1, wave(age, 71, .05));
             }
+            // Straining at it he shakes; loose, he breathes; walking, the free arm swings a little with it.
+            case WAKES -> {
+                float strain = Beats.between(age, WakeGeometry.STIRS + 6, WakeGeometry.BREAKS - 1) * (age < WakeGeometry.BREAKS ? 1 : 0);
+                s.add(BODY + 1, (float) Math.toRadians(wave(age, 1.9F, 2.2 * strain))).add(HEAD + 1, wave(age, 1.7F, .05 * strain));
+                if (age < WakeGeometry.BREAKS) break;
+                s.add(BODY, (float) Math.toRadians(breath)).add(HEAD, (float) Math.toRadians(-breath * .5));
+                float walk = Beats.move(age, WakeGeometry.SETS_OFF, WakeGeometry.SETS_OFF + 14, Ease.SMOOTH)
+                        * (1 - Beats.move(age, WakeGeometry.STANDS - 14, WakeGeometry.STANDS, Ease.SMOOTH));
+                float swing = com.jayptucker.heroesevolved.time.wayback.WakeGeometry.stride(age);
+                s.add(LEFT_ARM, swing * .26F * walk).add(RIGHT_ARM, -swing * .07F * walk).add(BODY + 1, (float) Math.toRadians(-swing * 3 * walk));
+            }
             case BRACE -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 11, 6))).add(BODY, (float) Math.toRadians(wave(age, 11, 3)))
                     .add(RIGHT_ARM, wave(age, 7, .1)).add(LEFT_ARM, -wave(age + 2, 8, .1)).add(HEAD + 1, wave(age, 23, .12));
             case HOLD_ON -> {
@@ -541,6 +660,13 @@ public final class ActorMotion {
                 s.add(BODY, .13F * heave).add(HEAD, .1F * heave + wave(age, 2.7F, .02))
                         .add(RIGHT_ARM, wave(age, 2.3F, .025)).add(LEFT_ARM, wave(age, 2.3F, .025))
                         .add(BODY + 1, (float) Math.toRadians(wave(age, 44, 4)));
+            }
+            case LOSING -> {
+                // The same heaves, and nothing left to haul back with: each one drags the whole of him after it, and he shakes.
+                float since = (age + 13) % 22, heave = (float) Math.pow(Math.max(0, 1 - since / 13), 2);
+                s.add(BODY, .2F * heave).add(HEAD, .16F * heave + wave(age, 2.3F, .035))
+                        .add(RIGHT_ARM, wave(age, 1.9F, .05)).add(LEFT_ARM, wave(age + 1, 2.1F, .05))
+                        .add(BODY + 1, (float) Math.toRadians(wave(age, 13, 4)));
             }
             case HELD -> {
                 // Streaming in it like a flag: the legs and hips whip, the free hand grabs.

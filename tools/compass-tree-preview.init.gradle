@@ -1,4 +1,4 @@
-// Photograph the new-world powers' compass trees (Build page) at three GUI scales and four Levels, then exit.
+// Photograph the new-world powers' compass trees (Build page) at three GUI scales and four Levels, then exit. -Ppower=NAME: only that one.
 // This source set is never included in the released mod.
 allprojects {
     plugins.withId('net.neoforged.moddev') {
@@ -14,6 +14,7 @@ allprojects {
                     client {
                         gameDirectory = project.file('build/compass-tree-preview')
                         systemProperty('heroes.preview.compass', 'true')
+                        systemProperty('heroes.preview.compass.only', project.findProperty('power') ?: '')
                         programArguments.addAll('--width', '1600', '--height', '900')
                     }
                 }

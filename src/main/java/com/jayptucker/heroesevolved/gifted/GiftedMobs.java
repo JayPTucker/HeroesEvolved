@@ -220,6 +220,7 @@ public final class GiftedMobs {
             if (GiftedRaids.champion(raider)) FRESH.add(mob);
             return;
         }
+        if (!com.jayptucker.heroesevolved.events.WorldEvent.GIFTED_RAIDERS.on(mob.level())) return;
         if (mob instanceof PatrollingMonster leader && leader.isPatrolLeader() && mob.getSpawnType() == MobSpawnType.PATROL) {
             if (random.nextDouble() < config.giftedPatrolLeaderChance.get()) {
                 bestow(mob, randomPower(random), Rarity.roll(random, Rarity.RARE), true, Gift.Origin.PATROL, null, null);

@@ -115,9 +115,17 @@ public final class FrozenCityGeometry {
     public static final double HAND_OUTER = 12, HAND_SWEEP = Math.PI;
     /** Blur: three dashes through fighters, each this long at most. */
     public static final double BLUR_LENGTH = 14;
-    /** Through the Wall: how far along the line the one caught is thrown, over how many ticks. */
-    public static final double THROW_LENGTH = 14;
-    public static final int THROW_TICKS = 12;
+    /**
+     * Through the Wall (FrozenCityThrow): how far the one caught is thrown and how fast (blocks a tick; each wall takes some
+     * of it), how slow is stopped, the longest it can take, how far he looks for a building to throw them into, how far
+     * apart two walls are for the second to hurt, and how high over the hole the front of the building comes down.
+     */
+    public static final double THROW_LENGTH = 19, THROW_SPEED = 1.5, THROW_SLOWEST = 0.6, THROW_FINDS = 14, THROW_WALL_APART = 3.5;
+    public static final int THROW_TICKS = 32, THROW_FRONT = 14;
+    /** The gash it leaves in the building, from the road: half its width, and how far in (it is THROW_FRONT high). */
+    public static final double THROW_GASH = 4.6, THROW_DEEP = 5.4;
+    /** How near the lane's line (from where they stood when it was laid) someone is still caught. */
+    public static final double THROW_WIDTH = 1.3;
     /** The Light at 6:14: how high he rises for it, and how far its rays reach. */
     public static final double LIGHT_RISE = 3.2, LIGHT_REACH = SylarGeometry.FLOOR_R;
     /** Black Smoke: how far behind someone he steps out. */
@@ -125,7 +133,7 @@ public final class FrozenCityGeometry {
 
     /** His blows, before armour (+15% a phase, then {@code BossScaling.blowScale}). 30% of each pierces armour. */
     public static final float BLADE = 10, HURL = 9, REEL = 4, LATTICE = 7, ICE = 7, FAULT = 8, RING = 6, HAND = 7,
-            BLUR = 6, THROW = 6, THROWN_INTO_WALL = 8, LIGHT = 16, LIGHT_SHARE = 0.05F;
+            BLUR = 6, THROW = 5, THROWN_INTO_WALL = 7, THROWN_THROUGH = 3, LIGHT = 16, LIGHT_SHARE = 0.05F;
     /** The share of each blow that pierces armour. */
     public static final float PIERCE = 0.3F;
 
@@ -228,11 +236,14 @@ public final class FrozenCityGeometry {
         return new Vec3(Math.clamp(toward.x, g[0] + 2, g[1] - 2), CityGrid.STREET_Y, Math.clamp(toward.z, g[2] + 2, g[3] - 2));
     }
 
-    /** Where the hanging wreckage is in phases 1 and 3: slabs of the city hanging still over the street. */
+    /**
+     * Where the hanging wreckage is in phases 1 and 3: slabs of the city hanging still over the street. None over where his
+     * waking leaves him (time/wayback/WakeGeometry.stands), or the first good hit of the fight would bring it down on him.
+     */
     public static Vec3[] wrecks(int phase) {
         int y = CityGrid.STREET_Y;
         return switch (phase) {
-            case 1 -> new Vec3[] {new Vec3(3.5, y + 6.5, 61), new Vec3(16, y + 7, 67.5), new Vec3(-9, y + 6.5, 68)};
+            case 1 -> new Vec3[] {new Vec3(3.5, y + 6.5, 77), new Vec3(16, y + 7, 67.5), new Vec3(-9, y + 6.5, 68)};
             case 3 -> new Vec3[] {new Vec3(4, y + 7, 99.5), new Vec3(-14, y + 6.5, 100), new Vec3(22, y + 7, 99)};
             default -> new Vec3[0];
         };

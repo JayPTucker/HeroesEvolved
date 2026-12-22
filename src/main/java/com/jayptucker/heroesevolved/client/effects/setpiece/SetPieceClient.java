@@ -313,9 +313,10 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !ChargeArt.live()
+                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !FreighterArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
-                && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live()) return;
+                && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()
+                && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -366,7 +367,10 @@ public final class SetPieceClient {
      * The real blocks the SOLID pass queued ({@link Canvas#block}): each drawn with its own model, so rock torn out of the
      * ground wears that ground's texture, lit by the light where it is (or just above it, inside the ground).
      */
-    private static void blocks(Canvas c, PoseStack pose) {
+    private static void blocks(Canvas c, PoseStack pose) { blocks(c, pose, -1); }
+
+    /** The same, all in {@code lit} light (packed) if it isn't negative: a stage of its own has no light where its blocks are. */
+    static void blocks(Canvas c, PoseStack pose, int lit) {
         if (c.blocks.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -376,7 +380,9 @@ public final class SetPieceClient {
             for (Canvas.BlockPiece b : c.blocks) {
                 BlockPos at = BlockPos.containing(b.x(), b.y(), b.z());
                 int here = LevelRenderer.getLightColor(c.level, at), above = LevelRenderer.getLightColor(c.level, at.above());
-                int light = LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
+                // Where a real block has just been set down in the same place it is dark inside: the light beside it is what falls on this one.
+                if (here == 0 && above == 0) for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) here = Math.max(here, LevelRenderer.getLightColor(c.level, at.relative(side)));
+                int light = lit >= 0 ? lit : LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
                         Math.max(LightTexture.sky(here), LightTexture.sky(above)));
                 pose.pushPose();
                 try {
@@ -471,9 +477,11 @@ public final class SetPieceClient {
             VillageArt.flares(c);
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
+            BuildArt.drawLive(c);
             LandfallArt.drawLive(c);
             AuroraBody.drawLive(c);
             SunbornBody.drawLive(c);
+            WorldwalkingBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             FreighterArt.drawLive(c);

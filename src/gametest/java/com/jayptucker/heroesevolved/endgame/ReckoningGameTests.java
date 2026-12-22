@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.endgame.hole.HoleData;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.endgame.hole.Inrush;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
@@ -21,14 +22,21 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.endgame.EndBattleGameTests.*;
 
@@ -70,14 +78,14 @@ public final class ReckoningGameTests {
             var company = cast == Cast.NONE ? LastCutPayload.Company.NOBODY : new LastCutPayload.Company(cast, cast.peter() ? 71 : -1,
                     cast.claire() ? 72 : -1, new Vec3(0, 0, 1), new Vec3(12.5, 64, -3));
             var sent = new LastCutPayload(9_000_000_123L, 7, -1, true, new ItemStack(Items.DIAMOND_SWORD), new Vec3(1, 2, 3), new Vec3(1, 0, 0),
-                    6.5, new Vec3(4, 5, 6), company);
+                    new Vec3(7, 2.5, 3), new Vec3(4, 5, 6), company);
             var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
             LastCutPayload.STREAM_CODEC.encode(buffer, sent);
             var got = LastCutPayload.STREAM_CODEC.decode(buffer);
             h.assertTrue(buffer.readableBytes() == 0, "Nothing left over: " + cast);
             h.assertTrue(got.company().equals(company), "Who came: " + got.company());
             h.assertTrue(got.start() == sent.start() && got.sylar() == 7 && got.stabber() == -1 && got.blink() && got.blade().is(Items.DIAMOND_SWORD)
-                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.thrown() == 6.5 && got.left().equals(sent.left()), "The rest: " + cast);
+                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.land().equals(sent.land()) && got.left().equals(sent.left()), "The rest: " + cast);
             h.assertTrue(got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
         }
         h.succeed();
@@ -104,7 +112,7 @@ public final class ReckoningGameTests {
             }
             h.assertTrue(ReckoningGeometry.pair(cast) % HoleGeometry.JOLT_EVERY == 0, "The players' fight against it stays in step");
         }
-        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "uncle_peter", "no", "hold_on", "run"})
+        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "peter", "no", "hold_on", "run"})
             h.assertTrue(lang.has("endgame.heroesevolved.reckoning." + shout), "English for the cry " + shout);
         // Claire first, Peter after her, and both gone before it turns on the players.
         h.assertTrue(ReckoningGeometry.SLIP < ReckoningGeometry.CRY && ReckoningGeometry.CRY < ReckoningGeometry.LEAP
@@ -160,7 +168,7 @@ public final class ReckoningGameTests {
                 if (at == 40) {
                     h.assertTrue(peter.pose() == Pose.HOLD_ON && claire.pose() == Pose.HELD, "He has her by the arm, and she is in the air");
                     Vec3 hands = ReckoningGeometry.clasp(r.hold, r.core, at), middle = claire.position().add(0, ReckoningGeometry.MIDDLE, 0);
-                    h.assertTrue(claire.getY() > peter.getY() + .8 && Math.abs(hands.distanceTo(middle) - Math.hypot(ReckoningGeometry.REACHED, ReckoningGeometry.RAISED)) < .01,
+                    h.assertTrue(claire.getY() > peter.getY() + .8 && Math.abs(hands.distanceTo(middle) - Math.hypot(ReckoningGeometry.REACHED + ReckoningGeometry.slid(40), ReckoningGeometry.RAISED)) < .01,
                             "At the end of his arms");
                     h.assertTrue(middle.distanceTo(r.core) < hands.distanceTo(r.core), "Out toward the hole");
                 }
@@ -221,6 +229,60 @@ public final class ReckoningGameTests {
             h.assertTrue(!PeterData.get(server).crossed() && !ClaireData.get(server).crossed()
                     && PeterHome.status(server).contains("coming back home") && ClaireHome.status(server).contains("coming back home"), "And they are on their way home");
         } finally { tidy(h); }
+        h.succeed();
+    }
+
+    /** Every packet sent to {@code p} from here on. */
+    private static List<Packet<?>> sentTo(ServerPlayer p) {
+        List<Packet<?>> sent = new ArrayList<>();
+        p.connection = new ServerGamePacketListenerImpl(p.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override public void send(Packet<?> packet) { sent.add(packet); }
+        };
+        return sent;
+    }
+
+    /** How often his death's film was sent among {@code sent}. */
+    private static long films(List<Packet<?>> sent) {
+        return sent.stream().filter(s -> s instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof LastCutPayload).count();
+    }
+
+    /**
+     * The console's switch for this cutscene: off, nobody is sent its film, his last hit opens the hole, and all his death
+     * does is done. The hole still takes them as it takes those who saw the film: one after another, unhurt meanwhile.
+     */
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning6", timeoutTicks = 400)
+    public static void withItsCutsceneOffTheHoleOpensAtOnce(GameTestHelper h) {
+        tidy(h);
+        var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH);
+        try {
+            MinecraftServer server = h.getLevel().getServer();
+            var p = player(h, 16);
+            var sent = sentTo(p);
+            dying(h, p, Cast.NONE);
+            h.assertTrue(films(sent) == 1, "On, they are sent his film: " + films(sent));
+            tidy(h);
+            on.set(false);
+            p = player(h, 16);
+            sent = sentTo(p);
+            var e = fight(h, p);
+            toSylar(e);
+            ClaireData.get(server).freedOffstage();
+            h.assertTrue(ClaireHome.summon(p).contains("is here"), "Claire is in the End");
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1, "All of it is passed over: " + e.stageAge);
+            e.tick();
+            h.assertTrue(BlackHole.open(server), "The hole opens the next moment");
+            h.assertTrue(films(sent) == 0, "Nothing is played: " + films(sent));
+            h.assertTrue(Inrush.in(p.getUUID()), "It drags them in as it does those who saw the film");
+            float health = p.getHealth();
+            p.hurt(p.damageSources().generic(), 6);
+            h.assertTrue(LastCut.watching(p) && p.getHealth() == health, "Nothing hurts them meanwhile");
+            for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.CLAIRE); since++) Reckoning.pull(e.level, since);
+            h.assertTrue(ClaireData.get(server).crossed(), "And still takes Claire");
+        } finally { on.set(true); tidy(h); }
         h.succeed();
     }
 

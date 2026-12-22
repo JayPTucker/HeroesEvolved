@@ -54,6 +54,30 @@ shown, and is marked *settled*.
   all of it go, and it strikes the sun all at once. A real flare's first stage is an electromagnetic storm: radios die into static, power and machines
   fail, satellites go dark, and auroras light the sky far from the poles. That comes first, then the heat.
 
+### Sylar wakes (decided December 21, 2026; built)
+
+The user, December 21, 2026: *"We need a cutscene for the wayback scene for Sylar activating his space-time powers to
+get into the time-stop with everyone else. He pulls his sword out of Peter and flicks off the blood from the sword.
+He'll say something like "well, this is new." and some other dialogue that you make up before the fight."*
+
+What is built (`time/wayback/WayBackWake`, beats, places, the blade's line and nine shots in `WakeGeometry`,
+`client/effects/intro/WakeFilm` and `WakeStage`, the art in `WakeArt`), about 23 seconds for everyone in the past, two
+seconds after the stab is caught. Hold Sneak to skip; once everyone has skipped it he comes at once, so a party that
+lost and went back isn't made to sit through it.
+
+1. Everything is held. A clock face stands up behind him with its hands at ten past ten. The long hand sticks, and
+   sticks, and each try cracks the stillness round him like glass.
+2. It breaks off him. The pieces stop in the air. He breathes, looks at what hangs over the road, and over at you.
+3. A hand on Peter's shoulder; he draws Hiro's sword back out of him, and watches him fall.
+4. He reads the blade, and flicks it. The blood stops where it flew, and hangs there through the fight. *"Well. This is
+   new."*
+5. He walks round the breach to you: *"I stop the clock. Nobody stops it on me."* / *"And there are two of you. One in
+   there, watching him die. One out here. Now, how did you do that?"* / *"Somebody is holding all of this still. Let's see
+   what happens when they can't."* The sword comes up, the fight's music comes in, and he comes.
+
+Only the first line is the user's. The third plants what the butterfly effect answers: he can stop time and has no idea
+it can travel. The clock is his own Space-Time, which he has had for years (below); nothing is read off anyone.
+
 ### The butterfly effect (decided December 21, 2026; built)
 
 The user, December 21, 2026: *"Sylar is somehow able to move when time is frozen and then he understands the space-time
@@ -66,14 +90,20 @@ reality. Sylar laughing and saying "Oh the butterfly effect... you idiot." then 
 why his Collection holds it. All he ever learned was to stop time; nobody had shown him it could travel. So nothing is
 read off the player and nothing is taken from them. Someone arriving out of a later day is the lesson.
 
+**At the player, not at him** (the user, the same day): *"when the space-time user cutscene happens where a future
+version of them shouts no then fades out of time, they need to shout at the space-time user as they are about to kill
+Sylar"*.
+
 What is built (`time/wayback/WayBackButterfly`, beats and shots in `ButterflyGeometry`, `client/effects/intro/
 ButterflyFilm`), about 17 seconds for everyone in the past, hold Sneak to skip:
 
-1. He goes down on one knee, the sword in his hand, in the road.
-2. The later self of whoever holds time folds in behind the party with a hand out: *"NO!"* They are the player: their
-   skin and their armour (`Likeness`), with empty hands.
-3. A step, and they start to go: in and out, coming apart into two pale copies. They look down at their hands.
-4. He watches it happen. Brass parts gather round them and seat as the works of a watch: *"Oh... there it is. The piece
+1. He goes down on one knee, the sword in his hand, in the road. Whoever holds time steps up to him and raises whatever
+   is in their hand over their head to end it (`ArmPose.TIME_EXECUTE`).
+2. It falls. Their own later self folds in under it, between the two of them, a hand thrown out in their face: *"NO!"* The
+   blow stops dead, and they shrink back from it. The later self is the player: their skin and their armour (`Likeness`),
+   with empty hands.
+3. A step at them, and the later self starts to go: in and out, coming apart into two pale copies. They look down at their hands.
+4. Behind them, he watches it happen. Brass parts gather round them and seat as the works of a watch: *"Oh... there it is. The piece
    I was missing."* (this line is mine, not the user's: it says out loud what he learned).
 5. He stands and laughs: *"Ha ha ha... Oh, the butterfly effect... you idiot."* The visitor is gone. He folds away.
 6. One line of chat says what happened. Then the theft (below), and Peter's scene.
@@ -178,7 +208,8 @@ and the flare starts in the new world beyond it. What follows is how it was buil
 [2.0-plan.md](2.0-plan.md).
 
 - **It starts** when Sylar dies for good at the end of the Inheritance (`EndBattle` victory), once a world: his last
-  words, the rupture, then the eruption film ("The eruption and the countdown", above).
+  words, the rupture, then the eruption film ("The eruption and the countdown", above; since December 21, 2026 the sun is
+  struck as they drift in space instead: [solar-flare.md](solar-flare.md)).
 - **The storm** (from its start until it hits): radio static from the first minutes; auroras at night and brownouts
   round each player (machines, Create's rotation and redstone stop for a few seconds, nothing drained, nothing broken)
   that start faint and rare and build toward the end; the sun's disc swelling a little and ringed. No heat.
@@ -323,7 +354,8 @@ the same day ([solar-flare.md](solar-flare.md)).
 7. **The eruption and the countdown** (built, December 18, 2026, second round; "The eruption and the countdown" above):
    his last words (`endgame/EndBattle`'s VICTORY lead-in, `EndGeometry.WORDS_TICKS` and `WORD_AT`), the film
    (`flare/EruptionGeometry`, shared by the server and the drawing; `network/EruptionPayload`;
-   `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`), its
+   `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`; all three
+   replaced on December 21, 2026 by the drift in space, [new-world.md](agents/new-world.md)), its
    protection and late logins (`SolarFlare.watch`, `spared`, `login`), the countdown of four Minecraft days counted
    only while someone is online (`FlareData.advance`), the storm with no heat until it hits (`FlareGeometry.heat`),
    brownouts closing in (`brownoutGap`), the new chat beats, Journal lead and Guide lines, the console's row and
@@ -348,9 +380,9 @@ the same day ([solar-flare.md](solar-flare.md)).
     choice at the Inheritance; the console's Remember taken / left (`PeterHome.remember`); tests
     (`WayBackOutcomeGameTests`); the prologue preview's `-Ptaken`. One question for all of it: `PeterData.taken`.
 
-Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the eruption film
-and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`, `EruptionFilm`
-and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
+Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the drift in
+space and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`,
+`DriftFilm` and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
 "there's no way to avoid it right now, but we'll plan for this"), and whatever the story does after it hits.
 
 ## Peter (built, December 13, 2026)
@@ -630,6 +662,11 @@ shield and a dodge ([sylar.md](sylar.md), "The sword"; the rules for building on
 [agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"). The End's Sylar is to get the same,
 stronger ([todo.md](todo.md)).
 
+**He throws people through buildings** (the user, the same day: *"we want to make sure he throws people into buildings
+with telekenesis destroying them. It's ok to have destructive powers here"*). Through the Wall was a phase 2 move down
+whatever line he happened to stand on, and rarely met a wall. Now he picks the nearest building, from the first phase
+(`story/sylar/FrozenCityThrow`).
+
 ### Sylar's AI
 
 - **Distance decides the move:** something for close, mid, far and up high, so there is no safe distance.
@@ -666,8 +703,8 @@ smoke closes round every fighter on their feet, and they step out of it round hi
 
 | Phase | Health | Bar | Where | Locks (fight-design) | New moves |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 100–67% | purple, *Sylar* | the breach and the crossroads | **the debris shell** (`SHIELD`), **Resonance** (`UNBLOCKABLE`), **the hanging wreckage** (`ROOM_WEAPON`) | Hiro's Blade, Torn from the Air, Hurl, Reel In, Arc Lattice, Icefall, Fault Line, Resonance, Black Smoke |
-| 2 | 67–33% | red, *Sylar, for the holder* | the avenue and its roofs | **the line to the holder** (`SHIELD`), **the rooftops** (`OUT_OF_REACH`), **the Second Hand** (`UNBLOCKABLE`) | Reach for the Holder, Up on the Roofs, the Second Hand, Blur, Through the Wall |
+| 1 | 100–67% | purple, *Sylar* | the breach and the crossroads | **the debris shell** (`SHIELD`), **Resonance** (`UNBLOCKABLE`), **the hanging wreckage** (`ROOM_WEAPON`) | Hiro's Blade, Torn from the Air, Hurl, Through the Wall, Reel In, Arc Lattice, Icefall, Fault Line, Resonance, Black Smoke |
+| 2 | 67–33% | red, *Sylar, for the holder* | the avenue and its roofs | **the line to the holder** (`SHIELD`), **the rooftops** (`OUT_OF_REACH`), **the Second Hand** (`UNBLOCKABLE`) | Reach for the Holder, Up on the Roofs, the Second Hand, Blur |
 | 3 | 33% to one hit | white, *Sylar, cornered* | Primatech's forecourt | **the Light at 6:14** (or **the Fireball's Breath** if he never saw Ted's light) (`UNBLOCKABLE`), **the shell again** (`SHIELD`), **the hanging wreckage** (`ROOM_WEAPON`) | the Light; everything faster, chaining |
 
 **Every power has a strong answer in every phase** (from `combat/BossLocks`, the one table): every power holds a
@@ -702,7 +739,7 @@ faster by its shorter rests and its chains instead). Damage is before armour, sc
 | Up on the Roofs | telekinesis | phase 2, pressed or every 25 s | 20: he crouches | he leaps to a roof near the avenue (the rooftops, above) |
 | The Second Hand | Pyrokinesis | close to mid | 30: the hand's schematic and the way it turns | a sheet of fire a half turn round him, 4 to 12 blocks out: 7, burning |
 | Blur | Superspeed | mid to far | 24: three dashes | three dashes through fighters: 6 each |
-| Through the Wall | telekinesis | mid | 20: a line from him through someone | they are thrown 14 blocks along it: 6, and 8 more if a wall stops them; the wall bursts |
+| Through the Wall | telekinesis | mid | 20: a ring where someone stands and a line from it into the nearest building (whichever way that is) | they are thrown up to 19 blocks along it, through every wall in the way: 5, 7 for the first wall and 3 for each after; the front of the building comes down, fourteen blocks high and the floors behind it |
 | The Light at 6:14 | Radiation (Ted's) | phase 3 | 60: light rising round him | 16 and a twentieth of their maximum health to all who can see him |
 | The Fireball's Breath | the frozen blast | phase 3, if he never saw Ted's light | 60: the fireball brightens | the same, to all on the forecourt who can see the fireball over ground zero up the avenue |
 
@@ -735,7 +772,8 @@ They stand with a quarter of their health. The holder never drops: a killing blo
 When every fighter but a kneeling holder has been down for 3 s, the holder takes everyone back; a holder lifting
 someone counts as on their feet, so a party of two isn't sent home the instant the friend drops.
 
-**His blows break the city:** Through the Wall bursts the wall it stops at and a crash dents the wall he hits (the
+**His blows break the city:** Through the Wall takes people through walls and brings the front of the building down after
+them, Hurl's slabs break the building they land against, and a crash dents the wall he hits (the
 wreckage shatters on him and leaves the road whole); every patch is put back with `FractureCity.rebuild` when everyone
 goes home.
 
@@ -1299,7 +1337,7 @@ answers", 3.)
    blow lands, time runs, the dust comes down the avenue and everyone goes home (*Not this time...*). Stagger refunds
    wait for step 5.
 5. **Sylar's second fight** (built, December 12, 2026, `story/sylar/FrozenCityFight`, `FrozenCityMoves`,
-   `FrozenCityGeometry`): at the stab the real Sylar turns on everyone, sword in hand, and Peter lies in the road; fifteen
+   `FrozenCityGeometry`): at the stab (since December 21, 2026 after a film of him waking, "Sylar wakes") the real Sylar turns on everyone, sword in hand, and Peter lies in the road; fifteen
    moves read from his brass schematics (eight new set pieces in `SylarArt`), three phases from the breach down the
    avenue to Primatech's forecourt (moved there from up the avenue to Kirby Plaza, inside the blast, the same day, once
    the blast's dust burned), the locks (the shell, the line to the holder, the roofs, the wreckage, the rings and the Light), down

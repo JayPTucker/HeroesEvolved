@@ -86,6 +86,12 @@ public final class PlayerBuilt {
         return true;
     }
 
+    /** Whether a player has put anything down in {@code chunk} (it may be gone again). */
+    public static boolean touched(LevelChunk chunk) {
+        Marks marks = chunk.getExistingDataOrNull(ModDataAttachments.PLAYER_BUILT);
+        return marks != null && !marks.cells.isEmpty();
+    }
+
     /** Whether any of {@code positions} holds something a player put down. */
     public static boolean any(Level level, Collection<BlockPos> positions) {
         for (BlockPos p : positions) if (is(level, p)) return true;
@@ -105,6 +111,11 @@ public final class PlayerBuilt {
         if (event instanceof BlockEvent.EntityMultiPlaceEvent multi)
             for (var snapshot : multi.getReplacedBlockSnapshots()) { mark(level, snapshot.getPos()); uncleared(level, snapshot.getPos()); }
         else { mark(level, event.getPos()); uncleared(level, event.getPos()); }
+        // A bell is judged as it goes up, while its marks can be read: from far off, only what was noted then is known.
+        if (level instanceof net.minecraft.server.level.ServerLevel server && event.getPlacedBlock().is(net.minecraft.world.level.block.Blocks.BELL)
+                && !Villages.townBell(server, event.getPos()) && !Villages.inVillage(server, event.getPos()))
+            ((Player) event.getEntity()).sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.heroesevolved.village.bell")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
     /**

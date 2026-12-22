@@ -6,14 +6,20 @@ import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.EndBattleGameTests;
 import com.jayptucker.heroesevolved.endgame.EndData;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
+import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
+import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.meteor.Meteors;
 import com.jayptucker.heroesevolved.registry.ModBlocks;
+import com.jayptucker.heroesevolved.registry.ModItems;
+import com.jayptucker.heroesevolved.village.VillageTickets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -46,7 +52,37 @@ public final class NewWorldGameTests {
         NewWorldData data = NewWorldData.get(server);
         for (UUID id : java.util.List.copyOf(data.crossed().keySet())) data.forget(id);
         data.oldPowers(false);
+        // An undone crossing gives the power back, and with it the claim on it: the next test's player couldn't have theirs.
+        com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).release(ModAbilities.PYROKINESIS_ID);
         Landfall.forget();
+    }
+
+    /**
+     * Someone who falls brings the morning with them only if nobody else is up in the world, and only while days pass there.
+     * Another test's player still in the server's list (or a day it stopped) would keep the night: they stand aside until
+     * what this returns is run.
+     */
+    @SuppressWarnings("unchecked")
+    static Runnable alone(net.minecraft.server.MinecraftServer server) {
+        var list = server.getPlayerList();
+        java.util.List<ServerPlayer> others = java.util.List.copyOf(list.getPlayers());
+        var daylight = server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
+        boolean passing = daylight.get();
+        if (!others.isEmpty() || !passing) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Left by another test: days {}, players {}", passing ? "pass" : "stopped",
+                others.stream().map(p -> p.getGameProfile().getName()).toList());
+        java.util.List<ServerPlayer> players;
+        java.util.Map<UUID, ServerPlayer> byId;
+        try {
+            var a = net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
+            var b = net.minecraft.server.players.PlayerList.class.getDeclaredField("playersByUUID");
+            a.setAccessible(true); b.setAccessible(true);
+            players = (java.util.List<ServerPlayer>) a.get(list);
+            byId = (java.util.Map<UUID, ServerPlayer>) b.get(list);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        players.removeAll(others);
+        others.forEach(p -> byId.remove(p.getUUID()));
+        daylight.set(true, server);
+        return () -> { players.addAll(others); others.forEach(p -> byId.put(p.getUUID(), p)); daylight.set(passing, server); };
     }
 
     private static ServerLevel world(GameTestHelper h) {
@@ -150,8 +186,233 @@ public final class NewWorldGameTests {
         h.succeed();
     }
 
+    /**
+     * What they see on the way in: adrift, looking at the sun when the powers strike it and when the rift bursts open behind
+     * them, swung round to it and inside its light at the end, within the server's wait; then a sunny morning, whatever the hour was, from high enough to open their eyes on it.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_eyes", timeoutTicks = 200)
+    public static void theyDriftThenOpenTheirEyesOnASunnySky(GameTestHelper h) {
+        clean(h);
+        var overworld = h.getLevel().getServer().overworld();
+        long day = overworld.getDayTime();
+        try {
+            for (int t : new int[]{DriftGeometry.PASS, DriftGeometry.HIT, DriftGeometry.OPEN}) {
+                float[] at = DriftGeometry.look(t);
+                h.assertTrue(Math.abs(at[0] - DriftGeometry.SUN_YAW) < 8 && Math.abs(at[1] - DriftGeometry.SUN_PITCH) < 12, "They look at the sun as it is struck, and as the rift bursts: " + t);
+            }
+            h.assertTrue(DriftGeometry.beam(DriftGeometry.PASS) == 0 && DriftGeometry.beam(DriftGeometry.HIT) == 1 && DriftGeometry.beamEnd(DriftGeometry.HIT) < 1,
+                    "The beam passes them, strikes, and is still coming");
+            h.assertTrue(DriftGeometry.SUN.dot(DriftGeometry.RIFT.normalize()) < -.9, "The rift is behind them then");
+            float[] look = DriftGeometry.look(DriftGeometry.SWUNG);
+            h.assertTrue(Math.abs(look[0]) < 1 && Math.abs(look[1]) < 5, "It swings them round to face it: " + look[0] + " " + look[1]);
+            h.assertTrue(DriftGeometry.open(DriftGeometry.OPEN - 1) == 0 && DriftGeometry.open(DriftGeometry.OPEN + 4) > .3F, "Shut, then open at once");
+            for (int t = 1; t <= DriftGeometry.LENGTH; t++) {
+                h.assertTrue(DriftGeometry.cracked(t) >= DriftGeometry.cracked(t - 1) && DriftGeometry.open(t) >= DriftGeometry.open(t - 1), "It only ever widens: " + t);
+                h.assertTrue(DriftGeometry.eye(t).distanceTo(DriftGeometry.eye(t - 1)) < 3.5, "They never jump: " + t);
+            }
+            h.assertTrue(DriftGeometry.eye(DriftGeometry.LENGTH).distanceTo(DriftGeometry.RIFT) < 2, "It pulls them all the way in");
+            h.assertTrue(HoleGeometry.CROSS_AFTER > DriftGeometry.LENGTH + 100, "The server waits longer than the films");
+            h.assertTrue(NewWorldGeometry.sunny(6000, false) == 6000, "Noon is left alone");
+            h.assertTrue(NewWorldGeometry.sunny(18000, false) == 24000 + NewWorldGeometry.SUNNY && NewWorldGeometry.sunny(500, false) == NewWorldGeometry.SUNNY,
+                    "Midnight becomes the next morning, dawn the same one");
+            h.assertTrue(NewWorldGeometry.sunny(6000, true) == 24000 + NewWorldGeometry.SUNNY, "Rain waits for the next morning");
+            overworld.setDayTime(day - Math.floorMod(day, 24000L) + 18000);
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross at midnight");
+            long hour = Math.floorMod(p.level().getDayTime(), 24000L);
+            h.assertTrue(hour == NewWorldGeometry.SUNNY && !p.level().isRaining(), "Into a sunny morning: " + hour);
+            double high = p.getY() - NewWorld.ground(world(h), NewWorldData.get(p.getServer()).crossed(p.getUUID()).landing()).y;
+            h.assertTrue(high >= NewWorldGeometry.EYES_LEAST, "High enough to open their eyes first: " + high);
+        } finally {
+            overworld.setDayTime(day);
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /**
+     * No black sun over their fall: an Eclipse due the morning they come down, or already creeping over the sun, comes the
+     * day after, with the powers it owes; and a server that forbids flying doesn't kick them while they hang in the sky.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_eclipse", timeoutTicks = 200)
+    public static void theEclipseWaitsForTheDayAfterTheyFall(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        var overworld = server.overworld();
+        var data = com.jayptucker.heroesevolved.data.EclipseSavedData.get(overworld);
+        // (Past any day another test had one on: none comes twice in a day.)
+        long day = overworld.getDayTime(), anchor = data.anchorDay(), today = Math.max(Math.floorDiv(day, 24000L), data.lastEclipseDay()) + 40;
+        Runnable others = alone(server);
+        try {
+            data.end();
+            data.anchor(today + 1);
+            overworld.setDayTime(today * 24000 + 18000);
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross the night before the Eclipse");
+            h.assertTrue(Math.floorDiv(overworld.getDayTime(), 24000L) == today + 1 && !data.isActive() && data.anchorDay() == today + 2,
+                    "Its morning, and the Eclipse waits a day: anchored on " + data.anchorDay() + ", not " + (today + 1));
+            h.assertTrue(com.jayptucker.heroesevolved.ability.Airborne.excused(p), "Nobody is kicked for hanging in the sky while the land loads");
+            // Skipped over in the rain: not today's noon either.
+            clean(h);
+            data.anchor(today + 3);
+            overworld.setDayTime((today + 3) * 24000 + 5000);
+            overworld.setRainLevel(1);
+            overworld.setWeatherParameters(0, 6000, true, false);
+            ServerPlayer wet = EndBattleGameTests.player(h, 12);
+            h.assertTrue(Crossing.cross(wet, "admin", GameType.SURVIVAL, false), "They cross in the rain on its own morning");
+            h.assertTrue(data.anchorDay() == today + 5 && !data.isActive(), "The next morning is clear and it comes the day after that: anchored on " + data.anchorDay() + " from " + (today + 3)
+                    + ", now day " + overworld.getDayTime() / 24000.0 + (data.isActive() ? ", under way" : ""));
+            // Already on its way over the sun.
+            clean(h);
+            data.anchor(today + 6);
+            overworld.setDayTime((today + 6) * 24000 + 5000);
+            h.assertTrue(com.jayptucker.heroesevolved.events.EclipseService.start(server), "One begins");
+            ServerPlayer under = EndBattleGameTests.player(h, 12);
+            h.assertTrue(Crossing.cross(under, "admin", GameType.SURVIVAL, false), "They cross under it");
+            h.assertTrue(!data.isActive() && data.anchorDay() == today + 7 && Math.floorMod(overworld.getDayTime(), 24000L) == 5000,
+                    "It is off the sun, and comes tomorrow; the hour is left alone");
+        } finally {
+            others.run();
+            data.end();
+            data.anchor(anchor);
+            overworld.setWeatherParameters(6000, 0, false, false);
+            overworld.setRainLevel(0);
+            overworld.setDayTime(day);
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /** Taken again after crossing, nothing more is taken, and what they first left behind is still on record for the undo. */
+    @GameTest(template = "rewind_empty", batch = "newworld_again", timeoutTicks = 200)
+    public static void crossingAgainKeepsWhatWasFirstLeftBehind(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            p.getEnderChestInventory().addItem(new ItemStack(Items.DIAMOND, 5));
+            h.assertTrue(Crossing.cross(p, "sylar", GameType.SURVIVAL, false), "They cross");
+            NewWorldData.Crossed first = NewWorldData.get(server).crossed(p.getUUID());
+            p.getEnderChestInventory().addItem(new ItemStack(Items.IRON_INGOT, 2));
+            h.assertTrue(BlackHole.takeNow(p).contains("already crossed") && !BlackHole.held(p), "The console won't take them in again");
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false) && Landfall.falling(p), "However they are taken, down they come");
+            NewWorldData.Crossed c = NewWorldData.get(server).crossed(p.getUUID());
+            h.assertTrue(ModAbilities.PYROKINESIS_ID.equals(c.power()) && c.mastery() == first.mastery() && c.enderChest().equals(first.enderChest())
+                    && c.how().equals("sylar") && c.when() == first.when(), "The record is still what they first left: " + c);
+            h.assertTrue(p.getEnderChestInventory().countItem(Items.IRON_INGOT) == 2, "The ender chest they have now is left alone");
+            h.assertTrue(c.before() && !first.before(), "Marked as not their first fall, so nothing more of theirs burns");
+            h.assertTrue(NewWorldAdmin.undo(p).contains("undone") && p.getEnderChestInventory().countItem(Items.DIAMOND) == 5
+                    && p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().map(e -> e.getKey().equals(ModAbilities.PYROKINESIS_ID)).orElse(false),
+                    "Undone, it all comes back");
+        } finally {
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
+    /** An admin who takes someone out of the sky ends their fall: they don't fall again the next time they join. */
+    @GameTest(template = "rewind_empty", batch = "newworld_cut_short", timeoutTicks = 100)
+    public static void takenOutOfTheSkyTheyDontFallAgain(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        h.assertTrue(Crossing.cross(p, "sylar", GameType.SURVIVAL, true) && Landfall.falling(p), "They fall");
+        NewWorld.moving(p, () -> p.changeDimension(new net.minecraft.world.level.portal.DimensionTransition(server.overworld(), p,
+                net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING)));
+        h.assertTrue(p.level() == server.overworld(), "Taken out of the sky");
+        h.startSequence()
+                .thenExecuteAfter(3, () -> {
+                    h.assertTrue(!Landfall.falling(p) && NewWorldData.get(server).crossed(p.getUUID()).landed(), "The fall is over");
+                    Landfall.login(new PlayerEvent.PlayerLoggedInEvent(p));
+                    h.assertTrue(!Landfall.falling(p) && p.level() == server.overworld(), "and isn't begun again when they join");
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** Leaving before every piece of the End has come down loses none: the rest come when they are next here. */
+    @GameTest(template = "rewind_empty", batch = "newworld_owed", timeoutTicks = 500)
+    public static void piecesOfTheEndWaitForSomeoneWhoLeft(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        h.assertTrue(Crossing.cross(p, "sylar", GameType.SURVIVAL, true), "They cross");
+        Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecute(() -> {
+                    NewWorldData data = NewWorldData.get(server);
+                    h.assertTrue(data.owed(p.getUUID()).size() == NewWorldGeometry.DEBRIS, "Every piece is still to come: " + data.owed(p.getUUID()));
+                    NewWorldData saved = NewWorldData.load(data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess());
+                    h.assertTrue(saved.owed(p.getUUID()).equals(data.owed(p.getUUID())), "and saved with the world");
+                    // They leave there and then (nothing of the fall is kept in memory), and come back.
+                    Landfall.forget();
+                    Landfall.login(new PlayerEvent.PlayerLoggedInEvent(p));
+                    h.assertTrue(!Landfall.falling(p), "They don't fall again");
+                })
+                .thenWaitUntil(() -> h.assertTrue(NewWorldData.get(server).owed(p.getUUID()).size() == NewWorldGeometry.DEBRIS - 1, "Waiting for the first piece"))
+                .thenExecute(() -> {
+                    h.assertTrue(Meteors.all().stream().anyMatch(m -> m.kind() == com.jayptucker.heroesevolved.meteor.Meteor.Kind.END), "It is in the sky");
+                    Landfall.stopping(new net.neoforged.neoforge.event.server.ServerStoppingEvent(server));
+                    h.assertTrue(NewWorldData.get(server).owed(p.getUUID()).size() == NewWorldGeometry.DEBRIS, "The server stopping before it lands, it is still to come");
+                    Meteors.clear();
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** What the server takes for the biome at a block is what its ground was made with and what clients see, edges and all. */
+    @GameTest(template = "rewind_empty", batch = "newworld_edges", timeoutTicks = 200)
+    public static void itsBiomeEdgesAreThoseOfItsGround(GameTestHelper h) {
+        ServerLevel world = world(h);
+        var ground = new net.minecraft.world.level.biome.BiomeManager(world, net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(world.getSeed()));
+        var old = new net.minecraft.world.level.biome.BiomeManager(world, net.minecraft.world.level.biome.BiomeManager.obfuscateSeed(world.getServer().overworld().getSeed()));
+        var random = net.minecraft.util.RandomSource.create(5);
+        int off = 0, moved = 0;
+        for (int i = 0; i < 4000; i++) {
+            BlockPos at = new BlockPos(random.nextInt(20_000) - 10_000, 70, random.nextInt(20_000) - 10_000);
+            var here = ground.getBiome(at);
+            if (!world.getBiome(at).equals(here)) off++;
+            if (!old.getBiome(at).equals(here)) moved++;
+        }
+        h.assertTrue(moved > 0, "The old world's seed would put some edges elsewhere (or this checks nothing)");
+        h.assertTrue(off == 0, off + " of 4000 places are another biome to the server than to the ground (" + moved + " with the old world's seed)");
+        h.succeed();
+    }
+
+    /** Their landing is picked while the hole still holds them, its land made from then on, and let go once they are down. */
+    @GameTest(template = "rewind_empty", batch = "newworld_ahead", timeoutTicks = 200)
+    public static void theirLandingIsMadeReadyAhead(GameTestHelper h) {
+        clean(h);
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 12), q = EndBattleGameTests.player(h, 12);
+            String key = LandingAhead.key(p.getUUID());
+            h.assertTrue(LandingAhead.ready(p) && !LandingAhead.ready(p), "Picked once");
+            BlockPos at = LandingAhead.spot(p.getUUID());
+            h.assertTrue(at != null && VillageTickets.held(key), "Its land is being made");
+            h.assertTrue(LandingAhead.ready(q), "Another's too");
+            BlockPos other = LandingAhead.spot(q.getUUID());
+            h.assertTrue(Math.hypot(at.getX() - other.getX(), at.getZ() - other.getZ()) >= NewWorldGeometry.NEVER_NEARER, "Far from the first, though nobody is down yet");
+            LandingAhead.done(q.getUUID());
+            h.assertTrue(LandingAhead.spot(q.getUUID()) == null && !VillageTickets.held(LandingAhead.key(q.getUUID())), "Let go of if they never come");
+            h.assertTrue(LandingAhead.take(p, world(h)).equals(at) && VillageTickets.held(key), "They come down there, on land still held");
+            LandingAhead.done(p.getUUID());
+            h.assertTrue(!VillageTickets.held(key), "Let go of once they are down");
+        } finally {
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
+    }
+
     /** They strike like a falling star, untouched by it, and lie in the crater coming round; the record marks them down. */
-    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420)
+    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420 + VolumeGeometry.TITLE)
     public static void theyStrikeTheGroundAndLiveThroughIt(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
@@ -173,8 +434,8 @@ public final class NewWorldGameTests {
                     BlockPos down = NewWorldData.get(server).crossed(p.getUUID()).landing();
                     h.assertTrue(Vec3.atBottomCenterOf(down).distanceTo(aim) < 2, "Where they were aimed: " + down + " for " + aim);
                 })
-                // Still down, and still untouchable, while they come round; then up.
-                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30, () -> {
+                // Still down, and still untouchable, through the volume's title and while they come round; then up.
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30 + VolumeGeometry.TITLE, () -> {
                     p.invulnerableTime = 0;
                     h.assertTrue(Landfall.down(p) && !p.hurt(p.damageSources().fall(), 6), "Nothing hurts them lying there");
                 })
@@ -182,6 +443,274 @@ public final class NewWorldGameTests {
                 .thenExecute(() -> h.assertTrue(p.hasEffect(MobEffects.MOVEMENT_SLOWDOWN), "Still slowed a while after"))
                 .thenExecute(() -> { clean(h); EndBattleGameTests.clean(h); })
                 .thenSucceed();
+    }
+
+    /**
+     * The blade's pieces and the blood stay on the one it burst into (endgame/BladeWounds) through the fall, the strike, the
+     * title and the coming round, whatever is saved and loaded meanwhile, and are gone once they are up. Nobody else's.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_wounds", timeoutTicks = 420 + VolumeGeometry.TITLE)
+    public static void theBladesPiecesStayInThemUntilTheyAreOnTheirFeet(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        NewWorldData data = NewWorldData.get(server);
+        UUID bore = data.bearer();
+        String name = data.bearerName();
+        data.bearer(null, "");
+        data.wounded(null, -1);
+        ServerPlayer p = EndBattleGameTests.player(h, 12), other = EndBattleGameTests.player(h, 12);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
+        try {
+            h.assertTrue(Crossing.cross(other, "admin", GameType.SURVIVAL, false) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(other), "Someone with another power falls whole");
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false) && com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "A Space-Time owner falls with them in them");
+            h.assertTrue(p.getMaxHealth() == 16 && com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) && other.getMaxHealth() == 20, "They bear the blade from here on, as after a last cut: eight hearts, and everyone else ten");
+            NewWorldData again = NewWorldData.load(data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(p.getUUID().equals(again.wounded()) && again.woundedAt() == data.woundedAt(), "And it is saved");
+        } finally {
+            data.bearer(bore, name);
+        }
+        Vec3 aim = NewWorld.ground(world(h), data.crossed(p.getUUID()).landing());
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecuteAfter(NewWorldGeometry.AFTER + VolumeGeometry.OVER_BODY, () -> h.assertTrue(com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "Still in them as the title's camera passes over"))
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - NewWorldGeometry.AFTER - 20 + VolumeGeometry.TITLE - VolumeGeometry.OVER_BODY,
+                        () -> h.assertTrue(Landfall.down(p) && com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "And as they come round"))
+                .thenExecuteAfter(40, () -> {
+                    h.assertTrue(!Landfall.down(p) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(p) && data.wounded() == null, "Up, and they are gone");
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** The first to fall comes down near the middle, on land, and in the open nearly always: the title is laid beside them. */
+    @GameTest(template = "rewind_empty", batch = "newworld_open", timeoutTicks = 100)
+    public static void theFirstLandingIsOnOpenGroundNearTheMiddle(GameTestHelper h) {
+        int open = 0;
+        for (int i = 0; i < 12; i++) {
+            BlockPos at = LandingSpots.pick(world(h), java.util.List.of(), net.minecraft.util.RandomSource.create(i * 7919L + 5));
+            h.assertTrue(LandingSpots.land(world(h), at.getX(), at.getY(), at.getZ()), "On land: " + at);
+            h.assertTrue(Math.hypot(at.getX(), at.getZ()) <= NewWorldGeometry.FIRST_WITHIN * 3 + 1, "Near the middle: " + at);
+            if (LandingSpots.open(world(h), at.getX(), at.getY(), at.getZ())) open++;
+        }
+        h.assertTrue(open >= 11, "In open country: " + open + " of 12");
+        h.succeed();
+    }
+
+    /** The volume's title switched off: nothing waits for it, and they are up as soon as they were before there was one. */
+    @GameTest(template = "rewind_empty", batch = "newworld_untitled", timeoutTicks = 420)
+    public static void withTheTitleOffTheyComeRoundStraightAfterTheStrike(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        var title = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME);
+        title.set(false);
+        h.runAtTickTime(418, () -> title.set(true));
+        h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+        Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecute(() -> title.set(true))
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 20, () -> h.assertTrue(Landfall.down(p), "Down as they come round"))
+                .thenExecuteAfter(30, () -> {
+                    h.assertTrue(!Landfall.down(p) && p.getForcedPose() == null, "And up, with no title to wait for");
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * The volume's title (VolumeGeometry): the camera opens on bare ground and goes over the lettering, whoever lies there
+     * and past them at one steady pace, never stopping or going back, then looks up and has time left to read; the lettering's place keeps the pictures' shape and reads the
+     * right way round from squarely over it.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_title_numbers", timeoutTicks = 20)
+    public static void theTitleIsReadThenTheCameraGoesOverThemAndLooksUp(GameTestHelper h) {
+        h.assertTrue(VolumeGeometry.away(VolumeGeometry.IN) - VolumeGeometry.seen() > VolumeGeometry.SHORT + VolumeGeometry.HEIGHT / 2, "Bare ground as the picture comes up: no lettering in it");
+        h.assertTrue(Math.abs(VolumeGeometry.away(VolumeGeometry.OVER_TITLE) - VolumeGeometry.FROM) < .3 && Math.abs(VolumeGeometry.away(VolumeGeometry.OVER_BODY)) < .3, "Over the lettering, then over them, when it says");
+        double pace = VolumeGeometry.away(VolumeGeometry.OVER_TITLE - 60) - VolumeGeometry.away(VolumeGeometry.OVER_TITLE - 59);
+        int whole = 0;
+        for (int t = VolumeGeometry.IN; t < VolumeGeometry.LOOK; t++) {
+            if (Math.abs(VolumeGeometry.away(t) - VolumeGeometry.SHORT) + VolumeGeometry.HEIGHT * .4 <= VolumeGeometry.seen()) whole++;
+            if (t > VolumeGeometry.OVER_TITLE - 60 && t < VolumeGeometry.OVER_BODY) h.assertTrue(Math.abs(VolumeGeometry.away(t) - VolumeGeometry.away(t + 1) - pace) < 1.0E-4, "One steady pace, no stop over the title: " + t);
+        }
+        h.assertTrue(whole >= 50, "All of the lettering in the picture long enough to read as it passes: " + whole + " ticks");
+        double last = VolumeGeometry.START;
+        for (int t = 1; t <= VolumeGeometry.TITLE; t++) {
+            double now = VolumeGeometry.away(t);
+            h.assertTrue(now <= last + 1.0E-6 && last - now < .11, "On its way and never a jump at " + t + ": " + last + " to " + now);
+            last = now;
+        }
+        h.assertTrue(last < -6, "Past them at the end: " + last);
+        h.assertTrue(VolumeGeometry.up(VolumeGeometry.LOOK) == 0 && VolumeGeometry.away(VolumeGeometry.LOOK) < -2, "It looks up only once it is past them: " + VolumeGeometry.away(VolumeGeometry.LOOK));
+        h.assertTrue(VolumeGeometry.LOOK + VolumeGeometry.TILT + 40 <= VolumeGeometry.TITLE - VolumeGeometry.OUT && VolumeGeometry.up(VolumeGeometry.TITLE - VolumeGeometry.OUT) == 1, "Two seconds to read the sky");
+        h.assertTrue(VolumeGeometry.black(0) == 1 && VolumeGeometry.black(VolumeGeometry.IN) == 0 && VolumeGeometry.black(VolumeGeometry.TITLE) == 1, "Up from black and down to it");
+        float waiting = com.jayptucker.heroesevolved.flare.FlareGeometry.WAITING;
+        h.assertTrue(waiting > 0 && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(waiting) == 0 && com.jayptucker.heroesevolved.flare.FlareGeometry.swelter(waiting, 0) == 0
+                && com.jayptucker.heroesevolved.flare.FlareGeometry.stage(waiting) != com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.ARRIVED, "The sun they wake under is struck and has no heat yet");
+        h.assertTrue(VolumeGeometry.falling(0) == VolumeGeometry.FLARE_FALL && VolumeGeometry.falling(60) > VolumeGeometry.falling(0)
+                && VolumeGeometry.falling(5000) == VolumeGeometry.FLARE_FROM, "Over the fall the struck sun goes on from where space left it to where the title takes it up");
+        h.assertTrue(VolumeGeometry.flare(0) == VolumeGeometry.FLARE_FROM && VolumeGeometry.flare(VolumeGeometry.TITLE) <= VolumeGeometry.FLARE_TO + 1.0E-4F
+                && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(VolumeGeometry.FLARE_TO) == 0, "The sun as the flare sets out: golden, not yet white with heat");
+        h.assertTrue(Math.abs(VolumeGeometry.WIDTH / VolumeGeometry.HEIGHT - 2048.0 / 768) < 1.0E-6, "The pictures' own shape");
+        for (float yaw : new float[]{0, 90, 202.5F}) {
+            Vec3 at = new Vec3(100, 70, -40), f = VolumeGeometry.forward(yaw), right = new Vec3(-f.z, 0, f.x);
+            Vec3 eye = at.add(f.scale(-VolumeGeometry.FROM)).add(0, VolumeGeometry.UP, 0), middle = at.add(f.scale(-VolumeGeometry.SHORT));
+            float[] m = VolumeGeometry.uv(at, yaw, eye, middle.x, middle.y, middle.z);
+            h.assertTrue(Math.abs(m[0] - .5) < 1.0E-4 && Math.abs(m[1] - .5) < 1.0E-4, "Its middle where it lies, facing " + yaw);
+            Vec3 corner = middle.add(right.scale(-VolumeGeometry.WIDTH / 2)).add(f.scale(VolumeGeometry.HEIGHT / 2));
+            float[] c = VolumeGeometry.uv(at, yaw, eye, corner.x, corner.y, corner.z);
+            h.assertTrue(Math.abs(c[0]) < 1.0E-4 && Math.abs(c[1]) < 1.0E-4, "Its first letter up the screen and to the left, facing " + yaw + ": " + c[0] + " " + c[1]);
+            // Land that stands two blocks higher takes the part of the picture seen past it.
+            Vec3 raised = corner.lerp(eye, 2 / VolumeGeometry.UP);
+            float[] r = VolumeGeometry.uv(at, yaw, eye, raised.x, raised.y, raised.z);
+            h.assertTrue(Math.abs(r[0]) < 1.0E-4 && Math.abs(r[1]) < 1.0E-4, "And carried along the line of sight onto higher land");
+        }
+        h.succeed();
+    }
+
+    /**
+     * The fall burns two of their four pieces of armor off them, one at a time, lowest first, and all but wears out the
+     * others; as they strike it turns the server's share of the stacks
+     * they carry to ash, one for one; the story's one-of-a-kind things come through; the console's undo gives it all back.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_burn", timeoutTicks = 420 + VolumeGeometry.TITLE)
+    public static void theFallBurnsHalfTheirArmorAndMostOfWhatTheyCarry(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        var inv = p.getInventory();
+        inv.clearContent();
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+        p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+        p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
+        p.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
+        for (int i = 0; i < 24; i++) inv.setItem(i, new ItemStack(Items.IRON_INGOT, i + 1));
+        inv.setItem(30, new ItemStack(ModItems.HIRO_SWORD.get()));
+        inv.setItem(Inventory.SLOT_OFFHAND, new ItemStack(Items.TORCH, 7));
+        h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+        // (A test player isn't ticked, so its armor value never counts what it wears: the slots are looked at.)
+        h.assertTrue(worn(p) == 4 && inv.countItem(Items.IRON_INGOT) == 300, "Nothing has burned as they come out of the hole");
+        Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
+        // A test player never falls by itself: it is put at each height.
+        Burning burning = Landfall.burning(p);
+        int[] go = java.util.stream.IntStream.range(0, 4).filter(burning::burns).toArray(), stay = java.util.stream.IntStream.range(0, 4).filter(i -> !burning.burns(i)).toArray();
+        h.assertTrue(go.length == 2, "Two of the four burn: " + go.length);
+        p.absMoveTo(aim.x, aim.y + NewWorldGeometry.BURN_AT[go[0]] - 1, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(p.getItemBySlot(Burning.WORN[go[0]]).isEmpty(), "The lower of them burns off first"))
+                .thenExecute(() -> {
+                    h.assertTrue(worn(p) == 3, "One piece at a time");
+                    p.absMoveTo(aim.x, aim.y + NewWorldGeometry.BURN_AT[3] - 1, aim.z);
+                })
+                .thenWaitUntil(() -> h.assertTrue(p.getItemBySlot(Burning.WORN[go[1]]).isEmpty(), "Then the other"))
+                .thenExecute(() -> {
+                    h.assertTrue(worn(p) == 2, "And no more than those");
+                    h.assertTrue(!Landfall.struck(p) && inv.countItem(Items.IRON_INGOT) == 300, "All of it in the sky, and the pack still whole");
+                    p.absMoveTo(aim.x, aim.y, aim.z);
+                })
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecute(() -> {
+                    try {
+                        int ash = 0, left = 0;
+                        for (int i = 0; i < inv.getContainerSize(); i++) if (inv.getItem(i).is(ModItems.ASH.get())) ash++; else if (!inv.getItem(i).isEmpty()) left++;
+                        h.assertTrue(ash == 20 && left == 8, "Of 25 stacks 20 are ash, 5 are left, and the sword, and two pieces of armor: " + ash + " and " + left);
+                        for (int i : stay) {
+                            ItemStack on = p.getItemBySlot(Burning.WORN[i]);
+                            float whole = 1 - on.getDamageValue() / (float) on.getMaxDamage();
+                            h.assertTrue(whole > 0 && whole < .06F, "What stayed on is all but worn out: " + on + " at " + whole);
+                        }
+                        h.assertTrue(inv.getItem(30).is(ModItems.HIRO_SWORD.get()), "Hiro's sword never burns");
+                        int things = inv.countItem(Items.IRON_INGOT) + inv.countItem(Items.TORCH) + inv.countItem(ModItems.ASH.get());
+                        h.assertTrue(things == 307, "Ash for each thing burned: " + things);
+                        // Struck once: what they pick up after stays what it is.
+                        inv.add(new ItemStack(Items.BREAD, 5));
+                        h.assertTrue(NewWorldAdmin.undo(p).contains("undone"), "Undo");
+                        h.assertTrue(p.getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET) && p.getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)
+                                && p.getItemBySlot(EquipmentSlot.LEGS).is(Items.DIAMOND_LEGGINGS) && p.getItemBySlot(EquipmentSlot.FEET).is(Items.DIAMOND_BOOTS), "Their armor back on");
+                        for (EquipmentSlot slot : Burning.WORN) h.assertTrue(!p.getItemBySlot(slot).isDamaged(), "As whole as it was");
+                        h.assertTrue(inv.countItem(Items.IRON_INGOT) == 300 && inv.countItem(Items.TORCH) == 7 && inv.countItem(ModItems.ASH.get()) == 0 && inv.countItem(Items.BREAD) == 5,
+                                "Everything back, and no ash left: " + inv.countItem(Items.IRON_INGOT) + " iron, " + inv.countItem(ModItems.ASH.get()) + " ash");
+                    } finally {
+                        clean(h);
+                        EndBattleGameTests.clean(h);
+                    }
+                })
+                .thenSucceed();
+    }
+
+    /** How many of the four pieces of armor they have on. */
+    private static int worn(ServerPlayer p) {
+        int n = 0;
+        for (EquipmentSlot slot : Burning.WORN) if (!p.getItemBySlot(slot).isEmpty()) n++;
+        return n;
+    }
+
+    /** A piece that stays on has next to no durability or charge left, one already worse off is let be, and nothing it wears down to is nothing. */
+    @GameTest(template = "rewind_empty", batch = "newworld_burn3", timeoutTicks = 100)
+    public static void whatStaysOnIsAllButWornOut(GameTestHelper h) {
+        ItemStack plate = new ItemStack(Items.NETHERITE_CHESTPLATE), old = new ItemStack(Items.IRON_BOOTS), paper = new ItemStack(Items.LEATHER_HELMET);
+        old.setDamageValue(old.getMaxDamage() - 2);
+        h.assertTrue(Burning.wear(plate, .05) && plate.getMaxDamage() - plate.getDamageValue() == Math.round(plate.getMaxDamage() * .05), "5% left: " + plate.getDamageValue() + " of " + plate.getMaxDamage());
+        h.assertTrue(!Burning.wear(old, .05) && old.getMaxDamage() - old.getDamageValue() == 2, "One worse off already is as it was");
+        h.assertTrue(Burning.wear(paper, 0) && paper.getMaxDamage() - paper.getDamageValue() == 1, "It never breaks it");
+        ItemStack eclipse = com.jayptucker.heroesevolved.helix.EclipseArmour.charged(com.jayptucker.heroesevolved.helix.HelixItems.ECLIPSE_CUIRASS.get());
+        int full = com.jayptucker.heroesevolved.helix.EclipseArmour.charge(eclipse);
+        h.assertTrue(Burning.wear(eclipse, .05) && full > 0 && com.jayptucker.heroesevolved.helix.EclipseArmour.charge(eclipse) <= Math.ceil(full * .05), "Its Corona is nearly out: " + com.jayptucker.heroesevolved.helix.EclipseArmour.charge(eclipse) + " of " + full);
+        ItemStack bread = new ItemStack(Items.BREAD);
+        h.assertTrue(!Burning.wear(bread, .05), "Nothing to wear out");
+        h.succeed();
+    }
+
+    /** What burns is the server's to set; a newcomer, who brings nothing from the old world, loses nothing. */
+    @GameTest(template = "rewind_empty", batch = "newworld_burn2", timeoutTicks = 200)
+    public static void theServerSetsWhatBurnsAndTheFallCanBeSkipped(GameTestHelper h) {
+        clean(h);
+        var config = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON;
+        var server = h.getLevel().getServer();
+        var fall = config.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.FALL);
+        int share = config.newWorldAshPercent.get();
+        try {
+            // The fall's cutscene off: down at once where they would have landed, and burnt all the same.
+            fall.set(false);
+            ServerPlayer p = EndBattleGameTests.player(h, 12);
+            p.getInventory().clearContent();
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            for (int i = 0; i < 10; i++) p.getInventory().setItem(i, new ItemStack(Items.IRON_INGOT, 2));
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+            Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
+            h.assertTrue(Landfall.struck(p) && NewWorld.is(p.level()) && p.position().distanceTo(aim) < 3, "On the ground at once: " + p.position() + " for " + aim);
+            h.assertTrue(NewWorldData.get(server).crossed(p.getUUID()).landed(), "And down for good");
+            h.assertTrue(worn(p) == 0 && p.getInventory().countItem(Items.IRON_INGOT) == 4 && p.getInventory().countItem(ModItems.ASH.get()) == 16,
+                    "Burnt all the same: " + p.getInventory().countItem(Items.IRON_INGOT) + " iron, " + p.getInventory().countItem(ModItems.ASH.get()) + " ash");
+            // Nothing burns where the server says so.
+            config.newWorldAshPercent.set(0);
+            config.newWorldBurnsArmor.set(false);
+            ServerPlayer q = EndBattleGameTests.player(h, 12);
+            q.getInventory().clearContent();
+            q.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+            q.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 9));
+            h.assertTrue(Crossing.cross(q, "admin", GameType.SURVIVAL, false), "Another crosses");
+            h.assertTrue(worn(q) == 1 && q.getInventory().countItem(Items.IRON_INGOT) == 9, "With everything they carried");
+            // Newcomers bring nothing of the old world's: a server's starting kit is theirs to keep.
+            config.newWorldAshPercent.set(share);
+            config.newWorldBurnsArmor.set(true);
+            ServerPlayer n = EndBattleGameTests.player(h, 1);
+            n.getInventory().clearContent();
+            n.getInventory().setItem(0, new ItemStack(Items.BREAD, 9));
+            h.assertTrue(Crossing.newcomer(n), "A newcomer falls in");
+            h.assertTrue(n.getInventory().countItem(Items.BREAD) == 9, "And keeps what they were given");
+        } finally {
+            fall.set(true);
+            config.newWorldAshPercent.set(share);
+            config.newWorldBurnsArmor.set(true);
+            clean(h);
+            EndBattleGameTests.clean(h);
+        }
+        h.succeed();
     }
 
     /** A piece of the End leaves a heap of End stone round a heart of Aerolite ore. */
@@ -230,6 +759,32 @@ public final class NewWorldGameTests {
             clean(h);
             EndBattleGameTests.clean(h);
         }
+        h.succeed();
+    }
+
+    /**
+     * Helixite, which nothing brings down from the sky there (events/WorldEvent), is in the ground: sixteen chunks of
+     * real land hold it, all of it deep.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_helixite", timeoutTicks = 600)
+    public static void helixiteLiesUnderTheNewWorld(GameTestHelper h) {
+        ServerLevel world = world(h);
+        int ore = 0, chunks = 0, holding = 0, highest = Integer.MIN_VALUE;
+        for (int cx = 900; cx < 904; cx++)
+            for (int cz = 900; cz < 904; cz++) {
+                var chunk = world.getChunk(cx, cz);
+                int here = 0;
+                for (BlockPos p : BlockPos.betweenClosed(cx * 16, world.getMinBuildHeight(), cz * 16, cx * 16 + 15, 64, cz * 16 + 15)) {
+                    var s = chunk.getBlockState(p);
+                    if (s.is(ModBlocks.HELIXITE_ORE.get()) || s.is(ModBlocks.DEEPSLATE_HELIXITE_ORE.get())) { here++; highest = Math.max(highest, p.getY()); }
+                }
+                ore += here;
+                chunks++;
+                if (here > 0) holding++;
+            }
+        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("HELIXITE new world: {} ore in {} chunks, {} of them holding some, highest Y {}", ore, chunks, holding, highest);
+        h.assertTrue(holding >= chunks / 2, "At least every other chunk holds Helixite: " + holding + " of " + chunks + " (" + ore + " ore)");
+        h.assertTrue(highest <= 4, "All of it deep underground: highest at Y " + highest);
         h.succeed();
     }
 

@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -27,14 +28,17 @@ import java.util.Map;
 /**
  * Every move of the new world's powers on every way to press it (tapped, held, in the air, sprinting, sneaking, right after a
  * dodge), with each of its evolutions, and every active of both trees: each casts, plays out and lets go of everything it
- * held. What each one does is tested in {@code AuroraGameTests} and {@code SunbornGameTests}.
+ * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests} and {@code WorldwalkingGameTests}.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class NewPowerSweepGameTests {
     private static final Map<ResourceLocation, List<String>> MOVES = Map.of(
             NewPowers.AURORA, List.of("aurora_pull", "aurora_ribbons", "aurora_volley", "aurora_repulse", "aurora_field"),
-            NewPowers.SUNBORN, List.of("sunborn_sunshot", "sunborn_burning_glass", "sunborn_flash", "sunborn_sunspot", "sunborn_prism"));
+            NewPowers.SUNBORN, List.of("sunborn_sunshot", "sunborn_burning_glass", "sunborn_flash", "sunborn_sunspot", "sunborn_prism"),
+            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"));
+    /** How many skills each tree has. */
+    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -61,7 +65,12 @@ public final class NewPowerSweepGameTests {
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         hero.foe(2, 6, true);
         wolf(hero);
-        hero.check(() -> {
+        // Sneaking, Sheathe calls home only the seam they look at: one has to stand there first.
+        boolean seam = move.equals("worldwalking_sheathe") && how == Press.SNEAK;
+        Vec3 hung = hero.p.position().add(0, 1.4, 3);
+        if (seam) hero.check(() -> com.jayptucker.heroesevolved.worldwalking.Seams.open(hero.p, hung, new Vec3(0, 1, 0), 2.4, 1, false, 0, 200));
+        Runnable cast = () -> {
+            if (seam) hero.look(hung);
             switch (how) {
                 case AIR -> hero.lift(1.6);
                 case SPRINT -> hero.p.setSprinting(true);
@@ -71,11 +80,15 @@ public final class NewPowerSweepGameTests {
             }
             // A wolf stands to the side: Shelter's sneaking press looks for a friend.
             if (move.equals("aurora_field") && how == Press.SNEAK) hero.look(hero.p.position().add(-2.5, 1, 3));
+            // Exile takes hold of whoever is in reach.
+            if (move.equals("worldwalking_exile")) foe.setPos(hero.p.position().add(0, 0, 2.4));
+            if (move.equals("worldwalking_exile") && how == Press.AIR) hero.look(Casts.centre(foe));
             h.assertTrue(Press.of(hero.p) == how, name + ": fixture presses " + Press.of(hero.p));
             AbilityUseResult result = hero.press(move);
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
             if (!held) hero.release(move);
-        });
+        };
+        if (seam) hero.after(4, cast); else hero.check(cast);
         if (held) hero.after(40, () -> hero.release(move));
         hero.finish(held ? 120 : 90, () -> {
             h.assertTrue(hero.p.isAlive() && hero.p.getHealth() == hero.p.getMaxHealth(), name + " never hurts its own caster: " + hero.p.getHealth());
@@ -105,11 +118,12 @@ public final class NewPowerSweepGameTests {
         NewHero hero = new NewHero(h, power, 30, node);
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        NewHero friend = node.equals("sunborn_share_the_sun") ? new NewHero(h, power, 5, true) : null;
+        NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
                 case "aurora_anchor_friend" -> { wolf(hero); hero.look(hero.p.position().add(-2.5, .6, 3)); }
+                case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
                 default -> hero.look(Casts.centre(foe));
@@ -135,8 +149,8 @@ public final class NewPowerSweepGameTests {
                 var p = hero.p;
                 h.assertTrue(PlayerProgressionService.getPowerLevel(p) == 30, "It stands at 30: " + PlayerProgressionService.getPowerLevel(p));
                 h.assertTrue(SkillTreeService.purchase(p, SkillCatalog.styles(path).getFirst().id()), "A class is chosen first");
-                h.assertTrue(SkillCatalog.nodes(path).stream().filter(n -> n.branch() == 0).count() + SkillCatalog.nodes(path).stream().filter(n -> n.branch() == 1).count() >= 18, "Full branches");
-                h.assertTrue(SkillCatalog.nodes(path).size() == 37, "37 skills: " + SkillCatalog.nodes(path).size());
+                for (int branch = 0; branch < 4; branch++) { int b = branch; h.assertTrue(SkillCatalog.nodes(path).stream().filter(n -> n.branch() == b).count() >= 7, path + ": a full branch " + b); }
+                h.assertTrue(SkillCatalog.nodes(path).size() == SKILLS.get(power), path + ": " + SkillCatalog.nodes(path).size() + " skills");
                 h.assertTrue(SkillCatalog.nodes(path).stream().filter(SkillCatalog.Node::capstone).count() == 4, "A capstone at the end of each branch");
                 for (SkillCatalog.Node evolved : SkillCatalog.nodes(path)) if (evolved.evolution()) {
                     SkillCatalog.Node other = SkillCatalog.find(path, evolved.rival()).orElse(null);
@@ -160,10 +174,10 @@ public final class NewPowerSweepGameTests {
         h.succeed();
     }
 
-    /** Each pose the two powers show has a body. */
+    /** Each pose the three powers show has a body. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
-        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_")) {
+        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

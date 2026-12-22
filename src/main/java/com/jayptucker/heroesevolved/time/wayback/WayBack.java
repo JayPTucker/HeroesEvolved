@@ -100,6 +100,8 @@ public final class WayBack {
         Stage stage = Stage.WARNING;
         int ticks;
         int arrivedAt = -1;
+        /** Who the console is showing one of its scenes to (cutscene/Cutscenes): then it is no trip at all, only the city and the scene. */
+        @Nullable ServerPlayer show;
 
         Trip(UUID owner, boolean operator) {
             this.owner = owner;
@@ -157,7 +159,7 @@ public final class WayBack {
      */
     public static boolean changing(net.minecraft.world.entity.player.Player player) {
         if (player.level().isClientSide()) return clientPast.getAsBoolean();
-        return player instanceof ServerPlayer p && inPast(p);
+        return player instanceof ServerPlayer p && inPast(p) && trip.show == null;
     }
 
     /**
@@ -186,6 +188,10 @@ public final class WayBack {
         var action = chooser.apply(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
         String path = action == null ? "" : action.definition().id().getPath();
         boolean timeKey = path.equals("time_stop") || path.equals("time_slow");
+        if (trip != null && trip.show != null) {
+            com.jayptucker.heroesevolved.ability.service.PowerFeedback.explain(player, Component.translatable("wayback.heroesevolved.rest"));
+            return false;
+        }
         if (SpaceTimeService.awakened(player) && (path.equals("time_stop") || path.equals("time_slow") && modifier) && freeze(player)) return true;
         boolean fighting = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.running();
         if (fighting && !timeKey) return null;
@@ -487,8 +493,61 @@ public final class WayBack {
         return out;
     }
 
+    /** The console showing one of the scenes in the past: nobody has travelled, and nothing in it is remembered. */
+    public static com.jayptucker.heroesevolved.cutscene.Rehearsal rehearsal(com.jayptucker.heroesevolved.cutscene.Cutscene scene) {
+        return new com.jayptucker.heroesevolved.cutscene.Rehearsal() {
+            private Trip mine;
+
+            @Override public @Nullable String refuses(ServerPlayer p) {
+                ServerLevel city = p.getServer().getLevel(TimeIntroService.DIMENSION);
+                if (city == null) return "this server has no Odessa";
+                if (!FractureCity.get(city).ready()) return "Odessa is still being built";
+                return trip != null || !cityFree(p.getServer()) ? "Odessa is in use by another scene" : null;
+            }
+
+            @Override public void set(ServerPlayer p) {
+                ServerLevel city = p.getServer().getLevel(TimeIntroService.DIMENSION);
+                mine = new Trip(p.getUUID(), true);
+                mine.show = p;
+                mine.stage = Stage.THERE;
+                mine.arrivedAt = 0;
+                mine.travellers.add(p.getUUID());
+                trip = mine;
+                TimeIntroService.forceCity(city, true);
+                Vec3 sylar = VisionGeometry.sylar(), land = WayBackMoment.landing(0);
+                land = new Vec3(land.x, WayBackPast.stand(city, land), land.z);
+                com.jayptucker.heroesevolved.cutscene.Cutscenes.place(p, city, land,
+                        (float) (Mth.atan2(-(sylar.x - land.x), sylar.z - land.z) * Mth.RAD_TO_DEG), 4);
+                WayBackPast.begin(city, p, List.of(p));
+            }
+
+            @Override public void begin(ServerPlayer p) {
+                if (trip != mine) return;
+                PacketDistributor.sendToPlayer(p, heldCue(true, false));
+                WayBackPast.show(p.serverLevel(), p, scene);
+            }
+
+            @Override public boolean tick(ServerPlayer p, int t) { return trip != mine || !WayBackWake.running() && !WayBackButterfly.running() && !WayBackTheft.running(); }
+
+            @Override public void end(ServerPlayer p) {
+                if (trip == null || trip != mine) return;
+                trip = null;
+                ServerLevel city = p.getServer().getLevel(TimeIntroService.DIMENSION);
+                WayBackPast.end(city);
+                if (!p.hasDisconnected()) PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.CANCEL));
+                if (city != null && !TimeIntroService.sceneRunning() && !PrologueService.running() && !WayBackVision.staging())
+                    TimeIntroService.forceCity(city, false);
+            }
+        };
+    }
+
     private static void there(MinecraftServer server, Trip current, @Nullable ServerPlayer owner) {
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
+        if (current.show != null) {
+            // Whoever shows it ends it (cutscene/Cutscenes).
+            if (city != null) WayBackPast.tick(city, current.show, List.of(current.show));
+            return;
+        }
         if (owner == null || !owner.isAlive() || city == null || !TimeIntroService.isCity(owner.level())) {
             // Without the one holding the sword, nobody stays in the past.
             home(server, false);
@@ -570,6 +629,11 @@ public final class WayBack {
     /** As {@link #home(MinecraftServer, boolean)}, with the line for how it ended. */
     public static void home(MinecraftServer server, Ending ending) {
         Trip current = trip;
+        if (current != null && current.show != null) {
+            // Nobody travelled: the showing is stopped, and that puts them back.
+            com.jayptucker.heroesevolved.cutscene.Cutscenes.stop(current.show);
+            return;
+        }
         trip = null;
         if (current == null) return;
         ServerPlayer owner = server.getPlayerList().getPlayer(current.owner);
@@ -710,6 +774,7 @@ public final class WayBack {
         Trip current = trip;
         if (current == null) return "No trip; " + world + ". " + WayBackVision.status();
         String owner = name(server, current.owner);
+        if (current.show != null) return "Odessa is showing " + owner + " a cutscene; " + world + ".";
         return switch (current.stage) {
             case WARNING -> "Warning " + current.asked.size() + " to come with " + owner + " (" + current.stayed.size() + " staying); " + world;
             case GATHERING -> owner + " is gathering the party; " + world;
@@ -727,7 +792,7 @@ public final class WayBack {
         Trip current = trip;
         ServerLevel city = server.getLevel(TimeIntroService.DIMENSION);
         ServerPlayer owner = current == null ? null : server.getPlayerList().getPlayer(current.owner);
-        if (current == null || current.stage != Stage.THERE || owner == null || city == null) return "Nobody is in the past.";
+        if (current == null || current.show != null || current.stage != Stage.THERE || owner == null || city == null) return "Nobody is in the past.";
         return WayBackPast.next(city, owner, travellers(server));
     }
 

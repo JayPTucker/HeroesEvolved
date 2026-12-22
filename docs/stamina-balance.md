@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -248,6 +248,9 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sunborn_sun_walk**: 3 to each foe passed through, blinded 3 s. Weighted damage at unlock: 0 -> 3; budget 4.11 from 24 stamina. Code: `sunborn/SunbornNodes#walk`.
 - **sunborn_second_dawn**: nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds. Weighted damage at unlock: 0 -> 16.8; budget 16.4 from 52 stamina. Code: `sunborn/SecondDawn#tick`.
 - **sunborn_sunburst**: 8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each). Weighted damage at unlock: 0 -> 13.6; budget 16.1 from 58 stamina. Code: `sunborn/Sunburst#tick`.
+- **worldwalking_splinter**: 3 as the shard goes in; then a seam that goes wherever they go, for 12 s. Weighted damage at unlock: 0 -> 3; budget 2.75 from 23 stamina. Code: `worldwalking/WorldwalkingNodes#splinter`.
+- **worldwalking_closing_seams**: 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Weighted damage at unlock: 0 -> 11; budget 12.6 from 52 stamina. Code: `worldwalking/ClosingSeams#tick`.
+- **worldwalking_old_self**: eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Weighted damage at unlock: 0 -> 26.5; budget 24 from 55 stamina. Code: `worldwalking/OldSelf#tick`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -270,6 +273,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **vibe_crosswave**: five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. Weighted damage at unlock: 0 -> 31; budget 35.8 from 88 stamina. Code: `combat/Ultimates; VibeUltimates.DimensionDrop`.
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
 - **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
+- **worldwalking_thousand_doors**: ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Weighted damage at unlock: 0 -> 38.1; budget 38.3 from 88 stamina. Code: `worldwalking/WorldwalkingUltimates.ThousandDoors`.
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
@@ -339,6 +343,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_sunborn_flourish**: both hands 1.2+.2*tier, through the first foe. Weighted damage at unlock: 0 -> 1.6; budget 1.79 from 5 stamina. Code: `sunborn/SunshotStyle`.
 - **style_sunborn_low**: crescent kick 1+.2*tier, then a step out of reach. Weighted damage at unlock: 0 -> 1.4; budget 1.79 from 5 stamina. Code: `sunborn/SunshotStyle`.
 - **style_sunborn_counter**: the afterimage's shot 1.2, then a shot at 2x. Weighted damage at unlock: 0 -> 2.7; budget 2.12 from 8 stamina. Code: `sunborn/SunshotStyle`.
+- **style_worldwalking_lead**: cut .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `worldwalking/ShardStyle`.
+- **style_worldwalking_rear**: cut .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `worldwalking/ShardStyle`.
+- **style_worldwalking_flourish**: the third cut 1.3+.2*tier, leaving a seam. Weighted damage at unlock: 0 -> 1.5; budget 1.79 from 5 stamina. Code: `worldwalking/ShardStyle`.
+- **style_worldwalking_low**: low turning cut .9+.15*tier. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `worldwalking/ShardStyle`.
+- **style_worldwalking_counter**: the pieces cut on their way back .9, then a cut at 2x. Weighted damage at unlock: 0 -> 2.64; budget 2.12 from 8 stamina. Code: `worldwalking/ShardStyle`.
 
 ## Core moves
 
@@ -574,6 +583,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `sunborn_flash` | 3 | 14 | 5s |  | blinds a cone: foes can still move and swing, so it counts as a third of its 3 s |
 | 4 | `sunborn_sunspot` | 6 | 18 + 4/s | 4.5s |  | a telegraphed column on a fixed spot; held, steered (4 a second and Daylight) |
 | 5 | `sunborn_prism` | 10 | 12 | 4s |  | splits the next three shots; each shot is paid for by itself |
+
+### Worldwalking
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `worldwalking_drawing_cut` | 1 | 9 | 0.6s |  | a cut of 5 that leaves a seam; held, a shard thrown up to 24 blocks |
+| 2 | `worldwalking_step_aside` | 1 | 8 | 0.8s |  | up to 4 blocks in pieces, or out of a seam up to 48 off; held, 5 s in the old land |
+| 3 | `worldwalking_sheathe` | 3 | 11 | 1.2s |  | 3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move |
+| 4 | `worldwalking_exile` | 6 | 16 + 4.4/s | 3.5s |  | a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second) |
+| 5 | `worldwalking_borrowed_ground` | 10 | 16 | 4.5s |  | a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands |
 
 ## Fighting styles
 
@@ -910,10 +929,19 @@ power's Offense Super deals less than its Signature or any of its skills.
 | sunborn | Sunspear | super:offense | free | a full Super meter |
 | sunborn | Aureole | super:defense | free | a full Super meter |
 | sunborn | Long Day | super:support | free | a full Super meter |
+| worldwalking | Splinter | skill | 23 (was 22) | 12s |
+| worldwalking | Take a Hand | skill | 18 (was 16) | 13s |
+| worldwalking | Pocket | skill | 8 (was 12) | 3s |
+| worldwalking | Closing Seams | skill | 52 | 45s |
+| worldwalking | Old Self | skill | 55 (was 56) | 45s |
+| worldwalking | Skip | skill | 21 (was 20) | 12s |
+| worldwalking | Thousand Doors | super:offense | free | a full Super meter |
+| worldwalking | Other Side | super:defense | free | a full Super meter |
+| worldwalking | Crossroads | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 290 tree actives, signatures and Ultimates, and 91 fighting-style moves across all 20 powers.
+Checked 299 tree actives, signatures and Ultimates, and 98 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1146,6 +1174,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sunborn_sun_walk` | 5 | 24 | 2 | 0 | 0 / 30 blocks | 3 / 4.11 | changed | 3 to each foe passed through, blinded 3 s (`sunborn/SunbornNodes#walk`) |
 | `sunborn_second_dawn` | 4 | 52 | 2 | 0 | 6 / 0 blocks | 16.8 / 16.4 | changed | nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds. Half as much let go at once; what it drinks adds up to 40% (conditional). (`sunborn/SecondDawn#tick`) |
 | `sunborn_sunburst` | 5 | 58 | 3 | 0 | 0 / 0 blocks | 13.6 / 16.1 | changed | 8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each). One foe alone takes all twelve lenses: x1.88. Twelve foes take one each. (`sunborn/Sunburst#tick`) |
+| `worldwalking_splinter` | 4 | 23 | 1 | 0.5 | 16 / 0 blocks | 3 / 2.75 | changed | 3 as the shard goes in; then a seam that goes wherever they go, for 12 s. The seam is what it is for: stepping to them, sheathing through them. (`worldwalking/WorldwalkingNodes#splinter`) |
+| `worldwalking_take_a_hand` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take a Hand: a friend comes apart with the bearer for 10 s (`worldwalking/WorldwalkingNodes`) |
+| `worldwalking_pocket` | 3 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pocket: nine things kept in the old land (`worldwalking/WorldwalkingNodes`) |
+| `worldwalking_skip` | 5 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Skip: foes within 8 frozen for 1 s; cracks two shards (`worldwalking/WorldwalkingNodes`) |
+| `worldwalking_closing_seams` | 4 | 52 | 3 | 0.5 | 4 / 0 blocks | 11 / 12.6 | changed | 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2. (`worldwalking/ClosingSeams#tick`) |
+| `worldwalking_old_self` | 5 | 55 | 1 | 1 | 4 / 0 blocks | 26.5 / 24 | changed | eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash). (`worldwalking/OldSelf#tick`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1168,11 +1202,14 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `vibe_crosswave` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 31 / 35.8 | changed | five blasts of 2.5 between breaches, 12 from the fall; 5 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; VibeUltimates.DimensionDrop`) |
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
 | `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
+| `worldwalking_thousand_doors` | 1 | 88 | 1 | 3.8 | 0 / 0 blocks | 38.1 / 38.3 | changed | ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%. (`worldwalking/WorldwalkingUltimates.ThousandDoors`) |
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
 | `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
 | `aurora_northern_lights` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little (`combat/Ultimates (Defense and Support)`) |
 | `sunborn_aureole` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Aureole: 12 s of shots drunk, outside blows at 40% and inside ones at 75%, within 7 (`combat/Ultimates (Defense and Support)`) |
 | `sunborn_long_day` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared (`combat/Ultimates (Defense and Support)`) |
+| `worldwalking_other_side` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `worldwalking_crossroads` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1309,6 +1346,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_sunborn_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sunborn/SunshotStyle`) |
 | `style_sunborn_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`sunborn/SunshotStyle`) |
 | `style_sunborn_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.7 / 2.12 | changed | the afterimage's shot 1.2, then a shot at 2x. Earned by a blow slipped; its price is the dodge's. (`sunborn/SunshotStyle`) |
+| `style_worldwalking_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | cut .75+.12*tier (`worldwalking/ShardStyle`) |
+| `style_worldwalking_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | cut .75+.12*tier (`worldwalking/ShardStyle`) |
+| `style_worldwalking_flourish` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.5 / 1.79 | changed | the third cut 1.3+.2*tier, leaving a seam (`worldwalking/ShardStyle`) |
+| `style_worldwalking_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | low turning cut .9+.15*tier (`worldwalking/ShardStyle`) |
+| `style_worldwalking_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
+| `style_worldwalking_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
+| `style_worldwalking_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.64 / 2.12 | changed | the pieces cut on their way back .9, then a cut at 2x. Earned by a blow slipped; its price is the dodge's. (`worldwalking/ShardStyle`) |
 
 ## End portal offerings
 

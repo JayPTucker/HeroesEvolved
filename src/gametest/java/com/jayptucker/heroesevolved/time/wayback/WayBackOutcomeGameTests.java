@@ -79,9 +79,9 @@ public final class WayBackOutcomeGameTests {
             check(h, !PeterData.taken(server) && LastDayFinale.takers(server).isEmpty(), "Nobody took him yet");
             check(h, EndBattle.Encounter.peterLine(server) == null, "Sylar says nothing of Peter before the way back");
             ClaireJournals.Day day590 = ClaireJournals.DAYS.stream().filter(d -> d.day() == 590).findFirst().orElseThrow();
-            check(h, text(ClaireJournals.book(day590)).contains("Every night I still see Uncle Peter")
+            check(h, text(ClaireJournals.book(day590)).contains("Every night I still see Peter")
                     && !text(ClaireJournals.book(day590)).contains("Strangers took him"), "Her log as it was");
-            check(h, text(BunkerLogs.claireNote(false)).contains("I saw Uncle Peter die"), "Her note as it was");
+            check(h, text(BunkerLogs.claireNote(false)).contains("I saw Peter die"), "Her note as it was");
 
             // The console's Remember taken (as the way back's taking would): the world remembers who took him.
             String said = AdminEvents.start(server, saver, "peter", 2);
@@ -93,7 +93,7 @@ public final class WayBackOutcomeGameTests {
 
             String log = text(ClaireJournals.book(day590, true)), note = text(BunkerLogs.claireNote(true));
             check(h, log.contains("Strangers took him") && log.contains("looking ever since") && !log.contains("die"), "Her Day 590 looks for him: " + log);
-            check(h, note.contains("strangers round him") && note.contains("Find Peter.") && !note.contains("I saw Uncle Peter die"),
+            check(h, note.contains("strangers round him") && note.contains("Find Peter.") && !note.contains("I saw Peter die"),
                     "Her note saw him taken: " + note);
             ClaireJournals.Day last = ClaireJournals.DAYS.getLast();
             check(h, text(ClaireJournals.book(last, true)).contains("I looked for you") && text(ClaireJournals.book(last, true)).contains("Find me."),

@@ -57,7 +57,7 @@ public final class Workers {
     // ------------------------------------------------------------------
 
     /** A share on its way to the board: who carries it, what it is, since when. */
-    record Carry(UUID villager, BlockPos bell, EnumMap<Projects.Material, Float> share, long since) {}
+    record Carry(ServerLevel level, UUID villager, BlockPos bell, EnumMap<Projects.Material, Float> share, long since) {}
 
     private static final Map<Long, Carry> CARRYING = new HashMap<>();
 
@@ -98,7 +98,7 @@ public final class Workers {
         carrier.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item(most)));
         carrier.setDropChance(EquipmentSlot.MAINHAND, 0);
         walk(carrier, v.board.chest().relative(v.board.facing()), 0.6F);
-        CARRYING.put(v.bell.asLong(), new Carry(carrier.getUUID(), v.bell, share, level.getGameTime()));
+        CARRYING.put(v.bell.asLong(), new Carry(level, carrier.getUUID(), v.bell, share, level.getGameTime()));
     }
 
     /** Villagers of {@code v} free to fetch and carry: grown, awake, not trading, not a guardian or a traveller. */
@@ -165,7 +165,8 @@ public final class Workers {
             crew.picked = now;
             release(level, crew);
             List<Villager> people = new ArrayList<>(Villages.members(level, s.bell));
-            people.removeIf(x -> x.isBaby() || x.isSleeping() || x.isTrading() || x.getTags().contains(CompanyOps.PRISONER_TAG));
+            people.removeIf(x -> x.isBaby() || x.isSleeping() || x.isTrading() || x.getTags().contains(CompanyOps.PRISONER_TAG)
+                    || com.jayptucker.heroesevolved.town.Shops.trade(x) != null);
             people.sort(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(s.center.getX(), s.center.getY(), s.center.getZ())));
             for (int i = 0; i < Math.min(CREW, people.size()); i++) crew.builders.add(people.get(i).getUUID());
         }
@@ -227,10 +228,10 @@ public final class Workers {
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
-        ServerLevel level = event.getServer().overworld();
-        long now = level.getGameTime();
+        long now = event.getServer().overworld().getGameTime();
         if (now % 20 != 0) return;
         for (Carry c : List.copyOf(CARRYING.values())) {
+            ServerLevel level = c.level();
             VillageMemory.Village v = VillageMemory.remembers(level, c.bell()) ? VillageMemory.of(level, c.bell()) : null;
             if (v == null) { CARRYING.remove(c.bell().asLong()); continue; }
             if (!level.isPositionEntityTicking(c.bell())) continue;
@@ -242,9 +243,10 @@ public final class Workers {
                 give(level, v, c.share());
             } else if (now % 100 == 0 && v.board != null) walk(carrier, v.board.chest().relative(v.board.facing()), 0.6F);
         }
-        long time = level.getDayTime() % 24_000;
+        long time = event.getServer().overworld().getDayTime() % 24_000;
         if (time > Rebuild.WORK_TO && !CREWS.isEmpty())
-            for (Rebuild.Site s : List.copyOf(CREWS.keySet())) done(level, s);
+            for (ServerLevel level : Villages.worlds(event.getServer()))
+                for (Rebuild.Site s : List.copyOf(CREWS.keySet())) if (Rebuild.all(level).contains(s)) done(level, s);
     }
 
     @SubscribeEvent

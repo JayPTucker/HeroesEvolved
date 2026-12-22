@@ -50,6 +50,8 @@ public final class PowerResources {
         LODES(ModAbilities.AURORA_ID, true),
         /** Sunborn: Daylight, the light in the veins ({@code sunborn/Daylight}, the same). */
         DAYLIGHT(ModAbilities.SUNBORN_ID, true),
+        /** Worldwalking: the shards of Hiro's blade ({@code worldwalking/Shards}, the same). */
+        SHARDS(ModAbilities.WORLDWALKING_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

@@ -544,7 +544,7 @@ It never starts while another scene (the awakening vision, the Last Day, the ave
 mid-combo; the pull simply doesn't come and Freeze works as usual. A viber may have seen the trip coming before anyone
 went ([vibe.md](vibe.md), "Visions").
 
-**At the stab, Sylar turns on everyone.** While the owner of Space-Time holds the moment, the real Sylar fights the
+**After the stab, Sylar wakes in the stopped moment** (a short film; hold Sneak to skip) **and turns on everyone.** While the owner of Space-Time holds the moment, the real Sylar fights the
 others across the frozen city, from the breach down the avenue to Primatech Paper ([sylar.md](sylar.md), "The second fight").
 It touches the hold three ways: every time he reels or crashes, the holder gets 8% of their bar back with a chime; on
 the avenue he reaches for the holder with a brass line, and if nobody cuts it a fifth of the bar is torn away and the

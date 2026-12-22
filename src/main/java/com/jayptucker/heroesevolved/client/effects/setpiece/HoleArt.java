@@ -17,8 +17,7 @@ import static net.minecraft.util.Mth.*;
  * opens, in one palette: the Seal's violet and pale gold for him, white for the strike, and for the hole a dark that
  * swallows what is behind it, a disc of hot light turning round it, the far side of the disc bent over and under the
  * dark, and threads of the twenty gifts' colours spiralling in. Its size and timing are the server's
- * ({@link HoleGeometry}), so the dark you see is the dark that takes you. The eruption film opens on the same hole
- * ({@code EruptionArt}, {@link #hole}).
+ * ({@link HoleGeometry}), so the dark you see is the dark that takes you.
  */
 final class HoleArt {
     static final float[] BLACK = Canvas.rgb(0x000000), WHITE = Canvas.rgb(0xFFF7E4), HOT = Canvas.rgb(0xFFE3A8),
@@ -34,6 +33,9 @@ final class HoleArt {
         switch (a.piece()) {
             case END_HOLE -> {
                 if (SetPieceClient.superseded(a, HOLE, c.level.getGameTime())) return;
+                // It turns, and the wind it makes blows, as slowly as everything else in the film's slow motion.
+                c.lag += com.jayptucker.heroesevolved.client.hole.LastCutClient.lag(c.partial);
+                HoleWindArt.draw(c, a.origin());
                 // Its age since it began to tear: the server sends it again every second with that age in the seed.
                 hole(c, a.origin(), 1, a.seed() + t, c.camera(), a.seed() + t < HoleGeometry.OPEN_TICKS + 40);
                 eaten(c, a.origin());

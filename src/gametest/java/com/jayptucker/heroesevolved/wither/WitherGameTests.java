@@ -140,9 +140,14 @@ public final class WitherGameTests {
      * powers near him, his hits count with that key, and he wears the heart down but leaves its breaking to the player.
      */
     @GameTest(template="rewind_empty",batch="wither_peter",timeoutTicks=100)
-    public static void peterGoesForTheHeartsAndCountsInTheParty(GameTestHelper h){clean(h);var server=h.getLevel().getServer();try{
+    public static void peterGoesForTheHeartsAndCountsInTheParty(GameTestHelper h){clean(h);var server=h.getLevel().getServer();
         com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
-        ServerPlayer p=player(h,16);var b=warded(h,p);
+        ServerPlayer p=player(h,16);var b=warded(h,p);var cage=p.serverLevel();var chunk=p.chunkPosition();cage.setChunkForced(chunk.x,chunk.z,true);
+        // The Ossuary has only just been loaded, and a creature added to it before its creatures are can't be found yet.
+        h.startSequence().thenWaitUntil(()->h.assertTrue(cage.areEntitiesLoaded(chunk.toLong())&&cage.isPositionEntityTicking(p.blockPosition()),"Waiting for the Ossuary's creatures to load"))
+                .thenExecute(()->{try{peterInTheOssuary(h,p,b);}finally{cage.setChunkForced(chunk.x,chunk.z,false);com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);clean(h);}}).thenSucceed();
+    }
+    private static void peterInTheOssuary(GameTestHelper h,ServerPlayer p,RiftWitherEntity b){var server=h.getLevel().getServer();
         float alone=b.partyWeight(),health=b.getMaxHealth();
         com.jayptucker.heroesevolved.story.companion.PeterHome.summon(p);
         var peter=com.jayptucker.heroesevolved.story.companion.PeterHome.find(server);
@@ -163,7 +168,7 @@ public final class WitherGameTests {
         for(int i=0;i<40&&!heart.isRemoved();i++){heart.invulnerableTime=0;com.jayptucker.heroesevolved.story.companion.CompanionFight.strike(peter,heart,1000);}
         h.assertTrue(!heart.isRemoved()&&heart.getHealth()<full&&heart.getHealth()>=heart.getMaxHealth()*com.jayptucker.heroesevolved.story.companion.CompanionFight.BOSS_FLOOR-.01F,
                 "He wears it down and leaves the breaking to her: "+full+" -> "+heart.getHealth());
-    }finally{com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);clean(h);}h.succeed();}
+    }
     @GameTest(template="rewind_empty",batch="wither_06")
     public static void anchorsBackfireOnceAndForcePhase(GameTestHelper h){clean(h);try{
         ServerPlayer p=player(h,16);var b=fight(h,p);

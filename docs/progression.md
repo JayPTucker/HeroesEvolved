@@ -32,7 +32,8 @@ Evolved), and **RESPEC** still refunds everything.
 | 19 | a skill point |
 | 20 (Evolved) | two more skill points, a **second capstone**, Super Level V (with 25 casts) |
 
-**The new world's powers climb to Level 30.** [Aurora](aurora.md) and [Sunborn](sunborn.md) keep going after Evolving:
+**The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md) and
+[Worldwalking](worldwalking.md) keep going after Evolving:
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
 
@@ -54,7 +55,7 @@ cost more than you now earn, you earn no new points until your level catches up.
 | 15 (tier 5) | 42,000 |
 | 16 to 19 | 5,400 more each (63,600 at 19) |
 | 20 | 69,000, and the Evolved trial |
-| 21 to 30 (Aurora and Sunborn) | 5,400 more each (96,000 at 25, 123,000 at 30) |
+| 21 to 30 (the new world's powers) | 5,400 more each (96,000 at 25, 123,000 at 30) |
 
 Levels between those climb evenly. The early levels come about as fast as before; the later ones take much longer
 (each stage past the first costs 5,000 more than the one before it). Players were still levelling far too fast after
@@ -220,6 +221,7 @@ Level 20 needs the Mastery **and** a feat:
 | Sunborn | Hit 40 enemies with light bent by a prism, a lens or a glance off something |
 | Superspeed | Run 20 km (20,000 blocks) with Accelerate |
 | Vibe | Catch 40 hostile projectiles in a Breach Guard |
+| Worldwalking | Send 40 things through your seams: shots, foes, friends or yourself |
 | Cryokinesis, Empathic Mimicry, Flight, Invisibility, Pyrokinesis, Telekinesis, Telepathy | Defeat 60 enemies, each within three seconds of using your power |
 
 Trial progress counts from awakening, in either order: finish the trial early and you Evolve the

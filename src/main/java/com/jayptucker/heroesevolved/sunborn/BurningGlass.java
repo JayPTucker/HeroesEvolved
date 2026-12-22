@@ -97,12 +97,12 @@ public final class BurningGlass {
             Vec3 eye = p.getEyePosition(), way = p.getLookAngle();
             List<Light.Ray> rays = Light.beam(p, eye.add(way.scale(.4)), way, far ? GLASS_RANGE * 1.8 : GLASS_RANGE, width, has(p, "clear_through"));
             if (rays.size() > 1) {
-                Techniques.find(p, NewPowers.SUNBORN, "burning_mirror");
+                if (!rays.get(1).seam()) Techniques.find(p, NewPowers.SUNBORN, "burning_mirror");
                 if (age % 3 == 0) for (int i = 1; i < rays.size(); i++) show(p, Piece.SUN_RAY, rays.get(i).from(), rays.get(i).to(), width * 2, null, i);
             }
             if (since % 4 == 0) for (int i = 0; i < rays.size(); i++) for (LivingEntity foe : rays.get(i).foes()) {
                 if (i > 0 && !heated.containsKey(foe.getUUID())) Light.bentHit(p);
-                burn(foe, i == 0 ? 1 : .7, way);
+                burn(foe, rays.get(i).share(), way);
             }
             Light.Ray last = rays.getFirst();
             if (rays.size() == 1 && last.block() != null && last.block().getType() == HitResult.Type.BLOCK) {

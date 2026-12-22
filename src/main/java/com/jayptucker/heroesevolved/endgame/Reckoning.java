@@ -63,6 +63,8 @@ public final class Reckoning {
     private final Set<Who> gone = EnumSet.noneOf(Who.class);
     /** Where his head is turned, in degrees. */
     private float head;
+    /** Only stand-ins, for the console's showing (DeathRehearsal): the real two are wherever they are, and nothing happens to them. */
+    private boolean show;
 
     private Reckoning(ServerLevel level, SylarEntity sylar, Cast cast, Vec3 ground, Vec3 facing, Vec3 to, Vec3 hold, Vec3 core) {
         this.level = level;
@@ -86,8 +88,11 @@ public final class Reckoning {
     /** Whether {@code role} is in his death's scene now, as an actor (their own body is out of the world meanwhile). */
     public static boolean holds(CompanionEntity.Role role) {
         Who who = role == CompanionEntity.Role.PETER ? Who.PETER : Who.CLAIRE;
-        return current != null && current.has(who) && !current.gone.contains(who);
+        return current != null && !current.show && current.has(who) && !current.gone.contains(who);
     }
+
+    /** Whether the scene now is only the console's showing of it. */
+    static boolean shown() { return current != null && current.show; }
 
     /** How long the hole deals with the two of them before it turns on the players: 0 with neither there. */
     public static int pairing() { return current == null ? 0 : ReckoningGeometry.pair(current.cast); }
@@ -110,15 +115,20 @@ public final class Reckoning {
      * His last hit has landed: whichever of the two is in the End with the party steps into the scene. Null (and
      * nothing changes) with neither.
      */
-    static @Nullable Reckoning begin(ServerLevel level, SylarEntity sylar, Vec3 ground, Vec3 facing, double floor) {
+    static @Nullable Reckoning begin(ServerLevel level, SylarEntity sylar, Vec3 ground, Vec3 facing, double floor, boolean show) {
         abort();
         MinecraftServer server = level.getServer();
-        CompanionEntity peter = here(level, PeterHome.find(server)), claire = here(level, ClaireHome.find(server));
-        Cast cast = Cast.of(peter != null, claire != null);
+        CompanionEntity peter = show ? null : here(level, PeterHome.find(server)), claire = show ? null : here(level, ClaireHome.find(server));
+        Cast cast = show ? Cast.BOTH : Cast.of(peter != null, claire != null);
         if (cast == Cast.NONE) return null;
         Vec3 to = side(level, cast, ground, facing), core = HoleGeometry.spot(ground, floor);
         Reckoning r = new Reckoning(level, sylar, cast, ground, facing, to, hold(level, cast, ground, facing, to, core), core);
+        r.show = show;
         current = r;
+        if (show) {
+            r.enter(Who.PETER, StoryActorEntity.Role.PETER_BANDAGED);
+            r.enter(Who.CLAIRE, StoryActorEntity.Role.CLAIRE);
+        }
         // Their own bodies go while the actors play them (never both at once: one Peter, one Claire).
         if (peter != null) { r.enter(Who.PETER, StoryActorEntity.Role.PETER_BANDAGED); PeterHome.inScene(peter); }
         if (claire != null) { r.enter(Who.CLAIRE, StoryActorEntity.Role.CLAIRE); ClaireHome.inScene(claire); }
@@ -145,6 +155,7 @@ public final class Reckoning {
         if (r == null) return;
         for (StoryActorEntity actor : r.actors.values()) actor.discard();
         current = null;
+        if (r.show) return;
         MinecraftServer server = r.level.getServer();
         if (r.cast.peter() && !r.gone.contains(Who.PETER)) PeterHome.lost(server);
         if (r.cast.claire() && !r.gone.contains(Who.CLAIRE)) ClaireHome.lost(server);
@@ -194,7 +205,7 @@ public final class Reckoning {
             if (top == null) continue;
             Vec3 at = new Vec3(under.x + out.x * across, top, under.z + out.z * across);
             // Level under him as it drags him (their hands stay clasped), and somewhere to run at it from.
-            Double near = LastCut.top(level, at.subtract(out.scale(1.2)), top + 2, top - 2.5), run = LastCut.top(level, at.subtract(out.scale(4)), top + 2, top - 2.5);
+            Double near = LastCut.top(level, at.subtract(out.scale(1.5)), top + 2, top - 2.5), run = LastCut.top(level, at.subtract(out.scale(5.5)), top + 2, top - 2.5);
             AABB room = new AABB(at.x - .9, top + .1, at.z - .9, at.x + .9, top + 4, at.z + .9);
             if (near != null && Math.abs(near - top) < .01 && run != null && level.noCollision(room)) return at;
         }
@@ -314,8 +325,7 @@ public final class Reckoning {
         if (h >= ReckoningGeometry.pair(cast)) { end(); return; }
         for (Who who : actors.keySet()) if (!gone.contains(who)) {
             if (h >= ReckoningGeometry.gone(cast, who)) { taken(who); continue; }
-            int tear = cast == Cast.BOTH && who == Who.CLAIRE ? TEAR : ReckoningGeometry.FLIGHT;
-            if (h == ReckoningGeometry.gone(cast, who) - tear) tear(who, who == Who.CLAIRE ? "regeneration" : "mimicry", tear);
+            if (h == ReckoningGeometry.tearFrom(cast, who)) tear(who, ReckoningGeometry.tearFor(cast, who));
             pulled(who, h);
         }
         if (cast == Cast.BOTH) both(h);
@@ -331,27 +341,35 @@ public final class Reckoning {
         // In the air: he goes head first into it; she goes feet first, her face and her hand still turned back.
         Vec3 in = flying ? core.subtract(0, ReckoningGeometry.MIDDLE, 0).subtract(at) : held ? ReckoningGeometry.stream(hold, core) : across;
         if (in.lengthSqr() < 1e-4) in = across;
+        // Turned from the way she streamed to the way she goes over the first of her flight, not in one tick.
+        if (flying && cast == Cast.BOTH && who == Who.CLAIRE)
+            in = ReckoningGeometry.stream(hold, core).lerp(in.normalize(), Mth.clamp((ReckoningGeometry.moved(cast, h) - ReckoningGeometry.moved(cast, ReckoningGeometry.SLIP)) / 10, 0, 1));
         Vec3 look = who == Who.CLAIRE ? in.reverse() : in;
         float pitch = !flying && !held ? 0 : (float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance()));
         actor.hang(at, LastCutGeometry.yaw(look), pitch);
         actor.pose(cast == Cast.BOTH
                 ? who == Who.CLAIRE ? h >= ReckoningGeometry.LIFT ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.BRACE
-                : h < ReckoningGeometry.SLIP ? StoryActorEntity.Pose.HOLD_ON : h < ReckoningGeometry.CHASE ? StoryActorEntity.Pose.CRY_OUT
+                : h < ReckoningGeometry.LOSES ? StoryActorEntity.Pose.HOLD_ON : h < ReckoningGeometry.SLIP ? StoryActorEntity.Pose.LOSING
+                : h < ReckoningGeometry.CHASE ? StoryActorEntity.Pose.CRY_OUT
                 : h < ReckoningGeometry.LEAP ? StoryActorEntity.Pose.RUN : StoryActorEntity.Pose.LEAP
                 : flying ? who == Who.CLAIRE ? StoryActorEntity.Pose.HELD : StoryActorEntity.Pose.TUMBLE
                 : who == Who.CLAIRE ? StoryActorEntity.Pose.BRACE : StoryActorEntity.Pose.HOLD_BACK);
     }
 
-    /** He has hold of her; he loses her; he goes after her. */
+    /** He has hold of her; it tears her power out of her, then his out of him, and his strength with it; he loses her; he goes after her. */
     private void both(int h) {
-        // MUSIC HOOK (the user's own cue): h 0, he has her by the arm; SLIP, she is torn away; CRY, "NO!".
+        // MUSIC HOOK (the user's own cue): h 0, he has her by the arm; HERS, her power goes; HIS, his; SLOW_FROM, the slow
+        // motion; SLIP, she is torn away; CRY, "NO!".
         if (h == ReckoningGeometry.LIFT) sound(Who.CLAIRE, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 1.4F, .6F);
         // (Nothing over the first sight of them.)
-        if (h == 14) cry(Who.PETER, "got_you");
-        if (h == 40) cry(Who.CLAIRE, "dont_let_go");
-        if (h == 63) cry(Who.PETER, "wont");
-        if (h == ReckoningGeometry.SLIDE + 10) cry(Who.CLAIRE, "uncle_peter");
-        if (h > 0 && h < ReckoningGeometry.SLIP && h % 22 == 11) sound(Who.PETER, SoundEvents.BREEZE_INHALE, 1.6F, .5F);
+        if (h == 12) cry(Who.PETER, "got_you");
+        if (h == 38) cry(Who.CLAIRE, "dont_let_go");
+        if (h == 60) cry(Who.PETER, "wont");
+        if (h == ReckoningGeometry.HIS + 12) cry(Who.PETER, "my_powers");
+        // Nothing said over the players' faces.
+        if (h == ReckoningGeometry.PLAYERS) hush();
+        if (h == ReckoningGeometry.SLOW_FROM + 4) cry(Who.CLAIRE, "peter");
+        if (h > 0 && h < ReckoningGeometry.SLOW_FROM && h % 22 == 11) sound(Who.PETER, SoundEvents.BREEZE_INHALE, 1.6F, .5F);
         if (h == ReckoningGeometry.SLIP) {
             sound(Who.PETER, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .45F);
             CameraShakePayload.sendAround(level, hold, 48, .35F, 14);
@@ -363,10 +381,12 @@ public final class Reckoning {
         if (h == ReckoningGeometry.LEAP) sound(Who.PETER, SoundEvents.BREEZE_JUMP, 1.6F, .7F);
     }
 
-    /** Only one of them came: a warning to the players, and it has them. */
+    /** Only one of them came: a warning to the players, then it tears their power out of them, and it has them. */
     private void alone(int h) {
         Who who = cast.claire() ? Who.CLAIRE : Who.PETER;
         if (h == 3) cry(who, cast.claire() ? "hold_on" : "run");
+        if (h == ReckoningGeometry.ONE_TORN + 10 && who == Who.PETER) cry(who, "my_powers");
+        if (h == ReckoningGeometry.ONE_PLAYERS) hush();
         if (h == ReckoningGeometry.TORN) {
             hush();
             sound(who, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .45F);
@@ -380,16 +400,18 @@ public final class Reckoning {
     }
 
     /**
-     * Their gift is torn out of them too, in its own colour, as it has them (as the players' are: BlackHole.tearPower), never
-     * before they fly: its strands ran down her whole body and hid her at the end of his arms. Hers, on his face, only in
-     * the last of it.
+     * Their gift is torn out of them too (as the players' are: BlackHole.tearPower): hers in its own colour, and his, who
+     * carries a piece of everyone he has stood beside, in every gift's (TornPowerArt.EVERY).
      */
-    private static final int TEAR = 16;
-
-    private void tear(Who who, String power, int ticks) {
+    private void tear(Who who, int ticks) {
         StoryActorEntity actor = actors.get(who);
-        if (actor != null) SetPiecePayload.sendSeeded(level, Piece.END_HOLE_POWER, core, actor.position(), ticks / 10F, actor, 0,
-                MimicColors.color(power) & 0xFFFFFF);
+        if (actor == null) return;
+        int color = MimicColors.color(who == Who.CLAIRE ? "regeneration" : "empathic_mimicry") & 0xFFFFFF;
+        SetPiecePayload.sendSeeded(level, Piece.END_HOLE_POWER, core, actor.position(), ticks / 10F, actor, 0,
+                who == Who.CLAIRE ? color : color | Piece.EVERY_GIFT);
+        sound(who, SoundEvents.BEACON_DEACTIVATE, 1.8F, .55F);
+        sound(who, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.6F, .5F);
+        HeroesEvolved.LOGGER.info("The black hole tears {}'s power out", who);
     }
 
     /** {@code who} is gone into its heart, and from the old world. */
@@ -397,9 +419,10 @@ public final class Reckoning {
         if (!gone.add(who)) return;
         StoryActorEntity actor = actors.get(who);
         if (actor != null && !actor.isRemoved()) {
-            BlackHole.swallow(level, actor);
+            BlackHole.swallow(level, actor, core);
             actor.discard();
         }
+        if (show) return;
         if (who == Who.PETER) PeterHome.crossed(level.getServer());
         else ClaireHome.crossed(level.getServer());
         HeroesEvolved.LOGGER.info("The black hole takes {}", who);

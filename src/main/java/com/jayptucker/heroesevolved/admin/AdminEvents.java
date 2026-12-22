@@ -41,6 +41,9 @@ public final class AdminEvents {
     /** The row of mob scaling's settings (on or off, strength), a settings row like {@link #SETTINGS}. */
     public static final String MOB_SCALING = "mobscaling";
 
+    /** The rows that switch the old world's events on and off, in each world (events/WorldEventSettings): settings rows. */
+    public static final String EVENTS_OLD = "events_old", EVENTS_NEW = "events_new";
+
     /** The row that finds villages made into two towns and folds them into one (village/Towns): a tool, not an event. */
     public static final String TOWNS = "towns";
 
@@ -49,11 +52,16 @@ public final class AdminEvents {
 
     /** The row of a player's boss rematches (combat/BossRematch): a settings row, so "Cancel all events" leaves it alone. */
     public static final String REMATCH = "rematch";
+    /** The row that plays a cutscene for the selected player and stops it (cutscene/Cutscenes); its last button plays the whole ending. */
+    public static final String SHOW = "cutscene";
+    /** The row that switches each cutscene on or off for the server (cutscene/CutsceneSettings), a settings row. */
+    public static final String CUTSCENES = "cutscenes";
     /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
     public static final int END_ALLIES = 11;
 
     /** Whether {@code id} is a row of settings rather than an event. */
-    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id); }
+    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id)
+            || CUTSCENES.equals(id) || EVENTS_OLD.equals(id) || EVENTS_NEW.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id); }
@@ -68,6 +76,12 @@ public final class AdminEvents {
         boolean player = target != null;
         String near = player ? "Near " + target.getName().getString() : "Select an online player";
         List<EventEntry> out = new ArrayList<>();
+        for (boolean newWorld : new boolean[]{false, true})
+            out.add(new EventEntry(newWorld ? EVENTS_NEW : EVENTS_OLD, newWorld ? "Events: new world" : "Events: old world", false,
+                    "Entire server; saved to the config file; which events may start by themselves there",
+                    com.jayptucker.heroesevolved.events.WorldEventSettings.status(newWorld),
+                    com.jayptucker.heroesevolved.events.WorldEventSettings.changed(newWorld), true,
+                    com.jayptucker.heroesevolved.events.WorldEventSettings.buttons(newWorld)));
         out.add(entry("eclipse", "Eclipse", false, "Start / cancel: entire server", EclipseService.describe(server).getString(),
                 EclipseService.isActive(server), true, "First contact", "Totality"));
         out.add(entry("eclipse_armour", "Eclipse armour (Corona)", false, near + " / cancel: drains the selected player's set",
@@ -149,18 +163,29 @@ public final class AdminEvents {
                         + " fugitive prefer a haven). Cancel sends every party on its way.",
                 !com.jayptucker.heroesevolved.travel.Travellers.all().isEmpty(), player,
                 "Pedlar", "Healer", "Caravan", "Refugees", "Fugitive", "Wanderer"));
-        var overworld = server.overworld();
+        // The world whose villages the selected player means: theirs, or the old one.
+        var home = target == null ? server.overworld() : com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel());
+        boolean here = player && target.level() == home;
+        int onRoad = com.jayptucker.heroesevolved.village.Villages.worlds(server).stream().mapToInt(com.jayptucker.heroesevolved.village.Settlers::onRoad).sum();
         out.add(entry("population", "Town population", false, near + " / cancel: everyone on the road between towns",
-                (player && target.level() == overworld ? com.jayptucker.heroesevolved.village.Settlers.describe(overworld, target.blockPosition())
-                        : com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) + " on the road between towns.")
+                (here ? com.jayptucker.heroesevolved.village.Settlers.describe(home, target.blockPosition())
+                        : onRoad + " on the road between towns.")
                         + " Settle newcomers moves anyone from elsewhere near the town's bell in now; Send a migrant sets someone from"
                         + " the busiest town near it on the road to it, due at once; Arrive now brings everyone on the road into their"
-                        + " town wherever it is loaded. Cancel turns everyone on the road back to the town they left.",
-                com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) > 0, player && target.level() == overworld,
-                "Settle newcomers", "Send a migrant", "Arrive now"));
-        boolean here = player && target.level() == overworld;
+                        + " town wherever it is loaded. Found a town makes one of the nearest bell, even a player's (towns are otherwise"
+                        + " only generated); Forget this town makes a home again of one that was never generated. Cancel turns everyone on"
+                        + " the road back to the town they left.",
+                onRoad > 0, here,
+                "Settle newcomers", "Send a migrant", "Arrive now", "Found a town", "Forget this town"));
+        out.add(entry("town", "Town shops, police and streets", false, near + " / cancel: everyone the police are after",
+                (here ? com.jayptucker.heroesevolved.town.Shops.status(home, target.blockPosition()) : "Select a player near a town of the new world.")
+                        + " Fill every post puts a keeper in each empty shop and an officer at each empty place at the station now, instead of"
+                        + " the next day; Lay a street starts the town on its next lane, with lots to build on. Cancel forgives everyone who"
+                        + " hurt a townsperson and holsters every officer's gun.",
+                com.jayptucker.heroesevolved.town.Police.anyoneInTrouble(), here,
+                "Fill every post", "Lay a street"));
         out.add(entry("mayor", "Mayors and statues", false, near + " / cancel: open thanks (selected player's village, else the server)",
-                (here ? com.jayptucker.heroesevolved.village.Mayors.status(overworld, target.blockPosition())
+                (here ? com.jayptucker.heroesevolved.village.Mayors.status(home, target.blockPosition())
                         : com.jayptucker.heroesevolved.village.Mayors.open(server) + " thanks open on the server.")
                         + " Appoint chooses a new mayor; Thank as a save opens thanks for the player as if they had just saved the"
                         + " village (with a statue: their statue waits for the mayor to unveil); Raise my statue puts it up now;"
@@ -226,6 +251,20 @@ public final class AdminEvents {
                 player ? com.jayptucker.heroesevolved.time.SecondSelf.active(target)
                         : com.jayptucker.heroesevolved.time.SecondSelf.count() > 0,
                 player && !com.jayptucker.heroesevolved.time.SecondSelf.active(target), "Split"));
+        List<String> scenes = new ArrayList<>();
+        for (var c : com.jayptucker.heroesevolved.cutscene.Cutscene.values()) scenes.add(c.title);
+        scenes.add("The whole ending");
+        out.add(new EventEntry(SHOW, "Cutscenes", true, (player ? target.getName().getString() : "Select an online player")
+                + " / cancel: stops theirs (no selection: everyone's)",
+                com.jayptucker.heroesevolved.cutscene.Cutscenes.status()
+                        + " A button plays that scene for the selected player, whether or not they have come to it. Nothing in it counts,"
+                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall, with the volume's title.",
+                player ? com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target) : com.jayptucker.heroesevolved.cutscene.Cutscenes.any(),
+                player && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target), scenes));
+        out.add(new EventEntry(CUTSCENES, "Cutscenes: on or off", false, "Entire server; saved to the config file",
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.describe(),
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.changed(), true,
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.buttons()));
         out.add(new EventEntry(SETTINGS, "Time field settings", false, "Entire server; saved to the config file",
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Still World"
                         + " change size at once; a running Perception keeps its size. Reset puts back an area of 128 blocks"
@@ -257,7 +296,7 @@ public final class AdminEvents {
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.status(server) + " " + com.jayptucker.heroesevolved.time.TimeCrack.status(server)
-                        + " Held players cross into the new world when their films end (the New world row); Release puts them back where"
+                        + " Held players cross into the new world when their films (the explosion, then adrift in space until a rift opens) end (the New world row); Release puts them back where"
                         + " they came into the End from instead, keeping their power, items, level and Mastery."
                         + " Offline players are let go at their next login (/heroesevolved hole release <name>)."
                         + " Open over the island doesn't eat anything; Eat the End starts the eating Sylar's death starts, and what it"
@@ -265,15 +304,26 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server) || !com.jayptucker.heroesevolved.endgame.hole.BlackHole.heldIds(server).isEmpty(), true,
                 "Release selected", "Release everyone", "Take selected in (film, then the fall)", "Open over the island",
                 "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
+        // The old world's builds (2.0: builds/Builds, BuildKeeper, BuildFalls).
+        out.add(entry("builds", "Builds from the old world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
+                com.jayptucker.heroesevolved.builds.BuildAdmin.status(server)
+                        + " Mark lets the selected admin's empty hand set a box's corners (left click, right click); save it with"
+                        + " /heroesevolved builds save <name> <player>. Every build is copied again whenever anyone goes to the End."
+                        + " Drop is a test: a real crater and a real wreck near them.",
+                com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
+                "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit and Undo / Allow and Bar: the whole world / cancel: end every fall in progress",
+                        + " for Cross, End pieces, Visit, Undo, Carries / the rest: whole world / cancel: end every fall",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
-                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world.",
+                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
+                        + " The shards of Hiro's sword are what Worldwalking is made of: they go to whoever had Space-Time, sleep in them, and wake when their heart stops.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
-                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing"));
+                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
+                "Selected carries the sword's shards", "Nobody carries the shards"));
         // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
         out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
@@ -343,6 +393,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.flare.SolarFlare.begun(server), true,
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
+        out.replaceAll(row -> com.jayptucker.heroesevolved.events.WorldEventSettings.marked(server, row));
         return List.copyOf(out);
     }
 
@@ -514,17 +565,24 @@ public final class AdminEvents {
                         : target.getName().getString() + " wasn't in the Asylum.";
             };
             case "mayor" -> switch (variant) {
-                case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(server.overworld(), target.blockPosition());
+                case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
                 case 1 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, false);
                 case 2 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, true);
                 case 3 -> com.jayptucker.heroesevolved.village.Mayors.statueNow(target);
-                case 4 -> com.jayptucker.heroesevolved.village.Mayors.convertNear(server.overworld(), target.blockPosition());
-                default -> com.jayptucker.heroesevolved.village.Mayors.clearNear(server.overworld(), target.blockPosition());
+                case 4 -> com.jayptucker.heroesevolved.village.Mayors.convertNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                default -> com.jayptucker.heroesevolved.village.Mayors.clearNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
             };
+            case "town" -> {
+                var world = com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel());
+                yield variant == 0 ? com.jayptucker.heroesevolved.town.Shops.fill(world, target.blockPosition())
+                        : com.jayptucker.heroesevolved.town.TownLanes.layNear(world, target.blockPosition());
+            }
             case "population" -> switch (variant) {
-                case 0 -> com.jayptucker.heroesevolved.village.Settlers.settleNow(server.overworld(), target.blockPosition());
-                case 1 -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(server.overworld(), target.blockPosition());
-                default -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(server.overworld());
+                case 0 -> com.jayptucker.heroesevolved.village.Settlers.settleNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                case 1 -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                case 3 -> com.jayptucker.heroesevolved.village.Towns.found(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                case 4 -> com.jayptucker.heroesevolved.village.Towns.forget(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                default -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()));
             };
             case "foretold" -> variant == 3 ? com.jayptucker.heroesevolved.foretold.ForetoldCommands.dueNow(server)
                     : com.jayptucker.heroesevolved.foretold.ForetoldCommands.paintFor(target,
@@ -620,13 +678,20 @@ public final class AdminEvents {
                 case 6 -> target == null ? "Select an online player to hand her book to." : com.jayptucker.heroesevolved.story.claire.ClaireStory.bookNow(target);
                 default -> com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             };
+            case "builds" -> variant == 1 ? com.jayptucker.heroesevolved.builds.BuildAdmin.refreshAll(server) : target == null ? "Select an online player." : switch (variant) {
+                case 0 -> target.hasPermissions(2) ? com.jayptucker.heroesevolved.builds.BuildMarking.toggle(target) : target.getName().getString() + " isn't an admin, so they can't mark builds.";
+                case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
+                default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
+            };
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
+                case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
                 default -> target == null ? "Select an online player." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.crossNow(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
                     case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
+                    case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
@@ -667,6 +732,12 @@ public final class AdminEvents {
                     : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
+            case CUTSCENES -> com.jayptucker.heroesevolved.cutscene.CutsceneSettings.press(variant);
+            case SHOW -> {
+                var all = com.jayptucker.heroesevolved.cutscene.Cutscene.values();
+                yield com.jayptucker.heroesevolved.cutscene.Cutscenes.play(target, variant < all.length ? List.of(all[variant]) : com.jayptucker.heroesevolved.cutscene.Cutscenes.ENDING);
+            }
+            case EVENTS_OLD, EVENTS_NEW -> com.jayptucker.heroesevolved.events.WorldEventSettings.press(id.equals(EVENTS_NEW), variant);
             case REMATCH -> {
                 var boss = com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()[variant];
                 com.jayptucker.heroesevolved.combat.BossRematch.set(target, boss, com.jayptucker.heroesevolved.combat.BossRematch.wins(target, boss) + 1);
@@ -682,8 +753,7 @@ public final class AdminEvents {
     public static String incident(ServerPlayer target, Kind kind) {
         var level = target.serverLevel();
         // Prefer a loaded bell, including operator-built villages in worlds without generated structures.
-        var village = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), target.blockPosition(),
-                64, PoiManager.Occupancy.ANY).orElse(null);
+        var village = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, target.blockPosition(), 64).orElse(null);
         if (village == null) village = VillageIncidents.find(level, target.blockPosition(),
                 HeroesEvolvedConfig.COMMON.villageIncidentRange.get(), level.random);
         if (village == null) return "No village within the configured incident range.";
@@ -728,7 +798,9 @@ public final class AdminEvents {
                     if (com.jayptucker.heroesevolved.asylum.Asylum.release(p, false)) let++;
                 yield "Let " + let + " player(s) online out of the Asylum as they were.";
             }
-            case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
+            case "town" -> "Forgave " + com.jayptucker.heroesevolved.town.Police.standDown(server) + " player(s); every officer's gun is holstered.";
+            case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Villages.worlds(server).stream()
+                    .mapToInt(com.jayptucker.heroesevolved.village.Settlers::turnBack).sum()
                     + " on the road; they go home to the town they left.";
             case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())
                     + " painting(s) still waiting; their canvases will never come true.";
@@ -762,6 +834,7 @@ public final class AdminEvents {
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
+            case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "timefields" -> target != null
@@ -777,6 +850,9 @@ public final class AdminEvents {
                     : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
+            case CUTSCENES -> com.jayptucker.heroesevolved.cutscene.CutsceneSettings.defaults();
+            case SHOW -> target == null ? com.jayptucker.heroesevolved.cutscene.Cutscenes.stopAll() : com.jayptucker.heroesevolved.cutscene.Cutscenes.stop(target);
+            case EVENTS_OLD, EVENTS_NEW -> com.jayptucker.heroesevolved.events.WorldEventSettings.defaults(id.equals(EVENTS_NEW));
             case REMATCH -> {
                 if (target == null) yield "Select a player to forget their boss wins.";
                 com.jayptucker.heroesevolved.combat.BossRematch.reset(target);
@@ -798,8 +874,7 @@ public final class AdminEvents {
         var level = target.serverLevel();
         var raid = level.getRaidAt(target.blockPosition());
         if (raid == null) {
-            var bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), target.blockPosition(),
-                    64, PoiManager.Occupancy.ANY).orElse(null);
+            var bell = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, target.blockPosition(), 64).orElse(null);
             if (bell != null) raid = level.getRaidAt(bell);
         }
         return raid != null && raid.isActive() && !raid.isStopped() ? raid : null;
@@ -807,8 +882,7 @@ public final class AdminEvents {
 
     private static String startRaid(ServerPlayer target) {
         var level = target.serverLevel();
-        var bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), target.blockPosition(),
-                64, PoiManager.Occupancy.ANY).orElse(null);
+        var bell = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, target.blockPosition(), 64).orElse(null);
         if (bell == null) return "No loaded village bell within 64 blocks.";
         if (raidAt(target) != null) return "That village is already being raided.";
         return level.getRaids().createOrExtendRaid(target, bell) != null ? "Started a village raid."

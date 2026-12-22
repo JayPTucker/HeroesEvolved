@@ -1341,6 +1341,93 @@ def sunborn():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def worldwalking():
+    """Worldwalking: a broken blade, and the air it opens. The steel is a struck bar (its own uneven partials, each a pair
+    a hair apart so it beats as it dies), always reached by an edge sliding first, never by a plain hit. A seam is cloth
+    tearing: thousands of threads going one after another, faster as it runs, and behind it another evening's air, low
+    and warm, heard only while it is open. Shards come home as slivers slotting into place, each a little lower. Not iron
+    clanks (Aurora's), no glass chord (Invisibility's), no ticking (Space-Time's), no chirp (Vibe's)."""
+
+    def steel(t, at, f, decay, edge=1.0):
+        out = np.zeros(len(t))
+        for r, g in ((1, 1), (2.76, .62), (5.40, .3), (8.93, .12)):
+            if f * r < 15000:
+                d = decay / (1 + .55 * (r - 1))
+                out += g * (ring(t, f * r, d, at, .003) + .7 * ring(t, f * r * 1.0035, d * .9, at, .003))
+        return out * .55 * edge
+
+    def slide(t, at, long, lo, hi):
+        """The edge leaving the scabbard: bright, rough, rising."""
+        u = np.clip((t - at) / long, 0, 1)
+        rough = 1 + .5 * np.sin(2 * np.pi * (170 + 160 * u) * t)
+        return sweep(white(len(t)), lo * (hi / lo) ** u, .32) * rough * np.where((t >= at) & (t < at + long * 1.25), np.sin(np.pi * np.clip((t - at) / (long * 1.25), 0, 1)) ** .7, 0)
+
+    def tear(t, at, long, first, last):
+        """Threads parting, from first to last a second; each a tiny snap, the cloth's body under them."""
+        u = np.clip((t - at) / long, 0, 1)
+        rate = first * (last / first) ** u
+        threads = crackle(t, rate, .0005, 900, 9000, at, at + long)
+        body = bp(white(len(t)), 420, 2600) * flutter(t, 60, .7) * np.where((t >= at) & (t < at + long), .25 + .75 * u, 0)
+        return threads * .5 + body * .4
+
+    def evening(t, opens):
+        """The air on the other side: wind and a far warm fifth, as loud as the seam is open."""
+        wind = lp(pink(len(t)), 700) * flutter(t, 3, .3)
+        warm = sum(g * ring(t, f, 9, 0, .05) for f, g in ((196, .5), (294, .34), (392, .16)))
+        return (wind * .8 + warm * .5) * opens
+
+    def cast(k):
+        t = T(.85)
+        return reverb(slide(t, 0, .11, 1700 * k, 6200 * k) * .8 + steel(t, .1, 830 * k, .3) * .7 + evening(t, swell(t, .16, .7)) * .22 +
+                      thump(t, 150 * k, 86, .05, .09) * .35, .55, .3, 8500)
+
+    def heavy(k):
+        t = T(2.0)
+        open_ = swell(t, .62, 1.95, 1.4)
+        slam = thump(t, 92 * k, 33, .42, .5, .06) * 1.1
+        return reverb(slide(t, 0, .2, 1200 * k, 5200 * k) * .5 + tear(t, .12, .46, 90, 1500) * 1.1 + slam + evening(t, open_) * .75 +
+                      steel(t, .5, 415 * k, .9) * .55 + steel(t, .53, 622 * k, .7) * .3, 1.2, .42, 7000)
+
+    def charge(k):
+        t = T(1.35)
+        rise = ramp(t, 0, 1.3, 1.5)
+        times, at, gap = [], .04, .17
+        while at < 1.26:
+            times.append(at)
+            at += gap
+            gap = max(gap * .84, .03)
+        slivers = sum(steel(t, a, (1100 + 900 * a) * k, .07) * (.3 + .7 * a / 1.3) for a in times)
+        return reverb(slivers * .5 + tone(path(t, [(0, 415 * k), (1.35, 830 * k)])) * rise * .18 + slide(t, .5, .8, 1300 * k, 5200 * k) * rise * .35 +
+                      evening(t, rise) * .25, .6, .32, 8000)
+
+    def impact(k):
+        t = T(.5)
+        bite = burst(t, .012, 900, 7500) * 1.1 + slide(t, 0, .035, 2600 * k, 5200 * k) * .7
+        panes = tinkles(t, 26, 2400, 5200, (.02, .07), .03, .22) * .16
+        return reverb(bite + thump(t, 215 * k, 90, .06) + steel(t, .004, 1180 * k, .1) * .5 + panes, .32, .22, 9000)
+
+    def end(k):
+        t = T(1.05)
+        times = (0, .12, .22, .3, .37, .43)
+        slots = sum((steel(t, a + .02, f * k, .07) * .7 + slide(t, a, .03, 3600 * k, 2200 * k) * .5) * (.6 + .08 * i)
+                    for i, (a, f) in enumerate(zip(times, (1660, 1480, 1320, 1245, 1110, 990))))
+        shut = thump(t, 170 * k, 78, .07, .5) * .8 + steel(t, .5, 415 * k, .3) * .4
+        return reverb(slots * .6 + shut + evening(t, np.clip(1 - t / .5, 0, 1) ** 1.5) * .3, .5, .3, 8000)
+
+    def strike(k):
+        t = T(.3)
+        swish = sweep(white(len(t)), path(t, [(0, 1500 * k), (.07, 5600 * k), (.3, 1300 * k)]), .5) * swell(t, .06, .22)
+        return swish * 1.1 + steel(t, .06, 1245 * k, .05) * .45 + thump(t, 200 * k, 95, .035, .055) * .45
+
+    def dodge(k):
+        t = T(.45)
+        apart = sum(steel(t, a, f * k, .035) for a, f in ((0, 1480), (.028, 1760), (.05, 1320), (.24, 1175), (.262, 1400), (.28, 1660)))
+        air = sweep(pink(len(t)), path(t, [(0, 4200 * k), (.16, 900 * k), (.3, 3800 * k), (.45, 1200 * k)]), .5) * swell(t, .05, .42)
+        return apart * .4 + air * .9
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1348,7 +1435,7 @@ POWERS = dict(
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
-    aurora=aurora, sunborn=sunborn)
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1377,6 +1464,7 @@ SUBTITLES = {
     "vibe": ("Vibration pulses", "Vibration surges", "Vibration builds", "Vibration strikes", "Vibration fades", None, None),
     "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
     "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
+    "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 

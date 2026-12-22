@@ -49,6 +49,11 @@ public final class TimeMotion {
      * until here, back up on the knee by here (the held kneel takes over from here, where the two are the same pose).
      */
     public static final float DROPPED = 3, KNELT = 8, SLIPPED = 2, CAUGHT = 10, SLIP_DONE = 18;
+    /**
+     * The last blow over Sylar (time/wayback/WayBackButterfly): stepped up to him by here, drawn up overhead by here and
+     * held, shaking, until it falls here; stopped dead by here; back off a step by here; the arm down by here, and done.
+     */
+    public static final float BLOW_STEP = 8, BLOW_RAISED = 20, BLOW_FALLS = 46, BLOW_STOPPED = 49, BLOW_SHRINKS = 54, BLOW_LOWERED = 84, BLOW_DONE = 96;
 
     /** Where every move comes back to: upright, square, the hands low. Nothing moves until the next gesture. */
     private static final BodyPose SQUARE = BodyPose.torso(2, 0, 0).stand(1.5, -3.5, 1.5, 3);
@@ -179,6 +184,17 @@ public final class TimeMotion {
             .to(CAUGHT, BodyPose.torso(36, 4, 4).hips(0, -.3).stand(2, -9.5, 2, 8).head(0, .3), Ease.SMOOTH)
             .to(SLIP_DONE, ON_KNEE, Ease.SMOOTH);
 
+    /** Up over him with everything behind it; falling; stopped as if it had hit something; and shrunk back from it. */
+    private static final Beats EXECUTE = Beats
+            .from(SQUARE)
+            .to(BLOW_STEP, BodyPose.torso(10, 8, 0).hips(0, .4).stand(1.5, -6, 1.5, 4).head(12, .3), Ease.SMOOTH)
+            .to(BLOW_RAISED, BodyPose.torso(-14, -22, -6).hips(0, -.4).stand(1.5, -5, 1.5, 5).head(24, .1), Ease.SMOOTH)
+            .to(BLOW_FALLS, BodyPose.torso(-18, -27, -7).hips(0, -.6).stand(1.5, -5, 1.5, 5).head(28, .1), Ease.SMOOTH)
+            .to(BLOW_STOPPED, BodyPose.torso(9, 12, 2).hips(0, .7).stand(1, -6.5, 1.5, 5).head(4, .5), Ease.DRIVE)
+            .to(BLOW_SHRINKS, BodyPose.torso(-9, 2, -2).hips(0, -.9).stand(2, -6.5, 2, 3).head(-2, .4), Ease.SNAP)
+            .to(BLOW_LOWERED, BodyPose.torso(0, 0, 0).hips(0, -.4).stand(1.5, -4.5, 1.5, 3).head(2, .2), Ease.SMOOTH)
+            .to(BLOW_DONE, SQUARE, Ease.SMOOTH);
+
     private TimeMotion() {}
 
     /** The body for one of these gestures at an age in ticks. */
@@ -214,6 +230,12 @@ public final class TimeMotion {
                 // Shaking from the jolt until it is caught; still again on the knee.
                 double shake = 1.6 * Beats.between(age, 0, SLIPPED) * (1 - Beats.between(age, SLIPPED, CAUGHT));
                 yield SLIP.at(age).sway(Beats.wave(age, 1.3F, shake), Beats.wave(age, 1.9F, shake * .7), Beats.wave(age, 2.1F, shake * .5), 0, 0);
+            }
+            case TIME_EXECUTE -> {
+                // Shaking with it held up there; and again, less, for a while after it stops.
+                double shake = 1.1 * Beats.between(age, BLOW_STEP, BLOW_RAISED) * (1 - Beats.between(age, BLOW_FALLS, BLOW_STOPPED))
+                        + .8 * Beats.between(age, BLOW_STOPPED, BLOW_SHRINKS) * (1 - Beats.between(age, BLOW_SHRINKS, BLOW_LOWERED));
+                yield EXECUTE.at(age).sway(Beats.wave(age, 2.1F, shake), Beats.wave(age, 2.9F, shake * .7), 0, 0, 0);
             }
             default -> BodyPose.NONE;
         };

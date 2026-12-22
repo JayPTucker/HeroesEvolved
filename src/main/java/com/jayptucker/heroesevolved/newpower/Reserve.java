@@ -75,6 +75,9 @@ public abstract class Reserve {
         return pool;
     }
 
+    /** Everyone's who has one now. */
+    public List<Pool> pools() { return List.copyOf(pools.values()); }
+
     public double of(ServerPlayer p) { return authorized(p) ? pool(p).amount : 0; }
 
     public boolean has(ServerPlayer p, double amount) { return surging(p) || of(p) >= amount - 1e-6; }

@@ -1,8 +1,9 @@
 # The new world's powers: notes for agents
 
 The ten power sets of 2.0 ([2.0-plan.md](../2.0-plan.md), section 5) share one kit, built once with Aurora as its first
-user and Sunborn as its second (December 2026). Building the third means one subclass or one class of each thing below,
-never a second system. The powers' own notes: [aurora.md](powers/aurora.md), [sunborn.md](powers/sunborn.md).
+user and Sunborn and Worldwalking after it (December 2026). Building the next means one subclass or one class of each
+thing below, never a second system. The powers' own notes: [aurora.md](powers/aurora.md), [sunborn.md](powers/sunborn.md),
+[worldwalking.md](powers/worldwalking.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
@@ -13,7 +14,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **They climb to Level 30** (`PowerLevels.NEW_MAX`, `PowerLevels.top(power)`); the old twenty stop at 20. A point a
   level past 20 makes 33 in all, against about 54 for the whole tree. The stage from 25 is **Ascendant**.
 - **They can't be rolled** (`ModAbilities.IN_DEVELOPMENT`) until the crossing's awakening hands them out. Only the admin
-  console and `/heroesevolved` give them. Take a power out of that set when its awakening is built.
+  console and `/heroesevolved` give them. Take a power out of that set when its awakening is built, unless it belongs to
+  one player: **Worldwalking stays in it for good**, because it only ever goes to the bearer
+  ([worldwalking.md](powers/worldwalking.md), "How it wakes"), who is given it dormant with `reclaimForAdmin`.
 - The Guide's Gifts pages leave them out: its writer never knew the new world.
 
 ## The shared kit (`newpower/`)
@@ -22,7 +25,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | --- | --- |
 | `Press` | "One key, many moves." `Press.of` reads the body at the press: dodge, sneak, air, sprint or tap. Holding can't be known at the press, so a move starts its plan at once and asks `Press.held` at `Press.HOLD` ticks |
 | `Casts` | Everything running is a `Casts.Cast`, told its age each tick, so the server acts on the tick the drawing shows. It ends with the power, the caster or the level |
-| `Reserve` | The resource on the body, its glow, and the Overcharge ("surge"): free moves, then growing harm after `safeTicks`, then spent. One subclass per power (`Lodes`, `Daylight`). Drawn by `client/ClientReserves`, whose rings sit at the top left |
+| `Reserve` | The resource on the body, its glow, and the Overcharge ("surge"): free moves, then growing harm after `safeTicks`, then spent. One subclass per power (`Lodes`, `Daylight`, `Shards`). Drawn by `client/ClientReserves`, whose rings sit at the top left |
 | `Captives` | Bodies tied, hung, held or dazzled. Never `setNoAi`: they are told to stay each tick, and a blow they try to land is refused. A boss is only slowed |
 | `Shots` | Shots meeting a field: found, and turned along its face |
 | `Soaring` | Getting around on a double tap of Jump: Field Surf and Sunflight are two `Kind`s of one ride |
@@ -64,7 +67,7 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
 
 ## Checking
 
-- `py -3 tools/test.py newpower aurora sunborn` (about a minute). `NewPowerSweepGameTests` presses every move of every
+- `py -3 tools/test.py newpower aurora sunborn worldwalking` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;
   `"-Pscenes=(b03|c0).*"` picks scenes. Two powers can be shot at once: each has its own game folder.

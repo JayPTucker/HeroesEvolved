@@ -34,7 +34,7 @@ public final class EndBattleGameTests {
     static long heard(ServerPlayer p,String part){return HEARD.getOrDefault(p.getUUID(),List.of()).stream().filter(m->m.contains(part)).count();}
     private static ServerLevel end(GameTestHelper h){return h.getLevel().getServer().getLevel(Level.END);}
     public static void clean(GameTestHelper h){
-        EndBattle.reset(h.getLevel().getServer(),false);com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(h.getLevel().getServer());com.jayptucker.heroesevolved.time.TimeCrack.mend(h.getLevel().getServer());EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
+        EndBattle.reset(h.getLevel().getServer(),false);com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(h.getLevel().getServer());com.jayptucker.heroesevolved.time.TimeCrack.mend(h.getLevel().getServer());com.jayptucker.heroesevolved.newworld.NewWorldData.get(h.getLevel().getServer()).wounded(null,-1);com.jayptucker.heroesevolved.newworld.NewWorldData.get(h.getLevel().getServer()).bearer(null,"");EndChannel.clear();com.jayptucker.heroesevolved.time.FixedInTime.clear();SHRUGS.clear();com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());
         for(ServerPlayer p:LIVE){p.discard();if(p.connection.getConnection().channel()!=null)p.connection.getConnection().channel().close();}LIVE.clear();HEARD.clear();
         ServerLevel level=end(h);if(level!=null){
             for(Entity e:java.util.stream.StreamSupport.stream(level.getAllEntities().spliterator(),false).toList())
@@ -353,7 +353,8 @@ public final class EndBattleGameTests {
         while(e.stageAge+cut<=LastCutGeometry.BLAST)e.tick();
         h.assertTrue(com.jayptucker.heroesevolved.time.TimeCrack.cracked(server),"It bursts: time cracks");
         h.assertTrue(p.getInventory().countItem(ModItems.HIRO_SWORD.get())==0&&p.getMainHandItem().is(ModItems.HIRO_SWORD_SHARDS.get()),"Hiro's sword is left a hilt in their hand");
-        h.assertTrue(p.getDeltaMovement().y>.3&&p.getDeltaMovement().horizontalDistance()>.2,"The burst throws them back: "+p.getDeltaMovement());
+        while(e.stageAge+cut<=LastCutGeometry.LANDED+5)e.tick();
+        h.assertTrue(p.position().distanceTo(LastCutGeometry.front(e.cut.ground,e.cut.facing))>2,"The burst throws them back: "+p.position());
         h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.CRACKING,"Then he cracks");
         while(e.stageAge+cut<=LastCutGeometry.KNELT)e.tick();
         h.assertTrue(e.sylar.castPose()==com.jayptucker.heroesevolved.story.sylar.SylarEntity.Pose.KNEEL,"And goes down on one knee");
@@ -375,6 +376,16 @@ public final class EndBattleGameTests {
         while(!e.data.completed)e.tick();
         h.assertTrue(e.sylar.isRemoved()&&com.jayptucker.heroesevolved.flare.SolarFlare.filmPlayed(server)<0&&!com.jayptucker.heroesevolved.flare.SolarFlare.begun(server),"It takes him; no flare starts");
     }finally{clean(h);com.jayptucker.heroesevolved.flare.SolarFlare.clear(h.getLevel().getServer());}h.succeed();}
+    /** The console calls the fight off while his death's film plays: nobody is left in it, unhurt and with no powers or portals. */
+    @GameTest(template="rewind_empty",batch="endgame_called_off",timeoutTicks=200)
+    public static void calledOffInTheLastCutItLetsEveryoneGo(GameTestHelper h){clean(h);try{
+        var server=h.getLevel().getServer();var p=player(h,16);var e=fight(h,p);toSylar(e);e.transition=0;e.phase=3;e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar,e.sylar.damageSources().playerAttack(p),20);for(int i=0;i<10;i++)e.tick();
+        h.assertTrue(e.stage==EndBattle.VICTORY&&LastCut.watching(p),"They are watching his death's film");
+        EndBattle.reset(server,true);
+        h.assertTrue(!LastCut.watching(p)&&LastCut.scene().isEmpty(),"Called off, nobody is left watching it");
+        p.invulnerableTime=0;h.assertTrue(p.hurt(p.damageSources().magic(),2),"and they can be hurt again");
+    }finally{clean(h);}h.succeed();}
     @GameTest(template="rewind_empty",batch="endgame_22",timeoutTicks=400)
     public static void ordinaryJumpClearsTerrainFollowingPressureWave(GameTestHelper h){clean(h);try{
         var p=player(h,16);var e=fight(h,p);landed(e,.5,.5,0);double ground=EndGeometry.waveHeight(e.level,12,.5,64);p.setPos(12,ground+1.15,.5);e.seal.start(SealGeometry.Move.BUFFET);for(int i=0;i<e.seal.castTotal+14;i++)e.tick();

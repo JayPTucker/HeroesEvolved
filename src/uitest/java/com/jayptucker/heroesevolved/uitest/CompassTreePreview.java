@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The compass trees of Aurora and Sunborn on the real Build page: no world, only what the server would have sent. */
+/** The compass trees of the new world's powers on the real Build page: no world, only what the server would have sent. */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class CompassTreePreview {
     /** {power, Power Level, GUI scale, points to spend, selected node, mouse across and down the window (percent)}. */
@@ -31,7 +31,10 @@ public final class CompassTreePreview {
             {"aurora", 1, 3, 0, "strip", 0, 0}, {"aurora", 12, 3, 9, "rail_line", 45, 30}, {"aurora", 22, 3, 20, "pole_shift", 30, 60}, {"aurora", 30, 3, 33, "magnetar", 0, 0},
             {"aurora", 30, 2, 33, "scrapstorm", 0, 0}, {"aurora", 30, 4, 33, "lodestone_mail", 0, 0}, {"aurora", 16, 4, 12, "mirror", 20, 50},
             {"sunborn", 1, 3, 0, "quick_draw", 0, 0}, {"sunborn", 12, 3, 9, "searing_point", 45, 60}, {"sunborn", 22, 3, 20, "sunburst", 30, 35}, {"sunborn", 30, 3, 33, "daystar", 0, 0},
-            {"sunborn", 30, 2, 33, "second_dawn", 0, 0}, {"sunborn", 30, 4, 33, "sun_dogs", 0, 0}, {"sunborn", 16, 4, 12, "daybreak", 52, 70}};
+            {"sunborn", 30, 2, 33, "second_dawn", 0, 0}, {"sunborn", 30, 4, 33, "sun_dogs", 0, 0}, {"sunborn", 16, 4, 12, "daybreak", 52, 70},
+            {"worldwalking", 1, 3, 0, "keen_seam", 0, 0}, {"worldwalking", 12, 3, 9, "splinter", 45, 60}, {"worldwalking", 22, 3, 20, "steady_beat", 30, 35}, {"worldwalking", 30, 3, 33, "unbroken", 0, 0},
+            {"worldwalking", 30, 2, 33, "old_self", 0, 0}, {"worldwalking", 30, 4, 33, "take_a_hand", 0, 0}, {"worldwalking", 16, 4, 12, "closing_seams", 52, 70}};
+    private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
     private static final int FRAMES = 70;
     private static boolean shown;
     private static int ticks, frames;
@@ -49,6 +52,7 @@ public final class CompassTreePreview {
         int shot = frames / FRAMES, step = frames++ % FRAMES;
         if (shot >= SHOTS.length) { if (step == 2) PreviewQuiet.quit(); return; }
         Object[] s = SHOTS[shot];
+        if (!ONLY.isEmpty() && !ONLY.equals(s[0])) { frames += FRAMES - 1; return; }
         if (step == 0) show(mc, (String) s[0], (Integer) s[1], (Integer) s[2], (Integer) s[3], (String) s[4]);
         mouse(mc, (Integer) s[5] / 100.0, (Integer) s[6] / 100.0);
         if (step == FRAMES - 2)

@@ -114,6 +114,11 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   pack lays its own haze over it in its colour, not ours: the flare's white-hot sun at the hit came out a pale grey-blue
   disc under Complementary while its gold stages read right. Keep sky art warm under a pack (`FlareSkyRenderer.sun`
   whitens only to cream when `EffectShaders.pack()`), and photograph every stage with the pack on.
+- **Light in a pack's sky must be brighter than white.** Laid on at its plain colours, the flare's energy wave came out a
+  mustard cloth, duller than the sky behind it (`flare-preview` with the pack, December 21, 2026). Iris passes
+  `ColorModulator` on, so `RenderSystem.setShaderColor` above 1 writes real brightness, and the pack's bloom and grade
+  make light of it (`FlareSkyRenderer.PACK_LIGHT`: 2.4 red, 1.65 green, 1.4 blue; the same for all three turned gold to
+  lemon). Put the colour back after, and let helpers that set their own (`sprite`) multiply by what was there.
 - **A pack tilts the sun's path; level anything meant to lie along the horizon.** Under a pack the sun's frame gets
   `ZP(IrisLink.sunPathRotation())`, so its local x (the axis vanilla's sun turns on, level without a pack) leans by the
   pack's tilt. The flare's tidal wave, laid along that axis, ran corner to corner across the sky under Complementary.
@@ -125,6 +130,14 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   `RenderType.debugQuads()`. Without a pack they are vanilla's own; with one, the lightning shader, whose pack program
   is full bright and smooth. `RenderType.lightning()` is already right. Failed first: a copy of `position_color`
   registered as our own core shader drew nothing, because Iris skips unknown shaders.
+- **After the level the pack is done, and it leaves its state behind.** A whole scene drawn at `AFTER_LEVEL` over a
+  cleared screen (`SpaceStage`, December 21, 2026) was black under Complementary but for the dust before your eyes.
+  Logged there: the depth mask is **off**, and `RenderSystem.clear` obeys it, so the world's depth stayed and hid
+  everything past a few blocks. Call `depthMask(true)` before clearing depth. `EffectShaders.positionColor()` still
+  answers with the lightning shader at that stage, but as vanilla's own, which fades with the world's fog: turn the fog
+  off round the scene (`setShaderFogStart`/`End` to `Float.MAX_VALUE`, put back after). Without a pack nothing shows
+  either mistake, so photograph such a scene with one on. When a scene is missing under a pack, log the mask, the depth
+  function, the bound framebuffer and a `glReadPixels` of the depth before guessing at the cause.
 - **Blended and glowing passes are lifted under a pack** (`EffectShaders.lift()`, 1.35, through
   `RenderSystem.setShaderColor`; `SetPieceClient` does it for its SOFT and GLOW passes). The pack's sky is brighter
   than vanilla's and its tonemap pulls whites down: Flight's light-grey vapour matched the haze and read grey, and the

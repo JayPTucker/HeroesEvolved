@@ -103,6 +103,47 @@ public final class AwakeningCamera {
                 .until(Math.max(7, hold) + LINGER);
     }
 
+    /**
+     * Worldwalking's release: out to the side while the blade goes round them, then round behind, because what matters is
+     * through the cut in front of them. As they go to it the view goes with them, round to the side of the hand that is out,
+     * so that what is left between it and the seam is seen when that shuts. Then back and up, for where the splinters go, and
+     * it stays until {@code hold} for what falls when the heart goes on. {@code ahead}: how far in front of them it may look
+     * (4 in the open); {@code goes}: how far they get; {@code stands}: how far off the seam is; {@code hand}: the side the
+     * hand is on (1 their right). Whatever has stopped in {@code bodies} stays in the way, so the shot takes the other side,
+     * or goes over their heads, if that shows more: from between two zombies there was nothing to see but zombie.
+     */
+    public static Ultimates.Cam home(Vec3 origin, Vec3 facing, double ahead, double goes, double stands, int hold, int hand, java.util.List<net.minecraft.world.phys.AABB> bodies) {
+        int shuts = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_SHUTS;
+        double by = hand, up = 0;
+        int least = Integer.MAX_VALUE;
+        for (double over : new double[]{0, .8, 1.6, 2.4}) for (int side : new int[]{hand, -hand}) {
+            int hidden = 0;
+            // The three it stays on longest, and who is seen in each: them, and what is past them.
+            double[][] shots = {{-3, 1.2, 2.15, 0, ahead}, {goes * .35 - 2.1, 1.5, 1.95, goes * .35, stands}, {goes - .7, 2.7, 1.75, goes, stands}};
+            for (double[] shot : shots) {
+                Vec3 eye = place(origin, facing, shot[0], side * shot[1], shot[2] + over);
+                for (net.minecraft.world.phys.AABB body : bodies) {
+                    if (body.inflate(.7).contains(eye)) hidden += 4;
+                    if (body.clip(eye, place(origin, facing, shot[3], 0, 1.45)).isPresent()) hidden += 2;
+                    if (body.clip(eye, place(origin, facing, shot[4], 0, 1.45)).isPresent()) hidden++;
+                }
+            }
+            if (hidden < least) { least = hidden; by = side; up = over; }
+        }
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, END_F, END_S, END_U, 0, 0, END_LOOK)
+                .key(4, .8, 5.8, 2.4, .2, 0, 1.15)
+                .key(9, -.6, 5.4, 2.4, .8, 0, 1.25)
+                .key(17, -3, by * 1.2, 2.15 + up, ahead, 0, 1.45)
+                .key(shuts - 14, goes * .35 - 2.1, by * 1.5, 1.95 + up, Math.min(ahead, stands + .4), 0, 1.45)
+                .key(shuts - 3, goes - .7, by * 2.7, 1.75 + up, (goes + stands) / 2 + .15, 0, 1.4)
+                .key(shuts + 2, goes - .9, by * 2.9, 1.8 + up, (goes + stands) / 2 + .1, 0, 1.4)
+                .key(shuts + 7, goes - 5.6, by * 4.2, 4.3 + up * .4, stands - .6, 0, .9)
+                .key(hold - 1, goes - 6.4, by * 4.6, 4.7 + up * .4, stands - .8, 0, .7)
+                .until(hold);
+    }
+    private static Vec3 place(Vec3 origin, Vec3 facing, double ahead, double right, double up) { return origin.add(facing.scale(ahead)).add(-facing.z * right, up, facing.x * right); }
+
     /** Ticks a take-off holds on its crater before the view tilts up after the flyer. */
     public static final int LAUNCH_WATCH = 12;
 

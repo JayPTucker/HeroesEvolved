@@ -927,10 +927,13 @@ public enum Piece {
     // The new world (newworld/Landfall), drawn by MeteorArt's landing in the End's light: someone striking the ground out
     // of the sky (origin where they struck; scale its blast), and a piece of the End coming down with them (the same).
     LANDFALL_IMPACT(300), END_CHUNK_IMPACT(300),
+    // Something burning off them on the way down (newworld/Burning; BurnArt): bound to them, seed the part (low 3 bits: 0
+    // boots to 3 helmet, 4 the pack) and, above them, the id of the item burning, for its colour.
+    LANDFALL_BURN(70),
     // A power torn out of someone as the black hole draws them in (endgame/hole/BlackHole.tearPower; drawn by
     // TornPowerArt, their body glowing by render/TornPowerLayer): bound to them, origin the hole's heart, target where they
-    // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB). Long enough for the longest
-    // pull (64 scale) and the rip after it.
+    // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB), plus EVERY_GIFT for an
+    // empath's: every gift's colour at once. Long enough for the longest pull (64 scale) and the rip after it.
     END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
     // Sylar seeing how it is done (time/wayback/WayBackButterfly): his brass assembles round the one who came back, its
     // hands run backwards, and every part goes home to his eye (origin their feet, target his eyes, bound to them).
@@ -960,6 +963,14 @@ public enum Piece {
     SUN_PROMINENCE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PROMINENCE_FLIGHT + 10), SUN_TAKEOFF(22), SUN_ZENITH(26), SUN_SPENT(30), SUN_DRINK(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DRINK_MOST + 8),
     SUN_DAWN_BEAM(5), SUN_PILLAR(34), SUN_ARRAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.BURST_CLOSES + 16), SUN_ULT_SPEAR(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.SPEAR_SWEEPS + 16),
     SUN_ULT_AUREOLE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.AUREOLE_TICKS), SUN_ULT_DAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAY_TICKS),
+    // Worldwalking (worldwalking/*, drawn by WorldwalkingArt), the same way. The seams themselves are sent on their own (SeamPayload).
+    WW_STRUCK(16), WW_BREAK(30), WW_PASS(14), WW_CUT(12), WW_PLAN(64), WW_THROW(24), WW_ONE_CUT(24), WW_SCATTER(24), WW_LEFT(16), WW_HOME(26), WW_RING(14),
+    WW_HANG(64), WW_STRIKE(12), WW_GATHER(20), WW_AHEAD(18), WW_STUCK(220), WW_FORM(22), WW_BEAT(44), WW_FROZEN(130), WW_FALL(20), WW_FAR_BLAST(30),
+    WW_RISE(22), WW_SINK(14), WW_BOULDER_UP(12), WW_BOULDER(92), WW_BOULDER_BURST(24), WW_SLABS(40), WW_LANDSLIDE(50), WW_SPLIT(20), WW_BURST(24), WW_WARM(24), WW_HAND(24),
+    WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
+    WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
+    // The bearer's heart (worldwalking/Bearer, Waking): seed Waking.STIR a beat of what sleeps in them, STOP the whole of its waking (target: the way they face).
+    WW_WAKE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_CUT + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 24),
     // The dungeons (dungeon/*, drawn by FreighterArt and EndbornArt). SEAM: where an Endborn will step out (origin it, seed the
     // ticks until it does; bound to it). GONE: where one folded away from (scale its height). RING: a slam's (seed its
     // windup). CARGO: a Hauler's crate, ring and flight (origin over its head, target the spot, seed the ticks to landing).
@@ -974,6 +985,9 @@ public enum Piece {
     NAV_NORTH(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.NORTH_STRIKES + 26), NAV_THREAD(14), NAV_PHASE(40), NAV_DEATH(100), COIL_HIT(16),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
+
+    /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
+    public static final int EVERY_GIFT = 1 << 24;
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

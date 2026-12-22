@@ -18,7 +18,7 @@ from collections import deque
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from blueprint_draft import StateGrid, painting_anchor
+from blueprint_draft import AIR, PARTIAL, StateGrid, base, painting_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'src/main/resources/data/heroesevolved'
@@ -43,15 +43,10 @@ SETS = {
     'story_ruins': ({'bennet_house': 1, 'isaac_studio': 1, 'claire_refuge': 1}, 96, 40, 20261029),
 }
 
-AIR = ('.', '_')
 # Things that must stand on something: dropped when what held them fell.
 FLOORED = ('carpet', 'fern', 'flower_pot', 'potted_', 'candle', '_bed', 'pressure_plate', 'campfire', 'short_grass',
            'poppy', 'dandelion', 'sweet_berry_bush', 'rose_bush', 'peony', 'lilac', 'cornflower', 'azure_bluet',
            '_door', 'rail', 'oxeye_daisy')
-# Not a full face: fences, panes and walls do not join to these.
-PARTIAL = ('slab', 'stairs', 'carpet', 'vine', 'fern', 'door', 'trapdoor', 'button', 'sign', '_bed', 'candle', 'pot',
-           'campfire', 'chest', 'leaves', 'grass', 'bush', 'poppy', 'dandelion', 'ladder', 'pressure_plate', 'rail',
-           'daisy', 'cornflower', 'bluet', 'peony', 'lilac', 'smoker', 'furnace')
 
 # A century of weather, as OdessaDecay ages the city: broad patches, never single speckles.
 AGED = {
@@ -77,10 +72,6 @@ def noise(x, y, z, salt=0):
     return ((n >> 16) ^ n) % 10000 / 10000
 
 
-def base(state):
-    return state.split(' @')[0].split('[')[0]
-
-
 def perimeter(x0, z0, x1, z1):
     for x in range(x0, x1 + 1):
         yield x, z0
@@ -99,9 +90,6 @@ class Ruin(StateGrid):
 
     def n(self, x, y, z, s=0):
         return noise(x, y, z, self.salt * 31 + s)
-
-    def empty(self, x, y, z):
-        return not (0 <= x < self.w and 0 <= y < self.h and 0 <= z < self.d) or self.get(x, y, z) in AIR
 
     def aged(self, state, x, y, z):
         b = base(state)
@@ -245,12 +233,6 @@ class Ruin(StateGrid):
                             break
                         self.put(vx, y, vz, f'vine[{opposite[face]}=true]')
 
-    def solid(self, x, y, z):
-        if self.empty(x, y, z):
-            return False
-        b = base(self.get(x, y, z))
-        return not any(p in b for p in PARTIAL) and not b.endswith(('_fence', '_wall', 'pane'))
-
     def sign(self, x, y, z, facing, sid, text, color='black'):
         self.put(x, y, z, f'oak_wall_sign[facing={facing}] @sign:{sid}')
         self.signs[sid] = (text, color, False)
@@ -313,33 +295,6 @@ class Ruin(StateGrid):
         side = c.split('[')[1].split('=')[0]
         dx, dz = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}[side]
         return self.solid(x + dx, y, z + dz)
-
-    def connect(self):
-        """Fences, panes and walls join what is beside them, as they would if placed by hand."""
-        dirs = {'north': (0, -1), 'south': (0, 1), 'east': (1, 0), 'west': (-1, 0)}
-        for y in range(self.h):
-            for z in range(self.d):
-                for x in range(self.w):
-                    c = self.get(x, y, z)
-                    if c in AIR or ' @' in c:
-                        continue
-                    b = base(c)
-                    kind = 'fence' if b.endswith('_fence') else 'pane' if b.endswith('pane') else 'wall' if b.endswith('_wall') else None
-                    if not kind:
-                        continue
-                    props = []
-                    for d, (dx, dz) in dirs.items():
-                        nb = self.get(x + dx, y, z + dz) if 0 <= x + dx < self.w and 0 <= z + dz < self.d else '.'
-                        nbb = base(nb)
-                        join = self.solid(x + dx, y, z + dz) or (kind == 'fence' and nbb.endswith('_fence')) \
-                            or (kind != 'fence' and (nbb.endswith('pane') or nbb.endswith('_wall')))
-                        if kind == 'wall':
-                            props.append(f'{d}={"low" if join else "none"}')
-                        else:
-                            props.append(f'{d}={"true" if join else "false"}')
-                    if kind == 'wall':
-                        props.append('up=true')
-                    self.put(x, y, z, f'{b}[{",".join(sorted(props))}]')
 
     def finish(self, notes):
         self.settle()
