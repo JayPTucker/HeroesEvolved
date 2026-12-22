@@ -152,6 +152,7 @@ public final class SetPieceClient {
             ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
             if (payload.scale() >= 1) return;
         }
+        if (com.jayptucker.heroesevolved.client.HeavyBodies.takes(payload, piece, level)) return;
         // A standing thing whose cast ended early goes to its last moments, and fades as it would have.
         if (piece == Piece.CAST_OVER) {
             long begun = level.getGameTime() - Math.max(0, (long) payload.target().x - 12);
@@ -316,6 +317,7 @@ public final class SetPieceClient {
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
                 && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()
+                && !HeavyweightBody.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -481,6 +483,7 @@ public final class SetPieceClient {
             AuroraBody.drawLive(c);
             SunbornBody.drawLive(c);
             WorldwalkingBody.drawLive(c);
+            HeavyweightBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             ChargeArt.drawLive(c);

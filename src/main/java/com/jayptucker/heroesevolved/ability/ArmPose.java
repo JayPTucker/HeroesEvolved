@@ -412,5 +412,30 @@ public enum ArmPose {
     /** The last blow over Sylar, stopped (time/wayback/WayBackButterfly): a step up to him, whatever is in the hand drawn
      *  up overhead and held there, shaking; it falls, and stops dead a hand from the one who is suddenly in the way; a
      *  step back off them, and the arm comes down slowly, forgotten. */
-    TIME_EXECUTE
+    TIME_EXECUTE,
+    /** Heavyweight (heavyweight/HeavyweightMotion, client/HeavyweightPoses): four families, under, carry, drive and let go.
+     *  Under it and up onto a shoulder; a long pull and up overhead; snatched out of the air; scooped on the run; knelt for a
+     *  friend; the arm that swung taken; the ground torn out; one in each hand, knocked together. The three ways of standing
+     *  under a load (held): one shoulder, both, overhead. */
+    HEAVY_GRAB, HEAVY_HEAVE, HEAVY_SNATCH, HEAVY_SCOOP, HEAVY_GENTLE, HEAVY_ARMLOCK, HEAVY_SLAB, HEAVY_TWO,
+    HEAVY_CARRY_ONE, HEAVY_CARRY_BOTH, HEAVY_CARRY_OVER,
+    /** Thrown off the shoulder, from overhead with both hands, a two-handed shove; swung round and round (held) and let go;
+     *  spiked straight down, rolled along the ground, set down gently, over the hip behind. */
+    HEAVY_THROW, HEAVY_THROW_BIG, HEAVY_SHOVE, HEAVY_SPIN, HEAVY_SPIN_OUT, HEAVY_SPIKE, HEAVY_ROLL_OUT, HEAVY_SET, HEAVY_HIP,
+    /** Come Down: sinking for the long one (held), going up, coming down (held), the landing, knees first (held), elbow first,
+     *  the foe pinned (held). Barge: shoulder down and driving (held), through and out of it, leaning on a wall (held), in
+     *  under the arm. */
+    HEAVY_SINK, HEAVY_LEAP, HEAVY_FALL, HEAVY_LAND, HEAVY_KNEES, HEAVY_ELBOW, HEAVY_PIN,
+    HEAVY_BARGE, HEAVY_BARGE_END, HEAVY_PUSH, HEAVY_UNDER_ARM,
+    /** Got It: hands up for it, caught, the load turned to the blow (held), held out like a plough (held), a roof on one knee
+     *  (held), a fist caught and squeezed. */
+    HEAVY_READY, HEAVY_CAUGHT, HEAVY_SHIELD, HEAVY_PLOUGH, HEAVY_ROOF, HEAVY_SQUEEZE,
+    /** Grappler style: a forearm, a shoulder under the ribs, both arms round and over; the load as a club across and back, and
+     *  a boot; Slip Under, a roll over one shoulder, leaning in to take it, Over We Go. */
+    HEAVY_FOREARM, HEAVY_RIBS, HEAVY_OVER, HEAVY_CLUB, HEAVY_CLUB_BACK, HEAVY_BOOT, HEAVY_SLIP, HEAVY_TUCK, HEAVY_LEAN, HEAVY_SUPLEX,
+    /** The tree's: a load pushed into someone's arms, a punt, a friend hauled up, the rug pulled and whipped, a clap, a house
+     *  held up (held), fingers in a wall (held), riding what was thrown (held). One More, buckled under it (held), shrugged off.
+     *  Under the heap and out of it; the three Supers; the awakening (held). */
+    HEAVY_GIVE, HEAVY_PUNT, HEAVY_HAUL, HEAVY_RUG, HEAVY_CLAP, HEAVY_HOUSE, HEAVY_CLIMB, HEAVY_RIDE,
+    HEAVY_ONE_MORE, HEAVY_BUCKLED, HEAVY_SHRUG, HEAVY_HEAP, HEAVY_ULT_SWING, HEAVY_ULT_SKY, HEAVY_ULT_HANDS, HEAVY_AWAKEN
 }

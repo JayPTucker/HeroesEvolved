@@ -80,6 +80,8 @@ public final class Allies {
         return target != null && target != caster && target.isAlive() && !target.isSpectator()
                 && !(target instanceof ArmorStand)
                 && !com.jayptucker.heroesevolved.entity.EntityCarryService.isBeingCarried(target)
+                // On a Heavyweight's shoulder anyone else can still hit it, but its holder's own blows go past it.
+                && !com.jayptucker.heroesevolved.heavyweight.Load.holds(caster, target)
                 && !spares(caster, target);
     }
 

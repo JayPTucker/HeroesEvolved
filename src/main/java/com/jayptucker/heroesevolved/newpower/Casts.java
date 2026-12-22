@@ -58,6 +58,8 @@ public final class Casts {
         protected void end() {}
         /** Whether it outlives its caster being held still or silenced (thrown things that are already flying). */
         protected boolean loose() { return false; }
+        /** Whether its caster may still have it going: the power is theirs, or was lent them for a while (Many Hands). */
+        protected boolean allowed() { return NewPowers.wields(p, power); }
 
         /** One piece drawn at {@code at} for {@code life} ticks shows this whole cast, so it fades if the cast ends sooner. */
         protected final void stands(Piece piece, Vec3 at, int life) { stands = piece; where = at; this.life = life; }
@@ -104,7 +106,7 @@ public final class Casts {
     public static void tick(MinecraftServer server) {
         for (Cast c : List.copyOf(CASTS)) {
             if (c.over) continue;
-            if (c.p.isRemoved() && !c.p.isAlive() || !c.p.isAlive() || c.p.serverLevel() != c.level || !NewPowers.wields(c.p, c.power)
+            if (c.p.isRemoved() && !c.p.isAlive() || !c.p.isAlive() || c.p.serverLevel() != c.level || !c.allowed()
                     || !c.loose() && !PowerRules.canAct(c.p)) { c.stop(); continue; }
             c.clock += Math.max(0, PlayerTimeSlow.rate(c.p));
             while (c.clock >= 1 - 1e-6 && !c.over) {
@@ -193,6 +195,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.aurora.AuroraService.tick(event.getServer());
         com.jayptucker.heroesevolved.sunborn.SunbornService.tick(event.getServer());
         com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.tick(event.getServer());
+        com.jayptucker.heroesevolved.heavyweight.HeavyweightService.tick(event.getServer());
         Soaring.tick(event.getServer());
     }
 
@@ -205,6 +208,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.aurora.AuroraService.forget(p);
         com.jayptucker.heroesevolved.sunborn.SunbornService.forget(p);
         com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.forget(p);
+        com.jayptucker.heroesevolved.heavyweight.HeavyweightService.forget(p);
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
@@ -215,5 +219,6 @@ public final class Casts {
         com.jayptucker.heroesevolved.aurora.AuroraService.clear();
         com.jayptucker.heroesevolved.sunborn.SunbornService.clear();
         com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.clear();
+        com.jayptucker.heroesevolved.heavyweight.HeavyweightService.clear();
     }
 }

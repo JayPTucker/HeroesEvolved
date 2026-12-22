@@ -311,6 +311,8 @@ public final class AbsorptionSkills {
             case "sunborn" -> { t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0)); t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0)); }
             // Glass time closes on them for a moment.
             case "worldwalking" -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
+            // All of it lands on them at once.
+            case "heavyweight" -> { t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2)); StyleOps.shove(t, p.position(), .4, -.4); }
             case "invisibility", "matter_assembly" -> t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
             default -> { }
         }

@@ -87,7 +87,7 @@ public final class EntityCarryPoseRenderer {
     }
 
     private static void applyCarryPose(LivingEntity entity, PoseStack poseStack, float partialTick) {
-        if (!(entity.getVehicle() instanceof CarryAnchorEntity anchor)) return;
+        if (HeftPoses.pose(entity, poseStack, partialTick) || !(entity.getVehicle() instanceof CarryAnchorEntity anchor)) return;
         Entity carrier = anchor.getVehicle();
         if (carrier == null || carrier.isRemoved()) return;
         float carrierYaw = Mth.rotLerp(partialTick, carrier.yRotO, carrier.getYRot());
@@ -137,7 +137,7 @@ public final class EntityCarryPoseRenderer {
     public static void nameTag(RenderNameTagEvent event) {
         Entity entity = event.getEntity();
         PoseStack stack = event.getPoseStack();
-        if (!(entity.getVehicle() instanceof CarryAnchorEntity) || !PoseBracket.bent(stack, entity, PoseBracket.Kind.LIVING)) return;
+        if (!(entity.getVehicle() instanceof CarryAnchorEntity) && !HeftPoses.held(entity) || !PoseBracket.bent(stack, entity, PoseBracket.Kind.LIVING)) return;
         PoseStack.Pose top = stack.last();
         Vector3f head = top.pose().transformPosition(0, entity.getBbHeight(), 0, new Vector3f());
         Vec3 tag = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getViewYRot(event.getPartialTick()));
