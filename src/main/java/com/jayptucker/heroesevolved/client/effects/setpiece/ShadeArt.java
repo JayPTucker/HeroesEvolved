@@ -90,7 +90,22 @@ final class ShadeArt {
     private static void hand(Canvas c, Vec3 at, Vec3 dir, double up, double shut, double size) { hand(c, at, dir, up, shut, size, new Riser()); }
     private static void hole(Canvas c, Vec3 at, double r, int seed) { if (r > .03) lay(c, LOW, at, () -> ShadeBody.pool(c, at, r, seed, 1)); }
     private static void arm(Canvas c, Vec3 from, Vec3 to, double k, double size, double bow, double open, double a) { if (k > .01 && a > .01) lay(c, LOW, to, () -> reach(c, from, to, k, size, .34, bow, open, a)); }
-    private static void creature(Canvas c, Beast s, Vec3 at, Vec3 dir, double size, double k) { if (k > .01) lay(c, HIGH, at, () -> beast(c, s, at, dir, size, k, 1)); }
+    /**
+     * One of the shapes hands make. It is as thin as paper and runs the way its maker looks, so from behind their own eyes it
+     * would be a line: for them it is turned three quarters, about the spot it does its work on ({@code pivot} along it), with
+     * its body to the left of the view.
+     */
+    private static void creature(Canvas c, Active a, Beast s, Vec3 at, Vec3 dir, double size, double k, double pivot, double most) {
+        if (k <= .01) return;
+        LocalPlayer self = Minecraft.getInstance().player;
+        double turn = 0;
+        if (self != null && a.entity() == self.getId()) {
+            Vec3 look = at.add(dir.scale(pivot * size)).subtract(c.camera()).multiply(1, 0, 1);
+            if (look.lengthSqr() > .01) turn = most * smooth(.7, .93, look.normalize().dot(dir));
+        }
+        Vec3 d = turn < .01 ? dir : dir.scale(Math.cos(turn)).add(side(dir).scale(Math.sin(turn))), from = turn < .01 ? at : at.add(dir.subtract(d).scale(pivot * size));
+        lay(c, HIGH, from, () -> beast(c, s, from, d, size, k, 1));
+    }
 
     /** Something dark over everything the camera sees. */
     static void veil(Canvas c, double a, float[] col) {
@@ -390,7 +405,7 @@ final class ShadeArt {
         }
     }
     private static void spat(Canvas c, Active a, float t) {
-        Vec3 at = a.origin();
+        Vec3 at = ground(c, a.origin());
         double r = a.bound(c) == null ? .9 : a.bound(c).getBbWidth() * .8 + .45;
         hole(c, at, r * bump(t, -3, 1, 5, 15), a.entity());
         rings(c, at, 0, t);
@@ -494,17 +509,19 @@ final class ShadeArt {
     }
     private static void crocodile(Canvas c, Active a, float t) {
         if (SetPieceClient.superseded(a, Piece.SHADE_BITE, 0) && SetPieceClient.running(Piece.SHADE_BITE).stream().anyMatch(b -> b.entity() == a.entity() && b.seed() == a.seed() && b.start() >= a.start())) return;
+        // A jaw from an earlier press would open again with the next one: only the newest is up.
+        for (Active o : SetPieceClient.running(a.piece())) if (o.entity() == a.entity() && o.start() > a.start()) return;
         Held by = ClientReserves.get(a.entity(), "shade");
         double k = smooth(0, ShadeGeometry.CROC_UP - 1, t) * (t < 6 || by == null ? 1 : smooth(0, 1, by.eased(ShadeService.JAWS, c.partial)));
         double size = a.scale() * HandShadows.grown(t), open = smooth(1, 12, t) * (1 + .04 * Math.sin(t * .7));
         Vec3 d = a.facing(), at = under(c, a, t).subtract(d.scale(1.45 * size));
-        creature(c, ShadeShapes.crocodile(open), at, d, size, k);
+        creature(c, a, ShadeShapes.crocodile(open), at, d, size, k, 1.45, .62);
     }
     private static void bite(Canvas c, Active a, float t) {
         int in = ShadeGeometry.CROC_BITE - ShadeGeometry.CROC_UP;
         double size = a.scale(), open = (1 - smooth(in - 1.5, in + .5, t)) * mixN(1, 1.12, smooth(0, in - 2, t)) + .07 * bump(t, in + 1, in + 3, in + 4, in + 7), k = 1 - smooth(in + 7, a.piece().ticks, t);
         Vec3 d = a.facing(), at = a.origin().subtract(d.scale(1.45 * size));
-        creature(c, ShadeShapes.crocodile(open), at, d, size, k);
+        creature(c, a, ShadeShapes.crocodile(open), at, d, size, k, 1.45, .62);
         if (a.seed() == 0) struck(c, a.origin().add(0, .5 * size, 0), side(d).add(0, .8, 0), (t - in) * 1.4, 1.1 + .4 * size, 3);
     }
     private static void stag(Canvas c, Active a, float t) {
@@ -514,7 +531,7 @@ final class ShadeArt {
         double toss = -.5 * smooth(2, 7, t) * (1 - smooth(end, end + 4, t));
         // Up goes its head whenever there is somebody on it.
         if (c.soft()) for (LivingEntity e : c.level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at.add(d.scale(1.6 * a.scale())), 3 * a.scale(), 6, 3 * a.scale()), e -> e.getId() != a.entity() && e.hurtTime > 0)) { double q = e.hurtTime / 10.0; toss += 1.4 * Math.sin(Math.PI * Math.clamp(q, 0, 1)); break; }
-        creature(c, ShadeShapes.stag(-t * .85, Math.clamp(toss, -.6, .7)), at.subtract(d.scale(.8 * a.scale())), d, a.scale(), k);
+        creature(c, a, ShadeShapes.stag(-t * .85, Math.clamp(toss, -.6, .7)), at.subtract(d.scale(.8 * a.scale())), d, a.scale(), k, .8, .6);
         for (int i = 0; i < 2; i++) mark(c, at.subtract(d.scale(.8 + .8 * i)).add(0, .05, 0), UP, .7 + .2 * i, ShadeBody.facing(d), 1.8, .16, .7 * k * (1 - .4 * i));
     }
     private static void shell(Canvas c, Active a, float t) {
@@ -541,11 +558,11 @@ final class ShadeArt {
                 Lay m = sheet(foot, out.scale(-1), s -> (Math.PI / 2 * (1 - s / arc) + .12) * kk, arc, 16);
                 double[] plate = new double[44];
                 for (int j = 0; j <= 10; j++) { double x = j / 10.0, w = Math.PI * R / n * Math.cos(x * Math.PI / 2 * .985) * 1.02; plate[j * 2] = -w; plate[j * 2 + 1] = x * arc; plate[42 - j * 2] = w; plate[43 - j * 2] = x * arc; }
-                double al = smooth(0, .2, kk) * (inside ? .55 : 1);
+                double al = smooth(0, .2, kk) * (inside ? .42 : 1);
                 ink(c, rows(List.of(plate), .14 * q), m, new Ink().rim(0).a(al * .97).wide(.6).deep(.05));
                 Lay up = (u, v, o) -> { m.at(u, v, o); o[0] += .014 * out.x; o[1] += .014; o[2] += .014 * out.z; };
                 List<double[]> scutes = move(List.of(new double[]{-.3, .16, .3, .16, .54, .62, .42, 1.18, -.42, 1.18, -.54, .62}, new double[]{-.36, 1.32, .36, 1.32, .27, 1.95, 0, 2.3, -.27, 1.95}), 0, 0, q, 0);
-                ink(c, rows(scutes, .1 * q), up, new Ink().rim(.95 * smooth(.5, 1, kk)).w(.045).light(.3, .8).a(al).wide(.6).deep(.62));
+                ink(c, rows(scutes, .1 * q), up, new Ink().rim(.95 * smooth(.5, 1, kk)).w(.045).light(.3, .8).a(al).wide(.6).deep(inside ? .12 : .62));
             });
         }
     }
@@ -555,7 +572,7 @@ final class ShadeArt {
         int in = ShadeGeometry.HERON_IN;
         double jab = -.25 * bump(t, 1, ShadeGeometry.HERON_BACK - 1, in - 2, in - 1) + bump(t, in - 1.6, in, in + 4, in + 9), k = bump(t, 0, 4, in + 6, in + 12), s = a.scale();
         Vec3 d = a.facing(), at = a.origin().add(d.scale(.9 + .3 * jab)).add(side(d).scale(a.seed() == 0 ? -.55 : .8)), tip = a.origin().add(d.scale(ShadeGeometry.HERON_LONG * s)).add(0, 1.2 * s, 0);
-        creature(c, ShadeShapes.heron(jab), at, d, s * 1.05, k);
+        creature(c, a, ShadeShapes.heron(jab), at, d, s * 1.05, k, 2.7, .3);
         Vec3 beak = at.add(d.scale(2.9 * s)).add(0, 1.4 * s, 0);
         for (int i = 0; i < 2; i++) mark(c, HIGH, beak.lerp(tip, .5 * i), d, .25 + .12 * (t - in) * (1 + i), i * 1.3, 4.4, .1, bump(t, in - 1, in, in + 1, in + 7) * (1 - .4 * i));
     }
@@ -687,7 +704,10 @@ final class ShadeArt {
     private static void fallsFirst(Canvas c, Active a, float t) {
         double near = 1 - smooth(a.scale() * 1.6, a.scale() * 2.4, c.camera().distanceTo(a.origin()));
         double dark = bump(t, ShadeGeometry.FALLS_DARK - 5, ShadeGeometry.FALLS_DARK, ShadeGeometry.FALLS_LIGHT - 5, ShadeGeometry.FALLS_LIGHT + 2) * near;
-        veil(c, .985 * dark, INK);
+        // Each blow lets a little moonlight in, so what is in the dark shows for as long as it takes to be hit.
+        double lets = 0;
+        for (int n = 0; n < 8; n++) lets = Math.max(lets, bump(t - (12 + n * 4) + 1, 0, 1, 1.5, 3.5));
+        veil(c, (.985 - .1 * lets) * dark, INK);
         List<LivingEntity> foes = foes(c, a);
         for (int n = 0; n < 8; n++) {
             double h = 12 + n * 4, b = t - h + 1;
@@ -741,6 +761,14 @@ final class ShadeArt {
                     float[] col = j == E - 1 && top < 3.1 ? mix(DEEP, MOON, .5F) : mix(INK, DEEP, .6F);
                     float q = (float) ((day ? .96 : .7) * al);
                     quad(c, dome(eye, R, i, j, A, E, top), dome(eye, R, i, j + 1, A, E, top), dome(eye, R, i + 1, j + 1, A, E, top), dome(eye, R, i + 1, j, A, E, top), col, q, q, q, q);
+                }
+                // And down past the edge of the land, on whichever side it has reached, or a strip of day is left along the ground.
+                for (int i = 0; i < 48; i++) {
+                    double from = i * TAU / 48, to = (i + 1) * TAU / 48, near = smooth(.02, .3, Math.sin((from + to) / 2) > 0 ? top : top - Math.PI + .3);
+                    if (near <= 0) continue;
+                    Vec3 l = new Vec3(Math.cos(from), 0, -Math.sin(from)).scale(R), r = new Vec3(Math.cos(to), 0, -Math.sin(to)).scale(R);
+                    float q = (float) ((day ? .96 : .7) * al * near);
+                    quad(c, eye.add(l), eye.add(r), eye.add(r).add(0, -.5 * R, 0), eye.add(l).add(0, -.5 * R, 0), mix(INK, DEEP, .6F), q, q, q, q);
                 }
                 for (int i = 0; i < 110; i++) {
                     double u = .12 + 2.9 * hash(5, i), b = .05 + 2.9 * hash(6, i), s = R * .0035 * (.6 + hash(7, i)) * (.8 + .2 * Math.sin(t * .2 + i));

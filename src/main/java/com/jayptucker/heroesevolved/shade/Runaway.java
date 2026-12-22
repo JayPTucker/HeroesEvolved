@@ -50,7 +50,11 @@ public final class Runaway extends Casts.Cast {
         boolean lit = Shadows.lit(level, at);
         if (lit) {
             if (goal == null || age % 10 == 0) goal = Shadows.dark(level, at, 24);
-            if (goal == null) goal = at.add(at.subtract(p.position()).multiply(1, 0, 1).normalize().scale(6));
+            if (goal == null) {
+                // No dark to be had: away from them, and from under their feet (where it starts) the way it lay.
+                Vec3 off = at.subtract(p.position()).multiply(1, 0, 1);
+                goal = at.add((off.lengthSqr() < .04 ? Shadows.fall(p).along() : off.normalize()).scale(6));
+            }
             step(goal.subtract(at).multiply(1, 0, 1), ShadeGeometry.RUNS);
             return;
         }

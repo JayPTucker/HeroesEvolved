@@ -545,10 +545,10 @@ public final class ShadeBody {
                 q[i * 2] = r * w * Math.cos(th); q[i * 2 + 1] = r * w * Math.sin(th);
             }
             Rows rows = rows(List.of(q), Math.max(.2, r / 34));
-            double a = day ? .66 : .5, open = d.open(now);
+            double a = day ? .86 : .62, open = d.open(now);
             Lay lay = ground(c, at);
-            fill(c, rows, lay, MOON, null, null, null, (day ? .55 : .3) * open, .09, .09, 1);
-            fill(c, rows, lay, INK, DEEP, (u, v) -> .4 * smooth(.6, 1, Math.hypot(u, v) / r), null, a * open, 0, 0, 1);
+            fill(c, rows, lay, MOON, null, null, null, (day ? .7 : .35) * open, .13, .13, 1);
+            fill(c, rows, lay, INK, DEEP, (u, v) -> .34 + .56 * smooth(.45, 1, Math.hypot(u, v) / r), null, a * open, 0, 0, 1);
         }
     }
 
@@ -568,13 +568,15 @@ public final class ShadeBody {
                 riser(c, new Vec3(at.x, at.y - high, at.z).add(way.scale(.2)), way.scale(-1), k, 0, .62, new Riser().wrist(Math.max(.2, high / .62 - .75)).open(.8));
                 continue;
             }
-            // From the side away from whoever looks, so that the hand is seen closing over it.
-            Vec3 way = level(at.subtract(c.camera())), from = at.subtract(way.scale(-.36));
-            double g = Shadows.ground(c.level, from.x, at.y, from.z, .6, 5);
-            Vec3 base = new Vec3(from.x, Double.isNaN(g) ? at.y - .9 : g, from.z);
-            double high = Math.max(.1, at.y - base.y);
-            riser(c, base, way.scale(-1), k, .3 + .7 * smooth(0, 5, Math.min(age, left)), 1.05, new Riser().wrist(Math.max(.15, high / 1.05 - .55)).open(.5).a(1));
-            riser(c, base.subtract(way.scale(.72)), way, k, .3 + .7 * smooth(1, 6, Math.min(age, left)), .95, new Riser().wrist(Math.max(.12, high / .95 - .62)).open(.35).side(-1));
+            // Round whatever size it is, a candle or a whole block: one up behind it that folds over the top, seen closing, and one
+            // across its front. Rooted at one fixed distance, both came up inside a block of glowstone.
+            var shape = c.level.getBlockState(l.pos()).getShape(c.level, l.pos());
+            double wide = shape.isEmpty() ? .15 : Math.max(shape.max(Direction.Axis.X), shape.max(Direction.Axis.Z)) - .5, top = l.pos().getY() + (shape.isEmpty() ? .7 : shape.max(Direction.Axis.Y));
+            Vec3 way = level(at.subtract(c.camera()));
+            double out = Math.max(.12, wide) * (Math.abs(way.x) + Math.abs(way.z)) + .1, size = .75 + 1.1 * Math.max(.1, wide), g = Shadows.ground(c.level, at.x + way.x * out, l.pos().getY() + .2, at.z + way.z * out, .6, 5), low = Double.isNaN(g) ? l.pos().getY() - .4 : g;
+            double shut = smooth(0, 5, Math.min(age, left));
+            riser(c, new Vec3(at.x + way.x * out, low, at.z + way.z * out), way.scale(-1), k, .25 + .75 * shut, size, new Riser().wrist(Math.max(.1, (top + .06 - low) / size - .52)).open(.5));
+            riser(c, new Vec3(at.x - way.x * out, low, at.z - way.z * out), way, k, .25 + .75 * smooth(1, 6, Math.min(age, left)), size * .9, new Riser().wrist(Math.max(.1, (top - .16 - low) / (size * .9) - .6)).open(.4).side(-1));
         }
     }
     private static void glows(Canvas c) {

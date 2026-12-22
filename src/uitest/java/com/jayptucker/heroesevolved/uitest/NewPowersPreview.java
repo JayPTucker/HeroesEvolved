@@ -415,10 +415,10 @@ public final class NewPowersPreview {
         s.add(new Scene("d01-stay", SIDE).time(LATE).set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).tap(stay).shoot(2, 5, 8, 11, 14, 18, 26, 44, 66, 74));
         s.add(new Scene("d02-stay-first", FIRST).hud().set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).tap(stay).shoot(2, 6, 10, 14, 22, 40));
         s.add(new Scene("d03-sink", SIDE).time(NIGHT).set(p -> { foe(p, 0, 5, false); lantern(p, -4, 1, 9); look(p, 0, 1, 5); }).hold(stay, 64).shoot(10, 20, 30, 42, 54, 63, 66, 68, 71, 76));
-        s.add(new Scene("d04-snare", SIDE).time(LATE).set(p -> look(p, 0, 0, 5)).at(-1, p -> p.setShiftKeyDown(true)).tap(stay).at(3, p -> p.setShiftKeyDown(false)).at(24, p -> foe(p, 0, 5, false)).shoot(6, 12, 22, 26, 28, 31, 38));
-        s.add(new Scene("d05-arm", CLOSE).time(LATE).set(p -> { foe(p, 0, 2, false); look(p, 0, 1, 2); }).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(stay).shoot(2, 5, 9, 18, 34));
-        s.add(new Scene("d06-tread", WIDE).time(LATE).set(p -> { foe(p, .4, 3, false); foe(p, -.4, 6, false); foe(p, .5, 9, false); }).at(-1, p -> p.setSprinting(true)).tap(stay).walk(0, 26).shoot(4, 8, 13, 18, 24));
-        s.add(new Scene("d07-catch", SIDE).time(LATE).at(-6, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).tap(stay).shoot(1, 4, 7, 10, 14, 20));
+        s.add(new Scene("d04-snare", SIDE).time(NIGHT).set(p -> look(p, 0, 0, 5)).at(-1, p -> p.setShiftKeyDown(true)).tap(stay).at(3, p -> p.setShiftKeyDown(false)).at(24, p -> foe(p, 0, 5, false)).shoot(6, 12, 22, 26, 28, 31, 38));
+        s.add(new Scene("d05-arm", Lens.still(4.5, 2, 3.8, 0, 1.1, 1.4)).time(LATE).set(p -> { foe(p, 0, 2, false); look(p, 0, 1, 2); }).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(stay).shoot(2, 5, 9, 18, 34));
+        s.add(new Scene("d06-tread", Lens.still(-7, 3.4, 5.5, 0, .9, 6)).time(LATE).set(p -> { foe(p, .4, 3, false); foe(p, -.4, 6, false); foe(p, .5, 9, false); }).at(-1, p -> p.setSprinting(true)).tap(stay).walk(0, 26).shoot(4, 8, 13, 18, 24));
+        s.add(new Scene("d07-catch", FAR).time(LATE).at(-6, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).tap(stay).shoot(1, 4, 7, 10, 14, 20));
         // Lights Out
         s.add(new Scene("e01-cover", Lens.still(-5, 2.4, .5, .5, 1.6, 4.4)).time(NIGHT).set(p -> { lantern(p, 1, 2, 5); foe(p, 2, 3, false); look(p, 1, 2.5, 5); }).tap(lights).at(40, p -> ShadePreviewLink.reset(p)).shoot(0, 4, 7, 10, 13, 16, 20, 30, 44, 50));
         s.add(new Scene("e02-cover-first", FIRST).hud().time(NIGHT).set(p -> { lantern(p, 0, 2, 5); look(p, 0, 2.5, 5); }).tap(lights).shoot(1, 4, 7, 10, 13, 18));
@@ -426,7 +426,7 @@ public final class NewPowersPreview {
         s.add(new Scene("e04-dusk-first", FIRST).hud().set(crowd).hold(lights, 50).shoot(4, 9, 14, 24, 46, 56));
         s.add(new Scene("e05-take", Lens.still(-5, 2.4, .5, .2, 1.4, 3.4)).time(NIGHT).set(p -> { lantern(p, 2, 1, 4); foe(p, -1, 6, false); look(p, 2.5, 1.5, 4.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).at(20, p -> look(p, -3, 0, 3)).at(24, p -> { p.setShiftKeyDown(true); again(p, lights); }).at(28, p -> p.setShiftKeyDown(false)).shoot(3, 6, 10, 16, 26, 30, 34, 42));
         s.add(new Scene("e06-take-first", FIRST).hud().time(NIGHT).set(p -> { lantern(p, 0, 1, 4); look(p, .5, 1.5, 4.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).shoot(3, 7, 12, 22));
-        s.add(new Scene("e07-patch", over).at(-6, p -> Casts.launch(p, new Vec3(0, .6, 0))).tap(lights).shoot(2, 8, 11, 14, 18, 26, 40));
+        s.add(new Scene("e07-patch", over).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 4, anchor.z)).tap(lights).shoot(2, 8, 11, 14, 18, 26, 40));
         s.add(new Scene("e08-blind", CLOSE).time(LATE).set(p -> { foe(p, 0, 2, false); look(p, 0, 1, 2); }).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(lights).shoot(2, 5, 9, 20, 36));
         s.add(new Scene("e09-throw", WIDE).time(NIGHT).with(16, "shade_light_fingers").set(p -> { lantern(p, 2, 1, 3); foe(p, -1, 9, false); foe(p, 1, 10, false); look(p, 2.5, 1.5, 3.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).at(20, p -> look(p, 0, 0, 8)).at(24, p -> { p.setShiftKeyDown(true); again(p, lights); }).at(28, p -> p.setShiftKeyDown(false)).shoot(12, 25, 27, 29, 32, 36, 44));
         // Hand Shadows
@@ -442,7 +442,7 @@ public final class NewPowersPreview {
         s.add(new Scene("f10-owl-back", BACK).hud().time(NIGHT).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 12, anchor.z)).tap(shapes).walk(0, 50).shoot(8, 24, 44));
         s.add(new Scene("f11-both-hands", WIDE).time(LATE).with(24, "shade_both_hands").set(crowd).tap(shapes).shoot(6, 10, 12, 14, 18));
         s.add(new Scene("f12-larger", WIDE).time(LATE).with(24, "shade_larger_than_life").set(crowd).tap(shapes).shoot(6, 10, 12, 14, 18));
-        s.add(new Scene("f13-puppets", Lens.still(-6, 2.6, -3, 0, 2.2, 5)).time(NIGHT).set(p -> { wall(p, 6); block(p, 0, 0, -4, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState()); look(p, 0, 1.5, 6); }).tap(shapes).shoot(4, 8, 12, 16, 24));
+        s.add(new Scene("f13-puppets", Lens.still(-6, 2.6, -3, 0, 2.2, 5)).time(NIGHT).set(p -> { wall(p, 6); block(p, 0, 0, -4, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState()); foe(p, 4, 1, false); look(p, 0, 1.5, 6); }).tap(shapes).shoot(4, 8, 12, 16, 24));
         // Turnabout, and catching it
         s.add(new Scene("g01-turnabout", Lens.still(-5.4, 2.6, 5.4, 0, 1.7, .4)).time(LATE).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).shoot(-1, 2, 4, 6, 9, 12, 16, 24, 40));
         s.add(new Scene("g02-turnabout-back", BACK).hud().time(NIGHT).set(one).set(p -> lantern(p, 4, 1, 3)).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).at(20, p -> again(p, hand)).at(44, p -> again(p, shapes)).shoot(6, 14, 24, 28, 32, 36, 50, 56, 62));

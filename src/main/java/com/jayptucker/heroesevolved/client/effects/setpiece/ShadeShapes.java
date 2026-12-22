@@ -215,7 +215,7 @@ final class ShadeShapes {
         for (int i = 0; i < rows.n; i++) {
             int o = i * 6;
             // Rows with different ends leave cracks as fine as a hair between them, where the moonlight under the ink shows: they overlap.
-            double v0 = r[o], v1 = r[o + 1] + (a > .85 ? .006 : 0), a0 = r[o + 2], a1 = r[o + 3], b0 = r[o + 4], b1 = r[o + 5];
+            double v0 = r[o], v1 = r[o + 1] + (a > .97 ? .006 : 0), a0 = r[o + 2], a1 = r[o + 3], b0 = r[o + 4], b1 = r[o + 5];
             int n = Math.clamp((int) Math.ceil(Math.max(a1 - a0, b1 - b0) / wide), 1, 64);
             for (int j = 0; j < n; j++) {
                 double k0 = j / (double) n, k1 = (j + 1) / (double) n;
@@ -241,7 +241,7 @@ final class ShadeShapes {
 
     /** How one piece of ink is laid: see {@link #ink}. */
     static final class Ink {
-        double a = 1, rim = .85, w = .055, du = .8, dv = -.6, body = .95, wide = 9;
+        double a = 1, rim = .85, w = .055, du = .8, dv = -.6, body = .985, wide = 9;
         Field deep, alpha;
         boolean cheap;
         Ink a(double v) { a = v; return this; }
@@ -470,9 +470,10 @@ final class ShadeShapes {
         if (!c.soft() || up <= .01) return;
         double length = (o.wrist + 1.2) * size, k = smooth(0, 1, up);
         double lies = Math.PI - (Math.PI - o.stand) * k;
-        Lay m = sheet(at, dir, s -> { double x = s / size; return mixN(Math.PI, lies, smooth(-.1, .4, x)) + smooth(o.wrist + .3, o.wrist + .95, x) * (.3 + 2.1 * shut) * k; }, length, 40);
+        // Two joints, the knuckles and halfway along the fingers, and both of them fold toward dir. Its root is under their feet: it goes out behind them, then up.
+        Lay m = sheet(at.add(dir.scale(.4 * size)), dir, s -> { double x = s / size; return mixN(Math.PI, lies, smooth(-.1, .4, x)) - (smooth(o.wrist + .38, o.wrist + .6, x) * (.2 + 1.05 * shut) + smooth(o.wrist + .68, o.wrist + .86, x) * (.1 + 1.15 * shut)) * k; }, length, 48);
         double wrist = o.wrist;
-        ink(c, handRows(o.open < 0 ? .8 - .4 * shut : o.open, o.length, o.side, wrist), (u, v, out) -> m.at(u * size, (v + wrist) * size, out),
+        ink(c, handRows(o.open < 0 ? .85 - .2 * shut : o.open, o.length, o.side, wrist), (u, v, out) -> m.at(u * size, (v + wrist) * size, out),
                 new Ink().a(o.a * smooth(0, .25, up)).rim(o.rim).w(.05).light(o.du, .35).deep((u, v) -> .7 * smooth(.2, -wrist, v)));
     }
     static void riser(Canvas c, Vec3 at, Vec3 dir, double up, double shut, double size) { riser(c, at, dir, up, shut, size, new Riser()); }
@@ -553,8 +554,9 @@ final class ShadeShapes {
     }
     static void scrap(Canvas c, Vec3 p, double s, double th, float[] col, double a) {
         Vec3 u = new Vec3(Math.cos(th) * s, Math.sin(th * .7) * s * .5, Math.sin(th) * s), w = new Vec3(-Math.sin(th) * s * .7, s * .6 * Math.cos(th * 1.3), Math.cos(th) * s * .7);
-        float al = (float) a;
-        quad(c, p.add(u), p.add(w), p.subtract(u), p.subtract(w), col, al, al, al, al);
+        // One of these against the eye is a sheet across the whole view.
+        float al = (float) (a * smooth(.5, 1.3, c.camera().distanceTo(p)));
+        if (al > .01F) quad(c, p.add(u), p.add(w), p.subtract(u), p.subtract(w), col, al, al, al, al);
     }
     /** Rings running out over the ground from where someone went in or came up. */
     static void ripple(Canvas c, Vec3 at, double yaw, double e) {

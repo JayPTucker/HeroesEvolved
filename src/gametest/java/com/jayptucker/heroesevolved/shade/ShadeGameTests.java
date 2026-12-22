@@ -524,11 +524,25 @@ public final class ShadeGameTests {
         hero.after(LISTENS + RUNS_BY + 20, () -> {
             Runaway run = Casts.running(hero.p, Runaway.class);
             hero.ok(run != null, "It is out there");
+            hero.ok(run.at().subtract(hero.p.position()).horizontalDistance() > TREAD, "And it ran: it isn't under their feet");
             hero.p.setPos(run.at());
         });
         hero.finish(LISTENS + RUNS_BY + 24, () -> {
             hero.ok(!UMBRA.spent(hero.p) && Casts.running(hero.p, Runaway.class) == null, "Trodden on, it is theirs again");
             hero.ready(); hero.look(hero.p.position().add(0, 1, 5));
+        });
+    }
+
+    /** On open ground in broad day there is no dark to make for: it runs all the same, away from them. */
+    @GameTest(template = "rewind_empty", batch = "shade.turnabout_day", timeoutTicks = 400)
+    public static void itRunsByDayToo(GameTestHelper h) {
+        hour(h, NOON);
+        NewHero hero = hero(h, 12);
+        hero.check(() -> { ready(hero); hero.press(HAND); hero.press(UNDER); hero.release(HAND); hero.release(UNDER); });
+        hero.finish(LISTENS + RUNS_BY + 24, () -> {
+            Runaway run = Casts.running(hero.p, Runaway.class);
+            hero.ok(run != null, "It is still out there");
+            hero.ok(run.at().subtract(hero.p.position()).horizontalDistance() > TREAD, "And has got away from their feet");
         });
     }
 

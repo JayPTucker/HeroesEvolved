@@ -125,7 +125,7 @@ public final class SoarClient {
         boolean ready = h.glow >= 1 && !h.surging() && !h.spent(), flash = HudGauges.flash();
         int color = h.spent() ? SPENT : h.surging() ? flash ? 0xFFFFFFFF : MIDNIGHT : MOON;
         gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.surging() ? "∞" : Integer.toString(home)).pips(room, h.surging() ? room : home, h.surging() ? MIDNIGHT : MOON)
-                .label(h.spent() ? "SHADOWLESS" : h.surging() ? "TURNABOUT" : "SHADOWS", h.spent() ? SPENT : h.surging() ? MIDNIGHT : HudGauges.LABEL));
+                .label(h.spent() ? "SHADOWLESS" : "SHADOWS", h.spent() ? SPENT : h.surging() ? MIDNIGHT : HudGauges.LABEL));
         if (h.spent() || h.glowShown <= .02F && !h.burning()) return;
         int tint = h.burning() && flash || ready && flash ? 0xFFFFFFFF : MIDNIGHT;
         gauges.add(Gauge.ring(h.burning() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint).label(h.burning() ? "END IT" : "TURNABOUT", ready || h.burning() ? tint : HudGauges.LABEL));
