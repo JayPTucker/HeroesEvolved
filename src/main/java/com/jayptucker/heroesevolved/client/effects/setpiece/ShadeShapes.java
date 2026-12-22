@@ -527,16 +527,20 @@ final class ShadeShapes {
         int of = 22;
         float al = (float) (a * (c.soft() ? .75 : .55));
         double[] was = null;
+        float old = 0;
         for (int i = 0; i <= of; i++) {
             double x = i / (double) of * 2 - 1, th = mid + x * span / 2, q = Math.sqrt(Math.max(0, 1 - x * x)), cs = Math.cos(th), sn = Math.sin(th);
             double[] now = {at.x + (u.x * cs + v.x * sn) * r, at.y + (u.y * cs + v.y * sn) * r, at.z + (u.z * cs + v.z * sn) * r,
                     at.x + (u.x * cs + v.x * sn) * (r - w * q), at.y + (u.y * cs + v.y * sn) * (r - w * q), at.z + (u.z * cs + v.z * sn) * (r - w * q),
                     at.x + (u.x * cs + v.x * sn) * (r + w * .3 * q), at.y + (u.y * cs + v.y * sn) * (r + w * .3 * q), at.z + (u.z * cs + v.z * sn) * (r + w * .3 * q)};
+            // The end that sweeps past the eye would fill half the view: it is gone before it gets there.
+            float here = al * (float) smooth(.9, 2.1, c.camera().distanceTo(new Vec3(now[0], now[1], now[2])));
             if (was != null) {
-                four(c, was, 3, was, 0, now, 0, now, 3, col, al * .15F, al, al, al * .15F);
-                four(c, was, 0, was, 6, now, 6, now, 0, col, al, 0, 0, al);
+                four(c, was, 3, was, 0, now, 0, now, 3, col, old * .15F, old, here, here * .15F);
+                four(c, was, 0, was, 6, now, 6, now, 0, col, old, 0, 0, here);
             }
             was = now;
+            old = here;
         }
     }
     static void crescent(Canvas c, Vec3 at, Vec3 axis, double r, double mid, double span, double w, double a) { crescent(c, at, axis, r, mid, span, w, a, MOON); }
