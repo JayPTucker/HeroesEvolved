@@ -23,7 +23,8 @@ public final class Techniques {
             NewPowers.SUNBORN, List.of("glassmaker", "sun_cooking", "beacon_drinker", "mirror_shot", "signal_flare", "sundial", "burning_mirror"),
             NewPowers.WORLDWALKING, List.of("someone_stayed", "the_long_drop", "clockwatcher", "in_tune", "short_fall", "out_of_harms_way", "pearl_through"),
             NewPowers.REDSHIFT, List.of("full_circle", "skim", "beat_your_own_arrow", "passing_note", "hot_potato", "out_of_the_fire", "photo_finish"),
-            NewPowers.HEAVYWEIGHT, List.of("toss_the_caber", "human_tower", "moving_day", "sea_floor", "arm_wrestle", "high_striker", "chalk_cloud"));
+            NewPowers.HEAVYWEIGHT, List.of("toss_the_caber", "human_tower", "moving_day", "sea_floor", "arm_wrestle", "high_striker", "chalk_cloud"),
+            NewPowers.SHADE, List.of("shadow_tag", "dead_fuse", "black_on_black", "puppet_show", "cats_eyes", "eyes_shut", "new_moon"));
 
     private Techniques() {}
 

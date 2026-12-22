@@ -122,6 +122,7 @@ public final class Sunspot {
             return true;
         }
         private void strike(double base) {
+            com.jayptucker.heroesevolved.shade.ShadeNodes.flash(p.serverLevel(), at, reach() + 1.5, p);
             for (LivingEntity foe : StyleHits.foes(p, at.add(0, 1.5, 0), reach() + 2)) {
                 double d = Math.hypot(foe.getX() - at.x, foe.getZ() - at.z);
                 if (d > reach() + foe.getBbWidth() * .5 || foe.getY() < at.y - 3) continue;

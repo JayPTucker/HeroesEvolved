@@ -118,6 +118,10 @@ final class UltimateTable {
         m.put("heavyweight_big_swing", com.jayptucker.heroesevolved.heavyweight.HeavyweightUltimates.OFFENSE);
         m.put("heavyweight_hold_up_the_sky", com.jayptucker.heroesevolved.heavyweight.HeavyweightUltimates.DEFENSE);
         m.put("heavyweight_many_hands", com.jayptucker.heroesevolved.heavyweight.HeavyweightUltimates.SUPPORT);
+        // Shade
+        m.put("shade_falls_first", com.jayptucker.heroesevolved.shade.ShadeUltimates.OFFENSE);
+        m.put("shade_cupped_hands", com.jayptucker.heroesevolved.shade.ShadeUltimates.DEFENSE);
+        m.put("shade_good_night", com.jayptucker.heroesevolved.shade.ShadeUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

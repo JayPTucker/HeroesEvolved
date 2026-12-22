@@ -35,6 +35,7 @@
     "SpeedWaterAttackMixin",
     "SpeedStairsMixin",
     "SunkPlayerMixin",
+    "CoveredLightMixin",
     "CarriedPickMixin",
     "PossessionInputMixin",
     "PossessionSyncMixin",

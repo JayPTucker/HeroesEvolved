@@ -23,6 +23,9 @@ public final class MenuThemeGameTests {
             String power = MimicColors.power(i);
             MenuTheme theme = MenuTheme.of(power);
             powers++;
+            // A name added without its colour once shifted every later power onto another's (December 22, 2026).
+            h.assertTrue(power.equals("empathic_mimicry") || MimicColors.color(i) != MimicColors.color("empathic_mimicry"),
+                    power + ": no colour of its own in MimicColors, so it would show as the empath's gold");
             h.assertTrue(theme.stamina() == PowerUiColors.fill(power), power + ": the menu's stamina colour must be the HUD bar's");
             h.assertTrue(theme.ink() == PowerUiColors.fill(power), power + ": learned hexes must take the power's own colour");
             h.assertTrue(MenuTheme.brightness(theme.accent()) >= MenuTheme.READABLE, power + ": headings too dark to read ("

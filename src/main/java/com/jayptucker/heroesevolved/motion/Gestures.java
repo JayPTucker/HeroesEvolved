@@ -46,7 +46,9 @@ public final class Gestures {
             ArmPose.RS_CARRY, ArmPose.RS_HANG, ArmPose.RS_AWAKEN,
             ArmPose.HEAVY_CARRY_ONE, ArmPose.HEAVY_CARRY_BOTH, ArmPose.HEAVY_CARRY_OVER, ArmPose.HEAVY_SPIN, ArmPose.HEAVY_SINK, ArmPose.HEAVY_FALL,
             ArmPose.HEAVY_KNEES, ArmPose.HEAVY_PIN, ArmPose.HEAVY_BARGE, ArmPose.HEAVY_PUSH, ArmPose.HEAVY_READY, ArmPose.HEAVY_SHIELD, ArmPose.HEAVY_PLOUGH,
-            ArmPose.HEAVY_ROOF, ArmPose.HEAVY_HOUSE, ArmPose.HEAVY_CLIMB, ArmPose.HEAVY_RIDE, ArmPose.HEAVY_BUCKLED, ArmPose.HEAVY_AWAKEN);
+            ArmPose.HEAVY_ROOF, ArmPose.HEAVY_HOUSE, ArmPose.HEAVY_CLIMB, ArmPose.HEAVY_RIDE, ArmPose.HEAVY_BUCKLED, ArmPose.HEAVY_AWAKEN,
+            ArmPose.SHADE_UNDER, ArmPose.SHADE_WAIT, ArmPose.SHADE_PULL, ArmPose.SHADE_DUSK, ArmPose.SHADE_JAWS, ArmPose.SHADE_OWL,
+            ArmPose.SHADE_CURL, ArmPose.SHADE_AHEAD, ArmPose.SHADE_LOW_SUN, ArmPose.SHADE_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -165,6 +167,14 @@ public final class Gestures {
                     HEAVY_GIVE, HEAVY_PUNT, HEAVY_HAUL, HEAVY_RUG, HEAVY_CLAP, HEAVY_HOUSE, HEAVY_CLIMB, HEAVY_RIDE,
                     HEAVY_ONE_MORE, HEAVY_BUCKLED, HEAVY_SHRUG, HEAVY_HEAP, HEAVY_ULT_SWING, HEAVY_ULT_SKY,
                     HEAVY_ULT_HANDS, HEAVY_AWAKEN -> com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.body(pose, age);
+            case SHADE_SIT_UP, SHADE_BLINK, SHADE_DIVE, SHADE_DROP, SHADE_UNDER, SHADE_COME_UP, SHADE_COME_UP_RUN, SHADE_BOTH,
+                    SHADE_TAP, SHADE_TRIP, SHADE_REACH, SHADE_WAIT, SHADE_SNAP, SHADE_POUNCE, SHADE_LAND, SHADE_CATCH_ARM,
+                    SHADE_GRAB, SHADE_PULL, SHADE_TREAD, SHADE_SET, SHADE_CATCH, SHADE_CLOSE, SHADE_DUSK, SHADE_LET_GO,
+                    SHADE_CLOSE_RUN, SHADE_COVER_EYES, SHADE_TAKE, SHADE_SET_DOWN, SHADE_THROW, SHADE_JAWS, SHADE_JAWS_SHUT,
+                    SHADE_ANTLERS, SHADE_OWL, SHADE_CURL, SHADE_HERON, SHADE_JAB, SHADE_CROSS, SHADE_LIFT, SHADE_SCYTHE,
+                    SHADE_DUCK, SHADE_UPPERCUT, SHADE_TURNABOUT, SHADE_SHADOWLESS, SHADE_STAMP, SHADE_PICK, SHADE_AHEAD,
+                    SHADE_BECKON, SHADE_COVER_FRIEND, SHADE_LOW_SUN, SHADE_LOW_SUN_SHUT, SHADE_CUT, SHADE_FALLS,
+                    SHADE_WALKS_AWAY, SHADE_CUP, SHADE_OPEN_HANDS, SHADE_GOOD_NIGHT, SHADE_AWAKEN -> com.jayptucker.heroesevolved.shade.ShadeMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

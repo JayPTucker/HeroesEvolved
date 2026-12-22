@@ -25,7 +25,8 @@ public final class EndMoves {
         case "pyrokinesis"->Pattern.FAN;case "cryokinesis"->Pattern.IMPACT;case "electrokinesis","invisibility"->Pattern.LATTICE;
         case "hydrokinesis","flight"->Pattern.SPIRAL;case "radiation","power_amplification"->Pattern.NOVA;
         case "quake","phasing"->Pattern.FAULT;case "sonic_resonance","aurora"->Pattern.RING;case "superspeed","shapeshifting","heavyweight"->Pattern.CHARGE;
-        case "telepathy"->Pattern.MIND;case "matter_assembly"->Pattern.FRAME;
+        case "telepathy"->Pattern.MIND;
+        case "shade"->Pattern.FAULT;case "matter_assembly"->Pattern.FRAME;
         case "regeneration"->Pattern.SIPHON;case "vibe","sunborn"->Pattern.PRISM;case "time_manipulation","empathic_mimicry","worldwalking","redshift"->Pattern.SEQUENCE;
         default->Pattern.STONE;
     };}

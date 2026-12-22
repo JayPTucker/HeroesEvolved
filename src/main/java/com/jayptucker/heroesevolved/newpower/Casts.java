@@ -197,6 +197,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.tick(event.getServer());
         com.jayptucker.heroesevolved.redshift.RedshiftService.tick(event.getServer());
         com.jayptucker.heroesevolved.heavyweight.HeavyweightService.tick(event.getServer());
+        com.jayptucker.heroesevolved.shade.ShadeService.tick(event.getServer());
         Soaring.tick(event.getServer());
     }
 
@@ -211,6 +212,7 @@ public final class Casts {
         com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.forget(p);
         com.jayptucker.heroesevolved.redshift.RedshiftService.forget(p);
         com.jayptucker.heroesevolved.heavyweight.HeavyweightService.forget(p);
+        com.jayptucker.heroesevolved.shade.ShadeService.forget(p);
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
@@ -223,5 +225,6 @@ public final class Casts {
         com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.clear();
         com.jayptucker.heroesevolved.redshift.RedshiftService.clear();
         com.jayptucker.heroesevolved.heavyweight.HeavyweightService.clear();
+        com.jayptucker.heroesevolved.shade.ShadeService.clear();
     }
 }

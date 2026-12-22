@@ -303,12 +303,20 @@ act("heavyweight_hurl", "heavyweight", 1, "basic", "a throw of 6, 25% more for e
 act("heavyweight_come_down", "heavyweight", 2, "heavy", "a leap of up to 12 blocks (40 held) and a dent of 5.5 round where it ends", dmg=5.5, n=2, cd=2.5, fixed=14)
 act("heavyweight_barge", "heavyweight", 3, "heavy", "8 blocks through whatever stands there, 5 and 2 more for the wall; held, up to 5 s (3 a second)", dmg=7, blocks=8, cd=3, drain=3, fixed=16)
 act("heavyweight_got_it", "heavyweight", 4, "quick", "one blow or shot caught in a second; held, the load is a shield (3 a second)", fixed=12, cd=2, drain=3)
+# --- Shade (2.0, December 2026). Its reserve is the shadows it casts: each thing a shadow does takes one away until it
+# slides home, quickly over dark ground and slowly over light. How far a move reaches is the light's to say, not the price's.
+act("shade_underhand", "shade", 1, "basic", "a blow of 5 from behind, wherever the two shadows meet; held, it waits unseen and lands up to x2.2 (2 a second)", dmg=5 * .9, util=1, cd=.7, drain=2)
+act("shade_go_under", "shade", 1, "quick", "out of another shadow up to 24 blocks off; held, flat on the ground (4 a second on lit ground, 2.2 in the dark)", fixed=9, cd=1.2, drain=4)
+act("shade_stay_put", "shade", 2, "skill", "legs held 3 s, though it can still turn and swing (half control); held, pulled under (3.2 a second)", dmg=1, ctrl=1.5, util=6, cd=2.5, drain=3.2)
+act("shade_lights_out", "shade", 3, "quick", "one light covered for 30 s; held, every light within 12 (3.6 a second)", fixed=12, cd=2, drain=3.6)
+act("shade_hand_shadows", "shade", 4, "skill", "the Crocodile's bite of 7.5, wider and harder by a light; the other five shapes cost the same (held, 2 a second)", fixed=18, cd=3, drain=2)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
                 "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
                 "redshift",
-                "heavyweight"]
+                "heavyweight",
+                "shade"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -725,6 +733,17 @@ reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*t
          note="Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2.")
 reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam", 0, 11 * 2.8, factor=.7, extra=11 * .45, old_extra=0, ctrl=1, util=4,
          note="Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash).")
+# Shade (2.0). Base damage, before NewPowers.grown.
+reviewed("shade_do_as_i_do", "shade/ShadeNodes#echo", "your own blows again at 50%, from the far side, for 10 s: about eight of 2.6 land", 0, 8 * 2.6 * .5, factor=.9, ctrl=1, util=6,
+         note="Worth what the bearer's own hands are; the foe is also between two of you, so one of you is always behind it.")
+utility_reviews("shade/ShadeNodes", [("shade_sleight_of_hand", "Sleight of Hand: a foe's hands emptied; a player's can't close for 3 s"),
+    ("shade_go_on_ahead", "Go On Ahead: the shadow scouts up to 48 blocks, and the bearer can follow it there"),
+    ("shade_under_my_shadow", "Under My Shadow: a friend unseen for 10 s, and one blow at them wasted"),
+    ("shade_follow_me_down", "Follow Me Down: friends within 8 travel under together, and each comes up with one free blow")])
+reviewed("shade_low_sun", "shade/LowSun#tick", "7+1.4*tier as everyone's shadow is pulled in under the hand; dragged into a heap, off their feet", 0, 12.6, n=3, factor=.9, ctrl=1.5, util=4,
+         note="Telegraphed for the 3 s the light takes to sink, kneeling and in plain sight; walls stop the pull.")
+reviewed("shade_cut_loose", "shade/CutLoose#tick", "its own shadow, one strike of 1.2+.25*tier every 22 ticks for 15 s, and each blow the foe lands given back to it (20 at most)", 0, 13 * 2.45, factor=.62, extra=5, old_extra=0, ctrl=1, util=4,
+         note="The shadow has to reach it, and the foe can strike back at it; the extra is what it gives back (conditional).")
 
 # Redshift (2.0). Base damage, before NewPowers.grown.
 reviewed("redshift_long_exposure", "redshift/LongExposure#tick", "7+1.7*tier to every foe within 16 (twelve at most), all at once as the shutter closes", 0, 13.8, n=3, factor=.9, util=5,
@@ -774,6 +793,8 @@ reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.Thou
          factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
 reviewed("heavyweight_big_swing", "heavyweight/HeavyweightUltimates.BigSwing", "11+tier to everything it meets going round, 9 blocks out, then 15+1.6*tier down a line", 0, 16 + 23 * .6, n=3, ctrl=1,
          note="The two halves only both land on someone in front; the line is counted at .6.")
+reviewed("shade_falls_first", "shade/ShadeUltimates.FallsFirst", "2 s in the dark, then 15+2.6*tier as each foe's shadow falls and it follows", 0, 28, n=3, factor=.9, ctrl=2,
+         note="Everyone within its reach who still has a shadow to cut; whoever is out of it when the lights go is spared.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 reviewed("redshift_dark_star", "redshift/RedshiftUltimates.DarkStar", ".6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out", 0, 5 * 1.1 + 20, n=3, factor=.9, ctrl=3,
          note="Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck.")
@@ -788,6 +809,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("worldwalking_crossroads", "Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend"),
     ("heavyweight_hold_up_the_sky", "Hold Up the Sky: 8 s under a roof of earth nine blocks wide that nothing gets through from above; then 9+tier+.7 a hit taken (9 more at most) where it is thrown (conditional)"),
     ("heavyweight_many_hands", "Many Hands: 12 s of lifting and throwing for friends within 24, 6+tier healed, and any who were down are up"),
+    ("shade_cupped_hands", "Cupped Hands: 10 s shut inside two hands of shadow, nothing gets in; then they open and throw back half of what they caught, 16 at most (conditional)"),
+    ("shade_good_night", "Good Night: 15 s; friends within 32 mended, rested and slept clean; foes asleep until something touches them"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -840,7 +863,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
-               "heavyweight":"heavyweight/GrapplerStyle"}
+               "heavyweight":"heavyweight/GrapplerStyle",
+               "shade":"shade/ShadowboxingStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -968,6 +992,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "the image they hit runs through them for .98, then a palm at 2x")),
     ("heavyweight", .93, 1.62, 1, 1.46, 2, .95 + .87 * 2, ("forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held)", "up, over and down 1.4+.22*tier, on their back",
         "boot 1.3+.16*tier, shoved", "over backwards .8+.15*tier, then a strike at 2x")),
+    ("shade", .87, 1.62, 1, 1.05, 3, 1 + .87 * 2, ("blow .75+.12*tier", "their own shadow from behind, 1.4+.22*tier", "a cross at the shadow on the ground .9+.15*tier, off their feet",
+        "a hand under the chin .95+.05 a Power Level, then a blow at 2x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1108,7 +1134,8 @@ POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # The new world's powers (2.0): four branches, every node at the Level its page gives it (the tree's own "power_level"),
 # up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
 NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
-              "heavyweight")
+              "heavyweight",
+              "shade")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1591,7 +1618,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Shade) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")

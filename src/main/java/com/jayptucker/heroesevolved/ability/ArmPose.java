@@ -423,6 +423,24 @@ public enum ArmPose {
      *  hands clapped, everybody waved on, and the awakening (held). */
     RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE, RS_ESCAPE, RS_PAST_RED, RS_EXPOSE, RS_AWAY, RS_RING,
     RS_CLAP, RS_WAVE_ON, RS_AWAKEN,
+    /** Shade (shade/ShadeMotion, client/ShadePoses): low, folded, and the hand stops while the shadow's goes on. Sitting up
+     *  after Turnabout and the blink of somebody thrown into the light; the dive, the drop, lying under (held), up out of
+     *  it and up running; both fists; a tap; the trip on the run; the reach and its wait (held); the snap; the leap and
+     *  the landing on a palm; an arm caught out of the air; the grab, the pull (held), the tread; hands set, a catch. */
+    SHADE_SIT_UP, SHADE_BLINK, SHADE_DIVE, SHADE_DROP, SHADE_UNDER, SHADE_COME_UP, SHADE_COME_UP_RUN, SHADE_BOTH, SHADE_TAP,
+    SHADE_TRIP, SHADE_REACH, SHADE_WAIT, SHADE_SNAP, SHADE_POUNCE, SHADE_LAND, SHADE_CATCH_ARM, SHADE_GRAB, SHADE_PULL,
+    SHADE_TREAD, SHADE_SET, SHADE_CATCH,
+    /** Light: a hand closed over it, the dusk drawn in (held) and let go, closed on the run, over somebody's eyes, taken,
+     *  set down, thrown. The Hand Shadows: the Crocodile open (held) and shut, the Stag, the Owl (held), curled up under the
+     *  Tortoise (held), the Heron. */
+    SHADE_CLOSE, SHADE_DUSK, SHADE_LET_GO, SHADE_CLOSE_RUN, SHADE_COVER_EYES, SHADE_TAKE, SHADE_SET_DOWN, SHADE_THROW,
+    SHADE_JAWS, SHADE_JAWS_SHUT, SHADE_ANTLERS, SHADE_OWL, SHADE_CURL, SHADE_HERON,
+    /** Shadowboxing: the jab at the air, the cross at the ground, the open hand that lifts, the low scythe, Duck and the hand
+     *  under the chin. Then Turnabout, Shadowless, the stamp on a runaway; a pick, the shadow sent ahead (held), a beckon, a
+     *  friend covered; Low Sun (held) and its close, the cut; the three Supers, and the awakening (held). */
+    SHADE_JAB, SHADE_CROSS, SHADE_LIFT, SHADE_SCYTHE, SHADE_DUCK, SHADE_UPPERCUT, SHADE_TURNABOUT, SHADE_SHADOWLESS, SHADE_STAMP,
+    SHADE_PICK, SHADE_AHEAD, SHADE_BECKON, SHADE_COVER_FRIEND, SHADE_LOW_SUN, SHADE_LOW_SUN_SHUT, SHADE_CUT, SHADE_FALLS,
+    SHADE_WALKS_AWAY, SHADE_CUP, SHADE_OPEN_HANDS, SHADE_GOOD_NIGHT, SHADE_AWAKEN,
     /** The last blow over Sylar, stopped (time/wayback/WayBackButterfly): a step up to him, whatever is in the hand drawn
      *  up overhead and held there, shaking; it falls, and stops dead a hand from the one who is suddenly in the way; a
      *  step back off them, and the arm comes down slowly, forgotten. */

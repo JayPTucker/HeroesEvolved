@@ -216,7 +216,7 @@ public final class Light {
         private void hit(LivingEntity foe, Vec3 way) {
             double damage = shot.damage * (SunbornNodes.haloed(foe) || SunbornNodes.marked(p, foe) ? 1.25 : 1) * (shot.crit ? 1.5 : 1);
             boolean haloed = SunbornNodes.haloed(foe);
-            Casts.hurt(p, foe, SunbornService.damage(p, damage));
+            Casts.hurt(p, foe, SunbornService.damage(p, damage * com.jayptucker.heroesevolved.shade.Dusk.dims(foe)));
             Casts.move(foe, way.multiply(1, 0, 1).scale(shot.heavy ? .45 : .12).add(0, shot.heavy ? .14 : .03, 0));
             Vec3 at = Casts.centre(foe).subtract(way.scale(foe.getBbWidth() * .5));
             strike(p, at, way.scale(-1), shot.crit || shot.heavy ? 1.4 : .9, foe);

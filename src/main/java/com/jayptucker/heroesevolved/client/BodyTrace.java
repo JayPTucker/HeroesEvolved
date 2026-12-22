@@ -58,7 +58,7 @@ public final class BodyTrace extends RenderLayer<AbstractClientPlayer, PlayerMod
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, float limbSwing,
                        float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
-        if (ClientReserves.get(player.getId()) == null || IrisLink.shadowPass()) return;
+        if (ClientReserves.get(player.getId()) == null || IrisLink.shadowPass() || ClientShade.drawing()) return;
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         PlayerModel<AbstractClientPlayer> model = getParentModel();
         Limbs l = new Limbs();

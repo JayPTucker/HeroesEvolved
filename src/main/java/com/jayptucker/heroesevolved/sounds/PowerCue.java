@@ -41,13 +41,15 @@ public enum PowerCue {
             "empathic_mimicry", "phasing", "pyrokinesis", "quake", "radiation", "regeneration", "shapeshifting",
             "sonic_resonance", "superspeed", "telekinesis", "telepathy", "time_manipulation", "vibe", "power_amplification",
             "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
-            "heavyweight");
+            "heavyweight",
+            "shade");
 
     /** Powers with a fighting style, which alone have STRIKE and DODGE cues. */
     public static final Set<String> STYLED = Set.of(
             "cryokinesis", "electrokinesis", "hydrokinesis", "invisibility", "phasing", "pyrokinesis", "quake",
             "regeneration", "superspeed", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
-            "heavyweight");
+            "heavyweight",
+            "shade");
 
     public static boolean has(String power, PowerCue cue) {
         if (!POWERS.contains(power)) return false;

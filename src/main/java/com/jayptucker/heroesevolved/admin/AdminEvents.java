@@ -338,6 +338,10 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.heavyweight.WholeHouse.status(server),
                 com.jayptucker.heroesevolved.heavyweight.WholeHouse.anyUp(server), com.jayptucker.heroesevolved.heavyweight.WholeHouse.anyUp(server),
                 "Put selected's home back", "Put every home back"));
+        // Shade (2.0: shade/ShadeAdmin): what it has left standing in the world.
+        out.add(entry("shade", "Shade: covered lights", true, (player ? target.getName().getString() : "Select an online player") + " / cancel: every light, dusk and Shade (whole server)",
+                com.jayptucker.heroesevolved.shade.ShadeAdmin.status(server, target), com.jayptucker.heroesevolved.shade.ShadeAdmin.active(server), player,
+                "Selected: shadows home, Turnabout ready", "Selected: Shadowless", "Selected: up out of the ground"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -714,6 +718,7 @@ public final class AdminEvents {
                 };
             };
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
+            case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
             case "hole" -> switch (variant) {
                 case 0 -> target == null ? "Select an online held player to let go."
                         : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
@@ -872,6 +877,7 @@ public final class AdminEvents {
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "meridian" -> com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
             case "turning" -> com.jayptucker.heroesevolved.turning.TurningCommands.reset(server);
+            case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.cancel(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();

@@ -1,0 +1,92 @@
+{
+  "name": "Shade",
+  "start": "## The idea",
+  "lead": "The plan for Shade, one of 2.0's new powers.",
+  "hero": "Your shadow used to do what you did. Now you do what it does: whatever it touches, you can touch, and only lit ground is in its way.",
+  "search": "The design plan for Shade, a stealth power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, how a hunted player can find you, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "The sun is low behind someone. Their shadow's hand runs across the grass to a zombie far off, touches the zombie's shadow, and a hand rises behind the zombie and strikes it.",
+  "play": {
+    "id": "touch",
+    "from": 6,
+    "still": 37
+  },
+  "colours": {
+    "main": "#f4ebcf",
+    "mark": "#86a3f0",
+    "edge": "#3a4a8c",
+    "deep": "#161f4a"
+  },
+  "sketch": {
+    "The idea: what your shadow touches, you touch": "touch",
+    "One shadow": "night",
+    "How it plays: read the light, reach, be gone": "shadows",
+    "Unseen, and how they find you": "found",
+    "What it looks like from inside": "under",
+    "Turnabout (the overcharge)": "turnabout",
+    "Movement and fighting: Shadowboxing": "fight",
+    "Getting around": "flat",
+    "Move evolutions": "evolutions",
+    "Signatures": "lowsun",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "Underhand": "underhand",
+    "Go Under": "gounder",
+    "Stay Put": "stayput",
+    "Lights Out": "lightsout",
+    "Hand Shadows": "handshadows"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-what-your-shadow-touches-you-touch"
+    ],
+    [
+      "Being found",
+      "unseen-and-how-they-find-you"
+    ],
+    [
+      "Turnabout",
+      "turnabout-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-shadowboxing"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

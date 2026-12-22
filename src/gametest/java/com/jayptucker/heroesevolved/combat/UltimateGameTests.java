@@ -56,7 +56,8 @@ public final class UltimateGameTests {
             "flight", "quake", "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility",
             "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption",
             "aurora", "sunborn", "worldwalking",
-            "heavyweight");
+            "heavyweight",
+            "shade");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");
@@ -67,7 +68,8 @@ public final class UltimateGameTests {
 
     /** Offenses that sweep a whole stretch of ground: they are aimed at a foe but never hold one. */
     private static final Set<String> SWEEPS = Set.of("aurora_iron_tide", "sunborn_sunspear",
-            "heavyweight_big_swing");
+            "heavyweight_big_swing",
+            "shade_falls_first");
 
     private static final float FOE_HEALTH = 200;
 

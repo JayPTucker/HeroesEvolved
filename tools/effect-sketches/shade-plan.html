@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shade plan</title>
+<meta name="claude:search" content="The design plan for Shade, a stealth power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, how a hunted player can find you, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#f4ebcf;--mark:#86a3f0;--edge:#3a4a8c;--deep:#161f4a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="The sun is low behind someone. Their shadow&#x27;s hand runs across the grass to a zombie far off, touches the zombie&#x27;s shadow, and a hand rises behind the zombie and strikes it."></canvas>
+<div>
+<h1>Shade</h1>
+<p>Your shadow used to do what you did. Now you do what it does: whatever it touches, you can touch, and only lit ground is in its way.</p>
+</div>
+</div>
+<div class="lead"><p>The plan for Shade, one of 2.0's new powers. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="shade.html">Watch the effect sketches</a> · <a href="shade-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-what-your-shadow-touches-you-touch">The idea</a><a href="#unseen-and-how-they-find-you">Being found</a><a href="#turnabout-the-overcharge">Turnabout</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-shadowboxing">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-four-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#reactions">Reactions</a><a href="#the-story">Story</a><a href="#open-for-the-user">Questions</a></nav>
+<main>
+<section class="part" id="the-idea-what-your-shadow-touches-you-touch">
+<h2>The idea: what your shadow touches, you touch <a class="watch" href="shade.html#touch">Watch it</a></h2>
+<p>Your shadow used to do what you did. Now you do what it does. It lies on the ground, away from the light, and wherever it reaches, so do you.</p>
+<p>So you don't look at your enemy any more. You look at the ground between you: where the light comes from, whose shadow falls where, and how much bright grass lies in the way.</p>
+<ul><li><b>What it is for:</b> stealth and assassination. You strike from the side nobody is watching, you're gone before they turn round, and you choose which lights stay lit.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Ink</b> is your shadow. <b>Midnight blue</b> is where a shadow is deep enough to go into. <b>Moonlight</b>, a pale cream, is the edge that faces the light, and the mark of a touch.</li><li><b>Its shapes</b> are flat: real outlines thrown on the ground, long-armed hands, and crescents. Nothing Shade makes has any thickness. It lies on whatever is there, or peels up off it.</li><li><b>Element:</b> shadow. See "Reactions".</li><li><b>Never</b> smoke, never violet, never glowing eyes in the dark.</li></ul>
+</section>
+<section class="part" id="one-shadow">
+<h2>One shadow <a class="watch" href="shade.html#night">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>Whatever your shadow touches, you can touch.</b> Touch a foe's shadow with yours and you've touched the foe, however far off its body is and whichever way its shield points.</li><li><b>Only lit ground counts as distance.</b> Your shadow can stretch over 6 blocks of light at Level 1, up to 12 at Level 30. Dark ground costs nothing, up to 32 blocks in all, because there it is all one shadow already.</li><li><b>The shadows are the real ones.</b> The game knows where the sun and the lamps are. A body's shadow falls away from the light on it: short at noon, long in the evening, and round a campfire, outward like the spokes of a wheel.</li><li><b>So by day you look for shade, and by night you look for light.</b> At noon a tree, a wall or a cloud is an island. After dark the whole land is yours, and a torch is a wall.</li><li><b>You only ever have your own shadow.</b> All five moves do something with it: strike with it, go into it, hold on with it, make room for it, or give it a shape.</li><li><b>It is fair to be hit by.</b> The shadow always moves first. Before anything of Shade's lands, its hand comes creeping over the ground, and your own shadow does something you didn't do.</li></ul>
+<table class="stack"><thead><tr><th>The light</th><th>What it does for you</th></tr></thead><tbody>
+<tr><td><b>High noon</b></td><td>Shadows are puddles. You need to be within 6 blocks, or have shade on the way</td></tr>
+<tr><td><b>Low sun, or a low moon</b></td><td>Every shadow is long. Touch the tip of one and you've got whoever stands at the other end</td></tr>
+<tr><td><b>A fire or a lamp</b></td><td>Everyone round it throws their shadow outward, to you, out in the dark</td></tr>
+<tr><td><b>Night, caves, the End</b></td><td>All one shadow. Anyone in the dark is in reach; anyone in the light is not</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="how-it-plays-read-the-light-reach-be-gone">
+<h2>How it plays: read the light, reach, be gone <a class="watch" href="shade.html#shadows">Watch it</a></h2>
+<ol><li><b>Read the light.</b> Get the sun behind you, or behind them. Find the shade that leads there. Or change the light.</li><li><b>Reach.</b> Your shadow gets there without you. It takes hold, or strikes, or you come up out of it.</li><li><b>Be gone.</b> Down into the nearest dark, and up somewhere else.</li></ol>
+<p><b>The shadows you cast are your gauge.</b> Nobody else casts more than one. You cast two at Level 1 and one more every few Levels, up to eight at 30, fanned round your feet like a footballer's under floodlights. Each thing your shadow does takes one away with it, and it slides home when it's done: quickly over dark ground, slowly over light. With none left you can't go under, so keep one back. A small ring in the top-left row counts them. Nothing else has to be watched.</p>
+</section>
+<section class="part" id="unseen-and-how-they-find-you">
+<h2>Unseen, and how they find you <a class="watch" href="shade.html#found">Watch it</a></h2>
+<p>Being hidden is worth nothing if it isn't fair, so there is one rule for the players you hunt: <b>count the shadows.</b></p>
+<ul><li><b>On lit ground everyone can see you.</b> Go under in the open by day and you're a shadow with nobody standing in it. Hit the shadow and they've hit you, half as hard again.</li><li><b>In shade or in the dark nobody can,</b> while you keep still. Move, and a thin moonlit edge shows, brighter the faster you go.</li><li><b>Somebody with one shadow too many has you in it.</b> Riding in a player's shadow lasts 10 seconds at most.</li><li><b>Light throws you out.</b> A torch in the hand, a flash, a lamp set down beside you: any of them, close to, and you're standing there blinking.</li><li><b>Cats, wolves and foxes always know.</b> They stop and stare at you.</li><li><b>You can't strike from below.</b> You come up, or your hand does, and either one shows half a second early.</li></ul>
+</section>
+<section class="part" id="what-it-looks-like-from-inside">
+<h2>What it looks like from inside <a class="watch" href="shade.html#under">Watch it</a></h2>
+<p>Going under isn't going dark. It's the other way up.</p>
+<ul><li><b>You're beneath the ground, looking up through it.</b> Where light falls, the ground is a pale ceiling you can't see through. Where shadow falls, there's a hole in it, and through the hole you see the world.</li><li><b>So everyone's shadow is a window,</b> in their own shape, with them standing at its edge, feet toward you.</li><li><b>At night it's all window,</b> and the lamps are pale discs you have to swim round.</li><li><b>Coming up</b> is going through one of them.</li><li>Your view never turns upside down: up is still up, and the mouse works as it always does.</li></ul>
+</section>
+<section class="part" id="turnabout-the-overcharge">
+<h2>Turnabout (the overcharge) <a class="watch" href="shade.html#turnabout">Watch it</a></h2>
+<p>Touch foes who never saw you, or cover lights, and your shadow swells: its edge starts to lift off the ground. When it is sitting up, press Underhand and Go Under together.</p>
+<ul><li><b>You change places.</b> Your shadow stands up, twice your height, flat as a cut-out, and you lie down where it was. For 8 seconds you move as it: it strikes twice as far, your moves use no shadows, and blows go straight through it.</li><li><b>The risk is lying at its feet.</b> You're the dark shape on the ground now. Anyone who thinks to look down can hit you.</li><li><b>It likes it up there.</b> After 8 seconds it stops listening, and then it runs. You sit up without it, <b>Shadowless</b>: grey in the face, casting nothing, and none of your moves will answer.</li><li><b>You have to catch it.</b> It makes for the nearest dark, and it won't cross light. Step on it and it's yours again. Friends with torches can pen it in. Leave it alone and it slinks back by itself: 5 seconds, and one more for each second you stayed up past 8.</li></ul>
+<p>The best part and the price are the same thing: your shadow has found out what it's like to be you.</p>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows</h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Shade looks</th></tr></thead><tbody>
+<tr><td>1</td><td>You cast two shadows. The second falls where no light can explain it</td></tr>
+<tr><td>10</td><td>Four, fanned round your feet. They do things a moment before you do</td></tr>
+<tr><td>20</td><td>Six. Their hands are too long, and where they meet a wall they climb it</td></tr>
+<tr><td>30</td><td>Eight. Stand still and two of them won't lie down: they stand behind your shoulders, flat, twice your height</td></tr>
+</tbody></table>
+<p>Sneak, and they all fold into one.</p>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Each changes with how you press it.</p>
+<section class="move"><h3>Underhand <small>Level 1</small> <a class="watch" href="shade.html#underhand">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Your shadow's hand runs out along the ground to the foe you look at. Where it touches their shadow, a hand comes up behind them and strikes. Shields and raised arms face the wrong way</dd></div><div><dt>Hold</dt><dd>Keep the hand waiting in their shadow, up to 3 seconds. The longer it waits unseen, the harder it lands</dd></div><div><dt>In the air</dt><dd>It comes up under you as you land, fingers first, and throws everyone within 3 blocks</dd></div><div><dt>Sprinting</dt><dd>Your shadow runs on ahead and takes their legs, so they're down when you get there</dd></div><div><dt>Sneaking</dt><dd>Only a tap on the shoulder. No harm and no sound: they turn round to look, and so does everyone beside them</dd></div><div><dt>Right after a dodge</dt><dd>Both of you strike: your fist from the front, your shadow from behind</dd></div></dl></section>
+<section class="move"><h3>Go Under <small>Level 1</small> <a class="watch" href="shade.html#gounder">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Drop into your own shadow and come up out of any shadow it touches, up to 24 blocks off, behind whoever casts it</dd></div><div><dt>Hold</dt><dd>Stay down, flat on the ground, quick and silent: under doors, through bars, round corners. Up to 4 seconds on lit ground, as long as you like in the dark (held drain)</dd></div><div><dt>In the air</dt><dd>Fall into your shadow on the ground below, however far down it is, and come to no harm</dd></div><div><dt>Sprinting</dt><dd>Dive flat under their feet, through the whole crowd, and come up running</dd></div><div><dt>Sneaking</dt><dd>Slip into the shadow of whoever you look at and ride along. Wherever they go, you go</dd></div><div><dt>Right after a dodge</dt><dd>Up behind whoever struck at you</dd></div></dl></section>
+<section class="move"><h3>Stay Put <small>Level 3</small> <a class="watch" href="shade.html#stayput">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Hands climb out of a foe's own shadow and hold it by the legs for 3 seconds. It can still turn and swing. A flyer's shadow is on the ground too, so the hands climb up to it and bring it down</dd></div><div><dt>Hold</dt><dd>Pull it down: to the knees, then the waist, then the neck. In the dark it goes right under, and is coughed up when you let go (held drain)</dd></div><div><dt>In the air</dt><dd>One great hand comes up under you and catches you, or the falling friend you look at</dd></div><div><dt>Sprinting</dt><dd>Run through them: everyone whose shadow you tread on is held, up to four</dd></div><div><dt>Sneaking</dt><dd>Leave the hands waiting in any shadow, up to 30 seconds. The first foe to step on it is caught</dd></div><div><dt>Right after a dodge</dt><dd>The attacker's own shadow catches its arm. It can't strike for 2 seconds</dd></div></dl></section>
+<section class="move"><h3>Lights Out <small>Level 6</small> <a class="watch" href="shade.html#lightsout">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A hand closes over the light you look at, up to 24 blocks off. Nothing is broken: 30 seconds later the hand opens and it's still burning</dd></div><div><dt>Hold</dt><dd>Draw the dusk in. Every light within 12 blocks is covered, nearest first, and by day the ground dims as if a cloud had stopped there. Inside, it's all one shadow (held drain)</dd></div><div><dt>In the air</dt><dd>A patch of dusk, 6 blocks wide, spreads where you land and stays 10 seconds</dd></div><div><dt>Sprinting</dt><dd>Lights are covered ahead of you as you run, and open again behind you</dd></div><div><dt>Sneaking</dt><dd>Take the light instead: carry it in your closed hand and set it down where you look. Every shadow near it swings round</dd></div><div><dt>Right after a dodge</dt><dd>A hand over the attacker's eyes: it can't see for 2 seconds</dd></div></dl></section>
+<section class="move"><h3>Hand Shadows <small>Level 10</small> <a class="watch" href="shade.html#handshadows">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Make a shape with your arms and your shadow makes the rest of it. <b>The Crocodile:</b> open your arms and shut them, and jaws as long as you are tall close on a foe</dd></div><div><dt>Hold</dt><dd>Keep your arms open and the Crocodile grows, up to three times the size, before it bites</dd></div><div><dt>In the air</dt><dd><b>The Owl:</b> spread your arms, and wings of shadow carry you in one long, silent glide</dd></div><div><dt>Sprinting</dt><dd><b>The Stag:</b> hands to your head, and antlers run on in front of you and toss whoever they meet</dd></div><div><dt>Sneaking</dt><dd><b>The Tortoise:</b> curl up, and a shell closes over you and whoever crouches beside you, for 4 seconds</dd></div><div><dt>Right after a dodge</dt><dd><b>The Heron:</b> one arm bent, and its beak goes in once, very fast</dd></div></dl></section>
+<ul><li><b>Lit ground is the only thing in your way.</b> Aim any move and a faint moonlit line shows how far your shadow gets.</li><li><b>Hand Shadows are bigger the nearer you stand to a light,</b> as they are on any wall. In the dark they're as big as you.</li><li><b>A boss</b> isn't held: the hands drag at its feet, so its next step or swing comes a second late. It isn't pulled under.</li><li><b>Friends</b> are never touched by your shadow, unless you mean to catch, hide or carry them.</li><li><b>Other people's lights are safe.</b> Lights Out never breaks, takes or changes a block. A light you've carried off is back in its place after 30 seconds, or as soon as its owner touches it. No monster appears in a dark you made.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-shadowboxing">
+<h2>Movement and fighting: Shadowboxing <a class="watch" href="shade.html#fight">Watch it</a></h2>
+<p>Shade fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. <b>You box with their shadow.</b> Your fist stops a hand's width short, or goes into the ground, and the foe's head snaps round all the same.</p>
+<ul><li><b>Three blows:</b> a jab at the air; a cross thrown low, at the shadow lying at their feet; then your open hand lifts, and <i>their</i> shadow gets up behind them and hits them with it. The third blow always comes from behind.</li><li><b>The dodge is Duck:</b> you drop flat into your own shadow, the blow goes over, and you come up to one side of it. Up to 4 blocks, with an evasion window.</li><li><b>The counter:</b> the attacker is leaning over your shadow, looking for you. A hand comes up out of it, under the chin.</li><li><b>At rest</b> you stand low and side-on, quite still. It's your shadows that shift and won't settle.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The stalk</b></td><td>Low, knees bent, weight on the back foot, head turned to the ground and not the foe</td></tr>
+<tr><td><b>The reach</b></td><td>One long line from the back heel to the fingertips, close to the ground. The hand stops; the shadow's goes on</td></tr>
+<tr><td><b>The drop</b></td><td>No jump and no dive: the knees go, and the body folds straight down into the ground in three ticks</td></tr>
+<tr><td><b>The snap</b></td><td>The fist closes, or the open hand lifts, small and sharp. The big movement is the shadow's</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="shade.html#flat">Watch it</a></h2>
+<p>Outside the tree, for every Shade. You go flat, and a shadow doesn't care what it lies on.</p>
+<ul><li><b>Flat (Level 1).</b> Hold Go Under and move: half again as fast as sprinting on lit ground, twice as fast on dark. You fit under a door and through a fence.</li><li><b>Up the wall (Level 6).</b> A shadow bends where the ground meets a wall, and goes on up. So do you: up walls, along ceilings and down the other side, with no key to press.</li><li><b>Over water (Level 10).</b> Across water and lava, and over any gap your shadow can fall across.</li><li><b>Riding.</b> From Level 1 you can go under in the shadow of anything that moves: a horse, a boat, a cart, a friend in the air. Their shadow skims over cliffs and rivers, and so do you.</li><li><b>Evening Road (Level 20).</b> When the sun or the moon is low, your shadow lies right across the land. Hold Go Under and go its whole length in one breath, up to 200 blocks, away from the light. At any other hour, stand in front of a lamp or a fire: 64 blocks.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="shade.html#evolutions">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Underhand</td><td><b>Knife in the Back:</b> one heavy blow, three times as hard on a foe that isn't looking your way</td><td><b>Down the Line:</b> the blow runs on from shadow to shadow for as long as they touch, through up to eight foes</td></tr>
+<tr><td>10</td><td>Go Under</td><td><b>Long Breath:</b> 10 seconds on lit ground, and one friend can come with you</td><td><b>Come Up Swinging:</b> you come up striking, and can go straight down again, three times running</td></tr>
+<tr><td>14</td><td>Stay Put</td><td><b>Down You Go:</b> straight under in one pull, and up again two seconds later, upside down</td><td><b>Catching:</b> anyone who comes near enough to help is held as well</td></tr>
+<tr><td>14</td><td>Lights Out</td><td><b>Dead of Night:</b> the dusk you draw is twice as wide, and goes where you go</td><td><b>Light Fingers:</b> keep up to three lights you've taken, and throw them. Each flares where it lands and drives every shadow away from it</td></tr>
+<tr><td>23</td><td>Hand Shadows</td><td><b>Larger Than Life:</b> three times the size, whatever the light</td><td><b>Both Hands:</b> two of them at once, one from each side</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-four-branches">
+<h2>The skill tree: four branches</h2>
+<p>Three branches open from Level 1 and the fourth, <b>Midnight</b>, from Level 20. Capstones open at 18; Evolving at 20 holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.</p>
+<p>You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the same branch opens the next.</p>
+<h3>Knife (striking)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Turn Around</b></td><td>Passive</td><td>A foe struck through its shadow spins to look behind it, and has its back to you for a second</td></tr>
+<tr><td>3</td><td><b>Weak Knees</b></td><td>Passive</td><td>A second blow on the same foe's shadow within 4 seconds puts it on its knees</td></tr>
+<tr><td>6</td><td><b>Sleight of Hand</b></td><td>Active</td><td>Your shadow's hand empties a foe's: a bow, a potion, a sword flies aside. From a player nothing is taken: their hand just can't close for 3 seconds</td></tr>
+<tr><td>10</td><td><b>Knife in the Back / Down the Line</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Nobody Saw</b></td><td>Passive</td><td>A foe that goes down without ever seeing you gives back every shadow at once, and nobody near it is alarmed</td></tr>
+<tr><td>18</td><td><b>Near Enough</b></td><td>Capstone</td><td>Anything you shoot or throw that lands in a foe's shadow has hit the foe</td></tr>
+</tbody></table>
+<h3>Hush (hiding and moving)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Soft Step</b></td><td>Passive</td><td>On dark ground your feet make no sound, and nothing that listens hears you</td></tr>
+<tr><td>3</td><td><b>Stand Still</b></td><td>Passive</td><td>Stand still in shade or dark for 2 seconds and you can't be seen until you move. Only your pale edge shows, up close</td></tr>
+<tr><td>6</td><td><b>Go On Ahead</b></td><td>Active</td><td>Send your shadow off without you, up to 48 blocks, round corners and under doors, and see what it sees. Press again to be there</td></tr>
+<tr><td>10</td><td><b>Long Breath / Come Up Swinging</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Tag Along</b></td><td>Passive</td><td>While you ride in a friend's shadow nothing can hurt you, and your moves come out of it wherever they stand</td></tr>
+<tr><td>18</td><td><b>Nowhere to Look</b></td><td>Capstone</td><td>When you come up, everyone hunting you loses you, and your next blow counts as unseen</td></tr>
+</tbody></table>
+<h3>Dusk (light, holding and friends)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Out of the Sun</b></td><td>Passive</td><td>Friends standing in shade near you get their stamina back faster, and stop burning</td></tr>
+<tr><td>3</td><td><b>Night Eyes</b></td><td>Passive</td><td>You see in the dark, and foes who stand in it show their edges to you, even through walls</td></tr>
+<tr><td>6</td><td><b>Moths</b></td><td>Passive</td><td>Cover every light but one, and foes in the dark walk toward the one that's left</td></tr>
+<tr><td>6</td><td><b>Under My Shadow</b></td><td>Active</td><td>Lay your shadow over a friend. For 10 seconds they cast none, foes lose them, and the first blow at them lands on your shadow</td></tr>
+<tr><td>10</td><td><b>Low Sun</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>14</td><td><b>Down You Go / Catching</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Dead of Night / Light Fingers</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Your Own Light</b></td><td>Capstone</td><td>The shadows thrown by a light you set down are all yours: whoever stands in it is in your reach, wherever you are</td></tr>
+</tbody></table>
+<h3>Midnight (opens at Level 20)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>20</td><td><b>Long Leash</b></td><td>Passive</td><td>Turnabout runs 4 seconds longer before your shadow stops listening</td></tr>
+<tr><td>21</td><td><b>Do As I Do</b></td><td>Active</td><td>Your shadow stands up on the far side of the foe you look at, for 10 seconds. Every blow you strike, it strikes too, from behind</td></tr>
+<tr><td>23</td><td><b>Larger Than Life / Both Hands</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>25</td><td><b>Cut Loose</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>27</td><td><b>Heel</b></td><td>Passive</td><td>Shadowless, stand still and your shadow comes when it's called: 3 seconds, wherever it ran</td></tr>
+<tr><td>27</td><td><b>Follow Me Down</b></td><td>Active</td><td>Friends within 8 blocks go under with you and travel in your shadow. You all come up together, and each of them has one free blow</td></tr>
+<tr><td>30</td><td><b>On Good Terms</b></td><td>Capstone</td><td>Your shadow never runs from you again, and Turnabout lasts as long as you both keep to the dark</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signatures">
+<h2>Signatures <a class="watch" href="shade.html#lowsun">Watch it</a></h2>
+<ul><li><b>Low Sun (Level 10, Dusk).</b> You kneel and lay one hand flat on the ground, and the sun goes down. Only here, only for three seconds: the light within 24 blocks slides low behind your foes, and every shadow swings round and stretches, longer and longer, until all of them run in under your hand. Then you close it. They're all pulled off their feet by their own shadows and dragged into a heap in front of you, and the sun comes back up. At night it's the moon that sinks.</li><li><b>Cut Loose (Level 25, Midnight).</b> You bend down behind a foe and cut its shadow off at the heels. It gets up. For 15 seconds the foe's own shadow fights it, blow for blow: whatever the foe does, its shadow does back to it. The foe goes grey, casts nothing, and can't hide from you anywhere. A boss's shadow only comes half away: it stays on its feet for 8 seconds and gives back the boss's next three blows.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="shade.html#supers">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Falls First</b></td><td>Every light goes out. For two seconds there's nothing but pale crescents, one after another, in the dark. When the light comes back you're walking away. On the ground, your foes' shadows fall down. Then your foes do</td></tr>
+<tr><td>Defense</td><td><b>Cupped Hands</b></td><td>Two hands of shadow, each as big as a house, come up round your team and close over it, the way you'd shelter a flame. For 10 seconds nothing gets in. Then they open, and throw back everything they caught</td></tr>
+<tr><td>Support</td><td><b>Good Night</b></td><td>Night falls over 32 blocks for 15 seconds. Your friends get a whole night's rest out of it: mended, wide awake, every bad effect slept off. Your foes nod where they stand, and stay asleep until something touches them</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="shade.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Shadow Tag</b></td><td>Stand on a foe's shadow and stay there</td><td>It can't get away. It runs on the spot until you step off</td></tr>
+<tr><td><b>Dead Fuse</b></td><td>Cover a lit creeper, or lit TNT, with Lights Out</td><td>A fuse is a light too. It goes out</td></tr>
+<tr><td><b>Black on Black</b></td><td>Ride in an enderman's shadow</td><td>When it's suddenly somewhere else, so are you</td></tr>
+<tr><td><b>Puppet Show</b></td><td>Make a Hand Shadow between a fire and a wall, with people watching</td><td>It's as big as the wall. Villagers gather and clap; monsters run from it</td></tr>
+<tr><td><b>Cat's Eyes</b></td><td>Sit still in the dark beside a cat</td><td>Cats stop giving you away</td></tr>
+<tr><td><b>Eyes Shut</b></td><td>Stand still for 5 seconds in a closed room with no light at all</td><td>Every shadow comes home at once, and one more than you had</td></tr>
+<tr><td><b>New Moon</b></td><td>Go under on a night without a moon</td><td>Until sunrise, lit ground counts for half</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="reactions">
+<h2>Reactions</h2>
+<p>Shade's element is shadow. Reactions happen on their own. Aurora's, Sunborn's, Redshift's and Overgrowth's pages already promise theirs; the others arrive with the powers they need.</p>
+<table class="stack"><thead><tr><th>With</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Aurora (iron)</td><td>Her glow at night throws shadows of its own. Her Curtain shows Shade's hidden steps as they cross it</td></tr>
+<tr><td>Sunborn (light)</td><td>Flash and Sunspot burn Shade's shadows away and throw Shade out of them. Shade's dusk dims Sunborn's beams, and Shade can cover a flare</td></tr>
+<tr><td>Redshift (speed)</td><td>Every late image casts a shadow, and Shade can step into any of them</td></tr>
+<tr><td>Worldwalking (the between)</td><td>The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight</td></tr>
+<tr><td>Heavyweight (strength)</td><td>Whatever is held overhead throws a great shadow, at noon too, and all of it is Shade's to use</td></tr>
+<tr><td>Duplication (copies)</td><td>Every body casts a shadow, so every one of them is a way in</td></tr>
+<tr><td>Overgrowth (growth)</td><td>A grown tree is a patch of dark at noon</td></tr>
+<tr><td>Mirage (illusion)</td><td>What isn't there casts no shadow, so Shade always knows which one is real. Lend a false one a shadow, and nobody else does</td></tr>
+<tr><td>Entropy (decay)</td><td>A light it has aged burns low, and throws long shadows</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Night, caves and the End: it's all one shadow</td><td>Noon in the open: 6 blocks, and shadows come home slowly</td></tr>
+<tr><td>The first and last hour of the day: long shadows everywhere</td><td>Rooms lit from every side: shadows are thin there and hold for half as long</td></tr>
+<tr><td>Woods, streets and roofs: shade to go between, at any hour</td><td>Snow and sand in full sun: a shadow shows from twice as far</td></tr>
+<tr><td>Rain and heavy cloud: no sun to stand in, so lit ground counts for half</td><td>The Nether, where lava lights everything from below: shadows fall up the walls, and take some finding</td></tr>
+<tr><td>The flare's last days: the light is so hard that every shadow is black and sharp, and holds twice as long</td><td></td></tr>
+</tbody></table>
+<p><b>It still works at noon.</b> You carry a shadow with you, everyone you fight is standing on one, and Lights Out makes more.</p>
+</section>
+<section class="part" id="what-beats-it">
+<h2>What beats it</h2>
+<ul><li><b>Light.</b> Carry a torch and stand with it between you and Shade. Ring your camp with lamps and leave no gap.</li><li><b>Standing sideways.</b> Keep the light to your side, not behind you and not behind them, and the shadows never meet.</li><li><b>Looking down.</b> Everything it does crosses the ground first. Step off the hand and it closes on nothing.</li><li><b>Flying over water at noon</b> is the one place Shade has almost nothing: no shade, and your shadow too far away.</li></ul>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>Invisibility</b></td><td>That bends light round you, anywhere, at any time. You're there, only unseen. Shade is somewhere else: in the shadow, which everyone can see, with rules about where it can be</td></tr>
+<tr><td><b>Vibe and Space-Time</b></td><td>They step from here to there. Shade can't, unless there's shade on the way. A torch in the gap stops it</td></tr>
+<tr><td><b>Worldwalking</b></td><td>There's no other land. Beneath is this world, seen from under the floor. Step Aside passes through a blow; Duck goes under it</td></tr>
+<tr><td><b>Geokinesis</b></td><td>Tunnel swims through solid earth and comes up under feet; its hands are stone. Shade goes through nothing. It lies on top of floors, walls, water and ceilings alike, and stops where the light starts</td></tr>
+<tr><td><b>Redshift</b></td><td>A late image is where you were. A shadow is where the light puts it, now</td></tr>
+<tr><td><b>Aurora's ribbons, Telekinesis</b></td><td>They hold from the caster's hand. Here the foe's own shadow does the holding, so moving the light frees it</td></tr>
+<tr><td><b>Duplication</b></td><td>A shadow that stands up is flat, does only what you or its owner does, and is never a second fighter</td></tr>
+<tr><td><b>Eclipse and Blackout</b></td><td>They darken the world for everyone. Lights Out darkens a room, and puts it back</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-story">
+<h2>The story</h2>
+<p>These wait for the crossing and the story of 2.0.</p>
+<ul><li><b>Who gets it:</b> it's one of the sets handed out at random, but never to someone who had Invisibility. The plan says nobody gets something close to what they had.</li><li><b>Awakening:</b> a blow comes down on them, and lands on bare ground. For a moment they're looking up at the attacker through a hole in the shape of themselves. Then the attacker's own shadow puts its hands round its ankles, and the attacker looks down.</li><li><b>What the scientist says:</b> he explains that a shadow isn't a thing at all, only a place the light can't get to, and that its length tells you the hour (right). So it can't touch anything (wrong). He's sure you'll be helpless at noon (wrong: you'll only be close). He has noticed that you cast two, and has decided not to mention it.</li><li><b>At the turning</b> (suggested): while the array charges, its towers throw the only shadows left under a white sky, and Shade is the one who can get between them, carrying people.</li></ul>
+</section>
+<section class="part" id="open-for-the-user">
+<h2>Questions for you</h2>
+<ol><li><b>The rule.</b> The plan said "step into one shadow and out of another", which on its own is a blink with a skin. I made the light matter: what your shadow touches, you touch, and only lit ground counts as distance. Is that the power you want?</li><li><b>Your shadow running off</b> after Turnabout, and having to catch it. Is that a good price, or a nuisance? <i>Suggested: keep it; with friends it's the funniest thing in the set.</i></li><li><b>Count the shadows.</b> Is that fair enough for the players being hunted, with torches and cats on their side?</li><li><b>Other people's lights.</b> <i>Suggested: covered for 30 seconds, never broken, and no monsters appear in a dark you made.</i> Should a team be able to switch it off for its own base?</li><li><b>Noon.</b> <i>Suggested: 6 blocks of lit ground at Level 1.</i> Weak in sunlight, but never helpless. Too weak?</li><li><b>Hand Shadows.</b> Five animals from five shapes of your arms. Do you like it, or is it too playful for an assassin?</li><li><b>The names:</b> Underhand, Go Under, Stay Put, Lights Out, Hand Shadows; Turnabout, Shadowless; Shadowboxing, Duck; the branches Knife, Hush, Dusk and Midnight.</li><li><b>Invisibility's old player.</b> <i>Suggested: they never draw this one.</i></li><li>Anything to cut, or any move you want that isn't here.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="shade.js"></script>
+<script src="powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "touch", "from": 6, "still": 37}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

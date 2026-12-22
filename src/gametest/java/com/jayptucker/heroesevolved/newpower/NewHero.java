@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.redshift.RedshiftService;
+import com.jayptucker.heroesevolved.shade.ShadeService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.sunborn.SunbornService;
 import com.jayptucker.heroesevolved.worldwalking.WorldwalkingService;
@@ -176,6 +177,7 @@ public final class NewHero {
         WorldwalkingService.forget(p);
         RedshiftService.forget(p);
         com.jayptucker.heroesevolved.heavyweight.HeavyweightService.forget(p);
+        ShadeService.lost(p); ShadeService.forget(p);
         for (Entity e : added) { if (e instanceof LivingEntity t) Captives.free(t); e.discard(); }
         added.clear();
         if (team != null) { h.getLevel().getScoreboard().removePlayerTeam(team); team = null; }

@@ -216,7 +216,7 @@ the powers they need.
 | Entropy (decay) | Rusted iron flakes into twice as many Lodes when torn; rust spreads across a magnetized foe |
 | Redshift (speed) | A Rail Line stays up 3 seconds longer with a Redshift near. Running into it takes them along and launches them off its far end |
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
-| Shade (shadow) | Aurora's glow at night lights up shadows: a Curtain shows Shade's hidden steps |
+| Shade (shadow) | Aurora's glow at night throws shadows, and any of them will do for Shade. Her Curtain shows Shade's hidden steps, and throws them up out of the ground |
 | Worldwalking (the between) | Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |
 | Duplication (copies) | A field round one of them is round all of them: each carries a smaller one |
 | Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |

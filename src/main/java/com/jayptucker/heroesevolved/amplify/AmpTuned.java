@@ -99,6 +99,7 @@ final class AmpTuned {
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.fill(p);
             case "redshift" -> com.jayptucker.heroesevolved.redshift.LateImages.IMAGES.fill(p);
             case "heavyweight" -> com.jayptucker.heroesevolved.heavyweight.Weights.WEIGHTS.stronger(p, 50);
+            case "shade" -> com.jayptucker.heroesevolved.shade.Umbra.UMBRA.fill(p);
             case "telekinesis" -> lift(p);
             case "phasing", "invisibility" -> b.at = p.position();
             case "shapeshifting" -> apex(p, true);
@@ -134,6 +135,8 @@ final class AmpTuned {
             case "redshift" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.redshift.Run.tuned(p); }
             // Always a little more on them than there is.
             case "heavyweight" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.heavyweight.Weights.WEIGHTS.stronger(p, 50); }
+            // They come home as fast as they are sent.
+            case "shade" -> { if (now % 10 == 0) com.jayptucker.heroesevolved.shade.Umbra.UMBRA.give(p, 1, false); }
             case "telekinesis" -> {
                 // A nosebleed while it holds (not when the Overcharge was given safe: A Thousand Times, the awakening).
                 if (!b.safe && (now - b.overStart) % 20 == 10) { p.invulnerableTime = 0; p.hurt(p.damageSources().magic(), b.backlash); }
@@ -215,6 +218,7 @@ final class AmpTuned {
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.strain(p, Math.max(1, Math.round(3 * scale)));
             case "redshift" -> com.jayptucker.heroesevolved.redshift.LateImages.IMAGES.leftBehind(p, Math.round(60 * scale));
             case "heavyweight" -> com.jayptucker.heroesevolved.heavyweight.Weights.WEIGHTS.buckle(p, 3 * ticks);
+            case "shade" -> com.jayptucker.heroesevolved.shade.Umbra.UMBRA.burn(p, Math.max(1, (int) Math.round(3 * scale)));
             case "matter_assembly" -> p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 6 * ticks, 0));
             case "empathic_mimicry" -> Amplification.lock(p, b.power, 8 * ticks);
             case "shapeshifting", "power_absorption" -> Amplification.lock(p, b.power, 6 * ticks);

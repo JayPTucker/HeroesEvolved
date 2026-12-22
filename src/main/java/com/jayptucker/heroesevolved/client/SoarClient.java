@@ -98,6 +98,7 @@ public final class SoarClient {
         if (h != null && h.power.equals("worldwalking")) { shards(h, gauges); return; }
         if (h != null && h.power.equals("redshift")) { images(h, gauges); return; }
         if (h != null && h.power.equals("heavyweight")) { weights(h, gauges); return; }
+        if (h != null && h.power.equals("shade")) { shadows(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -117,6 +118,19 @@ public final class SoarClient {
             int most = FlightSpeedControl.maximumStep(level()), step = Math.clamp(ClientFlightVisualState.speedStep(h.entity), 0, most);
             gauges.add(Gauge.ring(most == 0 ? 0 : step / (float) most, SUN).middle(Integer.toString(step)).label(h.flag(SunbornService.STREAK) ? "SUN WALK" : "FLIGHT").pips(most, step, SUN));
         }
+    }
+    private static final int MOON = 0xFFF4EBCF, MIDNIGHT = 0xFF6E86F0;
+    /** Shade's: a pip for every shadow, lit while it is home, and how near Turnabout is. */
+    private static void shadows(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.UMBRA)) return;
+        int room = Math.max(1, Math.round(h.capacity)), home = Math.clamp((int) (h.shown + .02F), 0, room);
+        boolean ready = h.glow >= 1 && !h.surging() && !h.spent(), flash = HudGauges.flash();
+        int color = h.spent() ? SPENT : h.surging() ? flash ? 0xFFFFFFFF : MIDNIGHT : MOON;
+        gauges.add(Gauge.ring(h.spent() ? 0 : h.surging() ? 1 : h.shown / room, color).middle(h.surging() ? "∞" : Integer.toString(home)).pips(room, h.surging() ? room : home, h.surging() ? MIDNIGHT : MOON)
+                .label(h.spent() ? "SHADOWLESS" : "SHADOWS", h.spent() ? SPENT : h.surging() ? MIDNIGHT : HudGauges.LABEL));
+        if (h.spent() || h.glowShown <= .02F && !h.burning()) return;
+        int tint = h.burning() && flash || ready && flash ? 0xFFFFFFFF : MIDNIGHT;
+        gauges.add(Gauge.ring(h.burning() ? 1 : h.glowShown, tint).middle(h.burning() ? "!" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), tint).label(h.burning() ? "END IT" : "TURNABOUT", ready || h.burning() ? tint : HudGauges.LABEL));
     }
     private static final int BLADE = 0xFFDDE4F0, CRACK = 0xFFB98CFF, BROKEN = 0xFFFF7AD8;
     private static final int CHALK = 0xFFECE6D8, BRUISE = 0xFFC04AB4;

@@ -207,6 +207,22 @@ with that instead: across, back across, and a boot. A log is a club. A zombie is
 
 The more you hold the shorter the dodge, and past four weights you don't dodge at all: you lean in and take half the blow.
 
+## Shadowboxing (Shade)
+
+You box with their shadow. Your fist stops a hand's width short, or goes into the ground, and the foe's head snaps round
+all the same.
+
+| Move | What happens |
+| --- | --- |
+| **Jab** (lead) | A jab at the air; your shadow's fist lands on theirs. |
+| **Cross** (rear) | Thrown low, at the shadow lying at their feet. |
+| **Behind You** (finisher) | Your open hand lifts, and their own shadow gets up behind them and hits them with it. |
+| **Low** (low) | Your shadow sweeps the feet from under everyone it crosses. |
+| **Duck** (any direction) | You drop flat into your own shadow, the blow goes over, and you come up to one side of it. |
+| **Counter** | Whoever struck is leaning over your shadow, looking for you. A hand comes up out of it, under the chin. |
+
+While you and your shadow have changed places (Turnabout), every blow reaches twice as far.
+
 ## For developers
 
 - Each style is one class on `combat/ComboStyle`, which holds the combo, the dodge, the counter and the costs; a style

@@ -56,6 +56,8 @@ public final class PowerResources {
         IMAGES(ModAbilities.REDSHIFT_ID, true),
         /** Heavyweight: what is on their back ({@code heavyweight/Weights}, the same). */
         WEIGHTS(ModAbilities.HEAVYWEIGHT_ID, true),
+        /** Shade: the shadows it casts ({@code shade/Umbra}, the same). */
+        UMBRA(ModAbilities.SHADE_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

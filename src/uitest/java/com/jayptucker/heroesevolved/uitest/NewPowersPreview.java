@@ -20,6 +20,7 @@ import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Soaring;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
+import com.jayptucker.heroesevolved.shade.ShadePreviewLink;
 import com.jayptucker.heroesevolved.skills.Loadout;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.story.bunker.CryoChamberService;
@@ -70,10 +71,10 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Photographs Aurora, Sunborn, Worldwalking or Heavyweight (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
+ * Photographs the new world's powers, one a run (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
  * list of scenes, each staged afresh in a flat world 150 blocks from the spawn bunker, pressing the real keys on the
  * server and shooting at set ticks after the press. To add a move, add a {@link Scene} to {@link #aurora} or
- * {@link #sunborn} or {@link #worldwalking} or {@link #heavyweight}; nothing else changes. A press that is refused fails the run.
+ * {@link #sunborn}, {@link #worldwalking} or {@link #shade} or {@link #heavyweight}; nothing else changes. A press that is refused fails the run.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class NewPowersPreview {
@@ -693,6 +694,120 @@ public final class NewPowersPreview {
         }
     }
 
+    /** Long after noon, so that every shadow lies away from the camera; and a night with one light in it. */
+    private static final int LATE = 11200;
+    private static void lantern(ServerPlayer p, int x, int y, int z) { block(p, x, y, z, net.minecraft.world.level.block.Blocks.GLOWSTONE.defaultBlockState()); }
+    private static void wall(ServerPlayer p, int z) { for (int x = -4; x <= 4; x++) for (int y = 0; y < 5; y++) block(p, x, y, z, net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState()); }
+
+    private static List<Scene> shade() {
+        String hand = "shade_underhand", under = "shade_go_under", stay = "shade_stay_put", lights = "shade_lights_out", shapes = "shade_hand_shadows";
+        Lens above = Lens.still(-6.5, 6, -2, 0, 0, 3.6), rest = Lens.still(-3.4, 2.3, 4, .4, .8, .2), low = Lens.still(-6, 1.7, 1.5, 0, .9, 4), over = Lens.still(-9, 7, 0, 0, .4, 4.5);
+        Consumer<ServerPlayer> one = p -> { foe(p, 0, 6, false); look(p, 0, 1.2, 6); };
+        Consumer<ServerPlayer> close = p -> { foe(p, 0, 3.4, false); look(p, 0, 1.2, 3.4); };
+        Consumer<ServerPlayer> crowd = p -> { foe(p, 0, 8, false); foe(p, 2.4, 9, false); foe(p, -2.6, 7.4, false); foe(p, .8, 11, false); look(p, 0, 1, 8); };
+        List<Scene> s = new ArrayList<>();
+        // A body that casts more than it should
+        s.add(new Scene("a01-one", rest).time(LATE).with(1).shoot(2, 20, 40));
+        s.add(new Scene("a02-ten", rest).time(LATE).with(10).shoot(2, 20, 40));
+        s.add(new Scene("a03-thirty", rest).time(LATE).with(30).shoot(2, 20, 60, 90));
+        s.add(new Scene("a04-noon", above).with(20).shoot(2, 20));
+        s.add(new Scene("a05-lamp", above).time(NIGHT).with(30).set(p -> lantern(p, -3, 1, 3)).shoot(20, 60));
+        s.add(new Scene("a06-wall", Lens.still(-5, 2.6, -4, 0, 1.4, 3)).time(NIGHT).with(20).set(p -> { lantern(p, 0, 1, -4); wall(p, 3); }).shoot(20, 40));
+        s.add(new Scene("a07-first", FIRST).hud().time(LATE).with(10).set(p -> look(p, 1.6, 0, 1.2)).shoot(10));
+        s.add(new Scene("a08-sneak", rest).time(LATE).with(20).at(0, p -> p.setShiftKeyDown(true)).at(24, p -> p.setShiftKeyDown(false)).shoot(6, 16, 32));
+        s.add(new Scene("a09-walk", Lens.along(-6, 2.4, 1, 0, .9, 1)).time(LATE).with(20).walk(0, 24).shoot(8, 14, 20));
+        // Underhand
+        s.add(new Scene("b01-hand", SIDE).time(LATE).set(one).tap(hand).shoot(1, 3, 5, 7, 9, 11, 13, 14, 15, 17, 20, 26, 40, 70));
+        s.add(new Scene("b02-hand-noon", above).set(one).tap(hand).shoot(2, 5, 8, 11, 13, 14, 16, 20));
+        s.add(new Scene("b03-hand-first", FIRST).hud().set(one).tap(hand).shoot(1, 3, 6, 9, 12, 14, 16, 20));
+        s.add(new Scene("b04-hand-night", SIDE).time(NIGHT).set(one).set(p -> lantern(p, 4, 1, 4)).tap(hand).shoot(3, 7, 11, 14, 16, 20));
+        s.add(new Scene("b05-hand-first-night", FIRST).hud().time(NIGHT).set(one).tap(hand).shoot(3, 7, 11, 14, 18));
+        s.add(new Scene("b06-wait", SIDE).time(LATE).set(one).hold(hand, 46).shoot(6, 16, 30, 44, 48, 50, 54));
+        s.add(new Scene("b07-shoulder", SIDE).time(LATE).set(one).at(-1, p -> p.setShiftKeyDown(true)).tap(hand).at(2, p -> p.setShiftKeyDown(false)).shoot(4, 9, 12, 15, 20, 26));
+        s.add(new Scene("b08-legs", SIDE).time(LATE).set(one).at(-1, p -> p.setSprinting(true)).tap(hand).shoot(3, 6, 9, 12, 15, 20));
+        s.add(new Scene("b09-burst", WIDE).time(LATE).set(p -> { foe(p, 0, 2.6, false); foe(p, 2, -1, false); foe(p, -2, 1.4, false); }).at(-6, p -> Casts.launch(p, new Vec3(0, .7, 0))).tap(hand).shoot(1, 5, 8, 10, 12, 14, 17, 22));
+        s.add(new Scene("b10-both", SIDE).time(LATE).set(close).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(hand).shoot(1, 3, 4, 5, 7, 10));
+        s.add(new Scene("b11-knife", SIDE).time(LATE).with(12, "shade_knife_in_the_back").set(one).tap(hand).shoot(9, 12, 14, 15, 17, 20));
+        s.add(new Scene("b12-line", WIDE).time(NIGHT).with(12, "shade_down_the_line").set(p -> { foe(p, 0, 5, false); foe(p, 1, 7.6, false); foe(p, -.8, 10, false); lantern(p, -4, 1, 7); look(p, 0, 1.2, 5); }).tap(hand).shoot(8, 12, 15, 18, 21, 25));
+        // Go Under
+        s.add(new Scene("c01-under", SIDE).time(LATE).set(one).tap(under).shoot(1, 2, 3, 5, 8, 11, 13, 15, 17, 19, 22, 28));
+        s.add(new Scene("c02-under-first", FIRST).hud().set(one).tap(under).shoot(1, 2, 3, 4, 6, 9, 12, 14, 16, 18, 22));
+        s.add(new Scene("c03-under-first-night", FIRST).hud().time(NIGHT).set(one).set(p -> lantern(p, 4, 1, 5)).hold(under, 40).walk(6, 38).shoot(3, 6, 12, 20, 30, 38, 44, 48));
+        s.add(new Scene("c04-flat", Lens.along(-5, 3, 1.5, 0, .2, 1.5)).time(LATE).hold(under, 40).walk(4, 36).shoot(4, 8, 14, 22, 32, 42, 46, 50));
+        s.add(new Scene("c05-flat-first", FIRST).hud().set(p -> { foe(p, 1.5, 4, false); foe(p, -2, 7, false); look(p, 0, 1, 6); }).hold(under, 44).walk(6, 40).shoot(6, 10, 16, 24, 34, 46, 50));
+        s.add(new Scene("c06-up-the-wall", Lens.still(-6, 3, -3, 0, 1.8, 3)).time(NIGHT).with(20).set(p -> { wall(p, 4); lantern(p, -2, 0, 1); }).hold(under, 60).walk(4, 58).shoot(8, 16, 24, 32, 44, 56));
+        s.add(new Scene("c07-ride", SIDE).time(LATE).set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(under).at(3, p -> p.setShiftKeyDown(false)).at(40, p -> again(p, under)).shoot(4, 8, 14, 24, 38, 43, 46, 50));
+        s.add(new Scene("c08-fall", FAR).time(LATE).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 14, anchor.z)).tap(under).shoot(1, 3, 6, 9, 12, 16, 20));
+        s.add(new Scene("c09-dive", WIDE).time(LATE).set(crowd).at(-1, p -> p.setSprinting(true)).tap(under).shoot(2, 4, 7, 10, 13, 17, 21));
+        s.add(new Scene("c10-back", FIRST).hud().time(NIGHT).set(p -> { foe(p, 0, 5, false); lantern(p, -4, 1, 4); look(p, 0, 1, 5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(under).at(3, p -> p.setShiftKeyDown(false)).shoot(6, 12, 24));
+        // Stay Put
+        s.add(new Scene("d01-stay", SIDE).time(LATE).set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).tap(stay).shoot(2, 5, 8, 11, 14, 18, 26, 44, 66, 74));
+        s.add(new Scene("d02-stay-first", FIRST).hud().set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).tap(stay).shoot(2, 6, 10, 14, 22, 40));
+        s.add(new Scene("d03-sink", SIDE).time(NIGHT).set(p -> { foe(p, 0, 5, false); lantern(p, -4, 1, 9); look(p, 0, 1, 5); }).hold(stay, 64).shoot(10, 20, 30, 42, 54, 63, 66, 68, 71, 76));
+        s.add(new Scene("d04-snare", SIDE).time(NIGHT).set(p -> look(p, 0, 0, 5)).at(-1, p -> p.setShiftKeyDown(true)).tap(stay).at(3, p -> p.setShiftKeyDown(false)).at(24, p -> foe(p, 0, 5, false)).shoot(6, 12, 22, 26, 28, 31, 38));
+        s.add(new Scene("d05-arm", Lens.still(4.5, 2, 3.8, 0, 1.1, 1.4)).time(LATE).set(p -> { foe(p, 0, 2, false); look(p, 0, 1, 2); }).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(stay).shoot(2, 5, 9, 18, 34));
+        s.add(new Scene("d06-tread", Lens.still(-7, 3.4, 5.5, 0, .9, 6)).time(LATE).set(p -> { foe(p, .4, 3, false); foe(p, -.4, 6, false); foe(p, .5, 9, false); }).at(-1, p -> p.setSprinting(true)).tap(stay).walk(0, 26).shoot(4, 8, 13, 18, 24));
+        s.add(new Scene("d07-catch", FAR).time(LATE).at(-6, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).tap(stay).shoot(1, 4, 7, 10, 14, 20));
+        // Lights Out
+        s.add(new Scene("e01-cover", Lens.still(-5, 2.4, .5, .5, 1.6, 4.4)).time(NIGHT).set(p -> { lantern(p, 1, 2, 5); foe(p, 2, 3, false); look(p, 1, 2.5, 5); }).tap(lights).at(40, p -> ShadePreviewLink.reset(p)).shoot(0, 4, 7, 10, 13, 16, 20, 30, 44, 50));
+        s.add(new Scene("e02-cover-first", FIRST).hud().time(NIGHT).set(p -> { lantern(p, 0, 2, 5); look(p, 0, 2.5, 5); }).tap(lights).shoot(1, 4, 7, 10, 13, 18));
+        s.add(new Scene("e03-dusk", FAR).set(crowd).set(p -> lantern(p, 5, 1, 4)).hold(lights, 60).shoot(4, 8, 12, 18, 26, 40, 58, 64, 72));
+        s.add(new Scene("e04-dusk-first", FIRST).hud().set(crowd).hold(lights, 50).shoot(4, 9, 14, 24, 46, 56));
+        s.add(new Scene("e05-take", Lens.still(-5, 2.4, .5, .2, 1.4, 3.4)).time(NIGHT).set(p -> { lantern(p, 2, 1, 4); foe(p, -1, 6, false); look(p, 2.5, 1.5, 4.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).at(20, p -> look(p, -3, 0, 3)).at(24, p -> { p.setShiftKeyDown(true); again(p, lights); }).at(28, p -> p.setShiftKeyDown(false)).shoot(3, 6, 10, 16, 26, 30, 34, 42));
+        s.add(new Scene("e06-take-first", FIRST).hud().time(NIGHT).set(p -> { lantern(p, 0, 1, 4); look(p, .5, 1.5, 4.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).shoot(3, 7, 12, 22));
+        s.add(new Scene("e07-patch", over).at(-9, p -> p.setShiftKeyDown(false)).at(-6, p -> p.teleportTo(anchor.x, anchor.y + 6, anchor.z)).tap(lights).shoot(2, 8, 11, 14, 18, 26, 40));
+        s.add(new Scene("e08-blind", CLOSE).time(LATE).set(p -> { foe(p, 0, 2, false); look(p, 0, 1, 2); }).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(lights).shoot(2, 5, 9, 20, 36));
+        s.add(new Scene("e09-throw", WIDE).time(NIGHT).with(16, "shade_light_fingers").set(p -> { lantern(p, 2, 1, 3); foe(p, -1, 9, false); foe(p, 1, 10, false); look(p, 2.5, 1.5, 3.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).at(20, p -> look(p, 0, 0, 8)).at(24, p -> { p.setShiftKeyDown(true); again(p, lights); }).at(28, p -> p.setShiftKeyDown(false)).shoot(12, 25, 27, 29, 32, 36, 44));
+        // Hand Shadows
+        s.add(new Scene("f01-crocodile", SIDE).time(LATE).set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).tap(shapes).shoot(1, 3, 5, 7, 9, 10, 11, 12, 13, 15, 18, 24));
+        s.add(new Scene("f02-crocodile-first", FIRST).hud().set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).tap(shapes).shoot(2, 5, 8, 11, 12, 14, 18));
+        s.add(new Scene("f03-crocodile-grown", WIDE).time(LATE).set(p -> { foe(p, 0, 6, false); foe(p, 1.4, 7, false); look(p, 0, 1, 6); }).hold(shapes, 44).shoot(8, 20, 34, 43, 46, 48, 50, 53, 58));
+        s.add(new Scene("f04-crocodile-lamp", WIDE).time(NIGHT).set(p -> { foe(p, 0, 6, false); lantern(p, 0, 1, -3); look(p, 0, 1, 6); }).tap(shapes).shoot(4, 8, 11, 13, 17));
+        s.add(new Scene("f05-tortoise", FRONT).time(LATE).at(-1, p -> p.setShiftKeyDown(true)).tap(shapes).at(8, p -> p.setShiftKeyDown(false)).at(30, p -> arrow(p, 0, 7)).shoot(2, 4, 6, 8, 12, 24, 34, 37, 40, 78, 84, 88));
+        s.add(new Scene("f06-tortoise-first", FIRST).hud().at(-1, p -> p.setShiftKeyDown(true)).tap(shapes).at(8, p -> p.setShiftKeyDown(false)).shoot(3, 6, 10, 30, 82, 86));
+        s.add(new Scene("f07-stag", SIDE).time(LATE).set(p -> { foe(p, 0, 5, false); look(p, 0, 1, 5); }).at(-1, p -> p.setSprinting(true)).tap(shapes).shoot(2, 5, 8, 11, 14, 18, 24));
+        s.add(new Scene("f08-heron", SIDE).time(LATE).set(close).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(shapes).shoot(2, 5, 7, 8, 9, 10, 12, 16));
+        s.add(new Scene("f09-owl", Lens.along(-7, 1.5, 2, 0, .8, 0)).time(LATE).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 12, anchor.z)).tap(shapes).walk(0, 60).shoot(3, 7, 12, 20, 32, 46, 58));
+        s.add(new Scene("f10-owl-back", BACK).hud().time(NIGHT).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 12, anchor.z)).tap(shapes).walk(0, 50).shoot(8, 24, 44));
+        s.add(new Scene("f11-both-hands", WIDE).time(LATE).with(24, "shade_both_hands").set(crowd).tap(shapes).shoot(6, 10, 12, 14, 18));
+        s.add(new Scene("f12-larger", WIDE).time(LATE).with(24, "shade_larger_than_life").set(crowd).tap(shapes).shoot(6, 10, 12, 14, 18));
+        s.add(new Scene("f13-puppets", Lens.still(-6, 2.6, -3, 0, 2.2, 5)).time(NIGHT).set(p -> { wall(p, 6); block(p, 0, 0, -4, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState()); foe(p, 4, 1, false); look(p, 0, 1.5, 6); }).tap(shapes).shoot(4, 8, 12, 16, 24));
+        // Turnabout, and catching it
+        s.add(new Scene("g01-turnabout", Lens.still(-5.4, 2.6, 5.4, 0, 1.7, .4)).time(LATE).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).shoot(-1, 2, 4, 6, 9, 12, 16, 24, 40));
+        s.add(new Scene("g02-turnabout-back", BACK).hud().time(NIGHT).set(one).set(p -> lantern(p, 4, 1, 3)).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).at(20, p -> again(p, hand)).at(44, p -> again(p, shapes)).shoot(6, 14, 24, 28, 32, 36, 50, 56, 62));
+        s.add(new Scene("g03-turnabout-first", FIRST).hud().set(one).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).at(20, p -> again(p, hand)).shoot(-1, 4, 10, 18, 26, 32));
+        s.add(new Scene("g04-runs-off", Lens.still(-7, 4.4, 4, 1.5, .8, 2)).time(LATE).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).at(20, ShadePreviewLink::runsOff).at(60, ShadePreviewLink::tread).shoot(18, 24, 27, 30, 34, 40, 50, 58, 62, 64, 70));
+        s.add(new Scene("g05-shadowless", CLOSE).time(LATE).at(-1, ShadePreviewLink::swell).at(0, p -> both(p, hand, under)).at(16, ShadePreviewLink::runsOff).shoot(30, 50, 70));
+        s.add(new Scene("g06-gauge", FIRST).hud().time(LATE).with(20).at(4, p -> com.jayptucker.heroesevolved.shade.Umbra.UMBRA.glow(p, .5)).at(24, ShadePreviewLink::swell).at(40, p -> both(p, hand, under)).at(56, ShadePreviewLink::runsOff).shoot(2, 12, 34, 48, 72, 96));
+        // What is bought
+        s.add(new Scene("j01-sleight", SIDE).time(LATE).with(12, "shade_sleight_of_hand").set(p -> { foe(p, 0, 5, false).setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW)); look(p, 0, 1.2, 5); }).tap("shade_sleight_of_hand").shoot(4, 8, 11, 13, 16, 22));
+        s.add(new Scene("j02-ahead", FIRST).hud().time(LATE).with(12, "shade_go_on_ahead").set(one).tap("shade_go_on_ahead").walk(8, 40).at(44, p -> again(p, "shade_go_on_ahead")).shoot(3, 8, 20, 36, 46, 50, 56));
+        s.add(new Scene("j03-ahead-side", WIDE).time(LATE).with(12, "shade_go_on_ahead").tap("shade_go_on_ahead").walk(8, 40).at(44, p -> again(p, "shade_go_on_ahead")).shoot(4, 14, 30, 46, 50));
+        s.add(new Scene("j04-shelter", SIDE).time(LATE).with(12, "shade_under_my_shadow").set(p -> { wolf(p, 0, 4); foe(p, 1.4, 6, false); look(p, 0, .5, 4); }).tap("shade_under_my_shadow").shoot(4, 9, 14, 24, 50));
+        s.add(new Scene("j05-as-i-do", SIDE).time(LATE).with(22, "shade_do_as_i_do").set(close).tap("shade_do_as_i_do").at(24, NewPowersPreview::strike).at(33, NewPowersPreview::strike).shoot(4, 10, 16, 22, 26, 28, 30, 35, 38, 44));
+        s.add(new Scene("j06-follow", WIDE).time(LATE).with(28, "shade_follow_me_down").set(p -> { wolf(p, 2, 2); wolf(p, -2, 1.4); foe(p, 0, 9, false); }).tap("shade_follow_me_down").walk(10, 30).shoot(3, 7, 14, 24, 40, 60));
+        // The two signatures
+        s.add(new Scene("m01-low-sun", FAR).with(12, "shade_low_sun").set(crowd).tap("shade_low_sun").shoot(4, 12, 20, 30, 42, 54, 64, 68, 72, 76, 78, 80, 84, 94, 110));
+        s.add(new Scene("m02-low-sun-first", FIRST).hud().with(12, "shade_low_sun").set(crowd).tap("shade_low_sun").shoot(6, 20, 40, 60, 68, 74, 79, 90));
+        s.add(new Scene("m03-low-sun-night", Lens.still(-12, 5, -2, 0, 1, 5)).time(NIGHT).with(12, "shade_low_sun").set(crowd).tap("shade_low_sun").shoot(20, 44, 64, 72, 78, 84));
+        s.add(new Scene("m04-cut-loose", SIDE).time(LATE).with(26, "shade_cut_loose").set(p -> { foe(p, 0, 4.4, false); look(p, 0, 1, 4.4); }).tap("shade_cut_loose").shoot(3, 6, 9, 12, 16, 20, 26, 32, 34, 37, 54, 57, 80, 120));
+        s.add(new Scene("m05-cut-loose-first", FIRST).hud().time(NIGHT).with(26, "shade_cut_loose").set(p -> { foe(p, 0, 4.4, false); lantern(p, 3, 1, 3); look(p, 0, 1, 4.4); }).tap("shade_cut_loose").shoot(5, 9, 14, 20, 34, 56));
+        // The Supers
+        s.add(new Scene("n01-falls-first", BACK).hud().with(20).set(crowd).at(0, p -> ultimate(p, "shade_falls_first")).shoot(4, 10, 16, 22, 28, 34, 40, 48, 56, 62, 66, 70, 73, 76, 82, 94));
+        s.add(new Scene("n02-falls-first-side", FAR).with(20).set(crowd).at(0, p -> ultimate(p, "shade_falls_first")).shoot(8, 20, 32, 44, 58, 64, 70, 74, 80, 90));
+        s.add(new Scene("n03-cupped", Lens.still(-15, 6, 11, 0, 3, 0)).time(LATE).with(20).set(p -> foe(p, 0, 11, false)).at(0, p -> ultimate(p, "shade_cupped_hands")).at(70, p -> arrow(p, 0, 11)).shoot(6, 12, 18, 24, 30, 38, 50, 74, 78, 82, 120, 198, 204, 210, 216, 224));
+        s.add(new Scene("n04-cupped-inside", FIRST).hud().time(LATE).with(20).set(p -> foe(p, 0, 11, false)).at(0, p -> ultimate(p, "shade_cupped_hands")).at(70, p -> arrow(p, 0, 11)).shoot(12, 24, 38, 60, 78, 204, 212));
+        s.add(new Scene("n05-good-night", FAR).with(20).set(crowd).set(p -> wolf(p, 2, 1)).at(0, p -> ultimate(p, "shade_good_night")).shoot(6, 14, 24, 36, 50, 70, 100, 180, 290, 310, 326));
+        s.add(new Scene("n06-good-night-first", FIRST).hud().with(20).set(crowd).at(0, p -> ultimate(p, "shade_good_night")).shoot(14, 30, 50, 90));
+        // Shadowboxing
+        s.add(new Scene("k01-style", SIDE).time(LATE).set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(1, 2, 3, 4, 6, 10, 11, 12, 13, 16, 19, 20, 21, 22, 23, 25, 28));
+        s.add(new Scene("k02-style-first", FIRST).hud().time(LATE).set(p -> { foe(p, 0, 2.6, false); look(p, 0, 1.2, 2.6); }).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(1, 3, 5, 10, 12, 14, 19, 21, 23, 26));
+        s.add(new Scene("k03-duck", Lens.still(-6, 2.2, 0, 0, .8, 0)).time(LATE).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 2, 3, 4, 6, 8, 11));
+        s.add(new Scene("k04-duck-left", Lens.still(1.8, 2.4, 7, 1.8, .8, 0)).time(LATE).set(p -> foe(p, 0, 4, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(1, 2, 3, 4, 6, 8, 11));
+        s.add(new Scene("k05-counter", SIDE).time(LATE).set(p -> foe(p, 0, 2, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).at(2, p -> ShadePreviewLink.blow(p, ACTORS.getFirst())).shoot(3, 5, 7, 9, 12, 16));
+        return s;
+    }
+
     private static void hilt(ServerPlayer p, boolean drawn) { WorldwalkingPreviewLink.hilt(p, drawn); }
     private static void hang(ServerPlayer p, double x, double y, double z) { WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z)); }
     private static void again(ServerPlayer p, String move) { CooldownService.clearAll(p); PlayerEnergyService.restore(p, 9999); press(p, "again", move); release(p, move); }
@@ -731,6 +846,7 @@ public final class NewPowersPreview {
         if (power().equals(NewPowers.AURORA)) { Lodes.LODES.fill(p); Lodes.LODES.glow(p, 1); Lodes.LODES.sync(p, true); }
         else if (power().equals(NewPowers.SUNBORN)) { Daylight.DAYLIGHT.fill(p); Daylight.DAYLIGHT.glow(p, 1); Daylight.DAYLIGHT.sync(p, true); }
         else if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.full(p);
+        else if (power().equals(NewPowers.SHADE)) ShadePreviewLink.swell(p);
         else WorldwalkingPreviewLink.crack(p);
     }
     private static void look(ServerPlayer p, double x, double y, double z) {
@@ -809,6 +925,7 @@ public final class NewPowersPreview {
         if (power().equals(NewPowers.AURORA)) Lodes.LODES.fill(p); else if (power().equals(NewPowers.SUNBORN)) Daylight.DAYLIGHT.fill(p);
         else if (power().equals(NewPowers.REDSHIFT)) RedshiftPreviewLink.reset(p);
         else if (power().equals(NewPowers.HEAVYWEIGHT)) HeavyweightPreviewLink.reset(p);
+        else if (power().equals(NewPowers.SHADE)) ShadePreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
@@ -856,7 +973,7 @@ public final class NewPowersPreview {
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
-            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
+            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }
         // The server is seconds behind after making two worlds, and hurries to catch up: a scene photographed meanwhile runs too fast.
         if (age < (across() ? 440 : 170)) return;

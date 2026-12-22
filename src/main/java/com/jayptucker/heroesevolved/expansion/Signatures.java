@@ -86,7 +86,9 @@ public final class Signatures {
             Map.entry("long_exposure", new Route(com.jayptucker.heroesevolved.redshift.LongExposure::canUse, com.jayptucker.heroesevolved.redshift.LongExposure::activate)),
             Map.entry("long_way_round", new Route(com.jayptucker.heroesevolved.redshift.LongWayRound::canUse, com.jayptucker.heroesevolved.redshift.LongWayRound::activate)),
             Map.entry("pull_the_rug", new Route(com.jayptucker.heroesevolved.heavyweight.PullTheRug::canUse, com.jayptucker.heroesevolved.heavyweight.PullTheRug::activate)),
-            Map.entry("is_that_all", new Route(com.jayptucker.heroesevolved.heavyweight.IsThatAll::canUse, com.jayptucker.heroesevolved.heavyweight.IsThatAll::activate)));
+            Map.entry("is_that_all", new Route(com.jayptucker.heroesevolved.heavyweight.IsThatAll::canUse, com.jayptucker.heroesevolved.heavyweight.IsThatAll::activate)),
+            Map.entry("low_sun", new Route(com.jayptucker.heroesevolved.shade.LowSun::canUse, com.jayptucker.heroesevolved.shade.LowSun::activate)),
+            Map.entry("cut_loose", new Route(com.jayptucker.heroesevolved.shade.CutLoose::canUse, com.jayptucker.heroesevolved.shade.CutLoose::activate)));
 
     private record Key(String mechanic, UUID player) {}
     private static final Map<Key, Run> RUNS = new LinkedHashMap<>();

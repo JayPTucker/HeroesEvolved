@@ -87,6 +87,8 @@ public final class Flash {
             blind(p, t, ticks);
             Casts.hurt(p, t, damage(p, undead(t) ? 3 : 1));
         }
+        // It burns the shadows off a Shade, and throws them up out of the ground.
+        com.jayptucker.heroesevolved.shade.ShadeNodes.flash(p.serverLevel(), at, wide, p);
         if (has(p, "daybreak")) SunbornNodes.pool(p, com.jayptucker.heroesevolved.styles.StyleOps.ground(p.serverLevel(), at.add(facing.multiply(1, 0, 1).scale(Math.min(5, reach * .5)))), 4, POOL_TICKS);
     }
 

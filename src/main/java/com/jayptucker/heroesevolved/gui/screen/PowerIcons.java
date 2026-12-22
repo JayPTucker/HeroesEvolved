@@ -27,7 +27,8 @@ public final class PowerIcons {
             Map.entry("aurora", Items.COMPASS), Map.entry("sunborn", Items.SUNFLOWER),
             Map.entry("worldwalking", Items.IRON_SWORD),
             Map.entry("redshift", Items.SPECTRAL_ARROW),
-            Map.entry("heavyweight", Items.ANVIL));
+            Map.entry("heavyweight", Items.ANVIL),
+            Map.entry("shade", Items.INK_SAC));
 
     public static ItemStack emblem(String power) { return new ItemStack(EMBLEMS.getOrDefault(power, Items.NETHER_STAR)); }
 }

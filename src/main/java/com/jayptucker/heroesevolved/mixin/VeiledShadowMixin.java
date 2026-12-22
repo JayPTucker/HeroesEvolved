@@ -22,6 +22,7 @@ public abstract class VeiledShadowMixin {
     private static void heroesevolved$noShadow(PoseStack pose, MultiBufferSource buffers, Entity entity, float weight, float partialTick,
                                               LevelReader level, float size, CallbackInfo ci) {
         if (TimeVeilClient.hidden(entity) || com.jayptucker.heroesevolved.client.effects.setpiece.BodyCopies.hidden(entity)
-                || com.jayptucker.heroesevolved.client.RedshiftLayer.unseen(entity)) ci.cancel();
+                || com.jayptucker.heroesevolved.client.RedshiftLayer.unseen(entity)
+                || com.jayptucker.heroesevolved.client.effects.setpiece.ShadeBody.throwsItsOwn(entity)) ci.cancel();
     }
 }

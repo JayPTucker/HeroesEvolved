@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shade skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Shade, a stealth power planned for a Minecraft mod: a stone floor lit by a lamp that follows the mouse, where every node and the figure in the middle throw their shadows away from it, four branches that are the figure's own long shadow arms reaching out, and a button that puts the lamp out">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070912;--panel:#0e1222;--line:#262e4c;--ink:#efeee8;--dim:#a6adc4;--moon:#f4ebcf;--blue:#86a3f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--moon)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);flex:1;min-height:560px}
+.stage{position:relative;border-top:1px solid var(--line);background:#070a16}
+#tree{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0a0e1d;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--blue);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:var(--moon)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#161c35;border:1px solid #2e3860;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--moon)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--moon);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0}}
+</style>
+</head>
+<body>
+<header>
+<h1>Shade's skill tree</h1>
+<p>The same compass in Shade's own art: a dark floor, and your mouse is the lamp. Move it and every shadow turns away from you. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="shade.html">Shade's effect sketches</a> · <a href="shade-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Shade's skill tree drawn as four long shadow arms reaching out from a figure across a stone floor, with round stones for nodes and a lamp that follows the mouse"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="out">Lights out</button></div>
+<div id="count"></div>
+<h2>Shade's theme</h2>
+<ul>
+<li><b>Your mouse is a lamp.</b> Everything on the floor throws its shadow away from it, long when the lamp is far and short when it's near. On a phone, the lamp goes where you tap.</li>
+<li><b>You're in the middle,</b> casting two shadows at Level 1, four at 10, six at 20 and eight at 30. From 20 their hands are too long. At 30 two of them won't lie down.</li>
+<li><b>Branches are your shadow's own arms,</b> reaching as far as the furthest thing you've learned. Knife ends in a hand held like a blade, Hush walks on two fingers, Dusk closes round a light, and Midnight isn't an arm at all.</li>
+<li><b>Learning is Underhand.</b> A hand runs out from you over the floor and closes on the stone, and from then on the stone's shadow has a hand of its own.</li>
+<li><b>Lights out.</b> Click the figure (or the button): a hand closes over the lamp. For three seconds all that shows is the pale edge of what's yours. Then it opens, and nothing's broken.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a round stone</span>
+<b>Active</b><span>a stone in a ring</span>
+<b>Signature</b><span>a crescent moon</span>
+<b>Evolution</b><span>two half moons ("or")</span>
+<b>Capstone</b><span>an eclipse</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2, H90 = Math.PI / 2;
+  // ink is your shadow, midnight blue is deep enough to go into, moonlight is the edge that faces the lamp: there are no others
+  const MOON = [244, 235, 207], DEEP = [38, 56, 140], INK = [7, 9, 20];
+  const BRS = [
+    { id: 'midnight', name: 'Midnight', ang: -H90, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'knife', name: 'Knife', ang: 0, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'hush', name: 'Hush', ang: H90, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'dusk', name: 'Dusk', ang: Math.PI, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('knife', 1, 'Turn Around', 'Passive', 'A foe struck through its shadow spins to look behind it, and has its back to you for a second.'),
+    N('knife', 3, 'Weak Knees', 'Passive', 'A second blow on the same foe\'s shadow within 4 seconds puts it on its knees.'),
+    N('knife', 6, 'Sleight of Hand', 'Active', 'Your shadow\'s hand empties a foe\'s: a bow, a potion, a sword flies aside. From a player nothing is taken: their hand just can\'t close for 3 seconds.'),
+    N('knife', 10, 'Knife in the Back', 'Evolution', 'Underhand evolves: one heavy blow, three times as hard on a foe that isn\'t looking your way.', 'underhand'),
+    N('knife', 10, 'Down the Line', 'Evolution', 'Underhand evolves: the blow runs on from shadow to shadow for as long as they touch, through up to eight foes.', 'underhand'),
+    N('knife', 14, 'Nobody Saw', 'Passive', 'A foe that goes down without ever seeing you gives back every shadow at once, and nobody near it is alarmed.'),
+    N('knife', 18, 'Near Enough', 'Capstone', 'Anything you shoot or throw that lands in a foe\'s shadow has hit the foe.'),
+    N('hush', 1, 'Soft Step', 'Passive', 'On dark ground your feet make no sound, and nothing that listens hears you.'),
+    N('hush', 3, 'Stand Still', 'Passive', 'Stand still in shade or dark for 2 seconds and you can\'t be seen until you move. Only your pale edge shows, up close.'),
+    N('hush', 6, 'Go On Ahead', 'Active', 'Send your shadow off without you, up to 48 blocks, round corners and under doors, and see what it sees. Press again to be there.'),
+    N('hush', 10, 'Long Breath', 'Evolution', 'Go Under evolves: 10 seconds on lit ground, and one friend can come with you.', 'under'),
+    N('hush', 10, 'Come Up Swinging', 'Evolution', 'Go Under evolves: you come up striking, and can go straight down again, three times running.', 'under'),
+    N('hush', 14, 'Tag Along', 'Passive', 'While you ride in a friend\'s shadow nothing can hurt you, and your moves come out of it wherever they stand.'),
+    N('hush', 18, 'Nowhere to Look', 'Capstone', 'When you come up, everyone hunting you loses you, and your next blow counts as unseen.'),
+    N('dusk', 1, 'Out of the Sun', 'Passive', 'Friends standing in shade near you get their stamina back faster, and stop burning.'),
+    N('dusk', 3, 'Night Eyes', 'Passive', 'You see in the dark, and foes who stand in it show their edges to you, even through walls.'),
+    N('dusk', 6, 'Moths', 'Passive', 'Cover every light but one, and foes in the dark walk toward the one that\'s left.'),
+    N('dusk', 6, 'Under My Shadow', 'Active', 'Lay your shadow over a friend. For 10 seconds they cast none, foes lose them, and the first blow at them lands on your shadow.'),
+    N('dusk', 10, 'Low Sun', 'Signature', 'You kneel and lay one hand flat on the ground, and the sun goes down, only here. Every foe\'s shadow swings round and stretches until they all run in under your hand. You close it, and they\'re dragged into a heap in front of you. Then the sun comes back up.'),
+    N('dusk', 14, 'Down You Go', 'Evolution', 'Stay Put evolves: straight under in one pull, and up again two seconds later, upside down.', 'stay'),
+    N('dusk', 14, 'Catching', 'Evolution', 'Stay Put evolves: anyone who comes near enough to help is held as well.', 'stay'),
+    N('dusk', 14, 'Dead of Night', 'Evolution', 'Lights Out evolves: the dusk you draw is twice as wide, and goes where you go.', 'lights'),
+    N('dusk', 14, 'Light Fingers', 'Evolution', 'Lights Out evolves: keep up to three lights you\'ve taken, and throw them. Each flares where it lands and drives every shadow away from it.', 'lights'),
+    N('dusk', 18, 'Your Own Light', 'Capstone', 'The shadows thrown by a light you set down are all yours: whoever stands in it is in your reach, wherever you are.'),
+    N('midnight', 20, 'Long Leash', 'Passive', 'Turnabout runs 4 seconds longer before your shadow stops listening.'),
+    N('midnight', 21, 'Do As I Do', 'Active', 'Your shadow stands up on the far side of the foe you look at, for 10 seconds. Every blow you strike, it strikes too, from behind.'),
+    N('midnight', 23, 'Larger Than Life', 'Evolution', 'Hand Shadows evolve: three times the size, whatever the light.', 'hands'),
+    N('midnight', 23, 'Both Hands', 'Evolution', 'Hand Shadows evolve: two of them at once, one from each side.', 'hands'),
+    N('midnight', 25, 'Cut Loose', 'Signature', 'You bend down behind a foe and cut its shadow off at the heels. It gets up, and for 15 seconds it does to the foe whatever the foe does. The foe goes grey, casts nothing, and can\'t hide from you anywhere.'),
+    N('midnight', 27, 'Heel', 'Passive', 'Shadowless, stand still and your shadow comes when it\'s called: 3 seconds, wherever it ran.'),
+    N('midnight', 27, 'Follow Me Down', 'Active', 'Friends within 8 blocks go under with you and travel in your shadow. You all come up together, and each of them has one free blow.'),
+    N('midnight', 30, 'On Good Terms', 'Capstone', 'Your shadow never runs from you again, and Turnabout lasts as long as you both keep to the dark.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0, tA = 0;
+  let floor = null;
+  const learned = new Set(), reaches = [];
+  const mouse = { x: 0, y: 0, in: false };
+  const lamp = { x: 0, y: 0, set: false };
+  const clamp01 = x => Math.max(0, Math.min(1, x)), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); }, easeOut = x => 1 - (1 - clamp01(x)) ** 3;
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const rgba = (rgb, a) => `rgba(${rgb.map(Math.round)},${clamp01(a).toFixed(3)})`;
+  const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * clamp01(k));
+  const ringR = k => R * (0.2 + 0.156 * k);
+  const count = () => (lv >= 30 ? 8 : lv >= 20 ? 6 : lv >= 10 ? 4 : 2);
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(R < 200 ? 34 : 66, R * 0.195) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; });
+    });
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - (W < 500 ? 26 : 64), H / 2 - (W < 500 ? 34 : 54)));
+    // the floor's stones, once: only how light or dark each one is
+    floor = document.createElement('canvas'); floor.width = Math.ceil(W); floor.height = Math.ceil(H);
+    const f = floor.getContext('2d'), s = clamp(R * 0.12, 26, 46), ox = (cx % s) - s / 2 - s, oy = (cy % s) - s / 2 - s;
+    for (let y = oy, j = 0; y < H; y += s, j++) for (let x = ox, i = 0; x < W; x += s, i++) { const v = hash1(i * 3.3 + j * 17.7); f.fillStyle = v < 0.5 ? `rgba(4,6,16,${(0.36 * (0.5 - v)).toFixed(3)})` : `rgba(244,235,207,${(0.07 * (v - 0.5)).toFixed(3)})`; f.fillRect(x, y, s + 0.5, s + 0.5); }
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'midnight' && lv < 20 ? 'Midnight opens at Level 20, when your shadow can stand up by itself.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { learned.add(n); reaches.push({ n, t0: t0 == null ? now : t0 }); }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Shade</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Underhand and Go Under at 1, Stay Put at 3, Lights Out at 6, Hand Shadows at 10. So does going flat: up walls at 6, over water at 10, the Evening Road at 20.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- the lamp, and the hand that closes over it
+  const COVER = 0.4, HELD = 3, OPEN = 0.5, dark = { t0: -10 };
+  function lightsOut() { if (now - dark.t0 > COVER + HELD + OPEN) dark.t0 = now; }
+  /** How far the hand is closed over the lamp, 0 to 1. */
+  function covered() { const e = now - dark.t0; return e < 0 || e > COVER + HELD + OPEN ? 0 : e < COVER ? ease(e / COVER) : e < COVER + HELD ? 1 : 1 - ease((e - COVER - HELD) / OPEN); }
+  let lit = 1;
+  /** Which way a shadow falls at x,y, and how far off the lamp is. */
+  function away(x, y) { const dx = x - lamp.x, dy = y - lamp.y, d = Math.hypot(dx, dy) || 1; return { x: dx / d, y: dy / d, d, a: Math.atan2(dy, dx) }; }
+
+  // ---- flat shapes. Every piece goes round the same way, so pieces that overlap join up into one outline
+  const shape = () => new Path2D();
+  function capsule(P, x0, y0, x1, y1, w0, w1) { const a = Math.atan2(y1 - y0, x1 - x0); P.moveTo(x0 + Math.cos(a + H90) * w0, y0 + Math.sin(a + H90) * w0); P.arc(x0, y0, w0, a + H90, a + 3 * H90); P.arc(x1, y1, w1, a - H90, a + H90); P.closePath(); }
+  function slab(P, x0, y0, x1, y1, w0, w1) { const a = Math.atan2(y1 - y0, x1 - x0), c = Math.cos(a + H90), s = Math.sin(a + H90); P.moveTo(x0 + c * w0, y0 + s * w0); P.lineTo(x0 - c * w0, y0 - s * w0); P.lineTo(x1 - c * w1, y1 - s * w1); P.lineTo(x1 + c * w1, y1 + s * w1); P.closePath(); }
+  /** A hand at the wrist x,y pointing along a. open: how far the fingers spread; bend: how far they curl in; only: which fingers. */
+  function hand(P, x, y, a, s, { open = 1, bend = 0, side = 1, only = null, thumb = 1 } = {}) {
+    const at = (u, v) => [x + (Math.cos(a) * u - Math.sin(a) * v * side) * s, y + (Math.sin(a) * u + Math.cos(a) * v * side) * s];
+    const cap = (p, q, w0, w1) => capsule(P, ...at(...p), ...at(...q), w0 * s, w1 * s);
+    cap([0.02, 0], [0.42, 0], 0.17, 0.27);
+    [0.86, 1.0, 0.94, 0.72].forEach((l, i) => {
+      if (only && !only.includes(i)) l *= 0.42;
+      const v = -0.21 + 0.14 * i, d = (i - 1.5) * 0.2 * open + 0.02, k = l * 0.48, d2 = d + bend * (i - 1.2) * -0.5, p = [0.42, v], q = [0.42 + Math.cos(d) * k, v + Math.sin(d) * k], e = [q[0] + Math.cos(d2) * k * (1 - 0.45 * bend), q[1] + Math.sin(d2) * k * (1 - 0.45 * bend)];
+      cap(p, q, 0.085, 0.07); cap(q, e, 0.07, 0.035);
+    });
+    if (thumb) { const d = -0.95 * (0.35 + 0.65 * open); cap([0.14, -0.14], [0.14 + Math.cos(d) * 0.36, -0.14 + Math.sin(d) * 0.36], 0.085, 0.07); cap([0.14 + Math.cos(d) * 0.36, -0.14 + Math.sin(d) * 0.36], [0.14 + Math.cos(d) * 0.36 + 0.24, -0.14 + Math.sin(d) * 0.36 - 0.05], 0.07, 0.04); }
+  }
+  /** Somebody, laid out from their feet at x,y along a, l long and w wide. reach: how far their hands go past what's right. */
+  function person(P, x, y, a, l, w, reach = 0, sway = 0) {
+    const at = (u, v) => [x + Math.cos(a) * u * l - Math.sin(a) * v * w, y + Math.sin(a) * u * l + Math.cos(a) * v * w], bar = (p, q, w0, w1) => slab(P, ...at(...p), ...at(...q), w0 * w, w1 * w);
+    bar([0, -0.13], [0.42, -0.12], 0.12, 0.13); bar([0, 0.13], [0.42, 0.12], 0.12, 0.13);
+    bar([0.36, 0], [0.76, sway * 0.1], 0.26, 0.28); bar([0.74, sway * 0.12], [1, sway * 0.2], 0.25, 0.25);
+    for (const s of [-1, 1]) {
+      const e = [0.36 - reach * 0.14, s * (0.42 + 0.12 * reach)];
+      bar([0.75, s * 0.33], e, 0.11, 0.1);
+      if (reach) for (let i = -1; i <= 1; i++) bar(e, [e[0] - 0.1 * reach, e[1] + i * 0.12], 0.045, 0.02);
+    }
+  }
+  /** Ink with a moonlit edge on the side that faces the lamp. x,y: where it is, for which way that is. */
+  function lay(P, x, y, { a = 1, deep = 0, w = 1.7, rim = 1 } = {}) {
+    const f = away(x, y), e = w * clamp(R / 330, 0.6, 1.15);
+    ctx.save(); ctx.translate(-f.x * e, -f.y * e); ctx.fillStyle = rgba(MOON, a * a * rim * (0.42 + 0.5 * lit)); ctx.fill(P); ctx.restore();
+    ctx.fillStyle = rgba(mix(INK, DEEP, deep), a); ctx.fill(P);
+  }
+
+  // ---- the floor
+  function ground() {
+    ctx.fillStyle = '#080b18'; ctx.fillRect(0, 0, W, H);
+    const r = Math.max(W, H) * 0.86, g = ctx.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, r), k = lit;
+    g.addColorStop(0, rgba([196, 190, 176], 0.9 * k)); g.addColorStop(0.07, rgba([140, 143, 158], 0.86 * k)); g.addColorStop(0.2, rgba([84, 95, 140], 0.8 * k)); g.addColorStop(0.45, rgba([54, 67, 122], 0.78 * k)); g.addColorStop(0.8, rgba([33, 43, 92], 0.7 * k)); g.addColorStop(1, rgba([22, 29, 66], 0.62 * k));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 0.25 + 0.75 * lit; ctx.drawImage(floor, 0, 0, W, H); ctx.globalAlpha = 1;
+  }
+  function light(t) {
+    const k = lit, fl = 1 + 0.05 * Math.sin(t * 11) + 0.04 * Math.sin(t * 17.3), s = R * 0.03;
+    if (k > 0.02) {
+      const g = ctx.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, s * 5 * fl);
+      g.addColorStop(0, rgba([255, 250, 232], 0.95 * k)); g.addColorStop(0.16, rgba(MOON, 0.7 * k)); g.addColorStop(0.4, rgba(MOON, 0.2 * k)); g.addColorStop(1, rgba(MOON, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lamp.x, lamp.y, s * 5 * fl, 0, TAU); ctx.fill();
+    }
+    const c = covered();
+    if (c <= 0) return;
+    // your shadow's arm comes over the floor from you and closes on the lamp
+    const dx = lamp.x - cx, dy = lamp.y - cy, d = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx), e = now - dark.t0, go = e < COVER ? easeOut(e / (COVER * 0.7)) : e < COVER + HELD ? 1 : 1 - ease((e - COVER - HELD - OPEN * 0.3) / (OPEN * 0.7)), S = R * 0.13, P = shape(), end = Math.max(R * 0.05, d * go - S * 0.55);
+    capsule(P, cx, cy + R * 0.05, cx + Math.cos(a) * end, cy + Math.sin(a) * end, R * 0.034, R * 0.02);
+    hand(P, cx + Math.cos(a) * end, cy + Math.sin(a) * end, a, S, { open: 1.2 - c, bend: c });
+    lay(P, cx, cy, { deep: 0.25 });
+  }
+
+  // ---- a branch is one of your shadow's arms, laid along the floor as far as you've learned
+  const arrived = n => !reaches.some(p => p.n === n && now - p.t0 < OUT);
+  function branch(b, t, dt) {
+    const mine = NODES.filter(n => n.b === b.id && learned.has(n) && arrived(n)), want = mine.length ? Math.max(...mine.map(n => n.r)) + R * 0.045 : 0;
+    b.len = (b.len == null ? want : b.len + (want - b.len) * Math.min(1, dt * 6));
+    const ux = Math.cos(b.ang), uy = Math.sin(b.ang), vx = -uy, vy = ux, full = ringR(5) + R * 0.05, shut = lv < b.opens;
+    // the shade it could reach over, not taken yet
+    const g = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, full + R * 0.06);
+    g.addColorStop(0, rgba(INK, shut ? 0.16 : 0.42)); g.addColorStop(0.8, rgba(INK, shut ? 0.1 : 0.26)); g.addColorStop(1, rgba(INK, 0));
+    ctx.fillStyle = g; const Q = shape(); slab(Q, cx + ux * R * 0.06, cy + uy * R * 0.06, cx + ux * (full + R * 0.06), cy + uy * (full + R * 0.06), R * 0.035, R * 0.07); ctx.fill(Q);
+    if (b.len < R * 0.14) return;
+    const wave = r => R * 0.007 * Math.sin(r / R * 9 - t * 1.6 + b.seed) * clamp01((r / R - 0.15) * 4), pt = r => [cx + ux * r + vx * wave(r), cy + uy * r + vy * wave(r)], P = shape();
+    const S = R * 0.098, body = b.id === 'midnight', wrist = Math.max(R * 0.1, b.len - (body ? R * 0.16 : S * 0.35)), M = 12;
+    for (let i = 0; i < M; i++) { const r0 = R * 0.03 + (wrist - R * 0.03) * i / M, r1 = R * 0.03 + (wrist - R * 0.03) * (i + 1) / M, w = r => R * (0.034 - 0.016 * r / Math.max(wrist, 1)); capsule(P, ...pt(r0), ...pt(r1), w(r0), w(r1)); }
+    const [x, y] = pt(wrist), a = b.ang + 0.05 * Math.sin(t * 1.1 + b.seed);
+    if (b.id === 'knife') hand(P, x, y, a, S * 1.15, { open: 0.06, thumb: 1 });
+    if (b.id === 'hush') { const st = Math.sin(t * 2.2) * 0.16; capsule(P, x, y, x + ux * S * 0.34, y + uy * S * 0.34, S * 0.2, S * 0.27); for (const s of [-1, 1]) { const d = a + s * (0.24 + st * s), m = [x + ux * S * 0.4 + Math.cos(d) * S * 0.45, y + uy * S * 0.4 + Math.sin(d) * S * 0.45]; capsule(P, x + ux * S * 0.4 + vx * s * S * 0.1, y + uy * S * 0.4 + vy * s * S * 0.1, ...m, S * 0.1, S * 0.08); capsule(P, ...m, m[0] + Math.cos(d - s * 0.2) * S * 0.5, m[1] + Math.sin(d - s * 0.2) * S * 0.5, S * 0.08, S * 0.04); } }
+    if (b.id === 'dusk') hand(P, x, y, a, S * 1.15, { open: 0.75 + 0.15 * Math.sin(t * 1.3), bend: 0.9 });
+    if (body) person(P, x - ux * R * 0.02, y - uy * R * 0.02, a, R * 0.25, R * 0.115, 1, Math.sin(t * 1.4));
+    lay(P, (cx + x) / 2, (cy + y) / 2, { w: 2 });
+    // it is deep enough to go into along the middle, more the further out
+    const q = ctx.createRadialGradient(cx, cy, 0, cx, cy, b.len + S); q.addColorStop(0, rgba(DEEP, 0)); q.addColorStop(0.35, rgba(DEEP, 0.25)); q.addColorStop(0.95, rgba(DEEP, 0.85)); q.addColorStop(1, rgba(DEEP, 0.9));
+    ctx.fillStyle = q; ctx.fill(P);
+    if (b.id === 'dusk') { const c = [x + ux * S * 0.66, y + uy * S * 0.66], h = ctx.createRadialGradient(...c, 0, ...c, S * 0.42); h.addColorStop(0, rgba([255, 250, 232], 0.95)); h.addColorStop(0.35, rgba(MOON, 0.6)); h.addColorStop(1, rgba(MOON, 0)); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(...c, S * 0.42, 0, TAU); ctx.fill(); }
+  }
+
+  // ---- learning is Underhand: a hand runs out from you, closes on the stone, and goes home
+  const OUT = 0.42, BACK = 0.4;
+  function reach() {
+    for (let i = reaches.length - 1; i >= 0; i--) if (now - reaches[i].t0 > OUT + BACK + 0.2) reaches.splice(i, 1);
+    for (const { n, t0 } of reaches) {
+      const e = now - t0;
+      if (e < 0) continue;
+      const out = e < OUT ? easeOut(e / OUT) : 1 - ease((e - OUT - 0.08) / BACK), shutA = clamp01((e - OUT * 0.75) / (OUT * 0.3)), S = R * 0.085, a = n.a, end = Math.max(R * 0.05, (n.r - S * 0.5) * out);
+      if (out <= 0.02) continue;
+      const P = shape(); capsule(P, cx + Math.cos(a) * R * 0.02, cy + Math.sin(a) * R * 0.02, cx + Math.cos(a) * end, cy + Math.sin(a) * end, R * 0.024, R * 0.013);
+      hand(P, cx + Math.cos(a) * end, cy + Math.sin(a) * end, a, S, { open: 1.1 - 0.9 * shutA, bend: shutA }); lay(P, cx, cy, { deep: 0.5 });
+    }
+  }
+
+  // ---- a node is a stone on the floor
+  const SIZE = { Passive: 7.5, Active: 7.5, Evolution: 8, Signature: 10, Capstone: 9.5 }, scale = () => (R < 200 ? 0.72 : R < 260 ? 0.85 : 1);
+  const has = n => learned.has(n) && arrived(n);
+  function nodeShadow(n, t) {
+    const L = has(n), open = !learned.has(n) && !why(n), f = away(n.x, n.y), s = SIZE[n.kind] * scale();
+    if (!L && !open) return;
+    // the further the lamp, the lower it stands, and the longer the shadow
+    const len = clamp(f.d * 0.17, s * 0.9, R * 0.125);
+    if (L) {
+      const P = shape(), a = f.a + 0.07 * Math.sin(t * 1.7 + n.r), x = n.x + Math.cos(a) * len, y = n.y + Math.sin(a) * len;
+      capsule(P, n.x, n.y, x, y, s * 0.72, s * 0.34); hand(P, x, y, a, s * 1.75, { open: 0.85 + 0.25 * Math.sin(t * 1.3 + n.r * 0.3), side: n.r % 2 < 1 ? 1 : -1 });
+      lay(P, n.x, n.y, { a: 0.94 });
+    } else {
+      const g = ctx.createLinearGradient(n.x, n.y, n.x + f.x * (len + s), n.y + f.y * (len + s)); g.addColorStop(0, rgba(INK, 0.75 * lit)); g.addColorStop(1, rgba(INK, 0));
+      const P = shape(); slab(P, n.x, n.y, n.x + f.x * (len + s), n.y + f.y * (len + s), s * 0.75, s * 0.95); ctx.fillStyle = g; ctx.fill(P);
+    }
+  }
+  function nodeArt(n, t) {
+    const L = has(n), w = why(n), open = !learned.has(n) && !w, s = SIZE[n.kind] * scale(), f = away(n.x, n.y), beat = 0.5 + 0.5 * Math.sin(t * 3 + n.r * 0.05), seen = 0.35 + 0.65 * lit, twin = twinOf(n);
+    const disc = (x, y, r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+    const pale = L ? rgba(MOON, 0.75 + 0.25 * lit) : open ? rgba(mix([150, 158, 190], MOON, 0.35 + 0.5 * beat), (0.75 + 0.2 * beat) * seen) : rgba(lv < n.lv ? [88, 98, 136] : [70, 78, 112], 0.92 * seen);
+    if (hover === n) { const g = ctx.createRadialGradient(n.x, n.y, s, n.x, n.y, s * 3.4); g.addColorStop(0, rgba(MOON, 0.42)); g.addColorStop(1, rgba(MOON, 0)); disc(n.x, n.y, s * 3.4, g); }
+    if (n.kind === 'Active') { ctx.strokeStyle = pale; ctx.lineWidth = 2.6 * scale(); ctx.beginPath(); ctx.arc(n.x, n.y, s * 1.7, 0, TAU); ctx.stroke(); }
+    if (n.kind === 'Capstone') {
+      // an eclipse: the dark disc, and light all the way round it
+      const g = ctx.createRadialGradient(n.x, n.y, s * 0.9, n.x, n.y, s * 2.5); g.addColorStop(0, rgba(MOON, L ? 0.6 : open ? 0.3 + 0.2 * beat : 0.1)); g.addColorStop(1, rgba(MOON, 0));
+      disc(n.x, n.y, s * 2.5, g); disc(n.x, n.y, s * 1.28, pale); disc(n.x, n.y, s * 1.02, rgba(L ? mix(INK, DEEP, 0.55) : [18, 22, 42], 1)); return;
+    }
+    if (n.kind === 'Signature') {
+      // a crescent, its back to the lamp as the moon's is to the sun
+      const P = shape(), a = f.a + Math.PI, r = s * 1.35; P.arc(n.x, n.y, r, a - 1.75, a + 1.75); P.arc(n.x - Math.cos(a) * r * 0.42, n.y - Math.sin(a) * r * 0.42, r * 1.02, a + 1.32, a - 1.32, true); P.closePath();
+      disc(n.x, n.y, r, rgba(L ? mix(INK, DEEP, 0.7) : [24, 29, 54], L ? 1 : 0.85)); ctx.fillStyle = pale; ctx.fill(P); return;
+    }
+    if (n.kind === 'Evolution' && twin) {
+      const a = Math.atan2(twin.y - n.y, twin.x - n.x), half = (r, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(n.x, n.y, r, a + H90, a + 3 * H90); ctx.closePath(); ctx.fill(); }; // cut side toward its twin
+      if (L) { disc(n.x, n.y, s * 1.16, rgba(mix(INK, DEEP, 0.75), 1)); half(s * 1.16, pale); } else half(s * 1.1, pale);
+      return;
+    }
+    if (L) { disc(n.x - f.x * s * 0.14, n.y - f.y * s * 0.14, s * 1.12, pale); disc(n.x + f.x * s * 0.2, n.y + f.y * s * 0.2, s * 0.98, rgba(mix(INK, DEEP, 0.75), 1)); }
+    else disc(n.x, n.y, s * (open ? 0.98 : 0.82), pale);
+  }
+
+  // ---- the words
+  /** A label with a dark edge, so it reads on lit floor and dark. */
+  function word(text, x, y) { ctx.lineWidth = 3.6; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,8,18,0.88)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 11 : 12.5}px Outfit, system-ui, sans-serif`, seen = 0.4 + 0.6 * lit;
+    ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = learned.has(n), w = why(n), b = BR[n.b], side = Math.abs(Math.cos(b.ang)) > 0.5, edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      ctx.fillStyle = L ? rgba(MOON, 1) : !w ? rgba([214, 222, 250], 0.95 * seen) : rgba([170, 180, 214], (lv < n.lv ? 0.86 : 0.74) * seen);
+      const sz = SIZE[n.kind] * scale() * ({ Signature: 1.35, Capstone: 1.3, Active: 1.85 }[n.kind] || 1.1);
+      if (R < 200) {
+        // keep the one name inside the picture
+        const half = ctx.measureText(n.name).width / 2 + 6, x = clamp(n.x, half, W - half), above = n.y > H / 2; ctx.textBaseline = above ? 'bottom' : 'top'; word(n.name, x, n.y + (above ? -1 : 1) * (sz + 6)); ctx.textBaseline = 'top'; continue;
+      }
+      if (edge && !side) {
+        const left = n.x < cx;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (sz + 7), n.y); ctx.textAlign = 'center';
+      } else {
+        // a stack on an east or west branch is labelled outward, singles by turns above and below the arm
+        const above = n.of > 1 ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'midnight', clear = n.of > 1 ? 5 : side ? Math.max(5, R * 0.05 - sz) : 5;
+        if (!side) { ctx.textAlign = n.k % 2 ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (n.k % 2 ? -1 : 1) * Math.max(sz + 7, R * 0.055), n.y); ctx.textAlign = 'center'; }
+        else { ctx.textBaseline = above ? 'bottom' : 'top'; word(n.name, n.x, above ? n.y - sz - clear : n.y + sz + clear); }
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = rgba([170, 180, 214], 0.85 * seen); ctx.font = `italic ${R < 260 ? 10.5 : 12}px Outfit, system-ui, sans-serif`; ctx.textBaseline = 'middle';
+        const by = side ? 0 : -R * 0.045; word('or', (n.x + twin.x) / 2 + (side ? 0 : 0), (n.y + twin.y) / 2 + by); ctx.textBaseline = 'top'; ctx.font = F;
+      }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length, side = Math.abs(Math.cos(b.ang)) > 0.5, small = R < 200;
+      const x = side ? cx + Math.cos(b.ang) * (ringR(5) - (small ? 6 : 2)) : cx + R * (small ? 0.5 : 0.4), y = side ? cy - R * (b.id === 'dusk' ? 0.5 : 0.3) : cy + Math.sin(b.ang) * (ringR(5) + (small ? 0 : R * 0.02));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `600 ${small ? 15 : 18}px Outfit, system-ui, sans-serif`; ctx.fillStyle = rgba(MOON, (lv < b.opens ? 0.7 : 1) * seen); word(b.name, x, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = rgba([176, 186, 218], 0.95 * seen); word(lv < b.opens ? (small ? 'at Level 20' : `opens at Level ${b.opens}`) : `${have} of ${nodes.length}`, x, y + 10);
+      if (small) continue;
+      ctx.font = '11px Outfit, system-ui, sans-serif'; ctx.fillStyle = rgba([176, 186, 218], 0.6 * seen);
+      b.tiers.forEach((l, k) => { const a = b.ang - 0.76; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+  }
+
+  // ---- you, in the middle, and every shadow you cast
+  let face = 1, casts = 0;
+  function middle(t, dt) {
+    const n = count(), h = R * 0.175, feet = cy + h * 0.44, f = away(cx, feet), long = clamp(f.d / R, 0.25, 1.1), hands = lv >= 20 ? 1 : 0;
+    casts += (n - casts) * Math.min(1, dt * 4);
+    // a clear patch of floor, so you can be seen on your own arms
+    const g = ctx.createRadialGradient(cx, feet, 0, cx, feet, R * 0.15), c = mix([13, 17, 38], [92, 104, 152], lit); g.addColorStop(0, rgba(c, 1)); g.addColorStop(0.55, rgba(c, 0.9)); g.addColorStop(1, rgba(c, 0));
+    ctx.fillStyle = g; ctx.save(); ctx.translate(cx, feet); ctx.scale(1, 0.8); ctx.beginPath(); ctx.arc(0, 0, R * 0.15, 0, TAU); ctx.restore(); ctx.fill();
+    for (let i = Math.ceil(casts) - 1; i >= 0; i--) {
+      // the first falls straight away from the lamp; the rest fall where no light can explain them
+      const k = clamp01(casts - i), a = f.a + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * TAU / Math.max(2, casts) + 0.06 * Math.sin(t * 1.3 + i * 2.1), l = h * (0.5 + (i ? 0.16 : 0.5) * long) * k, P = shape();
+      person(P, cx, feet, a, l, h * (n > 4 ? 0.23 : 0.3), hands, Math.sin(t * 1.1 + i)); lay(P, cx, feet, { a: 0.96, deep: i ? 0.7 : 0.15 });
+    }
+    // at 30 two of them won't lie down
+    const up = clamp01((casts - 6) / 2);
+    if (up > 0.02) for (const s of [-1, 1]) { const P = shape(); person(P, cx + s * h * 0.42, feet - h * 0.1, -H90 + s * 0.13 + 0.03 * Math.sin(t + s), h * 1.5 * up, h * 0.5, 1, Math.sin(t * 0.9 + s)); lay(P, cx, feet, { deep: 0.12, w: 2 }); }
+    if (Math.abs(f.x) > 0.2) face = f.x > 0 ? 1 : -1; // it looks at where its shadow falls, not at the light
+    figure(cx, feet, h, face, t);
+  }
+  function figure(x, y, h, dir, t) {
+    const part = (px, py, w, l, rot, col) => { ctx.save(); ctx.translate(px * h, py * h); ctx.rotate(rot); ctx.fillStyle = col; ctx.fillRect(-w * h / 2, 0, w * h, l * h); ctx.restore(); };
+    const br = 0.03 * Math.sin(t * 1.6);
+    ctx.save(); ctx.translate(x, y); ctx.scale(dir, 1); ctx.rotate(0.05);
+    part(0.02, -0.39, 0.13, 0.39, 0.22, '#2a3152'); part(-0.02, -0.39, 0.13, 0.39, -0.2, '#39426a');
+    part(0.02, -0.72, 0.12, 0.34, -0.3 + br, '#8d6446'); part(0, -0.76, 0.18, 0.39, 0.03, '#323b63'); part(0, -0.45, 0.172, 0.05, 0.03, '#7f8fc4');
+    part(0, -0.73, 0.12, 0.2, 0.12 - br, '#414c7c'); part(-0.024, -0.54, 0.11, 0.16, 0.12 - br, '#b98a66');
+    part(0.03, -1, 0.25, 0.25, 0.08, '#b98a66'); part(0.02, -1.02, 0.27, 0.1, 0.08, '#241a16');
+    ctx.globalAlpha = 0.55 * (1 - lit); ctx.fillStyle = '#05070f'; ctx.fillRect(-0.2 * h, -1.04 * h, 0.4 * h, 1.04 * h); ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016);
+    last = ms; tA += dt * (reduce ? 0.25 : 1);
+    // with no mouse, the lamp goes slowly round by itself
+    const wx = mouse.in ? mouse.x : cx + Math.cos(tA * 0.22 - 2.3) * R * 0.62, wy = mouse.in ? mouse.y : cy + Math.sin(tA * 0.22 - 2.3) * R * 0.62, k = lamp.set ? Math.min(1, dt * (mouse.in ? 14 : 2.4)) : 1;
+    lamp.x += (wx - lamp.x) * k; lamp.y += (wy - lamp.y) * k; lamp.set = true;
+    lit = 1 - covered();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ground();
+    for (const b of BRS) branch(b, tA, dt);
+    for (const n of NODES) nodeShadow(n, tA);
+    middle(tA, dt);
+    reach();
+    for (const n of NODES) nodeArt(n, tA);
+    light(tA);
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = R < 200 ? 20 : 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onFigure = (x, y) => Math.abs(x - cx) < R * 0.07 && Math.abs(y - cy) < R * 0.1;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onFigure(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', e => { hover = null; if (e.pointerType === 'mouse') mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    if (!n) { if (onFigure(x, y)) lightsOut(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); reaches.length = 0; picked = null; note = ''; counts(); show(null); };
+  document.getElementById('out').onclick = () => lightsOut();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['Turn Around', 'Weak Knees', 'Sleight of Hand', 'Knife in the Back', 'Soft Step', 'Stand Still', 'Go On Ahead', 'Out of the Sun', 'Night Eyes', 'Moths', 'Low Sun']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>

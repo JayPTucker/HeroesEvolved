@@ -68,13 +68,23 @@ public final class ClientArmPoseState {
         clock = milliseconds == null ? Util::getMillis : milliseconds;
     }
 
+    /** Whose gesture is being looked at a little ahead of time, and by how many ticks: a Shade's shadow moves before they do. */
+    private static int ahead = Integer.MIN_VALUE;
+    private static float by;
+
+    /** Runs {@code draw} with {@code entityId}'s gesture {@code ticks} further on. */
+    public static void ahead(int entityId, float ticks, Runnable draw) {
+        ahead = entityId; by = ticks;
+        try { draw.run(); } finally { ahead = Integer.MIN_VALUE; }
+    }
+
     /** Gesture phase survives hold refreshes, so hands do not snap back every server heartbeat. */
     public static float ageTicks(int entityId) {
         Entry entry = POSES.get(entityId);
         if (entry == null) return 0;
         // Thrown by the blade's burst, the body goes by the film's own clock, as the arc it is carried along does.
         float thrown = entry.pose == ArmPose.END_THROWN ? com.jayptucker.heroesevolved.client.hole.LastCutClient.thrown(entityId) : -1;
-        return thrown >= 0 ? thrown : Math.max(0, (time(entityId) - entry.startMillis) / 50F);
+        return thrown >= 0 ? thrown : Math.max(0, (time(entityId) - entry.startMillis) / 50F + (ahead == entityId ? by : 0));
     }
 
     /** How many ticks the gesture has left, or 0 for none. */

@@ -92,6 +92,10 @@ public final class FirstPersonArmGeometry {
             HeavyweightPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (ShadePoses.owns(pose)) {
+            ShadePoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (KineticPoses.owns(pose)) {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;

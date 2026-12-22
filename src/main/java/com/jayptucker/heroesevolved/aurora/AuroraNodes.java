@@ -224,6 +224,7 @@ public final class AuroraNodes {
                 for (LivingEntity friend : Casts.friends(p, at, 48, true)) if (friend instanceof ServerPlayer viewer) PrivateGlow.glow(viewer, foe, 200);
                 // Aurora's light at night shows what hides in it.
                 foe.removeEffect(MobEffects.INVISIBILITY);
+                com.jayptucker.heroesevolved.shade.ShadeNodes.shown(foe);
                 show(p, Piece.AURORA_RIPPLE, Casts.centre(foe), Casts.centre(foe).add(through), 1.2, null);
             }
             return age < CURTAIN_TICKS;

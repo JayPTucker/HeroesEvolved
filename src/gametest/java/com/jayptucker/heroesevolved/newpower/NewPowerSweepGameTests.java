@@ -30,7 +30,8 @@ import java.util.Map;
  * Every move of the new world's powers on every way to press it (tapped, held, in the air, sprinting, sneaking, right after a
  * dodge), with each of its evolutions, and every active of both trees: each casts, plays out and lets go of everything it
  * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests},
- * {@code WorldwalkingGameTests} and {@code RedshiftGameTests}.
+ * {@code WorldwalkingGameTests}, {@code RedshiftGameTests} and
+ * {@code ShadeGameTests}.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -40,10 +41,12 @@ public final class NewPowerSweepGameTests {
             NewPowers.SUNBORN, List.of("sunborn_sunshot", "sunborn_burning_glass", "sunborn_flash", "sunborn_sunspot", "sunborn_prism"),
             NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"),
             NewPowers.REDSHIFT, List.of("redshift_flyby", "redshift_orbit", "redshift_dead_stop", "redshift_wake", "redshift_bow_shock"),
-            NewPowers.HEAVYWEIGHT, List.of("heavyweight_take_hold", "heavyweight_hurl", "heavyweight_come_down", "heavyweight_barge", "heavyweight_got_it"));
+            NewPowers.HEAVYWEIGHT, List.of("heavyweight_take_hold", "heavyweight_hurl", "heavyweight_come_down", "heavyweight_barge", "heavyweight_got_it"),
+            NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34,
-            NewPowers.HEAVYWEIGHT, 34);
+            NewPowers.HEAVYWEIGHT, 34,
+            NewPowers.SHADE, 32);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -74,6 +77,8 @@ public final class NewPowerSweepGameTests {
         boolean seam = move.equals("worldwalking_sheathe") && how == Press.SNEAK;
         Vec3 hung = hero.p.position().add(0, 1.4, 3);
         if (seam) hero.check(() -> com.jayptucker.heroesevolved.worldwalking.Seams.open(hero.p, hung, new Vec3(0, 1, 0), 2.4, 1, false, 0, 200));
+        // Lights Out needs a light to look at.
+        if (move.equals("shade_lights_out")) h.setBlock(8, 3, 7, net.minecraft.world.level.block.Blocks.GLOWSTONE);
         Runnable cast = () -> {
             if (seam) hero.look(hung);
             // Redshift: they have run here, past the foe, and their light is still behind them.
@@ -91,6 +96,10 @@ public final class NewPowerSweepGameTests {
             if (move.equals("worldwalking_exile")) foe.setPos(hero.p.position().add(0, 0, 2.4));
             if (move.equals("worldwalking_exile") && how == Press.AIR) hero.look(Casts.centre(foe));
             if (power.equals(NewPowers.HEAVYWEIGHT)) com.jayptucker.heroesevolved.heavyweight.HeavyFixture.ready(hero, move, how, foe);
+            // Shade looks at a body, a light, or the shade it leaves its hands in.
+            if (power.equals(NewPowers.SHADE)) hero.look(Casts.centre(foe));
+            if (move.equals("shade_lights_out") && how != Press.DODGE) hero.look(h.absolutePos(new net.minecraft.core.BlockPos(8, 3, 7)).getCenter());
+            if (move.equals("shade_stay_put") && how == Press.SNEAK) hero.look(foe.position());
             h.assertTrue(Press.of(hero.p) == how, name + ": fixture presses " + Press.of(hero.p));
             AbilityUseResult result = hero.press(move);
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
@@ -127,7 +136,7 @@ public final class NewPowerSweepGameTests {
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
-                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") ? new NewHero(h, power, 5, true) : null;
+                || node.equals("heavyweight_up_you_get") || node.equals("redshift_there_and_back") || node.equals("shade_under_my_shadow") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
@@ -135,6 +144,7 @@ public final class NewPowerSweepGameTests {
                 case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "redshift_there_and_back" -> { friend.p.setPos(hero.p.position().add(-3, 0, 6)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "redshift_take_the_speed" -> hero.look(hero.arrow(foe, new Vec3(0, 1.4, 2.2), new Vec3(0, 0, -.2)).position());
+                case "shade_under_my_shadow" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
                 case "heavyweight_up_you_get" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
@@ -188,11 +198,11 @@ public final class NewPowerSweepGameTests {
         h.succeed();
     }
 
-    /** Each pose the four powers show has a body. */
+    /** Each pose the new powers show has a body. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
         for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")
-                || pose.name().startsWith("HEAVY_")) {
+                || pose.name().startsWith("HEAVY_") || pose.name().startsWith("SHADE_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

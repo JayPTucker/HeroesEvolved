@@ -1439,6 +1439,57 @@
       "heroesevolved:power/heavyweight/dodge_2"
     ]
   },
+  "power.shade.cast": {
+    "subtitle": "subtitles.heroesevolved.power.shade.cast",
+    "sounds": [
+      "heroesevolved:power/shade/cast_1",
+      "heroesevolved:power/shade/cast_2",
+      "heroesevolved:power/shade/cast_3"
+    ]
+  },
+  "power.shade.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.shade.heavy",
+    "sounds": [
+      "heroesevolved:power/shade/heavy_1",
+      "heroesevolved:power/shade/heavy_2"
+    ]
+  },
+  "power.shade.charge": {
+    "subtitle": "subtitles.heroesevolved.power.shade.charge",
+    "sounds": [
+      "heroesevolved:power/shade/charge_1"
+    ]
+  },
+  "power.shade.impact": {
+    "subtitle": "subtitles.heroesevolved.power.shade.impact",
+    "sounds": [
+      "heroesevolved:power/shade/impact_1",
+      "heroesevolved:power/shade/impact_2",
+      "heroesevolved:power/shade/impact_3"
+    ]
+  },
+  "power.shade.end": {
+    "subtitle": "subtitles.heroesevolved.power.shade.end",
+    "sounds": [
+      "heroesevolved:power/shade/end_1",
+      "heroesevolved:power/shade/end_2"
+    ]
+  },
+  "power.shade.strike": {
+    "subtitle": "subtitles.heroesevolved.power.shade.strike",
+    "sounds": [
+      "heroesevolved:power/shade/strike_1",
+      "heroesevolved:power/shade/strike_2",
+      "heroesevolved:power/shade/strike_3"
+    ]
+  },
+  "power.shade.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.shade.dodge",
+    "sounds": [
+      "heroesevolved:power/shade/dodge_1",
+      "heroesevolved:power/shade/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [

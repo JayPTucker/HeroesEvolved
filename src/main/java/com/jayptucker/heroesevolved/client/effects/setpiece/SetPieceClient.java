@@ -267,6 +267,14 @@ public final class SetPieceClient {
         return out == null ? List.of() : out;
     }
 
+    /** The entities that running pieces whose names begin with {@code family} are bound to. */
+    static java.util.Set<Integer> riding(String family) {
+        if (world == null || ACTIVE.isEmpty() || Minecraft.getInstance().level != world) return java.util.Set.of();
+        java.util.Set<Integer> out = new java.util.HashSet<>();
+        for (Active a : ACTIVE) if (a.entity >= 0 && a.piece.name().startsWith(family)) out.add(a.entity);
+        return out;
+    }
+
     /** Every copy of {@code piece} that has started and not yet ended. */
     public static List<Active> running(Piece piece) {
         List<Active> out = new ArrayList<>();
@@ -318,6 +326,7 @@ public final class SetPieceClient {
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
                 && !LandfallArt.live() && !NoonArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live()
+                && !ShadeBody.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -331,6 +340,12 @@ public final class SetPieceClient {
         RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
         try {
             if (solid) {
+                // Whose outlines Shade's shadows need, and the world from beneath: before the passes, each with a mesh of its own.
+                ShadeBody.prepare(c);
+                ShadeBeneath.draw(c);
+                RenderSystem.enableDepthTest();
+                RenderSystem.disableCull();
+                RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
                 RenderSystem.depthMask(true);
                 RenderSystem.disableBlend();
                 pass(c, Canvas.Pass.SOLID);
@@ -489,6 +504,7 @@ public final class SetPieceClient {
             RedshiftBody.drawLive(c);
             NoonArt.drawLive(c);
             HeavyweightBody.drawLive(c);
+            ShadeBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             FreighterArt.drawLive(c);

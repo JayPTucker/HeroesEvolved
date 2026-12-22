@@ -33,7 +33,8 @@ Evolved), and **RESPEC** still refunds everything.
 | 20 (Evolved) | two more skill points, a **second capstone**, Super Level V (with 25 casts) |
 
 **The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md),
-[Worldwalking](worldwalking.md) and [Redshift](redshift.md),
+[Worldwalking](worldwalking.md) and
+[Shade](shade.md) and [Redshift](redshift.md),
 and [Heavyweight](heavyweight.md), keep going after Evolving:
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
@@ -217,6 +218,7 @@ Level 20 needs the Mastery **and** a feat:
 | Quake | Land 40 quake hits while at 80 Strain or more |
 | Regeneration | Get back up 5 times after being put down |
 | Redshift | Beat 40 foes, shots and falls with your late light |
+| Shade | Touch 40 foes who never saw you |
 | Shapeshifting | Spend 30 minutes in disguise among your shape's own kind |
 | Sonic Resonance | Catch 40 enemies in the burst of a Resonant Note |
 | Space-Time Manipulation | Undo your own death with Rewrite the Moment |
