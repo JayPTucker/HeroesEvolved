@@ -32,11 +32,12 @@ final class HeavyweightBody {
 
     private HeavyweightBody() {}
 
-    static boolean live() { return ClientReserves.any("heavyweight") || !Handholds.known().isEmpty(); }
+    static boolean live() { return HouseView.any() || ClientReserves.any("heavyweight") || !Handholds.known().isEmpty(); }
 
     static void drawLive(Canvas c) {
         float t = clock(c);
         long now = c.level.getGameTime();
+        HouseView.marks(c);
         for (Handholds.Hold h : List.copyOf(Handholds.known())) if (h.until() > now && h.at().distanceToSqr(c.camera()) < 48 * 48) hold(c, h, Math.min(1, (h.until() - now - c.partial) / 30));
         for (Held held : ClientReserves.of("heavyweight")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()

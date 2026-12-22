@@ -32,7 +32,7 @@ public final class GrapplerStyle extends ComboStyle {
     private GrapplerStyle() { super(NewPowers.HEAVYWEIGHT, "heavyweight.heroesevolved.too_tired"); }
 
     @Override protected boolean canFight(ServerPlayer p) {
-        return super.canFight(p) && !Weights.WEIGHTS.spent(p) && (Load.heldBy(p) == null || Load.heldBy(p).kind == Load.Kind.FRIEND)
+        return super.canFight(p) && !WholeHouse.busy(p) && !Weights.WEIGHTS.spent(p) && (Load.heldBy(p) == null || Load.heldBy(p).kind == Load.Kind.FRIEND)
                 && Casts.running(p, Barge.Charge.class) == null && Casts.running(p, Hurl.Whirl.class) == null;
     }
 

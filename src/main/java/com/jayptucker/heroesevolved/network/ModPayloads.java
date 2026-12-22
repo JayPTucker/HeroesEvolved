@@ -186,6 +186,7 @@ public final class ModPayloads {
             )
             .playToClient(SeamPayload.TYPE, SeamPayload.STREAM_CODEC, SeamPayload::handle)
             .playToClient(OldLandPayload.TYPE, OldLandPayload.STREAM_CODEC, OldLandPayload::handle)
+            .playToClient(HousePayload.TYPE, HousePayload.STREAM_CODEC, HousePayload::handle)
             .playToClient(StayedPayload.TYPE, StayedPayload.STREAM_CODEC, StayedPayload::handle)
             .playToClient(OldWalkPayload.TYPE, OldWalkPayload.STREAM_CODEC, OldWalkPayload::handle)
             .playToClient(ExilePayload.TYPE, ExilePayload.STREAM_CODEC, ExilePayload::handle)

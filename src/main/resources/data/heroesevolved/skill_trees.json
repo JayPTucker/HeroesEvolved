@@ -7551,5 +7551,481 @@
         "design_cooldown": 0
       }
     ]
+  },
+  {
+    "power": "heavyweight",
+    "branch_names": [
+      "Hands",
+      "Legs",
+      "Shoulders",
+      "Atlas"
+    ],
+    "branches": [
+      [
+        {
+          "id": "heavyweight_domino",
+          "name": "Domino",
+          "description": "Whoever your throw hits is thrown too, and knocks down whoever they hit.",
+          "icon": "minecraft:stone_brick_wall",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_empty_your_pockets",
+          "name": "Empty Your Pockets",
+          "description": "A foe you put down hard drops what was in its hands. Players keep theirs.",
+          "icon": "minecraft:hopper",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_carry_this",
+          "name": "Carry This",
+          "description": "Push what you're holding into a foe's arms. It takes it without thinking, and has to stand there holding it for 4 seconds.",
+          "icon": "minecraft:chest",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "carry_this",
+          "energy": 16,
+          "cooldown": 200,
+          "design_energy": 16,
+          "design_cooldown": 200,
+          "role": "offense"
+        },
+        {
+          "id": "heavyweight_round_and_round",
+          "name": "Round and Round",
+          "description": "Evolution of Hurl. A swing you don't have to let go of. Walk with it, and everyone within 4 blocks is hit at every turn.",
+          "icon": "minecraft:chain",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_dead_straight"
+        },
+        {
+          "id": "heavyweight_dead_straight",
+          "name": "Dead Straight",
+          "description": "Evolution of Hurl. No arc and no drop: your throw flies 48 blocks in a line, through the first foe and into the second.",
+          "icon": "minecraft:arrow",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_round_and_round"
+        },
+        {
+          "id": "heavyweight_pull_the_rug",
+          "name": "Pull the Rug",
+          "description": "Signature. Get your fingers under the edge of the ground and pull: everyone standing on it loses their feet. Then whip it, and a wave as tall as a person runs 20 blocks down it and throws them in the air. Jumping the wave beats it.",
+          "icon": "minecraft:brown_carpet",
+          "level": 4,
+          "cost": 3,
+          "active": true,
+          "requires": "",
+          "mechanic": "pull_the_rug",
+          "energy": 52,
+          "cooldown": 900,
+          "design_energy": 52,
+          "design_cooldown": 900,
+          "role": "offense",
+          "signature": true
+        },
+        {
+          "id": "heavyweight_meet_it_there",
+          "name": "Meet It There",
+          "description": "Come Down or Barge into something you've thrown while it's still in the air, and it takes both your weights.",
+          "icon": "minecraft:target",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_anythings_a_handle",
+          "name": "Anything's a Handle",
+          "description": "Capstone. Take hold of a shield, a sword, a saddle or the door between you, and whoever is on the other end comes with it. Nobody can keep your hands off.",
+          "icon": "minecraft:saddle",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "heavyweight_heavy_step",
+          "name": "Heavy Step",
+          "description": "With two weights or more, every step you take makes foes within 2 blocks miss theirs.",
+          "icon": "minecraft:leather_boots",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_step_up",
+          "name": "Step Up",
+          "description": "You walk up a whole block without jumping, whatever you're carrying.",
+          "icon": "minecraft:stone_stairs",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_punt",
+          "name": "Punt",
+          "description": "Kick what's in front of your feet: a foe on the ground, a block, a lit creeper. It goes 24 blocks.",
+          "icon": "minecraft:iron_boots",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "punt",
+          "energy": 15,
+          "cooldown": 140,
+          "design_energy": 15,
+          "design_cooldown": 140,
+          "role": "offense"
+        },
+        {
+          "id": "heavyweight_good_landing",
+          "name": "Good Landing",
+          "description": "You can fall any distance, and so can whoever you're holding. The further the fall, the wider the dent.",
+          "icon": "minecraft:hay_block",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_straight_back_up",
+          "name": "Straight Back Up",
+          "description": "Evolution of Come Down. A landing that hits someone can be a leap again, up to three times.",
+          "icon": "minecraft:slime_block",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_twice_down",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_twice_down",
+          "name": "Twice Down",
+          "description": "Evolution of Come Down. What you hold lands first, and then you land on it.",
+          "icon": "minecraft:pointed_dripstone",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_straight_back_up",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_keep_coming",
+          "name": "Keep Coming",
+          "description": "While you're loaded, webs tear, water parts, and nothing that slows people slows you.",
+          "icon": "minecraft:cobweb",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_everything_jumps",
+          "name": "Everything Jumps",
+          "description": "Capstone. When you land, everything on the ground within 10 blocks goes up a block, foes and loose things too. You can take hold of any of it before it comes down.",
+          "icon": "minecraft:piston",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "heavyweight_piggyback",
+          "name": "Piggyback",
+          "description": "A friend on your shoulders counts as two weights, and your landings and barges never shake them.",
+          "icon": "minecraft:lead",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_good_cover",
+          "name": "Good Cover",
+          "description": "Shots from the side you're loaded on hit what you're carrying.",
+          "icon": "minecraft:shield",
+          "level": 2,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_up_you_get",
+          "name": "Up You Get",
+          "description": "Haul a friend to their feet from 6 blocks off. One who was down is up at once; one who was hurt gets 4 hearts back.",
+          "icon": "minecraft:golden_apple",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "up_you_get",
+          "energy": 20,
+          "cooldown": 300,
+          "design_energy": 20,
+          "design_cooldown": 300,
+          "role": "support"
+        },
+        {
+          "id": "heavyweight_two_at_once",
+          "name": "Two at Once",
+          "description": "Evolution of Take Hold. One in each hand, knocked together on the way up.",
+          "icon": "minecraft:bell",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_the_big_one"
+        },
+        {
+          "id": "heavyweight_the_big_one",
+          "name": "The Big One",
+          "description": "Evolution of Take Hold. With empty hands, you can pull up a single thing of twice the weight you have places for.",
+          "icon": "minecraft:anvil",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_two_at_once"
+        },
+        {
+          "id": "heavyweight_used_to_it",
+          "name": "Used to It",
+          "description": "Carry the same load for 20 seconds, and it stops slowing you.",
+          "icon": "minecraft:clock",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "heavyweight_bring_the_house_down",
+          "name": "Bring the House Down",
+          "description": "Evolution of Barge. Go in through one wall and out through another, and what nobody built comes down behind you.",
+          "icon": "minecraft:cracked_stone_bricks",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_make_way",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_make_way",
+          "name": "Make Way",
+          "description": "Evolution of Barge. The ground turns up on both sides of you, a block and a half high, and your friends run faster in the road between.",
+          "icon": "minecraft:dirt_path",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_bring_the_house_down",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_take_an_end",
+          "name": "Take an End",
+          "description": "A friend who crouches beside you takes the other end of what you hold. It costs you half, and its weight counts for you both.",
+          "icon": "minecraft:oak_log",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "heavyweight_load_bearing",
+          "name": "Load-Bearing",
+          "description": "Capstone. Stand still under a load, and nobody within 5 blocks of you can be knocked back, thrown or pulled down.",
+          "icon": "minecraft:polished_basalt",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
+      [
+        {
+          "id": "heavyweight_not_full_yet",
+          "name": "Not Full Yet",
+          "description": "You can call One More with two places still empty, and it lasts 10 seconds before it hurts.",
+          "icon": "minecraft:heavy_weighted_pressure_plate",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 20
+        },
+        {
+          "id": "heavyweight_the_whole_house",
+          "name": "The Whole House",
+          "description": "Get your fingers under your own home, the build your bed is in, and move it. It takes ten seconds to lift, you can only walk, and everything inside stays where it was. Press again to set it down.",
+          "icon": "minecraft:bricks",
+          "level": 5,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "the_whole_house",
+          "energy": 40,
+          "cooldown": 1200,
+          "design_energy": 40,
+          "design_cooldown": 1200,
+          "role": "utility",
+          "power_level": 21
+        },
+        {
+          "id": "heavyweight_whatever_youve_got",
+          "name": "Whatever You've Got",
+          "description": "Evolution of Got It. Catch everything that comes at you for 2 seconds, and throw it all back in one armful.",
+          "icon": "minecraft:dispenser",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_walk_with_me",
+          "power_level": 23
+        },
+        {
+          "id": "heavyweight_walk_with_me",
+          "name": "Walk With Me",
+          "description": "Evolution of Got It. With your load up as a shield you walk at full speed, and everyone behind you is covered.",
+          "icon": "minecraft:iron_door",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "heavyweight_whatever_youve_got",
+          "power_level": 23
+        },
+        {
+          "id": "heavyweight_is_that_all",
+          "name": "Is That All?",
+          "description": "Signature. The ground gives up under you and sags into a bowl, and everything loose within 7 blocks slides down on top of you. Then the heap stands up, with you underneath, and you throw all of it at once. The more there was, the harder it lands.",
+          "icon": "minecraft:cauldron",
+          "level": 5,
+          "cost": 3,
+          "active": true,
+          "requires": "",
+          "mechanic": "is_that_all",
+          "energy": 58,
+          "cooldown": 900,
+          "design_energy": 58,
+          "design_cooldown": 900,
+          "role": "offense",
+          "signature": true,
+          "power_level": 25
+        },
+        {
+          "id": "heavyweight_downhill",
+          "name": "Downhill",
+          "description": "Every 4 blocks you drop, in a leap or a barge, is one more weight when you get there.",
+          "icon": "minecraft:powder_snow_bucket",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 27
+        },
+        {
+          "id": "heavyweight_from_the_knees",
+          "name": "From the Knees",
+          "description": "Buckled, you still have your hands. Take hold of anyone who comes near enough.",
+          "icon": "minecraft:iron_leggings",
+          "level": 5,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 27
+        },
+        {
+          "id": "heavyweight_shrug",
+          "name": "Shrug",
+          "description": "Capstone. You never buckle. When One More ends you roll your shoulders, and all of that weight comes down around you, on everyone else.",
+          "icon": "minecraft:netherite_chestplate",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 30
+        }
+      ]
+    ],
+    "styles": [
+      {
+        "id": "heavyweight_big_swing",
+        "name": "The Big Swing",
+        "description": "Offense Ultimate. Rip up the tallest thing in reach, a tree if there is one, and swing it all the way round, once: nine blocks out, and everything it meets goes with it. Then up, and down in a line in front of you.",
+        "icon": "minecraft:stripped_oak_log",
+        "level": 1,
+        "cost": 0,
+        "active": true,
+        "energy": 0,
+        "cooldown": 0,
+        "role": "offense",
+        "mechanic": "heavyweight_big_swing",
+        "design_energy": 0,
+        "design_cooldown": 0
+      },
+      {
+        "id": "heavyweight_hold_up_the_sky",
+        "name": "Hold Up the Sky",
+        "description": "Defense Ultimate. Lift a roof of earth nine blocks wide off the ground and hold it over everybody for 8 seconds. Nothing gets through it from above, and each hit drives you down a little. Then throw it at whoever was hitting it.",
+        "icon": "minecraft:grass_block",
+        "level": 1,
+        "cost": 0,
+        "active": true,
+        "energy": 0,
+        "cooldown": 0,
+        "role": "defense",
+        "mechanic": "heavyweight_hold_up_the_sky",
+        "design_energy": 0,
+        "design_cooldown": 0
+      },
+      {
+        "id": "heavyweight_many_hands",
+        "name": "Many Hands",
+        "description": "Support Ultimate. You clap, and the chalk goes round. For 12 seconds every friend within 24 blocks can lift and throw what you can, and any who were down are hauled to their feet.",
+        "icon": "minecraft:bone_meal",
+        "level": 1,
+        "cost": 0,
+        "active": true,
+        "energy": 0,
+        "cooldown": 0,
+        "role": "support",
+        "mechanic": "heavyweight_many_hands",
+        "design_energy": 0,
+        "design_cooldown": 0
+      }
+    ]
   }
 ]

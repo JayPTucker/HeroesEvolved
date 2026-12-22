@@ -99,6 +99,7 @@ public final class PlayerGuidance {
                 || mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.END_PORTAL_FRAME);
         boolean awake = ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked());
         boolean walks = ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS);
+        ClientReserves.Held load = ClientReserves.get(mc.player.getId(), "heavyweight");
         return data.next(new GuidanceData.Context(portal, awake, needsRest, ClientDistress.any(),
                 ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && !com.jayptucker.heroesevolved.combat.Fists.blocksStrikes(mc.player.getMainHandItem()),
                 ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved(),
@@ -114,7 +115,8 @@ public final class PlayerGuidance {
                 FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT),
                 walks && ClientSeams.all().stream().anyMatch(s -> s.land == mc.player.getId()),
                 walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.WholeSword.LEVEL
-                        && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()))));
+                        && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get())),
+                load != null && load.away >= 1, load != null && load.away >= load.capacity && !load.surging()));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

@@ -83,8 +83,10 @@ final class Burden {
         // Off the mark: the first steps under a load are the slowest.
         double start = w <= 0 ? 0 : .32 * Math.min(1, w / 4) * Math.max(0, 1 - f.going / (w * START));
         double walk = buckled ? -1 : light ? LIGHT_SPEED : surge ? .15 : -Math.min(.72, w * WALK + start);
+        double house = WholeHouse.slows(p);
+        if (house != 0) walk = house;
         set(p, Attributes.MOVEMENT_SPEED, "heavy_walk", walk, Operation.ADD_MULTIPLIED_TOTAL);
-        set(p, Attributes.JUMP_STRENGTH, "heavy_jump", buckled ? -1 : light ? LIGHT_JUMP : -Math.min(.6, w * JUMP / 2), Operation.ADD_MULTIPLIED_TOTAL);
+        set(p, Attributes.JUMP_STRENGTH, "heavy_jump", buckled || house != 0 ? -1 : light ? LIGHT_JUMP : -Math.min(.6, w * JUMP / 2), Operation.ADD_MULTIPLIED_TOTAL);
         set(p, Attributes.KNOCKBACK_RESISTANCE, "heavy_root", surge || buckled || HeavyweightNodes.bearing(p) ? 1 : Math.min(1, Load.weight(p) / (double) ROOTED), Operation.ADD_VALUE);
         set(p, Attributes.STEP_HEIGHT, "heavy_step", has(p, "step_up") ? .5 : 0, Operation.ADD_VALUE);
         boolean coming = has(p, "keep_coming") && lifted > 0;

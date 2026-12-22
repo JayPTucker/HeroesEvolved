@@ -39,6 +39,9 @@ public final class HeavyweightEvents {
 
     private static boolean wields(ServerPlayer p) { return NewPowers.wields(p, NewPowers.HEAVYWEIGHT); }
 
+    /** Whoever was away while the home they sleep in was moved. */
+    @SubscribeEvent public static void joined(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) { if (event.getEntity() instanceof ServerPlayer p) WholeHouse.joined(p); }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void blow(LivingIncomingDamageEvent event) {
         DamageSource source = event.getSource();

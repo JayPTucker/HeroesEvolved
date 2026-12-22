@@ -46,6 +46,10 @@ public final class GuidanceGameTests {
         var sword = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(sword) == GuidanceData.Hint.WHOLE_SWORD, "And the hilt that answers them");
         h.assertTrue(data.mark(GuidanceData.Hint.WHOLE_SWORD).next(sword) == null, "Once");
+        var loaded = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, false, false, false, true, true);
+        h.assertTrue(data.next(loaded) == GuidanceData.Hint.LOAD, "A Heavyweight's first load is explained");
+        h.assertTrue(data.mark(GuidanceData.Hint.LOAD).next(loaded) == GuidanceData.Hint.ONE_MORE, "And then what full hands are for");
+        h.assertTrue(data.mark(GuidanceData.Hint.LOAD).mark(GuidanceData.Hint.ONE_MORE).next(loaded) == null, "Once");
         var mover = new GuidanceData.Context(false, true, false, false, false, false, false, false, false, false, true);
         h.assertTrue(data.next(mover) == GuidanceData.Hint.MOVEMENT,
                 "A flyer or fighter, even one who read the style note before, learns Movement + a direction");

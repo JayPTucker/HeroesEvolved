@@ -137,6 +137,8 @@ public final class HeavyweightGeometry {
     // ---- The Whole House
 
     public static final int HOUSE_LIFTS = 200, HOUSE_MOST = 9000, HOUSE_SIDE = 48;
+    /** Coming up onto the hands, and going down. */
+    public static final int HOUSE_RISES = 30, HOUSE_SETS = 16;
 
     // ---- Where a leap comes down
 

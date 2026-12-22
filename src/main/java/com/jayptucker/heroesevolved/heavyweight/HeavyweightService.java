@@ -63,6 +63,8 @@ public final class HeavyweightService {
     public static boolean canUse(AbilityUseContext c, Move move) {
         ServerPlayer p = c.player();
         if (!NewPowers.wields(p, NewPowers.HEAVYWEIGHT) || p.isSpectator()) return false;
+        // A house takes both hands.
+        if (WholeHouse.busy(p)) { say(p, "heavyweight.heroesevolved.house_hands"); return false; }
         // Under all of it there is only the ground; From the Knees keeps the hands.
         if (Weights.WEIGHTS.spent(p) && !(move == Move.HOLD && has(p, "from_the_knees"))) { say(p, "heavyweight.heroesevolved.buckled"); return false; }
         if (Load.heldBy(p) != null && move != Move.HURL) return Load.heldBy(p).kind == Load.Kind.FRIEND;
@@ -73,6 +75,7 @@ public final class HeavyweightService {
     public static boolean followUp(AbilityUseContext c, Move move) {
         ServerPlayer p = c.player();
         Press.down(p, move.key);
+        if (WholeHouse.busy(p)) return false;
         if (move == Move.HOLD && ArmWrestle.pull(p)) return true;
         if (move == Move.DOWN && ComeDown.again(p)) return true;
         if (move == Move.HOLD && Press.held(p, Move.HURL.key) || move == Move.HURL && Press.held(p, Move.HOLD.key)) {

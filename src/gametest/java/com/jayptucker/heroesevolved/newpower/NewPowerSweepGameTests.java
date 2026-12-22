@@ -36,9 +36,11 @@ public final class NewPowerSweepGameTests {
     private static final Map<ResourceLocation, List<String>> MOVES = Map.of(
             NewPowers.AURORA, List.of("aurora_pull", "aurora_ribbons", "aurora_volley", "aurora_repulse", "aurora_field"),
             NewPowers.SUNBORN, List.of("sunborn_sunshot", "sunborn_burning_glass", "sunborn_flash", "sunborn_sunspot", "sunborn_prism"),
-            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"));
+            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"),
+            NewPowers.HEAVYWEIGHT, List.of("heavyweight_take_hold", "heavyweight_hurl", "heavyweight_come_down", "heavyweight_barge", "heavyweight_got_it"));
     /** How many skills each tree has. */
-    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33);
+    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33,
+            NewPowers.HEAVYWEIGHT, 34);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -83,6 +85,7 @@ public final class NewPowerSweepGameTests {
             // Exile takes hold of whoever is in reach.
             if (move.equals("worldwalking_exile")) foe.setPos(hero.p.position().add(0, 0, 2.4));
             if (move.equals("worldwalking_exile") && how == Press.AIR) hero.look(Casts.centre(foe));
+            if (power.equals(NewPowers.HEAVYWEIGHT)) com.jayptucker.heroesevolved.heavyweight.HeavyFixture.ready(hero, move, how, foe);
             h.assertTrue(Press.of(hero.p) == how, name + ": fixture presses " + Press.of(hero.p));
             AbilityUseResult result = hero.press(move);
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
@@ -118,7 +121,8 @@ public final class NewPowerSweepGameTests {
         NewHero hero = new NewHero(h, power, 30, node);
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand") ? new NewHero(h, power, 5, true) : null;
+        NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand")
+                || node.equals("heavyweight_up_you_get") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
@@ -126,6 +130,9 @@ public final class NewPowerSweepGameTests {
                 case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
+                case "heavyweight_up_you_get" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "heavyweight_carry_this" -> { com.jayptucker.heroesevolved.heavyweight.HeavyFixture.load(hero.p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()); hero.look(Casts.centre(foe)); }
+                case "heavyweight_the_whole_house" -> com.jayptucker.heroesevolved.heavyweight.HeavyFixture.house(hero, new net.minecraft.core.BlockPos(4, 2, 4));
                 default -> hero.look(Casts.centre(foe));
             }
             AbilityUseResult result = hero.press(node);
@@ -177,7 +184,8 @@ public final class NewPowerSweepGameTests {
     /** Each pose the three powers show has a body. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
-        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_")) {
+        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_")
+                || pose.name().startsWith("HEAVY_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

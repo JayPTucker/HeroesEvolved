@@ -64,6 +64,7 @@ ALLOWED = {
     ("sonic_vault", "flight.safeLandingSeconds"): "Sonic's own landing window (and safeLandingSeconds is unused)",
     ("hydro_rain_call", "time.stopLevel3DurationSeconds"): "the rain cloud's own twenty seconds ('stop burning')",
     ("regeneration_no_holding_back", "regeneration.healIntervalTicks"): "the broken arm's own fixed regrowth (NoHoldingBack.STUMP + GROW)",
+    ("heavyweight_used_to_it", "time.stopLevel3DurationSeconds"): "how long a load is carried before it stops slowing (HeavyweightNodes.USED), a constant",
 }
 
 WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten",
