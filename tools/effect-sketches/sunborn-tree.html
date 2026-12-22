@@ -36,12 +36,13 @@ li{margin:4px 0;font-size:15px}
 .legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
 .legend b{color:var(--ink);font-weight:600}
 @media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+@media(min-width:901px){body{display:flex;flex-direction:column;height:100vh;min-height:680px}main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.stage{height:auto;min-height:0}aside{max-height:none;overflow-y:auto}}
 </style>
 </head>
 <body>
 <header>
 <h1>Sunborn's skill tree</h1>
-<p>The same compass as Aurora's, in Sunborn's own art: four branches of sunlight round a sun that grows with you. Hover a node to read it; click to learn or unlearn it; move the Level to see what opens. <a href="sunborn.html">Sunborn's effect sketches</a> · <a href="tree.html">Aurora's tree</a></p>
+<p>The same compass as Aurora's, in Sunborn's own art: four branches of sunlight round a sun that grows with you. Hover a node to read it; click to learn or unlearn it; move the Level to see what opens. <a href="sunborn.html">Sunborn's effect sketches</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
 </header>
 <main>
 <section class="stage"><canvas id="tree" aria-label="Sunborn's skill tree drawn as a compass of four branches of sunlight round a sun"></canvas></section>
@@ -461,5 +462,6 @@ li{margin:4px 0;font-size:15px}
   requestAnimationFrame(frame);
 })();
 </script>
+<script src="powers.js"></script>
 </body>
 </html>

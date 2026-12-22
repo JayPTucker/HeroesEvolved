@@ -291,6 +291,8 @@ const K = (() => {
    * lean (forward), headPitch, roll (whole body about its forward axis), tumble (whole body about its side axis,
    * for things thrown), drop (feet lowered), armour {helmet, chest} and hurt (0 to 1, the red flash).
    */
+  /** NEW: a canvas that draws solid things in their own colours, even where a scene's light runs slow. */
+  const own = c => ({ solid: () => c.solid(), camera: () => c.camera(), boxM: (at, h, M, col) => c.boxM(at, h, M, col, 0.5) });
   function figure(c, kind, pos, yaw, pose = {}) {
     if (!c.solid()) return;
     const s = SKIN[kind] || SKIN.hero, thin = kind === 'skeleton';
@@ -440,15 +442,37 @@ const K = (() => {
   }
 
   // ---------------------------------------------------------------- the renderer
-  const VS = `attribute vec3 p; attribute vec4 c; uniform mat4 m; uniform vec3 off; varying vec4 vc; varying float vd; varying vec3 vq;
-    void main(){ vec3 q = p - off; gl_Position = m * vec4(q, 1.0); vc = c; vd = length(q); vq = q; }`;
-  const FS = `precision mediump float; varying vec4 vc; varying float vd; varying vec3 vq; uniform int mode; uniform vec3 fog; uniform vec2 haze; uniform vec3 tint; uniform vec4 clip;
+  // NEW: warp (a runner's own view, Redshift): xyz the way the eye is moving, w its speed as a part of light's. Everything
+  // seen crowds toward where the eye is going, as it does for a real eye at that speed; shift is how teal the middle and
+  // how ember red the edges go. Both are 0 unless a scene's view asks for them, and then nothing here changes.
+  // NEW: slow (Redshift's Slow Light): up to ten round places (x, y, z, radius) where all light has gone ember red, how
+  // red, and the colour of their edge. Anything drawn solid with an alpha under 1 (own, below) keeps its own colours.
+  const VS = `attribute vec3 p; attribute vec4 c; uniform mat4 m; uniform vec3 off; uniform vec4 warp; uniform float shift; varying vec4 vc; varying float vd; varying vec3 vq; varying float vs; varying vec3 vw;
+    void main(){ vec3 q = p - off; vc = c; vd = length(q); vq = q; vs = 0.0; vw = q;
+      if (warp.w > 0.0 || shift > 0.0) {
+        float l = max(vd, 0.0001); vec3 d = q / l; float ct = clamp(dot(d, warp.xyz), -1.0, 1.0), k = (ct + warp.w) / (1.0 + warp.w * ct);
+        vec3 side = d - warp.xyz * ct; float sl = length(side);
+        if (sl > 0.00001) q = l * (warp.xyz * k + side / sl * sqrt(max(0.0, 1.0 - k * k)));
+        vs = shift * clamp((k - 0.88) / 0.12, -1.0, 1.0);
+      }
+      gl_Position = m * vec4(q, 1.0); }`;
+  const FS = `precision mediump float; varying vec4 vc; varying float vd; varying vec3 vq; varying float vs; uniform int mode; uniform vec3 fog; uniform vec2 haze; uniform vec3 tint; uniform vec4 clip; varying vec3 vw; uniform vec4 slow[10]; uniform float slowBy; uniform vec4 slowRim;
+    vec3 slowed(vec3 c){ if (slowBy <= 0.0) return c; float k = 0.0;
+      for (int i = 0; i < 10; i++) if (slow[i].w > 0.0) k = max(k, smoothstep(slow[i].w, slow[i].w - 1.6, length(vw.xz - slow[i].xz)));
+      float l = dot(c, vec3(0.3, 0.55, 0.15)), e = k * (1.0 - k) * 4.0;
+      vec3 r = vec3(0.02, 0.0, 0.004) + vec3(0.62, 0.05, 0.05) * l + vec3(0.85, 0.36, 0.26) * l * l;
+      return mix(c, r, k * slowBy) + slowRim.rgb * slowRim.a * e * (0.25 + l); }
+    vec3 shifted(vec3 c){ if (vs == 0.0) return c; float l = dot(c, vec3(0.3, 0.55, 0.15));
+      return vs > 0.0 ? mix(c, l * vec3(0.3, 1.45, 1.4), vs) : mix(c, l * vec3(1.95, 0.4, 0.22), -vs); }
     void main(){ if (dot(vq, clip.xyz) < clip.w) discard; float f = clamp((vd - haze.x) / haze.y, 0.0, 1.0);
-      if (mode == 0) gl_FragColor = vec4(mix(vc.rgb * tint, fog, f), vc.a);
-      else gl_FragColor = vec4(vc.rgb, vc.a * (1.0 - f)); }`;
+      if (mode == 0) { vec3 o = vc.rgb * tint; gl_FragColor = vec4(shifted(vc.a < 0.99 ? mix(o, fog, f) : slowed(mix(o, fog, f))), 1.0); }
+      else gl_FragColor = vec4(shifted(vc.rgb), vc.a * (1.0 - f)); }`;
   const SKY_VS = `attribute vec2 q; varying vec2 uv; void main(){ uv = q; gl_Position = vec4(q, 0.999, 1.0); }`;
-  const SKY_FS = `precision mediump float; varying vec2 uv; uniform vec3 top; uniform vec3 low; uniform float tilt; uniform float bend;
-    void main(){ float k = clamp(uv.y * 0.5 + 0.5 + tilt, 0.0, 1.0); gl_FragColor = vec4(mix(low, top, pow(k, bend)), 1.0); }`;
+  const SKY_FS = `precision mediump float; varying vec2 uv; uniform vec3 top; uniform vec3 low; uniform float tilt; uniform float bend; uniform float shift; uniform float slowBy;
+    void main(){ float k = clamp(uv.y * 0.5 + 0.5 + tilt, 0.0, 1.0); vec3 c = mix(low, top, pow(k, bend));
+      if (shift > 0.0) { float s = shift * clamp((0.75 - length(uv)) / 0.75, -1.0, 1.0), l = dot(c, vec3(0.3, 0.55, 0.15)); c = s > 0.0 ? mix(c, l * vec3(0.3, 1.45, 1.4), s) : mix(c, l * vec3(1.95, 0.4, 0.22), -s); }
+      if (slowBy > 0.0) { float l = dot(c, vec3(0.3, 0.55, 0.15)); c = mix(c, vec3(0.03, 0.0, 0.006) + l * vec3(0.6, 0.05, 0.05), slowBy); }
+      gl_FragColor = vec4(c, 1.0); }`;
 
   function compile(gl, vs, fs) {
     const pr = gl.createProgram();
@@ -509,11 +533,13 @@ const K = (() => {
       return out;
     }
     /** The sky: a gradient over the whole view (bend: above 1 keeps the horizon's colour higher). */
-    drawSky(top, low, tilt, bend = 0.8) {
+    drawSky(top, low, tilt, bend = 0.8, shift = 0, slowBy = 0) {
       const gl = this.gl;
       gl.useProgram(this.sky);
       gl.uniform3fv(gl.getUniformLocation(this.sky, 'top'), top); gl.uniform3fv(gl.getUniformLocation(this.sky, 'low'), low);
       gl.uniform1f(gl.getUniformLocation(this.sky, 'tilt'), tilt); gl.uniform1f(gl.getUniformLocation(this.sky, 'bend'), bend);
+      gl.uniform1f(gl.getUniformLocation(this.sky, 'shift'), shift);
+      gl.uniform1f(gl.getUniformLocation(this.sky, 'slowBy'), slowBy);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.qbo);
       const q = gl.getAttribLocation(this.sky, 'q');
       gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 8, 0);
@@ -587,7 +613,11 @@ const K = (() => {
       if (!w.cover) { gl.colorMask(false, false, false, false); gl.depthMask(true); gl.depthFunc(gl.ALWAYS); drawShape(); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL); }
       gl.disable(gl.STENCIL_TEST); gl.depthMask(true);
     }
-    frame(cam, target, scene, t, night) {
+    /**
+     * Draws a scene at tick t. view (NEW, optional): { fov, beta, dir, shift }, the runner's own bent view (see VS). A scene's
+     * slow(t, opt) (NEW, optional) says where light runs slow: { at: [[x, y, z, r], ...], by, sky, rim, rimBy }.
+     */
+    frame(cam, target, scene, t, night, view = null) {
       const gl = this.gl, el = this.el, dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.floor(el.clientWidth * dpr), h = Math.floor(el.clientHeight * dpr);
       if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
@@ -595,14 +625,23 @@ const K = (() => {
       const fog = night ? [0.03, 0.05, 0.09] : [0.62, 0.75, 0.9];
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false);
       const dir = norm(sub(target, cam));
-      this.drawSky(night ? [0.01, 0.015, 0.04] : [0.36, 0.55, 0.9], fog, dir[1] * 0.8);
+      const shift = view && view.shift || 0, beta = view && view.beta || 0, way = view && view.dir ? norm(view.dir) : dir;
+      const slow = scene.slow ? scene.slow(t, scene.opt || {}) : null;
+      this.drawSky(night ? [0.01, 0.015, 0.04] : [0.36, 0.55, 0.9], fog, dir[1] * 0.8, 0.8, shift, slow ? slow.sky || 0 : 0);
 
       const c = this.canvas;
       c.cam = cam; c.t = t; c.daylight = night ? 0.45 : 1; c.windows = []; c.hasLand = !!(this.land && scene.landSky);
-      const m = mat4(perspective(1.0, w / h, 0.05, 400), lookRot(dir));
+      const m = mat4(perspective(view && view.fov || 1.0, w / h, 0.05, 400), lookRot(dir));
       gl.useProgram(this.pr);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'm'), false, new Float32Array(m));
       const U = n => gl.getUniformLocation(this.pr, n);
+      gl.uniform4f(U('warp'), way[0], way[1], way[2], beta); gl.uniform1f(U('shift'), shift);
+      gl.uniform1f(U('slowBy'), slow ? slow.by : 0);
+      if (slow) {
+        const at = new Float32Array(40), rim = slow.rim || [0, 0, 0];
+        slow.at.slice(0, 10).forEach((q, i) => at.set([q[0] - cam[0], q[1] - cam[1], q[2] - cam[2], q[3]], i * 4));
+        gl.uniform4fv(U('slow'), at); gl.uniform4f(U('slowRim'), rim[0], rim[1], rim[2], slow.rimBy || 0);
+      }
       const world = () => { gl.useProgram(this.pr); gl.uniform3fv(U('fog'), fog); gl.uniform2f(U('haze'), 34, 50); gl.uniform3f(U('tint'), 1, 1, 1); gl.uniform4f(U('clip'), 0, 0, 0, -1); };
       world();
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
@@ -630,7 +669,7 @@ const K = (() => {
 
   return {
     add, sub, mul, dot, cross, len, norm, lerp, dist, UP, clamp, mixc, rgb, TAU, hash, smooth, fade, easeOut, easeIn,
-    basis, on, rotX, rotY, rotZ, mm, mv, along, I3, Canvas, Renderer, figure, hand, bodyPoint, ironBlock, anvil, arrow,
-    chips, impact, ground, stars, IRON, PX,
+    basis, on, rotX, rotY, rotZ, mm, mv, along, I3, Canvas, Renderer, figure, own, hand, bodyPoint, ironBlock, anvil, arrow,
+    chips, impact, ground, stars, IRON, PX, SKIN,
   };
 })();

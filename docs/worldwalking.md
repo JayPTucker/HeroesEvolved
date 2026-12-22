@@ -304,9 +304,11 @@ with the powers they need.
 | Sunborn (light) | A beam into one seam comes out of every other at once, split between them |
 | Redshift (speed) | A friend at a run goes through any of your open seams, keeps their speed and is flung out. Their light follows them through |
 | Heavyweight (strength) | A foe thrown into a seam comes out twice as hard |
-| Mirage (illusion) | Seams show what is real: a decoy seen through one vanishes |
+| Mirage (illusion) | Seams show what is real: a lie seen through one isn't there |
 | Entropy (decay) | An exiled foe comes back aged, its armour rusted |
 | Overgrowth (growth) | Vines grown into a seam come out of every other |
+| Shade (shadow) | The evening light through a seam falls on this side too, low and warm, so everything near a seam throws a long shadow, at noon and at midnight |
+| Duplication (copies) | One of them can walk the old land for as long as another stays out here to hold on to |
 
 ## The world feeds it (never switches it off)
 

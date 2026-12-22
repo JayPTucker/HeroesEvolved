@@ -1,0 +1,96 @@
+{
+  "name": "Mirage",
+  "start": "## The idea",
+  "lead": "The plan for one of 2.0's ten new powers.",
+  "hero": "You tell lies with light. Whoever believes one treats it as real. Clap, and for one blow it is. Let them touch it first, and it was never there.",
+  "search": "The design plan for Mirage, an illusion power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, fair play against players, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "A player shows a monster a wolf that isn't there. The monster backs away from it until there's a wall behind it. The player claps, a shadow lands under the wolf, and it bites for real.",
+  "play": {
+    "id": "rule",
+    "from": 14,
+    "still": 75
+  },
+  "colours": {
+    "main": "#f2ad54",
+    "mark": "#ed4d70",
+    "edge": "#7a4f22",
+    "deep": "#2a1626"
+  },
+  "sketch": {
+    "Belief": "rule",
+    "Two pairs of eyes": "eyes",
+    "Heatstroke (the overcharge)": "heatstroke",
+    "A body that grows": "shimmer",
+    "Movement and fighting: Misdirection": "style",
+    "Getting around": "walk",
+    "Move evolutions": "evolutions",
+    "Signatures": "lava",
+    "Truth (opens at Level 20)": "fata",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "Reactions": "tells",
+    "Cry Wolf": "crywolf",
+    "Come True": "cometrue",
+    "False Front": "falsefront",
+    "Turncoat": "turncoat",
+    "Tall Tale": "talltale"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-it-s-only-real-if-they-believe-it"
+    ],
+    [
+      "Belief",
+      "belief"
+    ],
+    [
+      "Who sees what",
+      "two-pairs-of-eyes"
+    ],
+    [
+      "Heatstroke",
+      "heatstroke-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-misdirection"
+    ],
+    [
+      "Travel",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

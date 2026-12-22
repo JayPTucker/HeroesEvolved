@@ -36,12 +36,13 @@ li{margin:4px 0;font-size:15px}
 .legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
 .legend b{color:var(--ink);font-weight:600}
 @media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+@media(min-width:901px){body{display:flex;flex-direction:column;height:100vh;min-height:680px}main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.stage{height:auto;min-height:0}aside{max-height:none;overflow-y:auto}}
 </style>
 </head>
 <body>
 <header>
 <h1>Aurora's skill tree, in a new look</h1>
-<p>A sketch of the tree screen as a compass instead of columns. Hover a node to read it; click to learn or unlearn it; move the Level to see what opens. <a href="index.html">Back to the effect sketches</a></p>
+<p>A sketch of the tree screen as a compass instead of columns. Hover a node to read it; click to learn or unlearn it; move the Level to see what opens. <a href="index.html">Back to the effect sketches</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
 </header>
 <main>
 <section class="stage"><canvas id="tree" aria-label="Aurora's skill tree drawn as a compass of four branches of aurora"></canvas></section>
@@ -410,5 +411,6 @@ li{margin:4px 0;font-size:15px}
   requestAnimationFrame(frame);
 })();
 </script>
+<script src="powers.js"></script>
 </body>
 </html>

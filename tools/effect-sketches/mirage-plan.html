@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirage plan</title>
+<meta name="claude:search" content="The design plan for Mirage, an illusion power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, fair play against players, story and open questions. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#f2ad54;--mark:#ed4d70;--edge:#7a4f22;--deep:#2a1626}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="A player shows a monster a wolf that isn&#x27;t there. The monster backs away from it until there&#x27;s a wall behind it. The player claps, a shadow lands under the wolf, and it bites for real."></canvas>
+<div>
+<h1>Mirage</h1>
+<p>You tell lies with light. Whoever believes one treats it as real. Clap, and for one blow it is. Let them touch it first, and it was never there.</p>
+</div>
+</div>
+<div class="lead"><p>The plan for one of 2.0's ten new powers. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="mirage.html">Watch the effect sketches</a> · <a href="mirage-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-it-s-only-real-if-they-believe-it">The idea</a><a href="#belief">Belief</a><a href="#two-pairs-of-eyes">Who sees what</a><a href="#heatstroke-the-overcharge">Heatstroke</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-misdirection">Fighting</a><a href="#getting-around">Travel</a><a href="#the-skill-tree-four-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#reactions">Reactions</a><a href="#the-story">Story</a><a href="#open-for-the-user">Questions</a></nav>
+<main>
+<section class="part" id="the-idea-it-s-only-real-if-they-believe-it">
+<h2>The idea: it's only real if they believe it</h2>
+<p>On a hot road you see water that isn't there. You can't drink it. But you slow down for it all the same.</p>
+<p>That's your power. You bend light into things that aren't there, and everything that believes in them treats them as real. A monster walks round your wall. It backs away from a wolf that's only a picture. And then, when it's quite sure and has nowhere left to go, you clap your hands, and for one blow the lie comes true.</p>
+<ul><li><b>What it is for:</b> herding. Your lies are things to keep away from, so you decide where they can go. You win by where they think it's safe to stand.</li><li><b>You never show anybody twice.</b> There's no false you here, and no false friend or foe. See the same face twice and it's Duplication. See something that can't be there and it's Mirage.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Sand</b> is a lie nobody believes yet. <b>Rose</b> is belief. <b>Lilac</b>, the pale kind you get at first light, is the sky in the pool under every lie: there's nothing there. The truth has no colour at all. It has a shadow.</li><li><b>Its shapes</b> are a real mirage's: level slices that slide sideways and don't line up, a pool of sky lying on the ground, and things standing in it upside down.</li><li><b>What's in a lie is never coloured.</b> A false wolf is a wolf: grey, with teeth. A false wall is made of the blocks you were looking at. Only the cuts between the slices glow.</li><li><b>Element:</b> light that lies. See "Reactions".</li><li><b>Never</b> ghosts, holograms, glowing outlines or smoke. And never another you.</li></ul>
+</section>
+<section class="part" id="belief">
+<h2>Belief <a class="watch" href="mirage.html#rule">Watch it</a></h2>
+<p>This is the rule the whole power is made of: <b>what they believe comes true when you say so, and comes apart if they touch it first.</b></p>
+<ol><li><b>You tell a lie.</b> It slides out of the haze, slices still moving. Nobody believes it yet, and for about a second they just keep coming.</li><li><b>They believe it.</b> The slices stop sliding, from the feet up: to the ankles, to the waist, to the crown. One foe takes about a second a step. A crowd is quicker, because they believe each other. From the first step on, they give ground.</li><li><b>You say it's so, or they find out.</b> Clap, and its shadow lands under it. Eight ticks later it's real, for one blow, and it hits as hard as it was believed: once, twice or three times over. But if anybody lays a hand on it first, it falls to pieces and there was never anything there.</li></ol>
+<p><b>Leave them nowhere to go.</b> Foes back off from what frightens them: three blocks from a wolf, six from a giant. They go where your lies aren't, so two of them drive a foe into a corner, off an edge or up against its friends. That's the best moment to clap, and it doesn't last. A foe with its back to a wall gets brave: after a second and a half it strikes, and finds out.</p>
+<p><b>Tell it from far enough off.</b> Put a wolf under a zombie's nose and it walks into it before it has had time to believe.</p>
+<p><b>A lie has no shadow.</b> That's how anyone can tell. And when a shadow does land under it, that's the warning.</p>
+<p><b>Being found out isn't the end.</b> Whoever strikes a lie strikes nothing, and falls through it. They're off balance for a second, and your next hit on them is a critical one. So a lie is worth telling either way.</p>
+<p><b>Fool me once.</b> You know the story of the boy who cried wolf. A foe that has caught you out won't believe the same kind of lie for 10 seconds. You have four kinds: Cry Wolf, False Front, Turncoat and Tall Tale.</p>
+<table class="stack"><thead><tr><th>Who</th><th>What they do with a lie</th><th>How to do better</th></tr></thead><tbody>
+<tr><td><b>Monsters</b></td><td>They give ground to anything with teeth. A false wall blocks their way and their view, and they won't step into a false pit. They turn on a friend who seems to have struck them</td><td>They find out by touching it</td></tr>
+<tr><td><b>Other players</b></td><td>Looking is believing. While your lie is in the middle of their view, within 24 blocks, it's gaining steps. They can always walk straight through it, and nothing is ever done to their controls. If they're standing by it when you clap, it was real</td><td>Look away, or look for a shadow</td></tr>
+<tr><td><b>Bosses</b></td><td>They give ground to nothing, and see through any lie in 2 seconds. But a boss's belief is worth three people's, so a quick clap still lands at full weight. A boss is never held or thrown by one</td><td>They won't fall for the same kind for 20 seconds</td></tr>
+<tr><td><b>Arrows and other shots</b></td><td>They go straight through, and shake one step of belief out of it. With none left it comes apart. Shots your own side sends out through a false wall shake it too</td><td></td></tr>
+<tr><td><b>Friends</b></td><td>They see what you see: the pool, the slices, and through the wall. They can't touch a lie or break it, and nothing of yours that comes true can hurt them</td><td></td></tr>
+</tbody></table>
+</section>
+<section class="part" id="how-it-plays-tell-wait-clap">
+<h2>How it plays: tell, wait, clap</h2>
+<ol><li><b>Tell.</b> Put something where you don't want them to be.</li><li><b>Wait.</b> This is the hard part. Every second you hold your nerve it's worth more, and they're running out of places to stand.</li><li><b>Clap.</b> Or don't, and let them fall through it onto your fist.</li></ol>
+<p><b>Your shimmer is your gauge.</b> Look closely at a Mirage and slices of them don't quite line up, the way hot air cuts up something far off. Each of those is a shimmer. Every lie you tell uses one, and that slice of you slips back into place. Tell them all and you're the only thing on the field that's standing sharp and plain.</p>
+<ul><li><b>Three shimmers at Level 1,</b> five at 10, seven at 20, nine at 30. A small ring in the top-left row counts them.</li><li><b>A lie that comes true</b> brings its shimmer home at once.</li><li><b>One that's found out</b> leaves you short for 8 seconds.</li><li><b>A lie nobody touches</b> lasts 12 seconds, a False Front 20.</li></ul>
+<p><b>Anyone who looks closely can count it.</b> A Mirage who has gone sharp and plain has nothing left to tell. That's a good moment to be brave.</p>
+</section>
+<section class="part" id="two-pairs-of-eyes">
+<h2>Two pairs of eyes <a class="watch" href="mirage.html#eyes">Watch it</a></h2>
+<p>Everything a Mirage does looks one way to foes and another to its own side.</p>
+<ul><li><b>Foes see a perfect picture.</b> Its only faults are true ones: no shadow, no smell, and rain falls through it.</li><li><b>When a lie comes apart</b> everybody sees it: slices sliding off each other, and a pool of sky drying up.</li><li><b>You and your friends see how it's done.</b> Every lie stands in a pool of sky with itself upside down in it. Its slices waver above the line belief has climbed to, sand first, then rose. You can see straight through a false wall, and your arrows go through it too.</li></ul>
+<p><b>It has to be fair.</b> A Mirage never takes anything from anybody:</p>
+<ul><li><b>No block is ever placed or broken,</b> and nothing false can be picked up, opened or stood on by a foe.</li><li><b>It can't cover</b> a door, a chest, a sign, a bed, a bell, lava, fire or a drop that would kill.</li><li><b>Anybody can walk through any of it,</b> whatever they believe. A wall that has come true for a moment never closes on someone standing in it.</li><li><b>It never lies outside the world.</b> Not in chat, not about names, hearts, trades or whose land this is.</li></ul>
+</section>
+<section class="part" id="heatstroke-the-overcharge">
+<h2>Heatstroke (the overcharge) <a class="watch" href="mirage.html#heatstroke">Watch it</a></h2>
+<p>Put every shimmer out, with every one of those lies believed, and press Cry Wolf and Come True together.</p>
+<ul><li><b>For 8 seconds a lie is true as soon as you tell it.</b> No waiting, no clap, no shimmer spent.</li><li><b>But the air is lying to you now as well.</b> The pools and the slices are gone. You see what your foes see, so you can't tell your own wolf from a real one. And there are things at the edge of your sight that nobody put there.</li><li><b>Then it breaks, and you're the one who isn't there.</b> This is <b>Only Light</b>. You have no shadow. Your hands go through everything: you can't strike, use, dig or pick up. It lasts 2 seconds, and one more for each second past 8 that the heat went on.</li><li><b>Somebody has to touch you.</b> A friend's hand on your shoulder brings you back at once, safe. A foe's fist brings you back too, and that blow counts double.</li></ul>
+<p>The best part and the price are the same thing: the line between you and your lies is gone.</p>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="mirage.html#shimmer">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>How a Mirage looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three slices of you never line up, and the ground looks wet under your feet</td></tr>
+<tr><td>10</td><td>Five. It's a pool now, and you're in it, upside down</td></tr>
+<tr><td>20</td><td>Seven. Hot air smokes off your shoulders and bends whatever is behind you</td></tr>
+<tr><td>30</td><td>Nine. A little town hangs over your head the wrong way up, no bigger than a crown, as real mirages hang over the sea</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Each changes with how you press it.</p>
+<section class="move"><h3>Cry Wolf <small>Level 1</small> <a class="watch" href="mirage.html#crywolf">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A wolf comes out of the grass where you're looking, teeth first. Foes won't turn their backs on it, and give ground</dd></div><div><dt>Hold</dt><dd>You drive it like a sheepdog. It goes where you look, and they go where it isn't: into a corner, into each other, off an edge (held drain)</dd></div><div><dt>In the air</dt><dd>Something with wings comes over, low and fast. They throw themselves flat, archers too, for a second and a half</dd></div><div><dt>Sprinting</dt><dd>A dozen cattle come out of the haze and run with you, and the crowd splits down the middle</dd></div><div><dt>Sneaking</dt><dd>Only a hiss, right behind them. They all spin round, and there's nothing there</dd></div><div><dt>Right after a dodge</dt><dd>There's a snake round the arm that swung at you. It can't swing again until it has shaken it off (2 seconds)</dd></div></dl></section>
+<section class="move"><h3>Come True <small>Level 1</small> <a class="watch" href="mirage.html#cometrue">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A clap. The lie you look at gets a shadow, and then it's real for one blow, up to 48 blocks off</dd></div><div><dt>Hold</dt><dd>Keep your hands together and it stays real, blow after blow, for up to 4 seconds (held drain)</dd></div><div><dt>In the air</dt><dd>It comes true straight up: everyone near it is thrown into the air</dd></div><div><dt>Sprinting</dt><dd>Every lie you run past comes true behind you</dd></div><div><dt>Sneaking</dt><dd>You take a lie back unseen. What they believed goes into the next one you tell</dd></div><div><dt>Right after a dodge</dt><dd>The empty air where you were standing comes true. They've just punched an anvil</dd></div></dl></section>
+<section class="move"><h3>False Front <small>Level 3</small> <a class="watch" href="mirage.html#falsefront">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A wall, five wide and three high, made of whatever you're looking at. Foes go round it and can't see past; your side sees, shoots and walks through</dd></div><div><dt>Hold</dt><dd>A small house folds up round you, and nobody's home (held drain)</dd></div><div><dt>In the air</dt><dd>A little hill closes over where you land</dd></div><div><dt>Sprinting</dt><dd>You paint a doorway on a real wall and turn aside. Whoever is behind you runs into it</dd></div><div><dt>Sneaking</dt><dd>A pit where there's ground, or ground where there's a pit</dd></div><div><dt>Right after a dodge</dt><dd>A wall between you and them. They blunder through it and past you</dd></div></dl></section>
+<section class="move"><h3>Turncoat <small>Level 6</small> <a class="watch" href="mirage.html#turncoat">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Its friends see a foe turn and strike the one beside it. It never moved. They all go for it</dd></div><div><dt>Hold</dt><dd>A brawl. One more joins in every half second, for as many shimmers as you have</dd></div><div><dt>In the air</dt><dd>An arrow that was never there drops on whoever you look at, and they all saw which archer shot it</dd></div><div><dt>Sprinting</dt><dd>Run between two of them, and each is sure it was the other</dd></div><div><dt>Sneaking</dt><dd>You say something rude, in its voice. The one beside it takes it personally</dd></div><div><dt>Right after a dodge</dt><dd>The swing that just missed you is seen to hit its friend</dd></div></dl></section>
+<section class="move"><h3>Tall Tale <small>Level 10</small> <a class="watch" href="mirage.html#talltale">Watch it</a></h3><dl><div><dt>Tap</dt><dd>The giant out of the story everybody was told at bedtime. First there's only a boot, as tall as you are. As they believe it there's more: the knee, the belt, and then it bends down and looks at them</dd></div><div><dt>Hold</dt><dd>It walks where you look, one slow stride at a time, with the crowd running ahead of it. Let go, and that step is the one that comes true</dd></div><div><dt>In the air</dt><dd>Only its hand, coming down flat where you're going to land</dd></div><div><dt>Sprinting</dt><dd>It strides along over your head, a leg on each side of you</dd></div><div><dt>Sneaking</dt><dd>Only its footsteps, coming nearer behind the trees. Everyone within 24 blocks stops and turns to listen</dd></div><div><dt>Right after a dodge</dt><dd>Its boot comes down between you and them</dd></div></dl></section>
+<ul><li><b>Until False Front opens at Level 3</b> you have one kind of lie, so a foe that catches one out gives you 10 seconds of plain fists. That's how you learn to wait.</li><li><b>Three of them are only sounds.</b> Sneaking, you lie to their ears. There's nothing to touch, so nobody can find it out, but nobody believes a sound past the first step.</li><li><b>Used on an enemy player,</b> Turncoat shows their side one false blow, and that's all. It never touches their controls.</li><li><b>The giant is only there as far as they believe it.</b> Above that it's haze. Indoors it stops at the ceiling.</li></ul>
+<p><b>What each one does when it comes true:</b></p>
+<table class="stack"><thead><tr><th>Lie</th><th>For one blow</th></tr></thead><tbody>
+<tr><td>Cry Wolf</td><td>The wolf bites, and hangs on. The thing with wings snatches one up and drops it. The cattle go straight through. The hiss goes off like a creeper, and breaks nothing. The snake bites the hand</td></tr>
+<tr><td>False Front</td><td>The wall falls on whoever is at its foot. The house goes outward. The pit drops them four blocks, lets them out after 2 seconds and is never deadly</td></tr>
+<tr><td>Turncoat</td><td>The blow they all saw lands, as hard as that foe really hits. Start it with the biggest thing in the room</td></tr>
+<tr><td>Tall Tale</td><td>One stamp, or one slap. Everyone under it is knocked flat, and its shadow shows you where</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="movement-and-fighting-misdirection">
+<h2>Movement and fighting: Misdirection <a class="watch" href="mirage.html#style">Watch it</a></h2>
+<p>Mirage fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. <b>Every blow comes with something that isn't there.</b></p>
+<ul><li><b>Three blows:</b> a left that's false and a right that isn't. Then you point at something over their shoulder, they look, and you hit them. Then both your hands come down together round nothing at all, as if they held a great hammer; its shadow lands, and for that one blow they do.</li><li><b>A blow from the side they aren't guarding</b> goes round a shield and half their armour.</li><li><b>The dodge is Just Out of Reach.</b> The ground between you slides open, slice by slice. There were three more blocks of it than they thought, and the blow falls short.</li><li><b>The counter is Just in Reach.</b> It works the other way as well. The ground shuts again, and your fist arrives with it.</li><li><b>At rest</b> you stand easy with your weight on one leg, hands open, like someone about to show you a card.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The show</b></td><td>Big, slow and open. The arm goes wide, the palm turns up, the chest follows it. This is the one you're meant to look at</td></tr>
+<tr><td><b>The look</b></td><td>The head goes where the thing isn't. Foes, and other players, follow your eyes</td></tr>
+<tr><td><b>The mime</b></td><td>The hands take hold of something that isn't there: a hammer, a rope, a bull's horns. The whole back feels its weight</td></tr>
+<tr><td><b>The clap</b></td><td>Hands out wide, a breath, and together. The only sharp sound the power has</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="mirage.html#walk">Watch it</a></h2>
+<p>Outside the tree, for every Mirage.</p>
+<ul><li><b>Don't Look Down (Level 1).</b> Walk off an edge, and the ground goes on. It isn't there, but you believe it is, and that's enough, so long as you don't look down. Look down, and it never was. Look up again in time and it catches you. It holds for 8 blocks at Level 1, 24 at Level 10 and as far as you like from Level 20, for 1 stamina a second.</li><li><b>It saves nobody from a fall.</b> However far you'd dropped before you looked up still counts.</li><li><b>Stairs (Level 6).</b> Look up as you walk and it climbs. The only way down is to look.</li><li><b>In your footsteps (Level 10).</b> Friends can cross where you crossed, for five seconds. The same goes for them: don't look down. Whoever is chasing you doesn't believe a word of it.</li><li><b>Here All Along (Level 20).</b> Double-tap Jump, looking at a place up to 96 blocks off. If nobody is looking at you, and nobody is looking there, you've been standing there all along.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="mirage.html#evolutions">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Cry Wolf</td><td><b>Wolf Pack:</b> three for one shimmer, and what a foe believes of one it believes of all. Touch one and all three go</td><td><b>Big Bad Wolf:</b> the size of a horse, and it takes three blows to find out</td></tr>
+<tr><td>10</td><td>False Front</td><td><b>Long Front:</b> fifteen blocks of it, and it turns corners</td><td><b>Moving Picture:</b> it walks when you walk. From the front it's only a wall, a little nearer than it was</td></tr>
+<tr><td>14</td><td>Turncoat</td><td><b>It Spreads:</b> whoever strikes it is seen turning on the next one, up to six</td><td><b>Old Grudge:</b> only two of them, but they'll fight until one is dead</td></tr>
+<tr><td>14</td><td>Tall Tale</td><td><b>Long Story:</b> there's always more of it: twenty blocks, if they'll go on listening</td><td><b>Short Story:</b> all of it at once, one stamp, the end</td></tr>
+<tr><td>23</td><td>Come True</td><td><b>All at Once:</b> one clap, and every lie you've told comes true together</td><td><b>Stays True:</b> one of them comes true for ten seconds with no holding. Have a seat</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-four-branches">
+<h2>The skill tree: four branches</h2>
+<p>Three branches open from Level 1 and the fourth, <b>Truth</b>, from Level 20. Capstones open at 18; Evolving at 20 holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.</p>
+<p>You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the same branch opens the next.</p>
+<h3>Alarms (lies about what's coming, and who did it)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>First Impression</b></td><td>Passive</td><td>The first lie a foe ever sees from you starts out half believed</td></tr>
+<tr><td>3</td><td><b>Word Gets Round</b></td><td>Passive</td><td>One that believes brings in its own kind within 8 blocks</td></tr>
+<tr><td>6</td><td><b>Take the Blame</b></td><td>Active</td><td>The foe you look at gets the blame for the last blow you struck. Its friends turn on it for 6 seconds</td></tr>
+<tr><td>10</td><td><b>Wolf Pack / Big Bad Wolf</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>The Floor Is Lava</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>14</td><td><b>It Spreads / Old Grudge</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Out of the Frying Pan</b></td><td>Capstone</td><td>A foe that backs away from one lie into another believes them both at once, all the way to the top</td></tr>
+</tbody></table>
+<h3>Places (lies about where they are)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Out of Nowhere</b></td><td>Passive</td><td>Your first shot or blow from behind a False Front is a critical one</td></tr>
+<tr><td>3</td><td><b>Haystack</b></td><td>Passive</td><td>You or a friend, falling to your death within 24 blocks, land in a heap of hay that wasn't there. Once every 20 seconds</td></tr>
+<tr><td>6</td><td><b>Spitting Image</b></td><td>Active</td><td>A picture of any building up to 16 blocks a side, stood up somewhere else for ten minutes. Good for a false village, or for seeing how your next house will look</td></tr>
+<tr><td>10</td><td><b>Long Front / Moving Picture</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Vacant Lot</b></td><td>Active</td><td>Touch a building. For a minute there's nothing there but grass, and raiders and monsters walk on by</td></tr>
+<tr><td>14</td><td><b>Long Way Down</b></td><td>Passive</td><td>When a pit of yours comes true it's a deep one. They need 5 seconds to climb out, not 2</td></tr>
+<tr><td>18</td><td><b>Good Enough for Us</b></td><td>Capstone</td><td>Your False Fronts are real to your friends: they stop shots, and hold anyone who climbs on them</td></tr>
+</tbody></table>
+<h3>Doubt (what they do once they've been fooled)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Own Goal</b></td><td>Passive</td><td>A shot that goes through a lie and hits one of their own is blamed on whoever shot it</td></tr>
+<tr><td>3</td><td><b>Once Bitten</b></td><td>Passive</td><td>A foe that has caught a lie out takes the next real thing for one too. For 2 seconds it won't strike at you</td></tr>
+<tr><td>6</td><td><b>Red-Handed</b></td><td>Passive</td><td>Hit a foe while it's off balance and the shimmer it cost you comes home</td></tr>
+<tr><td>6</td><td><b>Further Than You Look</b></td><td>Active</td><td>For 6 seconds you look one step nearer than you are. Blows fall short</td></tr>
+<tr><td>10</td><td><b>Straight Face</b></td><td>Active</td><td>Stand your ground for up to 2 seconds. A blow that comes goes through you as if you were the lie, and the striker falls past you</td></tr>
+<tr><td>14</td><td><b>Long Story / Short Story</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Three Times Fooled</b></td><td>Capstone</td><td>Fool the same foe three times and it gives up. It stands there for 4 seconds, believing nothing. A boss loses its next blow instead</td></tr>
+</tbody></table>
+<h3>Truth (opens at Level 20) <a class="watch" href="mirage.html#fata">Watch it</a></h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>20</td><td><b>True to Life</b></td><td>Passive</td><td>Whatever comes true strikes with the enchantments on the weapon you're really holding. Yes, the wolf too</td></tr>
+<tr><td>21</td><td><b>Go On, Touch It</b></td><td>Active</td><td>Dare them. For 5 seconds the next foe to lay a hand on one of your lies finds out it's true</td></tr>
+<tr><td>23</td><td><b>All at Once / Stays True</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>25</td><td><b>Fata Morgana</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>27</td><td><b>Good Dog</b></td><td>Passive</td><td>While you're Only Light, a wolf of yours can find you. It puts its nose in your hand, and you're back</td></tr>
+<tr><td>27</td><td><b>Good News</b></td><td>Passive</td><td>Whatever comes true near your friends mends them a little. They were hoping it would</td></tr>
+<tr><td>30</td><td><b>Everybody Knows</b></td><td>Capstone</td><td>A lie that five or more foes believe is simply true. It gets its shadow by itself, and stays until the fight is over</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signatures">
+<h2>Signatures <a class="watch" href="mirage.html#lava">Watch it</a></h2>
+<ul><li><b>The Floor Is Lava (Level 10, Alarms).</b> You point at the ground. For eight seconds all of it within 16 blocks is lava, if you ask them. They get off it any way they can: onto a fence, a cart, a flower pot, each other's shoulders. If there's nothing to climb they hop from foot to foot and can't do anything else. You stroll across with your hands in your pockets, because you know better. Then you clap, and for one blow it's lava under everybody still standing in it. Things that swim in lava wade in, delighted, and find it's a field.</li><li><b>Fata Morgana (Level 25, Truth).</b> Sailors used to see towns hanging upside down over the sea. You lift both hands, and the place you're standing in hangs over your foes the wrong way up, roofs and all. They can't help looking. It has no shadow, so there's nothing to fear. Then you clap, and there's a shadow. The heaviest blow a Mirage has, made of something that was never there. When the dust settles, no block has moved. Walking out from under the shadow beats it.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="mirage.html#supers">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Nothing Under Them</b></td><td>For 5 seconds the ground within 12 blocks is sky. Your foes fall through it, over and over, and can do nothing else. You and your friends stand on nothing, and don't look. Then the ground comes true, all at once</td></tr>
+<tr><td>Defense</td><td><b>Safe as Houses</b></td><td>A whole house goes up round your team, and it's real for 10 seconds. Blows and arrows stop at the walls. Your side can still shoot out</td></tr>
+<tr><td>Support</td><td><b>You're Fine</b></td><td>For 10 seconds friends within 16 blocks believe they're unhurt, so they are. Each blow lands, and the mark of it slides off them. When it ends, only half of it turns out to be true, and that half can't kill</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="mirage.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Beware of the Dog</b></td><td>Cry Wolf, looking at a sign</td><td>A dog lies under it until morning. It isn't there, but it barks when something comes, and most things turn round</td></tr>
+<tr><td><b>Oasis</b></td><td>False Front on hot sand, at noon, with a clear sky</td><td>Water and palm trees. Every monster within 32 blocks goes to drink, and forgets about you</td></tr>
+<tr><td><b>In the Picture</b></td><td>False Front, looking at a painting</td><td>You're in the painting, for up to 12 seconds. Nobody looks there</td></tr>
+<tr><td><b>Eyes Up</b></td><td>Look straight up in the half second before you hit the ground</td><td>You never believed in the fall. The one way to land unhurt</td></tr>
+<tr><td><b>Cock Crow</b></td><td>Cry Wolf at night, with an egg in your hand</td><td>A cock crows, the sky goes pale in the east, and everything that burns by day runs for the shade. For 10 seconds, anyway</td></tr>
+<tr><td><b>Two Liars</b></td><td>Two Mirages look at the same lie</td><td>It's believed at once. They've each been told about it</td></tr>
+<tr><td><b>Make Yourself at Home</b></td><td>Sit down in your own false house for 5 seconds</td><td>Every shimmer you have comes home</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="reactions">
+<h2>Reactions <a class="watch" href="mirage.html#tells">Watch it</a></h2>
+<p>Mirage's element is light that lies. Reactions happen on their own. Sunborn's, Worldwalking's, Redshift's and Shade's pages already promise theirs; the others arrive with the powers they need.</p>
+<table class="stack"><thead><tr><th>With</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Aurora (iron)</td><td>Her lights throw shadows every way at once. Until they fade, nobody can tell which thing has none of its own</td></tr>
+<tr><td>Sunborn (light)</td><td>Your lies are made of light: Sunborn's beam passes straight through them, and Sun Shield drinks them</td></tr>
+<tr><td>Worldwalking (the between)</td><td>Seams show what is real: a lie seen through one isn't there</td></tr>
+<tr><td>Redshift (speed)</td><td>A wolf set on Redshift's road runs it, too fast for anybody to stop and doubt. It's believed by the time it arrives</td></tr>
+<tr><td>Shade (shadow)</td><td>What isn't there casts no shadow, so Shade always knows what's real. Shade can lend a lie a shadow, and then nobody else knows</td></tr>
+<tr><td>Duplication (copies)</td><td>One of their bodies leans on your false wall, or scratches your false wolf behind the ears. That's all the proof anybody needs: it's believed at once</td></tr>
+<tr><td>Heavyweight (strength)</td><td>A thrown thing leaves with two false ones beside it, and nobody can tell which has the weight</td></tr>
+<tr><td>Overgrowth (growth)</td><td>A false hedge with a real one hidden in it. Foes who've learned to walk through walk into thorns</td></tr>
+<tr><td>Entropy (decay)</td><td>Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe worn out by Entropy believes twice as fast</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Hot places: desert, badlands, near lava, the new Nether. Lies start one step believed</td><td>Rain and snow fall straight through a lie, so out in them nobody believes past the second step</td></tr>
+<tr><td>Crowds: they believe each other</td><td>Pitch dark: a lie is only light, so nobody sees it from more than 8 blocks</td></tr>
+<tr><td>Mist and the first hour of the day: there are no shadows to look for</td><td>Underwater: every slice wavers, and it takes twice as long to believe</td></tr>
+<tr><td>The flare's last days: the air is so hot that false suns stand beside the real one, and your lies come out in pairs</td><td>Real wolves and cats go by smell. Yours don't have one, so they aren't fooled at all</td></tr>
+</tbody></table>
+<p><b>What beats it:</b> standing your ground. Looking at it, down where a shadow should be. Anything that hits a wide space at once, because it finds out about every lie in one go. Rain. Looking away. And Read Mind, Sound Sight or a seam, which each show what's there.</p>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>Duplication</b></td><td>Duplication is more of you, and every one of them is real. Mirage is everything except you, and none of it is, until you clap. See the same face twice, it's Duplication; see something that can't be there, it's Mirage</td></tr>
+<tr><td><b>Telepathy's illusions, Worst Fear and Shapeshifting's Nightmare</b></td><td>Those are inside one mind, for a breath, and nobody else sees them. These stand in the world for everybody to see. You can herd a crowd with one, hide behind it, and make it bite</td></tr>
+<tr><td><b>Shade's Hand Shadows</b></td><td>Those are flat black shapes that strike as soon as they're made. These look like the real thing, and can't touch anybody until they're believed</td></tr>
+<tr><td><b>Invisibility</b></td><td>Invisibility hides you. You're nearly always in plain sight here. You've only given them something worse to look at</td></tr>
+<tr><td><b>Shapeshifting</b></td><td>Shapeshifting makes you the wolf: a body with weight, that can be struck. Here you're standing over there with your hands in your pockets, and there isn't a wolf</td></tr>
+<tr><td><b>Superspeed's and Space-Time's other selves, and Redshift's late images</b></td><td>All of those are the person using them, seen again. There's nobody in a mirage</td></tr>
+<tr><td><b>Matter Assembly's Causeway</b></td><td>That's a real bridge for a few seconds, for anybody. This isn't there, and only holds you if you don't check</td></tr>
+<tr><td><b>Geokinesis's and Matter Assembly's walls</b></td><td>Those stop things. A False Front stops nothing but the ones who believe in it, and your own side shoots through</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-story">
+<h2>The story</h2>
+<p>These wait for the crossing and the story of 2.0.</p>
+<ul><li><b>Who gets it:</b> it's one of the sets handed out at random, but never to someone who had Invisibility, Telepathy or Shapeshifting. The plan says nobody gets something close to what they had.</li><li><b>Awakening:</b> something has them cornered. They throw up their hands and shut their eyes. Nothing comes. When they look, there's a wall there, and the monster is walking along it, feeling for the end. They put out a hand to touch it, and it goes straight through.</li><li><b>What the scientist says:</b> he explains why a hot road looks wet: air bends light, and your eye believes it (right). He thinks a camera wouldn't be fooled (wrong: the light is really there). And he thinks your wall only held because monsters are stupid (wrong: it held because it was believed, and he walks round it himself).</li><li><b>At the turning</b> (suggested): on the last day a Mirage can hang a calm blue sky over the town, so people stop running and start walking.</li></ul>
+</section>
+<section class="part" id="open-for-the-user">
+<h2>Questions for you</h2>
+<ol><li><b>May a lie hurt?</b> The plan had Mirage as decoys and distraction, with nothing that hurts. I let lies <b>come true for one blow, if they're believed</b>, so it can win a fight alone. Is that the power you want?</li><li><b>The split.</b> Duplication has every copy of a person. Mirage has wolves, walls, a giant and a floor of lava, and never shows anybody twice. Is that far enough apart?</li><li><b>Players: looking is believing.</b> A lie gets stronger while an enemy player looks at it, and they beat it by looking away or looking for a shadow. Nothing is ever done to their controls. Fair?</li><li><b>Only Light.</b> Is it the right price, needing somebody to touch you?</li><li><b>Don't Look Down.</b> It's a joke that's also how you travel. Do you like it, or should Mirage travel some other way?</li><li><b>Vacant Lot and Spitting Image</b> hide a building or show one somewhere else. <i>Suggested: keep both, and on servers let only the land's owners use them there.</i></li><li><b>Who never draws it.</b> <i>Suggested: anyone who had Invisibility, Telepathy or Shapeshifting.</i></li><li><b>The colours:</b> sand, rose and pale lilac. I checked them side by side and they don't read as a flag to me. Do they to you?</li><li><b>The names:</b> Cry Wolf, Come True, False Front, Turncoat, Tall Tale; Heatstroke, Only Light; Misdirection.</li><li>Anything to cut, or any move you want that isn't here.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="mirage.js"></script>
+<script src="powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "rule", "from": 14, "still": 75}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
