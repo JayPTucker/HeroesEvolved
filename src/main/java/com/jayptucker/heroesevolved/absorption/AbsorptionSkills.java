@@ -318,6 +318,8 @@ public final class AbsorptionSkills {
             case "shade" -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 5));
             // Roots come up round their feet.
             case "overgrowth" -> com.jayptucker.heroesevolved.newpower.Captives.hold(p, t, com.jayptucker.heroesevolved.newpower.Captives.How.ROOTED, 40);
+            // Stiff with age for a moment.
+            case "entropy" -> t.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
             case "invisibility", "matter_assembly" -> t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
             default -> { }
         }

@@ -6,6 +6,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "SpellcasterDampenMixin",
+    "FingerholdsMixin",
     "KatanaSweepMixin",
     "TalonGripMixin",
     "StatueDiscountMixin",
@@ -87,6 +88,10 @@
     "SlowedLookMixin",
     "ModMismatchScreenAccess",
     "DisconnectedScreenAccess",
+    "AgedArmorMixin",
+    "AgedClothesMixin",
+    "AgedItemMixin",
+    "AshPoofMixin",
     "ImbueCoatMixin",
     "BossOverlayAccess",
     "ToastsAccess",

@@ -117,6 +117,11 @@ final class JadeClient {
             if (stand != null && eye.distanceToSqr(stand.at()) < found)
                 return client.entityAccessor().level(mc.level).player(viewer).hit(new EntityHitResult(stand.player(), stand.at()))
                         .entity(stand.player()).serverConnected(false).showDetails(client.isShowDetailsPressed()).build();
+            // A wall worn thin (Entropy's Thin Walls) is still named as the wall.
+            if (accessor instanceof BlockAccessor at && at.getBlock() == net.minecraft.world.level.block.Blocks.BARRIER) {
+                net.minecraft.world.level.block.state.BlockState wall = com.jayptucker.heroesevolved.client.ClientAgedBlocks.thin(at.getPosition());
+                if (wall != null) return client.blockAccessor().from(at).blockState(wall).build();
+            }
             if (!(accessor instanceof EntityAccessor entity)) return accessor;
             Entity target = entity.getEntity();
             // A player's double (your past selves on the way back, a vision's figures, the Last Day's film): a scene,

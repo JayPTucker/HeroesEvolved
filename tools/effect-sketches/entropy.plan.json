@@ -1,0 +1,91 @@
+{
+  "name": "Entropy",
+  "start": "## The idea",
+  "lead": "The plan for Entropy, one of 2.0's ten new powers.",
+  "hero": "Everything you touch gets old. An edge creeps out from your handprint, over the whole thing and onto whatever it's touching. It does no harm. But old things break when they're hit.",
+  "search": "The design plan for Entropy, a decay power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, the four places on every body, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone lays a hand on a soldier and lets go. Rust creeps from the handprint over the soldier's armour and onto the soldier beside them. Then one knock, and both suits of armour fall to pieces.",
+  "play": {
+    "id": "onetouch",
+    "from": 14,
+    "still": 96
+  },
+  "colours": {
+    "main": "#8fd3b6",
+    "mark": "#d08a58",
+    "edge": "#5c4a3a",
+    "deep": "#1c1611"
+  },
+  "sketch": {
+    "One touch": "onetouch",
+    "Piece by piece": "pieces",
+    "What it's made of": "madeof",
+    "The Grey": "grey",
+    "Gone Grey (the overcharge)": "gonegrey",
+    "Movement and fighting: Open Hand": "inside",
+    "Getting around": "through",
+    "Move evolutions": "evolutions",
+    "Signatures": "takenapart",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "Handprint": "handprint",
+    "Bare Hand": "barehand",
+    "Give Way": "giveway",
+    "Hand It On": "handiton",
+    "Old Ground": "oldground"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-everything-you-touch-gets-old"
+    ],
+    [
+      "Piece by piece",
+      "piece-by-piece"
+    ],
+    [
+      "Gone Grey",
+      "gone-grey-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-open-hand"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

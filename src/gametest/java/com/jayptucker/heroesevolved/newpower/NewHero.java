@@ -179,6 +179,7 @@ public final class NewHero {
         com.jayptucker.heroesevolved.heavyweight.HeavyweightService.forget(p);
         ShadeService.lost(p); ShadeService.forget(p);
         com.jayptucker.heroesevolved.overgrowth.OvergrowthService.forget(p);
+        com.jayptucker.heroesevolved.entropy.EntropyService.forget(p);
         for (Entity e : added) { if (e instanceof LivingEntity t) Captives.free(t); e.discard(); }
         added.clear();
         if (team != null) { h.getLevel().getScoreboard().removePlayerTeam(team); team = null; }

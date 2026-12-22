@@ -3,7 +3,8 @@
 Fifteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
-page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
+page (with [Entropy](entropy.md)'s Open Hand too)
+covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
 Telekinesis, and the new world's Aurora, Sunborn, Worldwalking and Redshift,
 and Heavyweight. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
@@ -237,6 +238,21 @@ It bends, and comes back. Your feet stay where they were put, and everything abo
 | **Counter: Snap Back** | The bend is still in your back: the next blow comes out of it twice as hard, and throws. |
 
 Right after a Sway, every [core move](overgrowth.md#the-five-core-moves) is aimed at whoever you dodged.
+
+## Open Hand (Entropy)
+
+Every strike is a touch, and never a fist. It steps toward a blade, not away from it.
+
+| Move | What happens |
+| --- | --- |
+| **Heel** (lead) | The heel of the palm to the chest. |
+| **Back of the Hand** (rear) | Across the jaw, as you turn. |
+| **Both Palms** (finisher) | Low, with your whole weight behind them. It throws the foe back and leaves a print for nothing. |
+| **The Knee** (low) | A low push at the knee, which hurries whatever is already going there. |
+| **Inside** (any direction but back) | Up to 4 blocks toward whoever is in front of you, under the arm and out behind them. |
+| **Counter** | Your hand runs all the way down the arm that swung: what it holds is ready to break. Within a quarter of a second of the blow, it counts as a full print. |
+
+With a blade of [scrap](entropy.md#rust-iron-the-duel) in your hand you reach further, hit harder, and every cut is a print.
 
 ## For developers
 

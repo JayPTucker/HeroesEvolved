@@ -147,6 +147,35 @@ public final class TemporaryBlocks {
     private static int placing;
     public static boolean placing() { return placing > 0; }
 
+    /**
+     * Takes a block out for {@code durationTicks} (Entropy: it fell to powder), leaving air, and tells no neighbour, so what
+     * hangs on it stays hanging and what is beside it keeps its shape. Never a block entity, a fluid or anything unbreakable.
+     * It comes back exactly as it was, but waits while somebody stands where it was ({@link #blocked}).
+     */
+    public static boolean hollow(ServerLevel level, BlockPos pos, int durationTicks, ServerPlayer player) {
+        Key key = new Key(level, pos.immutable());
+        Placed previous = PLACED.get(key);
+        if (PLACED.size() >= MAXIMUM_PLACED || !level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos)) return false;
+        BlockState original = level.getBlockState(pos);
+        if (original.isAir()) return previous != null && previous.placed.isAir() && refresh(level, pos, durationTicks, player);
+        if (previous != null && previous.placed.equals(original)) return restore(level, pos, null);
+        if (level.getBlockEntity(pos) != null || original.getDestroySpeed(level, pos) < 0 || !original.getFluidState().isEmpty()) return false;
+        if (player != null && !WorldMutationPolicy.canEdit(player, level, pos)) return false;
+        BlockState air = Blocks.AIR.defaultBlockState();
+        long expires = level.getGameTime() + durationTicks;
+        remember(level, new FrostRecovery(pos.immutable(), original, air, expires));
+        if (!level.setBlock(pos, air, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) { forgetRecovery(level, pos); return false; }
+        put(key, new Placed(level, key.pos, original, air, expires, false));
+        return true;
+    }
+
+    /** A hole ({@link #hollow}) that a body, or part of one, is in: the block waits rather than closing on them. */
+    private static boolean blocked(Placed placed) {
+        if (!placed.placed.isAir() || placed.original.isAir()) return false;
+        var shape = placed.original.getCollisionShape(placed.level, placed.pos);
+        return !shape.isEmpty() && !placed.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, shape.bounds().move(placed.pos).deflate(.02), e -> !e.isSpectator()).isEmpty();
+    }
+
     public static boolean isTemporary(ServerLevel level, BlockPos pos) {
         Placed placed = PLACED.get(new Key(level, pos));
         return placed != null && level.hasChunkAt(pos) && level.getBlockState(pos).equals(placed.placed);
@@ -274,7 +303,7 @@ public final class TemporaryBlocks {
             Placed placed = iterator.next();
             if (placed.level.getServer() != server) continue;
             long wait = placed.meltAt - placed.level.getGameTime();
-            if (wait <= 0 && placed.level.hasChunkAt(placed.pos)) {
+            if (wait <= 0 && placed.level.hasChunkAt(placed.pos) && !blocked(placed)) {
                 melt(placed, placed.effects); iterator.remove(); melts++;
             } else soonest = Math.min(soonest, wait <= 0 ? UNLOADED_RETRY_TICKS : wait);
         }
@@ -309,8 +338,9 @@ public final class TemporaryBlocks {
 
     private static void melt(Placed placed, boolean effects) {
         ServerLevel level = placed.level;
-        // Someone mined or replaced it already: leave their change alone.
-        if (!level.getBlockState(placed.pos).equals(placed.placed)) {
+        // Someone mined or replaced it already: leave their change alone. (Water or a plant in a hole is nobody's change.)
+        BlockState now = level.getBlockState(placed.pos);
+        if (!now.equals(placed.placed) && !(placed.placed.isAir() && !placed.original.isAir() && now.canBeReplaced())) {
             forgetRecovery(level, placed.pos);
             return;
         }

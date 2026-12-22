@@ -173,6 +173,8 @@ public final class FirstPersonArmEvents {
             com.jayptucker.heroesevolved.client.ChalkArms.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // An Overgrowth's rings of bark.
             com.jayptucker.heroesevolved.client.BarkSkin.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // The grey in an Entropy's, and the rust on one an Entropy has touched.
+            com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
         } finally {
             arm.loadPose(oldArm);
             sleeve.loadPose(oldSleeve);

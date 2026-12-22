@@ -373,7 +373,7 @@ public final class AuroraNodes {
                 for (LivingEntity t : iron) if (t.isAlive()) {
                     Casts.hurt(p, t, AuroraField.damage(p, 2 + 1.2 * Iron.pieces(t)));
                     Casts.move(t, p.position().subtract(t.position()).normalize().scale(.35).add(0, .12, 0));
-                    Lodes.LODES.pulled(p, Casts.centre(t), 2 + Iron.pieces(t));
+                    Lodes.LODES.pulled(p, Casts.centre(t), (2 + Iron.pieces(t)) * (com.jayptucker.heroesevolved.entropy.Places.rusted(t) ? 2 : 1));
                     Pull.strip(p, t);
                 }
                 return false;

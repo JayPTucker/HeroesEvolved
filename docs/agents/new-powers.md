@@ -76,7 +76,7 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
 
 ## Checking
 
-- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade overgrowth` (a few minutes). `NewPowerSweepGameTests` presses every move of every
+- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade overgrowth entropy` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;
   `"-Pscenes=(b03|c0).*"` picks scenes. Two powers can be shot at once: each has its own game folder.

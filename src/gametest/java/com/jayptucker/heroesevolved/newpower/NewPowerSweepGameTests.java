@@ -31,7 +31,8 @@ import java.util.Map;
  * dodge), with each of its evolutions, and every active of both trees: each casts, plays out and lets go of everything it
  * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests},
  * {@code WorldwalkingGameTests}, {@code RedshiftGameTests} and
- * {@code ShadeGameTests}.
+ * {@code ShadeGameTests},
+ * {@code EntropyGameTests}.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -43,12 +44,14 @@ public final class NewPowerSweepGameTests {
             NewPowers.REDSHIFT, List.of("redshift_flyby", "redshift_orbit", "redshift_dead_stop", "redshift_wake", "redshift_bow_shock"),
             NewPowers.HEAVYWEIGHT, List.of("heavyweight_take_hold", "heavyweight_hurl", "heavyweight_come_down", "heavyweight_barge", "heavyweight_got_it"),
             NewPowers.SHADE, List.of("shade_underhand", "shade_go_under", "shade_stay_put", "shade_lights_out", "shade_hand_shadows"),
-            NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"));
+            NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"),
+            NewPowers.ENTROPY, List.of("entropy_handprint", "entropy_bare_hand", "entropy_give_way", "entropy_hand_it_on", "entropy_old_ground"));
     /** How many skills each tree has. */
     private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34,
             NewPowers.HEAVYWEIGHT, 34,
             NewPowers.SHADE, 32,
-            NewPowers.OVERGROWTH, 36);
+            NewPowers.OVERGROWTH, 36,
+            NewPowers.ENTROPY, 32);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -84,6 +87,8 @@ public final class NewPowerSweepGameTests {
         if (seam) hero.check(() -> com.jayptucker.heroesevolved.worldwalking.Seams.open(hero.p, hung, new Vec3(0, 1, 0), 2.4, 1, false, 0, 200));
         // Lights Out needs a light to look at.
         if (move.equals("shade_lights_out")) h.setBlock(8, 3, 7, net.minecraft.world.level.block.Blocks.GLOWSTONE);
+        // Hooked fingers want something old, and so does what is taken back; a hand on a wall wants the wall.
+        if (power.equals(NewPowers.ENTROPY)) hero.check(() -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.stage(hero, foe, move, how));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
             // Redshift: they have run here, past the foe, and their light is still behind them.
@@ -107,6 +112,7 @@ public final class NewPowerSweepGameTests {
             if (move.equals("shade_lights_out") && how != Press.DODGE) hero.look(h.absolutePos(new net.minecraft.core.BlockPos(8, 3, 7)).getCenter());
             if (move.equals("shade_stay_put") && how == Press.SNEAK) hero.look(foe.position());
             h.assertTrue(Press.of(hero.p) == how, name + ": fixture presses " + Press.of(hero.p));
+            if (power.equals(NewPowers.ENTROPY)) com.jayptucker.heroesevolved.entropy.EntropyFixtures.aim(hero, foe, move, how);
             AbilityUseResult result = hero.press(move);
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
             if (!held) hero.release(move);
@@ -168,6 +174,8 @@ public final class NewPowerSweepGameTests {
                 case "overgrowth_pocket_seed" -> { wolf(hero); hero.look(hero.p.position().add(-2.5, .6, 3)); }
                 case "overgrowth_trellis" -> { wall(hero, true); hero.look(hero.p.position().add(-3, 1.6, 0)); }
                 case "overgrowth_knot" -> { plant(hero, foe); hero.ready(); }
+                case "entropy_carrier", "entropy_taken_apart" -> { foe.setPos(hero.p.position().add(0, 0, 2)); hero.look(Casts.centre(foe)); }
+                case "entropy_thin_walls", "entropy_undercut" -> com.jayptucker.heroesevolved.entropy.EntropyFixtures.post(hero, node.equals("entropy_undercut"));
                 default -> hero.look(Casts.centre(foe));
             }
             if (node.equals("overgrowth_knot")) return;

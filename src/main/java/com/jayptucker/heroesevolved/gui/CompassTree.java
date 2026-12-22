@@ -28,7 +28,8 @@ import java.util.function.Function;
 /**
  * A new-world power's skill tree, drawn as a compass (the user chose it in December 2026 over the columns of hexes; the
  * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html}, {@code worldwalking-tree.html} and
- * {@code overgrowth-tree.html}). The four branches are its points,
+ * {@code overgrowth-tree.html} and
+ * {@code entropy-tree.html}). The four branches are its points,
  * the late one at the north; every ring outward is the next Level that branch opens something at; and nothing joins the
  * nodes, because each branch is drawn in the power's own art and fills outward as it is learned.
  *
@@ -41,7 +42,7 @@ import java.util.function.Function;
  * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
  * ({@link SeamCompass}, Worldwalking's; {@link RingCompass}, Redshift's;
  * {@link SlateCompass}, Heavyweight's;
- * {@link LampCompass}, Shade's; {@link BoughCompass}, Overgrowth's).</p>
+ * {@link LampCompass}, Shade's; {@link BoughCompass}, Overgrowth's; {@link EntropyCompass}, Entropy's).</p>
  */
 public final class CompassTree {
     /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
@@ -61,7 +62,8 @@ public final class CompassTree {
         REDSHIFT(0xFFFFF0F6, 0xFFFF7FC4, 0xFFA9B4B6, 0xF0060507, -HALF_PI),
         HEAVYWEIGHT(0xFFFFFAF0, 0xFFE6DCC6, 0xFFBEBAB2, 0xF0070809, -HALF_PI),
         SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI),
-        OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2);
+        OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2),
+        ENTROPY(0xFFFFE9CF, 0xFFC6EFDC, 0xFFC4BAAD, 0xF0140F0C, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
         static Look of(String power) {
@@ -72,6 +74,7 @@ public final class CompassTree {
                 case "heavyweight" -> HEAVYWEIGHT;
                 case "shade" -> SHADE;
                 case "overgrowth" -> OVERGROWTH;
+                case "entropy" -> ENTROPY;
                 default -> AURORA;
             };
         }
@@ -142,6 +145,9 @@ public final class CompassTree {
         return best;
     }
 
+    /** What pressing the middle of the compass does, if this power's does anything (Entropy's plate: everything old falls off it). */
+    public Runnable middle(double mouseX, double mouseY) { return look == Look.ENTROPY && EntropyCompass.onPlate(this, mouseX, mouseY) ? EntropyCompass::knock : null; }
+
     float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
     float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
     /** The bearing of a point on the screen, on this flattened compass. */
@@ -193,6 +199,7 @@ public final class CompassTree {
         else if (look == Look.HEAVYWEIGHT) SlateCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.SHADE) LampCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
+        else if (look == Look.ENTROPY) EntropyCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();

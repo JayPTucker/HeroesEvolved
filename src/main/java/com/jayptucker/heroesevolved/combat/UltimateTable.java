@@ -126,6 +126,10 @@ final class UltimateTable {
         m.put("overgrowth_flytrap", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.OFFENSE);
         m.put("overgrowth_old_oak", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.DEFENSE);
         m.put("overgrowth_harvest_home", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.SUPPORT);
+        // Entropy
+        m.put("entropy_everything_goes", com.jayptucker.heroesevolved.entropy.EntropyUltimates.OFFENSE);
+        m.put("entropy_nothing_lands", com.jayptucker.heroesevolved.entropy.EntropyUltimates.DEFENSE);
+        m.put("entropy_good_as_new", com.jayptucker.heroesevolved.entropy.EntropyUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

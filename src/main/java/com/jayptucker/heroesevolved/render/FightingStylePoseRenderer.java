@@ -166,6 +166,9 @@ public final class FightingStylePoseRenderer {
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
                 drop = .16F * smooth(age / 2F) * (1 - smooth((age - 9) / 4F));
             }
+            // Entropy: folded over the hand that is on somebody's head, and heels first onto old ground.
+            case ENT_VAULT -> pitch = 38 * smooth(age / 4F) * (1 - smooth((age - 8) / 6F));
+            case ENT_STOMP -> pitch = -16 * smooth(age / 4F);
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));

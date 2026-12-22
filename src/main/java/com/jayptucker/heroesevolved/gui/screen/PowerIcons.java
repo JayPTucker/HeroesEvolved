@@ -29,7 +29,8 @@ public final class PowerIcons {
             Map.entry("redshift", Items.SPECTRAL_ARROW),
             Map.entry("heavyweight", Items.ANVIL),
             Map.entry("shade", Items.INK_SAC),
-            Map.entry("overgrowth", Items.FLOWERING_AZALEA));
+            Map.entry("overgrowth", Items.FLOWERING_AZALEA),
+            Map.entry("entropy", Items.WEATHERED_COPPER));
 
     public static ItemStack emblem(String power) { return new ItemStack(EMBLEMS.getOrDefault(power, Items.NETHER_STAR)); }
 }

@@ -76,6 +76,7 @@ public final class Sunburst extends Signatures.Run {
             if (!StyleHits.exposed(player, player.getEyePosition(), at)) continue;
             double closed = Math.min(1, seen.get(foe) / (double) BURST_CLOSES);
             Casts.hurt(player, foe, damage(player, (8 + .6 * tier) * closed * (1 + .08 * (share - 1)) / share));
+            com.jayptucker.heroesevolved.entropy.Places.lit(player, foe);
             if (i < foes.size()) { show(player, Piece.SUN_HALO_BURST, at, at.add(0, 1, 0), 2.2, foe); Casts.move(foe, at.subtract(player.position()).multiply(1, 0, 1).normalize().scale(.5).add(0, .2, 0)); }
         }
         return false;

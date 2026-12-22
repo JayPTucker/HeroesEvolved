@@ -317,6 +317,14 @@ act("overgrowth_tendril", "overgrowth", 1, "quick", "a leash up to 16 blocks tha
 act("overgrowth_spring", "overgrowth", 2, "quick", "picks what was planted: each strikes for what it is worth. Fixed: planting it was paid for already", fixed=6, cd=.7)
 act("overgrowth_hedge", "overgrowth", 3, "heavy", "seven blocks of thorns that stop shots and hold foes; picked ripe, a volley of 6.5", fixed=16, cd=3.5)
 act("overgrowth_tree", "overgrowth", 4, "quick", "a trunk, then a crown nine wide; picked ripe, 13 to whoever is beneath", fixed=22, cd=5)
+# --- Entropy (2.0, December 2026). A print does nothing by itself: the four places it ages are worth 4, 6, 10 and 6 when they
+# are broken, seconds later, by a knock that is paid for too. Every print also costs a grey streak off the arms, and only
+# what breaks sends one home, so neither key is priced as if the whole of it landed.
+act("entropy_handprint", "entropy", 1, "basic", "a print: one place old after 1.5 s, the rest after it. Also a streak; held, three times as fast (2 a second)", dmg=3.5, cd=.6, drain=2)
+act("entropy_bare_hand", "entropy", 1, "quick", "half a second of catching one blow and breaking the blade; held, shots rot (5 a second)", fixed=7, cd=1.2, drain=5)
+act("entropy_give_way", "entropy", 2, "quick", "breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second)", dmg=5, cd=1.3, drain=6)
+act("entropy_hand_it_on", "entropy", 3, "quick", "a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks", fixed=14, cd=3, drain=7)
+act("entropy_old_ground", "entropy", 4, "heavy", "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks", fixed=18, cd=5, drain=7)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
@@ -324,7 +332,8 @@ STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "
                 "redshift",
                 "heavyweight",
                 "shade",
-                "overgrowth"]
+                "overgrowth",
+                "entropy"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -775,6 +784,19 @@ reviewed("overgrowth_four_seasons", "overgrowth/FourSeasons#tick", "3.5 in sprin
          note="Shown on the ground for a second first, and it never moves; the hits are spread over four seconds.")
 reviewed("overgrowth_wood_walks", "overgrowth/WoodWalks#tick", "a bough of 5+2.5*size every 1.3 s from each tree that reaches somebody, for 12 s", 0, 4 * 7.5, n=2, factor=.8, ctrl=.5,
          note="Slow enough to walk away from: about four swings of its nine land. More trees need more plants, each paid for.")
+# Entropy (2.0). Base damage, before NewPowers.grown. What breaks is worth 4 (what it holds), 6 (head), 10 (chest), 6 (legs).
+reviewed("entropy_scrap", "entropy/EntropyNodes#scrap", "10 s of 1.5+.2*tier more on every open hand, reaching further, and each cut a print (about four land)", 0, 2.3 * 5, factor=.85, util=2)
+reviewed("entropy_carrier", "entropy/EntropyNodes#carrier", "a print on everyone within 5 of it, once, whenever it is next among friends (within a minute); a print is worth about 6 of the break it leads to", 0, 6, n=3, factor=.8, util=3,
+         note="Nothing happens unless it goes back to them.")
+reviewed("entropy_undercut", "entropy/EntropyNodes#undercut", "9 to everyone a felled tree or tower comes down on over 1.2 s, held 1.2 s, and a print", 0, 9, n=2, factor=.8, ctrl=.6, util=2,
+         note="Telegraphed by its fall; needs something tall and people beside it.")
+reviewed("entropy_ashfall", "entropy/EntropyNodes#ashfall", "8 s of blindness within 6, and a print on whoever it settles on", 0, 3, n=3, factor=.8, ctrl=1.8, util=6)
+utility_reviews("entropy/EntropyNodes", [("entropy_good_soil", "Good Soil: 10 s of 1 a second for friends within 5, and crops a step on every 2 s"),
+    ("entropy_thin_walls", "Thin Walls: 10 s of seeing and shooting through one wall")])
+reviewed("entropy_taken_apart", "entropy/TakenApart#tick", "2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(1.5+.3*tier) for each that went", 0, 2 + 26 * .8 + 2 + 4 * 2.7, factor=.6, ctrl=1.5, util=4,
+         note="Only what the foe tries breaks: one that stands quite still loses nothing.")
+reviewed("entropy_handful", "entropy/Handful#sink,close", "3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers", 0, 5 + 26 * .9, n=3, factor=.5,
+         note="Telegraphed for 1.7 s as it fills; between the fingers is safe.")
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
@@ -820,6 +842,8 @@ reviewed("overgrowth_flytrap", "overgrowth/OvergrowthUltimates.Flytrap", "4+.4*t
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 reviewed("redshift_dark_star", "redshift/RedshiftUltimates.DarkStar", ".6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out", 0, 5 * 1.1 + 20, n=3, factor=.9, ctrl=3,
          note="Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck.")
+reviewed("entropy_everything_goes", "entropy/EntropyUltimates.EverythingGoes", "all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier", 0, 26 * .7 + 6, n=3,
+         note="It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing.")
 utility_reviews("combat/Ultimates (Defense and Support)", [
     ("redshift_too_late", "Too Late: 8 s of blows and shots at friends within 12 landing on where they were"),
     ("redshift_everybody_run", "Everybody Run: 12 s of friends within 24 running, mending and leaving late light, which comes home together"),
@@ -835,6 +859,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("shade_good_night", "Good Night: 15 s; friends within 32 mended, rested and slept clean; foes asleep until something touches them"),
     ("overgrowth_old_oak", "Old Oak: 12 s of shots caught within 9 and foes swept off (5+tier/2, once in 1.6 s each)"),
     ("overgrowth_harvest_home", "Harvest Home: friends within 24 healed 10+tier, cleansed, all their stamina back, the downed raised"),
+    ("entropy_nothing_lands", "Nothing Lands: 10 s, within 12, of shots rotting, bombs coughing and blows of up to 30 folding on a sleeve; the blade that struck breaks (conditional)"),
+    ("entropy_good_as_new", "Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional)"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -889,7 +915,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
                "shade":"shade/ShadowboxingStyle",
-               "overgrowth":"overgrowth/WillowStyle"}
+               "overgrowth":"overgrowth/WillowStyle",
+               "entropy":"entropy/OpenHandStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -1021,12 +1048,14 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "a hand under the chin .95+.05 a Power Level, then a blow at 2x")),
     ("overgrowth", .85, 2.2, 1, 1.55, 3, .85 * 2, ("a cane .75+.1*tier, .6x to anyone beside", "a root 1.2+.2*tier that throws them up, with a burr on", "a low turn .8+.15*tier, off their feet",
         "the bend comes out of the back: a cane at 2x that throws")),
+    ("entropy", .83, 1.4, 1, 1.4, 1, 1 + .83 * 2, ("open hand .7+.1*tier (heel) or .75+.12*tier (back of it)", "both palms 1.2+.2*tier, and a free print",
+        "palm to the knee 1.2+.2*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
         reviewed(f"style_{power}_{hand}", source, words[0], 0, strike, cost=2)
     reviewed(f"style_{power}_flourish", source, words[1], 0, fin, n=fin_n, util=1 if fin_n == 1 else 0, cost=5)
-    reviewed(f"style_{power}_low", source, words[2], 0, low, n=low_n, cost=5)
+    reviewed(f"style_{power}_low", source, words[2], 0, low, n=low_n, util=1 if low_n == 1 else 0, cost=5)
     reviewed(f"style_{power}_dodge", source, "0: moves only", cost=8)
     reviewed(f"style_{power}_back_dodge", source, "0: moves only", cost=11)
     reviewed(f"style_{power}_counter", source, words[3], 0, counter, blocks=5, cost=8, note="Earned by a blow slipped; its price is the dodge's.")
@@ -1163,7 +1192,7 @@ POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "heavyweight",
               "shade",
-              "overgrowth")
+              "overgrowth", "entropy")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1646,7 +1675,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Shade, Overgrowth) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Shade, Overgrowth, Entropy) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")

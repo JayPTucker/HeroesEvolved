@@ -1022,7 +1022,12 @@ public enum Piece {
     OG_TIMBER(56), OG_WILD(40), OG_SELF(40), OG_SPLIT(30), OG_DANDELION(16), OG_QUILLS(18), OG_MAST(34), OG_SLEEP(90), OG_TENDED(16), OG_CANE(11), OG_HEAVE(24),
     OG_UPROOT(26), OG_BOUGH(24), OG_YEAR(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.YEAR + 26), OG_ULT_TRAP(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.TRAP + 24), OG_ULT_OAK(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.OAK + 24), OG_ULT_ORCHARD(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.ORCHARD + 24),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
-    CAST_OVER(2);
+    CAST_OVER(2),
+    // Entropy (entropy/*, drawn by EntropyArt), the same way. What ages on a body or a block is synced on its own (AgedPayload, AgedBlocksPayload).
+    ENT_PRINT(16), ENT_LEAP(12), ENT_SLIP(18), ENT_FALLS(46), ENT_ASH(64), ENT_STATUE(com.jayptucker.heroesevolved.entropy.EntropyGeometry.STATUE), ENT_STATUE_FALLS(44), ENT_HOME(24), ENT_CATCH(22), ENT_DUD(24),
+    ENT_POWDER(26), ENT_SCRAPE(14), ENT_THROWN(30), ENT_SPLASH(20), ENT_RAIN(30), ENT_KNOCK(26), ENT_CAVE(44), ENT_SCRAP(22), ENT_SOIL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.SOIL), ENT_ASHFALL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.ASHFALL),
+    ENT_HANDFUL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_SINK + com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_HOLD + 30), ENT_DRAW(26), ENT_GREY(26), ENT_GIVEN(28), ENT_WEATHER(20),
+    ENT_ULT_EVERYTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_OUT + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_STILL + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_BACK + 24), ENT_ULT_NOTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.NOTHING_LANDS), ENT_ULT_GOOD(com.jayptucker.heroesevolved.entropy.EntropyGeometry.GOOD_GIVES + 30);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

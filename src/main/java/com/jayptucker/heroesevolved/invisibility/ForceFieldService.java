@@ -1101,6 +1101,12 @@ public final class ForceFieldService {
         }
     }
 
+    /** An Entropy with Nothing Holds has laid a hand on it: what shells {@code t} is suddenly old, and its next blow breaks it. */
+    public static void corrode(LivingEntity t) {
+        if (t instanceof ServerPlayer p && SHIELDS.get(p.getUUID()) instanceof Shield s) { wear(s, s.guard.left * .9F); }
+        if (BUBBLES.get(t.getUUID()) instanceof Bubble b && b.shelter) wear(b, b.guard.left * .9F, null);
+    }
+
     /** Harm a shell can stand in front of: it comes from somewhere, and it is the kind a shield blocks. */
     static boolean guarded(DamageSource harm) {
         return harm.getSourcePosition() != null && !harm.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !harm.is(DamageTypeTags.BYPASSES_SHIELD);

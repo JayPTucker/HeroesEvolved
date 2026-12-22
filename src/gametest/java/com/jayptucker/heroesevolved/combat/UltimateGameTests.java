@@ -58,7 +58,8 @@ public final class UltimateGameTests {
             "aurora", "sunborn", "worldwalking",
             "heavyweight",
             "shade",
-            "overgrowth");
+            "overgrowth",
+            "entropy");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");
@@ -70,7 +71,8 @@ public final class UltimateGameTests {
     /** Offenses that sweep a whole stretch of ground: they are aimed at a foe but never hold one. */
     private static final Set<String> SWEEPS = Set.of("aurora_iron_tide", "sunborn_sunspear",
             "heavyweight_big_swing",
-            "shade_falls_first");
+            "shade_falls_first",
+            "entropy_everything_goes");
 
     private static final float FOE_HEALTH = 200;
 

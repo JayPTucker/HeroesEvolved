@@ -118,6 +118,7 @@ public final class Sunspot {
                 if (Math.hypot(foe.getX() - at.x, foe.getZ() - at.z) > reach() || age - burnt.getOrDefault(foe.getUUID(), -100) < 6) continue;
                 burnt.put(foe.getUUID(), age);
                 Casts.hurt(p, foe, damage(p, 1.6 * power * (undead(foe) ? 1.5 : 1)));
+                com.jayptucker.heroesevolved.entropy.Places.lit(p, foe);
                 Light.strike(p, Casts.centre(foe), new Vec3(0, 1, 0), .6, foe);
             }
             if (age % 12 == 0) sound(p, at, SoundEvents.BEACON_AMBIENT, 1, 1.8F);
@@ -130,6 +131,7 @@ public final class Sunspot {
                 double d = Math.hypot(foe.getX() - at.x, foe.getZ() - at.z);
                 if (d > reach() + foe.getBbWidth() * .5 || foe.getY() < at.y - 3) continue;
                 Casts.hurt(p, foe, damage(p, base * power * (1 - .3 * Math.min(1, d / reach())) * (undead(foe) ? 1.35 : 1)));
+                com.jayptucker.heroesevolved.entropy.Places.lit(p, foe);
                 Casts.move(foe, foe.position().subtract(at).multiply(1, 0, 1).normalize().scale(.2).add(0, .15, 0));
                 Light.strike(p, Casts.centre(foe), new Vec3(0, 1, 0), 1.2, foe);
             }

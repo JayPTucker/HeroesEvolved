@@ -86,6 +86,7 @@ public final class Flash {
             if (cone > -.9 && to.length() > 1.5 && to.normalize().dot(facing) < cone || !StyleHits.exposed(p, at, t.getEyePosition())) continue;
             blind(p, t, ticks);
             Casts.hurt(p, t, damage(p, undead(t) ? 3 : 1));
+            com.jayptucker.heroesevolved.entropy.Places.lit(p, t);
         }
         // It burns the shadows off a Shade, and throws them up out of the ground.
         com.jayptucker.heroesevolved.shade.ShadeNodes.flash(p.serverLevel(), at, wide, p);

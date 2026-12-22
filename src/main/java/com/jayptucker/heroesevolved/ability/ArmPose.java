@@ -485,5 +485,23 @@ public enum ArmPose {
      *  held up (held), fingers in a wall (held), riding what was thrown (held). One More, buckled under it (held), shrugged off.
      *  Under the heap and out of it; the three Supers; the awakening (held). */
     HEAVY_GIVE, HEAVY_PUNT, HEAVY_HAUL, HEAVY_RUG, HEAVY_CLAP, HEAVY_HOUSE, HEAVY_CLIMB, HEAVY_RIDE,
-    HEAVY_ONE_MORE, HEAVY_BUCKLED, HEAVY_SHRUG, HEAVY_HEAP, HEAVY_ULT_SWING, HEAVY_ULT_SKY, HEAVY_ULT_HANDS, HEAVY_AWAKEN
+    HEAVY_ONE_MORE, HEAVY_BUCKLED, HEAVY_SHRUG, HEAVY_HEAP, HEAVY_ULT_SWING, HEAVY_ULT_SKY, HEAVY_ULT_HANDS, HEAVY_AWAKEN,
+    /** Entropy (entropy/EntropyMotion, client/EntropyPoses): an open hand, never a fist. The style's three touches, the low
+     *  one, the slip inside and the hand trailed along the arm; a print laid, kept (held), left from overhead, trailed on
+     *  the run, unfelt, on the back; the palm put up and what it caught, both up (held), hands down before a landing, the
+     *  blade snatched on the run, in front of a friend, not letting go (held); the knock, the lean (held), heels down,
+     *  through the wall, a piece hooked off and thrown, the kick to the knee; rust scraped off the arm, walked in (held),
+     *  scattered, the shoulder, taken back, the trip; the palm on the ground, the kneeling ring (held), both hands through
+     *  the ground, the stride, a hand on a wall, the spot pointed at; the hand held out, soil crumbled, arms shaken out. */
+    ENT_HEEL, ENT_BACKHAND, ENT_PALMS, ENT_LOW, ENT_INSIDE, ENT_ALONG, ENT_PRINT, ENT_KEEP, ENT_VAULT, ENT_TRAIL, ENT_QUIET, ENT_BACK,
+    ENT_CATCH, ENT_CAUGHT, ENT_SHIELD, ENT_SOFTEN, ENT_SNATCH, ENT_STAND_IN, ENT_SHAKE, ENT_KNOCK, ENT_LEAN, ENT_STOMP, ENT_THROUGH, ENT_HOOK,
+    ENT_THROW, ENT_KICK, ENT_SCRAPE, ENT_WALK, ENT_SCATTER, ENT_SHOULDER, ENT_TAKE, ENT_TRIP, ENT_PALM_DOWN, ENT_KNEEL, ENT_CAVE, ENT_STRIDE,
+    ENT_WALL, ENT_POINT, ENT_HOLD_OUT, ENT_CRUMBLE, ENT_SHAKE_OUT,
+    /** The Signatures (a palm over the heart, hands down and waiting (held), one finger; the hand held up open (held) and
+     *  closed), the three Supers and the giving away, Gone Grey taking hold, on one knee worn out, a statue (held), hands
+     *  sunk in a wall (held), and the awakening (held). */
+    ENT_HEART, ENT_WAIT, ENT_ONE_FINGER, ENT_OPEN_HAND, ENT_FIST, ENT_EVERYTHING, ENT_NOTHING, ENT_GOOD, ENT_GIVE, ENT_GREY, ENT_KNEES, ENT_STATUE,
+    ENT_CLIMB, ENT_AWAKEN,
+    /** Entropy: the crooked blade's forehand, while Scrap is on. */
+    ENT_CUT
 }

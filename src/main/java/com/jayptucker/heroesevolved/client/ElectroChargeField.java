@@ -284,7 +284,8 @@ public final class ElectroChargeField {
             float partial = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
             if ((charge == null || glow(player.getId(), charge, partial) <= 0) && !SunVeins.shows(player) && !ShardBlade.shows(player)
                     && !ChalkArms.shows(player)
-                    && !BarkSkin.shows(player)) return;
+                    && !BarkSkin.shows(player)
+                    && !com.jayptucker.heroesevolved.client.aged.AgeLayer.shows(player)) return;
             if (!(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
             event.setCanceled(true);
             drawing = true;
@@ -299,6 +300,7 @@ public final class ElectroChargeField {
                 ShardBlade.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 ChalkArms.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
                 BarkSkin.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
+                com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial, true);
             } finally {
                 drawing = false;
             }

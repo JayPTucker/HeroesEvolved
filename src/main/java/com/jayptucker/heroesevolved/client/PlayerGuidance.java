@@ -127,7 +127,11 @@ public final class PlayerGuidance {
             due.add(Hint.LOAD);
             if (load.away >= load.capacity && !load.surging()) due.add(Hint.ONE_MORE);
         }
-        //OWN
+        // A Shade standing where they throw a shadow; an Overgrowth with something of theirs in blossom; an Entropy with somebody's place gone old in front of them.
+        if (ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.UMBRA) && com.jayptucker.heroesevolved.shade.Shadows.fall(mc.player).lies()) due.add(Hint.SHADOWS);
+        if (ClientPlants.all().stream().anyMatch(g -> g.owner == me && !g.gone() && g.kind().blossoms && g.growth() >= com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.RIPE)) due.add(Hint.RIPE);
+        if (ClientReserves.get(me, "entropy") != null && ClientAged.all().stream().anyMatch(b -> !b.worn && b.coming()
+                && java.util.Arrays.stream(b.state).anyMatch(s -> s == com.jayptucker.heroesevolved.entropy.Places.OLD))) due.add(Hint.OLD_THINGS);
         return due;
     }
 

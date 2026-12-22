@@ -50,6 +50,11 @@ public final class ModItems {
                     .persistent(com.jayptucker.heroesevolved.vibe.Belongings.Owner.CODEC)
                     .networkSynchronized(com.jayptucker.heroesevolved.vibe.Belongings.Owner.STREAM_CODEC));
 
+    /** Honeycomb rubbed on a thing: how many of an Entropy's touches it still shrugs off. See entropy/Wax. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WAXED =
+            COMPONENTS.registerComponentType("waxed", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.intRange(0, 64)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     /** A dampener round's hold: no power answers until it wears off. See dampener/Dampening. */
     public static final DeferredHolder<MobEffect, MobEffect> DAMPENED = EFFECTS.register("dampened",
             com.jayptucker.heroesevolved.dampener.Dampening.Effect::new);

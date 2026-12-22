@@ -22,10 +22,12 @@ public final class NewPowers {
             HEAVYWEIGHT = id("heavyweight"),
             SHADE = id("shade");
     public static final ResourceLocation OVERGROWTH = id("overgrowth");
+    public static final ResourceLocation ENTROPY = id("entropy");
     private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN, WORLDWALKING, REDSHIFT,
             HEAVYWEIGHT,
             SHADE,
-            OVERGROWTH);
+            OVERGROWTH,
+            ENTROPY);
 
     private NewPowers() {}
 
@@ -37,7 +39,8 @@ public final class NewPowers {
         return AURORA.getPath().equals(path) || SUNBORN.getPath().equals(path) || WORLDWALKING.getPath().equals(path) || REDSHIFT.getPath().equals(path)
                 || HEAVYWEIGHT.getPath().equals(path)
                 || SHADE.getPath().equals(path)
-            || OVERGROWTH.getPath().equals(path);
+            || OVERGROWTH.getPath().equals(path)
+            || ENTROPY.getPath().equals(path);
     }
 
     /** Whether {@code p} wields {@code power} now: their own, awakened and not silenced, or borrowed. */

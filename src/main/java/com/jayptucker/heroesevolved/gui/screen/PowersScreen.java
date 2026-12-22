@@ -675,7 +675,11 @@ public final class PowersScreen extends HeroScreen {
         g.renderOutline(x, top, right - x, bottom - top, theme.line());
         if (mouseX < x || mouseX >= right || mouseY < top || mouseY >= bottom) return;
         var over = compass.at(mouseX, mouseY);
-        if (over == null) return;
+        if (over == null) {
+            Runnable middle = compass.middle(mouseX, mouseY);
+            if (middle != null) hits.add(new Hit(x, top, right - x, bottom - top, middle, null));
+            return;
+        }
         SkillCatalog.Node n = over.node();
         boolean shown = revealed(n, awake, level, learned), buyable = canLearn(n, awake, learned.contains(n.id()), level, learned, points, capstoneTaken);
         hover = !shown ? Component.literal("Locked").append(Component.literal("\n" + unlocks(n, awake, level, learned) + ".").withColor(0xFFAAAAAA))

@@ -60,6 +60,8 @@ public final class PowerResources {
         UMBRA(ModAbilities.SHADE_ID, true),
         /** Overgrowth: rings of bark up the arms ({@code overgrowth/Bark}, the same). */
         BARK(ModAbilities.OVERGROWTH_ID, true),
+        /** Entropy: the Grey, streaks of age on the arms ({@code entropy/Grey}, the same). */
+        GREY(ModAbilities.ENTROPY_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

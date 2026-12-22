@@ -23,6 +23,8 @@ public final class Jamming {
 
     public static boolean jammed(@Nullable Entity entity) {
         if (entity instanceof LivingEntity living && living.hasEffect(ModItems.JAMMED)) return true;
+        // Rusted through in the hand that holds it (Entropy).
+        if (entity instanceof LivingEntity && com.jayptucker.heroesevolved.entropy.Places.old(entity, com.jayptucker.heroesevolved.entropy.Place.HOLDS)) return true;
         // Hands cuffed behind the back, or down on the ground: no gun fires.
         return entity != null && (com.jayptucker.heroesevolved.capture.Cuffs.cuffed(entity) || com.jayptucker.heroesevolved.capture.Downed.downed(entity));
     }

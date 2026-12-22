@@ -126,6 +126,7 @@ public final class BurningGlass {
             // Heat Haze: the longer it is held on one of them, the more it takes.
             double haze = has(p, "heat_haze") ? 1 + Math.min(1, held * .06) : 1;
             Casts.hurt(p, foe, damage(p, com.jayptucker.heroesevolved.shade.Dusk.dims(foe) * (cutting ? 1.35 : far ? .9 : 1) * power * k * haze * (SunbornNodes.marked(p, foe) ? 1.25 : 1)));
+            com.jayptucker.heroesevolved.entropy.Places.lit(p, foe);
             SunbornNodes.mark(p, foe);
             if (held % 3 == 1) Light.strike(p, Casts.centre(foe).subtract(way.scale(foe.getBbWidth() * .5)), way.scale(-1), has(p, "heat_haze") ? .6 + Math.min(.8, held * .05) : .6, foe);
             if (has(p, "halo_rounds") && held % 6 == 0) SunbornNodes.halo(p, foe);
@@ -216,6 +217,7 @@ public final class BurningGlass {
                     if (Math.abs(side) > 1.15 || side > at + .15 || !StyleHits.exposed(p, from, Casts.centre(foe))) continue;
                     cut.add(foe.getUUID());
                     Casts.hurt(p, foe, damage(p, 4.5 * strength * com.jayptucker.heroesevolved.shade.Dusk.dims(foe)));
+                    com.jayptucker.heroesevolved.entropy.Places.lit(p, foe);
                     Casts.move(foe, to.normalize().scale(.3).add(0, .1, 0));
                     Light.strike(p, Casts.centre(foe), to.normalize().scale(-1), 1, foe);
                 }

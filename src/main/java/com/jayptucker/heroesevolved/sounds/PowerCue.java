@@ -43,7 +43,8 @@ public enum PowerCue {
             "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
-            "overgrowth");
+            "overgrowth",
+            "entropy");
 
     /** Powers with a fighting style, which alone have STRIKE and DODGE cues. */
     public static final Set<String> STYLED = Set.of(
@@ -51,7 +52,8 @@ public enum PowerCue {
             "regeneration", "superspeed", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
             "shade",
-            "overgrowth");
+            "overgrowth",
+            "entropy");
 
     public static boolean has(String power, PowerCue cue) {
         if (!POWERS.contains(power)) return false;

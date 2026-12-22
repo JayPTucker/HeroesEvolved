@@ -212,6 +212,11 @@ public final class ModAbilities {
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.OvergrowthAbility> OVERGROWTH =
             ABILITIES.register(OVERGROWTH_ID.getPath(), com.jayptucker.heroesevolved.ability.types.OvergrowthAbility::new);
 
+    /** Entropy (2.0): what it touches gets old, and goes on getting old after the hand is gone. */
+    public static final ResourceLocation ENTROPY_ID = com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.EntropyAbility> ENTROPY =
+            ABILITIES.register(ENTROPY_ID.getPath(), com.jayptucker.heroesevolved.ability.types.EntropyAbility::new);
+
     /**
      * Powers still being built, or only for the new world: Aurora and Sunborn (2.0) wait for the crossing's own awakening, which hands
      * them out by the order things happen there, and Worldwalking is only ever its one bearer's ({@code worldwalking/Bearer}). Admins can give them, but the
@@ -224,7 +229,8 @@ public final class ModAbilities {
             com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT,
             com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT,
             com.jayptucker.heroesevolved.newpower.NewPowers.SHADE,
-            com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH);
+            com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH,
+            com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY);
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

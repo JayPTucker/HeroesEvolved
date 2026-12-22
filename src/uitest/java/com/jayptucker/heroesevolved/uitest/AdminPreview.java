@@ -390,18 +390,38 @@ public final class AdminPreview {
             case 1385 -> click(mc, "Nobody carries the shards");
             case 1395 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "FAIL" : "PASS") + ": nobody does again"));
             // Overgrowth's gardens: three sprouts, ripened from the row, then withered.
-            case 1405 -> onServer(mc, p -> {
+            // Entropy's row: grey arms, a foe gone old in all four places, and all of it put back.
+            case 1403 -> {
+                onServer(mc, p -> {
+                    p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)
+                            .unlock(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY));
+                    var foe = net.minecraft.world.entity.EntityType.ZOMBIE.create(p.serverLevel());
+                    foe.setNoAi(true); foe.setInvulnerable(true); foe.setPersistenceRequired(); foe.moveTo(p.getX() + 4, p.getY(), p.getZ(), 90, 0);
+                    p.serverLevel().addFreshEntity(foe);
+                });
+                AdminScreen.showEvent("entropy"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated();
+            }
+            case 1410 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1420 -> { check(mc, "entropy", false); shot("46-entropy-row"); }
+            case 1424 -> click(mc, "Fill selected's arms");
+            case 1434 -> click(mc, "Age every foe within 10 blocks of selected");
+            case 1444 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1454 -> { check(mc, "entropy", true); shot("47-entropy-aged"); }
+            case 1458 -> click(mc, "Cancel event");
+            case 1468 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1478 -> { check(mc, "entropy", false); shot("48-entropy-put-back"); }
+            case 1485 -> onServer(mc, p -> {
                 p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
                         p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH));
                 EveryPowerDrill.command(p, "heroesevolved power replace " + p.getGameProfile().getName() + " overgrowth");
                 com.jayptucker.heroesevolved.overgrowth.OvergrowthPreviewLink.burrs(p, p.position().add(3, .1, 0), 3, 1.5);
             });
-            case 1415 -> { act(mc, AdminActionPayload.Action.REFRESH, 0); AdminScreen.showEvent("garden"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
-            case 1425 -> { shot("46-garden-row"); click(mc, "Ripen selected's plants"); }
-            case 1440 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("(3 ripe)") ? "PASS" : "FAIL") + ": the row ripens a garden")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
-            case 1450 -> { shot("47-garden-ripe"); click(mc, "Clear selected's plants"); }
-            case 1465 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants") ? "PASS" : "FAIL") + ": and clears it"));
-            case 1475 -> PreviewQuiet.quit();
+            case 1515 -> { act(mc, AdminActionPayload.Action.REFRESH, 0); AdminScreen.showEvent("garden"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1525 -> { shot("49-garden-row"); click(mc, "Ripen selected's plants"); }
+            case 1540 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("(3 ripe)") ? "PASS" : "FAIL") + ": the row ripens a garden")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
+            case 1550 -> { shot("50-garden-ripe"); click(mc, "Clear selected's plants"); }
+            case 1565 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants") ? "PASS" : "FAIL") + ": and clears it"));
+            case 1575 -> PreviewQuiet.quit();
             default -> { }
         }
     }

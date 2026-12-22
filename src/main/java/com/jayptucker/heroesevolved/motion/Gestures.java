@@ -49,7 +49,9 @@ public final class Gestures {
             ArmPose.HEAVY_ROOF, ArmPose.HEAVY_HOUSE, ArmPose.HEAVY_CLIMB, ArmPose.HEAVY_RIDE, ArmPose.HEAVY_BUCKLED, ArmPose.HEAVY_AWAKEN,
             ArmPose.SHADE_UNDER, ArmPose.SHADE_WAIT, ArmPose.SHADE_PULL, ArmPose.SHADE_DUSK, ArmPose.SHADE_JAWS, ArmPose.SHADE_OWL,
             ArmPose.SHADE_CURL, ArmPose.SHADE_AHEAD, ArmPose.SHADE_LOW_SUN, ArmPose.SHADE_AWAKEN,
-            ArmPose.OG_FEED, ArmPose.OG_SPRING, ArmPose.OG_DRAW, ArmPose.OG_STOMP, ArmPose.OG_DRIFT, ArmPose.OG_WOODEN, ArmPose.OG_AWAKEN);
+            ArmPose.OG_FEED, ArmPose.OG_SPRING, ArmPose.OG_DRAW, ArmPose.OG_STOMP, ArmPose.OG_DRIFT, ArmPose.OG_WOODEN, ArmPose.OG_AWAKEN,
+            ArmPose.ENT_KEEP, ArmPose.ENT_SHIELD, ArmPose.ENT_SHAKE, ArmPose.ENT_LEAN, ArmPose.ENT_WALK,
+            ArmPose.ENT_KNEEL, ArmPose.ENT_WAIT, ArmPose.ENT_OPEN_HAND, ArmPose.ENT_STATUE, ArmPose.ENT_CLIMB, ArmPose.ENT_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -182,6 +184,13 @@ public final class Gestures {
                     OG_RIDE_UP, OG_LEAP, OG_QUILLS, OG_MAST, OG_WILD, OG_BURST_OUT, OG_WOODEN, OG_STEP_OUT,
                     OG_STEP_ON, OG_DRIFT, OG_WHIP, OG_WHIP_BACK, OG_SNAP_BACK, OG_SWEEP, OG_SWAY, OG_SWAY_LEFT,
                     OG_SWAY_RIGHT, OG_BACKBEND, OG_PALMS, OG_ARISE, OG_TRAP, OG_CALL_UP, OG_AWAKEN -> com.jayptucker.heroesevolved.overgrowth.OvergrowthMotion.body(pose, age);
+            case ENT_HEEL, ENT_BACKHAND, ENT_PALMS, ENT_LOW, ENT_CUT, ENT_INSIDE, ENT_ALONG, ENT_PRINT, ENT_KEEP, ENT_VAULT,
+                    ENT_TRAIL, ENT_QUIET, ENT_BACK, ENT_CATCH, ENT_CAUGHT, ENT_SHIELD, ENT_SOFTEN, ENT_SNATCH, ENT_STAND_IN,
+                    ENT_SHAKE, ENT_KNOCK, ENT_LEAN, ENT_STOMP, ENT_THROUGH, ENT_HOOK, ENT_THROW, ENT_KICK, ENT_SCRAPE,
+                    ENT_WALK, ENT_SCATTER, ENT_SHOULDER, ENT_TAKE, ENT_TRIP, ENT_PALM_DOWN, ENT_KNEEL, ENT_CAVE, ENT_STRIDE,
+                    ENT_WALL, ENT_POINT, ENT_HOLD_OUT, ENT_CRUMBLE, ENT_SHAKE_OUT, ENT_HEART, ENT_WAIT, ENT_ONE_FINGER,
+                    ENT_OPEN_HAND, ENT_FIST, ENT_EVERYTHING, ENT_NOTHING, ENT_GOOD, ENT_GIVE, ENT_GREY, ENT_KNEES, ENT_STATUE,
+                    ENT_CLIMB, ENT_AWAKEN -> com.jayptucker.heroesevolved.entropy.EntropyMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }
