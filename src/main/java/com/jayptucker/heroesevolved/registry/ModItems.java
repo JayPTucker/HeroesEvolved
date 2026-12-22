@@ -173,6 +173,10 @@ public final class ModItems {
     public static final DeferredItem<com.jayptucker.heroesevolved.item.HaitianNecklaceItem> HAITIAN_NECKLACE = ITEMS.register("haitian_necklace",
             com.jayptucker.heroesevolved.item.HaitianNecklaceItem::new);
 
+    /** The freighter's compass: Aurora's relic, one in a world, held by the Navigator (dungeon/Freighter). */
+    public static final DeferredItem<com.jayptucker.heroesevolved.item.ShipsCompassItem> SHIPS_COMPASS = ITEMS.register("ships_compass",
+            com.jayptucker.heroesevolved.item.ShipsCompassItem::new);
+
     /** Gray &amp; Sons' repair ticket: "Ready for collection." Read it to be taken into Sylar's Collection (story/sylar). */
     public static final DeferredItem<com.jayptucker.heroesevolved.story.sylar.RepairTicketItem> REPAIR_TICKET = ITEMS.register("repair_ticket",
             () -> new com.jayptucker.heroesevolved.story.sylar.RepairTicketItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
@@ -232,6 +236,7 @@ public final class ModItems {
                         output.accept(HORN_RIMMED_GLASSES.get());
                         output.accept(HIRO_SWORD.get());
                         output.accept(HAITIAN_NECKLACE.get());
+                        output.accept(SHIPS_COMPASS.get());
                         output.accept(EMP_GRENADE.get());
                         output.accept(ABILITY_DAMPENER.get());
                         output.accept(DAMPENER_RANGE_UPGRADE.get());

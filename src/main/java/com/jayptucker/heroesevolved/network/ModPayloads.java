@@ -182,6 +182,8 @@ public final class ModPayloads {
                 CameraShakePayload.STREAM_CODEC,
                 CameraShakePayload::handle
             )
+            .playToClient(com.jayptucker.heroesevolved.dungeon.SealedPayload.TYPE, com.jayptucker.heroesevolved.dungeon.SealedPayload.STREAM_CODEC, com.jayptucker.heroesevolved.dungeon.SealedPayload::handle)
+            .playToClient(com.jayptucker.heroesevolved.dungeon.NeedlePayload.TYPE, com.jayptucker.heroesevolved.dungeon.NeedlePayload.STREAM_CODEC, com.jayptucker.heroesevolved.dungeon.NeedlePayload::handle)
             .playToClient(SetPiecePayload.TYPE, SetPiecePayload.STREAM_CODEC, SetPiecePayload::handle)
             .playToClient(ImpulsePayload.TYPE, ImpulsePayload.STREAM_CODEC, ImpulsePayload::handle)
             .playToClient(SylarGripPayload.TYPE, SylarGripPayload.STREAM_CODEC, SylarGripPayload::handle)

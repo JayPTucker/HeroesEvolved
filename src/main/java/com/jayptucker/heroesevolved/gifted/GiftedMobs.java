@@ -61,7 +61,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Gifted mobs: villagers and illagers (the only mobs that may, {@link #mayCarry}) carrying a power and using it. Every loaded one is ticked here
+ * Gifted mobs: people, or what is left of them (villagers, illagers, the Endborn: {@link #mayCarry}), carrying a power and using it. Every loaded one is ticked here
  * ({@link GiftedMob}); its gift is saved on it ({@link Gift}).
  * <p>
  * Where they come from (each rolled once per mob, then remembered with {@link #ROLLED}):
@@ -244,6 +244,8 @@ public final class GiftedMobs {
                 || entity instanceof com.jayptucker.heroesevolved.story.sylar.SylarEntity
                 // And Peter (and later Claire), brought home from the way back with their own gifts (story/companion).
                 || entity instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity
+                // And the Endborn, who came out of the hole with other people's powers (dungeon/EndbornEntity).
+                || entity instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity
                 || entity instanceof Mob && entity.getPersistentData().getBoolean(TOUCHED);
     }
 

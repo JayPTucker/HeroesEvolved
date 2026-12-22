@@ -151,7 +151,7 @@ public final class Inrush {
     /** What it may tear out of a pack. */
     static boolean tearable(ItemStack stack) {
         if (stack.isEmpty()) return false;
-        return !stack.is(ModItems.HIRO_SWORD.get()) && !stack.is(ModItems.HIRO_SWORD_SHARDS.get()) && !stack.is(ModItems.HAITIAN_NECKLACE.get())
+        return !com.jayptucker.heroesevolved.item.Relics.is(stack) && !stack.is(ModItems.HIRO_SWORD_SHARDS.get())
                 && !stack.is(ModItems.ACTIVATING_EVOLUTION.get()) && !stack.is(ModItems.INHERITANCE_CORE.get())
                 && !stack.is(ModItems.ANCHOR_OF_RETURN.get()) && !stack.is(ModItems.MUSIC_DISC_INHERITANCE.get()) && !stack.is(Items.DRAGON_EGG);
     }

@@ -46,6 +46,7 @@ public final class Crossing {
         ListTag chest = p.getEnderChestInventory().createTag(p.registryAccess());
         p.getEnderChestInventory().clearContent();
         if (power != null) {
+            com.jayptucker.heroesevolved.dungeon.DungeonData.lose(p);
             PowerWipe.strip(p);
             PlayerPowerSyncService.sync(p);
         }

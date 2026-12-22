@@ -978,6 +978,20 @@ What a new boss must do:
 - Tests to copy: `WitherGameTests` and `EndBattleGameTests`, "Rewind". Let the cage's chunk load before recording
   (`runAfterDelay`): an entity in a section that isn't loaded yet isn't seen by the level, so a rewind never records it.
 
+## The Navigator: a keeper in a sealed dungeon (December 21, 2026)
+
+`dungeon/NavigatorEntity`, fought in the freighter's last hold ([dungeons.md](../../../../docs/agents/dungeons.md)). The
+smallest full boss so far, and the one to copy for the other nine keepers: one entity, one geometry class shared with the
+art, one fight object (`Freighter.AfterHold`) that owns her and takes her away when the room ends.
+
+- **One idea names every move:** she steered by a compass, so each is one (a needle that stops on you, a rose with one
+  safe point). A keeper takes hers from the relic.
+- **The lock is things anyone can hit.** Four coils, broken by a fist or a power alike, are what every power opens; until
+  one breaks, only 30% of a blow gets through.
+- **A new mob that uses the player's space must ask the place first.** Her Drift and the Endborn's fold go through
+  `Dungeons.mayReach`, or they would step out behind a shut gate.
+- **Light where she stands,** or she is a silhouette with purple eyes in every photograph.
+
 ## From the retired fights
 
 The Watchmaker's and the lightning duel's lessons now live in the skill's own rules (the arena, moves and fight rules in

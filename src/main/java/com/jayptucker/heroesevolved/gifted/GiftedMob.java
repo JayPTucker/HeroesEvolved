@@ -679,7 +679,7 @@ public final class GiftedMob {
     @SuppressWarnings("unchecked")
     private void follower(int i) {
         ServerLevel level = level();
-        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED ? (EntityType<? extends Mob>) mob.getType()
+        EntityType<? extends Mob> type = gift.origin() == Gift.Origin.TOUCHED || mob instanceof com.jayptucker.heroesevolved.dungeon.EndbornEntity ? (EntityType<? extends Mob>) mob.getType()
                 : i % 2 == 0 ? EntityType.VINDICATOR : EntityType.PILLAGER;
         Mob follower = type.create(level);
         if (follower == null) return;

@@ -960,6 +960,18 @@ public enum Piece {
     SUN_PROMINENCE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PROMINENCE_FLIGHT + 10), SUN_TAKEOFF(22), SUN_ZENITH(26), SUN_SPENT(30), SUN_DRINK(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DRINK_MOST + 8),
     SUN_DAWN_BEAM(5), SUN_PILLAR(34), SUN_ARRAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.BURST_CLOSES + 16), SUN_ULT_SPEAR(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.SPEAR_SWEEPS + 16),
     SUN_ULT_AUREOLE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.AUREOLE_TICKS), SUN_ULT_DAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAY_TICKS),
+    // The dungeons (dungeon/*, drawn by FreighterArt and EndbornArt). SEAM: where an Endborn will step out (origin it, seed the
+    // ticks until it does; bound to it). GONE: where one folded away from (scale its height). RING: a slam's (seed its
+    // windup). CARGO: a Hauler's crate, ring and flight (origin over its head, target the spot, seed the ticks to landing).
+    ENDBORN_SEAM(34), ENDBORN_GONE(14), ENDBORN_RING(34), ENDBORN_CARGO(50),
+    // HOLD_TURN: a hold's lights running up its walls or down them (origin and target its corners, scale the ticks, seed 1
+    // for up), and its cargo falling after. STEAM_JET: a lane across the engine room (seed its warning).
+    HOLD_TURN(110), STEAM_JET(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.STEAM_WARNS + 22),
+    // The Navigator's, each on FreighterGeometry's clock and bound to her: a needle that stops on you and iron down its line
+    // (seed 1: on the ceiling), a ring under falling cargo (target the ceiling over it), the rose (seed its safe point),
+    // a coil's thread to her (seed 1: snapping), her second half, her end; a coil struck (scale; seed 1 burst).
+    NAV_BEARING(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.BEARING_STRIKES + 16), NAV_DEADFALL(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.DEADFALL_LANDS + 24),
+    NAV_NORTH(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.NORTH_STRIKES + 26), NAV_THREAD(14), NAV_PHASE(40), NAV_DEATH(100), COIL_HIT(16),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
 

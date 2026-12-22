@@ -96,6 +96,20 @@ public final class ModEntities {
             ENTITY_TYPES.register("seal_knot", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.SealKnot>of(
                     com.jayptucker.heroesevolved.endgame.SealKnot::new, MobCategory.MISC)
                     .sized(1.2F, 1.2F).noSave().noSummon().fireImmune().clientTrackingRange(160).updateInterval(2).build(id.toString()));
+    /** The Endborn (dungeon/EndbornEntity): half enderman, half somebody. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.dungeon.EndbornEntity>> ENDBORN =
+            ENTITY_TYPES.register("endborn", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.EndbornEntity>of(
+                    com.jayptucker.heroesevolved.dungeon.EndbornEntity::new, MobCategory.MONSTER)
+                    .sized(.6F, 2.8F).eyeHeight(2.5F).clientTrackingRange(80).updateInterval(2).build(id.toString()));
+    /** The Navigator, the freighter's keeper, and the coils that feed her. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.dungeon.NavigatorEntity>> NAVIGATOR =
+            ENTITY_TYPES.register("navigator", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.NavigatorEntity>of(
+                    com.jayptucker.heroesevolved.dungeon.NavigatorEntity::new, MobCategory.MONSTER)
+                    .sized(.8F, 2.9F).eyeHeight(2.6F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(1).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.dungeon.CoilEntity>> FREIGHTER_COIL =
+            ENTITY_TYPES.register("freighter_coil", id -> EntityType.Builder.<com.jayptucker.heroesevolved.dungeon.CoilEntity>of(
+                    com.jayptucker.heroesevolved.dungeon.CoilEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 2.2F).noSave().noSummon().fireImmune().clientTrackingRange(128).updateInterval(2).build(id.toString()));
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.endgame.EndBolt>> END_BOLT =
             ENTITY_TYPES.register("end_bolt", id -> EntityType.Builder.<com.jayptucker.heroesevolved.endgame.EndBolt>of(
                     com.jayptucker.heroesevolved.endgame.EndBolt::new, MobCategory.MISC)
@@ -199,6 +213,9 @@ public final class ModEntities {
         event.put(RIFT_WITHER.get(), com.jayptucker.heroesevolved.wither.RiftWitherEntity.createAttributes().build());
         event.put(HUNGER_HEART.get(), com.jayptucker.heroesevolved.wither.HungerHeart.createAttributes().build());
         event.put(CLAIRE_SPOOL.get(), com.jayptucker.heroesevolved.wither.ClaireSpool.createAttributes().build());
+        event.put(ENDBORN.get(), com.jayptucker.heroesevolved.dungeon.EndbornEntity.createAttributes().build());
+        event.put(NAVIGATOR.get(), com.jayptucker.heroesevolved.dungeon.NavigatorEntity.createAttributes().build());
+        event.put(FREIGHTER_COIL.get(), com.jayptucker.heroesevolved.dungeon.CoilEntity.createAttributes().build());
         event.put(SEAL_KNOT.get(), com.jayptucker.heroesevolved.endgame.SealKnot.createAttributes().build());
         event.put(RIFTWING.get(), com.jayptucker.heroesevolved.endgame.Riftwing.createAttributes().build());
         event.put(METEOR.get(), com.jayptucker.heroesevolved.meteor.MeteorEntity.createAttributes().build());

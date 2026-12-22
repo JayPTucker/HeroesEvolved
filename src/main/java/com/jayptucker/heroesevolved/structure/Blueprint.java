@@ -49,6 +49,15 @@ public final class Blueprint {
     public int depth() { return layers.isEmpty() ? 0 : layers.getFirst().size(); }
     public int width() { return depth() == 0 ? 0 : layers.getFirst().getFirst().length(); }
 
+    /** Whether the grid cell is one the blueprint draws, block or air ({@code _} leaves what is there). */
+    public boolean draws(int x, int y, int z) {
+        if (y < 0 || y >= layers.size()) return false;
+        List<String> rows = layers.get(y);
+        if (z < 0 || z >= rows.size()) return false;
+        String row = rows.get(z);
+        return x >= 0 && x < row.length() && row.charAt(x) != '_';
+    }
+
     /** Whether the mod ships a blueprint called {@code name}. */
     public static boolean exists(String name) {
         if (CACHE.containsKey(name)) return true;

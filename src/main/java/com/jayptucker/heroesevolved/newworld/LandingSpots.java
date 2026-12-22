@@ -72,6 +72,13 @@ public final class LandingSpots {
         return generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world, state);
     }
 
+    /** Whether a column has water standing on it, from the generator. A cave's mouth is low ground too, so its height alone doesn't say. */
+    public static boolean water(ServerLevel world, int x, int z) {
+        ChunkGenerator generator = world.getChunkSource().getGenerator();
+        RandomState state = world.getChunkSource().randomState();
+        return generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, world, state) > generator.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world, state);
+    }
+
     /** Dry land above the sea, not a river or an ocean, by the generator's own biomes. */
     static boolean land(ServerLevel world, int x, int y, int z) {
         if (y <= world.getSeaLevel() + 1) return false;

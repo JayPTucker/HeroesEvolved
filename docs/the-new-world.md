@@ -2,7 +2,7 @@
 
 Sylar's black hole doesn't end anything: it leads somewhere. Everyone it takes falls out of the sky of a **new world**,
 with their power torn out of them, and pieces of the swallowed End come down after them. This page is what players
-see. What is still planned for it (the new powers, cities, the solar flare there) is in [2.0-plan.md](2.0-plan.md).
+see. What is still planned for it (most of the new powers, more relics, finding Claire and Peter) is in [2.0-plan.md](2.0-plan.md).
 
 ## Through the hole
 
@@ -86,6 +86,15 @@ find the materials, and anything carried across still works.
 `/heroesevolved newworld generation` shows what the file is doing: each level's terrain and number of biomes, the
 seed, and for each mod left out how many features, structures, biomes, mobs and items it has. A mod id that isn't
 installed or a single id that doesn't exist is flagged, so a typo shows.
+
+## What fell before you: the Endborn and the relics
+
+You weren't the first out of the hole. Time skipped inside it, and the **Endborn** (half enderman, half human) came out
+years ago. They are the only ones here who know you, and they blame you for the End.
+
+They hold the **relics**, one for each new power, in places the fallen light sealed: nothing there breaks, and there is one
+way in. The first is a ship. Hold an ordinary **compass** anywhere in the new world and it points to her instead of home,
+until her keeper is beaten. All of it is on [relics-and-dungeons.md](relics-and-dungeons.md).
 
 ## Admin controls
 

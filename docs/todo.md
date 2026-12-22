@@ -49,6 +49,12 @@ stopping the flare there. All of it is in [2.0-plan.md](2.0-plan.md).
   needs its beat in `EndGeometry` moved), its music, and its CHANGELOG entry.
 - **2.0 has begun** (December 21, 2026): the hole leads into the new world (no *To be Continued...* screen), with its
   own Nether and End, the crossing (powers stripped, ender chest left behind), the fall and strike, new players falling
-  in, pieces of the End and Aerolite ([the-new-world.md](the-new-world.md), [aerolite.md](aerolite.md)). Still to do:
-  the ten powers and their waking, Claire and Peter crossing, the old world's systems there, the config that keeps mods
-  out, cities and towns, the new End's Dragon, the flare there ([2.0-plan.md](2.0-plan.md), "Built so far in 2.0").
+  in, pieces of the End and Aerolite ([the-new-world.md](the-new-world.md), [aerolite.md](aerolite.md)). Since then:
+  towns, Aurora and Sunborn, the freighter and its relic ([relics-and-dungeons.md](relics-and-dungeons.md)), and the
+  flare's story up to its last fight. What is built, which branch it is on and what is left:
+  [2.0-plan.md](2.0-plan.md), "Where the work is" and "Built so far in 2.0".
+- **Still to do for 2.0,** the biggest first: new powers waking in danger (until then only an admin can give one), the new
+  world's own Eclipse, the other eight powers (Worldwalking is being built), the new End's Dragon, the other relics and
+  ores, the fallen light, rifts, finding Claire and Peter, Faded items.
+- **Waiting for the user's word** ([2.0-plan.md](2.0-plan.md), "Open questions" 13 to 13b): whether Aurora and Sunborn must
+  both be there to stop the flare, whether its steps ask for Levels, and the Bureau's and the Director's names.

@@ -274,6 +274,14 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing"));
+        // The new world's dungeons (2.0: dungeon/Dungeons), and the Endborn in them.
+        out.add(entry("dungeon", "Dungeons (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Go, Build and the Endborn / the rest: the whole world / cancel: send everyone inside out to the door",
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.status(server)
+                        + " A dungeon can't be broken or built in, and its rooms open in order. Win this room opens the gate of the room its party"
+                        + " is in; Start it again shuts every gate; Unseal and forget it lets its blocks be broken and a new one be placed.",
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.fighting(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
+                com.jayptucker.heroesevolved.dungeon.DungeonAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -622,6 +630,7 @@ public final class AdminEvents {
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
+            case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "hole" -> switch (variant) {
                 case 0 -> target == null ? "Select an online held player to let go."
                         : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
@@ -754,6 +763,7 @@ public final class AdminEvents {
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
+            case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."

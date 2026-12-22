@@ -29,7 +29,8 @@ public final class BossRematch {
         WITHER("wither", "the Wither"),
         END("end", "the Living Seal and Sylar's Inheritance"),
         SYLAR("sylar", "Sylar in his Collection"),
-        RENEGADE("renegade", "renegades");
+        RENEGADE("renegade", "renegades"),
+        NAVIGATOR("navigator", "the Navigator");
 
         public final String id, title;
         Boss(String id, String title) { this.id = id; this.title = title; }
