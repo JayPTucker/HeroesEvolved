@@ -150,6 +150,13 @@ public final class Shadows {
     /** The sun is up and this world has one. */
     public static boolean day(Level level) { return sky(level) && sun(level).y > .05; }
     private static boolean moon(Level level) { return sky(level) && sun(level).y < -.05 && level.getMoonPhase() != 4; }
+    /** Snow or sand by day: so bright round about that a shadow on it shows twice as well, even in the shade. */
+    public static boolean glares(Level level, Vec3 at) {
+        if (!day(level)) return false;
+        BlockPos in = BlockPos.containing(at.x, at.y + .05, at.z);
+        BlockState here = level.getBlockState(in), under = level.getBlockState(in.below());
+        return here.is(net.minecraft.tags.BlockTags.SNOW) || under.is(net.minecraft.tags.BlockTags.SNOW) || under.is(net.minecraft.tags.BlockTags.SAND);
+    }
     /** A night without a moon. */
     public static boolean newMoon(Level level) { return sky(level) && sun(level).y < -.05 && level.getMoonPhase() == 4; }
     /** The sun or the moon is low enough to lay a shadow right across the land. */

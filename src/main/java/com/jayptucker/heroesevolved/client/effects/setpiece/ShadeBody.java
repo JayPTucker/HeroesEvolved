@@ -89,7 +89,7 @@ public final class ShadeBody {
     /** A shadow with nobody standing in it: where it is, which way it goes and how fast. */
     private static final class Loner {
         Vec3 at, was, heading = new Vec3(1, 0, 0);
-        double speed, lit = 1;
+        double speed, lit = 1, glare = 1;
         long wanted;
         Loner(Vec3 at) { this.at = was = at; }
         void tick(ClientLevel level, Vec3 now, Direction face) {
@@ -103,6 +103,7 @@ public final class ShadeBody {
             if (heading.lengthSqr() < 1e-4) heading = Math.abs(n.y) > .5 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
             heading = heading.normalize();
             lit += ((Shadows.lit(level, at.add(n.scale(.08))) ? 1 : 0) - lit) * .25;
+            glare += ((Shadows.glares(level, at) ? 2 : 1) - glare) * .25;
         }
     }
 
@@ -379,7 +380,7 @@ public final class ShadeBody {
             Lay on = flat(c, at, s.face, l.heading);
             double sp = l.speed;
             Lay lay = (u, v, o) -> on.at(u + .07 * sp * Math.sin(v * 2.4 - time * .6), v - .95, o);
-            lone(c, polys, lay, l.lit, body == self ? Math.max(.4, sp) : sp < .06 ? 0 : .2 + .5 * sp, 1, at);
+            lone(c, polys, lay, l.lit, body == self ? Math.max(.4, sp) : sp < .06 ? .3 * (l.glare - 1) : (.2 + .5 * sp) * l.glare, 1, at);
         }
         for (ClientShade.Mark m : ClientShade.marks()) {
             float in = m.in(p);
