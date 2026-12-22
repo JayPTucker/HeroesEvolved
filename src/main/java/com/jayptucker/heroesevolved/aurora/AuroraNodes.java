@@ -437,7 +437,7 @@ public final class AuroraNodes {
         if (now % 8 == 0) show(p, Piece.AURORA_ANCHOR, p.position(), p.position().add(0, 1, 0), .5, p);
     }
 
-    /** Compass Needle: with a compass in hand a move swings needles to every iron thing near. */
+    /** Compass Needle: with a compass in hand a move leans a fold of aurora toward every iron thing near. */
     static void needles(ServerPlayer p) {
         if (!p.getMainHandItem().is(Items.COMPASS) && !p.getOffhandItem().is(Items.COMPASS)) return;
         Techniques.find(p, NewPowers.AURORA, "compass_needle");
@@ -447,7 +447,7 @@ public final class AuroraNodes {
         for (BlockPos at : BlockPos.betweenClosed(feet.offset(-20, -20, -20), feet.offset(20, 12, 20)))
             if (p.level().hasChunkAt(at) && p.level().getBlockState(at).is(BlockTags.IRON_ORES)) ores.add(at.immutable());
         ores.sort(Comparator.comparingDouble(at -> at.distSqr(feet)));
-        // One needle to a vein: near neighbours point the same way.
+        // One fold to a vein: near neighbours point the same way.
         List<BlockPos> veins = new ArrayList<>();
         for (BlockPos ore : ores) { if (veins.size() >= 8) break; if (veins.stream().noneMatch(v -> v.distSqr(ore) < 16)) veins.add(ore); }
         for (BlockPos vein : veins)

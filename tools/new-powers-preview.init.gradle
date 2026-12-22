@@ -1,7 +1,9 @@
 // Photographs a power of the new world in the real client: every move, skill, Super and flight, at the ticks that matter.
-//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking [-Pscenes=regex]
-// Shots land in build/new-powers-preview-<power>/screenshots/ (uitest/NewPowersPreview). Never in the released mod.
+//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking [-Pscenes=regex] [-Ptag=name]
+// Shots land in build/new-powers-preview-<power>/screenshots/ (uitest/NewPowersPreview); with a tag, in
+// build/new-powers-preview-<power>-<tag>/, so two runs of one power can go side by side. Never in the released mod.
 def shown = startParameter.projectProperties.getOrDefault('power', 'aurora')
+def tag = startParameter.projectProperties.getOrDefault('tag', '')
 def scenes = startParameter.projectProperties.getOrDefault('scenes', '.*')
 allprojects {
     plugins.withId('net.neoforged.moddev') {
@@ -15,7 +17,7 @@ allprojects {
                 mods { heroesevolved { sourceSet(preview) } }
                 runs {
                     client {
-                        gameDirectory = project.file('build/new-powers-preview-' + shown)
+                        gameDirectory = project.file('build/new-powers-preview-' + shown + (tag ? '-' + tag : ''))
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.newpowers', 'true')
                         systemProperty('heroes.newpowers.power', shown)

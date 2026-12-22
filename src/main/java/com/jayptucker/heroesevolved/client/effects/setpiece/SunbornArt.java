@@ -71,6 +71,7 @@ final class SunbornArt {
             case SUN_ULT_SPEAR -> spear(c, a, t);
             case SUN_ULT_AUREOLE -> aureole(c, a, t);
             case SUN_ULT_DAY -> day(c, a, t);
+            case SUN_WAKE -> wake(c, a, t);
             default -> { }
         }
     }
@@ -90,13 +91,20 @@ final class SunbornArt {
     // Sunshot
     // =====================================================================================================
 
+    /** The lens a shot leaves through: it swells as the light goes by, then thins to a ring and is gone. */
     private static void muzzle(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 dir = norm(a.target().subtract(a.origin())), at = a.bound(c) instanceof LivingEntity body ? nearest(c, body, a.origin()) : a.origin();
-        float s = a.scale() * (a.bound(c) instanceof LivingEntity body && ConjureArt.self(body) ? .6F : 1), lens = fade(t, 4, .3F, 3), after = fade(t, 7, .3F, 6);
-        lens(c, at.add(dir.scale(.12)), dir, .24F * s, lens, 0, 0);
-        burst(c, at, dir, .08F * s, .7F * s, 8, a.start() % 7, after);
-        bloom(c, at, .55F * s, after);
-        if (c.glow() && a.scale() > 1.1F && t < 8) c.ring(at.add(dir.scale(.2 + t * .12)), dir, (.2F + t * .09F) * s, .07F * s, 0, TWO_PI, GOLD, .8F * (1 - t / 8));
+        boolean self = a.bound(c) instanceof LivingEntity body && ConjureArt.self(body);
+        float s = a.scale() * (self ? .6F : 1), after = fade(t, 8, .3F, 7), out = easeOut(t / 7);
+        Vec3 glass = at.add(dir.scale(.16));
+        lens(c, glass, dir, (.2F + .16F * out) * s, fade(t, 6, .3F, 4), 0, 0);
+        Radiance.hoop(c, glass.add(dir.scale(.1 + .35 * out)), dir, (.16F + .42F * out) * s, .1F * s, 0, TWO_PI, SUN, after, .7F, .7F, a.start() % 7);
+        // In their own eyes the hand is half a block away: there the lens and the light on the ground say it.
+        if (!self) Radiance.corona(c, at, null, .05F * s, 1.1F * s, SUN, after, 1, 1, a.start() % 9 * .1F);
+        Radiance.glow(c, at, (self ? .7F : 1.5F) * s, SUN, after, .8F, .6F, 0);
+        Radiance.lamp(c, at.add(dir.scale(.4)), 5 + 3 * a.scale(), SUN, 2.4F * after, true, 0, 0);
+        if (a.scale() > 1.1F) for (int i = 0; i < 3; i++) arch(c, glass, .16F * s, norm(dir.scale(.5).add(AuroraShapes.on(Vec3.ZERO, across(dir), i * HALF_PI + .6, 1))), i * 1.3F, .5F, .7F * s * sin(PI * unit(t / 10)), .08F * s, 1 - unit(t / 10), SUN, i);
     }
     /** The hand it left from: whichever is nearer where the server said, as drawn. */
     private static Vec3 nearest(Canvas c, LivingEntity body, Vec3 said) {
@@ -109,109 +117,91 @@ final class SunbornArt {
         float flight = Math.max(1, a.seed()), k = t / flight, s = a.scale();
         Vec3 way = a.target().subtract(a.origin());
         if (k < 1) SunbornShapes.slug(c, a.origin().add(way.scale(k)), way, s, 1, (float) way.length() * k);
-        // Where it went hangs in the air a moment, a wide fading streak.
-        float streak = .5F * (1 - smooth(flight, flight + 7, t));
-        if (streak > 0 && !c.solid()) c.ribbon(new Vec3[] {a.origin(), a.origin().add(way.scale(Math.min(1, k)))}, .16F * s, c.soft() ? DEEP : GOLD, 0, streak * (c.soft() ? under(c) : 1));
+        // Where it went goes on shining a moment, a soft streak that widens as it cools.
+        float cool = unit((t - Math.min(flight, 2)) / 8), streak = .5F * (1 - cool);
+        if (streak > .01F) Radiance.column(c, a.origin(), a.origin().add(way.scale(Math.min(1, k))), .07F * s, (.16F + .12F * cool) * s, 0, streak, mix(SUN, EMBER, cool), .8F, 0);
     }
 
     private static void ray(Canvas c, Active a, float t) {
         boolean fired = a.seed() >= 100;
         float f = fade(t, a.piece().ticks, .3F, fired ? 6 : 4);
         shaft(c, a.origin(), a.target(), a.scale() * .5F * (fired ? .55F : 1), f, fired ? smooth(0, 1.5F, t) : 1, .9F, a.seed() % 2 == 1 ? mix(GOLD, ROSE, .4F) : GOLD);
-        if (t > 1) answer(c, a.target(), a.origin().subtract(a.target()), t - 1, fired ? 1.2F : .7F, a.seed());
+        if (!fired) { burning(c, a.target(), a.origin().subtract(a.target()), .6F, f); return; }
+        if (t > 1) answer(c, a.target(), a.origin().subtract(a.target()), t - 1, 1.2F, a.seed() & 63);
+        Radiance.lamp(c, a.origin(), 5, SUN, 1.5F * f, false, 0, 0);
     }
 
-    /** Sun Dogs, prisms and lenses aside: the held beam thrown across in one cut, and the air it cut still bright behind it. */
-    private static final float[] SWEPT = {.02F, .4F, .8F, .5F, 0};
+    /** The held beam thrown across in one cut. The air it cut stays bright behind it: thin arcs of plasma, cooling from the first. */
     private static void sweep(Canvas c, Active a, float t) {
         Vec3 aim = norm(a.target().subtract(a.origin()).multiply(1, 0, 1)), at = a.bound(c) instanceof LivingEntity body ? body.getPosition(c.partial).add(0, body.getBbHeight() * .7, 0) : a.origin();
-        float base = (float) Math.atan2(aim.z, aim.x), k = smooth(0, CUT_TICKS, t), dir = a.seed() >= 0 ? 1 : -1, f = 1 - smooth(CUT_TICKS, a.piece().ticks, t), reach = a.scale();
-        float now = base + dir * Mth.lerp(k, -1.05F, 1.05F);
-        shaft(c, flat(at, .7, now, 0), flat(at, reach, now, 0), .24F, 1 - smooth(CUT_TICKS, CUT_TICKS + 3, t), 1);
-        if (c.solid()) return;
-        int n = steps(c, at, 30);
-        for (int i = 0; i < n; i++) {
-            float f0 = i / (float) n, f1 = (i + 1F) / n, age = t - CUT_TICKS * f0;
-            if (f0 > k) break;
-            // Soft where the cut began and out where it ends: a flat fan with hard sides reads as card, not light.
-            float al = .6F * f * (1 - unit(age / 14)) * (c.soft() ? .8F * under(c) : 1), l0 = al * smooth(0, .3F, f0), l1 = al * smooth(0, .3F, f1), a0 = base + dir * Mth.lerp(f0, -1.05F, 1.05F), a1 = base + dir * Mth.lerp(f1, -1.05F, 1.05F);
-            float[] col = c.soft() ? DEEP : mix(CORE, AMBER, unit(age / 10));
-            for (int row = 0; row < 4; row++) {
-                float r0 = 1 + (reach - 1) * row / 4, r1 = 1 + (reach - 1) * (row + 1) / 4, s0 = SWEPT[row], s1 = SWEPT[row + 1];
-                Vec3 p0 = flat(at, r0, a0, 0), p1 = flat(at, r1, a0, 0), p2 = flat(at, r1, a1, 0), p3 = flat(at, r0, a1, 0);
-                c.tri(p0, p1, p2, col, s0 * l0, s1 * l0, s1 * l1); c.tri(p0, p2, p3, col, s0 * l0, s1 * l1, s0 * l1);
+        float base = (float) Math.atan2(aim.z, aim.x), k = smooth(0, CUT_TICKS, t), dir = a.seed() >= 0 ? 1 : -1, reach = a.scale();
+        float now = base + dir * Mth.lerp(k, -1.05F, 1.05F), beam = 1 - smooth(CUT_TICKS, CUT_TICKS + 3, t);
+        shaft(c, flat(at, .7, now, 0), flat(at, reach, now, 0), .24F, beam, 1);
+        if (!c.soft()) return;
+        Radiance.lamp(c, flat(at, reach * .6, now, 0), 8, SUN, 2.4F * beam, true, .3F, 0);
+        int n = 22, rows = minimal() ? 4 : 8;
+        for (int row = 0; row < rows; row++) {
+            float r = 1.6F + (reach - 1.6F) * (float) Math.pow(row / (rows - 1F), .8), lag = 1.6F * hash(71, row);
+            Vec3[] line = new Vec3[n + 1];
+            float[] w = new float[n + 1], al = new float[n + 1], hot = new float[n + 1];
+            boolean edge = row == rows - 1;
+            for (int i = 0; i <= n; i++) {
+                float f = i / (float) n * k, age = t - CUT_TICKS * f - lag, ang = base + dir * Mth.lerp(f, -1.05F, 1.05F);
+                // The cut air lifts and drifts out a little as it cools.
+                line[i] = flat(at, r + .05 * age, ang, .035 * Math.max(0, age) * (hash(72, row) - .3));
+                w[i] = (edge ? .34F : .2F + .16F * hash(73, row)) * (.6F + .05F * Math.max(0, age));
+                al[i] = (edge ? 1 : .75F) * (1 - unit(age / (edge ? 15 : 11))) * smooth(0, .12F, f) * (age < 0 ? 0 : 1);
             }
+            if (edge) Radiance.column(c, line, w, al, SUN, 1, .2F);
+            Radiance.plasma(c, line, w, al, mix(PALE, EMBER, unit(t / 16)), .5F, 1 - .6F * unit(t / 16), row * .27F);
         }
+        Radiance.halo(c, at, UP, reach, 1.1F, now - (dir > 0 ? 2.1F * k : 0), now + (dir > 0 ? 0 : 2.1F * k), SUN, .8F * (1 - smooth(4, 13, t)), .9F, .8F, .4F);
     }
 
     // =====================================================================================================
     // Flash
     // =====================================================================================================
 
+    /** A flash: light in shafts through the air, and for a moment everything in front of them is lit and throws its shadow. */
     private static void flash(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 aim = norm(a.target().subtract(a.origin())), at = a.origin();
-        float f = fade(t, 12, .4F, 10), reach = (2 + (a.scale() - 2) * easeOut(t / 4)), near = smooth(.6F, 2.4F, (float) at.distanceTo(c.camera()));
-        if (a.seed() == 1) {
-            if (c.glow()) { c.ring(at.subtract(0, 1.2, 0), reach, .7F * (1 - t / 16), GOLD, .7F * f); c.disc(at.subtract(0, 1.25, 0), UP, reach, CORE, .4F * f, 0); }
-            burst(c, at, null, .3F, 3.6F, 18, t * .05F, f * near);
-        } else if (!c.solid()) {
-            // Nothing at the eye it leaves, so it never blinds its own.
-            Vec3[] b = across(aim);
-            int n = steps(c, at, 32);
-            float k = c.soft() ? .7F * under(c) : 1;
-            int cones = minimal() ? 3 : 14;
-            // Seen from the side it is a soft band widening from the hand, since a cone there shows its own hard outline; looked
-            // along, it is the cones, since a band there turns edge on.
-            float along = along(c, at, aim, a.scale());
-            for (int band = 0; band < 3 && along < .99F; band++) {
-                Vec3[] line = new Vec3[7];
-                float[] wide = new float[7], lit = new float[7];
-                for (int i = 0; i < 7; i++) {
-                    float u = i / 6F;
-                    line[i] = at.add(aim.scale(reach * u)); wide[i] = .05F + reach * u * (.78F - .24F * band);
-                    lit[i] = (.34F + .16F * band) * f * k * (1 - along) * (float) Math.pow(1 - u, .8);
-                }
-                c.ribbon(line, wide, c.soft() ? DEEP : band == 0 ? GOLD : band == 1 ? CORE : WHITE, lit);
-            }
-            for (int i = 0; i < 9 && along < .99F && !c.soft(); i++) {
-                // Rays inside it, each its own length, turning slowly round.
-                double turn = i * 2.4 + t * .04, off = .12 + .4 * hash(41, i);
-                Vec3 end = AuroraShapes.on(at.add(aim.scale(reach * (.6 + .4 * hash(47, i)))), b, turn, reach * off);
-                c.ribbon(new Vec3[] {at, at.lerp(end, .5), end}, new float[] {.02F, .05F * reach * .5F, .09F * reach}, CORE, new float[] {.7F * f * (1 - along), .4F * f * (1 - along), 0});
-            }
-            for (int cone = 0; cone < cones && along > .01F; cone++) {
-                double wide = .66 * (cone + 1) / cones;
-                float al = along * (.34F - .27F * cone / (cones - 1)) * Math.min(1, 6F / cones) * f * k * (.25F + .75F * near);
-                Vec3 far = at.add(aim.scale(reach));
-                for (int i = 0; i < n; i++) {
-                    float ray = (.5F + .5F * sin(i * 2.7F + t * .3F + cone)) * .3F;
-                    c.tri(at, AuroraShapes.on(far, b, i / (double) n * TWO_PI, reach * wide), AuroraShapes.on(far, b, (i + 1.0) / n * TWO_PI, reach * wide), c.soft() ? DEEP : cone * 2 < cones ? CORE : GOLD, al, al * ray, al * ray);
-                }
-            }
-            burst(c, at.add(aim.scale(.3)), aim, .2F, 2.4F, 16, t * .05F, f * near);
+        float f = fade(t, 13, .4F, 11), reach = 2 + (a.scale() - 2) * easeOut(t / 4);
+        boolean round = a.seed() == 1;
+        if (round && waking(a)) return;
+        float along = round ? 1 : along(c, at, aim, a.scale()), near = smooth(.7F, 2.4F, (float) at.distanceTo(c.camera()));
+        Radiance.lamp(c, at.add(aim.scale(round ? 0 : .8)), a.scale() * 1.7F + 3, PALE, 5.5F * f * f + .8F * f, true, .3F, .2F);
+        if (!round && along < .98F) {
+            Radiance.rays(c, at, aim, .1F, reach * 1.08F, .68F, SUN, f * (1 - along), 5, .85F, .13F + t * .004F);
+            Radiance.rays(c, at, aim, .1F, reach * .8F, .4F, PALE, f * (1 - along), 9, 1.3F, .57F - t * .003F);
         }
-        if (c.glow()) { c.glow(at, 1.5F, WHITE, .8F * f * (1 - unit(t / 12)) * near); c.glow(at.add(aim.scale(1.4)).add(0, .6, 0), 3, CORE, .3F * f * (1 - unit(t / 12)) * near, at.y - 1.25); }
+        // Looked along (or thrown all round) it is a sun opening, whose corona runs out past you.
+        Vec3 eye = round ? at : at.add(aim.scale(1.1));
+        Radiance.corona(c, eye, null, .1F, (round ? 1 : .55F) * reach, SUN, f * (.25F + .75F * along) * (.4F + .6F * near), 1, easeOut(t / 5), a.start() % 11 * .09F);
+        Radiance.glow(c, at.add(aim.scale(.1)), 3.4F, PALE, f, 1, .7F, 0);
+        sunlet(c, at.add(aim.scale(.12)), .3F * (1 - unit(t / 9)) * near, 1, 1, 4, 21);
+        // A halo of split colour runs out ahead of it, the way light breaks at the edge of a lens.
+        float u = easeOut(t / 9);
+        if (round) Radiance.halo(c, at.subtract(0, 1.2, 0), UP, a.scale() * u, 1.6F, SUN, .9F * (1 - unit(t / 12)), 1, .7F, 0);
+        else Radiance.halo(c, at.add(aim.scale(reach * .72 * u)), aim, reach * .5F * u, .8F, SUN, .5F * (1 - unit(t / 9)), .8F, .8F, 0);
+        Vec3 floor = ground(c, at.add(aim.multiply(1, 0, 1).scale(round ? 0 : reach * .55)));
+        Radiance.caustic(c, floor, (round ? 1 : .62F) * reach + .5F, 3, .1F, SUN, 1.1F * f, .5F, .4F);
     }
 
-    /** Light left in someone's eyes. */
+    /** Light left in someone's eyes: the glare that will not go. */
     private static void blind(Canvas c, Active a, float t) {
-        if (!(a.bound(c) instanceof LivingEntity foe) || !foe.isAlive() || t > a.seed() || !last(a, BODY)) return;
+        if (!c.soft() || !(a.bound(c) instanceof LivingEntity foe) || !foe.isAlive() || t > a.seed() || !last(a, BODY)) return;
         Vec3 look = foe.getViewVector(c.partial), eyes = foe.getEyePosition(c.partial).add(look.scale(foe.getBbWidth() * .45));
-        float s = Math.max(.6F, a.scale()), f = Math.min(1, fade(t, a.seed(), 1, 12));
-        if (t < 9) burst(c, eyes, null, .05F, .85F * s, 8, a.entity(), 1 - t / 9);
-        bloom(c, eyes, .34F * s, f * (.7F + .3F * sin(clock(c) * .9F + a.entity())));
-        if (c.glow()) for (int i = 0; i < 3; i++) {
-            // Spots swimming before their eyes.
-            float at = clock(c) * .11F + i * 2.1F;
-            c.glow(eyes.add(cos(at) * .38 * s, .1 * sin(at * 1.7F) + .16, sin(at) * .38 * s), .12F, GOLD, .7F * f);
-        }
+        float s = Math.max(.6F, a.scale()), f = Math.min(1, fade(t, a.seed(), 1, 12)), clock = clock(c);
+        if (t < 10) Radiance.corona(c, eyes, null, .06F, 1.3F * s, SUN, 1 - t / 10, 1, 1, a.entity() % 7 * .13F);
+        Radiance.glow(c, eyes, .7F * s, SUN, f * (.7F + .3F * sin(clock * .9F + a.entity())), .7F, .5F, 0);
     }
 
-    /** A flare: thrown, then it hangs as a little sun and sinks slowly. */
+    /** A flare: thrown, then it hangs as a little sun and sinks slowly, lighting the ground under it. */
     private static void flare(Canvas c, Active a, float t) {
         boolean signal = a.scale() > 3, thrown = a.scale() <= 1;
         float life = a.seed(), flight = thrown ? 6 : signal ? 24 : 10;
-        if (t > life) return;
+        if (t > life || !c.soft()) return;
         Vec3 to = a.target();
         if (t < flight) {
             float k = t / flight;
@@ -220,45 +210,51 @@ final class SunbornArt {
             return;
         }
         if (thrown) return;
-        float lit = smooth(flight, flight + 3, t) * (1 - smooth(life - 30, life, t)), s = signal ? 4.5F : 1, breath = .85F + .15F * sin(clock(c) * .5F);
-        Vec3 at = to.add(0, signal ? -(t - flight) * .035 : -.05 * Math.sin(t * .04), 0);
-        clear(c, at, 2 * s, .9F * lit * breath);
-        burst(c, at, null, .24F * s, 1.25F * s, 12, clock(c) * .02F, .8F * lit);
-        if (signal && !c.solid()) {
-            // It leaves a tall soft streak down the sky, so it can be found from far away.
-            c.ribbon(new Vec3[] {at.add(0, 5, 0), at.subtract(0, 26, 0)}, 2.4F, c.soft() ? DEEP : GOLD, .55F * lit * (c.soft() ? under(c) : 1), 0);
-        }
-        answer(c, at, UP.scale(-1), t - flight, 1.8F * s, 7);
+        float age = t - flight, lit = smooth(0, 3, age) * (1 - smooth(life - 30, life, t)), s = signal ? 4.5F : 1, flash = Math.max(0, 1 - age / 9);
+        Vec3 at = to.add(0, signal ? -age * .035 : -.05 * Math.sin(t * .04), 0);
+        sunlet(c, at, .24F * s * (1 + .5F * flash), lit, 1, signal ? 7 : 5, 31);
+        Radiance.corona(c, at, null, .2F * s, 3.4F * s, SUN, flash, 1, easeOut(age / 6), .7F);
+        Radiance.lamp(c, at, signal ? 40 : 11, SUN, (1.1F + 3 * flash) * lit, true, .25F, .3F);
+        Vec3 floor = ground(c, at);
+        if (!signal && at.y - floor.y < 6) Radiance.caustic(c, floor, 3.4F, 1.6F, .1F, SUN, .7F * lit, .2F, .8F);
+        // From a signal the light stands in the sky above and below, as it does over the sun in ice, so it is found from far away.
+        if (signal) { Radiance.column(c, at, at.add(0, 16, 0), 1.6F, .5F, .8F * lit, 0, SUN, .4F, 0); Radiance.column(c, at, at.subtract(0, 22, 0), 1.6F, .5F, .8F * lit, 0, SUN, .4F, .5F); }
     }
 
     // =====================================================================================================
     // Sunspot
     // =====================================================================================================
 
+    /** A lens in the sky draws the sunlight together: its caustics close on the spot, and on the tick they meet the column stands there. */
     private static void spot(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         float focus = a.seed() & 0xFFFF, r = a.scale(), k = unit(t / focus), after = t - focus;
         boolean night = (a.seed() >> 16 & 1) != 0, steer = false;
         for (Active held : SetPieceClient.running(Piece.SUN_SPOT_HELD)) if (held.origin().distanceToSqr(a.origin()) < 1 && held.start() >= a.start()) steer = true;
         // The lens hangs where the light comes from: high up by day, low and small by night, when it is their own.
-        float high = night ? 7 : 13, shut = 1 - smooth(COLUMN_TICKS, COLUMN_TICKS + 9, after);
-        Vec3 at = a.origin(), lens = at.add(0, high, 0);
+        float high = night ? 7 : 13, shut = 1 - smooth(COLUMN_TICKS, COLUMN_TICKS + 9, after), ring = (float) SunbornGeometry.ring(r, k);
+        Vec3 at = a.origin(), glass = at.add(0, high, 0);
         if (focus > 2) {
-            lens(c, lens, UP.scale(-1), r * .95F * easeOut(t / 10), (steer ? 1 - smooth(0, 4, after) : shut), after < 0 ? smooth(.2F, 1, k) : 0, high);
-            focalRing(c, at, (float) SunbornGeometry.ring(r, k), k, 1 - smooth(0, 3, after));
+            float open = r * 1.05F * easeOut(t / 10), there = steer ? 1 - smooth(0, 4, after) : shut;
+            lens(c, glass, UP.scale(-1), open, there, 0, 0);
+            if (night) sunlet(c, glass.add(0, 1.6, 0), .5F * easeOut(t / 8), there, 1, 5, 8);
+            // The light between lens and ground narrows exactly as the net under it does.
+            float cone = (.3F + .7F * k) * (1 - smooth(-1, 1, after)) * smooth(1, 6, t);
+            Radiance.shaft(c, glass, at, open * 1.1F, ring * 1.05F, SUN, .75F * cone, 4, .02F, .2F + t * .002F);
+            Radiance.shaft(c, glass, at, open * .7F, ring * .5F, PALE, .7F * cone * k, 2, .02F, .6F - t * .002F);
+            focalRing(c, at, ring, k, 1 - smooth(0, 3, after));
         }
         if (after < -1) return;
         if (!steer) column(c, at, r * .62F, high, shut * (1 - smooth(COLUMN_TICKS - 4, COLUMN_TICKS + 9, after)), smooth(-1, 1, after), false);
-        answer(c, at.add(0, .12, 0), UP, after, Math.min(3, r * .8F), 80);
-        if (c.solid()) return;
-        for (int i = 0; i < 3; i++) {
-            float age = after - i * 4;
-            if (age > 0 && age < 18) c.ring(at.add(0, .06, 0), r * .3F + age * r * .075F, .26F, c.soft() ? DEEP : GOLD, .6F * (1 - age / 18) * (c.soft() ? under(c) : 1));
-        }
-        if (after > 0) c.disc(at.add(0, .04, 0), UP, r * .8F, mix(CORE, AMBER, unit(after / 24)), .5F * (1 - unit(after / 24)), 0);
+        answer(c, at.add(0, .05, 0), UP, after, Math.min(3, r * .8F), 80 & 63);
+        // It leaves what it is named for: a sunspot, combed and dark at the heart, its cells going cold.
+        if (after > 0) Radiance.scar(c, at, r * 1.35F * easeOut(after / 5), 1 - unit((after - 5) / 30), .9F, 1 - smooth(a.piece().ticks - focus - 14, a.piece().ticks - focus, after), .23F);
+        if (after > 0 && after < 18) Radiance.caustic(c, at, r * (.7F + 2.2F * easeOut(after / 16)), 1.6F, .05F, SUN, 1.2F * (1 - after / 18), 1.6F, .1F);
     }
 
     /** The column while it is steered: it stands at the newest place the server named, gliding there from the one before. */
     private static void steered(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Active now = null, before = null;
         for (Active at : SetPieceClient.running(Piece.SUN_SPOT_AT)) if ((at.seed() & ~(1 << 30)) == a.entity() && at.start() >= a.start()) { before = now; now = at; }
         boolean closing = now != null && (now.seed() >> 30 & 1) != 0;
@@ -267,13 +263,14 @@ final class SunbornArt {
         Vec3 at = now == null ? a.origin() : before == null ? now.origin() : before.origin().lerp(now.origin(), unit(now.age(c.partial) / 2));
         float high = 13;
         column(c, at, r * .62F, high, f, 1, false);
-        lens(c, at.add(0, high, 0), UP.scale(-1), r * .95F, f, 0, 0);
-        burst(c, at.add(0, .06, 0), UP, r * .5F, r * 1.25F, 12, clock(c) * .05F, .7F * f);
+        lens(c, at.add(0, high, 0), UP.scale(-1), r * 1.05F, f, 0, 0);
+        burning(c, at.add(0, .05, 0), UP, r * .9F, f);
+        Radiance.caustic(c, at, r * 2, 2, .55F, SUN, 1.2F * f, .4F, .6F);
     }
-    /** What it has passed over stays bright a moment. */
+    /** What it has passed over goes on boiling, then goes cold. */
     private static void scorch(Canvas c, Active a, float t) {
         float k = t / a.piece().ticks;
-        if (!c.solid() && a.scale() > .1F) c.disc(a.origin().add(0, .04, 0), UP, a.scale() * .75F, c.soft() ? DEEP : mix(CORE, AMBER, k), (c.soft() ? .3F * under(c) : .32F) * (1 - k), 0);
+        if (a.scale() > .1F) Radiance.scar(c, a.origin(), a.scale() * 1.05F, 1 - k, .7F, 1 - smooth(.7F, 1, k), a.start() % 13 * .11F);
     }
 
     // =====================================================================================================
@@ -283,54 +280,66 @@ final class SunbornArt {
     private static void glass(Canvas c, Active a, float t) {
         int life = a.seed() & 0xFFFF;
         boolean running = (a.seed() >> 16 & 1) != 0, stood = (a.seed() >> 17 & 1) != 0;
-        if (t > life) return;
+        if (t > life || !c.soft()) return;
         Vec3 way = a.target().subtract(a.origin()), at = running ? a.origin().add(way.scale(.42 * t)) : a.origin();
         float size = a.scale() * easeOut(t / PRISM_FORMS), f = 1 - smooth(life - 6, life, t);
-        lens(c, at, running ? way : toCamera(c, at), .6F * a.scale() * easeOut(t / 3), 1 - smooth(3, 7, t), 0, 0);
         if (stood) {
-            // Laid flat underfoot, a plate of glass.
-            lens(c, at.add(0, .45, 0), UP, 1.15F * easeOut(t / 4), f, 0, 0);
-            burst(c, at.add(0, .44, 0), UP, 1.1F, 1.65F, 12, clock(c) * .02F, .5F * f);
+            // Laid flat underfoot, a plate of glass, and the ground swimming with light under it.
+            lens(c, at.add(0, .45, 0), UP, 1.2F * easeOut(t / 4), f, 0, 0);
+            Radiance.caustic(c, at.subtract(0, .5, 0), 2.6F, 2.5F, .2F, SUN, .9F * f, .5F, .5F);
+            Radiance.lamp(c, at.add(0, .3, 0), 5, SUN, .8F * f, false, .8F, .3F);
             return;
         }
+        // Light runs together into a bead, and the bead opens into cut glass.
+        if (t < 8) { sunlet(c, at, .22F * a.scale() * (1 - unit(t / 7)), 1, 1, 3, 4); Radiance.halo(c, at, running ? way : null, .75F * a.scale() * easeOut(t / 5), .4F, SUN, 1 - unit(t / 8), 1, .6F, 0); }
         prism(c, at, size, f);
-        if (running && !c.solid()) c.ribbon(new Vec3[] {at, at.subtract(way.scale(Math.min(2.6, t * .42)))}, .7F * a.scale(), c.soft() ? DEEP : GOLD, .4F * f * (c.soft() ? under(c) : 1), 0);
-        if (!running && a.scale() < 1.2F && c.glow()) c.disc(at.subtract(0, .1, 0), UP, .9F, GOLD, .14F * f, 0);
+        Radiance.lamp(c, at, 6 * a.scale(), PALE, .75F * f, false, 1, .7F);
+        if (running) Radiance.column(c, at, at.subtract(way.scale(Math.min(3, t * .42))), .5F * a.scale(), .1F, .7F * f, 0, SUN, 1, 0);
     }
+    /** A beam goes into the glass and comes out as many: the prism blazes and throws its colours all round. */
     private static void split(Canvas c, Active a, float t) {
-        float f = fade(t, 9, .3F, 8);
-        bloom(c, a.origin(), 1.2F, f * smooth(.6F, 2, (float) a.origin().distanceTo(c.camera())));
-        burst(c, a.origin(), null, .3F, 1.4F, 12, a.start() % 9, f);
+        if (!c.soft()) return;
+        float f = fade(t, 10, .3F, 9);
+        Radiance.glow(c, a.origin(), 2.6F, PALE, f, 1, .7F, 0);
+        Radiance.lamp(c, a.origin(), 9, PALE, 2.4F * f, true, .9F, .1F);
+        Radiance.corona(c, a.origin(), null, .12F, 2 * easeOut(t / 5) + .2F, SUN, f, 1, 1, a.start() % 9 * .1F);
+        Radiance.halo(c, a.origin(), null, 1.7F * easeOut(t / 7), .9F, SUN, f, 1, .6F, 0);
+        // The colours leave by three faces, never evenly: that is where the glass happened to be turned.
+        Vec3 to = toCamera(c, a.origin());
+        for (int i = 0; i < 3; i++) {
+            Vec3 out = AuroraShapes.on(Vec3.ZERO, across(to), i * 2.1F + a.start() % 7 + .5F * hash(91, i), 1);
+            Radiance.spectrum(c, a.origin(), out, norm(out.cross(to)), (2.2F + 1.6F * hash(92, i)) * easeOut(t / 4), .3F + .3F * hash(93, i), f, i * .3F);
+        }
     }
 
     // =====================================================================================================
     // The fighting style and the tree
     // =====================================================================================================
 
+    /** The heel's cut: a crescent of sun, white where it is thickest and nothing at its horns, left hanging where the heel went. */
     private static void crescent(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 aim = a.facing(), side = aim.cross(UP), at = a.at(c).add(0, .9, 0);
-        float k = easeOut(t / com.jayptucker.heroesevolved.sunborn.SunbornMotion.CRESCENT_SWEPT), f = 1 - smooth(4, a.piece().ticks, t);
-        if (c.solid()) return;
-        // A crescent: thick in its middle, nothing at its horns, left hanging where the heel went.
-        int n = 24;
-        for (int i = 0; i < n; i++) {
-            float f0 = i / (float) n, f1 = (i + 1F) / n;
-            if (f0 > k) break;
-            Vec3[] in = new Vec3[2], out = new Vec3[2];
-            for (int e = 0; e < 2; e++) {
-                float u = e == 0 ? f0 : f1, w = sin(PI * u) * .55F;
-                double ang = Mth.lerp(u, -1.3, 1.3), rise = -.75 + 1.7 * u;
-                Vec3 way = aim.scale(Math.cos(ang)).add(side.scale(Math.sin(ang)));
-                out[e] = at.add(way.scale(2.15 + t * .05)).add(0, rise, 0); in[e] = at.add(way.scale(2.15 - w + t * .05)).add(0, rise - w * .2, 0);
+        float k = easeOut(t / com.jayptucker.heroesevolved.sunborn.SunbornMotion.CRESCENT_SWEPT), f = 1 - smooth(4, a.piece().ticks, t), clock = clock(c);
+        int n = 26;
+        Vec3[][] line = new Vec3[3][n + 1];
+        float[][] w = new float[3][n + 1], al = new float[3][n + 1];
+        for (int i = 0; i <= n; i++) {
+            float u = i / (float) n * k, thick = sin(PI * u / Math.max(.05F, k));
+            double ang = Mth.lerp(u, -1.35, 1.35);
+            Vec3 way = aim.scale(Math.cos(ang)).add(side.scale(Math.sin(ang))), p = at.add(way.scale(2 + t * .05)).add(0, -.75 + 1.7 * u, 0);
+            for (int s = 0; s < 3; s++) {
+                line[s][i] = s == 0 ? p : p.add(way.scale((s == 1 ? .24 : -.28) * thick + .05 * sin(u * 9 + clock * .4F + s))).add(0, .07 * s * thick, 0);
+                w[s][i] = (s == 0 ? .5F : .2F) * thick; al[s][i] = f * Math.min(1, thick * 2) * (s == 0 ? 1 : .85F);
             }
-            float al = .9F * f * (c.soft() ? under(c) : 1);
-            float[] col = c.soft() ? DEEP : CORE;
-            c.tri(in[0], out[0], out[1], col, .1F * al, al, al); c.tri(in[0], out[1], in[1], col, .1F * al, al, .1F * al);
         }
-        if (t < 5) bloom(c, at.add(aim.scale(2.15 * Math.cos(Mth.lerp(k, -1.3, 1.3)))).add(side.scale(2.15 * Math.sin(Mth.lerp(k, -1.3, 1.3)))).add(0, -.75 + 1.7 * k, 0), .6F, 1);
+        Radiance.column(c, line[0], w[0], al[0], SUN, 1, .2F);
+        Radiance.plasma(c, line[1], w[1], al[1], SUN, .6F, .9F, .1F); Radiance.plasma(c, line[2], w[2], al[2], EMBER, .6F, .7F, .6F);
+        Radiance.lamp(c, line[0][n], 6, SUN, 1.8F * f, true, 0, 0);
+        if (t < 6) sunlet(c, line[0][n], .15F, 1 - t / 6, 1, 0, 2);
     }
 
-    /** The afterimage is the player: their own skin, armour and held things, hung in the air where they were. */
+    /** The afterimage is the player: their own skin, armour and held things, hung in the air where they were, with the sun behind it. */
     private static void image(Canvas c, Active a, float t) {
         Vec3 at = a.origin();
         if (a.bound(c) instanceof AbstractClientPlayer body && HUNG.getOrDefault(a.entity(), -1L) != a.start()) {
@@ -339,150 +348,190 @@ final class SunbornArt {
             SpeedAfterimages.blur(body, at, body.yBodyRot, SpeedAfterimages.GOLD, a.seed(), 1);
         }
         float f = fade(t, a.seed(), 1, 8);
-        if (c.glow()) c.glow(at.add(0, 1, 0), 1.1F, GOLD, .3F * f);
-        if (t > a.seed() - 6) motes(c, at.add(0, 1, 0), null, 16, t - a.seed() + 6, 14, .1F, 7);
+        Vec3 heart = at.add(0, 1, 0);
+        Radiance.corona(c, heart.subtract(toCamera(c, heart).scale(.3)), null, .3F, 1.7F, SUN, .55F * f, 1, 1, .3F);
+        if (t > a.seed() - 6) { spray(c, heart, null, 9, t - a.seed() + 6, 14, .12F, .07F, 7); Radiance.lamp(c, heart, 5, SUN, 1.2F * f, false, 0, 0); }
     }
 
-    /** Light from here to there: three wide bands, gone almost as they are seen. */
+    /** Light from here to there: they go as light goes, and it breaks into its colours behind them. */
     private static void step(Canvas c, Active a, float t) {
-        float k = easeOut(t / 2), f = 1 - smooth(1, 8, t);
-        if (!c.solid() && f > 0) for (double y : new double[] {-.45, .1, .6}) {
-            Vec3[] pts = new Vec3[11];
-            float[] w = new float[11], core = new float[11], al = new float[11], dim = new float[11];
-            for (int i = 0; i <= 10; i++) {
-                float u = i / 10F;
-                pts[i] = a.origin().lerp(a.target(), u * k).add(0, y, 0);
-                w[i] = .56F * sin(PI * Math.min(1, u)) + .08F; core[i] = w[i] * .35F; al[i] = f * (.4F + .6F * u); dim[i] = .6F * al[i] * (c.soft() ? under(c) : 1);
+        if (!c.soft()) return;
+        float k = easeOut(t / 2), f = 1 - smooth(1, 9, t), tail = easeOut((t - 2) / 7);
+        Vec3 way = a.target().subtract(a.origin());
+        float[][] tints = {{1, .4F, .3F}, SUN, {1, .92F, .5F}, PALE, {.72F, .84F, 1}};
+        if (f > 0) for (int i = 0; i < 5; i++) {
+            int n = 10;
+            Vec3[] line = new Vec3[n + 1];
+            float[] w = new float[n + 1], al = new float[n + 1];
+            double y = -.62 + .31 * i;
+            for (int j = 0; j <= n; j++) {
+                float u = Mth.lerp(j / (float) n, .8F * tail, k);
+                // The bands leave as one white ray and part as they go.
+                line[j] = a.origin().add(way.scale(u)).add(0, y * (.35 + .65 * sin(PI * Math.min(1, u))) , 0);
+                w[j] = .3F * sin(PI * Math.min(1, .06F + u * .94F)) + .05F; al[j] = f * (.35F + .65F * j / n);
             }
-            c.ribbon(pts, w, c.soft() ? DEEP : GOLD, dim);
-            if (c.glow()) c.ribbon(pts, core, WHITE, al);
+            Radiance.column(c, line, w, al, tints[i], 1, i * .2F);
         }
         Vec3 land = a.target().subtract(0, .95, 0);
-        if (c.glow()) c.ring(land, .4F + t * .16F, .16F, GOLD, .8F * (1 - t / 12));
-        burst(c, land, UP, .3F, 1.6F, 12, 0, fade(t, 9, .3F, 8));
+        Radiance.caustic(c, land, 2.6F, 1.2F, 1 - easeOut(t / 8), SUN, 1.2F * (1 - unit(t / 12)), .4F, .2F);
+        Radiance.hoop(c, land.add(0, .08, 0), UP, .4F + 1.3F * easeOut(t / 9), .16F, 0, TWO_PI, SUN, 1 - unit(t / 11), .7F, .7F, 0);
+        Radiance.lamp(c, a.target(), 7, PALE, 2.2F * f, true, 0, 0); Radiance.lamp(c, a.origin(), 5, SUN, 1.4F * f, true, 0, 0);
+        for (int i = 0; i < 4; i++) arch(c, land.subtract(0, .3, 0), .4F, norm(new Vec3(cos(i * 1.6F + .4F), .9, sin(i * 1.6F + .4F))), i, .5F, .8F * sin(PI * unit(t / 11)), .09F, 1 - unit(t / 11), SUN, i);
     }
 
-    /** Halo Rounds: rings of light left round a foe, one for each shot. */
+    /** Halo Rounds: rings of sun left round a foe, one for each shot. */
     private static void halo(Canvas c, Active a, float t) {
-        if (!(a.bound(c) instanceof LivingEntity foe) || !foe.isAlive() || !last(a, BODY) || SetPieceClient.superseded(a, Piece.SUN_HALO_BURST, c.level.getGameTime()) || c.solid()) return;
+        if (!c.soft() || !(a.bound(c) instanceof LivingEntity foe) || !foe.isAlive() || !last(a, BODY) || SetPieceClient.superseded(a, Piece.SUN_HALO_BURST, c.level.getGameTime())) return;
         float f = Math.min(1, fade(t, a.piece().ticks, 2, 20)), r = foe.getBbWidth() * .8F + .2F;
         for (int i = 0; i < a.seed(); i++) {
-            float tilt = .35F * (i == 0 ? 1 : -1), spin = clock(c) * .05F * (i == 0 ? 1 : -1.3F);
-            Vec3 axis = new Vec3(Math.sin(tilt) * Math.cos(spin), Math.cos(tilt), Math.sin(tilt) * Math.sin(spin));
-            float pop = i == a.seed() - 1 ? 1 + .8F * (1 - easeOut(t / 6)) : 1;
-            c.ring(middle(c, foe).add(0, (i - .5) * .4 * foe.getBbHeight() * .5, 0), axis, r * pop, .11F, 0, TWO_PI, c.soft() ? DEEP : GOLD, (c.soft() ? .6F * under(c) : .8F) * f);
-            if (c.glow()) c.ring(middle(c, foe).add(0, (i - .5) * .4 * foe.getBbHeight() * .5, 0), axis, r * pop, .04F, 0, TWO_PI, WHITE, .8F * f);
+            float tilt = .35F * (i == 0 ? 1 : -1), spin = clock(c) * .05F * (i == 0 ? 1 : -1.3F), pop = i == a.seed() - 1 ? 1 + .8F * (1 - easeOut(t / 6)) : 1;
+            Vec3 axis = new Vec3(Math.sin(tilt) * Math.cos(spin), Math.cos(tilt), Math.sin(tilt) * Math.sin(spin)), at = middle(c, foe).add(0, (i - .5) * .4 * foe.getBbHeight() * .5, 0);
+            Radiance.hoop(c, at, axis, r * pop, .15F, 0, TWO_PI, SUN, f, .7F, .8F, i * .4F);
+            // A bead of the sun runs round each ring.
+            sunlet(c, AuroraShapes.on(at, across(axis), clock(c) * .22F * (i == 0 ? 1 : -1) + i, r * pop), .065F, f, 1, 0, i);
         }
+        Radiance.lamp(c, middle(c, foe), 3.5F, SUN, .5F * a.seed() * f, false, 0, 0);
     }
+    /** The rings go in and a sun goes out. */
     private static void haloBurst(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 at = on(c, a);
-        float k = easeOut(t / 9), f = 1 - smooth(5, a.piece().ticks, t), r = a.scale();
-        answer(c, at, toCamera(c, at), t, r * .55F, a.entity());
-        burst(c, at, null, .2F, r * (.5F + .6F * k), 16, t * .03F, f * Math.min(1, t));
-        if (!c.solid()) for (int i = 0; i < 2; i++) c.ring(at, i == 0 ? UP : toCamera(c, at), r * k * (1 - .2F * i), .2F * (1 - .5F * k), 0, TWO_PI, c.soft() ? DEEP : GOLD, .8F * f * (c.soft() ? under(c) : 1));
+        float r = a.scale(), k = easeOut(t / 9), f = 1 - smooth(5, a.piece().ticks, t);
+        sunlet(c, at, .42F * r * sin(PI * Math.min(1, .25F + t / 14)), f, 1 - .4F * unit(t / 14), 7, 14);
+        Radiance.corona(c, at, null, .2F * r, r * 1.7F, SUN, f, 1, k, .2F);
+        answer(c, at, toCamera(c, at), t, r * .55F, a.entity() & 63);
+        Radiance.hoop(c, at, UP, r * (.2F + .9F * k), .2F, 0, TWO_PI, SUN, f, .9F, .8F, 0);
+        Radiance.halo(c, at, null, r * 1.05F * k, .8F, SUN, .9F * f, 1, .7F, 0);
+        Radiance.lamp(c, at, r * 3 + 3, SUN, 3 * f, true, .3F, 0);
     }
 
-    /** Sun Lamp: a little sun that hangs, its light a wide soft cone to the ground. */
+    /** Sun Lamp: a little sun hung in two turning rings, its light moving over the ground as it does through water. */
     private static void lamp(Canvas c, Active a, float t) {
-        if (!last(a, PLACE)) return;
-        float age = a.seed() + t, f = smooth(0, 12, age) * (1 - smooth(42, a.piece().ticks, t)), clock = clock(c), breath = .92F + .08F * sin(clock * .09F);
+        if (!c.soft() || !last(a, PLACE)) return;
+        float age = a.seed() + t, f = smooth(0, 12, age) * (1 - smooth(42, a.piece().ticks, t)), clock = clock(c);
         Vec3 at = a.origin().add(0, .08 * Math.sin(clock * .06), 0);
-        clear(c, at, 1.5F * breath, f);
-        burst(c, at, null, .3F, 1.05F, 14, clock * .012F, .8F * f);
-        for (int i = 0; i < 2; i++) if (c.glow()) c.ring(at, new Vec3(Math.sin(clock * .03 + i * 1.6) * .5, 1, Math.cos(clock * .03 + i * 1.6) * .5), .62F + .2F * i, .06F, 0, TWO_PI, i == 0 ? GOLD : CORE, .6F * f);
-        double drop = 0;
-        while (drop < 8 && c.level.getBlockState(net.minecraft.core.BlockPos.containing(at.x, at.y - drop - .3, at.z)).getCollisionShape(c.level, net.minecraft.core.BlockPos.containing(at.x, at.y - drop - .3, at.z)).isEmpty()) drop += .5;
-        Vec3 ground = new Vec3(at.x, Math.floor(at.y - drop - .3) + 1.05, at.z);
-        if (c.glow()) c.disc(ground, UP, a.scale() * .55F, AMBER, .2F * f * (1 - .5F * c.daylight), 0);
+        sunlet(c, at, .23F * f, f, 1, 5, 17);
+        for (int i = 0; i < 2; i++) {
+            Vec3 axis = new Vec3(Math.sin(clock * .03 + i * 1.6) * .8, 1 - .5 * i, Math.cos(clock * .03 + i * 1.6) * .8);
+            Radiance.hoop(c, at, axis, .52F + .16F * i, .055F, 0, TWO_PI, PALE, f, .15F, .7F, i);
+        }
+        Radiance.lamp(c, at, a.scale() * 1.05F, SUN, 2 * f * (.95F + .05F * sin(clock * .3F)), true, .45F, .15F);
     }
 
-    /** Sunlight on the undead: gold heat over the skin, and no flame. */
+    /** Sunlight on the undead: their skin comes up in cells like the sun's own, and no flame. */
     private static void seared(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 at = on(c, a);
-        float f = fade(t, a.piece().ticks, 1, 12);
-        bloom(c, at, a.scale() * 1.3F, .55F * f);
-        motes(c, at, UP, 6, t, 14, .07F, a.entity());
+        float f = fade(t, a.piece().ticks, 1, 12), s = a.scale();
+        Radiance.glow(c, at, 2 * s, SUN, .7F * f, .15F, .8F, a.entity() % 9);
+        Radiance.corona(c, at.subtract(toCamera(c, at).scale(.3)), null, .35F * s, 1.7F * s, EMBER, .8F * f, 1, 1, .4F);
+        loops(c, at, .42F * s, 5, 1, f, 18, a.entity() & 63);
+        Radiance.lamp(c, at, 4, SUN, .8F * f, false, 0, 0);
     }
 
+    /** A pool of sunlight: the ground swims with it as the floor of a bright sea does. */
     private static void pool(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         float life = Math.min(a.seed(), a.piece().ticks), f = smooth(0, 10, t) * (1 - smooth(life - 14, life, t)), r = a.scale(), clock = clock(c);
-        if (f <= 0 || c.solid()) return;
-        Vec3 at = a.origin().add(0, .05, 0);
-        if (c.soft()) { c.disc(at, UP, r, AMBER, .34F * f * (.4F + .6F * under(c)), .1F * f); return; }
-        c.disc(at, UP, r, CORE, .2F * f, .3F * f);
-        c.ring(at, r, .16F, GOLD, .6F * f);
-        // Light moving on a pool's floor: rings that drift in and are gone.
-        for (int i = 0; i < 3; i++) { float k = Mth.positiveModulo(i / 3F - clock * .008F, 1); c.ring(at, r * k, .14F, CORE, .35F * f * sin(PI * k)); }
-        for (int i = 0; i < 8; i++) { float k = Mth.positiveModulo(clock * .012F + hash(4, i), 1); c.glow(flat(at, r * (.2 + .7 * hash(5, i)), hash(6, i) * TWO_PI, 1.6 * k), .12F, GOLD, .7F * f * sin(PI * k)); }
+        if (f <= 0) return;
+        Radiance.caustic(c, a.origin(), r / .9F, 1.6F, .16F + .05F * sin(clock * .08F), SUN, 1.25F * f, 1, .7F);
+        Radiance.lamp(c, a.origin().add(0, 1.3, 0), r * 2.2F + 1, SUN, .7F * f, false, .6F, .2F);
     }
 
-    /** Searing Point and Sunburst's marks: a ring that faces you and closes on them. */
+    /** Searing Point and Sunburst's marks: an eclipse that faces you and closes on them, a bead of sun running round its edge. */
     private static void sear(Canvas c, Active a, float t) {
-        if (a.seed() < 0 || !(a.bound(c) instanceof LivingEntity foe) || !foe.isAlive() || !last(a, BODY)) return;
+        if (!c.soft() || a.seed() < 0 || !(a.bound(c) instanceof LivingEntity foe) || !foe.isAlive() || !last(a, BODY)) return;
         for (Active o : SetPieceClient.running(Piece.SUN_SEAR)) if (o.seed() < 0 && o.entity() == a.entity() && o.start() >= a.start()) return;
         float k = unit(a.seed() / 100F + t / SEAR_CLOSES), f = 1 - smooth(4, a.piece().ticks, t), r = a.scale() * (1.5F - 1.2F * k);
         Vec3 at = middle(c, foe), axis = toCamera(c, at);
-        // Held just in front of them, so the body never hides it.
-        at = at.add(axis.scale(foe.getBbWidth() * .8));
-        if (!c.solid()) c.ring(at, axis, r, .13F, 0, TWO_PI, c.soft() ? DEEP : GOLD, (c.soft() ? .8F * under(c) : .5F + .5F * k) * f);
-        if (c.glow()) { c.ring(at, axis, r * .96F, .045F, 0, TWO_PI, WHITE, (.4F + .6F * k) * f); c.disc(at, axis, r, CORE, .4F * k * k * f, .04F * f); }
-        burst(c, at, axis, r + .4F, r + .03F, 8, clock(c) * .03F, (.4F + .6F * k) * f, .4F, .7F, GOLD);
+        // The ring stands just in front of them and its light streams off it behind, so the body is what the sun is hidden by.
+        Vec3 front = at.add(axis.scale(foe.getBbWidth() * .8));
+        Radiance.corona(c, at.subtract(axis.scale(.2)), null, r, r + .55F + .5F * k, SUN, (.5F + .5F * k) * f, 1, 1, .1F);
+        Radiance.halo(c, front, null, r, .2F, mix(SUN, PALE, k), (.6F + .4F * k) * f, .3F, .5F, .2F);
+        Vec3[] b = across(axis);
+        Radiance.glow(c, AuroraShapes.on(front, b, HALF_PI + k * TWO_PI * 2, r), .3F + .4F * k, PALE, f, 1, .2F, 0);
+        if (k > .6F) Radiance.glow(c, front, r * 3, SUN, (k - .6F) * 1.6F * f, .3F, .4F, 0);
+        Radiance.lamp(c, at, 3 + 2 * k, SUN, (.3F + k) * f, false, 0, 0);
     }
 
-    /** Share the Sun: an armful of light crossing to a friend. */
+    /** Share the Sun: a prominence reaches from one to the other, and little suns cross it. */
     private static void share(Canvas c, Active a, float t) {
-        float flight = Math.max(1, a.seed()), k = easeIn(t / flight) * .4F + .6F * unit(t / flight);
+        if (!c.soft()) return;
+        float flight = Math.max(1, a.seed()), k = easeIn(t / flight) * .4F + .6F * unit(t / flight), landed = t - flight;
         Vec3 to = on(c, a), way = to.subtract(a.origin());
-        for (int i = 0; i < 5; i++) {
-            float u = k * 1.25F - i * .06F;
-            if (u <= 0 || u >= 1) continue;
-            Vec3 at = a.origin().add(way.scale(u)).add(0, Math.sin(Math.PI * u) * (1 + way.length() * .08), 0);
-            bloom(c, at, (i == 0 ? .6F : .4F) * (1 - .1F * i), 1 - .15F * i);
-        }
-        float landed = t - flight;
-        if (landed <= 0) return;
-        if (c.glow()) for (int i = 0; i < 2; i++) { float age = landed - i * 4; if (age > 0 && age < 16) c.ring(to.add(0, -.9 + age * .13, 0), .7F, .12F, GOLD, .8F * (1 - age / 16)); }
-        clear(c, to, 1.3F, .7F * (1 - unit(landed / 14)));
-    }
-
-    /** Dawn: a low sun rises behind the spot and its light lies across the ground. */
-    private static void dawn(Canvas c, Active a, float t) {
-        float f = smooth(0, 24, t) * out(a, t, 24), r = a.scale(), clock = clock(c);
-        if (f <= 0 || c.solid()) return;
-        Vec3 at = a.at(c).add(0, .06, 0);
-        if (c.soft()) { c.disc(at, UP, r, AMBER, .28F * f, .02F); c.ring(at, r, .3F, DEEP, .4F * f * (.3F + .7F * under(c))); return; }
-        c.disc(at, UP, r, mix(GOLD, ROSE, .35F), .16F * f, .14F * f);
-        c.ring(at, r, .22F, GOLD, .7F * f);
-        // Rays standing up out of the rim, leaning out, taller toward the sun.
-        Vec3 sun = sun(c).multiply(1, 0, 1);
-        float east = (float) Math.atan2(sun.z, sun.x);
-        int n = minimal() ? 14 : 32;
-        for (int i = 0; i < n; i++) {
-            float ang = i / (float) n * TWO_PI + clock * .003F, tall = (.8F + 1.8F * (float) Math.pow(.5 + .5 * Math.cos(ang - east), 2)) * (.75F + .25F * sin(clock * .08F + i * 2.3F)), half = TWO_PI / n * .34F;
-            c.tri(flat(at, r, ang - half, 0), flat(at, r, ang + half, 0), flat(at, r * 1.12, ang, tall), i % 2 == 0 ? GOLD : mix(GOLD, ROSE, .5F), .38F * f, .38F * f, 0);
-        }
-        for (int i = 0; i < 10; i++) { float k = Mth.positiveModulo(clock * .008F + hash(14, i), 1); c.glow(flat(at, r * hash(15, i), hash(16, i) * TWO_PI, 2.4 * k), .13F, GOLD, .7F * f * sin(PI * k)); }
-    }
-
-    /** Prominence: a loop of light like the ones that stand off the sun, thrown up and over. */
-    private static void prominence(Canvas c, Active a, float t) {
-        float flight = a.seed(), head = unit(t / flight), tail = unit((t - 7) / flight), f = 1 - smooth(flight + 2, a.piece().ticks, t);
-        if (!c.solid()) {
-            int n = 26;
-            Vec3[] pts = new Vec3[n + 1];
-            float[] w = new float[n + 1], big = new float[n + 1], core = new float[n + 1], al = new float[n + 1], dim = new float[n + 1];
-            for (int i = 0; i <= n; i++) {
-                float u = Mth.lerp(i / (float) n, tail, head), k = i / (float) n;
-                Vec3 p = SunbornGeometry.arch(a.origin(), a.target(), u);
-                // It is not a wire: it frays and folds as it goes.
-                pts[i] = p.add(new Vec3(sin(u * 21 + t * .4F), cos(u * 17 - t * .3F), sin(u * 13 + 2)).scale(.16));
-                w[i] = (.2F + 1.1F * sin(PI * k) * (.6F + .4F * k)) * (1 + .15F * sin(u * 26 - t)); big[i] = 2.2F * w[i]; core[i] = .4F * w[i]; al[i] = f * (.25F + .75F * k);
-                dim[i] = .3F * al[i];
+        double high = 1 + way.length() * .08;
+        float gone = unit(landed / 9);
+        if (gone < 1) {
+            int n = 20;
+            for (int s = 0; s < 2; s++) {
+                Vec3[] line = new Vec3[n + 1];
+                float[] w = new float[n + 1], al = new float[n + 1];
+                for (int i = 0; i <= n; i++) {
+                    float u = Mth.lerp(i / (float) n, gone, k);
+                    line[i] = a.origin().add(way.scale(u)).add(0, Math.sin(Math.PI * u) * high, 0).add(new Vec3(sin(u * 9 + t * .3F + s * 3), cos(u * 8 - t * .2F + s * 3), sin(u * 7 + s * 3 + 1)).scale(.13 * sin(PI * u)));
+                    w[i] = .16F + .14F * sin(PI * u); al[i] = .9F * (1 - gone) * smooth(0, .14F, i / (float) n);
+                }
+                Radiance.plasma(c, line, w, al, s == 0 ? SUN : DAWN, .7F, .7F, s * .5F);
             }
-            if (c.soft()) { for (int i = 0; i <= n; i++) dim[i] = .8F * al[i] * under(c); c.ribbon(pts, w, DEEP, dim); }
-            else { c.ribbon(pts, big, AMBER, dim); c.ribbon(pts, w, mix(GOLD, ROSE, .3F), al); c.ribbon(pts, core, WHITE, al); }
         }
-        if (t < flight) { Vec3 at = SunbornGeometry.arch(a.origin(), a.target(), head); bloom(c, at, 1.2F, 1); focalRing(c, ground(c, a.target()), 2.4F * (1 - head) + .3F, head, smooth(0, 3, t)); }
+        for (int i = 0; i < 3; i++) {
+            float u = k * 1.25F - i * .12F;
+            if (u > 0 && u < 1) { Vec3 at = a.origin().add(way.scale(u)).add(0, Math.sin(Math.PI * u) * high, 0); sunlet(c, at, .17F - .04F * i, 1, 1, i == 0 ? 3 : 0, i); if (i == 0) Radiance.lamp(c, at, 5, SUN, 1.1F, true, 0, 0); }
+        }
+        if (landed <= 0) return;
+        for (int i = 0; i < 3; i++) { float age = landed - i * 3; if (age > 0 && age < 16) Radiance.hoop(c, to.add(0, -.9 + age * .13, 0), UP, .72F, .13F, 0, TWO_PI, SUN, 1 - age / 16, .4F, .8F, i * .3F); }
+        Radiance.corona(c, to.subtract(toCamera(c, to).scale(.3)), null, .4F, 2, SUN, 1 - unit(landed / 16), 1, easeOut(landed / 6), .6F);
+        Radiance.lamp(c, to.add(0, .3, 0), 6, SUN, 1.6F * (1 - unit(landed / 16)), false, 0, 0);
+    }
+
+    /** Dawn: half a sun stands up out of the ground on the eastern edge, and by its low light everyone's shadow lies long. */
+    private static void dawn(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
+        float f = smooth(0, 24, t) * out(a, t, 24), r = a.scale(), clock = clock(c), risen = easeOut(t / 34) * out(a, t, 30);
+        if (f <= 0) return;
+        Vec3 at = a.at(c), east = new Vec3(1, 0, 0), rim = at.add(east.scale(r * .98)), orb = rim.add(0, -1.45 + 1.6 * risen, 0);
+        Radiance.star(c, orb, 1.35F, Math.min(1, f * 2), .82F, .8F, .6F);
+        Radiance.corona(c, orb, null, 1.31F, 4.2F, DAWN, .7F * f, 1, risen, .25F);
+        Radiance.glow(c, orb.add(0, .3, 0), 6.5F, DAWN, .35F * f, 0, .4F, 0);
+        loops(c, orb, 1.35F, 6, .9F, f, 70, 41);
+        // Its rays stand up through the air over the place, and lie along the ground toward the west.
+        Radiance.rays(c, orb, UP, 1.3F, r * 1.15F, 1.5F, DAWN, .55F * f, 7, 1.15F, .2F + clock * .0002F);
+        Radiance.lamp(c, orb.add(east.scale(-.4)).add(0, 1.7, 0), r * 2.7F, DAWN, 3.2F * f, true, .25F, .1F);
+        Radiance.caustic(c, at, r / .9F, 2, 0, DAWN, .55F * f, 1.2F, .9F);
+        Radiance.halo(c, at.add(0, .1, 0), UP, r, .55F, DAWN, .7F * f, .35F, .8F, .1F);
+    }
+
+    /** Prominence: a loop like the ones that stand off the sun, thrown up and over, raining as it falls. */
+    private static void prominence(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
+        float flight = a.seed(), head = unit(t / flight), tail = unit((t - 8) / flight), f = 1 - smooth(flight + 3, a.piece().ticks, t), clock = clock(c);
+        Vec3 way = norm(a.target().subtract(a.origin())), side = norm(way.cross(UP));
+        int n = 30;
+        for (int s = 0; s < (minimal() ? 2 : 4); s++) {
+            Vec3[] line = new Vec3[n + 1];
+            float[] w = new float[n + 1], al = new float[n + 1];
+            for (int i = 0; i <= n; i++) {
+                float k = i / (float) n, u = Mth.lerp(k, tail, head), body = sin(PI * Math.min(1, .15F + .85F * k));
+                // Strands on one field: they part at the top of the loop and meet again at its feet.
+                float turn = s * HALF_PI + u * 4 + clock * .06F, off = .95F * sin(PI * u) * (s == 0 ? .2F : 1);
+                line[i] = SunbornGeometry.arch(a.origin(), a.target(), u).add(side.scale(off * cos(turn))).add(0, off * sin(turn), 0);
+                w[i] = (s == 0 ? .46F : .26F) * (.35F + body); al[i] = f * (.3F + .7F * k) * smooth(0, .16F, k) * Math.min(1, body * 2);
+            }
+            Radiance.plasma(c, line, w, al, s == 0 ? SUN : s == 1 ? DAWN : PALE, .7F, s == 0 ? .9F : .7F, s * .23F);
+        }
+        // Coronal rain: beads that slip off the arch and fall.
+        for (int i = 0; i < 6; i++) {
+            float u = .2F + .7F * hash(61, i), born = u * flight + 1, age = t - born;
+            if (age <= 0 || age > 13) continue;
+            Vec3 at = SunbornGeometry.arch(a.origin(), a.target(), u).add(side.scale(.4 * (hash(62, i) - .5))).add(0, -.035 * age * age, 0);
+            Radiance.column(c, at.add(0, .3 + .06 * age, 0), at, .02F, .1F, 0, 1 - age / 13, SUN, .4F, i); Radiance.glow(c, at, .32F, SUN, 1 - age / 13, .8F, .1F, 0);
+        }
+        if (t < flight) {
+            Vec3 at = SunbornGeometry.arch(a.origin(), a.target(), head);
+            sunlet(c, at, .34F, 1, 1, 5, 9);
+            Radiance.lamp(c, at, 12, SUN, 1.8F, true, 0, 0);
+            focalRing(c, ground(c, a.target()), 2.4F * (1 - head) + .3F, head, smooth(0, 3, t));
+        }
         answer(c, a.target(), UP, t - flight, 1.8F, 12);
     }
     private static Vec3 ground(Canvas c, Vec3 at) {
@@ -495,87 +544,129 @@ final class SunbornArt {
     // =====================================================================================================
 
     private static void takeoff(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 way = norm(a.target().subtract(a.origin()));
         float s = a.scale(), k = t / a.piece().ticks, f = fade(t, a.piece().ticks, .5F, 18);
         if (way.y > .9) {
-            burst(c, a.origin().add(0, .07, 0), UP, .3F * s, 2.1F * s, 14, 0, f);
-            if (c.glow()) c.ring(a.origin().add(0, .07, 0), (.4F + 2.6F * easeOut(k)) * s, .24F * (1 - k), GOLD, .8F * f);
-            clear(c, a.origin().add(0, .4, 0), 1.4F * s, f);
+            Vec3 at = a.origin().add(0, .07, 0);
+            Radiance.caustic(c, at, 4.2F * s, 1.4F, 1 - easeOut(t / 9), SUN, 1.5F * f, .3F, .1F);
+            Radiance.caustic(c, at, (.6F + 3.4F * easeOut(k)) * s, 1.4F, .05F, SUN, f, 1.6F, .6F);
+            Radiance.glow(c, at.add(0, .3, 0), 2.6F * s, SUN, f, .7F, .6F, 0);
+            Radiance.lamp(c, at.add(0, .9, 0), 8 * s, SUN, 2.6F * f, true, .4F, 0);
+            for (int i = 0; i < 6; i++) { float ang = i * TWO_PI / 6 + .3F, u = unit((t - hash(3, i) * 3) / (11 + 5 * hash(2, i))); arch(c, flat(at, .5 * s, ang, -.35), .5F * s, norm(new Vec3(cos(ang) * .7, 1, sin(ang) * .7)), ang, .45F, 1.3F * s * (.6F + .6F * hash(1, i)) * sin(PI * u), .13F * s, 1 - u, SUN, i); }
         } else for (int i = 0; i < 3; i++) {
-            float u = unit((t - i * 2) / 12);
-            if (u > 0 && u < 1 && !c.solid()) c.ring(a.origin().add(0, 1, 0).add(way.scale(-i * 1.1)), way, (.5F + 2 * easeOut(u)) * s * (1 - .2F * i), .3F * (1 - u), 0, TWO_PI, c.soft() ? DEEP : GOLD, (1 - u) * (c.soft() ? under(c) : .9F));
+            float u = unit((t - i * 2) / 13);
+            if (u <= 0 || u >= 1) continue;
+            Vec3 at = a.origin().add(0, 1, 0).add(way.scale(-i * 1.1));
+            Radiance.hoop(c, at, way, (.5F + 2 * easeOut(u)) * s * (1 - .2F * i), .26F * s, 0, TWO_PI, SUN, 1 - u, .8F, .8F, i * .3F);
+            if (i == 0) { Radiance.halo(c, at, way, (.6F + 2.6F * easeOut(u)) * s, .9F, SUN, 1 - u, 1, .6F, 0); Radiance.corona(c, at, null, .3F, 3 * s, SUN, 1 - u, 1, easeOut(u * 3), .4F); }
         }
     }
 
+    /**
+     * Zenith: for a moment they stand where the moon stands. A sun lights behind them, whichever side you see them from, so
+     * they are the dark in the middle of its corona; then it is in them, and its light goes up.
+     */
     private static void zenith(Canvas c, Active a, float t) {
-        Vec3 at = a.at(c).add(0, 1.2, 0);
-        float f = fade(t, a.piece().ticks, 1, 22), near = smooth(1, 3.2F, (float) at.distanceTo(c.camera()));
-        burst(c, at, null, .4F, 4.2F * easeOut(t / 7), 22, t * .02F, f * (.25F + .75F * near), .45F, .55F, GOLD);
-        if (c.glow()) {
-            c.glow(at.add(0, .8, 0), 4.6F, WHITE, .6F * fade(t, 12, .5F, 11) * near, a.at(c).y + .05);
-            Vec3 feet = a.at(c).add(0, .06, 0);
-            for (int i = 0; i < 2; i++) { float u = unit((t - i * 4) / 18); if (u > 0) c.ring(feet, 7 * easeOut(u), .4F * (1 - u), GOLD, .8F * (1 - u)); }
-        }
-        column(c, a.at(c), .8F, 26, .55F * f * near, easeOut(t / 5), true);
+        if (!c.soft()) return;
+        Vec3 feet = a.at(c), at = feet.add(0, 1.15, 0), to = toCamera(c, at), behind = at.subtract(to.scale(1.1));
+        float f = fade(t, a.piece().ticks, 1, 22), near = smooth(1, 3.2F, (float) at.distanceTo(c.camera())), open = easeOut(t / 7), sun = open * (1 - smooth(14, 30, t));
+        Radiance.star(c, behind, 1.35F * sun, near, .92F, .5F, .9F);
+        Radiance.corona(c, behind, null, 1.3F * Math.max(.3F, sun), 6.4F * Math.max(.25F, open), SUN, .85F * f * near, 1, open, .35F);
+        Radiance.glow(c, behind, 8, SUN, .55F * f * near, .05F, .5F, 0);
+        if (t < 26) loops(c, behind, 1.35F * sun, 9, .6F, near * (1 - smooth(16, 26, t)), 22, 77);
+        // The diamond ring: the last bead of sun getting past their shoulder.
+        float gem = Math.max(0, 1 - Math.abs(t - 5) / 5);
+        if (gem > 0) Radiance.glow(c, AuroraShapes.on(at.add(to.scale(.4)), across(to), .9, 1.3), 2.6F, PALE, gem * near, 1, .5F, 0);
+        Radiance.halo(c, behind, null, 3.4F * easeOut(t / 10), 1.1F, SUN, .55F * (1 - unit(t / 18)) * near, .8F, .5F, 0);
+        Radiance.lamp(c, at.add(to.scale(-.9)).add(0, .7, 0), 22, SUN, 3.2F * f * f + .3F * f, true, .25F, .2F);
+        Radiance.caustic(c, feet, 10 * easeOut(t / 14) + .5F, 3, .3F * (1 - unit(t / 14)), SUN, 1.3F * (1 - unit(t / 26)), .6F, .4F);
+        column(c, feet, .5F, 26, .55F * f * near * smooth(3, 8, t), easeOut((t - 3) / 6), true);
     }
-    /** The light goes out of them: sparks falling, a grey ring. */
+    /** The light goes out of them: the moon crosses, the ring of fire breaks, and the last of the plasma falls. */
     private static void spent(Canvas c, Active a, float t) {
-        Vec3 at = a.at(c).add(0, 1.4, 0);
-        motes(c, at, null, 18, t, 30, .05F, 9);
-        if (c.soft()) c.ring(a.at(c).add(0, .06, 0), .6F + t * .07F, .2F, ASH, .5F * (1 - t / 30));
-        else bloom(c, at, 1.6F * (1 - unit(t / 8)), .6F * (1 - unit(t / 8)) * smooth(1, 2.5F, (float) at.distanceTo(c.camera())));
+        if (!c.soft()) return;
+        Vec3 at = a.at(c).add(0, 1.2, 0), behind = at.subtract(toCamera(c, at).scale(.7));
+        float k = unit(t / 30), near = smooth(1, 2.5F, (float) at.distanceTo(c.camera()));
+        Radiance.eclipse(c, behind, null, .95F * (1 - .35F * k), near * (1 - smooth(16, 30, t)), .1F + k * .2F, 1.2F * (1 - unit(t / 9)), mix(SUN, EMBER, k), .2F);
+        Radiance.corona(c, behind, null, .95F * (1 - .35F * k), 2.4F, mix(SUN, EMBER, k), near * (1 - unit(t / 16)), 1, 1, .5F);
+        Radiance.lamp(c, at, 7, EMBER, 1.5F * (1 - k), true, 0, 0);
+        spray(c, at, null, 12, t, 30, .08F, .08F, 9);
     }
 
     // =====================================================================================================
     // Signatures
     // =====================================================================================================
 
-    /** Second Dawn: every light near them bends and pours in, and the ground round them goes dark. */
+    /** Second Dawn: they eclipse the sun in their own hands. The ground goes dark, and every light near them bends and pours in. */
     private static void drinking(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         var held = com.jayptucker.heroesevolved.client.ClientReserves.get(a.entity(), "sunborn");
         float take = smooth(3, 24, t) * (held == null ? 0 : held.eased(com.jayptucker.heroesevolved.sunborn.SunbornService.DRINKING, c.partial));
         if (take <= .01F) return;
-        Vec3 feet = a.at(c), heart = feet.add(0, 1.2, 0);
-        float full = unit(t / a.seed()), clock = clock(c), r = a.scale(), near = smooth(.8F, 2.6F, (float) heart.distanceTo(c.camera()));
-        if (c.soft()) { c.disc(feet.add(0, .04, 0), UP, r, new float[] {.01F, .01F, .02F}, .72F * take * (.4F + .6F * full), 0); }
-        clear(c, heart, .6F + 2 * full, take);
-        int n = minimal() ? 5 : 11;
-        for (int i = 0; i < n && !c.solid(); i++) {
-            Vec3 from = flat(feet, r * (.6 + .4 * hash(5, i)), i / (double) n * TWO_PI + hash(6, i), .3 + 3.5 * hash(7, i)), bend = from.lerp(heart, .5).add(0, 2.4, 0);
-            Vec3[] pts = new Vec3[15];
-            float[] w = new float[15], core = new float[15], al = new float[15], dim = new float[15];
-            for (int s = 0; s < 15; s++) {
-                float k = s / 14F;
-                pts[s] = from.scale((1 - k) * (1 - k)).add(bend.scale(2 * k * (1 - k))).add(heart.scale(k * k));
-                w[s] = .2F + .8F * sin(PI * k); core[s] = .3F * w[s];
-                al[s] = take * (.6F + .4F * sin(clock * .2F + i)) * (.25F + .5F * (.5F + .5F * sin(k * 14 - clock * .6F))) * (k > .85F ? near : 1); dim[s] = (c.soft() ? .8F * under(c) : .55F) * al[s];
+        Vec3 feet = a.at(c), heart = a.bound(c) instanceof LivingEntity body ? SunbornBody.hands(c, body).add(body.getViewVector(c.partial).scale(.55)) : feet.add(0, 1.2, 0);
+        float full = unit(t / a.seed()), clock = clock(c), r = a.scale(), near = smooth(.8F, 2.6F, (float) heart.distanceTo(c.camera())), size = .26F + .62F * full;
+        Radiance.drain(c, feet, r, .8F + .6F * full, .9F * (.4F + .6F * full), take, SUN, .4F);
+        // The day itself goes dim behind them.
+        Radiance.glow(c, heart.subtract(toCamera(c, heart).scale(1.4)), 7 + 9 * full, DUSK, .62F * full * take, 0, 0, 0);
+        Radiance.eclipse(c, heart, null, size, take * (.35F + .65F * near), .12F + .02F * sin(clock * .1F), .35F + .9F * smooth(.8F, 1, full), SUN, .3F);
+        Radiance.corona(c, heart, null, size * .98F, size * 3.6F, SUN, take * near, 1, 1, .15F + clock * .0004F);
+        Radiance.halo(c, heart, null, 1.5F + 1.9F * full, .8F, SUN, .6F * take * near, 1, .7F, .3F);
+        Radiance.lamp(c, heart, r, SUN, (.5F + 1.6F * full) * take, true, .3F, .1F);
+        streams(c, feet, heart, r, take, near);
+    }
+    /** Light drawn in from all round: each stream comes off the ground far out, rises, and winds once round before it goes in. */
+    private static void streams(Canvas c, Vec3 feet, Vec3 heart, float r, float take, float near) {
+        float clock = clock(c);
+        int n = minimal() ? 3 : 6, m = 18;
+        for (int i = 0; i < n; i++) {
+            float turn = i / (float) n * TWO_PI + hash(6, i), far = r * (.55F + .4F * hash(5, i));
+            Vec3[] line = new Vec3[m];
+            float[] w = new float[m], al = new float[m];
+            for (int s = 0; s < m; s++) {
+                float k = s / (m - 1F), out = far * (1 - k) * (1 - k * .6F);
+                line[s] = flat(new Vec3(heart.x, Mth.lerp(k * k * (3 - 2 * k), feet.y + .15 + 1.6 * hash(7, i), heart.y), heart.z), out, turn + 2.6F * k * k + clock * .012F, 1.1 * sin(PI * k) * (.4 + hash(8, i)));
+                w[s] = (.22F + .5F * sin(PI * k)) * (1 - .6F * k);
+                al[s] = .7F * take * smooth(0, .45F, k) * (.6F + .4F * sin(k * 9 - clock * .45F + i)) * (1 - smooth(.86F, 1, k)) * (k > .8F ? .3F + .7F * near : 1);
             }
-            c.ribbon(pts, w, c.soft() ? DEEP : GOLD, dim);
-            if (c.glow()) c.ribbon(pts, core, WHITE, al);
+            Radiance.column(c, line, w, al, i % 3 == 0 ? DAWN : SUN, 1, i * .17F);
         }
-        if (c.glow()) for (int k = 0; k < 4; k++) { float f = Mth.positiveModulo(k / 4F + clock * .022F, 1); c.ring(feet.add(0, .07, 0), r * (1 - f) + .4F, .38F, GOLD, .55F * take * sin(PI * f)); }
     }
 
+    /** The beam itself is as it was; round where it leaves, totality ends: the diamond ring, and the corona thrown forward. */
     private static void dawnBeam(Canvas c, Active a, float t) {
         if (!last(a, BODY) || !(a.bound(c) instanceof LivingEntity body)) return;
         float age = a.seed() + t, f = smooth(0, 2, age) * (1 - smooth(GIVES - 6, GIVES, age)) * (1 - smooth(3, a.piece().ticks, t));
         boolean self = ConjureArt.self(body);
         Vec3 look = body.getViewVector(c.partial), from = SunbornBody.hands(c, body).add(look.scale(self ? .8 : .4));
-        shaft(c, from, a.target(), a.scale() * (self ? .38F : .55F), f, smooth(0, 3, age), 1.4F, GOLD);
-        burst(c, from, look, .3F, self ? 1.2F : 2.6F, 16, age * .06F, .8F * f);
-        for (int i = 0; i < 2; i++) answer(c, a.target(), look.scale(-1), Mth.positiveModulo(age + i * 4, 8), 2.4F * f, i);
+        float size = a.scale() * (self ? .38F : .55F), s = self ? .45F : 1;
+        shaft(c, from, a.target(), size, f, smooth(0, 3, age), 1.4F, GOLD);
+        if (!c.soft()) return;
+        sunlet(c, from, .5F * s, f, 1, 6, 27);
+        Radiance.corona(c, from, null, .4F * s, 4.2F * s, SUN, f, 1, 1, .5F + age * .002F);
+        if (age < 8) { Radiance.eclipse(c, from, null, .7F * s, 1 - age / 8, .12F, 2.4F, SUN, .3F); Radiance.halo(c, from, look, (1 + 4 * easeOut(age / 8)) * s, 1.4F * s, SUN, 1 - age / 8, 1, .5F, 0); }
+        double long_ = from.distanceTo(a.target());
+        Radiance.lamp(c, from, 14, SUN, 3 * f, true, .2F, 0);
+        for (int i = 1; i <= 2; i++) Radiance.lamp(c, from.lerp(a.target(), Math.min(1, i * 11 / Math.max(1, long_))), 12, SUN, 2.4F * f, true, .2F, i * .3F);
+        burning(c, a.target(), look.scale(-1), 2.2F, f * smooth(1, 4, age));
     }
 
     private static void pillar(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         float f = 1 - smooth(18, a.piece().ticks, t), near = smooth(1, 4, (float) a.origin().add(0, 1.5, 0).distanceTo(c.camera()));
-        column(c, a.origin(), a.scale() * .5F, 90, f * (.35F + .65F * near), smooth(0, 6, t), true);
-        burst(c, a.origin().add(0, .07, 0), UP, 1.4F, 4 + 8 * easeOut(t / 10), 24, t * .01F, fade(t, 26, .5F, 20));
-        if (c.glow()) { c.glow(a.origin().add(0, 2.6, 0), 9, WHITE, .6F * fade(t, 12, .5F, 10) * near, a.origin().y + .05); float u = unit(t / 16); c.ring(a.origin().add(0, .1, 0), 24 * easeOut(u), 1.2F * (1 - u), GOLD, .8F * (1 - u)); }
+        Vec3 at = a.origin();
+        column(c, at, a.scale() * .5F, 90, f * (.35F + .65F * near), smooth(0, 6, t), true);
+        Radiance.corona(c, at.add(0, 2.6, 0), null, .8F, 13, SUN, fade(t, 26, .5F, 20) * near, 1, easeOut(t / 12), .3F);
+        Radiance.glow(c, at.add(0, 2.6, 0), 15, SUN, fade(t, 14, .5F, 12) * near, .4F, .5F, 0);
+        Radiance.lamp(c, at.add(0, 3, 0), 34, SUN, 5 * fade(t, 30, .5F, 26), true, .3F, 0);
+        Radiance.caustic(c, at, 24 * easeOut(t / 16) + 1, 4, .2F * (1 - unit(t / 16)), SUN, 1.3F * (1 - unit(t / 26)), 1, .5F);
+        Radiance.scar(c, at, 6 * easeOut(t / 8), 1 - unit((t - 6) / 34), .8F, f, .4F);
+        for (int i = 0; i < 9; i++) { float ang = i * TWO_PI / 9, u = unit((t - hash(3, i) * 4) / (20 + 9 * hash(2, i))); arch(c, flat(at, 1.8, ang, -.6), 1.1F, norm(new Vec3(cos(ang) * .8, 1, sin(ang) * .8)), ang, .5F, 4.5F * (.5F + .7F * hash(1, i)) * sin(PI * u), .34F, 1 - u, i % 3 == 0 ? DAWN : SUN, i); }
     }
 
-    /** Sunburst: a sun opens behind them and its lenses fan out, each closing on someone. */
+    /** Sunburst: a sun comes up behind them and glass opens round it, each lens finding someone. */
     private static void array(Canvas c, Active a, float t) {
-        if (a.seed() < 0) return;
+        if (a.seed() < 0 || !c.soft()) return;
         for (Active o : SetPieceClient.running(Piece.SUN_ARRAY)) if (o.seed() < 0 && o.entity() == a.entity() && o.start() >= a.start()) return;
         float fired = -1;
         for (Active ray : SetPieceClient.running(Piece.SUN_RAY)) if (ray.seed() >= 100 && ray.start() >= a.start()) fired = Math.max(fired, ray.age(c.partial));
@@ -583,14 +674,23 @@ final class SunbornArt {
         if (fired < 0 && t > a.seed() + 8) return;
         Entity body = a.bound(c);
         Vec3 feet = a.at(c), look = body == null ? a.facing() : body.getViewVector(c.partial).multiply(1, 0, 1), facing = look.lengthSqr() < 1e-4 ? a.facing() : look.normalize();
-        float open = easeOut(t / 12) * f, charge = smooth(8, a.seed(), t), clock = clock(c);
-        Vec3 sun = feet.add(facing.scale(-1.1)).add(0, 1.6, 0);
-        if (c.glow()) { c.disc(sun, facing, 1.35F * open, GOLD, .08F * open, .2F * open); c.ring(sun, facing, 1.35F * open, .13F, 0, TWO_PI, CORE, .8F * open); }
-        burst(c, sun, facing, 1.4F * open, 3.1F * open, 24, clock * .01F, .8F * open, .4F, .55F, GOLD);
-        clear(c, sun, 1.6F * open, .22F * open);
+        float open = easeOut(t / 12) * f, charge = smooth(8, a.seed(), t);
+        Vec3 sun = feet.add(facing.scale(-1.35)).add(0, 3.05 - 1.6 * (1 - easeOut(t / 14)), 0);
+        float near = smooth(1.6F, 3.4F, (float) sun.distanceTo(c.camera()));
+        Radiance.star(c, sun, .95F * open, near, .85F + .15F * charge, .7F, .5F);
+        Radiance.corona(c, sun, null, .93F * open, 3.6F * open, SUN, .9F * f * near, 1, open, .2F);
+        Radiance.glow(c, sun, 6 * open, SUN, (.25F + .3F * charge) * f * near, .05F, .4F, 0);
+        loops(c, sun, .95F * open, 7, .8F, f * near, 50, 19);
+        Radiance.lamp(c, sun.add(0, 1.2, 0), 18, SUN, (1.2F + 2 * charge) * open, true, .2F, 0);
         for (int i = 0; i < 12; i++) {
             float fly = easeOut((t - 6 - i * .7F) / 10);
-            if (fly > .01F) lens(c, sun.lerp(Sunburst.lens(feet, facing, i), fly), facing, .46F * Math.max(.3F, fly), .7F * f * Math.min(1, fly * 2), .4F * charge, .6F);
+            if (fly <= .01F) continue;
+            Vec3 at = sun.lerp(Sunburst.lens(feet, facing, i), fly);
+            float r = .5F * Math.max(.3F, fly);
+            Radiance.lens(c, at, facing, r, r * .22F, f * Math.min(1, fly * 2), .8F, SUN);
+            Radiance.halo(c, at, facing, r, .16F, SUN, .8F * f * Math.min(1, fly * 2), .7F, .8F, i * .13F);
+            // Each fills with light, drawn to a bead in front of it.
+            if (charge > .02F) { gather(c, at, at.add(facing.scale(.75)), r * .9F, .8F * charge * f); Radiance.star(c, at.add(facing.scale(.75)), .1F * charge, f, 1, 0, i * .1F); Radiance.glow(c, at.add(facing.scale(.75)), .8F * charge, SUN, f, .7F, .3F, i); }
         }
     }
 
@@ -598,88 +698,155 @@ final class SunbornArt {
     // Supers
     // =====================================================================================================
 
-    /** Sunspear: a lens wider than a house, its ring closing on the mark, and a spear of noon that walks away down the aim. */
+    /** Sunspear: a lens wider than a house, its light closing on the mark, and a spear of noon that walks away down the aim. */
     private static void spear(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
         Vec3 aim = a.facing(), high = new Vec3(0, 30, 0);
-        float r = a.scale(), k = unit(t / SPEAR_CLOSES), after = t - SPEAR_CLOSES, f = 1 - smooth(SPEAR_SWEEPS, a.piece().ticks, t);
+        float r = a.scale(), k = unit(t / SPEAR_CLOSES), after = t - SPEAR_CLOSES, f = 1 - smooth(SPEAR_SWEEPS, a.piece().ticks, t), open = easeOut(t / 22), ring = (float) SunbornGeometry.ring(r * 1.6, k);
         Vec3 at = ground(c, a.origin().add(aim.scale(SunbornUltimates.Sunspear.swept(t))).add(0, 3, 0)), lens = at.add(high);
-        lens(c, lens, UP.scale(-1), 8.5F * easeOut(t / 22), f, after < 0 ? smooth(.15F, 1, k) : 0, 30);
-        burst(c, lens, UP, 8.6F * easeOut(t / 22), 13 * easeOut(t / 26), 28, clock(c) * .006F, .7F * f, .4F, .55F, GOLD);
-        focalRing(c, a.origin(), (float) SunbornGeometry.ring(r * 1.6, k), k, 1 - smooth(0, 4, after));
-        // The lane it will walk is lit before it walks it.
-        if (!c.solid() && after < 20) {
-            float lane = smooth(6, 26, t) * (1 - smooth(0, 20, after));
-            Vec3 end = a.origin().add(aim.scale(SPEAR_LENGTH));
-            for (int i = 0; i < 8; i++) { float u = (i + .5F) / 8; c.ring(ground(c, a.origin().lerp(end, u).add(0, 2, 0)).add(0, .06, 0), r * .7F, .12F, c.soft() ? DEEP : GOLD, .45F * lane * (c.soft() ? under(c) : 1) * (.4F + .6F * unit(sin(t * .3F - i * .8F)))); }
+        lens(c, lens, UP.scale(-1), 8.5F * open, f, 0, 0);
+        Radiance.halo(c, lens, UP, 9.6F * open, 3.2F, SUN, .9F * f, 1, .5F, .2F);
+        Radiance.corona(c, lens, UP, 8.4F * open, 19 * open, SUN, .8F * f, 1, open, .3F);
+        for (int i = 0; i < 6; i++) { float ang = clock(c) * .01F + i * TWO_PI / 6; sunlet(c, flat(lens, 9.4F * open, ang, 0), .34F * open, f, 1, 0, i); }
+        float cone = (.35F + .65F * k) * (1 - smooth(-1, 2, after)) * smooth(2, 12, t);
+        Radiance.shaft(c, lens, at, 8.5F * open, ring, SUN, .8F * cone, 6, .02F, .2F + t * .0015F);
+        Radiance.shaft(c, lens, at, 5.5F * open, ring * .5F, PALE, .8F * cone * k, 3, .02F, .7F - t * .0015F);
+        focalRing(c, a.origin(), ring, k, 1 - smooth(0, 4, after));
+        // The lane it will walk is lit before it walks it: light runs down it over the ground, end to end.
+        if (after < 24) {
+            float lane = smooth(6, 26, t) * (1 - smooth(4, 24, after));
+            for (int i = 0; i < 6; i++) {
+                float u = (i + .5F) / 6, pulse = .45F + .55F * unit(sin(t * .3F - i * .9F));
+                Radiance.caustic(c, ground(c, a.origin().add(aim.scale(SPEAR_LENGTH * u)).add(0, 2, 0)), r * 1.25F, 2, .12F, SUN, 1.25F * lane * pulse, 0, 0);
+            }
         }
         if (after < -1) return;
         column(c, at, r * .72F, 30, f, smooth(-1, 1.5F, after), false);
-        burst(c, at.add(0, .08, 0), UP, r * .7F, r * 2.2F, 20, clock(c) * .05F, .9F * f);
-        answer(c, a.origin().add(0, .15, 0), UP, after, 4.5F, 80);
-        if (c.solid()) return;
-        for (int i = 0; i < 3; i++) { float age = after - i * 4; if (age > 0 && age < 24) c.ring(a.origin().add(0, .1, 0), r * .6F + age * .65F, .6F * (1 - age / 24), c.soft() ? DEEP : GOLD, .8F * (1 - age / 24)); }
-        // The ground behind it goes on glowing.
-        for (int i = 1; i < 9; i++) {
-            float ago = i * 3;
-            double was = SunbornUltimates.Sunspear.swept(t - ago);
-            if (after - ago < 0) break;
-            c.disc(ground(c, a.origin().add(aim.scale(was)).add(0, 3, 0)).add(0, .05, 0), UP, r * .8F, c.soft() ? DEEP : mix(CORE, AMBER, i / 9F), (c.soft() ? .4F * under(c) : .4F) * f * (1 - i / 9F), 0);
-        }
-    }
-
-    /** Aureole: a great halo standing over the party, its light falling in a veil to the ground. */
-    private static void aureole(Canvas c, Active a, float t) {
-        float f = easeOut(t / 12) * out(a, t, 16), r = a.scale(), clock = clock(c);
-        if (f <= .01F || c.solid()) return;
-        Vec3 at = a.at(c), top = at.add(0, 4.6, 0);
-        float u = c.soft() ? under(c) : 1;
-        // Shots drunk by it ring where they went in.
-        Boost hits = Hits.sun(c);
-        int n = steps(c, at, 72);
-        for (int j = 0; j < n; j++) {
-            double a0 = j / (double) n * TWO_PI, a1 = (j + 1.0) / n * TWO_PI;
-            float ray = .35F + .65F * (.5F + .5F * sin(j * 1.7F + clock * .07F)) * (.5F + .5F * sin(j * .6F - clock * .05F));
-            for (int i = 0; i < 4; i++) {
-                float h0 = i / 4F, h1 = (i + 1) / 4F;
-                Vec3 p0 = flat(at, r * (.72 + .28 * Math.sqrt(1 - h0 * h0 * .6)), a0, 4.6 * h0), p1 = flat(at, r * (.72 + .28 * Math.sqrt(1 - h0 * h0 * .6)), a1, 4.6 * h0),
-                        p2 = flat(at, r * (.72 + .28 * Math.sqrt(1 - h1 * h1 * .6)), a1, 4.6 * h1), p3 = flat(at, r * (.72 + .28 * Math.sqrt(1 - h1 * h1 * .6)), a0, 4.6 * h1);
-                float b0 = (.04F + .3F * h0 * h0) * ray * f * u + .5F * f * hits.at(p0, 0), b1 = (.04F + .3F * h1 * h1) * ray * f * u + .5F * f * hits.at(p3, 0);
-                float[] col = c.soft() ? DEEP : GOLD;
-                c.tri(p0, p1, p2, col, b0, b0, b1); c.tri(p0, p2, p3, col, b0, b1, b1);
-            }
-        }
-        float rim = r * (.72F + .28F * (float) Math.sqrt(.4));
-        c.ring(top, rim, .5F, c.soft() ? DEEP : GOLD, .75F * f * u);
-        if (c.glow()) { c.ring(top, rim, .18F, WHITE, .9F * f); c.ring(at.add(0, .06, 0), r, .2F, GOLD, .5F * f); }
-        burst(c, top, UP, rim + .3F, rim + 2.6F * f, 40, clock * .006F, .75F * f, .4F, .55F, GOLD);
-    }
-
-    /** Long Day: a second sun, straight overhead, and noon under it. */
-    private static void day(Canvas c, Active a, float t) {
-        float f = smooth(0, 26, t) * out(a, t, 40), r = a.scale(), clock = clock(c);
-        if (f <= .01F || c.solid()) return;
-        Vec3 at = a.origin(), sun = at.add(0, 34 - 12 * (1 - easeOut(t / 30)), 0);
-        if (c.soft()) c.disc(at.add(0, .06, 0), UP, r, AMBER, .16F * f, .05F * f);
-        else { c.glow(sun, 15, GOLD, .4F * f); c.glow(sun, 6.5F, CORE, .95F * f); c.glow(sun, 3.4F, WHITE, f); c.disc(at.add(0, .07, 0), UP, r, CORE, .13F * f, .08F * f); c.ring(at.add(0, .08, 0), r, .5F, GOLD, .6F * f); }
-        burst(c, sun, null, 3.4F, 13 * f, 26, clock * .004F, .7F * f, .42F, .55F, GOLD);
-        // Wide soft shafts lean down from it to the ring's edge.
+        burning(c, at.add(0, .1, 0), UP, r * 1.1F, f * smooth(0, 3, after));
+        Radiance.lamp(c, at.add(0, 5, 0), 38, SUN, 3.4F * f * smooth(-1, 1, after), true, .2F, .1F);
+        answer(c, a.origin().add(0, .1, 0), UP, after, 4.5F, 16);
+        if (after > 0 && after < 26) Radiance.caustic(c, a.origin(), r * .8F + after * .8F, 3, .04F, SUN, 1.3F * (1 - after / 26), 1.7F, .3F);
+        // Sunspots all down the way it went, going cold one after another.
         for (int i = 0; i < 9; i++) {
-            float ang = i / 9F * TWO_PI + clock * .002F, k = .5F + .5F * sin(clock * .03F + i * 1.9F);
-            c.ribbon(new Vec3[] {sun, flat(at, r * (.45 + .5 * hash(3, i)), ang, 0)}, new float[] {.8F, 5.5F}, c.soft() ? DEEP : CORE, new float[] {.16F * f * k * (c.soft() ? under(c) : 1), 0});
+            float ago = 3 + i * 6;
+            if (after - ago < 0) break;
+            Vec3 was = ground(c, a.origin().add(aim.scale(SunbornUltimates.Sunspear.swept((float) (Math.floor(t / 6) * 6 - i * 6)))).add(0, 3, 0));
+            Radiance.scar(c, was, r * 1.25F, Math.max(0, 1 - ago / 48), .8F, f * (1 - i / 9F), Math.floorMod((int) (t / 6) - i, 17) * .13F);
         }
-        if (t < 40) { float u = unit(t / 34); if (c.glow()) c.ring(at.add(0, .12, 0), r * easeOut(u), 1.4F * (1 - u), WHITE, .8F * (1 - u)); }
     }
 
-    /** Where shots have just been drunk by an Aureole, as light spreading round the strike. */
-    private static final class Hits {
-        static Boost sun(Canvas c) {
-            java.util.List<Active> hits = SetPieceClient.running(Piece.SUN_HIT);
-            if (hits.isEmpty()) return (p, h) -> 0;
-            return (p, h) -> {
-                float g = 0;
-                for (int i = 0; i < Math.min(6, hits.size()); i++) { Active hit = hits.get(hits.size() - 1 - i); float d = (float) p.distanceTo(hit.origin()), age = hit.age(c.partial), run = d - age * .35F; g += (float) Math.exp(-run * run) * (1 - unit(age / 14)); }
-                return g;
-            };
+    /**
+     * Aureole: the halo that stands round the sun in cold air, stood round the party instead: a dome of faint light, the
+     * bright ring of it over their heads with its colours, and mock suns that ride it round.
+     */
+    private static void aureole(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
+        float f = easeOut(t / 12) * out(a, t, 16), r = a.scale(), clock = clock(c);
+        if (f <= .01F) return;
+        Vec3 at = a.at(c), top = at.add(0, 4.6, 0);
+        float rim = r * (.72F + .28F * (float) Math.sqrt(.4));
+        // The veil that falls from it, all round: shafts of light, brightest at the ring.
+        int n = minimal() ? 10 : 20;
+        for (int i = 0; i < n; i++) {
+            float ang = (i + .5F) / n * TWO_PI, ray = .4F + .6F * (.5F + .5F * sin(i * 1.7F + clock * .05F)) ;
+            Vec3 hi = flat(top, rim, ang, 0), lo = flat(at, r, ang, .1);
+            Vec3 along = new Vec3(-Math.sin(ang), 0, Math.cos(ang));
+            Radiance.panel(c, hi, lo, along, rim * PI / n * 1.25F, r * PI / n * 1.25F, SUN, .62F * f * ray, 2.2F, .7F, i * .37F + clock * .0006F);
         }
+        Radiance.halo(c, top, UP, rim, 1.9F, SUN, f, 1, .5F, clock * .0004F);
+        Radiance.hoop(c, top, UP, rim, .2F, 0, TWO_PI, PALE, f, .5F, .9F, 0);
+        Radiance.halo(c, at.add(0, .12, 0), UP, r, .8F, SUN, .8F * f, 1, .7F, .4F);
+        Radiance.caustic(c, at, r / .9F, 2, 0, SUN, .6F * f, .4F, .2F);
+        for (int i = 0; i < 4; i++) {
+            Vec3 dog = flat(top, rim, clock * .02F + i * HALF_PI, 0);
+            sunlet(c, dog, .3F, f, 1, 4, i);
+            // A mock sun's tail points away from the true one, along the ring.
+            Vec3[] tail = new Vec3[9];
+            float[] w = new float[9], al = new float[9];
+            for (int j = 0; j < 9; j++) { tail[j] = flat(top, rim, clock * .02F + i * HALF_PI - j * .075F, 0); w[j] = .4F * (1 - j / 9F) + .05F; al[j] = f * (1 - j / 8F); }
+            Radiance.column(c, tail, w, al, SUN, .7F, i);
+        }
+        Radiance.lamp(c, top.add(0, -.6, 0), r * 2.3F, SUN, 1.3F * f, true, .35F, .1F);
+        // Shots drunk by it ring where they went in.
+        for (Active hit : SetPieceClient.running(Piece.SUN_HIT)) {
+            float age = hit.age(c.partial);
+            if (age > 14 || hit.origin().distanceTo(at) > r + 2) continue;
+            Vec3 out = hit.origin().subtract(at.add(0, 1.5, 0));
+            for (int i = 0; i < 2; i++) Radiance.halo(c, hit.origin(), out, .25F + (.16F + .05F * i) * age, .35F, SUN, 1 - age / 14, 1, .3F, 0);
+        }
+    }
+
+    /** Long Day: a second sun, straight overhead, boiling and streaming, and noon under it. */
+    private static void day(Canvas c, Active a, float t) {
+        if (!c.soft()) return;
+        float f = smooth(0, 26, t) * out(a, t, 40), r = a.scale(), clock = clock(c), risen = easeOut(t / 40);
+        if (f <= .01F) return;
+        Vec3 at = a.origin(), sun = at.add(0, 34 - 14 * (1 - risen), 0);
+        float size = 4.6F * (.15F + .85F * risen) * out(a, t, 30);
+        Radiance.star(c, sun, size, Math.min(1, f * 2), .95F, .9F, .35F);
+        Radiance.corona(c, sun, null, size * .97F, size * 4.2F, SUN, f, 1, risen, .55F);
+        Radiance.glow(c, sun, size * 7, SUN, .55F * f, .04F, .3F, 0);
+        loops(c, sun, size, 11, .8F, f, 90, 63);
+        Radiance.halo(c, sun, null, size * 3.1F, size * .9F, SUN, .55F * f, 1, .5F, .1F);
+        // Shafts lean down from it to the ground, wandering slowly as cloud light does.
+        int n = minimal() ? 4 : 9;
+        for (int i = 0; i < n; i++) {
+            float ang = i / (float) n * TWO_PI + clock * .0016F;
+            Radiance.shaft(c, sun.add(0, -size * .6, 0), flat(at, r * (.3 + .6 * hash(3, i)), ang, 0), size * .35F, 6.5F, SUN, .5F * f * (.45F + .55F * sin(clock * .02F + i * 1.9F)), 3, .45F, i * .31F + clock * .0004F);
+        }
+        Radiance.lamp(c, sun, 34 + r * .8F, SUN, 6.5F * f, true, 0, 0);
+        Radiance.caustic(c, at, r, 9, .02F, SUN, .4F * f, .6F, .5F);
+        if (t < 40) { float u = unit(t / 34); Radiance.caustic(c, at, r * easeOut(u) + 1, 9, .05F, SUN, 1.2F * (1 - u), 1.8F, 0); }
+    }
+
+    // =====================================================================================================
+    // The awakening
+    // =====================================================================================================
+
+    /** Whether someone's awakening is playing where {@code a} is: then the plain flash of its release is not drawn as well. */
+    private static boolean waking(Active a) {
+        for (Active o : SetPieceClient.running(Piece.SUN_WAKE)) if (o.seed() >= 0 && o.origin().distanceToSqr(a.origin()) < 16) return true;
+        return false;
+    }
+
+    /**
+     * The first time: day goes out of the place and into them. A moon crosses the sun that has come up at their back until
+     * only a thread and one bead of it are left; then the bead breaks, and the whole sun is theirs. It sinks into their chest.
+     */
+    private static void wake(Canvas c, Active a, float t) {
+        if (!c.soft() || a.seed() < 0 || !(a.bound(c) instanceof LivingEntity body) || !body.isAlive()) return;
+        for (Active o : SetPieceClient.running(Piece.SUN_WAKE)) if (o.seed() < 0 && o.entity() == a.entity() && o.start() >= a.start()) return;
+        float total = com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED + 1, after = t - total, k = unit(t / total);
+        Vec3 feet = a.at(c), heart = feet.add(0, 1.2, 0), to = toCamera(c, heart), behind = heart.subtract(to.scale(1.2));
+        Vec3 side = norm(to.cross(UP));
+        float near = smooth(1.2F, 3, (float) heart.distanceTo(c.camera())), clock = clock(c), size = 1.25F;
+        if (after < 3) {
+            float gone = 1 - smooth(-1, 3, after), dark = smooth(0, 20, t) * gone, shut = easeOut(t / 24), met = smooth(16, 25, t);
+            Radiance.glow(c, heart.subtract(to.scale(2.2)), 11 + 8 * k, DUSK, .8F * dark, 0, 0, 0);
+            Radiance.drain(c, feet, 12, .5F + 1.1F * k, .9F * k, dark, SUN, .7F);
+            streams(c, feet, heart, 12, dark * (1 - .5F * met), near);
+            // The sun at their back, a pale one, and the moon that slides across it.
+            float up = easeOut(t / 10);
+            if (met < 1) { Radiance.star(c, behind, size * .97F * up, near * (1 - smooth(.9F, 1, met)), .8F, .6F, .5F); Radiance.corona(c, behind, null, size * .94F * up, 3.2F * up, SUN, .8F * near * gone, 1, up, .2F); }
+            Vec3 moon = behind.add(to.scale(.12)).add(side.scale(2.75 * size * (1 - shut))).add(0, .5 * (1 - shut), 0);
+            Radiance.eclipse(c, moon, null, size, near * gone * smooth(0, 5, t), .11F, 2.6F * met * (.6F + .4F * k), mix(DUSK, SUN, met), .3F);
+            if (met > 0) Radiance.corona(c, behind, null, size * .98F, 5.4F, PALE, met * near * gone, 1, met, .6F + clock * .0003F);
+            Radiance.lamp(c, behind.add(0, .5, 0), 12, SUN, (1.3F * (1 - met) + .35F) * gone, true, .2F, 0);
+        }
+        if (after < 0) return;
+        // Third contact.
+        float flash = Math.max(0, 1 - after / 7), open = easeOut(after / 6), sink = smooth(16, 44, after), f = 1 - smooth(34, 48, after);
+        Vec3 bead = AuroraShapes.on(behind.add(to.scale(.2)), across(to), .11F * TWO_PI, size), sun = behind.lerp(heart, sink);
+        float r = 1.5F * open * (1 - .93F * sink);
+        Radiance.glow(c, bead, 6.5F, PALE, flash * near, 1, .5F, 0);
+        Radiance.star(c, sun, r, near, 1, .5F, .5F);
+        Radiance.corona(c, sun, null, r * .97F, (2 + 7.5F * open) * (1 - .75F * sink), SUN, near * f, 1, open, .2F);
+        loops(c, sun, r, 10, .7F, near * f * (1 - sink), 26, 91);
+        for (int i = 0; i < 3; i++) { float u = unit((after - i * 5) / 24); if (u > 0 && u < 1) Radiance.halo(c, sun, null, 2 + 7 * easeOut(u), 1.6F - .3F * i, SUN, (.9F - .2F * i) * (1 - u) * near, 1, .5F, i * .3F); }
+        Radiance.lamp(c, sun.add(0, .8, 0), 26, SUN, 4.2F * (1 - unit(after / 40)) + .5F * f, true, .25F, .1F);
+        for (int i = 0; i < 2; i++) { float u = unit((after - i * 6) / 26); if (u > 0) Radiance.caustic(c, feet, 1 + 12 * easeOut(u), 4, .25F * (1 - u), SUN, 1.6F * (1 - u), 1.5F, i * .4F); }
+        column(c, feet, .7F, 46, near * (1 - smooth(10, 30, after)), easeOut(after / 7), true);
+        // As it sinks in, the light it threw comes home with it.
+        if (sink > 0) streams(c, feet, heart, 7, sin(PI * sink) * .9F, near);
     }
 }

@@ -134,6 +134,9 @@ public final class SunbornService {
         SunbornNodes.tick(server);
     }
 
+    /** The eclipse of their awakening begins (the whole scene is one piece, on the pose's own ticks), or is cut short. */
+    public static void waking(ServerPlayer p, boolean begins) { show(p, Piece.SUN_WAKE, p.position(), p.position().add(0, 1, 0), 1, p, begins ? 0 : -1); }
+
     public static void awaken(ServerPlayer p) {
         Daylight.DAYLIGHT.fill(p);
         Flash.burst(p, p.getEyePosition(), p.getLookAngle(), 9, -1, 80);

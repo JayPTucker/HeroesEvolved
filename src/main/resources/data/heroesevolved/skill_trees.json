@@ -6057,7 +6057,7 @@
         {
           "id": "aurora_anvil_call",
           "name": "Anvil Call",
-          "description": "Mark a spot up to 26 blocks away. Compass needles ring it while an anvil of up to five Lodes forms high above, then it drops. Every Lode in it hits harder, most at the middle, and they all fly home.",
+          "description": "Mark a spot up to 26 blocks away. A ring of aurora marks it and fills with light while an anvil of up to five Lodes forms high above, then it drops as the light meets. Every Lode in it hits harder, most at the middle, and they all fly home.",
           "icon": "minecraft:anvil",
           "level": 3,
           "cost": 2,

@@ -22,15 +22,20 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## The look: four rules
 
-1. **Everything is aurora.** `AuroraShapes.sheet` is a grid coloured by height (a bright green hem, violet above) with
-   flickering rays and waves of light. `curtain`, `streamer`, `oval`, `hoop` and `corona` are built on it. Never a thin
-   line: the user found single field lines lackluster.
-2. **Iron rides the aurora.** A band reaches out first (the plan), then carries the iron home (the build).
-3. **Areas are telegraphed by compass needles** swinging to point at the spot.
+1. **Everything is aurora.** `AuroraShapes.sheet` hands its grid to `Radiance.veil`, which works the curtain out per
+   pixel: three sheets of rays behind one another that slide as the eye moves, a wavy hem, each ray its own height, and
+   folds that brighten where they turn edge on. `curtain`, `streamer`, `oval`, `hoop`, `corona` and `petals` are built on
+   it. `cord` is the strong heart of a ribbon (braided plasma); `lines` are currents running round a body.
+2. **Iron rides the aurora, and is iron.** A band reaches out first (the plan), then carries the iron home (the build).
+   `lode`, `dart` and `bristle` are turned metal with the curtains reflected in it (`Radiance.iron`); what is borrowed
+   from the world is drawn as the real block or tool (`AuroraShapes.junk`, Anvil Call's anvil).
+3. **Areas are told by the aurora itself:** `mark` (a circle) and `lane`, whose rays reach in as `full` goes to 1 on the
+   tick the server's hit lands. **Never compass needles on the ground: the user hates them** (December 22, 2026).
 4. **A shot that meets the field slides over it,** and the curtain ripples out from where it struck.
 
-Lodes are spindles of light, fine at both ends. The first ones were double-pointed crystals, which the user found low
-quality. Big domes need fine rays with dark gaps (`sharp` 3, `rayMin` 0) and a wavy hem, or they read as a frosted cake.
+The first Lodes were double-pointed crystals, which the user found low quality; then spindles of light, which read as
+triangles. A dome's tiers are rows of the same ball (`TIERS`, in degrees), all their rays running to one point overhead;
+stacked straight rings read as a cake.
 The browser sketches it was ported from are in `tools/effect-sketches/`.
 
 ## How her body moves
@@ -49,6 +54,15 @@ hauling against the pull before the hand closes, then a turn of the waist to sen
 - **The awakening** is `AURORA_AWAKEN`, charge and release on one `Beats`, until `AuroraMotion.AWAKENED`.
 
 ## Reusable patterns
+
+- **Lines of a field are seen only where a current runs.** Whole glowing loops round a body read as a cage. `lines`
+  lights a short bright bead with a long tail on each, on shells of three sizes, unevenly spaced.
+- **A wall of light needs light at its foot too.** Iron Tide's crest alone read as a lip in the air. It is one sheet lit
+  from the lip and one from the ground, with the iron thickest along the lip.
+- **A net is not rings round a cross.** Web was that, and looked like a target. Uneven spokes with threads that sag
+  between them read as a web at once.
+- **By day, hold back the sky and open the gaps.** A curtain over a bright sky is only pastel; `veil` covers more and
+  squares its light by `Day`, so the rays stand apart.
 
 - **A combo inside one key.** Lash's second and third blows answer the press through the action's `followUp`, so they
   skip the wait but still pay the key's price (`Ribbons.Lash.again`). A press before the arm is back is swallowed, not
@@ -72,4 +86,5 @@ aside).
 - The reactions with powers that don't exist yet (Entropy, Redshift, Heavyweight, Shade).
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Aurora like any power with no answer of its
   own.
-- The awakening is written but nothing in play starts it until the crossing does.
+- The awakening is written (`AURORA_WAKE`, begun and cut short by `AuroraService.waking`) but nothing in play starts it
+  until the crossing does.

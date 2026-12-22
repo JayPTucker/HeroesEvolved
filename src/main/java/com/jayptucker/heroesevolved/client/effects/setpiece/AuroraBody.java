@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.client.conjure.ClientConjure;
 import com.jayptucker.heroesevolved.conjure.Element;
 import com.jayptucker.heroesevolved.newpower.Soaring;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,16 +53,19 @@ final class AuroraBody {
         lodes(c, h, body, feet, tall, t, lit, red);
         // Lying flat, swimming or gliding, the field has no upright loops to pour round.
         if (!body.isVisuallySwimming() && !body.isFallFlying())
-            petals(c, feet, OUT[(int) h.growth] + .3, tall * 1.14, t, .55F * lit * (self ? .5F : 1), red, h.growth >= 2 ? 4 : 3);
+        {
+            petals(c, feet, OUT[(int) h.growth] + .3, tall * 1.14, t, .26F * lit * (self ? .5F : 1), red, h.growth >= 2 ? 4 : 3);
+            lines(c, feet, OUT[(int) h.growth] + .3, tall * 1.14, t, .85F * lit * (self ? .35F : 1), red, minimal() ? 4 : 8);
+        }
         if (limbs != null) worn(c, h, body, limbs, t, red);
         held(c, h, body, feet, t, red);
         if (storm > 0) {
             float on = smooth(4, 26, sinceStorm(h, c));
             AuroraArt.sky(c, feet, t, 60, on * (body.distanceToSqr(c.camera()) < 90 * 90 ? 1 : 0), red, 4, 16);
         }
-        if (h.spent()) for (int k = 0; k < 10; k++)
-            needle(c, flat(feet, 1.5, k / 10F * TWO_PI, 0), hash(30, k) * TWO_PI + t * (.15F + .25F * hash(31, k)) * (k % 2 == 0 ? -1 : 1), .28F, 0, true);
-        if (c.glow() && !self) c.glow(feet.add(0, tall * .58, 0), 1.5F, mix(TEAL, RED, red), (.05F + .1F * lit) * (h.spent() ? 0 : 1));
+        // Spent, the field gutters: a low scrap of it comes and goes round the feet.
+        if (h.spent()) oval(c, feet.add(0, .04, 0), .95F, .5F, t, ring().n(26).arc(.55F, t * .03F).flare(.1F), look().alpha(.4F * smooth(.35F, .9F, .5F + .5F * sin(t * .21F) * sin(t * .067F + 1))).seed(5).red(red));
+        if (c.soft() && !self) shine(c, feet.add(0, tall * .58, 0), 1.5F, mix(TEAL, RED, red), (.05F + .1F * lit) * (h.spent() ? 0 : 1));
     }
     private static float sinceStorm(Held h, Canvas c) {
         // The storm's own pillar is its opening; the sky follows it in.
@@ -120,7 +122,7 @@ final class AuroraBody {
             Vec3[] frame = across(along), path = new Vec3[25];
             for (int i = 0; i <= 24; i++) { float k = i / 24F; path[i] = on(a.lerp(b, .3 + .75 * k), frame, k * 1.6F * TWO_PI + t * .12F * (side == 0 ? 1 : -1), .17); }
             streamer(c, path, norm(along).scale(-1), .22F, t, band().alpha(.8F * out).seed(side + 2).rayMin(.4F).lift(.05F).red(red));
-            if (c.glow()) c.glow(b, .25F, mix(GREEN, RED, red), .3F * out);
+            if (c.soft()) shine(c, b, .25F, mix(GREEN, RED, red), .3F * out);
         }
         if (h.growth >= 2) {
             Vec3 up = norm(l.crown.subtract(l.shoulder[0].lerp(l.shoulder[1], .5)));
@@ -155,16 +157,15 @@ final class AuroraBody {
                 board = h.eased(BOARD, p), hover = h.eased(HOVER, p), mail = armoured(body), trail = h.eased(TRAIL, p);
         if (dome > 0) {
             float size = (float) (h.flag(WIDE) ? AuroraGeometry.HAVEN : AuroraGeometry.DOME);
-            corona(c, feet, size, t, AuroraShapes.dome().rise(easeOut(dome)).alpha(dome).red(red).boost(AuroraArt.struck(c, .2F, .55F)));
-            int n = h.flag(WIDE) ? 34 : 22;
-            for (int k = 0; k < n; k++) { float a = k / (float) n * TWO_PI; needle(c, flat(feet, size * 1.12, a, 0), a, .2F * dome, .7F, false); }
+            corona(c, feet, size, t, AuroraShapes.dome().rise(easeOut(dome)).alpha(dome * (self ? .62F : 1)).red(red).boost(AuroraArt.struck(c, .2F, .55F)));
+            Radiance.field(c, feet, size * 1.06F, 2.4F, .14F, dome, .9F, .30F, red, .5F);
+            Radiance.lamp(c, feet.add(0, size * .55, 0), size * 1.7F, mix(CAST, RED, red), .9F * dome, false, 0, 0);
         }
         if (front > 0) front(c, body, feet, front, t);
         if (gather > 0) {
             float held = h.since(GATHERING, p) + AuroraGeometry.REPULSE_FIRES + 4, full = unit(held / AuroraGeometry.REPULSE_FULL), reach = (float) AuroraGeometry.repulse((int) held);
             oval(c, feet.add(0, .85, 0), .95F, .34F, t, ring().n(36).arc(full, -HALF_PI).flare(.05F).wobble(.03F), look().rows(3).alpha(.95F * gather).seed(6).boost(full >= 1 ? .4F : 0));
-            int n = Math.round(12 + reach * 1.6F);
-            for (int k = 0; k < n; k++) { float a = k / (float) n * TWO_PI; needle(c, flat(feet, reach, a, 0), turn(-HALF_PI, a, unit(full * n - k)), .36F * gather, .8F, false); }
+            mark(c, feet, reach, full, gather, red, .4F);
         }
         if (star > 0) star(c, body, star, h.since(LODESTAR, p), t);
         if (charge > 0) {
@@ -174,13 +175,12 @@ final class AuroraBody {
                 float in = unit(full * 6 - i + .4F);
                 if (in > 0) hoop(c, palm.add(aim.scale(1.1 + i * 1.3)), aim, (.42F + .1F * sin(t * .3F + i)) * in * (self ? .8F : 1), .4F + .6F * unit(full * 6 - i - .4F), .3F, full >= 1 ? .3F + .2F * sin(t * .8F) : 0, t, look().alpha(charge * in).seed(i));
             }
-            spindle(c, palm.add(aim.scale(.2)), aim, .12F + .3F * full, .05F + .04F * full, HOT, TEAL, charge);
-            if (c.glow()) c.glow(palm, .25F + .3F * full, SEAM, .6F * charge);
+            dart(c, palm.add(aim.scale(.35)), aim, (.1F + .25F * full) * charge, .03F + .05F * full, .15F + .75F * full, .6F * charge);
         }
         if (board > 0) board(c, h, body, feet, board, t);
         if (hover > 0) {
             oval(c, feet.add(0, -.06, 0), .75F, 1, t, ring().n(30).up(UP.scale(-1)).flare(.4F), look().rows(5).alpha(.85F * hover).seed(4));
-            if (c.glow()) c.glow(feet.add(0, -.1, 0), 1, GREEN, .35F * hover);
+            if (c.soft()) shine(c, feet.add(0, -.1, 0), 1, GREEN, .35F * hover);
         }
         if (trail > 0 && h.trail.size() > 3) streamer(c, path(h, p, 14, .28), UP, .3F, t, look().rows(3).tail().alpha(trail).seed(4).rayMin(.6F).flow(.2F, 2));
         if (mail > 0) mail(c, body, feet, t);
@@ -206,9 +206,17 @@ final class AuroraBody {
         float s = (.6F + .15F * sin(t * .3F)) * (self ? .6F : 1);
         hoop(c, palm, aim.scale(-1), .32F * s * up, 1, .35F * s, 0, t, look().seed(3));
         hoop(c, palm, aim.scale(-1), .62F * s * up, .6F, .5F * s, 0, t, look().alpha(.7F).seed(6));
-        if (c.glow()) { c.glow(palm, .7F * s, SEAM, .8F * up); c.glow(palm, 1.8F * s, TEAL, .2F * up); }
+        if (c.soft()) { shine(c, palm, .7F * s, SEAM, .8F * up); shine(c, palm, 1.8F * s, TEAL, .2F * up); }
         Vec3[] b = across(aim);
         double length = AuroraGeometry.LODESTAR_RANGE;
+        for (int k = 0; k < (minimal() ? 4 : 9); k++) {
+            Vec3[] path = new Vec3[23];
+            for (int i = 0; i <= 22; i++) {
+                double q = i / 22.0, along = length * q * (.6 + .4 * hash(71, k)), wide = AuroraGeometry.LODESTAR_CONE * along * (.25 + .7 * hash(72, k)) * (1.25 - .35 * q);
+                path[i] = on(palm.add(aim.scale(along)), b, k * 2.4 + t * .015 + q * 1.1, wide);
+            }
+            cord(c, path, .13F * (self ? .6F : 1), (.45F + .55F * Math.max(0, sin(t * .35F + k * 1.9F))) * up * (self ? .5F : 1), smooth(0, 10, since), .65F, k * .19F);
+        }
         int n = steps(c, palm, 28);
         for (int k = 0; k < 5; k++) {
             Vec3[] hem = new Vec3[n + 1], top = new Vec3[n + 1];
@@ -242,7 +250,7 @@ final class AuroraBody {
             lode(c, from.lerp(slot, easeOut(up)), UP.lerp(ahead, easeOut(up)), .34F + .26F * up, 1, 0);
         }
         oval(c, deck.add(0, -.02, 0), .68F, .4F + .5F * fly, t, ring().n(28).up(UP.scale(-1)).flare(.12F).wobble(.05F), look().rows(3).alpha(up).seed(4));
-        if (c.glow()) { c.glow(deck.add(0, -.1, 0), 1.1F, GREEN, .4F * up); c.glow(deck, .5F, SEAM, .3F * up); }
+        if (c.soft()) { shine(c, deck.add(0, -.1, 0), 1.1F, GREEN, .4F * up); shine(c, deck, .5F, SEAM, .3F * up); }
         Vec3[] path = path(h, c.partial, wind > 0 ? 28 : 20, -.14);
         if (path.length < 4 || path[0].distanceToSqr(path[path.length - 1]) < .4) return;
         // On the ground the wake stands up behind her; in the sky it hangs down.
@@ -251,7 +259,7 @@ final class AuroraBody {
         float high = unit(((float) drop - 1.5F) / 3) * fly;
         for (int s = -1; s <= 1; s += 2) {
             Vec3 lean = (high > .5F ? UP.scale(-1) : UP).add(side.scale(s * .35));
-            streamer(c, path, lean, k -> (1.5F + 1.3F * high + wind) * (float) Math.pow(1 - k, .6) * (.3F + .7F * smooth(0, .12F, k)), t, look().rows(5).alpha(.8F * up).seed(7 + s).boost(.35F * wind));
+            streamer(c, path, lean, k -> (1.2F + 1.3F * high + wind) * (.8F + .2F * sin(k * 11 - t * .3F)) * (.3F + .7F * smooth(0, .15F, k)), t, look().rows(5).open(2).tail().alpha(up).seed(7 + s).rayMin(.15F).boost(.35F * wind));
         }
     }
 
@@ -290,7 +298,8 @@ final class AuroraBody {
     private static void plate(Canvas c, Vec3 at, Vec3 dir, Vec3 feet, float k, float size, float t, int i) {
         Vec3 from = flat(feet, .8, i * 1.3F + t * .02F, 1.02), way = norm(dir);
         Vec3 now = from.lerp(at, k);
-        if (c.solid()) bar(c, now, UP.lerp(way, k), size / 2, .035F, STEEL);
-        spindle(c, now, norm(UP.lerp(way, k)), size * .6F, .03F, SEAM, TEAL, .75F + .25F * sin(t * .15F + i));
+        Vec3 lies = norm(UP.lerp(way, k)).scale(size * .5);
+        Radiance.iron(c, now.subtract(lies), now.add(lies), new float[] {.018F, .042F, .05F, .042F, .018F}, 6, 1, .05F + .05F * sin(t * .15F + i), 0, i * .13F);
+        shine(c, now, size * .5F, GREEN, .28F);
     }
 }

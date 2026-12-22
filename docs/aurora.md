@@ -10,9 +10,13 @@ aside; the aurora is that fight made visible. Aurora is **crowd control**: it mo
 light and bends every shot around the people it protects. At the turning it raises the planet's field as a dome across
 the sky while Sunborn drinks what breaks through ([2.0-plan.md](2.0-plan.md), section 7).
 
-- **Palette:** sheets of aurora with a bright green hem fading to violet above, with steel-grey iron that glows
-  cyan-white along its seams where the field holds it. Every path, dome, rail and ring is
-  drawn as aurora.
+- **Palette:** curtains of aurora with a bright green hem, blue and violet higher up and a thin pink edge under the
+  strongest of them, and polished iron that shows the lights in its faces. Every path, dome, rail and ring is drawn as
+  aurora: folds hang one behind another and slide past each other as you walk round them, and rays stand along their
+  whole length, each to its own height.
+- **Where something is about to land,** night falls on that patch of ground inside an oval of aurora, and rays reach in
+  from its edge until they meet in the middle on the instant it lands. Pole Shift's is red until the field flips.
+- **The field shows round your body** while you use it: thin currents run from over your head, out, and down to your feet.
 - **Element:** iron (the field). See "Reactions".
 - **Not Telekinesis:** Telekinesis holds anything by force and catches bullets. Aurora moves only what the field can
   hold (iron, and faintly the iron in living blood), works in attract and repel, and **bends** shots around a field
@@ -20,8 +24,8 @@ the sky while Sunborn drinks what breaks through ([2.0-plan.md](2.0-plan.md), se
 
 ## Lodes: the iron on your body
 
-Aurora's resource is **Lodes**: slivers of iron so charged that they show as spindles of cyan-white light (fine at
-both ends, no crystal faces), standing along your field and eased one at a time. Only when Demagnetised does the light
+Aurora's resource is **Lodes**: spindles of polished iron, fine at both ends, with the aurora in their faces and a
+little light at each tip. They stand along your field and are eased one at a time. Only when Demagnetised does the light
 go out, leaving plain grey pins.
 
 - You start with room for **8**; it grows to **20** by Level 30.
@@ -223,6 +227,10 @@ the powers they need.
 
 These wait for the crossing and the flare's story.
 
+- **How the awakening looks:** night falls round you inside a wide oval of aurora, and it closes in. The lights are drawn
+  down out of the sky in a spiral while the iron in the ground stirs, stands up and finds the lines of your field. Then
+  it breaks: a crown of curtains opens overhead, a ring of them runs out across the ground, and the iron flies home to
+  your waist.
 - **Awakening:** in danger from shots, a falling block or an armoured attacker, the shots stop short and bend away in a
   sudden curtain of aurora, and the iron around tears loose.
 - **At the observatory (around Level 10):** Aurora and Sunborn learn their two-player combo: Sunborn's beam through

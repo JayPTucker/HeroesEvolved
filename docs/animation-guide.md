@@ -208,6 +208,7 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
 | The player seen elsewhere | A stand-in or afterimage rendering the real player model | Cyclone runner, afterimages, `TimeGhosts` |
 | The view | A camera mixin (`TornadoCameraMixin` + `TempestCamera`) | the pulled-back view for every Cyclone run and Tempest, gliding out and home |
 | Air, heat or space that bends what is behind it | `Refraction.band` / `halo` / `streak` queued in the SOFT pass; `SetPieceClient` flushes them through the `heroes_refract` shader between SOFT and GLOW | Sonic's shock fronts, its dive and Crescendo gather, the ring of air round a dazed head |
+| Light and matter plain triangles can't be: a star, a corona, plasma, glass, caustics, light that throws shadows, aurora curtains, a glowing mark on real ground, polished iron | `Radiance` (`star`, `corona`, `plasma`, `shaft`, `lens`, `caustic`, `lamp`, `veil`, `field`, `lane`, `iron`…), called in any pass, drawn between SOFT and GLOW | every Sunborn and Aurora move (`SunbornArt`, `AuroraArt`) |
 | A status the struck player feels (sound, sight) | A client mirror fed on each hit, drained locally on the server's rule; a tickable sound on MASTER under `DazeView.duck`, the scene copy (`SceneCopy`) drawn over the HUD, a `ComputeCameraAngles` roll; a TAIL mixin on `setupRotations` to sway the body | Sonic's daze (`SonicDazeClient`) |
 
 ### LightningRenderer (short strokes)

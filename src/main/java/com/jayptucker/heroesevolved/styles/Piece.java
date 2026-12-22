@@ -972,7 +972,9 @@ public enum Piece {
     // The bearer's heart (worldwalking/Bearer, Waking): seed Waking.STIR a beat of what sleeps in them, STOP the whole of its waking (target: the way they face).
     WW_WAKE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_CUT + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 24),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
-    CAST_OVER(2);
+    CAST_OVER(2),
+    // The first time each of these wakes, charge and release in one (seed below 0: it was cut short, draw no more of it).
+    SUN_WAKE(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED + 50), AURORA_WAKE(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED + 56);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

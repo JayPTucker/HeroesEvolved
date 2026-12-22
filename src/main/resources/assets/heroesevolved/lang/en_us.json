@@ -3651,7 +3651,7 @@
   "action.heroesevolved.aurora_rail_line": "Rail Line",
   "action.heroesevolved.aurora_rail_line.desc": "Fire a rail of aurora at iron up to 40 blocks away, or at any block within 24, and ride it there. Foes on the line are struck and dragged along. Sneak to step off early and keep your speed.",
   "action.heroesevolved.aurora_anvil_call": "Anvil Call",
-  "action.heroesevolved.aurora_anvil_call.desc": "Mark a spot up to 26 blocks away. Compass needles ring it while an anvil of up to five Lodes forms high above, then it drops. Every Lode in it hits harder, most at the middle, and they all fly home.",
+  "action.heroesevolved.aurora_anvil_call.desc": "Mark a spot up to 26 blocks away. A ring of aurora marks it and fills with light while an anvil of up to five Lodes forms high above, then it drops as the light meets. Every Lode in it hits harder, most at the middle, and they all fly home.",
   "action.heroesevolved.aurora_lodestone_mail": "Lodestone Mail",
   "action.heroesevolved.aurora_lodestone_mail.desc": "Your Lodes lock on as plates of armour over any slot you wear nothing in. A blow knocks its plate off, and it flies back after a moment. It drains stamina while it's on; press again to take it off.",
   "action.heroesevolved.aurora_curtain": "Curtain",

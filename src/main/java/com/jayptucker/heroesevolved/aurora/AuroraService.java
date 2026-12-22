@@ -163,6 +163,9 @@ public final class AuroraService {
     }
 
     /** The awakening: the field answers all at once. */
+    /** The aurora of their awakening begins (the whole scene is one piece, on the pose's own ticks), or is cut short. */
+    public static void waking(ServerPlayer p, boolean begins) { show(p, Piece.AURORA_WAKE, p.position(), p.position().add(0, 1, 0), 1, p, begins ? 0 : -1); }
+
     public static void awaken(ServerPlayer p) {
         Repulse.wave(p, p.position().add(0, .1, 0), 7, 2, 1.5, null, 0);
         show(p, Piece.AURORA_STORM, p.position(), p.position().add(0, 1, 0), 1, p);

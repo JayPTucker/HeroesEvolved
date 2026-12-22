@@ -24,7 +24,7 @@ import static com.jayptucker.heroesevolved.aurora.AuroraGeometry.*;
 import static com.jayptucker.heroesevolved.aurora.AuroraService.*;
 
 /**
- * Scrapstorm, Aurora's first signature: needles round the spot swing to point at it (the warning), then every loose
+ * Scrapstorm, Aurora's first signature: an oval of aurora falls on the spot and fills (the warning), then every loose
  * iron thing, your Lodes and whoever is near whirl up in a column of ribbons that shreds what it holds and throws it
  * all out. The wind is the mod's one tornado ({@link TornadoWind}); a second press throws it early.
  */

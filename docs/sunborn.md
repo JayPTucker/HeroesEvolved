@@ -12,9 +12,11 @@ prism that splits one beam across a crowd. With Aurora it stops the flare: at th
 aside and Sunborn drinks what breaks through and sends it back up ([2.0-plan.md](2.0-plan.md), section 7).
 
 - **Palette:** white-gold cores, warm gold, pale amber halos, a little rose-gold at the edges;
-  never Pyrokinesis's orange and red. Its shapes are the sun's and a lens's: discs, halos, sunbursts of tapered rays,
-  corona flares, and lenses of light that gather it to a burning focus. A beam is a wide shaft with a
-  white core, a gold sheath and halos sliding along it.
+  never Pyrokinesis's orange and red.
+- **Its shapes:** you hold a star. What gathers in your palm is a small sun with a boiling face and a streaming corona;
+  what you throw arcs like a prominence off one; what is spent leaves a sunspot cooling in the ground. Light bends
+  through clear lenses, lies on the ground as the bright nets sunlight makes under water, and throws the shadows of
+  whoever stands near. A beam is a wide shaft with a white core, a gold sheath and halos sliding along it.
 - **Element:** light. See "Reactions".
 - **Not Pyrokinesis:** fire burns and spreads and lights the world; Sunborn's light never sets anything alight. It
   heats, blinds, cuts and sears, and what it touches glows gold and cools.
@@ -225,6 +227,9 @@ the powers they need.
 
 These wait for the crossing and the flare's story.
 
+- **How the awakening looks:** a sun comes up at your back and a moon crosses it. The day goes out of the place and
+  into you, until only a thread of light and one bright bead are left. Then the bead breaks and the whole sun is yours:
+  its corona streams out, everyone near throws a long shadow, and it sinks into your chest.
 - **Awakening:** in danger in the open, the light of the sun pours into the veins all at once and bursts out as a
   flash that throws the attacker back.
 - **At the observatory (around Level 10):** Sunborn and Aurora learn their combo: Burning Glass through Aurora's Field
