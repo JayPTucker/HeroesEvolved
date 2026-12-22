@@ -37,6 +37,8 @@ public final class HeroesEvolvedConfig {
 
     public static final class Common {
         public final ModConfigSpec.BooleanValue sylarEnabled, sylarCanStealPowers;
+        /** The switches of the old world's events (events/WorldEvent), and of the few that could run in the new world. Ask {@code WorldEvent.on}. */
+        public final java.util.Map<com.jayptucker.heroesevolved.events.WorldEvent, ModConfigSpec.BooleanValue> oldWorldEvents, newWorldEvents;
         public final ModConfigSpec.BooleanValue bunkerEnabled, prologueEnabled;
         /** Write the FTB Quests chapter that mirrors the Journal's Objectives, when FTB Quests is installed (compat/ftbquests). */
         public final ModConfigSpec.BooleanValue ftbQuestsChapter;
@@ -61,6 +63,12 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue mobKillMaximumRewardedKills;
         public final ModConfigSpec.BooleanValue mobLevelScaling;
         public final ModConfigSpec.DoubleValue mobLevelScalingStrength;
+        /** What the fall into the new world burns (newworld/Burning). */
+        public final ModConfigSpec.BooleanValue newWorldBurnsArmor;
+        public final ModConfigSpec.IntValue newWorldAshPercent;
+        /** Whether each of the story's cutscenes plays when the story comes to it (cutscene/CutsceneSettings). */
+        public final java.util.Map<com.jayptucker.heroesevolved.cutscene.Cutscene, ModConfigSpec.BooleanValue> cutscenes =
+                new java.util.EnumMap<>(com.jayptucker.heroesevolved.cutscene.Cutscene.class);
         public final ModConfigSpec.IntValue baseEnergy;
         public final ModConfigSpec.DoubleValue energyPerPowerLevel;
         public final ModConfigSpec.DoubleValue staminaRegenerationPerSecond;
@@ -313,6 +321,18 @@ public final class HeroesEvolvedConfig {
                             "no story or world event starts for them (Sylar, the Company, village calls, storms, meteors, travellers,",
                             "renegades, visions, paintings). Events already under way carry on. 0 turns the check off.")
                     .defineInRange("afkMinutes", 5, 0, 120);
+            oldWorldEvents = new java.util.EnumMap<>(com.jayptucker.heroesevolved.events.WorldEvent.class);
+            newWorldEvents = new java.util.EnumMap<>(com.jayptucker.heroesevolved.events.WorldEvent.class);
+            builder.comment("Which of the old world's events may start by themselves there (the admin console's Events: old world).",
+                    "Three have their switch elsewhere: Starfall (meteors.showers), the Company (company.notices) and Sylar (sylar.enabled).").push("oldWorld");
+            for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
+                if (event.needsOldSwitch()) oldWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, true));
+            builder.pop();
+            builder.comment("The same events in the new world (2.0), where they are off: it has events of its own.",
+                    "Only these could happen there at all. The Eclipse, Starfall, the Company, Sylar and the rest never do.").push("newWorld");
+            for (var event : com.jayptucker.heroesevolved.events.WorldEvent.values())
+                if (event.reachesNewWorld) newWorldEvents.put(event, builder.comment(event.title + ": " + event.what + ".").define(event.id, false));
+            builder.pop();
             builder.pop();
             builder.push("compat");
             ftbQuestsChapter = builder.comment("With FTB Quests installed, write a Heroes Evolved chapter (a quest for each of the Journal's Objectives)",
@@ -443,6 +463,23 @@ public final class HeroesEvolvedConfig {
                     .comment("How strongly mobs keep pace. At 1, each Power Level adds 5% health and 2.5% damage: twice the health and half again the damage at Level 20. 0.5 halves that; 2 (the most) doubles it.")
                     .defineInRange("levelScalingStrength", 1.0D, 0.0D, 2.0D);
 
+            builder.pop();
+
+            builder.push("newWorld");
+            newWorldBurnsArmor = builder
+                    .comment("Whether the armor someone wears burns off them as they fall into the new world.")
+                    .define("burnsArmor", true);
+            newWorldAshPercent = builder
+                    .comment("How many of the stacks someone carries (baubles and backpacks too) are ash when they strike the new world,",
+                            "in percent, picked at random. The story's one-of-a-kind things never burn. 0 burns nothing.")
+                    .defineInRange("ashPercent", 80, 0, 100);
+            builder.pop();
+
+            builder.push("cutscenes");
+            for (com.jayptucker.heroesevolved.cutscene.Cutscene scene : com.jayptucker.heroesevolved.cutscene.Cutscene.values())
+                cutscenes.put(scene, builder
+                        .comment(scene.title + ": " + scene.shows + ". Off: " + scene.off + ". What it does to the story happens either way.")
+                        .define(scene.id, true));
             builder.pop();
 
             builder.push("energy");

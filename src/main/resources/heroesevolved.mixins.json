@@ -15,6 +15,7 @@
     "BlockEntityStallMixin",
     "BlockEntityChangedMixin",
     "CreateKineticSeizeMixin",
+    "McaVillageFoundingMixin",
     "PlayerListSaveAccess",
     "ChunkMapAccess",
     "FilmChunkFocusMixin",
@@ -64,10 +65,13 @@
     "NewWorldNetherPortalMixin",
     "NewWorldEndPortalMixin",
     "NewWorldStructuresMixin",
+    "NewWorldStructureMixin",
     "NewWorldTerrainMixin",
     "NewWorldFeaturesMixin",
     "NewWorldLootMixin",
-    "MultiNoiseBiomeSourceAccessor"
+    "MultiNoiseBiomeSourceAccessor",
+    "LevelBiomesAccess",
+    "StructureManagerAccess"
   ],
   "client": [
     "MismatchScreenMixin",
@@ -92,6 +96,9 @@
     "VoiceGroupHudMixin",
     "UltimineHudMixin",
     "CameraSectionsMixin",
+    "LandBelowMixin",
+    "LandBelowIrisMixin",
+    "LandBelowSodiumMixin",
     "BurnSkinMixin",
     "BreachRenderTypeMixin",
     "FlightSprintMixin",

@@ -70,6 +70,13 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
                 getParentModel().renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(TED_GLOW)), 0xF000F0, OverlayTexture.NO_OVERLAY);
             }
         });
+        // Peter and Claire as the black hole tears their powers out of them (endgame/Reckoning), as a player's body lights.
+        addLayer(new RenderLayer<>(this) {
+            @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StoryActorEntity actor, float limbSwing,
+                                         float limbAmount, float partial, float age, float yaw, float pitch) {
+                com.jayptucker.heroesevolved.render.TornPowerLayer.light(getParentModel(), pose, buffers, actor, partial, age);
+            }
+        });
         // Where the right hand and the belly were drawn, for a scene that has to fit something to them.
         addLayer(new RenderLayer<>(this) {
             @Override public void render(PoseStack pose, MultiBufferSource buffers, int light, StoryActorEntity actor, float limbSwing,
@@ -179,7 +186,7 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         // In the Time vision, nobody at ground zero is drawn while the explosion stands where they were.
         if (role != Role.NOAH && role != Role.CLAIRE && IntroScene.isVision() && !IntroScene.isStill() && TimeIntroService.isCity(actor.level())
                 && IntroScene.t(partial) >= 0) return;
-        frame = ActorMotion.blend(actor.previousPose, actor.previousAge, actor.shownPose, actor.poseAge(partial));
+        frame = ActorMotion.blend(actor.previousPose, actor.previousAge, actor.shownPose, age(actor, partial));
         feet = new Matrix4f(pose.last().pose());
         pose.pushPose();
         // Kneeling or sitting: the model hangs from the hips, so the whole body drops.
@@ -194,8 +201,13 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
     /** How far {@code actor} has gone over from upright to stretched out in the air along the pull, 0 to 1. */
     private static float stretched(StoryActorEntity actor, float partial) {
         if (actor.pose() != StoryActorEntity.Pose.HELD && actor.pose() != StoryActorEntity.Pose.LEAP) return 0;
-        float over = Mth.clamp(actor.poseAge(partial) / ActorMotion.OVER, 0, 1);
+        float over = Mth.clamp(age(actor, partial) / ActorMotion.OVER, 0, 1);
         return over * over * (3 - 2 * over);
+    }
+
+    /** How long {@code actor} has been in its pose, less what the slow motion of Sylar's death's film has held it back by. */
+    private static float age(StoryActorEntity actor, float partial) {
+        return com.jayptucker.heroesevolved.client.hole.LastCutClient.slowed(actor.poseAge(partial), partial);
     }
 
     /** One see-through drawing of a body: what it wears, how solid it is and its colour, and the buffers it goes to. */

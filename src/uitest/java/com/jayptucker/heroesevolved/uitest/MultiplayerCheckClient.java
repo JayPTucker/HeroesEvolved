@@ -81,8 +81,8 @@ public final class MultiplayerCheckClient {
     private static int callAt = -1, cageAt = -1, spoolAt = -1, talkAt = -1, homeAt = -1, stormAt = -1, heatAt = -1, nightAt = -1,
             arrivedAt = -1, filmShots;
     private static boolean filmSeen, filmOver;
-    /** The eruption film's photographs: its ticks, one or two in each shot (flare/EruptionGeometry). */
-    private static final int[] FILM_PHOTOS = {12, 60, 92, 160, 215, 268, 300, 372, 420, 500, 600};
+    /** The sun struck: its photographs' ticks, through every beat (endgame/hole/DriftGeometry). */
+    private static final int[] FILM_PHOTOS = {12, 40, 70, 100, 114, 130, 143, 158, 176, 192, 206};
     private static boolean flareCleared, cutSeen, drankSeen;
     private static int fovWas = -1;
     private static float heatMost;
@@ -91,11 +91,11 @@ public final class MultiplayerCheckClient {
      * *To be Continued...* showed and it went again once the server let this player go (-1 until then), and the film's
      * photographs taken.
      */
-    private static int sylarAt = -1, holeFilmAt = -1, fallAt = -1, strikeAt = -1, holeShots, eatAt = -1;
+    private static int sylarAt = -1, holeFilmAt = -1, fallAt = -1, strikeAt = -1, movedAt = -1, holeShots, eatAt = -1;
     /** His death's film here (client/hole/LastCutFilm): when it began, the beat photographed last, the inrush and the sweep. */
     private static int cutAt = -1, cutShot = -1, resistAt = -1, sweptAt = -1;
     private static boolean woundSeen;
-    private static final int[] HOLE_FILM = {20, 120, 330, 560};
+    private static final int[] HOLE_FILM = {40, 114, 150, 200};
     /** Peter and Claire in the film (endgame/Reckoning): how many of their two photographs are taken, and whether both were here. */
     private static int companyShot;
     private static boolean companySeen;
@@ -626,8 +626,8 @@ public final class MultiplayerCheckClient {
         }
         if (homeAt >= 0 && age == homeAt + 40 && claire != null) face(mc, claire.getEyePosition());
         if (homeAt >= 0 && age == homeAt + 44) capture = "multiplayer-claire-home.png";
-        // The eruption film: each shot photographed with its letterbox (the film hides the rest of the HUD itself).
-        float film = com.jayptucker.heroesevolved.client.effects.EruptionFilm.t(0);
+        // The sun struck: each beat photographed (the film hides the rest of the HUD itself).
+        float film = com.jayptucker.heroesevolved.client.hole.DriftFilm.t(0);
         if (film >= 0) {
             if (!filmSeen) {
                 filmSeen = true;
@@ -763,12 +763,12 @@ public final class MultiplayerCheckClient {
             face(mc, com.jayptucker.heroesevolved.client.hole.HoleEatClient.core().add(0, -14, 0));
             capture = "multiplayer-hole-eating.png";
         }
-        if (com.jayptucker.heroesevolved.client.effects.EruptionFilm.playing()) {
+        if (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()) {
             if (holeFilmAt < 0) {
                 holeFilmAt = age;
                 PreviewQuiet.report("MULTIPLAYER_CHECK hole-film PASS the film from the hole began on this client");
             }
-            float t = com.jayptucker.heroesevolved.client.effects.EruptionFilm.t(0);
+            float t = com.jayptucker.heroesevolved.client.hole.DriftFilm.t(0);
             if (holeShots < HOLE_FILM.length && t >= HOLE_FILM[holeShots]) capture = "multiplayer-hole-film-" + (++holeShots) + ".png";
         }
         // Then the crossing: the fall into the new world and the strike (LandfallPayload).
@@ -776,7 +776,13 @@ public final class MultiplayerCheckClient {
             fallAt = age;
             PreviewQuiet.check("MULTIPLAYER_CHECK hole-fall", holeFilmAt >= 0, "the fall into the new world began" + (holeFilmAt >= 0 ? " after the film" : " without the film"));
         }
-        if (fallAt >= 0 && age == fallAt + 30) capture = "multiplayer-hole-falling.png";
+        if (fallAt >= 0 && movedAt < 0 && com.jayptucker.heroesevolved.client.newworld.LandfallClient.eyes(0) > 0) {
+            movedAt = age;
+            PreviewQuiet.report("MULTIPLAYER_CHECK hole-loaded PASS the new world was loaded and they began to fall " + (age - fallAt) + " ticks after they crossed");
+        }
+        // Their eyes open, on the sky, then the land.
+        if (movedAt >= 0 && age == movedAt + 90) capture = "multiplayer-hole-falling.png";
+        if (movedAt >= 0 && age == movedAt + 145) capture = "multiplayer-hole-land-below.png";
         if (fallAt >= 0 && strikeAt < 0 && !com.jayptucker.heroesevolved.client.newworld.LandfallClient.falling()) {
             strikeAt = age;
             PreviewQuiet.report("MULTIPLAYER_CHECK hole-strike PASS the strike reached this client in " + mc.level.dimension().location());

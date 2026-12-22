@@ -171,14 +171,18 @@ public final class Meteors {
      * with no meteorite in its crater, that never touches {@code who}. Drawn in the End's light ({@code Piece.LANDFALL_IMPACT}).
      */
     public static void landing(ServerLevel level, Vec3 at, net.minecraft.world.entity.Entity who, float strike) {
-        float blast = MeteorGeometry.blast(false) * strike;
         boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), blast, null);
         Impact.start(level, at, false, strike, griefing, false, Impact.Seat.NONE, who);
+        landingSeen(level, at, strike);
+        boom(level, at, false, MeteorGeometry.Boom.LANDED, strike);
+    }
+
+    /** What {@link #landing} looks and sounds like close by, with nothing dug or hurt (a showing of the fall). */
+    public static void landingSeen(ServerLevel level, Vec3 at, float strike) {
+        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), MeteorGeometry.blast(false) * strike, null);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, 2.5F, 0.6F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 1.5F, 0.5F);
         if (wet(level, at)) level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.WEATHER, 3, 0.5F);
-        boom(level, at, false, MeteorGeometry.Boom.LANDED, strike);
     }
 
     private static Meteor launch(ServerLevel level, Vec3 start, Vec3 land, boolean great, int fall, BlockPos bell) {
@@ -589,7 +593,7 @@ public final class Meteors {
         if (griefing) {
             // A great one landing in its village: note what stood there first, to rebuild if the village lives.
             int r = Math.round(MeteorGeometry.crater(m.great) * left);
-            if (m.great && m.bell != null && at.distanceTo(Vec3.atBottomCenterOf(m.bell)) <= Villages.RADIUS)
+            if (m.great && m.bell != null && Villages.within(level, m.bell, BlockPos.containing(at)))
                 m.site = com.jayptucker.heroesevolved.village.Rebuild.note(level, m.bell, BlockPos.containing(at).above(Math.round(r * 0.45F)), r + 1);
         }
         else if (m.kind == Meteor.Kind.END) {

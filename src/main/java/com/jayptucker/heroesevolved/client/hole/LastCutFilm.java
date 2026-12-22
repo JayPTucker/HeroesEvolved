@@ -2,7 +2,6 @@ package com.jayptucker.heroesevolved.client.hole;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.ability.ArmPose;
-import com.jayptucker.heroesevolved.client.effects.EruptionFilm;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
@@ -34,10 +33,11 @@ import static com.jayptucker.heroesevolved.endgame.LastCutGeometry.*;
 
 /**
  * Sylar's death as a film on this client (docs/the-living-seal.md, "His death and the black hole"; endgame/LastCut): from
- * his last hit to the island eaten, then the eruption film and *To be Continued...* ({@link HeldClient}). The last cut
+ * his last hit to the island eaten, then adrift in space ({@link HeldClient}, {@link DriftFilm}). The last cut
  * from beside them both; Peter and Claire, if they came, telling him to his face what he did (endgame/Reckoning); his last
- * words between him and the one he ran through, the hole tearing open and taking him; Peter losing his hold on Claire
- * and going in after her; then this client's own fight against the inrush, swept off their feet and in; then, from inside, the island going in
+ * words between him and the one he ran through, the hole tearing open and taking him; its wind; Claire's power torn out of
+ * her, then Peter's and his strength with it, their hands, the players, and in slow motion Peter losing his hold on her;
+ * him going in after her; then this client's own fight against the inrush, swept off their feet and in; then, from inside, the island going in
  * piece by piece until nothing is left. You are held still and the game's screen is hidden; it can't be skipped. Every
  * shot is placed from the server's numbers ({@link LastCutGeometry}, {@link HoleGeometry}, the eating's schedule), so it
  * finds what the server does when it does it. No music: MUSIC HOOKs are on the server's beats.
@@ -74,9 +74,32 @@ public final class LastCutFilm {
         return heldAt < 0 || mc.level == null ? -1 : mc.level.getGameTime() + partial - heldAt;
     }
 
-    private static void stop() {
+    /** The hole's wind, for as long as this client is out in it: it rises and falls with the dust, and sinks in the slow motion. */
+    private static final class Wind extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+        Wind() {
+            super(net.minecraft.sounds.SoundEvents.ELYTRA_FLYING, net.minecraft.sounds.SoundSource.WEATHER, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());
+            looping = true;
+            relative = true;
+            attenuation = Attenuation.NONE;
+            volume = .02F;
+        }
+
+        @Override public void tick() {
+            float wind = LastCutClient.wind(0);
+            if (!playing() || wind <= 0) { stop(); return; }
+            // The pace things move at now: 1, and less in the slow motion.
+            float pace = 1 - (LastCutClient.lag(1) - LastCutClient.lag(0));
+            volume = .45F * wind * (.55F + .45F * pace);
+            pitch = .5F + .35F * pace;
+        }
+    }
+
+    private static @Nullable Wind blowing;
+
+    static void stop() {
         Minecraft mc = Minecraft.getInstance();
         on = false;
+        blowing = null;
         heldAt = -1;
         endAt = -1;
         LastCutClient.forget();
@@ -102,10 +125,8 @@ public final class LastCutFilm {
             endAt = Math.max(eaten, heldAt + ISLAND_LEAST);
         }
         if (heldAt >= 0 && now >= endAt || heldAt < 0 && t > cut.open() + cut.pair() + GIVE_UP) {
-            boolean held = HeldClient.held();
+            // Then HeldClient: adrift, and what his powers do to the sun.
             stop();
-            // Then what his explosion inside it starts (flare/EruptionGeometry), and To be Continued.
-            if (held) EruptionFilm.start(0);
             return;
         }
         // Set where the server has him as he arrives: left to follow its packets, he slid in across the island from where
@@ -118,6 +139,7 @@ public final class LastCutFilm {
             sylar.yo = sylar.yOld = was.y;
             sylar.zo = sylar.zOld = was.z;
         }
+        if (blowing == null && LastCutClient.wind(0) > 0) mc.getSoundManager().play(blowing = new Wind());
         if (before == null) before = mc.options.getCameraType();
         if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.getToasts().clear();
@@ -223,7 +245,7 @@ public final class LastCutFilm {
             return look(from, s.add(0, 1.2, 0).lerp(him, .35 + .65 * k).add(0, 2.5 * (1 - k), 0));
         }
         // The inrush: Peter and Claire first, then this client's own fight against it.
-        if (t < cut.players()) return pair(cut, t - cut.inrush(), partial);
+        if (t < cut.players()) return windy(pair(cut, t - cut.inrush(), partial), partial);
         Vec3 me = mc.player.getPosition(partial);
         Vec3 away = new Vec3(me.x - hole.x, 0, me.z - hole.z);
         away = away.lengthSqr() < 1e-3 ? f : away.normalize();
@@ -232,15 +254,15 @@ public final class LastCutFilm {
             // Off their feet: chasing them in.
             Vec3 out = me.subtract(hole);
             out = out.lengthSqr() < 1e-3 ? UP : out.normalize();
-            return look(me.add(out.scale(5.5)).add(0, 1.5, 0), me.lerp(hole, .3));
+            return windy(look(me.add(out.scale(5.5)).add(0, 1.5, 0), me.lerp(hole, .3)), partial);
         }
         float i = t - cut.players();
         if (i < 50) {
             // Low before them, looking up past them as they lean away from it, the hole looming over them.
-            return look(me.add(away.scale(2.6)).add(right.scale(.6)).add(0, .25, 0), me.add(0, 2.3, 0));
+            return windy(look(me.add(away.scale(2.6)).add(right.scale(.6)).add(0, .25, 0), me.add(0, 2.3, 0)), partial);
         }
         // Wide and low from the side, tilted up: them (and everyone near them) dragged back under it.
-        return look(me.add(right.scale(15)).add(away.scale(4)).add(0, 1, 0), me.add(away.scale(4)).add(0, 7.3, 0));
+        return windy(look(me.add(right.scale(15)).add(away.scale(4)).add(0, 1, 0), me.add(away.scale(4)).add(0, 7.3, 0)), partial);
     }
 
     /**
@@ -289,7 +311,65 @@ public final class LastCutFilm {
         return e != null ? e.getPosition(partial) : ReckoningGeometry.mark(c.cast(), who, cut.ground(), cut.facing(), c.to());
     }
 
-    /** The hole has Peter and Claire, {@code h} ticks in ({@link ReckoningGeometry}): his grip, her going, "NO!", and him after her. */
+    /** The shot, shaken a little by the wind (as the player's own setting has it), and as slowly as all else in the slow motion. */
+    private static TempestCamera.Shot windy(TempestCamera.Shot shot, float partial) {
+        float at = LastCutClient.t(partial) - LastCutClient.lag(partial);
+        float by = .42F * LastCutClient.wind(partial) * com.jayptucker.heroesevolved.client.VisualComfort.shakeScale();
+        return new TempestCamera.Shot(shot.at(), shot.yaw() + by * (Mth.sin(at * .83F) + .6F * Mth.sin(at * 2.17F + 1)) / 1.6F,
+                shot.pitch() + by * (Mth.sin(at * 1.07F + 2) + .6F * Mth.sin(at * 2.61F)) / 1.6F);
+    }
+
+    /** Which of {@code spots} (from {@code me}) sees {@code one} with the most room between the sight line and everyone else. */
+    private static Vec3 clear(Entity one, Vec3 me, Vec3... spots) {
+        Vec3 best = spots[0];
+        double most = -1;
+        for (Vec3 spot : spots) {
+            double room = 9;
+            for (Entity e : LastCutClient.pulled()) {
+                if (e == one) continue;
+                Vec3 to = e.position().subtract(me);
+                double along = Mth.clamp((to.x * spot.x + to.z * spot.z) / spot.lengthSqr(), 0, 1.3);
+                room = Math.min(room, Math.hypot(to.x - spot.x * along, to.z - spot.z * along));
+            }
+            if (room > most + .05) { most = room; best = spot; }
+        }
+        return best;
+    }
+
+    /**
+     * One look at the players fighting it, the {@code i}th, {@code k} of the way through: side on with the wind going by
+     * them; from the hole's side, down on everyone; and close on a face with the hole behind. Each is of someone else, if
+     * there is anyone else.
+     */
+    private static TempestCamera.Shot player(int i, float k, Vec3 hole, float partial) {
+        java.util.List<net.minecraft.world.entity.player.Player> all = LastCutClient.players();
+        Entity one = all.isEmpty() ? Minecraft.getInstance().player : all.get(i % all.size());
+        Vec3 me = one.getPosition(partial), away = LastCutGeometry.facing(hole, me, new Vec3(0, 0, 1)), right = away.cross(UP).normalize();
+        k = ease(k);
+        switch (i % 3) {
+            case 0 -> {
+                Vec3 from = clear(one, me, right.scale(2.9).add(away.scale(.8)), right.scale(-2.9).add(away.scale(.8)), right.scale(2).add(away.scale(2.4)), right.scale(-2).add(away.scale(2.4)));
+                return look(me.add(from.scale(1 - .17 * k)).add(0, .7, 0), me.add(away.scale(.1)).add(0, 1.05, 0));
+            }
+            case 1 -> {
+                // Everyone within sight of each other, from where it hangs.
+                Vec3 middle = Vec3.ZERO;
+                double spread = 0;
+                int n = 0;
+                for (Entity e : all) if (e.position().distanceToSqr(me) < 14 * 14) { middle = middle.add(e.getPosition(partial)); n++; }
+                middle = n == 0 ? me : middle.scale(1.0 / n);
+                for (Entity e : all) if (e.position().distanceToSqr(me) < 14 * 14) spread = Math.max(spread, e.position().distanceTo(middle));
+                double far = 4.4 + spread * 1.1 - .7 * k;
+                return look(middle.subtract(away.scale(far)).add(right.scale(1.3)).add(0, far * .85, 0), middle.add(away.scale(.7)).add(0, .7, 0));
+            }
+            default -> { return between(me.add(away.scale(2.0 - .35 * k)).subtract(right.scale(.8)).add(0, .75, 0), me.add(away.scale(.3)).add(0, 1.25, 0), hole, .16); }
+        }
+    }
+
+    /**
+     * The hole has Peter and Claire, {@code h} ticks in ({@link ReckoningGeometry}): his grip; her power going, and his; in
+     * on their arms; the players; and, slowed, their hands parting and her going; "NO!", and him after her.
+     */
     private static TempestCamera.Shot pair(LastCutPayload cut, float h, float partial) {
         LastCutPayload.Company c = cut.company();
         Vec3 hold = c.hold(), core = LastCutClient.hole(), across = ReckoningGeometry.across(hold, core), right = across.cross(UP).normalize();
@@ -298,29 +378,63 @@ public final class LastCutFilm {
         Vec3 them = e != null && !e.isRemoved() ? e.getPosition(partial)
                 : lead == Who.PETER ? ReckoningGeometry.peter(c.cast(), hold, core, h) : ReckoningGeometry.claire(c.cast(), hold, core, h);
         if (c.cast() != Cast.BOTH) {
-            if (h < ReckoningGeometry.TORN - 14) {
+            if (h < ReckoningGeometry.ONE_TORN) {
                 // Their face, the shout.
                 Vec3 face = lead == Who.PETER ? across : across.reverse();
                 return over(hold.add(face.scale(2.4)).add(right.scale(1.1)).add(0, .8, 0), hold.add(0, 1.3, 0));
+            }
+            if (h < ReckoningGeometry.ONE_PLAYERS) {
+                // From their side, the hole up ahead of them: it tears their power out.
+                float k = ease((h - ReckoningGeometry.ONE_TORN) / (ReckoningGeometry.ONE_PLAYERS - ReckoningGeometry.ONE_TORN));
+                return between(hold.subtract(right.scale(3.1 - .7 * k)).subtract(across.scale(.8)).add(0, .7, 0), hold.add(0, 1.15, 0), core, .3);
+            }
+            if (h < ReckoningGeometry.ONE_PLAYERS + 2 * ReckoningGeometry.LOOK) {
+                float at = (h - ReckoningGeometry.ONE_PLAYERS) / ReckoningGeometry.LOOK;
+                return player((int) at, at - (int) at, core, partial);
             }
             // Low behind them: torn off their feet and in.
             // (Farther back than from the two of them: this one hasn't run on ahead of the lens.)
             return after(hold.subtract(across.scale(1.8)), them, core, across, right, ease((h - ReckoningGeometry.TORN) / ReckoningGeometry.FLIGHT));
         }
-        if (h < ReckoningGeometry.SLIDE) {
+        if (h < ReckoningGeometry.HERS) {
             // From the side first, the whole of it: he has her by the arm, and she is stretched out in the air. Then round
             // behind him, low, up past the two of them at the hole. (On his left, the side of the arm he has: her free one
             // hid their hands from the other.)
-            float k = ease((h - 16) / (ReckoningGeometry.SLIDE - 16F));
+            float k = ease((h - 16) / (ReckoningGeometry.HERS - 16F));
             Vec3 clasp = ReckoningGeometry.clasp(hold, core, h);
             Vec3 from = hold.subtract(across.scale(.2 + 1.7 * k)).subtract(right.scale(3.5 - 1.4 * k)).add(0, .8 - .4 * k, 0);
             return between(from, clasp.add(ReckoningGeometry.stream(hold, core).scale(.6 * (1 - k))), core, .06 + .1 * k);
         }
-        if (h < ReckoningGeometry.SLIP + 5) {
-            // Close from beside them, on the grip going.
-            float k = ease((h - ReckoningGeometry.SLIDE) / (ReckoningGeometry.SLIP - ReckoningGeometry.SLIDE));
-            Vec3 clasp = ReckoningGeometry.clasp(hold, core, h);
-            return over(clasp.subtract(right.scale(2.3 - .5 * k)).add(0, .1, 0), clasp.add(ReckoningGeometry.stream(hold, core).scale(.25)));
+        Vec3 stream = ReckoningGeometry.stream(hold, core), clasp = ReckoningGeometry.clasp(hold, core, h), hers = ReckoningGeometry.hand(hold, core, h);
+        Entity claire = LastCutClient.company(Who.CLAIRE);
+        Vec3 her = (claire != null && !claire.isRemoved() ? claire.getPosition(partial) : ReckoningGeometry.claire(Cast.BOTH, hold, core, h)).add(0, .9, 0);
+        if (h < ReckoningGeometry.HIS + 5) {
+            // On her, from beside: the light goes out of her and up into the hole beyond.
+            float k = ease((h - ReckoningGeometry.HERS) / (ReckoningGeometry.HIS + 5F - ReckoningGeometry.HERS));
+            return between(her.subtract(right.scale(3.1 - .8 * k)).subtract(stream.scale(.9)).add(0, -.7, 0), her, core, .3);
+        }
+        if (h < ReckoningGeometry.SLIDE) {
+            // On him, from under her: his goes, and his strength with it, down onto his knee.
+            float k = ease((h - ReckoningGeometry.HIS - 5) / (ReckoningGeometry.SLIDE - ReckoningGeometry.HIS - 5F)), knee = ease((h - ReckoningGeometry.LOSES) / ReckoningGeometry.KNELT);
+            return look(them.add(across.scale(2.5 - .4 * k)).subtract(right.scale(1.7)).add(0, .8 - .2 * knee, 0), them.add(0, 1.2 - .25 * knee, 0));
+        }
+        if (h < ReckoningGeometry.PLAYERS) {
+            // In on their arms, from beside them, until there is nothing else: hers sliding through his hands.
+            float k = ease((h - ReckoningGeometry.SLIDE) / 26);
+            return look(clasp.subtract(right.scale(3 - 1.75 * k)).add(across.scale(.3 * k)).add(0, .1 * (1 - k), 0), clasp.add(stream.scale(.2 + .2 * k)));
+        }
+        if (h < ReckoningGeometry.SLOW_FROM) {
+            float at = (h - ReckoningGeometry.PLAYERS) / ReckoningGeometry.LOOK;
+            return player((int) at, at - (int) at, core, partial);
+        }
+        if (h < ReckoningGeometry.SLIP + 14) {
+            // Slowed: their hands, from beside, as the last of her fingers leaves his, and the gap opening between them.
+            double gap = clasp.distanceTo(hers);
+            return look(clasp.lerp(hers, .5).subtract(right.scale(1 + .8 * gap)).subtract(across.scale(.15)).add(0, .06, 0), clasp.lerp(hers, .5));
+        }
+        if (h < ReckoningGeometry.CRY) {
+            // Slowed still: past his shoulder, his hand out after her, and her going away from it into the dark.
+            return between(them.subtract(across.scale(1.7)).subtract(right.scale(.75)).add(0, 1.35, 0), her, core, .3);
         }
         if (h < ReckoningGeometry.CHASE - 5) {
             // From where she went, onto his face: "NO!"
@@ -393,6 +507,11 @@ public final class LastCutFilm {
     }
 
     @SubscribeEvent public static void hand(RenderHandEvent event) { if (playing()) event.setCanceled(true); }
+
+    /** No names over anyone's head in the shots of them. */
+    @SubscribeEvent public static void nameTag(net.neoforged.neoforge.client.event.RenderNameTagEvent event) {
+        if (playing()) event.setCanRender(net.neoforged.neoforge.common.util.TriState.FALSE);
+    }
 
     @SubscribeEvent public static void hud(RenderGuiLayerEvent.Pre event) { if (playing()) event.setCanceled(true); }
 

@@ -146,7 +146,7 @@ public final class RoadsPreview {
         ServerLevel level = p.serverLevel();
         var v = VillageMemory.of(level, new BlockPos(1100, -59, 0));
         v.setBuiltForPreview(built);
-        for (var h : v.homesForPreview()) System.out.println("ROADS_PREVIEW home " + h + " standing "
+        for (var h : v.built()) System.out.println("ROADS_PREVIEW home " + h + " standing "
                 + com.jayptucker.heroesevolved.village.Projects.standing(level, v, h) + " listed " + com.jayptucker.heroesevolved.village.Projects.homes(level, v).contains(h));
         com.jayptucker.heroesevolved.village.Projects.rebuild(level, v, town ? com.jayptucker.heroesevolved.village.Projects.Tier.TOWN
                 : com.jayptucker.heroesevolved.village.Projects.Tier.VILLAGE);
@@ -530,7 +530,7 @@ public final class RoadsPreview {
                 System.out.println("ROADS_PATHS " + (paved > 0 ? "PASS" : "FAIL") + ": " + paths.size() + " connections, " + paved + " work blocks");
                 if (paved == 0) PreviewQuiet.report("ROADS_PATHS FAIL no connections planned");
                 var v = VillageMemory.of(level, bell);
-                var home = v.homesForPreview().getLast();
+                var home = v.built().getLast();
                 var c = Vec3.atCenterOf(home.origin());
                 var middle = c.add(Vec3.atCenterOf(bell)).scale(.5);
                 move(p, middle.add(0, 20, -28), 0, 35);

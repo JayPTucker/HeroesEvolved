@@ -369,6 +369,14 @@ public final class ActorMotion {
                 .body(BodyPose.torso(8, 0, 0).stand(1.4, -1, 1.4, 1)).head(-6, 0))
                 .to(7, shape().arms(-2.02F, -.5F, 0, -1.96F, .5F, 0)
                         .body(BodyPose.torso(-12, 0, 0).hips(0, -1.6).stand(1.6, 4.4, 1.6, 1.2)).head(-10, 0), Ease.DRIVE));
+        // His strength goes with his power: the head drops, the pull has him up off his heels, and he goes down on one knee
+        // with both arms dragged out straight above him, looking up at her along them.
+        TRACKS.put(Pose.LOSING, new Track(shape().arms(-2.02F, -.5F, 0, -1.96F, .5F, 0)
+                .body(BodyPose.torso(-12, 0, 0).hips(0, -1.6).stand(1.6, 4.4, 1.6, 1.2)).head(-10, 0))
+                .to(6, shape().arms(-1.95F, -.46F, 0, -1.9F, .46F, 0)
+                        .body(BodyPose.torso(10, 0, 0).hips(0, .6).stand(1.6, 3, 1.6, -1)).head(22, 0), Ease.SNAP)
+                .to(14, shape().arms(-2.3F, -.42F, 0, -2.24F, .42F, 0).legs(KNEE_FRONT, .08F, KNEE_BACK, -.05F)
+                        .knees(FOLD_FRONT, FOLD_BACK).body(BodyPose.torso(14, 0, 0)).head(-30, 0).drop(KNEE_DROP), Ease.SMOOTH));
         // At the end of his arms, face down along the pull: one arm straight back to him, the other reaching for his sleeve,
         // the back arched, the face up to him, the legs streaming.
         TRACKS.put(Pose.HELD, new Track(shape().arms(-1.6F, -.2F, .1F, -1.4F, .15F, -.1F).legs(.25F, .05F, -.1F, -.05F)
@@ -541,6 +549,13 @@ public final class ActorMotion {
                 s.add(BODY, .13F * heave).add(HEAD, .1F * heave + wave(age, 2.7F, .02))
                         .add(RIGHT_ARM, wave(age, 2.3F, .025)).add(LEFT_ARM, wave(age, 2.3F, .025))
                         .add(BODY + 1, (float) Math.toRadians(wave(age, 44, 4)));
+            }
+            case LOSING -> {
+                // The same heaves, and nothing left to haul back with: each one drags the whole of him after it, and he shakes.
+                float since = (age + 13) % 22, heave = (float) Math.pow(Math.max(0, 1 - since / 13), 2);
+                s.add(BODY, .2F * heave).add(HEAD, .16F * heave + wave(age, 2.3F, .035))
+                        .add(RIGHT_ARM, wave(age, 1.9F, .05)).add(LEFT_ARM, wave(age + 1, 2.1F, .05))
+                        .add(BODY + 1, (float) Math.toRadians(wave(age, 13, 4)));
             }
             case HELD -> {
                 // Streaming in it like a flag: the legs and hips whip, the free hand grabs.

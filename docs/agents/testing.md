@@ -317,6 +317,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   is false there whatever the chunk. Teleporting into a freshly forced chunk before its entities have loaded only passed
   when it happened to be ready (it failed every time in the smaller gifted suite): wait for `hasChunk` and
   `areEntitiesLoaded(chunk)` first (`VillagerMeltdownGameTests.villagersCarriedToTheSafePointCountAndStay`).
+  One added there too early isn't found by its id either (`WitherGameTests.peterGoesForTheHeartsAndCountsInTheParty`
+  failed on GitHub only): force the chunk, then wait for that and `isPositionEntityTicking`.
+- **Every `FakePlayer` shares one connection,** so a test that closes its fighters' channels closes everyone's, and vanilla
+  drops a chat line from a closed one without a word. The End's clean-up did, and a telepathy test run later failed every
+  time on GitHub and never alone. Give a test player a new channel when it has none **or it isn't open**
+  (`TelepathyGameTests.player`).
 - **Player marks outlive a test.** `PlayerBuilt` marks sit on the chunk, and later batches reuse test positions: a test
   that lays ground clears the marks in its box first (`PlayerBuilt.clear`), or a stall or house refuses ground an
   earlier test's player "built" (it flaked one run in three).

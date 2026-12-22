@@ -833,8 +833,8 @@ blow, the cut scene (`endgame/LastCut`, filmed by `client/hole/LastCutFilm`) has
 him through face to face; he grips the blade, it heats red and bursts off the hilt into them, which cracks time
 (`time/TimeCrack`); after his last words he opens a black hole (`endgame/hole/BlackHole`) whose inrush
 (`endgame/hole/Inrush`) tears things from packs and sweeps everyone in the End inside, and the film watches the island
-go in after them. Inside it the eruption film plays (`EruptionPayload` through `HeldPayload`, opening from the hole
-in `EruptionArt.leave`); when the films end, `client/hole/HeldClient` tells the server (`CrossReadyPayload`) and the
+go in after them. Inside it they drift in space and see the sun struck (`HeldPayload`, `client/hole/DriftFilm`;
+[new-world.md](new-world.md), "Adrift in space"); when that ends, `client/hole/HeldClient` tells the server (`CrossReadyPayload`) and the
 player crosses into the new world ([new-world.md](new-world.md); December 21, 2026: the *To be Continued...* screen
 is gone). `SolarFlare.tick` no longer
 begins a flare by itself; its code waits for 2.0's new world, and the console still starts it for tests. Story text
@@ -857,7 +857,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 | Her home | `story/claire/ClaireHome`, `ClaireTalks`, `CompanionEntity.Role.CLAIRE` |
 | The flare | `flare/SolarFlare`, `FlareData`, `FlareGeometry`; `client/FlareClient`, `render/FlareSkyRenderer`, `gui/FlareHudOverlay`, `network/FlarePayload` |
 | Its heat on the land and the living (December 19, 2026) | `flare/FlareLand` (grass, snow, parching, fires), `flare/HeatFatigue` (mobs lying down), `SolarFlare.around`/`world`/`spares`/`fire`; `client/FlareBoiling` (open water boiling); `village/Shouts.shelter` |
-| His last words and the eruption film | `endgame/EndBattle` (VICTORY's lead-in), `EndGeometry.WORDS_TICKS`, `WORD_AT`; `flare/EruptionGeometry` (shots, stage, camera), `network/EruptionPayload`, `client/effects/EruptionFilm`, `client/effects/setpiece/EruptionArt` |
+| His last words, and the sun struck | `endgame/EndBattle` (VICTORY's lead-in), `EndGeometry.WORDS_TICKS`, `WORD_AT`; `endgame/hole/DriftGeometry`, `client/hole/DriftFilm`, `client/effects/setpiece/DriftArt` and `DriftSunArt` ([new-world.md](new-world.md), "Adrift in space"); `network/EruptionPayload` plays it from the console. It replaced the five-shot eruption film on December 21, 2026 (the user: "the old cinematic ... is really low quality") |
 | Console | the "claire" and "flare" rows in `AdminEvents`; `story/claire/ClaireCommands` (`/heroesevolved claire ...`, `flare ...`) |
 
 - **A world that is already past a step is owed it once, checked once.** Claire's call is scheduled by
@@ -914,28 +914,28 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   `IrisLink.roundSun()`), the flare's disc, glows, rays, prominences and bloom all take their outline from
   `FlareSkyRenderer.edge` (1 round; `1/max(|cos|,|sin|)` square, its 48-step fans landing on the corners so edges are
   straight), and the round corona sprites are left out for a second square glow.
-- **The flare coming is a tidal wave, not a ring.** A shell round the sun growing evenly read as a halo; the user wanted
-  it to feel like "a powerful tidal wave coming toward you" (December 19, 2026). `FlareSkyRenderer.wave` draws a level
-  wall of fire spreading sideways out of the sun: a deep orange face under a cream crest, swells, streaks and lumps that
-  run outward, spray off the lip, and each end rolling over like a breaker. It grows with `FlareGeometry.front` and its
-  crest stands taller as it nears, so in the last hours it towers overhead. Its top must face the zenith, and the sun's
-  frame turns over at noon (its local z is up in the morning and down in the afternoon), so the wave is drawn toward
-  `-sin(timeOfDay * 2 pi)`, and round noon the two ways are crossfaded instead of flipping. What it took:
-  - **Lay a wall along great circles.** Points at a fixed angle above a line round the sun bow upward at the sides, and
-    the first wave read as a pair of wings. `point(along, high, side)` puts each column on the great circle through the
-    sun (`sin a, cos a, tan(high) cos a`), so the crest is straight on screen. Heights there shrink by `cos(along)`, so it
-    stops at 58 degrees (`WAVE_REACH`); further out its ends flattened into slivers.
-  - **Roll the wave's own top, don't add a curl.** A curl drawn on top of each end (a hollow disc and a spiral lip)
-    read as ram's horns. Now the face's upper rows carry on past the end and roll out, down and back under
-    (`roll`), lip outermost, its sideways reach divided by `1/cos(end)` so it is round as seen.
-  - **Where one mesh hands over to another, match alphas on the shared edge.** The roll starts at the face's row 2,
-    but the face's rows below it still ended at the roll's axis, and that showed as a hard seam inside the curl. The
-    roll's innermost band now starts clear at its axis, the face's rows up to that one fade toward the end (`below`),
-    a soft glow with no edge of its own fills the hollow, and the lip's last quarter fades instead of stopping in a cut.
+- **The flare coming is an energy wave: not a ring, not a curling breaker, not flames.** What the user has turned down,
+  in order: a shell growing evenly round the sun (a halo; they wanted "a powerful tidal wave coming toward you"),
+  ends that curl over like a breaker ("I don't like how that flare looks on the edges"), and a wall of flame tongues
+  ("Needs to be an energy wave... not flames..."). `FlareSkyRenderer.wave(Ink, size, seconds, strength, side)` is what
+  stands: ten smooth sheets of light one behind another over a filled body, each a gradient hanging from a thin bright
+  crest line, brightness running outward along every crest (`flow`), all of it thinning to a point at each end
+  (`thin`). No sparks, no spray, no lumps, no tongues. `Ink` takes the corners, so the space scene draws the very same
+  wave on its own sun (`DriftSunArt.wave`): change the look in one place. It grows with `FlareGeometry.front`. Its top
+  must face the zenith, and the sun's frame turns over at noon (its local z is up in the morning and down in the
+  afternoon), so it is drawn toward `-sin(timeOfDay * 2 pi)`, and round noon the two ways are crossfaded instead of
+  flipping. What it took:
+  - **Far wider than high** (`WAVE_WIDE`): at 1.9 times its size each way and a crest .9 of its size it stood over the
+    sun like a hat or a bell. 2.7 times and a crest near .6 read as a front.
+  - **The two sides must not mirror each other** (`own` in `sheet`): the same swells left and right read as wings.
+  - **A crest nearly level, then sweeping down** (`keeps`): a crest that falls away evenly made a tent with a point.
+  - **Fill it.** Sheets alone were hollow wires; the body behind them carries the colour.
+  - **Lay it along great circles.** Points at a fixed angle above a line round the sun bow upward at the sides.
+    `point(along, high, side)` puts each column on the great circle through the sun, so the foot is straight on screen;
+    heights shrink by `cos(along)`, which narrows the ends by itself.
 - **A thin warm colour over a blue sky goes mauve.** The front's body, first drawn as faint orange, photographed as a
   lilac haze: translucent orange blended over daylight blue mixes toward purple. The wave's colour lives where it is
-  solid (`FlareSkyRenderer.FACE_COLOUR`, alphas .7 and up), and the roll's hollow, which went pink at half alpha, is a
-  glow of .8 to .9. A
+  dense (its filled body and the light under each crest). A
   wide translucent warm layer over the day sky needs gold or white in it;
   save strong orange for thin, bright edges. Likewise `ParticleTypes.CLOUD` over water reads as snowflakes from a few
   blocks away; steam is `WHITE_SMOKE`, with `SPLASH` for a rolling surface.
@@ -944,25 +944,22 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   knew VICTORY (`active()`, `EndView.active`, the bar, who may be hurt) stayed right, and the rupture's own timings,
   art and tests needed no change but to wait `WORDS_TICKS` more. A new stage number would have meant finding every
   `stage<=VICTORY` and the client's copies. The payload already carried the age as a signed int.
-- **A film that leaves the world is drawn over a cleared screen, with its own lens.** `EruptionArt` draws at
-  `AFTER_LEVEL`: it clears colour and depth (black space over whatever the world drew), loads the event's model-view
-  (the camera's turn) and its own projection with a 6000-block far plane (the world's ends at the render distance, two
-  chunks in a check), then restores both. The camera itself never leaves the player: `EruptionFilm.shot` gives
-  `TempestCamera` the player's eye turned to the stage camera's yaw and pitch, and the stage is drawn with the
-  `Canvas` origin at the stage camera, so nothing round the player unloads and their own chunks keep ticking.
-- **What the eruption film's first photographs got wrong** (`tools/eruption-preview.init.gradle` films it in two
-  minutes; use it, not the whole story check, to judge a change). The player's field of view (70 and wider) stretched
-  the sun and Earth into ovals toward the frame's sides: a film takes its own lens (`EruptionGeometry.LENS`, 50°) and
-  frames its shots for it. A camera that follows a rising column too closely sees a flat band: frame it wide, and let
-  the front leave the top of the frame. A full-screen white held for more than a few frames reads as grey fog
-  (`whiteout` peaks in two frames and is gone in about ten). A camera-facing glow on a sphere's face is cut off by the
-  sphere's own depth into a hard crescent: move it toward the lens by its radius (`EruptionArt.lifted`). Patterns made
-  of sines sampled per vertex alias into stripes on a sphere: use value noise (`EruptionArt.noise`, `fbm`) no finer
-  than the mesh can carry. And Earth lit from behind, true to where the sun is, read as a dark disc with a blue rim:
-  light it from between the sun and the lens, and its seas, land and clouds say what it is.
+- **A film that leaves the world is drawn over a cleared screen, with its own lens.** `setpiece/SpaceStage.stage` does
+  it for any scene, at `AFTER_LEVEL`: it clears colour and depth (black space over whatever the world drew), loads the
+  event's model-view (the camera's turn) and its own projection with a 6000-block far plane (the world's ends at the
+  render distance, two chunks in a check), then restores both. The camera itself never leaves the player: the film gives
+  `TempestCamera` a turn, and the stage is drawn with the `Canvas` origin at the stage's own eye, so nothing round the
+  player unloads and their own chunks keep ticking.
+- **Bodies in space** (from the retired eruption film's photographs; `SpaceStage.globe`, `noise`, `fbm`). A wide lens
+  stretches spheres into ovals toward the frame's sides. A camera-facing glow on a body's face is cut off by its depth
+  into a hard crescent: move it toward the lens by the body's radius. Patterns made of sines sampled per vertex alias
+  into stripes on a sphere: use value noise no finer than the mesh can carry. A planet lit from behind, true to where the
+  sun is, reads as a dark disc with a rim: light it from between the sun and the lens. A full-screen white held for more
+  than a few frames reads as grey fog, and half-clear white over black space is a grey sheet from the first frame: tint a
+  flash with the light's own colour.
 - **A film's clock is the client's own ticks.** The fighters are sent home from the End mid-film; a new `ClientLevel`
   starts its game time at 0 until the server's time packet lands, so a clock read from the level jumped and blanked
-  the film. `EruptionFilm` counts its own ticks from the server's `into`.
+  the film. `DriftFilm` counts its own ticks from the server's `into`.
 - **Someone watching a film can't be hurt, by an event, not invulnerability flags.** `SolarFlare.spared` cancels
   `LivingIncomingDamageEvent` for anyone in `WATCHING` (until a server tick, kept as the `ServerPlayer`'s UUID with an
   end time, pruned now and then), except damage that bypasses invulnerability (the void, `/kill`). A skip ends the film
@@ -970,7 +967,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 - **A held stage is a stage, not an end.** At zero the flare holds at its peak (the user's answer): `heat(1)` from
   arrival on, with the arrival lines said once (`FlareData.arrivedSaid`) and the Journal's objective by check.
 - **Hooks where music belongs.** The flare's announcement, Claire's freeing, his last words
-  (`EndBattle.startVictory`) and the eruption film (`EruptionFilm.sounds`) carry a `MUSIC HOOK` comment where the user's
+  (`EndBattle.startVictory`) and the drift in space (`DriftFilm`) carry a `MUSIC HOOK` comment where the user's
   own cue goes; nothing is synthesized.
 - **Tests:** `story/claire/ClaireStoryGameTests` (a won trip's call, its beats and breach beside the owner, an open
   Wither fight taking her in instead, the receiver's recording, the Journal's leads, freeing and home, the console row,
@@ -1124,7 +1121,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 - **A far stage's sounds are the film's own.** `level.playSound` reaches 16 blocks and the hall is about 90 from the
   street, so `TheftFilm` plays its beats as UI sounds; set pieces reach 128 blocks and are sent by the server.
 - **A film timed on the level's clock lines up with a server scene.** `TheftFilm.t` is `IntroScene.now - startedAt`
-  (the tick its payload came), as the server counts its beats from the same tick; `EruptionFilm` counts its own client
+  (the tick its payload came), as the server counts its beats from the same tick; `DriftFilm` counts its own client
   ticks because its players change level while it plays.
 - **A changed past fades what was written in it, by its author.** One test (`ClaireEchoes.hers`: a written book signed
   "Claire", or her inscribed guide) covers every kind of her book, whatever made it. The progress lives on the stack

@@ -55,6 +55,9 @@ public final class NewWorld {
     /** Structure sets kept out of the new world's generation: villages, and the old world's ruins (one tag, one place). */
     public static final TagKey<StructureSet> LEFT_OUT = TagKey.create(Registries.STRUCTURE_SET,
             ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "left_out_of_new_world"));
+    /** Structure sets no other world plans: its towns. */
+    public static final TagKey<StructureSet> ONLY_HERE = TagKey.create(Registries.STRUCTURE_SET,
+            ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "only_in_new_world"));
 
     private static ResourceKey<Level> key(String path) {
         return ResourceKey.create(Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, path));
@@ -193,6 +196,27 @@ public final class NewWorld {
         ServerLevel overworld = level.getServer().overworld();
         overworld.setDayTime(event.getNewTime());
         if (overworld.isRaining()) overworld.setWeatherParameters(0, 0, false, false);
+    }
+
+    /**
+     * {@code comer} is about to open their eyes in the new world's sky (the user, December 21, 2026: "see the sunny sky as
+     * they fall"): if it is night there, or raining, it becomes the next morning, as if slept through. Only when nobody is
+     * there to have their day changed: everyone else online is in the black hole too, or falling. No Eclipse either: one
+     * due that day comes the next. A world whose days are stopped is left alone.
+     */
+    static void sunny(ServerPlayer comer) {
+        MinecraftServer server = comer.getServer();
+        ServerLevel overworld = server.overworld();
+        if (!overworld.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT)) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers())
+            if (p != comer && !com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p) && !Landfall.falling(p)) return;
+        long day = overworld.getDayTime(), then = NewWorldGeometry.sunny(day, overworld.isRaining() || overworld.getLevelData().isRaining());
+        if (then != day) overworld.setDayTime(then);
+        com.jayptucker.heroesevolved.events.EclipseService.clearSky(server, day);
+        if (then == day) return;
+        // Dry from the first look: a change of weather fades in over seconds, in each level of its own.
+        if (overworld.isRaining() || overworld.getLevelData().isRaining()) overworld.setWeatherParameters(0, 0, false, false);
+        for (ServerLevel level : new ServerLevel[]{overworld, world(server)}) if (level != null) { level.setRainLevel(0); level.setThunderLevel(0); }
     }
 
     /** Coming into the new End for the first time: its way out is set down (it has no Dragon of its own yet). */

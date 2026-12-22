@@ -13,6 +13,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -46,11 +47,20 @@ public final class TimeCrackGameTests {
             inside.set(12, new ItemStack(Items.DIAMOND, 4));
             box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(inside));
             packer.getInventory().setItem(0, box);
+            // In a bundle, and in a bundle in a box.
+            ItemStack bundle = new ItemStack(Items.BUNDLE), deep = new ItemStack(Items.SHULKER_BOX);
+            bundle.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(java.util.List.of(sword())));
+            NonNullList<ItemStack> boxed = NonNullList.withSize(27, ItemStack.EMPTY);
+            boxed.set(2, bundle.copy());
+            deep.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(boxed));
+            ServerPlayer bundler = scene.traveller(8, 5);
+            bundler.getInventory().setItem(1, bundle);
+            bundler.getInventory().setItem(2, deep);
             ItemEntity lying = new ItemEntity(h.getLevel(), h.absolutePos(new BlockPos(3, 2, 6)).getX() + .5, h.absolutePos(new BlockPos(3, 2, 6)).getY(),
                     h.absolutePos(new BlockPos(3, 2, 6)).getZ() + .5, sword());
             lying.setNeverPickUp();
             h.getLevel().addFreshEntity(lying);
-            h.assertTrue(TimeCrack.carries(holder) && TimeCrack.carries(packer) && !TimeCrack.carries(keeper),
+            h.assertTrue(TimeCrack.carries(holder) && TimeCrack.carries(packer) && TimeCrack.carries(bundler) && !TimeCrack.carries(keeper),
                     "The strike reaches for whoever carries it (a bag in the pack counts; the ender chest is not carried)");
 
             var reached = TimeCrack.crack(server);
@@ -63,6 +73,9 @@ public final class TimeCrackGameTests {
             after.copyInto(now);
             h.assertTrue(shards(now.get(11)) && now.get(12).is(Items.DIAMOND) && now.get(12).getCount() == 4,
                     "In a bag, slot for slot, and nothing else in it touched");
+            h.assertTrue(shards(bundler.getInventory().getItem(1).get(DataComponents.BUNDLE_CONTENTS).getItemUnsafe(0)), "In a bundle");
+            h.assertTrue(shards(bundler.getInventory().getItem(2).get(DataComponents.CONTAINER).getStackInSlot(2).get(DataComponents.BUNDLE_CONTENTS).getItemUnsafe(0)),
+                    "In a bundle in a box");
             h.assertTrue(shards(lying.getItem()), "On the ground, where it lies");
             h.assertTrue(TimeCrack.crack(server).isEmpty(), "Once a world");
 

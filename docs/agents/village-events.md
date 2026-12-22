@@ -820,7 +820,7 @@ Villages doing well or badly (`village/Growth`), building with `Rebuild`. Built 
 - **Our own village buildings** are blueprints exported with `to-nbt` to `structure/village/town_house_N.nbt`, drawn in
   oak and cobblestone facing north, and recoloured per kind by `Styles` (a name swap keeping every property).
   `VillageUpgradeGameTests.theTownHouseTemplatesMatchTheirBlueprints` fails if an export is stale.
-- **Villages are remembered when players come near** (`Growth.discover`, a bell POI within 64 blocks with villagers),
+- **Villages are remembered when players come near** (`Growth.discover`, a village's own bell near them, with villagers),
   not only when something happens there, or a peaceful village would never get a board.
 - **A village is not a bell: one village, one town** (`village/Towns`, December 2026). The user's pack world had one
   plains village with three bells (`plains_meeting_point_3` holds two, 8 blocks apart; Iron's Spellbooks'
@@ -1248,6 +1248,35 @@ sees: [company-notices.md](../company-notices.md), "The raid".
   (`slowedTimeSlowsHisCountdown`, `aShieldCoversHisNeighboursFromTheBlast`), `OverloadGameTests`
   (`waterCalmsAWildfireTwiceAsFastAndSoakingSlowsIt`, `slowedTimeSlowsAStormsCountdown`). The meltdown tests borrow
   `radiation/MeltdownFieldGameTests.suit`, so a focused run with the structure script must include that file.
+
+## What is a village, and how far it reaches (December 21, 2026)
+
+The user's family, brought home with Minecraft Comes Alive, became a village with a name and a board, and a village that
+had grown past 64 blocks stopped counting its own people. Both questions now live in `village/Villages`; ask there.
+Player docs: [village-growth.md](../village-growth.md#only-the-world-makes-villages). Tests: `PopulationGameTests`
+(`aFamilyRoundAPlayersOwnBellIsNoTown`, `aTownThatGrowsCountsEveryoneInIt`).
+
+- **Is there a village here?** `Villages.hasBell`, `bell`, `nearestBell`, `inVillage`. They skip a bell a player put down
+  (`townBell`, from `PlayerBuilt`'s marks) unless it stands in a generated village or a town is remembered there.
+  **Never search `PoiTypes.MEETING` yourself:** every direct search was a way for a home to become a town.
+- **How far does it reach?** `Villages.reach(level, bell)`, `within`, `members`, `belongs`, never `Villages.RADIUS`, which
+  is only the least a village reaches. `measure` widens it at each count, by its generated buildings, the homes it built
+  and its people's beds and work (nearest first, so a street built outward counts all the way), and never narrows it.
+  Where two towns meet, `owns` gives a spot to the nearer bell.
+- **A bell out of sight keeps its last answer.** `PlayerBuilt` marks live in the chunk, so `townBell` notes home bells in
+  `VillageMemory` as they are placed and never loads a chunk to look.
+- **Village life runs in both worlds.** Loop over `Villages.worlds(server)`, or take `Villages.world(level)` for the
+  one a player means. Never write `server.overworld()` for a village system: the new world's towns stood still until
+  each loop was changed. The Eclipse, Starfall, the Company and Isaac's paintings stay in the Overworld on purpose.
+- **The count is a roll of names, not a head count** (`State.roll`: each person and where they were last seen). A town
+  wider than what is loaded still counts people in its unloaded end; someone missing from a part that is loaded, or who
+  died or was taken (`Settlers.gone`), is struck off.
+- **Someone who sets out leaves the roll.** `Settlers.travel` strikes them off the old town's list before taking away
+  their mark; before that, a town counted people it had sent away. Only the big test runs caught it.
+- **The board's place is one question:** `Projects.site` (the town hall's `@board` marker first, then the ground by the
+  bell). A town's kind is `Growth.TOWN`; `Growth.place` seats a new building on an empty lot first.
+- **A test's bell** set with `setBlock` has no player's mark, so it is a village's. To test a home, mark it with
+  `PlayerBuilt`; to keep two tests' towns apart, use `rememberApart`.
 
 ## Reusable patterns from town population (Trello #236, December 2026)
 

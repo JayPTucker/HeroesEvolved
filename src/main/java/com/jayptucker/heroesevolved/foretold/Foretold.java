@@ -157,10 +157,20 @@ public final class Foretold extends SavedData {
         for (Prophecy p : List.copyOf(data.prophecies)) {
             if (p.state != State.WAITING) continue;
             if (day > p.day + LAPSE_DAYS) { data.set(p, State.LAPSED); continue; }
-            if (day < p.day || time < p.from || time > p.to || !witnessed(level, p)) continue;
+            if (day < p.day || time < p.from || time > p.to || !may(level, p.kind) || !witnessed(level, p)) continue;
             happen(level, p);
             data.set(p, State.HAPPENED);
         }
+    }
+
+    /** Whether what a painting shows may happen: paintings, and the event in it, are switched on. Off, it waits, then lapses. */
+    static boolean may(ServerLevel level, Kind kind) {
+        if (!com.jayptucker.heroesevolved.events.WorldEvent.PAINTINGS.on(level)) return false;
+        return switch (kind) {
+            case METEOR -> com.jayptucker.heroesevolved.events.WorldEvent.STARFALL.on(level);
+            case FUGITIVE -> com.jayptucker.heroesevolved.events.WorldEvent.TRAVELLERS.on(level) && com.jayptucker.heroesevolved.events.WorldEvent.COMPANY.on(level);
+            case TROUBLE -> com.jayptucker.heroesevolved.events.WorldEvent.AWAKENING.on(level);
+        };
     }
 
     private void set(Prophecy p, State s) {

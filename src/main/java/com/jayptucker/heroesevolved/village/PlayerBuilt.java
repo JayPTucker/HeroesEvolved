@@ -105,6 +105,11 @@ public final class PlayerBuilt {
         if (event instanceof BlockEvent.EntityMultiPlaceEvent multi)
             for (var snapshot : multi.getReplacedBlockSnapshots()) { mark(level, snapshot.getPos()); uncleared(level, snapshot.getPos()); }
         else { mark(level, event.getPos()); uncleared(level, event.getPos()); }
+        // A bell is judged as it goes up, while its marks can be read: from far off, only what was noted then is known.
+        if (level instanceof net.minecraft.server.level.ServerLevel server && event.getPlacedBlock().is(net.minecraft.world.level.block.Blocks.BELL)
+                && !Villages.townBell(server, event.getPos()) && !Villages.inVillage(server, event.getPos()))
+            ((Player) event.getEntity()).sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.heroesevolved.village.bell")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
     }
 
     /**

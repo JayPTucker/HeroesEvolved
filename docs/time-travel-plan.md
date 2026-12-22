@@ -178,7 +178,8 @@ and the flare starts in the new world beyond it. What follows is how it was buil
 [2.0-plan.md](2.0-plan.md).
 
 - **It starts** when Sylar dies for good at the end of the Inheritance (`EndBattle` victory), once a world: his last
-  words, the rupture, then the eruption film ("The eruption and the countdown", above).
+  words, the rupture, then the eruption film ("The eruption and the countdown", above; since December 21, 2026 the sun is
+  struck as they drift in space instead: [solar-flare.md](solar-flare.md)).
 - **The storm** (from its start until it hits): radio static from the first minutes; auroras at night and brownouts
   round each player (machines, Create's rotation and redstone stop for a few seconds, nothing drained, nothing broken)
   that start faint and rare and build toward the end; the sun's disc swelling a little and ringed. No heat.
@@ -323,7 +324,8 @@ the same day ([solar-flare.md](solar-flare.md)).
 7. **The eruption and the countdown** (built, December 18, 2026, second round; "The eruption and the countdown" above):
    his last words (`endgame/EndBattle`'s VICTORY lead-in, `EndGeometry.WORDS_TICKS` and `WORD_AT`), the film
    (`flare/EruptionGeometry`, shared by the server and the drawing; `network/EruptionPayload`;
-   `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`), its
+   `client/effects/EruptionFilm`, its lens through `TempestCamera`; `client/effects/setpiece/EruptionArt`; all three
+   replaced on December 21, 2026 by the drift in space, [new-world.md](agents/new-world.md)), its
    protection and late logins (`SolarFlare.watch`, `spared`, `login`), the countdown of four Minecraft days counted
    only while someone is online (`FlareData.advance`), the storm with no heat until it hits (`FlareGeometry.heat`),
    brownouts closing in (`brownoutGap`), the new chat beats, Journal lead and Guide lines, the console's row and
@@ -348,9 +350,9 @@ the same day ([solar-flare.md](solar-flare.md)).
     choice at the Inheritance; the console's Remember taken / left (`PeterHome.remember`); tests
     (`WayBackOutcomeGameTests`); the prologue preview's `-Ptaken`. One question for all of it: `PeterData.taken`.
 
-Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the eruption film
-and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`, `EruptionFilm`
-and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
+Still the user's: the music for Claire's call, the theft's film, Claire's freeing, his last words, the drift in
+space and the flare (marked `MUSIC HOOK` in `ClaireStory`, `TheftFilm`, `ClaireCage`, `EndBattle.startVictory`,
+`DriftFilm` and `SolarFlare`), a way to stop or soften the flare (the user, December 18:
 "there's no way to avoid it right now, but we'll plan for this"), and whatever the story does after it hits.
 
 ## Peter (built, December 13, 2026)

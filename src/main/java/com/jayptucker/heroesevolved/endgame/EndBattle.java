@@ -575,6 +575,8 @@ public final class EndBattle {
             sylar.setDeltaMovement(Vec3.ZERO);
             cut=LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor);
             stageAge=-before();
+            // Its film is off: what the cut does is done at once, and he opens the hole.
+            if(!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)){cut.finish();stageAge=EndGeometry.HOLE_OPEN-1;}
             updateBar();broadcast();
         }
         // ------------------------------------------------------------------
@@ -781,8 +783,9 @@ public final class EndBattle {
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}
         void cleanup(){
             settle();EndChannel.cancelAll();cancelCast();clearHazards();if(seal!=null)seal.cleanup();
-            // Called off before the hole had them: Peter and Claire are back at home. (Won, the hole still has them to take.)
-            if(stage!=COMPLETE)Reckoning.abort();
+            // Called off before the hole had them: nobody is left in his death's film, unhurt and with no powers, and Peter
+            // and Claire are back at home. (Won, the hole still has them all to take.)
+            if(stage!=COMPLETE){LastCut.forget();Reckoning.abort();}
             if(prism!=null)prism.discard();if(sylar!=null)sylar.discard();
             for(var entry:prizes.entrySet())if(!entry.getKey().isRemoved()&&!entry.getKey().getItem().isEmpty()){data.stash(entry.getValue(),entry.getKey().getItem(),level.registryAccess());entry.getKey().discard();}prizes.clear();
             for(ServerPlayer p:party.values())if(p.isAlive())deliver(p);

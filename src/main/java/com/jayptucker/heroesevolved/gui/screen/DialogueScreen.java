@@ -602,7 +602,14 @@ public final class DialogueScreen extends Screen {
         g.fill(x - 1, py, x + PORTRAIT + 1, py + 13, PLATE);
         Component name = page.name();
         int nameColor = name.getStyle().getColor() != null ? 0xFF000000 | name.getStyle().getColor().getValue() : 0xFFF1E8D4;
-        g.drawString(font, name.getString(), x + (PORTRAIT - font.width(name.getString())) / 2, py + 3, nameColor, true);
+        // A name wider than the plate is drawn smaller, to fit it.
+        int wide = font.width(name.getString());
+        float fit = Math.min(1, (PORTRAIT - 4F) / wide);
+        g.pose().pushPose();
+        g.pose().translate(x + PORTRAIT / 2F, py + 3 + 4 * (1 - fit), 0);
+        g.pose().scale(fit, fit, 1);
+        g.drawString(font, name.getString(), -wide / 2, 0, nameColor, true);
+        g.pose().popPose();
     }
 
     /** How far the head turns toward the line, and how far it is seen from above, in degrees. */

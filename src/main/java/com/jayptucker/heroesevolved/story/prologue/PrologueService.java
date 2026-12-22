@@ -167,6 +167,12 @@ public final class PrologueService {
         /** When the first of them said they were ready (-1 until then), and whether the vote to go on has been offered. */
         int firstReady = -1;
         boolean voteOffered;
+        /**
+         * The console showing its film to someone (cutscene/Cutscenes), who isn't living the day: nothing is drawn, given
+         * or remembered, nobody joins it, and it stops when the film does. {@code rolling}: past the dark before it.
+         */
+        ServerPlayer show;
+        boolean rolling, shown;
     }
 
     private record Bubble(Display.TextDisplay display, int until) {}
@@ -218,6 +224,7 @@ public final class PrologueService {
 
     /** Ends a player's part in the Last Day at once and wakes them in the bunker, 103 years later. */
     public static void skip(ServerPlayer player) {
+        if (run != null && run.show == player) { com.jayptucker.heroesevolved.cutscene.Cutscenes.stop(player); return; }
         WAITING.remove(player.getUUID());
         if (run != null && run.members.containsKey(player.getUUID())) {
             Member member = run.members.remove(player.getUUID());
@@ -242,6 +249,7 @@ public final class PrologueService {
      * has begun the story, nobody new comes in.
      */
     static boolean open(Run current) {
+        if (current.show != null) return false;
         if (current.phase == Phase.APARTMENT) return true;
         if (current.phase != Phase.EVENING) return false;
         if (current.family != null && current.family.telling) return false;
@@ -493,6 +501,7 @@ public final class PrologueService {
             return;
         }
         Run current = run;
+        if (current.show != null && (!current.rolling || current.shown)) return;
         current.age++;
         if (current.phase.ordinal() >= Phase.EVENING.ordinal()) current.clock++;
         // The light's own clock runs from the light on, whatever phase the day is in (a jump sets it with the phase's age).
@@ -502,6 +511,7 @@ public final class PrologueService {
         current.members.values().removeIf(member -> {
             ServerPlayer player = server.getPlayerList().getPlayer(member.id);
             if (player == null) return true;
+            if (current.show != null) { care(player); return false; }
             if (!TimeIntroService.isCity(player.level())) {
                 // Left the city some other way (a command, a portal): their Last Day is over; they wake.
                 handOff(player, member);
@@ -566,6 +576,17 @@ public final class PrologueService {
     }
 
     private static void start(MinecraftServer server, ServerLevel city) {
+        open(city);
+        for (UUID id : List.copyOf(WAITING)) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            WAITING.remove(id);
+            if (player != null) add(player, run);
+        }
+        if (run.members.isEmpty()) end(server);
+    }
+
+    /** A new run, with the city as the day finds it. */
+    private static void open(ServerLevel city) {
         run = new Run();
         force(city, true);
         // A previous run's leftovers, even after a crash: its rubble and broken windows, its people.
@@ -578,12 +599,46 @@ public final class PrologueService {
         doors(city, Apartments.doors(), true);
         doors(city, Apartments.frontDoors(), false);
         for (int i = 0; i < Apartments.UNITS; i++) plate(city, i, "");
-        for (UUID id : List.copyOf(WAITING)) {
-            ServerPlayer player = server.getPlayerList().getPlayer(id);
-            WAITING.remove(id);
-            if (player != null) add(player, run);
-        }
-        if (run.members.isEmpty()) end(server);
+    }
+
+    /** The console showing someone the Last Day's film: the city with nobody living its day, from the breach's last moment on. */
+    public static com.jayptucker.heroesevolved.cutscene.Rehearsal rehearsal() {
+        return new com.jayptucker.heroesevolved.cutscene.Rehearsal() {
+            private Run mine;
+
+            @Override public String refuses(ServerPlayer p) {
+                ServerLevel city = city(p.getServer());
+                if (city == null) return "this server has no Odessa";
+                if (!FractureCity.get(city).ready()) return "Odessa is still being built";
+                return run != null || !WAITING.isEmpty() || TimeIntroService.sceneRunning() || com.jayptucker.heroesevolved.time.wayback.WayBack.usingCity()
+                        ? "Odessa is in use by another scene" : null;
+            }
+
+            @Override public void set(ServerPlayer p) {
+                ServerLevel city = city(p.getServer());
+                LastDayData.get(city).build(city);
+                open(city);
+                mine = run;
+                mine.show = p;
+                mine.members.put(p.getUUID(), new Member(p.getUUID(), 0));
+                com.jayptucker.heroesevolved.cutscene.Cutscenes.place(p, city, at(LastDayData.origin(), BunkerLayout.Scene.GATHER), 0, 0);
+            }
+
+            @Override public void begin(ServerPlayer p) {
+                if (run != mine) return;
+                mine.rolling = true;
+                skipTo(p.getServer(), "finale", 0);
+            }
+
+            @Override public boolean tick(ServerPlayer p, int t) { return run != mine || mine.shown; }
+
+            @Override public void end(ServerPlayer p) {
+                if (run == null || run != mine) return;
+                mine.members.clear();
+                PrologueService.end(p.getServer());
+                wake(p);
+            }
+        };
     }
 
     /**
@@ -747,7 +802,8 @@ public final class PrologueService {
         for (double dx : new double[] {-2.5, 2.5}) agent(city, ENTRANCE.add(dx, 0, 0), 180);
         // A neighbour from the Arms, out front of the City Market, looking over the produce.
         if (current.family == null) current.family = LastDayFamily.start(city, current.damage, TAG);
-        forEach(server, current, (player, member) -> {
+        // (Someone only being shown the film gets no evening: no track, and nothing to do. The light's cue is enough.)
+        if (current.show == null) forEach(server, current, (player, member) -> {
             cue(player, TimeIntroPayload.PROLOGUE_EVENING);
             player.playNotifySound(SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 0.6F, 1);
         });
@@ -794,7 +850,7 @@ public final class PrologueService {
         current.lightClock = current.clock;
         BlockPos origin = LastDayData.origin();
         // The Company's list: one of a group is drawn for the Helix Ward (never someone living the day alone).
-        current.ward = HelixWard.draw(BunkerData.get(server), List.copyOf(current.members.keySet()), city.random);
+        current.ward = current.show != null ? null : HelixWard.draw(BunkerData.get(server), List.copyOf(current.members.keySet()), city.random);
         // The facades the fight will tear at, read before anything breaks; and the people on the sidewalks under them.
         current.facades = LastDayFight.find(city);
         current.snatch = new LastDaySnatch(city.random);
@@ -952,7 +1008,7 @@ public final class PrologueService {
         Member member = current.members.get(player.getUUID());
         if (member == null || member.inside) return;
         member.inside = true;
-        cue(player, TimeIntroPayload.PROLOGUE_UNDERGROUND);
+        cue(player, TimeIntroPayload.PROLOGUE_UNDERGROUND, current.show == null ? List.of() : List.of(1));
         award(player, "safe_house");
     }
 
@@ -973,6 +1029,12 @@ public final class PrologueService {
             current.rescue.layAll(k -> rescuedSpot(city, k));
         }
         current.guide.clear(listeners(server, current));
+        if (current.show == null && !com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.LAST_DAY)) {
+            // Its film is off: the dark takes them where they stand, and the pods and the title come next.
+            current.breach.close();
+            next(current, Phase.PODS);
+            return;
+        }
         current.breach.finale(city, t, listeners(server, current));
         List<Integer> film = new ArrayList<>(current.breach.finale.encode());
         film.addAll(current.breach.finale.encodeTakers());
@@ -989,7 +1051,8 @@ public final class PrologueService {
         int k = current.sinceLight - current.breach.finale.start() - LastDayFinale.Finale.SHOCK;
         if (current.breach.finale.on() && k >= 0 && k <= 100) quake(city, current, LastDayData.origin(), k);
         current.breach.views(city, current.sinceLight, listeners(server, current));
-        if (current.breach.cinematic(city, current.sinceLight, listeners(server, current))) next(current, Phase.PODS);
+        if (!current.breach.cinematic(city, current.sinceLight, listeners(server, current))) return;
+        if (current.show != null) current.shown = true; else next(current, Phase.PODS);
     }
 
     /** The people under the rubble: what the fight does to them, and what the players do for them. */
@@ -1266,13 +1329,18 @@ public final class PrologueService {
 
     /** Out of the Last Day and into the bunker under spawn, 103 years later. */
     private static void handOff(ServerPlayer player, Member member) {
+        wake(player);
+        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, SLEPT);
+        BunkerService.handOff(player);
+    }
+
+    /** Nothing of the day is left on them. */
+    private static void wake(ServerPlayer player) {
         player.setTicksFrozen(0);
         if (player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING) player.setForcedPose(null);
         player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
         if (CryoChamberService.isInside(player)) CryoChamberService.release(player);
-        cue(player, TimeIntroPayload.PROLOGUE_END);
-        com.jayptucker.heroesevolved.data.LifelongFlags.set(player, SLEPT);
-        BunkerService.handOff(player);
+        if (!player.hasDisconnected()) cue(player, TimeIntroPayload.PROLOGUE_END);
     }
 
     /** The run is over: the city is put back for the next. */
@@ -1419,6 +1487,7 @@ public final class PrologueService {
     }
 
     private static void award(ServerPlayer player, String id) {
+        if (run != null && run.show != null) return;
         AdvancementHolder advancement = player.getServer().getAdvancements().get(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, id));
         if (advancement != null) player.getAdvancements().award(advancement, "granted");
     }
@@ -1533,7 +1602,7 @@ public final class PrologueService {
     public static void logout(ServerPlayer player) {
         WAITING.remove(player.getUUID());
         NOTICE.remove(player.getUUID());
-        if (run == null) return;
+        if (run == null || run.show != null) return; // (A showing is ended by who shows it: cutscene/Cutscenes.)
         Member member = run.members.remove(player.getUUID());
         if (member == null) return;
         // Their name comes off their door (it went up when they joined, and was never taken down).

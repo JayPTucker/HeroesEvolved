@@ -93,6 +93,41 @@ public final class NewWorldGenGameTests {
         h.succeed();
     }
 
+    /** One structure left out of a set that keeps others: never begun, and the others stand in its places. */
+    @GameTest(template = "rewind_empty", batch = "newworld_gen_single", timeoutTicks = 400)
+    public static void oneStructureIsLeftOutOfItsSet(GameTestHelper h) throws ReflectiveOperationException {
+        var structures = h.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
+        var fortress = structures.getHolderOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.FORTRESS);
+        var bastion = structures.getHolderOrThrow(net.minecraft.world.level.levelgen.structure.BuiltinStructures.BASTION_REMNANT);
+        ServerLevel nether = h.getLevel().getServer().getLevel(NewWorld.NETHER);
+        var r = rules(Set.of(), Set.of(), Set.of(), Set.of("minecraft:fortress"), Set.of(), Set.of());
+        // The rules the config file gives, for this test only.
+        var file = NewWorldGen.class.getDeclaredField("cached");
+        file.setAccessible(true);
+        Object was = file.get(null);
+        int fortresses = 0, bastions = 0;
+        try {
+            file.set(null, r);
+            var state = nether.getChunkSource().getGeneratorState();
+            var spread = (net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement) h.getLevel().registryAccess()
+                    .registryOrThrow(Registries.STRUCTURE_SET).getOrThrow(BuiltinStructureSets.NETHER_COMPLEXES).placement();
+            for (int i = 0; i < 24; i++) {
+                var at = spread.getPotentialStructureChunk(state.getLevelSeed(), (40 + i % 6) * spread.spacing(), (40 + i / 6) * spread.spacing());
+                var chunk = nether.getChunk(at.x, at.z, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true);
+                // The test server plans no structures by itself (its world options say so): as ChunkStatusTasks would.
+                nether.getChunkSource().getGenerator().createStructures(nether.registryAccess(), state, nether.structureManager(), chunk, nether.getServer().getStructureManager());
+                var f = chunk.getStartForStructure(fortress.value());
+                var b = chunk.getStartForStructure(bastion.value());
+                if (f != null && f.isValid()) fortresses++;
+                if (b != null && b.isValid()) bastions++;
+            }
+        } finally {
+            file.set(null, was);
+        }
+        h.assertTrue(fortresses == 0 && bastions > 0, "Of 24 places, " + fortresses + " fortresses (left out) and " + bastions + " bastions (kept)");
+        h.succeed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "newworld_gen", timeoutTicks = 40)
     public static void terrainAndBiomesFollowTheFile(GameTestHelper h) {
         var access = h.getLevel().registryAccess();

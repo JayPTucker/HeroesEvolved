@@ -92,6 +92,13 @@ public final class ModItems {
     public static final DeferredItem<?> DEEPSLATE_HELIXITE_ORE = ITEMS.registerSimpleBlockItem(ModBlocks.DEEPSLATE_HELIXITE_ORE);
     public static final DeferredItem<?> HELIXITE_METEORITE = ITEMS.registerSimpleBlockItem(ModBlocks.HELIXITE_METEORITE);
 
+    /** What a stack that burned on the way into the new world leaves (newworld/Burning). */
+    public static final DeferredItem<Item> ASH = ITEMS.register("ash", () -> new Item(new Item.Properties().fireResistant()) {
+        @Override public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines, net.minecraft.world.item.TooltipFlag flag) {
+            lines.add(Component.translatable("item.heroesevolved.ash.lore").withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
+        }
+    });
+
     /** Aerolite, End matter that falls up (aerolite/): dropped, these three rise and hover (AeroliteFloat). See docs/aerolite.md. */
     public static final DeferredItem<com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem> RAW_AEROLITE = ITEMS.register("raw_aerolite",
             () -> new com.jayptucker.heroesevolved.aerolite.AeroliteMaterialItem(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
@@ -202,6 +209,7 @@ public final class ModItems {
                         output.accept(HELIXITE_SHARD.get());
                         output.accept(HELIXITE_ORE.get());
                         output.accept(DEEPSLATE_HELIXITE_ORE.get());
+                        output.accept(ASH.get());
                         output.accept(HELIXITE_METEORITE.get());
                         com.jayptucker.heroesevolved.helix.HelixItems.tab(output);
                         com.jayptucker.heroesevolved.helix.HelixMachines.tab(output);

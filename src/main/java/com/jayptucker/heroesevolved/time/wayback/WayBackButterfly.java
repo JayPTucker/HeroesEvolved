@@ -70,6 +70,30 @@ public final class WayBackButterfly {
         end();
         if (who == null && !travellers.isEmpty()) who = travellers.getFirst();
         if (who == null) { WayBackTheft.begin(city, travellers); return; }
+        if (!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.BUTTERFLY)) {
+            // Its film is off: he is gone, knowing how, and what he does with it comes next.
+            learned(city, travellers, who.getUUID(), who.getGameProfile().getName());
+            WayBackTheft.begin(city, travellers);
+            return;
+        }
+        play(city, travellers, who);
+    }
+
+    /** The console showing it to {@code p} ({@code WayBackPast.show}). */
+    static void show(ServerLevel city, ServerPlayer p) {
+        end();
+        play(city, List.of(p), p);
+    }
+
+    /** He saw how it is done: the world remembers who showed him, and they are told he is gone. */
+    private static void learned(ServerLevel city, List<ServerPlayer> travellers, UUID who, String name) {
+        if (city.getServer() != null) WayBackData.get(city.getServer()).read(who, name);
+        for (ServerPlayer p : travellers)
+            p.sendSystemMessage(Component.translatable(p.getUUID().equals(who) ? "wayback.heroesevolved.butterfly.gone_self" : "wayback.heroesevolved.butterfly.gone", name)
+                    .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+    }
+
+    private static void play(ServerLevel city, List<ServerPlayer> travellers, ServerPlayer who) {
         Scene s = new Scene(city, who.getUUID(), who.getGameProfile().getName());
         scene = s;
         // The road as the frozen moment has it: nobody's wall across a shot.
@@ -152,15 +176,12 @@ public final class WayBackButterfly {
                     var talk = com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);
                     if (talk != null && talk.passing()) com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(talk);
                 }
-                if (city.getServer() != null) WayBackData.get(city.getServer()).read(s.who, s.name);
-                for (ServerPlayer p : travellers)
-                    p.sendSystemMessage(Component.translatable(p.getUUID().equals(s.who) ? "wayback.heroesevolved.butterfly.gone_self" : "wayback.heroesevolved.butterfly.gone", s.name)
-                            .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+                if (!WayBackPast.showing()) learned(city, travellers, s.who, s.name);
             }
         }
         if (t >= END) {
             end();
-            WayBackTheft.begin(city, travellers);
+            if (!WayBackPast.showing()) WayBackTheft.begin(city, travellers);
         }
     }
 

@@ -5,6 +5,7 @@ import com.jayptucker.heroesevolved.grid.GridDisruption;
 import com.jayptucker.heroesevolved.hazard.BodyBurn;
 import com.jayptucker.heroesevolved.hazard.HazardDamage;
 import com.jayptucker.heroesevolved.hazard.Suits;
+import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
 import com.jayptucker.heroesevolved.network.EruptionPayload;
 import com.jayptucker.heroesevolved.network.FlarePayload;
 import com.jayptucker.heroesevolved.radio.RadioVoice;
@@ -44,7 +45,7 @@ import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
  * The solar flare, the story's last event so far (docs/time-travel-plan.md, "The eruption and the countdown"). Sylar
  * stored every power he stole and the Eclipse light he fed the Dragon for years; when he dies for good at the end of
  * the Inheritance it all goes out of him at once, crosses space and strikes the sun, and the sun erupts: a film for
- * everyone online ({@link EruptionGeometry}, {@link #erupt}). It hits Earth {@code flare.countdownDays} Minecraft days
+ * everyone online ({@link DriftGeometry}, {@link #erupt}). It hits Earth {@code flare.countdownDays} Minecraft days
  * later by the world's clock, counted only while someone is online (sleep brings it nearer), once a world.
  * <ul>
  *   <li><b>The storm</b> (from its start until it hits): a large countdown at the top of every screen, static breaking
@@ -69,8 +70,8 @@ import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
 public final class SolarFlare {
-    /** The flare's first lines come as the eruption film ends (an older world, with no film: a second after loading). */
-    public static final int ANNOUNCE_DELAY = EruptionGeometry.LENGTH + 10;
+    /** The flare's first lines come as that film ends (an older world, with no film: a second after loading). */
+    public static final int ANNOUNCE_DELAY = DriftGeometry.LENGTH + 10;
     private static long announceAt = -1;
     private static boolean announceOld;
     /** When the film began for everyone online (the server's game time), or -1 while none plays. */
@@ -146,24 +147,35 @@ public final class SolarFlare {
     // The film
     // ------------------------------------------------------------------
 
-    /** The eruption film for everyone online, from its start. */
+    /** The sun struck, seen adrift in space, for everyone online, from its start. */
     public static void erupt(MinecraftServer server, java.util.Collection<ServerPlayer> fighters) {
         filmAt = server.overworld().getGameTime();
         Set<ServerPlayer> all = new LinkedHashSet<>(everyone(server));
         for (ServerPlayer p : fighters) if (!p.hasDisconnected() && !p.isRemoved()) all.add(p);
-        for (ServerPlayer p : all) watch(p, 0);
+        for (ServerPlayer p : all) if (com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE)) watch(p, 0);
+    }
+
+    /** The console showing it to someone (cutscene/Cutscenes): the film alone, wherever they stand. */
+    public static com.jayptucker.heroesevolved.cutscene.Rehearsal rehearsal() {
+        return new com.jayptucker.heroesevolved.cutscene.Rehearsal() {
+            @Override public void begin(ServerPlayer p) { watch(p, 0); }
+            @Override public boolean tick(ServerPlayer p, int t) { return t >= DriftGeometry.LENGTH; }
+            @Override public void end(ServerPlayer p) {
+                if (WATCHING.remove(p.getUUID()) != null && !p.hasDisconnected()) PacketDistributor.sendToPlayer(p, new EruptionPayload(EruptionPayload.STOP));
+            }
+        };
     }
 
     /** The console's Replay the eruption: the film again, for {@code p} alone. */
     public static String replay(ServerPlayer p) {
         watch(p, 0);
-        return "Playing the eruption for " + p.getGameProfile().getName() + " (" + EruptionGeometry.LENGTH / 20 + " s).";
+        return "Playing the eruption for " + p.getGameProfile().getName() + " (" + DriftGeometry.LENGTH / 20 + " s).";
     }
 
     /** {@code p} sees the film from {@code into} ticks in, and nothing hurts them until it ends. */
     static void watch(ServerPlayer p, int into) {
         long now = p.serverLevel().getServer().overworld().getGameTime();
-        WATCHING.put(p.getUUID(), now + EruptionGeometry.LENGTH - into);
+        WATCHING.put(p.getUUID(), now + DriftGeometry.LENGTH - into);
         PacketDistributor.sendToPlayer(p, new EruptionPayload(into));
     }
 
@@ -180,7 +192,7 @@ public final class SolarFlare {
     public static int filmPlayed(MinecraftServer server) {
         if (filmAt < 0) return -1;
         long played = server.overworld().getGameTime() - filmAt;
-        return played >= EruptionGeometry.LENGTH ? -1 : (int) played;
+        return played >= DriftGeometry.LENGTH ? -1 : (int) played;
     }
 
     @SubscribeEvent
@@ -213,7 +225,7 @@ public final class SolarFlare {
         // Its clock runs only while someone is on (the player list, or a test's own players).
         data.advance(overworld.getDayTime(), data.begun() && !everyone(server).isEmpty());
         long now = overworld.getGameTime();
-        if (filmAt >= 0 && now - filmAt >= EruptionGeometry.LENGTH) filmAt = -1;
+        if (filmAt >= 0 && now - filmAt >= DriftGeometry.LENGTH) filmAt = -1;
         if (now % 200 == 0) WATCHING.values().removeIf(until -> until <= now);
         // No flare starts by itself in this world any more (2.0 part one): Sylar's explosion inside the black hole starts
         // the new world's, and that waits for 2.0. A world that won its End before gets the hole instead
@@ -428,7 +440,8 @@ public final class SolarFlare {
         send(p, false);
         // In while the film plays: the rest of it, if enough is left; its first lines then reach them with everyone's.
         int played = filmPlayed(p.getServer());
-        if (played >= 0 && EruptionGeometry.LENGTH - played >= EruptionGeometry.LATE_MIN) { watch(p, played); return; }
+        if (played >= 0 && DriftGeometry.LENGTH - played >= DriftGeometry.LATE_MIN
+                && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE)) { watch(p, played); return; }
         if (data.begun() && announceAt < 0) say(p, data.arrived() ? "story.heroesevolved.flare.login.arrived" : "story.heroesevolved.flare.login", ChatFormatting.GOLD);
     }
 
@@ -483,7 +496,7 @@ public final class SolarFlare {
                 data.arrived() ? String.format(java.util.Locale.ROOT, ", %.1f days since it hit", data.daysAfter()) : "",
                 Math.round(100 * swelter), FlareGeometry.boiling(swelter) ? ", open water boiling" : "",
                 HeatFatigue.count() > 0 ? ", " + HeatFatigue.count() + " mobs lying down" : "",
-                played >= 0 ? "; the eruption film is playing (" + played / 20 + " s in)" : "");
+                played >= 0 ? "; the eruption is playing (" + played / 20 + " s in)" : "");
     }
 
     /** The console's Start: the flare begins now (a world that already had one is refused). */

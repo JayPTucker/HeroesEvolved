@@ -147,6 +147,10 @@ public final class PeterHome {
 
     private static int diedAt = -1000;
 
+    /** A world opened next in singleplayer counts its ticks from nothing again: marked dead, he is due back at once there. */
+    @SubscribeEvent
+    public static void stop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) { diedAt = -1000; }
+
     /** A taken Peter who couldn't be added to the world: brought back at home after {@link #BACK_TICKS}, as after a death. */
     private static void gone(MinecraftServer server, PeterData data) {
         data.died();

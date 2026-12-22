@@ -100,6 +100,7 @@ public final class CompanionTravel {
         // (Watching the End's credits, a player is in no world until they are over.)
         if (!leader.isAlive()) return leader.isDeadOrDying() ? "dead" : "between worlds";
         if (leader.isSpectator()) return "spectating";
+        if (com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(leader)) return "watching a cutscene";
         ResourceKey<Level> to = leader.level().dimension();
         if (to.equals(from)) return null;
         if (!mayFollow(from, to)) return "in " + to.location().getPath() + " (no companion follows there)";
@@ -116,7 +117,8 @@ public final class CompanionTravel {
 
     @SubscribeEvent
     public static void changed(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer p) crossed(p, event.getFrom());
+        // (Someone being shown a cutscene from the console has gone nowhere: nobody follows them.)
+        if (event.getEntity() instanceof ServerPlayer p && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p)) crossed(p, event.getFrom());
     }
 
     /** The End's way out, the first time: the credits take the player out of the End, and they respawn at home. */

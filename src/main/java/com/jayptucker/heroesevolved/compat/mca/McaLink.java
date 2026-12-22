@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.compat.mca;
 
 import com.jayptucker.heroesevolved.village.Villagers;
+import com.jayptucker.heroesevolved.village.Villages;
 import com.mojang.logging.LogUtils;
 import net.conczin.mca.Config;
 import net.conczin.mca.entity.VillagerEntityMCA;
@@ -8,12 +9,18 @@ import net.conczin.mca.entity.VillagerLike;
 import net.conczin.mca.entity.ai.relationship.Gender;
 import net.conczin.mca.registry.TagsMCA;
 import net.conczin.mca.server.SpawnQueue;
+import net.conczin.mca.server.world.data.Building;
+import net.conczin.mca.server.world.data.BuildingScanResult;
+import net.conczin.mca.server.world.data.Village;
+import net.conczin.mca.server.world.data.VillageManager;
 import net.conczin.mca.util.network.datasync.CDataManager;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -49,6 +56,8 @@ import java.util.Queue;
  *       markets, carrying and every other touch of ours) would never fire on its humans. {@link #usedAt} fixes that.
  *   <li>On a first join MCA opens its destiny screen (pick a body and a starting place, teleported there). Our story
  *       owns the start, so {@link #keepTheStart} switches that off in MCA's own config.
+ *   <li>It keeps villages of its own, founded by the first bell or building it hears of. {@link #refuseVillage} lets it
+ *       found one only where there is a village ({@code McaVillageFoundingMixin}), and {@link #townName} gives it our name.
  * </ul>
  * Every call is guarded: a change in MCA logs once and switches this link off, and villagers stay vanilla.
  */
@@ -66,6 +75,8 @@ public final class McaLink implements Villagers.Bridge {
     private volatile boolean looksBroken;
     /** The start only: a failure leaves MCA's destiny screen as it is configured, and switches nothing else off. */
     private boolean startBroken;
+    /** Its villages only: a failure leaves it founding and naming its own, and switches nothing else off. */
+    private static boolean villagesBroken;
     private Queue<Villager> queue;
 
     public McaLink() {
@@ -122,6 +133,85 @@ public final class McaLink implements Villagers.Bridge {
         } catch (Throwable e) {
             startBroken = true;
             LOG.error("Couldn't switch off Minecraft Comes Alive's destiny screen; a new player may see it", e);
+        }
+    }
+
+    /**
+     * MCA is about to look at something at {@code pos} that would found a village of its own ({@code McaVillageFoundingMixin}).
+     * What it is told instead if there is no village there ({@link Villages#inVillage}), or null to let it carry on.
+     */
+    public static Object refuseVillage(Object manager, BlockPos pos) {
+        if (villagesBroken) return null;
+        try {
+            // Within reach of one it knows it adds to that one, founding nothing.
+            if (((VillageManager) manager).findNearestVillage(pos, 64).isPresent()) return null;
+            return Villages.inVillage(levelOf(manager), pos) ? null : Building.validationResult.NOT_IN_BUILDING;
+        } catch (Throwable e) {
+            villagesFailed("asking whether a village can be founded", e);
+            return null;
+        }
+    }
+
+    /** The same for the first room a player's blueprint reports; they are told why, since MCA would only say it isn't a building. */
+    public static Object refuseVillageForRoom(Object manager, Object room) {
+        if (villagesBroken) return null;
+        try {
+            BuildingScanResult scan = (BuildingScanResult) room;
+            if (scan.village() != null) return null;
+            Object refused = refuseVillage(manager, scan.source());
+            if (refused != null)
+                for (Player p : levelOf(manager).players())
+                    if (p.blockPosition().closerThan(scan.source(), 12))
+                        p.sendSystemMessage(Component.translatable("message.heroesevolved.mca.no_village").withStyle(ChatFormatting.GRAY));
+            return refused;
+        } catch (Throwable e) {
+            villagesFailed("asking whether a house founds a village", e);
+            return null;
+        }
+    }
+
+    private static ServerLevel levelOf(Object manager) throws ReflectiveOperationException {
+        Field field = VillageManager.class.getDeclaredField("world");
+        field.setAccessible(true);
+        return (ServerLevel) field.get(manager);
+    }
+
+    private static void villagesFailed(String what, Throwable cause) {
+        if (!villagesBroken) LOG.error("Minecraft Comes Alive's villages are left to it ({})", what, cause);
+        villagesBroken = true;
+    }
+
+    /**
+     * One town, one name. The first time, its village takes ours; after that a name a player gives it (its blueprint's
+     * rename) is the town's. Null if it has no village there.
+     */
+    @Override public String townName(ServerLevel level, BlockPos bell, String ours, boolean shared) {
+        if (villagesBroken) return null;
+        try {
+            VillageManager manager = VillageManager.get(level);
+            Village village = manager.findNearestVillage(bell, 0).orElse(null);
+            if (village == null) return null;
+            if (shared) return village.getName();
+            village.setName(ours);
+            manager.setDirty();
+            return ours;
+        } catch (Throwable e) {
+            villagesFailed("naming a village", e);
+            return null;
+        }
+    }
+
+    /** An admin had the town there forgotten: its village goes too. Its people keep their beds and families. */
+    @Override public void forgetTown(ServerLevel level, BlockPos bell) {
+        if (villagesBroken) return;
+        try {
+            VillageManager manager = VillageManager.get(level);
+            manager.findNearestVillage(bell, 0).ifPresent(village -> {
+                manager.removeVillage(village.getId());
+                manager.setDirty();
+            });
+        } catch (Throwable e) {
+            villagesFailed("forgetting a village", e);
         }
     }
 

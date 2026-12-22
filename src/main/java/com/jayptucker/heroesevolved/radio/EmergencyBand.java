@@ -147,10 +147,9 @@ public final class EmergencyBand {
      * everyone who could see it. A call still on the air keeps the outcome until it ends.
      */
     public static void settle(ServerLevel level, BlockPos at, com.jayptucker.heroesevolved.village.VillageMemory.Outcome outcome) {
-        long r = com.jayptucker.heroesevolved.village.Villages.RADIUS;
-        for (Call c : CALLS) if (c.level == level && c.at.distSqr(at) <= r * r) { c.outcome = outcome.ordinal() + 1; return; }
+        for (Call c : CALLS) if (c.level == level && com.jayptucker.heroesevolved.village.Villages.within(level, at, c.at)) { c.outcome = outcome.ordinal() + 1; return; }
         for (Call c : List.copyOf(SETTLING)) {
-            if (c.level != level || c.at.distSqr(at) > r * r) continue;
+            if (c.level != level || !com.jayptucker.heroesevolved.village.Villages.within(level, at, c.at)) continue;
             c.outcome = outcome.ordinal() + 1;
             SETTLING.remove(c);
             flare(c, false);
@@ -165,8 +164,7 @@ public final class EmergencyBand {
      * overload, a meteor, the Company): one trouble at a time in a village. Every world event asks this before it starts.
      */
     public static boolean troubled(ServerLevel level, BlockPos at) {
-        long r = com.jayptucker.heroesevolved.village.Villages.RADIUS;
-        for (Call c : CALLS) if (c.level == level && c.at.distSqr(at) <= r * r) return true;
+        for (Call c : CALLS) if (c.level == level && com.jayptucker.heroesevolved.village.Villages.within(level, at, c.at)) return true;
         return false;
     }
 

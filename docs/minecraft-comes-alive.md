@@ -25,6 +25,11 @@ people with names, faces, families and homes. MCA is optional: the mod plays the
   sash drawn over their own clothes. Walking up to them for your thanks opens the mayor's dialogue box; afterwards
   using them opens MCA's menu as usual. A golden statue's fifth off applies however you trade with someone of that
   village, by crouching or through MCA's Trade button.
+- **MCA founds no villages.** Villages and towns come only with the world
+  ([Villages that grow](village-growth.md#only-the-world-makes-villages)). MCA used to make a village of any home its
+  people lived in, with a name of its own. Now a family you bring home stays a family: they sleep, work, marry and raise
+  children there as before, with no village round them. MCA's Blueprint can't start one either, and says so when you try.
+  Villages MCA made before this stay as they are. In a generated village everything of MCA's works as usual.
 - **Your MCA settings are respected.** If MCA is set not to replace villagers, in a dimension or a share of villages, the
   people Heroes Evolved brings in there stay vanilla too.
 
@@ -47,6 +52,7 @@ save that file, and then write these settings into it too).
 | You do this | What happens |
 | --- | --- |
 | Use them | MCA's menu opens, as usual |
+| Use someone in a [town of the new world](the-new-world.md#talking-to-people) | They talk in the dialogue box first. **Can we talk about something else?** opens MCA's menu |
 | Use them holding what a guardian asked for | The favour is handed over, and the menu stays shut |
 | Use them with a power that acts on touch | The power acts first, and the menu stays shut |
 | Crouch and use them, with a power that can carry | You pick them up |

@@ -9,7 +9,9 @@ import net.minecraft.world.phys.Vec3;
  * End with the party: they walk up to him as he kneels and tell him to his face what he did, before his last words; then
  * the hole takes them first. The user, December 21, 2026: "We will first see Peter holding onto claire's arm as she's in
  * the air and she's the first to fly into the black hole, peter jumps in after her screaming 'NO!' then all the other
- * players go in."
+ * players go in." And: "Make sure it's visible of Claire's powers being sucked away and then Peter's as he loses
+ * the strength to hold on ... the camera should zoom in on their arms, too. Different camera angles of the other players
+ * then maybe a slow-mo scene of Peter losing grip of Claire and her going into the black hole."
  *
  * <p>Who says what and when, where they stand, and where the hole has them at every tick, read by the server
  * ({@link Reckoning}) and by the film ({@code client/hole/LastCutFilm}), so the lens is on whoever speaks and finds them
@@ -17,7 +19,8 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Three clocks: the last cut's ({@link LastCutGeometry}, from his last hit); {@code u} for what they say, from
  * {@link LastCutGeometry#CUT_TICKS}; and {@code h} for the hole's hold on them, from {@link HoleGeometry#INRUSH_FROM}
- * after it opens (a little below zero as it first lifts her).</p>
+ * after it opens (a little below zero as it first lifts her). Part of {@code h} is in slow motion: {@link #moved} is how
+ * much of it bodies, light and dust have moved through, and everything seen in it goes by that.</p>
  */
 public final class ReckoningGeometry {
     private ReckoningGeometry() {}
@@ -141,33 +144,68 @@ public final class ReckoningGeometry {
 
     /** Her feet leave the ground, and she is stretched out in the air by the second. */
     public static final int LIFT = -14, LIFTED = -2;
-    /** Her wrist begins to slide through his hands, and is gone from them: she flies in. */
-    public static final int SLIDE = 74, SLIP = 100;
+    /** Her power is torn out of her, then his out of him: from here, for this long. */
+    public static final int HERS = 84, HERS_FOR = 48, HIS = 140, HIS_FOR = 56;
+    /** His strength goes with it: down on one knee, still holding on (2 past a heave: ActorMotion keeps the heaves in step). */
+    public static final int LOSES = 178, KNELT = 14;
+    /** Her arm begins to slide through his hands, a jerk at a time. */
+    public static final int SLIDE = 208;
+    /** The players, this many looks at them of this long each (two of the hole's jolts). */
+    public static final int LOOKS = 3, LOOK = 2 * HoleGeometry.JOLT_EVERY, PLAYERS = 252;
+    /** The slow motion: into it, held, and out of it again; and the least of its pace things move at meanwhile. */
+    public static final int SLOW_FROM = PLAYERS + LOOKS * LOOK, SLOW_IN = 10, SLOW_HOLD = 40, SLOW_OUT = 20;
+    public static final float SLOWEST = .2F;
+    /** Her hand is gone from his: she flies in. */
+    public static final int SLIP = SLOW_FROM + 22;
     /** "NO!": then he runs after her, and leaps. */
-    public static final int CRY = 107, CHASE = 124, LEAP = 136;
-    /** How long the hole takes to fly either of them into its heart. */
+    public static final int CRY = 405, CHASE = 423, LEAP = 435;
+    /** How long the hole takes to fly either of them into its heart (at the world's own pace). */
     public static final int FLIGHT = 30;
-    /** Alone, it tears them off their feet here. */
-    public static final int TORN = 44;
+    /** With only one of them: their power torn out from here, for this long; the players; and off their feet. */
+    public static final int ONE_TORN = 34, ONE_TORN_FOR = 44, ONE_PLAYERS = 88, TORN = 144;
 
     /**
      * How long the hole's scene with them lasts before it turns on the players: whole jolts of it
      * ({@link HoleGeometry#JOLT_EVERY}), so the players' own fight against it (one gesture, begun with this scene) stays
      * in step.
      */
-    public static int pair(Cast cast) { return switch (cast) { case BOTH -> 176; case PETER, CLAIRE -> 88; case NONE -> 0; }; }
+    public static int pair(Cast cast) { return switch (cast) { case BOTH -> 473; case PETER, CLAIRE -> 176; case NONE -> 0; }; }
+
+    /** When {@code who}'s power begins to be torn out of them, and for how long. */
+    public static int tearFrom(Cast cast, Who who) { return cast != Cast.BOTH ? ONE_TORN : who == Who.CLAIRE ? HERS : HIS; }
+    public static int tearFor(Cast cast, Who who) { return cast != Cast.BOTH ? ONE_TORN_FOR : who == Who.CLAIRE ? HERS_FOR : HIS_FOR; }
+
+    /**
+     * How many ticks the slow motion has held everything back by at {@code h}: 0 before it, and the same whole number of
+     * the hole's jolts ever after, so the players' fight against it comes out of it in step with the server's pull.
+     */
+    public static float lost(Cast cast, float h) {
+        float x = h - SLOW_FROM;
+        if (cast != Cast.BOTH || x <= 0) return 0;
+        float in = Math.min(x, SLOW_IN), held = Mth.clamp(x - SLOW_IN, 0, SLOW_HOLD), out = Mth.clamp(x - SLOW_IN - SLOW_HOLD, 0, SLOW_OUT);
+        return (1 - SLOWEST) * (in * in / (2 * SLOW_IN) + held + out - out * out / (2 * SLOW_OUT));
+    }
+
+    /** How much of its time everything has moved through at {@code h}. */
+    public static float moved(Cast cast, float h) { return h - lost(cast, h); }
+
+    /** Moved through since she slipped. */
+    private static float slipped(float h) { return moved(Cast.BOTH, h) - moved(Cast.BOTH, SLIP); }
 
     /** When {@code who} leaves the ground (or his hands) for its heart. */
     public static int flies(Cast cast, Who who) { return cast != Cast.BOTH ? TORN : who == Who.CLAIRE ? SLIP : LEAP; }
 
     /** When {@code who} is gone into it. */
-    public static int gone(Cast cast, Who who) { return flies(cast, who) + FLIGHT; }
+    public static int gone(Cast cast, Who who) {
+        float slow = cast == Cast.BOTH && who == Who.CLAIRE ? lost(cast, SLOW_FROM + SLOW_IN + SLOW_HOLD + SLOW_OUT) - lost(cast, SLIP) : 0;
+        return flies(cast, who) + FLIGHT + Mth.ceil(slow);
+    }
 
     /**
-     * Their clasped hands from his feet: this far toward the hole and this high, his weight thrown back against her
-     * (measured from the drawn palms: RECKONING_PALMS in ReckoningPreview's log).
+     * Their clasped hands from his feet: this far toward the hole and this high, his weight thrown back against her; then
+     * on his knee, his strength gone (measured from the drawn palms: RECKONING_PALMS in ReckoningPreview's log).
      */
-    public static final double CLASP_OUT = .2, CLASP_UP = 1.58;
+    public static final double CLASP_OUT = .2, CLASP_UP = 1.58, KNEE_OUT = .65, KNEE_UP = 1.29;
     /** From her palm to the middle of her body, her arm stretched out past her head, and how far off that line it lies. */
     static final double REACHED = .9, RAISED = .19;
     /** Half a body: actors turn about their middle in the air. */
@@ -186,11 +224,20 @@ public final class ReckoningGeometry {
         return flat.scale(Math.cos(up)).add(0, Math.sin(up), 0);
     }
 
-    /** How far it has dragged him, a jerk at a time, his heels dug in. */
+    /** How far it has dragged him, a jerk at a time: his heels dug in, then farther each time once his strength is gone. */
     private static double dragged(float h) {
         double way = 0;
-        for (int at = 11; at < SLIP; at += 22) way += .26 * smooth((h - at) / 6);
+        for (int at = 11; at < SLOW_FROM; at += 22) way += (at < LOSES ? .05 : .14) * smooth((h - at) / 6);
         return way;
+    }
+
+    /**
+     * How far her arm has slid through his hands: from her forearm, a jerk at a time to her wrist, and in the slow motion
+     * to the ends of their fingers. Below 0 his hands are up her arm.
+     */
+    public static double slid(float h) {
+        double fingers = Mth.clamp((moved(Cast.BOTH, h) - SLOW_FROM) / (moved(Cast.BOTH, SLIP) - SLOW_FROM), 0, 1);
+        return -.2 + .16 * smooth((h - SLIDE - 1) / 6) + .12 * smooth((h - SLIDE - 23) / 6) + .24 * fingers;
     }
 
     /** Where Peter's feet are at {@code h} (at the height of the ground where it caught him until he leaves it). */
@@ -199,7 +246,7 @@ public final class ReckoningGeometry {
         if (cast != Cast.BOTH) return h < TORN ? hold : in(hold, core, (h - TORN) / FLIGHT, -1);
         if (h < SLIP) return hold.add(flat.scale(dragged(h)));
         // Thrown forward after her as her hand goes, then the run at it.
-        double way = dragged(SLIP) + .55 * smooth((h - CRY + 3) / 6) + .3 * Mth.clamp(h - CHASE, 0, LEAP - CHASE);
+        double way = dragged(SLIP) + .55 * smooth((slipped(h) - 4) / 6) + .3 * Mth.clamp(h - CHASE, 0, LEAP - CHASE);
         Vec3 at = hold.add(flat.scale(way));
         return h < LEAP ? at : in(at, core, (h - LEAP) / FLIGHT, -1);
     }
@@ -211,19 +258,39 @@ public final class ReckoningGeometry {
         if (h <= LIFT) return beside;
         Vec3 held = held(hold, core, Math.min(h, SLIP));
         if (h < LIFTED) return beside.lerp(held, smooth((h - LIFT) / (LIFTED - LIFT)));
-        return h < SLIP ? held : in(held, core, (h - SLIP) / FLIGHT, 1);
+        return h < SLIP ? held : wrenched(held, core, slipped(h) / FLIGHT);
     }
 
-    /** Their clasped hands at {@code h}. */
+    /** Their clasped hands at {@code h} (his, once she is gone from them). */
     public static Vec3 clasp(Vec3 hold, Vec3 core, float h) {
-        return peter(Cast.BOTH, hold, core, Math.min(h, SLIP - .01F)).add(across(hold, core).scale(CLASP_OUT)).add(0, CLASP_UP, 0);
+        double knee = smooth((h - LOSES) / KNELT);
+        return peter(Cast.BOTH, hold, core, Math.min(h, SLIP - .01F)).add(across(hold, core).scale(Mth.lerp(knee, CLASP_OUT, KNEE_OUT)))
+                .add(0, Mth.lerp(knee, CLASP_UP, KNEE_UP), 0);
     }
+
+    /** Her hand (the one he has) at {@code h}, in the air. */
+    public static Vec3 hand(Vec3 hold, Vec3 core, float h) {
+        Vec3 stream = stream(hold, core);
+        return claire(Cast.BOTH, hold, core, h).add(0, MIDDLE, 0).subtract(stream.scale(REACHED)).add(over(hold, core, stream).scale(RAISED));
+    }
+
+    private static Vec3 over(Vec3 hold, Vec3 core, Vec3 stream) { return across(hold, core).cross(new Vec3(0, 1, 0)).cross(stream).normalize(); }
 
     private static Vec3 held(Vec3 hold, Vec3 core, float h) {
-        // Out to the ends of their fingers as her wrist slides through his hands; tugged as he is.
-        double slid = .3 * Mth.square(Mth.clamp((h - SLIDE) / (SLIP - SLIDE), 0, 1));
-        Vec3 stream = stream(hold, core), over = across(hold, core).cross(new Vec3(0, 1, 0)).cross(stream).normalize();
-        return clasp(hold, core, h).add(stream.scale(REACHED + slid)).subtract(over.scale(RAISED)).subtract(0, MIDDLE, 0);
+        // Out to the ends of their fingers as her arm slides through his hands; tugged as he is.
+        Vec3 stream = stream(hold, core);
+        return clasp(hold, core, h).add(stream.scale(REACHED + slid(h))).subtract(over(hold, core, stream).scale(RAISED)).subtract(0, MIDDLE, 0);
+    }
+
+    /**
+     * Out of his hands: away at once and drawing off steadily, then faster and faster round and in. (A block's flight
+     * hangs where it tore loose before it moves: in slow motion she hovered at his fingertips.)
+     */
+    private static Vec3 wrenched(Vec3 from, Vec3 core, float k) {
+        k = Mth.clamp(k, 0, 1);
+        Vec3 to = core.subtract(0, MIDDLE, 0), rel = from.subtract(to);
+        double way = .35 * k + .65 * Math.pow(k, 2.6), swing = 1.9 * way * way, cos = Math.cos(swing), sin = Math.sin(swing);
+        return to.add(new Vec3(rel.x * cos - rel.z * sin, rel.y, rel.x * sin + rel.z * cos).scale(1 - way));
     }
 
     /** Off into its heart, {@code k} of the way, as the players are swept ({@link HoleGeometry#sweep}). */

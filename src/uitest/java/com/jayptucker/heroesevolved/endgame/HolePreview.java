@@ -2,7 +2,7 @@ package com.jayptucker.heroesevolved.endgame;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
-import com.jayptucker.heroesevolved.client.effects.EruptionFilm;
+import com.jayptucker.heroesevolved.client.hole.DriftFilm;
 import com.jayptucker.heroesevolved.client.effects.TempestCamera;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
@@ -46,7 +46,7 @@ import java.util.function.Consumer;
  * fall, the italic laugh in the dialogue box, the change into Sylar, his reveal, then his death's film: the last cut (the
  * player, a Space-Time owner, blinking in and running him through with Hiro's sword, the blade bursting off the hilt and
  * its pieces in them), his last words, the black hole taking him, the inrush tearing things out of the pack and sweeping
- * the player in, the island eaten seen from inside, then the eruption film from the hole, and the crossing: the fall
+ * the player in, the island eaten seen from inside, then adrift in space from the hole, and the crossing: the fall
  * into the new world with their power gone, the strike, coming round, and a piece of the End coming down after them with
  * Aerolite in it (docs/the-new-world.md).
  * Run: {@code ./gradlew runClient --init-script tools/hole-preview.init.gradle}; photographs in
@@ -61,9 +61,9 @@ public final class HolePreview {
     private static int pieceCamAt = -1;
     private static volatile boolean pieceChecked;
     private static String capture;
-    private static final int[] FILM_SHOTS = {30, 70, 180, 300, 420, 580};
-    private static final String[] FILM_NAMES = {"11-film-the-hole.png", "12-film-out-of-the-hole.png", "13-film-across-space.png",
-            "14-film-the-strike.png", "15-film-the-eruption.png", "16-film-toward-earth.png"};
+    private static final int[] FILM_SHOTS = {40, 114, 145, 160, 180, 206};
+    private static final String[] FILM_NAMES = {"11-adrift.png", "12-the-powers-go-by.png", "13-the-sun-struck.png",
+            "14-the-sun-erupts.png", "15-dragged-back.png", "16-into-the-rift.png"};
     private static int filmShot;
 
     private static void server(Consumer<ServerPlayer> task) {
@@ -242,8 +242,9 @@ public final class HolePreview {
         var cut = com.jayptucker.heroesevolved.client.hole.LastCutClient.cut();
         Vec3 s = cut == null ? Vec3.ZERO : cut.ground(), face = cut == null ? new Vec3(0, 0, 1) : cut.facing();
         Vec3 side = face.cross(new Vec3(0, 1, 0)).normalize();
-        int words = LastCutGeometry.CUT_TICKS, after = words + EndGeometry.WORDS_TICKS, open = after + EndGeometry.HOLE_OPEN;
-        int inrush = open + HoleGeometry.INRUSH_FROM;
+        // The scene's own clock: longer when Peter or Claire is there (Claire comes to the End by herself).
+        if (cut == null) return;
+        int words = cut.words(), after = cut.after(), open = cut.open(), inrush = cut.players();
         switch (c) {
             case 6 -> capture = "08-the-last-cut-begins.png";
             case LastCutGeometry.BLINK_IN + 1 -> capture = "09-blinked-in.png";
@@ -284,10 +285,10 @@ public final class HolePreview {
             }
             case LastCutGeometry.KNELT + 2 -> capture = "09k-wounds-close.png";
             case LastCutGeometry.KNELT + 3 -> TempestCamera.fix(null, null);
-            case LastCutGeometry.CUT_TICKS + 30 -> { gui(true); }
-            case LastCutGeometry.CUT_TICKS + 40 -> capture = "10-his-last-words.png";
             default -> { }
         }
+        if (c == words + 30) gui(true);
+        if (c == words + 40) capture = "10-his-last-words.png";
         if (c == words + EndGeometry.WORD_AT[1] + 30) capture = "10a-listening.png";
         if (c == words + EndGeometry.WORD_AT[2] + 20) capture = "10b-everyone.png";
         if (c == after + 30) capture = "10c-if-im-going.png";
@@ -381,18 +382,18 @@ public final class HolePreview {
 
     /** The film from the hole, then the fall into the new world. */
     private static void film(Minecraft mc) {
-        if (EruptionFilm.playing()) {
+        if (DriftFilm.playing()) {
             if (filmSeen < 0) {
                 filmSeen = age; gui(false); TempestCamera.fix(null, null);
                 server(p -> PreviewQuiet.check("HOLE_HELD", BlackHole.held(p) && p.isSpectator(), "the player is held by the hole once nothing is left"));
             }
-            float t = EruptionFilm.t(0);
+            float t = DriftFilm.t(0);
             if (filmShot < FILM_SHOTS.length && t >= FILM_SHOTS[filmShot]) capture = FILM_NAMES[filmShot++];
         }
         // The crossing: out of the hole and down into the new world.
         if (LandfallClient.on() && fallAt < 0) {
             fallAt = age;
-            PreviewQuiet.check("HOLE_FILM", filmShot == FILM_SHOTS.length, "the eruption film played from the hole (" + filmShot + " shots)");
+            PreviewQuiet.check("HOLE_FILM", filmShot == FILM_SHOTS.length, "they saw it all adrift in space (" + filmShot + " shots)");
             server(p -> PreviewQuiet.check("HOLE_CROSSED", NewWorld.crossed(p) && NewWorld.is(p.level()) && !BlackHole.held(p)
                     && p.getData(ModDataAttachments.PLAYER_ABILITIES).assignedPower().isEmpty() && Landfall.falling(p),
                     "the hole lets them go into the new world, falling, their power gone (" + p.level().dimension().location() + ")"));
@@ -400,7 +401,8 @@ public final class HolePreview {
         if (fallAt >= 0) {
             int f = age - fallAt;
             // After the new world's ground has loaded round them (the dimension's loading screen comes first).
-            if (mc.screen == null && loadedAt < 0) loadedAt = age;
+            // And they have looked out of their own eyes first (photographed by DriftPreview).
+            if (mc.screen == null && loadedAt < 0 && LandfallClient.eyes(0) < 0) loadedAt = age;
             if (loadedAt >= 0 && age - loadedAt == 20) capture = "17-out-of-the-sky.png";
             if (loadedAt >= 0 && age - loadedAt == 50) capture = "17a-falling-into-the-new-world.png";
             int body = loadedAt < 0 ? -1 : age - loadedAt;

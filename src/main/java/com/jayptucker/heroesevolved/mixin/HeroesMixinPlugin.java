@@ -26,8 +26,11 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
             "CloudShaderMixin", List.of("sodium", "embeddium"));
     /** Mixin class (simple name) -> the mod whose classes it targets: applied only when that mod is installed. */
     private static final Map<String, String> NEEDS = Map.of(
+            "LandBelowSodiumMixin", "sodium",
+            "LandBelowIrisMixin", "iris",
             "CreateSkyShaderMixin", "createsky",
             "CreateSkyFrameMixin", "createsky",
+            "McaVillageFoundingMixin", "mca",
             "VoiceGroupHudMixin", "voicechat",
             "UltimineHudMixin", "ftbultimine");
 

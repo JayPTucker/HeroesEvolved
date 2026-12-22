@@ -9,8 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * This player is held by Sylar's black hole, or let go (endgame/hole/BlackHole; 2.0 part one). Held: the eruption film
- * plays from {@code film} ticks in (-1 for none, as at a login), then *To be Continued...* stays up. Let go: the screen
+ * This player is held by Sylar's black hole, or let go (endgame/hole/BlackHole; 2.0 part one). Held: once
+ * nothing else plays they float in space from {@code film} ticks in (-1 for nothing, as at a login). Let go: the screen
  * closes and the game goes on.
  */
 public record HeldPayload(boolean held, int film) implements CustomPacketPayload {

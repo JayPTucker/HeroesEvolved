@@ -206,6 +206,15 @@ public final class BlackHoleGameTests {
         last.getInventory().add(new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
         last.getInventory().add(new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HAITIAN_NECKLACE.get()));
         last.getInventory().add(new ItemStack(com.jayptucker.heroesevolved.registry.ModItems.INHERITANCE_CORE.get()));
+        // What the last of them is told as it takes them.
+        var told = new java.util.ArrayList<com.jayptucker.heroesevolved.network.HeldPayload>();
+        last.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(server, last.connection.getConnection(), last,
+                net.minecraft.server.network.CommonListenerCookie.createInitial(last.getGameProfile(), false)) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if (packet instanceof net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket c
+                        && c.payload() instanceof com.jayptucker.heroesevolved.network.HeldPayload held) told.add(held);
+            }
+        };
         BlackHole.open(end, at, List.of(first, last));
         Inrush.begin(List.of(first, last), net.minecraft.util.RandomSource.create(7));
         h.assertTrue(Inrush.in(first.getUUID()) && Inrush.in(last.getUUID()), "Both fight it instead of being drawn round its ring");
@@ -227,6 +236,8 @@ public final class BlackHoleGameTests {
                     long since = end.getGameTime() - HoleData.get(server).drawnAt();
                     h.assertTrue(since <= lastSwept + 4, "By the end of its spread (" + since + " ticks, " + lastSwept + " at most)");
                     h.assertTrue(!Inrush.in(first.getUUID()) || BlackHole.held(first), "Held once it has them");
+                    h.assertTrue(told.size() == 1 && told.getFirst().held() && told.getFirst().film() == 0,
+                            "And told to see themselves adrift in space, from the start: " + told);
                 })
                 .thenExecute(() -> clean(h))
                 .thenSucceed();

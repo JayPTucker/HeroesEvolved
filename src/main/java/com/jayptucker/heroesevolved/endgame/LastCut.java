@@ -76,6 +76,8 @@ public final class LastCut {
     /** Peter and Claire, if they came: they face him after this, before his last words. Null with neither. */
     @Nullable Reckoning reckoning;
     private boolean burst;
+    /** The console's showing (DeathRehearsal): seen and heard the same, with no sword lost and time left whole. */
+    private boolean show;
 
     private LastCut(ServerLevel level, SylarEntity sylar, @Nullable ServerPlayer stabber, boolean blink, ItemStack blade,
                     Vec3 ground, Vec3 facing, double thrown) {
@@ -105,7 +107,7 @@ public final class LastCut {
     /** {@code id} is out of the film: taken by the hole, gone from the End, or logged out. */
     public static void leave(UUID id) { SCENE.remove(id); }
 
-    /** The console's resets, and tests. */
+    /** Nobody is watching any more: the fight called off in it (EndBattle's clean-up), the console's resets, and tests. */
     public static void forget() { SCENE.clear(); }
 
     // ------------------------------------------------------------------
@@ -117,32 +119,42 @@ public final class LastCut {
      * {@code killer} the one who struck last.
      */
     static LastCut begin(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, @Nullable Entity killer, double floor) {
+        return begin(level, sylar, watching, killer, floor, false);
+    }
+
+    /** The console showing it to {@code p} (DeathRehearsal), who runs him through with Hiro's sword, carried or not. */
+    static LastCut show(ServerLevel level, SylarEntity sylar, ServerPlayer p, double floor) {
+        return begin(level, sylar, List.of(p), p, floor, true);
+    }
+
+    private static LastCut begin(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, @Nullable Entity killer, double floor, boolean show) {
         Vec3 fell = sylar.position();
         Vec3 heart = heart(level, fell, floor);
         Vec3 ground = heart == null ? ground(level, fell, floor) : heart;
-        ServerPlayer stabber = choose(watching, killer, fell);
+        ServerPlayer stabber = show ? watching.getFirst() : choose(watching, killer, fell);
         for (ServerPlayer p : watching) letGo(p);
-        boolean blink = stabber != null && SpaceTimeService.awakened(stabber);
+        boolean blink = show || stabber != null && SpaceTimeService.awakened(stabber);
         ItemStack blade = ItemStack.EMPTY;
         Vec3 facing = new Vec3(0, 0, 1);
         double thrown = LastCutGeometry.THROWN;
         if (stabber != null) {
-            int slot = swordSlot(stabber);
+            int slot = show ? -1 : swordSlot(stabber);
             Inventory inv = stabber.getInventory();
             // In the hand it strikes with.
-            if (slot != inv.selected) {
+            if (slot >= 0 && slot != inv.selected) {
                 ItemStack sword = inv.getItem(slot), held = inv.getItem(inv.selected);
                 inv.setItem(inv.selected, sword);
                 inv.setItem(slot, held);
                 stabber.inventoryMenu.broadcastChanges();
             }
-            blade = inv.getSelected().copyWithCount(1);
+            blade = show ? new ItemStack(ModItems.HIRO_SWORD.get()) : inv.getSelected().copyWithCount(1);
             // Thrown outward, away from the portal's pillar.
             Vec3[] place = front(level, ground, LastCutGeometry.facing(EndGeometry.center(floor), ground, stabber.getLookAngle().reverse()));
             facing = place[0];
             thrown = place[1].x;
         }
         LastCut cut = new LastCut(level, sylar, stabber, blink, blade, ground, facing, thrown);
+        cut.show = show;
         SCENE.clear();
         // The hole sweeps them in in this order: the wounded stabber last of all.
         for (ServerPlayer p : watching) if (p != stabber) SCENE.put(p.getUUID(), p);
@@ -150,7 +162,7 @@ public final class LastCut {
         sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.STAGGER, false, false);
         sylar.setDeltaMovement(Vec3.ZERO);
         sylar.setPos(LastCutGeometry.arriving(ground, 0));
-        cut.reckoning = Reckoning.begin(level, sylar, ground, facing, floor);
+        cut.reckoning = Reckoning.begin(level, sylar, ground, facing, floor, show);
         cut.gather();
         cut.face();
         cut.send();
@@ -387,8 +399,9 @@ public final class LastCut {
     /** From his last hit until he gets up off his knee: the cut, what they say to him, his last words. */
     int before() { return LastCutGeometry.CUT_TICKS + talk() + EndGeometry.WORDS_TICKS; }
 
-    /** The film's place and timing, to everyone in it (again after the console moves its clock). */
+    /** The film's place and timing, to everyone in it (again after the console moves its clock); nothing if it is switched off. */
     void send() {
+        if (!show && !com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)) return;
         LastCutPayload payload = new LastCutPayload(start, sylar.getId(), stabber == null ? -1 : stabber.getId(), blink, blade,
                 ground, facing, thrown, left, reckoning == null ? LastCutPayload.Company.NOBODY
                 : reckoning.company());
@@ -497,16 +510,18 @@ public final class LastCut {
             com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), null, false, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene()));
             return;
         }
-        Inventory inv = stabber.getInventory();
-        if (!hiro) {
-            // Their own sword is gone in the burst.
-            for (int i = 0; i < inv.getContainerSize(); i++)
-                if (ItemStack.isSameItemSameComponents(inv.getItem(i), blade)) { inv.setItem(i, ItemStack.EMPTY); break; }
+        if (!show) {
+            Inventory inv = stabber.getInventory();
+            if (!hiro) {
+                // Their own sword is gone in the burst.
+                for (int i = 0; i < inv.getContainerSize(); i++)
+                    if (ItemStack.isSameItemSameComponents(inv.getItem(i), blade)) { inv.setItem(i, ItemStack.EMPTY); break; }
+            }
+            // Time cracks: Hiro's sword is left a hilt wherever it is, this one in their hand.
+            // Its pieces are in them from here on: whoever this is carries them for good (Worldwalking). Never from a showing.
+            com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), stabber, hiro, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber));
+            stabber.inventoryMenu.broadcastChanges();
         }
-        // Time cracks: Hiro's sword is left a hilt wherever it is, this one in their hand.
-        // Its pieces are in them from here on: whoever this is carries them for good (Worldwalking).
-        com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), stabber, hiro, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber));
-        stabber.inventoryMenu.broadcastChanges();
         if (stabber.level() == level && stabber.isAlive()) {
             stabber.setDeltaMovement(LastCutGeometry.thrown(facing, thrown));
             stabber.hurtMarked = true;

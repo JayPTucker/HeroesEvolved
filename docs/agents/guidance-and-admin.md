@@ -261,6 +261,20 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   since other tests run beside it, and turns the file write off (`TimeFieldSettings.writes`): NeoForge reloads a
   saved config file a moment later, and that reload once put 128 blocks back over the test server's 50 and failed a
   neighbouring time test.
+- **A cutscene is shown as a rehearsal, never as the event** (the user, December 21, 2026: "Have a way to manually toggle
+  cutscenes in admin menu"; both readings were built: a Play button for each and a switch for each). `cutscene/Cutscene`
+  lists them, `Cutscenes` shows them, `CutsceneSettings` switches them. A new cutscene of the story needs all of:
+  1. a line in `Cutscene` with what it shows and what its switch leaves;
+  2. a `Rehearsal` (`refuses`, `set` in the dark, `ready`, `begin`, `tick`, `end`) from the class that plays it, which
+     sets the scene with its **show** flag, so every place that would save, award, move or take something asks the flag;
+  3. `Cutscenes.on(...)` where the story starts it, with what the scene does to the world done at once when it is off;
+  4. a branch in `CutscenePreview.filming`, and a test that nothing of it stays (`CutsceneGameTests.untouched`).
+  The way home is a saved ticket (`CUTSCENE_VISIT`) taken before they move, so logging out or a crash brings them back
+  at the next login. Keep the `ServerPlayer`, not a look-up by UUID.
+- **"The server played it" is not "they saw it."** The first showing of the Last Day passed every server check with an
+  empty hall on screen for a minute: a jump far into the light in a world 25 seconds old began before the world did, and
+  the client read a negative start as "no light". So `CutscenePreview` counts the ticks each film is really drawn
+  (`filming`), and "none" is a value no clock can reach (`IntroScene.DARK`), never -1.
 - **An upkeep job is a tool row.** The "Duplicate towns" row (`AdminEvents.TOWNS`, `village/Towns`) has nothing running
   to cancel: `AdminEvents.tool` makes `AdminScreen` draw it as FOUND / ALL CLEAR with its buttons ("Merge now") and no
   Cancel, and "Cancel all events" skips it. Its status is the live list the command prints (`village towns`).
@@ -339,6 +353,13 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   loot table, so editing its content needs no duplicate admin catalogue. Resetting another player's history is an
   operator action, never a normal player's client preference request.
 
+- **A row's text has a size, and the row with nobody selected is the longest.** An event row's scope holds 128
+  characters and its status 1,024. The New world row's scope reached 131 once "Select an online player" stood where a
+  short test name had been, and the packet then disconnected whoever opened the console. `EventEntry` cuts both to
+  size now, and `WorldEventGameTests.everyRowFitsItsPacketWithNobodySelected` fails if any row had to be cut.
+- **Switches for 1.0's world events** (December 21, 2026; `events/WorldEventSettings`): two settings rows, one per
+  world. A single event's own row says SWITCHED OFF in front of its status (`marked`), so an admin who looks there first
+  finds out why nothing comes.
 - **Journal objectives** (events page): complete the player's next objective or all of them, pay every waiting
   reward, hide or show their tracker; cancel forgets every objective. The same as
   `/heroesevolved objectives list|complete|claim|track|reset`.

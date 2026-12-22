@@ -229,7 +229,7 @@ his Inheritance runs as before; his death opens a black hole (`endgame/hole`). P
   console's skips end his open box (`Encounter.hush`), or the skipped words play on over the next beat.
 - **A death scene's beats live in one geometry class.** `EndGeometry` holds `STRIKE_LAND`, `HOLE_LINE`, `HOLE_OPEN`,
   `SWALLOWED`, `PAID`; `HoleGeometry` the hole's size, reach and pull. The server (`EndBattle`'s victory, `BlackHole`)
-  and the art (`HoleArt`, `EruptionArt`'s first shot) read the same numbers.
+  and the art (`HoleArt`) read the same numbers.
 - **Cracking time is one world flag, read where each power asks.** `time/TimeCrack.cracked` is asked by
   `WayBack.pullRefused`/`begin`, `TimeStopService.start` (shorter, and `TimeGeometry.lapsing` stutters) and
   `TimeSlowService`'s drain; the sword turns to shards wherever it is (packs, bags, ender chests, item entities,
@@ -274,6 +274,9 @@ packs and sweeps everyone in while the film watches the island follow. Classes: 
 body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `Piece.END_HOLE_ITEM`), motion in
 `LastCutMotion` and `client/CutPoses`. What it taught:
 
+- **A scene that protects its watchers must let them go however it ends.** They can't be hurt and have no powers or portals
+  while `LastCut.watching` says so, and only the hole taking them ended it: the fight called off mid-scene left them so
+  until they logged out. `EndBattle.cleanup` forgets the scene whenever the fight wasn't won.
 - **Who acts in a cut scene is one question with fallbacks, asked once at its start** (`LastCut.choose`): the
   Space-Time user holding Hiro's sword, else the Space-Time user with any sword, else whoever struck last with a sword,
   else the nearest with one, else nobody (then his own dying strike cracks time, as before). The chosen sword moves into
@@ -295,8 +298,8 @@ body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `P
 - **The victory clock counts before the beat runs.** `EndBattle` increments `stageAge` at the top of its tick and then
   calls `cut.tick(stageAge + ...)`, so a test that loops "until the beat" must stop one tick short (`BLAST - 1`).
 - **A cut scene's film owns the screen.** `DialogueScreen.hidePlayers` would have hidden the actors during his words;
-  Jade's tooltip must stand down (`JadeClient`); the HUD and hands are cancelled; `HeldClient` waits to show the
-  eruption film until `LastCutFilm` ends. A shot placed beside a body that a burst can throw must not be close to
+  Jade's tooltip must stand down (`JadeClient`); the HUD and hands are cancelled; `HeldClient` waits to start the
+  drift in space until `LastCutFilm` ends. A shot placed beside a body that a burst can throw must not be close to
   where it lands: the first photographs put the lens inside the thrown player.
 - **A broken relic keeps its id.** The shattered sword is still `hiro_sword_shards` (loadouts, saves, `TimeCrack`'s
   sweep), now modelled as a hilt with a stub (`tools/generate-hiro-sword.py`, `shard_parts`) and named "Hilt of Hiro's
@@ -331,10 +334,14 @@ body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `P
 
 The user: when Peter or Claire is there they tell Sylar what he did, then "we will first see Peter holding onto claire's
 arm as she's in the air and she's the first to fly into the black hole, peter jumps in after her screaming 'NO!' then all
-the other players go in". Classes: `endgame/Reckoning` (the server's beats: it takes the real companions out of the world
+the other players go in". Then, the same day: "make sure it's visible of Claire's powers being sucked away and then Peter's as he
+loses the strength to hold on ... the camera should zoom in on their arms, too. Different camera angles of the other
+players then maybe a slow-mo scene of Peter losing grip of Claire ... particles of the end flowing into the black hole
+around all of us as if it's creating wind". Classes: `endgame/Reckoning` (the server's beats: it takes the real companions out of the world
 and puts story actors in their place), `ReckoningGeometry` (every line, tick and place, read by the film too),
 `LastCutPayload.Company` (who came and where), `LastCutFilm.facing` and `pair` (the shots), `StoryActorEntity` poses
-`DEFY, ACCUSE, BRACE, HOLD_ON, HELD, CRY_OUT, LEAP`. What it taught:
+`DEFY, ACCUSE, BRACE, HOLD_ON, LOSING, HELD, CRY_OUT, LEAP`, `HoleWindArt` (the wind) and `TornPowerArt` with
+`TornPowerLayer.light` (the powers, on players and actors alike). What it taught:
 
 - **A scene that may have guests gets its own lengths, all 0 without them.** `LastCutPayload.words()`, `pair()` and
   `players()` are the old beats moved by the guests' time, so nothing else in the scene asks who is there.
@@ -342,7 +349,24 @@ and puts story actors in their place), `ReckoningGeometry` (every line, tick and
   middle off it along the pull, then measure the drawn palms in the preview (`RECKONING_PALMS`) and put the numbers in
   the geometry. Guessed ones were .29 blocks apart; measured ones hold through the slip.
 - **A set piece bound to a body can hide the body.** The torn-out light ran down Claire at the end of Peter's arms and
-  covered the one thing the shot was for; it now starts as she flies.
+  covered the one thing the shot was for. For a body lying along the pull the strands now leave its whole length and bow
+  out round it (`TornPowerArt.strand`), thin and faint near the body.
+- **Light made for a player ten blocks off is a white blob at three.** Additive gold on pale skin has nowhere to go but
+  white. For the filmed actors most of the white is taken out of the body's colour, the strands' middles and beads are
+  dimmer at the root, and the small bright glow on the chest is gone: the colour and the clothes both read.
+- **Slow motion is the drawing's, never the server's tick rate** (that would slow everyone on the server). One curve,
+  `ReckoningGeometry.lost(h)`, says how many ticks everything is held back; `moved(h)` is the time bodies go by. The
+  server moves the actors by it, and the client takes it off every clock it draws from: `LastCutClient.lag` for the
+  hole and the wind, `slowed(age)` for the actors' poses, `ClientArmPoseState` for the players'. Anything new in the
+  film must do the same or it will run at full speed through it. The whole of it is 44 ticks, four of the hole's jolts,
+  so nobody's fight against the pull is out of step with the server after it.
+- **A block's flight is wrong for a slow-motion let-go.** `HoleGeometry.sweep` hardly moves at first, so she hung at his
+  fingertips; `ReckoningGeometry.wrenched` leaves at once and then speeds up.
+- **Wind is dust that all goes one way.** Grains alone read as floating specks. The lines, the low sheets and a second,
+  faster lot tearing past each body (`HoleWindArt.past`) make it a wind, and it needs a camera that shakes a little and
+  the sound. Nothing may be drawn within a block or so of the lens (`clear`): one grain filled a quarter of the shot.
+- **A shot of "a player" must pick its own side.** People stand in a row, so a fixed side view had someone's back in it;
+  `LastCutFilm.clear` takes the spot whose line of sight passes farthest from everyone else. Preview it with stand-ins.
 - **Actors stand on level ground with whoever they face.** `Reckoning.side` scores both sides and a turn of up to 45
   degrees by how uneven the marks are. One block down, over an edge the lens can't see, Peter looked buried to the waist.
 - **The dialogue box covers the bottom third.** Aim shots with speech in them below the face (`LastCutFilm.over`), take the

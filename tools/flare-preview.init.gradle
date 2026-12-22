@@ -14,6 +14,7 @@ allprojects {
                         gameDirectory = project.file('build/flare-preview')
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.flare', 'true')
+                        if (rootProject.hasProperty('skyOnly')) systemProperty('heroes.preview.flare.sky', 'true')
                     }
                 }
             }

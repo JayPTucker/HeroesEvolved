@@ -230,5 +230,5 @@ public final class HoleGeometry {
      * A held player whose client never says its films are over (network/CrossReadyPayload) crosses this long after they
      * were taken, or after the End was eaten if that came later: the eruption's length and some to spare.
      */
-    public static final int CROSS_AFTER = com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 300;
+    public static final int CROSS_AFTER = DriftGeometry.LENGTH + 300;
 }

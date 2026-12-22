@@ -24,7 +24,12 @@ public final class IntroScene {
      * goes off while anyone is there to see it. {@link #underground} once this player is down in the safe house.
      */
     static boolean prologue, underground;
-    static long light = -1;
+    static long light = IntroScene.DARK;
+    /**
+     * {@link #light} when it hasn't come. Not -1: a day jumped far into its light in a world minutes old (the console showing
+     * the film) began before the world did, and the whole film once went undrawn for it.
+     */
+    static final long DARK = Long.MIN_VALUE / 2;
     static int run = 1800;
     /** The fight's facades, as the server found them when the light came (story/prologue/LastDayFight). */
     static com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.GUESS;
@@ -88,7 +93,8 @@ public final class IntroScene {
         active = false;
         vision = false;
         prologue = underground = false;
-        arrival = detonation = freeze = light = -1;
+        arrival = detonation = freeze = -1;
+        light = DARK;
         facades = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Facades.GUESS;
         snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.NONE;
         rescue = com.jayptucker.heroesevolved.story.prologue.LastDayFinale.Rescue.NONE;
@@ -217,7 +223,7 @@ public final class IntroScene {
     }
 
     /** Ticks since the prologue's light appeared, or -1 before it. */
-    static float sinceLight(float partial) { return prologue && light >= 0 ? now(partial) - light : -1; }
+    static float sinceLight(float partial) { return prologue && light != DARK ? now(partial) - light : -1; }
 
     /**
      * How much of the Last Day's dust is on {@code body}, from 0 to 1: settling over the second after the wave reached

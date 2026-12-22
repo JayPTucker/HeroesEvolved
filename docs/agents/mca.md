@@ -36,8 +36,17 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **Right-clicks.** MCA answers `interactAt`, which the game tries before the plain use, so `EntityInteract` never fired
   on its humans: favours, markets, mimicry, touch powers. `McaLink.usedAt` posts a plain `EntityInteract` first and lets
   MCA's menu open only if nothing took it. Crouched, it passes the use on, so carrying gets it and MCA's `mobInteract`
-  still trades. It doesn't post when MCA wouldn't answer, or the game's own event would make two.
+  still trades. It doesn't post when MCA wouldn't answer, or the game's own event would make two. In the new world's towns
+  `town/TownTalk` takes that event and opens the dialogue box first; a reply there opens MCA's menu by calling
+  `interactAt` on the person directly.
 
+- **Founding a village.** MCA makes one in two places, both in `VillageManager`: `processExternalBuilding` (its people
+  report every point of interest within 48 blocks when they have no village) and `commitInitialRoom` (a player's
+  Blueprint). `mixin/McaVillageFoundingMixin` asks `McaLink.refuseVillage` first, which refuses wherever
+  `Villages.inVillage` says there is none. It answers with MCA's own "not a building" result, so MCA carries on as it does
+  for any place it turns down; the Blueprint's user is told why in chat. Buildings added to a village MCA already has go
+  another way and still work. The mixin has `require = 0` and full descriptors, so a changed MCA is left as it is.
+  Test: `McaCompatGameTests.aFamilyAtHomeFoundsNoMcaVillage` (`-Pmca`).
 - **The first join.** `ServerInteractionManager.onPlayerJoin` (server side) checks `PlayerSaveData.isEntityDataSet`; for a
   player without MCA data it either launches the destiny screen (`Config.launchIntoDestiny`: `OpenDestinyGuiRequest`,
   plus 3 minutes of Invisibility and Health Boost until the screen closes), or toasts "Set your destiny!"

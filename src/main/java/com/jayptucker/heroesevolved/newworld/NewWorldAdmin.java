@@ -89,7 +89,7 @@ public final class NewWorldAdmin {
     }
 
     /**
-     * Undoes {@code p}'s crossing: their ender chest given back, the power they left given back if nobody holds it now
+     * Undoes {@code p}'s crossing: their ender chest and what the fall burned given back, the power they left given back if nobody holds it now
      * (with the Mastery they had), the record forgotten, and they are put at the old world's spawn.
      */
     public static String undo(ServerPlayer p) {
@@ -97,8 +97,8 @@ public final class NewWorldAdmin {
         NewWorldData.Crossed c = data.crossed(p.getUUID());
         if (c == null) return p.getGameProfile().getName() + " hasn't crossed.";
         p.getEnderChestInventory().fromTag(c.enderChest(), p.registryAccess());
-        data.forget(p.getUUID());
         Landfall.end(p);
+        data.forget(p.getUUID());
         String power = "";
         if (c.power() != null) {
             if (PlayerAbilityService.replaceWithAbility(p, c.power())) {
@@ -110,7 +110,8 @@ public final class NewWorldAdmin {
         ServerLevel overworld = p.getServer().overworld();
         DimensionTransition to = new DimensionTransition(overworld, p, DimensionTransition.DO_NOTHING);
         NewWorld.moving(p, () -> { p.changeDimension(to); if (p.level() == overworld) p.absMoveTo(to.pos().x, to.pos().y, to.pos().z); });
+        int burnt = Burning.restore(p, c.burnt());
         HeroesEvolved.LOGGER.info("The console undoes {}'s crossing", p.getGameProfile().getName());
-        return p.getGameProfile().getName() + "'s crossing is undone: ender chest back" + power + ", at the old world's spawn.";
+        return p.getGameProfile().getName() + "'s crossing is undone: ender chest back" + (burnt > 0 ? ", with " + burnt + " stacks the fall burned" : "") + power + ", at the old world's spawn.";
     }
 }

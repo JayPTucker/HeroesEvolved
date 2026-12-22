@@ -72,6 +72,8 @@ public final class WayBackPast {
         final Map<UUID, Integer> crossed = new HashMap<>(), touched = new HashMap<>();
         BreachSnapshot hallSeen, streetSeen;
         final Map<UUID, ServerPlayer> viewing = new HashMap<>();
+        /** Only one of its scenes is being shown (cutscene/Cutscenes): no visit, no hold, no fight. */
+        boolean show;
         /** Columns of the city travellers broke or built in (BlockPos.asLong at y 0), put back when everyone goes home. */
         final Set<Long> changed = new HashSet<>();
     }
@@ -230,9 +232,29 @@ public final class WayBackPast {
     // Every tick
     // ------------------------------------------------------------------
 
+    /** The console shows {@code who} one of the past's scenes: the moment as it is once Sylar is beaten, then the scene. */
+    static void show(ServerLevel city, ServerPlayer who, com.jayptucker.heroesevolved.cutscene.Cutscene scene) {
+        Moment current = moment;
+        if (current == null) return;
+        current.show = true;
+        for (int cue : new int[]{TimeIntroPayload.PAST_STAB, TimeIntroPayload.PAST_FIGHT, TimeIntroPayload.PAST_BEATEN})
+            PacketDistributor.sendToPlayer(who, new TimeIntroPayload(cue));
+        if (scene == com.jayptucker.heroesevolved.cutscene.Cutscene.BUTTERFLY) WayBackButterfly.show(city, who);
+        else WayBackTheft.show(city, who);
+    }
+
+    /** Whether what plays now is only being shown to someone, and nothing it does may last. */
+    static boolean showing() { return moment != null && moment.show; }
+
     static void tick(ServerLevel city, ServerPlayer owner, List<ServerPlayer> travellers) {
         Moment current = moment;
         if (current == null) return;
+        if (current.show) {
+            WayBackButterfly.tick(city, travellers);
+            WayBackTheft.tick(city, travellers);
+            views(city, current, travellers);
+            return;
+        }
         int m = current.m++;
         if (m == WayBackMoment.APPEAR) appear(city, current, travellers);
         if (WayBackMoment.visiting(m)) walk(current, m);

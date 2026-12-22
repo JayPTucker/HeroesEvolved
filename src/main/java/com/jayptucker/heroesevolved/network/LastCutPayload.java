@@ -31,6 +31,9 @@ public record LastCutPayload(long start, int sylar, int stabber, boolean blink, 
         public static final Company NOBODY = new Company(Cast.NONE, -1, -1, Vec3.ZERO, Vec3.ZERO);
     }
 
+    /** In place of a film: whatever of one plays ends now (the console stopped showing it). */
+    public static LastCutPayload stop() { return new LastCutPayload(-1, -1, -1, false, ItemStack.EMPTY, Vec3.ZERO, Vec3.ZERO, 0, Vec3.ZERO, Company.NOBODY); }
+
     // The film's beats, on its clock (ticks since his last hit): longer with Peter or Claire there.
 
     /** How long the two of them face him. */

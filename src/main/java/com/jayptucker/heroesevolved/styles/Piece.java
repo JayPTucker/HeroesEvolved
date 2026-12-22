@@ -927,10 +927,13 @@ public enum Piece {
     // The new world (newworld/Landfall), drawn by MeteorArt's landing in the End's light: someone striking the ground out
     // of the sky (origin where they struck; scale its blast), and a piece of the End coming down with them (the same).
     LANDFALL_IMPACT(300), END_CHUNK_IMPACT(300),
+    // Something burning off them on the way down (newworld/Burning; BurnArt): bound to them, seed the part (low 3 bits: 0
+    // boots to 3 helmet, 4 the pack) and, above them, the id of the item burning, for its colour.
+    LANDFALL_BURN(70),
     // A power torn out of someone as the black hole draws them in (endgame/hole/BlackHole.tearPower; drawn by
     // TornPowerArt, their body glowing by render/TornPowerLayer): bound to them, origin the hole's heart, target where they
-    // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB). Long enough for the longest
-    // pull (64 scale) and the rip after it.
+    // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB), plus EVERY_GIFT for an
+    // empath's: every gift's colour at once. Long enough for the longest pull (64 scale) and the rip after it.
     END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
     // Sylar seeing how it is done (time/wayback/WayBackButterfly): his brass assembles round the one who came back, its
     // hands run backwards, and every part goes home to his eye (origin their feet, target his eyes, bound to them).
@@ -968,6 +971,9 @@ public enum Piece {
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
+
+    /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
+    public static final int EVERY_GIFT = 1 << 24;
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

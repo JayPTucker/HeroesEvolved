@@ -65,7 +65,7 @@ import java.util.UUID;
  * that would kill puts him on the floor, out cold, for the rest of the night instead. Agents fire on
  * any Sylar tagged {@link #LOOSE_TAG}: Gray out of his cell.</p>
  */
-public class CompanyAgentEntity extends PathfinderMob {
+public class CompanyAgentEntity extends PathfinderMob implements com.jayptucker.heroesevolved.weapons.Holstered {
     public enum Role { GUARD, SUPPRESSOR }
     /**
      * What a raid's guard carries ({@link Raid}): a Glock and taser as always ({@code STANDARD}); an M4A1 instead of the
@@ -177,7 +177,8 @@ public class CompanyAgentEntity extends PathfinderMob {
     }
 
     /** The gun on his hip, or empty if he isn't wearing one there. */
-    public ItemStack holstered() { return entityData.get(HOLSTER); }
+    @Override public ItemStack holstered() { return entityData.get(HOLSTER); }
+    @Override public boolean showsHolster() { return !outCold(); }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
