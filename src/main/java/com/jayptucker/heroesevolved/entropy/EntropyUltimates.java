@@ -64,6 +64,8 @@ public final class EntropyUltimates {
             return EVERYTHING * (1 - t * t * (3 - 2 * t));
         }
         @Override protected void open() {
+            // It is over everyone, not on one of them: nobody is held for it.
+            release();
             cue();
             pose(ArmPose.ENT_EVERYTHING, TICKS - 4);
             piece(Piece.ENT_ULT_EVERYTHING, origin, origin.add(facing), (float) EVERYTHING, player, tier);
@@ -82,7 +84,7 @@ public final class EntropyUltimates {
                 standing = new HashMap<>(Surfaces.standing(player, origin, EVERYTHING - .5, HIGH, STANDING));
                 Map<BlockPos, Integer> when = new HashMap<>();
                 standing.forEach((pos, d) -> when.put(pos, (int) Math.round(EVERYTHING_OUT * (1 - Math.sqrt(Math.max(0, 1 - d / EVERYTHING))))));
-                if (!when.isEmpty()) Surfaces.lay(player, origin, when, HOME - DOWN);
+                if (!when.isEmpty()) Surfaces.lay(player, origin, when, HOME - DOWN + 50); // They stay old until they fall: nothing turns green on its way down.
             }
             if (age >= BACK && age <= HOME && age % 2 == 0 && !standing.isEmpty()) {
                 List<BlockPos> now = new ArrayList<>();

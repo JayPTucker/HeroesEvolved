@@ -96,6 +96,24 @@ forward). What it costs is a fifth: they stiffen, sag and go down on a knee.
   type it was ever asked for, one per name, for good.
 - **A body that turns to ash hides vanilla's death.** `AshBodies.hides` leaves the dying mob undrawn and `AshPoofMixin`
   stops its white puff; both ask the same list.
+- **A villager's and a player's clothes are drawn apart from the body.** They go through the shared
+  `RenderLayer.renderColoredCutoutModel`, so ageing the body alone left a clean coat on it: `AgedClothesMixin` ages both.
+- **The light inside a solid block is nothing.** Rubble, chips and flakes that start in a wall came out black.
+  `EntropyShapes.light` asks the brightest neighbour when the spot is inside one. Leaf textures are grey until tinted:
+  a burst of leaves is drawn in the power's own dead-leaf colours, never cut out of the texture.
+- **Painted ground is one shape, not many.** A ring laid in stages, or a line of footprints, drew the bright edge round
+  every block of it. `ClientAgedBlocks` treats neighbouring patches as one (`joins`, `covered`), hides paint whose block
+  has gone, and takes a Super's paint back as a moving edge (`sweeps`).
+- **A thrown thing has to stop itself.** The server's hit reaches the client a couple of ticks late, so the clump flew on
+  through whoever it hit. The drawing now stops at the first body it meets (`EntropyArt.meets`).
+- **To let friends see and shoot through a wall that is still there,** send them another block in its place: a
+  `BARRIER` (nothing drawn, still solid), and the real one when it's over (`EntropyNodes.Paper`). A half-clear picture
+  over the real block shows nothing but the block. Jade has to be told what it really is.
+- **A blow that starts a combo must not send them away.** `StyleHits.hurt` brings vanilla's knockback, so the first palm
+  threw them out of reach of the second; `OpenHandStyle` puts their motion back, and only the last one pushes.
+- **For the photographs:** stop the last scene's Super (`Ultimates.stop`), clear its set pieces, and melt temporary blocks
+  first, or they carry on in the next scene; and `walk` only works from tick 0 on.
+
 ## Defaults waiting for the user
 
 Built as the design page suggested, and listed there under "Still to decide": no damage by itself; players' gear only

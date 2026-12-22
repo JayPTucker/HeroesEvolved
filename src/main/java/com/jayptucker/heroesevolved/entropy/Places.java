@@ -193,8 +193,10 @@ public final class Places {
         if (!print(p, t, Place.CHEST, How.TOUCH)) return;
         Body b = of(t);
         if (b == null) return;
-        for (int i = 0; i < 4; i++) if (b.state[i] < OLD && b.takes(i)) { b.state[i] = GOING; b.done[i] = 1; }
-        sync(b, true);
+        // Now, not a tick later: whoever withers them may break them in the same breath.
+        int last = -1;
+        for (int i = 0; i < 4; i++) if (b.state[i] < OLD && b.takes(i)) { b.state[i] = OLD; b.done[i] = 1; b.since[i] = now(t); last = i; }
+        if (last >= 0) settle(b, last); else sync(b, true);
     }
     // ---- What other powers do to it
 

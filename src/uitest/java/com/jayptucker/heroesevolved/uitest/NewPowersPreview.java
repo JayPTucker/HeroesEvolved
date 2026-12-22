@@ -399,7 +399,7 @@ public final class NewPowersPreview {
         s.add(new Scene("d01-knock", near).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).tap(give).shoot(-2, 1, 3, 5, 7, 10, 15, 24, 40));
         s.add(new Scene("d02-knock-side", beside).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).tap(give).shoot(1, 3, 5, 8, 12, 20));
         s.add(new Scene("d03-knock-first", FIRST).hud().set(p -> { armed(p, 0, 2.2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2.2); }).tap(give).shoot(-2, 2, 4, 7, 12, 20));
-        s.add(new Scene("d04-through", wall).set(p -> { house(p, 4); look(p, 0, 1.4, 4); }).at(0, p -> p.setSprinting(true)).walk(-4, 20).tap(give).shoot(2, 6, 10, 14, 20, 30));
+        s.add(new Scene("d04-through", wall).set(p -> { house(p, 4); look(p, 0, 1.4, 4); }).at(0, p -> p.setSprinting(true)).walk(0, 14).tap(give).shoot(2, 3, 4, 5, 6, 8, 10, 14, 20, 30));
         s.add(new Scene("d05-wall-old", wall).set(p -> { house(p, 3); look(p, 0, 1.4, 3); }).tap(print).tap(24, give).shoot(6, 12, 22, 27, 32, 40));
         s.add(new Scene("d06-lean", beside).set(p -> { armed(p, 0, 1.8); foe(p, 0, 3, false); foe(p, 0, 4.2, false); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 1.8); }).hold(give, 46).shoot(4, 10, 20, 30, 40));
         s.add(new Scene("d07-stomp", low).set(p -> { ground(p); foe(p, 1, 3, false); foe(p, -1, 4, false); look(p, 0, 0, 4); }).tap(ground).at(40, p -> Casts.launch(p, new Vec3(0, .6, .2))).tap(46, give).shoot(38, 50, 56, 62, 72, 90));
@@ -428,7 +428,7 @@ public final class NewPowersPreview {
         s.add(new Scene("g06-undercut-tree", Lens.still(-14, 5, 6, 0, 3, 7)).with(12, "entropy_undercut").set(p -> { tree(p, 0, 3); foe(p, 0, 7, false); look(p, 0, .5, 3); }).tap("entropy_undercut").shoot(4, 10, 16, 22, 28, 32, 36, 44, 60));
         s.add(new Scene("g07-undercut-pillar", Lens.still(-14, 5, 6, 0, 3, 7)).time(DUSK).with(12, "entropy_undercut").set(p -> { for (int y = 0; y < 8; y++) { block(p, 0, y, 3, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); block(p, 1, y, 3, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); } foe(p, .5, 8, false); look(p, .2, .5, 3); }).tap("entropy_undercut").shoot(8, 18, 24, 28, 34, 44));
         s.add(new Scene("g08-good-soil", low).with(12, "entropy_good_soil").set(p -> { spoils(p); wolf(p, 1.5, 3); look(p, 0, 0, 3); }).tap("entropy_good_soil").shoot(8, 20, 40, 70, 120, 190));
-        s.add(new Scene("g09-carrier", beside).with(16, "entropy_carrier").set(p -> { foe(p, 0, 2.4, false); foe(p, 1.5, 4, false); look(p, 0, 1.15, 2.4); }).tap("entropy_carrier").shoot(4, 10, 30));
+        s.add(new Scene("g09-carrier", beside).with(16, "entropy_carrier").set(p -> { foe(p, 0, 2.4, false); foe(p, 1.5, 4, false); look(p, 0, 1.15, 2.4); }).tap("entropy_carrier").shoot(4, 10, 32, 36, 40, 46, 60, 80));
         s.add(new Scene("g10-ashfall", FAR).with(22, "entropy_ashfall").set(p -> { foe(p, 0, 7, false); foe(p, 3, 8, false); foe(p, -2, 9, false); look(p, 0, 0, 8); }).tap("entropy_ashfall").shoot(5, 14, 30, 70, 140));
         s.add(new Scene("g11-ashfall-first", FIRST).hud().with(22, "entropy_ashfall").set(p -> { foe(p, 0, 7, false); look(p, 0, .6, 7); }).tap("entropy_ashfall").shoot(8, 40, 90));
         // Signatures
@@ -601,6 +601,8 @@ public final class NewPowersPreview {
     }
 
     private static void reset(ServerPlayer p, Scene scene, int number) {
+        // A Super still going refuses the next one, and its last blow would land in the next scene.
+        Ultimates.stop(p);
         Casts.forget(p); com.jayptucker.heroesevolved.expansion.Signatures.forget(p); Soaring.stop(p, false); FightingStyles.forget(p);
         ACTORS.forEach(Entity::discard); ACTORS.clear();
         ServerLevel world = world(p);

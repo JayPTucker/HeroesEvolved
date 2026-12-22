@@ -166,15 +166,17 @@ final class GiveWay {
 
     /** Straight through an old door, wall or guard, without slowing. */
     static final class Through extends Casts.Cast {
+        private static final double PACE = .78;
         private final Set<UUID> done = new HashSet<>(); private final Vec3 way = StyleHits.level(p);
-        Through(ServerPlayer p) { super(p, NewPowers.ENTROPY); StyleMotion.dash(p, way.scale(.78), 0, THROUGH, THROUGH + 2, false, false); StyleMotion.evade(p, 6); }
+        private int opened = -100;
+        Through(ServerPlayer p) { super(p, NewPowers.ENTROPY); StyleMotion.dash(p, way.scale(PACE), 0, THROUGH, THROUGH + 2, false, false); StyleMotion.evade(p, 6); }
         @Override protected boolean tick() {
-            if (age % 2 == 1) {
-                // Any door or anything old, however thick the wall is allowed to be at their Level.
-                List<BlockPos> hole = Surfaces.hole(p, p.position(), way, 2.6, level(p) >= 14 ? 2 : 1, s -> true);
+            if (age - opened > 3) {
+                // Seen five blocks off, so it is down before they are there. Any door or anything old, however thick the wall is allowed to be at their Level.
+                List<BlockPos> hole = Surfaces.hole(p, p.position(), way, 4.6, level(p) >= 14 ? 2 : 1, s -> true);
                 boolean goes = !hole.isEmpty();
                 for (BlockPos c : hole) goes &= Surfaces.old(level, c, null) || Surfaces.made(level.getBlockState(c));
-                if (goes) { Surfaces.crumble(p, p.getEyePosition(), hole, 1, WALL_BACK, Kind.FALL); Grey.GREY.home(p, Vec3.atCenterOf(hole.getFirst()), 1); shake(p, p.position(), 6, .3F, 6); }
+                if (goes) { opened = age; boolean close = Vec3.atCenterOf(hole.getFirst()).distanceTo(p.getEyePosition()) < 3; Surfaces.crumble(p, p.getEyePosition(), hole, close ? 0 : 1, WALL_BACK, Kind.FALL); Grey.GREY.home(p, Vec3.atCenterOf(hole.getFirst()), 1); shake(p, p.position(), 6, .3F, 6); }
             }
             for (LivingEntity t : StyleHits.foes(p, p.position().add(way.scale(.7)).add(0, 1, 0), 1.7)) if (done.add(t.getUUID())) {
                 int n = Places.breaks(p, t, 15, 1);
@@ -184,6 +186,8 @@ final class GiveWay {
                 Casts.move(t, side.scale(.7).add(way.scale(.3)).add(0, .25, 0));
                 show(p, Piece.ENT_KNOCK, Casts.centre(t), Casts.centre(t).add(side), 1, t);
             }
+            // Their own client meets the wall a moment before it hears that it's gone, and a dash ends at a wall. Not at this one.
+            if (!StyleMotion.dashing(p) && age - opened < 6 && age < THROUGH - 1) StyleMotion.dash(p, way.scale(PACE), 0, THROUGH - age, THROUGH + 2 - age, false, false);
             return age < THROUGH;
         }
     }

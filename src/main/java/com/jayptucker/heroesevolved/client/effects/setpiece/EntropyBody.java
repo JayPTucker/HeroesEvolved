@@ -96,7 +96,7 @@ final class EntropyBody {
             }
             for (int i = 0; i < (leaves ? many ? 9 : 16 : many ? 4 : 9); i++) {
                 int q = seed + 300 + i * 13;
-                falls(c, at.add((hash(q, 1) - .5) * .9, (hash(q, 2) - .5) * .9, (hash(q, 3) - .5) * .9), new Vec3((hash(q, 4) - .5) * .06, .02, (hash(q, 5) - .5) * .06), (leaves ? .7F : 1) * (e - 4 * hash(q, 6)), (leaves ? .1 : .05) * gone, leaves ? FALLS * .4 : FALLS, low, leaves ? pick(DEAD, q, 7) : pick(i % 3 == 0 ? GREYS : LEAVES, q, 7), k, q);
+                falls(c, at.add((hash(q, 1) - .5) * .9, (hash(q, 2) - .5) * .9, (hash(q, 3) - .5) * .9), new Vec3((hash(q, 4) - .5) * .06, .02, (hash(q, 5) - .5) * .06), e - 4 * hash(q, 6), (leaves ? .1 : .05) * gone, leaves ? FALLS * (.55 + .5 * hash(q, 9)) : FALLS, low, leaves ? pick(DEAD, q, 7) : pick(i % 3 == 0 ? GREYS : LEAVES, q, 7), k, q);
             }
         }
     }
@@ -126,7 +126,7 @@ final class EntropyBody {
             }
             for (int j = 0; j < (leaves ? 14 : 4); j++) {
                 int q = seed + 200 + j * 17;
-                if (leaves) { falls(c, at.add((hash(q, 1) - .5) * 1.6, (hash(q, 7) - .5) * 1.4, (hash(q, 2) - .5) * 1.6), new Vec3((hash(q, 3) - .5) * .3, .05 + .16 * hash(q, 4), (hash(q, 5) - .5) * .3), e * .8F, (.07 + .06 * hash(q, 8)) * gone, FALLS * .45, low, pick(DEAD, q, 6), k, q); continue; }
+                if (leaves) { falls(c, at.add((hash(q, 1) - .5) * 1.6, (hash(q, 7) - .5) * 1.4, (hash(q, 2) - .5) * 1.6), new Vec3((hash(q, 3) - .5) * .22, .03 + .12 * hash(q, 4), (hash(q, 5) - .5) * .22), e, (.07 + .06 * hash(q, 8)) * gone, FALLS * (.7 + .5 * hash(q, 9)), low, pick(DEAD, q, 6), k, q); continue; }
                 falls(c, at.add((hash(q, 1) - .5), 0, (hash(q, 2) - .5)), new Vec3((hash(q, 3) - .5) * .2, .06 + .08 * hash(q, 4), (hash(q, 5) - .5) * .2), e, .06 * gone, FALLS, low, pick(j == 0 ? GREYS : LEAVES, q, 6), k, q);
             }
         }

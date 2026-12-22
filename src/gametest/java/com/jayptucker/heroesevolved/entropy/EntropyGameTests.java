@@ -471,6 +471,16 @@ public final class EntropyGameTests {
         hero.finish(12, () -> hero.ok(hero.p.getZ() > foe.getZ() + .5 && hero.p.position().distanceTo(from) < 6, "Out behind it: " + hero.p.position().subtract(foe.position())));
     }
 
+    /** Two palms land one after the other: the first doesn't send them out of reach of the second. */
+    @GameTest(template = "rewind_empty", batch = "entropy.style", timeoutTicks = 60)
+    public static void theFirstPalmLeavesThemInReachOfTheSecond(GameTestHelper h) {
+        NewHero hero = hero(h, 5);
+        Pillager foe = hero.foe(0, 1.8, false);
+        foe.goalSelector.removeAllGoals(g -> true); foe.targetSelector.removeAllGoals(g -> true);
+        hero.check(() -> { hero.look(Casts.centre(foe)); com.jayptucker.heroesevolved.combat.FightingStyles.strikeInput(hero.p, foe.getId()); });
+        hero.finish(9, () -> { hero.ok(hurt(foe) > 0, "It lands: " + hurt(foe)); hero.ok(foe.distanceTo(hero.p) < 2.9, "and they're still there: " + foe.distanceTo(hero.p)); });
+    }
+
     // ---- The tree
 
     /** Rust crosses a gap to iron; Blunt breaks a blade on its next blow; Thin Walls lets a friend's shot through. */
@@ -549,9 +559,11 @@ public final class EntropyGameTests {
         NewHero hero = hero(h, 15);
         Pillager near = hero.foe(0, 4, true), far = hero.foe(4, 8, true);
         int back = 12 + EVERYTHING_OUT + EVERYTHING_STILL;
+        BlockPos trunk = BlockPos.containing(hero.p.position().add(-3, .1, 5));
+        for (int y = 0; y < 3; y++) h.getLevel().setBlockAndUpdate(trunk.above(y), Blocks.OAK_LOG.defaultBlockState());
         hero.check(() -> hero.ok(Ultimates.start(EntropyUltimates.OFFENSE.factory().make(hero.p, 5, near)), "It starts"));
-        hero.after(back - 2, () -> { hero.ok(Places.ready(near) && Places.ready(far), "Everything is old: " + states(near) + states(far)); hero.ok(hurt(near) == 0 && hurt(far) == 0, "and nothing has fallen"); });
-        hero.finish(EntropyUltimates.EverythingGoes.TICKS + 4, () -> { hero.ok(hurt(near) > 30 && hurt(far) > 30, "It comes back and takes it all: " + hurt(near) + ", " + hurt(far)); hero.ok(hero.p.isAlive() && !Ultimates.running(hero.p), "and they stand up again"); });
+        hero.after(back - 2, () -> { hero.ok(Places.ready(near) && Places.ready(far), "Everything is old: " + states(near) + states(far)); hero.ok(hurt(near) == 0 && hurt(far) == 0, "and nothing has fallen"); hero.ok(!air(hero, trunk) && !air(hero, trunk.above(2)), "not the tree either"); });
+        hero.finish(EntropyUltimates.EverythingGoes.TICKS + 4, () -> { hero.ok(hurt(near) > 30 && hurt(far) > 30, "It comes back and takes it all: " + hurt(near) + ", " + hurt(far)); hero.ok(air(hero, trunk) && air(hero, trunk.above(2)), "and the tree with it"); hero.ok(hero.p.isAlive() && !Ultimates.running(hero.p), "and they stand up again"); });
     }
 
     /** Nothing Lands: a blade folds on a sleeve, TNT coughs. */
@@ -639,7 +651,7 @@ public final class EntropyGameTests {
             hero.ok(AdminEvents.start(server, hero.p, "entropy", 0).contains("every streak is back") && Grey.GREY.pool(hero.p).amount >= 4, "Fill gives every streak back");
             hero.ok(AdminEvents.start(server, hero.p, "entropy", 1).contains("old in all four places") && Places.of(foe).count(Places.OLD) == 4, "Old in every place: " + states(foe));
             hero.ok(AdminEvents.describe(server, hero.p).stream().anyMatch(e -> e.id().equals("entropy") && e.active()), "Active now");
-            hero.ok(AdminEvents.start(server, null, "entropy", 1).startsWith("Select"), "It needs a player");
+            hero.ok(AdminEvents.start(server, null, "entropy", 1).contains("select an online player"), "It needs a player");
             AdminEvents.cancel(server, hero.p, "entropy");
             hero.ok(Places.of(foe) == null, "Cancel takes it all off: " + states(foe));
         });

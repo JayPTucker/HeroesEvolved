@@ -274,7 +274,7 @@ same branch opens the next.
 
 | Class | Super | What it does |
 | --- | --- | --- |
-| Offense | **Everything Goes** | Both hands on the ground. The edge runs out 24 blocks, over everything, and nothing falls. Then it comes back, and everything it passes on the way gives way |
+| Offense | **Everything Goes** | Both hands on the ground. The edge runs out 24 blocks, over everything, and nothing falls. Then it comes back, and everything it passes on the way gives way: people, walls and trees. (What people built, and the trees, stand up again after 20 seconds) |
 | Defense | **Nothing Lands** | For 10 seconds, within 12 blocks, whatever is thrown, shot or swung at your side is old before it gets there. Swords fold on people's sleeves. Bombs go off like damp fireworks |
 | Support | **Good as New** | You take the wear out of every friend within 16 blocks: half their hearts, their poison, their tiredness, the dents in their armour, and anyone who's down gets up. All of it goes into you. You've never been so tired. So you give it to whoever's in front of you |
 

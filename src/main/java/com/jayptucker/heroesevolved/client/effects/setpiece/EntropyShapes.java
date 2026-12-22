@@ -65,7 +65,7 @@ final class EntropyShapes {
     /** One loose bit of something: {@code s} across, turning by {@code spin}, or lying flat once it is {@code down}. Solid pass. */
     static void flake(Canvas c, Vec3 p, double s, float spin, boolean down, float[] col, float k, int seed) {
         // Never a slab across the view, however close to the eye it passes.
-        s = Math.min(s, .075 * Math.sqrt(p.distanceToSqr(c.cx, c.cy, c.cz)));
+        s = Math.min(s, .035 * Math.sqrt(p.distanceToSqr(c.cx, c.cy, c.cz)));
         if (s < .002) return;
         double yaw = hash(seed, 1) * 6.28 + (down ? 0 : spin * .5), tip = down ? 0 : spin * (.2 + .3 * hash(seed, 2)) + hash(seed, 3) * 6;
         double cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tip), st = Math.sin(tip);
