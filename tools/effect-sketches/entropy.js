@@ -1376,5 +1376,7 @@
       }
     },
   });
+  // the helpers reactions.js draws this power with
+  (K.parts = K.parts || {}).entropy = { VERD, VERD_L, VERD_D, RUST, RUST_D, ASH, ASH_L, ASH_D, touch, behind, tone, old, ragged, mottle, laid, person, rig, track, way, flown, onBone, soil, tufts, turf, built, cubes, print, knock, skirt, home, heap, me, REST, READY, RUN, FLINCH, KNEES, FLAT, PALM, pose, PLACE, FULL, gcell, flake, fallen, quad3, litK, drawnBack };
   window.SKETCHES = { power: 'Entropy', scenes, fit: 1.6 };
 }

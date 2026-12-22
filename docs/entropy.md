@@ -303,7 +303,8 @@ others aren't built yet: they are what each pair will do.
 | Sunborn (light) | Old things dry out in its light, and crumble without being hit |
 | Worldwalking (the between) | A foe that's been exiled comes back aged, its armour rusted |
 
-Waiting for the other half to be built:
+Waiting for the other half to be built. New ideas for the pairs among Redshift, Heavyweight, Shade,
+Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md):
 
 | With | What will happen |
 | --- | --- |

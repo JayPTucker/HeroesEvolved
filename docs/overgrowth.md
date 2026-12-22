@@ -283,7 +283,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 ## Reactions
 
 Overgrowth's element is growth. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
-others aren't built yet: they are what each pair will do.
+others aren't built yet: they are what each pair will do. New ideas for the pairs among Redshift, Heavyweight, Shade,
+Overgrowth and Entropy are waiting for review in [new-power-reactions.md](new-power-reactions.md).
 
 | With | What happens |
 | --- | --- |

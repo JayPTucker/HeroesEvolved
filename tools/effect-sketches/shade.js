@@ -1344,5 +1344,7 @@
   });
 
   for (const s of scenes) { const draw = s.draw; s.draw = function (c, t) { LAID.length = 0; draw.call(this, c, t); }; }
+  // the helpers reactions.js draws this power with
+  (K.parts = K.parts || {}).shade = { INK, DEEP, MOON, SUN, LAMP, cast, rows, fill, ink, hull, boxesOf, outline, plain, own, shades, pool, riser, reach, crescent, answer, play, foe, shade, hole, ripple, sinking, loner, stood, hinge, upright, REST, LOW, REACH, SNAP, ZOM, LEAD, tree, treeBoxes, torch, campfire, mixPose, corners, falls };
   window.SKETCHES = { power: 'Shade', scenes, fit: 1.6 };
 }

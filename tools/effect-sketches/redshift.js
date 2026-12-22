@@ -1347,5 +1347,7 @@
     },
   });
 
+  // the helpers reactions.js draws this power with
+  (K.parts = K.parts || {}).redshift = { TEAL, MINT, HOT, RED, RED_D, EMBER, TEAL_D, fwd, yawTo, chest, mkPath, straight, circle, late, flash, home, burst, stride, STAND, SET, road, dring, footRings, bow, land, rush, makeRun, runner, foe, mixPose, tree };
   window.SKETCHES = { power: 'Redshift', scenes, fit: 1.6 };
 }

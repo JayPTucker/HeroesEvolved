@@ -1328,5 +1328,7 @@
   const ASHH = mkHedge(mkPath([[-0.3, 0, -2.5], [-0.4, 0, 0], [-0.2, 0, 2.7]]), { seed: 26, per: 2.1 });
 
 
+  // the helpers reactions.js draws this power with
+  (K.parts = K.parts || {}).overgrowth = { LEAF, LEAF_L, LEAF_D, BARK, PINK, PINK_L, DEAD, mkPath, moved, turnAbout, tube, leaf, flower, petal, puff, seedling, thorn, stem, ageOf, aged, fed, burr, burst, mkHedge, hedge, volley, coilPath, wound, tree, fruit, meadow, mend, soil, acts, hero, handOf, friendAt, foe, shot, shade, STAND, SOW0, SOW1, REACH, HAUL, PICK0, PICK1, KNEEL, SPREAD, own };
   window.SKETCHES = { power: 'Overgrowth', scenes, fit: 1.6 };
 }

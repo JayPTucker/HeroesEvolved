@@ -1512,5 +1512,7 @@
 
   /*SCENES*/
 
+  // the helpers reactions.js draws this power with
+  (K.parts = K.parts || {}).heavyweight = { SLATE, CHALK, BRUISE, man, keys, keysN, lerpKeys, mixPose, bones, seat, carry, pickup, thing, golem, limp, tumbling, frameY, STAND, READY, UNDER, STRAIN, DRIVE, OVER, YOKE, YOKE_L, POSE_L, stageGround, terrain, dent, groundY, stroke, chalkRing, cross2, crown, puff, clods, slab, stack, smack, footfall, trudge, walkPose, jog, arc, fall, foe, shade, jolt, tree };
   window.SKETCHES = { power: 'heavyweight', scenes, fit: 1.7 };
 }

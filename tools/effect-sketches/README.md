@@ -94,6 +94,14 @@ pages are ready.
 - Then the real pages at 1440 wide and at 390: no errors, nothing cut off, no sideways scroll.
 - `node --check <power>.js`.
 
+## Scenes with two powers in them
+
+`reactions.html` shows what the five newest powers do to each other. `reactions.js` draws each one with its own page's
+helpers: the last lines of `redshift.js`, `heavyweight.js`, `shade.js`, `overgrowth.js` and `entropy.js` put them in
+`K.parts.<power>`, and the page loads those five files first (`sheet.html?p=reactions` does too). So a change to one of
+those helpers changes this page as well: look at both. Give each player a skin of their own, and keep a Heavyweight's
+steps to about 0.72 blocks (`trudge`), or the legs can't reach.
+
 ## Putting it on the page
 
 The user's private page is https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK (slug
