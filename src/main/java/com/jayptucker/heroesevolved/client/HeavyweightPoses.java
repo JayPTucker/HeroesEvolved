@@ -270,6 +270,12 @@ public final class HeavyweightPoses {
             at.to(GONE, in * Mth.clamp(.5F - ahead * 1.1F, 0, 1)).by(side * across * .85 * in, 0, 0).turned(0, -side * across * 26 * in).apply(stack, side);
             return;
         }
+        if (pose == HEAVY_RIDE && player != null && player.getVehicle() instanceof com.jayptucker.heroesevolved.entity.HeftEntity on && on.mode() != com.jayptucker.heroesevolved.entity.HeftEntity.LEVEL) {
+            // Hanging on behind it: a hand on each edge, shaking with the wind.
+            float grip = Beats.move(age, 0, 4, Ease.SNAP), shake = .012F * Mth.sin((age + (main ? 0 : 1.3F)) * 2.3F);
+            LOW.to(AHEAD.by(.12, .1, -.06).turned(-8, 6), grip).by(0, shake, 0).apply(stack, side);
+            return;
+        }
         Hands h = s.hands(age);
         (main ? h.main : h.off).by(0, work * (main ? .3 : -.3), 0).apply(stack, side);
     }

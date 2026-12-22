@@ -180,9 +180,9 @@ Outside the tree, for every Heavyweight.
 - **Handholds (Level 1).** Climb anything solid by punching your fingers into it: jump at a wall and keep walking into it.
   The holds stay for 30 seconds, and friends can climb them. You can do it with something on your shoulder.
 - **Go With It (Level 6).** Hurl something and jump as you throw. You fly after it, holding on, up to 40 blocks, and land
-  on whatever it lands on.
+  on whatever it lands on. Sneak to let go sooner.
 - **All Aboard (Level 20).** Tear up a slab of ground three blocks across. Friends stand close. Throw it and jump: up
-  to 120 blocks, and everyone lands standing.
+  to 120 blocks, and everyone lands standing. Your own animals come too, unless they are sitting.
 
 ## Move evolutions
 

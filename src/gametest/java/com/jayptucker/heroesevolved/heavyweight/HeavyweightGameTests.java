@@ -196,6 +196,12 @@ public final class HeavyweightGameTests {
     @GameTest(template = "rewind_empty", batch = "heavyweight.aboard", timeoutTicks = 160, skyAccess = true)
     public static void aSlabTakesEveryoneAlongLevel(GameTestHelper h) {
         NewHero hero = HeavyFixture.hero(h, 20, true);
+        var dog = net.minecraft.world.entity.EntityType.WOLF.create(h.getLevel());
+        var told = net.minecraft.world.entity.EntityType.WOLF.create(h.getLevel());
+        hero.check(() -> {
+            for (var pet : java.util.List.of(dog, told)) { pet.tame(hero.p); pet.setNoAi(true); pet.setPos(hero.p.position().add(pet == dog ? 1.2 : -1.2, 0, -.6)); h.getLevel().addFreshEntity(pet); }
+            told.setOrderedToSit(true);
+        });
         hero.check(() -> { hero.look(hero.at(5, 1, 4)); hero.press(HOLD); });
         hero.after(STRAINS + 6, () -> { hero.release(HOLD); hero.ready(); hero.look(hero.p.getEyePosition().add(0, 6, 1)); tap(hero, HURL); });
         hero.after(STRAINS + 6 + THROWS_BIG + 2, () -> HeavyweightNodes.jumped(hero.p));
@@ -203,8 +209,10 @@ public final class HeavyweightGameTests {
             Throws.Flight f = Throws.near(hero.p, hero.p.position(), 8);
             hero.ok(f != null && f.ridden() && f.h.heft.mode() == com.jayptucker.heroesevolved.entity.HeftEntity.LEVEL, "It carries them, and doesn't turn over: " + (f == null ? "no flight" : f.ridden() + " " + f.h.heft.mode()));
             hero.ok(f != null && hero.p.getY() > f.h.heft.getY() + .3, "They stand on top of it");
+            hero.ok(f != null && dog.getVehicle() == f.h.heft, "Their dog comes too");
+            hero.ok(!told.isPassenger(), "The one told to stay stays");
         });
-        hero.finish(140, () -> hero.ok(!hero.p.isPassenger(), "And they are off it when it has landed"));
+        hero.finish(140, () -> { hero.ok(!hero.p.isPassenger() && !dog.isPassenger(), "And they are off it when it has landed"); hero.ok(hero.p.getY() - Ground.floor(h.getLevel(), hero.p.position(), 6).y < 1, "Standing on the ground: " + hero.p.position()); dog.discard(); told.discard(); });
     }
 
     /** Held, a tree comes by its roots; run with it, stop, throw it: the caber. */

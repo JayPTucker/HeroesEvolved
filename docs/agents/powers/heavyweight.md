@@ -78,7 +78,8 @@ held are scored (`HeavyweightPoses.score`) and mixed by weight, not swapped.
   itself too (`HeftEntity.free`, asked as soon as its mode is no longer a held one), or a block that has been thrown is
   still on the thrower's shoulder in their own view, and no test with a fake player can show it.
 - **Riding what you threw is really riding it.** `Throws.Flight.ride` puts them on the load (or on `HeftEntity.behind`, an
-  empty seat after a thrown body), so their own game carries them. A slab with people on it is `LEVEL` and never turns over.
+  empty seat after a thrown body), so their own game carries them. A slab with people on it is `LEVEL` and never turns over;
+  it also takes the thrower's own creatures, except one told to sit.
 - **A NeoForge `FakePlayer` never rides anything** (`startRiding` is always false): a test of a ride needs
   `HeavyFixture.hero(h, level, true)`. And a push up from the server is not a jump to it, so the preview presses the jump
   key (`Scene.jump`).

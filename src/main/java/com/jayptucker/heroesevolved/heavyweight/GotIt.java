@@ -220,7 +220,8 @@ final class GotIt {
                 if (age > 2) p.setDeltaMovement(p.getDeltaMovement().add(0, -.06, 0));
                 return true;
             }
-            Vec3 at = p.position();
+            // Their own game says they have landed before the server has them all the way down.
+            Vec3 at = Ground.floor(p.serverLevel(), p.position(), 4);
             double weight = Load.weight(p) + Math.floor(fell / 4);
             pose(p, ArmPose.HEAVY_LAND, 16);
             show(p, Piece.HEAVY_DENT, at, at, Math.min(7, 2 + .25 * weight + fell * .06), null, (int) Math.min(31, weight));

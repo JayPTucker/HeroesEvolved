@@ -473,8 +473,10 @@ public final class NewPowersPreview {
         // Getting about
         s.add(new Scene("h01-handholds", Lens.along(-4.4, 1.4, -2.4, 0, 1.2, .4)).set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(6, 10, 16, 22, 28, 34, 40, 50));
         s.add(new Scene("h02-handholds-first", FIRST).hud().set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(10, 18, 26, 34));
-        s.add(new Scene("h03-go-with-it", Lens.still(-14, 6, 10, 0, 3, 12)).with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 5, 8, 12, 18, 24, 30, 36));
-        s.add(new Scene("h04-all-aboard", Lens.still(-18, 8, 10, 0, 4, 12)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); wolf(p, 1, 1); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 6, 10, 16, 24, 34, 44));
+        s.add(new Scene("h03-go-with-it", Lens.along(-5, 1.2, 1.5, 0, 1.2, .8)).with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 5, 8, 12, 18, 24, 30, 36));
+        s.add(new Scene("h04-all-aboard", Lens.along(-7, 1.8, 3, 0, 0, 0)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); wolf(p, 1, 1); look(p, 0, 4, 16); }).tap(HURL).jump(5).shoot(3, 6, 10, 16, 24, 34, 44, 52, 60));
+        s.add(new Scene("h07-aboard-first", FIRST).hud().with(20).set(p -> { HeavyweightPreviewLink.slab(p); look(p, 0, 4, 16); }).tap(HURL).jump(5).shoot(6, 10, 18, 30));
+        s.add(new Scene("h08-go-with-it-first", FIRST).hud().with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 5, 16); }).tap(HURL).jump(5).shoot(6, 10, 16, 24, 32));
         s.add(new Scene("h05-chalk-cloud", SIDE).set(p -> { foe(p, 0, 3, false); foe(p, 1.6, 2, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 4, 6, 10, 20, 40));
         s.add(new Scene("h06-chalk-cloud-first", FIRST).hud().set(p -> { foe(p, 0, 3, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 5, 12, 30));
         // The tree's own moves
