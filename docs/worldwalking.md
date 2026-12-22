@@ -42,28 +42,39 @@ heart stops.** The player who used to stop time has it stop round them, and this
 1. **Something else beats in there.** A little after they are on their feet they hear two slow heartbeats that aren't
    quite their own, and light shows under the skin of the chest. From then on Worldwalking sleeps in them. The beats
    come back every 35 to 75 seconds.
-2. **What wakes it.** Anything that is about to kill them: a fight they are losing, a creeper about to go off, a deadly
-   fall, fire or lava, drowning, or being under two hearts and still hurt. Only their own death does it, never a
-   friend's. The Formula can't wake it either: it isn't in the blood.
+2. **What wakes it.** Somebody about to kill them: a fight they are losing, or a creeper about to go off. The shards go
+   through whoever is doing it, so there has to be somebody: a fall, lava, drowning, fire or poison doesn't wake it, and
+   neither does a fight while they are falling, under water or in lava (the user, December 22, 2026). Only their own death
+   does it, never a friend's. The Formula can't wake it either: it isn't in the blood.
 3. **If nothing nearly kills them,** the beats come closer and closer together through the night, and at **dawn after
    their first whole night** the heart stops by itself, the next time they stand still. Sleeping through the night counts.
 
-The scene lasts six seconds, and nothing can hurt them in it. If they have a wall in front of them, they are turned to the
+The scene lasts six and a half seconds, and nothing can hurt them in it. If they have a wall in front of them, they are turned to the
 most open way round them first, so there is something to see:
 
 | | When | What happens |
 | --- | --- | --- |
-| **The last beat** | 0 s | One heartbeat, then no sound at all. Everything within 24 blocks stops where it is: monsters, arrows, a lit fuse, a dropped apple in the air. Panes of glass hang round whatever has stopped. The bearer hangs too, even in the middle of a fall |
+| **The last beat** | 0 s | One heartbeat, then no sound at all. Everything within 24 blocks stops where it is: monsters, arrows, a lit fuse, a dropped apple in the air. Panes of glass hang round whatever has stopped. The bearer hangs too, even in the middle of a jump |
 | **The pieces** | 0.6 to 2.5 s | The thin outline of Hiro's blade stands in the air before them. Nine pieces come out of their chest one at a time and snap into it from the hilt end up, each ringing a step higher than the last |
-| **The cut** | 2.9 s | For the first time since it broke the sword is whole. It lifts over their head, comes down in front of them and goes once round them, edge first. Everyone within 6 blocks has been cut, and nothing happens to them yet |
-| **Home** | 3 to 5 s | Where it came down the air stands open, taller than a person, on **the last bed they slept in** in the old world, with the room round it as they left it. The pieces hang round the opening. *"That's home. That's my home, right there."* |
-| **The heart goes on** | 5.1 s | Half a beat late. Everything that was cut finds out at once and is thrown back, the pieces fly home into the arm, and time goes on |
+| **The cut** | 2.9 s | For the first time since it broke the sword is whole. It lifts over their head, comes down in front of them and goes once round them, edge first |
+| **Home** | 3 to 3.7 s | Three or four steps ahead, where it came down, the air stands open, taller than a person, on **the last bed they slept in** in the old world, with the room round it as they left it. The pieces hang round the opening. *"That's home. That's my home, right there."* |
+| **They go to it** | 3.7 to 5 s | One hand out, a step and then another, faster the nearer it is. Behind them the pieces round the opening begin to shiver |
+| **It shuts** | 5 s | Their hand is a little short of it when the opening slams, throws them back and drags all nine pieces together. The pieces split on each other. *"No. No, wait!"* |
+| **The splinters** | 5.2 to 5.6 s | Three of them go through every monster within 24 blocks and stop there. The rest fly out all round and hang in the air. The monsters stand as they stood: for them it hasn't happened yet |
+| **The heart goes on** | 5.6 s | Half a beat late. Every monster with steel in it falls dead at once, the splinters all fly home into the chest, and time goes on |
 
-The first cut is a window, not a way back: nobody can run through it, and it shuts about six seconds after the heart goes
-on. Walking in the old land is a move of the power once it is awake (Step Aside).
+**Who the splinters kill:** every monster within 24 blocks, however tough it is, along with the Company's agents and
+drones and any wild beast that has turned on somebody. They go through walls. **Who they let be:** other players,
+villagers and townspeople, police, golems, pets and quiet animals, so nobody wakes up to a dead farm. A boss is hurt (18,
+more with your level), never killed. An enemy player within 6 blocks takes the sword's own cut instead (9).
 
-Someone who was falling, burning in lava or drowning doesn't go back to it: a second cut opens beside them, and they step
-out of another onto dry ground. With no old bed on record, the cut opens on the old land at that same place.
+Nobody gets through the first cut. It is the only look at home they get before the power is theirs, and it shuts in their
+face. Walking in the old land is a move of the power once it is awake (Step Aside).
+
+With no room or no level ground ahead of them, the cut opens nearer and they only reach for it. Nobody is walked off a
+ledge or into lava.
+
+With no old bed on record, the cut opens on the old land at that same place.
 
 ## One place behind every seam
 

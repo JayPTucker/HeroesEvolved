@@ -558,10 +558,11 @@ public final class WorldwalkingMotion {
     /**
      * The heart stops ({@link Waking}): one beat folds them over the hand on it, and they stay as it left them. Then the steel
      * leaves, and each piece of it pulls them up by the chest till only their toes touch; the cut throws them open and sets
-     * them down in front of it. A hand goes out toward what is on the other side, and when the heart goes on it is that hand
-     * that comes back to it.
+     * them down in front of it. They straighten, and see; they go to it, further over their own feet at every step, till
+     * they are all one arm. It shuts, and throws them back off it. They hang there reeling, and when the heart goes on the
+     * hand that was out comes back to it.
      */
-    private static final float ON = AWAKENED + WorldwalkingGeometry.WAKE_ON, OUT = WorldwalkingGeometry.WAKE_OUT;
+    private static final float ON = AWAKENED + WorldwalkingGeometry.WAKE_ON, OUT = WorldwalkingGeometry.WAKE_OUT, GOES = AWAKENED + WorldwalkingGeometry.WAKE_GOES, SHUTS = AWAKENED + WorldwalkingGeometry.WAKE_SHUTS;
     private static final Beats AWAKEN = Beats.from(BodyPose.torso(8, 6, -3).stand(1.4, -2, 1.4, 2).head(10, .3))
             .to(3, BodyPose.torso(42, 14, -7).hips(0, -.8).stand(3, -3.6, 3, 3.6).head(30, .4), Ease.SNAP)
             .to(5, BodyPose.torso(39, 13, -7).hips(0, -.8).stand(3, -3.6, 3, 3.6).head(28, .4), Ease.SMOOTH)
@@ -571,15 +572,19 @@ public final class WorldwalkingMotion {
             .to(AWAKENED - 1.5F, BodyPose.torso(-12, -14, 3).hips(0, .6).lift(1.8).stand(1, -.8, 1, 1.8).head(-16, 0), Ease.SMOOTH)
             .to(AWAKENED + 1.5F, BodyPose.torso(-30, 8, -3).hips(0, 1.2).lift(2.6).stand(2.4, -2.6, 2.4, 3).head(-24, 0), Ease.SNAP)
             .to(AWAKENED + 7, BodyPose.torso(22, 0, 0).hips(0, -.6).stand(3.2, -3, 3.2, 3).head(4, .2), Ease.DRIVE)
-            .to(AWAKENED + 15, BodyPose.torso(4, -16, 2).hips(0, .6).stand(1.4, -2.6, 1.4, 3).head(-2, 0).aim(0, 1), Ease.SMOOTH)
-            .to(ON - 2, BodyPose.torso(11, -24, 3).hips(0, 1.6).stand(1.4, -3.2, 1.4, 4).head(-3, 0).aim(0, 1), Ease.SMOOTH)
+            .to(GOES - 2, BodyPose.torso(-6, 4, -1).hips(0, -.4).stand(1.2, -1.2, 1.2, 1.4).head(-6, 0), Ease.SMOOTH)
+            .to(GOES + 9, BodyPose.torso(8, -12, 2).hips(0, .8).stand(1.4, -2.6, 1.4, 3).head(-4, 0).aim(0, 1), Ease.SMOOTH)
+            .to(SHUTS - 1, BodyPose.torso(24, -32, 5).hips(0, 2.2).stand(1.6, -4, 1.6, 5).head(-10, 0).aim(0, 1), Ease.SMOOTH)
+            .to(SHUTS + 1.5F, BodyPose.torso(-30, 26, -8).hips(0, -1.8).stand(2.6, 4.4, 2.6, -3.6).head(-14, .2), Ease.SNAP)
+            .to(SHUTS + 6, BodyPose.torso(-18, 18, -6).hips(0, -1.2).stand(2.6, 4, 2.6, -3.4).head(-6, .1), Ease.SMOOTH)
+            .hold(ON)
             .to(ON + 1.5F, BodyPose.torso(30, 10, -5).hips(0, -.8).stand(2.6, -3.2, 2.6, 3.4).head(18, .3), Ease.SNAP)
             .to(ON + 8, BodyPose.torso(20, 8, -3).hips(0, -.4).stand(2.4, -3, 2.4, 3).head(8, .2), Ease.SMOOTH)
             .to(ON + WorldwalkingGeometry.WAKE_SETTLES, BodyPose.torso(6, 12, -2).hips(-.2, .6).stand(1.6, 2.8, 1.4, -2.8).head(0, .1), Ease.SMOOTH);
     private static BodyPose waking(float age) {
         float tug = 0;
         for (int i = 0; i < 9; i++) tug += Beats.jolt(age, OUT + i * WorldwalkingGeometry.WAKE_EACH, 3);
-        double reach = Beats.settled(age, AWAKENED + 15) * (1 - Beats.move(age, ON - 4, ON, Ease.SMOOTH));
+        double reach = Beats.settled(age, GOES) * (1 - Beats.move(age, SHUTS - 4, SHUTS, Ease.SMOOTH));
         return AWAKEN.at(age).sway(-5 * tug + Beats.wave(age, 30, .8) * reach, 0, Beats.wave(age, 44, .8) * reach, 0, .5 * tug);
     }
 

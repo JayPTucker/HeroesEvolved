@@ -361,11 +361,12 @@ public final class NewPowersPreview {
         Consumer<ServerPlayer> dying = p -> { foe(p, 1.4, 3, false); foe(p, -3.4, 2.4, false); foe(p, .6, -3, false); WorldwalkingPreviewLink.asleep(p); };
         s.add(new Scene("w00-stir", CLOSE).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::stir).shoot(1, 3, 5, 8, 11));
         s.add(new Scene("w01-wake", BACK).set(dying).at(-1, p -> arrow(p, -.8, 9)).at(0, WorldwalkingPreviewLink::heartStops).at(50, WorldwalkingPreviewLink::home)
-                .shoot(2, 5, 10, 14, 18, 26, 34, 42, 50, 54, 57, 59, 61, 63, 66, 69, 72, 78, 88, 98, 103, 105, 108, 112, 118, 126, 140));
+                .shoot(2, 5, 10, 14, 18, 26, 34, 42, 50, 54, 57, 59, 61, 63, 66, 69, 72, 78, 84, 90, 95, 98, 100, 101, 102, 103, 104, 105, 107, 111, 113, 115, 118, 122, 130, 145));
         s.add(new Scene("w02-wake-side", Lens.still(-5.6, 2.2, -.6, 0, 1.3, 1)).set(dying).at(0, WorldwalkingPreviewLink::heartStops)
-                .shoot(1, 3, 8, 13, 15, 17, 22, 30, 40, 50, 53, 55, 57, 58, 59, 60, 61, 62, 64, 66, 68, 70, 72, 76, 90, 102, 103, 104, 106, 109, 114, 122));
-        s.add(new Scene("w03-wake-front", Lens.still(-2.6, 1.9, 3.4, 0, 1.35, .3)).time(DUSK).set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(2, 6, 12, 14, 20, 36, 48, 53, 57, 60, 74, 96, 104, 110));
-        s.add(new Scene("w04-home", Lens.still(.9, 2, -2.4, .1, 1.3, 3.5)).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(62, 70, 80, 95));
+                .shoot(1, 8, 15, 22, 40, 53, 57, 59, 61, 64, 68, 72, 76, 80, 84, 88, 92, 95, 98, 99, 100, 101, 102, 103, 104, 105, 106, 108, 111, 113, 114, 116, 119, 124, 130));
+        s.add(new Scene("w03-wake-front", Lens.still(-2.6, 1.9, 3.4, 0, 1.35, .3)).time(DUSK).set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(2, 6, 12, 14, 20, 36, 48, 53, 57, 60, 74, 86, 96, 100, 102, 104, 106, 111, 114, 120));
+        s.add(new Scene("w06-wake-first", FIRST).hud().set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(4, 14, 40, 57, 60, 72, 80, 90, 98, 100, 101, 103, 104, 106, 111, 113, 116, 122, 130));
+        s.add(new Scene("w04-home", Lens.still(.9, 2, -2.4, .1, 1.3, 3.5)).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(62, 70, 80, 95, 101, 104));
         s.add(new Scene("w05-home-near", Lens.still(.2, 1.7, 1.2, 0, 1.1, 4)).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(74, 90));
         s.add(new Scene("w07-stir-night", FRONT).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::stir).shoot(3, 9));
         s.add(new Scene("o03-in-tune", SIDE).with(20).set(p -> { hilt(p, false); WorldwalkingPreviewLink.crack(p); block(p, 0, 0, 2, net.minecraft.world.level.block.Blocks.BELL.defaultBlockState()); look(p, 0, .6, 2); }).at(0, p -> WorldwalkingPreviewLink.bell(p, BlockPos.containing(anchor.add(0, 0, 2)))).shoot(1, 4, 8, 14));

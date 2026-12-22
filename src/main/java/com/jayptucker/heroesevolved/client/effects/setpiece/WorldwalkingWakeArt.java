@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.Active;
+import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.worldwalking.Waking;
 import com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry;
 import net.minecraft.world.entity.Entity;
@@ -20,8 +21,10 @@ import static net.minecraft.util.Mth.*;
  * How Worldwalking wakes, drawn on the ticks of {@link Waking}: everything stops; the plan of the blade hangs before the
  * bearer; its nine pieces leave the heart one at a time and take their places in it, hilt to point; whole for the first
  * time since it broke, it comes down before them and goes once round; then its pieces hang about the seam it made, as
- * still as everything else, until the heart goes on and calls them home. The edge leads every stroke, and the blade bows
- * toward its edge, as Hiro's does.
+ * still as everything else. As the bearer gets to it the seam shuts and drags them together, and they split on each other:
+ * one splinter for every monster in reach ({@link Waking#falls}), through it and stopped there, and the rest of them out
+ * to where they hang all round, till the heart goes on and calls all of it home. The edge leads every stroke, and the blade
+ * bows toward its edge, as Hiro's does.
  */
 final class WorldwalkingWakeArt {
     private static final int PIECES = 9;
@@ -30,6 +33,10 @@ final class WorldwalkingWakeArt {
     /** From the cut: it is raised before it, down after it, and has been round. */
     private static final float RAISED = -5, FALLS = -1, DOWN = 2, ROUND = 11;
     private static final float[] SHADE = {.42F, .47F, .58F};
+    /** How many splinters each piece makes that are meant for nobody, how far they get, and how long the way home is. */
+    private static final int EACH = 6;
+    private static final double SPREAD = 8.5;
+    private static final float BACK = 6;
 
     private WorldwalkingWakeArt() {}
 
@@ -53,7 +60,8 @@ final class WorldwalkingWakeArt {
         float cut = t - WAKE_CUT, on = cut - WAKE_ON;
         Entity body = a.bound(c);
         Vec3 way = way(a), heart = WorldwalkingGreatArt.heart(c, a), feet = body == null ? a.origin().add(0, -1.25, 0) : body.getPosition(c.partial);
-        still(c, feet, t, on);
+        // (What is stopped stays where it is as they go through it.)
+        still(c, a.origin().add(0, -1.25, 0), t, on);
         // The way out of them, open for as long as there is more of it to come.
         float wound = smooth(WAKE_OUT - 4, WAKE_OUT, t) * (1 - smooth(WAKE_OUT + 8 * WAKE_EACH + 2, WAKE_OUT + 8 * WAKE_EACH + 8, t));
         float tug = 0;
@@ -73,7 +81,13 @@ final class WorldwalkingWakeArt {
             whole(c, at, t);
             stroke(c, a, way, cut);
         }
-        if (cut >= ROUND) apart(c, a, way, heart, cut, on);
+        if (cut >= ROUND) {
+            // Where Waking opens it: its target is that far ahead. It leans to their right.
+            Vec3 mid = a.origin().add(way.scale(a.target().distanceTo(a.origin()))).add(0, .17, 0), side = way.cross(UP).normalize();
+            if (cut < WAKE_SHUTS + WAKE_SPLITS) apart(c, a, way, mid, side, cut);
+            if (cut >= WAKE_SHUTS) shuts(c, a, way, mid, side, cut - WAKE_SHUTS);
+            if (cut >= WAKE_SHUTS + WAKE_SPLITS) { splinters(c, mid, side, heart, cut - WAKE_SHUTS - WAKE_SPLITS, on); struck(c, mid, side, heart, cut - WAKE_SHUTS, on); }
+        }
         if (cut >= 0 && c.glow()) {
             // Round everything it reaches, on the ground.
             float k = cut / 13;
@@ -222,24 +236,105 @@ final class WorldwalkingWakeArt {
         c.glow(at.on(.95), .35F, WHITE, .5F * k);
     }
 
-    /** It comes apart again: its pieces hang round the seam they cut, points out, dead still; and then go home. */
-    private static void apart(Canvas c, Active a, Vec3 way, Vec3 heart, float cut, float on) {
-        // Where Waking opens it: its target is that far ahead.
-        Vec3 mid = a.origin().add(way.scale(a.target().distanceTo(a.origin()))).add(0, .17, 0), side = way.cross(UP).normalize();
+    /** It comes apart again: its pieces hang round the seam they cut, points out, dead still; they shiver as it begins to draw in, and it drags them together as it shuts. */
+    private static void apart(Canvas c, Active a, Vec3 way, Vec3 mid, Vec3 side, float cut) {
         Pose last = pose(a.origin().add(0, -1.25, 0), way, ROUND);
+        float shiver = smooth(WAKE_SHUTS - 6, WAKE_SHUTS, cut), shut = unit(cut, WAKE_SHUTS, WAKE_SHUTS + WAKE_SPLITS);
+        shut *= shut;
         for (int i = 0; i < PIECES; i++) {
             double turn = (i + .5) / PIECES * Math.PI * 2;
             Vec3 out = side.scale(Math.cos(turn) * .62).add(0, Math.sin(turn), 0), place = mid.add(side.scale(Math.cos(turn) * 1.55)).add(0, Math.sin(turn) * 2.35, 0).add(way.scale(-.12 * (i % 3)));
             Vec3 from = last.on((i + .5) / PIECES);
             float k = unit(cut, ROUND + i * .35F, ROUND + 6 + i * .35F), e = 1 - (1 - k) * (1 - k);
-            if (on < i * .3F) {
-                if (k < 1) { fly(c, q -> arc(from, place, .5, q), Math.clamp(e, .001F, .999F), 1.9F); continue; }
-                Vec3 d = norm(out);
-                sliver(c, place.subtract(d.scale(.2)), place.add(d.scale(.3)), .085, d.cross(way), 1, STEEL);
-            } else {
-                float h = (on - i * .3F) / 6;
-                Vec3 bend = place.lerp(heart, .4).add(norm(out).scale(.8));
-                if (h < 1) fly(c, q -> bez(place, bend, heart, q), Math.clamp(h * h, .001F, .999F), 1.9F);
+            if (k < 1) { fly(c, q -> arc(from, place, .5, q), Math.clamp(e, .001F, .999F), 1.9F); continue; }
+            Vec3 at = place.lerp(meets(mid, side, i), shut).add(new Vec3(sin(cut * 5.1F + i), cos(cut * 6.3F + 2 * i), sin(cut * 4.7F + 3 * i)).scale(.045 * shiver)), d = norm(out.lerp(lean(side), shut));
+            sliver(c, at.subtract(d.scale(.2)), at.add(d.scale(.3)), .085, d.cross(way), 1, STEEL);
+            if (!c.glow()) continue;
+            c.glow(at, .4F, VIOLET, .5F * shiver);
+            // Held to it by the light between them, which tightens.
+            if (shiver > .02F) c.ribbon(new Vec3[]{at, meets(mid, side, i)}, .03F + .03F * shut, VIOLET, .7F * shiver, .2F * shiver);
+        }
+    }
+    /** The way the seam runs, and where on it each piece is dragged to. */
+    private static Vec3 lean(Vec3 side) { return UP.add(side.scale(.35)).normalize(); }
+    private static Vec3 meets(Vec3 mid, Vec3 side, int i) { return mid.add(lean(side).scale(Math.sin((i + .5) / PIECES * Math.PI * 2) * 1.9)); }
+
+    /** Shut: a line of light where it was, thin as an edge, that everything breaks on; and what is left of the glass. */
+    private static void shuts(Canvas c, Active a, Vec3 way, Vec3 mid, Vec3 side, float s) {
+        float split = s - WAKE_SPLITS;
+        Vec3 up = lean(side), floor = a.origin().add(way.scale(a.target().distanceTo(a.origin()))).add(0, -1.18, 0);
+        if (c.glow()) {
+            float in = unit(s, 0, WAKE_SPLITS), out = 1 - smooth(0, 7, split);
+            double half = 2.5 * (1 - .25 * in) * (.35 + .65 * out);
+            Vec3[] line = {mid.subtract(up.scale(half)), mid.subtract(up.scale(half * .5)), mid, mid.add(up.scale(half * .5)), mid.add(up.scale(half))};
+            float w = split < 0 ? .1F + .18F * in : .28F * out;
+            c.ribbon(line, new float[]{.02F, w, w * 1.3F, w, .02F}, VIOLET, new float[]{0, .8F * out, out, .8F * out, 0});
+            c.ribbon(line, new float[]{.01F, w * .35F, w * .45F, w * .35F, .01F}, WHITE, new float[]{0, out, out, out, 0});
+            if (split >= 0) {
+                c.glow(mid, 1.7F, WHITE, .8F * (1 - split / 4)); c.glow(mid, 3, VIOLET, .55F * (1 - split / 9));
+                // Out from it across the ground, and in the plane it was in.
+                float k = split / 9;
+                if (k < 1) {
+                    float r = .6F + 13 * easeOut(k), fa = 1 - k * k;
+                    c.ring(floor, UP, r, .8F, 0, TWO_PI, VIOLET, .6F * fa); c.ring(floor.add(0, .01, 0), UP, r, .14F, 0, TWO_PI, WHITE, .85F * fa);
+                    c.ring(mid, way, .3F + 4.2F * easeOut(k), .3F * (1 - k), 0, TWO_PI, PALE, .7F * fa);
+                }
+            }
+        } else if (c.soft() && split >= 0 && split < 9) c.ring(floor.add(0, -.01, 0), UP, .6F + 13 * easeOut(split / 9), .9F, 0, TWO_PI, VIOLET_D, .4F * (1 - split / 9));
+        for (int i = -1; i <= 1; i++) shatter(c, mid.add(up.scale(i * 1.25)), way.scale(-1).add(side.scale(.3 * i)), .85F, split, 31 + i * 7, BREAKING);
+    }
+
+    /** Every piece splits into {@link #EACH}: out in all directions, slower and slower, to hang where time holds them; and home. */
+    private static void splinters(Canvas c, Vec3 mid, Vec3 side, Vec3 heart, float s, float on) {
+        for (int i = 0; i < PIECES; i++) {
+            Vec3 from = meets(mid, side, i);
+            for (int j = 0; j < EACH; j++) {
+                int n = i * EACH + j;
+                double turn = (n * .618034 % 1) * Math.PI * 2, rise = -.12 + .72 * hash(61, n);
+                Vec3 d = new Vec3(Math.cos(turn), rise, Math.sin(turn)).normalize(), to = from.add(d.scale(SPREAD * (.35 + .65 * hash(62, n))));
+                float size = 1 + .8F * hash(63, n), k = unit(s, 0, 8);
+                if (on < 0) {
+                    float e = 1 - (1 - k) * (1 - k) * (1 - k);
+                    Vec3 at = from.lerp(to, e);
+                    if (at.distanceToSqr(c.camera()) < 1.2) continue;
+                    if (k < .92F) fly(c, q -> from.lerp(to, q), Math.clamp(e, .001F, .999F), size);
+                    else hung(c, at, d, size);
+                } else homeward(c, to, d, heart, on - 2 * hash(64, n), size);
+            }
+        }
+    }
+    private static void hung(Canvas c, Vec3 at, Vec3 d, float size) { sliver(c, at.subtract(d.scale(.17 * size)), at.add(d.scale(.17 * size)), .055 * size, null, 1, STEEL); }
+    private static void homeward(Canvas c, Vec3 from, Vec3 d, Vec3 heart, float s, float size) {
+        if (s >= BACK) return;
+        if (s <= 0) { hung(c, from, d, size); return; }
+        float h = s / BACK;
+        Vec3 bend = from.lerp(heart, .35).add(d.scale(.9)), at = bez(from, bend, heart, h * h);
+        if (at.distanceToSqr(c.camera()) > .8) fly(c, q -> bez(from, bend, heart, q), Math.clamp(h * h, .001F, .999F), size);
+    }
+
+    /** One for each of them that is to fall, aimed: through it and stopped there with its point out of the far side, till it goes home. */
+    private static void struck(Canvas c, Vec3 mid, Vec3 side, Vec3 heart, float s, float on) {
+        for (Active held : SetPieceClient.running(Piece.WW_FROZEN)) {
+            if (!(held.bound(c) instanceof LivingEntity body) || !Waking.falls(body)) continue;
+            Vec3 at = held.origin(), off = at.subtract(mid);
+            double far = off.length();
+            if (far > WAKE_REACH + 4) continue;
+            int n = body.getId();
+            float lands = wakeStrikes(far) - WAKE_SPLITS, t = s - WAKE_SPLITS;
+            double wide = body.getBbWidth(), tall = body.getBbHeight();
+            for (int j = 0; j < 3; j++) {
+                Vec3 from = meets(mid, side, Math.floorMod(n + j * 4, PIECES)), to = at.add(side.scale(wide * .3 * (hash(71, n + j) - .5))).add(0, tall * .28 * (j - 1), 0), d = norm(to.subtract(from));
+                float size = 1.7F + .5F * hash(72, n + j);
+                Vec3 stops = to.add(d.scale(wide * .5));
+                if (t < lands) { fly(c, q -> from.lerp(to, q), Math.clamp(t / lands, .001F, .999F), size); continue; }
+                if (on < 0) hung(c, stops, d, size); else homeward(c, stops, d, heart, on - hash(73, n + j), size);
+                shatter(c, to.subtract(d.scale(wide * .5)), d.scale(-1), (float) Math.clamp(wide * .55, .35, 1.2), t - lands, n + j * 13 & 511, STRUCK);
+                if (c.glow() && on < 0) {
+                    // The line it came in on, and the light of it in them.
+                    float line = 1 - (t - lands) / 5;
+                    if (line > 0) c.ribbon(new Vec3[]{from.lerp(to, .5), to}, .05F, VIOLET, 0, .7F * line);
+                    c.glow(to, (float) (.35 + .3 * wide), VIOLET, .4F);
+                }
             }
         }
     }
