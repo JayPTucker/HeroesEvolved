@@ -394,7 +394,9 @@ public final class SetPieceClient {
                     pose.mulPose(Axis.ZP.rotation(b.roll()));
                     pose.scale(b.sx() * 2, b.sy() * 2, b.sz() * 2);
                     pose.translate(-.5, -.5, -.5);
-                    renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                    // A stage of its own has no country round it to take its green from.
+                    if (lit >= 0) renderer.renderSingleBlock(b.state(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                    else LooseBlock.draw(renderer, b.state(), pose, buffers, light, c.level, at);
                 } finally {
                     // Popped even when a block fails to draw: the frame's stack must end as deep as it began.
                     pose.popPose();

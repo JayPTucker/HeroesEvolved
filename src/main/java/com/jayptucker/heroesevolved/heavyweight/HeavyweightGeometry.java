@@ -182,7 +182,7 @@ public final class HeavyweightGeometry {
             case UNDER -> feet.add(0, -half, 0);
             // An arm caught as it swung: whoever it belongs to is still on their feet, beside you.
             case ARM -> feet.add(CarryGeometry.rotate(new Vec3(right ? -.45 : .45, .9, .72), yaw));
-            default -> middle(body, feet, partial).add(0, .72 + half + stacked, 0);
+            default -> middle(body, feet, partial).add(0, .47 + half + stacked, 0);
         };
     }
     private static Vec3 middle(LivingEntity body, Vec3 feet, float partial) {

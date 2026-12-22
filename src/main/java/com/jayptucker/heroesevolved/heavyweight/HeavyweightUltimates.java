@@ -155,7 +155,8 @@ public final class HeavyweightUltimates {
             pose(ArmPose.HEAVY_ULT_SKY, SKY_TICKS + 24);
             piece(Piece.HEAVY_ULT_SKY, origin, origin.add(facing), (float) SKY_RADIUS, player, of);
             sound(origin, HeavyweightService.cue(PowerCue.CHARGE), 1.5F, .65F);
-            heroShot(44, 3);
+            // Low, and from outside the square: what comes up out of the ground must not come up through the view.
+            cinema(cam().key(0, -7.6, 3.4, 1.7, 0, 0, 1).key(SKY_LIFTS, -7.9, 4.4, .9, 0, 0, 1.9).key(44, -7.4, 5.6, 1.2, 0, 0, 2).until(44));
         }
         @Override protected void beat(int age) {
             player.setDeltaMovement(player.getDeltaMovement().multiply(.35, 1, .35));

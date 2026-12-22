@@ -18,6 +18,7 @@ allprojects {
                         gameDirectory = project.file('build/new-powers-preview-' + shown)
                         programArguments.addAll('--width', '1100', '--height', '800')
                         systemProperty('heroes.preview.newpowers', 'true')
+                        if (project.hasProperty('trace')) systemProperty('heroes.preview.trace', 'true')
                         systemProperty('heroes.newpowers.power', shown)
                         systemProperty('heroes.newpowers.scenes', scenes)
                     }

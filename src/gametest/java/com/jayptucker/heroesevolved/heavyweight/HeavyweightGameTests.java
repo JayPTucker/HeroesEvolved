@@ -178,6 +178,35 @@ public final class HeavyweightGameTests {
     }
     private static int stone(GameTestHelper h) { int n = 0; for (int x = 0; x < 12; x++) for (int z = 0; z < 12; z++) if (h.getBlockState(new BlockPos(x, 1, z)).is(Blocks.STONE)) n++; return n; }
 
+    /** Jump as it leaves your hands and you go with it: a block has you hanging on behind, a slab has you standing on top, and flat.
+     *  A real player: a fake one is never let on to anything. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.ride", timeoutTicks = 120, skyAccess = true)
+    public static void aJumpGoesWithTheThrow(GameTestHelper h) {
+        NewHero hero = HeavyFixture.hero(h, 20, true);
+        Vec3[] from = new Vec3[1];
+        hero.check(() -> { hero.look(hero.p.getEyePosition().add(0, 6, 1)); HeavyFixture.load(hero.p, Blocks.IRON_BLOCK.defaultBlockState()); from[0] = hero.p.position(); tap(hero, HURL); });
+        hero.after(THROWS + 2, () -> { hero.ok(Load.empty(hero.p), "It has left their hands"); HeavyweightNodes.jumped(hero.p); });
+        hero.after(THROWS + 7, () -> {
+            Throws.Flight f = Throws.near(hero.p, hero.p.position(), 6);
+            hero.ok(f != null && f.ridden(), "They are holding on behind it");
+            hero.ok(hero.p.position().distanceTo(from[0]) > 3, "And go where it goes: " + hero.p.position().distanceTo(from[0]));
+        });
+        hero.finish(100, () -> hero.ok(!hero.p.isPassenger(), "And they are off it when it has landed"));
+    }
+    @GameTest(template = "rewind_empty", batch = "heavyweight.aboard", timeoutTicks = 160, skyAccess = true)
+    public static void aSlabTakesEveryoneAlongLevel(GameTestHelper h) {
+        NewHero hero = HeavyFixture.hero(h, 20, true);
+        hero.check(() -> { hero.look(hero.at(5, 1, 4)); hero.press(HOLD); });
+        hero.after(STRAINS + 6, () -> { hero.release(HOLD); hero.ready(); hero.look(hero.p.getEyePosition().add(0, 6, 1)); tap(hero, HURL); });
+        hero.after(STRAINS + 6 + THROWS_BIG + 2, () -> HeavyweightNodes.jumped(hero.p));
+        hero.after(STRAINS + 6 + THROWS_BIG + 6, () -> {
+            Throws.Flight f = Throws.near(hero.p, hero.p.position(), 8);
+            hero.ok(f != null && f.ridden() && f.h.heft.mode() == com.jayptucker.heroesevolved.entity.HeftEntity.LEVEL, "It carries them, and doesn't turn over: " + (f == null ? "no flight" : f.ridden() + " " + f.h.heft.mode()));
+            hero.ok(f != null && hero.p.getY() > f.h.heft.getY() + .3, "They stand on top of it");
+        });
+        hero.finish(140, () -> hero.ok(!hero.p.isPassenger(), "And they are off it when it has landed"));
+    }
+
     /** Held, a tree comes by its roots; run with it, stop, throw it: the caber. */
     @GameTest(template = "rewind_empty", batch = "heavyweight.tree", timeoutTicks = 160)
     public static void aTreeComesUpByItsRootsAndIsTossed(GameTestHelper h) {

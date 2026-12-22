@@ -41,6 +41,8 @@ final class HeavyweightShapes {
     /** How light the chalk and the dust are: they are lit by the day like anything else, and never glow at night. */
     static float day(Canvas c) { return .5F + .5F * smooth(.2F, .9F, c.daylight); }
     static float[] dim(Canvas c, float[] col) { return mul(col, day(c)); }
+    /** Dust in the air has nothing of its own to show at night: darker than the chalk that marks a place. */
+    static float[] dusk(Canvas c, float[] col) { return mul(col, .3F + .7F * smooth(.2F, .9F, c.daylight)); }
     static float[] mul(float[] col, float k) { return new float[]{Math.min(1, col[0] * k), Math.min(1, col[1] * k), Math.min(1, col[2] * k)}; }
     static float unit(float v) { return Math.clamp(v, 0, 1); }
     /** Smooth noise along x, 0 to 1. */
@@ -71,6 +73,8 @@ final class HeavyweightShapes {
 
     /** One slab: a square of slate lying across {@code axis}, chalk rubbed off along its edges. {@code s} half its width, {@code th} half its thickness, {@code k} how much of it is there. */
     static void slab(Canvas c, Vec3 at, Vec3 axis, @Nullable Vec3 x, double s, double th, float k) {
+        // One that is right in front of the eyes is not drawn across all of them.
+        k *= smooth((float) s * .85F, (float) s * .85F + .55F, (float) at.distanceTo(c.camera()));
         if (k <= .03F || c.glow()) return;
         s *= .55 + .45 * k; th *= k;
         Vec3[] m = frame(axis, x);
@@ -155,10 +159,13 @@ final class HeavyweightShapes {
     /** A soft puff (a few overlapping, so it has a shape). */
     static void puff(Canvas c, Vec3 at, float r, float a, int seed, float[] col) {
         if (!c.soft() || a <= .003F) return;
-        col = dim(c, col);
-        for (int i = 0; i < 5; i++) {
-            double g = hash(seed, i) * TWO_PI, q = .5 * r * hash(seed, i + 9);
-            c.glow(at.add(Math.cos(g) * q, (hash(seed, i + 20) - .4) * r * .6, Math.sin(g) * q), r * (.6F + .4F * hash(seed, i + 30)), col, a * .55F);
+        col = dusk(c, col);
+        // The bigger it is the more small ones it is made of, thick here and thin there: one big soft ball is a light, not dust.
+        int n = 5 + Math.clamp(Math.round((r - .25F) * 16), 0, 15);
+        float each = n > 7 ? .5F : 1;
+        for (int i = 0; i < n; i++) {
+            double g = hash(seed, i) * TWO_PI, q = (n > 7 ? 1 : .5) * r * Math.sqrt(hash(seed, i + 29));
+            c.glow(at.add(Math.cos(g) * q, (hash(seed, i + 60) - .4) * r * (n > 7 ? 1.1 : .6), Math.sin(g) * q), r * each * (.45F + .55F * hash(seed, i + 90)), col, a * (.3F + .5F * hash(seed, i + 120)));
         }
     }
     /** Knocked into the air round a spot: a low ragged crown that opens out, and hangs. {@code dir}: thrown mostly that way. */
@@ -166,7 +173,7 @@ final class HeavyweightShapes {
         if (!c.soft() || e < 0 || e > life) return;
         int n = Math.clamp(Math.round(r * 12), 16, 60);
         float[] col = mix(CHALK_D, EARTH, earth);
-        float day = day(c);
+        float day = .3F + .7F * smooth(.2F, .9F, c.daylight);
         for (int sh = 0; sh < 3; sh++) {
             float d = e - sh * 1.4F;
             if (d < 0) continue;
@@ -180,10 +187,12 @@ final class HeavyweightShapes {
                     float th = (float) j / n * TWO_PI, cx = cos(th), cz = sin(th);
                     w[s] = .45F + .55F * noise(seed + sh, j * .9F) + .35F * noise(seed + 9 + sh, j * 2.3F);
                     k[s] = dir == null ? 1 : Math.clamp(.6F + .75F * (float) (cx * dir.x + cz * dir.z), 0, 1.2F);
-                    double q = big * (dir == null ? 1 : .5 + .5 * k[s]), tall = hh * w[s] * Math.min(1.1, k[s]);
-                    low[s] = at.add(cx * q, .02, cz * q); mid[s] = at.add(cx * q * 1.1, .02 + tall * .45, cz * q * 1.1); top[s] = at.add(cx * q * 1.22, .02 + tall, cz * q * 1.22);
+                    double q = big * (dir == null ? 1 : .5 + .5 * k[s]) * (.72 + .5 * noise(seed + 31 + sh, j * .55F)), tall = hh * w[s] * Math.min(1.1, k[s]);
+                    // Nothing goes up evenly: here a lot of it, there none, or it is a ring drawn on the ground.
+                    k[s] *= smooth(.3F, .62F, noise(seed + 41 + sh, j * .42F) + .12F * hash(seed + 51 + sh, j));
+                    low[s] = at.add(cx * q * .9, .02, cz * q * .9); mid[s] = at.add(cx * q * 1.1, .02 + tall * .45, cz * q * 1.1); top[s] = at.add(cx * q * 1.22, .02 + tall, cz * q * 1.22);
                 }
-                quad(c, low[0], low[1], mid[1], mid[0], mul(col, .86F * day), al * .75F * k[0], al * .75F * k[1], al * k[1], al * k[0]);
+                quad(c, low[0], low[1], mid[1], mid[0], mul(col, .86F * day), al * .1F * k[0], al * .1F * k[1], al * k[1], al * k[0]);
                 quad(c, mid[0], mid[1], top[1], top[0], mul(col, 1.04F * day), al * k[0], al * k[1], 0, 0);
             }
         }
@@ -245,17 +254,34 @@ final class HeavyweightShapes {
         for (int i = 0; i <= n; i++) { Vec3 p = a.lerp(b, (double) i / n); pts.add(laid(c, p.x, p.y, p.z)); }
         stroke(c, pts, w, alpha, UP, seed);
     }
-    /** Round a spot, {@code k} of the way: drawn by hand, so it overlaps itself a little and isn't quite true. */
+    /**
+     * Round a spot, {@code k} of the way: chalked by hand in short pulls, the way a floor is marked out, with gaps between
+     * them, no two on quite the same line and each bent its own way. Never a clean circle.
+     */
     static void ring(Canvas c, Vec3 at, double r, float k, double w, float a, float from, int seed) {
         if (!c.soft() || k <= .02F || a <= .003F) return;
-        int n = Math.clamp((int) Math.ceil(r * 20 * k), 10, 130);
-        List<Vec3> pts = new ArrayList<>(n + 1);
-        for (int i = 0; i <= n; i++) {
-            float q = (float) i / n * k * 1.06F, th = from + q * TWO_PI;
-            double rr = r * (1 + .012 * sin(q * 17));
-            pts.add(laid(c, at.x + cos(th) * rr, at.y, at.z + sin(th) * rr));
+        int pulls = Math.clamp((int) Math.round(r * 1.7) + 4, 5, 13);
+        for (int p = 0; p < pulls; p++) {
+            float a0 = (p + .16F * hash(seed + 61, p)) / pulls, a1 = Math.min(k, (p + .6F + .3F * hash(seed + 62, p)) / pulls);
+            if (a1 - a0 < .01F) continue;
+            double r0 = r * (.975 + .06 * hash(seed + 63, p)), r1 = r * (.975 + .06 * hash(seed + 64, p));
+            int n = Math.clamp((int) Math.ceil(r * 20 * (a1 - a0)), 4, 40);
+            List<Vec3> pts = new ArrayList<>(n + 1);
+            for (int i = 0; i <= n; i++) {
+                float q = (float) i / n, th = from + (a0 + (a1 - a0) * q) * TWO_PI;
+                double rr = r0 + (r1 - r0) * q;
+                pts.add(laid(c, at.x + cos(th) * rr, at.y, at.z + sin(th) * rr));
+            }
+            stroke(c, pts, w * (.75 + .5 * hash(seed + 65, p)), a * (.8F + .2F * hash(seed + 66, p)), UP, seed + p * 11);
         }
-        stroke(c, pts, w, a, UP, seed);
+    }
+    /** Six short strokes round a spot, all pointing in: {@code r} how far out they are. They close on it as the time runs out. */
+    static void ticks(Canvas c, Vec3 at, double r, double len, double w, float a, float from, int seed) {
+        if (!c.soft() || a <= .003F) return;
+        for (int i = 0; i < 6; i++) {
+            double th = from + (i + .16 * hash(seed, i)) / 6 * TWO_PI, in = Math.max(.12, r), out = in + len * (.8 + .4 * hash(seed + 1, i));
+            line(c, at.add(Math.cos(th) * in, 0, Math.sin(th) * in), at.add(Math.cos(th + .04) * out, 0, Math.sin(th + .04) * out), w, a, seed + i * 5);
+        }
     }
     /** Two strokes crossed on the spot where something is going to land. */
     static void cross(Canvas c, Vec3 at, double s, float k, float a) {

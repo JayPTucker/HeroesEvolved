@@ -73,6 +73,23 @@ held are scored (`HeavyweightPoses.score`) and mixed by weight, not swapped.
   passenger packet that comes late only starts it late. The client links rider and carrier itself (`links`).
 - **Nothing ticks what rides a fake player.** The level ticks passengers through whoever carries them, and it doesn't know a
   game test's hero. Bodies lay on the floor while "held" until the fixture ticked them (`HeavyFixture.ticking`).
+- **A client is never told who gets off its own player.** The server sends passenger changes to everyone who watches a
+  body, and nobody watches themselves. So the carrier's own game links a load by itself (`links`) and must let go by
+  itself too (`HeftEntity.free`, asked as soon as its mode is no longer a held one), or a block that has been thrown is
+  still on the thrower's shoulder in their own view, and no test with a fake player can show it.
+- **Riding what you threw is really riding it.** `Throws.Flight.ride` puts them on the load (or on `HeftEntity.behind`, an
+  empty seat after a thrown body), so their own game carries them. A slab with people on it is `LEVEL` and never turns over.
+- **A NeoForge `FakePlayer` never rides anything** (`startRiding` is always false): a test of a ride needs
+  `HeavyFixture.hero(h, level, true)`. And a push up from the server is not a jump to it, so the preview presses the jump
+  key (`Scene.jump`).
+- **Standing still isn't being stopped.** A real player's own game moves them, and its word takes a few ticks to come
+  back. `Barge` counts still ticks (12 before the first step, 4 after); one still tick used to end it before it began.
+- **A single block has the wrong green.** `renderSingleBlock` gives grass and leaves one fixed colour. `LooseBlock.draw`
+  takes it from where the block is, and `Canvas.block` uses that for every power's set pieces.
+- **Dust and chalk are never a clean ring.** `HeavyweightShapes.crown` comes up in patches with no line along the ground,
+  `ring` is short pulls of chalk with gaps, and a mark closes with `ticks`, six strokes pointing in.
+- **What is overhead, or a trunk on a shoulder, is moved for the carrier's own eyes** (`HeftRenderer`, `mine`): in its true
+  place it covers most of the view.
 - **Write a home down before moving a block of it,** clear it from the top down with its block entities taken out first (a chest
   that is broken spills), and set it with neighbour updates off, attached things last (`WholeHouse.take`, `put`).
 - **A respawn point is moved by whoever moved the bed,** also for players who are away: `HouseStore.beds` keeps where each

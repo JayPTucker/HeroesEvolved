@@ -154,7 +154,7 @@ final class HeavyweightArt {
         if (t > air + 3) return;
         float out = 1 - smooth(air, air + 3, t);
         ring(c, a.origin(), r, 1, .1 + .012 * r, .85F * out, .6F, 5);
-        ring(c, a.origin(), r * (1 - .92F * k) + .12, 1, .09, .6F * out, 2, 12);
+        ticks(c, a.origin(), r * .9 * (1 - k) + .15, .3 + .09 * r, .1, .8F * out, .3F, 12);
         cross(c, a.origin(), .3 + .08 * r, 1, .85F * out);
         shade(c, a.origin(), (.5F + .14F * r) * (.6F + .6F * k), k * out);
     }

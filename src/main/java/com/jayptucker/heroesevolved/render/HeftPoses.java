@@ -101,5 +101,5 @@ final class HeftPoses {
         // Its own renderer turns it by its body's yaw next.
         stack.mulPose(Axis.YP.rotationDegrees(own));
     }
-    static boolean held(Entity body) { return body.getVehicle() instanceof HeftEntity; }
+    static boolean held(Entity body) { return body.getVehicle() instanceof HeftEntity heft && heft.held(); }
 }

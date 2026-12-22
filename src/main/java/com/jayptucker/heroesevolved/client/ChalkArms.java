@@ -34,7 +34,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public final class ChalkArms extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
-    private static final float SKIN = .3F, ARMOUR = 1.1F;
+    private static final float SKIN = .4F, ARMOUR = 1.1F;
     /** How far up the arm it goes at each growth, in the arm's own pixels (10 the fingers, -2 the shoulder). */
     private static final float[] TOP = {6.4F, 3, -1.2F, -2.5F};
     /** Round the arm, 16 pixels, and up it, 12: which plate each pixel of it belongs to. */
@@ -107,6 +107,13 @@ public final class ChalkArms extends RenderLayer<AbstractClientPlayer, PlayerMod
         arm(pose, buffers.getBuffer(RenderType.entityTranslucent(WHITE)), light, arm, side == HumanoidArm.RIGHT ? -1 : 1, player.getSkin().model() == PlayerSkin.Model.SLIM, SKIN, coat);
     }
 
+    /** What shows between two plates: skin gone the colour of a bruise. */
+    private static final int[] UNDER = {66, 22, 58};
+    /** How far a corner of the grid stands off its square, in pixels: mud never dries in squares. Nothing moves off an edge of the box. */
+    private static float off(int seed, int col, int row, boolean edge) { return edge ? 0 : (Canvas.hash(seed, col * 31 + row) - .5F) * .72F; }
+    /** How far a plate has drawn back from its neighbour across this edge: some a lot, some not at all. */
+    private static float open(int seed, int col, int row, float gap) { float h = Canvas.hash(seed, col * 37 + row * 3); return h < .34F ? 0 : gap * (.35F + 1.3F * (h - .34F)); }
+
     private static void arm(PoseStack pose, VertexConsumer to, int light, ModelPart part, float side, boolean slim, float off, Coat coat) {
         pose.pushPose();
         part.translateAndRotate(pose);
@@ -114,7 +121,7 @@ public final class ChalkArms extends RenderLayer<AbstractClientPlayer, PlayerMod
         // The box: 3 out and 1 in from its pivot (a slim one 2 and 1), 2 each way in depth.
         float in = -1 - off, out = (slim ? 2 : 3) + off, half = 2 + off;
         float[][] corner = {{in, -half}, {out, -half}, {out, half}, {in, half}};
-        float gap = .34F * coat.crack;
+        float gap = .4F * coat.crack;
         for (int face = 0; face < 4; face++) {
             float[] a = corner[face], b = corner[(face + 1) % 4];
             float nx = face == 1 ? 1 : face == 3 ? -1 : 0, nz = face == 0 ? -1 : face == 2 ? 1 : 0;
@@ -127,17 +134,18 @@ public final class ChalkArms extends RenderLayer<AbstractClientPlayer, PlayerMod
                     float k = coat.chalk * Mth.clamp(cover * 1.5F - .7F * Canvas.hash(21, id), 0, 1) * (.8F + .2F * Canvas.hash(22, id));
                     if (k <= .02F) continue;
                     int me = PLATE[col][y];
-                    boolean gone = coat.broken && Canvas.hash(24, me) < .45F;
-                    float x0 = x / 4F, x1 = (x + 1) / 4F, y0 = py + (y == 0 ? -off : 0), y1 = py + 1 + (y == UP - 1 ? off : 0);
-                    if (coat.crack > .04F) quad(to, at, light, side, a, b, x0, x1, y0, y1, -.05F, nx, nz, 78, 15, 70, k * Math.min(1, coat.crack * 2.4F));
-                    if (gone) continue;
-                    float g = gap / 4;
-                    if (PLATE[(col + ROUND - 1) % ROUND][y] != me) x0 += g;
-                    if (PLATE[(col + 1) % ROUND][y] != me) x1 -= g;
-                    if (y > 0 && PLATE[col][y - 1] != me) y0 += gap;
-                    if (y < UP - 1 && PLATE[col][y + 1] != me) y1 -= gap;
-                    float shade = .93F + .07F * Canvas.hash(23, me);
-                    quad(to, at, light, side, a, b, x0, x1, y0, y1, 0, nx, nz, (int) (246 * shade), (int) (243 * shade), (int) (233 * shade), k);
+                    if (coat.crack > .04F) quad(to, at, light, side, a, b, x / 4F, (x + 1) / 4F, py + (y == 0 ? -off : 0), py + 1 + (y == UP - 1 ? off : 0), -.05F, nx, nz, UNDER[0], UNDER[1], UNDER[2], k * Math.min(1, coat.crack * 2.4F));
+                    if (coat.broken && Canvas.hash(24, me) < .45F) continue;
+                    float l = PLATE[(col + ROUND - 1) % ROUND][y] != me ? open(43, col, y, gap) : 0, r = PLATE[(col + 1) % ROUND][y] != me ? open(43, (col + 1) % ROUND, y, gap) : 0;
+                    float u = y > 0 && PLATE[col][y - 1] != me ? open(44, col, y, gap) : 0, d = y < UP - 1 && PLATE[col][y + 1] != me ? open(44, col, y + 1, gap) : 0;
+                    float[] xs = new float[4], ys = new float[4];
+                    for (int i = 0; i < 4; i++) {
+                        int cx = x + (i == 1 || i == 2 ? 1 : 0), cy = y + (i > 1 ? 1 : 0), ring = (face * 4 + cx) % ROUND;
+                        xs[i] = (cx + off(41, ring, cy, cx == 0 || cx == 4) + (i == 1 || i == 2 ? -r : l)) / 4;
+                        ys[i] = cy - 2 + (cy == 0 ? -off : cy == UP ? off : off(42, ring, cy, false)) + (i > 1 ? -d : u);
+                    }
+                    float shade = .9F + .1F * Canvas.hash(23, me);
+                    flake(to, at, light, side, a, b, xs, ys, nx, nz, (int) (246 * shade), (int) (243 * shade), (int) (233 * shade), k);
                 }
             }
         }
@@ -146,7 +154,7 @@ public final class ChalkArms extends RenderLayer<AbstractClientPlayer, PlayerMod
         for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) {
             int me = PALM[x][z];
             float x0 = in + x * w, x1 = x0 + w, z0 = -half + z * d, z1 = z0 + d;
-            if (coat.crack > .04F) flat(to, at, light, side, x0, x1, z0, z1, y - .05F, 78, 15, 70, coat.chalk * Math.min(1, coat.crack * 2.4F));
+            if (coat.crack > .04F) flat(to, at, light, side, x0, x1, z0, z1, y - .05F, UNDER[0], UNDER[1], UNDER[2], coat.chalk * Math.min(1, coat.crack * 2.4F));
             if (x > 0 && PALM[x - 1][z] != me) x0 += gap; if (x < 3 && PALM[x + 1][z] != me) x1 -= gap;
             if (z > 0 && PALM[x][z - 1] != me) z0 += gap; if (z < 3 && PALM[x][z + 1] != me) z1 -= gap;
             flat(to, at, light, side, x0, x1, z0, z1, y, 246, 243, 233, coat.chalk);
@@ -158,22 +166,33 @@ public final class ChalkArms extends RenderLayer<AbstractClientPlayer, PlayerMod
         pose.pushPose();
         body.translateAndRotate(pose);
         PoseStack.Pose at = pose.last();
-        float gap = .34F * coat.crack;
+        float gap = .4F * coat.crack;
         for (int face = 0; face < 2; face++) for (int x = 0; x < 8; x++) for (int y = 0; y < 6; y++) {
             int me = CHEST[x][y], id = x * 13 + y + face * 131;
             float out = Math.abs(x - 3.5F) / 3.5F, k = coat.chalk * Mth.clamp(1.25F - y / 5.5F + .35F * out - .8F * Canvas.hash(31, id), 0, 1);
             if (k <= .03F) continue;
-            float x0 = x - 4, x1 = x0 + 1, y0 = y - (y == 0 ? off : 0), y1 = y + 1, z = (2 + off) * (face == 0 ? -1 : 1);
-            float[] a = {x0, z}, b = {x1, z};
-            if (coat.crack > .04F) quad(to, at, light, 1, a, b, 0, 1, y0, y1, -.05F, 0, face == 0 ? -1 : 1, 78, 15, 70, k * Math.min(1, coat.crack * 2.4F));
+            float z = (2 + off) * (face == 0 ? -1 : 1), nz = face == 0 ? -1 : 1;
+            float[] a = {-4, z}, b = {4, z};
+            if (coat.crack > .04F) quad(to, at, light, 1, a, b, x / 8F, (x + 1) / 8F, y - (y == 0 ? off : 0), y + 1, -.05F, 0, nz, UNDER[0], UNDER[1], UNDER[2], k * Math.min(1, coat.crack * 2.4F));
             if (coat.broken && Canvas.hash(32, me) < .45F) continue;
-            if (x > 0 && CHEST[x - 1][y] != me) a[0] += gap; if (x < 7 && CHEST[x + 1][y] != me) b[0] -= gap;
-            if (y > 0 && CHEST[x][y - 1] != me) y0 += gap; if (y < 5 && CHEST[x][y + 1] != me) y1 -= gap;
-            quad(to, at, light, 1, a, b, 0, 1, y0, y1, 0, 0, face == 0 ? -1 : 1, 246, 243, 233, k);
+            float l = x > 0 && CHEST[x - 1][y] != me ? open(45, x, y, gap) : 0, r = x < 7 && CHEST[x + 1][y] != me ? open(45, x + 1, y, gap) : 0;
+            float u = y > 0 && CHEST[x][y - 1] != me ? open(46, x, y, gap) : 0, d = y < 5 && CHEST[x][y + 1] != me ? open(46, x, y + 1, gap) : 0;
+            float[] xs = new float[4], ys = new float[4];
+            for (int i = 0; i < 4; i++) {
+                int cx = x + (i == 1 || i == 2 ? 1 : 0), cy = y + (i > 1 ? 1 : 0);
+                xs[i] = (cx + off(47, cx, cy, cx == 0 || cx == 8) + (i == 1 || i == 2 ? -r : l)) / 8;
+                ys[i] = cy + (cy == 0 ? -off : off(48, cx, cy, false)) + (i > 1 ? -d : u);
+            }
+            flake(to, at, light, 1, a, b, xs, ys, 0, nz, 246, 243, 233, k);
         }
         pose.popPose();
     }
 
+    /** One piece of a plate: its four corners (across the face 0 to 1, and down it in pixels), top left, top right, bottom right, bottom left. */
+    private static void flake(VertexConsumer to, PoseStack.Pose at, int light, float side, float[] a, float[] b, float[] x, float[] y, float nx, float nz, int red, int green, int blue, float alpha) {
+        int c = Mth.clamp(Math.round(alpha * 255), 0, 255);
+        for (int i = 0; i < 4; i++) vertex(to, at, light, Mth.lerp(x[i], a[0], b[0]) * side, y[i], Mth.lerp(x[i], a[1], b[1]), nx * side, 0, nz, red, green, blue, c);
+    }
     private static void quad(VertexConsumer to, PoseStack.Pose at, int light, float side, float[] a, float[] b, float x0, float x1, float y0, float y1, float lift, float nx, float nz, int red, int green, int blue, float alpha) {
         float ax = Mth.lerp(x0, a[0], b[0]) + nx * lift, az = Mth.lerp(x0, a[1], b[1]) + nz * lift, bx = Mth.lerp(x1, a[0], b[0]) + nx * lift, bz = Mth.lerp(x1, a[1], b[1]) + nz * lift;
         int c = Mth.clamp(Math.round(alpha * 255), 0, 255);

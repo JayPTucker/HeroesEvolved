@@ -6,7 +6,6 @@ import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.combat.StyleMotion;
 import com.jayptucker.heroesevolved.entity.HeftEntity;
 import com.jayptucker.heroesevolved.mixin.CreeperSwellAccess;
-import com.jayptucker.heroesevolved.network.SkyburstMotionPayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.sounds.PowerCue;
@@ -26,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -104,6 +102,8 @@ final class Throws {
         /** Go With It and All Aboard: who is holding on. */
         private final List<ServerPlayer> riders = new ArrayList<>();
         private double rides;
+        /** What they are riding, as anybody rides anything: the block or the slab itself, or an empty seat behind a body. */
+        private HeftEntity seat;
 
         Flight(ServerPlayer p, Load.Held h, Way way, Vec3 velocity, double weight, double base) {
             super(p, NewPowers.HEAVYWEIGHT);
@@ -301,14 +301,22 @@ final class Throws {
 
         // ---- Holding on
 
-        /** Takes {@code who} along with it, up to {@code most} blocks. */
+        /** Takes {@code who} along with it, up to {@code most} blocks. Their own game carries them, so they never lag behind it or shake; sneaking lets go. */
         boolean ride(ServerPlayer who, double most) {
             if (landed || riders.contains(who) || who.isPassenger()) return false;
+            if (seat == null) seat = h.body == null ? h.heft : HeftEntity.behind(level, middle(), reach());
+            heading();
+            who.setShiftKeyDown(false);
+            if (!who.startRiding(seat, true)) return false;
             riders.add(who); rides = most;
             pose(who, com.jayptucker.heroesevolved.ability.ArmPose.HEAVY_RIDE, 100);
             if (who == p) flag(p, RIDE, true);
             sound(p, who.position(), cue(PowerCue.DODGE), 1, .9F);
             return true;
+        }
+        private void heading() {
+            Vec3 flat = velocity.multiply(1, 0, 1);
+            seat.heading = velocity.lengthSqr() < 1e-4 ? StyleHits.level(p) : flat.lengthSqr() < 1e-4 ? StyleHits.level(p) : velocity.normalize();
         }
         /** All Aboard: a slab with everyone who stood by it on top, over in one long arc, and they all land standing. */
         void aboard() {
@@ -325,6 +333,8 @@ final class Throws {
             }
             far = end.subtract(at).horizontalDistance();
             way = Way.PATH; from = at; age = 0;
+            // It doesn't turn over with people standing on it.
+            h.heft.mode(HeftEntity.LEVEL);
             path(new Vec3(end.x, top, end.z), Math.clamp(far * .2, 5, 26), (int) Math.max(14, far / 2.4));
             for (LivingEntity f : Casts.friends(p, p.position(), 3.6, true)) if (f instanceof ServerPlayer who) ride(who, ABOARD_RANGE * 2);
             sound(p, at, cue(PowerCue.HEAVY), 1.2F, 1.2F);
@@ -332,17 +342,13 @@ final class Throws {
         boolean ridden() { return !riders.isEmpty(); }
         private void carryRiders() {
             if (riders.isEmpty()) return;
-            boolean slab = h.kind == Load.Kind.SLAB;
-            Vec3 dir = velocity.multiply(1, 0, 1).lengthSqr() < 1e-4 ? StyleHits.level(p) : velocity.multiply(1, 0, 1).normalize(), side = StyleHits.right(dir);
-            for (int i = 0; i < riders.size(); i++) {
-                ServerPlayer who = riders.get(i);
-                if (!who.isAlive() || who.level() != level || who.isShiftKeyDown() && age > 6) { riders.remove(i--); let(who); continue; }
-                Vec3 want = slab ? thing.position().add(0, h.shape.half() * 2 + .02, 0).add(side.scale(i == 0 ? 0 : (i % 2 == 0 ? 1 : -1) * .9)).add(dir.scale(i == 0 ? 0 : -.6))
-                        : middle().subtract(dir.scale(reach() + .25)).subtract(0, 1.35, 0);
-                Vec3 step = want.subtract(who.position()).add(way == Way.PATH ? flight(from, to, high, Math.min(1, (age + 1) / (double) air)).subtract(flight(from, to, high, Math.min(1, age / (double) air))) : velocity);
-                if (step.length() > 6) step = step.normalize().scale(6);
+            heading();
+            if (seat != h.heft) { Vec3 mid = middle(); seat.setPos(mid.x, mid.y - seat.half(), mid.z); }
+            for (ServerPlayer who : List.copyOf(riders)) {
+                // They got off, or never made it on.
+                if (!who.isAlive() || who.level() != level || who.getVehicle() != seat) { riders.remove(who); let(who); continue; }
+                seat.positionRider(who);
                 who.resetFallDistance(); StyleMotion.cushion(who, 60);
-                if (step.length() > 3.6) PacketDistributor.sendToPlayer(who, new SkyburstMotionPayload(step)); else StyleMotion.push(who, step);
             }
             if (gone > rides && way != Way.PATH) landRiders(null);
         }
@@ -353,11 +359,20 @@ final class Throws {
         }
         private void landRiders(Vec3 floor) {
             for (ServerPlayer who : List.copyOf(riders)) {
+                Vec3 on = floor != null ? new Vec3(0, .32, 0) : velocity.scale(.4);
+                if (who.getVehicle() == seat) who.stopRiding();
                 let(who);
-                StyleMotion.push(who, floor == null ? who.getDeltaMovement().scale(.4) : new Vec3(0, .32, 0));
                 if (who == p && floor != null) pose(p, com.jayptucker.heroesevolved.ability.ArmPose.HEAVY_LAND, 14);
+                // Getting off anything stops a player dead, and their game hears of it a tick later: what they keep of it comes after.
+                Casts.start(new Casts.Cast(who, NewPowers.HEAVYWEIGHT) {
+                    @Override protected boolean loose() { return true; }
+                    @Override protected boolean allowed() { return true; }
+                    @Override protected boolean tick() { if (age < 2) return true; if (!p.isPassenger()) StyleMotion.push(p, on); return false; }
+                });
             }
             riders.clear();
+            if (seat != null && seat != h.heft) seat.discard();
+            seat = null;
         }
         @Override protected void end() {
             landRiders(null);

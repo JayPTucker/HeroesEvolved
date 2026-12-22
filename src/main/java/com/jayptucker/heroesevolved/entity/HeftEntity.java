@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,7 +26,7 @@ import org.joml.Vector3f;
  */
 public final class HeftEntity extends Entity {
     /** Held on the body; flying free; swung round at arm's length; rolling along the ground; going over from its foot, the way it faces; pushed into a foe's arms. */
-    public static final int HELD = 0, THROWN = 1, SWUNG = 2, ROLLED = 3, TOPPLED = 4, GIVEN = 5;
+    public static final int HELD = 0, THROWN = 1, SWUNG = 2, ROLLED = 3, TOPPLED = 4, GIVEN = 5, LEVEL = 6;
 
     private static final EntityDataAccessor<CompoundTag> SHAPE = SynchedEntityData.defineId(HeftEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Integer> CARRIER = SynchedEntityData.defineId(HeftEntity.class, EntityDataSerializers.INT);
@@ -58,6 +59,7 @@ public final class HeftEntity extends Entity {
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (SHAPE.equals(key)) shape = HeftShape.load(entityData.get(SHAPE));
+        if (HOW.equals(key)) free();
     }
 
     // ---- What it is
@@ -93,6 +95,11 @@ public final class HeftEntity extends Entity {
     /** Ticks since it was taken up, moved or let go. */
     public float age(float partial) { return Math.max(0, (int) level().getGameTime() - entityData.get(SINCE) + partial); }
 
+    /** Whether somebody has hold of it: lifted, swung, or handed to somebody. */
+    public boolean held() { int m = mode(); return m == HELD || m == SWUNG || m == GIVEN; }
+    /** The game never tells a player who gets off them, so whoever threw it takes it off their own shoulder here. */
+    private void free() { if (level().isClientSide && !held() && getVehicle() != null) stopRiding(); }
+
     public LivingEntity carrier() { return getVehicle() instanceof LivingEntity body ? body : null; }
 
     /** Its middle, this frame: on its way up from where it lay, or at its seat on a body as it is drawn now. */
@@ -116,12 +123,32 @@ public final class HeftEntity extends Entity {
         return vehicle.getPassengerRidingPosition(this).subtract(middle(1).subtract(0, half(), 0));
     }
     @Override protected void positionRider(Entity passenger, MoveFunction move) {
-        if (hasPassenger(passenger)) move.accept(passenger, getX(), getY() + half() - passenger.getBbHeight() / 2, getZ());
+        if (!hasPassenger(passenger)) return;
+        Vec3 ahead = heading.multiply(1, 0, 1).lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : heading.multiply(1, 0, 1).normalize();
+        if (mode() == LEVEL) {
+            // Standing on it, the first in the middle and everybody else behind them, left and right.
+            int i = getPassengers().indexOf(passenger);
+            Vec3 at = position().add(0, half() * 2 + .02, 0).add(new Vec3(-ahead.z, 0, ahead.x).scale(i == 0 ? 0 : (i % 2 == 0 ? 1 : -1) * .9)).add(ahead.scale(i == 0 ? 0 : -.6));
+            move.accept(passenger, at.x, at.y, at.z);
+        } else if (!held()) {
+            // Hanging on behind it by the hands.
+            Vec3 at = position().add(0, half() - 1.35, 0).subtract(ahead.scale((shape.empty() ? stacked() : Mth.clamp(shape.reach(), .6, 1.7)) + .25));
+            move.accept(passenger, at.x, at.y, at.z);
+        } else move.accept(passenger, getX(), getY() + half() - passenger.getBbHeight() / 2, getZ());
     }
-    @Override protected boolean canAddPassenger(Entity passenger) { return getPassengers().isEmpty(); }
+    /** An empty seat that goes along behind a thrown body {@code reach} across, for whoever holds on to it. */
+    public static HeftEntity behind(net.minecraft.server.level.ServerLevel level, Vec3 middle, double reach) {
+        HeftEntity seat = new HeftEntity(com.jayptucker.heroesevolved.registry.ModEntities.HEFT.get(), level);
+        seat.entityData.set(STACKED, (float) reach);
+        seat.mode(THROWN);
+        seat.setPos(middle.x, middle.y - seat.half(), middle.z);
+        level.addFreshEntity(seat);
+        return seat;
+    }
+    @Override protected boolean canAddPassenger(Entity passenger) { return mode() == LEVEL || getPassengers().isEmpty(); }
     @Override public LivingEntity getControllingPassenger() { return null; }
     /** Folded over a shoulder or astride one: vanilla bends their legs at the hips. */
-    @Override public boolean shouldRiderSit() { return seat() != HeavyweightGeometry.OVER && seat() != HeavyweightGeometry.UNDER; }
+    @Override public boolean shouldRiderSit() { return held() && seat() != HeavyweightGeometry.OVER && seat() != HeavyweightGeometry.UNDER && seat() != HeavyweightGeometry.ARM; }
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) { return passenger.position(); }
 
     @Override public void tick() {
@@ -129,7 +156,7 @@ public final class HeftEntity extends Entity {
         // Whoever is under a load turns with it, so it never swings away from the shoulder it is drawn on.
         if (getVehicle() instanceof LivingEntity under) under.yBodyRot = under.getYRot();
         if (level().isClientSide) {
-            if (mode() == HELD || mode() == SWUNG || mode() == GIVEN) links();
+            if (held()) links(); else free();
             if (steps > 0 && toward != null && getVehicle() == null) {
                 Vec3 step = toward.subtract(position()).scale(1.0 / steps--);
                 if (step.lengthSqr() > 1e-6) heading = step.normalize();

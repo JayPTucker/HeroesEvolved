@@ -38,7 +38,8 @@ public final class HeavyweightPoses {
     private record Hands(FirstHand main, FirstHand off) {
         Hands to(Hands b, float k) { return new Hands(main.to(b.main, k), off.to(b.off, k)); }
     }
-    private record Key<T>(float age, T shape, Ease ease) {}
+    /** Where it is at {@code age}, and how it got there; with no ease it was there already. */
+    private record Key<T>(float age, T shape, Ease ease) { Key { if (ease == null) ease = Ease.SMOOTH; } }
     /** One gesture: how much of it follows the look, and the two scores. */
     private static final class Score {
         final float look;
@@ -77,9 +78,9 @@ public final class HeavyweightPoses {
     /** Both hands going down in front to something on the ground. */
     private static final FirstHand DOWN = AHEAD.by(.04, -.24, .06).turned(28, 0);
     /** The hand up at the edge of the view, flat against what is on that shoulder. */
-    private static final FirstHand PROP = RAISED.by(.1, -.06, .04);
+    private static final FirstHand PROP = RAISED.by(.3, -.14, -.2);
     /** Both up under what is overhead. */
-    private static final FirstHand UPHOLD = RAISED.by(-.06, .02, -.02);
+    private static final FirstHand UPHOLD = RAISED.by(.2, -.02, -.2);
 
     private static final Map<ArmPose, Score> SCORES = new EnumMap<>(ArmPose.class);
     private static Score score(ArmPose pose, double look) { Score s = new Score(look); SCORES.put(pose, s); return s; }
@@ -261,6 +262,14 @@ public final class HeavyweightPoses {
         }
         Score s = SCORES.get(pose);
         if (s == null) { LOW.apply(stack, side); return; }
+        if (pose == HEAVY_SPIN) {
+            // They go round with what they are swinging: across the view as it passes, out of it while it is behind.
+            double round = whirl(age);
+            float ahead = (float) Math.cos(round), across = (float) Math.sin(round), in = Beats.move(age, 0, 6, Ease.SMOOTH);
+            FirstHand at = s.hands(age).main;
+            at.to(GONE, in * Mth.clamp(.5F - ahead * 1.1F, 0, 1)).by(side * across * .85 * in, 0, 0).turned(0, -side * across * 26 * in).apply(stack, side);
+            return;
+        }
         Hands h = s.hands(age);
         (main ? h.main : h.off).by(0, work * (main ? .3 : -.3), 0).apply(stack, side);
     }

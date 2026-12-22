@@ -367,7 +367,9 @@ public final class HouseView {
                 continue;
             }
             Entity by = c.level.getEntity(h.carrier);
-            if (by != null && h.down < 0) shade(c, laid(c, by.getX(), by.getY(), by.getZ()), Math.min(9, Math.max(h.sx, h.sz) * .6F), .8F);
+            // Under the middle of the house, not of whoever is under one end of it as it comes up.
+            Vec3 low = h.at(c.level, c.partial);
+            if (by != null && h.down < 0) shade(c, laid(c, low.x + h.sx / 2.0, by.getY(), low.z + h.sz / 2.0), Math.min(9, Math.max(h.sx, h.sz) * .6F), .8F * Math.clamp((c.level.getGameTime() - h.up + c.partial) / HOUSE_RISES, 0, 1));
             if (h.spot == null || h.gone >= 0) continue;
             Vec3 corner = Vec3.atLowerCornerOf(h.spot);
             for (int i = 0; i < h.outline.size(); i++) {

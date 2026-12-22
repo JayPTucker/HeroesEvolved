@@ -75,6 +75,7 @@ final class Barge {
         private final int waits;
         private Vec3 dir, last;
         private double gone;
+        private int still;
         private boolean on;
         private LivingEntity ram;
         private final Set<UUID> hit = new HashSet<>();
@@ -104,7 +105,9 @@ final class Barge {
             Vec3 now = p.position();
             if (last != null) {
                 gone += now.subtract(last).horizontalDistance();
-                if (now.distanceTo(last) < .12 && age > waits + 3) { stopped(null); return false; }
+                // A player's own game moves them, and its word takes a few ticks to come back: only standing still for longer than that is being stopped.
+                still = now.distanceTo(last) < .12 ? still + 1 : 0;
+                if (still > (gone > 1 ? 4 : 12)) { stopped(null); return false; }
             }
             last = now;
             if (went.isEmpty() || went.getLast().distanceTo(now) > .9) { went.add(now); if (has(p, "make_way")) Road.lay(p, now, dir, went.size()); }

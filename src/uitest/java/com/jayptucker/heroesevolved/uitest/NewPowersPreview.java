@@ -97,7 +97,7 @@ public final class NewPowersPreview {
         Consumer<ServerPlayer> build = p -> {};
         final TreeMap<Integer, Consumer<ServerPlayer>> acts = new TreeMap<>();
         final List<Integer> shots = new ArrayList<>();
-        int forwardFrom = -1, forwardTo = -1;
+        int forwardFrom = -1, forwardTo = -1, jumps = -1;
         Scene(String name, Lens lens) { this.name = name; this.lens = lens; }
         Scene time(int t) { time = t; return this; }
         Scene hud() { hud = true; return this; }
@@ -108,6 +108,8 @@ public final class NewPowersPreview {
         Scene tap(int tick, String move) { return at(tick, p -> { press(p, name, move); release(p, move); }); }
         Scene hold(String move, int until) { return at(0, p -> press(p, name, move)).at(until, p -> release(p, move)); }
         Scene walk(int from, int to) { forwardFrom = from; forwardTo = to; return this; }
+        /** The jump key itself: a push up from the server is never a jump to it, since it moves them off the ground first. */
+        Scene jump(int tick) { jumps = tick; return this; }
         Scene shoot(int... ticks) { for (int t : ticks) shots.add(t); return this; }
         int length() { return Math.max(shots.isEmpty() ? 0 : shots.getLast(), acts.isEmpty() ? 0 : acts.lastKey()) + GAP; }
     }
@@ -398,8 +400,8 @@ public final class NewPowersPreview {
         s.add(new Scene("b02-tree", Lens.still(-8, 3, 3, 0, 2, 2)).with(12).set(p -> { oak(p, 0, 3); look(p, 0, 1.4, 3); }).hold(HOLD, 30).shoot(3, 8, 13, 16, 19, 22, 26, 34));
         s.add(new Scene("b03-golem", LOW).with(12).set(p -> { golem(p, 0, 2.6); look(p, 0, 1.4, 2.6); }).hold(HOLD, 30).shoot(4, 10, 15, 18, 21, 24, 28, 36));
         s.add(new Scene("b04-slab", LOW).with(12).set(p -> look(p, 0, 0, 2.4)).hold(HOLD, 30).shoot(4, 10, 15, 17, 19, 22, 26, 34));
-        s.add(new Scene("b05-air", SIDE).set(p -> foe(p, 0, 4, false)).at(-5, p -> Casts.launch(p, new Vec3(0, .5, .35))).tap(HOLD).shoot(1, 2, 4, 6, 9, 14));
-        s.add(new Scene("b06-scoop", SIDE).set(p -> foe(p, 0, 5, false)).at(0, p -> p.setSprinting(true)).tap(HOLD).shoot(1, 3, 5, 7, 9, 12, 16));
+        s.add(new Scene("b05-air", SIDE).set(p -> { foe(p, 0, 4.4, false); look(p, 0, -.6, 4.4); }).at(-5, p -> Casts.launch(p, new Vec3(0, .5, .2))).tap(HOLD).shoot(1, 2, 4, 6, 9, 14));
+        s.add(new Scene("b06-scoop", SIDE).set(p -> foe(p, 0, 5.4, false)).walk(0, 30).at(7, p -> p.setSprinting(true)).tap(8, HOLD).shoot(1, 3, 5, 7, 9, 12, 16));
         s.add(new Scene("b07-friend", LOW).set(p -> { wolf(p, 0, 2.4); look(p, 0, .5, 2.4); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HOLD).at(6, p -> p.setShiftKeyDown(false)).shoot(2, 4, 7, 10, 18));
         s.add(new Scene("b08-arm", LOW).set(p -> foe(p, 0, 2.4, false)).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(HOLD).shoot(1, 3, 5, 8, 14, 24, 36, 44));
         s.add(new Scene("b09-two", LOW).with(12, "heavyweight_two_at_once").set(p -> { foe(p, -.9, 2.8, false); foe(p, .9, 2.8, false); }).tap(HOLD).shoot(2, 4, 5, 6, 8, 11, 16));
@@ -445,7 +447,7 @@ public final class NewPowersPreview {
         s.add(new Scene("e01-barge", SIDE).set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(1, 3, 5, 6, 7, 9, 11, 14, 18));
         s.add(new Scene("e02-wall", Lens.still(-6, 3.4, 11, 0, 1.2, 5)).set(wall).set(p -> foe(p, 0, 4, false)).tap(BARGE).shoot(3, 5, 7, 8, 9, 10, 12, 15, 22, 40));
         s.add(new Scene("e03-long", WIDE).with(12).set(three).hold(BARGE, 50).shoot(4, 8, 14, 20, 30, 44, 54));
-        s.add(new Scene("e04-slant", SIDE).set(p -> { foe(p, 0, 5, false); look(p, 0, 0, 5); }).at(-7, p -> Casts.launch(p, new Vec3(0, .95, .1))).tap(BARGE).shoot(1, 3, 5, 7, 9, 12, 18));
+        s.add(new Scene("e04-slant", SIDE).set(p -> { foe(p, 0, 5.4, false); look(p, 0, -2.4, 5.4); }).at(-7, p -> Casts.launch(p, new Vec3(0, .95, .1))).tap(BARGE).shoot(1, 3, 5, 7, 9, 12, 18));
         s.add(new Scene("e05-push", Lens.still(-7, 3, 3, 0, 1.4, 5)).with(12).set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 4; y++) block(p, x, y, 2, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState()); foe(p, 0, 4.4, false); }).at(-1, p -> p.setShiftKeyDown(true)).tap(BARGE).at(20, p -> p.setShiftKeyDown(false)).shoot(3, 8, 13, 16, 20, 24, 28, 34, 44));
         s.add(new Scene("e06-under-arm", SIDE).set(p -> { foe(p, 0, 2.2, false); foe(p, .4, 7, false); foe(p, -.6, 7.6, false); }).at(-3, p -> Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(BARGE).shoot(1, 3, 5, 7, 9, 12, 16));
         s.add(new Scene("e07-loaded", Lens.still(-6, 3.4, 12, 0, 1.2, 5)).with(20).set(wall).set(p -> { for (int x = -3; x <= 3; x++) for (int y = 0; y < 4; y++) for (int z = 7; z <= 8; z++) block(p, x, y, z, STONE.defaultBlockState()); HeavyweightPreviewLink.load(p, IRON, IRON); }).tap(BARGE).shoot(4, 6, 8, 10, 12, 16, 24));
@@ -471,8 +473,8 @@ public final class NewPowersPreview {
         // Getting about
         s.add(new Scene("h01-handholds", Lens.along(-4.4, 1.4, -2.4, 0, 1.2, .4)).set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(6, 10, 16, 22, 28, 34, 40, 50));
         s.add(new Scene("h02-handholds-first", FIRST).hud().set(p -> { for (int x = -2; x <= 2; x++) for (int y = 0; y < 9; y++) block(p, x, y, 1, STONE.defaultBlockState()); }).walk(0, 90).at(4, p -> Casts.launch(p, new Vec3(0, .5, .1))).shoot(10, 18, 26, 34));
-        s.add(new Scene("h03-go-with-it", Lens.still(-14, 6, 10, 0, 3, 12)).with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 9, 16); }).tap(HURL).at(3, p -> Casts.launch(p, new Vec3(0, .42, 0))).shoot(3, 5, 8, 12, 18, 24, 30, 36));
-        s.add(new Scene("h04-all-aboard", Lens.still(-18, 8, 10, 0, 4, 12)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); wolf(p, 1, 1); look(p, 0, 9, 16); }).tap(HURL).at(3, p -> Casts.launch(p, new Vec3(0, .42, 0))).shoot(3, 6, 10, 16, 24, 34, 44));
+        s.add(new Scene("h03-go-with-it", Lens.still(-14, 6, 10, 0, 3, 12)).with(12).set(p -> { HeavyweightPreviewLink.load(p, IRON); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 5, 8, 12, 18, 24, 30, 36));
+        s.add(new Scene("h04-all-aboard", Lens.still(-18, 8, 10, 0, 4, 12)).with(20).set(p -> { HeavyweightPreviewLink.slab(p); wolf(p, 1, 1); look(p, 0, 9, 16); }).tap(HURL).jump(5).shoot(3, 6, 10, 16, 24, 34, 44));
         s.add(new Scene("h05-chalk-cloud", SIDE).set(p -> { foe(p, 0, 3, false); foe(p, 1.6, 2, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 4, 6, 10, 20, 40));
         s.add(new Scene("h06-chalk-cloud-first", FIRST).hud().set(p -> { foe(p, 0, 3, false); HeavyweightPreviewLink.light(p); }).at(-1, p -> p.setShiftKeyDown(true)).tap(HURL).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 5, 12, 30));
         // The tree's own moves
@@ -480,7 +482,7 @@ public final class NewPowersPreview {
         s.add(new Scene("i02-punt", SIDE).with(12, "heavyweight_punt").set(p -> { foe(p, 0, 1.8, false); foe(p, 0, 9, false); }).tap("heavyweight_punt").shoot(2, 4, 5, 6, 7, 9, 12, 16));
         s.add(new Scene("i03-punt-first", FIRST).hud().with(12, "heavyweight_punt").set(p -> foe(p, 0, 1.8, false)).tap("heavyweight_punt").shoot(2, 4, 6, 8, 12));
         s.add(new Scene("i04-up-you-get", SIDE).with(12, "heavyweight_up_you_get").set(p -> { wolf(p, 0, 5); ((LivingEntity) ACTORS.getFirst()).setHealth(2); }).tap("heavyweight_up_you_get").shoot(2, 5, 8, 11, 16, 22));
-        s.add(new Scene("i05-good-cover", FRONT).with(12, "heavyweight_good_cover").set(p -> { foe(p, 0, 11, false); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); }).at(4, p -> arrow(p, -.35, 9)).shoot(8, 12, 14, 18));
+        s.add(new Scene("i05-good-cover", FRONT).with(12, "heavyweight_good_cover").set(p -> { foe(p, 9, 0, false); HeavyweightPreviewLink.lift(p, foe(p, 1, 1, false), false); }).at(4, p -> arrowFrom(p, 9, 0)).shoot(8, 12, 14, 18));
         s.add(new Scene("i06-load-bearing", WIDE).with(20, "heavyweight_load_bearing").set(p -> { HeavyweightPreviewLink.load(p, IRON); wolf(p, 2, 2); }).shoot(30, 50));
         // Fighting
         s.add(new Scene("k01-style", LOW).set(p -> foe(p, 0, 2.2, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(1, 3, 5, 8, 10, 12, 14, 17, 19, 21, 23, 25, 28, 34));
@@ -513,7 +515,7 @@ public final class NewPowersPreview {
         s.add(new Scene("q02-house-walk", Lens.along(-13, 5, 12, 0, 4, 1)).with(22, "heavyweight_the_whole_house").set(home).tap("heavyweight_the_whole_house").walk(240, 330).tap(340, "heavyweight_the_whole_house").shoot(236, 260, 290, 330, 342, 348, 354, 360, 380));
         s.add(new Scene("q03-house-first", FIRST).hud().time(DUSK).with(22, "heavyweight_the_whole_house").set(home).tap("heavyweight_the_whole_house").walk(240, 300).shoot(20, 100, 205, 225, 250, 290));
         // Reactions with the three that are here
-        s.add(new Scene("r01-seam", ROAD).set(p -> { foe(p, 0, 11, false); HeavyweightPreviewLink.load(p, IRON); com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.stayed(p, anchor.add(0, 0, 5)); }).at(60, p -> { press(p, "r01", HURL); release(p, HURL); }).shoot(58, 63, 66, 70, 76));
+        s.add(new Scene("r01-seam", WIDE).with(20).set(p -> { foe(p, 0, 11, false); HeavyweightPreviewLink.load(p, IRON); com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(-2.4, 0, .5), anchor.add(0, 1.5, 4), anchor.add(3.4, 1.6, 9)); look(p, 0, 1.5, 4); }).at(60, p -> { press(p, "r01", HURL); release(p, HURL); }).shoot(58, 61, 63, 65, 67, 70, 76));
         return s;
     }
     private static void oak(ServerPlayer p, int x, int z) { HeavyweightPreviewLink.oak((at, state) -> block(p, x + at.getX(), at.getY(), z + at.getZ(), state)); }
@@ -617,6 +619,11 @@ public final class NewPowersPreview {
         p.serverLevel().addFreshEntity(wolf);
         ACTORS.add(wolf);
     }
+    /** One from anywhere round them, straight at the middle of them. */
+    private static void arrowFrom(ServerPlayer p, double dx, double dz) {
+        arrow(p, dx, dz);
+        ACTORS.getLast().setDeltaMovement(new Vec3(-dx, 0, -dz).normalize().scale(1.1));
+    }
     private static void arrow(ServerPlayer p, double dx, double dz) {
         LivingEntity by = (LivingEntity) ACTORS.stream().filter(a -> a instanceof net.minecraft.world.entity.monster.Pillager).findFirst().orElse(null);
         Arrow arrow = new Arrow(p.serverLevel(), anchor.x + dx, anchor.y + 1.3, anchor.z + dz, new ItemStack(Items.ARROW), null);
@@ -713,10 +720,12 @@ public final class NewPowersPreview {
         ++clock;
         boolean walking = scene.forwardFrom >= 0 && clock >= scene.forwardFrom && clock < scene.forwardTo;
         mc.options.keyUp.setDown(walking);
+        mc.options.keyJump.setDown(scene.jumps >= 0 && clock >= scene.jumps && clock < scene.jumps + 2);
         lens(mc, scene);
         var act = scene.acts.get(clock);
         if (act != null) server(mc, act);
         // The server acts on its next tick, and its word reaches the client on the one after.
+        if (Boolean.getBoolean("heroes.preview.trace") && clock > -9) server(mc, p -> trace(scene.name, clock, p));
         if (scene.shots.contains(clock - 1)) capture = scene.name + "-t" + String.format("%03d", clock - 1) + ".png";
         if (clock > scene.length()) {
             mc.options.keyUp.setDown(false);
@@ -725,6 +734,14 @@ public final class NewPowersPreview {
             stage(mc);
         }
     }
+
+    /** Where the server has them, and everything of theirs, a line a tick: for a move that does one thing in a test and another here. */
+    private static void trace(String scene, int tick, ServerPlayer p) {
+        StringBuilder b = new StringBuilder("TRACE " + scene + " " + tick + " at " + short3(p.position().subtract(anchor)) + (p.onGround() ? " ground" : " air") + " going " + short3(p.getDeltaMovement()) + (p.isSprinting() ? " sprint" : ""));
+        for (var h : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.entity.HeftEntity.class, p.getBoundingBox().inflate(64))) b.append(" | load mode ").append(h.mode()).append(" at ").append(short3(h.position().subtract(anchor)));
+        System.out.println(b);
+    }
+    private static String short3(Vec3 v) { return String.format("%.2f,%.2f,%.2f", v.x, v.y, v.z); }
 
     private static void stage(Minecraft mc) {
         Scene scene = scenes.get(index);
