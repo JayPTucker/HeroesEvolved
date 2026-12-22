@@ -78,7 +78,7 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
 - **Who a power may wake for, and what it needs, are answered in `AwakeningService.answers`.** Solo-only powers
   (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
   `Danger.nearWater` (in water or rain, or water within 48 blocks: a cached heightmap scan plus a small box below,
-  `Danger.forgetWater` clears the cache). A grant far from what it needs waits in `PowerIntroService.waiting`, and
+  `Danger.forgetWater` clears the cache), and Worldwalking `Waking.can` (a foe near for its shards, and ground). A grant far from what it needs waits in `PowerIntroService.waiting`, and
   `AwakeningService.hint` says why in the action bar. Add a new requirement in those three places.
 - **Film a falling owner from where they really are.** The client goes on falling for a tick or two after the server
   stops them, so a shot framed on `player.position()` shows them sunk out of it. Pin them first (`Waking.settle`:

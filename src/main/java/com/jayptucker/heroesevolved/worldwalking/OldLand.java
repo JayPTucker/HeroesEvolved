@@ -105,6 +105,7 @@ public final class OldLand {
         /** The bed they left, which is what is seen first while it is set ({@link #home}); the way they look at it, and whether they have. */
         @Nullable BlockPos home;
         Vec3 face = Vec3.ZERO;
+        double stands;
         boolean seen;
         Land(ServerPlayer p, ServerLevel far) { this.p = p; near = p.serverLevel(); this.far = far; anchor = feet(p); }
 
@@ -153,18 +154,18 @@ public final class OldLand {
 
     /**
      * They are waking ({@link Waking}), and what they see first through it is the last place they slept in the world they left:
-     * {@code bed}, a few steps ahead of them the way they {@code face}. With none on the other side of this world, or
+     * {@code bed}, a few steps past the seam, which {@code stands} that far ahead of them the way they {@code face}. With none on the other side of this world, or
      * nothing to be seen of it, the old land is found as ever, round there if it can be. Once that seam has shut, the
      * grounds are lined up again the ordinary way: a seam that opens in a wall is no use to anybody.
      */
-    static void home(ServerPlayer p, @Nullable GlobalPos bed, Vec3 face) {
+    static void home(ServerPlayer p, @Nullable GlobalPos bed, Vec3 face, double stands) {
         forget(p);
         use(p);
         Land land = LANDS.get(p.getUUID());
         if (land == null) return;
         land.anchor = p.blockPosition();
         if (bed == null || !bed.dimension().equals(land.far.dimension())) return;
-        land.home = bed.pos(); land.face = face;
+        land.home = bed.pos(); land.face = face; land.stands = stands;
         land.waiting = new ChunkPos(land.home);
         land.hold(land.waiting);
     }
@@ -178,12 +179,13 @@ public final class OldLand {
         Vec3 side = new Vec3(-land.face.z, 0, land.face.x);
         BlockPos best = null;
         double least = Double.MAX_VALUE;
-        for (double ahead : new double[]{4.6, 4, 5.2, 3.5}) for (double by : new double[]{0, .8, -.8, 1.6, -1.6}) {
+        for (double past : new double[]{2.6, 2, 3.2, 1.5}) for (double by : new double[]{0, .8, -.8, 1.6, -1.6}) {
+            double ahead = land.stands + past;
             Vec3 to = land.face.scale(ahead).add(side.scale(by));
             BlockPos offset = bed.subtract(land.anchor.offset((int) Math.round(to.x), 0, (int) Math.round(to.z)));
-            double hidden = Math.abs(by) * .2 + Math.abs(ahead - 4.6) * .1;
+            double hidden = Math.abs(by) * .2 + Math.abs(past - 2.6) * .1;
             // From where the seam will hang to the bed, at the height of the eye and of the pillow.
-            for (double k = WorldwalkingGeometry.WAKE_STANDS + .2; k < ahead; k += .5) for (double y : new double[]{.6, 1.5}) {
+            for (double k = land.stands + .2; k < ahead; k += .5) for (double y : new double[]{.6, 1.5}) {
                 BlockPos at = BlockPos.containing(Vec3.atBottomCenterOf(land.anchor).add(land.face.scale(k)).add(side.scale(by * k / ahead)).add(0, y, 0)).offset(offset);
                 if (!at.equals(bed) && land.far.getBlockState(at).isSolidRender(land.far, at)) hidden++;
             }

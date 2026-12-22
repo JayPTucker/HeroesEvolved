@@ -207,13 +207,14 @@ public final class WorldwalkingPoses {
                 off(off, in, -1.0F * reach * (1 - rest), .3F * reach * (1 - rest), 0, 0);
             }
             case WW_AWAKEN -> {
-                float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON;
-                // On the heart; hanging, as the steel is drawn up out of it; flung open by the cut; one hand out toward home, and back to the heart.
+                float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON, goes = at + WAKE_GOES, shuts = at + WAKE_SHUTS;
+                // On the heart; hanging, as the steel is drawn up out of it; flung open by the cut; one hand out toward home, further the nearer it is; thrown off it as it shuts; and back to the heart.
                 float clutch = move(age, 0, 3, Ease.SNAP) * (1 - move(age, WAKE_OUT, WAKE_OUT + 3, Ease.DRIVE)), hang = move(age, WAKE_OUT, WAKE_OUT + 6, Ease.SMOOTH) * (1 - move(age, at - 1, at + 1.5F, Ease.SNAP));
                 float open = move(age, at - 1, at + 1.5F, Ease.SNAP) * (1 - move(age, at + 3, at + 9, Ease.SMOOTH));
-                float reach = move(age, at + 8, at + 16, Ease.SMOOTH) * (1 - move(age, on - .5F, on + 2, Ease.SNAP)), back = move(age, on - .5F, on + 2, Ease.SNAP), rest = move(age, on + 8, on + WAKE_SETTLES, Ease.SMOOTH);
-                main(main, in, -1.05F * clutch + .5F * hang - .45F * open - .3F * back * (1 - rest), .95F * clutch + .25F * back * (1 - rest), 0, .22F * hang + 1.35F * open);
-                off(off, in, -.55F * clutch + .62F * hang - .3F * open - (1.32F + breath) * reach - 1.05F * back * (1 - rest), .5F * clutch + .95F * back * (1 - rest) - .1F * reach, 0, .3F * hang + 1.25F * open);
+                float reach = (.72F * move(age, goes - 1, goes + 10, Ease.SMOOTH) + .28F * move(age, shuts - 12, shuts - 1, Ease.SMOOTH)) * (1 - move(age, shuts - .25F, shuts + 1.5F, Ease.SNAP));
+                float thrown = move(age, shuts - .25F, shuts + 1.5F, Ease.SNAP) * (1 - .35F * move(age, shuts + 2, shuts + 7, Ease.SMOOTH)) * (1 - move(age, on - .5F, on + 2, Ease.SNAP)), back = move(age, on - .5F, on + 2, Ease.SNAP), rest = move(age, on + 8, on + WAKE_SETTLES, Ease.SMOOTH);
+                main(main, in, -1.05F * clutch + .5F * hang - .45F * open - .3F * back * (1 - rest), .95F * clutch + .25F * back * (1 - rest), 0, .22F * hang + 1.35F * open + .85F * thrown);
+                off(off, in, -.55F * clutch + .62F * hang - .3F * open - (1.5F + breath) * reach - 2.1F * thrown - 1.05F * back * (1 - rest), .5F * clutch + .95F * back * (1 - rest) - .1F * reach - .5F * thrown, 0, .3F * hang + 1.25F * open);
             }
             default -> { }
         }
@@ -264,11 +265,12 @@ public final class WorldwalkingPoses {
             case WW_CROSSROADS -> FirstHand.LOW.to(FirstHand.AHEAD.by(-.16 + strain, 0, -.02).turned(0, 10), move(age, 0, 6, Ease.SMOOTH)).to(FirstHand.WIDE.by(-.1, .1, 0), move(age, 8, 16, Ease.DRIVE));
             case WW_POCKET -> main ? FirstHand.LOW : FirstHand.LOW.to(FirstHand.AHEAD.by(-.08, -.08, 0).turned(8, 12), move(age, 0, 4, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 9, 14, Ease.SMOOTH));
             case WW_AWAKEN -> {
-                float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON;
+                float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON, goes = at + WAKE_GOES, shuts = at + WAKE_SHUTS;
                 FirstHand hand = (main ? FirstHand.GONE.to(HEART, move(age, 0, 3, Ease.SNAP)) : FirstHand.LOW).to(FirstHand.GONE, move(age, WAKE_OUT, WAKE_OUT + 4, Ease.DRIVE))
                         .to(FirstHand.WIDE, move(age, at - 1, at + 1.5F, Ease.SNAP)).to(FirstHand.GONE, move(age, at + 3, at + 9, Ease.SMOOTH));
                 yield main ? hand.to(FirstHand.LOW, move(age, on, on + 6, Ease.SMOOTH))
-                        : hand.to(FirstHand.AHEAD, move(age, at + 8, at + 16, Ease.SMOOTH)).to(HEART, move(age, on - .5F, on + 2, Ease.SNAP)).to(FirstHand.LOW, move(age, on + 8, on + WAKE_SETTLES, Ease.SMOOTH));
+                        : hand.to(FirstHand.AHEAD, move(age, goes - 1, goes + 10, Ease.SMOOTH)).to(FirstHand.AHEAD.by(-.08, .06, -.14), move(age, shuts - 12, shuts - 1, Ease.SMOOTH))
+                        .to(FirstHand.WIDE.by(0, .12, .06), move(age, shuts - .25F, shuts + 1.5F, Ease.SNAP)).to(HEART, move(age, on - .5F, on + 2, Ease.SNAP)).to(FirstHand.LOW, move(age, on + 8, on + WAKE_SETTLES, Ease.SMOOTH));
             }
             default -> FirstHand.LOW;
         };
