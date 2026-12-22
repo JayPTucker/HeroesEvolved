@@ -55,7 +55,8 @@ public final class UltimateGameTests {
     private static final List<String> POWERS = List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis",
             "flight", "quake", "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility",
             "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption",
-            "aurora", "sunborn", "worldwalking");
+            "aurora", "sunborn", "worldwalking",
+            "entropy");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");
@@ -65,7 +66,8 @@ public final class UltimateGameTests {
     private static final Set<String> LOST = Set.of("blind_spot", "phase_blur");
 
     /** Offenses that sweep a whole stretch of ground: they are aimed at a foe but never hold one. */
-    private static final Set<String> SWEEPS = Set.of("aurora_iron_tide", "sunborn_sunspear");
+    private static final Set<String> SWEEPS = Set.of("aurora_iron_tide", "sunborn_sunspear",
+            "entropy_everything_goes");
 
     private static final float FOE_HEALTH = 200;
 

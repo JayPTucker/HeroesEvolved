@@ -156,6 +156,9 @@ public final class FightingStylePoseRenderer {
             }
             // The whole sword's great cut: once round under it (worldwalking/WorldwalkingGeometry.rend).
             case WW_REND -> { twist = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.rendTurn(age) * handed; drop = .1F * smooth(age / 3F) * (1 - smooth((age - 12) / 5F)); }
+            // Entropy: folded over the hand that is on somebody's head, and heels first onto old ground.
+            case ENT_VAULT -> pitch = 38 * smooth(age / 4F) * (1 - smooth((age - 8) / 6F));
+            case ENT_STOMP -> pitch = -16 * smooth(age / 4F);
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));

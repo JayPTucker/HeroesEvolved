@@ -69,11 +69,14 @@ public final class EntropyGeometry {
 
     // ---- Handful: the print of an open hand as long as a house
 
-    /** Five fingers and a palm as ellipses {x across, z along, half width, half length, turn}, in shares of {@link #HANDFUL}; the thumb on the inner side. */
+    /**
+     * Five fingers and a palm as ellipses {x across, z along, half width, half length, turn}, in shares of {@link #HANDFUL};
+     * the thumb on the inner side. Spread: the gaps are most of a block wide, room for somebody to stand between two of them.
+     */
     public static final double[][] HAND = {
-            {0, -.42, .46, .42, 0}, {-.40, .34, .105, .40, .16}, {-.13, .52, .115, .46, .05}, {.14, .50, .11, .45, -.06}, {.38, .32, .095, .37, -.18}, {-.66, -.22, .115, .36, .72}};
+            {0, -.42, .50, .42, 0}, {-.54, .30, .10, .40, .24}, {-.19, .52, .105, .46, .08}, {.19, .52, .105, .46, -.08}, {.54, .30, .10, .38, -.24}, {-.80, -.26, .115, .36, .80}};
 
-    /** Which part of the hand covers a point {@code across, along} (in shares), or -1 between the fingers. */
+    /** Which part of the hand, {@code grow} (in shares) fatter all round, covers a point {@code across, along}, or -1 between the fingers. */
     public static int hand(double across, double along, double grow) {
         for (int i = 0; i < HAND.length; i++) {
             double[] f = HAND[i];

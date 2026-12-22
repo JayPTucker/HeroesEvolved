@@ -318,10 +318,12 @@ public final class PowerArmPoses {
             model.leftSleeve.copyFrom(model.leftArm);
             return;
         }
-        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose)) {
+        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose)
+                || EntropyPoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (EntropyPoses.owns(pose)) EntropyPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);

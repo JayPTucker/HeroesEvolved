@@ -54,7 +54,7 @@ public final class Handful extends Signatures.Run {
     /** Whether a spot is under the hand, and not between two of its fingers. */
     boolean covers(Vec3 at) {
         Vec3 off = at.subtract(centre);
-        return Math.abs(off.y) < 4.5 && EntropyGeometry.hand(off.dot(side) / HANDFUL, off.dot(way) / HANDFUL, 1) >= 0;
+        return Math.abs(off.y) < 4.5 && EntropyGeometry.hand(off.dot(side) / HANDFUL, off.dot(way) / HANDFUL, .03) >= 0;
     }
 
     @Override protected boolean tick() {
@@ -75,7 +75,7 @@ public final class Handful extends Signatures.Run {
         int far = (int) Math.ceil(HANDFUL * 2.1);
         for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
             Vec3 off = new Vec3(x, 0, z);
-            if (EntropyGeometry.hand(off.dot(side) / HANDFUL, off.dot(way) / HANDFUL, 1) < 0) continue;
+            if (EntropyGeometry.hand(off.dot(side) / HANDFUL, off.dot(way) / HANDFUL, .01) < 0) continue;
             BlockPos top = surface(level, (int) Math.floor(centre.x + x), centre.y, (int) Math.floor(centre.z + z), 4, 5);
             if (top != null) cells.put(top, player.getRandom().nextInt(4));
         }
@@ -92,7 +92,7 @@ public final class Handful extends Signatures.Run {
         sound(player, centre, SoundEvents.GENERIC_EXPLODE.value(), .7F, .5F);
         sound(player, centre, SoundEvents.SAND_BREAK, 2, .5F);
         for (LivingEntity t : StyleHits.foes(player, centre.add(0, 1, 0), HANDFUL * 3)) if (under.contains(t.getUUID())) {
-            Places.breaks(player, t, 15, 1 + .05 * tier);
+            Places.breaks(player, t, 15, .7 + .04 * tier);
             Casts.move(t, centre.subtract(t.position()).multiply(1, 0, 1).scale(.1).add(0, .36, 0));
         }
     }

@@ -707,16 +707,16 @@ reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes o
          note="Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash).")
 # Entropy (2.0). Base damage, before NewPowers.grown. What breaks is worth 4 (what it holds), 6 (head), 10 (chest), 6 (legs).
 reviewed("entropy_scrap", "entropy/EntropyNodes#scrap", "10 s of 1.5+.2*tier more on every open hand, reaching further, and each cut a print (about four land)", 0, 2.3 * 5, factor=.85, util=2)
-reviewed("entropy_carrier", "entropy/EntropyNodes#carrier", "a print on everyone within 5 of it, once, whenever it is next among friends (within a minute)", 0, 4, n=3, factor=.8, util=3,
+reviewed("entropy_carrier", "entropy/EntropyNodes#carrier", "a print on everyone within 5 of it, once, whenever it is next among friends (within a minute); a print is worth about 6 of the break it leads to", 0, 6, n=3, factor=.8, util=3,
          note="Nothing happens unless it goes back to them.")
 reviewed("entropy_undercut", "entropy/EntropyNodes#undercut", "9 to everyone a felled tree or tower comes down on over 1.2 s, held 1.2 s, and a print", 0, 9, n=2, factor=.8, ctrl=.6, util=2,
          note="Telegraphed by its fall; needs something tall and people beside it.")
 reviewed("entropy_ashfall", "entropy/EntropyNodes#ashfall", "8 s of blindness within 6, and a print on whoever it settles on", 0, 3, n=3, factor=.8, ctrl=1.8, util=6)
 utility_reviews("entropy/EntropyNodes", [("entropy_good_soil", "Good Soil: 10 s of 1 a second for friends within 5, and crops a step on every 2 s"),
     ("entropy_thin_walls", "Thin Walls: 10 s of seeing and shooting through one wall")])
-reviewed("entropy_taken_apart", "entropy/TakenApart#tick", "2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(2.5+.4*tier) for each that went", 0, 2 + 26 * .8 + 2 + 4 * 4.1, factor=.6, ctrl=1.5, util=4,
+reviewed("entropy_taken_apart", "entropy/TakenApart#tick", "2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(1.5+.3*tier) for each that went", 0, 2 + 26 * .8 + 2 + 4 * 2.7, factor=.6, ctrl=1.5, util=4,
          note="Only what the foe tries breaks: one that stands quite still loses nothing.")
-reviewed("entropy_handful", "entropy/Handful#sink,close", "3+.4*tier as it sinks, then all four places (26) at 1+.05*tier as the fist closes, to whoever is under the hand and not between its fingers", 0, 5 + 26 * 1.2, n=3, factor=.4,
+reviewed("entropy_handful", "entropy/Handful#sink,close", "3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers", 0, 5 + 26 * .9, n=3, factor=.5,
          note="Telegraphed for 1.7 s as it fills; between the fingers is safe.")
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
@@ -755,7 +755,7 @@ reviewed("aurora_iron_tide", "aurora/AuroraUltimates.IronTide", "5+tier/2 as the
 reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.ThousandDoors", "ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near", 0, 10 * 1.8 + 13,
          factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
-reviewed("entropy_everything_goes", "entropy/EntropyUltimates.EverythingGoes", "all four places (26) at 1.1+.1*tier as the edge comes back, and 6+tier", 0, 26 * 1.4 + 9, n=3, factor=.42,
+reviewed("entropy_everything_goes", "entropy/EntropyUltimates.EverythingGoes", "all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier", 0, 26 * .7 + 6, n=3,
          note="It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing.")
 utility_reviews("combat/Ultimates (Defense and Support)", [
     ("aurora_magnetosphere", "Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12"),
@@ -942,14 +942,14 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "crescent kick 1+.2*tier, then a step out of reach", "the afterimage's shot 1.2, then a shot at 2x")),
     ("worldwalking", .87, 1.5, 2, 1.05, 3, .9 + .87 * 2, ("cut .75+.12*tier", "the third cut 1.3+.2*tier, leaving a seam", "low turning cut .9+.15*tier",
         "the pieces cut on their way back .9, then a cut at 2x")),
-    ("entropy", .83, 1.4, 1, 1, 1, 1 + .83 * 2, ("open hand .7+.1*tier (heel) or .75+.12*tier (back of it)", "both palms 1.2+.2*tier, and a free print",
-        "palm to the knee .85+.15*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
+    ("entropy", .83, 1.4, 1, 1.4, 1, 1 + .83 * 2, ("open hand .7+.1*tier (heel) or .75+.12*tier (back of it)", "both palms 1.2+.2*tier, and a free print",
+        "palm to the knee 1.2+.2*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
         reviewed(f"style_{power}_{hand}", source, words[0], 0, strike, cost=2)
     reviewed(f"style_{power}_flourish", source, words[1], 0, fin, n=fin_n, util=1 if fin_n == 1 else 0, cost=5)
-    reviewed(f"style_{power}_low", source, words[2], 0, low, n=low_n, cost=5)
+    reviewed(f"style_{power}_low", source, words[2], 0, low, n=low_n, util=1 if low_n == 1 else 0, cost=5)
     reviewed(f"style_{power}_dodge", source, "0: moves only", cost=8)
     reviewed(f"style_{power}_back_dodge", source, "0: moves only", cost=11)
     reviewed(f"style_{power}_counter", source, words[3], 0, counter, blocks=5, cost=8, note="Earned by a blow slipped; its price is the dodge's.")

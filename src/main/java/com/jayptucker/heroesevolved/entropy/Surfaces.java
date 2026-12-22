@@ -100,7 +100,9 @@ public final class Surfaces {
     /** What people made: planks, brick, cut stone, doors, iron. Never the ground itself, a tree or a machine. */
     static boolean made(BlockState state) {
         if (state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock || state.getBlock() instanceof FenceGateBlock) return true;
-        if (state.getBlock() instanceof BaseRailBlock || state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS_THAT_BURN) && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().startsWith("stripped")) return state.is(BlockTags.LOGS);
+        if (state.getBlock() instanceof BaseRailBlock || state.is(BlockTags.LEAVES)) return false;
+        // A log lying down is a cabin's wall; one standing up is a tree, unless somebody has stripped it.
+        if (state.is(BlockTags.LOGS) && state.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) && state.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) != net.minecraft.core.Direction.Axis.Y) return true;
         if (state.is(BlockTags.PLANKS) || state.is(BlockTags.WOOL) || state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS) || state.is(BlockTags.STONE_BRICKS)
                 || state.is(BlockTags.WOODEN_STAIRS) || state.is(BlockTags.WOODEN_SLABS) || state.is(BlockTags.STAIRS) || state.is(BlockTags.SLABS)) return true;
         String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();

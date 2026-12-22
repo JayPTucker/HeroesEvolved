@@ -43,11 +43,11 @@ public final class OpenHandStyle extends ComboStyle {
         double reach = scrap || piece != null ? 4.2 : 3.2;
         LivingEntity foe = loaded && f.marked() != null && f.marked().distanceTo(p) < 6 ? f.marked() : StyleHits.aimed(p, reach, .7);
         ArmPose pose = switch (move) { case LEAD -> ArmPose.ENT_HEEL; case REAR -> ArmPose.ENT_BACKHAND; case FINISHER -> ArmPose.ENT_PALMS; case LOW -> ArmPose.ENT_LOW; };
-        pose(p, scrap && move != Move.LOW ? move == Move.LEAD ? ArmPose.ENT_THROW : ArmPose.ENT_BACKHAND : pose, move == Move.FINISHER ? 14 : 10);
+        pose(p, scrap && move != Move.LOW ? move == Move.LEAD ? ArmPose.ENT_CUT : ArmPose.ENT_BACKHAND : pose, move == Move.FINISHER ? 14 : 10);
         StyleHits.sound(p, SoundEvents.PLAYER_ATTACK_WEAK, .6F, move == Move.FINISHER ? .6F : .9F);
         if (foe == null) return;
         Vec3 c = Casts.centre(foe), at = c.add(p.getEyePosition().subtract(c).normalize().scale(foe.getBbWidth() * .5));
-        double damage = switch (move) { case LEAD -> .7 + .1 * level; case REAR -> .75 + .12 * level; case FINISHER -> 1.2 + .2 * level; case LOW -> .85 + .15 * level; };
+        double damage = switch (move) { case LEAD -> .7 + .1 * level; case REAR -> .75 + .12 * level; case FINISHER -> 1.2 + .2 * level; case LOW -> 1.2 + .2 * level; };
         if (loaded) damage *= 1.8;
         if (scrap) damage += 1.5 + .2 * level;
         if (piece != null) { damage += 3 + .4 * level; StyleHits.sound(p, at, SoundEvents.ITEM_BREAK, 1, .7F); }

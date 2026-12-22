@@ -428,5 +428,7 @@ public enum ArmPose {
      *  closed), the three Supers and the giving away, Gone Grey taking hold, on one knee worn out, a statue (held), hands
      *  sunk in a wall (held), and the awakening (held). */
     ENT_HEART, ENT_WAIT, ENT_ONE_FINGER, ENT_OPEN_HAND, ENT_FIST, ENT_EVERYTHING, ENT_NOTHING, ENT_GOOD, ENT_GIVE, ENT_GREY, ENT_KNEES, ENT_STATUE,
-    ENT_CLIMB, ENT_AWAKEN
+    ENT_CLIMB, ENT_AWAKEN,
+    /** Entropy: the crooked blade's forehand, while Scrap is on. */
+    ENT_CUT
 }

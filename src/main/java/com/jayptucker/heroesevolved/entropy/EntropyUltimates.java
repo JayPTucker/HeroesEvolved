@@ -89,8 +89,8 @@ public final class EntropyUltimates {
                 for (LivingEntity t : StyleHits.foes(player, origin.add(0, 1, 0), EVERYTHING + 1)) if (t.position().subtract(origin).horizontalDistance() >= r && Math.abs(t.getY() - origin.y) < 7 && back.add(t.getUUID())) {
                     Places.Body b = Places.of(t);
                     if (b != null && !Places.ready(t)) Places.wither(player, t);
-                    Places.breaks(player, t, 15, 1.1 + .1 * tier);
-                    hit(t, 6 + tier);
+                    Places.breaks(player, t, 15, .5 + .04 * tier);
+                    hit(t, 3 + .6F * tier);
                     shove(t, t.position().add(t.position().subtract(origin).multiply(1, 0, 1).normalize()), .5, .32);
                 }
             }

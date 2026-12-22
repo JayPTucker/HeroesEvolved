@@ -94,7 +94,7 @@ public final class TakenApart extends Signatures.Run {
             Places.Body b = Places.of(foe);
             int gone = b == null ? 0 : b.count(Places.GONE);
             Places.breaks(player, foe, 15, 1);
-            StyleHits.hurt(player, foe, (float) damage(player, 2 + gone * (2.5 + tier * .4)));
+            StyleHits.hurt(player, foe, (float) damage(player, 2 + gone * (1.5 + tier * .3)));
             Casts.move(foe, way.scale(.35 + gone * .12).add(0, .1, 0));
             sound(player, c, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1, .5F);
             if (has(player, "dominoes")) after(player, 6, () -> Places.fell(player, foe));
