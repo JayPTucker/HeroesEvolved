@@ -241,7 +241,8 @@ public final class ReckoningGameTests {
             e.phase = 3;
             e.sylar.setHealth(1);
             EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
-            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1 && !LastCut.watching(p), "Nothing is played: " + e.stageAge);
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1, "Nothing is played: " + e.stageAge);
+            h.assertTrue(LastCut.watching(p), "They are still kept from harm and portals until the hole has them");
             e.tick();
             h.assertTrue(BlackHole.open(server), "The hole opens the next moment");
             for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.CLAIRE); since++) Reckoning.pull(e.level, since);

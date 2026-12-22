@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.newpower.Shots;
 import com.jayptucker.heroesevolved.newpower.Techniques;
 import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.team.Allies;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -16,6 +17,12 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -47,7 +54,7 @@ public final class Heartbeat {
 
     private static final class Heart { ServerPlayer p; long next; long heldUntil = -1000; boolean warned; }
     private static final Map<UUID, Heart> HEARTS = new HashMap<>();
-    private record Frozen(Entity body, long until) {}
+    private record Frozen(Entity body, ServerPlayer by, long until) {}
     private static final Map<UUID, Frozen> FROZEN = new HashMap<>();
 
     private Heartbeat() {}
@@ -128,8 +135,27 @@ public final class Heartbeat {
             p.setDeltaMovement(0, Math.min(0, p.getDeltaMovement().y), 0); p.hurtMarked = true;
         }
     }
+    /** As they wake ({@link Waking}) it is everything near that stops, till {@code until}: beasts, shots, a burning fuse, a thing thrown down. Friends and people never. */
+    static void stop(ServerPlayer p, double reach, long until) {
+        int left = (int) (until - Reserve.now(p));
+        if (left < 2) return;
+        for (Entity e : p.serverLevel().getEntities(p, p.getBoundingBox().inflate(reach), e -> e.isAlive() && !FROZEN.containsKey(e.getUUID()) && e.distanceToSqr(p) <= reach * reach)) {
+            if (FROZEN.size() >= MOST_STOPPED) return;
+            if (e instanceof LivingEntity t && Casts.foe(p, t)) {
+                if (Casts.boss(t)) t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 5, false, false, false), p);
+                else if (!(t instanceof ServerPlayer)) freeze(p, t, left);
+                else if (!Captives.bound(t)) { Captives.hold(p, t, Captives.How.HELD, left * 2); show(p, Piece.WW_FROZEN, Casts.centre(t), t.position(), Math.max(.6, t.getBbHeight()), t, left); }
+            } else if (e instanceof Projectile shot ? shot.getOwner() != p
+                    : e instanceof Animal beast ? !Allies.allied(p, beast)
+                    : e instanceof WaterAnimal || e instanceof AmbientCreature || e instanceof ItemEntity || e instanceof PrimedTnt || e instanceof FallingBlockEntity) freeze(p, e, left);
+        }
+    }
+    private static final int MOST_STOPPED = 64;
+    /** Everything {@code p} stopped goes on now. */
+    static void thaw(ServerPlayer p) { FROZEN.values().removeIf(f -> f.by == p); }
+
     private static void freeze(ServerPlayer p, Entity e, int ticks) {
-        FROZEN.put(e.getUUID(), new Frozen(e, Reserve.now(p) + ticks));
+        FROZEN.put(e.getUUID(), new Frozen(e, p, Reserve.now(p) + ticks));
         show(p, Piece.WW_FROZEN, e.getBoundingBox().getCenter(), e.position(), Math.max(.4, e.getBbHeight()), e, ticks);
     }
 
@@ -139,6 +165,6 @@ public final class Heartbeat {
         if (f != null && f.body == event.getEntity()) event.setCanceled(true);
     }
 
-    static void forget(ServerPlayer p) { HEARTS.remove(p.getUUID()); }
+    static void forget(ServerPlayer p) { HEARTS.remove(p.getUUID()); thaw(p); }
     static void clear() { HEARTS.clear(); FROZEN.clear(); }
 }

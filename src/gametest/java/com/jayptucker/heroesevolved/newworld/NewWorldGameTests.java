@@ -57,6 +57,34 @@ public final class NewWorldGameTests {
         Landfall.forget();
     }
 
+    /**
+     * Someone who falls brings the morning with them only if nobody else is up in the world, and only while days pass there.
+     * Another test's player still in the server's list (or a day it stopped) would keep the night: they stand aside until
+     * what this returns is run.
+     */
+    @SuppressWarnings("unchecked")
+    static Runnable alone(net.minecraft.server.MinecraftServer server) {
+        var list = server.getPlayerList();
+        java.util.List<ServerPlayer> others = java.util.List.copyOf(list.getPlayers());
+        var daylight = server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT);
+        boolean passing = daylight.get();
+        if (!others.isEmpty() || !passing) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Left by another test: days {}, players {}", passing ? "pass" : "stopped",
+                others.stream().map(p -> p.getGameProfile().getName()).toList());
+        java.util.List<ServerPlayer> players;
+        java.util.Map<UUID, ServerPlayer> byId;
+        try {
+            var a = net.minecraft.server.players.PlayerList.class.getDeclaredField("players");
+            var b = net.minecraft.server.players.PlayerList.class.getDeclaredField("playersByUUID");
+            a.setAccessible(true); b.setAccessible(true);
+            players = (java.util.List<ServerPlayer>) a.get(list);
+            byId = (java.util.Map<UUID, ServerPlayer>) b.get(list);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        players.removeAll(others);
+        others.forEach(p -> byId.remove(p.getUUID()));
+        daylight.set(true, server);
+        return () -> { players.addAll(others); others.forEach(p -> byId.put(p.getUUID(), p)); daylight.set(passing, server); };
+    }
+
     private static ServerLevel world(GameTestHelper h) {
         ServerLevel world = NewWorld.world(h.getLevel().getServer());
         h.assertTrue(world != null, "The server has the new world");
@@ -215,6 +243,7 @@ public final class NewWorldGameTests {
         var data = com.jayptucker.heroesevolved.data.EclipseSavedData.get(overworld);
         // (Past any day another test had one on: none comes twice in a day.)
         long day = overworld.getDayTime(), anchor = data.anchorDay(), today = Math.max(Math.floorDiv(day, 24000L), data.lastEclipseDay()) + 40;
+        Runnable others = alone(server);
         try {
             data.end();
             data.anchor(today + 1);
@@ -244,6 +273,7 @@ public final class NewWorldGameTests {
             h.assertTrue(!data.isActive() && data.anchorDay() == today + 7 && Math.floorMod(overworld.getDayTime(), 24000L) == 5000,
                     "It is off the sun, and comes tomorrow; the hour is left alone");
         } finally {
+            others.run();
             data.end();
             data.anchor(anchor);
             overworld.setWeatherParameters(6000, 0, false, false);

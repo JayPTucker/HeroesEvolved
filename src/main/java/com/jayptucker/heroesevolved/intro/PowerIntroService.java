@@ -102,7 +102,8 @@ public final class PowerIntroService {
             Map.entry("power_absorption", new Spec(com.jayptucker.heroesevolved.absorption.AbsorbMotion.AWAKENED, 30, 0x9E1B32, ArmPose.ABSORB_AWAKEN, null, null)),
             Map.entry("aurora", new Spec(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED, 30, 0x4CFFA0, ArmPose.AURORA_AWAKEN, null, null)),
             Map.entry("sunborn", new Spec(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED, 30, 0xFFD36B, ArmPose.SUN_AWAKEN, null, null)),
-            Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED, 30, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)));
+            Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED,
+                    com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_SETTLES, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */
@@ -323,6 +324,8 @@ public final class PowerIntroService {
         Vec3 motion = player.getDeltaMovement();
         velocity(player, new Vec3(motion.x * grip, motion.y, motion.z * grip));
         if (session.peril != null) Danger.hold(player, session.wardHere() ? session.ward : player, session.peril, age);
+        // The heart doesn't quicken: it has stopped, and everything round them with it.
+        if (path.equals("worldwalking")) { com.jayptucker.heroesevolved.worldwalking.Waking.charge(player, age); return; }
         if (radiation) return; // Its thirty seconds have beats of their own.
         float build = age / (float) session.spec.chargeTicks;
         int beat = Math.max(4, Math.round(12 - 8 * build));
@@ -343,7 +346,8 @@ public final class PowerIntroService {
         if (!player.isFakePlayer()) ((com.jayptucker.heroesevolved.mixin.PlayerListSaveAccess)
                 player.getServer().getPlayerList()).heroesEvolved$savePlayer(player);
         caption(session, 0);
-        player.playNotifySound(ModSounds.NEW_BEGINNING.get(), SoundSource.MUSIC, 0.35F, 1);
+        // (Worldwalking's comes with the cut: until then there is no sound at all.)
+        if (!session.acts.equals("worldwalking")) player.playNotifySound(ModSounds.NEW_BEGINNING.get(), SoundSource.MUSIC, 0.35F, 1);
         beginActs(session);
     }
 
@@ -351,18 +355,20 @@ public final class PowerIntroService {
     private static void beginActs(Session session) {
         ServerPlayer player = session.player;
         String acts = session.acts;
-        if (!acts.equals("radiation"))
+        if (!acts.equals("radiation") && !acts.equals("worldwalking"))
             ScreenTintPayload.send(player, 0x24000000 | session.spec.color, session.spec.chargeTicks,
                     ScreenTintPayload.Style.PULSE);
         ArmPosePayload.show(player, session.spec.pose, 15);
         // The view leaves their eyes, as an Ultimate's does. A speedster's swings round to the run's own path; the
         // radioactive one's is short, because they stagger through their thirty seconds in their own eyes.
+        if (acts.equals("worldwalking")) com.jayptucker.heroesevolved.worldwalking.Waking.settle(player);
         session.frame = player.position();
         if (acts.equals("superspeed")) session.facing = SpeedRelay.charge(player, session.spec.chargeTicks - 1);
         else if (acts.equals("radiation")) {
             session.facing = AwakeningCamera.facing(player);
             AwakeningCamera.charge(session.frame, session.facing, 40).until(50).send(player, 50);
         } else session.facing = AwakeningCamera.charge(player, session.spec.chargeTicks);
+        if (acts.equals("worldwalking")) { com.jayptucker.heroesevolved.worldwalking.Waking.begin(player); return; }
         SoundEvent sound = switch (acts) {
             case "quake" -> SoundEvents.WARDEN_SONIC_CHARGE;
             case "electrokinesis" -> SoundEvents.BEACON_POWER_SELECT;
@@ -383,7 +389,6 @@ public final class PowerIntroService {
             case "matter_assembly" -> SoundEvents.DEEPSLATE_PLACE;
             case "aurora" -> SoundEvents.CONDUIT_ACTIVATE;
             case "sunborn" -> SoundEvents.BEACON_ACTIVATE;
-            case "worldwalking" -> SoundEvents.AMETHYST_BLOCK_RESONATE;
             default -> SoundEvents.WIND_CHARGE_BURST.value();
         };
         sound(player, sound, 0.9F, 0.7F);
@@ -469,7 +474,7 @@ public final class PowerIntroService {
             ScreenTintPayload.send(player, 0x55000000 | session.spec.color, 18, ScreenTintPayload.Style.FLASH);
         // Awakenings come at the brink of losing a fight; each release gets its owner back up
         // and then ends the fight its own way.
-        AwakeningService.secondWind(player, !acts.equals("radiation"));
+        AwakeningService.secondWind(player, !acts.equals("radiation") && !acts.equals("worldwalking"));
         if (ward) {
             AwakeningService.secondWind(session.ward);
             SOFT_LANDINGS.put(session.ward.getUUID(), 20 * 30);
@@ -593,7 +598,7 @@ public final class PowerIntroService {
             }
             case "aurora" -> com.jayptucker.heroesevolved.aurora.AuroraService.awaken(player);
             case "sunborn" -> com.jayptucker.heroesevolved.sunborn.SunbornService.awaken(player);
-            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.awaken(player);
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Waking.release(player);
             case "vibe" -> {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.vibe.VibeService.awaken(player, saved, Danger.threats(player, saved, 10));
@@ -639,7 +644,7 @@ public final class PowerIntroService {
             case "pyrokinesis", "aurora" -> 8;
             case "sunborn" -> 10;
             case "matter_assembly" -> 7;
-            case "invisibility", "worldwalking" -> 6;
+            case "invisibility" -> 6;
             case "regeneration", "shapeshifting" -> 5;
             default -> 8;
         };
@@ -657,6 +662,9 @@ public final class PowerIntroService {
             // A flyer leaves: the view keeps pace with them until the climb ends (FlightRescue).
             case "flight" -> AwakeningCamera.launch(session.frame, session.facing, player, FlightRescue.CAMERA_TICKS)
                     .send(player, FlightRescue.CAMERA_TICKS);
+            // Round them with the blade, then behind them: what is past the cut is what they look at.
+            case "worldwalking" -> AwakeningCamera.home(session.frame, session.facing, com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON,
+                    com.jayptucker.heroesevolved.worldwalking.Waking.looks(player)).send(player, com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON);
             // Alone, a breach takes them somewhere else: the view goes with them.
             case "vibe" -> {
                 if (ward) AwakeningCamera.release(player, session.frame, session.facing, session.ward, 10, hold);
@@ -676,6 +684,7 @@ public final class PowerIntroService {
         if (!session.ally() && session.acts.equals("matter_assembly"))
             WardRelease.aftermath("matter_assembly", player, player, tick);
         switch (session.acts) {
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Waking.after(player, tick, session.peril);
             case "radiation" -> recoverRadiation(session);
             case "electrokinesis" -> { if (!session.ally()) electroAftermath(session, tick); }
             case "phasing" -> {
@@ -1043,6 +1052,7 @@ public final class PowerIntroService {
         if (session != null && session.rescue != null && !session.rescued) session.rescue.stop();
         // Cut short (death, logout, the power taken away): the view comes home now.
         if (session != null && session.age > 0) Ultimates.Cam.end(player);
+        if (session != null && session.acts.equals("worldwalking")) com.jayptucker.heroesevolved.worldwalking.Waking.cancel(player);
         if (session != null && session.acts.equals("radiation")) {
             com.jayptucker.heroesevolved.radiation.RadiationDecay.clear(player);
             endRadiation(session);

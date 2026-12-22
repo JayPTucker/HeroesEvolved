@@ -21,11 +21,39 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 | The skipped heartbeat | `Heartbeat`, `mixin/TemporalMobAnimationMixin` |
 | The whole sword and its five keys | `WholeSword`, `Doors` (Worldcut, Crossroads), `Pick`, `Waymarks` |
 | What is saved: waymarks, places stood in, the Pocket | `WalkerData` |
-| Who carries the shards | `Bearer` (kept in `newworld/NewWorldData`), decided by `endgame/LastCut.burst` |
+| Who carries the shards, when it goes to sleep in them, the dawn it wakes at | `Bearer` (kept in `newworld/NewWorldData` and `WalkerData`), asked by `endgame/LastCut.burst`, `newworld/Crossing` and `PowerOwnershipEvents.login` |
+| How it wakes | `Waking`, run by `intro/PowerIntroService`; drawn by `WorldwalkingWakeArt` (`Piece.WW_WAKE`) |
 | The other skills | `WorldwalkingNodes`, `ClosingSeams`, `OldSelf` with `OldPower`, `Pocket`, `Glimpse` (Someone Stayed) |
 | Supers | `WorldwalkingUltimates` |
 | Rising, falling, across; step aside; the counter | `ShardStyle` |
 | Every reach and tick both sides read | `WorldwalkingGeometry` |
+
+## How it wakes
+
+The power goes to whoever had Space-Time and has to wake in them again in its own way (the user, December 22, 2026).
+
+- **Whose.** `Bearer.decide` (the last cut): the stabber if they had Space-Time, else the world's owner of it, online or
+  not, else anyone here who had it, else the old order by who held the sword. `Bearer.crossed` and `Bearer.login` let a
+  Space-Time player claim them later from someone who never had it, unless the power is awake there (`woke`) or an
+  admin chose (`WalkerData.chosen`). `Bearer.hadTime` asks the crossing's record first, because the crossing takes the
+  power away.
+- **Asleep.** `Bearer.tick` gives it dormant at the first pair of beats after landfall, once (`Walker.given`, a day of
+  `village/Days`), so an admin who takes it away isn't undone. Moved while they are offline, it is marked `TAKEN` and taken out
+  at their next login. It is an ordinary dormant power from there: `AwakeningService` wakes it for danger, with
+  `Danger`'s sets saying it answers every kind and only its owner's own.
+- **The dawn.** `AwakeningService.heartStops` wakes it with no danger. `Bearer.dawn` is the first dawn at least 10,000
+  ticks after it was given; `Bearer.still` keeps it from taking someone out of a chest, a bed, a boat or the water.
+- **One set of ticks.** `WorldwalkingGeometry.WAKE_*`: the server's sounds, the freeze, the seam and the blows, the
+  gesture's beats (`WorldwalkingMotion.waking`), the camera (`AwakeningCamera.home`) and the art all read them.
+- **Before the first frame, `Waking.settle`** turns them to the most open way round them and puts their own client back where
+  the server has them, held up (`PowerCombos.hover`). A shot framed on the server's position lost a falling player, whose
+  screen had dropped them on for a tick or two, and a cut made facing a wall opened inside it. `Waking.stands` and `looks`
+  bring the cut and the view nearer in a tight place; the piece's target carries that distance to the drawing.
+- **What stops.** `Heartbeat.stop` freezes beasts, foes, shots, dropped things and fuses near them, 64 at most, until a
+  tick; `Heartbeat.thaw` lets go early if the scene is cut short. Other players are only held, bosses only slowed.
+- **Home.** `Crossing` hands the bed over before it is forgotten; `OldLand.home` holds its chunk from the first tick of the
+  scene and lines the two grounds up so the bed stands about 4.6 blocks ahead, seen from the seam. After that seam shuts the
+  land is lined up again the ordinary way. `OldLandView` draws beds, chests, signs and other block entities as furniture.
 
 ## One land behind every seam
 
@@ -113,13 +141,14 @@ stays behind the glass. Chosen here: all damage and costs; Old Self strikes ever
 blow and gives back up to 12; Crossroads chooses what is looked at for 2 seconds, and mends; "today" is 24,000 ticks,
 with places at least 72 blocks apart; the Pocket refuses shulker boxes and hands its things back if it is unlearned; thin
 places mend twice as fast within 28 blocks of a landing or 7 of End stone and Aerolite; the flare widens seams by up to
-half; the bearer is whoever
-made the last cut with the sword, else whoever carried it, else whoever struck; the bearer
-hears the beats every 35 to 75 seconds before the power wakes; every line of text and all the sounds.
+half; with no Space-Time player in the world, the bearer is whoever made the last cut with the sword, else whoever
+carried it, else whoever struck; the bearer hears the beats every 35 to 75 seconds before the power wakes; every line of
+text and all the sounds. For the awakening: it answers every danger but only the bearer's own; the dawn after the first whole
+night if none comes; the old bed seen through the first cut; the way out of a fall, lava or water; 6 seconds; the
+Formula can't wake it; an admin's choice of bearer beats a Space-Time player's claim.
 
 ## Not done
 
-- The awakening is written but nothing in play starts it until the crossing does.
 - "Clocks near the bearer lose a second an hour" is only told, not simulated.
 - The reactions with powers that don't exist yet (Redshift, Heavyweight, Mirage, Entropy, Overgrowth).
 - The Seam, the way back for good, waits for the later update.

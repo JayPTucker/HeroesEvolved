@@ -76,10 +76,18 @@ Natural awakenings answer danger to the owner *or a nearby ally*, and every rele
   lap, Hydrokinesis's wave, Quake's crush and Electrokinesis's chain all use it; a new "cuts down the weak" release
   must too, not a number of its own (Superspeed's 50 was the old second copy).
 - **Who a power may wake for, and what it needs, are answered in `AwakeningService.answers`.** Solo-only powers
-  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
+  (`Danger.SOLO_ONLY`: Radiation, Shapeshifting, Worldwalking) never answer an ally; Flight needs `Danger.openSky`, Hydrokinesis
   `Danger.nearWater` (in water or rain, or water within 48 blocks: a cached heightmap scan plus a small box below,
   `Danger.forgetWater` clears the cache). A grant far from what it needs waits in `PowerIntroService.waiting`, and
   `AwakeningService.hint` says why in the action bar. Add a new requirement in those three places.
+- **Film a falling owner from where they really are.** The client goes on falling for a tick or two after the server
+  stops them, so a shot framed on `player.position()` shows them sunk out of it. Pin them first (`Waking.settle`:
+  `PowerCombos.face` sends the position, `PowerCombos.hover` holds it).
+- **An awakening that isn't a danger's** (Worldwalking's, at a dawn): `AwakeningService.heartStops`, which wakes the power
+  with no peril and gives the same grace as a danger's. Its scene hangs off the same session as every other: a `Spec`,
+  then `Waking.begin`, `charge`, `release`, `after` and `cancel` from `PowerIntroService`'s own switches. The shared charge
+  (music, tint, quickening heartbeat, shaking ground) is skipped for it in `begin`, `beginActs` and `seize`, because its
+  scene is silence.
 - **An empath's awakening restarts the session as another power** (`PowerIntroService.copy`, at the charge's peak):
   `MimicryService.awakeningCopy` picks the nearest usable imprint (or the one `feel` stored while dormant), and the
   session's `acts`, `spec` and `voice` switch, `copied` is set and `age` goes back to 0, so the copied charge, release,

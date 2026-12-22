@@ -43,7 +43,9 @@ picks up where it was.
   where the old world had villages; there are **no villages** and none of the
   old world's ruins are here.
 - **Sleeping** moves the day on for everyone, as in the old world.
-- **No powers for now.** Everyone in the new world is without one. New powers come in a later update.
+- **No powers for now, except one.** Everyone lands without one. New powers come in a later update, but whoever had
+  **Space-Time** has [Worldwalking](worldwalking.md#how-it-wakes) asleep in them soon after they land, and it wakes in its own
+  way.
 
 ## Towns
 

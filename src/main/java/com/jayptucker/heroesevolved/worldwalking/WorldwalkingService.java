@@ -234,19 +234,4 @@ public final class WorldwalkingService {
         SHARDS.clear();
     }
 
-    /** The shards tear out on their own and cut the blow away; for a moment, through the cut, home. */
-    public static void awaken(ServerPlayer p) {
-        SHARDS.fill(p);
-        OldLand.use(p);
-        draw(p);
-        Vec3 way = StyleHits.level(p), at = p.getEyePosition().add(way.scale(2)).add(0, -.2, 0);
-        for (LivingEntity t : StyleHits.foes(p, p.position().add(0, 1, 0), 6)) {
-            strike(p, t, damage(p, 5), p.getEyePosition());
-            Casts.move(t, t.position().subtract(p.position()).normalize().scale(1.1).add(0, .35, 0));
-        }
-        show(p, Piece.WW_BREAK, Shards.heart(p), Shards.heart(p).add(0, 1, 0), 2.6, p, 1);
-        Seams.open(p, at, upright(p), 4.4, WorldwalkingGeometry.WIDEST, false, SHARDS.send(p), 200);
-        sound(p, at, SoundEvents.GLASS_BREAK, 1.4F, .5F);
-        sound(p, at, SoundEvents.TRIDENT_RIPTIDE_3.value(), .8F, 1.2F);
-    }
 }

@@ -1,8 +1,8 @@
 # Worldwalking
 
 The third of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md) and
-[Sunborn](sunborn.md). Built December 21, 2026. The crossing's awakening doesn't exist yet, so for now only an admin can
-give it.
+[Sunborn](sunborn.md). Built December 21, 2026; its own awakening December 22. **It goes to the player who had
+Space-Time**, and wakes in them in its own way ([below](#how-it-wakes)). An admin can still give it to anyone.
 
 ## The idea: you are the blade
 
@@ -17,15 +17,49 @@ December 21, 2026).
 The blade broke right on the border between the two worlds, so every piece of it is in both. That is why the bearer
 can cut the air open and find the old world behind it.
 
-- **Who has it:** whoever made the last cut with Hiro's sword, usually the Space-Time user. If the last cut was made
-  with something else, whoever carried the sword; if nobody did, whoever struck. Nobody else ever gets it, and it waits
-  for a bearer who stops playing. It can't be drawn as blood, copied into a Formula or given away: the needle breaks on
-  them.
+- **Who has it:** the player who had **Space-Time** before the crossing (the user, December 22, 2026). The sword kept
+  that power's time, and its pieces followed it home. That is nearly always who made the last cut too: he is run through
+  by the Space-Time user whenever one is there. If two players had Space-Time, it is the one who made the cut. Only in a
+  world where nobody had it do the shards go to whoever held Hiro's sword, else whoever carried it, else whoever struck.
+- **It is theirs for good** once it has woken: nobody else ever gets it, and it waits for a bearer who stops playing. It
+  can't be drawn as blood, copied into a Formula or given away: the needle breaks on them. Until it wakes, a Space-Time
+  player who crosses or joins later takes the shards from someone who never had that power.
 - **What it is for:** utility and tricks with a duelist's blade. You cut openings, send things through them, and slam
   them shut.
 - **Palette:** blade silver, the violet of cracked time in every gap, and the old world's warm evening light through
   every seam. Its shapes are a broken blade's: shards, openings, panes of broken glass. No thin lines.
 - **Element:** the between. See "Reactions".
+
+## How it wakes
+
+Everyone lands in the new world with no power, the bearer too. Theirs wakes again, but not as other powers do: **their
+heart stops.** The player who used to stop time has it stop round them, and this time they didn't choose it.
+
+1. **Something else beats in there.** A little after they are on their feet they hear two slow heartbeats that aren't
+   quite their own, and light shows under the skin of the chest. From then on Worldwalking sleeps in them. The beats
+   come back every 35 to 75 seconds.
+2. **What wakes it.** Anything that is about to kill them: a fight they are losing, a creeper about to go off, a deadly
+   fall, fire or lava, drowning, or being under two hearts and still hurt. Only their own death does it, never a
+   friend's. The Formula can't wake it either: it isn't in the blood.
+3. **If nothing nearly kills them,** the beats come closer and closer together through the night, and at **dawn after
+   their first whole night** the heart stops by itself, the next time they stand still. Sleeping through the night counts.
+
+The scene lasts six seconds, and nothing can hurt them in it. If they have a wall in front of them, they are turned to the
+most open way round them first, so there is something to see:
+
+| | When | What happens |
+| --- | --- | --- |
+| **The last beat** | 0 s | One heartbeat, then no sound at all. Everything within 24 blocks stops where it is: monsters, arrows, a lit fuse, a dropped apple in the air. Panes of glass hang round whatever has stopped. The bearer hangs too, even in the middle of a fall |
+| **The pieces** | 0.6 to 2.5 s | The thin outline of Hiro's blade stands in the air before them. Nine pieces come out of their chest one at a time and snap into it from the hilt end up, each ringing a step higher than the last |
+| **The cut** | 2.9 s | For the first time since it broke the sword is whole. It lifts over their head, comes down in front of them and goes once round them, edge first. Everyone within 6 blocks has been cut, and nothing happens to them yet |
+| **Home** | 3 to 5 s | Where it came down the air stands open, taller than a person, on **the last bed they slept in** in the old world, with the room round it as they left it. The pieces hang round the opening. *"That's home. That's my home, right there."* |
+| **The heart goes on** | 5.1 s | Half a beat late. Everything that was cut finds out at once and is thrown back, the pieces fly home into the arm, and time goes on |
+
+The first cut is a window, not a way back: nobody can run through it, and it shuts about six seconds after the heart goes
+on. Walking in the old land is a move of the power once it is awake (Step Aside).
+
+Someone who was falling, burning in lava or drowning doesn't go back to it: a second cut opens beside them, and they step
+out of another onto dry ground. With no old bed on record, the cut opens on the old land at that same place.
 
 ## One place behind every seam
 
@@ -70,8 +104,8 @@ skips with it, whether you use the power or not.
   beat hits harder, so a good bearer waits for it.
 - **Friends never freeze.**
 - **You freeze too only if more than half your shards are cracked.** That is the danger of overusing them.
-- It starts at landfall, before the power wakes: the burden comes before the gift. Story scenes hold it back. Bosses
-  only stagger for a moment.
+- Before the power wakes, only its sound comes, and nothing stops ([How it wakes](#how-it-wakes)). Story scenes hold it
+  back. Bosses only stagger for a moment.
 
 **Shatterpoint (the overcharge).** With every shard cracked, press Drawing Cut and Step Aside together and break on
 purpose. For 8 seconds every seam you cut stays open and costs nothing, and your heart skips every 2 seconds. Then you
@@ -277,13 +311,12 @@ with the powers they need.
 
 ## The story
 
-These wait for the crossing and the story of 2.0, except where they say otherwise.
+The rest of these wait for the story of 2.0, except where they say otherwise.
 
 - **The crossing:** the hole tears the old power out and forges the steel in. The hilt crosses in the pack.
 - **Landfall (works now):** the heartbeats start before anything else does: until the power wakes, the bearer only hears
   them. Clocks near the bearer lose a second an hour.
-- **Awakening:** in danger, the shards tear out of the skin on their own and cut the blow away. For a moment, through
-  the cut, the bearer sees home.
+- **Awakening (works now):** the heart stops, and the blade cuts a way to look home ([How it wakes](#how-it-wakes)).
 - **Level 20:** the hilt starts to hum in the pack, and the shards answer it.
 - **What the scientist says:** at the observatory they measure the skipped beats and call it the planet's field acting
   on iron in the blood (wrong: it is cracked time).

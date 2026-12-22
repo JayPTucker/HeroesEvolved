@@ -367,7 +367,7 @@ public final class AdminPreview {
                 onServer(mc, AdminService::open);
             }
             case 1260 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, true); shot("41-cutscene-playing"); }
-            case 1265 -> click(mc, "Cancel");
+            case 1265 -> click(mc, "Cancel event");
             case 1280 -> {
                 PreviewQuiet.report("ADMIN_CUTSCENE " + (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing() ? "FAIL" : "PASS") + ": Cancel stops it");
                 mc.setScreen(null);

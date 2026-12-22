@@ -1,80 +1,298 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
+import com.jayptucker.heroesevolved.ability.registry.ModAbilities;
+import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.data.PowerOwnershipSavedData;
 import com.jayptucker.heroesevolved.endgame.LastCut;
+import com.jayptucker.heroesevolved.events.AwakeningService;
+import com.jayptucker.heroesevolved.intro.PowerIntroHistory;
+import com.jayptucker.heroesevolved.network.ScreenTintPayload;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newworld.Landfall;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.newworld.NewWorldData;
+import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.village.Days;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
- * Who carries the blade's shards: decided once a world, at the last cut ({@code endgame/LastCut.burst}), and kept in
- * {@link NewWorldData}. Everything that asks whose the shards are asks here. They wait for a bearer who stops playing;
- * only an admin moves them.
+ * Who carries the blade's shards, kept in {@link NewWorldData}: everything that asks whose they are asks here. They go to
+ * whoever had Space-Time (the sword kept that power's time, and followed it home): at the last cut
+ * ({@code endgame/LastCut.burst}), or as that player crosses if it couldn't be told then. Only in a world where nobody had
+ * it do they go to whoever held the sword. They wait for a bearer who stops playing; only an admin moves them after that.
  *
- * <p>Until the power wakes in them, the bearer only hears it: two slow beats that aren't quite their own, now and then,
- * from the moment they come down in the new world.
+ * <p>The bearer lands with no power, like everyone. At the first of the two slow beats that aren't quite their own,
+ * Worldwalking lies down to sleep in them ({@link #give}), and it wakes in its own way: when their heart stops
+ * ({@link Waking}). That is whenever something is about to kill them; and if nothing does all through their first night,
+ * the beats come closer and closer together and their heart stops by itself at dawn ({@link #dawn}).
  */
 public final class Bearer {
-    /** Between one pair of beats and the next, in ticks. */
-    private static final int LEAST = 700, MOST = 1500;
+    /** Between one pair of beats and the next, in ticks: by day, and as dawn comes. */
+    private static final int LEAST = 700, MOST = 1500, CLOSE = 44;
+    /** After they are on their feet, before the first; and how long of the calendar must pass before the dawn it stops at. */
+    private static final int FIRST = 200, A_NIGHT = 10_000;
+    /** The beats begin to close in this long before that dawn, and are this near it when they say so. */
+    private static final int NIGHT = 12_000, NEAR = 3_600;
+    private static final ResourceLocation TIME = ModAbilities.TIME_MANIPULATION_ID, POWER = NewPowers.WORLDWALKING;
     private static long next = -1;
 
     private Bearer() {}
 
+    // ---- Whose they are
+
     /**
-     * The sword has just burst. The shards go into whoever ran him through with it; if it was another blade (or nobody),
-     * into whoever had Hiro's sword on them; else into whoever struck. Nothing changes if they were given out before.
+     * The sword has just burst, and its shards go into whoever has Space-Time: the one who ran him through with it if they
+     * do, else the one this world's Space-Time belongs to, there or not. With nobody like that in the world they go into
+     * whoever ran him through with Hiro's sword; if it was another blade (or nobody), into whoever had it on them; else
+     * into whoever struck. Nothing changes if they were given out before.
      */
     public static void decide(MinecraftServer server, @Nullable ServerPlayer stabber, boolean hiros, List<ServerPlayer> holders) {
-        NewWorldData data = NewWorldData.get(server);
-        if (data.bearer() != null) return;
-        ServerPlayer to = stabber != null && hiros ? stabber : !holders.isEmpty() ? holders.getFirst() : stabber;
-        if (to != null) data.bearer(to.getUUID(), to.getGameProfile().getName());
+        if (NewWorldData.get(server).bearer() != null) return;
+        UUID to = stabber != null && hadTime(server, stabber.getUUID()) ? stabber.getUUID()
+                : PowerOwnershipSavedData.get(server).owner(TIME).filter(id -> hadTime(server, id)).orElse(null);
+        if (to == null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (to == null && hadTime(server, p.getUUID())) to = p.getUUID();
+        ServerPlayer held = stabber != null && hiros ? stabber : !holders.isEmpty() ? holders.getFirst() : stabber;
+        if (to != null) move(server, to, stabber != null && stabber.getUUID().equals(to) ? stabber.getGameProfile().getName() : name(server, to));
+        else if (held != null) move(server, held.getUUID(), held.getGameProfile().getName());
+    }
+
+    /** Whether Space-Time was {@code id}'s power: the one the crossing took, or before they cross the one they have. */
+    static boolean hadTime(MinecraftServer server, UUID id) {
+        NewWorldData.Crossed c = NewWorldData.get(server).crossed(id);
+        return c != null ? TIME.equals(c.power()) : PowerOwnershipSavedData.holds(server, id, TIME);
     }
 
     public static boolean is(ServerPlayer p) { return p.getServer() != null && p.getUUID().equals(NewWorldData.get(p.getServer()).bearer()); }
 
-    /** The console's: gives them to {@code p}, or (null) to nobody. */
-    public static String set(MinecraftServer server, @Nullable ServerPlayer p) {
-        NewWorldData.get(server).bearer(p == null ? null : p.getUUID(), p == null ? "" : p.getGameProfile().getName());
+    /**
+     * {@code p} is crossing for the first time, and {@code power} has just been taken from them. The bed or anchor they
+     * woke at is remembered (it is what their first cut opens on, if they are the bearer), and if the power was Space-Time
+     * the shards are theirs.
+     */
+    public static void crossed(ServerPlayer p, @Nullable ResourceLocation power) {
+        WalkerData data = WalkerData.get(p.getServer());
+        WalkerData.Walker w = data.of(p.getUUID());
+        BlockPos bed = p.getRespawnPosition();
+        w.home = bed == null ? null : GlobalPos.of(p.getRespawnDimension(), bed);
+        w.given = WalkerData.Walker.NEVER;
+        w.woke = w.near = false;
+        data.setDirty();
+        if (TIME.equals(power)) claim(p, true);
+    }
+
+    /**
+     * Whoever had Space-Time has the first claim on the shards, unless whoever carries them had it too, or Worldwalking
+     * has woken in them, or the console chose. {@code now}: they are crossing this moment.
+     */
+    private static void claim(ServerPlayer p, boolean now) {
+        MinecraftServer server = p.getServer();
+        NewWorldData data = NewWorldData.get(server);
+        UUID has = data.bearer();
+        if (p.getUUID().equals(has) || WalkerData.get(server).chosen() && (has != null || !now)) return;
+        if (has != null && (hadTime(server, has) || woke(server, has))) return;
+        move(server, p.getUUID(), p.getGameProfile().getName());
+    }
+
+    /** Worldwalking has woken in {@code id} (or was given to them awake by the console): the shards stay where they are. */
+    static boolean woke(MinecraftServer server, UUID id) {
+        WalkerData.Walker w = WalkerData.get(server).of(id);
+        return w.woke || w.given < 0 && PowerOwnershipSavedData.holds(server, id, POWER);
+    }
+
+    /**
+     * At login, before anything else asks what power they have: a power that was sleeping in them when the shards went to
+     * someone else is gone; and whoever had Space-Time in a world that crossed before this rule claims the shards now.
+     */
+    public static void login(ServerPlayer p) {
+        MinecraftServer server = p.getServer();
+        WalkerData data = WalkerData.get(server);
+        WalkerData.Walker w = data.all().get(p.getUUID());
+        if (w != null && w.given == WalkerData.Walker.TAKEN) {
+            w.given = WalkerData.Walker.NEVER;
+            data.setDirty();
+            if (!is(p)) asleep(p, true);
+        }
+        NewWorldData.Crossed c = NewWorldData.get(server).crossed(p.getUUID());
+        if (c != null && TIME.equals(c.power())) claim(p, false);
+    }
+
+    private static void move(MinecraftServer server, @Nullable UUID to, String name) {
+        NewWorldData data = NewWorldData.get(server);
+        UUID was = data.bearer();
+        WalkerData walkers = WalkerData.get(server);
+        if (was != null && !was.equals(to)) takeBack(server, walkers, was);
+        data.bearer(to, name);
+        if (to != null) {
+            WalkerData.Walker w = walkers.of(to);
+            w.given = WalkerData.Walker.NEVER;
+            w.woke = w.near = false;
+        }
+        walkers.setDirty();
         next = -1;
-        return p == null ? "Nobody carries the blade's shards now; the next last cut decides." : p.getGameProfile().getName() + " carries the blade's shards now.";
+    }
+
+    /** What sleeps in {@code was} goes with the shards; someone who isn't there loses it when they next join. */
+    private static void takeBack(MinecraftServer server, WalkerData walkers, UUID was) {
+        WalkerData.Walker w = walkers.of(was);
+        if (w.given < 0 || w.woke) return;
+        ServerPlayer p = online(server, was);
+        w.given = p == null ? WalkerData.Walker.TAKEN : WalkerData.Walker.NEVER;
+        if (p != null) asleep(p, true);
+        else if (PowerOwnershipSavedData.get(server).owner(POWER).filter(was::equals).isPresent()) PowerOwnershipSavedData.get(server).release(POWER);
+    }
+
+    /** Whether Worldwalking sleeps in {@code p}; {@code take}: and it is taken out of them, free for someone else. */
+    private static boolean asleep(ServerPlayer p, boolean take) {
+        boolean asleep = PlayerAbilityService.getData(p).ability(POWER).filter(a -> !a.isUnlocked()).isPresent();
+        if (!asleep || !take) return asleep;
+        PlayerAbilityService.removeAssignedAbility(p);
+        PowerOwnershipSavedData owners = PowerOwnershipSavedData.get(p.getServer());
+        if (owners.owner(POWER).filter(p.getUUID()::equals).isPresent()) owners.release(POWER);
+        return true;
+    }
+    private static boolean awake(ServerPlayer p) { return PlayerAbilityService.getData(p).ability(POWER).filter(a -> a.isUnlocked()).isPresent(); }
+
+    private static @Nullable ServerPlayer online(MinecraftServer server, UUID id) {
+        ServerPlayer p = server.getPlayerList().getPlayer(id);
+        // Game-test players are in no list.
+        for (var level : server.getAllLevels()) if (p == null && level.getPlayerByUUID(id) instanceof ServerPlayer there) p = there;
+        return p;
+    }
+    private static String name(MinecraftServer server, UUID id) {
+        ServerPlayer p = online(server, id);
+        if (p != null) return p.getGameProfile().getName();
+        return server.getProfileCache() == null ? "someone" : server.getProfileCache().get(id).map(GameProfile::getName).orElse("someone");
+    }
+
+    // ---- The console
+
+    /** The console's: gives them to {@code p}, or (null) to nobody. Never out of someone the power has woken in. */
+    public static String set(MinecraftServer server, @Nullable ServerPlayer p) {
+        NewWorldData data = NewWorldData.get(server);
+        UUID was = data.bearer();
+        if (was != null && (p == null || !was.equals(p.getUUID())) && holdsAwake(server, was))
+            return "Worldwalking has woken in " + data.bearerName() + ": remove that power from them first (Powers tab), then move the shards.";
+        move(server, p == null ? null : p.getUUID(), p == null ? "" : p.getGameProfile().getName());
+        WalkerData.get(server).chosen(true);
+        if (p == null) return "Nobody carries the blade's shards now; the next last cut, or the next Space-Time player to cross, decides.";
+        return p.getGameProfile().getName() + " carries the blade's shards now" + (awake(p) ? ", and Worldwalking is awake in them."
+                : NewWorld.is(p.level().dimension()) ? ": Worldwalking goes to sleep in them in a few seconds, and wakes when something is about to kill them, or at dawn." : ": Worldwalking will sleep in them once they are in the new world.");
+    }
+    private static boolean holdsAwake(MinecraftServer server, UUID id) {
+        ServerPlayer p = online(server, id);
+        return p != null ? awake(p) : woke(server, id) && PowerOwnershipSavedData.holds(server, id, POWER);
     }
     public static String status(MinecraftServer server) {
         NewWorldData data = NewWorldData.get(server);
-        return data.bearer() == null ? "nobody carries the blade's shards" : data.bearerName() + " carries the blade's shards";
+        if (data.bearer() == null) return "nobody carries the blade's shards";
+        String who = data.bearerName() + " carries the blade's shards ";
+        WalkerData.Walker w = WalkerData.get(server).of(data.bearer());
+        if (holdsAwake(server, data.bearer())) return who + "(Worldwalking is awake in them)";
+        if (w.given < 0) return who + "(nothing sleeps in them until they are on their feet in the new world with no power)";
+        if (w.woke) return who + "(Worldwalking woke in them and was removed since)";
+        long left = dawn(w.given) - Days.clock(server.overworld());
+        return who + (left > 0 ? "(Worldwalking sleeps in them: their heart stops when something is about to kill them, or by itself at dawn in " + Math.max(1, left / 1200) + " min)"
+                : "(Worldwalking sleeps in them: their heart stops as soon as they stand still)");
     }
+
+    // ---- The beat that isn't theirs
 
     static void tick(MinecraftServer server) {
         long now = server.overworld().getGameTime();
         if (now % 10 != 0) return;
         UUID id = NewWorldData.get(server).bearer();
         ServerPlayer p = id == null ? null : server.getPlayerList().getPlayer(id);
-        // Once it has woken, their heart really skips (Heartbeat).
-        if (p == null || !p.isAlive() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p) || NewPowers.wields(p, NewPowers.WORLDWALKING)) { next = -1; return; }
-        if (next < 0) { next = now + 200; return; }
-        if (now < next) return;
-        next = now + LEAST + p.getRandom().nextInt(MOST - LEAST);
-        NewWorldData data = NewWorldData.get(server);
-        beat(p, .9F);
-        server.tell(new net.minecraft.server.TickTask(server.getTickCount() + 11, () -> beat(p, .7F)));
-        if (!data.heard()) {
-            data.heard(true);
-            p.sendSystemMessage(Component.translatable("worldwalking.heroesevolved.first_beat").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-        }
+        if (p == null) next = -1; else tick(p, now);
     }
-    /** Theirs alone to hear. */
-    private static void beat(ServerPlayer p, float volume) { if (p.connection != null) p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, volume, .6F); }
+
+    static void tick(ServerPlayer p, long now) {
+        WalkerData data = WalkerData.get(p.getServer());
+        WalkerData.Walker w = data.of(p.getUUID());
+        // Once it has woken, their heart really skips (Heartbeat).
+        if (awake(p) || NewPowers.wields(p, POWER)) {
+            if (!w.woke && awake(p)) { w.woke = true; data.setDirty(); }
+            next = -1;
+            return;
+        }
+        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p)) { next = -1; return; }
+        long today = Days.clock(p.serverLevel());
+        long left = Long.MAX_VALUE;
+        if (asleep(p, false) && w.given >= 0) {
+            // An admin has set the time back: it is counted from now.
+            if (today < w.given) { w.given = today; data.setDirty(); }
+            left = dawn(w.given) - today;
+            if (left <= 0 && still(p) && AwakeningService.heartStops(p)) { next = -1; return; }
+        }
+        if (next < 0) { next = now + FIRST; return; }
+        if (now < next) return;
+        next = now + between(left, p.getRandom().nextFloat());
+        beat(p, .9F);
+        p.getServer().tell(new net.minecraft.server.TickTask(p.getServer().getTickCount() + 11, () -> beat(p, .7F)));
+        NewWorldData world = NewWorldData.get(p.getServer());
+        if (!world.heard()) {
+            world.heard(true);
+            say(p, "worldwalking.heroesevolved.first_beat");
+        } else if (left < NEAR && !w.near) {
+            w.near = true;
+            data.setDirty();
+            say(p, "worldwalking.heroesevolved.near_beat");
+        }
+        give(p, data, w, today);
+    }
+
+    /** The dawn a sleeping bearer's heart stops at by itself: the first after a whole night, by the calendar (sleeping counts). */
+    static long dawn(long given) { return (Math.floorDiv(given + A_NIGHT, Days.DAY) + 1) * Days.DAY; }
+
+    /** Ticks to the next pair of beats with {@code left} ticks to that dawn: a slow, uneven wait that closes in all through the night. */
+    static int between(long left, float random) {
+        float slow = LEAST + random * (MOST - LEAST);
+        return Math.round(Mth.lerp(Math.clamp(left / (float) NIGHT, 0, 1), CLOSE, slow));
+    }
+
+    /** Worldwalking lies down in them, to wake in its own way. Once: what an admin takes away after that stays away. */
+    private static void give(ServerPlayer p, WalkerData data, WalkerData.Walker w, long today) {
+        if (w.given >= 0 || PlayerAbilityService.getData(p).hasAssignedPower()) return;
+        PowerOwnershipSavedData.get(p.getServer()).reclaimForAdmin(p.getServer(), POWER, p.getUUID());
+        if (!PlayerAbilityService.assignDormantAbility(p, POWER)) return;
+        w.given = today;
+        w.woke = w.near = false;
+        data.setDirty();
+        // It wakes with its scene, even in someone the console once gave it to.
+        Set<ResourceLocation> seen = new HashSet<>(p.getData(ModDataAttachments.POWER_INTRO_HISTORY).seen());
+        if (seen.remove(POWER)) p.setData(ModDataAttachments.POWER_INTRO_HISTORY, new PowerIntroHistory(seen));
+    }
+
+    /** On their feet with nothing in their hands to finish: it never takes them out of a chest, a bed, a boat or the water. */
+    private static boolean still(ServerPlayer p) {
+        return p.onGround() && !p.isSleeping() && !p.isPassenger() && !p.isInWater() && !p.isInLava() && p.containerMenu == p.inventoryMenu;
+    }
+
+    private static void say(ServerPlayer p, String key) { p.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)); }
+
+    /** Theirs alone to hear; whoever is near sees the light under the skin. */
+    private static void beat(ServerPlayer p, float volume) {
+        if (p.connection == null || p.hasDisconnected()) return;
+        p.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, volume, .6F);
+        ScreenTintPayload.send(p, 0x1CC9B4FF, 9, ScreenTintPayload.Style.VIGNETTE);
+        WorldwalkingService.show(p, Piece.WW_WAKE, Shards.heart(p), Shards.heart(p).add(0, 1, 0), 1, p, Waking.STIR);
+    }
 
     static void clear() { next = -1; }
 }

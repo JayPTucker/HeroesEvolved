@@ -34,6 +34,63 @@ public final class WorldwalkingPreviewLink {
     /** A blow of {@code foe}'s on them. */
     public static void blow(ServerPlayer p, net.minecraft.world.entity.Entity foe) { p.hurt(p.damageSources().mobAttack((net.minecraft.world.entity.LivingEntity) foe), 8); }
 
+    // ---- Waking
+
+    private static net.minecraft.core.BlockPos bed;
+    /** A cabin in the old world with somebody's things in it, as they left it: the bed is where they last slept. */
+    private static net.minecraft.core.BlockPos cabin(ServerPlayer p) {
+        if (bed != null) return bed;
+        var far = p.getServer().overworld();
+        net.minecraft.core.BlockPos at = null;
+        for (int i = 0; i < 40 && at == null; i++) {
+            var here = new net.minecraft.core.BlockPos(900 + i * 48, 0, 700);
+            far.getChunk(here);
+            here = far.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, here);
+            if (far.getFluidState(here.below()).isEmpty() && here.getY() > 62) at = here;
+        }
+        if (at == null) throw new AssertionError("no dry land for the cabin");
+        for (int x = -4; x <= 4; x++) for (int z = -7; z <= 3; z++) for (int y = -3; y <= 9; y++) {
+            boolean wall = Math.abs(x) == 4 || z == -7 || z == 3, corner = Math.abs(x) == 4 && (z == -7 || z == 3);
+            var s = y < -1 ? net.minecraft.world.level.block.Blocks.COBBLESTONE : y == -1 ? net.minecraft.world.level.block.Blocks.OAK_PLANKS : y > 3 ? net.minecraft.world.level.block.Blocks.AIR : y == 3 ? net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS
+                    : corner ? net.minecraft.world.level.block.Blocks.SPRUCE_LOG : wall ? (y == 1 && (z == 3 && Math.abs(x) == 2 || Math.abs(x) == 4 && Math.abs(z + 2) == 2) ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS) : net.minecraft.world.level.block.Blocks.AIR;
+            far.setBlock(at.offset(x, y, z), s.defaultBlockState(), 2);
+        }
+        var face = net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING;
+        var north = net.minecraft.core.Direction.NORTH;
+        var red = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState().setValue(face, north.getOpposite());
+        far.setBlock(at, red.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT), 2);
+        far.setBlock(at.south(), red.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), 2);
+        far.setBlock(at.offset(2, 0, 2), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, north), 2);
+        far.setBlock(at.offset(3, 0, 2), net.minecraft.world.level.block.Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
+        far.setBlock(at.offset(-1, 0, 2), net.minecraft.world.level.block.Blocks.BOOKSHELF.defaultBlockState(), 2);
+        far.setBlock(at.offset(-1, 1, 2), net.minecraft.world.level.block.Blocks.LANTERN.defaultBlockState(), 2);
+        far.setBlock(at.offset(-2, 0, 2), net.minecraft.world.level.block.Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, north), 2);
+        for (int x = -1; x <= 1; x++) for (int z = -3; z <= -2; z++) far.setBlock(at.offset(x, 0, z), net.minecraft.world.level.block.Blocks.BLUE_CARPET.defaultBlockState(), 2);
+        far.setBlock(at.offset(0, 0, -7), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        far.setBlock(at.offset(0, 1, -7), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+        return bed = at;
+    }
+    /** Worldwalking asleep in {@code p}, who crossed with Space-Time and slept in that cabin before. */
+    public static void asleep(ServerPlayer p) {
+        var at = cabin(p);
+        com.jayptucker.heroesevolved.intro.PowerIntroService.cancel(p);
+        com.jayptucker.heroesevolved.events.AwakeningService.forget(p);
+        com.jayptucker.heroesevolved.newworld.NewWorldData.get(p.getServer()).bearer(p.getUUID(), p.getGameProfile().getName());
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().assignDormant(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING));
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY, com.jayptucker.heroesevolved.intro.PowerIntroHistory.empty());
+        var w = WalkerData.get(p.getServer()).of(p.getUUID());
+        w.home = net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD, at);
+        w.given = 0; w.woke = w.near = false;
+        OldLand.forget(p);
+        com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
+    }
+    /** Their heart stops, as it does at a dawn when nothing came for them first. */
+    public static void heartStops(ServerPlayer p) {
+        if (!com.jayptucker.heroesevolved.events.AwakeningService.heartStops(p)) com.jayptucker.heroesevolved.uitest.PreviewQuiet.report("NEW_POWERS FAIL the heart did not stop");
+    }
+    public static void stir(ServerPlayer p) { WorldwalkingService.show(p, com.jayptucker.heroesevolved.styles.Piece.WW_WAKE, Shards.heart(p), Shards.heart(p).add(0, 1, 0), 1, p, Waking.STIR); }
+    public static void home(ServerPlayer p) { System.out.println("NEW_POWERS home: offset " + OldLand.offset(p) + ", bed " + bed + ", at them " + (OldLand.offset(p) == null ? null : bed.subtract(OldLand.offset(p))) + ", they stand at " + p.blockPosition()); }
+
     /** Two waymarks on dry land far off, and somewhere stood in the new Nether. */
     public static void places(ServerPlayer p) {
         WalkerData data = WalkerData.get(p.getServer());
