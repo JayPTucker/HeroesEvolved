@@ -36,6 +36,8 @@ public final class EntropyGeometry {
     // ---- The Supers
     public static final int EVERYTHING_OUT = 34, EVERYTHING_STILL = 16, EVERYTHING_BACK = 26, NOTHING_LANDS = 200, GOOD_TAKES = 30, GOOD_GIVES = 52;
     public static final double EVERYTHING = 24, NOTHING = 12, GOOD = 16;
+    /** How far out Nothing Lands' edge stands, {@code age} ticks in. */
+    public static double nothing(double age) { double k = 1 - Mth.clamp(age / 14, 0, 1); return NOTHING * (1 - k * k * k); }
     // ---- Gone Grey
     public static final int GREY_SAFE = 160, WORN = 120, GREY_LONGEST = 280;
 

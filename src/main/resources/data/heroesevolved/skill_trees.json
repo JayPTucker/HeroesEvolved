@@ -7714,7 +7714,7 @@
         {
           "id": "entropy_taken_apart",
           "name": "Taken Apart",
-          "description": "One palm over the heart, and then you put your hands down. For 6 seconds you don't attack, and whatever it tries is the thing that goes: the sword as it swings, the leg as it steps, the helmet as it looks up. Then you push it over with one finger. Its only answer is to stand quite still. Press again for the finger now.",
+          "description": "One palm over the heart, then hands down. For 6 seconds whatever it tries is what goes: sword, leg, helmet. Then one finger pushes it over (press again: now). Standing still is its only answer.",
           "icon": "minecraft:heart_of_the_sea",
           "level": 4,
           "cost": 3,

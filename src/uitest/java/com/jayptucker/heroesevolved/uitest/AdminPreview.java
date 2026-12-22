@@ -389,7 +389,27 @@ public final class AdminPreview {
             case 1380 -> shot("45-bearer-set");
             case 1385 -> click(mc, "Nobody carries the shards");
             case 1395 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "FAIL" : "PASS") + ": nobody does again"));
-            case 1405 -> PreviewQuiet.quit();
+            // Entropy's row: grey arms, a foe gone old in all four places, and all of it put back.
+            case 1403 -> {
+                onServer(mc, p -> {
+                    p.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().assignDormant(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY)
+                            .unlock(com.jayptucker.heroesevolved.newpower.NewPowers.ENTROPY));
+                    var foe = net.minecraft.world.entity.EntityType.ZOMBIE.create(p.serverLevel());
+                    foe.setNoAi(true); foe.setInvulnerable(true); foe.setPersistenceRequired(); foe.moveTo(p.getX() + 4, p.getY(), p.getZ(), 90, 0);
+                    p.serverLevel().addFreshEntity(foe);
+                });
+                AdminScreen.showEvent("entropy"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated();
+            }
+            case 1410 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1420 -> { check(mc, "entropy", false); shot("46-entropy-row"); }
+            case 1424 -> click(mc, "Fill selected's arms");
+            case 1434 -> click(mc, "Age every foe within 10 blocks of selected");
+            case 1444 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1454 -> { check(mc, "entropy", true); shot("47-entropy-aged"); }
+            case 1458 -> click(mc, "Cancel event");
+            case 1468 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
+            case 1478 -> { check(mc, "entropy", false); shot("48-entropy-put-back"); }
+            case 1485 -> PreviewQuiet.quit();
             default -> { }
         }
     }

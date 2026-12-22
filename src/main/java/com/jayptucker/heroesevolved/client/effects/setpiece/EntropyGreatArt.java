@@ -203,72 +203,37 @@ final class EntropyGreatArt {
         return p == null ? from : p.getY() + 1;
     }
 
-    /** How high up the sand starts. */
-    private static final double SAND = 5.6;
-    /** One run of falling grains: narrow, upright and longer the faster it goes. */
-    private static void grain(Canvas c, Vec3 p, Vec3 side, double wide, double tall, float[] col, float k) {
-        float[] lit = new float[3];
-        c.lit(0, 1, 0, col, lit);
-        // Never thinner than can be seen from where it is looked at.
-        wide = Math.max(wide, wide > .004 ? .0011 * p.distanceTo(c.camera()) : 0);
-        for (int i = 0; i < 3; i++) lit[i] = Math.min(1, lit[i] * k);
-        Vec3 l = p.subtract(side.scale(wide)), r = p.add(side.scale(wide)), up = new Vec3(0, tall, 0);
-        c.tri(l, r, r.add(up), lit, 1, 1, 1); c.tri(l, r.add(up), l.add(up), lit, 1, 1, 1);
-    }
-
-    /** Nothing Lands: old air. It runs down out of the sky as sand all round the whole side of them, thin enough to see through, and nothing gets past it new. */
+    /** Nothing Lands: an edge that stands all round the bearer and goes with them ({@code ClientAgedBlocks.ring}). The air over it is old too: what gets that far flakes, goes green, brown and grey, and drops. */
     private static void nothing(Canvas c, Active a, float t) {
-        Vec3 at = a.bound(c) instanceof LivingEntity body ? body.getPosition(c.partial) : a.origin();
+        LivingEntity body = a.bound(c) instanceof LivingEntity b ? b : null;
+        Vec3 at = body != null ? body.getPosition(c.partial) : a.origin();
         int seed = seed(a), life = a.piece().ticks;
-        float on = smooth(2, 16, t) * (1 - smooth(life - 20, life, t));
-        double r = a.scale() * easeOut(t / 14);
-        if (c.solid()) {
-            float k = light(c, at);
-            // Sand running down out of the air all the way round, as it runs through an hourglass: thin streams that start, run and give out.
-            double high = SAND * easeOut(t / 20);
-            for (int s = 0, m = steps(c, at, (int) (a.scale() * 17)); s < m; s++) {
-                int q = seed + s * 31;
-                float turnOf = (t / (60 + 50 * hash(q, 1)) + hash(q, 2)) % 1, run = smooth(0, .12F, turnOf) * (1 - smooth(.72F, .86F, turnOf)) * on;
-                if (run < .02) continue;
-                double turn = (s + .8 * hash(q, 3)) / m * 6.2832, top = high * (.72 + .28 * hash(q, 4)), out = r * (.975 + .05 * hash(q, 5));
-                Vec3 side = new Vec3(-Math.sin(turn), 0, Math.cos(turn));
-                float[] of = pick(hash(q, 6) < .16F ? RUSTS : GREYS, q, 7);
-                for (int g = 0; g < 30; g++) {
-                    int w = q + 53 * g;
-                    double u = (t * (.03 + .006 * hash(w, 7)) + hash(w, 8)) % 1, h = top * (1 - u * u), spread = .03 + .2 * u;
-                    // The first of it to come down is the first there is, and the last of it runs out from the top.
-                    if (turnOf < .2F && u > turnOf * 5 || turnOf > .72F && u < (turnOf - .72F) * 7) continue;
-                    double d = out * Math.sqrt(Math.max(.05, 1 - Math.pow(h / (a.scale() * 1.15), 2))) + spread * (hash(w, 14) + hash(w, 15) - 1);
-                    Vec3 p = flat(at, d, turn, 0).add(side.scale(spread * (hash(w, 9) + hash(w, 16) - 1)));
-                    grain(c, new Vec3(p.x, at.y + h, p.z), side, (.02 + .028 * hash(w, 10)) * run, (.05 + (.06 + .16 * hash(w, 17)) * u) * run, u < .1 ? VERD_L : g % 3 == 0 ? ASH_L : g % 7 == 0 ? RUST_L : of, k);
-                }
-                // It hits the ground and hops.
-                for (int g = 0; g < 3; g++) {
-                    int w = q + 97 * g;
-                    float e = (t * .09F + hash(w, 11)) % 1;
-                    Vec3 p = flat(at, out + (hash(w, 12) - .5) * .9 * e, turn + (hash(w, 13) - .5) * .06 * e, 0);
-                    flake(c, new Vec3(p.x, at.y + .03 + .22 * Math.sin(Math.PI * e), p.z), .035 * run * (1 - .5 * e), t + w, false, of, k, w);
-                }
-            }
-            // And where it comes down: it lies where it fell, block by block, so the line of it is seen from far off and stays put as the bearer walks.
-            int far = ceil(r + 1);
-            for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
-                double cx = floor(at.x) + x + .5, cz = floor(at.z) + z + .5, d = Math.sqrt((cx - at.x) * (cx - at.x) + (cz - at.z) * (cz - at.z));
-                if (Math.abs(d - r) > 1.5) continue;
-                double low = Double.NaN;
-                for (int i = 0; i < 30; i++) {
-                    int q = (floor(cx) * 73 + floor(cz) * 179) * 11 + i;
-                    double px = cx + hash(q, 1) - .5, pz = cz + hash(q, 2) - .5, off = Math.abs(Math.sqrt((px - at.x) * (px - at.x) + (pz - at.z) * (pz - at.z)) - r);
-                    double s = (.035 + .055 * hash(q, 3)) * on * (1 - smooth(.25F, .95F, (float) (off + .5 * hash(q, 4))));
-                    if (s < .01) continue;
-                    if (Double.isNaN(low)) low = floorAt(c, new Vec3(cx, at.y, cz), at.y);
-                    // Heaped along the middle of the line, as sand heaps.
-                    double heap = .16 * Math.max(0, 1 - off / .55) * hash(q, 6);
-                    flake(c, new Vec3(px, low + .012 + heap, pz), s, i, heap < .03, pick(GREYS, q, 5), k, q);
-                }
-            }
-            skirt(c, at, t, a.scale() * .5, 90, GREYS, seed + 3);
+        if (first(a, t)) ClientAgedBlocks.ring(() -> body != null && !body.isRemoved() ? body.position() : a.origin(), (int) (life - 24 - t));
+        if (!c.solid()) return;
+        float k = light(c, at), on = smooth(3, 16, t) * (1 - smooth(life - 30, life - 8, t));
+        double r = EntropyGeometry.nothing(t);
+        // Scales lifting off the edge, turning over as they age, and coming down behind it.
+        for (int i = 0, m = steps(c, at, 340); i < m; i++) {
+            int q = seed + i * 31;
+            float lasts = 34 + 34 * hash(q, 1), when = t + lasts * hash(q, 2), u = when / lasts % 1;
+            int w = q + 7919 * (int) (when / lasts);
+            if (hash(w, 9) > on) continue;
+            double turn = hash(w, 3) * 6.2832, lift = .35 + 2.6 * hash(w, 4) * hash(w, 4), y = lift * 4 * u * (1 - u), sway = .12 * Math.sin(when * .11 + i);
+            Vec3 p = flat(at, r + .15 - (.1 + 1.5 * hash(w, 5)) * u + sway, turn + sway * .04, 0);
+            float[] col = u < .3F ? pick(GREENS, w, 6) : u < .62F ? pick(RUSTS, w, 6) : pick(GREYS, w, 6);
+            flake(c, new Vec3(p.x, at.y + .02 + y, p.z), (.05 + .055 * hash(w, 7)) * Math.min(1, u * 9) * (1 - .5 * u), when * .5F, false, col, k, w);
         }
+        // And from high up a slow, thin fall of what was in the air: how far up it goes.
+        for (int i = 0, m = steps(c, at, 200); i < m; i++) {
+            int q = seed + 40000 + i * 31;
+            float lasts = 60 + 40 * hash(q, 1), when = t + lasts * hash(q, 2), u = when / lasts % 1;
+            int w = q + 7919 * (int) (when / lasts);
+            if (hash(w, 9) > on) continue;
+            double top = 4 + 3.5 * hash(w, 4), h = top * (1 - u), turn = hash(w, 3) * 6.2832, sway = .2 * Math.sin(when * .08 + i);
+            Vec3 p = flat(at, r * Math.sqrt(Math.max(.1, 1 - h * h / (r * r * 1.4 + .01))) + sway, turn, 0);
+            flake(c, new Vec3(p.x, at.y + .03 + h, p.z), (.04 + .04 * hash(w, 7)) * Math.min(1, u * 8) * Math.min(1, (1 - u) * 8), when * .3F, false, u < .12F ? VERD_L : pick(i % 4 == 0 ? RUSTS : GREYS, w, 6), k, w);
+        }
+        skirt(c, at, t, a.scale() * .5, 90, GREYS, seed + 3);
     }
 
     /** Good as New: the wear comes out of every friend ({@code ENT_DRAW}) and heaps up on the bearer; then it all goes at once. */

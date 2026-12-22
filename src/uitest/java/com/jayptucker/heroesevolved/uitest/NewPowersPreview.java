@@ -450,6 +450,9 @@ public final class NewPowersPreview {
         s.add(new Scene("k03-everything-night", FAR).time(NIGHT).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "entropy_everything_goes")).shoot(24, 44, 64));
         s.add(new Scene("k04-nothing-lands", FAR).with(20).set(p -> foe(p, 0, 15, false)).at(0, p -> ultimate(p, "entropy_nothing_lands")).at(40, p -> arrow(p, 0, 14)).at(44, p -> arrow(p, 1, 14)).shoot(10, 30, 43, 46, 50, 90));
         s.add(new Scene("k05-nothing-first", FIRST).hud().time(DUSK).with(20).set(p -> foe(p, 0, 15, false)).at(0, p -> ultimate(p, "entropy_nothing_lands")).at(40, p -> arrow(p, 0, 14)).shoot(12, 30, 44, 60));
+        Scene ring = new Scene("k07-nothing-walks", FAR).time(NIGHT).with(20).set(p -> { foe(p, 0, 15, false); house(p, 11); }).at(0, p -> ultimate(p, "entropy_nothing_lands"));
+        for (int i = 20; i < 70; i++) ring.at(i, p -> p.teleportTo(p.getX() - .16, p.getY(), p.getZ()));
+        s.add(ring.shoot(18, 40, 68, 176, 186, 196));
         s.add(new Scene("k06-good-as-new", SIDE).with(20).set(p -> { wolf(p, 2, 3); wolf(p, -2, 4); foe(p, 0, 7, false); ((LivingEntity) ACTORS.getFirst()).setHealth(3); look(p, 0, 1.2, 7); }).at(0, p -> ultimate(p, "entropy_good_as_new")).shoot(6, 16, 26, 40, 50, 55, 60, 70));
         // Open Hand
         s.add(new Scene("l01-style", beside).set(p -> armed(p, 0, 2.4)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(2, 4, 11, 13, 20, 22, 29, 31, 38, 41));

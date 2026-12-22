@@ -39,7 +39,7 @@ import java.util.Map;
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ClientAgedBlocks {
     /** How a stretch of blocks is painted. */
-    public enum Look { OLD, PAPER, ROAD, HOLDS, CRUST, SOIL, ASH, HAND }
+    public enum Look { OLD, PAPER, ROAD, HOLDS, CRUST, SOIL, ASH, HAND, RIM }
     /** How long it takes to come clean. */
     public static final int CLEANS = 24;
 
@@ -62,6 +62,10 @@ public final class ClientAgedBlocks {
         /** Which way it lies (a hand's fingers), and how long it runs. */
         public Vec3 way = new Vec3(0, 0, 1);
         double nearest = 1e9, farthest;
+        /** A ring's ({@link #ring}): whom it goes with, where they are, and how far out it stands. */
+        private java.util.function.@Nullable Supplier<Vec3> rides;
+        private Vec3 middle = Vec3.ZERO;
+        private double reach;
         Patch(int id, Kind kind, Look look, Vec3 from, int life, long at) { this.id = id; this.kind = kind; this.look = look; this.from = from; this.life = life; this.at = at; }
         private @Nullable Vec3 foot;
         /** Where a felled thing turns: the edge of its lowest block on the side it falls toward ({@link #way}). */
@@ -130,6 +134,39 @@ public final class ClientAgedBlocks {
         }
         start(patch);
         return patch;
+    }
+
+    /** Nothing Lands: an edge that never settles, in a ring round someone and going where they go. It keeps only the blocks it is on. */
+    public static void ring(java.util.function.Supplier<Vec3> at, int life) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        same(level);
+        Patch patch = new Patch(own--, Kind.AGE, Look.RIM, at.get(), life, level.getGameTime());
+        patch.rides = at;
+        PATCHES.add(patch);
+        while (PATCHES.size() > 48) free(PATCHES.removeFirst());
+    }
+    /** How wide the old ground behind a ring's edge is, at its widest. */
+    private static final double BEHIND = 1.9;
+    private static void ride(Patch p, float age) {
+        Vec3 at = p.rides.get();
+        double r = EntropyGeometry.nothing(age);
+        if (r == p.reach && at.distanceToSqr(p.middle) < 1e-6) return;
+        p.middle = at; p.reach = r;
+        p.cells.values().removeIf(c -> { double in = r - Math.hypot(c.pos.getX() + .5 - at.x, c.pos.getZ() + .5 - at.z); return in < -1.3 || in > BEHIND + .9 || Math.abs(c.pos.getY() - at.y) > 9; });
+        p.faces.removeIf(f -> { if (p.cells.get(f.cell.pos) == f.cell) return false; AgedTiles.free(f); return true; });
+        int far = Mth.ceil(r + 2);
+        BlockPos c = BlockPos.containing(at);
+        for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
+            double in = r - Math.hypot(c.getX() + x + .5 - at.x, c.getZ() + z + .5 - at.z);
+            if (in < -1.1 || in > BEHIND + .7) continue;
+            BlockPos top = EntropyGeometry.ground(world, c.getX() + x, at.y, c.getZ() + z, 4, 6);
+            // A wall in the way has it all the way down its side.
+            for (BlockPos b = top; b != null && (b == top || b.getY() >= Mth.floor(at.y)); b = b.below()) {
+                BlockState state = world.getBlockState(b);
+                if (!state.isAir() && !p.cells.containsKey(b)) p.cells.put(b, new Cell(b, state, age, p.life, 0));
+            }
+        }
     }
 
     private static void add(Patch patch, BlockPos pos, BlockState was, float delay, float until) {
@@ -231,6 +268,7 @@ public final class ClientAgedBlocks {
         // It has burst along its length by now ({@code EntropyBody}).
         if (p.kind == Kind.TOPPLE && age >= EntropyNodes.TOPPLE) { free(p); return; }
         if (p.kind == Kind.TOPPLE) budget[0] = Math.max(budget[0], 4000);
+        if (p.look == Look.RIM && age < p.life) ride(p, age);
         for (Cell c : p.cells.values()) if (!c.built && age >= c.delay - 3 && age < c.until && budget[0] > 0) {
             c.built = true;
             BlockState state = world.getBlockState(c.pos);
@@ -265,7 +303,7 @@ public final class ClientAgedBlocks {
     private static boolean ragged(Patch p, Face f) { return p.look == Look.OLD && f.cell.open != 0; }
     /** From when to when the edge is crossing a face. */
     private static void time(Patch p, Cell c, Face f) {
-        float slow = switch (p.look) { case ASH, SOIL -> 60; case HAND -> EntropyGeometry.HANDFUL_SINK + 14; case PAPER, ROAD, HOLDS -> 14; default -> p.pace * 1.6F + 3; };
+        float slow = switch (p.look) { case ASH, SOIL -> 60; case HAND -> EntropyGeometry.HANDFUL_SINK + 14; case PAPER, ROAD, HOLDS -> 14; case RIM -> 1e6F; default -> p.pace * 1.6F + 3; };
         f.next = Math.max(0, c.delay - 2);
         f.settled = c.delay + slow;
     }
@@ -278,7 +316,7 @@ public final class ClientAgedBlocks {
         BlockPos at = f.cell.pos;
         float clean = Mth.clamp((age - f.cell.until) / CLEANS, 0, 1), pace = Math.max(.7F, p.pace);
         float dying = Mth.clamp((age - p.last - 80) / 60, 0, 1);
-        boolean top = f.side == Direction.UP, old = p.look == Look.OLD || p.look == Look.CRUST;
+        boolean top = f.side == Direction.UP, old = p.look == Look.OLD || p.look == Look.CRUST || p.look == Look.RIM;
         if (old && f.keep == null) {
             f.keep = new float[768];
             for (int i = 0; i < 256; i++) {
@@ -354,6 +392,18 @@ public final class ClientAgedBlocks {
                     yield h1 * .6F + m * .4F > lies * .98F || h1 < clean ? 0 : 0xFF000000 | Ageing.ash(m, h2);
                 }
                 case HAND -> hand(p, x, y, z, age, base & 0xFFFFFF, h1, h2, h3, top, clean);
+                case RIM -> {
+                    float m = f.keep[i * 3], wob = f.keep[i * 3 + 1];
+                    double dx = x - p.middle.x, dz = z - p.middle.z;
+                    // It is never still: it creeps in and out all along its length.
+                    float in = (float) (p.reach - Math.sqrt(dx * dx + dz * dz)) + .17F * Mth.sin((float) (x * 1.1 + z * .7) + age * .1F) + .13F * Mth.sin((float) (z * 1.9 - x * .8) - age * .07F) + wob * 1.5F;
+                    if (in < 0 || h1 < clean) yield 0;
+                    if (in < .3F) yield 0xFF000000 | (in < .12F ? h1 < .7F ? Ageing.VERD_L : Ageing.VERD : h1 < .3F ? Ageing.VERD_D : h1 < .8F ? Ageing.VERD : Ageing.VERD_L);
+                    // What it has just passed is old, and behind that the ground comes up new again, as raggedly as it went.
+                    float ends = .7F + (float) (BEHIND - .7) * Mth.clamp(m * 1.7F - .35F, 0, 1);
+                    if (in > ends || in > ends - .3F && h2 < .5F) yield 0;
+                    yield 0xFF000000 | (in < .5F && h3 < .35F ? Ageing.VERD_D : ground ? soil(x, z, y, base & 0xFFFFFF, m, h2) : Ageing.old(of, base & 0xFFFFFF, h2, m));
+                }
             });
         }
         AgedTiles.upload(f);
