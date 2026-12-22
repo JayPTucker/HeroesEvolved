@@ -66,9 +66,9 @@ public final class Bearer {
      */
     public static void decide(MinecraftServer server, @Nullable ServerPlayer stabber, boolean hiros, List<ServerPlayer> holders) {
         if (NewWorldData.get(server).bearer() != null) return;
-        UUID to = stabber != null && hadTime(server, stabber.getUUID()) ? stabber.getUUID()
+        UUID to = stabber != null && hadTime(stabber) ? stabber.getUUID()
                 : PowerOwnershipSavedData.get(server).owner(TIME).filter(id -> hadTime(server, id)).orElse(null);
-        if (to == null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (to == null && hadTime(server, p.getUUID())) to = p.getUUID();
+        if (to == null) for (ServerPlayer p : server.getPlayerList().getPlayers()) if (to == null && hadTime(p)) to = p.getUUID();
         ServerPlayer held = stabber != null && hiros ? stabber : !holders.isEmpty() ? holders.getFirst() : stabber;
         if (to != null) move(server, to, stabber != null && stabber.getUUID().equals(to) ? stabber.getGameProfile().getName() : name(server, to));
         else if (held != null) move(server, held.getUUID(), held.getGameProfile().getName());
@@ -79,6 +79,10 @@ public final class Bearer {
     static boolean hadTime(MinecraftServer server, UUID id) {
         NewWorldData.Crossed c = NewWorldData.get(server).crossed(id);
         return c != null ? TIME.equals(c.power()) : PowerOwnershipSavedData.holds(server, id, TIME);
+    }
+    private static boolean hadTime(ServerPlayer p) {
+        NewWorldData.Crossed c = NewWorldData.get(p.getServer()).crossed(p.getUUID());
+        return c != null ? TIME.equals(c.power()) : PlayerAbilityService.getData(p).hasAbility(TIME);
     }
 
     public static boolean is(ServerPlayer p) { return p.getServer() != null && p.getUUID().equals(NewWorldData.get(p.getServer()).bearer()); }
@@ -250,7 +254,8 @@ public final class Bearer {
             next = -1;
             return;
         }
-        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p)) { next = -1; return; }
+        if (!p.isAlive() || p.isSpectator() || !NewWorld.is(p.level().dimension()) || Landfall.falling(p) || LastCut.watching(p)
+                || com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(p)) { next = -1; return; }
         long today = Days.clock(p.serverLevel());
         long left = Long.MAX_VALUE;
         if (asleep(p, false) && w.given >= 0) {

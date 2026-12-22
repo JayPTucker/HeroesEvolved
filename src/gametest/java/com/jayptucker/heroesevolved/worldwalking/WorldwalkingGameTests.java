@@ -470,16 +470,19 @@ public final class WorldwalkingGameTests {
         h.succeed();
     }
 
-    /** Who the shards go into: whoever ran him through with Hiro's sword, else whoever had it, else whoever struck; once, and saved. */
+    /** Who the shards go into when nobody has Space-Time (WakingGameTests has the rest): whoever ran him through with Hiro's sword, else whoever had it, else whoever struck; once, and saved. */
     @GameTest(template = "rewind_empty", batch = "worldwalking.bearer")
     public static void theShardsGoIntoWhoeverHeldTheSword(GameTestHelper h) {
         var server = h.getLevel().getServer();
         NewWorldData data = NewWorldData.get(server);
         UUID was = data.bearer();
         String name = data.bearerName();
+        boolean chosen = WalkerData.get(server).chosen();
         NewHero stabber = hero(h, 1), holder = hero(h, 1);
         try {
             data.bearer(null, "");
+            // Nobody in this world has Space-Time (another test may have left it an owner): they would come first.
+            com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).release(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
             Bearer.decide(server, stabber.p, true, List.of(holder.p));
             h.assertTrue(Bearer.is(stabber.p) && !Bearer.is(holder.p), "Hiro's sword in the stabber's hand: the stabber");
             Bearer.decide(server, holder.p, true, List.of());
@@ -497,6 +500,7 @@ public final class WorldwalkingGameTests {
             h.assertTrue(data.bearer() == null, "Nobody at all: nobody");
         } finally {
             data.bearer(was, name);
+            WalkerData.get(server).chosen(chosen);
             stabber.clean(); holder.clean();
         }
         h.succeed();
