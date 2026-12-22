@@ -394,7 +394,7 @@ public final class EntropyPoses {
                     : FirstHand.LOW.to(FirstHand.CHEST.by(.06, .02, -.06), Beats.between(age, 1, 5) * (1 - move(age, 11, 16, Ease.SMOOTH)));
             case ENT_SHIELD -> FirstHand.LOW.to(FirstHand.OPEN.by(-.04 + .003 * Math.sin(time * 1.9), .02, -.02), move(age, -.6F, 3, Ease.SNAP));
             case ENT_SOFTEN -> FirstHand.LOW.to(GROUND.by(.06, .06, -.04), move(age, 0, 5, Ease.SMOOTH));
-            case ENT_SNATCH -> main ? FirstHand.HIP.to(TOUCH.by(-.08, 0, 0).turned(0, 16), move(age, -.6F, 1.6F, Ease.SNAP)).to(FirstHand.HIP.by(.08, .02, .06), move(age, 2, 4.5F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 8, 13, Ease.SMOOTH)) : FirstHand.LOW;
+            case ENT_SNATCH -> main ? FirstHand.HIP.to(TOUCH.by(-.08, 0, 0).turned(0, 16), move(age, -.6F, 1.6F, Ease.SNAP)).to(FirstHand.HIP.by(-.03, .03, .04), move(age, 2, 4.5F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 8, 13, Ease.SMOOTH)) : FirstHand.LOW;
             case ENT_STAND_IN -> main ? FirstHand.LOW.to(FirstHand.OPEN.by(-.12, .02, -.04).turned(0, 12), move(age, -.6F, 2.5F, Ease.SNAP)).to(FirstHand.LOW, move(age, 13, 18, Ease.SMOOTH)) : FirstHand.WIDE;
             case ENT_SHAKE -> main ? TOUCH.by(0, -.06 + .035 * Beats.wave(age, 9, 1), .04) : FirstHand.GONE;
             case ENT_TAKE -> main ? FirstHand.HIP.to(TOUCH, move(age, 0, 3, Ease.SMOOTH)).to(FirstHand.CHEST.by(-.04, 0, .04), move(age, 4, TAKE, Ease.DRIVE)).to(FirstHand.LOW, move(age, 14, 21, Ease.SMOOTH))
@@ -411,7 +411,7 @@ public final class EntropyPoses {
 
             case ENT_TRIP -> main ? FirstHand.HIP.to(GROUND.by(-.04, .06, -.04), move(age, -.5F, 4, Ease.DRIVE)).to(FirstHand.HIP.by(0, .12, 0), move(age, 4, 7, Ease.SNAP)).to(FirstHand.LOW, move(age, 9, 15, Ease.SMOOTH)) : FirstHand.GONE;
             case ENT_KNOCK -> main ? FirstHand.HIP.to(FirstHand.HIP.by(0, .02, .1), move(age, 0, KNOCK_LANDS - 1.4F, Ease.SMOOTH)).to(TOUCH.by(0, 0, -.05), move(age, KNOCK_LANDS - 1.4F, KNOCK_LANDS, Ease.DRIVE)).to(FirstHand.LOW, move(age, 9, 14, Ease.SMOOTH)) : FirstHand.LOW;
-            case ENT_HOOK -> main ? FirstHand.HIP.to(TOUCH, move(age, 0, HOOK_LANDS - 2, Ease.SMOOTH)).to(FirstHand.HIP.by(.1, .1, .08), move(age, HOOK_LANDS - 1.5F, HOOK_LANDS + .6F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 11, 16, Ease.SMOOTH))
+            case ENT_HOOK -> main ? FirstHand.HIP.to(TOUCH, move(age, 0, HOOK_LANDS - 2, Ease.SMOOTH)).to(FirstHand.HIP.by(-.02, .06, .06), move(age, HOOK_LANDS - 1.5F, HOOK_LANDS + .6F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 11, 16, Ease.SMOOTH))
                     : FirstHand.LOW.to(TOUCH.by(.02, -.06, .06), move(age, HOOK_LANDS - 1.5F, HOOK_LANDS + .6F, Ease.DRIVE) * (1 - move(age, 9, 14, Ease.SMOOTH)));
             case ENT_KICK -> FirstHand.LOW.by(.05, 0, 0);
             case ENT_SCRAPE -> main ? ACROSS.to(ACROSS.by(.02, .02, -.08), move(age, 1, WIPED, Ease.SMOOTH)).to(TOUCH, move(age, WIPED, SCRAPE, Ease.DRIVE)).to(FirstHand.LOW, move(age, 11, 16, Ease.SMOOTH))
@@ -435,7 +435,7 @@ public final class EntropyPoses {
 
             case ENT_EVERYTHING -> {
                 float back = HANDS_DOWN + EVERYTHING_OUT + EVERYTHING_STILL, home = back + EVERYTHING_BACK, haul = move(age, back, back + 4, Ease.SMOOTH) * (1 - move(age, home - 5, home, Ease.SMOOTH));
-                yield FirstHand.LOW.to(FirstHand.UP, move(age, 0, HANDS_UP, Ease.SMOOTH)).to(GROUND, move(age, HANDS_UP, HANDS_DOWN, Ease.DRIVE))
+                yield FirstHand.LOW.to(FirstHand.RAISED.by(-.02, .02, 0), move(age, 0, HANDS_UP, Ease.SMOOTH)).to(GROUND, move(age, HANDS_UP, HANDS_DOWN, Ease.DRIVE))
                         .to(GROUND.by(0, .1 + .09 * Beats.wave(age - back, 13, main ? 1 : -1), .05), haul)
                         .to(FirstHand.WIDE, move(age, home - 5, home, Ease.DRIVE)).to(FirstHand.LOW, move(age, home + 4, home + 14, Ease.SMOOTH));
             }

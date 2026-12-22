@@ -79,6 +79,8 @@
     "SlowedLookMixin",
     "ModMismatchScreenAccess",
     "DisconnectedScreenAccess",
+    "AgedArmorMixin",
+    "AgedItemMixin",
     "ImbueCoatMixin",
     "BossOverlayAccess",
     "ToastsAccess",

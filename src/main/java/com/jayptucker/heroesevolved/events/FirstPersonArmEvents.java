@@ -169,6 +169,8 @@ public final class FirstPersonArmEvents {
             com.jayptucker.heroesevolved.client.SunVeins.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm, event.getPartialTick());
             // A Worldwalker's shards, in the skin of it.
             ShardBlade.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // The grey in an Entropy's, and the rust on one an Entropy has touched.
+            com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
         } finally {
             arm.loadPose(oldArm);
             sleeve.loadPose(oldSleeve);

@@ -316,6 +316,7 @@ public final class SetPieceClient {
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
                 && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()
+                && !EntropyBody.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -481,6 +482,7 @@ public final class SetPieceClient {
             AuroraBody.drawLive(c);
             SunbornBody.drawLive(c);
             WorldwalkingBody.drawLive(c);
+            EntropyBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             ChargeArt.drawLive(c);

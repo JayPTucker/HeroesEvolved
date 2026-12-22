@@ -65,9 +65,12 @@ public enum Stuff {
         return id.contains("drone") || id.contains("robot") || id.contains("turret") || id.contains("sentry") || id.contains("mech");
     }
 
+    /** What the body itself is made of. */
+    public static Stuff self(LivingEntity body) { return machine(body) ? IRON : body instanceof AbstractSkeleton ? BONE : FLESH; }
+
     /** What stands at {@code place} on {@code body}: what is worn or held there, or the body itself. */
     public static Stuff at(LivingEntity body, Place place) {
-        Stuff self = machine(body) ? IRON : body instanceof AbstractSkeleton ? BONE : FLESH;
+        Stuff self = self(body);
         return switch (place) {
             case HOLDS -> of(body.getMainHandItem().isEmpty() ? body.getOffhandItem() : body.getMainHandItem(), self);
             case HEAD -> of(body.getItemBySlot(EquipmentSlot.HEAD), self);
