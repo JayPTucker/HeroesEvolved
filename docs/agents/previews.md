@@ -11,7 +11,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 - **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth`, `entropy`; `uitest/NewPowersPreview`): every
   move of one power, from the side, at noon and at night, and in first person, with foes that can really be thrown;
-  `"-Pscenes=(b03|c0).*"` picks scenes, and the run fails if any press is refused. Two powers can be shot at once, with a shader pack too. The game
+  `"-Pscenes=(b03|c0).*"` picks scenes, `-Ptag=name` gives a run its own folder so two runs of one power can go side by side (start the second once the first game is up: they share a generated argument file), scene `z01-crowd` reports what six fighters casting at once cost the processor and the graphics card (run it alone), and the run fails if any press is refused. Two powers can be shot at once, with a shader pack too. The game
   window still hears the real keyboard: a stray Alt while a scene held W fired a dodge into two flight shots. Shoot a
   scene again before looking for the bug. **`-Pflashes` measures every frame** and prints `PREVIEW_FLASH <scene> tick <n>` for
   one unlike both its neighbours: photographs are a few frames of hundreds, so a view that flashes slips between them.

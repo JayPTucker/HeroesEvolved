@@ -27,7 +27,7 @@ import static com.jayptucker.heroesevolved.aurora.AuroraGeometry.*;
 import static com.jayptucker.heroesevolved.aurora.AuroraService.*;
 
 /**
- * Pole Shift, Aurora's second signature: needles spin, stop and turn over, and the field under everything within twenty
+ * Pole Shift, Aurora's second signature: the ground's light turns red, then green as it flips, and the field under everything within twenty
  * blocks turns with them. Foes and iron are thrown up and hang; shots in flight go back the way they came. A second
  * press (or its end) turns it back, and it all comes down.
  */

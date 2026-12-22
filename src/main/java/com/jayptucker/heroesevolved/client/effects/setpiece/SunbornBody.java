@@ -54,39 +54,48 @@ final class SunbornBody {
         if (zenith > 0 && l != null) aura(c, l.foot[0].lerp(l.foot[1], .5), l.crown, .34F, .9F, burn > .02F ? mix(GOLD, ROSE, burn * (.6F + .4F * sin(t * 1.3F))) : GOLD);
         held(c, h, body, l, feet, self);
         // Drinking: whoever stands under the sun with room for more.
-        if (c.glow() && !h.surging() && h.share() < .98F && !self && c.level.isDay() && c.level.dimensionType().hasSkyLight()
+        if (c.soft() && !h.surging() && h.share() < .98F && !self && c.level.isDay() && c.level.dimensionType().hasSkyLight()
                 && c.level.getBrightness(LightLayer.SKY, body.blockPosition().above()) >= 15 && !c.level.isRaining()) {
             float sip = .55F * (1 - smooth(.85F, .98F, h.share()));
-            drink(c, l != null ? l.hand[0] : feet.add(0, 1, 0), sip, 10, 1); drink(c, l != null ? l.hand[1] : feet.add(0, 1, 0), sip, 10, 2);
+            drink(c, l != null ? l.hand[0] : feet.add(0, 1, 0), sip, 3, 1); drink(c, l != null ? l.hand[1] : feet.add(0, 1, 0), sip, 3, 2);
         }
     }
 
     // ---- What their Levels bring
 
     private static void worn(Canvas c, Held h, LivingEntity body, BodyTrace.Limbs l, float t, float lit, float zenith, float burn) {
+        if (!c.soft()) return;
         Vec3 across = l.collar[1].subtract(l.collar[0]).normalize(), back = l.spine.subtract(l.chest).normalize(), neck = l.shoulder[0].lerp(l.shoulder[1], .5), up = norm(l.crown.subtract(neck));
         boolean out = h.spent();
-        if (c.glow() && !out) {
-            for (int side = 0; side < 2; side++) bloom(c, l.hand[side], .3F, (.25F + .45F * lit) * Math.min(1, h.share() * 5));
-            if (h.growth >= 1) for (int s = -1; s <= 1; s += 2) { Vec3 eye = l.brow.add(across.scale(s * .115)).add(back.scale(-.012)); c.glow(eye, .1F, AMBER, .35F); c.glow(eye, .05F, CORE, .9F); }
+        float share = Math.min(1, h.share() * 5), night = 1 - under(c), lantern = h.eased(LANTERN, c.partial);
+        float[] warm = burn > .02F ? mix(SUN, DAWN, burn) : SUN;
+        if (!out) {
+            for (int side = 0; side < 2; side++) Radiance.glow(c, l.hand[side], .34F, SUN, (.3F + .5F * lit) * share, .35F + .4F * lit, .4F, side);
+            if (h.growth >= 1) for (int s = -1; s <= 1; s += 2) Radiance.glow(c, l.brow.add(across.scale(s * .115)).add(back.scale(-.012)), .15F, SUN, .9F, .8F, 0, 0);
+            // They light the ground they stand on: a little by night, all round with the lantern lit.
+            float shine = Math.max(.45F * share * night * (.6F + .4F * lit), Math.max(1.15F * lantern, 1.4F * zenith));
+            if (shine > .05F) Radiance.lamp(c, l.chest.add(back.scale(-.55)), 5 + 6 * lantern + 7 * zenith, warm, shine, true, .45F * lantern, .3F);
         }
         if (h.growth >= 2) {
+            // A ring of sun behind the head, like the last of it round the moon; its bright bead is Zenith's gauge.
             Vec3 at = l.crown.subtract(up.scale(.24)).add(back.scale(.34));
             float full = h.surging() ? 1 : h.glowShown;
-            if (c.soft()) c.ring(at, back, .43F, .1F, 0, TWO_PI, out ? ASH : DEEP, out ? .6F : .5F * under(c));
-            else if (!out) {
-                c.ring(at, back, .42F, .07F, 0, TWO_PI, GOLD, .55F);
-                c.ring(at, back, .42F, .025F, 0, TWO_PI, CORE, .5F);
-                if (full > .01F) c.ring(at, back, .42F, .06F, HALF_PI, HALF_PI + full * TWO_PI, WHITE, 1);
-                if (full >= 1) bloom(c, at, .9F, .55F);
+            if (out) Radiance.hoop(c, at, back, .42F, .05F, 0, TWO_PI, EMBER, .45F, .2F, 0, 0);
+            else {
+                Radiance.hoop(c, at, back, .42F, .06F, 0, TWO_PI, warm, .8F, .25F, .3F, 0);
+                Radiance.corona(c, at.subtract(toCamera(c, at).scale(.12)), null, .41F, .82F + .3F * full, warm, .45F + .5F * full, 1, 1, .4F);
+                if (full > .01F) {
+                    Radiance.hoop(c, at, back, .42F, .085F, HALF_PI, HALF_PI + full * TWO_PI, PALE, 1, .2F, 1, .3F);
+                    Radiance.glow(c, AuroraShapes.on(at, across(back), HALF_PI + full * TWO_PI, .42), .3F + .5F * smooth(.95F, 1, full), PALE, 1, 1, .2F, 0);
+                }
             }
         }
-        if (h.growth >= 3 || zenith > 0) {
-            Vec3 at = l.spine.add(back.scale(.16));
-            float reach = zenith > 0 ? 1.75F : 1.25F;
-            if (!out) burst(c, at, back, .4F, reach, zenith > 0 ? 20 : 16, t * (zenith > 0 ? .02F : .012F), zenith > 0 ? .85F : .65F, .4F, .55F, burn > .02F ? mix(GOLD, ROSE, burn) : GOLD);
+        if ((h.growth >= 3 || zenith > 0) && !out) {
+            // Whichever side you see them from, the sun is behind them.
+            Vec3 heart = l.spine, behind = heart.subtract(toCamera(c, heart).scale(.45));
+            Radiance.corona(c, behind, null, .5F, zenith > 0 ? 2.7F : 1.75F, warm, zenith > 0 ? 1 : .6F, 1, 1, .15F);
+            if (zenith > 0) { Radiance.glow(c, behind, 3, warm, .5F, .1F, .5F, 0); loops(c, behind, .62F, 6, .5F, .9F, 34, 51); }
         }
-        if (h.eased(LANTERN, c.partial) > 0 && c.glow()) c.disc(body.getPosition(c.partial).add(0, .05, 0), UP, 4.5F, AMBER, .16F * h.eased(LANTERN, c.partial), 0);
     }
 
     // ---- Sunflight
@@ -114,8 +123,19 @@ final class SunbornBody {
         }
         // In your own view it starts behind you: enough to see when you look back, never across the eye.
         sunBeam(c, path, WIDTH[g] * (1 + .5F * streak), .3F + .7F * power, on * (.55F + .45F * power) * (self ? .6F : 1));
-        if (c.glow() && !self) bloom(c, root, .8F, .5F * on);
-        if (c.glow() && c.level.isDay() && !self) drink(c, feet.add(0, 1.2, 0), .5F * on, 10, 3);
+        if (!c.soft()) return;
+        // Two threads of plasma wind down the beam behind them.
+        int threads = minimal() || self ? 0 : 2;
+        for (int s = 0; s < threads; s++) {
+            Vec3[] line = new Vec3[n + 1];
+            float[] w = new float[n + 1], al = new float[n + 1];
+            Vec3[] b = across(path[n].subtract(path[0]));
+            for (int i = 0; i <= n; i++) { float k = i / (float) n; line[i] = AuroraShapes.on(path[i], b, s * PI + k * 9 + t * .5F, WIDTH[g] * (.35F + .5F * sin(PI * k)) * (.6F + .4F * power)); w[i] = WIDTH[g] * .3F * (1 - .6F * k); al[i] = on * .85F * smooth(0, .1F, k) * (1 - k) * (.4F + .6F * power); }
+            Radiance.plasma(c, line, w, al, SUN, .5F, .6F, s * .4F);
+        }
+        if (!self) { Vec3 heart = heels.lerp(crown, .55); Radiance.corona(c, heart.subtract(toCamera(c, heart).scale(.4)), null, .35F, 1.5F + 2 * STAND[g], SUN, .45F * on, 1, 1, .6F); }
+        Radiance.lamp(c, root.add(0, -.4, 0), 7 + g, SUN, (1 + .8F * power) * on, false, .2F, 0);
+        if (c.level.isDay() && !self) drink(c, feet.add(0, 1.2, 0), .5F * on, 3, 3);
     }
 
     /** {@code n + 1} points back along where they were: {@code ticks} ago at the most, and never longer than {@code most} blocks. */
@@ -174,36 +194,59 @@ final class SunbornBody {
             float seen = h.flag(BEAM) ? 1 : smooth(.2F, 1, beam);
             // Close to your own eye the shaft is held slimmer, or the haze fills the view.
             shaft(c, from, to, w * (self ? .7F : 1), seen * (self ? .85F : 1), smooth(0, 3, since));
-            lens(c, from, look, .3F * (self ? .6F : 1), seen * .8F, 0, 0);
-            Vec3 back = look.scale(-1);
-            for (int i = 0; i < 2; i++) { float age = Mth.positiveModulo(t + i * 5, 10); answer(c, to, back, age, (.6F + w) * seen, i); }
+            lens(c, from, look, .3F * (self ? .6F : 1), seen, 0, 0);
+            burning(c, to, look.scale(-1), .75F + 1.6F * w, seen);
+            double reach = from.distanceTo(to);
+            for (int i = 0; i < 2; i++) if (reach > 4 + i * 8) Radiance.lamp(c, from.lerp(to, i == 0 ? Math.min(.5, 5 / reach) : 12 / reach), 7, SUN, 1.5F * seen, true, .15F, i * .3F);
         }
+        if (!c.soft()) return;
         float gather = Math.max(charge, aim);
         if (gather > 0) {
+            // A star grown in front of the palm: light runs into it, it takes on a face, and its loops begin to stand up.
             boolean aimed = aim > charge;
-            float full = unit(h.since(aimed ? AIMING : CHARGING, p) / (aimed ? SunbornGeometry.AIM_FULL : SunbornGeometry.HEAVY_FULL)), s = self ? .55F : 1;
-            Vec3 at = hand(c, body, true).add(look.scale(.3));
-            lens(c, at, look, (.12F + (aimed ? .26F : .43F) * full) * s, gather, full, .5F);
-            if (aimed) lens(c, at.add(look.scale(.55)), look, .16F * s * full, gather * full, 0, 0);
-            if (full >= 1) burst(c, at.add(look.scale(.5)), look, .1F * s, .75F * s, 10, t * .06F, .7F * gather);
-        }
-        if (prism > 0) prism(c, eye.add(look.scale(1.7)), easeOut(prism) * (self ? .7F : 1), prism * (self ? .28F : 1));
-        if (dogs > 0) {
-            float yaw = (float) Math.toRadians(Mth.rotLerp(p, body.yRotO, body.getYRot()));
-            Vec3 right = new Vec3(-cos(yaw), 0, -sin(yaw));
-            for (int s = -1; s <= 1; s += 2) {
-                Vec3 at = feet.add(right.scale(s * 1.15)).add(0, 2.05 + .06 * sin(t * .1F + s), 0);
-                bloom(c, at, .55F * dogs, dogs); burst(c, at, null, .14F, .5F * dogs, 8, t * .03F * s, .8F * dogs);
-                if (c.glow()) c.ring(at, toCamera(c, at), .34F * dogs, .05F, 0, TWO_PI, CORE, .6F * dogs);
+            float full = unit(h.since(aimed ? AIMING : CHARGING, p) / (aimed ? SunbornGeometry.AIM_FULL : SunbornGeometry.HEAVY_FULL)), s = self ? .5F : 1;
+            Vec3 palm = hand(c, body, true), at = palm.add(look.scale(.42 * (self ? 1.4 : 1)));
+            float beat = full >= 1 ? 1 + .07F * sin(t * 1.1F) : 1;
+            sunlet(c, at, (.05F + (aimed ? .1F : .17F) * full) * s * beat, gather, .55F + .45F * full, full > .35F ? 5 : 0, 13);
+            lens(c, at.add(look.scale(.3 * s)), look, (.14F + (aimed ? .24F : .3F) * full) * s, gather, 0, 0);
+            if (aimed) lens(c, at.add(look.scale(.95 * s)), look, .2F * s * full, gather * full, 0, 0);
+            if (full < 1) for (int i = 0; i < 4; i++) {
+                float k = Mth.positiveModulo(t / 9 + i * .25F, 1), turn = i * 2.4F + Mth.floor(t / 9 + i * .25F) * 1.7F;
+                Vec3[] b = across(look), line = new Vec3[8];
+                float[] w = new float[8], al = new float[8];
+                for (int j = 0; j < 8; j++) { float u = unit(k * 1.3F - .3F * (1 - j / 7F)), off = 1 - u; line[j] = AuroraShapes.on(at.subtract(look.scale(.2 * off)), b, turn + u * 2.6F, 1.1F * off * s); w[j] = (.03F + .05F * j / 7) * s; al[j] = gather * j / 7F * sin(PI * k); }
+                Radiance.plasma(c, line, w, al, SUN, .3F, .8F, i * .3F);
             }
+            Radiance.lamp(c, at, 4 + 5 * full, SUN, (.5F + 1.2F * full) * gather, true, .2F, 0);
+        }
+        if (prism > 0) { prism(c, eye.add(look.scale(1.7)), easeOut(prism) * (self ? .7F : 1), prism * (self ? .55F : 1)); Radiance.lamp(c, eye.add(look.scale(1.7)), 5, PALE, .7F * prism, false, 1, .4F); }
+        if (dogs > 0) {
+            // Mock suns: two, one at each shoulder, and the arc of halo that joins them over the head.
+            float yaw = (float) Math.toRadians(Mth.rotLerp(p, body.yRotO, body.getYRot())), r = 1.2F;
+            Vec3 right = new Vec3(-cos(yaw), 0, -sin(yaw)), way = new Vec3(-sin(yaw), 0, cos(yaw)), mid = feet.add(0, 1.72, 0);
+            for (int s = -1; s <= 1; s += 2) {
+                Vec3 at = mid.add(right.scale(s * r)).add(0, .3 + .05 * sin(t * .1F + s), 0);
+                sunlet(c, at, .17F * dogs, dogs, 1, 4, 3 + s);
+                Radiance.lamp(c, at, 5, SUN, .7F * dogs, true, 0, 0);
+            }
+            Radiance.halo(c, mid, way, r * dogs, .55F, .2F, PI - .2F, SUN, .85F * dogs, 1, .4F, .2F);
         }
         if (shield > 0) {
+            // A lens as tall as they are. What comes at them is seen huge and bent in it, and its rim is the edge of the sun.
             Vec3 at = eye.add(look.scale(1.1)).add(0, -.25, 0);
-            float size = 1.35F * easeOut(shield), a = shield * (self ? .5F : .95F);
-            lens(c, at, look, size, a, 0, 0);
-            burst(c, at, look, size * 1.02F, size * 1.4F, 16, t * .02F, .7F * a, .4F, .55F, GOLD);
+            float size = 1.35F * easeOut(shield), a = shield * (self ? .55F : 1);
+            Radiance.lens(c, at, look, size, size * .2F, a, .9F, SUN);
+            Radiance.hoop(c, at, look, size, .17F, 0, TWO_PI, SUN, a, .7F, .8F, 0);
+            Radiance.halo(c, at, look, size, .7F, SUN, .85F * a, .9F, .7F, .2F);
+            Radiance.corona(c, at.subtract(look.scale(.1)), look, size * .98F, size * 1.75F, SUN, .8F * a, 1, easeOut(shield), .3F);
+            Radiance.lamp(c, at.add(look.scale(.5)), 7, SUN, 1.1F * shield, true, .8F, .2F);
         }
-        if (flash > 0) { float full = unit(h.since(FLASHING, p) / SunbornGeometry.FLASH_FULL); clear(c, hands(c, body).add(look.scale(.15)), (.35F + .8F * full) * (self ? .6F : 1), flash); }
-        if (hang > 0 && c.glow()) c.ring(feet.add(0, -.05, 0), .5F + .1F * sin(t * .4F), .12F, GOLD, .7F * hang);
+        if (flash > 0) {
+            float full = unit(h.since(FLASHING, p) / SunbornGeometry.FLASH_FULL), s = self ? .55F : 1;
+            Vec3 at = hands(c, body).add(look.scale(.2));
+            sunlet(c, at, (.08F + .2F * full) * s, flash, .6F + .4F * full, full > .4F ? 6 : 2, 23);
+            Radiance.lamp(c, at, 5 + 6 * full, PALE, (.6F + 2 * full) * flash, true, .2F, 0);
+        }
+        if (hang > 0) { Radiance.hoop(c, feet.add(0, -.05, 0), UP, .55F + .06F * sin(t * .4F), .13F, 0, TWO_PI, SUN, .8F * hang, .7F, .7F, 0); Radiance.lens(c, feet.add(0, -.08, 0), UP, .5F, .07F, hang, .6F, SUN); }
     }
 }

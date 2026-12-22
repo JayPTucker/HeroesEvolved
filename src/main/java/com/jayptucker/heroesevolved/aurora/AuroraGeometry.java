@@ -45,7 +45,7 @@ public final class AuroraGeometry {
     public static final double STORM_RADIUS = 9;
     /** How high it carries what it holds. */
     public static final double STORM_LIFTS = 3.4;
-    // Pole Shift: needles swing, everything is thrown up, hangs, is slammed down.
+    // Pole Shift: the ground is told in red light, everything is thrown up, hangs, is slammed down.
     public static final int SHIFT_FLIPS = 18, SHIFT_HANGS = 34, SHIFT_SLAMS = 110;
     public static final double SHIFT_RADIUS = 20, SHIFT_HEIGHT = 9;
     // Field Lens.

@@ -14,6 +14,8 @@ import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.redshift.RedshiftPreviewLink;
 import com.jayptucker.heroesevolved.heavyweight.HeavyweightPreviewLink;
+import com.jayptucker.heroesevolved.styles.Piece;
+import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -147,6 +149,8 @@ public final class NewPowersPreview {
         s.add(new Scene("a01-orbit-noon", CLOSE).shoot(10));
         s.add(new Scene("a02-orbit-night", CLOSE).time(NIGHT).with(30).shoot(10));
         s.add(new Scene("a03-orbit-hud", BACK).time(DUSK).hud().set(p -> foe(p, 1, 6, true)).shoot(10));
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "a05-awakens-night" : "a04-awakens", Lens.still(-3.4, 1.9, 5.2, 0, 1.5, 0)).time(night ? NIGHT : NOON).set(p -> { foe(p, 3.4, 1.5, false); foe(p, 2, -4.5, true); }).at(0, NewPowersPreview::awakens)
+                .shoot(4, 10, 16, 22, 27, 30, 32, 34, 37, 41, 46, 52, 60, 68));
         s.add(new Scene("b01-pull", SIDE).set(p -> foe(p, 0, 7, true)).tap(pull).shoot(3, 7, 10, 12, 15, 20));
         s.add(new Scene("b02-reel", SIDE).time(DUSK).set(p -> foe(p, 0, 7, true)).hold(pull, 26).shoot(8, 14, 22, 28, 31));
         s.add(new Scene("b03-lodestar", WIDE).with(12, "aurora_lodestar").set(p -> { foe(p, -2, 9, true); foe(p, 2, 10, true); }).hold(pull, 40).shoot(12, 28, 38));
@@ -194,6 +198,7 @@ public final class NewPowersPreview {
         s.add(new Scene("i11-flux-tap", WIDE).with(22, "aurora_flux_tap").set(p -> { foe(p, 0, 6, true); foe(p, 3, 8, true); foe(p, -3, 8, true); }).tap("aurora_flux_tap").shoot(4, 9, 12, 16));
         s.add(new Scene("i12-pole-shift", FAR).with(26, "aurora_pole_shift").set(p -> { foe(p, 0, 6, true); foe(p, 4, 8, true); foe(p, -4, 5, false); }).tap("aurora_pole_shift").shoot(10, 19, 36, 70, 108, 112, 118));
         s.add(new Scene("j01-iron-tide", FAR).with(20).set(p -> { foe(p, 0, 6, true); foe(p, 2, 9, false); foe(p, -2, 12, true); }).at(0, p -> ultimate(p, "aurora_iron_tide")).shoot(10, 28, 44, 60, 73, 78));
+        s.add(new Scene("j05-iron-tide-front", Lens.still(-10, 4, 23, 1, 2, 7)).time(DUSK).with(20).set(p -> { foe(p, 0, 9, true); foe(p, 3, 11, false); foe(p, -3, 13, true); }).at(0, p -> ultimate(p, "aurora_iron_tide")).shoot(28, 44, 52, 60, 70));
         s.add(new Scene("j02-magnetosphere", FAR).with(20).set(p -> foe(p, 0, 9, true)).at(0, p -> ultimate(p, "aurora_magnetosphere")).at(30, p -> arrow(p, 0, 9)).shoot(10, 34, 42));
         s.add(new Scene("j03-northern-lights", Lens.still(-4, 1.5, -14, 0, 14, 10)).time(NIGHT).with(20).at(0, p -> ultimate(p, "aurora_northern_lights")).shoot(20, 60));
         s.add(new Scene("j04-northern-lights-noon", Lens.still(-4, 1.5, -14, 0, 12, 10)).with(20).at(0, p -> ultimate(p, "aurora_northern_lights")).shoot(60));
@@ -203,12 +208,28 @@ public final class NewPowersPreview {
         return s;
     }
 
+    private static void piece(ServerPlayer p, com.jayptucker.heroesevolved.styles.Piece piece, Vec3 from, Vec3 to, float scale, net.minecraft.world.entity.Entity bound, int seed) {
+        com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(p.serverLevel(), piece, from, to, scale, bound, 0, seed);
+    }
+
+    /** The power wakes for the first time, whatever this player has seen before. */
+    private static void awakens(ServerPlayer p) {
+        ResourceLocation power = power();
+        com.jayptucker.heroesevolved.intro.PowerIntroService.forget(p);
+        var seen = new java.util.HashSet<>(p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).seen());
+        seen.remove(power);
+        p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY, new com.jayptucker.heroesevolved.intro.PowerIntroHistory(seen));
+        com.jayptucker.heroesevolved.intro.PowerIntroService.acquired(p, power);
+    }
+
     private static List<Scene> sunborn() {
         String shot = "sunborn_sunshot", glass = "sunborn_burning_glass", flash = "sunborn_flash", spot = "sunborn_sunspot", prism = "sunborn_prism";
         List<Scene> s = new ArrayList<>();
         s.add(new Scene("a01-veins-noon", CLOSE).shoot(10));
         s.add(new Scene("a02-veins-night", CLOSE).time(NIGHT).with(30).shoot(10));
         s.add(new Scene("a03-veins-hud", BACK).time(DUSK).hud().set(p -> foe(p, 1, 6, false)).shoot(10));
+        for (boolean night : new boolean[]{false, true}) s.add(new Scene(night ? "a05-awakens-night" : "a04-awakens", Lens.still(-3.4, 1.9, 5.2, 0, 1.5, 0)).time(night ? NIGHT : NOON).set(p -> { foe(p, 1.5, 5, false); foe(p, -3, 3.5, false); }).at(0, NewPowersPreview::awakens)
+                .shoot(4, 10, 16, 22, 27, 30, 32, 34, 37, 41, 46, 52, 60, 68));
         s.add(new Scene("b01-shot", SIDE).set(p -> foe(p, 0, 8, false)).tap(shot).shoot(1, 3, 4, 6, 9));
         s.add(new Scene("b02-heavy", SIDE).set(p -> foe(p, 0, 8, false)).hold(shot, 27).shoot(10, 25, 29, 31, 34));
         s.add(new Scene("b03-six-gun", SIDE).time(DUSK).with(12, "sunborn_six_gun").set(p -> foe(p, 0, 8, false)).hold(shot, 45).shoot(9, 11, 17, 22, 26, 29, 38));
@@ -256,6 +277,16 @@ public final class NewPowersPreview {
         s.add(new Scene("j01-sunspear", FAR).with(20).set(p -> { foe(p, 0, 7, false); foe(p, 2, 11, false); }).at(0, p -> ultimate(p, "sunborn_sunspear")).shoot(12, 34, 42, 54, 80));
         s.add(new Scene("j02-aureole", FAR).with(20).set(p -> foe(p, 0, 8, false)).at(0, p -> ultimate(p, "sunborn_aureole")).shoot(10, 40));
         s.add(new Scene("j03-long-day", FAR).time(NIGHT).with(20).at(0, p -> ultimate(p, "sunborn_long_day")).shoot(20, 60));
+        s.add(new Scene("j04-long-day-below", Lens.still(-16, 1.2, -14, 6, 15, 10)).time(NIGHT).with(20).at(0, p -> ultimate(p, "sunborn_long_day")).shoot(20, 60));
+        // The ones no single key press shows from outside: light shared with a friend, a pool to stand in, the undead searing.
+        s.add(new Scene("i11-shared", SIDE).time(DUSK).set(p -> { foe(p, 0, 6, false); foe(p, 3, 4, false); }).at(0, p -> {
+            var foes = p.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(9));
+            if (foes.size() < 2) return;
+            var to = foes.get(0); var other = foes.get(1);
+            piece(p, com.jayptucker.heroesevolved.styles.Piece.SUN_SHARE, p.getEyePosition(), to.getEyePosition(), 1, to, 14);
+            piece(p, com.jayptucker.heroesevolved.styles.Piece.SUN_POOL, other.position(), other.position().add(0, 1, 0), 3, null, 80);
+            piece(p, com.jayptucker.heroesevolved.styles.Piece.SUN_SEARED, other.getEyePosition(), other.getEyePosition().add(0, 1, 0), 1, other, 0);
+        }).shoot(6, 12, 18, 26));
         s.add(new Scene("r01-through-seams", WIDE).with(20).set(p -> { foe(p, 4, 8, false); foe(p, -4, 9, false); foe(p, 0, 11, false); com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(-2.4, 0, .5), anchor.add(0, 1.5, 4), anchor.add(3.4, 1.6, 5), anchor.add(-3.4, 1.6, 6), anchor.add(.6, 2.8, 8)); look(p, 0, 1.5, 4); })
                 .at(20, p -> press(p, "seam-beam", glass)).at(56, p -> release(p, glass)).at(70, p -> { CooldownService.clearAll(p); press(p, "seam-shot", shot); release(p, shot); }).shoot(16, 34, 44, 54, 71, 73, 75));
         s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(1, 3, 11, 20, 29, 38));
@@ -1041,6 +1072,64 @@ public final class NewPowersPreview {
         for (int i = 0; i < B.size(); i++) block(p, -4 + i % 9, i / 9, 6 + 2 * (i / 9) - (i / 9) * 2, B.get(i).defaultBlockState());
     }
 
+    // ------------------------------------------------------------------ what a crowded fight costs
+
+    /** Six fighters round the wielder, all using this power at once for five seconds: the pieces, without the damage. */
+    private static Scene crowd() {
+        Scene s = new Scene("z01-crowd", Lens.still(-17, 8, -6, 0, 2, 5)).time(DUSK).with(20).set(p -> { for (int i = 0; i < 6; i++) foe(p, 9 * Math.cos(i * Math.PI / 3), 5 + 9 * Math.sin(i * Math.PI / 3), false); });
+        boolean sun = power().equals(NewPowers.SUNBORN);
+        var often = sun ? List.of(Piece.SUN_MUZZLE, Piece.SUN_SLUG, Piece.SUN_HIT, Piece.SUN_FLASH, Piece.SUN_CRESCENT, Piece.SUN_RAY, Piece.SUN_STEP)
+                : List.of(Piece.AURORA_REPULSE, Piece.AURORA_PULL, Piece.AURORA_HIT, Piece.AURORA_LASH, Piece.AURORA_WEB, Piece.AURORA_RIBBON, Piece.AURORA_DRIVER);
+        var once = sun ? List.of(Piece.SUN_ULT_DAY, Piece.SUN_ZENITH, Piece.SUN_LAMP, Piece.SUN_POOL, Piece.SUN_ULT_AUREOLE)
+                : List.of(Piece.AURORA_ULT_LIGHTS, Piece.AURORA_ULT_DOME, Piece.AURORA_SCRAPSTORM, Piece.AURORA_ULT_TIDE, Piece.AURORA_SHIFT);
+        for (int t = 20; t < 120; t += 5) {
+            int beat = t / 5;
+            s.at(t, p -> {
+                for (int i = 0; i < 6 && i < ACTORS.size(); i++) {
+                    Entity by = ACTORS.get(i), foe = ACTORS.get((i + 2) % 6);
+                    if (beat == 4 && i < once.size()) SetPiecePayload.sendSeeded(p.serverLevel(), once.get(i), by.position(), foe.position(), 7, by, 0, 0);
+                    SetPiecePayload.sendSeeded(p.serverLevel(), often.get((beat + i) % often.size()), by.position().add(0, 1.2, 0), foe.position().add(0, 1.2, 0), 5, by, 0, 0);
+                }
+            });
+        }
+        return s.at(1, p -> { cost("nobody casting"); }).at(18, p -> cost(null)).at(24, p -> cost("six casting at once")).at(120, p -> cost(null)).shoot(40, 70, 100);
+    }
+
+    private static String costing;
+    private static long cpu, gpu, wall, most, began, frameBegan;
+    private static int frames, asked;
+    private static final int[] QUERY = new int[2];
+    private static boolean timed;
+    /** Starts counting under a name, or (null) stops and says what it came to. */
+    private static void cost(String name) {
+        Minecraft.getInstance().execute(() -> {
+            if (name == null && costing != null && frames > 0) PreviewQuiet.report(String.format("NEW_POWERS COST %s, %s: %d frames of %.1f ms; set pieces %.2f ms on the processor (worst %.2f), %.2f ms on the graphics card", power().getPath(), costing,
+                    frames, wall / 1e6 / frames, cpu / 1e6 / frames, most / 1e6, asked == 0 ? 0 : gpu / 1e6 / asked));
+            costing = name; cpu = gpu = wall = most = 0; frames = asked = 0; frameBegan = 0;
+            Minecraft.getInstance().options.enableVsync().set(name == null);
+            Minecraft.getInstance().options.framerateLimit().set(name == null ? 120 : 260);
+        });
+    }
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST) public static void before(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (costing == null || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        if (QUERY[0] == 0) org.lwjgl.opengl.GL15.glGenQueries(QUERY);
+        // The one of two frames ago has its answer by now, so nothing waits for it.
+        int q = QUERY[frames & 1];
+        if (frames >= 2 && org.lwjgl.opengl.GL15.glGetQueryObjecti(q, org.lwjgl.opengl.GL15.GL_QUERY_RESULT_AVAILABLE) != 0) { gpu += org.lwjgl.opengl.GL33.glGetQueryObjecti64(q, org.lwjgl.opengl.GL15.GL_QUERY_RESULT); asked++; }
+        org.lwjgl.opengl.GL15.glBeginQuery(org.lwjgl.opengl.GL33.GL_TIME_ELAPSED, q);
+        timed = true;
+        began = System.nanoTime();
+        if (frameBegan != 0) wall += began - frameBegan;
+        frameBegan = began;
+    }
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.LOWEST) public static void after(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (!timed || event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        long took = System.nanoTime() - began;
+        org.lwjgl.opengl.GL15.glEndQuery(org.lwjgl.opengl.GL33.GL_TIME_ELAPSED);
+        timed = false;
+        cpu += took; most = Math.max(most, took); frames++;
+    }
+
     private static void hilt(ServerPlayer p, boolean drawn) { WorldwalkingPreviewLink.hilt(p, drawn); }
     private static void hang(ServerPlayer p, double x, double y, double z) { WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z)); }
     private static void again(ServerPlayer p, String move) { CooldownService.clearAll(p); PlayerEnergyService.restore(p, 9999); press(p, "again", move); release(p, move); }
@@ -1218,8 +1307,10 @@ public final class NewPowersPreview {
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             int again = Integer.getInteger("heroes.newpowers.again", 1);
-            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
-                    : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
+            List<Scene> all = power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
+                    : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
+            if (!across()) all.add(crowd());
+            scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }
         // The server is seconds behind after making two worlds, and hurries to catch up: a scene photographed meanwhile runs too fast.
         if (age < (across() ? 440 : 170)) return;

@@ -369,6 +369,8 @@ public final class SetPieceClient {
                 pass(c, Canvas.Pass.SOFT);
                 // Air that bends, under the light drawn next.
                 Refraction.flush();
+                // Light worked out per pixel: stars, glass, plasma, and what falls on the ground.
+                Radiance.flush(c);
                 RenderSystem.enableBlend();
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
                 pass(c, Canvas.Pass.GLOW);

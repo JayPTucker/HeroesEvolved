@@ -402,6 +402,8 @@ public final class PowerIntroService {
             default -> SoundEvents.WIND_CHARGE_BURST.value();
         };
         sound(player, sound, 0.9F, 0.7F);
+        if (acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, true);
+        if (acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, true);
         if (acts.equals("radiation")) {
             RadiationService.beginChargeEffects(player);
             RadiationService.syncVisuals(player);
@@ -1078,6 +1080,8 @@ public final class PowerIntroService {
         // Cut short (death, logout, the power taken away): the view comes home now.
         if (session != null && session.age > 0) Ultimates.Cam.end(player);
         if (session != null && session.acts.equals("worldwalking")) com.jayptucker.heroesevolved.worldwalking.Waking.cancel(player);
+        if (session != null && session.acts.equals("sunborn")) com.jayptucker.heroesevolved.sunborn.SunbornService.waking(player, false);
+        if (session != null && session.acts.equals("aurora")) com.jayptucker.heroesevolved.aurora.AuroraService.waking(player, false);
         if (session != null && session.acts.equals("radiation")) {
             com.jayptucker.heroesevolved.radiation.RadiationDecay.clear(player);
             endRadiation(session);

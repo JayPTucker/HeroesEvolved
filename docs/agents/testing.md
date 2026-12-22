@@ -118,6 +118,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 ## Before you blame your change
 
 <!-- from the body-motion audit, November 2026 -->
+- **Don't start a preview or a compile while tests run in the same worktree.** They share `build/classes`: the second
+  build rewrites the classes the test server is still loading, and it dies halfway with a `NoClassDefFoundError` for a
+  class nobody touched (`ConjureRules`, December 22, 2026). Run the tests again on their own.
 - **A focused suite can crash on classes we deleted.** Each focused script compiles into its own folder
   (`build/<name>-test-runtime`), and Gradle can leave deleted classes there. The radiation suite still held a retired boss's,
   and crashed the server before any test ran (`does not have member field ... 'elleEnabled'`). If a suite dies on a

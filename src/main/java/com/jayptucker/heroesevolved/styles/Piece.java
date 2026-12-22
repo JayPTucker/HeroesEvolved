@@ -1027,7 +1027,9 @@ public enum Piece {
     ENT_PRINT(16), ENT_LEAP(12), ENT_SLIP(18), ENT_FALLS(46), ENT_ASH(64), ENT_STATUE(com.jayptucker.heroesevolved.entropy.EntropyGeometry.STATUE), ENT_STATUE_FALLS(44), ENT_HOME(24), ENT_CATCH(22), ENT_DUD(24),
     ENT_POWDER(26), ENT_SCRAPE(14), ENT_THROWN(30), ENT_SPLASH(20), ENT_RAIN(30), ENT_KNOCK(26), ENT_CAVE(44), ENT_SCRAP(22), ENT_SOIL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.SOIL), ENT_ASHFALL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.ASHFALL),
     ENT_HANDFUL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_SINK + com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_HOLD + 30), ENT_DRAW(26), ENT_GREY(26), ENT_GIVEN(28), ENT_WEATHER(20),
-    ENT_ULT_EVERYTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_OUT + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_STILL + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_BACK + 24), ENT_ULT_NOTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.NOTHING_LANDS), ENT_ULT_GOOD(com.jayptucker.heroesevolved.entropy.EntropyGeometry.GOOD_GIVES + 30);
+    ENT_ULT_EVERYTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_OUT + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_STILL + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_BACK + 24), ENT_ULT_NOTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.NOTHING_LANDS), ENT_ULT_GOOD(com.jayptucker.heroesevolved.entropy.EntropyGeometry.GOOD_GIVES + 30),
+    // The first time each of these wakes, charge and release in one (seed below 0: it was cut short, draw no more of it).
+    SUN_WAKE(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED + 50), AURORA_WAKE(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED + 56);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

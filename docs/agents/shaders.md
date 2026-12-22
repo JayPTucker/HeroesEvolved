@@ -154,6 +154,21 @@ Every client render path, checked against the facts above. "Fixed" is this chang
   out of the cloud behind. Writing depth during the colour pass instead would let blended shapes hide each other.
   On Fabulous, rebind `getParticlesTarget()` first: a `RenderType.lightning()` draw earlier in the stage leaves the
   main target bound.
+- **Light worked out per pixel, and how it survives a pack.** `client/effects/setpiece/Radiance` draws stars, coronas,
+  plasma, glass, caustics, lamps, aurora curtains, marks on the ground and polished iron with one core shader
+  (`heroes_radiance`, its look picked by the `Cloth` uniform), queued in the SOFT pass and flushed by `SetPieceClient`.
+  Iris skips that shader in the world, so `RadianceTiles` draws each look in use into a small texture in
+  `RenderFrameEvent.Pre`, before the pack takes over, and the same shapes are then drawn with vanilla's
+  `position_tex_color`. What it cost to learn:
+  - **clear the tile every frame.** A pixel the shader discards keeps last frame's colour, and a stale outline floated a
+    block outside every mark;
+  - **many sheets deep, the pack's bloom turns light white.** Curtains and marks are drawn at 0.4 and 0.5 of their light;
+  - **step the numbers that make a tile** (`canon`, `paint`), or a changing one asks for a new texture every frame;
+  - glass bends nothing, lamps are left to the pack's bloom, and iron falls back to plain bars.
+- **Per-pixel shapes still show their polygons in four places:** a strip that turns to the camera folds into bare triangles
+  where it runs along the view (`Radiance.ribbon` fades it there); a glow that meets the ground is cut in a line
+  (`clear_of` fades it by depth); a closed ring shows a seam unless its ends overlap and cross-fade (`Look.lap`); and a
+  pattern wound by `atan` shows a seam unless it repeats a whole number of times.
 - **Anything a render event changes must be safe to run twice a frame:** key per-frame state by entity and time (tick
   plus partial), put borrowed fields back in the render's own Post, and advance blends by time, never once per call.
   `PoseBracket`, `FlightPoseRenderer` and `BodyMotion` show how.

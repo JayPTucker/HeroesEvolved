@@ -21,10 +21,15 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
 
 ## The look: four rules
 
-1. **No thin lines.** A ray is a tapered wedge; a beam is a wide shaft with a white core, a gold sheath and halos sliding
-   along it.
+They are holding a star, so every shape is a star's anatomy or what a lens does to light. All of it is drawn by
+`Radiance` (see [shaders.md](../shaders.md), "Light worked out per pixel"), never by plain triangles.
+
+1. **Star parts and optics.** A gathered shot is a small star (`star`, `corona`), a throw is a prominence (`plasma`), what
+   is spent leaves a sunspot (`scar`), light through a lens lies on the ground as caustics (`caustic`), and it falls on
+   everything near and throws bodies' shadows (`lamp`). A beam is a wide shaft (`shaft`) with a white core, a gold sheath
+   and halos sliding along it; **the user likes the beams, so leave them.**
 2. **Gather, then give.** A lens forms and gathers to a white focus (the plan), then gives the light (the build).
-3. **Areas are telegraphed by focal rings** that tighten to a point. Aurora's telegraph is compass needles.
+3. **Areas are telegraphed by focal rings** that tighten to a point. Aurora's are ovals whose rays reach in.
 4. **What light strikes answers** with a white flash, a halo on the struck face and a gold glow that cools.
 
 **Never fire.** No move places fire or sets a body alight; heat is damage, melting and glow. The palette is white-gold,
@@ -56,6 +61,14 @@ the instant the light leaves, then the recoil runs down through the back foot.
 
 ## Reusable patterns
 
+- **Hold green back or gold turns lemon.** Bright gold clips red first, then green, and passes through yellow-green on
+  the way to white. The shader's `expose` bends it through cream. Gold light laid over grass is lime unless it also
+  covers a little of the grass.
+- **Loops round a star thin as it grows.** Magnetic loops drawn at a hand-held star's thickness read as wings or petals
+  on a big one.
+- **A hit's light goes at once.** The foe has been thrown by the next tick, so a star left where they stood looks like a
+  mistake: two or three ticks, then only the ground remembers.
+
 - **A style's strike is not a move.** Hip shots go through `Light.fire`, which grows a move with Level, so the style
   divides that growth back out.
 - **A held beam has weight.** Burning Glass slows its wielder by 35% until Burning Sky; without that nothing stopped a
@@ -74,4 +87,5 @@ bent by a prism, a lens or a glance).
 - The reactions with Mirage and Duplication, which aren't built.
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Sunborn like any power with no answer of its
   own.
-- The awakening is written but nothing in play starts it until the crossing does.
+- The awakening is written (`SUN_WAKE`, begun and cut short by `SunbornService.waking`) but nothing in play starts it
+  until the crossing does.
