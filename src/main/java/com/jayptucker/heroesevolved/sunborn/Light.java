@@ -1,0 +1,245 @@
+package com.jayptucker.heroesevolved.sunborn;
+
+import com.jayptucker.heroesevolved.aurora.AuroraNodes;
+import com.jayptucker.heroesevolved.combat.StyleHits;
+import com.jayptucker.heroesevolved.network.SetPiecePayload;
+import com.jayptucker.heroesevolved.newpower.Casts;
+import com.jayptucker.heroesevolved.newpower.NewPowers;
+import com.jayptucker.heroesevolved.newpower.Techniques;
+import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static com.jayptucker.heroesevolved.sunborn.SunbornService.*;
+
+/**
+ * How Sunborn's light travels: straight, until something bends it. A shot is worked out leg by leg when it leaves the
+ * hand (a leg ends at a prism, an Aurora's Field Lens or Curtain, a face it glances off, or where it stops), and each
+ * leg flies at {@link SunbornGeometry#SHOT_SPEED} and strikes who it meets on the tick it is drawn there.
+ */
+public final class Light {
+    private static final int MOST_LEGS = 5;
+
+    private Light() {}
+
+    /** One shot's nature. {@code pierces}: how many bodies it goes through; {@code width}: how near is a hit. */
+    public record Shot(double damage, double range, int pierces, double width, boolean halo, boolean crit, boolean heavy) {
+        Shot times(double k) { return new Shot(damage * k, range, pierces, width, halo, crit, heavy); }
+    }
+
+    /** Fires a shot from {@code from} toward {@code to}. */
+    static void fire(ServerPlayer p, Vec3 from, Vec3 to, Shot shot) { leg(p, from, to.subtract(from).normalize(), shot, shot.range, 0, new HashSet<>(), null, 0); }
+
+    static void fire(ServerPlayer p, Vec3 from, LivingEntity at, Shot shot) { leg(p, from, Casts.centre(at).subtract(from).normalize(), shot, shot.range, 0, new HashSet<>(), at, 0); }
+
+    private static void leg(ServerPlayer p, Vec3 from, Vec3 way, Shot shot, double left, int legs, Set<Object> met, LivingEntity seek, int wait) {
+        if (left < .5 || legs > MOST_LEGS) return;
+        BlockHitResult hit = clip(p.serverLevel(), from, from.add(way.scale(left)), true);
+        Vec3 end = hit.getLocation();
+        // What bends light, nearest first.
+        Prisms.Set prism = Prisms.meets(p, from, end, met);
+        AuroraNodes.Bent bent = met.contains("aurora") ? null : AuroraNodes.bends(p, from, end);
+        double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
+        List<Runnable> after = new ArrayList<>();
+        int next = legs + 1;
+        if (prism != null && toPrism <= toBent) {
+            end = prism.met(from, end);
+            met.add(prism);
+            Vec3 out = end;
+            int then = SunbornGeometry.shotTicks(from, end);
+            after.add(() -> {
+                int n = prism.spend(p, shot);
+                List<LivingEntity> foes = prism.finds(p, out, n);
+                boolean set = prism.set;
+                for (int i = 0; i < n; i++) {
+                    LivingEntity foe = set || SunbornService.has(p, "bank_shot") ? i < foes.size() ? foes.get(i) : set && !foes.isEmpty() ? foes.getFirst() : null : null;
+                    Vec3 turned = foe != null ? Casts.centre(foe).subtract(out).normalize() : fan(way, i, n, set ? .5 : .16);
+                    leg(p, out, turned, shot.times(n == 1 ? 1.15 : n > 3 ? .5 : .7), Math.max(left - out.distanceTo(from), 16), next, new HashSet<>(met), foe, 0);
+                }
+            });
+        } else if (bent != null) {
+            end = bent.at();
+            met.add("aurora");
+            Vec3 out = end;
+            after.add(() -> {
+                // Through a Lens it goes where the Aurora looks; through a Curtain it only comes apart.
+                Vec3 on = bent.lens() ? bent.towards().subtract(out).normalize() : way;
+                for (int i = 0; i < 3; i++) leg(p, out, fan(on, i, 3, .14), shot.times(.75), Math.max(left - out.distanceTo(from), 16), next, new HashSet<>(met), null, 0);
+                SetPiecePayload.send(p.serverLevel(), Piece.AURORA_RIPPLE, out, out.add(on), 1.4F, null);
+            });
+        } else if (hit.getType() == HitResult.Type.BLOCK) {
+            Vec3 face = Vec3.atLowerCornerOf(hit.getDirection().getNormal()), out = end;
+            BlockState state = p.level().getBlockState(hit.getBlockPos());
+            boolean water = !state.getFluidState().isEmpty(), mirror = water || state.is(BlockTags.ICE) || glass(state);
+            boolean low = Math.abs(way.dot(face)) < .5;
+            boolean glances = !met.contains("glanced") && (SunbornService.has(p, "glancing_shot") && (mirror || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.STONE_BRICKS) || state.is(net.neoforged.neoforge.common.Tags.Blocks.STONES) || state.is(net.neoforged.neoforge.common.Tags.Blocks.COBBLESTONES)) || mirror && low);
+            boolean found = mirror && low;
+            after.add(() -> {
+                strike(p, out, face, shot.heavy ? 1.3 : .8, null);
+                if (!glances) return;
+                if (found) Techniques.find(p, NewPowers.SUNBORN, "mirror_shot");
+                Vec3 away = way.subtract(face.scale(2 * way.dot(face))), start = out.add(face.scale(.08));
+                Set<Object> on = new HashSet<>(met);
+                on.add("glanced");
+                LivingEntity foe = SunbornService.has(p, "glancing_shot") ? nearest(p, start, 14, SunbornService.has(p, "bank_shot")) : null;
+                leg(p, start, foe != null ? Casts.centre(foe).subtract(start).normalize() : away, shot.times(.85), 20, next, on, foe, 0);
+            });
+        } else after.add(() -> {});
+        Casts.start(new Slug(p, from, end, shot, seek, wait, after, met));
+    }
+
+    /** A shot's next foe: the nearest in sight of a point, haloed ones first if {@code marked}. */
+    static LivingEntity nearest(ServerPlayer p, Vec3 from, double range, boolean marked) {
+        return StyleHits.foes(p, from, range).stream().filter(t -> StyleHits.exposed(p, from, Casts.centre(t)))
+                .min(Comparator.comparingDouble(t -> t.distanceToSqr(from) * (marked && SunbornNodes.haloed(t) ? .05 : 1))).orElse(null);
+    }
+
+    static Vec3 fan(Vec3 way, int i, int n, double spread) {
+        Vec3 side = StyleHits.right(way.multiply(1, 0, 1).lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : way.multiply(1, 0, 1).normalize());
+        return way.add(side.scale((i - (n - 1) / 2.0) * spread)).normalize();
+    }
+
+    static boolean glass(BlockState state) { return state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS) || state.is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES); }
+
+    /** What light stops at. {@code water}: a shot can glance off the surface of water; a beam goes on through it. */
+    static BlockHitResult clip(ServerLevel level, Vec3 a, Vec3 b, boolean water) {
+        return level.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, water && level.getFluidState(BlockPos.containing(a)).isEmpty() ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()));
+    }
+
+    /** The answer where light strikes: a white flash, a halo on the struck face, a gold glow that cools. */
+    static void strike(ServerPlayer p, Vec3 at, Vec3 face, double size, LivingEntity bound) {
+        SetPiecePayload.send(p.serverLevel(), Piece.SUN_HIT, at, at.add(face), (float) size, bound);
+    }
+
+    /** A foe struck by light that something had bent on its way: a prism, a Field Lens, a face it glanced off (the Evolved trial). */
+    static void bentHit(ServerPlayer p) { com.jayptucker.heroesevolved.progression.EvolutionTrials.advance(p, NewPowers.SUNBORN); }
+
+    /** One leg of a shot in the air. */
+    private static final class Slug extends Casts.Cast {
+        private final Vec3 from, to;
+        private final Shot shot;
+        private final LivingEntity seek;
+        private final int wait, flight;
+        private final List<Runnable> after;
+        private final Set<Object> met;
+        private final Set<UUID> struck = new HashSet<>();
+        private Vec3 at;
+        private int left;
+        Slug(ServerPlayer p, Vec3 from, Vec3 to, Shot shot, LivingEntity seek, int wait, List<Runnable> after, Set<Object> met) {
+            super(p, NewPowers.SUNBORN);
+            this.from = from; this.to = to; this.shot = shot; this.seek = seek; this.wait = wait; this.after = after; this.met = met; at = from; left = shot.pierces;
+            flight = SunbornGeometry.shotTicks(from, to);
+            for (Object o : met) if (o instanceof UUID id) struck.add(id);
+            SetPiecePayload.sendSeeded(level, Piece.SUN_SLUG, from, to, shot.heavy ? 1.8F : 1, null, wait, flight);
+        }
+        @Override protected boolean loose() { return true; }
+        @Override protected boolean tick() {
+            int t = age - wait;
+            if (t <= 0) return true;
+            Vec3 next = from.lerp(to, Math.min(1, t / (double) flight));
+            for (LivingEntity foe : met(at, next)) {
+                struck.add(foe.getUUID()); met.add(foe.getUUID());
+                hit(foe, next.subtract(at).normalize());
+                if (left-- <= 0) return false;
+            }
+            at = next;
+            if (t < flight) return true;
+            for (Runnable then : after) then.run();
+            return false;
+        }
+        private List<LivingEntity> met(Vec3 a, Vec3 b) {
+            Vec3 way = b.subtract(a);
+            List<LivingEntity> list = new ArrayList<>();
+            for (LivingEntity t : StyleHits.foes(p, a.lerp(b, .5), way.length() * .5 + 2)) {
+                if (struck.contains(t.getUUID())) continue;
+                var box = t.getBoundingBox().inflate(shot.width + (t == seek ? .5 : 0));
+                if (box.contains(a) || box.clip(a, b).isPresent()) list.add(t);
+            }
+            list.sort(Comparator.comparingDouble(t -> t.distanceToSqr(a)));
+            return list;
+        }
+        private void hit(LivingEntity foe, Vec3 way) {
+            double damage = shot.damage * (SunbornNodes.haloed(foe) || SunbornNodes.marked(p, foe) ? 1.25 : 1) * (shot.crit ? 1.5 : 1);
+            boolean haloed = SunbornNodes.haloed(foe);
+            Casts.hurt(p, foe, SunbornService.damage(p, damage));
+            Casts.move(foe, way.multiply(1, 0, 1).scale(shot.heavy ? .45 : .12).add(0, shot.heavy ? .14 : .03, 0));
+            Vec3 at = Casts.centre(foe).subtract(way.scale(foe.getBbWidth() * .5));
+            strike(p, at, way.scale(-1), shot.crit || shot.heavy ? 1.4 : .9, foe);
+            sound(p, at, shot.crit ? SoundEvents.PLAYER_ATTACK_CRIT : SoundEvents.AMETHYST_CLUSTER_BREAK, .8F, 1.5F);
+            if (shot.halo) SunbornNodes.halo(p, foe);
+            if (met.stream().anyMatch(o -> o instanceof Prisms.Set || o instanceof String)) bentHit(p);
+            if (haloed && SunbornService.has(p, "golden_hour")) Daylight.DAYLIGHT.give(p, 2.5, false);
+        }
+    }
+
+    // ---- Beams
+
+    /** One straight stretch of a beam and who it lies on. */
+    record Ray(Vec3 from, Vec3 to, List<LivingEntity> foes, BlockHitResult block) {}
+
+    /** A beam traced this tick: its first stretch, then whatever it was bent or split into. */
+    static List<Ray> beam(ServerPlayer p, Vec3 from, Vec3 way, double range, double width, boolean clear) {
+        List<Ray> rays = new ArrayList<>();
+        Vec3 to = from.add(way.scale(range));
+        BlockHitResult hit = clear ? clearClip(p.serverLevel(), from, to) : clip(p.serverLevel(), from, to, false);
+        Vec3 end = hit.getLocation();
+        Prisms.Set prism = Prisms.meets(p, from, end, Set.of());
+        AuroraNodes.Bent bent = AuroraNodes.bends(p, from, end);
+        double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
+        if (prism == null && bent == null) { rays.add(ray(p, from, end, width, hit)); return rays; }
+        end = toPrism <= toBent ? prism.met(from, end) : bent.at();
+        rays.add(ray(p, from, end, width, null));
+        int n = toPrism <= toBent ? SunbornService.has(p, "spectrum") ? 7 : 5 : 3;
+        Vec3 start = end;
+        List<LivingEntity> foes = StyleHits.foes(p, start, range).stream().filter(t -> StyleHits.exposed(p, start, Casts.centre(t)))
+                .sorted(Comparator.comparingDouble(t -> -Casts.centre(t).subtract(start).normalize().dot(way))).limit(n).toList();
+        Vec3 on = bent != null && toBent < toPrism && bent.lens() ? bent.towards().subtract(start).normalize() : way;
+        for (int i = 0; i < Math.max(foes.size(), 3); i++) {
+            Vec3 turned = i < foes.size() && (toPrism <= toBent || bent.lens()) ? Casts.centre(foes.get(i)).subtract(start).normalize() : fan(on, i, 3, .22);
+            BlockHitResult far = clip(p.serverLevel(), start, start.add(turned.scale(range)), false);
+            rays.add(ray(p, start, far.getLocation(), width * .8, far));
+        }
+        return rays;
+    }
+
+    private static Ray ray(ServerPlayer p, Vec3 a, Vec3 b, double width, BlockHitResult block) {
+        List<LivingEntity> on = new ArrayList<>();
+        for (LivingEntity t : StyleHits.foes(p, a.lerp(b, .5), a.distanceTo(b) * .5 + 2)) {
+            var box = t.getBoundingBox().inflate(width);
+            if (box.contains(a) || box.clip(a, b).isPresent()) on.add(t);
+        }
+        return new Ray(a, b, on, block);
+    }
+
+    /** Clear Through: glass, ice and leaves don't stop a beam. */
+    private static BlockHitResult clearClip(ServerLevel level, Vec3 a, Vec3 b) {
+        Vec3 way = b.subtract(a).normalize(), from = a;
+        for (int i = 0; i < 24; i++) {
+            BlockHitResult hit = clip(level, from, b, false);
+            if (hit.getType() == HitResult.Type.MISS) return hit;
+            BlockState state = level.getBlockState(hit.getBlockPos());
+            if (!glass(state) && !state.is(BlockTags.ICE) && !(state.getBlock() instanceof LeavesBlock) && !state.is(Blocks.SNOW)) return hit;
+            from = hit.getLocation().add(way.scale(.55));
+            if (from.distanceToSqr(a) > b.distanceToSqr(a)) return BlockHitResult.miss(b, hit.getDirection(), BlockPos.containing(b));
+        }
+        return clip(level, from, b, false);
+    }
+}

@@ -200,6 +200,8 @@ public final class ModPayloads {
                 EclipseStatePayload::handle
             )
             .playToClient(StaminaPayload.TYPE, StaminaPayload.STREAM_CODEC, StaminaPayload::handle)
+            .playToClient(ReserveStatePayload.TYPE, ReserveStatePayload.STREAM_CODEC, ReserveStatePayload::handle)
+            .playToServer(SoarPayload.TYPE, SoarPayload.STREAM_CODEC, SoarPayload::handle)
             .playToClient(SuperMeterPayload.TYPE, SuperMeterPayload.STREAM_CODEC, SuperMeterPayload::handle)
             .playToClient(
                 OverexertionEffectPayload.TYPE,

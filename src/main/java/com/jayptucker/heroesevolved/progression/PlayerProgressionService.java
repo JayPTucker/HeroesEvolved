@@ -22,10 +22,19 @@ public final class PlayerProgressionService {
         return PowerLevels.tierFor(getPowerLevel(player));
     }
 
-    /** Power Level 1 to 20 (19 until the power's Evolved trial is complete). */
+    /** Power Level 1 to 20, or 30 for a power of the new world (19 until the power's Evolved trial is complete). */
     public static int getPowerLevel(ServerPlayer player) {
-        return PowerLevels.levelFor(getData(player).mastery(), evolved(player));
+        return PowerLevels.levelFor(getData(player).mastery(), evolved(player), top(player));
     }
+
+    /** How high the player's own power can climb ({@link PowerLevels#top}). */
+    public static int top(ServerPlayer player) {
+        return com.jayptucker.heroesevolved.ability.service.PlayerAbilityService.getData(player).assignedPower()
+                .map(e -> PowerLevels.top(e.getKey().getPath())).orElse(PowerLevels.MAX);
+    }
+
+    /** The highest level this server lets the player's own power reach. */
+    public static int maxLevel(ServerPlayer player) { return Math.min(PowerLevels.maxLevel() >= PowerLevels.MAX ? top(player) : PowerLevels.maxLevel(), top(player)); }
 
     /** Has the player's assigned power Evolved? */
     public static boolean evolved(ServerPlayer player) {

@@ -61,6 +61,7 @@ public final class PowerArmPoses {
         if (com.jayptucker.heroesevolved.render.FreefallPoseRenderer.falling(player)) return 1 << 17;
         int state = CryoRideClient.isRiding(id) ? 8 : 0;
         if (SetPieceClient.cryoCastTarget(id) != null) state |= 16;
+        if (com.jayptucker.heroesevolved.render.SurfPoseRenderer.riding(player)) state |= 1 << 18;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
         if (ClientFlightVisualState.isPlunging(id)) state |= 512;
         if (ClientFlightVisualState.isBursting(id)) state |= 4096;
@@ -162,6 +163,17 @@ public final class PowerArmPoses {
             model.head.xRot -= skate.leanRadians();
             model.hat.copyFrom(model.head);
         }
+        // Field Surf's rider (SurfPoseRenderer turns the whole body), the same way.
+        var surf = entity instanceof Player rider && ageInTicks != 0
+                ? com.jayptucker.heroesevolved.render.SurfPoseRenderer.stance(rider, Mth.clamp(ageInTicks - entity.tickCount, 0, 1)) : null;
+        if (surf != null) {
+            set(model.rightLeg, surf.rightLegX(), 0, surf.rightLegZ());
+            set(model.leftLeg, surf.leftLegX(), 0, surf.leftLegZ());
+            model.rightPants.copyFrom(model.rightLeg); model.leftPants.copyFrom(model.leftLeg);
+            // The eyes stay on the way ahead while the body stands side-on.
+            model.head.yRot -= surf.turn() * Mth.DEG_TO_RAD;
+            model.hat.copyFrom(model.head);
+        }
         if (entity instanceof Player player) {
             Vec3 frostTarget = SetPieceClient.cryoCastTarget(id);
             if (frostTarget != null) {
@@ -177,6 +189,10 @@ public final class PowerArmPoses {
             if (skate != null) {
                 set(model.rightArm, skate.rightArmX(), 0, skate.rightArmZ());
                 set(model.leftArm, skate.leftArmX(), 0, skate.leftArmZ());
+                model.rightSleeve.copyFrom(model.rightArm); model.leftSleeve.copyFrom(model.leftArm);
+            } else if (surf != null) {
+                set(model.rightArm, surf.rightArmX(), 0, surf.rightArmZ());
+                set(model.leftArm, surf.leftArmX(), 0, surf.leftArmZ());
                 model.rightSleeve.copyFrom(model.rightArm); model.leftSleeve.copyFrom(model.leftArm);
             } else if (flameFlight) {
                 // Both palms push aft beside the hips; the shared Flight body supplies pitch and bank.
@@ -272,6 +288,14 @@ public final class PowerArmPoses {
         }
         if (KatanaClient.owns(pose)) {
             KatanaClient.third(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
+        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose)) {
+            ModelPart other = rightHanded ? model.leftArm : model.rightArm;
+            if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);
             return;
@@ -784,6 +808,28 @@ public final class PowerArmPoses {
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case FORCE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case SUN_CRESCENT -> {
+                // The heel goes low across her, then up and out: the same way its arc of light is drawn. The arms go
+                // against it, one across the chest and one flung back.
+                float age = ClientArmPoseState.ageTicks(id);
+                float lift = move(age, -.6F, 2, Ease.SNAP) * (1 - move(age, 7, com.jayptucker.heroesevolved.sunborn.SunbornMotion.CRESCENT_DOWN, Ease.SMOOTH)),
+                        swept = move(age, .5F, com.jayptucker.heroesevolved.sunborn.SunbornMotion.CRESCENT_SWEPT, Ease.SMOOTH);
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(rightHanded ? model.rightLeg : model.leftLeg, -Mth.lerp(swept, .75F, 1.95F) * lift,
+                        inward * Mth.lerp(swept, .75F, -.7F) * lift, 0);
+                set(rightHanded ? model.leftLeg : model.rightLeg, .1F * lift, 0, inward * .06F * lift);
+                set(main, Mth.lerp(swept, -.5F, -1.15F) * lift, inward * Mth.lerp(swept, -.2F, .75F) * lift, 0);
+                set(off, Mth.lerp(swept, -.9F, .55F) * lift, 0, inward * Mth.lerp(swept, .3F, .95F) * lift);
+            }
+            // Lodestone's blows throw the shared arms and legs; only the body is theirs (AuroraMotion).
+            case AURORA_JAB, AURORA_CROSS -> fighting(model, pose == ArmPose.AURORA_JAB ? ArmPose.STYLE_JAB : ArmPose.STYLE_CROSS, main,
+                            rightHanded ? model.leftArm : model.rightArm, rightHanded ? model.rightLeg : model.leftLeg,
+                            rightHanded ? model.leftLeg : model.rightLeg, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case AURORA_KICK, AURORA_SWEEP, AURORA_BACKFLIP -> firebend(model, entity,
+                            pose == ArmPose.AURORA_SWEEP ? ArmPose.FIRE_SWEEP_KICK : pose == ArmPose.AURORA_BACKFLIP ? ArmPose.FIRE_FLIP : ArmPose.FIRE_KICK,
+                            main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             // Vibe's kick and sidestep throw the shared arms and legs; only the body is theirs (VibeMotion).

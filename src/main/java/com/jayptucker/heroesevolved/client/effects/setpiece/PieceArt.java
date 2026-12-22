@@ -8,6 +8,20 @@ final class PieceArt {
 
     static void draw(Canvas c, Active a, float t) {
         switch (a.piece()) {
+            case SUN_MUZZLE, SUN_SLUG, SUN_HIT, SUN_RAY, SUN_SWEEP, SUN_FLASH,
+                    SUN_BLIND, SUN_FLARE, SUN_SPOT, SUN_SPOT_HELD, SUN_SPOT_AT, SUN_PRISM,
+                    SUN_PRISM_FLASH, SUN_CRESCENT, SUN_AFTERIMAGE, SUN_STEP, SUN_HALO, SUN_HALO_BURST,
+                    SUN_LAMP, SUN_SEARED, SUN_POOL, SUN_SEAR, SUN_SHARE, SUN_DAWN,
+                    SUN_PROMINENCE, SUN_TAKEOFF, SUN_ZENITH, SUN_SPENT, SUN_DRINK, SUN_DAWN_BEAM,
+                    SUN_PILLAR, SUN_ARRAY, SUN_ULT_SPEAR, SUN_ULT_AUREOLE, SUN_ULT_DAY -> SunbornArt.draw(c, a, t);
+            case AURORA_PULL, AURORA_REEL, AURORA_PUSH, AURORA_SCRAP, AURORA_HOME, AURORA_HIT,
+                    AURORA_STORM, AURORA_MAGNETIZED, AURORA_FALLEN, AURORA_BOARD, AURORA_DRIVER, AURORA_TRAIL,
+                    AURORA_REPULSE, AURORA_RIPPLE, AURORA_SHOVE, AURORA_LEAP, AURORA_ANCHOR, AURORA_DOME,
+                    AURORA_GROUND, AURORA_BOUND, AURORA_RIBBON, AURORA_SWING, AURORA_CUT, AURORA_TRIP,
+                    AURORA_TIE, AURORA_TRAP, AURORA_LASH, AURORA_WEB, AURORA_NEEDLE, AURORA_LODE,
+                    AURORA_LODE_HOME, AURORA_DRIVE, AURORA_MINE, AURORA_MINE_BURST, AURORA_RAIL, AURORA_ANVIL,
+                    AURORA_CURTAIN, AURORA_LENS, AURORA_COMPASS, AURORA_FIST, AURORA_KICK, AURORA_SCRAPSTORM,
+                    AURORA_SCRAPBURST, AURORA_SHIFT, AURORA_ULT_TIDE, AURORA_ULT_DOME, AURORA_ULT_LIGHTS -> AuroraArt.draw(c, a, t);
             case END_BATTLE_FIELD, END_BATTLE_WARNING, END_BATTLE_CHANNEL, END_BATTLE_CANCEL,
                     END_BATTLE_GROUNDED, END_BATTLE_PHASE, END_BATTLE_RELEASE,
                     END_BATTLE_REFUGE, END_BATTLE_BACKFIRE, END_BATTLE_STRIKE, END_BATTLE_NOVA,
@@ -182,7 +196,7 @@ final class PieceArt {
                     STYLE_BOUNCE -> StyleArt.draw(c, a, t);
             case STYLE_TK_PALM, STYLE_TK_GRASP -> KineticArt.draw(c, a, t);
             // The class Ultimates, each in its power's own art class. The engine's own pieces draw nothing.
-            case ULT_HIDE, ULT_SHOW, ULT_CUT -> { }
+            case ULT_HIDE, ULT_SHOW, ULT_CUT, CAST_OVER -> { }
             case RAD_PULSE -> RadiationArt.pulse(c, a, t);
             case RAD_DOSE -> RadiationArt.dose(c, a, t);
             case RAD_CHAIN -> RadiationArt.chain(c, a, t);

@@ -127,6 +127,14 @@ public final class BossLocks {
                 k(Lock.OUT_OF_REACH, Role.REACH, G, HITS));
         put(ModAbilities.AMPLIFICATION_ID, k(Lock.SHIELD, Role.OVERLOAD, S, AIMED), k(Lock.CURSE, Role.CLEANSE, G, AIMED),
                 k(Lock.ROOM_WEAPON, Role.OVERLOAD, S, AIMED));
+        put(ModAbilities.AURORA_ID, k(Lock.SHIELD, Role.BREAK, G, HITS), k(Lock.PROJECTILES, Role.SEND_BACK, S, KIT),
+                k(Lock.BODIES, Role.HOLD, S, KIT), k(Lock.ROOM_WEAPON, Role.SWITCH_OFF, S, HITS), k(Lock.UNBLOCKABLE, Role.BRACE, S, KIT),
+                k(Lock.WEAK_POINT, Role.HIT_THERE, G, HITS),
+                k(Lock.OUT_OF_REACH, Role.BRING_DOWN, S, AIMED));
+        put(ModAbilities.SUNBORN_ID, k(Lock.SHIELD, Role.BREAK, S, HITS), k(Lock.PROJECTILES, Role.WALL, G, KIT),
+                k(Lock.BODIES, Role.CLEAR, G, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, G, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
+                k(Lock.WEAK_POINT, Role.HIT_THERE, S, HITS),
+                k(Lock.OUT_OF_REACH, Role.HIT_THERE, S, HITS));
     }
 
     /** Curses a cleansing key lifts: real effects, so milk and every power that clears effects lift them too. */

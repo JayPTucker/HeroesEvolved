@@ -278,7 +278,7 @@ public final class MimicSets {
             return false;
         }
         if (learned.contains(node.id()) || !node.opens(level)
-                || !SkillCatalog.satisfied(power.getPath(), learned, node.prerequisite())
+                || !SkillCatalog.reached(node, learned)
                 || available(player, power) < node.cost()) return false;
         learned.add(node.id());
         save(player, power, new SkillTreeData.Build(build.highestLevel(), learned, build.slots(), 0));

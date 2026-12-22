@@ -182,13 +182,15 @@ public abstract class HeroScreen extends Screen {
         int half = (w - 12) / 2;
         if (power != null && power.unlocked()) {
             LoadoutPayload loadout = ClientLoadout.get();
-            float progress = loadout.evolved() || loadout.masteryNeeded() <= 0 ? 1 : Mth.clamp(loadout.masteryInto() / (float) loadout.masteryNeeded(), 0, 1);
+            // A new-world power goes on past Evolved, to 30.
+            boolean top = loadout.evolved() && loadout.level() >= PowerLevels.top(power.abilityId().getPath());
+            float progress = top || loadout.masteryNeeded() <= 0 ? 1 : Mth.clamp(loadout.masteryInto() / (float) loadout.masteryNeeded(), 0, 1);
             g.fill(x, y, x + half, y + 3, 0xFF2A2A2A);
             // The day's full-rate Mastery spent (MasteryService.everyday): a duller bar, and the line says so.
             boolean tired = loadout.fullLeftToday() == 0;
-            g.fill(x, y, x + (int) (half * progress), y + 3, loadout.evolved() ? 0xFFC77DFF : tired ? 0xFF3C6A7E : 0xFF5FA8C8);
-            String mastery = loadout.evolved() ? "Evolved"
-                    : loadout.level() >= PowerLevels.EVOLVED - 1 && progress >= 1 ? "Evolve: " + loadout.trial() + " " + loadout.trialProgress() + "/" + loadout.trialGoal()
+            g.fill(x, y, x + (int) (half * progress), y + 3, top ? 0xFFC77DFF : tired ? 0xFF3C6A7E : 0xFF5FA8C8);
+            String mastery = top ? PowerLevels.stage(loadout.level()).title
+                    : !loadout.evolved() && loadout.level() >= PowerLevels.EVOLVED - 1 && progress >= 1 ? "Evolve: " + loadout.trial() + " " + loadout.trialProgress() + "/" + loadout.trialGoal()
                     : "Mastery " + loadout.masteryInto() + " / " + loadout.masteryNeeded() + " to Level " + (loadout.level() + 1)
                             + (tired ? "  " + net.minecraft.network.chat.Component.translatable("screen.heroesevolved.hero.tired").getString() : "");
             g.drawString(font, font.plainSubstrByWidth(mastery, half), x, y + 6, theme.muted(), false);

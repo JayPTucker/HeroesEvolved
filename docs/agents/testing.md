@@ -161,6 +161,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   ignore `ReportGameListener` (`DialogueGameTests.Listener`). Still open: Sylar Collection tests share his saved cases,
   so `theTicketTakesItsHolderAndFriendsInAndEveryoneHome` fails when only the story classes run together (not in full runs).
 <!-- from Shapeshifting -->
+- **Fake players share one connection.** NeoForge gives every `FakePlayer` the same `Connection`, and a few tests close
+  its channel as they end. A test that needs the player "connected" (chat is dropped on a closed one, silently) sets a
+  new `EmbeddedChannel` when the channel is null **or closed** (`TelepathyGameTests.player`). Asking only for null passed
+  alone and failed in the whole suite as soon as new tests moved the running order (December 2026).
 - **Known flaky tests.** `facilitybuildsinbatchesandmanualroutecansavebothcaptives` (waits on chunk loading) failed once
   during this work and passed on the next run with no change. Re-run before blaming new code.
   `afallingstarlandshurtsandleavesmeteorite` (Starfall) failed once on December 4, 2026 with "Close by, it hurts:

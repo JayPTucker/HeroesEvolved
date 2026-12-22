@@ -147,6 +147,8 @@ public final class FirstPersonArmEvents {
             // An electrokinetic's stored Charge, worn on the arm as on the body.
             com.jayptucker.heroesevolved.client.ElectroChargeField.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm,
                     event.getPartialTick());
+            // A Sunborn's Daylight, in the veins of the arm.
+            com.jayptucker.heroesevolved.client.SunVeins.firstPersonArm(poseStack, event.getMultiBufferSource(), player, side, arm, event.getPartialTick());
         } finally {
             arm.loadPose(oldArm);
             sleeve.loadPose(oldSleeve);

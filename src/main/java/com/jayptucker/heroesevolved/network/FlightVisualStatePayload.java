@@ -16,6 +16,11 @@ public record FlightVisualStatePayload(
         int speedStep,
         int telemetry
 ) implements CustomPacketPayload {
+    /**
+     * Sunborn's Sunflight (newpower/Soaring): it flies like Flight and is drawn by its own glow and beam. It is flame
+     * flight's blue bit without its own (32768), and flame flight's boost bit is its Sun Walk: every bit was taken.
+     */
+    public static final int SUNFLIGHT = 1 << 16;
     public static final int TAKEOFF = 1 << 18;
     public static final int BURST = 1 << 19;
     public static final int DIVE_RELEASED = 1 << 20;

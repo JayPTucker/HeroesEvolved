@@ -374,5 +374,25 @@ public enum ArmPose {
      *  down with both hands, sinking into a long stance. Tsuki: drawn back at the hip and driven in, on the run. Draw: the
      *  hand over the shoulder to the grip, the other on the sheath, pulled out and cut down into the hand. Sheathe: a flick
      *  to the side, up and over, the tip into the mouth and down home. */
-    KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW, KATANA_SHEATHE
+    KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW, KATANA_SHEATHE,
+    /** Aurora (aurora/AuroraMotion, client/AuroraPoses): the planet's field is taken hold of, leaned on and let go, always
+     *  from the hips. Pull, reel (held), fling, a sprinting knee and a push; the slides of its dodge and rails; aiming the
+     *  Mass Driver, the storm drawn in, the ring of Lodes, plates gathered on; the wave's leap, the hover on it, the anchored
+     *  stance and one hand or both against a field; the whip and its back cut, the crack, a ribbon cast, the swing; a Lode
+     *  thrown, the spun sawring, the guard behind it, the slam, the call to the sky; then Lodestone style's own blows. */
+    AURORA_PULL, AURORA_REEL, AURORA_FLING, AURORA_KNEE, AURORA_PUSH, AURORA_SLIDE, AURORA_SLIDE_LEFT, AURORA_SLIDE_RIGHT,
+    AURORA_AIM, AURORA_STORM, AURORA_RING, AURORA_GATHER, AURORA_LEAP, AURORA_HOVER, AURORA_ANCHOR, AURORA_FIELD, AURORA_DOME,
+    AURORA_WHIP, AURORA_WHIP_BACK, AURORA_CRACK, AURORA_CAST, AURORA_SWING, AURORA_THROW, AURORA_SPIN, AURORA_GUARD, AURORA_SLAM,
+    AURORA_CALL, AURORA_JAB, AURORA_CROSS, AURORA_KICK, AURORA_SWEEP, AURORA_BACKFLIP,
+    /** Sunborn (sunborn/SunbornMotion, client/SunbornPoses): a gunslinger's hands. The quick draw from either hip, the lens
+     *  gathered before the palm, the careful aim, both hands' blast and its long hold, the fan, the spent guns shaken out;
+     *  the beam's locked arm, its sweep and back slash; the flash, its hold, thrown behind on the run; a throw; the hand
+     *  that calls the sun down and the one that steers it; the prism set and held; the shield; light given to a friend;
+     *  the crescent kick and the flash step; standing on light; drinking it, the lens ring opened, and Zenith taking hold. */
+    SUN_DRAW, SUN_DRAW_OFF, SUN_GATHER, SUN_AIM, SUN_BLAST, SUN_BLAST_HOLD, SUN_FAN, SUN_HOLSTER, SUN_BEAM, SUN_SWEEP, SUN_SLASH,
+    SUN_FLASH, SUN_FLASH_HOLD, SUN_COVER, SUN_THROW, SUN_CALL, SUN_STEER, SUN_PRISM, SUN_PRISM_HOLD, SUN_SHIELD, SUN_GIVE,
+    SUN_CRESCENT, SUN_STEP, SUN_HOVER, SUN_DRINK, SUN_ARRAY, SUN_ZENITH,
+    /** The two awakenings (held): the field takes hold of her, then she of it, arms up under the lights; the light finds
+     *  the veins of two raised hands and climbs, then the chest opens. */
+    AURORA_AWAKEN, SUN_AWAKEN
 }

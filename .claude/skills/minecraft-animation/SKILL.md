@@ -175,7 +175,8 @@ Amplification** (`amplify/AmpMotion`: hunched round the sparks, pulled after the
 steady) **, Pyrokinesis** (`pyro/PyroMotion`: breathe in, drive from the back foot, let it out in a deep stance) **,
 Shapeshifting** (`shapeshift/ShapeMotion`: curled up unevenly, unrolled through the new shape, rocking on the new
 weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, rises with it, checks it with one foot
-back). **Every power is now on the rig.**
+back). **Every power is now on the rig**, and the new world's Aurora and Sunborn were built on it from the start
+(December 21, 2026: `aurora/AuroraMotion`, `sunborn/SunbornMotion`; 409 gestures in all, 399 of them bending the body).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more
@@ -217,7 +218,7 @@ Extend the system that owns the body. Never add a second one.
 | First-person hands | `FirstPersonArmGeometry` | Only moves and turns (no scale or mirror): `HandMotion` splits each into a position and a rotation. Aim with pitch and yaw: a roll there swings the whole arm sideways ([rig.md](references/rig.md), "First-person hands") |
 | The whole model turning (spins, flips, leans, skids) | `render/FightingStylePoseRenderer` | One rigid turn about the hip, blended by `BodyMotion.whole`. Keep it for spins and flips; lean with the rig |
 | Hiro's sword: its cuts, draw and sheathe | `sword/KatanaMotion` (body, both arms, wrist, first-person path, all from one shape per age), drawn by `client/KatanaClient` and `client/SwordBackLayer` | The one weapon with swings of its own (the user asked, December 2026); every other item keeps vanilla's. The pattern to copy when a held item must turn in the hand: [formula.md](../../../docs/agents/formula.md) |
-| Flight, Glacier Ride, carrying, the fall into the new world | `FlightPoseRenderer`, `CryoRidePoseRenderer`, `EntityCarryPoseRenderer`, `FreefallPoseRenderer` | Driven by state, not by gestures. The freefall: [new-world.md](../../../docs/agents/new-world.md), "How the body falls" |
+| Flight, Glacier Ride, Field Surf, carrying, the fall into the new world | `FlightPoseRenderer`, `CryoRidePoseRenderer`, `SurfPoseRenderer`, `EntityCarryPoseRenderer`, `FreefallPoseRenderer` | Driven by state, not by gestures. The freefall: [new-world.md](../../../docs/agents/new-world.md), "How the body falls" |
 | Story actors | `StoryActorEntity.Pose`, moved by `story/actor/ActorMotion` (whole-body frames, blended, waist bent with `BodyMotion.bend`, knees folded with `knees`) and drawn by `StoryActorRenderer` (a folded leg is drawn as thigh and shin) | [story-and-scenes.md](../../../docs/agents/story-and-scenes.md), "Guynorman's family" |
 | Sylar, Company agents, illagers | `SylarRenderer`, `CompanyAgentRenderer`, `IllagerCastPoseMixin` | the bosses skill |
 | Boss bodies | their own models (`RiftWitherModel`, `DragonPose`) | [fight-design.md](../minecraft-bosses/references/fight-design.md), section 3: tells are for the **enemy** to be read; these rules are for the player's own moves |

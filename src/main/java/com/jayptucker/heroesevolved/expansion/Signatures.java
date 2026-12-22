@@ -54,6 +54,9 @@ public final class Signatures {
         /** The free second press; false if it does nothing (then the key casts as usual). */
         protected boolean press() { return false; }
 
+        /** Its key was let go, for a signature that is held (Second Dawn). */
+        protected void released() {}
+
         /** Ended early (death, logout, a dampened power): tidy up without the payoff. */
         protected void cancel() {}
     }
@@ -73,7 +76,11 @@ public final class Signatures {
             Map.entry("ballista", new Route(com.jayptucker.heroesevolved.assembly.Ballista::canUse, com.jayptucker.heroesevolved.assembly.Ballista::activate)),
             Map.entry("leviathan", new Route(com.jayptucker.heroesevolved.hydro.Leviathan::canUse, com.jayptucker.heroesevolved.hydro.Leviathan::activate)),
             Map.entry("overdrive", new Route(com.jayptucker.heroesevolved.amplify.Overdrive::canUse, com.jayptucker.heroesevolved.amplify.Overdrive::activate)),
-            Map.entry("heartstrings", new Route(com.jayptucker.heroesevolved.absorption.Heartstrings::canUse, com.jayptucker.heroesevolved.absorption.Heartstrings::activate)));
+            Map.entry("heartstrings", new Route(com.jayptucker.heroesevolved.absorption.Heartstrings::canUse, com.jayptucker.heroesevolved.absorption.Heartstrings::activate)),
+            Map.entry("scrapstorm", new Route(com.jayptucker.heroesevolved.aurora.Scrapstorm::canUse, com.jayptucker.heroesevolved.aurora.Scrapstorm::activate)),
+            Map.entry("pole_shift", new Route(com.jayptucker.heroesevolved.aurora.PoleShift::canUse, com.jayptucker.heroesevolved.aurora.PoleShift::activate)),
+            Map.entry("second_dawn", new Route(com.jayptucker.heroesevolved.sunborn.SecondDawn::canUse, com.jayptucker.heroesevolved.sunborn.SecondDawn::activate)),
+            Map.entry("sunburst", new Route(com.jayptucker.heroesevolved.sunborn.Sunburst::canUse, com.jayptucker.heroesevolved.sunborn.Sunburst::activate)));
 
     private record Key(String mechanic, UUID player) {}
     private static final Map<Key, Run> RUNS = new LinkedHashMap<>();
@@ -98,6 +105,12 @@ public final class Signatures {
     public static boolean press(ServerPlayer player, String mechanic) {
         Run run = RUNS.get(new Key(mechanic, player.getUUID()));
         return run != null && run.press();
+    }
+
+    /** The key of a running signature was let go. */
+    public static void release(ServerPlayer player, String mechanic) {
+        Run run = RUNS.get(new Key(mechanic, player.getUUID()));
+        if (run != null) run.released();
     }
 
     /** Starts a run; false if this caster already has one of this mechanic going. */

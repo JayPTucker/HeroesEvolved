@@ -194,8 +194,13 @@ public final class PowerAnswers {
                 case MELTDOWN -> "Your body outlasts his heat: carry him away from his village, or his neighbours out, without a suit.";
                 default -> null;
             };
+            case "aurora" -> switch (t) {
+                case RENEGADE -> "Bind the renegade in your Ribbons: tied, its Mark can't close on anyone, and you can reach the "
+                        + "person inside.";
+                default -> null;
+            };
             // Decided: nothing of their own for these troubles (anyone's answers still stand).
-            case "quake", "vibe", "power_amplification", "power_absorption" -> null;
+            case "quake", "vibe", "power_amplification", "power_absorption", "sunborn" -> null;
             default -> UNDECIDED;
         };
     }

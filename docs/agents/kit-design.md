@@ -18,6 +18,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Checklist: wiring a new power
 
+**One of the new world's powers (2.0)?** Read [new-powers.md](new-powers.md) first: its kit (presses, casts, the resource
+and its Overcharge, captives, the compass tree) is already built.
+
 | Step | Where | Notes |
 | --- | --- | --- |
 | Keep it out of random rolls while it is built | `ModAbilities.IN_DEVELOPMENT` | [powers/shapeshifting.md](powers/shapeshifting.md), "A power still being built" |

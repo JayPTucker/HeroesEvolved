@@ -113,6 +113,7 @@ public final class AbilitySlotHudOverlay {
         matter(gauges);
         com.jayptucker.heroesevolved.client.FlightRollClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.PyroFlightClient.gauges(gauges);
+        com.jayptucker.heroesevolved.client.SoarClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.OpticalClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.TelepathyClient.gauges(gauges);
         com.jayptucker.heroesevolved.client.ClientAmp.gauges(gauges);

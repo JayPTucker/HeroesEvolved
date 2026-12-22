@@ -46,6 +46,10 @@ public final class PowerResources {
         FLIGHT(ModAbilities.FLIGHT_ID, true),
         /** Superspeed: Momentum and the run speed ({@code SpeedService.runs}: an Echo of Accelerate runs, December 2026). */
         MOMENTUM(ModAbilities.SUPERSPEED_ID, true),
+        /** Aurora: Lodes, the iron round the body ({@code aurora/Lodes}, alive while a borrowed session lasts). */
+        LODES(ModAbilities.AURORA_ID, true),
+        /** Sunborn: Daylight, the light in the veins ({@code sunborn/Daylight}, the same). */
+        DAYLIGHT(ModAbilities.SUNBORN_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

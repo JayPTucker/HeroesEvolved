@@ -1,0 +1,122 @@
+package com.jayptucker.heroesevolved.client;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.ability.PowerResources.Resource;
+import com.jayptucker.heroesevolved.aurora.AuroraService;
+import com.jayptucker.heroesevolved.flight.FlightSpeedControl;
+import com.jayptucker.heroesevolved.gui.HudGauges;
+import com.jayptucker.heroesevolved.gui.HudGauges.Gauge;
+import com.jayptucker.heroesevolved.network.ClientFlightVisualState;
+import com.jayptucker.heroesevolved.network.ClientPowerState;
+import com.jayptucker.heroesevolved.network.SoarPayload;
+import com.jayptucker.heroesevolved.sunborn.SunbornService;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.List;
+
+/**
+ * The new-world flyers' own keys ({@code newpower/Soaring}): a double tap of Jump steps onto the board or takes off in a
+ * sun glow, the movement keys are told to the server, which moves them, and the mouse wheel sets Sunflight's speed as it
+ * does Flight's. Also those powers' rings at the top left.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
+public final class SoarClient {
+    private static boolean jumpWasDown;
+    private static long lastJump = -1000;
+    private static double scrolled;
+
+    private SoarClient() {}
+
+    private static Entity actor() {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null || mc.level == null ? null : mc.level.getEntity(TelepathyClient.bodyId());
+    }
+    private static boolean ours() { return !TelepathyClient.immobilized() || TelepathyClient.role() == 2; }
+
+    private static ClientReserves.Held held() { Entity actor = actor(); return actor == null ? null : ClientReserves.get(actor.getId()); }
+    private static boolean surfing(ClientReserves.Held h) { return h != null && h.power.equals("aurora") && h.flag(AuroraService.BOARD); }
+    private static boolean sunflying(ClientReserves.Held h) { return h != null && h.power.equals("sunborn") && h.flag(SunbornService.FLYING); }
+    public static boolean active() { ClientReserves.Held h = held(); return surfing(h) || sunflying(h); }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientReserves.Held h = held();
+        if (h == null) { jumpWasDown = false; lastJump = -1000; scrolled = 0; return; }
+        boolean input = mc.screen == null && !mc.isPaused() && ours() && mc.player.isAlive() && !mc.player.isSpectator();
+        boolean down = input && mc.options.keyJump.isDown();
+        if (down && !jumpWasDown) {
+            long now = mc.level.getGameTime();
+            // The server knows whether they can, and which way of flying it is.
+            if (now - lastJump <= 7 && now >= lastJump) { PacketDistributor.sendToServer(SoarPayload.of(SoarPayload.TOGGLE)); lastJump = -1000; } else lastJump = now;
+        }
+        jumpWasDown = down;
+        if (!active() || mc.player.tickCount % 2 != 0) return;
+        PacketDistributor.sendToServer(new SoarPayload(SoarPayload.INPUT,
+                input ? axis(mc.options.keyUp.isDown(), mc.options.keyDown.isDown()) : 0,
+                input ? axis(mc.options.keyLeft.isDown(), mc.options.keyRight.isDown()) : 0,
+                down, input && mc.options.keyShift.isDown()));
+    }
+    private static float axis(boolean positive, boolean negative) { return (positive ? 1 : 0) - (negative ? 1 : 0); }
+
+    @SubscribeEvent public static void scroll(InputEvent.MouseScrollingEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        Entity actor = actor();
+        if (!sunflying(held()) || mc.screen != null || mc.isPaused() || !ours() || actor == null || actor.onGround()) { scrolled = 0; return; }
+        double delta = event.getScrollDeltaY();
+        if (!Double.isFinite(delta) || delta == 0) return;
+        event.setCanceled(true);
+        if (Math.signum(delta) != Math.signum(scrolled)) scrolled = 0;
+        scrolled += delta;
+        int notches = Math.min(4, (int) Math.abs(scrolled));
+        for (int i = 0; i < notches; i++) PacketDistributor.sendToServer(SoarPayload.of(delta > 0 ? SoarPayload.FASTER : SoarPayload.SLOWER));
+        scrolled = Math.copySign(Math.abs(scrolled) % 1, delta);
+    }
+
+    /** The server moves a rider: vanilla's own creative flight must not push as well. */
+    @SubscribeEvent public static void movement(MovementInputUpdateEvent event) {
+        if (!active()) return;
+        event.getInput().forwardImpulse = 0;
+        event.getInput().leftImpulse = 0;
+        event.getInput().jumping = false;
+        event.getInput().shiftKeyDown = false;
+    }
+
+    // ---- The rings
+
+    private static final int AURORA = 0xFF5CF2B4, AURORA_RED = 0xFFFF5A66, SUN = 0xFFFFC65A, SUN_WHITE = 0xFFFFF3C8, SUN_ROSE = 0xFFFF8E78, SPENT = 0xFF7A7A80;
+
+    public static void gauges(List<Gauge> gauges) {
+        ClientReserves.Held h = held();
+        if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
+        boolean aurora = h.power.equals("aurora");
+        int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
+        int amount = Math.round(h.shown), room = Math.round(h.capacity);
+        Gauge ring = Gauge.ring(h.share(), color).middle(h.surging() ? "∞" : Integer.toString(amount)).label(aurora ? h.spent() ? "DEMAGNETISED" : "LODES" : h.spent() ? "SUNSPENT" : "DAYLIGHT", h.spent() ? SPENT : HudGauges.LABEL);
+        // Lodes out as the board (or thrown) are still theirs: the pale part of the ring.
+        if (h.away > 0 && room > 0) ring.ghost(Math.min(1, (h.shown + h.away) / h.capacity), aurora ? 0x805CF2B4 : 0x80FFC65A);
+        gauges.add(ring);
+        // The surge's own gauge comes up with the first of it, and says when it is ready.
+        if (h.glowShown > .02F || h.surging()) {
+            boolean ready = h.glow >= 1 && !h.surging();
+            int glow = h.burning() ? HudGauges.flash() ? 0xFFFFFFFF : aurora ? AURORA_RED : SUN_ROSE : ready && HudGauges.flash() ? 0xFFFFFFFF : aurora ? 0xFFA98CFF : SUN_WHITE;
+            gauges.add(Gauge.ring(h.burning() ? 1 : h.glowShown, glow).middle(h.burning() ? "!" : ready ? "OK" : Integer.toString(Math.round(h.glowShown * 100)), glow)
+                    .label(h.burning() ? "END IT" : aurora ? "OVERCHARGE" : "ZENITH", ready || h.surging() ? glow : HudGauges.LABEL));
+        }
+        if (sunflying(h)) {
+            int most = FlightSpeedControl.maximumStep(level()), step = Math.clamp(ClientFlightVisualState.speedStep(h.entity), 0, most);
+            gauges.add(Gauge.ring(most == 0 ? 0 : step / (float) most, SUN).middle(Integer.toString(step)).label(h.flag(SunbornService.STREAK) ? "SUN WALK" : "FLIGHT").pips(most, step, SUN));
+        }
+    }
+    private static int level() {
+        return ClientPowerState.getSnapshot().abilities().stream().filter(a -> a.unlocked() && a.abilityId().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUNBORN_ID))
+                .mapToInt(a -> a.level()).findFirst().orElse(10);
+    }
+}

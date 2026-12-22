@@ -1184,6 +1184,108 @@
       "heroesevolved:power/vibe/end_2"
     ]
   },
+  "power.aurora.cast": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.cast",
+    "sounds": [
+      "heroesevolved:power/aurora/cast_1",
+      "heroesevolved:power/aurora/cast_2",
+      "heroesevolved:power/aurora/cast_3"
+    ]
+  },
+  "power.aurora.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.heavy",
+    "sounds": [
+      "heroesevolved:power/aurora/heavy_1",
+      "heroesevolved:power/aurora/heavy_2"
+    ]
+  },
+  "power.aurora.charge": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.charge",
+    "sounds": [
+      "heroesevolved:power/aurora/charge_1"
+    ]
+  },
+  "power.aurora.impact": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.impact",
+    "sounds": [
+      "heroesevolved:power/aurora/impact_1",
+      "heroesevolved:power/aurora/impact_2",
+      "heroesevolved:power/aurora/impact_3"
+    ]
+  },
+  "power.aurora.end": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.end",
+    "sounds": [
+      "heroesevolved:power/aurora/end_1",
+      "heroesevolved:power/aurora/end_2"
+    ]
+  },
+  "power.aurora.strike": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.strike",
+    "sounds": [
+      "heroesevolved:power/aurora/strike_1",
+      "heroesevolved:power/aurora/strike_2",
+      "heroesevolved:power/aurora/strike_3"
+    ]
+  },
+  "power.aurora.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.aurora.dodge",
+    "sounds": [
+      "heroesevolved:power/aurora/dodge_1",
+      "heroesevolved:power/aurora/dodge_2"
+    ]
+  },
+  "power.sunborn.cast": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.cast",
+    "sounds": [
+      "heroesevolved:power/sunborn/cast_1",
+      "heroesevolved:power/sunborn/cast_2",
+      "heroesevolved:power/sunborn/cast_3"
+    ]
+  },
+  "power.sunborn.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.heavy",
+    "sounds": [
+      "heroesevolved:power/sunborn/heavy_1",
+      "heroesevolved:power/sunborn/heavy_2"
+    ]
+  },
+  "power.sunborn.charge": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.charge",
+    "sounds": [
+      "heroesevolved:power/sunborn/charge_1"
+    ]
+  },
+  "power.sunborn.impact": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.impact",
+    "sounds": [
+      "heroesevolved:power/sunborn/impact_1",
+      "heroesevolved:power/sunborn/impact_2",
+      "heroesevolved:power/sunborn/impact_3"
+    ]
+  },
+  "power.sunborn.end": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.end",
+    "sounds": [
+      "heroesevolved:power/sunborn/end_1",
+      "heroesevolved:power/sunborn/end_2"
+    ]
+  },
+  "power.sunborn.strike": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.strike",
+    "sounds": [
+      "heroesevolved:power/sunborn/strike_1",
+      "heroesevolved:power/sunborn/strike_2",
+      "heroesevolved:power/sunborn/strike_3"
+    ]
+  },
+  "power.sunborn.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.sunborn.dodge",
+    "sounds": [
+      "heroesevolved:power/sunborn/dodge_1",
+      "heroesevolved:power/sunborn/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [
@@ -1622,11 +1724,31 @@
   "item.armor.equip_aerolite": {
     "subtitle": "subtitles.heroesevolved.item.armor.equip_aerolite",
     "sounds": [
-      { "name": "minecraft:item/armor/equip_chain1", "pitch": 1.25, "volume": 0.8 },
-      { "name": "minecraft:item/armor/equip_chain3", "pitch": 1.25, "volume": 0.8 },
-      { "name": "minecraft:item/armor/equip_chain5", "pitch": 1.25, "volume": 0.8 },
-      { "name": "minecraft:block/amethyst/place1", "pitch": 1.1, "volume": 0.7 },
-      { "name": "minecraft:block/amethyst/place3", "pitch": 1.1, "volume": 0.7 }
+      {
+        "name": "minecraft:item/armor/equip_chain1",
+        "pitch": 1.25,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain3",
+        "pitch": 1.25,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:item/armor/equip_chain5",
+        "pitch": 1.25,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block/amethyst/place1",
+        "pitch": 1.1,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block/amethyst/place3",
+        "pitch": 1.1,
+        "volume": 0.7
+      }
     ]
   },
   "katana.draw": {

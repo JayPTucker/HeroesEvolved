@@ -92,6 +92,7 @@ public final class CoatSprites {
                     case FLAME -> flame(shape, contents);
                     case CHARGE -> charge(shape, contents);
                     case STONE -> stone(shape, contents);
+                    case LODE -> null; // it coats no tool
                 };
             } catch (RuntimeException e) {
                 return null; // an image we can't read (closed by a reload in flight): try again next frame

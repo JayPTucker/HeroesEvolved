@@ -239,6 +239,7 @@ public final class ImbueCoatRenderer {
                 case FLAME -> .03F + .008F * Mth.sin(time * 1.7F);
                 case CHARGE -> .016F;
                 case STONE -> .02F;
+                case LODE -> 0F;
             };
         }
 
@@ -248,6 +249,7 @@ public final class ImbueCoatRenderer {
                 case FLAME -> new float[] {1, .58F, .22F, .42F + .1F * Mth.sin(time * 2.3F)};
                 case CHARGE -> new float[] {.62F, .8F, 1, (Mth.sin(time * 5.1F) + Mth.sin(time * 3.3F + 1)) > .3F ? .45F : .18F};
                 case STONE -> new float[] {.64F, .62F, .58F, .96F};
+                case LODE -> new float[] {.55F, .62F, .7F, 0};
             };
             float f = flash;
             return new float[] {Mth.lerp(f, base[0], 1), Mth.lerp(f, base[1], 1), Mth.lerp(f, base[2], 1), Math.min(1, base[3] * k + .4F * f)};

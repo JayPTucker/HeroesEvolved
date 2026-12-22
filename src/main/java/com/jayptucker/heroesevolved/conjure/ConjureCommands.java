@@ -73,7 +73,7 @@ public final class ConjureCommands {
         int started = 0;
         for (ServerPlayer p : targets) {
             Element e = Element.of(ConjureRules.power(p));
-            if (e == null) { source.sendFailure(Component.literal(name(p) + "'s power has no coat.")); continue; }
+            if (e == null || !e.gift()) { source.sendFailure(Component.literal(name(p) + "'s power has no coat.")); continue; }
             Imbue.end(p, true);
             if (Imbue.start(p, e)) started++;
             else source.sendFailure(Component.literal(name(p) + " isn't holding a tool or weapon that can be coated (or is underwater, for fire)."));

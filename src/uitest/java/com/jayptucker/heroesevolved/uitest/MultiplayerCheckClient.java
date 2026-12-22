@@ -177,6 +177,7 @@ public final class MultiplayerCheckClient {
                     if (only.equals("dragon")) dragonVerdict();
                     if (only.equals("story")) storyVerdict();
                     if (only.equals("hole")) holeVerdict();
+                    if (only.equals("newpowers") && reserves.size() < 2) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
                     if (System.getProperty("heroes.check.only", "").equals("dragon")) dragonVerdict();
@@ -307,6 +308,8 @@ public final class MultiplayerCheckClient {
                 capture = "multiplayer-mayor.png";
             }
         }
+        // Aurora and Sunborn (-PcheckOnly=newpowers): their Lodes and Daylight reach this client, and it asks for its own ride.
+        if ("newpowers".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) newPowers(mc);
         if ("dragon".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) dragon(mc);
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
@@ -402,6 +405,28 @@ public final class MultiplayerCheckClient {
             text.append(" (table unreadable: ").append(e).append(")");
         }
         return text.toString();
+    }
+
+    private static final java.util.Set<String> reserves = new java.util.TreeSet<>();
+    private static String ride;
+    private static int rideAge;
+
+    @SubscribeEvent public static void rideAsked(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
+        String said = event.getMessage().getString();
+        if (said.startsWith(MultiplayerCheckServer.RIDE)) { ride = said.substring(MultiplayerCheckServer.RIDE.length()); rideAge = 0; }
+    }
+
+    private static void newPowers(net.minecraft.client.Minecraft mc) {
+        var held = mc.player == null ? null : com.jayptucker.heroesevolved.client.ClientReserves.get(mc.player.getId());
+        if (held != null && held.capacity > 1 && reserves.add(held.power))
+            System.out.println("MULTIPLAYER_CHECK newpowers heard of " + held.power + ": " + held.amount + " of " + held.capacity);
+        if (ride == null) return;
+        rideAge++;
+        if (rideAge == 5) net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                com.jayptucker.heroesevolved.network.SoarPayload.of(com.jayptucker.heroesevolved.network.SoarPayload.TOGGLE));
+        if (rideAge == 10) mc.options.keyUp.setDown(true);
+        if (rideAge == 60) capture = "multiplayer-ride-" + ride + ".png";
+        if (rideAge == 95) { mc.options.keyUp.setDown(false); ride = null; }
     }
 
     /** The breach views this client holds (private to {@code BreachViewClient}: read for the check only). */

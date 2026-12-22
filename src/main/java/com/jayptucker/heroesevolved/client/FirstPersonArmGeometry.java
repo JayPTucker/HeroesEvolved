@@ -48,6 +48,12 @@ public final class FirstPersonArmGeometry {
         if (pose == ArmPose.FORCE_FLIP) pose = ArmPose.FIRE_FLIP;
         // Vibe's kick and sidestep throw the shared arms; only the body is theirs.
         if (pose == ArmPose.VIBE_KICK) pose = ArmPose.FIRE_KICK;
+        // Lodestone's blows and the crescent kick, the same.
+        if (pose == ArmPose.AURORA_JAB) pose = ArmPose.STYLE_JAB;
+        if (pose == ArmPose.AURORA_CROSS) pose = ArmPose.STYLE_CROSS;
+        if (pose == ArmPose.AURORA_KICK || pose == ArmPose.SUN_CRESCENT) pose = ArmPose.FIRE_KICK;
+        if (pose == ArmPose.AURORA_SWEEP) pose = ArmPose.FIRE_SWEEP_KICK;
+        if (pose == ArmPose.AURORA_BACKFLIP) pose = ArmPose.FIRE_FLIP;
         if (pose == ArmPose.EARTH_CROSS) pose = ArmPose.STYLE_CROSS;
         if (pose == ArmPose.VIBE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.PORTAL_CHANNEL) {
@@ -64,6 +70,14 @@ public final class FirstPersonArmGeometry {
         }
         if (AmpPoses.owns(pose)) {
             AmpPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (AuroraPoses.owns(pose)) {
+            AuroraPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (SunbornPoses.owns(pose)) {
+            SunbornPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
         if (KineticPoses.owns(pose)) {

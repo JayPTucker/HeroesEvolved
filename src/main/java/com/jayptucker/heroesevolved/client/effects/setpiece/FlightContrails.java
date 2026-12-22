@@ -69,7 +69,7 @@ public final class FlightContrails {
 
     private static boolean flying(Player player) {
         int id = player.getId();
-        return player.isAlive() && !player.onGround() && !ClientFlightVisualState.isPyroFlight(id)
+        return player.isAlive() && !player.onGround() && !ClientFlightVisualState.isPyroFlight(id) && !ClientFlightVisualState.isSunflight(id)
                 && (ClientFlightVisualState.isFlightActive(id) || ClientFlightVisualState.isCycloneActive(id));
     }
 

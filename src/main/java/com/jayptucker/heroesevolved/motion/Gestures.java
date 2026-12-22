@@ -35,7 +35,13 @@ public final class Gestures {
             ArmPose.AMP_CUP, ArmPose.AMP_RAISE, ArmPose.AMP_AWAKEN, ArmPose.FIRE_AWAKEN, ArmPose.SHIFT_AWAKEN, ArmPose.MATTER_AWAKEN, ArmPose.AMP_SHOW, ArmPose.PORTAL_CHANNEL, ArmPose.KINETIC_PIN,
             ArmPose.KINETIC_CATCH, ArmPose.KINETIC_STORM, ArmPose.KINETIC_LEVITATE, ArmPose.KINETIC_SKYFALL,
             ArmPose.KINETIC_JUGGLE, ArmPose.ABSORB_SENSE, ArmPose.ABSORB_DRAW, ArmPose.ABSORB_AWAKEN, ArmPose.TIME_KNELT,
-            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT);
+            ArmPose.END_WOUNDED, ArmPose.END_RESIST, ArmPose.END_SWEPT,
+            ArmPose.AURORA_REEL, ArmPose.AURORA_AIM, ArmPose.AURORA_HOVER, ArmPose.AURORA_FIELD,
+            ArmPose.AURORA_DOME, ArmPose.AURORA_GATHER, ArmPose.AURORA_SPIN, ArmPose.AURORA_GUARD,
+            ArmPose.AURORA_SWING, ArmPose.AURORA_SLIDE, ArmPose.AURORA_AWAKEN, ArmPose.SUN_AIM,
+            ArmPose.SUN_GATHER, ArmPose.SUN_BLAST_HOLD, ArmPose.SUN_BEAM, ArmPose.SUN_FLASH_HOLD,
+            ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
+            ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -125,6 +131,15 @@ public final class Gestures {
                     END_SWEPT -> com.jayptucker.heroesevolved.endgame.LastCutMotion.body(pose, age);
             case KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW,
                     KATANA_SHEATHE -> com.jayptucker.heroesevolved.sword.KatanaMotion.body(pose, age);
+            case AURORA_PULL, AURORA_REEL, AURORA_FLING, AURORA_KNEE, AURORA_PUSH, AURORA_SLIDE, AURORA_SLIDE_LEFT,
+                    AURORA_SLIDE_RIGHT, AURORA_AIM, AURORA_STORM, AURORA_RING, AURORA_GATHER, AURORA_LEAP, AURORA_HOVER,
+                    AURORA_ANCHOR, AURORA_FIELD, AURORA_DOME, AURORA_WHIP, AURORA_WHIP_BACK, AURORA_CRACK, AURORA_CAST,
+                    AURORA_SWING, AURORA_THROW, AURORA_SPIN, AURORA_GUARD, AURORA_SLAM, AURORA_CALL, AURORA_JAB,
+                    AURORA_CROSS, AURORA_KICK, AURORA_SWEEP, AURORA_BACKFLIP, AURORA_AWAKEN -> com.jayptucker.heroesevolved.aurora.AuroraMotion.body(pose, age);
+            case SUN_DRAW, SUN_DRAW_OFF, SUN_GATHER, SUN_AIM, SUN_BLAST, SUN_BLAST_HOLD, SUN_FAN, SUN_HOLSTER,
+                    SUN_BEAM, SUN_SWEEP, SUN_SLASH, SUN_FLASH, SUN_FLASH_HOLD, SUN_COVER, SUN_THROW, SUN_CALL, SUN_STEER,
+                    SUN_PRISM, SUN_PRISM_HOLD, SUN_SHIELD, SUN_GIVE, SUN_CRESCENT, SUN_STEP, SUN_HOVER, SUN_DRINK,
+                    SUN_ARRAY, SUN_ZENITH, SUN_AWAKEN -> com.jayptucker.heroesevolved.sunborn.SunbornMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

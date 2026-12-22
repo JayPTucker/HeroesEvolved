@@ -49,11 +49,17 @@ public final class SkillTreeService {
         int powerLevel = PlayerProgressionService.getPowerLevel(player);
         // Buying asks the node's Power Level (capstones wait for 18); a node already learned stays learned and usable.
         if (build.learned().contains(node.id()) || !node.opens(powerLevel)
-                || !SkillCatalog.satisfied(power.getPath(), build.learned(), node.prerequisite())
+                || !SkillCatalog.reached(node, build.learned())
                 || SkillCatalog.available(power.getPath(), build, storyPoints(player)) < node.cost()) return false;
+        if (SkillCatalog.locked(node, build.learned())) {
+            player.sendSystemMessage(Component.literal("You chose " + SkillCatalog.find(power.getPath(), node.rival()).map(SkillCatalog.Node::name).orElse("the other version")
+                    + " for this move. RESPEC to choose again."));
+            return false;
+        }
         if (node.capstone() && capstones(power.getPath(), build) >= SkillCatalog.capstones(powerLevel)) {
             player.sendSystemMessage(Component.literal(powerLevel >= com.jayptucker.heroesevolved.progression.PowerLevels.EVOLVED
-                    ? "An Evolved build holds two capstones at most. RESPEC to choose others."
+                    ? SkillCatalog.branches(power.getPath()) > 3 && powerLevel < com.jayptucker.heroesevolved.progression.PowerLevels.NEW_MAX
+                    ? "An Evolved build holds two capstones. Level 30 opens a third." : "Your build holds all the capstones it can. RESPEC to choose others."
                     : "A build holds one capstone until your power Evolves (Level 20), which opens a second."));
             return false;
         }
@@ -185,7 +191,7 @@ public final class SkillTreeService {
     private static int discounted(int value, double bonus) { return value <= 0 ? 0 : Math.max(1, (int) Math.ceil(value * (1 - bonus))); }
     public static double bonus(ServerPlayer player, ResourceLocation power, int branch) {
         // These trees unlock specific maneuvers and interactions, rather than blanket stat bonuses.
-        if (power.equals(ModAbilities.FLIGHT_ID) || power.equals(ModAbilities.TELEKINESIS_ID)
+        if (com.jayptucker.heroesevolved.newpower.NewPowers.is(power) || power.equals(ModAbilities.FLIGHT_ID) || power.equals(ModAbilities.TELEKINESIS_ID)
                 || power.equals(ModAbilities.PYROKINESIS_ID) || power.equals(ModAbilities.RADIATION_ID)
                 || power.equals(ModAbilities.INVISIBILITY_ID) || power.equals(ModAbilities.CRYOKINESIS_ID)
                 || power.equals(ModAbilities.ELECTROKINESIS_ID) || power.equals(ModAbilities.MATTER_ASSEMBLY_ID)
@@ -324,6 +330,7 @@ public final class SkillTreeService {
         if (power.equals(ModAbilities.AMPLIFICATION_ID)) com.jayptucker.heroesevolved.amplify.AmpService.forget(player);
         if (power.equals(ModAbilities.SHAPESHIFTING_ID)) com.jayptucker.heroesevolved.shapeshift.ShapeshiftSkills.forget(player);
         if (power.equals(ModAbilities.MATTER_ASSEMBLY_ID)) com.jayptucker.heroesevolved.assembly.MatterAssemblyService.forget(player);
+        if (com.jayptucker.heroesevolved.newpower.NewPowers.is(power)) com.jayptucker.heroesevolved.newpower.Casts.forget(player);
         if (power.equals(ModAbilities.FLIGHT_ID)) {
             com.jayptucker.heroesevolved.flight.FlightSkillService.forget(player);
             com.jayptucker.heroesevolved.flight.FlightSkillPassives.forget(player);

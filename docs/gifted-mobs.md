@@ -73,7 +73,7 @@ produce a guardian leave the village at peace.
   | They are more than 32 blocks from the renegade (lead them off, or carry them) | anyone; Flight's carry, Superspeed |
   | You are carrying them | Flight, Telekinesis, anyone who can lift |
   | They are inside a force field | Invisibility |
-  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, a taser's stun, a Winchline reeling it in) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, a stun gun, an Ability Dampener, a heavy hit during its windup |
+  | The renegade can't act: frozen, stopped, embedded, contained, carried, staggered, its power switched off, or held in any power's hold (a telekinetic's Grip, an Earth Gauntlet pinning it to a wall, a shapeshifter's grab, an Aurora's Ribbons, a taser's stun, a Winchline reeling it in) | Cryokinesis, Space-Time, Geokinesis, Telekinesis, Shapeshifting, Electrokinesis, Aurora, a stun gun, an Ability Dampener, a heavy hit during its windup |
 
   Picked up or sheltered, they are saved at once. A ring left closed for thirty seconds without its blow landing opens
   again and it marks someone else.
