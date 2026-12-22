@@ -311,7 +311,7 @@ Waiting for the other half to be built:
 | Heavyweight (strength) | A rotted wall goes over at one push, and a rotted block bursts when it hits |
 | Shade (shadow) | A light you've aged burns low, and throws long shadows |
 | Duplication (copies) | Rot put on one of them is shared out, so thin on each that it hardly shows |
-| Mirage (illusion) | Nothing false ever ages, so the one in a crowd that stays fresh is the lie. But a foe you've worn out believes twice as fast |
+| Mirage (illusion) | Nothing false ever ages. Rot a street, and the wall that stays fresh is the lie. But a foe you've worn out believes twice as fast |
 | Overgrowth (growth) | Rot is good soil. Whatever you've rotted comes up again out of it, ripe |
 
 ## The world feeds it (never switches it off)
