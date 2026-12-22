@@ -315,6 +315,10 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards"));
+        out.add(entry("entropy", "Old things (Entropy)", false, (player ? target.getName().getString() : "Select an online player")
+                        + " / cancel: everything old, whole server",
+                com.jayptucker.heroesevolved.entropy.EntropyAdmin.status(), com.jayptucker.heroesevolved.entropy.EntropyAdmin.active(), player,
+                "Fill selected's arms", "Age every foe within 10 blocks of selected"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -584,6 +588,7 @@ public final class AdminEvents {
                 case 3 -> com.jayptucker.heroesevolved.capture.CaptureCommands.treatFor(target);
                 default -> com.jayptucker.heroesevolved.capture.CaptureCommands.releaseFor(target);
             };
+            case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.start(target, variant);
             case "sylarstalk" -> switch (variant) {
                 case 0 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.next(target);
                 case 1 -> com.jayptucker.heroesevolved.story.sylar.SylarStalk.duel(target);
@@ -790,6 +795,7 @@ public final class AdminEvents {
                 if (raid == null) yield "No active raid within 64 blocks of the selected player.";
                 raid.stop(); yield "Cancelled the village raid. Surviving raiders remain.";
             }
+            case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyAdmin.reset(server);
             case "sylarstalk" -> "Called off " + com.jayptucker.heroesevolved.story.sylar.SylarStalk.cancel(server) + "; everyone is home and nothing counted.";
             case "sylarultimatum" -> {
                 String was = com.jayptucker.heroesevolved.story.sylar.SylarUltimatum.describe();

@@ -93,7 +93,7 @@ public final class ClientAgedBlocks {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         same(level);
-        if (p.kind() == Kind.CLEAR) { PATCHES.removeIf(q -> { if (q.id != p.id()) return false; free(q); return true; }); return; }
+        if (p.kind() == Kind.CLEAR) { PATCHES.removeIf(q -> { if (q.id != p.id() && p.id() != AgedBlocksPayload.EVERY) return false; free(q); return true; }); return; }
         Look look = switch (p.kind()) { case PAPER -> Look.PAPER; case ROAD -> Look.ROAD; case HOLDS -> Look.HOLDS; case CRUST -> Look.CRUST; default -> Look.OLD; };
         Patch patch = new Patch(p.id(), p.kind(), look, p.from(), p.life(), level.getGameTime());
         for (var c : p.cells()) add(patch, c.pos(), c.was(), c.delay(), p.kind() == Kind.FALL || p.kind() == Kind.TOPPLE ? 1e6F : p.life() + c.delay());

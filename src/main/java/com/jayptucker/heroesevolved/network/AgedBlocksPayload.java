@@ -26,6 +26,9 @@ public record AgedBlocksPayload(int id, Kind kind, Vec3 from, int life, List<Cel
      *  CRUST: a thing rusted solid (Seized Up). CLEAR: over now. */
     public enum Kind { AGE, FALL, PAPER, ROAD, HOLDS, TOPPLE, CRUST, CLEAR }
 
+    /** With CLEAR: not one stretch but all of them (the admin console). */
+    public static final int EVERY = -1;
+
     public record Cell(BlockPos pos, int delay, BlockState was) {}
 
     public static final Type<AgedBlocksPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "aged_blocks"));

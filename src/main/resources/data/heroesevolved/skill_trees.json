@@ -7555,12 +7555,103 @@
   {
     "power": "entropy",
     "branch_names": [
+      "Ruin",
       "Rust",
       "Rot",
-      "Ruin",
       "Dust"
     ],
     "branches": [
+      [
+        {
+          "id": "entropy_powder_fall",
+          "name": "Powder Fall",
+          "description": "The ground softens for friends landing near you as well. Foes find it soft too, and lose their footing.",
+          "icon": "minecraft:light_gray_concrete_powder",
+          "level": 1,
+          "cost": 1,
+          "active": false,
+          "requires": ""
+        },
+        {
+          "id": "entropy_thin_walls",
+          "name": "Thin Walls",
+          "description": "A palm on a wall wears it as thin as paper. For 10 seconds you and your friends can see and shoot through it. From the far side it is still a wall.",
+          "icon": "minecraft:white_stained_glass_pane",
+          "level": 2,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "thin_walls",
+          "energy": 19,
+          "cooldown": 240,
+          "design_energy": 18,
+          "design_cooldown": 240,
+          "role": "utility"
+        },
+        {
+          "id": "entropy_undercut",
+          "name": "Undercut",
+          "description": "A print low down on a tree, a pillar or a tower, and the whole of it comes down the way you push it. It is back a while later.",
+          "icon": "minecraft:stone_axe",
+          "level": 3,
+          "cost": 2,
+          "active": true,
+          "requires": "",
+          "mechanic": "undercut",
+          "energy": 26,
+          "cooldown": 300,
+          "design_energy": 27,
+          "design_cooldown": 300,
+          "role": "offense"
+        },
+        {
+          "id": "entropy_falls_in",
+          "name": "Falls In",
+          "description": "Old Ground evolves. Ground that has been old for 3 seconds caves in by itself.",
+          "icon": "minecraft:pointed_dripstone",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "entropy_keeps_going",
+          "power_level": 14
+        },
+        {
+          "id": "entropy_keeps_going",
+          "name": "Keeps Going",
+          "description": "Old Ground evolves. The patch creeps on after the nearest foe for 12 seconds.",
+          "icon": "minecraft:podzol",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "rival": "entropy_falls_in",
+          "power_level": 14
+        },
+        {
+          "id": "entropy_hand_me_down",
+          "name": "Hand Me Down",
+          "description": "A print left on a door, a lever or a step waits there for 2 minutes. The next foe to touch it takes it.",
+          "icon": "minecraft:oak_door",
+          "level": 4,
+          "cost": 1,
+          "active": false,
+          "requires": "",
+          "power_level": 14
+        },
+        {
+          "id": "entropy_dominoes",
+          "name": "Dominoes",
+          "description": "Whatever falls passes its edge to what it falls on. One good knock at the end of a street.",
+          "icon": "minecraft:brick",
+          "level": 5,
+          "cost": 3,
+          "active": false,
+          "requires": "",
+          "capstone": true,
+          "power_level": 18
+        }
+      ],
       [
         {
           "id": "entropy_rust_runs",
@@ -7766,97 +7857,6 @@
           "name": "Never Dies Out",
           "description": "An edge with nowhere to go doesn't die. It waits, for up to a minute, and carries on when something comes near enough to touch.",
           "icon": "minecraft:soul_torch",
-          "level": 5,
-          "cost": 3,
-          "active": false,
-          "requires": "",
-          "capstone": true,
-          "power_level": 18
-        }
-      ],
-      [
-        {
-          "id": "entropy_powder_fall",
-          "name": "Powder Fall",
-          "description": "The ground softens for friends landing near you as well. Foes find it soft too, and lose their footing.",
-          "icon": "minecraft:light_gray_concrete_powder",
-          "level": 1,
-          "cost": 1,
-          "active": false,
-          "requires": ""
-        },
-        {
-          "id": "entropy_thin_walls",
-          "name": "Thin Walls",
-          "description": "A palm on a wall wears it as thin as paper. For 10 seconds you and your friends can see and shoot through it. From the far side it is still a wall.",
-          "icon": "minecraft:white_stained_glass_pane",
-          "level": 2,
-          "cost": 2,
-          "active": true,
-          "requires": "",
-          "mechanic": "thin_walls",
-          "energy": 19,
-          "cooldown": 240,
-          "design_energy": 18,
-          "design_cooldown": 240,
-          "role": "utility"
-        },
-        {
-          "id": "entropy_undercut",
-          "name": "Undercut",
-          "description": "A print low down on a tree, a pillar or a tower, and the whole of it comes down the way you push it. It is back a while later.",
-          "icon": "minecraft:stone_axe",
-          "level": 3,
-          "cost": 2,
-          "active": true,
-          "requires": "",
-          "mechanic": "undercut",
-          "energy": 26,
-          "cooldown": 300,
-          "design_energy": 27,
-          "design_cooldown": 300,
-          "role": "offense"
-        },
-        {
-          "id": "entropy_falls_in",
-          "name": "Falls In",
-          "description": "Old Ground evolves. Ground that has been old for 3 seconds caves in by itself.",
-          "icon": "minecraft:pointed_dripstone",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "rival": "entropy_keeps_going",
-          "power_level": 14
-        },
-        {
-          "id": "entropy_keeps_going",
-          "name": "Keeps Going",
-          "description": "Old Ground evolves. The patch creeps on after the nearest foe for 12 seconds.",
-          "icon": "minecraft:podzol",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "rival": "entropy_falls_in",
-          "power_level": 14
-        },
-        {
-          "id": "entropy_hand_me_down",
-          "name": "Hand Me Down",
-          "description": "A print left on a door, a lever or a step waits there for 2 minutes. The next foe to touch it takes it.",
-          "icon": "minecraft:oak_door",
-          "level": 4,
-          "cost": 1,
-          "active": false,
-          "requires": "",
-          "power_level": 14
-        },
-        {
-          "id": "entropy_dominoes",
-          "name": "Dominoes",
-          "description": "Whatever falls passes its edge to what it falls on. One good knock at the end of a street.",
-          "icon": "minecraft:brick",
           "level": 5,
           "cost": 3,
           "active": false,

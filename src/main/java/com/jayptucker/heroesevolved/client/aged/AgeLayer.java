@@ -51,7 +51,12 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     @Override
     public void render(PoseStack pose, MultiBufferSource buffers, int light, T e, float limbSwing, float limbSwingAmount, float partial, float age, float headYaw, float headPitch) {
         if (ClientAged.get(e.getId()) == null && !AshBodies.busy() && !(e instanceof AbstractClientPlayer && ClientReserves.get(e.getId(), "entropy") != null)) return;
-        if (e.isInvisible() && !AshBodies.busy() || IrisLink.shadowPass()) return;
+        if (e.isInvisible() && !AshBodies.busy()) return;
+        if (!AshBodies.busy() && e instanceof AbstractClientPlayer player && getParentModel() instanceof net.minecraft.client.model.HumanoidModel<?> body && ScrapBlade.shows(player)) {
+            boolean right = player.getMainArm() == HumanoidArm.RIGHT;
+            ScrapBlade.draw(player, pose, buffers, light, right ? body.rightArm : body.leftArm, right ? 1 : -1, partial);
+        }
+        if (IrisLink.shadowPass()) return;
         ResourceLocation id = AgedSkin.body(e, getParentModel(), getTextureLocation(e), partial);
         if (id != null) getParentModel().renderToBuffer(pose, buffers.getBuffer(AgedSkin.type(id)), light, AshBodies.busy() ? OverlayTexture.NO_OVERLAY : LivingEntityRenderer.getOverlayCoords(e, 0), -1);
     }
@@ -68,6 +73,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
 
     /** One of your own hands, its pose already set on {@code arm} and {@code pose} where it was drawn. */
     public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial) {
+        if (side == player.getMainArm() && ScrapBlade.shows(player)) ScrapBlade.draw(player, pose, buffers, light, arm, side == HumanoidArm.RIGHT ? 1 : -1, partial);
         if (!shows(player) || IrisLink.shadowPass() || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
         ResourceLocation id = AgedSkin.body(player, renderer.getModel(), player.getSkin().texture(), partial);
         if (id == null) return;

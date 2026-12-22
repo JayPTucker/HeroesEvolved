@@ -96,6 +96,7 @@ public final class SoarClient {
     public static void gauges(List<Gauge> gauges) {
         ClientReserves.Held h = held();
         if (h != null && h.power.equals("worldwalking")) { shards(h, gauges); return; }
+        if (h != null && h.power.equals("entropy")) { streaks(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -128,6 +129,19 @@ public final class SoarClient {
         if (cracked == 0 || h.surging() || h.spent()) return;
         int tint = last && flash ? 0xFFFFFFFF : last ? BROKEN : CRACK;
         gauges.add(Gauge.ring(cracked / (float) count, tint).middle(last ? "!" : Integer.toString(cracked), tint).label(last ? "SHATTERPOINT" : "CRACKED", last ? tint : HudGauges.LABEL));
+    }
+
+    private static final int GREY = 0xFFC9C1B4, VERDIGRIS = 0xFF9ADFC0, RUST = 0xFFD08A52;
+    /** Entropy's: how many streaks of grey are in the arms (the arms say the same), a pip for each, and Gone Grey: ready, counting the seconds it is free for, or the price of it. */
+    private static void streaks(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.GREY)) return;
+        ClientAged.Body own = ClientAged.get(h.entity);
+        boolean worn = own != null && own.worn && own.coming(), flash = HudGauges.flash();
+        int room = Math.max(1, Math.round(h.capacity)), have = Math.clamp((int) (h.shown + .01F), 0, room);
+        boolean full = have >= room && !worn && !h.surging();
+        int color = worn ? RUST : h.burning() ? flash ? 0xFFFFFFFF : RUST : h.surging() ? 0xFFF2ECE2 : GREY;
+        gauges.add(Gauge.ring(h.surging() ? 1 : worn ? 0 : h.share(), color).middle(h.surging() ? h.burning() ? "!" : "∞" : Integer.toString(have)).pips(room, have, full && flash ? VERDIGRIS : color)
+                .label(worn ? "WORN OUT" : h.burning() ? "GIVE IT AWAY" : h.surging() ? "GONE GREY" : "THE GREY", worn || h.surging() ? color : full ? VERDIGRIS : HudGauges.LABEL));
     }
 
     private static int level() {
