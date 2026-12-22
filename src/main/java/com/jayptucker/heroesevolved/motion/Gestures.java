@@ -42,7 +42,9 @@ public final class Gestures {
             ArmPose.SUN_GATHER, ArmPose.SUN_BLAST_HOLD, ArmPose.SUN_BEAM, ArmPose.SUN_FLASH_HOLD,
             ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
             ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
-            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN);
+            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN,
+            ArmPose.SHADE_UNDER, ArmPose.SHADE_WAIT, ArmPose.SHADE_PULL, ArmPose.SHADE_DUSK, ArmPose.SHADE_JAWS, ArmPose.SHADE_OWL,
+            ArmPose.SHADE_CURL, ArmPose.SHADE_AHEAD, ArmPose.SHADE_LOW_SUN, ArmPose.SHADE_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -147,6 +149,14 @@ public final class Gestures {
                     WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
                     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT,
                     WW_CAGE, WW_SELF, WW_DOORS, WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.body(pose, age);
+            case SHADE_SIT_UP, SHADE_BLINK, SHADE_DIVE, SHADE_DROP, SHADE_UNDER, SHADE_COME_UP, SHADE_COME_UP_RUN, SHADE_BOTH,
+                    SHADE_TAP, SHADE_TRIP, SHADE_REACH, SHADE_WAIT, SHADE_SNAP, SHADE_POUNCE, SHADE_LAND, SHADE_CATCH_ARM,
+                    SHADE_GRAB, SHADE_PULL, SHADE_TREAD, SHADE_SET, SHADE_CATCH, SHADE_CLOSE, SHADE_DUSK, SHADE_LET_GO,
+                    SHADE_CLOSE_RUN, SHADE_COVER_EYES, SHADE_TAKE, SHADE_SET_DOWN, SHADE_THROW, SHADE_JAWS, SHADE_JAWS_SHUT,
+                    SHADE_ANTLERS, SHADE_OWL, SHADE_CURL, SHADE_HERON, SHADE_JAB, SHADE_CROSS, SHADE_LIFT, SHADE_SCYTHE,
+                    SHADE_DUCK, SHADE_UPPERCUT, SHADE_TURNABOUT, SHADE_SHADOWLESS, SHADE_STAMP, SHADE_PICK, SHADE_AHEAD,
+                    SHADE_BECKON, SHADE_COVER_FRIEND, SHADE_LOW_SUN, SHADE_LOW_SUN_SHUT, SHADE_CUT, SHADE_FALLS,
+                    SHADE_WALKS_AWAY, SHADE_CUP, SHADE_OPEN_HANDS, SHADE_GOOD_NIGHT, SHADE_AWAKEN -> com.jayptucker.heroesevolved.shade.ShadeMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

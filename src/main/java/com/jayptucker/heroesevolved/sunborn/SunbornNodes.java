@@ -142,6 +142,8 @@ public final class SunbornNodes {
     /** A hanging light: a flare, or ({@code lamp}) a Sun Lamp, under which nothing spawns and the undead sear. */
     private static final class Hanging extends Casts.Cast {
         final Vec3 at; final double radius; final int ticks; final boolean lamp;
+        /** A Shade's hand has closed on it. */
+        boolean snuffed;
         Hanging(ServerPlayer p, Vec3 at, double radius, int ticks, boolean lamp) { super(p, NewPowers.SUNBORN); this.at = at; this.radius = radius; this.ticks = ticks; this.lamp = lamp; }
         @Override protected boolean loose() { return true; }
         @Override protected boolean tick() {
@@ -152,8 +154,19 @@ public final class SunbornNodes {
             }
             if (lamp && age % 40 == 1) show(p, Piece.SUN_LAMP, at, at.add(0, -1, 0), radius, null, age);
             if (lamp && age % 20 == 0) sear(p, at.add(0, -2, 0), radius, 1.5);
-            return age < ticks;
+            return age < ticks && !snuffed;
         }
+    }
+    /** Puts out the hung light nearest {@code at}, if one hangs within two blocks of it; where it hung, or null. */
+    public static Vec3 snuff(ServerLevel level, Vec3 at) {
+        Hanging near = null;
+        for (Hanging h : Casts.all(Hanging.class)) if (h.level == level && !h.snuffed && h.at.distanceToSqr(at) < 4 && (near == null || h.at.distanceToSqr(at) < near.at.distanceToSqr(at))) near = h;
+        if (near == null) return null;
+        near.snuffed = true;
+        Vec3 hung = near.at;
+        double wide = near.radius * near.radius + 4;
+        LIGHTS.keySet().removeIf(l -> { if (l.level != level || Vec3.atCenterOf(l.at).distanceToSqr(hung) > wide) return false; out(l); return true; });
+        return hung;
     }
 
     static void light(ServerPlayer p, Vec3 at, double radius, int ticks, boolean lamp) { Casts.start(new Hanging(p, at, radius, ticks, lamp)); }

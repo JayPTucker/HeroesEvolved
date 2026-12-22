@@ -110,6 +110,10 @@ final class UltimateTable {
         m.put("worldwalking_thousand_doors", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.OFFENSE);
         m.put("worldwalking_other_side", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.DEFENSE);
         m.put("worldwalking_crossroads", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.SUPPORT);
+        // Shade
+        m.put("shade_falls_first", com.jayptucker.heroesevolved.shade.ShadeUltimates.OFFENSE);
+        m.put("shade_cupped_hands", com.jayptucker.heroesevolved.shade.ShadeUltimates.DEFENSE);
+        m.put("shade_good_night", com.jayptucker.heroesevolved.shade.ShadeUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

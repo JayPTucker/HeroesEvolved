@@ -192,6 +192,11 @@ public final class ModAbilities {
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility> WORLDWALKING =
             ABILITIES.register(WORLDWALKING_ID.getPath(), com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility::new);
 
+    /** Shade (2.0): what your shadow touches, you touch. */
+    public static final ResourceLocation SHADE_ID = com.jayptucker.heroesevolved.newpower.NewPowers.SHADE;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.ShadeAbility> SHADE =
+            ABILITIES.register(SHADE_ID.getPath(), com.jayptucker.heroesevolved.ability.types.ShadeAbility::new);
+
     /**
      * Powers still being built, or only for the new world: Aurora and Sunborn (2.0) wait for the crossing's own awakening, which hands
      * them out by the order things happen there, and Worldwalking is only ever its one bearer's ({@code worldwalking/Bearer}). Admins can give them, but the
@@ -200,7 +205,8 @@ public final class ModAbilities {
      */
     public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(
             com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING);
+            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
+            com.jayptucker.heroesevolved.newpower.NewPowers.SHADE);
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

@@ -21,7 +21,8 @@ public final class Techniques {
     public static final Map<ResourceLocation, List<String>> ALL = Map.of(
             NewPowers.AURORA, List.of("ore_tear", "rail_rider", "magnet_boots", "golem_strings", "compass_needle", "bullet_bend", "minecart_cannon"),
             NewPowers.SUNBORN, List.of("glassmaker", "sun_cooking", "beacon_drinker", "mirror_shot", "signal_flare", "sundial", "burning_mirror"),
-            NewPowers.WORLDWALKING, List.of("someone_stayed", "the_long_drop", "clockwatcher", "in_tune", "short_fall", "out_of_harms_way", "pearl_through"));
+            NewPowers.WORLDWALKING, List.of("someone_stayed", "the_long_drop", "clockwatcher", "in_tune", "short_fall", "out_of_harms_way", "pearl_through"),
+            NewPowers.SHADE, List.of("shadow_tag", "dead_fuse", "black_on_black", "puppet_show", "cats_eyes", "eyes_shut", "new_moon"));
 
     private Techniques() {}
 

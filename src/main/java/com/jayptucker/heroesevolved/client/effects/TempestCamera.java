@@ -131,6 +131,9 @@ public final class TempestCamera {
         // An Ultimate of your own flies its own shots.
         Shot ultimate = com.jayptucker.heroesevolved.client.UltimateCamera.shot(partial);
         if (ultimate != null) return ultimate;
+        // Down in your own shadow, or looking out of it from far off (Shade).
+        Shot under = com.jayptucker.heroesevolved.client.ClientShade.shot(partial);
+        if (under != null) return under;
         if (spot == null || spotOld == null) return null;
         Vec3 at = spotOld.lerp(spot, partial), look = focusOld.lerp(focus, partial).subtract(at);
         float yaw = (float) (Mth.atan2(-look.x, look.z) * Mth.RAD_TO_DEG);

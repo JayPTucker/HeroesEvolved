@@ -18,6 +18,7 @@ public abstract class SunkPlayerMixin {
             opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void heroesevolved$phaseThroughGround(CallbackInfo callback) {
         Player self = (Player) (Object) this;
-        if (DensityService.sunk(self)) self.noPhysics = true;
+        if (DensityService.sunk(self)
+                || com.jayptucker.heroesevolved.shade.Under.is(self)) self.noPhysics = true;
     }
 }
