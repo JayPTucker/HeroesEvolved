@@ -94,7 +94,8 @@ sitting up, press Underhand and Go Under together.
   and you are told.
 - **It likes it up there.** After 8 seconds it stops listening, and 4 seconds later at most it runs. You sit up without it, **Shadowless**: grey
   in the face, casting nothing, and none of your moves will answer.
-- **You have to catch it.** It makes for the nearest dark, and it won't cross light. Step on it and it's yours again.
+- **You have to catch it.** It makes for the nearest dark, and it won't cross light. Out in the open by day it has
+  nowhere to go, so it only runs from you, slower than you can. Step on it and it's yours again.
   Friends with torches can pen it in. Leave it alone and it slinks back by itself: 5 seconds, and one more for each
   second you stayed up past 8.
 

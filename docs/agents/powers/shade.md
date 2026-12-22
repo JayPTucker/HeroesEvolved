@@ -79,6 +79,25 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   Shade, once a frame. A renderer that throws is left out for good.
 - **`rows` joins overlapping polygons** before anything is filled, so an arm over a body never darkens it twice.
 
+## What the photographs put right
+
+- **Cut the rows at every corner and crossing** (`ShadeShapes.less`, `rows`). A shape filled in rows of fixed height has
+  stairs for edges and pinprick cracks between rows; rows that begin and end at the polygon's own corners have neither.
+- **A hand folds toward what it is after.** Both finger joints bend toward `dir`, the wrist comes up behind the foe and the
+  arm swings over them. Folded the other way, or raised through the foe, it was a feather or a crown (`riser`).
+- **What walks home walks on the ground** and stays solid. Shadows sliding back in a straight line went through the air, and
+  fading them made them grey (`ShadeArt.home`, `spat`).
+- **A made dark is blue.** The same ink at half strength over grass is mud; it needs `DEEP` mixed in, more at the edge.
+- **A flat thing seen along its own plane is a line,** and its maker always looks along it. For them only, `creature` turns
+  a Hand Shadow three quarters, about the spot where it bites, so the hit still lands where it is drawn.
+- **Anything thrown near the eye fades** (`scrap`): one scrap a hand's width away covered a third of the screen.
+- **A held piece must give way to the newest of its kind.** The crocodile's jaw reads the pool's synced `JAWS`, so an old
+  piece still alive opened its mouth again, wherever it had been cast, with the next press.
+- **A sky drawn over the real one goes on below the horizon,** or a strip of day is left between it and the land (`night`).
+- **"Away from them" is no direction when it starts under their feet.** The runaway shadow stood still in open daylight and
+  was caught at once; a zero vector normalizes to zero without a word. Give it a way to fall back on (`Runaway.run`).
+- **Hands that cover a lamp wrap the block's real shape** (`ShadeBody.lamps`); hands of one size came up inside glowstone.
+
 ## How their body moves
 
 `ShadeMotion`, arms in `client/ShadePoses`. Four families: **the stalk** (low, side-on, the head turned to the ground, not

@@ -17,6 +17,7 @@ import static com.jayptucker.heroesevolved.shade.ShadeService.*;
 public final class Runaway extends Casts.Cast {
     private Vec3 at, goal;
     private int left, still;
+    private boolean lost;
     private Vec3 stood;
 
     Runaway(ServerPlayer p, int ticks) {
@@ -49,13 +50,14 @@ public final class Runaway extends Casts.Cast {
     private void run() {
         boolean lit = Shadows.lit(level, at);
         if (lit) {
-            if (goal == null || age % 10 == 0) goal = Shadows.dark(level, at, 24);
+            if (goal == null || age % 10 == 0) { goal = Shadows.dark(level, at, 24); lost = goal == null; }
             if (goal == null) {
                 // No dark to be had: away from them, and from under their feet (where it starts) the way it lay.
                 Vec3 off = at.subtract(p.position()).multiply(1, 0, 1);
                 goal = at.add((off.lengthSqr() < .04 ? Shadows.fall(p).along() : off.normalize()).scale(6));
             }
-            step(goal.subtract(at).multiply(1, 0, 1), ShadeGeometry.RUNS);
+            // With nowhere to go it only dithers, and anyone running can catch it.
+            step(goal.subtract(at).multiply(1, 0, 1), lost ? ShadeGeometry.RUNS * .6 : ShadeGeometry.RUNS);
             return;
         }
         // In the dark it keeps out of reach, and it won't cross light to do it.
