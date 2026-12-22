@@ -459,12 +459,12 @@ final class OvergrowthShapes {
             // The shade inside it, never a shape of its own; then leaf over leaf, the light ones on top.
             float[] low = times(col, .56F), high = col == LEAF ? mix(LEAF, LEAF_L, .5F) : times(col, 1.2F);
             // It goes before the leaves do: a bare lump is never left hanging on a withering bough.
-            mass(c, at, r * .66F * k * smooth(.1F, .9F, keep) * (1 - .85F * smooth(0, .6F, dead)), seed, own(c, mix(times(col, .86F), ash, dead)), own(c, mix(low, ash, dead)));
+            mass(c, at, r * .58F * k * smooth(.1F, .9F, keep) * (1 - .85F * smooth(0, .6F, dead)), seed, own(c, mix(times(col, .86F), ash, dead)), own(c, mix(low, ash, dead)));
             n = Math.max(9, Math.round(n * 2.2F * Math.max(.34F, detail)));
             float more = detail < .6F ? 1.35F : 1;
             for (int i = 0; i < n; i++) {
                 if (hash(seed + 11, i) > keep) continue;
-                double y = 1 - 1.78 * (i + .5) / n, w = Math.sqrt(1 - y * y), g = i * 2.4 + seed, turn = g + (hash(seed + 7, i) - .5) * 2.2;
+                double y = 1 - 1.92 * (i + .5) / n, w = Math.sqrt(1 - y * y), g = i * 2.4 + seed, turn = g + (hash(seed + 7, i) - .5) * 2.2;
                 Vec3 d = new Vec3(Math.cos(g) * w, y * .8, Math.sin(g) * w), over = new Vec3(Math.cos(turn), -.22 + .5 * y, Math.sin(turn));
                 float kk = smooth(0, 1, k * 1.5F - .5F * hash(seed, i)), lit = unit((float) y * .55F + .42F + .3F * (hash(seed + 3, i) - .5F));
                 leaf(c, at.add(d.scale(r * .52 * kk)), norm(d.scale(.75).add(over.scale(.7))), r * (.5F + .2F * hash(seed + 5, i)) * kk * more, r * .19F * more, kk * .8F,

@@ -261,7 +261,7 @@ final class OvergrowthBody {
         Vec3 neck = up(at, 2.15);
         for (int i = 0; i < 7; i++) {
             double q = i * 2.4, l = 1.3 + .35 * (i % 3);
-            float g = smooth(6 + i, 22 + i, since) * (1 - open);
+            float g = smooth(6 + i, 22 + i, since) * (1 - smooth(0, .3F, open));
             if (g <= .01F) continue;
             Path b = Path.through(up(neck, -.25), neck.add(Math.cos(q) * l * .4, .5, Math.sin(q) * l * .4), neck.add(Math.cos(q) * l, .7 + .16 * i, Math.sin(q) * l));
             stem().r(.13F).tip(.35F).fat(.6F).seed(i).step(.2F).draw(c, b, b.length * g);
