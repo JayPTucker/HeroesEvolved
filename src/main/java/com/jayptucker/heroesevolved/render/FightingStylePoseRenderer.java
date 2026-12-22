@@ -154,6 +154,8 @@ public final class FightingStylePoseRenderer {
                 double sideways = travel.x * -Math.cos(yaw) + travel.z * -Math.sin(yaw);
                 roll = (float) Math.clamp(sideways * 14, -16, 16) * (1 - smooth((age - 3) / 5F));
             }
+            // The whole sword's great cut: once round under it (worldwalking/WorldwalkingGeometry.rend).
+            case WW_REND -> { twist = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.rendTurn(age) * handed; drop = .1F * smooth(age / 3F) * (1 - smooth((age - 12) / 5F)); }
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));

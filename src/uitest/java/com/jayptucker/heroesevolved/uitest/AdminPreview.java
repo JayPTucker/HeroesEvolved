@@ -338,7 +338,17 @@ public final class AdminPreview {
             case 985 -> click(mc, "Reset Claire");
             case 995 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
             case 1005 -> check(mc, "claire", false);
-            case 1015 -> PreviewQuiet.quit();
+            // The new world's row, and who carries the shards of Hiro's sword.
+            case 1010 -> { AdminScreen.showStory("newworld"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1020 -> shot("36-new-world-row");
+            case 1022 -> scrollBottom(mc);
+            case 1027 -> shot("37-new-world-row-end");
+            case 1030 -> click(mc, "Selected carries the sword's shards");
+            case 1040 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "PASS" : "FAIL") + ": the selected player carries the shards")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
+            case 1050 -> shot("38-bearer-set");
+            case 1055 -> click(mc, "Nobody carries the shards");
+            case 1065 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "FAIL" : "PASS") + ": nobody does again"));
+            case 1075 -> PreviewQuiet.quit();
             default -> { }
         }
     }

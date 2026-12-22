@@ -95,6 +95,7 @@ public final class SoarClient {
 
     public static void gauges(List<Gauge> gauges) {
         ClientReserves.Held h = held();
+        if (h != null && h.power.equals("worldwalking")) { shards(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -115,6 +116,20 @@ public final class SoarClient {
             gauges.add(Gauge.ring(most == 0 ? 0 : step / (float) most, SUN).middle(Integer.toString(step)).label(h.flag(SunbornService.STREAK) ? "SUN WALK" : "FLIGHT").pips(most, step, SUN));
         }
     }
+    private static final int BLADE = 0xFFDDE4F0, CRACK = 0xFFB98CFF, BROKEN = 0xFFFF7AD8;
+    /** Worldwalking's: how many shards are home (the blade in the hand says the same), a pip for each one still whole, and Shatterpoint once every one is cracked. */
+    private static void shards(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.SHARDS)) return;
+        int count = Math.max(1, Math.round(h.capacity)), bits = (int) h.away, out = Integer.bitCount(bits & 0x1FF), cracked = Math.min(count, Integer.bitCount(bits >> 9 & 0x1FF)), home = Math.max(0, count - out);
+        boolean last = cracked >= count && !h.surging() && !h.spent(), flash = HudGauges.flash();
+        int color = h.spent() ? SPENT : h.surging() ? flash ? 0xFFFFFFFF : BROKEN : BLADE;
+        gauges.add(Gauge.ring(h.surging() ? 1 : home / (float) count, color).middle(h.surging() ? "∞" : Integer.toString(home)).pips(count, count - cracked, h.surging() ? BROKEN : BLADE)
+                .label(h.spent() ? "IN PIECES" : h.surging() ? "SHATTERPOINT" : "SHARDS", h.spent() ? SPENT : h.surging() ? BROKEN : HudGauges.LABEL));
+        if (cracked == 0 || h.surging() || h.spent()) return;
+        int tint = last && flash ? 0xFFFFFFFF : last ? BROKEN : CRACK;
+        gauges.add(Gauge.ring(cracked / (float) count, tint).middle(last ? "!" : Integer.toString(cracked), tint).label(last ? "SHATTERPOINT" : "CRACKED", last ? tint : HudGauges.LABEL));
+    }
+
     private static int level() {
         return ClientPowerState.getSnapshot().abilities().stream().filter(a -> a.unlocked() && a.abilityId().equals(com.jayptucker.heroesevolved.ability.registry.ModAbilities.SUNBORN_ID))
                 .mapToInt(a -> a.level()).findFirst().orElse(10);

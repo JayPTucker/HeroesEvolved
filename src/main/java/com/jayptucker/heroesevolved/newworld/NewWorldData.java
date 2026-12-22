@@ -38,6 +38,10 @@ public final class NewWorldData extends SavedData {
     private final Map<UUID, Crossed> crossed = new LinkedHashMap<>();
     private boolean podium, oldPowers;
     private long firstLandfall = -1;
+    /** Who the blade's shards went into (worldwalking/Bearer), and whether they have heard the beat that isn't theirs. */
+    private @Nullable UUID bearer;
+    private String bearerName = "";
+    private boolean heard;
 
     public static NewWorldData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(NewWorldData::new, NewWorldData::load), NAME);
@@ -76,6 +80,12 @@ public final class NewWorldData extends SavedData {
     public boolean oldPowers() { return oldPowers; }
     void oldPowers(boolean allowed) { oldPowers = allowed; setDirty(); }
 
+    public @Nullable UUID bearer() { return bearer; }
+    public String bearerName() { return bearerName; }
+    public void bearer(@Nullable UUID id, String name) { bearer = id; bearerName = name; heard = false; setDirty(); }
+    public boolean heard() { return heard; }
+    public void heard(boolean now) { heard = now; setDirty(); }
+
     /** When the world's first player struck the new world's ground (game time), or -1. */
     public long firstLandfall() { return firstLandfall; }
 
@@ -83,6 +93,7 @@ public final class NewWorldData extends SavedData {
         NewWorldData d = new NewWorldData();
         d.podium = t.getBoolean("podium");
         d.oldPowers = t.getBoolean("old_powers");
+        if (t.hasUUID("bearer")) { d.bearer = t.getUUID("bearer"); d.bearerName = t.getString("bearer_name"); d.heard = t.getBoolean("bearer_heard"); }
         d.firstLandfall = t.contains("first_landfall") ? t.getLong("first_landfall") : -1;
         for (Tag raw : t.getList("crossed", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) raw;
@@ -99,6 +110,7 @@ public final class NewWorldData extends SavedData {
         t.putBoolean("podium", podium);
         t.putBoolean("old_powers", oldPowers);
         t.putLong("first_landfall", firstLandfall);
+        if (bearer != null) { t.putUUID("bearer", bearer); t.putString("bearer_name", bearerName); t.putBoolean("bearer_heard", heard); }
         ListTag list = new ListTag();
         crossed.forEach((id, c) -> {
             CompoundTag e = new CompoundTag();

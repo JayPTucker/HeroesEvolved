@@ -26,7 +26,7 @@ public final class EndMoves {
         case "hydrokinesis","flight"->Pattern.SPIRAL;case "radiation","power_amplification"->Pattern.NOVA;
         case "quake","phasing"->Pattern.FAULT;case "sonic_resonance","aurora"->Pattern.RING;case "superspeed","shapeshifting"->Pattern.CHARGE;
         case "telepathy"->Pattern.MIND;case "matter_assembly"->Pattern.FRAME;
-        case "regeneration"->Pattern.SIPHON;case "vibe","sunborn"->Pattern.PRISM;case "time_manipulation","empathic_mimicry"->Pattern.SEQUENCE;
+        case "regeneration"->Pattern.SIPHON;case "vibe","sunborn"->Pattern.PRISM;case "time_manipulation","empathic_mimicry","worldwalking"->Pattern.SEQUENCE;
         default->Pattern.STONE;
     };}
     public static int windup(EndGeometry.Move move,int sampled){return move==EndGeometry.Move.PATTERN&&pattern(sampled)==Pattern.NOVA?EndGeometry.Move.ENDINGS.windup:move.windup;}

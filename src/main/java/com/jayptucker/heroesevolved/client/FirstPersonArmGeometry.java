@@ -80,6 +80,10 @@ public final class FirstPersonArmGeometry {
             SunbornPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (WorldwalkingPoses.owns(pose)) {
+            WorldwalkingPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (KineticPoses.owns(pose)) {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;

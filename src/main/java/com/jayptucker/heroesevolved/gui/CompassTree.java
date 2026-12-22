@@ -27,7 +27,7 @@ import java.util.function.Function;
 
 /**
  * A new-world power's skill tree, drawn as a compass (the user chose it in December 2026 over the columns of hexes; the
- * sketches are {@code tools/effect-sketches/tree.html} and {@code sunborn-tree.html}). The four branches are its points,
+ * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html} and {@code worldwalking-tree.html}). The four branches are its points,
  * the late one at the north; every ring outward is the next Level that branch opens something at; and nothing joins the
  * nodes, because each branch is drawn in the power's own art and fills outward as it is learned.
  *
@@ -35,9 +35,10 @@ import java.util.function.Function;
  * {@code PowersScreen}, the same for every power. The compass is an ellipse, so it uses the width a menu has: a place on
  * it is an angle and a radius of 0 to 1 ({@link #px}, {@link #py}).</p>
  *
- * <p><b>Adding a power:</b> a {@link Theme} (its colours) and, if its art is a new kind, a branch, a node, a middle and a
- * pointer beside {@link #curtain}/{@link #beams}, {@link #lode}/{@link #drop}, {@link #rose}/{@link #sun} and
- * {@link #needle}/{@link #lens}.</p>
+ * <p><b>Adding a power:</b> a {@link Look} (its colours, and where its pointer rests) and, if its art is a new kind, a
+ * branch, a node, a middle and a pointer beside {@link #curtain}/{@link #beams}, {@link #lode}/{@link #drop},
+ * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
+ * ({@link SeamCompass}, Worldwalking's).</p>
  */
 public final class CompassTree {
     /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
@@ -50,24 +51,35 @@ public final class CompassTree {
         boolean hits(Box o) { return x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h; }
     }
 
-    private static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
+    /** Each power's look: the colours of its names, the dark behind it, and where its pointer rests. */
+    private enum Look {
+        AURORA(0xFFEAFFF7, 0xFF9CF5CF, 0xFF9FB3B0, 0xF003060B, -HALF_PI), SUNBORN(0xFFFFF6E2, 0xFFFFD98A, 0xFFBFAE98, 0xF0070504, -HALF_PI),
+        WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2);
+        final int bright, ready, dim, dark; final float rest;
+        Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
+        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING; default -> AURORA; }; }
+    }
+
+    static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
     /** Each branch's bearing, by its place in the tree: south, east, west and, for the late one, north. */
-    private static final float[] BEARING = {HALF_PI, 0, (float) Math.PI, -HALF_PI};
+    static final float[] BEARING = {HALF_PI, 0, (float) Math.PI, -HALF_PI};
     private static final float[] SEED = {4.1F, 2.9F, 5.7F, 1.3F};
     /** Half the arc a branch's art covers. */
     private static final float SPAN = .64F;
 
-    private static float ring(int k) { return .2F + .152F * k; }
+    static float ring(int k) { return .2F + .152F * k; }
 
     private final String power;
-    private final float cx, cy, rx, ry, r;
-    private final int left, top, width, height;
+    private final Look look;
+    final float cx, cy, rx, ry, r;
+    final int left, top, width, height;
     private final List<Place> places = new ArrayList<>();
     private final float textScale;
 
     /** Lays {@code power}'s tree out in the box. */
     public CompassTree(String power, int left, int top, int width, int height) {
         this.power = power;
+        look = Look.of(power);
         this.left = left; this.top = top; this.width = width; this.height = height;
         cx = left + width / 2F; cy = top + height / 2F;
         rx = width / 2F - 8; ry = height / 2F - 8;
@@ -113,20 +125,21 @@ public final class CompassTree {
         return best;
     }
 
-    private float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
-    private float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
+    float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
+    float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
     /** The bearing of a point on the screen, on this flattened compass. */
     private float bearing(double x, double y) { return (float) Math.atan2((y - cy) / ry, (x - cx) / rx); }
 
     // ---- what moves: kept between frames, one compass at a time
 
     private static final Map<String, Set<String>> KNOWN = new HashMap<>();
-    private record Ripple(String node, float at) {}
-    private static final List<Ripple> RIPPLES = new ArrayList<>();
-    private static float pointer = -HALF_PI, spin, focus, last;
+    record Ripple(String node, float at) {}
+    static final List<Ripple> RIPPLES = new ArrayList<>();
+    static float pointer = -HALF_PI, focus;
+    private static float spin, last;
 
     private static float seconds() { return (Util.getMillis() % 3_600_000L) / 1000F; }
-    private static float wrap(float a) { return (float) Math.atan2(Math.sin(a), Math.cos(a)); }
+    static float wrap(float a) { return (float) Math.atan2(Math.sin(a), Math.cos(a)); }
 
     private void step(float now, Set<String> learned, boolean near, float toward) {
         Set<String> known = KNOWN.put(power, new HashSet<>(learned));
@@ -134,7 +147,7 @@ public final class CompassTree {
         RIPPLES.removeIf(p -> now - p.at > 1.6F || now < p.at);
         float dt = Math.clamp(now - last, 0, .05F);
         last = now;
-        float target = near ? toward : -HALF_PI, off = wrap(target - pointer);
+        float target = near ? toward : look.rest, off = wrap(target - pointer);
         spin += (55 * off - 6.5F * spin) * dt;
         pointer += spin * dt;
         focus += ((near ? Math.max(0, 1 - Math.abs(off) / .5F) : 0) - focus) * Math.min(1, dt * 8);
@@ -152,12 +165,21 @@ public final class CompassTree {
         boolean inside = mouseX >= left && mouseX < left + width && mouseY >= top && mouseY < top + height;
         boolean near = inside && Math.hypot(mouseX - cx, mouseY - cy) > r * .1F;
         step(now, learned, near, bearing(mouseX, mouseY));
-        boolean sun = power.equals("sunborn");
+        boolean sun = look == Look.SUNBORN;
         Place over = inside ? at(mouseX, mouseY) : null;
 
-        g.fill(left, top, left + width, top + height, sun ? 0xF0070504 : 0xF003060B);
+        g.fill(left, top, left + width, top + height, look.dark);
         g.flush();
         g.enableScissor(left, top, left + width, top + height);
+        if (look == Look.WORLDWALKING) SeamCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
+        names(g, font, state, learned, level, over);
+        g.flush();
+        g.disableScissor();
+    }
+
+    /** Aurora's and Sunborn's charts, whose art is all light. */
+    private void field(GuiGraphics g, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, String selected, Place over, float t, float now, boolean sun, boolean inside, int mouseX, int mouseY) {
         Light light = new Light(g.pose().last().pose());
         dust(light, t, sun);
         light.blob(cx, cy, rx * 1.1F, ry * 1.1F, sun ? 0x3C220C : 0x14283C, .5F);
@@ -173,9 +195,6 @@ public final class CompassTree {
         if (sun) lens(light, t, mouseX, mouseY);
         light.finish(true);
         if (!sun) { Light solid = new Light(g.pose().last().pose()); needle(solid); solid.finish(false); }
-        names(g, font, state, learned, level, over, sun);
-        g.flush();
-        g.disableScissor();
     }
 
     /** Stars turning in and out (Aurora's night), or motes drifting up through the light (Sunborn's). */
@@ -188,15 +207,15 @@ public final class CompassTree {
         }
     }
 
-    private static float hash(float x) { double v = Math.sin(x * 127.1) * 43758.5453; return (float) (v - Math.floor(v)); }
-    private static float sin(float x) { return (float) Math.sin(x); }
-    private static float bell(float x, float width) { float q = x / width; return (float) Math.exp(-q * q); }
+    static float hash(float x) { double v = Math.sin(x * 127.1) * 43758.5453; return (float) (v - Math.floor(v)); }
+    static float sin(float x) { return (float) Math.sin(x); }
+    static float bell(float x, float width) { float q = x / width; return (float) Math.exp(-q * q); }
 
-    private boolean opened(int branch, int level) {
+    boolean opened(int branch, int level) {
         return places.stream().filter(p -> p.node.branch() == branch).anyMatch(p -> level >= p.node.opensAt());
     }
     /** How far out a branch is lit: to the furthest thing learned in it, or a glimmer at its root. */
-    private float reach(int branch, Set<String> learned) {
+    float reach(int branch, Set<String> learned) {
         float out = 0;
         for (Place p : places) if (p.node.branch() == branch && learned.contains(p.node.id())) out = Math.max(out, p.radius);
         return out;
@@ -268,11 +287,11 @@ public final class CompassTree {
 
     private static float lerp(float t, float a, float b) { return a + (b - a) * t; }
 
-    private static float size(SkillCatalog.Node n) {
+    static float size(SkillCatalog.Node n) {
         return n.capstone() ? 1.28F : n.signature() ? 1.55F : n.active() ? 1.15F : n.evolution() ? 1.08F : 1;
     }
     /** The scale nodes are drawn at: a passive's half length. */
-    private float unit() { return Math.max(3.4F, r * .037F); }
+    float unit() { return Math.max(3.4F, r * .037F); }
 
     /** A node as a Lode: a charged sliver standing along the field. A pair of evolutions lean together. */
     private void lode(Light light, Place p, Function<SkillCatalog.Node, State> state, boolean picked, float t) {
@@ -449,11 +468,11 @@ public final class CompassTree {
     // -- names
 
     /** The names: a branch's at its rim, a node's wherever there is room beside it, and the Level each ring opens at. */
-    private void names(GuiGraphics g, Font font, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, Place over, boolean sun) {
-        int bright = sun ? 0xFFFFF6E2 : 0xFFEAFFF7, ready = sun ? 0xFFFFD98A : 0xFF9CF5CF, dim = sun ? 0xFFBFAE98 : 0xFF9FB3B0;
+    private void names(GuiGraphics g, Font font, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, Place over) {
+        int bright = look.bright, ready = look.ready, dim = look.dim;
         List<Box> taken = new ArrayList<>();
         for (Place p : places) {
-            float s = unit() * size(p.node) * (sun ? .9F : .85F);
+            float s = unit() * size(p.node) * (look == Look.SUNBORN ? .9F : .85F);
             taken.add(new Box(p.x - s * .75F, p.y - s * .75F, s * 1.5F, s * 1.5F));
         }
         for (int b = 0; b < BEARING.length; b++) {
@@ -557,7 +576,7 @@ public final class CompassTree {
     }
 
     /** Coloured triangles in one batch, added as light or laid over. */
-    private static final class Light {
+    static final class Light {
         private final BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         private final Matrix4f pose;
         private float red = 1, green = 1, blue = 1;

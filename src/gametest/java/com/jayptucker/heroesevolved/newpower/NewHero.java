@@ -10,6 +10,7 @@ import com.jayptucker.heroesevolved.gifted.GiftedMobs;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.skills.SkillTreeData;
 import com.jayptucker.heroesevolved.sunborn.SunbornService;
+import com.jayptucker.heroesevolved.worldwalking.WorldwalkingService;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.core.BlockPos;
@@ -163,6 +164,7 @@ public final class NewHero {
         com.jayptucker.heroesevolved.combat.Ultimates.stop(p);
         AuroraService.forget(p);
         SunbornService.forget(p);
+        WorldwalkingService.forget(p);
         for (Entity e : added) { if (e instanceof LivingEntity t) Captives.free(t); e.discard(); }
         added.clear();
         if (team != null) { h.getLevel().getScoreboard().removePlayerTeam(team); team = null; }

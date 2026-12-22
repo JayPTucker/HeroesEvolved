@@ -55,7 +55,7 @@ public final class UltimateGameTests {
     private static final List<String> POWERS = List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis",
             "flight", "quake", "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility",
             "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption",
-            "aurora", "sunborn");
+            "aurora", "sunborn", "worldwalking");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");

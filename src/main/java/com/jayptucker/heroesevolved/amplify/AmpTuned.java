@@ -96,6 +96,7 @@ final class AmpTuned {
             case "sonic_resonance" -> com.jayptucker.heroesevolved.sonic.SonicService.addResonance(p, 100);
             case "aurora" -> com.jayptucker.heroesevolved.aurora.Lodes.LODES.fill(p);
             case "sunborn" -> com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.fill(p);
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.fill(p);
             case "telekinesis" -> lift(p);
             case "phasing", "invisibility" -> b.at = p.position();
             case "shapeshifting" -> apex(p, true);
@@ -125,6 +126,8 @@ final class AmpTuned {
             // The field hauls iron in as fast as it is thrown; the body drinks light from somewhere.
             case "aurora" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.aurora.Lodes.LODES.give(p, 1, false); }
             case "sunborn" -> { if (now % 5 == 0) com.jayptucker.heroesevolved.sunborn.Daylight.DAYLIGHT.give(p, 4, false); }
+            // The steel closes its own cracks.
+            case "worldwalking" -> { if (now % 20 == 0) com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.mended(p); }
             case "telekinesis" -> {
                 // A nosebleed while it holds (not when the Overcharge was given safe: A Thousand Times, the awakening).
                 if (!b.safe && (now - b.overStart) % 20 == 10) { p.invulnerableTime = 0; p.hurt(p.damageSources().magic(), b.backlash); }
@@ -203,6 +206,7 @@ final class AmpTuned {
                 lodes.spend(p, lodes.of(p) * scale);
             }
             case "sunborn" -> p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 4 * ticks, 0));
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.Shards.SHARDS.strain(p, Math.max(1, Math.round(3 * scale)));
             case "matter_assembly" -> p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 6 * ticks, 0));
             case "empathic_mimicry" -> Amplification.lock(p, b.power, 8 * ticks);
             case "shapeshifting", "power_absorption" -> Amplification.lock(p, b.power, 6 * ticks);

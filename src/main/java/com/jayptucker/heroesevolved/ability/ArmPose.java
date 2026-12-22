@@ -394,5 +394,19 @@ public enum ArmPose {
     SUN_CRESCENT, SUN_STEP, SUN_HOVER, SUN_DRINK, SUN_ARRAY, SUN_ZENITH,
     /** The two awakenings (held): the field takes hold of her, then she of it, arms up under the lights; the light finds
      *  the veins of two raised hands and climbs, then the chest opens. */
-    AURORA_AWAKEN, SUN_AWAKEN
+    AURORA_AWAKEN, SUN_AWAKEN,
+    /** Worldwalking (worldwalking/WorldwalkingMotion, client/WorldwalkingPoses): a swordsman's, with the shards as the sword.
+     *  Down from the shoulder, up from the hip, across; under the feet, low along the ground, the dash through, the one slow
+     *  draw; a shard thrown; apart (Step Aside) and the answer to a blow; the call home, on past you, one alone, hung (held),
+     *  gathered under a leap; the shove, held in there (held), thrown out, dropped, carried on the run, the seam held out to
+     *  catch; ground raised, drawn out (held), a boulder heaved, two slabs clapped; into the old land and out of it; a
+     *  friend's hand; the skipped beat; Shatterpoint and broken. */
+    WW_CUT_DOWN, WW_CUT_UP, WW_CUT_ACROSS, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH, WW_ONE_CUT, WW_THROW, WW_STEP, WW_COUNTER,
+    WW_SHEATHE, WW_SHEATHE_ON, WW_SHEATHE_ONE, WW_SHEATHE_HANG, WW_LEAP, WW_SHOVE, WW_EXILE_HOLD, WW_EXILE_OUT, WW_EXILE_DOWN,
+    WW_CARRY, WW_CATCH, WW_RAISE, WW_DRAW_OUT, WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
+    /** The whole sword: pressed to the heart and drawn out of it, and put back; the heavy cut, the turning one, the door's
+     *  long cut and the choosing before it (held), the guard (held), the point driven into the ground. Then the cage of
+     *  seams, the self who stayed, the three Supers, the ledge, and the awakening (held). */
+    WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_CAGE, WW_SELF, WW_DOORS,
+    WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN
 }

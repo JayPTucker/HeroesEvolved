@@ -267,13 +267,15 @@ public final class AdminEvents {
                 "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit and Undo / Allow and Bar: the whole world / cancel: end every fall in progress",
+                        + " for Cross, End pieces, Visit, Undo, Carries / the rest: whole world / cancel: end every fall",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
-                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world.",
+                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
+                        + " The shards of Hiro's sword are what Worldwalking is made of: the last cut decides once who carries them.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
-                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing"));
+                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
+                "Selected carries the sword's shards", "Nobody carries the shards"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -615,10 +617,12 @@ public final class AdminEvents {
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
+                case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
                 default -> target == null ? "Select an online player." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.crossNow(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
                     case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
+                    case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };

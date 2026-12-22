@@ -56,6 +56,8 @@ public final class Iron {
         double grip = BLOOD + PIECE * pieces(body) + (armed(body) ? .1 : 0);
         if (body.getType().is(ENTITIES)) grip = Math.max(grip, 1.2);
         if (AuroraField.magnetized(body)) grip += .35;
+        // A Worldwalker's shard in them is as good as armour.
+        if (com.jayptucker.heroesevolved.worldwalking.Seams.stuck(body)) grip += .35;
         return Math.min(MOST, grip);
     }
 

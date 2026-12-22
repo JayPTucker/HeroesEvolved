@@ -424,7 +424,8 @@ public final class MultiplayerCheckServer {
      * operator commands, each a sync the client must decode, and a disconnect fails the check.
      */
     private static void newPowers(ServerPlayer p, int t) {
-        for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN)) {
+        for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
@@ -456,6 +457,7 @@ public final class MultiplayerCheckServer {
                 at(t + 20, path + " " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
                 t += 32;
             }
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
             // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
             boolean[] rode = {false};
             at(t + 40, path + " ride", () -> {
@@ -474,6 +476,64 @@ public final class MultiplayerCheckServer {
             t += 190;
         }
         at(t, "settle", () -> line("MULTIPLAYER_CHECK " + fired + " new-power moves fired"));
+    }
+
+    /**
+     * Worldwalking has no ride. In its place: whether a held Step Aside walked them in the old land (the snapshot, the walk
+     * and the client's own collision), then the whole sword drawn with the hilt, its five keys (a waymark and a door among
+     * them, each its own payload), and put back.
+     */
+    private static int wholeSword(ServerPlayer p, int t, List<String> moves) {
+        boolean[] walked = {false};
+        at(t, "worldwalking walk", () -> {
+            stage(p);
+            com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+            com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY), false);
+        });
+        for (int i = 10; i <= 60; i += 5) at(t + i, "worldwalking walking", () -> walked[0] |= com.jayptucker.heroesevolved.worldwalking.Walk.walking(p));
+        at(t + 62, "worldwalking walked", () -> {
+            com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY));
+            if (walked[0]) line("MULTIPLAYER_CHECK worldwalking walked in the old land");
+            else fail("worldwalking never walked in the old land (snapshot " + (com.jayptucker.heroesevolved.worldwalking.OldLand.snapshot(p, p.blockPosition()) == null ? "missing" : "there") + ")");
+        });
+        at(t + 170, "worldwalking draws", () -> {
+            stage(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()));
+            if (!com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p)) fail("the hilt didn't answer");
+        });
+        t += 210;
+        List<String> order = new ArrayList<>(moves);
+        // The point goes into the ground first, so the door has somewhere to go.
+        String ground = com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.QUINARY);
+        String step = com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.SECONDARY);
+        order.remove(ground); order.addFirst(ground);
+        for (String move : order) {
+            at(t, "worldwalking whole " + move, () -> {
+                if (!com.jayptucker.heroesevolved.worldwalking.WholeSword.drawn(p)) fail("the whole sword is gone before " + move);
+                EveryPowerDrill.foes(p, FOES);
+                com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                fired++;
+                line("MULTIPLAYER_CHECK worldwalking whole " + move + " -> " + com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, move, false));
+            });
+            at(t + 30, "worldwalking whole " + move + " release", () -> com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, move));
+            if (move.equals(ground)) at(t + 40, "worldwalking waymark", () -> {
+                // One far enough off to be offered as a door.
+                var far = p.level().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.blockPosition().offset(48, 0, 0));
+                com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.mark(p, far.getCenter());
+            });
+            if (move.equals(step)) at(t + 45, "worldwalking door", () -> {
+                if (com.jayptucker.heroesevolved.worldwalking.Doors.any(p)) line("MULTIPLAYER_CHECK worldwalking cut a door to a waymark");
+                else fail("worldwalking's door to a waymark never opened");
+            });
+            t += 50;
+        }
+        at(t + 10, "worldwalking sheathes the sword", () -> {
+            com.jayptucker.heroesevolved.worldwalking.WholeSword.use(p);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+            com.jayptucker.heroesevolved.worldwalking.WalkerData.get(p.getServer()).forget(p.getUUID());
+        });
+        at(t + 60, "worldwalking back", () -> stage(p));
+        return t + 80;
     }
 
     private static void charge(ServerPlayer p, int t) {

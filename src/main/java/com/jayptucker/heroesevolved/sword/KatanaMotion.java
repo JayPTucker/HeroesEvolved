@@ -70,36 +70,36 @@ public final class KatanaMotion {
         }
     }
 
-    private static Shape blade(double arm, double blade, double tilt, double in, double drop, double roll) {
+    public static Shape blade(double arm, double blade, double tilt, double in, double drop, double roll) {
         return new Shape((float) arm, (float) blade, (float) tilt, (float) in, (float) drop, (float) roll, 0, 0, 0, 0);
     }
 
-    private static Shape off(Shape s, double x, double y, double z) {
+    public static Shape off(Shape s, double x, double y, double z) {
         return new Shape(s.arm, s.blade, s.tilt, s.in, s.drop, s.roll, (float) x, (float) y, (float) z, 0);
     }
 
-    private static Shape both(Shape s, double grip) {
+    public static Shape both(Shape s, double grip) {
         return new Shape(s.arm, s.blade, s.tilt, s.in, s.drop, s.roll, s.offX, s.offY, s.offZ, (float) grip);
     }
 
-    /** Shapes at ages, like {@link Beats} for the body. */
-    private static final class Strokes {
+    /** Shapes at ages, like {@link Beats} for the body. A Worldwalker's cuts are written in them too ({@code worldwalking/WorldwalkingMotion}). */
+    public static final class Strokes {
         private record Stroke(float age, Shape shape, Ease ease) {}
         private final List<Stroke> strokes = new ArrayList<>();
 
-        static Strokes from(Shape first) {
+        public static Strokes from(Shape first) {
             Strokes s = new Strokes();
             s.strokes.add(new Stroke(0, first, Ease.SMOOTH));
             return s;
         }
 
         /** Arrives at {@code shape} at {@code age}; a null ease runs straight on, for the middle of a swing. */
-        Strokes to(double age, Shape shape, Ease ease) {
+        public Strokes to(double age, Shape shape, Ease ease) {
             strokes.add(new Stroke((float) age, shape, ease));
             return this;
         }
 
-        Shape at(float age) {
+        public Shape at(float age) {
             for (int i = 1; i < strokes.size(); i++) {
                 Stroke to = strokes.get(i);
                 if (age >= to.age) continue;
@@ -112,9 +112,9 @@ public final class KatanaMotion {
     }
 
     // The other arm's shapes: hanging; thrown back for balance; drawn in at the ribs; held out ahead; back on the sheath.
-    private static final double[] HANG = {-8, 0, -6}, BACK = {48, 0, -34}, RIBS = {-46, 48, 0}, AHEAD = {-56, 6, -10}, SHEATH = {34, 0, -7};
+    public static final double[] HANG = {-8, 0, -6}, BACK = {48, 0, -34}, RIBS = {-46, 48, 0}, AHEAD = {-56, 6, -10}, SHEATH = {34, 0, -7};
 
-    private static Shape off(Shape s, double[] a) { return off(s, a[0], a[1], a[2]); }
+    public static Shape off(Shape s, double[] a) { return off(s, a[0], a[1], a[2]); }
 
     private static final Strokes KESA = Strokes.from(off(blade(98, 186, 34, 0, 0, 0), AHEAD))
             .to(SWING, off(blade(110, 204, 34, 0, 0, 0), AHEAD), Ease.SNAP)
@@ -207,30 +207,30 @@ public final class KatanaMotion {
         }
     }
 
-    private static Eye see(double x, double y, double ahead, double blade, double tilt, double roll) {
+    public static Eye see(double x, double y, double ahead, double blade, double tilt, double roll) {
         return new Eye((float) x, (float) y, (float) ahead, (float) blade, (float) tilt, (float) roll, 0, 0);
     }
 
-    private static Eye two(Eye e) { return new Eye(e.x, e.y, e.ahead, e.blade, e.tilt, e.roll, e.in, 1); }
+    public static Eye two(Eye e) { return new Eye(e.x, e.y, e.ahead, e.blade, e.tilt, e.roll, e.in, 1); }
 
     private static Eye in(Eye e, double in) { return new Eye(e.x, e.y, e.ahead, e.blade, e.tilt, e.roll, (float) in, e.grip); }
 
-    private static final class Views {
+    public static final class Views {
         private record View(float age, Eye eye, Ease ease) {}
         private final List<View> views = new ArrayList<>();
 
-        static Views from(Eye first) {
+        public static Views from(Eye first) {
             Views v = new Views();
             v.views.add(new View(0, first, Ease.SMOOTH));
             return v;
         }
 
-        Views to(double age, Eye eye, Ease ease) {
+        public Views to(double age, Eye eye, Ease ease) {
             views.add(new View((float) age, eye, ease));
             return this;
         }
 
-        Eye at(float age) {
+        public Eye at(float age) {
             for (int i = 1; i < views.size(); i++) {
                 View to = views.get(i);
                 if (age >= to.age) continue;

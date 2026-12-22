@@ -16,7 +16,8 @@ public abstract class TemporalMobAnimationMixin {
             at = @At("HEAD"), argsOnly = true, ordinal = 1)
     private float heroes$slowPose(float value, LivingEntity entity, float yaw, float partial, PoseStack poses, MultiBufferSource buffers, int light) {
         // Its tick is paused, so vanilla's partial tick would replay the last step every frame.
-        if (com.jayptucker.heroesevolved.client.effects.FrozenVisuals.isFrozen(entity)) return 1;
+        if (com.jayptucker.heroesevolved.client.effects.FrozenVisuals.isFrozen(entity)
+                || !com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.idle() && com.jayptucker.heroesevolved.client.ClientExiles.stopped(entity)) return 1;
         return entity instanceof Mob mob ? ClientMobTime.partial(mob, value) : value;
     }
 }

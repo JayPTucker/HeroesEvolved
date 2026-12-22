@@ -182,6 +182,13 @@ public final class ModPayloads {
                 CameraShakePayload.STREAM_CODEC,
                 CameraShakePayload::handle
             )
+            .playToClient(SeamPayload.TYPE, SeamPayload.STREAM_CODEC, SeamPayload::handle)
+            .playToClient(OldLandPayload.TYPE, OldLandPayload.STREAM_CODEC, OldLandPayload::handle)
+            .playToClient(StayedPayload.TYPE, StayedPayload.STREAM_CODEC, StayedPayload::handle)
+            .playToClient(OldWalkPayload.TYPE, OldWalkPayload.STREAM_CODEC, OldWalkPayload::handle)
+            .playToClient(ExilePayload.TYPE, ExilePayload.STREAM_CODEC, ExilePayload::handle)
+            .playToClient(WaymarkPayload.TYPE, WaymarkPayload.STREAM_CODEC, WaymarkPayload::handle)
+            .playToClient(WorldcutPayload.TYPE, WorldcutPayload.STREAM_CODEC, WorldcutPayload::handle)
             .playToClient(SetPiecePayload.TYPE, SetPiecePayload.STREAM_CODEC, SetPiecePayload::handle)
             .playToClient(ImpulsePayload.TYPE, ImpulsePayload.STREAM_CODEC, ImpulsePayload::handle)
             .playToClient(SylarGripPayload.TYPE, SylarGripPayload.STREAM_CODEC, SylarGripPayload::handle)

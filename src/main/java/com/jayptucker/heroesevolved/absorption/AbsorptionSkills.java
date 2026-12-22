@@ -309,6 +309,8 @@ public final class AbsorptionSkills {
             case "regeneration" -> StyleOps.heal(p, 3);
             case "aurora" -> { StyleOps.shove(t, p.position(), 1, .5); com.jayptucker.heroesevolved.aurora.AuroraField.magnetize(p, t); }
             case "sunborn" -> { t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0)); t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0)); }
+            // Glass time closes on them for a moment.
+            case "worldwalking" -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
             case "invisibility", "matter_assembly" -> t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
             default -> { }
         }

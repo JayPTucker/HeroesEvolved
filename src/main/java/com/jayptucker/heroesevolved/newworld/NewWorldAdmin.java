@@ -37,6 +37,7 @@ public final class NewWorldAdmin {
         parts.add(NewWorld.newcomersFall(server) ? "newcomers come down into it" : "newcomers start in the old world (the End isn't won)");
         if (data.oldPowers()) parts.add("old powers may be given to those who crossed (testing)");
         parts.add(data.podium() ? "its End's way out is set down" : "nobody has been to its End");
+        parts.add(com.jayptucker.heroesevolved.worldwalking.Bearer.status(server));
         parts.add(NewWorldGen.summary());
         return String.join("; ", parts) + ".";
     }

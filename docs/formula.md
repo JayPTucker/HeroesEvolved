@@ -39,7 +39,8 @@ nights bring more down from the sky ([Starfall](meteor-shower.md)).
 ## Getting blood
 
 The Formula requires a regenerative blood sample: from a player who owns **Regeneration**, or from a **gifted healer**,
-a villager whose gift is Regeneration.
+a villager whose gift is Regeneration. A [Worldwalker](worldwalking.md)'s blood can't be drawn at all: there is steel in
+it, and the needle breaks.
 
 **Donated (85% success):**
 

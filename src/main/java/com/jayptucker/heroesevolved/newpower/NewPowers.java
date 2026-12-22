@@ -18,8 +18,8 @@ import java.util.Set;
  * techniques to be found ({@link Techniques}). Aurora is the first and the template.
  */
 public final class NewPowers {
-    public static final ResourceLocation AURORA = id("aurora"), SUNBORN = id("sunborn");
-    private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN);
+    public static final ResourceLocation AURORA = id("aurora"), SUNBORN = id("sunborn"), WORLDWALKING = id("worldwalking");
+    private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN, WORLDWALKING);
 
     private NewPowers() {}
 
@@ -27,7 +27,7 @@ public final class NewPowers {
 
     public static boolean is(ResourceLocation power) { return power != null && ALL.contains(power); }
 
-    public static boolean is(String path) { return AURORA.getPath().equals(path) || SUNBORN.getPath().equals(path); }
+    public static boolean is(String path) { return AURORA.getPath().equals(path) || SUNBORN.getPath().equals(path) || WORLDWALKING.getPath().equals(path); }
 
     /** Whether {@code p} wields {@code power} now: their own, awakened and not silenced, or borrowed. */
     public static boolean wields(ServerPlayer p, ResourceLocation power) { return FightingStyles.wields(p, power); }

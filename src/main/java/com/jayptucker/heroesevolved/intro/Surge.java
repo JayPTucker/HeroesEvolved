@@ -36,7 +36,7 @@ public final class Surge {
     /** Powers that fight through a fighting style. Ranged styles strike from further off. */
     private static final Set<String> RANGED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "telekinesis", "sunborn");
     private static final Set<String> STYLED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "quake", "cryokinesis",
-            "phasing", "invisibility", "telekinesis", "aurora", "sunborn");
+            "phasing", "invisibility", "telekinesis", "aurora", "sunborn", "worldwalking");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
             "sonic_resonance", List.of(AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY),

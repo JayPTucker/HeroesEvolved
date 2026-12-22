@@ -192,6 +192,7 @@ public final class Casts {
         tick(event.getServer());
         com.jayptucker.heroesevolved.aurora.AuroraService.tick(event.getServer());
         com.jayptucker.heroesevolved.sunborn.SunbornService.tick(event.getServer());
+        com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.tick(event.getServer());
         Soaring.tick(event.getServer());
     }
 
@@ -203,6 +204,7 @@ public final class Casts {
         Press.forget(p);
         com.jayptucker.heroesevolved.aurora.AuroraService.forget(p);
         com.jayptucker.heroesevolved.sunborn.SunbornService.forget(p);
+        com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.forget(p);
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { if (event.getEntity() instanceof ServerPlayer p) forget(p); }
@@ -212,5 +214,6 @@ public final class Casts {
         CASTS.clear(); Hurled.ALL.clear(); Press.clear(); Soaring.clear();
         com.jayptucker.heroesevolved.aurora.AuroraService.clear();
         com.jayptucker.heroesevolved.sunborn.SunbornService.clear();
+        com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.clear();
     }
 }

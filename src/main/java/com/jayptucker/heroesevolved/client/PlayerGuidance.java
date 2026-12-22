@@ -61,7 +61,7 @@ public final class PlayerGuidance {
      */
     private static boolean shown(Minecraft mc) {
         return mc.player != null && mc.level != null && mc.screen == null && !mc.isPaused() && !mc.options.hideGui
-                && mc.level.dimension().equals(Level.OVERWORLD) && mc.player.isAlive() && !mc.player.isSpectator()
+                && (mc.level.dimension().equals(Level.OVERWORLD) || mc.level.dimension().equals(com.jayptucker.heroesevolved.newworld.NewWorld.WORLD)) && mc.player.isAlive() && !mc.player.isSpectator()
                 && !mc.player.isSleeping() && TelepathyClient.role() == 0 && !DazeView.active()
                 && !com.jayptucker.heroesevolved.gui.TimeIntroCaption.recent()
                 && !ClientScreenTintState.blackedOut() && TempestCamera.shot(1) == null
@@ -98,6 +98,7 @@ public final class PlayerGuidance {
                 && mc.level.getBlockState(hit.getBlockPos()).is(Blocks.END_PORTAL_FRAME)
                 || mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.END_PORTAL_FRAME);
         boolean awake = ClientPowerState.getSnapshot().abilities().stream().anyMatch(a -> a.unlocked());
+        boolean walks = ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.SHARDS);
         return data.next(new GuidanceData.Context(portal, awake, needsRest, ClientDistress.any(),
                 ClientSkillTreeState.get().awakened(), FightingStyleClient.styled() && !com.jayptucker.heroesevolved.combat.Fists.blocksStrikes(mc.player.getMainHandItem()),
                 ClientLoadout.known() && ClientLoadout.get().level() >= 19 && !ClientLoadout.get().evolved(),
@@ -110,7 +111,10 @@ public final class PlayerGuidance {
                 // A class can be chosen (from awakening, before any skill): the Build page's corners and the Super.
                 ClientLoadout.known(),
                 // Dodges, rolls and the backflip on Movement (Left Alt) with a direction.
-                FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT)));
+                FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT),
+                walks && ClientSeams.all().stream().anyMatch(s -> s.land == mc.player.getId()),
+                walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.WholeSword.LEVEL
+                        && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()))));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

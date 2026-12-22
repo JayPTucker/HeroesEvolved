@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.sunborn;
 
 import com.jayptucker.heroesevolved.aurora.AuroraNodes;
+import com.jayptucker.heroesevolved.worldwalking.Seams;
 import com.jayptucker.heroesevolved.combat.StyleHits;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.newpower.Casts;
@@ -58,9 +59,25 @@ public final class Light {
         Prisms.Set prism = Prisms.meets(p, from, end, met);
         AuroraNodes.Bent bent = met.contains("aurora") ? null : AuroraNodes.bends(p, from, end);
         double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
+        Seams.Lit seam = met.contains("seam") ? null : Seams.lit(p, from, end);
+        if (seam != null && seam.at().distanceTo(from) > Math.min(toPrism, toBent)) seam = null;
         List<Runnable> after = new ArrayList<>();
         int next = legs + 1;
-        if (prism != null && toPrism <= toBent) {
+        if (seam != null) {
+            // Into a Worldwalker's seam, and out of every other of theirs at once.
+            end = seam.at();
+            met.add("seam");
+            List<Seams.Seam> outs = seam.out();
+            Seams.Seam in = seam.in();
+            after.add(() -> {
+                for (Seams.Seam out : outs) {
+                    Seams.through(in, out);
+                    Vec3 start = out.at();
+                    LivingEntity foe = nearest(p, start, 20, false);
+                    leg(p, start, foe != null ? Casts.centre(foe).subtract(start).normalize() : way, shot.times(split(outs.size())), Math.max(left * .6, 16), next, new HashSet<>(met), foe, 0);
+                }
+            });
+        } else if (prism != null && toPrism <= toBent) {
             end = prism.met(from, end);
             met.add(prism);
             Vec3 out = end;
@@ -105,6 +122,9 @@ public final class Light {
         } else after.add(() -> {});
         Casts.start(new Slug(p, from, end, shot, seek, wait, after, met));
     }
+
+    /** How much of it each of {@code n} seams it comes out of gets: more light in all than went in, but less each. */
+    static double split(int n) { return Math.clamp(1.6 / Math.max(1, n), .25, 1); }
 
     /** A shot's next foe: the nearest in sight of a point, haloed ones first if {@code marked}. */
     static LivingEntity nearest(ServerPlayer p, Vec3 from, double range, boolean marked) {
@@ -192,8 +212,8 @@ public final class Light {
 
     // ---- Beams
 
-    /** One straight stretch of a beam and who it lies on. */
-    record Ray(Vec3 from, Vec3 to, List<LivingEntity> foes, BlockHitResult block) {}
+    /** One straight stretch of a beam and who it lies on; {@code share} of it is left there, and {@code seam}: it came out of a Worldwalker's. */
+    record Ray(Vec3 from, Vec3 to, List<LivingEntity> foes, BlockHitResult block, double share, boolean seam) {}
 
     /** A beam traced this tick: its first stretch, then whatever it was bent or split into. */
     static List<Ray> beam(ServerPlayer p, Vec3 from, Vec3 way, double range, double width, boolean clear) {
@@ -204,9 +224,21 @@ public final class Light {
         Prisms.Set prism = Prisms.meets(p, from, end, Set.of());
         AuroraNodes.Bent bent = AuroraNodes.bends(p, from, end);
         double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
-        if (prism == null && bent == null) { rays.add(ray(p, from, end, width, hit)); return rays; }
+        Seams.Lit seam = Seams.lit(p, from, end);
+        if (seam != null && seam.at().distanceTo(from) < Math.min(toPrism, toBent)) {
+            rays.add(ray(p, from, seam.at(), width, null, 1, false));
+            for (Seams.Seam out : seam.out()) {
+                if (p.tickCount % 8 == 0) Seams.through(seam.in(), out);
+                Vec3 start = out.at();
+                LivingEntity foe = nearest(p, start, range * .7, false);
+                BlockHitResult far = clip(p.serverLevel(), start, start.add((foe != null ? Casts.centre(foe).subtract(start).normalize() : way).scale(range * .7)), false);
+                rays.add(ray(p, start, far.getLocation(), width * .8, far, split(seam.out().size()), true));
+            }
+            return rays;
+        }
+        if (prism == null && bent == null) { rays.add(ray(p, from, end, width, hit, 1, false)); return rays; }
         end = toPrism <= toBent ? prism.met(from, end) : bent.at();
-        rays.add(ray(p, from, end, width, null));
+        rays.add(ray(p, from, end, width, null, 1, false));
         int n = toPrism <= toBent ? SunbornService.has(p, "spectrum") ? 7 : 5 : 3;
         Vec3 start = end;
         List<LivingEntity> foes = StyleHits.foes(p, start, range).stream().filter(t -> StyleHits.exposed(p, start, Casts.centre(t)))
@@ -215,18 +247,18 @@ public final class Light {
         for (int i = 0; i < Math.max(foes.size(), 3); i++) {
             Vec3 turned = i < foes.size() && (toPrism <= toBent || bent.lens()) ? Casts.centre(foes.get(i)).subtract(start).normalize() : fan(on, i, 3, .22);
             BlockHitResult far = clip(p.serverLevel(), start, start.add(turned.scale(range)), false);
-            rays.add(ray(p, start, far.getLocation(), width * .8, far));
+            rays.add(ray(p, start, far.getLocation(), width * .8, far, .7, false));
         }
         return rays;
     }
 
-    private static Ray ray(ServerPlayer p, Vec3 a, Vec3 b, double width, BlockHitResult block) {
+    private static Ray ray(ServerPlayer p, Vec3 a, Vec3 b, double width, BlockHitResult block, double share, boolean seam) {
         List<LivingEntity> on = new ArrayList<>();
         for (LivingEntity t : StyleHits.foes(p, a.lerp(b, .5), a.distanceTo(b) * .5 + 2)) {
             var box = t.getBoundingBox().inflate(width);
             if (box.contains(a) || box.clip(a, b).isPresent()) on.add(t);
         }
-        return new Ray(a, b, on, block);
+        return new Ray(a, b, on, block, share, seam);
     }
 
     /** Clear Through: glass, ice and leaves don't stop a beam. */

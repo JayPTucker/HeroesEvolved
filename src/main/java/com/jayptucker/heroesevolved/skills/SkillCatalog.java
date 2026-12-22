@@ -41,6 +41,7 @@ public final class SkillCatalog {
                         .release(c -> com.jayptucker.heroesevolved.expansion.Signatures.release(c.player(), mechanic)).build();
             if (power.equals("aurora")) return com.jayptucker.heroesevolved.aurora.AuroraSkills.action(this);
             if (power.equals("sunborn")) return com.jayptucker.heroesevolved.sunborn.SunbornSkills.action(this);
+            if (power.equals("worldwalking")) return com.jayptucker.heroesevolved.worldwalking.WorldwalkingSkills.action(this);
             if (power.equals("vibe")) return com.jayptucker.heroesevolved.vibe.VibeSkills.action(this);
             if (power.equals("hydrokinesis")) return com.jayptucker.heroesevolved.hydro.HydroSkills.action(this);
             if (power.equals("power_amplification")) return com.jayptucker.heroesevolved.amplify.AmpSkills.action(this);

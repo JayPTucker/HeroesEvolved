@@ -315,7 +315,7 @@ public final class SetPieceClient {
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
                 && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
-                && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live()) return;
+                && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -376,6 +376,8 @@ public final class SetPieceClient {
             for (Canvas.BlockPiece b : c.blocks) {
                 BlockPos at = BlockPos.containing(b.x(), b.y(), b.z());
                 int here = LevelRenderer.getLightColor(c.level, at), above = LevelRenderer.getLightColor(c.level, at.above());
+                // Where a real block has just been set down in the same place it is dark inside: the light beside it is what falls on this one.
+                if (here == 0 && above == 0) for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) here = Math.max(here, LevelRenderer.getLightColor(c.level, at.relative(side)));
                 int light = LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
                         Math.max(LightTexture.sky(here), LightTexture.sky(above)));
                 pose.pushPose();
@@ -474,6 +476,7 @@ public final class SetPieceClient {
             LandfallArt.drawLive(c);
             AuroraBody.drawLive(c);
             SunbornBody.drawLive(c);
+            WorldwalkingBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             ChargeArt.drawLive(c);

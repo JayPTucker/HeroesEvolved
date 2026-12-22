@@ -51,7 +51,7 @@ public final class FormulaService {
     public static final float DONATION_COST = 8, FORCED_DAMAGE = 6;
     static final int DRAINED_TICKS = 20 * 30;
 
-    public enum Draw { DONATED, FORCED, NOT_REGENERATION, REFUSED, PROTECTED, NOT_HELPLESS, DISABLED }
+    public enum Draw { DONATED, FORCED, NOT_REGENERATION, REFUSED, PROTECTED, NOT_HELPLESS, DISABLED, BROKEN }
     public enum Injection { AWAKENED, REJECTED, ALREADY_POWERED, NOTHING_LEFT, ECLIPSE, NOT_CONSENTING, TOO_SOON }
 
     /** What the next good dose will wake: a power, and whether someone else already holds it. */
@@ -83,6 +83,12 @@ public final class FormulaService {
      * or drawing your own blood. Without consent the donor must be helpless.
      */
     public static Draw draw(ServerPlayer holder, ServerPlayer donor, ItemStack syringe) {
+        // A Worldwalker is part steel.
+        if (com.jayptucker.heroesevolved.newpower.NewPowers.wields(donor, com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+            syringe.shrink(1);
+            donor.level().playSound(null, donor.getX(), donor.getY() + 1, donor.getZ(), net.minecraft.sounds.SoundEvents.ITEM_BREAK, net.minecraft.sounds.SoundSource.PLAYERS, .8F, 1.4F);
+            return Draw.BROKEN;
+        }
         if (!isRegenerationOwner(donor)) return Draw.NOT_REGENERATION;
         boolean consent = holder == donor || donor.isShiftKeyDown();
         if (consent) {
@@ -122,6 +128,7 @@ public final class FormulaService {
             case PROTECTED -> "formula.heroesevolved.draw.protected";
             case NOT_HELPLESS -> "formula.heroesevolved.draw.not_helpless";
             case DISABLED -> "formula.heroesevolved.draw.disabled";
+            case BROKEN -> "formula.heroesevolved.draw.broken";
             default -> null;
         };
         if (key != null) holder.displayClientMessage(Component.translatable(key, donor.getName()), true);

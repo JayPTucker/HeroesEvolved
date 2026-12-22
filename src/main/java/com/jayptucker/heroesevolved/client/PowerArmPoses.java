@@ -62,6 +62,8 @@ public final class PowerArmPoses {
         int state = CryoRideClient.isRiding(id) ? 8 : 0;
         if (SetPieceClient.cryoCastTarget(id) != null) state |= 16;
         if (com.jayptucker.heroesevolved.render.SurfPoseRenderer.riding(player)) state |= 1 << 18;
+        // A Worldwalker's blade drawn: it waits low behind them.
+        if (ShardBlade.resting(player)) state |= 1 << 19;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
         if (ClientFlightVisualState.isPlunging(id)) state |= 512;
         if (ClientFlightVisualState.isBursting(id)) state |= 4096;
@@ -226,6 +228,11 @@ public final class PowerArmPoses {
                     set(trailing, .12F - speed * .15F - breath, 0, side * (-.29F + turn));
                 model.rightSleeve.copyFrom(model.rightArm);
                 model.leftSleeve.copyFrom(model.leftArm);
+            } else if (ShardBlade.resting(entity)) {
+                // Drawn and waiting: only the sword arm is held, the rest stays vanilla's.
+                boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
+                WorldwalkingPoses.rest(entity, right ? model.rightArm : model.leftArm);
+                (right ? model.rightSleeve : model.leftSleeve).copyFrom(right ? model.rightArm : model.leftArm);
             }
             return;
         }
@@ -292,9 +299,10 @@ public final class PowerArmPoses {
             model.leftSleeve.copyFrom(model.leftArm);
             return;
         }
-        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose)) {
+        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);

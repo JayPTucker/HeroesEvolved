@@ -207,8 +207,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Aurora's element is iron. Reactions happen on their own. Sunborn's works now; the others arrive with the powers they
-need.
+Aurora's element is iron. Reactions happen on their own. Sunborn's and Worldwalking's work now; the others arrive with
+the powers they need.
 
 | With | What happens |
 | --- | --- |
@@ -217,7 +217,7 @@ need.
 | Redshift (speed) | Running a Rail Line launches the runner off its far end |
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
 | Shade (shadow) | Aurora's glow at night lights up shadows: a Curtain shows Shade's hidden steps |
-| Worldwalking | Iron pulled in by Borrowed Ground can be torn loose and thrown |
+| Worldwalking (the between) | Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |
 
 ## The flare (planned)
 

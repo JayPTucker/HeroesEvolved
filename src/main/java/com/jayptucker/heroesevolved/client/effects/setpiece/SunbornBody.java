@@ -148,6 +148,12 @@ final class SunbornBody {
             double along = to.dot(way);
             if (along > 0 && along < most && to.subtract(way.scale(along)).length() < SunbornGeometry.PRISM_RADIUS && (a.seed() & 0xFFFF) > a.age(c.partial)) most = along;
         }
+        // Into a Worldwalker's seam, when it has another to come out of.
+        for (var s : com.jayptucker.heroesevolved.client.ClientSeams.all()) {
+            if (s.shut() || s.door() || s.guard() || s.age(c.partial) < 2 || com.jayptucker.heroesevolved.client.ClientSeams.all().stream().noneMatch(o -> o != s && o.land == s.land && !o.shut() && !o.door() && !o.guard() && !o.ring())) continue;
+            Vec3 in = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.crossing(eye, eye.add(way.scale(most)), s.at(c.partial), s.along, s.length, s.width, s.flat());
+            if (in != null) most = eye.distanceTo(in);
+        }
         for (Entity e : c.level.getEntities(body, body.getBoundingBox().expandTowards(way.scale(most)).inflate(1), e -> e instanceof LivingEntity foe && foe.isAlive() && !e.isSpectator())) {
             var hit = e.getBoundingBox().inflate(.25).clip(eye, eye.add(way.scale(most)));
             if (hit.isPresent()) most = eye.distanceTo(hit.get());

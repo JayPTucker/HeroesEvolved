@@ -1,0 +1,125 @@
+# Worldwalking: notes for agents
+
+Hiro's blade, broken into its bearer: every cut opens on one real place, the old land, and whatever goes in one seam can
+come out of another (`worldwalking/`; art in `client/effects/setpiece/Worldwalking*`, `OldLandView`, `OldWalkView`,
+`OldSelfView`; the blade in the hand is `client/ShardBlade`). Utility and tricks with a duelist's blade. Built December
+21, 2026, on the kit Aurora set up. What the player sees: [worldwalking.md](../../worldwalking.md). What it shares:
+[new-powers.md](../new-powers.md).
+
+Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
+
+## Where things are
+
+| Part | Class |
+| --- | --- |
+| Keys, damage, what each press does, the synced flags | `WorldwalkingService` |
+| The shards: which are home, out or cracked, Shatterpoint, broken | `Shards` (a `Reserve`), `Shatter` |
+| Every seam: opening, shutting, what crosses, which one is looked at | `Seams`; on the client `client/ClientSeams` |
+| The one place behind them all: which land, its offset, what is sent | `OldLand`; drawn by `OldLandView` |
+| The five core moves | `DrawingCut`, `StepAside`, `Sheathe`, `Exile`, `BorrowedGround` |
+| Walking in the old land | `Walk`, `OldGround`, `mixin/OldLandCollisionMixin`; drawn by `OldWalkView` |
+| The skipped heartbeat | `Heartbeat`, `mixin/TemporalMobAnimationMixin` |
+| The whole sword and its five keys | `WholeSword`, `Doors` (Worldcut, Crossroads), `Pick`, `Waymarks` |
+| What is saved: waymarks, places stood in, the Pocket | `WalkerData` |
+| Who carries the shards | `Bearer` (kept in `newworld/NewWorldData`), decided by `endgame/LastCut.burst` |
+| The other skills | `WorldwalkingNodes`, `ClosingSeams`, `OldSelf` with `OldPower`, `Pocket`, `Glimpse` (Someone Stayed) |
+| Supers | `WorldwalkingUltimates` |
+| Rising, falling, across; step aside; the counter | `ShardStyle` |
+| Every reach and tick both sides read | `WorldwalkingGeometry` |
+
+## One land behind every seam
+
+- **One offset for a bearer, one snapshot for all their seams.** Under half of the new land has dry ground at the same
+  place in the old world, and the two grounds are 14 blocks apart at the median, so `OldLand` finds the nearest dry
+  column once for an area, sets its ground level with the bearer's feet and keeps that offset. A snapshot is a
+  `BreachSnapshot` (3 to 10 ms to take, 8 to 21 KB to send); a seam too far from it gets one of its own at the same offset.
+- **Old chunks nobody has been in take 1.5 to 3.3 seconds to make.** They are asked for with a ticket, off the tick. Until
+  they come the seam shows evening light, `OldLand.state` answers null, and a walk is refused with a line that says why.
+- **Seams of the air have no side.** A hanging seam turns round its own long axis to face whoever looks, so it can be
+  entered from anywhere; a flat one is entered from above. A shot is moved on the tick before it would cross.
+- **Doors are seams too** (`Seams.door`), each looking on a land of its own numbered `-1 - seam.id`.
+- **An exile never leaves this world.** The body stays where it went in, hidden and held, and only its drawing tumbles in the
+  old land, so an unloading chunk or a crash can't lose it. Never move a mob to another level to "store" it.
+
+## The look: five rules
+
+1. **No thin lines.** A shard is a wedge, a seam an eye-shaped opening with a bright rim, a crack a pane of broken glass.
+2. **The plan, then the cut:** a soft silver glow where the seam will open, then a shard flies there and cuts it.
+3. **Areas are telegraphed by seams on the ground.**
+4. **What a cut strikes answers:** a silver flash, a pane on the struck face that falls away, a violet glint.
+5. **One place behind every seam,** always in the evening light of the day they left.
+
+## The blade in the hand
+
+It is held and turned exactly as Hiro's sword is (the user asked twice that it face the right way). `ShardBlade` draws in
+the sword's own model space (up the blade is +Y, the cutting edge +Z) through the same hand, wrist and first-person
+matrices as `SwordBackLayer` and `KatanaClient`, and the cuts are written as `sword/KatanaMotion` shapes. So a change to
+the sword's hold changes both; never give the shards a hold of their own.
+
+## How their body moves
+
+`WorldwalkingMotion` bends all 46 gestures; arms in `client/WorldwalkingPoses`. Four families: **the blade** (hips,
+shoulders, arm, edge, each cut running on into the next), **the open hand** (the empty hand turns something heavy that
+isn't there while the blade waits), **in pieces** (thrown apart, drawn in, whole) and **the heart** (folded round the
+steel, then thrown open by it).
+
+## Reusable patterns
+
+- **A second model of a player** is `client/SelfFigure`: their skin and gear on a model of ours that vanilla never poses.
+  `BodyCopies` can only show what the player is doing now, so selves that act on their own need this.
+- **A place seen through an opening** is `OldLandView`: the ground is built once into the game's own chunk layers and drawn
+  through a stencil with its near plane along the opening. `RenderType.lightning()` writes depth; what is drawn in front of
+  an opening needs a type that doesn't (`ShardBlade`).
+- **Standing on ground that isn't there** is one RETURN inject on `getCollisionShape` that answers by the entity asking.
+  It is called for every block any body meets, so `OldGround.any` is one field read until somebody walks.
+- **A client forgets seams, lands and waymarks when it changes level.** Whatever the server remembers having sent must be
+  forgotten with it and sent again (`Waymarks.unseen`).
+- **Crack every shard and set the clock.** `crackAll` left the mending clock where it was, so one crack closed on the
+  next tick and Held Together never left Shatterpoint ready. A state set all at once needs the times that go with it.
+- **A block set down where it is being drawn goes black** for a tick: the light inside solid ground is 0.
+  `SetPieceClient` now reads the light beside it.
+- **Ground that only fills empty blocks needs to know when there are none.** Borrowed Ground's bridge lay inside level
+  ground and showed nothing; over solid ground it comes up a step higher.
+- **A thrown arc aims at the foe, not at the point behind them.** The boulder fell where the look ended, past whoever was
+  in the way.
+- **A block that comes up under someone catches them,** and lifting them clear is a teleport, which ends any throw. The
+  ramp rose and its runner stood on it; its `Stand` now `yields`: a block waits until its caller has left the space.
+- **Grass under a solid block turns to dirt** in the 20 seconds it stands there. `Stand` remembers the turf and puts it back.
+- **A drawn block hands over to the real one late, never early.** The chunk takes a tick or two to be drawn again, and
+  far longer while the client is busy with new land: the wall had holes in it meanwhile, and four ticks more weren't
+  enough. The drawing waits a hair inside the real block for as long as that block stands there, up to 16 ticks.
+- **Choose a view, not only a footing.** Level ground at the bottom of a cliff gave windows onto a wall, and the edge of
+  one gave windows onto bare sky. `OldLand.cliffs` looks 9 and 18 blocks out in eight directions and counts what stands
+  higher or falls away; past `POOR` the search tries up to four places further out and takes the best. It waits for
+  every chunk of the piece first (ground that hasn't come hides its cliffs) and wants headroom (height is measured
+  through leaves).
+- **What opens in an arc opens with the last one straight ahead,** or the look picks the middle one before anybody chose
+  (`Pick`).
+- **A trial that nobody counts is never finished.** `EvolutionTrials` had Worldwalking's row and nothing called `advance`;
+  `WorldwalkingService.counted` does, once for each thing sent through, never for a held beam or The Long Drop.
+- **An arm swept back from a folded body needs less back, not more.** The low cuts leaned 48° and threw the free arm 48°
+  behind that, so the hand floated above the shoulder; `BACK_LOW` goes round and down instead. `motion-lint` found it.
+- **Photograph the other direction too.** Every Worldwalking scene looks from the new world into the old. Aurora's and
+  Sunborn's look from the old into the new, whose mountains showed the cliff-edge fault above. Those scenes now wait for
+  the friend's land (`NewPowersPreview`, any seam's `land` that `OldLandView.ready` knows; a fake friend is no entity on
+  the client, so never ask `level.players()`), and `WorldwalkingPreviewLink.searching` says how far a search got.
+- **The admin row's "scope" line holds 128 characters** and a longer one breaks the whole console on a server
+  (`AdminGameTests.catalogueAndFeedbackSurviveTheNetworkCodec` caught it).
+
+## Defaults waiting for the user
+
+Built as the design page suggested: a 5 second walk in the old land, friends never freeze, Old Self as a Signature that
+stays behind the glass. Chosen here: all damage and costs; Old Self strikes every 18 ticks; Other Side takes up to 30 a
+blow and gives back up to 12; Crossroads chooses what is looked at for 2 seconds, and mends; "today" is 24,000 ticks,
+with places at least 72 blocks apart; the Pocket refuses shulker boxes and hands its things back if it is unlearned; thin
+places mend twice as fast within 28 blocks of a landing or 7 of End stone and Aerolite; the flare widens seams by up to
+half; the bearer is whoever
+made the last cut with the sword, else whoever carried it, else whoever struck; the bearer
+hears the beats every 35 to 75 seconds before the power wakes; every line of text and all the sounds.
+
+## Not done
+
+- The awakening is written but nothing in play starts it until the crossing does.
+- "Clocks near the bearer lose a second an hour" is only told, not simulated.
+- The reactions with powers that don't exist yet (Redshift, Heavyweight, Mirage, Entropy, Overgrowth).
+- The Seam, the way back for good, waits for the later update.

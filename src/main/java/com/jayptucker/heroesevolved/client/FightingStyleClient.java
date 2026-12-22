@@ -33,7 +33,7 @@ public final class FightingStyleClient {
     private static final Set<ResourceLocation> STYLED = Set.of(ModAbilities.PYROKINESIS_ID, ModAbilities.ELECTROKINESIS_ID,
             ModAbilities.HYDROKINESIS_ID, ModAbilities.SUPERSPEED_ID, ModAbilities.QUAKE_ID, ModAbilities.CRYOKINESIS_ID,
             ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
-            ModAbilities.VIBE_ID, ModAbilities.AURORA_ID, ModAbilities.SUNBORN_ID);
+            ModAbilities.VIBE_ID, ModAbilities.AURORA_ID, ModAbilities.SUNBORN_ID, ModAbilities.WORLDWALKING_ID);
     /** The client sends no faster than the quickest strike the server allows. */
     private static final int STRIKE_EVERY = 4;
     private static final KeyChord DODGES = new KeyChord(4);

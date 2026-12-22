@@ -494,7 +494,7 @@ public final class LastCut {
         CameraShakePayload.sendAround(level, at, 120, .7F, 26);
         // MUSIC HOOK (the user's own cue): the blade bursts.
         if (stabber == null) {
-            com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene());
+            com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), null, false, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene()));
             return;
         }
         Inventory inv = stabber.getInventory();
@@ -504,7 +504,8 @@ public final class LastCut {
                 if (ItemStack.isSameItemSameComponents(inv.getItem(i), blade)) { inv.setItem(i, ItemStack.EMPTY); break; }
         }
         // Time cracks: Hiro's sword is left a hilt wherever it is, this one in their hand.
-        com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber);
+        // Its pieces are in them from here on: whoever this is carries them for good (Worldwalking).
+        com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), stabber, hiro, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber));
         stabber.inventoryMenu.broadcastChanges();
         if (stabber.level() == level && stabber.isAlive()) {
             stabber.setDeltaMovement(LastCutGeometry.thrown(facing, thrown));

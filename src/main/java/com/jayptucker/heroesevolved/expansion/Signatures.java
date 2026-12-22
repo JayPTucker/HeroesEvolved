@@ -80,7 +80,9 @@ public final class Signatures {
             Map.entry("scrapstorm", new Route(com.jayptucker.heroesevolved.aurora.Scrapstorm::canUse, com.jayptucker.heroesevolved.aurora.Scrapstorm::activate)),
             Map.entry("pole_shift", new Route(com.jayptucker.heroesevolved.aurora.PoleShift::canUse, com.jayptucker.heroesevolved.aurora.PoleShift::activate)),
             Map.entry("second_dawn", new Route(com.jayptucker.heroesevolved.sunborn.SecondDawn::canUse, com.jayptucker.heroesevolved.sunborn.SecondDawn::activate)),
-            Map.entry("sunburst", new Route(com.jayptucker.heroesevolved.sunborn.Sunburst::canUse, com.jayptucker.heroesevolved.sunborn.Sunburst::activate)));
+            Map.entry("sunburst", new Route(com.jayptucker.heroesevolved.sunborn.Sunburst::canUse, com.jayptucker.heroesevolved.sunborn.Sunburst::activate)),
+            Map.entry("closing_seams", new Route(com.jayptucker.heroesevolved.worldwalking.ClosingSeams::canUse, com.jayptucker.heroesevolved.worldwalking.ClosingSeams::activate)),
+            Map.entry("old_self", new Route(com.jayptucker.heroesevolved.worldwalking.OldSelf::canUse, com.jayptucker.heroesevolved.worldwalking.OldSelf::activate)));
 
     private record Key(String mechanic, UUID player) {}
     private static final Map<Key, Run> RUNS = new LinkedHashMap<>();

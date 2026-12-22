@@ -1286,6 +1286,57 @@
       "heroesevolved:power/sunborn/dodge_2"
     ]
   },
+  "power.worldwalking.cast": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.cast",
+    "sounds": [
+      "heroesevolved:power/worldwalking/cast_1",
+      "heroesevolved:power/worldwalking/cast_2",
+      "heroesevolved:power/worldwalking/cast_3"
+    ]
+  },
+  "power.worldwalking.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.heavy",
+    "sounds": [
+      "heroesevolved:power/worldwalking/heavy_1",
+      "heroesevolved:power/worldwalking/heavy_2"
+    ]
+  },
+  "power.worldwalking.charge": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.charge",
+    "sounds": [
+      "heroesevolved:power/worldwalking/charge_1"
+    ]
+  },
+  "power.worldwalking.impact": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.impact",
+    "sounds": [
+      "heroesevolved:power/worldwalking/impact_1",
+      "heroesevolved:power/worldwalking/impact_2",
+      "heroesevolved:power/worldwalking/impact_3"
+    ]
+  },
+  "power.worldwalking.end": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.end",
+    "sounds": [
+      "heroesevolved:power/worldwalking/end_1",
+      "heroesevolved:power/worldwalking/end_2"
+    ]
+  },
+  "power.worldwalking.strike": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.strike",
+    "sounds": [
+      "heroesevolved:power/worldwalking/strike_1",
+      "heroesevolved:power/worldwalking/strike_2",
+      "heroesevolved:power/worldwalking/strike_3"
+    ]
+  },
+  "power.worldwalking.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.worldwalking.dodge",
+    "sounds": [
+      "heroesevolved:power/worldwalking/dodge_1",
+      "heroesevolved:power/worldwalking/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [
