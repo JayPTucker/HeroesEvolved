@@ -50,6 +50,13 @@ final class EntropyShapes {
         return clamp(Math.max(.12F + .88F * sky, lamp * .95F / day), .12F, 1.6F);
     }
 
+    /** The same for what comes out of a block: the best its own place or any beside it has, since there is no light inside one that hasn't gone yet. */
+    static float light(Canvas c, BlockPos in) {
+        float best = light(c, Vec3.atBottomCenterOf(in));
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) best = Math.max(best, light(c, Vec3.atBottomCenterOf(in.relative(d))));
+        return best;
+    }
+
     /** One loose bit of something: {@code s} across, turning by {@code spin}, or lying flat once it is {@code down}. Solid pass. */
     static void flake(Canvas c, Vec3 p, double s, float spin, boolean down, float[] col, float k, int seed) {
         if (s < .002) return;

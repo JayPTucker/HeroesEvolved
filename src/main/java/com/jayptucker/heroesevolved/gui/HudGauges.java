@@ -281,7 +281,7 @@ public final class HudGauges {
                 int x0 = px + i % row * (w + gap), y0 = (int) under + 1 + i / row * 3;
                 g.fill(x0, y0, x0 + w, y0 + 2, i < gauge.pipsLit ? gauge.pipColor : 0x60FFFFFF);
             }
-            small(g, gauge.label, cx, under + 1 + 3 * rows, 0.5F, gauge.labelColor);
+            small(g, gauge.label, cx, under + 4 * rows, 0.5F, gauge.labelColor);
         } else {
             small(g, gauge.label, cx, under + 1, 0.5F, gauge.labelColor);
         }

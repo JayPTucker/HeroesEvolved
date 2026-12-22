@@ -75,7 +75,27 @@ long, and is lifted off, never pulled), **the slip** (one shoulder turned in, th
 (short, from close, the hips and the heel of the hand) and **the lean** (head down, arms straight, everything going
 forward). What it costs is a fifth: they stiffen, sag and go down on a knee.
 
-@@PATTERNS@@
+## Reusable patterns
+
+- **To change how any mob looks, repaint its own texture over its own model.** `AgedSkin` reads the texture a renderer
+  really uses, asks `BodyMap` where each pixel sits on the standing body, and paints only the pixels the edge has passed;
+  `AgeLayer` draws that with the parent model in whatever pose it is in. It works on every mob there is, modded ones too,
+  with nothing written per mob. A layer that knew about "arms" and "legs" would have needed a table.
+- **Armour and held things need another render type than the body.** Armour is drawn pushed a hair toward the camera
+  (`armorCutoutNoCull`), so `entityTranslucent` over it loses the depth test and never shows, with no error. Draw over
+  something with the type it was drawn with (`AgedSkin.over`).
+- **An "old" colour must keep the base's lights and darks.** The first one mapped everything to one brown with evenly
+  sprinkled dark pixels: a face went blank and every mob looked like a spotted potato. `Ageing.old` now stretches the
+  base's own light over the brown range, and dark spots only come where the blotch noise is already dark.
+- **Never put roll in a first-person arm** (rig.md says so; `FirstHand.AHEAD` still had it): at that pitch it swings the
+  arm 56 degrees sideways. `EntropyPoses` has its own `AHEAD` and `HIP` with none.
+- **A texture-atlas event is a mod-bus event.** A listener for `TextureAtlasStitchedEvent` on the common bus throws the
+  first time its class loads, which for `AgedTiles` was the first time anyone aged a block. No test sees that: a
+  client-only class has to be photographed once.
+- **Names for textures made while playing are used again** (`AgedSkin.name` / `release`): the game keeps every render
+  type it was ever asked for, one per name, for good.
+- **A body that turns to ash hides vanilla's death.** `AshBodies.hides` leaves the dying mob undrawn and `AshPoofMixin`
+  stops its white puff; both ask the same list.
 ## Defaults waiting for the user
 
 Built as the design page suggested, and listed there under "Still to decide": no damage by itself; players' gear only
@@ -102,5 +122,3 @@ Worldwalking (an exile comes back aged). **Not built, because those classes were
 ## Not done
 
 - The awakening is written but nothing in play starts it until the crossing does.
-- The flare's last days and newly built towns don't change its pace yet.
-- `sunborn/BurningGlass`, `Flash` and `Sunspot` don't dry old things out yet; only what goes through `sunborn/Light` does.

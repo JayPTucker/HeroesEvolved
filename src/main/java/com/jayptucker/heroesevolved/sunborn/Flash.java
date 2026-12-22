@@ -86,6 +86,7 @@ public final class Flash {
             if (cone > -.9 && to.length() > 1.5 && to.normalize().dot(facing) < cone || !StyleHits.exposed(p, at, t.getEyePosition())) continue;
             blind(p, t, ticks);
             Casts.hurt(p, t, damage(p, undead(t) ? 3 : 1));
+            com.jayptucker.heroesevolved.entropy.Places.lit(p, t);
         }
         if (has(p, "daybreak")) SunbornNodes.pool(p, com.jayptucker.heroesevolved.styles.StyleOps.ground(p.serverLevel(), at.add(facing.multiply(1, 0, 1).scale(Math.min(5, reach * .5)))), 4, POOL_TICKS);
     }

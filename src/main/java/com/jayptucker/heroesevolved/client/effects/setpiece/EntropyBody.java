@@ -64,6 +64,17 @@ final class EntropyBody {
 
     private static final Vec3[] CORNERS = {new Vec3(-.24, .24, .2), new Vec3(.25, .22, -.24), new Vec3(-.2, -.24, -.22), new Vec3(.22, -.25, .24), new Vec3(0, 0, 0)};
 
+    /** What a block's rubble comes down on: the first thing under it that isn't coming down too. */
+    private static double under(Canvas c, ClientAgedBlocks.Patch p, BlockPos pos) {
+        for (int i = 1; i <= 7; i++) {
+            BlockPos at = pos.below(i);
+            if (p.cells.containsKey(at)) continue;
+            var shape = c.level.getBlockState(at).getCollisionShape(c.level, at);
+            if (!shape.isEmpty()) return at.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+        }
+        return pos.getY() - 7;
+    }
+
     /** A wall coming down from where it was touched: each block lets go in lumps on the tick the server takes it out. */
     private static void down(Canvas c, ClientAgedBlocks.Patch p) {
         float age = p.age(c.partial);
@@ -74,8 +85,8 @@ final class EntropyBody {
             Vec3 at = Vec3.atCenterOf(cell.pos), away = norm(at.subtract(p.from));
             int seed = cell.pos.hashCode() & 0xFFFF, stuff = Stuff.of(cell.was).ordinal();
             float[] base = rgb(AgedTiles.colour(cell.was, cell.pos));
-            float k = light(c, at.add(0, .2, 0)), gone = 1 - smooth(26, 40, e);
-            double low = floor(c, at, 6);
+            float k = light(c, cell.pos), gone = 1 - smooth(26, 40, e);
+            double low = under(c, p, cell.pos);
             for (int i = 0; i < (many ? 3 : 5); i++) {
                 int q = seed + i * 17;
                 float s = (many ? .23F : .19F) * (.7F + .6F * hash(q, 1)) * gone;

@@ -368,6 +368,8 @@ public final class NewPowersPreview {
         String print = "entropy_handprint", hand = "entropy_bare_hand", give = "entropy_give_way", pass = "entropy_hand_it_on", ground = "entropy_old_ground";
         // Close enough to see the age itself, on the foe and on the hands.
         Lens near = Lens.still(-4.1, 1.8, 1.2, 0, 1, 1.15), hands = Lens.still(-1.45, 1.4, 1.35, 0, 1, .1), low = Lens.still(-7.5, 4.2, .4, 0, .3, 4.6), wall = Lens.still(-5.5, 2.4, -.6, 0, 1.4, 3.6), over = Lens.still(-7, 10.5, -1.5, 0, 0, 6);
+        // The whole of both of them, from the side.
+        Lens beside = Lens.still(-5.2, 1.9, 1.5, 0, 1.05, 1.6);
         List<Scene> s = new ArrayList<>();
         // The arms, at every growth
         s.add(new Scene("a01-arms-1", hands).with(1).shoot(6));
@@ -380,35 +382,35 @@ public final class NewPowersPreview {
         s.add(new Scene("a08-first", FIRST).hud().with(30).set(p -> armed(p, 0, 5)).shoot(6));
         // Handprint: the edge itself, from the touch to the last place
         s.add(new Scene("b01-print", near).with(16).set(p -> { armed(p, 0, 2.2); look(p, 0, 1.15, 2.2); }).tap(print).shoot(2, 4, 6, 9, 16, 26, 40, 60, 90, 130));
-        s.add(new Scene("b02-print-side", SIDE).set(p -> { armed(p, 0, 2.2); look(p, 0, 1.15, 2.2); }).tap(print).shoot(1, 3, 4, 6, 9, 14));
+        s.add(new Scene("b02-print-side", beside).set(p -> { armed(p, 0, 2.2); look(p, 0, 1.15, 2.2); }).tap(print).shoot(1, 3, 4, 6, 9, 14));
         s.add(new Scene("b03-print-night", near).time(NIGHT).set(p -> { armed(p, 0, 2.2); look(p, 0, 1.15, 2.2); }).tap(print).shoot(8, 30, 70));
         s.add(new Scene("b04-print-first", FIRST).hud().set(p -> { armed(p, 0, 2.4); look(p, 0, 1.15, 2.4); }).tap(print).shoot(2, 4, 7, 12, 30, 60));
         s.add(new Scene("b05-keep", near).set(p -> { foe(p, 0, 2, false); look(p, 0, 1.15, 2); }).hold(print, 40).shoot(10, 24, 38));
-        s.add(new Scene("b06-vault", SIDE).set(p -> { armed(p, 0, 2.8); look(p, 0, 1.6, 2.8); }).at(-3, p -> Casts.launch(p, new Vec3(0, .45, .1))).tap(print).shoot(2, 4, 6, 9, 13));
+        s.add(new Scene("b06-vault", beside).set(p -> { armed(p, 0, 2.8); look(p, 0, 1.6, 2.8); }).at(-3, p -> Casts.launch(p, new Vec3(0, .45, .1))).tap(print).shoot(2, 4, 6, 9, 13));
         s.add(new Scene("b07-trail", WIDE).set(p -> { foe(p, 1.2, 3, false); foe(p, 1.2, 5, false); foe(p, 1.2, 7, false); }).at(0, p -> p.setSprinting(true)).walk(-2, 24).tap(print).shoot(3, 7, 12, 18));
         s.add(new Scene("b08-ground-print", low).set(p -> { ground(p); look(p, 0, 0, 2); }).tap(print).shoot(5, 12, 24));
         // Bare Hand
-        s.add(new Scene("c01-catch", SIDE).set(p -> armed(p, 0, 2)).tap(hand).at(4, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.blow(p, (LivingEntity) ACTORS.getFirst())).shoot(2, 4, 6, 8, 12, 18));
+        s.add(new Scene("c01-catch", beside).set(p -> armed(p, 0, 2)).tap(hand).at(4, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.blow(p, (LivingEntity) ACTORS.getFirst())).shoot(2, 4, 6, 8, 12, 18));
         s.add(new Scene("c02-catch-first", FIRST).hud().set(p -> armed(p, 0, 2)).tap(hand).at(4, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.blow(p, (LivingEntity) ACTORS.getFirst())).shoot(2, 5, 7, 11));
         s.add(new Scene("c03-palms", SIDE).set(p -> foe(p, 0, 11, false)).hold(hand, 44).at(14, p -> arrow(p, 0, 9)).at(20, p -> arrow(p, .4, 9)).shoot(12, 19, 21, 23, 25, 28, 34));
         s.add(new Scene("c04-palms-first", FIRST).hud().set(p -> foe(p, 0, 11, false)).hold(hand, 40).at(14, p -> arrow(p, 0, 9)).shoot(10, 20, 23, 26, 32));
-        s.add(new Scene("c05-soften", SIDE).at(-5, p -> p.teleportTo(p.serverLevel(), anchor.x, anchor.y + 7, anchor.z, 0, 0)).tap(hand).shoot(2, 6, 9, 12, 16));
+        s.add(new Scene("c05-soften", beside).at(-5, p -> p.teleportTo(p.serverLevel(), anchor.x, anchor.y + 7, anchor.z, 0, 0)).tap(hand).shoot(2, 6, 9, 12, 16));
         // Give Way
         s.add(new Scene("d01-knock", near).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).tap(give).shoot(-2, 1, 3, 5, 7, 10, 15, 24, 40));
-        s.add(new Scene("d02-knock-side", SIDE).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).tap(give).shoot(1, 3, 5, 8, 12, 20));
+        s.add(new Scene("d02-knock-side", beside).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).tap(give).shoot(1, 3, 5, 8, 12, 20));
         s.add(new Scene("d03-knock-first", FIRST).hud().set(p -> { armed(p, 0, 2.2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2.2); }).tap(give).shoot(-2, 2, 4, 7, 12, 20));
         s.add(new Scene("d04-through", wall).set(p -> { house(p, 4); look(p, 0, 1.4, 4); }).at(0, p -> p.setSprinting(true)).walk(-4, 20).tap(give).shoot(2, 6, 10, 14, 20, 30));
         s.add(new Scene("d05-wall-old", wall).set(p -> { house(p, 3); look(p, 0, 1.4, 3); }).tap(print).tap(24, give).shoot(6, 12, 22, 27, 32, 40));
-        s.add(new Scene("d06-lean", SIDE).set(p -> { armed(p, 0, 1.8); foe(p, 0, 3, false); foe(p, 0, 4.2, false); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 1.8); }).hold(give, 46).shoot(4, 10, 20, 30, 40));
+        s.add(new Scene("d06-lean", beside).set(p -> { armed(p, 0, 1.8); foe(p, 0, 3, false); foe(p, 0, 4.2, false); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 1.8); }).hold(give, 46).shoot(4, 10, 20, 30, 40));
         s.add(new Scene("d07-stomp", low).set(p -> { ground(p); foe(p, 1, 3, false); foe(p, -1, 4, false); look(p, 0, 0, 4); }).tap(ground).at(40, p -> Casts.launch(p, new Vec3(0, .6, .2))).tap(46, give).shoot(38, 50, 56, 62, 72, 90));
-        s.add(new Scene("d08-hook", SIDE).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).at(-1, p -> p.setShiftKeyDown(true)).tap(give).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 5, 8, 14));
+        s.add(new Scene("d08-hook", beside).set(p -> { armed(p, 0, 2); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); look(p, 0, 1.15, 2); }).at(-1, p -> p.setShiftKeyDown(true)).tap(give).at(3, p -> p.setShiftKeyDown(false)).shoot(2, 5, 8, 14));
         // Hand It On
         s.add(new Scene("e01-throw", SIDE).set(p -> { armed(p, 0, 7); look(p, 0, 1.2, 7); }).tap(pass).shoot(2, 5, 8, 9, 10, 12, 16, 24));
         s.add(new Scene("e02-throw-first", FIRST).hud().set(p -> { armed(p, 0, 7); look(p, 0, 1.2, 7); }).tap(pass).shoot(3, 6, 9, 12, 18));
         s.add(new Scene("e03-walk", SIDE).set(p -> { foe(p, 0, 1.8, false); foe(p, 0, 6, false); foe(p, .8, 7, false); look(p, 0, 1.2, 2); }).hold(pass, 50).walk(8, 46).shoot(10, 24, 40, 50));
         s.add(new Scene("e04-scatter", WIDE).set(p -> { foe(p, 0, 4, false); foe(p, 2, 5, false); foe(p, -2, 5, false); look(p, 0, 0, 5); }).at(-5, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(pass).shoot(2, 5, 8, 12, 20));
         s.add(new Scene("e05-shoulder", SIDE).set(p -> { foe(p, 0, 3, false); foe(p, 0, 5, false); }).at(0, p -> p.setSprinting(true)).tap(pass).shoot(3, 6, 9, 14));
-        s.add(new Scene("e06-take", SIDE).with(16).set(p -> { foe(p, 0, 2.4, false); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.streaks(p, 1); look(p, 0, 1.15, 2.4); }).at(-1, p -> p.setShiftKeyDown(true)).tap(pass).at(3, p -> p.setShiftKeyDown(false)).shoot(3, 8, 12, 18));
+        s.add(new Scene("e06-take", beside).with(16).set(p -> { foe(p, 0, 2.4, false); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.old(p, (LivingEntity) ACTORS.getFirst()); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.streaks(p, 1); look(p, 0, 1.15, 2.4); }).at(-1, p -> p.setShiftKeyDown(true)).tap(pass).at(3, p -> p.setShiftKeyDown(false)).shoot(3, 8, 12, 18));
         // Old Ground
         s.add(new Scene("f01-fan", low).with(12).set(p -> { ground(p); foe(p, 0, 5, false); look(p, 0, .4, 5); }).tap(ground).shoot(3, 8, 14, 22, 34, 60, 90));
         s.add(new Scene("f02-fan-over", over).with(12).set(p -> look(p, 0, .4, 6)).tap(ground).shoot(6, 14, 26, 40));
@@ -420,13 +422,13 @@ public final class NewPowersPreview {
         // The tree's own moves
         s.add(new Scene("g01-scrap", hands).with(12, "entropy_scrap").set(p -> spoils(p)).tap("entropy_scrap").shoot(6, 12, 18, 30));
         s.add(new Scene("g02-scrap-first", FIRST).hud().with(12, "entropy_scrap").set(p -> spoils(p)).tap("entropy_scrap").shoot(6, 12, 24));
-        s.add(new Scene("g03-scrap-cut", SIDE).time(DUSK).with(12, "entropy_scrap").set(p -> { spoils(p); foe(p, 0, 2.4, false); }).tap("entropy_scrap").at(26, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(24, 28, 30, 38, 41));
+        s.add(new Scene("g03-scrap-cut", beside).time(DUSK).with(12, "entropy_scrap").set(p -> { spoils(p); foe(p, 0, 2.4, false); }).tap("entropy_scrap").at(26, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(24, 28, 30, 38, 41));
         s.add(new Scene("g04-thin-wall", FIRST).hud().with(12, "entropy_thin_walls").set(p -> { house(p, 3); foe(p, 1, 7, false); foe(p, -1, 9, false); look(p, 0, 1.4, 3); }).tap("entropy_thin_walls").shoot(6, 14, 30, 60));
         s.add(new Scene("g05-thin-wall-side", wall).with(12, "entropy_thin_walls").set(p -> { house(p, 3); look(p, 0, 1.4, 3); }).tap("entropy_thin_walls").shoot(8, 30));
         s.add(new Scene("g06-undercut-tree", Lens.still(-14, 5, 6, 0, 3, 7)).with(12, "entropy_undercut").set(p -> { tree(p, 0, 3); foe(p, 0, 7, false); look(p, 0, .5, 3); }).tap("entropy_undercut").shoot(4, 10, 16, 22, 28, 32, 36, 44, 60));
         s.add(new Scene("g07-undercut-pillar", Lens.still(-14, 5, 6, 0, 3, 7)).time(DUSK).with(12, "entropy_undercut").set(p -> { for (int y = 0; y < 8; y++) { block(p, 0, y, 3, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); block(p, 1, y, 3, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); } foe(p, .5, 8, false); look(p, .2, .5, 3); }).tap("entropy_undercut").shoot(8, 18, 24, 28, 34, 44));
         s.add(new Scene("g08-good-soil", low).with(12, "entropy_good_soil").set(p -> { spoils(p); wolf(p, 1.5, 3); look(p, 0, 0, 3); }).tap("entropy_good_soil").shoot(8, 20, 40, 70, 120, 190));
-        s.add(new Scene("g09-carrier", SIDE).with(16, "entropy_carrier").set(p -> { foe(p, 0, 2.4, false); foe(p, 1.5, 4, false); look(p, 0, 1.15, 2.4); }).tap("entropy_carrier").shoot(4, 10, 30));
+        s.add(new Scene("g09-carrier", beside).with(16, "entropy_carrier").set(p -> { foe(p, 0, 2.4, false); foe(p, 1.5, 4, false); look(p, 0, 1.15, 2.4); }).tap("entropy_carrier").shoot(4, 10, 30));
         s.add(new Scene("g10-ashfall", FAR).with(22, "entropy_ashfall").set(p -> { foe(p, 0, 7, false); foe(p, 3, 8, false); foe(p, -2, 9, false); look(p, 0, 0, 8); }).tap("entropy_ashfall").shoot(5, 14, 30, 70, 140));
         s.add(new Scene("g11-ashfall-first", FIRST).hud().with(22, "entropy_ashfall").set(p -> { foe(p, 0, 7, false); look(p, 0, .6, 7); }).tap("entropy_ashfall").shoot(8, 40, 90));
         // Signatures
@@ -438,7 +440,7 @@ public final class NewPowersPreview {
         // Gone Grey, giving it away, and the price
         s.add(new Scene("j01-gone-grey", FRONT).with(20).at(0, p -> both(p, print, hand)).shoot(-2, 2, 5, 9, 16, 30));
         s.add(new Scene("j02-gone-grey-hud", BACK).time(DUSK).hud().with(20).set(p -> foe(p, 0, 6, false)).at(0, p -> both(p, print, hand)).walk(10, 40).shoot(8, 30, 44));
-        s.add(new Scene("j03-given", SIDE).with(20).set(p -> { foe(p, 0, 2, false); look(p, 0, 1.15, 2); }).at(0, p -> both(p, print, hand)).at(24, p -> { CooldownService.clearAll(p); both(p, print, hand); }).shoot(22, 26, 30, 33, 38, 50, 70));
+        s.add(new Scene("j03-given", beside).with(20).set(p -> { foe(p, 0, 2, false); look(p, 0, 1.15, 2); }).at(0, p -> both(p, print, hand)).at(24, p -> { CooldownService.clearAll(p); both(p, print, hand); }).shoot(22, 26, 30, 33, 38, 50, 70));
         s.add(new Scene("j04-worn", FRONT).with(20).set(p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.wear(p)).shoot(6, 30));
         s.add(new Scene("j05-worn-first", FIRST).hud().with(20).set(p -> { foe(p, 0, 5, false); com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.wear(p); }).shoot(6, 30));
         s.add(new Scene("j06-grey-first", FIRST).hud().with(20).at(0, p -> both(p, print, hand)).shoot(3, 7, 14, 40));
@@ -450,12 +452,12 @@ public final class NewPowersPreview {
         s.add(new Scene("k05-nothing-first", FIRST).hud().time(DUSK).with(20).set(p -> foe(p, 0, 15, false)).at(0, p -> ultimate(p, "entropy_nothing_lands")).at(40, p -> arrow(p, 0, 14)).shoot(12, 30, 44, 60));
         s.add(new Scene("k06-good-as-new", SIDE).with(20).set(p -> { wolf(p, 2, 3); wolf(p, -2, 4); foe(p, 0, 7, false); ((LivingEntity) ACTORS.getFirst()).setHealth(3); look(p, 0, 1.2, 7); }).at(0, p -> ultimate(p, "entropy_good_as_new")).shoot(6, 16, 26, 40, 50, 55, 60, 70));
         // Open Hand
-        s.add(new Scene("l01-style", SIDE).set(p -> armed(p, 0, 2.4)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(2, 4, 11, 13, 20, 22, 29, 31, 38, 41));
-        s.add(new Scene("l02-dodge-in", SIDE).set(p -> armed(p, 0, 3)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.FORWARD)).shoot(2, 5, 9));
+        s.add(new Scene("l01-style", beside).set(p -> armed(p, 0, 2.4)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).at(36, NewPowersPreview::strike).shoot(2, 4, 11, 13, 20, 22, 29, 31, 38, 41));
+        s.add(new Scene("l02-dodge-in", beside).set(p -> armed(p, 0, 3)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.FORWARD)).shoot(2, 5, 9));
         s.add(new Scene("l03-style-first", FIRST).hud().set(p -> armed(p, 0, 2.4)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(2, 4, 11, 13, 20, 23));
         // Ash, and what stands after
         s.add(new Scene("m01-ash", near).with(20).set(p -> armed(p, 0, 2.4)).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).shoot(1, 4, 8, 12, 18, 24, 30, 36, 44, 58));
-        s.add(new Scene("m02-whats-left", SIDE).with(28, "entropy_whats_left").set(p -> { foe(p, 0, 2.6, false); foe(p, 0, 5, false); look(p, 0, 1.15, 2.6); }).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).tap(50, give).shoot(6, 20, 45, 54, 60, 66, 72, 78, 90));
+        s.add(new Scene("m02-whats-left", beside).with(28, "entropy_whats_left").set(p -> { foe(p, 0, 2.6, false); foe(p, 0, 5, false); look(p, 0, 1.15, 2.6); }).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).tap(50, give).shoot(6, 20, 45, 54, 60, 66, 72, 78, 90));
         s.add(new Scene("m03-ash-night", near).time(NIGHT).set(p -> foe(p, 0, 2.4, false)).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).shoot(8, 22, 34));
         s.add(new Scene("m04-statue", FRONT).set(p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.still(p)).shoot(20, 40));
         // What it looks like on everything: bodies, armour, tools, blocks

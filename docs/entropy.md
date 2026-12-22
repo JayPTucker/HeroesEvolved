@@ -319,9 +319,9 @@ Waiting for the other half to be built:
 | Stronger | Weaker |
 | --- | --- |
 | Rain, damp, swamps, jungle and the sea: the edge runs half as fast again | Deserts and badlands: dry things last |
-| Old places: ruins, mines and shipwrecks are half gone when you get there | New places: a town that's just been built holds together well (planned) |
+| Old places: ruins, mines and shipwrecks are half gone when you get there | New places: a town that's just been built holds together well |
 | The dead, and machines | Snow and ice: it creeps slower, but what's old stays old twice as long |
-| The flare's last days: everything is tired already (planned) | The Nether: it's all been burnt once, so there's less left to take |
+| The flare's last days: everything is tired already | The Nether: it's all been burnt once, so there's less left to take |
 
 ## What makes it its own power
 

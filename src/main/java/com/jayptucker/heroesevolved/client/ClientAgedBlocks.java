@@ -47,6 +47,8 @@ public final class ClientAgedBlocks {
         public final BlockPos pos; public final BlockState was; public final float delay, until; final double far;
         /** Which of its six sides goes on into the same surface, not aged: the edge stops ragged there. */
         int open; boolean built;
+        /** The block it was painted on, and whether that has gone from under the paint since (knocked out, or mined). */
+        @Nullable net.minecraft.world.level.block.Block on; boolean gone;
         Cell(BlockPos pos, BlockState was, float delay, float until, double far) { this.pos = pos; this.was = was; this.delay = delay; this.until = until; this.far = far; }
     }
     public static final class Patch {
@@ -198,6 +200,7 @@ public final class ClientAgedBlocks {
         for (Cell c : p.cells.values()) if (!c.built && age >= c.delay - 3 && age < c.until && budget[0] > 0) {
             c.built = true;
             BlockState state = world.getBlockState(c.pos);
+            c.on = state.isAir() || p.look == Look.PAPER || p.kind == Kind.TOPPLE || p.kind == Kind.FALL ? null : state.getBlock();
             // Whoever sees through the wall has been sent something else in its place: it is drawn from what it was.
             for (Face f : AgedTiles.faces(world, c.pos, p.look == Look.PAPER || state.isAir() ? c.was : state, p.look == Look.PAPER || p.kind == Kind.TOPPLE ? p.cells : null)) {
                 if (p.look == Look.HOLDS && f.side == null || p.look == Look.HOLDS && (f.side.getAxis().isVertical() || f.side.getStepX() * (p.from.x - c.pos.getX() - .5) + f.side.getStepZ() * (p.from.z - c.pos.getZ() - .5) <= 0)) { AgedTiles.free(f); continue; }
@@ -207,6 +210,7 @@ public final class ClientAgedBlocks {
                 budget[0]--;
             }
         }
+        for (Cell c : p.cells.values()) if (c.on != null) c.gone = !world.getBlockState(c.pos).is(c.on);
         boolean light = (world.getGameTime() & 15) == 0;
         for (Face f : p.faces) {
             if (light) AgedTiles.relight(world, f);
@@ -385,7 +389,7 @@ public final class ClientAgedBlocks {
                     pose.pushPose();
                     pose.rotateAround(new org.joml.Quaternionf().rotateAxis((float) EntropyNodes.topple(p.age(partial)), new org.joml.Vector3f((float) p.way.z, 0, (float) -p.way.x)), (float) foot.x, (float) foot.y, (float) foot.z);
                 }
-                for (Face f : p.faces) if (f.painted && f.tile >= 0) AgedTiles.draw(out, pose.last(), f, f.cell.pos, camera);
+                for (Face f : p.faces) if (f.painted && f.tile >= 0 && !f.cell.gone) AgedTiles.draw(out, pose.last(), f, f.cell.pos, camera);
                 if (falls) pose.popPose();
             }
         }

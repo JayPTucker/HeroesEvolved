@@ -125,8 +125,11 @@ final class GiveWay {
                     sound(p, Casts.centre(to), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1, .6F);
                 } else if (Places.ready(from)) Places.breaks(p, from, 15, 1);
             }
-            for (LivingEntity t : line) if (t.isAlive() && !Casts.boss(t)) { Vec3 v = t.getDeltaMovement(); StyleMotion.push(t, new Vec3(way.x * .12, v.y, way.z * .12)); }
-            if (p.onGround() && !line.isEmpty()) StyleMotion.push(p, way.scale(.09).add(0, -.08, 0));
+            // Whoever the shoulder meets is part of it now: they go ahead of the bearer, never through.
+            boolean against = false;
+            for (LivingEntity t : StyleHits.foes(p, p.position(), 2.5)) if (t.getBoundingBox().inflate(.12).intersects(p.getBoundingBox().move(way.scale(.35)))) { against = true; if (!line.contains(t)) line.add(t); }
+            for (LivingEntity t : line) if (t.isAlive() && !Casts.boss(t)) { Vec3 v = t.getDeltaMovement(); StyleMotion.push(t, new Vec3(way.x * .15, v.y, way.z * .15)); }
+            if (p.onGround() && !line.isEmpty()) StyleMotion.push(p, way.scale(against ? .06 : .09).add(0, -.08, 0));
             return Press.held(p, Move.GIVE.key) && age < LEAN_MOST && OverexertionService.drain(p, .3);
         }
         @Override protected void end() { flag(p, LEANING, false); }

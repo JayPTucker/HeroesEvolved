@@ -69,7 +69,7 @@ public final class Ageing {
         return switch (of) {
             case IRON -> dim(m < .4F ? mix(RUST_D, RUST, m / .4F * .9F) : mix(RUST, RUST_L, (m - .4F) * 1.5F), .5F + .85F * l);
             case COPPER -> dim(m < .45F ? mix(VERD_D, 0x5F8F72, m / .45F) : mix(0x5F8F72, 0x8FB79A, (m - .45F) * 1.1F), .7F + .4F * l);
-            case STONE -> h2 > .9F ? EARTH_D : dim(mix(mix(base, EARTH, .62F), 0x8B7458, m * .7F), .8F + .3F * l);
+            case STONE -> dim(mix(mix(base, EARTH, .62F), 0x8B7458, m * .7F), (.72F + .5F * l) * (m < .36F && h2 > .55F ? .55F : 1));
             case WOOD -> dim(mix(LEAF_D, LEAF, .25F + .85F * m), (.55F + .95F * l) * (m < .42F && h2 > .6F ? .6F : 1));
             // Diamond and its kind don't rust: the shine goes, and they craze.
             case HARD -> h2 > .82F ? ASH_D : mix(dim(base, .5F), h2 < .3F ? RUST_D : ASH, .35F + .3F * m);
