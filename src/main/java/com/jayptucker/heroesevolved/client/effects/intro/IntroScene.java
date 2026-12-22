@@ -62,6 +62,8 @@ public final class IntroScene {
      */
     static float crept, creptFrom;
     static long slipAt = -1, lostAt = -1;
+    /** When Sylar began to wake in the held frame (WakeFilm: the film's own two move on its clock from here), or -1. */
+    public static long wakeAt = -1;
     /** When Sylar's second fight began (the film's Sylar stands down, Peter lies in the road), or -1. */
     public static long fightAt = -1;
     /** When Sylar was beaten in the second fight (the music turns there: client/sound/WayBackMusic), or -1. */
@@ -105,7 +107,7 @@ public final class IntroScene {
         moment = false;
         stabAt = -1;
         crept = creptFrom = 0;
-        slipAt = lostAt = fightAt = beatenAt = peterAt = claireGoneAt = -1;
+        slipAt = lostAt = wakeAt = fightAt = beatenAt = peterAt = claireGoneAt = -1;
         stillSpun = wave = -1;
         waveLead = 30;
         rewind = IntroBlast.REWIND_TICKS;

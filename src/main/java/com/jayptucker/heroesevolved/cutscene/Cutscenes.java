@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.cutscene;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.endgame.BladeWounds;
 import com.jayptucker.heroesevolved.endgame.DeathRehearsal;
 import com.jayptucker.heroesevolved.endgame.EndBattle;
 import com.jayptucker.heroesevolved.endgame.LastCut;
@@ -61,7 +62,7 @@ import java.util.UUID;
 public final class Cutscenes {
     /** The dark before each scene, at least and at most, while the place it plays in loads (ticks). */
     public static final int DARK = 80, DARK_MOST = 300;
-    /** Sylar's death to the strike, one after another, as the ending plays them. */
+    /** Sylar's death to the strike, one after another, as the ending plays them (the fall's shows the volume's title too, if it is on). */
     public static final List<Cutscene> ENDING = List.of(Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL);
 
     private static final class Show {
@@ -85,7 +86,8 @@ public final class Cutscenes {
     public static boolean on(Cutscene c) { return CutsceneSettings.on(c); }
 
     /** Whether the console is showing {@code p} a cutscene now (so nothing where they are is really happening to them). */
-    public static boolean showing(ServerPlayer p) { return SHOWS.containsKey(p.getUUID()); }
+    public static boolean showing(ServerPlayer p) { return showing(p.getUUID()); }
+    public static boolean showing(UUID id) { return SHOWS.containsKey(id); }
 
     /** Whether anyone is being shown one. */
     public static boolean any() { return !SHOWS.isEmpty(); }
@@ -93,10 +95,10 @@ public final class Cutscenes {
     private static Rehearsal rehearsal(Cutscene c) {
         return switch (c) {
             case LAST_DAY -> PrologueService.rehearsal();
-            case BUTTERFLY, THEFT -> WayBack.rehearsal(c);
+            case WAKE, BUTTERFLY, THEFT -> WayBack.rehearsal(c);
             case DEATH -> new DeathRehearsal();
             case SPACE -> SolarFlare.rehearsal();
-            case FALL -> Landfall.rehearsal();
+            case FALL, VOLUME -> Landfall.rehearsal(c);
         };
     }
 
@@ -159,6 +161,8 @@ public final class Cutscenes {
         show.dark = 0;
         show.ticks = -1;
         dark(show.player);
+        // What comes after the last cut, they see with the blade's pieces in them (its own burst puts them there).
+        if (c == Cutscene.SPACE || c == Cutscene.FALL || c == Cutscene.VOLUME) BladeWounds.showing(show.player);
         show.scene.set(show.player);
     }
 
@@ -183,6 +187,9 @@ public final class Cutscenes {
     /** The showing is over; {@code home}: they go back now (not as they log out: at their next login). */
     private static void over(Show show, boolean home) {
         SHOWS.remove(show.player.getUUID());
+        BladeWounds.over(show.player);
+        // In the dark from here until they are home: what the scene drew is gone a moment before they are.
+        if (home && !show.player.hasDisconnected()) dark(show.player);
         try {
             show.scene.end(show.player);
         } catch (RuntimeException e) {
@@ -292,6 +299,7 @@ public final class Cutscenes {
             return;
         }
         if (!show.scene.tick(p, show.ticks++)) return;
+        dark(p);
         show.scene.end(p);
         advance(show);
     }

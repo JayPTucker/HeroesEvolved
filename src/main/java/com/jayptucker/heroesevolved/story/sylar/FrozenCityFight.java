@@ -160,6 +160,14 @@ public final class FrozenCityFight {
         double handStart;
         final List<Vec3> blurPoints = new ArrayList<>();
         @Nullable ServerPlayer thrown, reeled;
+        /** Through the Wall (FrozenCityThrow): how fast they are going, how many walls so far, and how far along the last thing burst. */
+        double throwSpeed, throwBurst;
+        int throwWalls;
+        /** The front of a building coming down, from the bottom (when it starts, how many a tick), and the blocks falling out of it. */
+        final ArrayDeque<BlockPos> crumbling = new ArrayDeque<>();
+        int crumbleAt, crumbleRate;
+        final List<FrozenCityThrow.Rubble> rubble = new ArrayList<>();
+        boolean toldThrow;
         final Set<UUID> hit = new HashSet<>();
         final List<Flight> flights = new ArrayList<>();
         /** The debris shell: its pieces, age and how near breaking. */
@@ -284,10 +292,17 @@ public final class FrozenCityFight {
      * into the city (it turns away every creature that isn't in a scene) and clears him with the moment's people.
      */
     public static void begin(ServerLevel city, List<ServerPlayer> travellers, String tag) {
+        begin(city, travellers, tag, FrozenCityGeometry.stab(), false);
+    }
+
+    /**
+     * The same, at {@code at}. {@code met}: they have watched him step into the stopped second and heard him out
+     * (time/wayback/WayBackWake), so he comes straight for them.
+     */
+    public static void begin(ServerLevel city, List<ServerPlayer> travellers, String tag, Vec3 at, boolean met) {
         end(city);
         SylarEntity sylar = ModEntities.SYLAR.get().create(city);
         if (sylar == null) return;
-        Vec3 at = FrozenCityGeometry.stab();
         at = new Vec3(at.x, FrozenCityGeometry.stand(city, at.x, at.y + 1, at.z), at.z);
         Vec3 look = centre(travellers, at.add(0, 0, 8));
         float yaw = (float) (Mth.atan2(-(look.x - at.x), look.z - at.z) * Mth.RAD_TO_DEG);
@@ -310,12 +325,12 @@ public final class FrozenCityFight {
         for (ServerPlayer p : travellers) {
             f.bar.addPlayer(p);
             PacketDistributor.sendToPlayer(p, new TimeIntroPayload(TimeIntroPayload.PAST_FIGHT));
-            SylarVoice.sayNow(p, "story.heroesevolved.sylar.city.meet");
+            if (!met) SylarVoice.sayNow(p, "story.heroesevolved.sylar.city.meet");
             net.minecraft.resources.ResourceLocation power = SylarMoves.power(p);
             SylarVoice.say(p, power == null ? "story.heroesevolved.sylar.city.powerless" : "story.heroesevolved.sylar.city.want." + power.getPath());
             p.sendSystemMessage(Component.translatable("story.heroesevolved.sylar.city.hint").withStyle(ChatFormatting.GRAY));
         }
-        SetPiecePayload.send(city, Piece.SYLAR_STAGGER, sylar.getEyePosition(), sylar.getEyePosition().add(sylar.getLookAngle()), 1, sylar);
+        if (!met) SetPiecePayload.send(city, Piece.SYLAR_STAGGER, sylar.getEyePosition(), sylar.getEyePosition().add(sylar.getLookAngle()), 1, sylar);
         f.sound(at, SoundEvents.TRIDENT_RETURN, 1.2F, 0.6F);
         updateBar(f);
     }
@@ -1104,7 +1119,7 @@ public final class FrozenCityFight {
             f.level.destroyBlock(pos, false);
             any = true;
         }
-        if (any) f.dented.add(new int[] {at.getX() - r, at.getZ() - r, at.getX() + r, at.getZ() + r});
+        if (any) FrozenCityThrow.dent(f, at.getX() - r, at.getZ() - r, at.getX() + r, at.getZ() + r);
     }
 
     /** Whether {@code to} can be seen from {@code from} (no block in between). */

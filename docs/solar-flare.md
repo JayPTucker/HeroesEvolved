@@ -6,7 +6,10 @@ the end of the Inheritance ([the-living-seal.md](the-living-seal.md)), he is pul
 it all of it lets go at once. It crosses space in one beam and strikes a sun. **The sun is torn open, and a solar flare
 starts toward an Earth.**
 
-**In this world the flare never comes** (2.0 part one, December 2026). The players the black hole takes see the sun
+**In the new world the sun hangs struck from the moment you wake there**, its wave spread out on both sides, day after
+day; the countdown has not started, and there is no storm and no heat ([the-new-world.md](the-new-world.md)).
+
+**In the old world the flare never comes** (2.0 part one, December 2026). The players the black hole takes see the sun
 struck, adrift in space, just before they fall into the new world, and nothing follows it here: no countdown, no storm, no heat. Which
 Earth it is heading for is the story of 2.0 ([2.0-plan.md](2.0-plan.md)). Everything below "The sun is struck" is built and
 waits for 2.0's new world; the admin console can still start it here to test it.

@@ -258,7 +258,7 @@ public final class AdminEvents {
                 + " / cancel: stops theirs (no selection: everyone's)",
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.status()
                         + " A button plays that scene for the selected player, whether or not they have come to it. Nothing in it counts,"
-                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall.",
+                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall, with the volume's title.",
                 player ? com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target) : com.jayptucker.heroesevolved.cutscene.Cutscenes.any(),
                 player && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target), scenes));
         out.add(new EventEntry(CUTSCENES, "Cutscenes: on or off", false, "Entire server; saved to the config file",

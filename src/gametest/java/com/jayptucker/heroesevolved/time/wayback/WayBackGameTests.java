@@ -326,8 +326,9 @@ public final class WayBackGameTests {
                     WayBack.next(server);
                     h.assertTrue(WayBackPast.ticks() > WayBackMoment.LURCH, "The frame lurches: the stab runs");
                     WayBack.next(server);
-                    h.assertTrue(WayBackPast.ticks() > WayBackMoment.STABBED && WayBack.next(server).startsWith("The moment is already"),
-                            "Then it holds, past the last beat");
+                    h.assertTrue(WayBackPast.ticks() > WayBackMoment.STABBED && WayBackWake.running(), "Then it holds, past the last beat, and Sylar is waking in it");
+                    h.assertTrue(WayBack.next(server).startsWith("Skipped to: Sylar's fight") && WayBack.next(server).startsWith("The moment is already"),
+                            "The console skips his film, and there is nothing after it to skip to");
                     h.assertTrue(WayBackMoment.filmTick(WayBackPast.ticks()) == WayBackMoment.STAB_HELD, "The film holds after the thrust");
                     // The breach: a step across the street's mouth is turned back.
                     p.moveTo(entry.x, CityGrid.STREET_Y, entry.z + 0.6, 180, 0);

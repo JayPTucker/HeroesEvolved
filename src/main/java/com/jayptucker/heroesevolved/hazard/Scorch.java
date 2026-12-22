@@ -16,12 +16,15 @@ public final class Scorch {
     private Scorch() {}
 
     /** Scorches the top of the column at {@code column}. */
-    public static void column(ServerLevel level, BlockPos column) {
+    public static void column(ServerLevel level, BlockPos column) { column(level, column, (at, state) -> level.setBlock(at, state, 3)); }
+
+    /** The same, each block set by {@code put}. */
+    public static void column(ServerLevel level, BlockPos column, java.util.function.BiConsumer<BlockPos, BlockState> put) {
         if (!level.hasChunkAt(column)) return;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
         BlockPos plant = new BlockPos(column.getX(), y, column.getZ()), ground = plant.below();
-        if (burnable(level.getBlockState(plant))) level.setBlock(plant, Blocks.AIR.defaultBlockState(), 3);
-        if (level.getBlockState(ground).is(Blocks.GRASS_BLOCK)) level.setBlock(ground, Blocks.DIRT.defaultBlockState(), 3);
+        if (burnable(level.getBlockState(plant))) put.accept(plant, Blocks.AIR.defaultBlockState());
+        if (level.getBlockState(ground).is(Blocks.GRASS_BLOCK)) put.accept(ground, Blocks.DIRT.defaultBlockState());
     }
 
     /** Grass, ferns, flowers and saplings burn away; crops, leaves and anything built don't. */

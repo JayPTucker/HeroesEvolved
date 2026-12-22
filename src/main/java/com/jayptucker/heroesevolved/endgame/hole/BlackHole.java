@@ -115,6 +115,7 @@ public final class BlackHole {
         MinecraftServer server = p.getServer();
         HoleData data = HoleData.get(server);
         if (data.holds(p.getUUID())) return;
+        if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         EndData.Home home = EndData.get(server).home(p.getUUID());
         Vec3 core = data.open() ? data.at() : p.position();
         ServerLevel end = server.getLevel(Level.END);
@@ -174,6 +175,7 @@ public final class BlackHole {
         if (was.homeIn() != null && was.home() != null && end.home(p.getUUID()) == null)
             end.home(p.getUUID(), new EndData.Home(was.homeIn(), was.home(), p.getYRot(), 0));
         EndBattle.returnHome(p);
+        com.jayptucker.heroesevolved.endgame.BladeWounds.over(p);
         PacketDistributor.sendToPlayer(p, new HeldPayload(false, -1));
         p.sendSystemMessage(Component.translatable("endgame.heroesevolved.hole.released").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         HeroesEvolved.LOGGER.info("{} is let go by the black hole", p.getGameProfile().getName());

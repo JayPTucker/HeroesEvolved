@@ -1,0 +1,39 @@
+// The bearer's health bar: eight hearts and two of steel (uitest/worldwalking/SteelHeartsPreview). Never bundled into the mod JAR.
+// "-PclientMods=C:/path/colorfulhearts.jar" (paths split by ';') runs it beside other client mods: Colorful Hearts draws the bar itself.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('steelHeartsPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            def jars = (findProperty('clientMods') ?: '').toString().split(';').findAll { !it.isBlank() }.collect { new File(it.trim()) }
+            def gameDir = project.file(jars.isEmpty() ? 'build/steel-hearts-preview' : 'build/steel-hearts-preview-mods')
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = gameDir
+                        programArguments.addAll('--width', '1600', '--height', '1000')
+                        systemProperty('heroes.preview.steelhearts', 'true')
+                    }
+                }
+            }
+            tasks.named('runClient') { task ->
+                task.dependsOn(tasks.named('steelHeartsPreviewClasses'))
+                task.doFirst {
+                    def mods = new File(gameDir, 'mods')
+                    mods.mkdirs()
+                    mods.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+                    jars.each { jar ->
+                        if (!jar.isFile()) throw new GradleException("No such jar for -PclientMods: ${jar}")
+                        java.nio.file.Files.copy(jar.toPath(), new File(mods, jar.name).toPath())
+                    }
+                }
+            }
+            // Pass when the driver finished and its checks and photographs are sound, not on the halt's exit code.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

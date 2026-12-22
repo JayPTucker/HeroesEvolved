@@ -21,6 +21,10 @@ can cut the air open and find the old world behind it.
   with something else, whoever carried the sword; if nobody did, whoever struck. Nobody else ever gets it, and it waits
   for a bearer who stops playing. It can't be drawn as blood, copied into a Formula or given away: the needle breaks on
   them.
+- **What it cost:** two of the bearer's ten hearts are steel, from the last cut on, for good. They have **8 hearts**, in
+  every world and every new life, and the health bar still has all ten places: the last two are dark hearts with a piece
+  of Hiro's sword standing in each, a glint running up the steel now and then. Nothing heals them. Hearts from anything
+  else (another mod's, say) come on top of the eight. (The user, December 22, 2026.)
 - **What it is for:** utility and tricks with a duelist's blade. You cut openings, send things through them, and slam
   them shut.
 - **Palette:** blade silver, the violet of cracked time in every gap, and the old world's warm evening light through

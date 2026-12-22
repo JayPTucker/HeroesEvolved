@@ -39,7 +39,9 @@ public final class Bearer {
         NewWorldData data = NewWorldData.get(server);
         if (data.bearer() != null) return;
         ServerPlayer to = stabber != null && hiros ? stabber : !holders.isEmpty() ? holders.getFirst() : stabber;
-        if (to != null) data.bearer(to.getUUID(), to.getGameProfile().getName());
+        if (to == null) return;
+        data.bearer(to.getUUID(), to.getGameProfile().getName());
+        SteelHearts.settle(to);
     }
 
     public static boolean is(ServerPlayer p) { return p.getServer() != null && p.getUUID().equals(NewWorldData.get(p.getServer()).bearer()); }
@@ -48,7 +50,9 @@ public final class Bearer {
     public static String set(MinecraftServer server, @Nullable ServerPlayer p) {
         NewWorldData.get(server).bearer(p == null ? null : p.getUUID(), p == null ? "" : p.getGameProfile().getName());
         next = -1;
-        return p == null ? "Nobody carries the blade's shards now; the next last cut decides." : p.getGameProfile().getName() + " carries the blade's shards now.";
+        SteelHearts.settle(server);
+        if (p != null) SteelHearts.settle(p);
+        return p == null ? "Nobody carries the blade's shards now; the next last cut decides." : p.getGameProfile().getName() + " carries the blade's shards now: two of their hearts are steel.";
     }
     public static String status(MinecraftServer server) {
         NewWorldData data = NewWorldData.get(server);

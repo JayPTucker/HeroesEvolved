@@ -267,7 +267,10 @@ rewards, a toast and a tracker, mirrored in FTB Quests when that is installed.
   1. a line in `Cutscene` with what it shows and what its switch leaves;
   2. a `Rehearsal` (`refuses`, `set` in the dark, `ready`, `begin`, `tick`, `end`) from the class that plays it, which
      sets the scene with its **show** flag, so every place that would save, award, move or take something asks the flag;
-  3. `Cutscenes.on(...)` where the story starts it, with what the scene does to the world done at once when it is off;
+  3. `Cutscenes.on(...)` where the story starts it, with what the scene does to the world done at once when it is off.
+     "No film" is not "not in the scene": `LastCut.watching` stays true with the film off, because it keeps players
+     unhurt, out of the End's exit and in order while the hole drags them. A test of the switch looks at the packets
+     sent (`ReckoningGameTests.withItsCutsceneOffTheHoleOpensAtOnce`), and what clears an event clears its watchers;
   4. a branch in `CutscenePreview.filming`, and a test that nothing of it stays (`CutsceneGameTests.untouched`).
   The way home is a saved ticket (`CUTSCENE_VISIT`) taken before they move, so logging out or a crash brings them back
   at the next login. Keep the `ServerPlayer`, not a look-up by UUID.

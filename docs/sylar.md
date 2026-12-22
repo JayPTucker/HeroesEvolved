@@ -581,10 +581,13 @@ the people he emptied keep their gifts, and whoever beat him counts as having wo
 ## The second fight: the frozen city
 
 When the owner of Space-Time takes everyone back to the last seconds of the Last Day with Hiro's sword
-([the way back](time-travel-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter. Then the real
-Sylar turns from him, sword in hand, and fights everyone who came, while the owner of Space-Time holds the moment on one
-knee by the breach. Peter lies in the road. His bar shows to every traveller. Music written for this
-night plays from the moment everyone lands: one piece while you walk up to him, one that fades in as he turns on you, and
+([the way back](time-travel-plan.md); the Guide, written before the explosion, says nothing of it), the sword goes into Peter, and
+everything is held still. Then something in it moves. In a short film (hold Sneak to skip; it ends when everyone has) a clock
+stands up behind Sylar and the stillness breaks off him like glass. He draws the sword back out of Peter, flicks the blood off
+it (the drops stop in the air, and hang there), walks round to you and tells you what he thinks of it: *"Well. This is new."*
+Then he fights everyone who came, while the owner of Space-Time holds the moment on one
+knee. Peter lies in the road. His bar shows to every traveller. Music written for this
+night plays from the moment everyone lands: one piece while you walk up to him, one that comes in as his sword comes up, and
 one from the blow that beats him until everyone is home. Every power works
 here (except slowing or stopping time), blows land, and the city's blocks can be broken and built from the street up
 (by hand the whole trip, before the stab too; what breaks hangs frozen in the air); it is all put back when everyone
@@ -656,7 +659,7 @@ not the sword) and takes a good piece of his guard; after that he is braced agai
 | Up on the Roofs | phase 2 | he crouches (1 s) | he leaps onto a roof and fights from up there for up to 8 s |
 | The Second Hand | close to mid | the hand's schematic, and the lane it will sweep marked in dashes along its inner, middle and outer edges (1.5 s) | a sheet of fire sweeps a half turn round him, 4 to 12 blocks out: 7, burning |
 | Blur | mid to far | three dashes (1.2 s) | three dashes through fighters: 6 each |
-| Through the Wall | mid | a line from him through you (1 s) | thrown 14 blocks along it: 6, and 8 more if a wall stops you; the wall bursts |
+| Through the Wall | mid | a ring where you stand and a line from it into the nearest building (1 s): step out of it sideways | thrown up to 19 blocks, through every wall in the way: 5, then 7 for the first wall and 3 for each one after. The front of the building comes down after you, fourteen blocks of it, and the floors behind. With no building near (from phase 2) he throws you down the road |
 | The Light at 6:14 | phase 3 | light rising round him (3 s) | everyone who can see him at the end is burned: 16 and a twentieth of their health |
 | The Fireball's Breath | phase 3, if he never took Ted's light | the frozen fireball brightens (3 s) | its glare comes down the avenue onto the forecourt: everyone there who can see the fireball is burned the same; any wall between you and it is cover |
 
@@ -725,9 +728,9 @@ claim, the clockwork and its bar, undoing it, the last seconds, the blast and a 
 while it assembles and as it lands, each phase, the backfire, Appraisal, the pillars and the great movement, Every
 Hour, the light, Claire's case, his death and the drop, into `build/sylar-preview/screenshots/`.
 
-`py -3 tools/test.py FrozenCityGameTests` runs the second fight's tests: the stab turning him on the travellers, his
+`py -3 tools/test.py FrozenCityGameTests WayBackWakeGameTests` runs the second fight's tests and his waking's: the stab turning him on the travellers, his
 caps, the phases moving up the city and one hit left sending everyone to Peter, a friend kneeling and being lifted by a
-held hand or Trade Places, everyone down, and every opening (a stagger, the wreckage, the shell, the line) refunding
+held hand or Trade Places, everyone down, someone thrown through a building that is whole again after, and every opening (a stagger, the wreckage, the shell, the line) refunding
 the holder, and the Reach wrenching the grip. `tools/way-back-preview.init.gradle` photographs it.
 
 `./gradlew runGameTestServer --init-script tools/sylar-gametest.init.gradle` runs `SylarCollectionGameTests`: the hall's

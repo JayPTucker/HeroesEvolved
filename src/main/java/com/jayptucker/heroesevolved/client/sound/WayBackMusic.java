@@ -46,7 +46,8 @@ public final class WayBackMusic {
     /** The part that should be playing now, or null for none (not in the held moment, or the hold is lost). */
     public static Part wanted() {
         if (!IntroScene.inMoment() || IntroScene.lost()) return null;
-        return IntroScene.beatenAt >= 0 ? Part.END : IntroScene.fightAt >= 0 ? Part.FIGHT : Part.INTRO;
+        // The fight's comes in under his last line, as the sword comes up (WakeFilm).
+        return IntroScene.beatenAt >= 0 ? Part.END : IntroScene.fightAt >= 0 || com.jayptucker.heroesevolved.client.effects.intro.WakeFilm.turning() ? Part.FIGHT : Part.INTRO;
     }
 
     /** Which part is playing and not on its way out, or null (previews). */

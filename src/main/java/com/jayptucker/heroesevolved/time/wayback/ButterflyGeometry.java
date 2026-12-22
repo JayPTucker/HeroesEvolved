@@ -5,37 +5,42 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The butterfly effect (the user, December 21, 2026; docs/time-travel-plan.md, "The butterfly effect"): Sylar is one hit
- * from dead when the Space-Time player from some later day folds in between him and everyone, a hand thrown out at him,
- * and shouts "NO!". Before they can do more they fade in and out of reality and are gone: coming here undid the days they
- * came from. He took Space-Time years ago and never knew it could travel; now he has watched someone do it. He laughs, and
- * folds away.
+ * The butterfly effect (the user, December 21, 2026; docs/time-travel-plan.md, "The butterfly effect"): Sylar is on one
+ * knee, one blow from dead, and the Space-Time player stands over him with it raised. As it falls, the same player from
+ * some later day folds in between the two of them, a hand thrown out at their own younger self, and shouts "NO!" in their
+ * face. Before they can say why they fade in and out of reality and are gone: coming here undid the days they came from.
+ * Behind them Sylar has watched someone travel. He took Space-Time years ago and never knew it could. He laughs, and folds
+ * away.
  * <p>
- * Its beats, where each of them stands, how much of the visitor is here at each tick and the film's six shots, shared by
- * the server ({@link WayBackButterfly}) and the film (client/effects/intro/ButterflyFilm). It plays on one stage, the road
- * in front of Primatech Paper where the fight's last phase is, with the avenue and the held blast behind the visitor.
- * Ticks count from the scene's start.
+ * Its beats, where each of them stands, how much of the visitor is here at each tick and the film's seven shots, shared by
+ * the server ({@link WayBackButterfly}) and the film (client/effects/intro/ButterflyFilm). The blow itself is a gesture of
+ * the player's own body ({@code ArmPose.TIME_EXECUTE}, {@code time/TimeMotion}), begun so that it falls as they fold in. It
+ * plays on one stage, the road in front of Primatech Paper where the fight's last phase is, with the avenue and the held
+ * blast behind the player. Ticks count from the scene's start.
  */
 public final class ButterflyGeometry {
-    /** The visitor folds in, and shouts. */
-    public static final int APPEAR = 44, SHOUT = APPEAR + 2;
-    /** They come one step at him, and the fading takes them. */
+    /** The visitor folds in as the blow falls, and shouts. */
+    public static final int APPEAR = 54, SHOUT = APPEAR + 1;
+    /** The player steps up to him and raises it: timed so that it starts to fall as the visitor folds in. */
+    public static final int STRIKES = APPEAR - (int) com.jayptucker.heroesevolved.time.TimeMotion.BLOW_FALLS;
+    /** The visitor comes one step at them, and the fading takes them. */
     public static final int STEP = APPEAR + 14, FADE = APPEAR + 28;
-    /** They look at their own hands going, and then reach for him once more. */
+    /** They look at their own hands going, and then reach for the player once more. */
     public static final int HANDS = FADE + 8, AGAIN = FADE + 74;
     /** He sees how it is done: his brass assembles round them, he gets up, and says so. */
-    public static final int SEES = 128, RISE = SEES + 6, SAYS = SEES + 18;
+    public static final int SEES = APPEAR + 84, RISE = SEES + 6, SAYS = SEES + 18;
     /** He laughs, and tells them what they have done. */
-    public static final int LAUGHS = 208;
+    public static final int LAUGHS = APPEAR + 164;
     /** The last of them goes; he turns to everyone else, and folds away. */
-    public static final int GONE = 278, TURNS = GONE + 6, FOLD = GONE + 22;
+    public static final int GONE = APPEAR + 234, TURNS = GONE + 6, FOLD = GONE + 22;
     /** The film ends, and Sylar's theft begins (WayBackTheft). */
     public static final int END = FOLD + 38;
     /**
-     * Where each shot starts: low on him on one knee; past his shoulder at the visitor; close on them as they go; past
+     * Where each shot starts: low beside the two of them as the blow goes up; past the player's shoulder at him, and at
+     * the visitor who is suddenly there; past the visitor at the player's own face; close on the visitor as they go; past
      * them at him as he gets up; close on his laugh; wide on the road.
      */
-    public static final int[] SHOTS = {0, APPEAR - 5, HANDS, SEES, LAUGHS - 4, GONE - 14};
+    public static final int[] SHOTS = {0, APPEAR - 7, SHOUT + 17, HANDS + 4, SEES, LAUGHS - 4, GONE - 14};
 
     /**
      * When the visitor is not here at all: they drop out of reality for longer each time (a tick and a length each).
@@ -52,11 +57,14 @@ public final class ButterflyGeometry {
     /** Where Sylar kneels: the road in front of Primatech Paper, facing north up the avenue. */
     public static Vec3 sylar() { return FrozenCityGeometry.anchor(3).add(0, 0, 1.2); }
 
-    /** Where the visitor folds in: between him and everyone. */
-    public static Vec3 folds() { return sylar().add(0.35, 0, -4.1); }
+    /** Where the player stands over him to end it. */
+    public static Vec3 strikes() { return sylar().add(-0.25, 0, -2.75); }
 
-    /** Where their one step brings them. */
-    public static Vec3 reaches() { return sylar().add(0.3, 0, -3.3); }
+    /** Where the visitor folds in: between the two of them, under the blow. */
+    public static Vec3 folds() { return sylar().add(0.3, 0, -1.1); }
+
+    /** Where their one step brings them: at the player. */
+    public static Vec3 reaches() { return sylar().add(0.22, 0, -1.45); }
 
     /** Where the visitor is at {@code t}. */
     public static Vec3 visitor(float t) { return lerp(folds(), reaches(), ease((t - STEP) / (FADE - STEP))); }
@@ -86,16 +94,18 @@ public final class ButterflyGeometry {
         int shot = shot(t);
         float k = ease((t - SHOTS[shot]) / ((shot + 1 < SHOTS.length ? SHOTS[shot + 1] : END) - SHOTS[shot]));
         return switch (shot) {
-            // Low in the road in front of him, creeping in: beaten, one knee down, Primatech Paper behind him.
-            case 0 -> new Vec3[] {lerp(s.add(-1.5, 0.75, -3.3), s.add(-1.2, 0.7, -2.6), k), s.add(0, 0.95, 0)};
-            // Behind his shoulder, up the avenue at the held blast: the visitor folds in against it, hand out.
-            case 1 -> new Vec3[] {lerp(s.add(1.15, 1.35, 1.7), s.add(1.0, 1.4, 1.25), k), v.add(-0.1, 1.2, -0.4)};
-            // Close on them from the front, a little to their right: their hands, their face, the road through them.
-            case 2 -> new Vec3[] {lerp(v.add(-1.15, 1.55, 1.75), v.add(-0.75, 1.5, 1.6), k), v.add(0, 1.25, 0)};
-            // Past them, at him getting up: he is seen through them.
-            case 3 -> new Vec3[] {lerp(v.add(1.7, 1.85, -3.6), v.add(1.35, 1.75, -3.0), k), s.add(0.1, 1.2, 0)};
-            // Close on him as he laughs, from under his eyes.
-            case 4 -> new Vec3[] {lerp(s.add(-0.85, 1.3, -2.2), s.add(-0.6, 1.3, -1.75), k), s.add(0, 1.5, 0)};
+            // Low in the road beside them, creeping in: him on one knee, and the player over him with it going up.
+            case 0 -> new Vec3[] {lerp(s.add(-3.9, 0.85, -0.9), s.add(-3.3, 0.7, -1.05), k), s.add(0, 1.25, -1.3)};
+            // Past the player's shoulder and the raised arm, down at him: and then they are there, a hand in the way.
+            case 1 -> new Vec3[] {lerp(s.add(1.2, 2.0, -4.5), s.add(1.05, 1.85, -4.1), k), s.add(0.1, 1.25, -1.0)};
+            // The other way, past the visitor's shoulder: the player's own face, and the blow stopped over it.
+            case 2 -> new Vec3[] {lerp(s.add(1.75, 1.6, -0.3), s.add(1.6, 1.6, -0.45), k), strikes().add(0, 1.5, 0)};
+            // Close on them from the front: their hands, their face, and him behind them, through them, watching.
+            case 3 -> new Vec3[] {lerp(v.add(1.35, 1.6, -1.75), v.add(1.05, 1.55, -1.6), k), v.add(0, 1.25, 0)};
+            // From the side, the three of them in a row: him getting up, whatever is left of them in its works, and the player.
+            case 4 -> new Vec3[] {lerp(s.add(3.3, 1.75, -2.9), s.add(2.75, 1.65, -2.5), k), s.add(-0.1, 1.15, -0.9)};
+            // Close on him as he laughs, from under his eyes, clear of what is left of them.
+            case 5 -> new Vec3[] {lerp(s.add(-1.35, 1.3, -1.8), s.add(-1.1, 1.3, -1.45), k), s.add(0, 1.5, 0)};
             // Wide, from the road's west side: what is left of them, him, and everyone left standing there.
             default -> new Vec3[] {lerp(s.add(-7.6, 2.5, 0.6), s.add(-6.9, 2.2, 0.1), k), s.add(0.2, 1.0, -2.6)};
         };

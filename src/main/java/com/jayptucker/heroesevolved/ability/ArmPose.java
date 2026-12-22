@@ -408,5 +408,9 @@ public enum ArmPose {
      *  long cut and the choosing before it (held), the guard (held), the point driven into the ground. Then the cage of
      *  seams, the self who stayed, the three Supers, the ledge, and the awakening (held). */
     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_CAGE, WW_SELF, WW_DOORS,
-    WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN
+    WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN,
+    /** The last blow over Sylar, stopped (time/wayback/WayBackButterfly): a step up to him, whatever is in the hand drawn
+     *  up overhead and held there, shaking; it falls, and stops dead a hand from the one who is suddenly in the way; a
+     *  step back off them, and the arm comes down slowly, forgotten. */
+    TIME_EXECUTE
 }

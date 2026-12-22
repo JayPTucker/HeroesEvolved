@@ -98,7 +98,11 @@ public final class LastCut {
     // The questions
     // ------------------------------------------------------------------
 
-    /** Whether {@code p} is watching his death's film (the cut, his last words, the hole) and not yet taken. */
+    /**
+     * Whether {@code p} is in his death's scene (the cut, his last words, the hole) and not yet taken. True with its film
+     * switched off too, for the moments the hole needs: this is what keeps them unhurt and out of the End's exit while
+     * it drags them, and the order it takes them in. Never empty it because no film plays ({@link #send} asks that).
+     */
     public static boolean watching(ServerPlayer p) { return SCENE.containsKey(p.getUUID()); }
 
     /** Everyone watching, in the order the hole sweeps them in. */
@@ -508,6 +512,8 @@ public final class LastCut {
         // MUSIC HOOK (the user's own cue): the blade bursts.
         if (stabber == null) {
             com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), null, false, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene()));
+            // His dying strike drove them into whoever carried it.
+            for (ServerPlayer p : SCENE.values()) if (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p)) BladeWounds.burst(p, show);
             return;
         }
         if (!show) {
@@ -522,6 +528,7 @@ public final class LastCut {
             com.jayptucker.heroesevolved.worldwalking.Bearer.decide(level.getServer(), stabber, hiro, com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene(), stabber));
             stabber.inventoryMenu.broadcastChanges();
         }
+        BladeWounds.burst(stabber, show);
         if (stabber.level() == level && stabber.isAlive()) {
             stabber.setDeltaMovement(LastCutGeometry.thrown(facing, thrown));
             stabber.hurtMarked = true;

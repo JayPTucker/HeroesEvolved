@@ -38,6 +38,7 @@ public final class NewWorldAdmin {
         if (data.oldPowers()) parts.add("old powers may be given to those who crossed (testing)");
         parts.add(data.podium() ? "its End's way out is set down" : "nobody has been to its End");
         parts.add(com.jayptucker.heroesevolved.worldwalking.Bearer.status(server));
+        if (data.wounded() != null && server.getPlayerList().getPlayer(data.wounded()) instanceof ServerPlayer cut) parts.add(cut.getGameProfile().getName() + " still has its pieces and the blood on them");
         parts.add(NewWorldGen.summary());
         return String.join("; ", parts) + ".";
     }
@@ -99,6 +100,8 @@ public final class NewWorldAdmin {
         p.getEnderChestInventory().fromTag(c.enderChest(), p.registryAccess());
         Landfall.end(p);
         data.forget(p.getUUID());
+        // The shards a console's crossing gave them (no last cut: Hiro's sword is still whole).
+        if (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) && !com.jayptucker.heroesevolved.time.TimeCrack.cracked(p.getServer())) com.jayptucker.heroesevolved.worldwalking.Bearer.set(p.getServer(), null);
         String power = "";
         if (c.power() != null) {
             if (PlayerAbilityService.replaceWithAbility(p, c.power())) {

@@ -382,7 +382,7 @@ public final class NewWorldGameTests {
     }
 
     /** They strike like a falling star, untouched by it, and lie in the crater coming round; the record marks them down. */
-    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420)
+    @GameTest(template = "rewind_empty", batch = "newworld_strike", timeoutTicks = 420 + VolumeGeometry.TITLE)
     public static void theyStrikeTheGroundAndLiveThroughIt(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
@@ -404,8 +404,8 @@ public final class NewWorldGameTests {
                     BlockPos down = NewWorldData.get(server).crossed(p.getUUID()).landing();
                     h.assertTrue(Vec3.atBottomCenterOf(down).distanceTo(aim) < 2, "Where they were aimed: " + down + " for " + aim);
                 })
-                // Still down, and still untouchable, while they come round; then up.
-                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30, () -> {
+                // Still down, and still untouchable, through the volume's title and while they come round; then up.
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 30 + VolumeGeometry.TITLE, () -> {
                     p.invulnerableTime = 0;
                     h.assertTrue(Landfall.down(p) && !p.hurt(p.damageSources().fall(), 6), "Nothing hurts them lying there");
                 })
@@ -416,10 +416,137 @@ public final class NewWorldGameTests {
     }
 
     /**
+     * The blade's pieces and the blood stay on the one it burst into (endgame/BladeWounds) through the fall, the strike, the
+     * title and the coming round, whatever is saved and loaded meanwhile, and are gone once they are up. Nobody else's.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_wounds", timeoutTicks = 420 + VolumeGeometry.TITLE)
+    public static void theBladesPiecesStayInThemUntilTheyAreOnTheirFeet(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        NewWorldData data = NewWorldData.get(server);
+        UUID bore = data.bearer();
+        String name = data.bearerName();
+        data.bearer(null, "");
+        data.wounded(null, -1);
+        ServerPlayer p = EndBattleGameTests.player(h, 12), other = EndBattleGameTests.player(h, 12);
+        p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty().replaceWithUnlockedPower(ModAbilities.TIME_MANIPULATION_ID));
+        try {
+            h.assertTrue(Crossing.cross(other, "admin", GameType.SURVIVAL, false) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(other), "Someone with another power falls whole");
+            h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false) && com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "A Space-Time owner falls with them in them");
+            h.assertTrue(p.getMaxHealth() == 16 && com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) && other.getMaxHealth() == 20, "They bear the blade from here on, as after a last cut: eight hearts, and everyone else ten");
+            NewWorldData again = NewWorldData.load(data.save(new net.minecraft.nbt.CompoundTag(), server.registryAccess()), server.registryAccess());
+            h.assertTrue(p.getUUID().equals(again.wounded()) && again.woundedAt() == data.woundedAt(), "And it is saved");
+        } finally {
+            data.bearer(bore, name);
+        }
+        Vec3 aim = NewWorld.ground(world(h), data.crossed(p.getUUID()).landing());
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecuteAfter(NewWorldGeometry.AFTER + VolumeGeometry.OVER_BODY, () -> h.assertTrue(com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "Still in them as the title's camera passes over"))
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - NewWorldGeometry.AFTER - 20 + VolumeGeometry.TITLE - VolumeGeometry.OVER_BODY,
+                        () -> h.assertTrue(Landfall.down(p) && com.jayptucker.heroesevolved.endgame.BladeWounds.on(p), "And as they come round"))
+                .thenExecuteAfter(40, () -> {
+                    h.assertTrue(!Landfall.down(p) && !com.jayptucker.heroesevolved.endgame.BladeWounds.on(p) && data.wounded() == null, "Up, and they are gone");
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /** The first to fall comes down near the middle, on land, and in the open nearly always: the title is laid beside them. */
+    @GameTest(template = "rewind_empty", batch = "newworld_open", timeoutTicks = 100)
+    public static void theFirstLandingIsOnOpenGroundNearTheMiddle(GameTestHelper h) {
+        int open = 0;
+        for (int i = 0; i < 12; i++) {
+            BlockPos at = LandingSpots.pick(world(h), java.util.List.of(), net.minecraft.util.RandomSource.create(i * 7919L + 5));
+            h.assertTrue(LandingSpots.land(world(h), at.getX(), at.getY(), at.getZ()), "On land: " + at);
+            h.assertTrue(Math.hypot(at.getX(), at.getZ()) <= NewWorldGeometry.FIRST_WITHIN * 3 + 1, "Near the middle: " + at);
+            if (LandingSpots.open(world(h), at.getX(), at.getY(), at.getZ())) open++;
+        }
+        h.assertTrue(open >= 11, "In open country: " + open + " of 12");
+        h.succeed();
+    }
+
+    /** The volume's title switched off: nothing waits for it, and they are up as soon as they were before there was one. */
+    @GameTest(template = "rewind_empty", batch = "newworld_untitled", timeoutTicks = 420)
+    public static void withTheTitleOffTheyComeRoundStraightAfterTheStrike(GameTestHelper h) {
+        clean(h);
+        var server = h.getLevel().getServer();
+        ServerPlayer p = EndBattleGameTests.player(h, 12);
+        var title = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.VOLUME);
+        title.set(false);
+        h.runAtTickTime(418, () -> title.set(true));
+        h.assertTrue(Crossing.cross(p, "admin", GameType.SURVIVAL, false), "They cross");
+        Vec3 aim = NewWorld.ground(world(h), NewWorldData.get(server).crossed(p.getUUID()).landing());
+        p.absMoveTo(aim.x, aim.y, aim.z);
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(Landfall.struck(p), "They strike"))
+                .thenExecute(() -> title.set(true))
+                .thenExecuteAfter(NewWorldGeometry.SAFE_AFTER - 20, () -> h.assertTrue(Landfall.down(p), "Down as they come round"))
+                .thenExecuteAfter(30, () -> {
+                    h.assertTrue(!Landfall.down(p) && p.getForcedPose() == null, "And up, with no title to wait for");
+                    clean(h);
+                    EndBattleGameTests.clean(h);
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * The volume's title (VolumeGeometry): the camera opens on bare ground and goes over the lettering, whoever lies there
+     * and past them at one steady pace, never stopping or going back, then looks up and has time left to read; the lettering's place keeps the pictures' shape and reads the
+     * right way round from squarely over it.
+     */
+    @GameTest(template = "rewind_empty", batch = "newworld_title_numbers", timeoutTicks = 20)
+    public static void theTitleIsReadThenTheCameraGoesOverThemAndLooksUp(GameTestHelper h) {
+        h.assertTrue(VolumeGeometry.away(VolumeGeometry.IN) - VolumeGeometry.seen() > VolumeGeometry.SHORT + VolumeGeometry.HEIGHT / 2, "Bare ground as the picture comes up: no lettering in it");
+        h.assertTrue(Math.abs(VolumeGeometry.away(VolumeGeometry.OVER_TITLE) - VolumeGeometry.FROM) < .3 && Math.abs(VolumeGeometry.away(VolumeGeometry.OVER_BODY)) < .3, "Over the lettering, then over them, when it says");
+        double pace = VolumeGeometry.away(VolumeGeometry.OVER_TITLE - 60) - VolumeGeometry.away(VolumeGeometry.OVER_TITLE - 59);
+        int whole = 0;
+        for (int t = VolumeGeometry.IN; t < VolumeGeometry.LOOK; t++) {
+            if (Math.abs(VolumeGeometry.away(t) - VolumeGeometry.SHORT) + VolumeGeometry.HEIGHT * .4 <= VolumeGeometry.seen()) whole++;
+            if (t > VolumeGeometry.OVER_TITLE - 60 && t < VolumeGeometry.OVER_BODY) h.assertTrue(Math.abs(VolumeGeometry.away(t) - VolumeGeometry.away(t + 1) - pace) < 1.0E-4, "One steady pace, no stop over the title: " + t);
+        }
+        h.assertTrue(whole >= 50, "All of the lettering in the picture long enough to read as it passes: " + whole + " ticks");
+        double last = VolumeGeometry.START;
+        for (int t = 1; t <= VolumeGeometry.TITLE; t++) {
+            double now = VolumeGeometry.away(t);
+            h.assertTrue(now <= last + 1.0E-6 && last - now < .11, "On its way and never a jump at " + t + ": " + last + " to " + now);
+            last = now;
+        }
+        h.assertTrue(last < -6, "Past them at the end: " + last);
+        h.assertTrue(VolumeGeometry.up(VolumeGeometry.LOOK) == 0 && VolumeGeometry.away(VolumeGeometry.LOOK) < -2, "It looks up only once it is past them: " + VolumeGeometry.away(VolumeGeometry.LOOK));
+        h.assertTrue(VolumeGeometry.LOOK + VolumeGeometry.TILT + 40 <= VolumeGeometry.TITLE - VolumeGeometry.OUT && VolumeGeometry.up(VolumeGeometry.TITLE - VolumeGeometry.OUT) == 1, "Two seconds to read the sky");
+        h.assertTrue(VolumeGeometry.black(0) == 1 && VolumeGeometry.black(VolumeGeometry.IN) == 0 && VolumeGeometry.black(VolumeGeometry.TITLE) == 1, "Up from black and down to it");
+        float waiting = com.jayptucker.heroesevolved.flare.FlareGeometry.WAITING;
+        h.assertTrue(waiting > 0 && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(waiting) == 0 && com.jayptucker.heroesevolved.flare.FlareGeometry.swelter(waiting, 0) == 0
+                && com.jayptucker.heroesevolved.flare.FlareGeometry.stage(waiting) != com.jayptucker.heroesevolved.flare.FlareGeometry.Stage.ARRIVED, "The sun they wake under is struck and has no heat yet");
+        h.assertTrue(VolumeGeometry.falling(0) == VolumeGeometry.FLARE_FALL && VolumeGeometry.falling(60) > VolumeGeometry.falling(0)
+                && VolumeGeometry.falling(5000) == VolumeGeometry.FLARE_FROM, "Over the fall the struck sun goes on from where space left it to where the title takes it up");
+        h.assertTrue(VolumeGeometry.flare(0) == VolumeGeometry.FLARE_FROM && VolumeGeometry.flare(VolumeGeometry.TITLE) <= VolumeGeometry.FLARE_TO + 1.0E-4F
+                && com.jayptucker.heroesevolved.flare.FlareGeometry.heat(VolumeGeometry.FLARE_TO) == 0, "The sun as the flare sets out: golden, not yet white with heat");
+        h.assertTrue(Math.abs(VolumeGeometry.WIDTH / VolumeGeometry.HEIGHT - 2048.0 / 768) < 1.0E-6, "The pictures' own shape");
+        for (float yaw : new float[]{0, 90, 202.5F}) {
+            Vec3 at = new Vec3(100, 70, -40), f = VolumeGeometry.forward(yaw), right = new Vec3(-f.z, 0, f.x);
+            Vec3 eye = at.add(f.scale(-VolumeGeometry.FROM)).add(0, VolumeGeometry.UP, 0), middle = at.add(f.scale(-VolumeGeometry.SHORT));
+            float[] m = VolumeGeometry.uv(at, yaw, eye, middle.x, middle.y, middle.z);
+            h.assertTrue(Math.abs(m[0] - .5) < 1.0E-4 && Math.abs(m[1] - .5) < 1.0E-4, "Its middle where it lies, facing " + yaw);
+            Vec3 corner = middle.add(right.scale(-VolumeGeometry.WIDTH / 2)).add(f.scale(VolumeGeometry.HEIGHT / 2));
+            float[] c = VolumeGeometry.uv(at, yaw, eye, corner.x, corner.y, corner.z);
+            h.assertTrue(Math.abs(c[0]) < 1.0E-4 && Math.abs(c[1]) < 1.0E-4, "Its first letter up the screen and to the left, facing " + yaw + ": " + c[0] + " " + c[1]);
+            // Land that stands two blocks higher takes the part of the picture seen past it.
+            Vec3 raised = corner.lerp(eye, 2 / VolumeGeometry.UP);
+            float[] r = VolumeGeometry.uv(at, yaw, eye, raised.x, raised.y, raised.z);
+            h.assertTrue(Math.abs(r[0]) < 1.0E-4 && Math.abs(r[1]) < 1.0E-4, "And carried along the line of sight onto higher land");
+        }
+        h.succeed();
+    }
+
+    /**
      * The fall burns their armor off piece by piece, boots first, and as they strike turns the server's share of the stacks
      * they carry to ash, one for one; the story's one-of-a-kind things come through; the console's undo gives it all back.
      */
-    @GameTest(template = "rewind_empty", batch = "newworld_burn", timeoutTicks = 420)
+    @GameTest(template = "rewind_empty", batch = "newworld_burn", timeoutTicks = 420 + VolumeGeometry.TITLE)
     public static void theFallBurnsTheirArmorAndMostOfWhatTheyCarry(GameTestHelper h) {
         clean(h);
         var server = h.getLevel().getServer();
