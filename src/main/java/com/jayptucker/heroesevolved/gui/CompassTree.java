@@ -27,7 +27,8 @@ import java.util.function.Function;
 
 /**
  * A new-world power's skill tree, drawn as a compass (the user chose it in December 2026 over the columns of hexes; the
- * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html} and {@code worldwalking-tree.html}). The four branches are its points,
+ * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html}, {@code worldwalking-tree.html} and
+ * {@code overgrowth-tree.html}). The four branches are its points,
  * the late one at the north; every ring outward is the next Level that branch opens something at; and nothing joins the
  * nodes, because each branch is drawn in the power's own art and fills outward as it is learned.
  *
@@ -38,7 +39,7 @@ import java.util.function.Function;
  * <p><b>Adding a power:</b> a {@link Look} (its colours, and where its pointer rests) and, if its art is a new kind, a
  * branch, a node, a middle and a pointer beside {@link #curtain}/{@link #beams}, {@link #lode}/{@link #drop},
  * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
- * ({@link SeamCompass}, Worldwalking's).</p>
+ * ({@link SeamCompass}, Worldwalking's; {@link BoughCompass}, Overgrowth's).</p>
  */
 public final class CompassTree {
     /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
@@ -54,10 +55,13 @@ public final class CompassTree {
     /** Each power's look: the colours of its names, the dark behind it, and where its pointer rests. */
     private enum Look {
         AURORA(0xFFEAFFF7, 0xFF9CF5CF, 0xFF9FB3B0, 0xF003060B, -HALF_PI), SUNBORN(0xFFFFF6E2, 0xFFFFD98A, 0xFFBFAE98, 0xF0070504, -HALF_PI),
-        WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2);
+        WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2),
+        OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
-        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING; default -> AURORA; }; }
+        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING;
+            case "overgrowth" -> OVERGROWTH;
+            default -> AURORA; }; }
     }
 
     static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
@@ -172,6 +176,7 @@ public final class CompassTree {
         g.flush();
         g.enableScissor(left, top, left + width, top + height);
         if (look == Look.WORLDWALKING) SeamCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();

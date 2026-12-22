@@ -425,7 +425,8 @@ public final class MultiplayerCheckServer {
      */
     private static void newPowers(ServerPlayer p, int t) {
         for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
+                com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {

@@ -389,7 +389,19 @@ public final class AdminPreview {
             case 1380 -> shot("45-bearer-set");
             case 1385 -> click(mc, "Nobody carries the shards");
             case 1395 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_BEARER " + (com.jayptucker.heroesevolved.worldwalking.Bearer.is(p) ? "FAIL" : "PASS") + ": nobody does again"));
-            case 1405 -> PreviewQuiet.quit();
+            // Overgrowth's gardens: three sprouts, ripened from the row, then withered.
+            case 1405 -> onServer(mc, p -> {
+                p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
+                        p.getData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY).with(com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH));
+                EveryPowerDrill.command(p, "heroesevolved power replace " + p.getGameProfile().getName() + " overgrowth");
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthPreviewLink.burrs(p, p.position().add(3, .1, 0), 3, 1.5);
+            });
+            case 1415 -> { act(mc, AdminActionPayload.Action.REFRESH, 0); AdminScreen.showEvent("garden"); if (mc.screen instanceof AdminScreen s) s.onStateUpdated(); }
+            case 1425 -> { shot("46-garden-row"); click(mc, "Ripen selected's plants"); }
+            case 1440 -> { onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("(3 ripe)") ? "PASS" : "FAIL") + ": the row ripens a garden")); act(mc, AdminActionPayload.Action.REFRESH, 0); }
+            case 1450 -> { shot("47-garden-ripe"); click(mc, "Clear selected's plants"); }
+            case 1465 -> onServer(mc, p -> PreviewQuiet.report("ADMIN_GARDEN " + (com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(p.getServer()).contains("0 plants") ? "PASS" : "FAIL") + ": and clears it"));
+            case 1475 -> PreviewQuiet.quit();
             default -> { }
         }
     }

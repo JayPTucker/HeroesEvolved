@@ -315,6 +315,10 @@ public final class AdminEvents {
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards"));
+        // Overgrowth's gardens (overgrowth/OvergrowthAdmin).
+        out.add(entry("garden", "Overgrowth: gardens (2.0)", false, (player ? target.getName().getString() : "Select an online player") + " / cancel: everyone's plants",
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(server) + " Cancel withers everything anyone has growing and opens every wood; blocks a Living Bridge or Regrowth left stay.",
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.any(), player, com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -673,6 +677,7 @@ public final class AdminEvents {
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
+            case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
             case "hole" -> switch (variant) {
                 case 0 -> target == null ? "Select an online held player to let go."
                         : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
@@ -812,6 +817,7 @@ public final class AdminEvents {
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
+            case "garden" -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.cancel(server);
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."

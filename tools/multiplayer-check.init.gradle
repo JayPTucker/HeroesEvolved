@@ -25,7 +25,8 @@
 // part one: the Dragon's fall and change into Sylar, his dying strike, the black hole taking the real player, the film
 // and To be Continued..., then let go home; both runs) and -PcheckOnly=newpowers (Aurora, Sunborn and Worldwalking: every key and
 // skill at Level 30, their Lodes, Daylight and shards on the client, the client asking for each ride, and Worldwalking's
-// walk in the old land and whole sword; both runs) do the same. Never
+// walk in the old land and whole sword;
+// Overgrowth's garden too; both runs) do the same. Never
 // bundled into the mod JAR.
 // -PcheckMismatch=true (given to the client run) expects the join to be refused because the two builds' Heroes Evolved
 // differ, photographs the refusal (mismatch-refused.png) and passes only if it names Heroes Evolved and says what to do.

@@ -1428,6 +1428,90 @@ def worldwalking():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def overgrowth():
+    """Overgrowth: something green growing faster than it should, and what happens when it is pulled up. Growing is a
+    stem's fibres stretching: stick and slip, hundreds of tiny jerks ringing a hollow wooden body, with leaves unrolling
+    over it. Picking is a green stick broken (wet, two cracks, never a dry snap) and pods popping. Big wood groans low.
+    Leaves are thousands of small brushes, each its own, never one hiss. Not stone (Geokinesis's), no water, no bells, no
+    warm chord (Sunborn's): it is wood and leaf all the way down."""
+
+    def wood(x, k, bodies=((228, 9), (540, 12), (1130, 14), (2240, 12))):
+        """Whatever strikes it, heard through a trunk."""
+        return sum(bp(x, f * k * (1 - .5 / q), f * k * (1 + .5 / q)) * g for (f, q), g in zip(bodies, (13, 9, 5.5, 2.6)))
+
+    def creak(t, at, long, slow, fast, k=1.0, bodies=None):
+        """Fibres sticking and slipping, from slow to fast a second, unevenly."""
+        out, now, times, gains = np.zeros(len(t)), at, [], []
+        while now < at + long:
+            u = (now - at) / long
+            times.append(now)
+            gains.append((.35 + .65 * np.sin(np.pi * min(1, u * 1.05)) ** .6) * rng.uniform(.5, 1))
+            now += rng.uniform(.7, 1.35) / (slow * (fast / slow) ** u)
+        jerk = grains(t, times, .0011, 260, 6500, gains)
+        return (wood(jerk, k) if bodies is None else wood(jerk, k, bodies)) * 1.5 + jerk * .12
+
+    def leaves(t, rate, loud, lo=1500, hi=6200):
+        """Leaf on leaf: small brushes, thick or thin by how many there are."""
+        many = crackle(t, rate, .0032, lo, hi) * .8 + crackle(t, rate * .4, .009, lo * .7, hi * .55) * .7
+        return many * loud * .55
+
+    def earth(t, at, decay):
+        """Soil thrown and pattering back."""
+        fall = crackle(t, 160, .004, 180, 1500, at, at + decay * 3) * np.exp(-np.maximum(t - at, 0) / decay)
+        return fall * .9 + burst(t, decay * .3, 90, 620, at) * .7
+
+    def green(t, at, k=1.0):
+        """A green stick broken: a wet tear between two cracks."""
+        cracks = sum(wood(burst(t, .0035, 500, 9000, at + a), k * m) * g for a, m, g in ((0, 1.25, 1), (.021, 1.0, .8), (.034, 1.5, .4)))
+        wet = bp(white(len(t)), 700, 3200) * flutter(t, 140, .9) * env(t, .003, .022, at)
+        return cracks * 1.5 + wet * .5
+
+    def pod(t, at, f):
+        """A pod popping: air let out of something hollow."""
+        return tone(f * (1 + 1.4 * np.clip((t - at) / .03, 0, 1))) * env(t, .001, .02, at) * .7 + burst(t, .004, 1500, 8000, at) * .4
+
+    def cast(k):
+        t = T(.7)
+        return reverb(earth(t, 0, .05) * .5 + creak(t, .01, .3, 60, 260, 1.25 * k) * .9 + leaves(t, 520, swell(t, .2, .62)) * .55 +
+                      wood(burst(t, .004, 300, 5000, .29), 1.5 * k) * .8 + thump(t, 140 * k, 82, .05) * .3, .35, .18, 7500)
+
+    def heavy(k):
+        t = T(2.1)
+        big = ((92, 9), (210, 12), (465, 14), (980, 12))
+        groan = creak(t, .05, 1.25, 16, 74, k, big)
+        heave = thump(t, 78 * k, 32, .4, 0, .06) + earth(t, .02, .3) * .9 + sweep(brown(len(t)), path(t, [(0, 90), (.7, 260), (2.1, 90)]), .7) * swell(t, .5, 1.7) * .5
+        crown = leaves(t, 900, swell(t, .95, 2.05, 1.4), 1400, 7600)
+        return reverb(groan * 1.1 + heave + crown * .75 + wood(burst(t, .008, 150, 3000, 1.18), .6 * k) * .9, 1.0, .3, 5500)
+
+    def charge(k):
+        t = T(1.35)
+        rise = ramp(t, 0, 1.3, 1.3)
+        return reverb(creak(t, 0, 1.3, 14, 240, (.8 + .5 * .5) * k) * (.45 + .55 * rise) + leaves(t, 480, rise) * .6 +
+                      tone(path(t, [(0, 92 * k), (1.35, 139 * k)])) * rise * .16, .4, .2, 7000)
+
+    def impact(k):
+        t = T(.55)
+        pods = sum(pod(t, a, f * k) * g for a, f, g in ((.016, 420, 1), (.05, 560, .7), (.083, 480, .6), (.13, 690, .4)))
+        return reverb(green(t, 0, k) + pods * .6 + thump(t, 190 * k, 84, .06) * .8 + leaves(t, 700, env(t, .01, .12)) * .5, .3, .18, 8000)
+
+    def end(k):
+        t = T(1.2)
+        pats = sum(wood(burst(t, .003, 300, 3800, a), m * k) * g for a, m, g in ((.18, 1.7, .4), (.41, 1.4, .3), (.55, 2.0, .24), (.8, 1.6, .16)))
+        return reverb(leaves(t, 620, np.clip(1 - t / 1.15, 0, 1) ** 1.4) * .8 + creak(t, 0, .4, 90, 22, .9 * k) * .5 + pats, .45, .22, 6500)
+
+    def strike(k):
+        t = T(.3)
+        whip = sweep(white(len(t)), path(t, [(0, 700 * k), (.075, 4300 * k), (.3, 900 * k)]), .45) * swell(t, .075, .2)
+        return whip * 1.0 + green(t, .072, 1.3 * k) * .55 + leaves(t, 600, env(t, .07, .05)) * .4 + thump(t, 180 * k, 92, .03, .072) * .35
+
+    def dodge(k):
+        t = T(.5)
+        brush = leaves(t, 1100, swell(t, .11, .42), 1500, 7000)
+        return brush * .8 + creak(t, .0, .2, 150, 70, 1.6 * k) * .55 + sweep(pink(len(t)), path(t, [(0, 600 * k), (.14, 1500 * k), (.5, 500 * k)]), .6) * swell(t, .13, .45) * .6
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1435,7 +1519,8 @@ POWERS = dict(
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
-    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking,
+    overgrowth=overgrowth)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1465,6 +1550,7 @@ SUBTITLES = {
     "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
     "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
     "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
+    "overgrowth": ("Leaves rustle", "Wood creaks upward", "Something puts down roots", "A pod bursts", "Petals settle", "A green cane whips", "A branch bends"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 
