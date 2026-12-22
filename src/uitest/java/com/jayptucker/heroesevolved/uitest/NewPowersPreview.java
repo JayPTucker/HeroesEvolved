@@ -57,6 +57,7 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink;
+import com.jayptucker.heroesevolved.overgrowth.OvergrowthPreviewLink;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -67,10 +68,10 @@ import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /**
- * Photographs Aurora, Sunborn or Worldwalking (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
+ * Photographs Aurora, Sunborn, Worldwalking or Overgrowth (flag {@code heroes.preview.newpowers}, {@code tools/new-powers-preview.init.gradle}): a
  * list of scenes, each staged afresh in a flat world 150 blocks from the spawn bunker, pressing the real keys on the
  * server and shooting at set ticks after the press. To add a move, add a {@link Scene} to {@link #aurora} or
- * {@link #sunborn} or {@link #worldwalking}; nothing else changes. A press that is refused fails the run.
+ * {@link #sunborn}, {@link #worldwalking} or {@link #overgrowth}; nothing else changes. A press that is refused fails the run.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class NewPowersPreview {
@@ -364,6 +365,88 @@ public final class NewPowersPreview {
         return s;
     }
 
+    private static List<Scene> overgrowth() {
+        String burr = "overgrowth_burr", tendril = "overgrowth_tendril", spring = "overgrowth_spring", hedge = "overgrowth_hedge", tree = "overgrowth_tree";
+        int grown = 70, ripe = 165;
+        Consumer<ServerPlayer> crouch = p -> p.setShiftKeyDown(true), rise = p -> p.setShiftKeyDown(false), run = p -> p.setSprinting(true);
+        Lens near = Lens.still(-3.6, 2, 2, 0, .9, 4), mid = Lens.still(-7, 3, 1.4, 0, 1.4, 5.4), up = Lens.still(-10, 4.4, -1, 0, 3, 7);
+        List<Scene> s = new ArrayList<>();
+        s.add(new Scene("a01-rest-noon", CLOSE).shoot(10));
+        s.add(new Scene("a02-rest-ten", CLOSE).with(10).shoot(10));
+        s.add(new Scene("a03-rest-twenty", Lens.along(-2.6, 1.7, 2.6, 0, .9, -.6)).with(20).walk(0, 40).shoot(30, 40, 70));
+        s.add(new Scene("a04-rest-thirty", CLOSE).with(30).set(p -> OvergrowthPreviewLink.burrs(p, anchor.add(1, 0, 2), 1, 1)).at(-6, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(12));
+        s.add(new Scene("a05-rest-night", CLOSE).time(NIGHT).with(30).shoot(10));
+        s.add(new Scene("a06-rest-hud", BACK).time(DUSK).hud().with(20).set(p -> foe(p, 1, 6, false)).shoot(10));
+        s.add(new Scene("a07-rest-first", FIRST).hud().with(30).shoot(10));
+        s.add(new Scene("a08-buds", CLOSE).with(20).set(p -> OvergrowthPreviewLink.buds(p, .67)).at(20, p -> OvergrowthPreviewLink.bark(p, 3)).shoot(12, 44));
+        // Burr
+        s.add(new Scene("b01-burr", near).set(p -> foe(p, 0, 4, false)).tap(burr).at(40, p -> OvergrowthPreviewLink.age(p, grown)).at(70, p -> OvergrowthPreviewLink.age(p, ripe)).tap(100, spring).shoot(1, 3, 5, 8, 20, 50, 90, 101, 103, 105, 108, 114));
+        s.add(new Scene("b02-burr-first", FIRST).hud().set(p -> foe(p, 0, 6, false)).tap(burr).at(30, p -> OvergrowthPreviewLink.age(p, ripe)).tap(50, spring).shoot(1, 3, 5, 9, 45, 52, 54, 57));
+        s.add(new Scene("b03-fed", CLOSE).set(p -> foe(p, .5, 6, false)).hold(burr, 24).shoot(4, 8, 12, 16, 20, 23, 26));
+        s.add(new Scene("b04-fed-first", FIRST).hud().set(p -> foe(p, 0, 7, false)).hold(burr, 24).shoot(4, 10, 16, 22, 26, 29, 32));
+        s.add(new Scene("b05-garden", Lens.still(-3, 1.6, .4, .2, .5, 3.6)).set(p -> OvergrowthPreviewLink.burrs(p, anchor.add(.2, 0, 3.4), 3, 1.5)).at(20, p -> OvergrowthPreviewLink.age(p, grown)).at(50, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(6, 16, 34, 48, 70));
+        s.add(new Scene("b06-garden-night", Lens.still(-3, 1.6, .4, .2, .5, 3.6)).time(NIGHT).set(p -> OvergrowthPreviewLink.burrs(p, anchor.add(.2, 0, 3.4), 3, 1.5)).at(4, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(30));
+        // Tendril
+        s.add(new Scene("c01-tendril", mid).set(p -> foe(p, 0, 7, false)).tap(tendril).at(40, p -> OvergrowthPreviewLink.age(p, grown)).at(70, p -> OvergrowthPreviewLink.age(p, ripe)).tap(110, spring).shoot(2, 5, 8, 12, 30, 60, 105, 111, 113, 116, 122));
+        s.add(new Scene("c02-tendril-first", FIRST).hud().set(p -> foe(p, 0, 7, false)).tap(tendril).at(30, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(3, 6, 10, 24, 60));
+        s.add(new Scene("c03-snare", mid).set(p -> look(p, 0, 0, 5)).at(-1, crouch).tap(tendril).at(3, rise).at(24, p -> foe(p, 0, 5, false)).shoot(6, 16, 22, 28, 34, 60));
+        s.add(new Scene("c04-coil", up).set(p -> { for (int y = 0; y < 7; y++) for (int x = -1; x < 2; x++) block(p, x, y, 11, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); look(p, 0, 6.4, 11); }).tap(tendril).shoot(3, 6, 9, 14, 20, 26));
+        s.add(new Scene("c05-knot", mid).with(20, "overgrowth_knot").set(p -> { foe(p, -2, 6, false); foe(p, 2, 6, false); look(p, -2, 1, 6); }).tap(tendril).at(18, p -> { CooldownService.clearAll(p); look(p, 2, 1, 6); }).tap(20, tendril).at(40, p -> CooldownService.clearAll(p)).tap(42, "overgrowth_knot").shoot(36, 45, 50, 56, 66));
+        // Spring
+        s.add(new Scene("d01-spring", WIDE).set(p -> { foe(p, 0, 4, false); foe(p, 3, 6, false); }).tap(spring).shoot(3, 6, 10, 16, 24));
+        s.add(new Scene("d02-pick-all", WIDE).with(12).set(p -> { foe(p, -2, 6, false); foe(p, 1.5, 7, false); foe(p, 0, 9, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-4, p -> OvergrowthPreviewLink.age(p, ripe)).tap(10, spring).shoot(8, 12, 14, 17, 22, 30));
+        s.add(new Scene("d03-spring-first", FIRST).hud().with(12).set(p -> { foe(p, -2, 6, false); foe(p, 1.5, 7, false); ACTORS.forEach(a -> OvergrowthPreviewLink.burr(p, (LivingEntity) a)); }).at(-4, p -> OvergrowthPreviewLink.age(p, ripe)).tap(10, spring).shoot(8, 12, 14, 17, 24));
+        s.add(new Scene("d04-stomp", SIDE).set(p -> foe(p, 1, 2.4, false)).at(-6, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(3, spring).shoot(3, 5, 7, 9, 12, 16));
+        // Hedge
+        s.add(new Scene("e01-hedge", mid).set(p -> { foe(p, .6, 9, false); look(p, 0, .4, 5); }).tap(hedge).at(50, p -> OvergrowthPreviewLink.age(p, grown)).at(90, p -> OvergrowthPreviewLink.age(p, ripe)).tap(130, spring).shoot(3, 7, 14, 40, 75, 125, 132, 135, 139));
+        s.add(new Scene("e02-hedge-night", up).time(NIGHT).with(20).set(p -> look(p, 0, .4, 6)).tap(hedge).at(10, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(50));
+        s.add(new Scene("e03-hedge-first", FIRST).hud().set(p -> { foe(p, 0, 9, false); look(p, 0, .6, 5); }).tap(hedge).at(30, p -> OvergrowthPreviewLink.age(p, ripe)).tap(70, spring).shoot(4, 10, 26, 66, 72, 75));
+        s.add(new Scene("e04-ring", Lens.still(-7, 5, -5, 0, .8, 0)).set(p -> { foe(p, 0, 4.5, false); look(p, 0, -1.4, .6); }).at(-1, crouch).tap(hedge).at(3, rise).at(20, p -> OvergrowthPreviewLink.age(p, grown)).shoot(6, 14, 50));
+        s.add(new Scene("e05-bower", Lens.still(-6, 3, 4, 0, 1.6, 0)).with(12).hold(hedge, 26).at(40, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(8, 18, 28, 80));
+        // Tree
+        s.add(new Scene("f01-tree", up).set(p -> look(p, 0, 0, 7)).tap(tree).at(50, p -> OvergrowthPreviewLink.age(p, grown)).at(90, p -> OvergrowthPreviewLink.age(p, ripe)).at(110, p -> foe(p, 1, 8, false)).tap(140, spring).shoot(3, 7, 14, 45, 75, 130, 144, 149, 153, 160));
+        s.add(new Scene("f02-tree-night", up).time(NIGHT).set(p -> look(p, 0, 0, 7)).tap(tree).at(10, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(60));
+        s.add(new Scene("f03-tree-first", FIRST).hud().set(p -> look(p, 0, 0, 7)).tap(tree).at(40, p -> OvergrowthPreviewLink.age(p, ripe)).shoot(4, 10, 30, 80));
+        s.add(new Scene("f04-lift", up).set(p -> look(p, 0, -1.6, .3)).tap(tree).shoot(4, 9, 14, 20, 34));
+        s.add(new Scene("f05-timber", up).with(25, "overgrowth_timber").set(p -> { OvergrowthPreviewLink.tree(p, anchor.add(2, 0, 2)); foe(p, 2, 10, false); look(p, 2, 1, 10); }).at(-6, p -> OvergrowthPreviewLink.age(p, ripe)).tap(8, spring).shoot(6, 12, 18, 23, 26, 30, 44));
+        s.add(new Scene("f06-hollow", mid).set(p -> { com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(0, 0, 4), anchor.add(0, 0, 14)); look(p, 0, 1, 4); }).tap(tree).shoot(6, 14, 40, 104, 112));
+        // Gone Wild
+        s.add(new Scene("g01-wild", FRONT).with(20).at(-1, p -> charge(p)).at(0, p -> both(p, burr, tendril)).shoot(3, 7, 14, 40, 90, 150));
+        s.add(new Scene("g02-wild-back", BACK).time(DUSK).hud().with(30).set(p -> foe(p, 0, 7, false)).at(-1, p -> charge(p)).at(0, p -> both(p, burr, tendril)).tap(30, burr).shoot(10, 33, 60, 140));
+        s.add(new Scene("g03-pick-yourself", WIDE).with(20).set(p -> { foe(p, 0, 4, false); foe(p, 3, 2, false); }).at(-1, p -> charge(p)).at(0, p -> both(p, burr, tendril)).at(118, p -> CooldownService.clearAll(p)).tap(120, spring).shoot(118, 121, 123, 126, 132, 145));
+        s.add(new Scene("g04-wooden", FRONT).with(20).at(0, OvergrowthPreviewLink::wooden).shoot(6, 14, 30, 60, 118, 124, 130, 140));
+        s.add(new Scene("g05-wild-first", FIRST).hud().with(20).set(p -> foe(p, 0, 7, false)).at(-1, p -> charge(p)).at(0, p -> both(p, burr, tendril)).shoot(6, 60, 150, 190));
+        // Runner and Dandelion
+        s.add(new Scene("h01-runner", Lens.along(-6, 2.4, 2.4, 0, 1, .6)).at(0, Soaring::toggle).walk(4, 54).shoot(6, 14, 26, 40, 54));
+        s.add(new Scene("h02-runner-back", BACK).time(DUSK).hud().at(0, Soaring::toggle).walk(4, 44).shoot(20, 40));
+        s.add(new Scene("h03-dandelion", Lens.along(-5, 1.4, 3, 0, 1.6, 0)).with(12).at(0, p -> Casts.launch(p, new Vec3(0, 1.4, .3))).at(16, p -> OvergrowthPreviewLink.drift(p, true)).at(50, p -> OvergrowthPreviewLink.drift(p, false)).shoot(20, 28, 44, 53, 58));
+        // What is learned
+        s.add(new Scene("i01-quills", SIDE).with(12, "overgrowth_quills").set(p -> foe(p, 1, 2, false)).tap("overgrowth_quills").shoot(2, 4, 7));
+        s.add(new Scene("i02-trellis", up).with(12, "overgrowth_trellis").set(p -> { for (int y = 0; y < 6; y++) for (int x = -2; x < 3; x++) block(p, x, y, 6, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); look(p, 0, 3, 6); }).tap("overgrowth_trellis").shoot(6, 14, 40));
+        s.add(new Scene("i03-poppies", mid).with(12, "overgrowth_poppies").set(p -> { foe(p, 0, 6, false); look(p, 0, 0, 6); }).tap("overgrowth_poppies").shoot(8, 24, 60, 110));
+        s.add(new Scene("i04-mast-year", WIDE).with(30, "overgrowth_mast_year").set(p -> { foe(p, 0, 7, false); OvergrowthPreviewLink.burrs(p, anchor.add(0, 0, 4), 3, 2); }).tap("overgrowth_mast_year").shoot(6, 14, 28, 60));
+        // Signatures and Supers
+        Consumer<ServerPlayer> crowd = p -> { foe(p, 0, 8, false); foe(p, 1.8, 9.5, false); foe(p, -2, 9, false); look(p, 0, 0, 8); };
+        s.add(new Scene("m01-seasons", Lens.still(-11, 6, 1, 0, 1.6, 8)).with(20).set(crowd).at(0, OvergrowthPreviewLink::seasons).shoot(8, 16, 22, 30, 44, 56, 68, 78, 90, 94, 102, 116));
+        s.add(new Scene("m02-seasons-night", Lens.still(-11, 6, 1, 0, 1.6, 8)).time(NIGHT).with(20).set(crowd).at(0, OvergrowthPreviewLink::seasons).shoot(30, 56, 80, 92));
+        s.add(new Scene("m03-seasons-first", FIRST).hud().with(20).set(crowd).at(0, OvergrowthPreviewLink::seasons).shoot(10, 26, 50, 76, 92));
+        s.add(new Scene("m04-walks", Lens.still(-11, 5, 0, 0, 2.4, 7)).with(30).set(p -> { foe(p, 0, 12, false); foe(p, 2, 13, false); OvergrowthPreviewLink.tree(p, anchor.add(-2, 0, 5)); OvergrowthPreviewLink.tree(p, anchor.add(2.5, 0, 6)); look(p, 0, 1, 12); }).at(-6, p -> OvergrowthPreviewLink.age(p, ripe)).at(4, OvergrowthPreviewLink::walks).shoot(3, 10, 16, 22, 34, 48, 56, 64, 76, 90, 120));
+        s.add(new Scene("m05-walks-first", FIRST).time(NIGHT).hud().with(30).set(p -> { foe(p, 0, 12, false); OvergrowthPreviewLink.tree(p, anchor.add(-2, 0, 5)); look(p, 0, 1, 12); }).at(-6, p -> OvergrowthPreviewLink.age(p, ripe)).at(4, OvergrowthPreviewLink::walks).shoot(16, 40, 70));
+        s.add(new Scene("n01-flytrap", BACK).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "overgrowth_flytrap")).shoot(3, 6, 9, 11, 16, 24, 28, 40, 54, 58, 61, 68, 80, 92));
+        s.add(new Scene("n02-flytrap-side", Lens.still(-9, 4.5, 5, 0, 1.4, 7)).time(NIGHT).with(20).set(p -> foe(p, 0, 7, false)).at(0, p -> ultimate(p, "overgrowth_flytrap")).shoot(6, 11, 24, 60));
+        s.add(new Scene("n03-oak", Lens.still(-17, 7, 9, 0, 5, 0)).with(20).set(p -> { foe(p, 4, 2, false); foe(p, 0, 12, false); }).at(0, p -> ultimate(p, "overgrowth_old_oak")).at(50, p -> arrow(p, 0, 11)).shoot(6, 14, 22, 34, 53, 56, 60, 70, 236, 246, 256));
+        s.add(new Scene("n04-oak-first", FIRST).hud().with(20).set(p -> foe(p, 0, 11, false)).at(0, p -> ultimate(p, "overgrowth_old_oak")).at(60, p -> arrow(p, 0, 10)).shoot(60, 64, 67));
+        s.add(new Scene("n05-harvest", Lens.still(-8, 4, 6, 0, 1.8, 0)).with(20).set(p -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.friend(p, anchor.add(3, 0, 2), anchor.add(3, 0, 12))).at(0, p -> ultimate(p, "overgrowth_harvest_home")).shoot(6, 14, 20, 24, 30, 44, 80, 206, 214));
+        s.add(new Scene("n06-harvest-night", BACK).time(NIGHT).with(20).at(0, p -> ultimate(p, "overgrowth_harvest_home")).shoot(60));
+        s.add(new Scene("o01-awaken", WIDE).at(0, OvergrowthPreviewLink::awaken).shoot(6, 20, 40, 56, 68, 76));
+        s.add(new Scene("o02-burning", up).set(p -> { look(p, 0, .4, 6); OvergrowthPreviewLink.tree(p, anchor.add(3, 0, 8)); }).tap(hedge).at(6, p -> OvergrowthPreviewLink.age(p, ripe)).at(20, OvergrowthPreviewLink::burn).shoot(18, 30, 50, 70));
+        s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(1, 2, 4, 6, 10, 11, 13, 19, 21, 23, 28, 30, 33));
+        s.add(new Scene("k02-style-first", FIRST).hud().set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).shoot(1, 3, 5, 10, 12, 20, 23));
+        s.add(new Scene("k03-dodge", SIDE).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(2, 4, 7, 11));
+        s.add(new Scene("k04-dodge-left", Lens.still(2.2, 2.4, 7.5, 2.2, 1, 0)).set(p -> foe(p, 0, 4, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(2, 4, 7, 11));
+        return s;
+    }
+
     private static void hilt(ServerPlayer p, boolean drawn) { WorldwalkingPreviewLink.hilt(p, drawn); }
     private static void hang(ServerPlayer p, double x, double y, double z) { WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z)); }
     private static void again(ServerPlayer p, String move) { CooldownService.clearAll(p); PlayerEnergyService.restore(p, 9999); press(p, "again", move); release(p, move); }
@@ -401,6 +484,7 @@ public final class NewPowersPreview {
     private static void charge(ServerPlayer p) {
         if (power().equals(NewPowers.AURORA)) { Lodes.LODES.fill(p); Lodes.LODES.glow(p, 1); Lodes.LODES.sync(p, true); }
         else if (power().equals(NewPowers.SUNBORN)) { Daylight.DAYLIGHT.fill(p); Daylight.DAYLIGHT.glow(p, 1); Daylight.DAYLIGHT.sync(p, true); }
+        else if (power().equals(NewPowers.OVERGROWTH)) OvergrowthPreviewLink.bloom(p);
         else WorldwalkingPreviewLink.crack(p);
     }
     private static void look(ServerPlayer p, double x, double y, double z) {
@@ -470,7 +554,9 @@ public final class NewPowersPreview {
         com.jayptucker.heroesevolved.journal.Objectives.track(p, com.jayptucker.heroesevolved.journal.Objectives.HIDDEN);
         PlayerEnergyService.restore(p, 9999);
         Lodes.LODES.clear(); Daylight.DAYLIGHT.clear();
+        OvergrowthPreviewLink.clear();
         if (power().equals(NewPowers.AURORA)) Lodes.LODES.fill(p); else if (power().equals(NewPowers.SUNBORN)) Daylight.DAYLIGHT.fill(p);
+        else if (power().equals(NewPowers.OVERGROWTH)) OvergrowthPreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
@@ -517,7 +603,7 @@ public final class NewPowersPreview {
                 p.teleportTo(world, STAGE + .5, floor(), STAGE + .5, 0, 0);
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
-            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).toList();
+            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).toList();
         }
         if (age < 170) return;
         if (index < 0) { index = 0; clock = -SETTLE; stage(mc); return; }

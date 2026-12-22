@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.client.BodyTrace;
 import com.jayptucker.heroesevolved.client.ClientPlants;
 import com.jayptucker.heroesevolved.client.ClientReserves;
 import com.jayptucker.heroesevolved.client.ClientReserves.Held;
+import com.jayptucker.heroesevolved.client.OvergrowthClient;
 import com.jayptucker.heroesevolved.overgrowth.GrowthGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -36,9 +37,6 @@ import static net.minecraft.util.Mth.*;
 final class OvergrowthBody {
     private OvergrowthBody() {}
 
-    /** How long this one has been Gone Wild and how far their boughs are out, eased here because nothing else needs it. */
-    private static final class Wild { double since = -1; float out, before; long tick; }
-    private static final Map<Integer, Wild> WILD = new HashMap<>();
     private record Print(Vec3 at, float yaw, double born) {}
     private static final Map<Integer, ArrayDeque<Print>> PRINTS = new HashMap<>();
     private static final int PRINT = 70;
@@ -47,7 +45,7 @@ final class OvergrowthBody {
 
     static void drawLive(Canvas c) {
         OvergrowthPlants.draw(c);
-        if (!ClientReserves.any("overgrowth")) { WILD.clear(); PRINTS.clear(); return; }
+        if (!ClientReserves.any("overgrowth")) { PRINTS.clear(); return; }
         for (Held held : ClientReserves.of("overgrowth")) {
             if (!(c.level.getEntity(held.entity) instanceof LivingEntity body) || !body.isAlive() || body.isSpectator() || body.isInvisible()
                     || body.position().distanceToSqr(c.camera()) > 120 * 120) continue;
@@ -55,27 +53,17 @@ final class OvergrowthBody {
         }
     }
 
-    /** How long somebody has been Gone Wild (ticks), or below 0. */
-    static float wild(Canvas c, int entity) { Wild w = WILD.get(entity); return w == null || w.since < 0 ? -1 : (float) (c.level.getGameTime() + c.partial - w.since); }
-
     private static void bearer(Canvas c, Held h, LivingEntity body, float t) {
         float p = c.partial;
         boolean self = ConjureArt.self(body);
-        Wild w = WILD.computeIfAbsent(h.entity, id -> new Wild());
-        long tick = c.level.getGameTime();
-        if (w.tick != tick) {
-            w.before = w.out; w.tick = tick;
-            w.out = Math.clamp(w.out + (h.surging() ? .08F : -.14F), 0, 1);
-            if (!h.surging()) w.since = -1; else if (w.since < 0) w.since = tick;
-        }
         Vec3 feet = body.getPosition(p);
-        float wood = h.eased(WOODEN, p), wild = Mth.lerp(p, w.before, w.out);
+        float wood = h.eased(WOODEN, p), wild = OvergrowthClient.out(h.entity, p);
         ground(c, h, body, feet, t);
         if (h.eased(FEEDING, p) > .01F) seed(c, h, body, h.eased(FEEDING, p), t);
         if (h.eased(DRIFTING, p) > .01F) dandelion(c, body, h.eased(DRIFTING, p), h.flag(DRIFTING), h.since(DRIFTING, p), t);
         if (h.eased(COILING, p) > .01F) arm(c, body, h.eased(COILING, p), self);
         if (wood > .01F) { wooden(c, feet, body, h.flag(WOODEN), wood, h.since(WOODEN, p), self, t); if (wood > .95F) return; }
-        float held = wild(c, h.entity) / GrowthGeometry.WILD;
+        float held = OvergrowthClient.wild(h.entity, p) / GrowthGeometry.WILD;
         if (held > 0 || wild > .01F) roots(c, feet, wild, unit(held));
         if (!self) {
             BodyTrace.Limbs l = BodyTrace.of(body);
