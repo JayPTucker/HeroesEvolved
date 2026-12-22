@@ -703,12 +703,12 @@ utility_reviews("worldwalking/WorldwalkingNodes", [("worldwalking_take_a_hand", 
 # Heavyweight (2.0). Base damage, before NewPowers.grown and the 15% a weight adds.
 reviewed("heavyweight_carry_this", "heavyweight/HeavyweightNodes#carryThis", "3, 25% more for each weight past the first, after 4 s of standing there holding it; a boss takes 6 at once", 0, 3, ctrl=4,
          note="The 4 s are what it is for (2 s for a player). It costs the load too.")
-reviewed("heavyweight_punt", "heavyweight/HeavyweightNodes#punt", "4 off the boot and 5 where it lands", 0, 9, factor=.9, ctrl=.5, blocks=6)
+reviewed("heavyweight_punt", "heavyweight/HeavyweightNodes#punt", "3.5 off the boot and 4 where it lands", 0, 7.5, factor=.9, ctrl=.5, blocks=6)
 utility_reviews("heavyweight/HeavyweightNodes", [("heavyweight_up_you_get", "Up You Get: a friend who is down is up at once, or 8 health back"),
     ("heavyweight_the_whole_house", "The Whole House: your own home moved, 10 s to lift")])
 reviewed("heavyweight_pull_the_rug", "heavyweight/PullTheRug#tick", "2.5 as the ground is pulled, then 7+.8*tier as the wave throws them and 3 as they land", 0, 2.5 + 10.2 + 3, n=3, factor=.8, ctrl=1, util=2,
          note="Telegraphed for a second, and jumping the wave beats it.")
-reviewed("heavyweight_is_that_all", "heavyweight/IsThatAll#tick", "4 in the bowl, then 8+.9*tier+1.4 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5", 0, 4 + 8 + 4.5 + 5.6, n=3, factor=.8, ctrl=1.5,
+reviewed("heavyweight_is_that_all", "heavyweight/IsThatAll#tick", "4 in the bowl, then 7.5+.9*tier+1.2 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5", 0, 4 + 7.5 + 4.5 + 4.8, n=3, factor=.8, ctrl=1.5,
          note="Telegraphed for 2.2 s, and anyone can walk out of the bowl before it closes. A boss takes the heap thrown at it and is never in it.")
 reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*tier as the cage slams; 2 to whoever tries to walk out of it", 0, 12.2, n=3, factor=.9, ctrl=.5, util=4,
          note="Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2.")
@@ -938,8 +938,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "crescent kick 1+.2*tier, then a step out of reach", "the afterimage's shot 1.2, then a shot at 2x")),
     ("worldwalking", .87, 1.5, 2, 1.05, 3, .9 + .87 * 2, ("cut .75+.12*tier", "the third cut 1.3+.2*tier, leaving a seam", "low turning cut .9+.15*tier",
         "the pieces cut on their way back .9, then a cut at 2x")),
-    ("heavyweight", .93, 1.62, 1, 1.03, 2, 2.55 + .87 * 2, ("forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held)", "up, over and down 1.4+.22*tier, on their back",
-        "boot .9+.13*tier, shoved", "over backwards 2.2+.35*tier, then a strike at 2x")),
+    ("heavyweight", .93, 1.62, 1, 1.46, 2, .95 + .87 * 2, ("forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held)", "up, over and down 1.4+.22*tier, on their back",
+        "boot 1.3+.16*tier, shoved", "over backwards .8+.15*tier, then a strike at 2x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):

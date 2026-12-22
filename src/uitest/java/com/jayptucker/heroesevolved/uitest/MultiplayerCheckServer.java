@@ -425,7 +425,8 @@ public final class MultiplayerCheckServer {
      */
     private static void newPowers(ServerPlayer p, int t) {
         for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
+                com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
@@ -458,6 +459,8 @@ public final class MultiplayerCheckServer {
                 t += 32;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            // Heavyweight has no ride either: its loads, slabs and weights all went over with its moves.
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.HEAVYWEIGHT)) { at(t + 40, "heavyweight back", () -> stage(p)); t += 60; continue; }
             // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
             boolean[] rode = {false};
             at(t + 40, path + " ride", () -> {

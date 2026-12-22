@@ -59,6 +59,8 @@ public final class HeavyweightUltimates {
         BigSwing(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, "heavyweight", "heavyweight_big_swing", foe); }
         @Override protected int length() { return TICKS; }
         @Override protected void open() {
+            // A swing holds nobody: whoever it is aimed at has as long as the trunk takes to come round to get out of its way.
+            release();
             cue();
             Vec3 root = at(1.4, 0, 0);
             BlockState under = level.getBlockState(BlockPos.containing(origin.x, origin.y - .1, origin.z));
@@ -107,7 +109,9 @@ public final class HeavyweightUltimates {
                 hit(t, 11 + tier);
                 Vec3 along = side.scale(Math.cos(a)).add(facing.scale(-Math.sin(a))), c = Casts.centre(t);
                 piece(Piece.HEAVY_SMACK, c, c.add(along), 1.3F, null, 6);
-                if (t != foe) com.jayptucker.heroesevolved.expansion.Signatures.fling(t, along.scale(1.35).add(0, .45, 0));
+                // The one it was aimed at goes down where they stand, under what is coming next; everyone else goes flying.
+                if (t == foe) OneMore.down(player, t, SWING_LANDS - age);
+                else com.jayptucker.heroesevolved.expansion.Signatures.fling(t, along.scale(1.35).add(0, .45, 0));
                 thud(this, c, 1.2F, .9F);
                 shake(c, 14, .5F, 6);
             }
@@ -120,7 +124,6 @@ public final class HeavyweightUltimates {
                 if (along < 0 || along > SWING_LINE + 1 || Math.abs(to.dot(side)) > 2.4 + t.getBbWidth() / 2) continue;
                 hit(t, 15 + 1.6F * tier);
                 piece(Piece.HEAVY_SMACK, Casts.centre(t), Casts.centre(t).add(0, -1, 0), 1.6F, null, 10);
-                if (t == foe) release();
                 OneMore.down(player, t, 40);
             }
             for (int i = 1; i <= 4; i++) { Vec3 at = Ground.floor(level, at(i * SWING_LINE / 4.4, 0, 1), 4); piece(Piece.HEAVY_DENT, at, at, 2.4F, null, 9); }

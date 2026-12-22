@@ -132,6 +132,8 @@ Low-stamina advice waits until you can safely read it.
 If you fight with a style or fly, a note explains the **Movement** key: hold it (Left Alt unless you rebind it) and
 press Strafe Left, Strafe Right or Back to dodge, Barrel Roll or backflip. These used to be triple and double taps.
 A Worldwalker gets two more: one with their first open seam, and one when the hilt of Hiro's sword answers them.
+A Heavyweight gets two of their own: one with the first thing they lift (what it weighs is in every blow until they throw it), and
+one when every place is full (what pressing Take Hold and Hurl together does, and what it costs).
 
 Use **Tips: On/Off** on the book's left page to switch them off. The preference and the notes already shown survive death,
 reconnecting and server restarts. The book reads the same with tips off; enabling tips again does not repeat

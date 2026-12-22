@@ -45,7 +45,7 @@ public final class GrapplerStyle extends ComboStyle {
             case LEAD -> blow(p, ArmPose.HEAVY_FOREARM, 10, (.75 + .12 * level) * strong, StyleHits.level(p).scale(.3 * HeavyweightService.shove(weight)).add(0, .08, 0), weight, false);
             case REAR -> blow(p, ArmPose.HEAVY_RIBS, 11, (.85 + .13 * level) * strong, StyleHits.level(p).scale(.16).add(0, .3, 0), weight, false);
             case FINISHER -> over(p, (1.4 + .22 * level) * strong, weight);
-            case LOW -> blow(p, ArmPose.HEAVY_BOOT, 13, (.9 + .13 * level) * strong, StyleHits.level(p).scale(.85 * HeavyweightService.shove(weight)).add(0, .2, 0), weight, true);
+            case LOW -> blow(p, ArmPose.HEAVY_BOOT, 13, (1.3 + .16 * level) * strong, StyleHits.level(p).scale(.85 * HeavyweightService.shove(weight)).add(0, .2, 0), weight, true);
         }
     }
     /** Whoever is in front, close: one of them, whole. */
@@ -192,7 +192,7 @@ public final class GrapplerStyle extends ComboStyle {
         if (foe == null || foe.distanceTo(p) > 7) return;
         say(p, "heavyweight.heroesevolved.counter");
         int level = Math.max(1, com.jayptucker.heroesevolved.progression.PlayerProgressionService.getLevel(p));
-        Casts.start(new OverWeGo(p, foe, (2.2 + .35 * level) * (1 + BLOW * Load.weight(p))));
+        Casts.start(new OverWeGo(p, foe, (.8 + .15 * level) * (1 + BLOW * Load.weight(p))));
     }
 
     /** Up behind them, arms round the waist, and over backwards: you land on your shoulders, they land on their head. */

@@ -32,7 +32,13 @@ public final class HeavyFixture {
             HeavyweightNodes.tick(p);
             Burden.tick(p);
             p.move(MoverType.SELF, p.getDeltaMovement());
-            p.setDeltaMovement(p.getDeltaMovement().multiply(.6, .98, .6).add(0, p.onGround() ? -.08 : -.08, 0));
+            p.setDeltaMovement(p.getDeltaMovement().multiply(.6, .98, .6).add(0, -.08, 0));
+            // The world ticks whoever rides a player it knows; nobody ticks what rides this one.
+            if (!(p instanceof net.neoforged.neoforge.common.util.FakePlayer)) return;
+            for (var heft : p.getPassengers()) {
+                heft.tickCount++; heft.rideTick();
+                for (var body : heft.getPassengers()) { body.tickCount++; body.rideTick(); }
+            }
         });
         return hero;
     }

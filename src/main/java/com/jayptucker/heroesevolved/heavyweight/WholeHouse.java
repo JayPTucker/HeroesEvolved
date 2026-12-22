@@ -20,6 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -400,6 +401,7 @@ public final class WholeHouse {
         for (Cell c : h.cells()) runs(level, corner.offset(c.at()));
         for (CompoundTag body : h.bodies()) body(level, body.copy(), moved);
         beds(level, h, corner);
+        if (p != null) joined(p);
         HouseStore store = HouseStore.get(level);
         store.houses.remove(h.id());
         store.setDirty();
@@ -453,6 +455,34 @@ public final class WholeHouse {
         }
     }
     static void clear() { HELD.clear(); }
+
+    // ---- For the admin console
+
+    /** Whether any home is off its ground in any world: in somebody's hands, or on record and waiting for its place to load. */
+    public static boolean anyUp(MinecraftServer server) { for (ServerLevel level : server.getAllLevels()) if (!HouseStore.get(level).houses.isEmpty()) return true; return false; }
+    public static String status(MinecraftServer server) {
+        StringBuilder out = new StringBuilder("The Whole House lifts a player's own home off the ground; it is written with the world while it is up, so a crash loses nothing.");
+        int up = 0;
+        for (Carry c : Casts.all(Carry.class)) { up++; out.append(' ').append(c.p.getName().getString()).append(" carries one of ").append(c.house.cells().size()).append(" blocks from ").append(c.house.corner().toShortString()).append('.'); }
+        int waiting = 0;
+        for (ServerLevel level : server.getAllLevels()) for (UUID id : HouseStore.get(level).houses.keySet()) if (!HELD.contains(id)) waiting++;
+        if (waiting > 0) out.append(' ').append(waiting).append(" in nobody's hands, going back once their ground is loaded.");
+        if (up + waiting == 0) out.append(" None is up now.");
+        return out.toString();
+    }
+    /** Puts back what {@code p} carries, or with null every home there is, loading its ground if need be. How many. */
+    public static int putBack(MinecraftServer server, ServerPlayer p) {
+        int back = 0;
+        for (Carry c : List.copyOf(Casts.all(Carry.class))) if (p == null || c.p == p) { Casts.stop(c.p, Carry.class); back++; }
+        if (p == null) for (ServerLevel level : server.getAllLevels()) for (House h : List.copyOf(HouseStore.get(level).houses.values())) {
+            BlockPos far = h.corner().offset(h.size());
+            for (int x = h.corner().getX() >> 4; x <= far.getX() >> 4; x++) for (int z = h.corner().getZ() >> 4; z <= far.getZ() >> 4; z++) level.getChunk(x, z);
+            HELD.remove(h.id());
+            back(level, h);
+            back++;
+        }
+        return back;
+    }
 
     private static void sendAll(ServerLevel level, Vec3 at, HousePayload payload) { for (ServerPlayer near : level.getPlayers(o -> o.position().distanceToSqr(at) < SEEN * SEEN)) send(near, payload); }
     private static void send(ServerPlayer p, HousePayload payload) { if (p.connection != null) PacketDistributor.sendToPlayer(p, payload); }

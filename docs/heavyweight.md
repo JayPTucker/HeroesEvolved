@@ -1,9 +1,8 @@
-# Heavyweight (design draft)
+# Heavyweight
 
-**Status:** designed December 22, 2026; **not built.** One of 2.0's ten new power sets
-([2.0-plan.md](2.0-plan.md), section 5), on the kit Aurora, Sunborn and [Worldwalking](worldwalking.md) share. Its
-moving effect sketches and its skill tree are drawn (see "For agents"). It waits for the user's review; every name,
-number and line of text here is a suggestion.
+The fourth of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md),
+[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. The crossing's awakening doesn't exist
+yet, so for now only an admin can give it.
 
 ## The idea: what you lift, you weigh
 
@@ -47,12 +46,17 @@ This is the rule the whole power is made of. Everything you can hold counts as o
 | You're harder to knock back. At four, nothing moves you | One shoulder leaves you a free hand. Two don't |
 
 - **It counts until you let go.** Throw it and all of its weight goes with it, into whoever it hits. Then you have none.
+- **A creature stays up 20 seconds at the most** before it kicks free.
 - **For 2 seconds after you let go you're light on your feet:** half as fast again, and twice as high when you jump. But
   anything can knock you over. That's the moment to catch you.
 - **There is always something to lift.** With nothing else about, there's the ground: a block of dirt is one weight.
 - **How much you can hold:** 2 weights at Level 1, 4 at Level 10, 6 at Level 20, 8 at Level 30.
 
 A small ring in the top-left row counts them. You won't need it: you can see what you're holding.
+
+- **Blocks somebody placed are left alone** unless you sneak, so you don't pick up a wall by mistake. Yours come up for
+  you, and never anybody else's where building is protected. A chest, barrel or furnace keeps what's in it.
+- **You turn more slowly** the more you hold. It only slows the mouse: it never moves your view for you.
 
 ## How it plays: lift, lean, let go
 
@@ -72,11 +76,12 @@ there's nearly always a foe.
 - **Your hands are always there,** white with chalk. The cracks in it are how you read what you're holding.
 - **What you hold is there too,** at the top or the side of the view. You see past it, not through it.
 - **When you let go the view comes up,** and floats for two seconds.
-- The roll follows the game's own setting for screen effects, and can be turned off.
+- The roll follows the game's own setting for screen effects (Distortion Effects), and is off when that is at 0.
 
 ## One More (the overcharge)
 
-Every place is full, and you take one more anyway. Press Take Hold and Hurl together.
+Every place is full, and you take one more anyway. Press Take Hold and Hurl together. Press them
+together again to end it when you like.
 
 - **The chalk bursts off your arms,** and for 8 seconds every weight counts twice. Nothing slows you and nothing stops
   you: you run, turn and leap as if your hands were empty.
@@ -87,6 +92,7 @@ Every place is full, and you take one more anyway. Press Take Hold and Hurl toge
   past 8. Everyone within 4 blocks is brought down with you, foes too.
 - **Friends can take a share.** Each one who crouches beside you takes half of what's left on their own back. With two of
   them you're up in a second.
+- **Power Amplification's Overcharge** gives you two more places while it lasts. Its backlash buckles you.
 
 The best part of the overcharge and the price for it are the same thing: weight, and when you feel it.
 
@@ -117,22 +123,23 @@ Each changes with how you press it.
 - **Press Take Hold again** while there's room and you pick up another. **Hurl throws the last one first.**
 - **Longer leaps need empty hands.** Each weight takes a tenth off a leap, and adds the same to the dent.
 - **What you hold still has its uses.** A creeper goes off where you throw it. A lit block of TNT lands lit. An iron
-  golem you put down gently is on your side for ten seconds. A chest keeps what's in it.
+  golem you put down gently is on your side for ten seconds.
+- **A tap lifts what's quick to lift.** A golem, a tree or a slab of the ground only comes if you keep pulling.
 
 ## Fair to be picked up by
 
 - **Bosses are never lifted, held, pinned or thrown.** You can't lift a boss, so you lift what it's standing on: Take
   Hold tears the slab out from under its feet. It stumbles, once every ten seconds or so, and you get the weight.
 - **Players can always get out.** You hold one for 2 seconds at the most, and each time they press Jump it's half a
-  second less. They can hit you and use their powers the whole time. Afterwards nobody can take hold of them for ten
-  seconds. Server settings on fighting between players come first.
+  second less. They can hit you and use their powers the whole time, and a hard hit on you (3 hearts or more) breaks your
+  grip. Afterwards nobody can take hold of them for ten seconds. Server settings on fighting between players come first.
 - **A shield turned toward you stops your hands.** Barge still pushes it back.
 - **A thrown player takes the blow, never the fall.**
 - **Friends are only picked up by sneaking,** and they press Sneak to hop off. Nobody can be carried who has said no.
-- **The ground goes back.** Dents, torn slabs and trees fill in after about twenty seconds, unless you built with what
-  you took.
-- **Nothing a player placed ever breaks or comes up,** except your own, if you want it to. In towns, walls get mended
-  and people remember who did it. In a boss's arena or a place from the story nothing really breaks: you get a copy.
+- **The ground goes back.** Torn slabs, trees and broken walls fill in after about twenty seconds. A dent only
+  looks like one: nothing is dug.
+- **Nothing a player placed ever breaks.** Barge stops at it. In towns, walls get mended and people remember who did it.
+  In a boss's arena or a place from the story nothing really breaks: you get a copy.
 - **What beats Heavyweight:** distance, and anyone who won't come close. Blows from behind and above. Soft ground. Hands
   that are full at the wrong moment. Most of all, hitting them in the two seconds after they let go.
 
@@ -170,11 +177,11 @@ Outside the tree, for every Heavyweight.
 
 - **Light on Your Feet (Level 1).** Throw something and run after it. Two seconds, half as fast again. A good
   Heavyweight crosses a field by picking things up and letting them go.
-- **Handholds (Level 1).** Climb anything solid by punching your fingers into it. The holds stay for 30 seconds, and
-  friends can climb them. You can do it with something on your shoulder.
-- **Go With It (Level 6).** Hurl something, and don't let go. You fly after it, holding on, up to 40 blocks, and land on
-  whatever it lands on.
-- **All Aboard (Level 20).** Tear up a slab of ground three blocks across. Friends step on. Throw it, and go with it: up
+- **Handholds (Level 1).** Climb anything solid by punching your fingers into it: jump at a wall and keep walking into it.
+  The holds stay for 30 seconds, and friends can climb them. You can do it with something on your shoulder.
+- **Go With It (Level 6).** Hurl something and jump as you throw. You fly after it, holding on, up to 40 blocks, and land
+  on whatever it lands on.
+- **All Aboard (Level 20).** Tear up a slab of ground three blocks across. Friends stand close. Throw it and jump: up
   to 120 blocks, and everyone lands standing.
 
 ## Move evolutions
@@ -194,8 +201,11 @@ Five times, you pick one of two versions of a core move, for good until a respec
 Three branches open from Level 1 and the fourth, **Atlas**, from Level 20. Capstones open at 18; Evolving at 20 holds a
 second; Level 30 holds a third. Every node is an interaction, not a stat bonus.
 
-You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the
-same branch opens the next.
+You get 33 skill points by Level 30 and the whole tree costs 50, so a build is a choice. Any earlier skill in the
+same branch opens the next. The tree is a floor of stone tiles ([skill-trees.md](skill-trees.md)). Each
+branch is a road of slate, laid as far as you have learned it and chalked out beyond that; a learned skill drops onto it as an
+iron weight, and the floor sinks and tips toward the branch that holds the most. In the middle somebody stands holding up as
+many slabs as you have places for.
 
 ### Hands (holding and throwing)
 
@@ -239,12 +249,26 @@ same branch opens the next.
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
 | 20 | **Not Full Yet** | Passive | You can call One More with two places still empty, and it lasts 10 seconds before it hurts |
-| 21 | **The Whole House** | Active | Get your fingers under a build you've marked as yours, and move it. It takes ten seconds to lift, you can only walk, and everything inside stays where it was |
+| 21 | **The Whole House** | Active | Get your fingers under your own home, and move it. See below |
 | 23 | **Whatever You've Got / Walk With Me** | Evolution | See above |
 | 25 | **Is That All?** | Signature | See "Signatures" |
 | 27 | **Downhill** | Passive | Every 4 blocks you drop, in a leap or a barge, is one more weight when you get there |
 | 27 | **From the Knees** | Passive | Buckled, you still have your hands. Take hold of anyone who comes near enough |
 | 30 | **Shrug** | Capstone | You never buckle. When One More ends you roll your shoulders, and all of that weight comes down around you, on everyone else |
+
+### The Whole House
+
+**Your home is everything players have placed that joins onto the bed you wake up in.** Stand beside it with empty
+hands, press the key, and keep still for ten seconds: it comes up off the ground, walls, roof, chests and all.
+
+- **You can only walk** while you carry it. Chalk marks on the ground in front of you show where it would stand; they turn
+  plum where it doesn't fit. Press the key again to set it down.
+- **Everything inside stays where it was:** what's in the chests, the pictures on the walls, your animals. The bed is
+  still your bed.
+- **Nobody can be in it,** you included, and another player's bed is never carried off. It keeps the way it faces.
+- **It can't be lost.** The world keeps a copy from the moment it leaves the ground. If you die, leave, let go or the
+  server stops, it goes back where it stood.
+- It can be up to 48 blocks along each side. While it's up you can't fight.
 
 ## Signatures
 
@@ -262,7 +286,7 @@ same branch opens the next.
 | --- | --- | --- |
 | Offense | **The Big Swing** | You rip up the tallest thing within reach, a tree if there is one, and swing it all the way round, once: nine blocks out, and everything it meets goes with it. Then up, and down in a line in front of you |
 | Defense | **Hold Up the Sky** | You lift a roof of earth nine blocks wide off the ground and hold it over everybody. For 8 seconds nothing gets through it from above. Each hit drives you down a little. Then you throw it at whoever was hitting it |
-| Support | **Many Hands** | You clap, and the chalk goes round. For 12 seconds every friend within 24 blocks can lift and throw what you can, and any who were down are hauled to their feet |
+| Support | **Many Hands** | You clap, and the chalk goes round. For 12 seconds every friend within 24 blocks can lift and throw: with an empty hand they right-click a foe or a friend to pick them up (sneak for a block) and swing to throw. Any who were down are hauled to their feet, and all are mended |
 
 ## Hidden techniques
 
@@ -276,12 +300,12 @@ Found by experimenting, not bought. Found once, they're yours for good.
 | **Sea Floor** | Go into deep water with two weights or more | You don't float. You walk along the bottom, and one breath lasts three times as long |
 | **Arm Wrestle** | Two people take hold of each other at the same moment | Both of you strain. Whoever presses faster puts the other on the ground, with no harm done |
 | **High Striker** | Come Down right beside a hanging bell | It rings all the way up, and is heard as far off as your leap was high. Every foe that hears it looks round |
-| **Chalk Cloud** | Clap your empty hands in the two seconds after you let go | Foes within 4 blocks can't see you for 3 seconds. Friends can |
+| **Chalk Cloud** | Clap your empty hands in the two seconds after you let go: sneak and Hurl | Foes within 4 blocks can't see you for 3 seconds. Friends can |
 
 ## Reactions
 
 Heavyweight's element is strength. Reactions happen on their own, and most of them are one friend helping with a throw.
-The others' pages promise the same.
+Aurora's, Sunborn's and Worldwalking's work now; the others arrive when the two powers are put together.
 
 | With | What happens |
 | --- | --- |
@@ -328,65 +352,3 @@ These wait for the crossing and the story of 2.0.
   to weigh them.
 - **At the turning** (suggested): the array's great dishes have no power left to turn them. Heavyweights turn them by
   hand, and hold the last mast up when its footing goes.
-
-## Open for the user
-
-1. **The rule.** The plan said every move lands like it weighs a ton. I turned that round: *you* weigh what you're
-   holding, so a fight is about what to pick up and when to throw it. Is that the power you want?
-2. **Chalk instead of strain cracks.** Quake's arms already crack under Strain. So Heavyweight's hands are white with
-   chalk, and the chalk cracks as you hold more. *Suggested: keep it.*
-3. **Bruise**, the deep plum, is the third colour. It's darker than anything the other sets use. Do you like it?
-4. **Being Buckled.** Is having all the weight come down on you the right price, with friends able to share it?
-5. **Picking up other players in a fight.** *Suggested: yes, 2 seconds at the most, and pressing Jump gets you out sooner.*
-6. **Breaking walls.** *Suggested: never anything a player placed, and never for good in a town.*
-7. **The Whole House** moves a build you've marked, with everything inside. It's the biggest thing here to build.
-   *Suggested: keep it, and build it last.*
-8. **Geokinesis's old player.** *Suggested: they never draw this one.*
-9. **The names:** Take Hold, Hurl, Come Down, Barge, Got It; One More, Buckled; Grappler style, Slip Under, Over We Go.
-10. Anything to cut, or any move you want that isn't here.
-
-## For agents (when building)
-
-- Read [new-powers.md](agents/new-powers.md) first, then [worldwalking.md](agents/powers/worldwalking.md) (the closest
-  model for code), [geokinesis.md](agents/powers/geokinesis.md), [telekinesis.md](agents/powers/telekinesis.md),
-  [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md) and the animation skill. The
-  power id is `heavyweight`.
-- **What it takes from the shared kit:** `Press`, `Casts`, `Reserve` (weights; One More is its surge), `Captives` (held
-  foes, with its rule that a boss is only ever slowed), `Shots` (thrown things), `Techniques`, `Cast.stands`, and the
-  compass tree's `Theme`.
-- **One `Load`, one class.** It holds what is on the player, in order, each with a kind, a weight, a seat (left shoulder,
-  right shoulder, overhead) and what it was (an entity, or a block state with its block entity's data). Every move asks
-  it for one number. No move works out a weight for itself: one table, in data, by entity type and block tag.
-- **Held creatures** ride at the seat and are turned off, not deleted: `Captives` keeps its AI still, and it can still be
-  hurt. A held player keeps their own controls and powers; only their feet are off the ground. Free them on Jump presses,
-  on damage to the holder over a limit, when the holder dies, leaves or changes dimension, and after 2 seconds.
-- **Friends riding** use the same yes and no as Flight's carrying (`CarryGeometry.liftable`, Sneak to hop off). Extend
-  that question, don't write a second one.
-- **A boss never enters a `Load`.** `BossLocks.key` answers Take Hold on a boss with the slab under it.
-- **What may break:** ask `village/PlayerBuilt` and the claim checks before anything comes up or goes over, probe with
-  `mayBuild` and never with a `BreakEvent`, and post the real one only at the real break. Dents are drawn over untouched
-  ground (display blocks that move, as Geokinesis's do), not dug. Bring the House Down takes only
-  blocks nobody placed.
-- **The Whole House** reads and places the same marked builds as [falling-builds.md](falling-builds.md): copy first,
-  place, check, and only then clear the old spot, so a crash can never lose a house.
-- **Throws and falls are swept** (`SpeedService.swept`), and Come Down's long leap, Go With It and All Aboard need the
-  motion payload above 3.9 blocks a tick. Good Landing must also cover whoever is held.
-- **One hit per foe per throw,** with all the weights in it. The slabs land one after another in the drawing only.
-- **The body first.** Build Under, Carry, Drive and Let go as four families of constants on the rig, blended by one number
-  (how many weights), before any effect. If the lift doesn't look heavy with the effects turned off, stop and fix that.
-  What is held follows the hands a tick or two late, on both sides.
-- **Never** Quake's pressure rings, Geokinesis's floating stone, or a glow on the fists. No blue anywhere: a struck foe
-  flashes red, and red, white and blue is a flag (the user, December 22, 2026).
-- **Effect sketches** (December 22, 2026): `tools/effect-sketches/heavyweight.html` (`heavyweight.js`, on the same `kit.js`
-  and `app.js`), the themed tree `heavyweight-tree.html`, and this page as `heavyweight-plan.html` (made from this file by
-  `plan-page.py heavyweight`: change this file and run it again), on the same private page as the others
-  (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its five rules are the power's look:
-  1. **Slate presses, chalk plans, bruise gives way.** No other colours but the player's own and the world's.
-  2. **One slab for each weight.** They're solid and dark, with a worn chalk edge, never glass. They stack up behind the
-     blow and arrive one after another, so you can count what hit you.
-  3. **The ground is a dent, not a ring.** Tiles tip toward the middle, the rim lifts, and bruise shows in the cracks.
-  4. **Chalk shows it first.** A rough stroke or a palm print is on the spot before the hand is.
-  5. **The hips move first and the load moves last.**
-- **Useful in `heavyweight.js`:** `pickup`, `carry` and `seat` (how each kind of thing sits on a body), `trudge` (a heavy
-  walk that never slides a foot), `terrain` and `dent` (ground that gives way), `stack` (the slabs), and `keys` (poses on
-  a timeline, each with its own easing).

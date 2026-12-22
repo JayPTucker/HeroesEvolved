@@ -8,7 +8,6 @@ import com.jayptucker.heroesevolved.newpower.NewHero;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
 import com.jayptucker.heroesevolved.newpower.Press;
 import com.jayptucker.heroesevolved.newpower.Techniques;
-import com.jayptucker.heroesevolved.sunborn.Sunspot;
 import com.jayptucker.heroesevolved.village.PlayerBuilt;
 import com.jayptucker.heroesevolved.worldwalking.Seams;
 import net.minecraft.core.BlockPos;
@@ -120,7 +119,7 @@ public final class HeavyweightGameTests {
         hero.after(STRAINS * 2 + 30, () -> { hero.ready(); hero.p.setShiftKeyDown(true); hero.look(hero.at(5, 2, 6)); tap(hero, HURL); });
         hero.finish(STRAINS * 2 + 60, () -> {
             hero.p.setShiftKeyDown(false);
-            hero.ok(Load.empty(hero.p) && !golem.isPassenger() && golem.onGround(), "Put down on its feet: " + golem.position().subtract(hero.p.position()));
+            hero.ok(Load.empty(hero.p) && !golem.isPassenger() && Math.abs(golem.getY() - hero.p.getY()) < .1, "Put down on its feet: " + golem.position().subtract(hero.p.position()));
             hero.ok(hurt(golem) == 0, "gently: " + hurt(golem));
         });
     }
@@ -228,6 +227,7 @@ public final class HeavyweightGameTests {
     @GameTest(template = "rewind_empty", batch = "heavyweight.player", timeoutTicks = 140)
     public static void aPlayerIsHeldTwoSecondsAtTheMost(GameTestHelper h) {
         NewHero hero = HeavyFixture.hero(h, 5, true), other = new NewHero(h, NewPowers.AURORA, 5, true);
+        hero.pvp();
         hero.check(() -> { other.p.setPos(hero.p.position().add(0, 0, 2)); hero.look(Casts.centre(other.p)); tap(hero, HOLD); });
         hero.after(LIFTS + 6, () -> hero.ok(Load.holds(hero.p, other.p), "Taken hold of"));
         hero.after(LIFTS + PLAYER_HELD + 8, () -> {
@@ -246,7 +246,7 @@ public final class HeavyweightGameTests {
     // ---- The other moves
 
     /** A leap ends in a dent that throws everyone near; the more they weigh, the harder. */
-    @GameTest(template = "rewind_empty", batch = "heavyweight.down", timeoutTicks = 160)
+    @GameTest(template = "rewind_empty", batch = "heavyweight.down", timeoutTicks = 160, skyAccess = true)
     public static void comeDownLandsWithAllTheyHold(GameTestHelper h) {
         NewHero hero = hero(h, 10);
         Pillager foe = hero.foe(0, 7, true);
@@ -255,7 +255,7 @@ public final class HeavyweightGameTests {
         hero.after(45, () -> {
             light[0] = hurt(foe);
             hero.ok(hero.p.onGround() && hero.p.position().distanceTo(foe.position()) < 5, "They came down by it: " + hero.p.position().distanceTo(foe.position()));
-            hero.ok(light[0] >= 4, "and it felt the ground give: " + light[0]);
+            hero.ok(light[0] >= 4, "and it felt the ground give: " + light[0] + ", from " + hero.p.position().subtract(foe.position()));
             foe.setHealth(foe.getMaxHealth()); foe.setPos(hero.at(5, 2, 9)); foe.setDeltaMovement(Vec3.ZERO);
             hero.p.setPos(hero.at(5, 2, 2)); hero.p.setOnGround(true);
             load(hero.p, Blocks.IRON_BLOCK.defaultBlockState()); load(hero.p, Blocks.IRON_BLOCK.defaultBlockState());
@@ -307,7 +307,7 @@ public final class HeavyweightGameTests {
             hero.look(Casts.centre(foe)); hero.ready(); tap(hero, HURL);
         });
         hero.after(30, () -> {
-            hero.ok(hurt(foe) >= 4, "and back where it came from: " + hurt(foe));
+            hero.ok(hurt(foe) >= 4, "and back where it came from: " + hurt(foe) + ", arrows " + h.getLevel().getEntitiesOfClass(Arrow.class, hero.p.getBoundingBox().inflate(60)).stream().map(a -> a.position().subtract(hero.p.position()) + " going " + a.getDeltaMovement()).toList());
             load(hero.p, Blocks.IRON_BLOCK.defaultBlockState());
             hero.ready(); hero.press(GOT);
         });
@@ -539,7 +539,9 @@ public final class HeavyweightGameTests {
         });
         hero.after(HOUSE_LIFTS + 10, () -> {
             hero.ok(WholeHouse.carries(hero.p) && HouseStore.get(h.getLevel()).houses.size() == 1, "Up, and on record");
-            Casts.forget(hero.p, null);
+            var row = com.jayptucker.heroesevolved.admin.AdminEvents.describe(h.getLevel().getServer(), hero.p).stream().filter(e -> e.id().equals("houses")).findFirst().orElseThrow();
+            hero.ok(row.active() && row.canStart() && row.status().contains("carries one of") && row.scope().length() <= 128, "The admin console sees it: " + row.status());
+            com.jayptucker.heroesevolved.admin.AdminEvents.start(h.getLevel().getServer(), hero.p, "houses", 0);
         });
         hero.finish(HOUSE_LIFTS + 14, () -> {
             hero.ok(h.getBlockState(from).is(Blocks.OAK_PLANKS) && h.getBlockState(from.offset(1, 1, 1)).is(Blocks.RED_BED) && h.getBlockState(from.offset(0, 1, 1)).is(Blocks.CHEST), "Back where it was");
@@ -574,6 +576,30 @@ public final class HeavyweightGameTests {
     // ---- Lent hands
 
     /** Many Hands: a friend with another power lifts and throws for as long as it lasts, and not a moment longer. */
+    @GameTest(template = "rewind_empty", batch = "heavyweight.lent", timeoutTicks = 330)
+    public static void manyHandsLendsAFriendTheirStrength(GameTestHelper h) {
+        NewHero hero = HeavyFixture.hero(h, 20, true), friend = new NewHero(h, NewPowers.AURORA, 5, true);
+        Pillager foe = hero.foe(3, 4, true), other = hero.foe(-3, 5, true);
+        hero.check(() -> {
+            hero.ally(friend); friend.p.setPos(hero.at(7, 2, 3));
+            hero.ok(!HeavyweightUltimates.ManyHands.touch(friend.p, foe, null), "Not before");
+            hero.ok(com.jayptucker.heroesevolved.combat.Ultimates.cast(new com.jayptucker.heroesevolved.ability.AbilityUseContext(hero.p, NewPowers.HEAVYWEIGHT, 5, false), "heavyweight_many_hands"), "It is cast");
+        });
+        hero.after(HANDS_CLAP + 14, () -> {
+            hero.ok(HeavyweightUltimates.ManyHands.lent(friend.p) && !HeavyweightUltimates.ManyHands.lent(hero.p), "The chalk went round");
+            hero.ok(HeavyweightUltimates.ManyHands.touch(friend.p, foe, null) && Load.holds(friend.p, foe), "They lift like one");
+            friend.look(Casts.centre(other)); friend.p.swinging = true;
+        });
+        hero.after(HANDS_CLAP + 20, () -> { friend.p.swinging = false; hero.ok(Load.empty(friend.p), "and throw like one"); });
+        hero.after(HANDS_CLAP + 60, () -> { hero.ok(hurt(foe) > 0, "It lands: " + hurt(foe)); hero.ok(HeavyweightUltimates.ManyHands.touch(friend.p, other, null), "and again"); });
+        hero.finish(HANDS_CLAP + HANDS_TICKS + 12, () -> {
+            boolean over = !HeavyweightUltimates.ManyHands.lent(friend.p) && Load.empty(friend.p) && !other.isPassenger();
+            friend.clean();
+            hero.ok(over, "Twelve seconds, and they put it down");
+        });
+    }
+
+    /** How they stand is how much is on them. */
     @GameTest(template = "rewind_empty", batch = "heavyweight.stance", timeoutTicks = 60)
     public static void whoeverIsLoadedStandsUnderIt(GameTestHelper h) {
         NewHero hero = hero(h, 30);

@@ -1,10 +1,11 @@
 # Fighting styles
 
-Fourteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
+Fifteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
 page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
-Telekinesis, and the new world's Aurora, Sunborn and Worldwalking. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
+Telekinesis, and the new world's Aurora, Sunborn and Worldwalking,
+and Heavyweight. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
 ## The controls
@@ -176,6 +177,22 @@ A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, tur
 Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
 lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
 there is no dodge.
+
+## Grappler style (Heavyweight)
+
+Holds where Pyrokinesis has jets: every strike ends with your hands on somebody. With something on your shoulder you fight
+with that instead: across, back across, and a boot. A log is a club. A zombie is a club too.
+
+| Move | What happens |
+| --- | --- |
+| **Forearm** (lead) | Across the chest, from the back foot. |
+| **Ribs** (rear) | A shoulder in under the ribs, and up. |
+| **Up and Over** (finisher) | Both arms round, up, over and down in front of you. It leaves them on their back at your feet, ready to be picked up. |
+| **Boot** (low) | A flat boot in the middle that sends them, and whoever stands beside them, back out of reach. |
+| **Slip Under** (any direction) | Down beneath the blow and up behind whoever threw it, as far as 4 blocks; with nobody near, a roll over one shoulder. |
+| **Counter: Over We Go** | You come up behind them with your arms round their waist, and you both go over backwards. You land on your shoulders. They land on their head. |
+
+The more you hold the shorter the dodge, and past four weights you don't dodge at all: you lean in and take half the blow.
 
 ## For developers
 

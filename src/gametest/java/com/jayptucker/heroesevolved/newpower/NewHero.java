@@ -97,6 +97,13 @@ public final class NewHero {
     }
     private net.minecraft.world.scores.PlayerTeam team;
 
+    /** Turns the server's PvP on until {@link #clean}: with it off every other player is a friend. */
+    public void pvp() {
+        if (pvpBefore == null) pvpBefore = p.server.isPvpAllowed();
+        p.server.setPvpAllowed(true);
+    }
+    private Boolean pvpBefore;
+
     /** Every move of the power off its cooldown, and the stamina back. */
     public void ready() {
         rest();
@@ -158,6 +165,7 @@ public final class NewHero {
     public void ok(boolean fact, String what) { h.assertTrue(fact, what); }
 
     public void clean() {
+        if (pvpBefore != null) { p.server.setPvpAllowed(pvpBefore); pvpBefore = null; }
         Casts.forget(p, null);
         Soaring.stop(p, false);
         Press.forget(p);

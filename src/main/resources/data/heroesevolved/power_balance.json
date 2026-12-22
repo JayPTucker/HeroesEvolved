@@ -1352,6 +1352,64 @@
     "note": "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands"
   },
   {
+    "power": "heavyweight",
+    "action": "heavyweight_take_hold",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 14,
+    "base_energy": 8,
+    "base_cooldown": 14,
+    "role": "basic",
+    "note": "a foe or a thing up on the shoulder (2.5 as its feet leave the ground), 1 a second for each weight past the first"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_hurl",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 12,
+    "base_energy": 10,
+    "base_cooldown": 12,
+    "drain": 2,
+    "role": "basic",
+    "note": "a throw of 6, 25% more for each weight past the first; held, a whirl of 3.2 a turn (2 a second)"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_come_down",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 50,
+    "base_energy": 12,
+    "base_cooldown": 50,
+    "role": "heavy",
+    "note": "a leap of up to 12 blocks (40 held) and a dent of 5.5 round where it ends"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_barge",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 60,
+    "base_energy": 12,
+    "base_cooldown": 60,
+    "drain": 3,
+    "role": "heavy",
+    "note": "8 blocks through whatever stands there, 5 and 2 more for the wall; held, up to 5 s (3 a second)"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_got_it",
+    "unlock": 4,
+    "energy": 12,
+    "cooldown": 40,
+    "base_energy": 10,
+    "base_cooldown": 40,
+    "drain": 3,
+    "role": "quick",
+    "note": "one blow or shot caught in a second; held, the load is a shield (3 a second)"
+  },
+  {
     "power": "pyrokinesis",
     "action": "style_pyrokinesis_strike",
     "energy": 2,
@@ -1904,6 +1962,46 @@
   {
     "power": "worldwalking",
     "action": "style_worldwalking_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

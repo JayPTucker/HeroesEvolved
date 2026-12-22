@@ -1,5 +1,5 @@
 // Photographs a power of the new world in the real client: every move, skill, Super and flight, at the ticks that matter.
-//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking [-Pscenes=regex]
+//   ./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora|sunborn|worldwalking|heavyweight [-Pscenes=regex]
 // Shots land in build/new-powers-preview-<power>/screenshots/ (uitest/NewPowersPreview). Never in the released mod.
 def shown = startParameter.projectProperties.getOrDefault('power', 'aurora')
 def scenes = startParameter.projectProperties.getOrDefault('scenes', '.*')

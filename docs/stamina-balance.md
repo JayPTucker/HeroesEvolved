@@ -249,6 +249,10 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sunborn_second_dawn**: nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds. Weighted damage at unlock: 0 -> 16.8; budget 16.4 from 52 stamina. Code: `sunborn/SecondDawn#tick`.
 - **sunborn_sunburst**: 8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each). Weighted damage at unlock: 0 -> 13.6; budget 16.1 from 58 stamina. Code: `sunborn/Sunburst#tick`.
 - **worldwalking_splinter**: 3 as the shard goes in; then a seam that goes wherever they go, for 12 s. Weighted damage at unlock: 0 -> 3; budget 2.75 from 23 stamina. Code: `worldwalking/WorldwalkingNodes#splinter`.
+- **heavyweight_carry_this**: 3, 25% more for each weight past the first, after 4 s of standing there holding it; a boss takes 6 at once. Weighted damage at unlock: 0 -> 3; budget 3 from 18 stamina. Code: `heavyweight/HeavyweightNodes#carryThis`.
+- **heavyweight_punt**: 3.5 off the boot and 4 where it lands. Weighted damage at unlock: 0 -> 6.75; budget 6.2 from 18 stamina. Code: `heavyweight/HeavyweightNodes#punt`.
+- **heavyweight_pull_the_rug**: 2.5 as the ground is pulled, then 7+.8*tier as the wave throws them and 3 as they land. Weighted damage at unlock: 0 -> 12.6; budget 12.4 from 52 stamina. Code: `heavyweight/PullTheRug#tick`.
+- **heavyweight_is_that_all**: 4 in the bowl, then 7.5+.9*tier+1.2 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5. Weighted damage at unlock: 0 -> 16.6; budget 13.3 from 56 stamina. Code: `heavyweight/IsThatAll#tick`.
 - **worldwalking_closing_seams**: 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Weighted damage at unlock: 0 -> 11; budget 12.6 from 52 stamina. Code: `worldwalking/ClosingSeams#tick`.
 - **worldwalking_old_self**: eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Weighted damage at unlock: 0 -> 26.5; budget 24 from 55 stamina. Code: `worldwalking/OldSelf#tick`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
@@ -274,6 +278,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
 - **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
 - **worldwalking_thousand_doors**: ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Weighted damage at unlock: 0 -> 38.1; budget 38.3 from 88 stamina. Code: `worldwalking/WorldwalkingUltimates.ThousandDoors`.
+- **heavyweight_big_swing**: 11+tier to everything it meets going round, 9 blocks out, then 15+1.6*tier down a line. Weighted damage at unlock: 0 -> 29.8; budget 22.9 from 88 stamina. Code: `heavyweight/HeavyweightUltimates.BigSwing`.
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
@@ -348,6 +353,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_worldwalking_flourish**: the third cut 1.3+.2*tier, leaving a seam. Weighted damage at unlock: 0 -> 1.5; budget 1.79 from 5 stamina. Code: `worldwalking/ShardStyle`.
 - **style_worldwalking_low**: low turning cut .9+.15*tier. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `worldwalking/ShardStyle`.
 - **style_worldwalking_counter**: the pieces cut on their way back .9, then a cut at 2x. Weighted damage at unlock: 0 -> 2.64; budget 2.12 from 8 stamina. Code: `worldwalking/ShardStyle`.
+- **style_heavyweight_lead**: forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held). Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_rear**: forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held). Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_flourish**: up, over and down 1.4+.22*tier, on their back. Weighted damage at unlock: 0 -> 1.62; budget 2 from 5 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_low**: boot 1.3+.16*tier, shoved. Weighted damage at unlock: 0 -> 1.46; budget 1.79 from 5 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_counter**: over backwards .8+.15*tier, then a strike at 2x. Weighted damage at unlock: 0 -> 2.69; budget 2.12 from 8 stamina. Code: `heavyweight/GrapplerStyle`.
 
 ## Core moves
 
@@ -593,6 +603,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `worldwalking_sheathe` | 3 | 11 | 1.2s |  | 3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move |
 | 4 | `worldwalking_exile` | 6 | 16 + 4.4/s | 3.5s |  | a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second) |
 | 5 | `worldwalking_borrowed_ground` | 10 | 16 | 4.5s |  | a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands |
+
+### Heavyweight
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `heavyweight_take_hold` | 1 | 8 | 0.7s |  | a foe or a thing up on the shoulder (2.5 as its feet leave the ground), 1 a second for each weight past the first |
+| 2 | `heavyweight_hurl` | 1 | 10 + 2/s | 0.6s |  | a throw of 6, 25% more for each weight past the first; held, a whirl of 3.2 a turn (2 a second) |
+| 3 | `heavyweight_come_down` | 3 | 14 | 2.5s |  | a leap of up to 12 blocks (40 held) and a dent of 5.5 round where it ends |
+| 4 | `heavyweight_barge` | 6 | 16 + 3/s | 3s |  | 8 blocks through whatever stands there, 5 and 2 more for the wall; held, up to 5 s (3 a second) |
+| 5 | `heavyweight_got_it` | 10 | 12 + 3/s | 2s |  | one blow or shot caught in a second; held, the load is a shield (3 a second) |
 
 ## Fighting styles
 
@@ -938,10 +958,19 @@ power's Offense Super deals less than its Signature or any of its skills.
 | worldwalking | Thousand Doors | super:offense | free | a full Super meter |
 | worldwalking | Other Side | super:defense | free | a full Super meter |
 | worldwalking | Crossroads | super:support | free | a full Super meter |
+| heavyweight | Carry This | skill | 18 (was 16) | 10s |
+| heavyweight | Pull the Rug | skill | 52 | 45s |
+| heavyweight | Punt | skill | 18 (was 15) | 7s |
+| heavyweight | Up You Get | skill | 21 (was 20) | 15s |
+| heavyweight | The Whole House | skill | 40 | 60s |
+| heavyweight | Is That All? | skill | 56 (was 58) | 45s |
+| heavyweight | The Big Swing | super:offense | free | a full Super meter |
+| heavyweight | Hold Up the Sky | super:defense | free | a full Super meter |
+| heavyweight | Many Hands | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 299 tree actives, signatures and Ultimates, and 98 fighting-style moves across all 20 powers.
+Checked 308 tree actives, signatures and Ultimates, and 105 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1178,6 +1207,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `worldwalking_take_a_hand` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take a Hand: a friend comes apart with the bearer for 10 s (`worldwalking/WorldwalkingNodes`) |
 | `worldwalking_pocket` | 3 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pocket: nine things kept in the old land (`worldwalking/WorldwalkingNodes`) |
 | `worldwalking_skip` | 5 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Skip: foes within 8 frozen for 1 s; cracks two shards (`worldwalking/WorldwalkingNodes`) |
+| `heavyweight_carry_this` | 3 | 18 | 1 | 4 | 0 / 0 blocks | 3 / 3 | changed | 3, 25% more for each weight past the first, after 4 s of standing there holding it; a boss takes 6 at once. The 4 s are what it is for (2 s for a player). It costs the load too. (`heavyweight/HeavyweightNodes#carryThis`) |
+| `heavyweight_punt` | 3 | 18 | 1 | 0.5 | 0 / 6 blocks | 6.75 / 6.2 | changed | 3.5 off the boot and 4 where it lands (`heavyweight/HeavyweightNodes#punt`) |
+| `heavyweight_up_you_get` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Up You Get: a friend who is down is up at once, or 8 health back (`heavyweight/HeavyweightNodes`) |
+| `heavyweight_the_whole_house` | 5 | 40 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: The Whole House: your own home moved, 10 s to lift (`heavyweight/HeavyweightNodes`) |
+| `heavyweight_pull_the_rug` | 4 | 52 | 3 | 1 | 2 / 0 blocks | 12.6 / 12.4 | changed | 2.5 as the ground is pulled, then 7+.8*tier as the wave throws them and 3 as they land. Telegraphed for a second, and jumping the wave beats it. (`heavyweight/PullTheRug#tick`) |
+| `heavyweight_is_that_all` | 5 | 56 | 3 | 1.5 | 0 / 0 blocks | 16.6 / 13.3 | changed | 4 in the bowl, then 7.5+.9*tier+1.2 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5. Telegraphed for 2.2 s, and anyone can walk out of the bowl before it closes. A boss takes the heap thrown at it and is never in it. (`heavyweight/IsThatAll#tick`) |
 | `worldwalking_closing_seams` | 4 | 52 | 3 | 0.5 | 4 / 0 blocks | 11 / 12.6 | changed | 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2. (`worldwalking/ClosingSeams#tick`) |
 | `worldwalking_old_self` | 5 | 55 | 1 | 1 | 4 / 0 blocks | 26.5 / 24 | changed | eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash). (`worldwalking/OldSelf#tick`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
@@ -1203,6 +1238,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
 | `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
 | `worldwalking_thousand_doors` | 1 | 88 | 1 | 3.8 | 0 / 0 blocks | 38.1 / 38.3 | changed | ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%. (`worldwalking/WorldwalkingUltimates.ThousandDoors`) |
+| `heavyweight_big_swing` | 1 | 88 | 3 | 1 | 0 / 0 blocks | 29.8 / 22.9 | changed | 11+tier to everything it meets going round, 9 blocks out, then 15+1.6*tier down a line. The two halves only both land on someone in front; the line is counted at .6. (`heavyweight/HeavyweightUltimates.BigSwing`) |
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
 | `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
 | `aurora_northern_lights` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little (`combat/Ultimates (Defense and Support)`) |
@@ -1210,6 +1246,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sunborn_long_day` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared (`combat/Ultimates (Defense and Support)`) |
 | `worldwalking_other_side` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `worldwalking_crossroads` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend (`combat/Ultimates (Defense and Support)`) |
+| `heavyweight_hold_up_the_sky` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hold Up the Sky: 8 s under a roof of earth nine blocks wide that nothing gets through from above; then 9+tier+.7 a hit taken (9 more at most) where it is thrown (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `heavyweight_many_hands` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Many Hands: 12 s of lifting and throwing for friends within 24, 6+tier healed, and any who were down are up (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1353,6 +1391,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_worldwalking_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
 | `style_worldwalking_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
 | `style_worldwalking_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.64 / 2.12 | changed | the pieces cut on their way back .9, then a cut at 2x. Earned by a blow slipped; its price is the dodge's. (`worldwalking/ShardStyle`) |
+| `style_heavyweight_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held) (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held) (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.62 / 2 | changed | up, over and down 1.4+.22*tier, on their back (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_low` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.46 / 1.79 | changed | boot 1.3+.16*tier, shoved (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.69 / 2.12 | changed | over backwards .8+.15*tier, then a strike at 2x. Earned by a blow slipped; its price is the dodge's. (`heavyweight/GrapplerStyle`) |
 
 ## End portal offerings
 

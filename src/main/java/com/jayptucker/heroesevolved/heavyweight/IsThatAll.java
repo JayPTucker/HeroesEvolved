@@ -117,7 +117,7 @@ public final class IsThatAll extends Signatures.Run {
         int n = caught.size() + things;
         Vec3 look = player.getLookAngle(), dir = StyleHits.level(player), to = Ground.floor(level, aim(player, 14).add(0, 1, 0), 16);
         if (to.distanceTo(centre) < 5) to = Ground.floor(level, centre.add(dir.scale(9)).add(0, 3, 0), 16);
-        double blow = 8 + .9 * tier + 1.4 * Math.min(10, n);
+        double blow = 7.5 + .9 * tier + 1.2 * Math.min(10, n);
         show(player, Piece.HEAVY_HEAP_OUT, player.getEyePosition(), to, Math.min(6, 3 + n * .3), null, ground);
         sound(player, centre, cue(PowerCue.HEAVY), 1.8F, 1.1F);
         shake(player, centre, 26, .9F, 11);

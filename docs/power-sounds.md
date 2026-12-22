@@ -40,6 +40,7 @@ Each power has its own material, so you can tell who is fighting by ear:
 | Aurora | a low magnetic hum, sheets of singing air and iron that rings and scrapes |
 | Sunborn | glass and crystal tones over a warm swell, with a crack as light leaves |
 | Worldwalking | a blade drawn and ringing, air tearing like cloth, glass falling away, and a warm evening hum from behind the seam |
+| Heavyweight | things that weigh something: a low thud with stone grinding under it, breath and cloth as it goes up, a chalky slap of the hands, and a creak in the ground; no hum and no ring |
 | Power Amplification | an amplifier's growl driven into distortion, a rising power-up whine as Supercharge or Red Lightning builds, overloaded (bit-crushed) red crackle, and a stuttering power-down |
 | Power Absorption | suction: noise that swells toward you and cuts off as if swallowed, over a low hum of voices sliding down into the chest; a grip closing is a muffled thump with a short wet catch; letting a power go breathes out and rises. A taken power's moves sound like that power |
 

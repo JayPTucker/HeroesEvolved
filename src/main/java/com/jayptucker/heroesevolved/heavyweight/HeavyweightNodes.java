@@ -175,10 +175,10 @@ final class HeavyweightNodes {
             for (LivingEntity t : foes(p, at.add(0, .6, 0), 2.3)) if (foe == null || t.distanceToSqr(p) < foe.distanceToSqr(p)) foe = t;
             if (foe != null) {
                 Vec3 c = Casts.centre(foe);
-                strike(p, foe, damage(p, 4), dir, Load.weight(p) + 1);
+                strike(p, foe, damage(p, 3.5), dir, Load.weight(p) + 1);
                 if (!Casts.boss(foe) && !(foe instanceof ServerPlayer other && Load.heldBy(other) != null)) {
                     if (foe instanceof Creeper c2 && ((CreeperSwellAccess) c2).heroesEvolved$swell() > 0) c2.ignite();
-                    Throws.kick(p, foe, way, damage(p, 5));
+                    Throws.kick(p, foe, way, damage(p, 4));
                 }
                 sound(p, c, cue(PowerCue.IMPACT), 1.1F, 1.1F); shake(p, c, 7, .4F, 5);
                 return;

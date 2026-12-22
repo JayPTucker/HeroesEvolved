@@ -51,7 +51,7 @@ final class GotIt {
 
     /** A shot closed in a fist: what it was, to be thrown again. */
     private record Shot(EntityType<?> type, CompoundTag tag, boolean hot) {}
-    private static final class Fist { final List<Shot> shots = new ArrayList<>(); long until; }
+    private static final class Fist { final ServerPlayer p; final List<Shot> shots = new ArrayList<>(); long until; Fist(ServerPlayer p) { this.p = p; } }
     private static final Map<UUID, Fist> FISTS = new HashMap<>();
 
     private GotIt() {}
@@ -121,7 +121,7 @@ final class GotIt {
         Vec3 at = shot.position();
         CompoundTag tag = shot.saveWithoutId(new CompoundTag());
         tag.remove("UUID"); tag.remove("Owner"); tag.remove("inGround"); tag.remove("inBlockState"); tag.remove("Passengers");
-        Fist fist = FISTS.computeIfAbsent(p.getUUID(), id -> new Fist());
+        Fist fist = FISTS.computeIfAbsent(p.getUUID(), id -> new Fist(p));
         boolean hot = shot instanceof AbstractHurtingProjectile || shot.isOnFire();
         fist.shots.add(new Shot(shot.getType(), tag, hot));
         fist.until = p.serverLevel().getGameTime() + KEPT;
@@ -303,10 +303,10 @@ final class GotIt {
     static void tick() {
         if (FISTS.isEmpty()) return;
         for (var e : List.copyOf(FISTS.entrySet())) {
-            ServerPlayer p = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(e.getKey());
-            if (p != null && p.serverLevel().getGameTime() < e.getValue().until) continue;
+            ServerPlayer p = e.getValue().p;
+            if (!p.isRemoved() && p.serverLevel().getGameTime() < e.getValue().until) continue;
             FISTS.remove(e.getKey());
-            if (p != null) fists(p);
+            if (!p.isRemoved()) fists(p);
         }
     }
     static void forget(ServerPlayer p) { FISTS.remove(p.getUUID()); }

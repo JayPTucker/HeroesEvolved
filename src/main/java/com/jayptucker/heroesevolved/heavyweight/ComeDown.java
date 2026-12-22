@@ -161,7 +161,12 @@ final class ComeDown {
                 double weight = Load.weight(p);
                 Throws.fly(first, Throws.Way.DOWN, way.scale(1 / 4.0), weight, Throws.base(first));
             }
-            boolean down = k > 3 && (p.onGround() || p.verticalCollision && p.getDeltaMovement().y <= 0);
+            boolean down = k > 3 && p.onGround();
+            // A roof in the way isn't a landing: they come off it, and straight down.
+            if (k > 1 && k < air && !down && p.verticalCollision && !p.verticalCollisionBelow) {
+                if (!low) { Casts.start(new Drop(p, top)); return false; }
+                high = 0;
+            }
             if (k >= air || down || k > 4 && p.isInWater()) {
                 land(p, p.position(), Math.max(0, top - p.getY()), low ? 5 : 6, low ? 2.6 : LAND_RADIUS, hit);
                 pose(p, low ? ArmPose.HEAVY_LAND : ArmPose.HEAVY_LAND, 16);
@@ -228,7 +233,8 @@ final class ComeDown {
     /** Straight down, now. */
     static final class Drop extends Casts.Cast {
         private final double top;
-        Drop(ServerPlayer p) { super(p, NewPowers.HEAVYWEIGHT); top = p.getY(); }
+        Drop(ServerPlayer p) { this(p, p.getY()); }
+        Drop(ServerPlayer p, double top) { super(p, NewPowers.HEAVYWEIGHT); this.top = top; }
         @Override protected boolean tick() {
             if (age == 1) { pose(p, ArmPose.HEAVY_FALL, 120); sound(p, p.position(), cue(PowerCue.DODGE), .9F, .7F); }
             if (age > 2 && (p.onGround() || p.isInWater())) {

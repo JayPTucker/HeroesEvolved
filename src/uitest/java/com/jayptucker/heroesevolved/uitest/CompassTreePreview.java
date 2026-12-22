@@ -33,7 +33,9 @@ public final class CompassTreePreview {
             {"sunborn", 1, 3, 0, "quick_draw", 0, 0}, {"sunborn", 12, 3, 9, "searing_point", 45, 60}, {"sunborn", 22, 3, 20, "sunburst", 30, 35}, {"sunborn", 30, 3, 33, "daystar", 0, 0},
             {"sunborn", 30, 2, 33, "second_dawn", 0, 0}, {"sunborn", 30, 4, 33, "sun_dogs", 0, 0}, {"sunborn", 16, 4, 12, "daybreak", 52, 70},
             {"worldwalking", 1, 3, 0, "keen_seam", 0, 0}, {"worldwalking", 12, 3, 9, "splinter", 45, 60}, {"worldwalking", 22, 3, 20, "steady_beat", 30, 35}, {"worldwalking", 30, 3, 33, "unbroken", 0, 0},
-            {"worldwalking", 30, 2, 33, "old_self", 0, 0}, {"worldwalking", 30, 4, 33, "take_a_hand", 0, 0}, {"worldwalking", 16, 4, 12, "closing_seams", 52, 70}};
+            {"worldwalking", 30, 2, 33, "old_self", 0, 0}, {"worldwalking", 30, 4, 33, "take_a_hand", 0, 0}, {"worldwalking", 16, 4, 12, "closing_seams", 52, 70},
+            {"heavyweight", 1, 3, 0, "domino", 0, 0}, {"heavyweight", 12, 3, 9, "round_and_round", 45, 60}, {"heavyweight", 22, 3, 20, "the_whole_house", 30, 35}, {"heavyweight", 30, 3, 33, "shrug", 0, 0},
+            {"heavyweight", 30, 2, 33, "is_that_all", 0, 0}, {"heavyweight", 30, 4, 33, "load_bearing", 0, 0}, {"heavyweight", 16, 4, 12, "pull_the_rug", 52, 70}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
     private static final int FRAMES = 70;
     private static boolean shown;

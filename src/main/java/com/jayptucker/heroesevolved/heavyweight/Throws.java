@@ -163,7 +163,11 @@ final class Throws {
             if (gone > range && way == Way.STRAIGHT || way == Way.ARC || way == Way.DOWN) velocity = velocity.add(0, -THROW_GRAVITY, 0);
             home(mid);
             if (way == Way.ROLL) velocity = new Vec3(velocity.x * .985, thing.onGround() || h.body == null && !level.noCollision(new AABB(at, at).inflate(.3, .1, .3).move(0, -.15, 0)) ? -.02 : velocity.y - .08, velocity.z * .985);
-            if (h.body instanceof LivingEntity body) { StyleMotion.push(body, velocity); body.resetFallDistance(); }
+            if (h.body instanceof LivingEntity body) {
+                StyleMotion.push(body, velocity); body.resetFallDistance();
+                // One whose mind something else has switched off never moves by itself.
+                if (body instanceof net.minecraft.world.entity.Mob mob && mob.isNoAi()) mob.move(net.minecraft.world.entity.MoverType.SELF, velocity);
+            }
             return true;
         }
 
