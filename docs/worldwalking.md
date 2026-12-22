@@ -1,340 +1,327 @@
-# Worldwalking (design draft)
+# Worldwalking
 
-**Status:** designed December 21, 2026, and recorded in [2.0-plan.md](2.0-plan.md), section 5; **not built.** The third of 2.0's ten new power sets, built on the shared
-systems Aurora set up ([2.0-plan.md](2.0-plan.md), section 5, "Shared by all ten"; [aurora.md](aurora.md),
-[sunborn.md](sunborn.md)). Everything here is proposed for the user to change, except what is marked decided. When it
-is built, this page becomes the player doc.
+The third of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md) and
+[Sunborn](sunborn.md). Built December 21, 2026; its own awakening December 22. **It goes to the player who had
+Space-Time**, and wakes in them in its own way ([below](#how-it-wakes)). An admin can still give it to anyone.
 
-## The idea
+## The idea: you are the blade
 
-In the last cut at the End, Hiro's sword burst off its hilt and its blade went into whoever held it
-([relics.md](relics.md)). The hole tears every power out at the crossing, but it can't take the blade's pieces. They
-come through in the bearer's body, and they are the one thing that can cut between the two worlds: the new world you
-live in, and the old one you can never go back to.
+Sylar had saved up years of Eclipse light, the same light that wakes a power in people. When he died it burst out of
+him as the black hole. By then the pieces of Hiro's sword were already in the bearer's chest and arm
+([the-living-seal.md](the-living-seal.md), "His death and the black hole").
 
-Every cut opens a **seam** in the air, and through it you see the old world at this same place: its ground, its sky,
-its light. Worldwalking is **utility and tricks with a duelist's blade**: step half out of the world so blows pass
-through you, pull the old world's ground through a seam as a wall or a bridge, push a foe out of the world for a few
-seconds, open a door between two places, and fight with a blade made of the shards themselves.
+**The hole did two things at once.** It tore the old power out of their DNA, as it did to everyone. And its light forged
+the steel into the gap that was left. The sword isn't stuck in the bearer: it is part of them now (the user's idea,
+December 21, 2026).
 
-**The shards are a gift and a burden (decided).** They are cracked time, and time stutters round whoever carries them,
-whether they use the power or not.
+The blade broke right on the border between the two worlds, so every piece of it is in both. That is why the bearer
+can cut the air open and find the old world behind it.
 
-- **Who carries them (decided):** whoever held the sword at the last cut, usually the Space-Time user. They always
-  wake with Worldwalking, and nobody else ever gets it ([2.0-plan.md](2.0-plan.md), "Who gets which").
-- **Palette:** blade silver (cool white steel), the violet of cracked time leaking at every shard's edge (the colour
-  Space-Time's cracked time already uses), and, through every seam, the old world's own light, warm and far away. Its
-  shapes are a broken blade's: shards, seams and panes of broken glass.
-- **No thin lines:** a shard is a wedge of steel with width; a seam is an eye-shaped opening with a bright rim and the
-  other world inside it, never a line in the air; a crack is a pane of broken glass, not a scratch.
+- **Who has it:** the player who had **Space-Time** before the crossing (the user, December 22, 2026). The sword kept
+  that power's time, and its pieces followed it home. That is nearly always who made the last cut too: he is run through
+  by the Space-Time user whenever one is there. If two players had Space-Time, it is the one who made the cut. Only in a
+  world where nobody had it do the shards go to whoever held Hiro's sword, else whoever carried it, else whoever struck.
+- **It is theirs for good** once it has woken: nobody else ever gets it, and it waits for a bearer who stops playing. It
+  can't be drawn as blood, copied into a Formula or given away: the needle breaks on them. Until it wakes, a Space-Time
+  player who crosses or joins later takes the shards from someone who never had that power.
+- **What it cost:** two of the bearer's ten hearts are steel, from the last cut on, for good. They have **8 hearts**, in
+  every world and every new life, and the health bar still has all ten places: the last two are dark hearts with a piece
+  of Hiro's sword standing in each, a glint running up the steel now and then. Nothing heals them. Hearts from anything
+  else (another mod's, say) come on top of the eight. (The user, December 22, 2026.)
+- **What it is for:** utility and tricks with a duelist's blade. You cut openings, send things through them, and slam
+  them shut.
+- **Palette:** blade silver, the violet of cracked time in every gap, and the old world's warm evening light through
+  every seam. Its shapes are a broken blade's: shards, openings, panes of broken glass. No thin lines.
 - **Element:** the between. See "Reactions".
-- **Not Space-Time:** it never slows, stops or rewinds time on purpose. The stutters are what is left of cracked time,
-  and they come whether you want them or not (until Fracture's branch teaches you to use them).
 
-## Shards: the blade in your body
+## How it wakes
 
-Worldwalking's resource is its **shards**: pieces of Hiro's blade under the skin, silver slivers you can see along the
-forearms, with violet light at their edges.
+Everyone lands in the new world with no power, the bearer too. Theirs wakes again, but not as other powers do: **their
+heart stops.** The player who used to stop time has it stop round them, and this time they didn't choose it.
 
-- **Every seam is held open by a shard.** Cutting sends one out of the skin: it flies, cuts the seam and stays in it,
-  pinning it open. When the seam closes, the shard flies home and slides back under the skin with a violet glint. With
-  no shards left, nothing more opens until one comes back. Stamina still pays for moves as it always does.
-- **How many grows with Level:** three at Level 1, five at 10, seven at 20, nine at 30 (see "A body that grows").
+1. **Something else beats in there.** A little after they are on their feet they hear two slow heartbeats that aren't
+   quite their own, and light shows under the skin of the chest. From then on Worldwalking sleeps in them. The beats
+   come back every 35 to 75 seconds.
+2. **What wakes it.** Anything that is about to kill them: a fight they are losing, a creeper about to go off, a deadly
+   fall, fire or lava, drowning, or being under two hearts and still hurt. Only their own death does it, never a
+   friend's. The Formula can't wake it either: it isn't in the blood.
+3. **If nothing nearly kills them,** the beats come closer and closer together through the night, and at **dawn after
+   their first whole night** the heart stops by itself, the next time they stand still. Sleeping through the night counts.
 
-## The burden: stutters and Fracture
+The scene lasts six seconds, and nothing can hurt them in it. If they have a wall in front of them, they are turned to the
+most open way round them first, so there is something to see:
 
-- **Stutters (decided: time stutters round them).** Every 20 to 40 seconds, within 6 blocks of the bearer, time
-  catches for a few ticks: mobs freeze mid-step, arrows hang, falling sand and water stop, a clock's hands skip, with
-  the breaking-glass sound of part one's cracked time. A ring of broken-glass panes hangs in the air round the bearer
-  for that moment, catching the light. Friends nearby hitch too (whatever they were doing stops for 3 ticks). Stutters
-  begin at landfall, before the power wakes: the burden comes before the gift. Story scenes and the landfall's daze
-  hold them back.
-- **Fracture.** Cutting builds Fracture, shown as violet cracks spreading across the shards in the skin; it eases while
-  you stop cutting. The higher it is, the more often stutters come, and **from halfway up a stutter can catch the
-  bearer too**: frozen for 4 to 8 ticks, a real danger in a fight.
-- **Full Fracture:** the shards ring. Cut again and they burst out on their own: you're **Splintered**. Every shard
-  tears out of the skin (it hurts: 2 hearts), they scatter and stick in the ground round you, and time stops for
-  everyone within 8 blocks for a second, you included. Nothing cuts until you walk over the shards to take them back,
-  or they crawl home on their own (20 seconds).
-- **Overcharge: Shatterpoint.** At full Fracture, press Drawing Cut and Step Aside together instead: you let the
-  cracked time go on purpose. For 8 seconds you stand in both worlds at once: blows pass through you, every seam you
-  cut stays open, and each stutter freezes your foes but never you. **The risk:** past 8 seconds each stutter catches
-  you too. **When it ends you're Splintered**, but unhurt.
-
-## The reformed sword: two stances (from Level 20)
-
-**Decided** (the user, December 21, 2026): from Level 20 the bearer can put Hiro's sword back together from the shards
-in their body, cracks and all, and the whole sword is how Worldwalking cuts real holes in the air: doors to places far
-away and into the new world's other dimensions. **The hilt is what makes a cut last:** loose, the shards open seams
-that close in seconds; on the hilt, one cut can be held open as a door.
-
-- **Reforging.** With the hilt in hand, use it: the shards tear out of the skin one after another, fly to the hilt
-  along arcs and snap onto it, each with a bright seam, and a sheen runs up the blade. At Level 20 seven of the nine are
-  home and the two missing places are filled with violet light; at 30 all nine are, and the blade is whole but for its
-  glowing cracks. Use the hilt again to send the shards home into the skin.
-- **Two stances (decided).** **Loose** is the kit as it stands (the core moves below). **Whole** trades the body's moves for the sword's: no Step
-  Aside dodge, no Exile, no Other Self (where the shards were, the scars glow empty). But **the stutters stop** while
-  the shards rest in their blade (the hilt hums), and the cuts are heavy and long, and open doors.
-- **Fracture moves to the steel (decided: the cost is cracks).** While the sword is whole, Fracture shows as cracks
-  across the blade, not the skin. Every Worldcut adds cracks: more the farther it reaches, most into another dimension.
-  Blows turned on the blade add a few. Cracks mend only while the shards rest in the body. If the blade cracks through,
-  it bursts back into you: Splintered, as above.
-- **Waymarks (decided).** You mark a place by leaving one shard of the blade there: drive the sword into the ground and
-  draw it out, and its point stays standing in the ground, humming, while its place on the blade fills with violet
-  light. Only a few shards can be spared: *proposed* one waymark at Level 20, two at 25, three at 30. Each one costs
-  something: a place filled with light cracks faster than steel, and while loose you have one shard fewer until it
-  comes home. Call a waymark's shard home from anywhere and it comes back within a minute, its place on the blade
-  turning to steel again.
-- **Worldcut (decided: to waymarks, the Nether and the End).** Hold the key: your waymarks and the dimensions you can
-  reach show as a ring round your hand, and a silver plan line stands where the door will open. Release: one long
-  downward cut tears a door two blocks wide and three tall onto the place you chose, its sky and light showing through.
-  It stays open for 10 seconds; anyone and anything goes through and keeps its speed, as through a Doorway. It goes to:
-  - any of your waymarks, in any dimension;
-  - the new world's **Nether**, at the matching spot (an eighth of the distance, as a portal would), and its **End**,
-    where you first arrived, but only once you have been there yourself, so it never skips the story;
-  - **not the old world** in 2.0. The way back, the Seam, is cut with the whole sword in a later update
-    ([2.0-plan.md](2.0-plan.md), section 6).
-
-The five keys in each stance (Whole is *proposed*):
-
-| Key | Loose (the kit below) | Whole |
+| | When | What happens |
 | --- | --- | --- |
-| Drawing Cut | Draw-cuts that leave seams for a second | **Heavy Cut:** slower, with twice the reach; the seam it leaves lasts 10 seconds |
-| Step Aside | The dodge; held, Other Ground | **Worldcut:** hold to choose and plan the door, release to cut it |
-| Borrowed Ground | The old world's ground | **Waymark:** leave one here; sneaking, call one's shard home |
-| Exile | A foe shoved through a seam | **Turn Aside:** hold the blade across you; blows stop on it (adding cracks), and shots that strike it go into the between |
-| Other Self | Your other self fights beside you | **Rend:** one great turning cut all round you, telegraphed by a ring of seam plans on the ground; it leaves a ring of seams |
+| **The last beat** | 0 s | One heartbeat, then no sound at all. Everything within 24 blocks stops where it is: monsters, arrows, a lit fuse, a dropped apple in the air. Panes of glass hang round whatever has stopped. The bearer hangs too, even in the middle of a fall |
+| **The pieces** | 0.6 to 2.5 s | The thin outline of Hiro's blade stands in the air before them. Nine pieces come out of their chest one at a time and snap into it from the hilt end up, each ringing a step higher than the last |
+| **The cut** | 2.9 s | For the first time since it broke the sword is whole. It lifts over their head, comes down in front of them and goes once round them, edge first. Everyone within 6 blocks has been cut, and nothing happens to them yet |
+| **Home** | 3 to 5 s | Where it came down the air stands open, taller than a person, on **the last bed they slept in** in the old world, with the room round it as they left it. The pieces hang round the opening. *"That's home. That's my home, right there."* |
+| **The heart goes on** | 5.1 s | Half a beat late. Everything that was cut finds out at once and is thrown back, the pieces fly home into the arm, and time goes on |
 
-## The world feeds it (never switches it off)
+The first cut is a window, not a way back: nobody can run through it, and it shuts about six seconds after the heart goes
+on. Walking in the old land is a move of the power once it is awake (Step Aside).
 
-| Stronger | Weaker |
-| --- | --- |
-| Thin places, where the crossing tore the worlds: landing craters, heaps of the End's pieces, Aerolite. Seams cost less and Fracture eases fast | Deep underground (below level 0): the old world is solid rock there too, so seams open slowly |
-| The new End, where the worlds are thinnest: Step Aside lasts longer | The new Nether: its heat warps every cut, and seams close sooner |
-| The hilt in your off hand: Fracture builds half as fast, as the shards settle near their sword | Storms: stutters come more often |
-| The flare's last days: every seam opens wider (and stutters come more often) | |
+Someone who was falling, burning in lava or drowning doesn't go back to it: a second cut opens beside them, and they step
+out of another onto dry ground. With no old bed on record, the cut opens on the old land at that same place.
+
+## One place behind every seam
+
+This is the rule the whole power is made of.
+
+- A **seam** is an opening in the air, held open by one of your shards. Through it you see **the old land**: the world
+  you left, the real one, at this same place, in the evening light of the day you left it.
+- **Every seam opens onto the same land.** Look into one and you can see the others hanging there from behind.
+- So **whatever goes in one can come out of another**: you, your shots, your friends' shots, a foe, a wall of old
+  ground. You choose which one by looking at it.
+- **Only you have footing there.** You are half made of the blade. Anything else that goes in tumbles slowly, weightless,
+  behind the glass until it is let out.
+- **You can only look and walk.** Nothing in the old land can be touched, taken, broken or hurt, and you are always
+  pulled back. The way back for good is still the later update's
+  ([2.0-plan.md](2.0-plan.md), section 6).
+- Where the old world has sea or steep cliffs at the same place, the seams open on open ground near it instead, and
+  the two grounds are lined up under your feet. If anyone built there before the crossing, you see what they built.
+- In the new Nether and the new End the seams look on the old ones. Back in the old world, they look on the new.
+
+## How it plays: cut, step, sheathe
+
+1. **Cut.** Each cut leaves a shard hanging in the air, holding a seam open. It stays 12 seconds, or until you call it.
+2. **Step.** You break into shards and come back together: beside a blow, or out of any seam you look at.
+3. **Sheathe.** Every shard flies home at once, straight through whatever is in its way, and the seams slam shut.
+
+**Your sword is your gauge.** The shards out in the world are missing from the blade in your hand. More seams means
+more tricks and a shorter, weaker sword; every shard home means a full edge. You can read it off the blade without
+looking at the HUD (a small ring of shards sits in the top-left row with the other powers' rings, for certainty).
+
+**Overuse cracks the shards.** A shard sent out again before it has rested cracks, one shard at a time, violet light
+in the steel. Sheathing through a foe mends a crack; so does keeping them home. When every shard is cracked, the next
+cut **breaks you**: the shards burst out and stick in the ground round you, you lose 2 hearts, and you can't cut until
+you walk over them or they crawl home (10 seconds). There is no other gauge.
+
+## The burden: your heart skips
+
+**The shards are cracked time, and your heart is part steel now.** Every 20 to 40 seconds it skips, and time
+skips with it, whether you use the power or not.
+
+- **You hear it coming.** Two slow heartbeats, and glass panes gather in the air round you for one second.
+- **Then foes within 6 blocks freeze** for half a second: mid-step, mid-swing, arrows hanging. A cut that lands in that
+  beat hits harder, so a good bearer waits for it.
+- **Friends never freeze.**
+- **You freeze too only if more than half your shards are cracked.** That is the danger of overusing them.
+- Before the power wakes, only its sound comes, and nothing stops ([How it wakes](#how-it-wakes)). Story scenes hold it
+  back. Bosses only stagger for a moment.
+
+**Shatterpoint (the overcharge).** With every shard cracked, press Drawing Cut and Step Aside together and break on
+purpose. For 8 seconds every seam you cut stays open and costs nothing, and your heart skips every 2 seconds. Then you
+break, as above, but it doesn't hurt.
 
 ## A body that grows
 
+The skin where the steel went in never healed: it mended in silver, like a broken cup mended with metal.
+
 | Level | How Worldwalking looks |
 | --- | --- |
-| 1 | Three silver shards under the skin of the forearms, violet at their edges |
-| 10 | Five, up to the shoulders; when you step aside your outline shows the other world's light |
-| 20 | Seven, across the collarbones; at high Fracture faint violet cracks run over the skin between them. With the hilt in hand they can leave the skin and form the blade, its two missing places violet light |
-| 30 | Nine, the last two in the shoulder blades; reformed, the blade is whole but for its glowing cracks |
-
-## Movement and fighting: Seam style (proposed: a sword duelist)
-
-Worldwalking fights up close, on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. It is
-a swordsman's footwork, not an acrobat's: slides, turns and a crouched draw, no backflips.
-
-- **The blade:** the shards gather in your hand as the sword it was: its pieces held a finger's width apart with
-  violet light between them. Hiro's blade, broken, held together by you.
-- **Draw-cuts:** three cuts from a low draw stance, each leaving a seam hanging in the air for a moment that cuts
-  whatever walks into it; the finisher sheathes the blade (the shards fly back into the arm) and every seam closes at
-  once, cutting again as it shuts.
-- **Dodge: Step Aside** (a core move, below): a sidestep half out of the world, with an evasion window.
-- **Counter:** a blow that passes through you is answered from the other side: you step out behind the attacker and
-  cut.
-
-## Getting around
-
-Worldwalking travels through the between instead of over the ground:
-
-- **Other Ground** (every Worldwalker, from Level 1, outside the tree): while you hold Step Aside, you walk on the old
-  world's ground at this spot, wherever it is higher than this world's. Where the old world had a hill you climb the air; where this world has a ravine and the old one
-  didn't, you walk across it.
-- **Long Way Round** (an evolution of Step Aside): step into the between and out again up to 40 blocks along your aim.
-- **Doorway** (the Level 10 Signature): two seams anywhere you can see, joined as one door.
-- **Worldcut** (from Level 20, with the whole sword): a door to your waymarks, the Nether or the End (see "The reformed
-  sword").
+| 1 | Three shards where the wounds were: two in the sword arm, one over the heart. Silver seams in the skin between them |
+| 10 | Five: the silver climbs the arm to the collarbone |
+| 20 | Seven: across the chest and down the other arm. You can draw the whole sword out of your own body |
+| 30 | Nine: the last two between the shoulders. The seams glow as your heart beats |
 
 ## The five core moves
 
-Each core move changes with how you press it ("one key, many moves", decided for all ten sets).
+Each changes with how you press it.
 
 | Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **Drawing Cut** | A draw-cut with the shard blade; a seam hangs in the air for a second and cuts whatever walks into it | Draw slowly: a long seam opens along your aim and the old world shows through it; foes it crosses are cut and slowed | Cut downward and drop through your own seam, coming out a few blocks ahead | A dashing cut through a line of foes | Lay a seam flat on the ground as a trap | A cut from the other side, behind your attacker |
-| 1 | **Step Aside** | A sidestep half out of the world: blows pass through you (the dodge) | Stay stepped aside (held drain): walk on Other Ground; mobs lose you; you can't hurt or be hurt | Fall slowly, on the old world's air | A long sidestep, up to 6 blocks | Stand stepped aside and still: only friends see the shimmer | — |
-| 3 | **Borrowed Ground** | A wall of the old world's own ground rises out of a seam in front of you | Draw it out along your aim as a bridge | A platform under your feet | A ramp ahead of you | Cover just big enough to crouch behind | The attacker is pinned in a slab |
-| 6 | **Exile** | A seam opens behind a foe and you shove it through: it is gone for 3 seconds and comes back where it left, dazed | Hold the seam shut on it: up to 8 seconds (held drain) | A seam under a flying foe: it drops through and comes out on the ground | Shove a line of foes through one seam | Exile a shot coming at you: it comes back out later, flying the other way | Exile the attacker |
-| 10 | **Other Self** | Your other-world self steps out of a seam and fights beside you for 10 seconds with its own shard blade | Keep it out longer (held drain); it copies your cuts | It catches you as you fall | It runs ahead and cuts first | It stands guard where you leave it | It takes the blow for you |
+| 1 | **Drawing Cut** | A slash that leaves a seam where the blade passed | Throw the shard: it flies up to 24 blocks and opens a seam where it lands | Cut under your feet, fall through and out of the seam you look at, keeping your speed | A dashing cut through a line of foes, one long seam behind you | A seam flat on the ground: a pit into the old land's sky | The pieces you left behind cut the attacker too |
+| 1 | **Step Aside** | Break into shards and re-form up to 4 blocks away: blows pass between the pieces. Looking at a seam, re-form out of it, up to 48 blocks off | Walk in the old land for up to 5 seconds | Re-form higher, and fall slowly for a moment | Stream up to 8 blocks, through any gap a shard fits: bars, a door ajar, an arrow slit | Re-form behind the foe you look at | — |
+| 3 | **Sheathe** | Every shard flies home through whatever is in its way, and every seam slams shut on what stands in it | The shards hang, turn on the foe you look at, and strike it from every side before they come home | They gather under you and throw you 8 blocks up | They fly past you and on, clearing the way ahead | Call home only the one you look at | They go through the attacker first |
+| 6 | **Exile** | Shove a foe into a seam and watch it tumble behind the glass for 4 seconds. Press again to throw it out of the seam you look at: high up, over a cliff, into its friends | Hold it in there, up to 8 seconds (held drain) | The seam opens under a flying foe | Carry a line of foes into one seam | A small seam swallows a shot, and sends it out of the seam you look at | The attacker falls in on its own swing |
+| 10 | **Borrowed Ground** | A wall of the old land's own ground rises out of a flat seam | Draw it out along your aim as a bridge | A platform under your feet | A ramp that throws you off its end | Tear out a boulder and hurl it | Two slabs close on the attacker |
 
-- **Borrowed Ground** is the old world's real ground at that spot (its stone, dirt and turf as its land is made
-  there), never ore, chests or anything that holds items. It sinks back through its seam after 20 seconds.
-- **Exile** refuses bosses: the seam can't hold them and closes on them as a heavy cut instead. An exiled mob is never
-  lost: if its chunk unloads while it is out, it comes back there.
+- **Exile** refuses bosses: the seam can't hold them and closes on them as a heavy cut. An exiled foe left alone comes
+  back out where it went in, and is never lost, even if its chunk unloads.
+- **Borrowed Ground** is the old land's real ground at that spot (stone, dirt and turf), never ore, chests or anything
+  that holds items. It sinks back after 20 seconds.
+- **Until Sheathe opens at Level 3** the shards come home on their own when their seams close.
+
+## Movement and fighting: Shard style
+
+Worldwalking fights up close with the shards as its sword, on the shared fighting-style engine, with Pyrokinesis as
+the bar for how it moves. It is a swordsman's footwork: slides, turns, a low draw. No backflips.
+
+- **Three cuts and a draw:** rising, falling, across. The third leaves a seam.
+- **The dodge is Step Aside:** you break apart and come back together. The blow goes between the pieces.
+- **The counter:** a blow that passes through you is answered by the pieces, which cut the attacker on their way back
+  to you.
+- **Resting:** the shards hang a finger's width apart above the hand, held just as Hiro's sword is
+  ([space-time-manipulation.md](space-time-manipulation.md)), and the head lifts a moment before each heartbeat. Hold
+  something else and they go back under the skin.
+
+## Getting around
+
+Outside the tree, for every Worldwalker:
+
+- **Throw and step** (Level 1). Throw a shard to a ledge, look at it, step. This is how you climb, cross and chase.
+- **Walk in the old land** (Level 1). Hold Step Aside and the old land opens out all round you; this world stays as pale
+  glass outlines. You walk on *its* ground: through a wall that never stood there, across a ravine it never had, up
+  a hill it still has. Nothing here can hurt you and you can't hurt anything. Each second strains the shards, and at
+  5 seconds you are pulled back. If you'd come back inside a block, you come out at the nearest open space.
+- **Worldcut** (Level 20). Doors to places far away, with the whole sword (below).
+
+## The whole sword (from Level 20)
+
+From Level 20 the bearer can put Hiro's sword back together, and the hilt is
+what makes a cut last.
+
+- **Drawing it out of yourself.** Use the hilt: you press it to your heart and pull. A seam opens there, and the blade
+  comes out of your chest piece by piece, the last pieces flying up from your arm and shoulders. At Level 20 seven of
+  nine places are steel and two are violet light; at 30 all nine are steel, whole but for the glowing cracks. Use the
+  hilt again to put it back.
+- **Two stances.** Whole, the five keys become the same five ideas, heavier and lasting. You can't break
+  apart while the sword holds your shards, so there is no dodge. **Your heart doesn't skip** while they rest in the
+  blade.
+- **Cracks show on the steel.** Doors cost the most: the farther, the more. If the blade cracks through, it
+  bursts back into you and you break.
+
+| Key | Loose | Whole |
+| --- | --- | --- |
+| Drawing Cut | A quick cut and its seam | **Heavy Cut:** slower, twice the reach; its seam lasts a minute and needs no shard |
+| Step Aside | Out of a seam you can see | **Worldcut:** hold to choose, release to cut a door to a waymark in any dimension, or to the new world's Nether or End once you have been there. The place you went to last hangs straight ahead. It stays open 10 seconds for anyone |
+| Sheathe | Every shard comes home | **Rend:** one great turning cut all round you; every seam you've left shuts with it |
+| Exile | A foe or a shot sent in | **Turn Aside:** hold the blade across you; blows stop on it, and shots go in and come out of a seam you look at |
+| Borrowed Ground | A piece of the old land | **Waymark:** drive the sword into the ground and leave its point standing there to mark the place. One at Level 20, two at 25, three at 30 |
 
 ## Move evolutions
 
-Five times, a player picks one of two versions of a core move, for good until a respec (decided for all ten sets).
+Five times, you pick one of two versions of a core move, for good until a respec.
 
 | Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
-| 10 | Drawing Cut | **Thousand Cuts:** each cut leaves three seams that hang twice as long; a string weaves a web of them | **One Cut:** a single slow draw that cuts everything along a long line at once, through armour |
-| 10 | Step Aside | **Long Way Round:** a held Step Aside becomes travel, out of the between up to 40 blocks along your aim | **Swap:** the dodge comes out behind your attacker, and turns it to face where you were |
-| 10 | Borrowed Ground | **Old Stone:** the ground comes from deep under the old world: deepslate, far tougher, lasting a minute | **Landslide:** the borrowed ground falls on your foes instead of standing |
-| 14 | Exile | **Banish:** aim while a foe is out, and it comes back where you choose, dazed longer | **Return to Sender:** exiled shots, spells and thrown things come back out at whoever sent them |
-| 23 | Other Self | **Old Self:** your other self is who you were before the crossing; each time it comes out, it uses one move of the power the hole tore out of you | **Many Selves:** three other selves from three other worlds, for half as long |
+| 10 | Drawing Cut | **Thousand Cuts:** each cut leaves three small seams for one shard | **One Cut:** one slow draw that cuts everything along 20 blocks at once, through armour, and leaves one seam that long |
+| 10 | Step Aside | **Splinters:** your pieces cut whoever they pass through | **Long Walk:** 10 seconds in the old land, and you cover its ground twice as fast |
+| 10 | Exile | **Long Fall:** the longer a foe tumbles, the harder it comes out | **Return to Sender:** a seam swallows every shot for 3 seconds and sends them all back at whoever fired |
+| 14 | Borrowed Ground | **Old Stone:** ground from deep under the old land: deepslate, twice as tough, lasting a minute | **Landslide:** a whole slope pours out of the seam and carries foes away |
+| 23 | Sheathe | **Twice Home:** the shards fly back out to where they hung, then home a second time | **Drag:** the shards hook foes and haul them to you |
 
 ## The skill tree: four branches
 
-Three branches open from Level 1 and the fourth, **Fracture**, from Level 20. Capstones open at 18; Evolving at 20
-holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus. The tree screen is
-Worldwalking's own theme of the compass (see "For agents").
+Three branches open from Level 1 and the fourth, **Heart**, from Level 20. Capstones open at 18; Evolving at 20 holds a
+second; Level 30 holds a third. Every node is an interaction, not a stat bonus.
 
-### Blade (cuts and seams)
+You get 33 skill points by Level 30 and the whole tree costs 49, so a build is a choice. Any earlier skill in the
+same branch opens the next. The tree is drawn as a cross of seams with a turning shard in the middle
+([skill-trees.md](skill-trees.md)): a branch opens onto the old land as you learn it.
+
+### Blade (cuts and sheathing)
 
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| 1 | **Keen Seam** | Passive | A foe cut twice by the same seam staggers |
-| 3 | **Sheathe** | Passive | Sheathing the blade closes every seam you left at once, each cutting again as it shuts |
+| 1 | **Keen Seam** | Passive | A foe that walks into a seam is cut, and staggers the second time |
+| 3 | **Full Edge** | Passive | With every shard home, your first cut lands a critical hit |
 | 6 | **Clean Cut** | Passive | A cut through an arrow, a fireball or a thrown thing splits it in two, harmless |
 | 10 | **Thousand Cuts / One Cut** | Evolution | See above |
-| 10 | **Splinter** | Active | Throw one shard into a foe; while it sticks there, every seam you cut also cuts it |
-| 14 | **Crossing Cuts** | Passive | Two seams that cross make a star of broken glass that bursts |
-| 18 | **Iaido** | Capstone | Stand still with the blade sheathed for 2 seconds: your next Drawing Cut is instant, reaches twice as far and lands a critical hit |
+| 10 | **Splinter** | Active | Throw a shard into a foe. It stays there: a seam that goes wherever they go, to step to or sheathe through |
+| 14 | **Crossing Cuts** | Passive | Two seams that cross burst like glass when they are sheathed |
+| 18 | **Iaido** | Capstone | Stand still with every shard home for 2 seconds: your next Drawing Cut is instant, reaches twice as far and lands a critical hit |
 
-### Between (travel, dodging and friends)
-
-| Level | Node | Kind | What it does |
-| --- | --- | --- | --- |
-| 1 | **Slip Free** | Passive | Step Aside slips you out of cobwebs, snares, grabs and anything holding you; whatever held you closes on nothing |
-| 3 | **Pass Through** | Passive | Stepping aside toward a blow, not away, makes the evasion window longer |
-| 6 | **Take a Hand** | Active | Pull a friend half out of the world with you for 2 seconds: blows pass through them too |
-| 10 | **Doorway** | Signature | Two seams anywhere you can see, up to 48 blocks apart, joined as one door for 30 seconds: anyone and anything walks, falls or flies through and keeps its speed. Second Signature: Closing Seams (Fracture) |
-| 10 | **Long Way Round / Swap** | Evolution | See above |
-| 14 | **Homeward** | Active | Mark a seam as home; once a day, cut your way back to it from anywhere in this world |
-| 18 | **Open House** | Capstone | You can keep two Doorways, and each stays until you close it |
-
-### Exile (control and borrowed ground)
+### Walker (stepping, the old land, friends)
 
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| 1 | **Lost Footing** | Passive | An exiled foe comes back unable to jump or sprint for 3 seconds |
-| 3 | **Old Roots** | Passive | Borrowed Ground brings the old world's grass and flowers with it, and foes standing on it are slowed |
-| 6 | **Pocket** | Active | Keep nine things in the between, your own pocket that goes everywhere with you |
-| 10 | **Old Stone / Landslide** | Evolution | See above |
-| 14 | **Banish / Return to Sender** | Evolution | See above |
-| 14 | **Shut Out** | Passive | A foe exiled twice within 10 seconds comes back weakened: its blows do half for 5 seconds |
-| 18 | **Elsewhere** | Capstone | Once a minute, a blow that would kill you exiles you instead: you're gone for 2 seconds and come back with 4 hearts |
+| 1 | **Slip Free** | Passive | Breaking apart slips you out of webs, snares, grabs and anything holding you |
+| 3 | **Into the Blow** | Passive | Stepping toward a blow, not away from it, makes the window that blows pass through longer |
+| 6 | **Take a Hand** | Active | A friend you touch breaks apart with you: step together, or walk the old land together |
+| 10 | **Splinters / Long Walk** | Evolution | See above |
+| 14 | **Open House** | Passive | Friends who walk into any of your seams come out of the farthest one |
+| 18 | **Held Together** | Capstone | Once every two minutes, a blow that would kill you breaks you into shards instead. You re-form at your nearest seam with 4 hearts and every shard cracked |
 
-### Fracture (opens at Level 20: the burden mastered)
+### Old Land (exile and borrowed ground)
 
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
-| 20 | **Steady Hands** | Passive | Fracture eases twice as fast while you aren't cutting |
-| 21 | **Stutter Step** | Passive | When a stutter catches your foes it never catches you, and your next cut in that moment lands a critical hit |
-| 23 | **Old Self / Many Selves** | Evolution | See above |
-| 25 | **Closing Seams** | Signature | Every shard leaves your body and cuts a seam round one foe or a crowd, a cage of seams with the old world showing through them all; then every seam closes at once |
-| 27 | **Cracked Clock** | Active | Make a stutter happen now: everything within 8 blocks but you and your friends freezes for half a second. It adds Fracture instead of easing it |
-| 27 | **Shatterpoint's Edge** | Passive | Shatterpoint lasts 4 seconds longer before its stutters catch you |
-| 30 | **Unbroken** | Capstone | Once a day, the reformed blade's cracks close for 20 seconds: it cuts through anything, and Worldcuts cost no cracks. *Proposed:* it replaces Ghost of the Blade, since every bearer reforms the sword from Level 20 |
+| 1 | **Old Sun** | Passive | The old land's light through a seam slowly mends you and any friend standing in it |
+| 3 | **Undertow** | Passive | Foes beside a seam as it slams are dragged off their feet toward it |
+| 6 | **Lost Footing** | Passive | An exiled foe comes back unable to jump or sprint for 3 seconds |
+| 6 | **Pocket** | Active | A ledge in the old land that keeps nine things for you, wherever you are (no shulker boxes). Lose the skill and they fall at your feet |
+| 10 | **Long Fall / Return to Sender** | Evolution | See above |
+| 10 | **Closing Seams** | Signature | Your shards leave you and cut a cage of seams round a crowd; then every one slams shut at once |
+| 14 | **Old Stone / Landslide** | Evolution | See above |
+| 18 | **Crowded Sky** | Capstone | Exile takes up to six foes at once. They knock into each other as they tumble, and all come out together |
+
+### Heart (opens at Level 20: the burden mastered)
+
+| Level | Node | Kind | What it does |
+| --- | --- | --- | --- |
+| 20 | **Steady Beat** | Passive | Cracks mend twice as fast while every shard is home |
+| 21 | **Between Beats** | Passive | Your own heart never freezes you again, and nothing you do in a skipped beat cracks a shard |
+| 23 | **Twice Home / Drag** | Evolution | See above |
+| 25 | **Old Self** | Signature | The you who never crossed still has the power you lost. For 10 seconds they stand in the old land behind your seams, and strike out through every open one with a move of it |
+| 27 | **Skip** | Active | Make your heart skip now: foes within 8 blocks freeze for a second. It cracks two shards |
+| 27 | **Breaking Point** | Passive | Shatterpoint lasts 4 seconds longer, and a foe struck down in it adds another |
+| 30 | **Unbroken** | Capstone | Once a day, every crack closes for 20 seconds: the blade cuts through anything, and nothing you do cracks it |
 
 ## Classes and Supers
 
 | Class | Super | What it does |
 | --- | --- | --- |
-| Offense | **Thousand Doors** | Seams open all round your target, and from each an other self steps out, cuts once and is gone |
-| Defense | **Other Side** | Your whole party steps aside for 8 seconds: blows pass through everyone and foes lose you |
-| Support | **Crossroads** | A door for everyone to anywhere you've stood today, open for 15 seconds |
+| Offense | **Thousand Doors** | Seams open all round your target, and out of each steps another you, who cuts once and is gone |
+| Defense | **Other Side** | For 8 seconds a ring of seams circles your team, swallows every blow and shot, and sends them back out at whoever made them |
+| Support | **Crossroads** | The places you've stood today, your home and your waymarks hang in front of you. Look at one for a moment and a door for everyone opens to it for 15 seconds; friends near it are mended |
 
 ## Hidden techniques
 
-Found by experimenting, not bought (decided for all ten sets). Found once, they're yours for good.
+Found by experimenting, not bought. Found once, they're yours for good.
 
 | Technique | How it's found | What it does |
 | --- | --- | --- |
-| **Look Back** | Sneak and look into a seam you hold open | You see the old world at this place: what stands there now |
-| **Clockwatcher** | Hold a clock | Its hands shiver a moment before each stutter, so you know when one is coming |
-| **Hilt and Blade** | Hold the hilt in your off hand | Fracture builds half as fast |
-| **Short Fall** | Step aside just before you hit the ground | You land in the between and take no fall damage |
-| **Pearl Through** | Throw an ender pearl into a Doorway | It comes out of the other door and flies on |
-| **Out of Harm's Way** | Exile a creeper that is about to blow | It goes off in the between, and nothing here is harmed |
-| **Stopped Sand** | Drawing Cut a falling block during a stutter | It stays hanging in the air where it was cut, as a block you can build on |
+| **Someone Stayed** | Look into a seam where a player who stayed in the old world is standing | You see each other through it, for as long as it is open |
+| **The Long Drop** | Lay one seam flat and hang another above it | Whatever falls in keeps falling, faster and faster, until you sheathe |
+| **Clockwatcher** | Hold a clock | Its hands jump a second before the heartbeat comes |
+| **In Tune** | Strike a bell with the hilt | Your shards ring with it and two cracks close |
+| **Short Fall** | Step aside just before you hit the ground | You land in pieces and take no fall damage |
+| **Out of Harm's Way** | Exile a creeper that is about to blow | It goes off in the old land's sky, and nothing is harmed on either side |
+| **Pearl Through** | Throw an ender pearl into a seam | It flies out of the one you look at, and takes you with it |
 
 ## Reactions
 
-Worldwalking's element is the between. Reactions happen on their own, without a hand-made combo for each pair
-(decided for all ten).
+Worldwalking's element is the between. Reactions happen on their own. Aurora's and Sunborn's work now; the others arrive
+with the powers they need.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | The shards are iron to Aurora: her field can pull them, and a magnetized shard homes in on her target |
-| Sunborn (light) | A beam into one end of a Doorway comes out of the other; Sunwings through it keep their speed |
-| Redshift (speed) | A runner through a Doorway keeps their speed and is flung out of the far side |
-| Heavyweight (strength) | A foe thrown into an Exile seam is gone twice as long |
-| Mirage (illusion) | Seams show what is real: a decoy seen through a seam vanishes |
+| Aurora (iron) | The shards are iron to her: her field can pull one along, seam and all |
+| Sunborn (light) | A beam into one seam comes out of every other at once, split between them |
+| Redshift (speed) | A runner through a seam keeps their speed and is flung out |
+| Heavyweight (strength) | A foe thrown into a seam comes out twice as hard |
+| Mirage (illusion) | Seams show what is real: a decoy seen through one vanishes |
 | Entropy (decay) | An exiled foe comes back aged, its armour rusted |
-| Overgrowth (growth) | Vines grown into a Doorway take root on the far side |
+| Overgrowth (growth) | Vines grown into a seam come out of every other |
+
+## The world feeds it (never switches it off)
+
+| Stronger | Weaker |
+| --- | --- |
+| Thin places, where the crossing tore the worlds: landing craters, heaps of the End's pieces, Aerolite. Cracks mend fast | Deep underground: the old land is solid there too, so there's no walking in it (seams still open) |
+| The new End, where the worlds are thinnest: 3 more seconds in the old land | The new Nether: its heat warps every cut, and seams close sooner |
+| The flare's last days: every seam opens wider | Storms: your heart skips more often |
+
+## What makes it its own power
+
+| Not... | Because |
+| --- | --- |
+| **Vibe** | Vibe opens a door from A to B. Here there is a land between: you see into it, walk in it, leave foes tumbling in it, and pull its ground out |
+| **Space-Time** | It never slows, stops or rewinds time on purpose. The skipped beat is a burden that comes when it likes. The Other You is a second body beside you; Old Self never leaves the old land |
+| **Phasing, Invisibility** | You are only untouchable while you're in pieces (under half a second) or walking in the old land, where you can't touch anything either |
 
 ## The story
 
-- **The crossing:** the hole tears the old power out, but the shards come through, and the hilt crosses in the pack.
-  Stutters start at landfall, before any power wakes.
-- **Awakening:** in danger, the shards tear out of the skin on their own and cut the blow away; for a moment the bearer
-  is pulled half out of the world and sees the old world through the cut.
-- **The hilt:** from Level 20 the shards can be called onto it, and while they are, it hums. The way back, **the
-  Seam**, waits for a later update, and the whole sword is what will cut it ([2.0-plan.md](2.0-plan.md), section 6).
-- **What the scientist says:** at the observatory he notices the stutters round the bearer and measures them (clocks
-  near them lose a second an hour). He thinks it's the planet's field acting on the iron in the shards (wrong: it is
-  cracked time).
+The rest of these wait for the story of 2.0, except where they say otherwise.
 
-## Open for the user
-
-1. The shards: is this the right mix of gift and burden? Stutters come whether you use the power or not, and Fracture
-   and Splintered are the price of cutting too fast.
-2. Seam style: a sword duelist with the shards as the blade?
-3. **Old Self** lets your other self use one move of the power the hole tore out of you. That touches the plan's open
-   question 10 (can an old power ever come back?).
-4. If the bearer stops playing, should Worldwalking wait for them, or go to someone else? *Suggested: it waits; the
-   shards are in their body.*
-5. The names: shards, Fracture, Splintered, Shatterpoint, Seam style, the moves, the branches.
-6. Anything to cut, or any move you want that isn't here.
-7. The whole sword's five keys (Heavy Cut, Worldcut, Waymark, Turn Aside, Rend), and how many waymarks: *proposed* one
-   at Level 20, two at 25, three at 30.
-8. **Unbroken** in place of Ghost of the Blade as the Fracture capstone.
-
-## For agents (when building)
-
-- Read [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md),
-  [ultimates.md](agents/ultimates.md), the animation skill and Matter Assembly's notes, then [aurora.md](aurora.md) and
-  [sunborn.md](sunborn.md): the shared systems are built once with Aurora as their first user.
-- The power id is `worldwalking`. "Echo" is Empathic Mimicry's word for a borrowed power's use, so the other-world self
-  is **Other Self**; "Afterimage" is taken.
-- **One question, one place:** who carries the shards is decided once, at the last cut (`endgame/LastCut` already
-  sends the blade into whoever held it); keep that on record in `NewWorldData` and ask it everywhere.
-- **Stutters are cracked time:** reuse part one's stutter (`time/TimeCrack`, Freeze's breaking-glass hitch) for the
-  sound and the hold, so the two read as the same thing.
-- **Other Ground** reads the old world's land height at the same column with `ChunkGenerator.getBaseHeight` on the
-  Overworld's generator, which never loads a chunk. **Borrowed Ground** takes its blocks from the same generator's
-  column, then fades them back.
-- **The reformed sword is the hilt item itself:** its renderer draws the blade from the item's piece state (which
-  places are steel, light or cracked), so it looks the same in the hand, in first person and on the ground. The two
-  stances are one fighting style with two sets of moves on `FightingStyles`, not a second system.
-- **Waymarks** live in saved data (owner, dimension, position), and the standing shard is drawn from that record, so a
-  chunk unloading never loses one.
-- **Worldcut** is a door entity with an end at each place, like Doorway; across dimensions it uses the vanilla
-  dimension change. Its view is a palette per place (sky, haze and ground from the biome at the far end), never a
-  rendered view of the far place. Reaching a dimension is recorded per player, so a cut never skips the story.
-- **Exile** keeps the mob where it was, hidden (no AI, no collision, not drawn), instead of removing it, so nothing is
-  lost if its chunk unloads ([village-events.md](agents/village-events.md), "unloaded chunks").
-- **Effect sketches** (December 21, 2026): `tools/effect-sketches/worldwalking.html` (`worldwalking.js`, on the same
-  `kit.js` and `app.js` as Aurora and Sunborn) and the themed tree `worldwalking-tree.html`, on the same private page
-  (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its five rules are the power's look:
-  1. **No thin lines:** shards are wedges of steel; a seam is an eye-shaped opening with a bright rim; a crack is a
-     pane of broken glass.
-  2. **The plan, then the cut:** a seam first shows as a soft silver glow where it will open, then a shard flies from
-     the body and cuts it open.
-  3. **Areas are telegraphed by seams on the ground,** lying flat and opening where the move will land (Aurora's
-     telegraph is compass needles, Sunborn's focal rings).
-  4. **What a cut strikes answers** with a silver flash, a pane of broken glass on the struck face that falls away, and
-     a violet glint.
-  5. **Through every seam, the other world's light:** its sky and warmth, whatever time it is here.
-
-  The tree screen's theme: each branch is a seam torn out from the hilt of the broken sword in the middle, open as far
-  as the furthest node learned, with the old world showing through it; nodes are shards of steel. The hilt turns its
-  broken blade toward the cursor (3, 5, 7 or 9 of its nine places steel by Level; from 20 the rest are violet light, as
-  in the reformed sword, and at 30 its cracks glow), and a small seam opens where it points. Every so often time stutters: the screen stops for a moment and a ring of glass panes
-  breaks out from the hilt (rarer once Steady Hands is learned; clicking the hilt makes one, as Cracked Clock does).
+- **The crossing:** the hole tears the old power out and forges the steel in. The hilt crosses in the pack.
+- **Landfall (works now):** the heartbeats start before anything else does: until the power wakes, the bearer only hears
+  them. Clocks near the bearer lose a second an hour.
+- **Awakening (works now):** the heart stops, and the blade cuts a way to look home ([How it wakes](#how-it-wakes)).
+- **Level 20:** the hilt starts to hum in the pack, and the shards answer it.
+- **What the scientist says:** at the observatory they measure the skipped beats and call it the planet's field acting
+  on iron in the blood (wrong: it is cracked time).
+- **The way back, the Seam,** is what the whole sword will cut in a later update.

@@ -1,0 +1,693 @@
+package com.jayptucker.heroesevolved.gui;
+
+import com.jayptucker.heroesevolved.client.VisualComfort;
+import com.jayptucker.heroesevolved.skills.SkillCatalog;
+import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
+import org.joml.Matrix4f;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+/**
+ * A new-world power's skill tree, drawn as a compass (the user chose it in December 2026 over the columns of hexes; the
+ * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html} and {@code worldwalking-tree.html}). The four branches are its points,
+ * the late one at the north; every ring outward is the next Level that branch opens something at; and nothing joins the
+ * nodes, because each branch is drawn in the power's own art and fills outward as it is learned.
+ *
+ * <p>This class only lays out and draws. What a node's state is, what a click does and what the card says stay in
+ * {@code PowersScreen}, the same for every power. The compass is an ellipse, so it uses the width a menu has: a place on
+ * it is an angle and a radius of 0 to 1 ({@link #px}, {@link #py}).</p>
+ *
+ * <p><b>Adding a power:</b> a {@link Look} (its colours, and where its pointer rests) and, if its art is a new kind, a
+ * branch, a node, a middle and a pointer beside {@link #curtain}/{@link #beams}, {@link #lode}/{@link #drop},
+ * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
+ * ({@link SeamCompass}, Worldwalking's).</p>
+ */
+public final class CompassTree {
+    /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
+    public enum State { LEARNED, READY, WAITING, LOCKED }
+
+    /** Where a node stands: its ring (0 the innermost), its place among those on it, and its middle on the screen. */
+    public record Place(SkillCatalog.Node node, int ring, int index, int of, float x, float y, float radius) {}
+
+    private record Box(float x, float y, float w, float h) {
+        boolean hits(Box o) { return x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h; }
+    }
+
+    /** Each power's look: the colours of its names, the dark behind it, and where its pointer rests. */
+    private enum Look {
+        AURORA(0xFFEAFFF7, 0xFF9CF5CF, 0xFF9FB3B0, 0xF003060B, -HALF_PI), SUNBORN(0xFFFFF6E2, 0xFFFFD98A, 0xFFBFAE98, 0xF0070504, -HALF_PI),
+        WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2);
+        final int bright, ready, dim, dark; final float rest;
+        Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
+        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING; default -> AURORA; }; }
+    }
+
+    static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
+    /** Each branch's bearing, by its place in the tree: south, east, west and, for the late one, north. */
+    static final float[] BEARING = {HALF_PI, 0, (float) Math.PI, -HALF_PI};
+    private static final float[] SEED = {4.1F, 2.9F, 5.7F, 1.3F};
+    /** Half the arc a branch's art covers. */
+    private static final float SPAN = .64F;
+
+    static float ring(int k) { return .2F + .152F * k; }
+
+    private final String power;
+    private final Look look;
+    final float cx, cy, rx, ry, r;
+    final int left, top, width, height;
+    private final List<Place> places = new ArrayList<>();
+    private final float textScale;
+
+    /** Lays {@code power}'s tree out in the box. */
+    public CompassTree(String power, int left, int top, int width, int height) {
+        this.power = power;
+        look = Look.of(power);
+        this.left = left; this.top = top; this.width = width; this.height = height;
+        cx = left + width / 2F; cy = top + height / 2F;
+        rx = width / 2F - 8; ry = height / 2F - 8;
+        r = Math.min(rx, ry);
+        // Whole screen pixels to each pixel of a letter wherever the menu's scale allows, so small names stay crisp.
+        double gui = Minecraft.getInstance().getWindow().getGuiScale();
+        textScale = gui >= 4 ? .5F : gui >= 3 ? 2 / 3F : gui >= 2 ? .75F : 1;
+        List<SkillCatalog.Node> nodes = SkillCatalog.nodes(power);
+        for (int b = 0; b < BEARING.length; b++) {
+            int branch = b;
+            List<Integer> levels = nodes.stream().filter(n -> n.branch() == branch).map(SkillCatalog.Node::opensAt).distinct().sorted().toList();
+            for (int k = 0; k < levels.size(); k++) {
+                int level = levels.get(k);
+                List<SkillCatalog.Node> here = nodes.stream().filter(n -> n.branch() == branch && n.opensAt() == level).toList();
+                for (int i = 0; i < here.size(); i++) places.add(place(here.get(i), k, i, here.size()));
+            }
+        }
+    }
+
+    private Place place(SkillCatalog.Node n, int k, int i, int of) {
+        float bearing = BEARING[n.branch()], ring = ring(k), off = i - (of - 1) / 2F;
+        boolean side = side(n.branch());
+        // Across the branch: as far apart as names need on a north or south branch, and a name's height on the others.
+        float across = off * (side ? Math.max(17, ry * .27F) : Math.max(34, rx * .23F));
+        float along = ring * (side ? rx : ry), bow = side ? across * across / (2.6F * ry) * rx / ry * .35F : across * across / (2.6F * rx) * ry / rx;
+        float x = side ? cx + Math.signum((float) Math.cos(bearing)) * (along - bow) : cx + across;
+        float y = side ? cy + across : cy + Math.signum((float) Math.sin(bearing)) * (along - bow);
+        return new Place(n, k, i, of, x, y, ring);
+    }
+
+    private static boolean side(int branch) { return branch == 1 || branch == 2; }
+
+    public List<Place> places() { return places; }
+
+    /** The node under the mouse (the nearest one within reach of it), or null. */
+    public Place at(double mouseX, double mouseY) {
+        Place best = null;
+        double near = Math.max(8, r * .09F);
+        for (Place p : places) {
+            double d = Math.hypot(p.x - mouseX, p.y - mouseY);
+            if (d < near) { near = d; best = p; }
+        }
+        return best;
+    }
+
+    float px(float angle, float radius) { return cx + (float) Math.cos(angle) * radius * rx; }
+    float py(float angle, float radius) { return cy + (float) Math.sin(angle) * radius * ry; }
+    /** The bearing of a point on the screen, on this flattened compass. */
+    private float bearing(double x, double y) { return (float) Math.atan2((y - cy) / ry, (x - cx) / rx); }
+
+    // ---- what moves: kept between frames, one compass at a time
+
+    private static final Map<String, Set<String>> KNOWN = new HashMap<>();
+    record Ripple(String node, float at) {}
+    static final List<Ripple> RIPPLES = new ArrayList<>();
+    static float pointer = -HALF_PI, focus;
+    private static float spin, last;
+
+    private static float seconds() { return (Util.getMillis() % 3_600_000L) / 1000F; }
+    static float wrap(float a) { return (float) Math.atan2(Math.sin(a), Math.cos(a)); }
+
+    private void step(float now, Set<String> learned, boolean near, float toward) {
+        Set<String> known = KNOWN.put(power, new HashSet<>(learned));
+        if (known != null) for (String id : learned) if (!known.contains(id)) RIPPLES.add(new Ripple(id, now));
+        RIPPLES.removeIf(p -> now - p.at > 1.6F || now < p.at);
+        float dt = Math.clamp(now - last, 0, .05F);
+        last = now;
+        float target = near ? toward : look.rest, off = wrap(target - pointer);
+        spin += (55 * off - 6.5F * spin) * dt;
+        pointer += spin * dt;
+        focus += ((near ? Math.max(0, 1 - Math.abs(off) / .5F) : 0) - focus) * Math.min(1, dt * 8);
+    }
+
+    // ---- drawing
+
+    /**
+     * Draws the whole compass: the night (or the dusk) behind it, the four branches, the middle, every node, the pointer
+     * that follows the mouse, and every name there is room for. {@code named} says which nodes may be named.
+     */
+    public void draw(GuiGraphics g, Font font, Function<SkillCatalog.Node, State> state, Set<String> learned, int level,
+                     String selected, int mouseX, int mouseY) {
+        float now = seconds(), t = VisualComfort.reduceFlashing() ? now * .3F : now;
+        boolean inside = mouseX >= left && mouseX < left + width && mouseY >= top && mouseY < top + height;
+        boolean near = inside && Math.hypot(mouseX - cx, mouseY - cy) > r * .1F;
+        step(now, learned, near, bearing(mouseX, mouseY));
+        boolean sun = look == Look.SUNBORN;
+        Place over = inside ? at(mouseX, mouseY) : null;
+
+        g.fill(left, top, left + width, top + height, look.dark);
+        g.flush();
+        g.enableScissor(left, top, left + width, top + height);
+        if (look == Look.WORLDWALKING) SeamCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
+        names(g, font, state, learned, level, over);
+        g.flush();
+        g.disableScissor();
+    }
+
+    /** Aurora's and Sunborn's charts, whose art is all light. */
+    private void field(GuiGraphics g, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, String selected, Place over, float t, float now, boolean sun, boolean inside, int mouseX, int mouseY) {
+        Light light = new Light(g.pose().last().pose());
+        dust(light, t, sun);
+        light.blob(cx, cy, rx * 1.1F, ry * 1.1F, sun ? 0x3C220C : 0x14283C, .5F);
+        for (int b = 0; b < BEARING.length; b++) {
+            if (sun) beams(light, b, t, now, learned, level);
+            else curtain(light, b, t, now, learned, level, inside ? mouseX : cx, inside ? mouseY : cy);
+        }
+        if (sun) sun(light, t, level); else rose(light, t, level, inside, mouseX, mouseY);
+        for (Place p : places) {
+            boolean lit = p == over || p.node.id().equals(selected);
+            if (sun) drop(light, p, state, lit, t); else lode(light, p, state, lit, t);
+        }
+        if (sun) lens(light, t, mouseX, mouseY);
+        light.finish(true);
+        if (!sun) { Light solid = new Light(g.pose().last().pose()); needle(solid); solid.finish(false); }
+    }
+
+    /** Stars turning in and out (Aurora's night), or motes drifting up through the light (Sunborn's). */
+    private void dust(Light light, float t, boolean sun) {
+        for (int i = 0; i < 90; i++) {
+            float x = hash(i * 3.1F + 1), y = hash(i * 7.7F + 2), z = .3F + .45F * hash(i * 1.3F), phase = hash(i * 5.9F) * TAU;
+            if (sun) { y = ((y - t * .006F * (z + .4F)) % 1 + 1) % 1; x += .01F * Math.sin(t * .5F + phase); }
+            float a = sun ? .08F + .3F * (.5F + .5F * sin(t * 1.3F + phase)) : .12F + .4F * (.5F + .5F * sin(t * 1.3F + phase));
+            light.square(left + x * width, top + y * height, z, sun ? 0xFFD696 : 0xDCEBFF, a);
+        }
+    }
+
+    static float hash(float x) { double v = Math.sin(x * 127.1) * 43758.5453; return (float) (v - Math.floor(v)); }
+    static float sin(float x) { return (float) Math.sin(x); }
+    static float bell(float x, float width) { float q = x / width; return (float) Math.exp(-q * q); }
+
+    boolean opened(int branch, int level) {
+        return places.stream().filter(p -> p.node.branch() == branch).anyMatch(p -> level >= p.node.opensAt());
+    }
+    /** How far out a branch is lit: to the furthest thing learned in it, or a glimmer at its root. */
+    float reach(int branch, Set<String> learned) {
+        float out = 0;
+        for (Place p : places) if (p.node.branch() == branch && learned.contains(p.node.id())) out = Math.max(out, p.radius);
+        return out;
+    }
+    /** How much a newly learned node lifts the light at {@code angle} in its branch, spreading out from it. */
+    private float ripple(int branch, float angle, float now) {
+        float lift = 0;
+        for (Ripple one : RIPPLES) for (Place p : places) {
+            if (p.node.branch() != branch || !p.node.id().equals(one.node)) continue;
+            float dt = now - one.at, d = (float) Math.hypot(px(angle, p.radius) - p.x, py(angle, p.radius) - p.y) / r;
+            lift += 1.5F * bell(d - dt * .87F, .13F) * Math.max(0, 1 - dt / 1.6F) + 1.2F * Math.max(0, 1 - dt / .5F) * bell(d, .15F);
+        }
+        return lift;
+    }
+
+    // -- Aurora: curtains, Lodes, a compass
+
+    private static final float[] GREEN = {77, 255, 153}, TEAL = {46, 217, 219}, VIOLET = {153, 92, 255}, RED = {255, 51, 66},
+            ROSE = {255, 120, 140}, SEAM = {210, 255, 255};
+
+    /** A curtain's colour going up it: a green hem, then teal and violet, or rose and red in the Storm. */
+    private static void aurora(float u, boolean red, float white, float[] out) {
+        float[] mid = red ? ROSE : TEAL, high = red ? RED : VIOLET;
+        if (u < .12F) mix(GREEN, GREEN, 0, out);
+        else if (u < .4F) mix(GREEN, mid, (u - .12F) / .28F, out);
+        else mix(mid, high, Math.min(1, (u - .4F) / .35F), out);
+        if (white > 0) mix(out, SEAM, Math.min(1, white), out);
+    }
+    private static void mix(float[] a, float[] b, float k, float[] out) { for (int i = 0; i < 3; i++) out[i] = a[i] + (b[i] - a[i]) * k; }
+
+    private void curtain(Light light, int branch, float t, float now, Set<String> learned, int level, float mouseX, float mouseY) {
+        boolean red = branch == 3, open = opened(branch, level);
+        float bearing = BEARING[branch], seed = SEED[branch], out = reach(branch, learned), from = ring(0) - .075F, end = 1.06F;
+        float lit = out > 0 ? out + .09F : from + .06F, pull = Math.min(1, (float) Math.hypot(mouseX - cx, mouseY - cy) / (r * .4F)), toward = bearing(mouseX, mouseY);
+        int slices = 56;
+        float[] c = new float[3];
+        for (int j = 0; j < slices; j++) {
+            float a0 = bearing - SPAN + 2 * SPAN * j / slices, a1 = bearing - SPAN + 2 * SPAN * (j + 1.03F) / slices, am = (a0 + a1) / 2;
+            // The hem folds and the folds travel along it; the rays slide sideways and flicker.
+            float fold = .024F * sin(am * 11 - t * 1.3F + seed) + .012F * sin(am * 23 + t * 1.9F), s = j - t * 3.2F + seed * 13;
+            float k = sin(s * .93F + t * 1.7F) * sin(s * .41F - t * .9F + seed) * .5F + .5F;
+            k = k * k * (.6F + .4F * sin(s * 2.7F + t * 4 + seed));
+            float edge = Math.min(1, Math.min(j, slices - 1 - j) / 7F);
+            float ghost = (open ? .08F : .1F) * edge * (.6F + .6F * k) * (.8F + .2F * sin(t * 1.1F + j * .2F));
+            for (int q = 0; q < 5; q++) {
+                float u0 = q / 5F, u1 = (q + 1) / 5F;
+                light.color(red ? 0x96465A : 0x995CFF);
+                light.band(this, a0, a1, lerp(u0, from, end) + fold, lerp(u1, from, end) + fold, ghost * (1 - u0), ghost * (1 - u1));
+            }
+            if (!open) continue;
+            float boost = ripple(branch, am, now) + .55F * pull * bell(wrap(am - toward), .24F);
+            float strong = (.3F + .9F * k) * edge * (.85F + boost) * (out > 0 ? 1 : .55F);
+            float hem = from + fold, crest = lit + fold * 1.5F + .035F * sin(am * 5 + t * .9F + seed);
+            float w1 = ((t * .22F + .12F * sin(am * 3 + t * .5F) + seed) % 1 + 1) % 1, w2 = (w1 + .5F) % 1;
+            int steps = 9;
+            float[] c0 = new float[3];
+            float before = 0;
+            for (int q = 0; q <= steps; q++) {
+                float u = q / (float) steps, wave = .9F * (bell(u - w1, .09F) + bell(u - w2, .09F)) * (1 - u);
+                float shape = u < .06F ? 1.3F : 1.25F * (float) Math.pow(1 - u, 1.3);
+                float alpha = Math.clamp(strong * (shape + wave * (.5F + k)), 0, 1);
+                aurora(u, red, wave * .8F + boost * .3F, c);
+                if (q > 0) light.band(this, a0, a1, lerp((q - 1) / (float) steps, hem, crest), lerp(u, hem, crest), c0, before, c, alpha);
+                System.arraycopy(c, 0, c0, 0, 3);
+                before = alpha;
+            }
+        }
+    }
+
+    private static float lerp(float t, float a, float b) { return a + (b - a) * t; }
+
+    static float size(SkillCatalog.Node n) {
+        return n.capstone() ? 1.28F : n.signature() ? 1.55F : n.active() ? 1.15F : n.evolution() ? 1.08F : 1;
+    }
+    /** The scale nodes are drawn at: a passive's half length. */
+    float unit() { return Math.max(3.4F, r * .037F); }
+
+    /** A node as a Lode: a charged sliver standing along the field. A pair of evolutions lean together. */
+    private void lode(Light light, Place p, Function<SkillCatalog.Node, State> state, boolean picked, float t) {
+        SkillCatalog.Node n = p.node;
+        State is = state.apply(n);
+        boolean has = is == State.LEARNED, ready = is == State.READY, red = n.branch() == 3;
+        float size = unit() * size(n), pulse = .55F + .45F * sin(t * 3 + p.radius * 15);
+        float lean = n.evolution() ? twinLean(p) : 0, angle = (float) Math.atan2(p.y - cy, p.x - cx) + lean;
+        int tint = red ? 0xFF788C : 0x5DE8E0;
+        if (has) light.blob(p.x, p.y, size * 2.6F, size * 2.6F, tint, .4F);
+        if (ready) light.blob(p.x, p.y, size * 2.2F, size * 2.2F, 0x2ED9DB, .2F * pulse);
+        if (n.active() && !n.signature() && (has || ready)) light.donut(p.x, p.y, size * 1.5F, tint, has ? .4F : .2F);
+        if (n.signature() && (has || ready)) light.donut(p.x, p.y, size * 1.5F, 0x4DFF99, has ? .6F + .2F * sin(t * 2) : .28F);
+        if (picked) light.donut(p.x, p.y, size * 1.9F, 0xB8FFFF, .5F);
+        int core = has ? 0xEFFFFD : ready ? 0x5CF2EC : 0x6B7480;
+        float a = has ? 1 : ready ? .6F + .4F * pulse : is == State.WAITING ? .75F : .5F, w = size * .24F;
+        light.spindle(p.x, p.y, angle, size, w, core, a);
+        if (n.capstone()) light.spindle(p.x, p.y, angle + HALF_PI, size * .8F, w, core, a);
+        if (has) light.spindle(p.x, p.y, angle, size * .7F, w * .5F, 0xFFFFFF, 1);
+    }
+
+    private float twinLean(Place p) {
+        for (Place o : places) if (o.node.id().equals(p.node.rival())) {
+            float mine = (float) Math.atan2(p.y - cy, p.x - cx), its = (float) Math.atan2(o.y - cy, o.x - cx);
+            return Math.signum(wrap(its - mine)) * .42F;
+        }
+        return 0;
+    }
+
+    /** The middle: a compass rose in a ring of Lodes, more of them at Levels 10, 20 and 30, all turning to face the mouse. */
+    private void rose(Light light, float t, int level, boolean inside, float mouseX, float mouseY) {
+        for (int b = 0; b < BEARING.length; b++)
+            light.spindle(cx + (float) Math.cos(BEARING[b]) * r * .06F, cy + (float) Math.sin(BEARING[b]) * r * .06F, BEARING[b], r * .05F, r * .012F, b == 3 ? 0xB8606C : 0x6F7D8A, .9F);
+        int n = grown(level);
+        for (int i = 0; i < n; i++) {
+            float a = i / (float) n * TAU + t * .12F, x = cx + (float) Math.cos(a) * r * .135F, y = cy + (float) Math.sin(a) * r * .135F;
+            float to = (float) Math.atan2(mouseY - y, mouseX - x), angle = inside ? a + wrap(to - a) * .75F : a;
+            light.blob(x, y, r * .025F, r * .025F, 0x2ED9DB, inside ? .5F : .35F);
+            light.spindle(x, y, angle, r * .024F, r * .006F, 0xE8FFFD, .95F);
+        }
+    }
+    private static int grown(int level) { return level >= 30 ? 20 : level >= 20 ? 16 : level >= 10 ? 12 : 8; }
+
+    /** The needle: its red end follows the mouse, and swings back to north when the mouse leaves. */
+    private void needle(Light solid) {
+        // On the flattened compass a bearing isn't an angle on the screen: point at where it lies.
+        float a = (float) Math.atan2(Math.sin(pointer) * ry, Math.cos(pointer) * rx);
+        float far = r * .16F, back = r * .11F, w = Math.max(1.2F, r * .022F), sx = -sin(a) * w, sy = (float) Math.cos(a) * w;
+        float dx = (float) Math.cos(a), dy = sin(a);
+        solid.color(0xDFE6EA); solid.tri(cx + sx, cy + sy, 1, cx - dx * back, cy - dy * back, 1, cx - sx, cy - sy, 1);
+        solid.color(0xFF4656); solid.tri(cx + sx, cy + sy, 1, cx + dx * far, cy + dy * far, 1, cx - sx, cy - sy, 1);
+        solid.disc(cx, cy, w * .9F, 0x26313D, 1);
+        solid.disc(cx, cy, w * .45F, 0xB9C7CC, 1);
+    }
+
+    // -- Sunborn: sunbeams, drops of Daylight, the sun and a lens
+
+    private static final float[] WHITE = {255, 250, 236}, GOLD = {255, 199, 87}, AMBER = {255, 148, 51}, DUSK = {255, 128, 112}, DEEP = {255, 80, 96};
+
+    /** Sunlight's colour out along a beam: white at the root, gold, amber and rose (rose sooner in Corona). */
+    private static void sunlight(float u, boolean red, float white, float[] out) {
+        float turn = red ? .45F : .55F;
+        if (u < .12F) mix(WHITE, GOLD, u / .12F, out);
+        else if (u < turn) mix(GOLD, red ? DUSK : AMBER, (u - .12F) / (turn - .12F), out);
+        else mix(red ? DUSK : AMBER, red ? DEEP : DUSK, Math.min(1, (u - turn) / .45F), out);
+        if (white > 0) mix(out, WHITE, Math.min(1, white), out);
+    }
+
+    private void fan(Light light, float a0, float a1, float r0, float r1, boolean red, float white, float alpha, float power, float shift) {
+        if (r1 <= r0 + .01F || alpha <= .002F) return;
+        int steps = 7;
+        float[] c0 = new float[3], c = new float[3];
+        float before = 0;
+        for (int q = 0; q <= steps; q++) {
+            float u = q / (float) steps, a = Math.clamp(alpha * (u < .05F ? 1.05F : (float) Math.pow(1 - u, power)), 0, 1);
+            sunlight(shift + (1 - shift) * u, red, white, c);
+            if (q > 0) light.band(this, a0, a1, lerp((q - 1) / (float) steps, r0, r1), lerp(u, r0, r1), c0, before, c, a);
+            System.arraycopy(c, 0, c0, 0, 3);
+            before = a;
+        }
+    }
+
+    private void beams(Light light, int branch, float t, float now, Set<String> learned, int level) {
+        boolean red = branch == 3, open = opened(branch, level);
+        float bearing = BEARING[branch], seed = SEED[branch], out = reach(branch, learned), from = ring(0) - .085F, end = 1.08F, lit = out > 0 ? out + .09F : from + .06F;
+        int slices = 36;
+        for (int j = 0; j < slices; j++) {
+            float a0 = bearing - SPAN + 2 * SPAN * j / slices, a1 = bearing - SPAN + 2 * SPAN * (j + 1.03F) / slices, am = (a0 + a1) / 2;
+            float edge = Math.min(1, Math.min(j, slices - 1 - j) / 6F), boost = open ? ripple(branch, am, now) + .6F * focus * bell(wrap(am - pointer), .22F) : 0;
+            fan(light, a0, a1, from, end, red, 0, (open ? .07F : .05F) * edge * (1 + boost), 1, .5F);
+            if (open) fan(light, a0, a1, from, lit, red, boost * .35F, .22F * edge * (1 + boost) * (out > 0 ? 1 : .5F), 1.2F, 0);
+        }
+        // The rays: they sway and flicker, widening as they go.
+        int rays = 13;
+        for (int j = 0; j < rays; j++) {
+            float c = bearing - SPAN * .9F + 2 * SPAN * .9F * (j + .5F) / rays + .035F * sin(t * .45F + j * 1.7F + seed), w = .016F + .026F * (.5F + .5F * sin(j * 2.3F + seed));
+            float k = .5F + .5F * sin(t * 1.7F + j * 1.9F + seed * 3);
+            k = .35F + .65F * k * k;
+            float boost = open ? ripple(branch, c, now) + .6F * focus * bell(wrap(c - pointer), .22F) : 0, len = (lit - from) * (.8F + .3F * (.5F + .5F * sin(j * 3.1F + seed + t * .5F)));
+            fan(light, c - w, c + w, from, end, red, 0, (open ? .06F : .05F) * k, 1, .4F);
+            if (open) fan(light, c - w, c + w, from, from + len, red, boost * .4F, (out > 0 ? .62F : .3F) * k * (1 + boost), 1.1F, 0);
+        }
+        if (!open) return;
+        // Halos of light running out along the beam, as they do down Burning Glass.
+        for (int k = 0; k < 3; k++) {
+            float f = ((t * .2F + k / 3F + seed) % 1 + 1) % 1, at = from + (lit - from) * f, thick = .018F;
+            for (int j = 0; j < 24; j++) {
+                float a0 = bearing - SPAN + 2 * SPAN * j / 24, a1 = bearing - SPAN + 2 * SPAN * (j + 1.03F) / 24, edge = Math.min(1, Math.min(j, 23 - j) / 5F);
+                float a = .42F * edge * sin((float) Math.PI * f) * (out > 0 ? 1 : .4F);
+                light.color(0xFFEDB8);
+                light.band(this, a0, a1, at - thick, at, 0, a);
+                light.band(this, a0, a1, at, at + thick, a, 0);
+            }
+        }
+    }
+
+    /** A node as a drop of Daylight; a learned one is a small sun, a pair of evolutions held in one lens. */
+    private void drop(Light light, Place p, Function<SkillCatalog.Node, State> state, boolean picked, float t) {
+        SkillCatalog.Node n = p.node;
+        State is = state.apply(n);
+        boolean has = is == State.LEARNED, ready = is == State.READY, red = n.branch() == 3;
+        float size = unit() * .72F * size(n), pulse = .55F + .45F * sin(t * 3 + p.radius * 15);
+        int tint = red ? 0xFF9078 : 0xFFC757;
+        if (n.evolution()) for (Place o : places) if (o.node.id().equals(n.rival()) && o.index > p.index && is != State.LOCKED) {
+            float mx = (p.x + o.x) / 2, my = (p.y + o.y) / 2, half = (float) Math.hypot(o.x - p.x, o.y - p.y) / 2 + size * 2.4F;
+            boolean flat = Math.abs(o.x - p.x) > Math.abs(o.y - p.y);
+            light.hoop(mx, my, flat ? half : half * .42F, flat ? half * .42F : half, .16F, 0xFFEDB8, .3F);
+        }
+        if (has) light.blob(p.x, p.y, size * 3.4F, size * 3.4F, tint, .45F);
+        if (ready) light.blob(p.x, p.y, size * 2.8F, size * 2.8F, 0xFFC757, .24F * pulse);
+        if (n.active() && !n.signature() && (has || ready)) light.donut(p.x, p.y, size * 1.8F, tint, has ? .45F : .24F);
+        if (picked) light.donut(p.x, p.y, size * 2.5F, 0xFFF6E2, .55F);
+        if (has) light.burst(p.x, p.y, n.signature() ? 12 : 8, size * .8F, size * (n.signature() ? 3.4F : 2.2F), size * .3F, t * (n.signature() ? .5F : .25F) + p.radius * 7, 0xFFEDB8, .85F, t);
+        else if (n.signature() && ready) light.burst(p.x, p.y, 12, size * .8F, size * 2.5F, size * .26F, t * .3F, 0xFFC757, .4F * pulse, t);
+        if (n.capstone() && (has || ready)) for (int i = 0; i < 4; i++)
+            light.ray(p.x, p.y, t * .15F + .4F + i * HALF_PI, size * .4F, size * (has ? 3.6F : 2.6F) * (i % 2 == 1 ? .7F : 1), size * .34F, 0xFFFAEC, has ? 1 : .45F * pulse);
+        if (has) { light.disc(p.x, p.y, size, tint, 1); light.disc(p.x, p.y, size * .72F, 0xFFEDB8, 1); light.disc(p.x, p.y, size * .4F, 0xFFFFFF, 1); }
+        else if (ready) { light.disc(p.x, p.y, size * .85F, 0xFFC757, .5F + .3F * pulse); light.disc(p.x, p.y, size * .5F, 0xFFEDB8, .6F + .3F * pulse); }
+        else light.disc(p.x, p.y, size * .8F, 0x8A7C6A, is == State.WAITING ? .85F : .55F);
+    }
+
+    /** The middle: a sun that grows with Level (more rays, a halo at 20, an aureole at 30), its rays leaning to the lens. */
+    private void sun(Light light, float t, int level) {
+        int n = grown(level);
+        float disc = r * (.045F + .0007F * level);
+        if (level >= 30) light.burst(cx, cy, 24, disc * 1.1F, r * .19F, disc * .12F, -t * .04F, 0xFFEDB8, .3F, t);
+        light.blob(cx, cy, r * .2F, r * .2F, 0xFF9433, .32F);
+        for (int i = 0; i < n * 2; i++) {
+            float a = i / (n * 2F) * TAU + t * .06F, lean = 1 + 1.1F * focus * bell(wrap(a - pointer), .4F);
+            float len = disc + r * (i % 2 == 1 ? .035F : .07F) * (.85F + .15F * sin(t * 1.6F + i * 1.3F)) * lean;
+            light.ray(cx, cy, a, disc * .85F, len, disc * (i % 2 == 1 ? .16F : .24F), 0xFFC757, .8F);
+            light.ray(cx, cy, a, disc * .85F, disc + (len - disc) * .6F, disc * (i % 2 == 1 ? .07F : .1F), 0xFFFAEC, .9F);
+        }
+        if (level >= 20) light.donut(cx, cy, r * .115F, 0xFFEDB8, .36F + .08F * sin(t * 1.4F));
+        light.disc(cx, cy, disc, 0xFFC757, 1); light.disc(cx, cy, disc * .7F, 0xFFEDB8, 1);
+        light.blob(cx, cy, disc * 2.2F, disc * 2.2F, 0xFFFFFF, .4F);
+    }
+
+    /** The lens: it swings round the sun to face the mouse, and brings its light to a burning point there. */
+    private void lens(Light light, float t, float mouseX, float mouseY) {
+        float a = (float) Math.atan2(Math.sin(pointer) * ry, Math.cos(pointer) * rx), lx = cx + (float) Math.cos(a) * r * .155F, ly = cy + sin(a) * r * .155F;
+        float half = r * .055F, sx = -sin(a) * half, sy = (float) Math.cos(a) * half, f = focus;
+        if (f > .01F) {
+            light.color(0xFFDF9A);
+            light.tri(lx + sx, ly + sy, .1F * f, mouseX, mouseY, .6F * f, lx - sx, ly - sy, .1F * f);
+            light.blob(mouseX, mouseY, r * .09F, r * .09F, 0xFFC757, .45F * f);
+            light.blob(mouseX, mouseY, r * .035F, r * .035F, 0xFFFAEC, .95F * f);
+            for (int i = 0; i < 4; i++) light.ray(mouseX, mouseY, t * .8F + i * HALF_PI, r * .006F, r * (i % 2 == 1 ? .05F : .085F), r * .008F, 0xFFFAEC, .8F * f);
+        }
+        light.hoop(lx, ly, half, .3F, a, .2F, 0xFFFAEC, .95F);
+        light.blob(lx, ly, half * 1.4F, half * 1.4F, 0xFFC757, .25F + .15F * Math.min(1, Math.abs(spin) / 4));
+    }
+
+    // -- names
+
+    /** The names: a branch's at its rim, a node's wherever there is room beside it, and the Level each ring opens at. */
+    private void names(GuiGraphics g, Font font, Function<SkillCatalog.Node, State> state, Set<String> learned, int level, Place over) {
+        int bright = look.bright, ready = look.ready, dim = look.dim;
+        List<Box> taken = new ArrayList<>();
+        for (Place p : places) {
+            float s = unit() * size(p.node) * (look == Look.SUNBORN ? .9F : .85F);
+            taken.add(new Box(p.x - s * .75F, p.y - s * .75F, s * 1.5F, s * 1.5F));
+        }
+        for (int b = 0; b < BEARING.length; b++) {
+            int branch = b;
+            String name = SkillCatalog.branchName(power, b);
+            List<Place> mine = places.stream().filter(p -> p.node.branch() == branch).toList();
+            int first = mine.stream().mapToInt(p -> p.node.opensAt()).min().orElse(1);
+            long have = mine.stream().filter(p -> learned.contains(p.node.id())).count();
+            String under = level < first ? "opens at Level " + first : have + " of " + mine.size();
+            // North and south beside their branch, east and west above it: the four corners the branches leave free.
+            float w = Math.max(font.width(name), font.width(under) * textScale) + 2, h = 9 + 9 * textScale;
+            float x = side(b) ? cx + Math.signum((float) Math.cos(BEARING[b])) * rx * .7F : cx + (b == 0 ? 1 : -1) * rx * .5F;
+            float y = side(b) ? cy - ry * .62F : b == 3 ? top + 3 : top + height - h - 3;
+            x = Math.clamp(x, left + w / 2 + 2, left + width - w / 2 - 2);
+            taken.add(new Box(x - w / 2, y, w, h));
+            text(g, font, name, x, y, 1, level < first ? 0xFFDC96A0 : bright);
+            text(g, font, under, x, y + 9, textScale, dim);
+        }
+        // The most worth naming first: the one looked at, then what is learned or can be, then what waits.
+        List<Place> order = new ArrayList<>(places);
+        order.sort(java.util.Comparator.comparingInt(p -> p == over ? 0 : switch (state.apply(p.node)) { case LEARNED -> 1; case READY -> 2; case WAITING -> 3; case LOCKED -> 4; }));
+        for (Place p : order) {
+            State is = state.apply(p.node);
+            // What a locked skill is stays hidden, as in every tree: its pin says only that something is there.
+            if (is == State.LOCKED) continue;
+            int color = is == State.LEARNED ? bright : is == State.READY ? ready : dim;
+            name(g, font, p, taken, color, p == over);
+        }
+        for (int b = 0; b < BEARING.length; b++) {
+            float a = BEARING[b] - SPAN - .06F;
+            int branch = b;
+            List<Integer> levels = places.stream().filter(p -> p.node.branch() == branch).map(p -> p.node.opensAt()).distinct().sorted().toList();
+            for (int k = 0; k < levels.size(); k++) {
+                String text = String.valueOf(levels.get(k));
+                float w = font.width(text) * textScale, x = px(a, ring(k)), y = py(a, ring(k)) - 4 * textScale;
+                Box box = new Box(x - w / 2, y, w, 8 * textScale);
+                if (taken.stream().anyMatch(box::hits)) continue;
+                taken.add(box);
+                text(g, font, text, x, y, textScale, level >= levels.get(k) ? (dim & 0xFFFFFF) | 0xC0000000 : (dim & 0xFFFFFF) | 0x70000000);
+            }
+        }
+    }
+
+    /** One node's name in the first place it fits round it: one line, then two, then one line smaller. */
+    private void name(GuiGraphics g, Font font, Place p, List<Box> taken, int color, boolean always) {
+        String whole = p.node.name();
+        List<String> split = halves(font, whole);
+        float gap = unit() * size(p.node) * .85F + 1.5F;
+        boolean side = side(p.node.branch());
+        float[] scales = {textScale, textScale * .8F};
+        for (float scale : scales) for (List<String> lines : split.size() > 1 && side ? List.of(split, List.of(whole)) : split.size() > 1 ? List.of(List.of(whole), split) : List.of(List.of(whole))) {
+            float w = 0, h = 9 * scale * lines.size() - scale;
+            for (String line : lines) w = Math.max(w, font.width(line) * scale);
+            // Beside it on a north or south branch (outward first), above or below it on an east or west one.
+            float right = p.x + gap + w / 2, west = p.x - gap - w / 2, above = p.y - gap - h, below = p.y + gap, level = p.y - h / 2;
+            float[][] spots = side
+                    ? p.y < cy - 1 || p.of == 1 && p.ring % 2 == 0 ? new float[][] {{p.x, above}, {p.x, below}, {right, level}, {west, level}, {p.x + w * .3F, above}, {p.x - w * .3F, above}, {p.x + w * .3F, below}, {p.x - w * .3F, below}}
+                    : new float[][] {{p.x, below}, {p.x, above}, {right, level}, {west, level}, {p.x + w * .3F, below}, {p.x - w * .3F, below}, {p.x + w * .3F, above}, {p.x - w * .3F, above}}
+                    : p.x < cx - 1 ? new float[][] {{west, level}, {p.x, below}, {p.x, above}, {right, level}}
+                    : p.x > cx + 1 ? new float[][] {{right, level}, {p.x, below}, {p.x, above}, {west, level}}
+                    : p.of == 1 ? new float[][] {{right, level}, {west, level}, {p.x, below}, {p.x, above}}
+                    : new float[][] {{p.x, p.y < cy ? above : below}, {p.x, p.y < cy ? below : above}, {right, level}, {west, level}};
+            for (float[] at : spots) {
+                Box box = new Box(at[0] - w / 2 - .5F, at[1] - .5F, w + 1, h + 1);
+                if (box.x < left + 1 || box.x + box.w > left + width - 1 || box.y < top + 1 || box.y + box.h > top + height - 1) continue;
+                if (taken.stream().anyMatch(box::hits)) continue;
+                write(g, font, lines, at[0], at[1], scale, color, taken, box);
+                return;
+            }
+        }
+        if (always) {
+            float w = font.width(whole) * textScale, h = 8 * textScale, x = Math.clamp(p.x, left + w / 2 + 2, left + width - w / 2 - 2), y = Math.max(top + 2, p.y - gap - h);
+            write(g, font, List.of(whole), x, y, textScale, color, taken, new Box(x - w / 2, y, w, h));
+        }
+    }
+
+    private void write(GuiGraphics g, Font font, List<String> lines, float x, float y, float scale, int color, List<Box> taken, Box box) {
+        taken.add(box);
+        for (int i = 0; i < lines.size(); i++) text(g, font, lines.get(i), x, y + i * 9 * scale, scale, color);
+    }
+
+    /** A name cut between two words into the two most even halves, or left whole. */
+    private static List<String> halves(Font font, String name) {
+        int best = -1, narrowest = font.width(name);
+        for (int i = name.indexOf(' '); i > 0; i = name.indexOf(' ', i + 1)) {
+            int w = Math.max(font.width(name.substring(0, i)), font.width(name.substring(i + 1)));
+            if (w < narrowest) { narrowest = w; best = i; }
+        }
+        return best < 0 ? List.of(name) : List.of(name.substring(0, best), name.substring(best + 1));
+    }
+
+    /** One line centred on x, on a soft dark backing so it reads over the light. */
+    private static void text(GuiGraphics g, Font font, String text, float x, float y, float scale, int color) {
+        int w = font.width(text);
+        g.pose().pushPose();
+        g.pose().translate(x - w * scale / 2, y, 0);
+        g.pose().scale(scale, scale, 1);
+        g.fill(-1, -1, w + 1, 8, 0x78000000);
+        g.drawString(font, text, 0, 0, color, true);
+        g.pose().popPose();
+    }
+
+    /** Coloured triangles in one batch, added as light or laid over. */
+    static final class Light {
+        private final BufferBuilder out = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+        private final Matrix4f pose;
+        private float red = 1, green = 1, blue = 1;
+
+        Light(Matrix4f pose) { this.pose = pose; }
+
+        void color(int rgb) { red = ((rgb >> 16) & 255) / 255F; green = ((rgb >> 8) & 255) / 255F; blue = (rgb & 255) / 255F; }
+
+        private void point(float x, float y, float a) { out.addVertex(pose, x, y, 0).setColor(red, green, blue, Math.clamp(a, 0F, 1F)); }
+        private void point(float x, float y, float[] c, float a) { out.addVertex(pose, x, y, 0).setColor(c[0] / 255F, c[1] / 255F, c[2] / 255F, Math.clamp(a, 0F, 1F)); }
+
+        void tri(float x1, float y1, float a1, float x2, float y2, float a2, float x3, float y3, float a3) { point(x1, y1, a1); point(x2, y2, a2); point(x3, y3, a3); }
+
+        /** A slice of a ring between two bearings, fading from one radius to the other. */
+        void band(CompassTree on, float a0, float a1, float r0, float r1, float in, float outer) {
+            float x0 = on.px(a0, r0), y0 = on.py(a0, r0), x1 = on.px(a1, r0), y1 = on.py(a1, r0), x2 = on.px(a1, r1), y2 = on.py(a1, r1), x3 = on.px(a0, r1), y3 = on.py(a0, r1);
+            tri(x0, y0, in, x1, y1, in, x2, y2, outer); tri(x0, y0, in, x2, y2, outer, x3, y3, outer);
+        }
+        void band(CompassTree on, float a0, float a1, float r0, float r1, float[] c0, float in, float[] c1, float outer) {
+            float x0 = on.px(a0, r0), y0 = on.py(a0, r0), x1 = on.px(a1, r0), y1 = on.py(a1, r0), x2 = on.px(a1, r1), y2 = on.py(a1, r1), x3 = on.px(a0, r1), y3 = on.py(a0, r1);
+            point(x0, y0, c0, in); point(x1, y1, c0, in); point(x2, y2, c1, outer);
+            point(x0, y0, c0, in); point(x2, y2, c1, outer); point(x3, y3, c1, outer);
+        }
+
+        void square(float x, float y, float s, int rgb, float a) { color(rgb); tri(x, y, a, x, y + s, a, x + s, y + s, a); tri(x, y, a, x + s, y + s, a, x + s, y, a); }
+
+        /** A soft round glow, brightest in the middle. */
+        void blob(float x, float y, float rx, float ry, int rgb, float a) {
+            color(rgb);
+            for (int i = 0; i < 20; i++) {
+                float t0 = i / 20F * TAU, t1 = (i + 1) / 20F * TAU, c0 = (float) Math.cos(t0), s0 = sin(t0), c1 = (float) Math.cos(t1), s1 = sin(t1);
+                // Two steps, so it falls away softly instead of as a cone.
+                tri(x, y, a, x + c0 * rx * .45F, y + s0 * ry * .45F, a * .42F, x + c1 * rx * .45F, y + s1 * ry * .45F, a * .42F);
+                ringQuad(x, y, c0, s0, c1, s1, rx * .45F, ry * .45F, rx, ry, a * .42F, 0);
+            }
+        }
+        private void ringQuad(float x, float y, float c0, float s0, float c1, float s1, float ix, float iy, float ox, float oy, float in, float outer) {
+            tri(x + c0 * ix, y + s0 * iy, in, x + c1 * ix, y + s1 * iy, in, x + c1 * ox, y + s1 * oy, outer);
+            tri(x + c0 * ix, y + s0 * iy, in, x + c1 * ox, y + s1 * oy, outer, x + c0 * ox, y + s0 * oy, outer);
+        }
+
+        /** A soft ring of light at radius {@code r}. */
+        void donut(float x, float y, float r, int rgb, float a) { hoop(x, y, r, r, .3F, rgb, a); }
+
+        /** A soft elliptical ring, {@code thick} of its radius either side of the line. */
+        void hoop(float x, float y, float rx, float ry, float thick, int rgb, float a) {
+            color(rgb);
+            for (int i = 0; i < 28; i++) {
+                float t0 = i / 28F * TAU, t1 = (i + 1) / 28F * TAU, c0 = (float) Math.cos(t0), s0 = sin(t0), c1 = (float) Math.cos(t1), s1 = sin(t1);
+                ringQuad(x, y, c0, s0, c1, s1, rx * (1 - thick), ry * (1 - thick), rx, ry, 0, a);
+                ringQuad(x, y, c0, s0, c1, s1, rx, ry, rx * (1 + thick), ry * (1 + thick), a, 0);
+            }
+        }
+        /** The same ring turned: {@code half} across, squashed to {@code flat} of that along {@code angle}. */
+        void hoop(float x, float y, float half, float flat, float angle, float thick, int rgb, float a) {
+            color(rgb);
+            float ca = (float) Math.cos(angle), sa = sin(angle);
+            float[] at = new float[8];
+            for (int i = 0; i < 24; i++) for (int pass = 0; pass < 2; pass++) {
+                float in = pass == 0 ? 1 - thick : 1, far = pass == 0 ? 1 : 1 + thick;
+                for (int q = 0; q < 4; q++) {
+                    float th = (i + (q == 1 || q == 2 ? 1 : 0)) / 24F * TAU, k = half * (q < 2 ? in : far), u = (float) Math.cos(th) * k * flat, v = sin(th) * k;
+                    at[q * 2] = x + u * ca - v * sa; at[q * 2 + 1] = y + u * sa + v * ca;
+                }
+                float i0 = pass == 0 ? 0 : a, o0 = pass == 0 ? a : 0;
+                tri(at[0], at[1], i0, at[2], at[3], i0, at[4], at[5], o0); tri(at[0], at[1], i0, at[4], at[5], o0, at[6], at[7], o0);
+            }
+        }
+
+        void disc(float x, float y, float r, int rgb, float a) {
+            color(rgb);
+            for (int i = 0; i < 18; i++) {
+                float t0 = i / 18F * TAU, t1 = (i + 1) / 18F * TAU;
+                tri(x, y, a, x + (float) Math.cos(t0) * r, y + sin(t0) * r, a, x + (float) Math.cos(t1) * r, y + sin(t1) * r, a);
+            }
+        }
+
+        /** A sliver pointed at both ends, {@code h} each way along {@code angle} and {@code w} each way across. */
+        void spindle(float x, float y, float angle, float h, float w, int rgb, float a) {
+            color(rgb);
+            float dx = (float) Math.cos(angle), dy = sin(angle), sx = -dy * w, sy = dx * w;
+            float[] along = {1, .45F, -.45F, -1}, wide = {0, .8F, .8F, 0};
+            for (int i = 0; i < 3; i++) {
+                float x0 = x + dx * h * along[i], y0 = y + dy * h * along[i], x1 = x + dx * h * along[i + 1], y1 = y + dy * h * along[i + 1], w0 = wide[i], w1 = wide[i + 1];
+                tri(x0 + sx * w0, y0 + sy * w0, a, x0 - sx * w0, y0 - sy * w0, a, x1 - sx * w1, y1 - sy * w1, a);
+                tri(x0 + sx * w0, y0 + sy * w0, a, x1 - sx * w1, y1 - sy * w1, a, x1 + sx * w1, y1 + sy * w1, a);
+            }
+        }
+
+        /** A tapered wedge of light from {@code r0} to {@code r1}. */
+        void ray(float x, float y, float angle, float r0, float r1, float w, int rgb, float a) {
+            color(rgb);
+            float dx = (float) Math.cos(angle), dy = sin(angle);
+            tri(x + dx * r0 - dy * w, y + dy * r0 + dx * w, a, x + dx * r1, y + dy * r1, 0, x + dx * r0 + dy * w, y + dy * r0 - dx * w, a);
+        }
+        void burst(float x, float y, int n, float r0, float r1, float w, float turn, int rgb, float a, float t) {
+            for (int i = 0; i < n; i++) ray(x, y, turn + i / (float) n * TAU, r0, r0 + (r1 - r0) * (i % 2 == 1 ? .55F : 1) * (.85F + .15F * sin(t * 2.1F + i * 1.7F)), w, rgb, a);
+        }
+
+        void finish(boolean add) {
+            MeshData mesh = out.build();
+            if (mesh == null) return;
+            RenderSystem.enableBlend();
+            RenderSystem.disableCull();
+            if (add) RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            else RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            BufferUploader.drawWithShader(mesh);
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.enableCull();
+        }
+    }
+}

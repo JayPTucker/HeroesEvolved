@@ -211,6 +211,10 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> ELECTRO_ARC = story("electro.arc");
     public static final Supplier<SoundEvent> ELECTRO_FRY = story("electro.fry");
 
+    /** Hiro's sword (tools/generate-katana-audio.py): out of its sheath, back into it, a cut, and the two-handed cut. */
+    public static final Supplier<SoundEvent> KATANA_DRAW = story("katana.draw"), KATANA_SHEATHE = story("katana.sheathe"),
+            KATANA_CUT = story("katana.cut"), KATANA_HEAVY = story("katana.heavy");
+
     private static Supplier<SoundEvent> story(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, name)));
     }

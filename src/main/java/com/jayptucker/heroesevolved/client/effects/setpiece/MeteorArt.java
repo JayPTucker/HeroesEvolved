@@ -263,6 +263,8 @@ final class MeteorArt {
         // In the End's light: someone come down out of the sky, or a piece of the End (only the End's leaves a heap glowing).
         Tint tint = a.piece() == com.jayptucker.heroesevolved.styles.Piece.METEOR_IMPACT ? HELIXITE : END;
         boolean seatless = a.piece() == com.jayptucker.heroesevolved.styles.Piece.LANDFALL_IMPACT;
+        // The volume's title is a cut to a little later, looking straight down where the column would stand: it has settled.
+        if (seatless && com.jayptucker.heroesevolved.client.newworld.VolumeTitle.on()) return;
         if (c.glow()) {
             float flash = Mth.clamp(1 - t / 8, 0, 1);
             c.glow(o.add(0, 1, 0), blast * (0.5F + flash), tint.white(), flash * 0.9F);

@@ -174,11 +174,12 @@ public final class AdminService {
                 if (argument == null) return "Unknown power: " + request.argument() + ". Name a power, or \"all\".";
                 value = value == 1 ? 1 : 0;
             }
-            case SET_LEVEL -> value = Math.clamp(value, 1, PowerLevels.maxLevel());
+            // The player's own power says how far it goes (setLevel); a new-world power goes on to 30.
+            case SET_LEVEL -> value = Math.clamp(value, 1, PowerLevels.NEW_MAX);
             case MIMIC_SET_LEVEL, MIMIC_SET_RESET, MIMIC_SET_RESET_TREE -> {
                 ResourceLocation power = ResourceLocation.tryParse(argument);
                 if (power == null || !AbilityRegistry.ABILITIES.containsKey(power)) return "Unknown power: " + argument;
-                value = Math.clamp(value, 1, PowerLevels.maxLevel());
+                value = Math.clamp(value, 1, PowerLevels.maxLevel(power.getPath()));
             }
             case ADD_MASTERY -> value = Math.clamp(value, 1, MAXIMUM_MASTERY_GRANT);
             case SET_ATTENTION -> value = Math.clamp(value, 0, 100);
@@ -552,7 +553,7 @@ public final class AdminService {
         String set = name + "'s copied " + powerName(power.toString());
         return switch (action) {
             case MIMIC_SET_LEVEL -> {
-                int level = Math.clamp(value, 1, PowerLevels.maxLevel());
+                int level = Math.clamp(value, 1, PowerLevels.maxLevel(power.getPath()));
                 com.jayptucker.heroesevolved.mimicry.MimicSets.setLevel(target, power, level);
                 int shown = com.jayptucker.heroesevolved.mimicry.MimicSets.level(target, power);
                 yield set + " is at Set Level " + level + (shown < level ? " (it shows " + shown + " until their own Power Level reaches it)." : ".");
@@ -681,7 +682,7 @@ public final class AdminService {
     }
 
     private static String setLevel(ServerPlayer target, int requestedLevel) {
-        int level = Math.clamp(requestedLevel, 1, PowerLevels.maxLevel());
+        int level = Math.clamp(requestedLevel, 1, PlayerProgressionService.maxLevel(target));
         int before = PlayerProgressionService.getPowerLevel(target);
         PlayerProgressionService.setPowerLevel(target, level);
         if (level > before) {
@@ -714,7 +715,7 @@ public final class AdminService {
     public static AdminStatePayload state(ServerPlayer admin, boolean openScreen, UUID selected, String feedback) {
         MinecraftServer server = admin.getServer();
         ServerPlayer target = selected == null ? null : server.getPlayerList().getPlayer(selected);
-        int maximumLevel = PowerLevels.maxLevel();
+        int maximumLevel = target == null ? PowerLevels.maxLevel() : PlayerProgressionService.maxLevel(target);
         List<String> powers = AbilityRegistry.ABILITIES.keySet().stream()
                 .map(ResourceLocation::toString)
                 .sorted()
@@ -801,7 +802,7 @@ public final class AdminService {
                 PlayerAbilityService.getData(player).assignedPower();
         int level = PlayerProgressionService.getPowerLevel(player);
         long mastery = PlayerProgressionService.getData(player).mastery();
-        long next = level >= maximumLevel
+        long next = level >= PlayerProgressionService.maxLevel(player)
                 ? mastery
                 : PowerLevels.masteryFor(level + 1);
 

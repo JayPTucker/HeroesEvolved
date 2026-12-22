@@ -1204,13 +1204,238 @@ def power_absorption():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end)
 
 
+def aurora():
+    """Aurora: iron and the field that holds it. The field is a whistler (what the planet's own magnetism sounds like on
+    a radio: a clear tone falling away through the air) over a slow magnetic hum; the iron is struck slivers that shimmer
+    as they turn. A cast throws iron off a whistler, a hit is a short iron clank, and letting go is slivers coming home
+    one by one. No glass (Invisibility's), no plates locking (Matter Assembly's), no discharge (Electrokinesis's)."""
+
+    def whistler(t, hi, lo, at, fall):
+        u = np.maximum(t - at, 0)
+        freq = lo + (hi - lo) / (1 + u / (fall * .35)) ** 1.6
+        soft = tone(freq) + .35 * tone(freq * 1.004) + .16 * tone(freq * 2)
+        air = sweep(pink(len(t)), np.maximum(freq, 60), .22) * .5
+        return (soft * .6 + air) * env(t, .02, fall, at)
+
+    def hum(t, freq):
+        f = np.broadcast_to(np.asarray(freq, dtype=float), t.shape)
+        return lp(saw(f, 9, 1.2) + .8 * saw(f * 1.011, 7, 1.3), 900) * (1 + .25 * np.sin(2 * np.pi * 7 * t))
+
+    def iron(t, at, f, decay=.12, spin=0.0):
+        out = np.zeros(len(t))
+        for r, g in ((1, 1), (1.47, .7), (2.09, .5), (2.56, .4), (3.39, .22)):
+            out += g * ring(t, f * r, decay / (1 + .35 * (r - 1)), at)
+        if spin:
+            out *= 1 + .6 * np.sin(2 * np.pi * spin * t)
+        return out + .35 * burst(t, .003, f, 9000, at)
+
+    def cast(k):
+        t = T(.75)
+        blades = sum(iron(t, .015 + i * .045, f * k, .16, 26) for i, f in enumerate((1240, 1490, 1110)))
+        return reverb(whistler(t, 2600 * k, 420 * k, 0, .28) * .7 + blades * .22 + hum(t, 82 * k) * env(t, .02, .2) * .35, .6, .32, 7500)
+
+    def heavy(k):
+        t = T(1.9)
+        groan = sweep(saw(path(t, [(0, 58 * k), (.5, 74 * k), (1.9, 41 * k)]), 34, .8), path(t, [(0, 260), (.55, 900), (1.9, 240)]), .7) * swell(t, .4, 1.85, 1.2)
+        slam = thump(t, 88 * k, 34, .4, .42, .06) + iron(t, .43, 310 * k, .7) * .5
+        veil = whistler(t, 3400 * k, 300 * k, .4, .8) * .6 + whistler(t, 2500 * k, 240 * k, .52, .9) * .4
+        return reverb(groan * .9 + slam + veil + iron(t, .6, 900 * k, .3, 14) * .15, 1.2, .42, 6500)
+
+    def charge(k):
+        t = T(1.35)
+        rise = ramp(t, 0, 1.3, 1.5)
+        times, at, gap = [], .05, .13
+        while at < 1.28:
+            times.append(at)
+            at += gap
+            gap = max(gap * .88, .026)
+        rattle = sum(iron(t, a, rng.uniform(900, 1700) * k, .05) * (.35 + .65 * a / 1.3) for a in times)
+        return reverb(hum(t, path(t, [(0, 62 * k), (1.35, 176 * k)])) * rise * .8 + rattle * .2 +
+                      tone(path(t, [(0, 380 * k), (1.35, 1500 * k)])) * rise * .12, .6, .3, 7000)
+
+    def impact(k):
+        t = T(.5)
+        return reverb(iron(t, 0, 540 * k, .11) * .7 + thump(t, 210 * k, 92, .06) + whistler(t, 1900 * k, 500 * k, .01, .12) * .3, .35, .22, 8000)
+
+    def end(k):
+        t = T(.95)
+        times = (0, .11, .2, .27, .33, .38)
+        home = sum(iron(t, a, f * k, .09) * (.6 + .08 * i) for i, (a, f) in enumerate(zip(times, (1650, 1480, 1750, 1390, 1580, 1240))))
+        return reverb(home * .3 + hum(t, path(t, [(0, 110 * k), (.95, 52 * k)])) * env(t, .02, .32) * .6, .5, .3, 7500)
+
+    def strike(k):
+        t = T(.3)
+        return thump(t, 190 * k, 84, .05) + iron(t, .002, 780 * k, .05) * .35 + hum(t, 96 * k) * env(t, .004, .05) * .3
+
+    def dodge(k):
+        t = T(.42)
+        slide = sweep(pink(len(t)), path(t, [(0, 2600 * k), (.36, 520 * k)]), .35) * swell(t, .07, .4)
+        return slide * .8 + whistler(t, 1500 * k, 380 * k, 0, .14) * .4 + iron(t, .03, 1350 * k, .06, 30) * .1
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
+def sunborn():
+    """Sunborn: gathered light. Its material is warmth that opens: a stack of clean harmonics (a horn's shape with no
+    breath in it) whose brightness swells and snaps shut, and a lens's rim singing one high note as it comes to a point.
+    A shot is the snap alone, dry and quick. Never fire: no crackle, no roar, nothing that burns (Pyrokinesis's), and no
+    glass chord (Invisibility's)."""
+
+    def warm(t, root, opens):
+        """Harmonics of root up to a brightness that moves over time (opens: Hz per sample)."""
+        ph = phase(np.broadcast_to(np.asarray(root, dtype=float), t.shape))
+        out = np.zeros(len(t))
+        for h in range(1, 26):
+            f = root * h if np.ndim(root) == 0 else np.asarray(root) * h
+            out += np.sin(h * ph + h * .7) / h ** .75 * np.exp(-np.maximum(f / np.maximum(opens, 30) - 1, 0) * 2.2)
+        return out * .5
+
+    def chord(t, k, opens):
+        return sum(g * warm(t, r * k, opens) for r, g in ((146.8, 1), (220, .7), (329.6, .5), (370, .35)))
+
+    def rim(t, f, at, decay):
+        return (ring(t, f, decay, at, .012) + .5 * ring(t, f * 1.003, decay, at, .012) + .22 * ring(t, f * 2, decay * .5, at, .01))
+
+    def snap(t, at, k=1.0):
+        whip = 900 + 5200 * np.exp(-np.maximum(t - at, 0) / .012)
+        return tone(whip * k) * env(t, .0008, .016, at) + burst(t, .008, 1800, 13000, at) * .55
+
+    def cast(k):
+        t = T(.6)
+        return reverb(snap(t, 0, k) * .8 + chord(t, k, path(t, [(0, 3600), (.18, 700), (.6, 150)])) * env(t, .004, .13) * .7 +
+                      rim(t, 2349 * k, .005, .22) * .2 + thump(t, 170 * k, 82, .06) * .6, .5, .28, 9500)
+
+    def heavy(k):
+        t = T(1.9)
+        dawn = chord(t, k, path(t, [(0, 180), (.5, 1500), (.62, 7000), (1.9, 260)])) * swell(t, .6, 1.85, 1.6)
+        low = warm(t, 73.4 * k, path(t, [(0, 100), (.6, 900), (1.9, 120)])) * swell(t, .62, 1.8, 2)
+        blow = thump(t, 74 * k, 31, .5, .58, .07) * 1.1 + snap(t, .58, k * .8) * .7
+        return reverb(dawn * .75 + low * .6 + blow + rim(t, 1760 * k, .6, .8) * .22, 1.2, .42, 8500)
+
+    def charge(k):
+        t = T(1.35)
+        rise = ramp(t, 0, 1.3, 1.6)
+        gather = chord(t, k, path(t, [(0, 160), (1.35, 5200)])) * rise
+        point = tone(path(t, [(0, 880 * k), (1.35, 2637 * k)]) * (1 + .004 * np.sin(2 * np.pi * 6 * t))) * rise ** 1.5
+        return reverb(gather * .75 + point * .16 + sweep(white(len(t)), path(t, [(0, 2500), (1.35, 9000)]), .35) * rise * .12, .6, .32, 9500)
+
+    def impact(k):
+        t = T(.45)
+        return reverb(snap(t, 0, k * .9) + thump(t, 230 * k, 96, .055) + chord(t, k, path(t, [(0, 5200), (.12, 500), (.45, 120)])) * env(t, .002, .07) * .55 +
+                      rim(t, 1975 * k, .004, .14) * .2, .35, .22, 9500)
+
+    def end(k):
+        t = T(1.0)
+        dusk = chord(t, k * path(t, [(0, 1.0), (1.0, .84)]), path(t, [(0, 1900), (1.0, 110)])) * env(t, .012, .34)
+        return reverb(dusk * .8 + rim(t, 1568 * k, 0, .3) * .14, .7, .35, 7000)
+
+    def strike(k):
+        t = T(.26)
+        return snap(t, 0, k * 1.1) * .9 + thump(t, 210 * k, 100, .04) * .6 + rim(t, 2637 * k, .002, .05) * .2
+
+    def dodge(k):
+        t = T(.38)
+        wink = snap(t, .0, k * 1.3) * .35 + sweep(white(len(t)), path(t, [(0, 6500 * k), (.12, 2200 * k), (.34, 7000 * k)]), .4) * swell(t, .1, .36) * .8
+        return wink + rim(t, 2093 * k, .11, .1) * .25
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
+def worldwalking():
+    """Worldwalking: a broken blade, and the air it opens. The steel is a struck bar (its own uneven partials, each a pair
+    a hair apart so it beats as it dies), always reached by an edge sliding first, never by a plain hit. A seam is cloth
+    tearing: thousands of threads going one after another, faster as it runs, and behind it another evening's air, low
+    and warm, heard only while it is open. Shards come home as slivers slotting into place, each a little lower. Not iron
+    clanks (Aurora's), no glass chord (Invisibility's), no ticking (Space-Time's), no chirp (Vibe's)."""
+
+    def steel(t, at, f, decay, edge=1.0):
+        out = np.zeros(len(t))
+        for r, g in ((1, 1), (2.76, .62), (5.40, .3), (8.93, .12)):
+            if f * r < 15000:
+                d = decay / (1 + .55 * (r - 1))
+                out += g * (ring(t, f * r, d, at, .003) + .7 * ring(t, f * r * 1.0035, d * .9, at, .003))
+        return out * .55 * edge
+
+    def slide(t, at, long, lo, hi):
+        """The edge leaving the scabbard: bright, rough, rising."""
+        u = np.clip((t - at) / long, 0, 1)
+        rough = 1 + .5 * np.sin(2 * np.pi * (170 + 160 * u) * t)
+        return sweep(white(len(t)), lo * (hi / lo) ** u, .32) * rough * np.where((t >= at) & (t < at + long * 1.25), np.sin(np.pi * np.clip((t - at) / (long * 1.25), 0, 1)) ** .7, 0)
+
+    def tear(t, at, long, first, last):
+        """Threads parting, from first to last a second; each a tiny snap, the cloth's body under them."""
+        u = np.clip((t - at) / long, 0, 1)
+        rate = first * (last / first) ** u
+        threads = crackle(t, rate, .0005, 900, 9000, at, at + long)
+        body = bp(white(len(t)), 420, 2600) * flutter(t, 60, .7) * np.where((t >= at) & (t < at + long), .25 + .75 * u, 0)
+        return threads * .5 + body * .4
+
+    def evening(t, opens):
+        """The air on the other side: wind and a far warm fifth, as loud as the seam is open."""
+        wind = lp(pink(len(t)), 700) * flutter(t, 3, .3)
+        warm = sum(g * ring(t, f, 9, 0, .05) for f, g in ((196, .5), (294, .34), (392, .16)))
+        return (wind * .8 + warm * .5) * opens
+
+    def cast(k):
+        t = T(.85)
+        return reverb(slide(t, 0, .11, 1700 * k, 6200 * k) * .8 + steel(t, .1, 830 * k, .3) * .7 + evening(t, swell(t, .16, .7)) * .22 +
+                      thump(t, 150 * k, 86, .05, .09) * .35, .55, .3, 8500)
+
+    def heavy(k):
+        t = T(2.0)
+        open_ = swell(t, .62, 1.95, 1.4)
+        slam = thump(t, 92 * k, 33, .42, .5, .06) * 1.1
+        return reverb(slide(t, 0, .2, 1200 * k, 5200 * k) * .5 + tear(t, .12, .46, 90, 1500) * 1.1 + slam + evening(t, open_) * .75 +
+                      steel(t, .5, 415 * k, .9) * .55 + steel(t, .53, 622 * k, .7) * .3, 1.2, .42, 7000)
+
+    def charge(k):
+        t = T(1.35)
+        rise = ramp(t, 0, 1.3, 1.5)
+        times, at, gap = [], .04, .17
+        while at < 1.26:
+            times.append(at)
+            at += gap
+            gap = max(gap * .84, .03)
+        slivers = sum(steel(t, a, (1100 + 900 * a) * k, .07) * (.3 + .7 * a / 1.3) for a in times)
+        return reverb(slivers * .5 + tone(path(t, [(0, 415 * k), (1.35, 830 * k)])) * rise * .18 + slide(t, .5, .8, 1300 * k, 5200 * k) * rise * .35 +
+                      evening(t, rise) * .25, .6, .32, 8000)
+
+    def impact(k):
+        t = T(.5)
+        bite = burst(t, .012, 900, 7500) * 1.1 + slide(t, 0, .035, 2600 * k, 5200 * k) * .7
+        panes = tinkles(t, 26, 2400, 5200, (.02, .07), .03, .22) * .16
+        return reverb(bite + thump(t, 215 * k, 90, .06) + steel(t, .004, 1180 * k, .1) * .5 + panes, .32, .22, 9000)
+
+    def end(k):
+        t = T(1.05)
+        times = (0, .12, .22, .3, .37, .43)
+        slots = sum((steel(t, a + .02, f * k, .07) * .7 + slide(t, a, .03, 3600 * k, 2200 * k) * .5) * (.6 + .08 * i)
+                    for i, (a, f) in enumerate(zip(times, (1660, 1480, 1320, 1245, 1110, 990))))
+        shut = thump(t, 170 * k, 78, .07, .5) * .8 + steel(t, .5, 415 * k, .3) * .4
+        return reverb(slots * .6 + shut + evening(t, np.clip(1 - t / .5, 0, 1) ** 1.5) * .3, .5, .3, 8000)
+
+    def strike(k):
+        t = T(.3)
+        swish = sweep(white(len(t)), path(t, [(0, 1500 * k), (.07, 5600 * k), (.3, 1300 * k)]), .5) * swell(t, .06, .22)
+        return swish * 1.1 + steel(t, .06, 1245 * k, .05) * .45 + thump(t, 200 * k, 95, .035, .055) * .45
+
+    def dodge(k):
+        t = T(.45)
+        apart = sum(steel(t, a, f * k, .035) for a, f in ((0, 1480), (.028, 1760), (.05, 1320), (.24, 1175), (.262, 1400), (.28, 1660)))
+        air = sweep(pink(len(t)), path(t, [(0, 4200 * k), (.16, 900 * k), (.3, 3800 * k), (.45, 1200 * k)]), .5) * swell(t, .05, .42)
+        return apart * .4 + air * .9
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
     invisibility=invisibility, matter_assembly=matter_assembly, empathic_mimicry=empathic_mimicry, phasing=phasing,
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
-    telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe)
+    telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1237,6 +1462,9 @@ SUBTITLES = {
     "telepathy": ("Minds whisper", "Psychic storm", "Whispers build", "Psychic stab", "Whispers fade", None, None),
     "time_manipulation": ("Clock ticks", "Clock tolls", "Ticking quickens", "Time cracks", "Ticking slows", None, None),
     "vibe": ("Vibration pulses", "Vibration surges", "Vibration builds", "Vibration strikes", "Vibration fades", None, None),
+    "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
+    "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
+    "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 

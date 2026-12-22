@@ -641,6 +641,11 @@ public final class BodyCopies {
         PENDING.add(new Figure(level, type, at, yaw, scale, age, r, g, b));
     }
 
+    /** Something else that draws bodies of its own ({@code client/SelfFigure}): called with the figures, in the world's space from the camera. */
+    interface Drawing { void draw(PoseStack pose, MultiBufferSource buffers); }
+    private static final List<Drawing> DRAWINGS = new ArrayList<>();
+    static void figure(Drawing drawing) { if (DRAWINGS.size() < 32) DRAWINGS.add(drawing); }
+
     /**
      * Draws the figures the solid pass asked for; SetPieceClient calls it once that pass's mesh and blocks are down. A
      * model draws through its own render types, which leave their shader bound, culling on and the depth test off:
@@ -648,14 +653,17 @@ public final class BodyCopies {
      * with no texture, every triangle thrown away). Afterwards the solid pass's own state is put back.
      */
     static void figures() {
-        if (PENDING.isEmpty()) return;
+        if (PENDING.isEmpty() && DRAWINGS.isEmpty()) return;
         List<Figure> todo = List.copyOf(PENDING);
+        List<Drawing> bodies = List.copyOf(DRAWINGS);
         PENDING.clear();
+        DRAWINGS.clear();
         drawing = true;
         try {
-            for (Figure figure : todo) {
+            for (Object figure : (Iterable<Object>) java.util.stream.Stream.concat(todo.stream(), bodies.stream())::iterator) {
                 try {
-                    drawFigure(figure);
+                    if (figure instanceof Figure one) drawFigure(one);
+                    else { ((Drawing) figure).draw(new PoseStack(), figureBuffers()); figureBuffers.endBatch(); }
                 } catch (RuntimeException broken) {
                     warn("A figure failed to draw", broken);
                     // Its batch may hold half a vertex: the next figure starts on a fresh buffer.
@@ -673,6 +681,14 @@ public final class BodyCopies {
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableCull();
         }
+    }
+
+    private static MultiBufferSource figureBuffers() {
+        if (figureBuffers == null) {
+            figureBytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(64 * 1024);
+            figureBuffers = MultiBufferSource.immediate(figureBytes);
+        }
+        return figureBuffers;
     }
 
     private static void drawFigure(Figure figure) {
@@ -694,10 +710,7 @@ public final class BodyCopies {
         body.yBodyRot = body.yBodyRotO = yaw;
         body.yHeadRot = body.yHeadRotO = yaw;
         body.tickCount = (int) age;
-        if (figureBuffers == null) {
-            figureBytes = new com.mojang.blaze3d.vertex.ByteBufferBuilder(64 * 1024);
-            figureBuffers = MultiBufferSource.immediate(figureBytes);
-        }
+        figureBuffers();
         var renderer = mc.getEntityRenderDispatcher().getRenderer(body);
         PoseStack stack = new PoseStack();
         stack.translate(at.x - camera.x, at.y - camera.y, at.z - camera.z);

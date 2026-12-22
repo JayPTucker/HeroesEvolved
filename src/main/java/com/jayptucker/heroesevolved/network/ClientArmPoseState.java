@@ -77,6 +77,12 @@ public final class ClientArmPoseState {
         return thrown >= 0 ? thrown : Math.max(0, (time(entityId) - entry.startMillis) / 50F);
     }
 
+    /** How many ticks the gesture has left, or 0 for none. */
+    public static float remainingTicks(int entityId) {
+        Entry entry = POSES.get(entityId);
+        return entry == null ? 0 : Math.max(0, (entry.endMillis - time(entityId)) / 50F);
+    }
+
     /** Which gesture this is, unlike every other one shown before or since, or 0 for none. */
     public static long key(int entityId) {
         Entry entry = get(entityId) == null ? null : POSES.get(entityId);

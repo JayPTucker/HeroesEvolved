@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.client.effects.intro;
 
 import com.jayptucker.heroesevolved.sounds.ModSounds;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+import com.jayptucker.heroesevolved.time.TimeMotion;
 import com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
@@ -11,7 +12,7 @@ import static com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry.*;
 
 /**
  * The butterfly effect as a film on this client (network/TimeIntroPayload.PAST_BUTTERFLY; the plan:
- * docs/time-travel-plan.md, "The butterfly effect"), played by {@link MomentFilm}: six shots on {@link ButterflyGeometry}'s
+ * docs/time-travel-plan.md, "The butterfly effect"), played by {@link MomentFilm}: seven shots on {@link ButterflyGeometry}'s
  * clock and its sounds. Sylar, the travellers and the player's later self are all real; how much of that later self is
  * here is read off the same clock ({@link #presence}) by whatever draws them (StoryActorRenderer), so they flicker the
  * same for everyone, and for someone who skipped the film.
@@ -27,10 +28,16 @@ public final class ButterflyFilm {
             for (int i = 0; i < OUTS.length; i++) if (at == OUTS[i]) play(ModSounds.TIME_BLINK.get(), .45F, 1.5F - i * .08F);
             switch (at) {
                 case 4 -> play(SoundEvents.ANVIL_LAND, .35F, .5F);
+                // The last blow: a step in, up over their head, and starting to fall as somebody arrives under it.
+                case STRIKES + (int) TimeMotion.BLOW_STEP -> play(SoundEvents.STONE_STEP, .7F, .8F);
+                case STRIKES + (int) TimeMotion.BLOW_RAISED - 6 -> play(SoundEvents.ARMOR_EQUIP_CHAIN.value(), .7F, .7F);
                 case APPEAR -> {
+                    play(SoundEvents.PLAYER_ATTACK_SWEEP, .7F, .7F);
                     play(ModSounds.TIME_BLINK.get(), 1, .8F);
                     play(SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, .6F);
                 }
+                // It stops dead over the hand.
+                case STRIKES + (int) TimeMotion.BLOW_STOPPED -> play(SoundEvents.AMETHYST_BLOCK_CHIME, .9F, .6F);
                 case FADE -> play(ModSounds.TIME_UNSLOW.get(), .7F, .5F);
                 case SEES -> play(SoundEvents.SPYGLASS_USE, 1, .7F);
                 case SEES + 14, SEES + 24, SEES + 34, SEES + 44 -> play(SoundEvents.STONE_BUTTON_CLICK_ON, .5F, 1.6F);

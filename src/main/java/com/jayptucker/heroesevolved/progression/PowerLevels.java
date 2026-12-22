@@ -15,6 +15,8 @@ import java.util.function.IntToLongFunction;
  */
 public final class PowerLevels {
     public static final int MAX = 20, EVOLVED = 20;
+    /** Where the new world's powers top out ({@code newpower/NewPowers}); the old twenty stay at {@link #MAX}. */
+    public static final int NEW_MAX = 30;
     private static final int[] TIER_START = {0, 1, 3, 6, 10, 15};
     /**
      * The curves saves were earned on, by {@code PlayerProgressionData}'s {@code curve}: 1, before December 2026 (800 /
@@ -46,7 +48,7 @@ public final class PowerLevels {
 
     public enum Stage {
         MANIFESTING("Manifesting", 1), CONTROLLED("Controlled", 5), PRACTICED("Practiced", 10),
-        MASTERED("Mastered", 15), EVOLVED("Evolved", 20);
+        MASTERED("Mastered", 15), EVOLVED("Evolved", 20), ASCENDANT("Ascendant", 25);
 
         public final String title;
         public final int from;
@@ -66,6 +68,15 @@ public final class PowerLevels {
         return max >= 5 ? MAX : levelForTier(max);
     }
 
+    /** The highest Power Level {@code power} (its path) can reach: 30 for a power of the new world, else 20. */
+    public static int top(String power) { return com.jayptucker.heroesevolved.newpower.NewPowers.is(power) ? NEW_MAX : MAX; }
+
+    /** {@link #maxLevel()} for one power: a server that caps the tiers caps the new powers too. */
+    public static int maxLevel(String power) {
+        int max = maxLevel();
+        return max >= MAX ? top(power) : max;
+    }
+
     /** Old-curve Mastery for a tier (tiers past the server's configured maximum are unreachable). */
     private static long tierMastery(int tier) {
         int max = HeroesEvolvedConfig.COMMON.maximumLevel.get();
@@ -76,7 +87,7 @@ public final class PowerLevels {
     public static long masteryFor(int level) { return masteryFor(level, PowerLevels::tierMastery); }
 
     private static long masteryFor(int level, IntToLongFunction tierMastery) {
-        level = Math.clamp(level, 1, MAX);
+        level = Math.clamp(level, 1, NEW_MAX);
         if (level >= 15) {
             long base = tierMastery.applyAsLong(5);
             // Past Mastered, each level costs half again what the Mastered stretch did.
@@ -111,9 +122,12 @@ public final class PowerLevels {
     private static long saturating(long a, long b) { return Long.MAX_VALUE - a < b ? Long.MAX_VALUE : a + b; }
 
     /** The level this much Mastery reaches, before the Evolved trial (so at most 19 without it). */
-    public static int levelFor(long mastery, boolean evolved) {
+    public static int levelFor(long mastery, boolean evolved) { return levelFor(mastery, evolved, MAX); }
+
+    /** The same for a power that tops out at {@code top} ({@link #top}). */
+    public static int levelFor(long mastery, boolean evolved, int top) {
         int level = 1;
-        for (int candidate = 2; candidate <= MAX; candidate++) if (mastery >= masteryFor(candidate)) level = candidate;
+        for (int candidate = 2; candidate <= top; candidate++) if (mastery >= masteryFor(candidate)) level = candidate;
         return evolved ? level : Math.min(level, EVOLVED - 1);
     }
 
@@ -133,7 +147,8 @@ public final class PowerLevels {
      * against earned; {@code SkillCatalog.available} just stays at 0 until the player has earned past them).
      */
     public static int points(int level) {
-        int clamped = Math.clamp(level, 1, MAX);
-        return 3 + (Math.min(clamped, EVOLVED - 1) - 1) + (clamped >= EVOLVED ? EVOLVED_POINTS : 0);
+        // Past Evolving only the new world's powers climb on: a point a level again, ten more by Level 30 (33).
+        int clamped = Math.clamp(level, 1, NEW_MAX);
+        return 3 + (Math.min(clamped, EVOLVED - 1) - 1) + (clamped >= EVOLVED ? EVOLVED_POINTS + clamped - EVOLVED : 0);
     }
 }

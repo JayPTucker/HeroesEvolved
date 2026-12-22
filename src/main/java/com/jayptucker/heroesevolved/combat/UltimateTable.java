@@ -98,6 +98,18 @@ final class UltimateTable {
         m.put("ground_zero", com.jayptucker.heroesevolved.radiation.RadiationUltimates.OFFENSE);
         m.put("containment_dome", com.jayptucker.heroesevolved.radiation.RadiationUltimates.DEFENSE);
         m.put("reactor_hearth", com.jayptucker.heroesevolved.radiation.RadiationUltimates.SUPPORT);
+        // Aurora
+        m.put("aurora_iron_tide", com.jayptucker.heroesevolved.aurora.AuroraUltimates.OFFENSE);
+        m.put("aurora_magnetosphere", com.jayptucker.heroesevolved.aurora.AuroraUltimates.DEFENSE);
+        m.put("aurora_northern_lights", com.jayptucker.heroesevolved.aurora.AuroraUltimates.SUPPORT);
+        // Sunborn
+        m.put("sunborn_sunspear", com.jayptucker.heroesevolved.sunborn.SunbornUltimates.OFFENSE);
+        m.put("sunborn_aureole", com.jayptucker.heroesevolved.sunborn.SunbornUltimates.DEFENSE);
+        m.put("sunborn_long_day", com.jayptucker.heroesevolved.sunborn.SunbornUltimates.SUPPORT);
+        // Worldwalking
+        m.put("worldwalking_thousand_doors", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.OFFENSE);
+        m.put("worldwalking_other_side", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.DEFENSE);
+        m.put("worldwalking_crossroads", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

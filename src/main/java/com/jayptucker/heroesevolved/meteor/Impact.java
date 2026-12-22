@@ -266,26 +266,34 @@ public final class Impact {
     private void plan() {
         int r = crater;
         if (r <= 0) { finished = true; return; }
-        BlockPos top = center.above(Math.round(r * 0.45F));
+        BlockPos top = center.above(rise(r));
         int in = (r - 1) * (r - 1);
         LongArrayList out = new LongArrayList();
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-        for (int y = r; y >= -r; y--)
-            for (int x = -r; x <= r; x++)
-                for (int z = -r; z <= r; z++) {
-                    int d2 = x * x + y * y + z * z;
-                    // The sphere's lowest layer is one block: a pit the width of a body at the bottom of the bowl, which
-                    // held anyone lying where it struck out of sight and walled in (the landfall, December 21, 2026).
-                    if (d2 > r * r || y == -r) continue;
-                    p.setWithOffset(top, x, y, z);
-                    if (!level.hasChunkAt(p)) continue;
-                    BlockState s = level.getBlockState(p);
-                    if (s.isAir()) continue;
-                    if (d2 <= in) inner.set(out.size());
-                    out.add(p.asLong());
-                    if (ground.size() < 24 && p.getY() < center.getY() && rubble(s, p)) ground.add(s);
-                }
+        for (BlockPos p : bowl(center, r)) {
+            if (!level.hasChunkAt(p)) continue;
+            BlockState s = level.getBlockState(p);
+            if (s.isAir()) continue;
+            if (p.distSqr(top) <= in) inner.set(out.size());
+            out.add(p.asLong());
+            if (ground.size() < 24 && p.getY() < center.getY() && rubble(s, p)) ground.add(s);
+        }
         dig = out.toLongArray();
+    }
+
+    /** How far over the ground the middle of the crater's sphere is. */
+    private static int rise(int r) { return Math.round(r * 0.45F); }
+
+    /** Every block of a crater {@code r} across struck at {@code center}, top down ({@link ShownCrater} digs the same). */
+    static List<BlockPos> bowl(BlockPos center, int r) {
+        BlockPos top = center.above(rise(r));
+        List<BlockPos> out = new ArrayList<>();
+        // The sphere's lowest layer is one block: a pit the width of a body at the bottom of the bowl, which held anyone
+        // lying where it struck out of sight and walled in (the landfall, December 21, 2026).
+        for (int y = r; y > -r; y--)
+            for (int x = -r; x <= r; x++)
+                for (int z = -r; z <= r; z++)
+                    if (x * x + y * y + z * z <= r * r) out.add(top.offset(x, y, z));
+        return out;
     }
 
     /** Whether {@code s} can be thrown as rubble: a plain, whole block of the ground. */
@@ -380,40 +388,11 @@ public final class Impact {
         int r = crater;
         if (r <= 0) return;
         if (!wet) com.jayptucker.heroesevolved.village.Scars.crater(level, center, r + (great ? 5 : 3));
-        // The floor is found by looking down from where it struck, never from the heightmap: under a tree or a roof the
-        // heightmap's top is the overhang, not the bottom of the bowl. In water it is the bed, however deep, within reason.
-        int depth = wet ? MeteorGeometry.SEABED : r + 4;
-        BlockPos floor = Meteors.floorUnder(level, center, depth);
+        // Magma under water would drag swimmers down (its bubbles): the bed is scorched to stone instead. Nor under someone
+        // who struck the ground themselves: they lie dazed where they fell, and it burned them to death in the hole
+        // preview (December 21, 2026).
+        BlockPos floor = dress(level, center, r, great, wet, !wet && spare == null, random, level::setBlockAndUpdate);
         if (floor == null) return;
-        for (int dx = -r; dx <= r; dx++)
-            for (int dz = -r; dz <= r; dz++) {
-                double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > r + 1.5) continue;
-                BlockPos bottom = Meteors.floorUnder(level, center.offset(dx, d <= r * 0.75 ? 0 : 1, dz), depth);
-                if (bottom == null) continue;
-                BlockState was = level.getBlockState(bottom);
-                if (was.isAir() || !was.getFluidState().isEmpty() || was.getDestroySpeed(level, bottom) < 0 || level.getBlockEntity(bottom) != null) continue;
-                if (d <= r * 0.75) {
-                    // Magma under water would drag swimmers down (its bubbles): the bed is scorched to stone instead. Nor
-                    // under someone who struck the ground themselves: they lie dazed where they fell, and it burned them
-                    // to death in the hole preview (December 21, 2026).
-                    float roll = random.nextFloat();
-                    if (roll < 0.12F && !wet && spare == null) level.setBlockAndUpdate(bottom, Blocks.MAGMA_BLOCK.defaultBlockState());
-                    else if (roll < 0.55F) level.setBlockAndUpdate(bottom, (random.nextBoolean() ? Blocks.BLACKSTONE : Blocks.BASALT).defaultBlockState());
-                } else if (!wet) com.jayptucker.heroesevolved.hazard.Scorch.column(level, bottom);
-            }
-        int lip = wet ? 0 : great ? 160 : 18;
-        for (int i = 0; i < lip; i++) {
-            double a = random.nextDouble() * Math.PI * 2, d = r + 0.5 + random.nextDouble() * (great ? 5 : 2);
-            BlockPos column = center.offset((int) Math.round(Math.cos(a) * d), 2, (int) Math.round(Math.sin(a) * d));
-            BlockPos under = Meteors.floorUnder(level, column, 6);
-            if (under == null || !level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) continue;
-            BlockPos top = under.above();
-            if (!level.getBlockState(top).canBeReplaced() || !level.getBlockState(top).getFluidState().isEmpty()) continue;
-            if (Meteors.wet(level, top)) continue;
-            float roll = random.nextFloat();
-            level.setBlockAndUpdate(top, (roll < 0.45F ? Blocks.COARSE_DIRT : roll < 0.75F ? Blocks.COBBLED_DEEPSLATE : Blocks.BLACKSTONE).defaultBlockState());
-        }
         if (seat == Seat.NONE) return;
         if (seat == Seat.END) { endHeap(floor); return; }
         // The meteorite sits in the floor, or on it where the floor can't be broken (bedrock).
@@ -427,6 +406,48 @@ public final class Impact {
             }
             level.setBlockAndUpdate(seat.above(), meteorite);
         }
+    }
+
+    /** How a dug crater's blocks are set: for good, or for a showing ({@link ShownCrater}). */
+    interface Put { void set(BlockPos at, BlockState state); }
+
+    /**
+     * A dug crater's floor scorched ({@code magma}: glowing in places) and its rim heaped with rubble, each block set by
+     * {@code put}. Returns the floor under the middle, or null if there is none.
+     */
+    static BlockPos dress(ServerLevel level, BlockPos center, int r, boolean great, boolean wet, boolean magma, RandomSource random, Put put) {
+        // The floor is found by looking down from where it struck, never from the heightmap: under a tree or a roof the
+        // heightmap's top is the overhang, not the bottom of the bowl. In water it is the bed, however deep, within reason.
+        int depth = wet ? MeteorGeometry.SEABED : r + 4;
+        BlockPos floor = Meteors.floorUnder(level, center, depth);
+        if (floor == null) return null;
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                double d = Math.sqrt(dx * dx + dz * dz);
+                if (d > r + 1.5) continue;
+                BlockPos bottom = Meteors.floorUnder(level, center.offset(dx, d <= r * 0.75 ? 0 : 1, dz), depth);
+                if (bottom == null) continue;
+                BlockState was = level.getBlockState(bottom);
+                if (was.isAir() || !was.getFluidState().isEmpty() || was.getDestroySpeed(level, bottom) < 0 || level.getBlockEntity(bottom) != null) continue;
+                if (d <= r * 0.75) {
+                    float roll = random.nextFloat();
+                    if (roll < 0.12F && magma) put.set(bottom, Blocks.MAGMA_BLOCK.defaultBlockState());
+                    else if (roll < 0.55F) put.set(bottom, (random.nextBoolean() ? Blocks.BLACKSTONE : Blocks.BASALT).defaultBlockState());
+                } else if (!wet) com.jayptucker.heroesevolved.hazard.Scorch.column(level, bottom, put::set);
+            }
+        int lip = wet ? 0 : great ? 160 : 18;
+        for (int i = 0; i < lip; i++) {
+            double a = random.nextDouble() * Math.PI * 2, d = r + 0.5 + random.nextDouble() * (great ? 5 : 2);
+            BlockPos column = center.offset((int) Math.round(Math.cos(a) * d), 2, (int) Math.round(Math.sin(a) * d));
+            BlockPos under = Meteors.floorUnder(level, column, 6);
+            if (under == null || !level.getBlockState(under).isFaceSturdy(level, under, Direction.UP)) continue;
+            BlockPos top = under.above();
+            if (!level.getBlockState(top).canBeReplaced() || !level.getBlockState(top).getFluidState().isEmpty()) continue;
+            if (Meteors.wet(level, top)) continue;
+            float roll = random.nextFloat();
+            put.set(top, (roll < 0.45F ? Blocks.COARSE_DIRT : roll < 0.75F ? Blocks.COBBLED_DEEPSLATE : Blocks.BLACKSTONE).defaultBlockState());
+        }
+        return floor;
     }
 
     /**

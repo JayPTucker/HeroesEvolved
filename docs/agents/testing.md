@@ -134,6 +134,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   It is in the CI run, `tools/test.py` and every focused script. If a run still hangs (a script without the harness),
   stop the leftover `java.exe` (match `*<your build folder>*` in its command line, never the shared Gradle daemon).
 <!-- from rescue awakenings -->
+- **A rule about "whoever in this world has X" finds other tests' players.** Some tests leave a player in the server's
+  list with their power, and in the whole suite Worldwalking's shards went to one of them, not the test's own. Set those
+  players' power aside and give it back at the end (`WorldwalkingGameTests.theShardsGoIntoWhoeverHeldTheSword`), and
+  name who was picked in the failure message.
 - **The suite is order-sensitive.** Adding or renaming test batches reshuffles the run order, and about eight older
   tests (conduits, Sylar's escape, rapid punches, Long Winter, Fault, the Sentry Seal) then fail on power-ownership
   leaks with no code change. Check against the untouched code with stand-in tests of the same names before blaming a
@@ -161,6 +165,10 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   ignore `ReportGameListener` (`DialogueGameTests.Listener`). Still open: Sylar Collection tests share his saved cases,
   so `theTicketTakesItsHolderAndFriendsInAndEveryoneHome` fails when only the story classes run together (not in full runs).
 <!-- from Shapeshifting -->
+- **Fake players share one connection.** NeoForge gives every `FakePlayer` the same `Connection`, and a few tests close
+  its channel as they end. A test that needs the player "connected" (chat is dropped on a closed one, silently) sets a
+  new `EmbeddedChannel` when the channel is null **or closed** (`TelepathyGameTests.player`). Asking only for null passed
+  alone and failed in the whole suite as soon as new tests moved the running order (December 2026).
 - **Known flaky tests.** `facilitybuildsinbatchesandmanualroutecansavebothcaptives` (waits on chunk loading) failed once
   during this work and passed on the next run with no change. Re-run before blaming new code.
   `afallingstarlandshurtsandleavesmeteorite` (Starfall) failed once on December 4, 2026 with "Close by, it hurts:

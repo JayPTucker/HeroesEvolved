@@ -122,7 +122,7 @@ public final class GiftedWork {
     /** The job a gift does. */
     public static Job job(ResourceLocation power) {
         if (power == null) return Job.LOOKOUT;
-        if (power.equals(ModAbilities.PYROKINESIS_ID)) return Job.SMITH;
+        if (power.equals(ModAbilities.PYROKINESIS_ID) || power.equals(ModAbilities.AURORA_ID)) return Job.SMITH;
         if (power.equals(ModAbilities.HYDROKINESIS_ID)) return Job.WATERER;
         if (power.equals(ModAbilities.CRYOKINESIS_ID)) return Job.ICE_HOUSE;
         if (power.equals(ModAbilities.FLIGHT_ID)) return Job.COURIER;

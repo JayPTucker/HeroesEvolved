@@ -152,6 +152,13 @@ public final class SetPieceClient {
             ACTIVE.removeIf(a -> a.piece == piece && a.origin.equals(payload.origin()));
             if (payload.scale() >= 1) return;
         }
+        // A standing thing whose cast ended early goes to its last moments, and fades as it would have.
+        if (piece == Piece.CAST_OVER) {
+            long begun = level.getGameTime() - Math.max(0, (long) payload.target().x - 12);
+            ACTIVE.replaceAll(a -> a.piece.ordinal() == payload.seed() && a.start > begun && a.origin.distanceToSqr(payload.origin()) < .01
+                    ? new Active(a.piece, a.origin, a.target, a.scale, a.entity, a.seed, begun) : a);
+            return;
+        }
         // A combo cut short: every combo piece bound to that body stops for good (the cut itself lasts two ticks).
         if (piece == Piece.ULT_CUT && payload.entity() >= 0)
             ACTIVE.removeIf(a -> a.entity == payload.entity() && a.piece.name().startsWith("COMBO_"));
@@ -306,9 +313,10 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
+                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
-                && !LandfallArt.live()) return;
+                && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()
+                && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
         Canvas c = CANVAS;
@@ -372,6 +380,8 @@ public final class SetPieceClient {
             for (Canvas.BlockPiece b : c.blocks) {
                 BlockPos at = BlockPos.containing(b.x(), b.y(), b.z());
                 int here = LevelRenderer.getLightColor(c.level, at), above = LevelRenderer.getLightColor(c.level, at.above());
+                // Where a real block has just been set down in the same place it is dark inside: the light beside it is what falls on this one.
+                if (here == 0 && above == 0) for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) here = Math.max(here, LevelRenderer.getLightColor(c.level, at.relative(side)));
                 int light = lit >= 0 ? lit : LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
                         Math.max(LightTexture.sky(here), LightTexture.sky(above)));
                 pose.pushPose();
@@ -467,7 +477,11 @@ public final class SetPieceClient {
             VillageArt.flares(c);
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
+            BuildArt.drawLive(c);
             LandfallArt.drawLive(c);
+            AuroraBody.drawLive(c);
+            SunbornBody.drawLive(c);
+            WorldwalkingBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             ChargeArt.drawLive(c);

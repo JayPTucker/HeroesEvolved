@@ -42,6 +42,8 @@ public final class Crossing {
             return false;
         }
         NewWorldData data = NewWorldData.get(server);
+        // (Asked while they still have the power.)
+        if ("admin".equals(how)) com.jayptucker.heroesevolved.endgame.BladeWounds.sent(p);
         NewWorldData.Crossed before = data.crossed(p.getUUID());
         if (before != null) return again(p, world, data, before, mode, debris);
         // What stays behind: the power (on record, with its Mastery), and the ender chest.
@@ -53,6 +55,8 @@ public final class Crossing {
             PowerWipe.strip(p);
             PlayerPowerSyncService.sync(p);
         }
+        // Worldwalking: where they slept is what their first cut will open on, and the shards are whoever's had Space-Time.
+        com.jayptucker.heroesevolved.worldwalking.Bearer.crossed(p, power);
         // The bed or anchor they woke at in the old world means nothing now.
         p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
         NewWorld.sunny(p);

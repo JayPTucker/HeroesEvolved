@@ -170,7 +170,7 @@ public final class HeroesEvolvedCommands {
                                                 )
                                                 .then(Commands.argument(
                                                                 "level",
-                                                                IntegerArgumentType.integer(1, 20)
+                                                                IntegerArgumentType.integer(1, com.jayptucker.heroesevolved.progression.PowerLevels.NEW_MAX)
                                                         )
                                                         .executes(context -> setPowerLevel(
                                                                 context.getSource(),
@@ -506,10 +506,10 @@ public final class HeroesEvolvedCommands {
             int level
     ) {
         for (ServerPlayer player : players) {
-            int before = PlayerProgressionService.getPowerLevel(player);
-            PlayerProgressionService.setPowerLevel(player, level);
-            if (level > before) {
-                com.jayptucker.heroesevolved.progression.MasteryService.celebrateLevelUp(player, before, level);
+            int before = PlayerProgressionService.getPowerLevel(player), top = Math.min(level, PlayerProgressionService.maxLevel(player));
+            PlayerProgressionService.setPowerLevel(player, top);
+            if (top > before) {
+                com.jayptucker.heroesevolved.progression.MasteryService.celebrateLevelUp(player, before, top);
             }
             com.jayptucker.heroesevolved.skills.SkillTreeService.sync(player);
 

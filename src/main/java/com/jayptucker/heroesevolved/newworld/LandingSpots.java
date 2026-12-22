@@ -15,7 +15,8 @@ import java.util.List;
 
 /**
  * Where someone comes down in the new world (docs/the-new-world.md, "Landfall"): on land, one to two kilometres from
- * whoever came down before them, so the first job is finding each other. Asked of the world's generator (its biomes and
+ * whoever came down before them, so the first job is finding each other; and on open, level ground if there is any, for
+ * the volume's title is read off it ({@link VolumeGeometry}). Asked of the world's generator (its biomes and
  * its height), never of chunks, so nothing is generated until the chosen spot is.
  */
 public final class LandingSpots {
@@ -26,15 +27,16 @@ public final class LandingSpots {
         BlockPos best = null;
         double bestScore = Double.NEGATIVE_INFINITY;
         for (int i = 0; i < NewWorldGeometry.TRIES; i++) {
-            BlockPos at = candidate(taken, random);
+            BlockPos at = candidate(taken, random, 1 + 3 * i / NewWorldGeometry.TRIES);
             double nearest = nearest(taken, at);
             if (!taken.isEmpty() && nearest < NewWorldGeometry.NEVER_NEARER) continue;
             int y = height(world, at.getX(), at.getZ());
             boolean land = land(world, at.getX(), y, at.getZ());
             boolean apart = taken.isEmpty() || nearest >= NewWorldGeometry.APART_LEAST && nearest <= NewWorldGeometry.APART_MOST + 200;
-            if (land && apart) return new BlockPos(at.getX(), y, at.getZ());
-            // Otherwise the best seen: land first, then a distance near the band.
-            double score = (land ? 10000 : 0) - (taken.isEmpty() ? 0 : Math.abs(nearest - (NewWorldGeometry.APART_LEAST + NewWorldGeometry.APART_MOST) / 2.0));
+            boolean open = land && open(world, at.getX(), y, at.getZ());
+            if (land && apart && open) return new BlockPos(at.getX(), y, at.getZ());
+            // Otherwise the best seen: land first, then far enough from the others and not too far, then open ground.
+            double score = (land ? 10000 : 0) + (land && apart ? 5000 : 0) + (open ? 300 : 0) - (taken.isEmpty() ? 0 : Math.abs(nearest - (NewWorldGeometry.APART_LEAST + NewWorldGeometry.APART_MOST) / 2.0));
             if (score > bestScore) { bestScore = score; best = new BlockPos(at.getX(), y, at.getZ()); }
         }
         if (best != null) return best;
@@ -44,9 +46,25 @@ public final class LandingSpots {
         return new BlockPos(x, height(world, x, z), z);
     }
 
-    private static BlockPos candidate(List<BlockPos> taken, RandomSource random) {
+    /** Open country, level for a good few blocks round: by its biome no wood stands on it and no snow lies, and it doesn't fall away. */
+    static boolean open(ServerLevel world, int x, int y, int z) {
+        Holder<Biome> biome = biome(world, x, y, z);
+        if (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)
+                || biome.is(net.minecraft.world.level.biome.Biomes.SWAMP) || biome.is(net.minecraft.world.level.biome.Biomes.MANGROVE_SWAMP)
+                || biome.value().coldEnoughToSnow(new BlockPos(x, y, z))) return false;
+        for (int[] way : new int[][]{{10, 0}, {-10, 0}, {0, 10}, {0, -10}})
+            if (Math.abs(height(world, x + way[0], z + way[1]) - y) > 3) return false;
+        return true;
+    }
+
+    private static Holder<Biome> biome(ServerLevel world, int x, int y, int z) {
+        return world.getChunkSource().getGenerator().getBiomeSource()
+                .getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), world.getChunkSource().randomState().sampler());
+    }
+
+    private static BlockPos candidate(List<BlockPos> taken, RandomSource random, int wide) {
         if (taken.isEmpty()) {
-            double a = random.nextDouble() * Math.PI * 2, d = random.nextDouble() * NewWorldGeometry.FIRST_WITHIN;
+            double a = random.nextDouble() * Math.PI * 2, d = random.nextDouble() * NewWorldGeometry.FIRST_WITHIN * wide;
             return BlockPos.containing(Math.cos(a) * d, 0, Math.sin(a) * d);
         }
         // Out from someone already down, a kilometre or two.
@@ -73,11 +91,9 @@ public final class LandingSpots {
     }
 
     /** Dry land above the sea, not a river or an ocean, by the generator's own biomes. */
-    static boolean land(ServerLevel world, int x, int y, int z) {
+    public static boolean land(ServerLevel world, int x, int y, int z) {
         if (y <= world.getSeaLevel() + 1) return false;
-        RandomState state = world.getChunkSource().randomState();
-        Holder<Biome> biome = world.getChunkSource().getGenerator().getBiomeSource()
-                .getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), state.sampler());
+        Holder<Biome> biome = biome(world, x, y, z);
         return !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_DEEP_OCEAN) && !biome.is(BiomeTags.IS_RIVER) && !biome.is(BiomeTags.IS_BEACH);
     }
 }

@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.client.effects.setpiece;
 
 import com.jayptucker.heroesevolved.client.newworld.LandfallClient;
+import com.jayptucker.heroesevolved.client.newworld.VolumeTitle;
+import com.jayptucker.heroesevolved.client.effects.intro.CloudMesh;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -23,13 +25,30 @@ import static net.minecraft.util.Mth.sin;
  */
 final class LandfallArt {
     private static final float[] VIOLET = rgb(0x9C78FF), PEARL = rgb(0xE4D8FF), WHITE = rgb(0xFFF8FF), PALE = rgb(0xCDB8FF),
-            STONE = rgb(0xCFCB92), EMBER = rgb(0xFFB070);
+            STONE = rgb(0xCFCB92), EMBER = rgb(0xFFB070), SMOKE = rgb(0x8A8480);
 
     private LandfallArt() {}
 
-    static boolean live() { return LandfallClient.falling(); }
+    static boolean live() { return LandfallClient.falling() || VolumeTitle.on(); }
+
+    /** Under the volume's title: the crater still smokes, thin threads of it off the rim drifting one way. */
+    private static void smoulder(Canvas c, Vec3 at) {
+        if (!c.soft()) return;
+        CloudMesh.Shade smoke = Shades.smoke(c, SMOKE, 0);
+        float t = VolumeTitle.t(c.partial());
+        for (int i = 0; i < 6; i++) {
+            float a = i * TWO_PI / 6 + hash(77, i), r = 1.9F + 1.5F * hash(78, i);
+            for (int j = 0; j < 4; j++) {
+                float life = 90, k = ((t + 60 + hash(79, i) * life + j * life / 4) % life) / life, size = .22F + .75F * k;
+                Vec3 p = at.add(cos(a) * r + 1.6F * k * k, .2 + 2.6 * k, sin(a) * r + .7F * k);
+                c.cloud(p, size, size * .6F, size, i * 4 + j, a + k, .2F * smooth(0, .2F, k) * (1 - smooth(.45F, 1, k)), smoke);
+            }
+        }
+    }
 
     static void drawLive(Canvas c) {
+        Vec3 crater = VolumeTitle.ground();
+        if (crater != null) { smoulder(c, crater); return; }
         if (!LandfallClient.falling()) return;
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return;

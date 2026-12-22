@@ -35,6 +35,7 @@ public final class TelepathyGameTests {
             @Override public boolean canHarmPlayer(net.minecraft.world.entity.player.Player other){return !isAlliedTo(other);}
         };
         try {
+            // Every fake player shares one connection, and some tests close its channel as they end; vanilla drops chat on a closed one.
             Connection connection=p.connection.getConnection();var f=Connection.class.getDeclaredField("channel");f.setAccessible(true);if(connection.channel()==null||!connection.channel().isOpen())f.set(connection,new EmbeddedChannel());
             p.connection=new ServerGamePacketListenerImpl(p.server,connection,p,CommonListenerCookie.createInitial(p.getGameProfile(),false)){
                 @Override public void send(Packet<?> packet){packets.add(packet);}

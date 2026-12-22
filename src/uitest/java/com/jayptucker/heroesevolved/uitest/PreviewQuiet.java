@@ -239,7 +239,7 @@ public final class PreviewQuiet {
             "heroes.preview.remoteevents", "heroes.preview.awakening", "heroes.preview.compat", "heroes.preview.clientmods",
             "heroes.preview.telepathy", "heroes.preview.assembly", "heroes.preview.conjure",
             "heroes.preview.earth", "heroes.preview.firebending", "heroes.preview.hydro", "heroes.preview.motion",
-            "heroes.preview.telekinesis", "heroes.preview.timeskills");
+            "heroes.preview.telekinesis", "heroes.preview.timeskills", "heroes.preview.steelhearts");
     private static boolean framed;
 
     /** Once, as the client first ticks: the window maximized and F1 on, unless the preview is listed above. */

@@ -176,6 +176,7 @@ public final class SolarFlare {
     static void watch(ServerPlayer p, int into) {
         long now = p.serverLevel().getServer().overworld().getGameTime();
         WATCHING.put(p.getUUID(), now + DriftGeometry.LENGTH - into);
+        com.jayptucker.heroesevolved.builds.BuildSky.send(p);
         PacketDistributor.sendToPlayer(p, new EruptionPayload(into));
     }
 
@@ -527,6 +528,15 @@ public final class SolarFlare {
     public static String clear(MinecraftServer server) {
         FlareData.get(server).clear();
         announceAt = -1; filmAt = -1;
+        // Nobody goes on watching the sun struck, and unhurt, for a flare that isn't there. (The console showing the film to
+        // someone is no part of the flare: that ends by itself.)
+        long now = server.overworld().getGameTime();
+        for (UUID id : List.copyOf(WATCHING.keySet())) {
+            if (com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(id)) continue;
+            boolean playing = WATCHING.remove(id) > now;
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (playing && p != null) PacketDistributor.sendToPlayer(p, new EruptionPayload(EruptionPayload.STOP));
+        }
         for (Body b : BODIES.values()) b.heat = 0;
         BODIES.clear();
         int stood = HeatFatigue.standAll(server);

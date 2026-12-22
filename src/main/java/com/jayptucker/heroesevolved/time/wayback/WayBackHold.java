@@ -89,6 +89,8 @@ public final class WayBackHold {
         int still;
         /** Which share of the bar it is in ({@link #band}); falling a share slips the grip. */
         int band;
+        /** The bar's length last tick: drawing or putting away Hiro's sword changes it, and with it every share. */
+        double max;
         int slips;
         /** Stamina a second the drain runs at now (-1 before it starts). */
         double rate = -1;
@@ -97,6 +99,8 @@ public final class WayBackHold {
         boolean warned;
         /** Sylar is gone (the Peter scene): nothing drains, nothing slips, and the holder is spent and slow. */
         boolean calm;
+        /** On their feet for a film (the last blow raised over Sylar): not knelt, and nothing drains until {@link #moved}. */
+        boolean standing;
         /** How the trip ends once the hold is let go: lost, or Peter left behind. */
         WayBack.Ending ending = WayBack.Ending.LOST;
 
@@ -155,6 +159,7 @@ public final class WayBackHold {
         Hold h = new Hold(holder);
         hold = h;
         h.band = band(holder);
+        h.max = PlayerEnergyService.getMaximumEnergy(holder);
         h.last = holder.position();
         // They drop at once where they stand by the breach; anywhere else they hold it on their feet until they come back.
         if (nearBreach(holder.position())) {
@@ -171,6 +176,24 @@ public final class WayBackHold {
                     .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
         holder.playNotifySound(ModSounds.TIME_SLOW_STOP.get(), SoundSource.PLAYERS, 1, 0.5F);
+    }
+
+    /** A film has stood everyone somewhere else: a holder who knelt still kneels there, and hasn't moved. */
+    static void moved() {
+        Hold h = hold;
+        if (h == null || h.lostAt >= 0) return;
+        h.last = h.holder.position();
+        h.still = KNEEL_AFTER;
+        h.standing = false;
+    }
+
+    /** A film has {@code p} on their feet: if they hold the moment, they hold it standing, for nothing, until {@link #moved}. */
+    static void stand(ServerPlayer p) {
+        Hold h = hold;
+        if (h == null || h.lostAt >= 0 || h.holder != p) return;
+        h.standing = true;
+        if (h.kneeling) kneel(h, false);
+        pay(h);
     }
 
     /** Everyone has gone home (or the moment ended): the drain stops and the kneel is let go. */
@@ -200,6 +223,7 @@ public final class WayBackHold {
                     net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 30, SPENT_SLOWNESS, false, false, true));
             return;
         }
+        if (h.standing) return;
         Vec3 at = p.position();
         double moved = h.last == null ? 0 : Math.hypot(at.x - h.last.x, at.z - h.last.z) + Math.abs(at.y - h.last.y);
         h.last = at;
@@ -221,8 +245,10 @@ public final class WayBackHold {
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
         }
         int band = band(p);
-        if (band < h.band) slip(h, travellers, false);
+        // A longer or shorter bar moves the share without anything being spent: that is no slip.
+        if (band < h.band && max == h.max) slip(h, travellers, false);
         h.band = band;
+        h.max = max;
     }
 
     /** Down on one knee, or up: the gesture, and the drain's rate with it. */
@@ -256,13 +282,13 @@ public final class WayBackHold {
      * nothing, so ordinary recovery stays stopped while {@link #tick} gives the bar back at the hold's own pace.
      */
     private static void pay(Hold h) {
-        double want = h.calm ? 0 : rate(PlayerEnergyService.getMaximumEnergy(h.holder), h.kneeling)
+        double want = h.calm || h.standing ? 0 : rate(PlayerEnergyService.getMaximumEnergy(h.holder), h.kneeling)
                 * com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.pressure(h.holder);
         if (Math.abs(want - h.rate) < 1e-6 && StaminaDrain.active(h.holder, DRAIN)) return;
         h.rate = want;
         ServerPlayer holder = h.holder;
-        if (h.calm) {
-            // Sylar is gone: a drain at nothing holds recovery until home, and an empty bar can't give out under it.
+        if (h.calm || h.standing) {
+            // Sylar is gone (or a film has them): a drain at nothing holds recovery until home, and an empty bar can't give out under it.
             StaminaDrain.start(holder, DRAIN, 0, true, false, () -> {});
             return;
         }

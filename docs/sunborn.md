@@ -1,9 +1,7 @@
-# Sunborn (design draft)
+# Sunborn
 
-**Status:** designed December 21, 2026; **not built.** The second of 2.0's ten new power sets, built on the shared
-systems Aurora set up ([2.0-plan.md](2.0-plan.md), section 5, "Shared by all ten"; [aurora.md](aurora.md)). Everything
-here is proposed for the user to change, except what is marked decided. When it is built, this page becomes the player
-doc.
+The second of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), made alongside [Aurora](aurora.md).
+Built December 21, 2026. The crossing's awakening doesn't exist yet, so for now only an admin can give it.
 
 ## The idea
 
@@ -13,10 +11,10 @@ as light, gathered through lenses you make of it and fired like a gunslinger: ne
 prism that splits one beam across a crowd. With Aurora it stops the flare: at the turning Aurora's dome turns the flare
 aside and Sunborn drinks what breaks through and sends it back up ([2.0-plan.md](2.0-plan.md), section 7).
 
-- **Palette (decided: sun and lens):** white-gold cores, warm gold, pale amber halos, a little rose-gold at the edges;
+- **Palette:** white-gold cores, warm gold, pale amber halos, a little rose-gold at the edges;
   never Pyrokinesis's orange and red. Its shapes are the sun's and a lens's: discs, halos, sunbursts of tapered rays,
-  corona flares, and lenses of light that gather it to a burning focus. **No thin lines:** a ray is a tapered wedge, a
-  beam is a wide shaft with a white core, a gold sheath and halos sliding along it.
+  corona flares, and lenses of light that gather it to a burning focus. A beam is a wide shaft with a
+  white core, a gold sheath and halos sliding along it.
 - **Element:** light. See "Reactions".
 - **Not Pyrokinesis:** fire burns and spreads and lights the world; Sunborn's light never sets anything alight. It
   heats, blinds, cuts and sears, and what it touches glows gold and cools.
@@ -26,7 +24,7 @@ aside and Sunborn drinks what breaks through and sends it back up ([2.0-plan.md]
 Sunborn's resource is **Daylight**: sunlight stored in the body, shown as light climbing the veins of both arms from
 the wrists, eased up as you fill and draining back down as you spend.
 
-- **Only the sun fills it (decided).** Open sky by day fills it fast; shade by day slowly. **At night, underground, in
+- **Only the sun fills it.** Open sky by day fills it fast; shade by day slowly. **At night, underground, in
   the Nether and the End you spend what you saved**, and it refills only as a slow trickle on its own, so it is never
   empty for good and the power never switches off.
 - The room grows with Level: the veins reach the elbows at 1, the shoulders at 10, the collarbone and neck at 20, the
@@ -45,50 +43,62 @@ the wrists, eased up as you fill and draining back down as you spend.
 | Noon, open sky: Daylight fills fastest | Night, caves, the Nether and the End: you spend what you saved (a slow trickle refills it) |
 | Bright ground (sand, snow) and high places: fills faster | Rain and storms: clouds slow the filling by day |
 | A beacon's beam counts as sun (see "Hidden techniques") | Shade by day: slow filling |
-| The flare's last days: the swollen sun fills you fast and every move grows | |
 
 ## A body that grows
 
 | Level | How Sunborn looks |
 | --- | --- |
 | 1 | Gold light in the veins of the hands and forearms, up to the elbows |
-| 10 | The veins light to the shoulders; the eyes catch gold; wings of rays when you fly |
-| 20 | A halo of soft light behind the head (Zenith's gauge fills round it); the wings grow long |
-| 30 | An aureole: a sunburst of tapered rays turning behind the back, between the wings; the veins reach the face |
+| 10 | The veins light to the shoulders; the eyes catch gold; in flight the whole body glows and a beam streams behind |
+| 20 | A halo of soft light behind the head (Zenith's gauge fills round it); the flight glow stands off the body like a corona, its beam longer |
+| 30 | An aureole: a sunburst of tapered rays turning behind the back, the flight beam streaming from its middle; the veins reach the face |
 
-## Movement and fighting: Sunshot style (decided: a gunslinger)
+## Movement and fighting: Sunshot style
 
 Sunborn fights at range, on the shared fighting-style engine, the way Pyrokinesis fights up close. Pyrokinesis is the
 bar for how it moves.
 
-- **Quick draw:** Sunshot from the hip, alternating hands, three in a row, then a two-handed finisher.
+- **Quick draw:** Sunshot from the hip, alternating hands, then a two-handed finisher that goes through the first foe.
 - **Flash step:** the dodge. You become light for an instant and reappear up to 6 blocks along your way, with an
   evasion window. Where you were, an afterimage of you hangs for a moment.
 - **Counter:** a blow aimed at your afterimage is answered: the afterimage fires one shot back at whoever struck it.
 - **Up close:** a crescent kick that leaves an arc of light, then a flash step out.
 - Getting around: flash steps, Light Step (a long one) and hanging in the air while you aim (Sunshot in the air), then
-  Sunwings from Level 10 (below).
+  Sunflight from Level 10 (below).
 
-## Getting around: Sunwings
+## Getting around: Sunflight
 
-**Decided** (the user, December 21, 2026): every Sunborn flies from Level 10, not from the tree, on wings of rays.
+Every Sunborn flies from Level 10; it isn't in the tree. A golden sun glow wraps the whole body and a beam of sun
+energy streams out behind them as they fly. It handles much like the [Flight](flight.md) power.
 
-- **Sunwings (Level 10).** Double-tap jump and two fans of sunbeams open from your shoulder blades, and you fly. You
-  can hover and shoot: every core move's in-the-air version works in flight (Sunshot fires down, Burning Glass holds you
-  up). Sprint to fly fast with the wings swept back; sneak to sink; landing folds them away.
-- **Paid in Daylight:** in open sun by day the wings drink as much as they spend, so flying is free; in shade or rain it
-  spends slowly; at night, underground, in the Nether and the End it spends what you saved. Run dry and the wings fade
-  to a slow glide down, never a drop.
-- **Seen from far off:** the wings are bright, so at night monsters see a flying Sunborn from further away.
+- **Sunflight (Level 10).** Double-tap Jump to take off or land. The light in the veins spreads over the skin until the
+  whole body is lit, and it stays lit for as long as they fly. Hovering, the glow breathes slowly and the beam is only a
+  short, soft tail of light under the feet.
+- **It handles like Flight:** the mouse wheel sets the cruising speed, the body lies along its path and banks into
+  turns, and letting go of Forward brakes to a hover. The dodge in the air is still the flash step (Movement and a
+  direction), not a Barrel Roll. Flight's Momentum, its sound barrier and its ramming stay Flight's own.
+- **The beam shows the speed.** Behind the feet streams a wide shaft (a white core, a gold sheath, swells of light
+  running back along it): short and soft at the first speed, long and bright at the top one. It bends through turns, because it is
+  drawn along the path really flown, and it cools to amber and fades where they have been. It is light, not flame, and
+  hurts nothing.
+- **Every core move works in flight:** its in-the-air version fires from the lit hands (Sunshot fires down, Burning
+  Glass holds you up).
+- **Paid in Daylight:** in open sun by day the body drinks as much as it spends, so flying is free; in shade or rain it
+  spends slowly; at night, underground, in the Nether and the End it spends what you saved. Run dry and the glow gutters
+  out into a slow glide down, never a drop.
+- **Seen from far off:** a lit body is bright, so at night monsters see a flying Sunborn from further away.
+- **In first person** the glow is a warm rim on the hands and the edges of the view, never over the middle.
 - **Before Level 10:** flash steps, Light Step (Level 6), hanging in the air with Sunshot, and Burning Glass pointed down
   to slow a fall.
-- **The wings grow with you:** short at 10, long at 20 with the halo, and at 30 the aureole turns between them.
+- **The glow grows with you:** at 10 it lies close over the skin with a short beam; at 20 it stands off the body like a
+  corona, with the halo behind the head and a longer beam; at 30 the aureole turns behind the back, and the beam streams
+  from its middle.
 - **Sun Walk (Level 27)** is a burst on top of flight: for a few seconds you become a streak of light, three times as
   fast.
 
 ## The five core moves
 
-Each changes with how you press it ("one key, many moves", decided for all ten sets).
+Each changes with how you press it.
 
 | Level | Move | Tap | Hold | In the air | Sprinting | Sneaking | Right after a dodge |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -103,7 +113,7 @@ column is moon-pale but just as strong.
 
 ## Move evolutions
 
-Five times, a player picks one of two versions of a core move, for good until a respec (decided for all ten sets).
+Five times, you pick one of two versions of a core move, for good until a respec.
 
 | Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
@@ -116,8 +126,11 @@ Five times, a player picks one of two versions of a core move, for good until a 
 ## The skill tree: four branches
 
 Three branches open from Level 1 and the fourth, **Corona**, from Level 20. Capstones open at 18; Evolving at 20 holds
-a second; Level 30 holds a third. Every node is an interaction, not a stat bonus. The tree screen is Sunborn's own
-theme of the compass (see "For agents").
+a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.
+
+You get 33 skill points by Level 30 and the whole tree costs about 54, so a build is a choice. Any earlier skill in the
+same branch opens the next; Golden Hour also needs Halo Rounds, and Midsummer needs Dawn. The tree is drawn as a sun
+([skill-trees.md](skill-trees.md)).
 
 ### Gunslinger (shots and moving)
 
@@ -137,7 +150,7 @@ theme of the compass (see "For agents").
 | Level | Node | Kind | What it does |
 | --- | --- | --- | --- |
 | 1 | **Heat Haze** | Passive | A foe held in your beam shimmers and takes more the longer you hold it |
-| 3 | **Sun Lamp** | Active | Hang a lens of saved light in the air: it lights the area like day for minutes, no monsters spawn under it, and undead beneath are seared |
+| 3 | **Sun Lamp** | Active | Hang a lens of saved light in the air: it lights the area like day for minutes, no monsters spawn under it, and undead beneath are seared; you can keep two |
 | 6 | **Searing Point** | Active | Fix a ring of light on a foe you can see; it tightens while you keep it in sight and bursts when it closes |
 | 6 | **Clear Through** | Passive | Beams pass through glass, ice and leaves, melting snow and ice as they go |
 | 10 | **Scythe / Cutting Focus** | Evolution | See above |
@@ -153,7 +166,7 @@ theme of the compass (see "For agents").
 | 3 | **Sunblind** | Passive | Monsters blinded by Flash turn on the nearest other creature |
 | 6 | **Sun Shield** | Active | A disc of light in front of you drinks incoming light, fire and lightning (refilling you) and stops arrows dead |
 | 6 | **Share the Sun** | Active | Pass saved Daylight to a friend: it refills their stamina by as much |
-| 10 | **Second Dawn** | Signature | Hold to drink every light around you: the ground darkens, torches dim, and beams, fire and lightning aimed at you are drunk. Release to send it all back: a pillar into the sky that blinds everything near, or one huge beam where you aim. At the turning, this is how Sunborn drinks the flare |
+| 10 | **Second Dawn** | Signature | Hold to drink every light around you: the ground darkens, torches dim, and beams, fire and lightning aimed at you are drunk. Release to send it all back: a pillar into the sky that blinds everything near, or one huge beam where you aim |
 | 14 | **Daybreak / Afterglow** | Evolution | See above |
 | 14 | **Dawn** | Active | A pool of morning light round your party: friends in it regain stamina faster and see in the dark |
 | 18 | **Midsummer** | Capstone | Your Dawn goes with you, and inside it your veins fill as if in full sun, at night too |
@@ -181,8 +194,7 @@ theme of the compass (see "For agents").
 
 ## Hidden techniques
 
-Found by experimenting, not bought (decided for all ten sets). Found once, they're yours for good. The scientist hints
-at some.
+Found by experimenting, not bought. Found once, they're yours for good.
 
 | Technique | How it's found | What it does |
 | --- | --- | --- |
@@ -196,19 +208,22 @@ at some.
 
 ## Reactions
 
-Sunborn's element is light. Reactions happen on their own, without a hand-made combo for each pair (decided for all
-ten).
+Sunborn's element is light. Reactions happen on their own. Aurora's and Worldwalking's work now; the others arrive with
+the powers they need.
 
 | With | What happens |
 | --- | --- |
-| Aurora (iron) | Light through a Field Lens or Curtain bends and splits; the observatory combo and the turning |
+| Aurora (iron) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
+| Worldwalking (the between) | A beam into one seam comes out of every other at once, split between them |
 | Overgrowth (growth) | Sunspot on Overgrowth's plants makes them grow and bloom at once |
 | Shade (shadow) | Flash and Sunspot burn Shade's shadows away; Shade's darkness dims Sunborn's beams |
 | Mirage (illusion) | Mirage's decoys are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
 | Redshift (speed) | A Sunshot fired into Redshift's slipstream is carried along and lands at the runner's speed |
 | Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
 
-## The flare
+## The flare (planned)
+
+These wait for the crossing and the flare's story.
 
 - **Awakening:** in danger in the open, the light of the sun pours into the veins all at once and bursts out as a
   flash that throws the attacker back.
@@ -219,40 +234,3 @@ ten).
 - **What the scientist says:** he explains how sunlight is stored in plants and how lenses focus it. He thinks Daylight
   is heat stored in the blood (wrong: it is light), that Sunborn is weakest at night (right: you spend what you saved),
   and that looking at the sun will blind you (wrong, for you).
-
-## Open for the user
-
-1. The names: Daylight, Sunshot style, the moves, the branches.
-2. Is Zenith's start (Sunshot and Flash together) right?
-3. Should Sun Lamp stop monsters spawning (strong for bases), or only light the area?
-4. Anything to cut, or any move you want that isn't here.
-
-## For agents (when building)
-
-- Read [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md),
-  [ultimates.md](agents/ultimates.md), the animation skill and Matter Assembly's notes, then [aurora.md](aurora.md):
-  the shared systems are built once with Aurora as their first user, and Sunborn is their second.
-- The power id is `sunborn`. These names were taken and were changed: Ricochet (now Glancing Shot), Dazzle (Sunblind),
-  Pinpoint (Cutting Focus), Kaleidoscope (Spectrum) and Lance (Long Gun). "High Noon" is avoided on purpose (another
-  game's line), and Vibe already has a Prism Lock.
-- **Never fire:** no move places fire or lights a block; heat is damage, melting and glow. Undead "seared" in sunlight
-  take damage without being set alight.
-- **Effect sketches** (December 21, 2026): `tools/effect-sketches/sunborn.html` (`sunborn.js` on the same `kit.js` and
-  `app.js` as Aurora) draws eleven scenes: Daylight (the veins and the body at Levels 1, 10, 20 and 30), the five core
-  moves with their press variants, the flash step and its counter, Sunwings (`wings()`: eight blades of light a side,
-  gold in the soft pass so they read by day, swept toward the feet in fast flight), Zenith and Sunspent, and both
-  Signatures. They are
-  on the same private page as Aurora's (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK, "Sunborn" in its header).
-  The themed tree is `sunborn-tree.html`: branches are fans of sunbeams, nodes are drops of Daylight, the sun in the
-  middle grows with Level, and a lens swings round it to focus a burning point wherever the mouse is. New shapes for
-  `SunbornArt`: `burst` (a sunburst of tapered wedges), `lens`, `shaft` (the beam), `slug`, `strike`, `focalRing`,
-  `column` and `prism`; the veins are drawn on the arm's own boxes, gold on the skin in the soft pass and their glow
-  in the glow pass, so they read by day. Its four rules are the power's look:
-  1. **No thin lines:** a ray is a tapered wedge; a beam is a wide shaft (a white core, a gold sheath) with halos
-     sliding along it.
-  2. **Gather, then give:** a lens of light forms first and gathers to a growing white focus (the plan), then gives
-     the light (the build).
-  3. **Areas are telegraphed by focal rings:** a ring of light on the ground that tightens to a point, like sunlight
-     through a magnifying glass (Aurora's telegraph is compass needles).
-  4. **What light strikes answers** with a white flash, a halo on the struck face and a gold glow that cools: never
-     flames.

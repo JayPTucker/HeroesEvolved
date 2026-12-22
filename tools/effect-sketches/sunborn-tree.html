@@ -191,7 +191,7 @@ li{margin:4px 0;font-size:15px}
   // ---- the panel
   function show(n) {
     if (!n) {
-      info.innerHTML = `<h3>Sunborn</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Each branch's sunlight reaches out to the furthest thing you have learned in it.</p><p>Flying is not in the tree: every Sunborn flies on Sunwings from Level 10.</p>`;
+      info.innerHTML = `<h3>Sunborn</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it. Each branch's sunlight reaches out to the furthest thing you have learned in it.</p><p>Flying is not in the tree: every Sunborn flies from Level 10 (Sunflight), lit all over with a beam of sunlight behind them.</p>`;
       return;
     }
     const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';

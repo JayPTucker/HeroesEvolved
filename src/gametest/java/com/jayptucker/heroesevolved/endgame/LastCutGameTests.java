@@ -57,6 +57,8 @@ public final class LastCutGameTests {
             while (e.stageAge + cut() <= LastCutGeometry.BLAST) e.tick();
             h.assertTrue(TimeCrack.cracked(h.getLevel().getServer()) && owner.getMainHandItem().is(ModItems.HIRO_SWORD_SHARDS.get()),
                     "The blade bursts off the hilt in the owner's hand: time cracks");
+            h.assertTrue(BladeWounds.on(owner) && !BladeWounds.on(striker), "Its pieces are in the one who held it, and nobody else");
+            h.assertTrue(owner.getMaxHealth() == 16 && owner.getHealth() <= 16 && striker.getMaxHealth() == 20, "And two of their ten hearts are steel for good, nobody else's: " + owner.getMaxHealth());
             h.assertTrue(striker.getInventory().countItem(Items.DIAMOND_SWORD) == 1, "The one who struck last keeps their own sword");
         } finally { clean(h); }
         h.succeed();
@@ -84,6 +86,7 @@ public final class LastCutGameTests {
             while (e.stageAge + cut() <= LastCutGeometry.BLAST) e.tick();
             h.assertTrue(p.getInventory().countItem(Items.NETHERITE_SWORD) == 0 && p.getInventory().countItem(Items.IRON_SWORD) == 1,
                     "Their own sword is gone in the burst; the other stays");
+            h.assertTrue(BladeWounds.on(p), "And in them, whoever's sword it was");
             h.assertTrue(TimeCrack.cracked(h.getLevel().getServer()), "Time cracks all the same");
             h.assertTrue(e.sylar.castPose() == SylarEntity.Pose.CRACKING, "And he cracks");
         } finally { clean(h); }

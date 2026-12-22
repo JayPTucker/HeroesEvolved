@@ -276,6 +276,8 @@ final class FrozenCityMoves {
             hit(f, foe, damage, false);
             SylarEntity.push(foe, SylarEntity.flat(foe.position().subtract(at)).scale(0.6).add(0, 0.5, 0));
         }
+        // Inside a building or against one, it takes the wall with it.
+        FrozenCityThrow.crack(f, at, radius, (int) Math.floor(at.y + 0.05));
         CameraShakePayload.sendAround(f.level, at, 40, 0.6F, 10);
         f.sound(at, SoundEvents.GENERIC_EXPLODE.value(), 0.8F, 0.6F);
         f.sound(at, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.5F);
@@ -431,28 +433,31 @@ final class FrozenCityMoves {
     }
 
     /**
-     * Through the Wall (phase 2): a lane from him through someone, and if they are still in it when it seats they are thrown
-     * fourteen blocks down it; a wall that stops them bursts, and hurts.
+     * Through the Wall: his grip closes on where someone stands (a ring), and a lane runs from it into the nearest building,
+     * whichever way that is. Still in it when it seats, they go through the front of it ({@link FrozenCityThrow}). With no
+     * building near he throws them down the road, straight away from him.
      */
-    static final Move THROW = new Move("throw", Pose.ONE_HAND, THROW_WINDUP, 180, false, true,
-            (f, t, d) -> f.phase >= 2 && d > CLOSE - 1 && d <= MID ? 3 : 0,
+    static final Move THROW = new Move("throw", Pose.ONE_HAND, THROW_WINDUP, 150, false, true,
+            (f, t, d) -> d <= CLOSE - 1 || d > MID + 2 ? 0 : FrozenCityThrow.into(f, t) != null ? 5 : f.phase >= 2 ? 2 : 0,
             (f, t) -> {
-                Vec3 from = feet(f), dir = SylarEntity.flat(t.position().subtract(from));
-                f.mark = from;
+                Vec3 into = FrozenCityThrow.into(f, t), dir = into != null ? into : SylarEntity.flat(t.position().subtract(feet(f)));
+                f.mark = floor(f, t.position());
                 f.throwDir = dir;
-                Vec3 end = from.add(dir.scale(from.distanceTo(t.position()) + THROW_LENGTH));
-                SetPiecePayload.send(f.level, Piece.SYLAR_THROW_MARK, from, end, 1.0F, null);
+                SetPiecePayload.sendSeeded(f.level, Piece.GIFT_LANDING_MARK, f.mark, f.mark, (float) THROW_WIDTH, null, 0, colour(ModAbilities.TELEKINESIS_ID));
+                SetPiecePayload.send(f.level, Piece.SYLAR_THROW_MARK, f.mark, f.mark.add(dir.scale(THROW_LENGTH)), 1.0F, null);
                 f.sound(t.position(), SoundEvents.ILLUSIONER_PREPARE_BLINDNESS, 0.9F, 0.8F);
+                if (!f.toldThrow) {
+                    f.toldThrow = true;
+                    SylarVoice.warn(t, "story.heroesevolved.sylar.city.warn.throw");
+                }
                 return true;
             },
             NOTHING,
             f -> {
                 ServerPlayer t = f.focus;
-                Vec3 end = f.mark.add(f.throwDir.scale(64));
-                if (t == null || !t.isAlive() || f.kneels(t) || FrozenCityGeometry.flatDistance(t.position(), f.mark, end) > 1.3) return;
-                f.thrown = t;
-                f.throwFrom = t.position();
-                f.throwAge = 0;
+                Vec3 end = f.mark.add(f.throwDir.scale(THROW_LENGTH));
+                if (t == null || !t.isAlive() || f.kneels(t) || FrozenCityGeometry.flatDistance(t.position(), f.mark, end) > THROW_WIDTH) return;
+                FrozenCityThrow.begin(f, t);
                 hit(f, t, FrozenCityGeometry.THROW, false);
                 SetPiecePayload.send(f.level, Piece.SYLAR_SHOVE, f.sylar.hand(), t.getBoundingBox().getCenter(), 1, f.sylar);
                 f.sound(t.position(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2F, 0.5F);
@@ -817,7 +822,7 @@ final class FrozenCityMoves {
         tickHand(f);
         tickBlur(f);
         tickReel(f);
-        tickThrow(f);
+        FrozenCityThrow.tick(f);
         tickLeap(f);
         tickPerch(f);
         tickHover(f);
@@ -833,7 +838,7 @@ final class FrozenCityMoves {
         f.flights.forEach(flight -> flight.slab.discard());
         f.flights.clear();
         discardShell(f);
-        f.ringAge = -1; f.handAge = -1; f.blurLeg = -1; f.throwAge = -1; f.thrown = null; f.reelAge = -1; f.reeled = null;
+        f.ringAge = -1; f.handAge = -1; f.blurLeg = -1; FrozenCityThrow.clear(f); f.reelAge = -1; f.reeled = null;
         f.leap = -1; f.perch = null; f.perchAge = -1; f.dropping = -1;
         f.reaching = false;
         descend(f);
@@ -949,35 +954,6 @@ final class FrozenCityMoves {
             f.reelAge = -1;
             f.reeled = null;
         }
-    }
-
-    /** Thrown down the lane: carried along it, and if a wall stops them, it bursts and they take the rest. */
-    private static void tickThrow(Fight f) {
-        if (f.throwAge < 0) return;
-        ServerPlayer t = f.thrown;
-        if (t == null || !t.isAlive() || t.level() != f.level || f.kneels(t)) { f.throwAge = -1; f.thrown = null; return; }
-        double step = THROW_LENGTH / THROW_TICKS;
-        Vec3 want = f.throwDir.scale(step).add(0, f.throwAge < THROW_TICKS / 2 ? 0.12 : -0.05, 0);
-        Vec3 to = SpeedService.swept(t, want);
-        double moved = Math.hypot(to.x - t.getX(), to.z - t.getZ());
-        SylarMoves.place(t, to);
-        t.setDeltaMovement(Vec3.ZERO);
-        t.fallDistance = 0;
-        f.throwAge++;
-        if (moved < step * 0.5) {
-            // A wall: it bursts, and they take the rest of the blow.
-            Vec3 wall = to.add(f.throwDir.scale(0.9)).add(0, 1, 0);
-            FrozenCityFight.breakWall(f, BlockPos.containing(wall), 1);
-            hit(f, t, FrozenCityGeometry.THROWN_INTO_WALL, false);
-            SetPiecePayload.send(f.level, Piece.SYLAR_IMPACT, wall, wall.add(0, 1, 0), 1.5F, null);
-            CameraShakePayload.sendAround(f.level, wall, 24, 0.6F, 10);
-            f.sound(wall, SoundEvents.GENERIC_EXPLODE.value(), 0.9F, 0.7F);
-            f.sound(wall, SoundEvents.DEEPSLATE_BREAK, 1.6F, 0.6F);
-            f.throwAge = -1;
-            f.thrown = null;
-            return;
-        }
-        if (f.throwAge >= THROW_TICKS) { f.throwAge = -1; f.thrown = null; }
     }
 
     /** The leap to a roof: an arc through the air, then he stands up there. */

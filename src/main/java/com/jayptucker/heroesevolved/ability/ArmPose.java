@@ -368,5 +368,49 @@ public enum ArmPose {
      *  burst, turned from it. Resist: turned from the hole and leaning hard away from it, braced, an arm over the face and
      *  the other clawing ahead, dragged back a step at a time (held). Swept: torn off the feet, arms and legs thrown out,
      *  tumbling (held). */
-    END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT
+    END_STAB, END_THROWN, END_WOUNDED, END_FLINCH, END_RESIST, END_SWEPT,
+    /** Hiro's sword (sword/KatanaMotion, client/KatanaClient). Kesa: down from the main shoulder to the far hip. Kiriage:
+     *  back up the same line, edge first. Yoko: flat across, hips and all. Karatake: raised overhead and brought straight
+     *  down with both hands, sinking into a long stance. Tsuki: drawn back at the hip and driven in, on the run. Draw: the
+     *  hand over the shoulder to the grip, the other on the sheath, pulled out and cut down into the hand. Sheathe: a flick
+     *  to the side, up and over, the tip into the mouth and down home. */
+    KATANA_KESA, KATANA_KIRIAGE, KATANA_YOKO, KATANA_KARATAKE, KATANA_TSUKI, KATANA_DRAW, KATANA_SHEATHE,
+    /** Aurora (aurora/AuroraMotion, client/AuroraPoses): the planet's field is taken hold of, leaned on and let go, always
+     *  from the hips. Pull, reel (held), fling, a sprinting knee and a push; the slides of its dodge and rails; aiming the
+     *  Mass Driver, the storm drawn in, the ring of Lodes, plates gathered on; the wave's leap, the hover on it, the anchored
+     *  stance and one hand or both against a field; the whip and its back cut, the crack, a ribbon cast, the swing; a Lode
+     *  thrown, the spun sawring, the guard behind it, the slam, the call to the sky; then Lodestone style's own blows. */
+    AURORA_PULL, AURORA_REEL, AURORA_FLING, AURORA_KNEE, AURORA_PUSH, AURORA_SLIDE, AURORA_SLIDE_LEFT, AURORA_SLIDE_RIGHT,
+    AURORA_AIM, AURORA_STORM, AURORA_RING, AURORA_GATHER, AURORA_LEAP, AURORA_HOVER, AURORA_ANCHOR, AURORA_FIELD, AURORA_DOME,
+    AURORA_WHIP, AURORA_WHIP_BACK, AURORA_CRACK, AURORA_CAST, AURORA_SWING, AURORA_THROW, AURORA_SPIN, AURORA_GUARD, AURORA_SLAM,
+    AURORA_CALL, AURORA_JAB, AURORA_CROSS, AURORA_KICK, AURORA_SWEEP, AURORA_BACKFLIP,
+    /** Sunborn (sunborn/SunbornMotion, client/SunbornPoses): a gunslinger's hands. The quick draw from either hip, the lens
+     *  gathered before the palm, the careful aim, both hands' blast and its long hold, the fan, the spent guns shaken out;
+     *  the beam's locked arm, its sweep and back slash; the flash, its hold, thrown behind on the run; a throw; the hand
+     *  that calls the sun down and the one that steers it; the prism set and held; the shield; light given to a friend;
+     *  the crescent kick and the flash step; standing on light; drinking it, the lens ring opened, and Zenith taking hold. */
+    SUN_DRAW, SUN_DRAW_OFF, SUN_GATHER, SUN_AIM, SUN_BLAST, SUN_BLAST_HOLD, SUN_FAN, SUN_HOLSTER, SUN_BEAM, SUN_SWEEP, SUN_SLASH,
+    SUN_FLASH, SUN_FLASH_HOLD, SUN_COVER, SUN_THROW, SUN_CALL, SUN_STEER, SUN_PRISM, SUN_PRISM_HOLD, SUN_SHIELD, SUN_GIVE,
+    SUN_CRESCENT, SUN_STEP, SUN_HOVER, SUN_DRINK, SUN_ARRAY, SUN_ZENITH,
+    /** The two awakenings (held): the field takes hold of her, then she of it, arms up under the lights; the light finds
+     *  the veins of two raised hands and climbs, then the chest opens. */
+    AURORA_AWAKEN, SUN_AWAKEN,
+    /** Worldwalking (worldwalking/WorldwalkingMotion, client/WorldwalkingPoses): a swordsman's, with the shards as the sword.
+     *  Down from the shoulder, up from the hip, across; under the feet, low along the ground, the dash through, the one slow
+     *  draw; a shard thrown; apart (Step Aside) and the answer to a blow; the call home, on past you, one alone, hung (held),
+     *  gathered under a leap; the shove, held in there (held), thrown out, dropped, carried on the run, the seam held out to
+     *  catch; ground raised, drawn out (held), a boulder heaved, two slabs clapped; into the old land and out of it; a
+     *  friend's hand; the skipped beat; Shatterpoint and broken. */
+    WW_CUT_DOWN, WW_CUT_UP, WW_CUT_ACROSS, WW_CUT_UNDER, WW_CUT_LOW, WW_DASH, WW_ONE_CUT, WW_THROW, WW_STEP, WW_COUNTER,
+    WW_SHEATHE, WW_SHEATHE_ON, WW_SHEATHE_ONE, WW_SHEATHE_HANG, WW_LEAP, WW_SHOVE, WW_EXILE_HOLD, WW_EXILE_OUT, WW_EXILE_DOWN,
+    WW_CARRY, WW_CATCH, WW_RAISE, WW_DRAW_OUT, WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
+    /** The whole sword: pressed to the heart and drawn out of it, and put back; the heavy cut, the turning one, the door's
+     *  long cut and the choosing before it (held), the guard (held), the point driven into the ground. Then the cage of
+     *  seams, the self who stayed, the three Supers, the ledge, and the awakening (held). */
+    WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_CAGE, WW_SELF, WW_DOORS,
+    WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN,
+    /** The last blow over Sylar, stopped (time/wayback/WayBackButterfly): a step up to him, whatever is in the hand drawn
+     *  up overhead and held there, shaking; it falls, and stops dead a hand from the one who is suddenly in the way; a
+     *  step back off them, and the arm comes down slowly, forgotten. */
+    TIME_EXECUTE
 }

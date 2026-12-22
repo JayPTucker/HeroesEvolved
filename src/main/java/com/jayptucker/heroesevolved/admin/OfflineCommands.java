@@ -81,7 +81,7 @@ public final class OfflineCommands {
                     .keySet().stream().map(Object::toString).sorted().toList();
             case "set_class" -> com.jayptucker.heroesevolved.skills.SkillCatalog.ROLES;
             case "toggle_god_mode", "toggle_unlimited_energy" -> List.of("on", "off", "toggle");
-            case "set_level" -> List.of("1", "10", "20");
+            case "set_level" -> List.of("1", "10", "20", "30");
             case "add_mastery" -> List.of("100", "1000", "10000");
             case "set_attention" -> List.of("0", "25", "50", "100");
             case "take_skill_points" -> List.of("1", "5", "-1");

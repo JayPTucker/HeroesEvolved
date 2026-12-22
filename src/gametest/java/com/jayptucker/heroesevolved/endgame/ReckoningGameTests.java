@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Who;
 import com.jayptucker.heroesevolved.endgame.hole.BlackHole;
 import com.jayptucker.heroesevolved.endgame.hole.HoleData;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
+import com.jayptucker.heroesevolved.endgame.hole.Inrush;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Pose;
@@ -21,14 +22,21 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.jayptucker.heroesevolved.endgame.EndBattleGameTests.*;
 
@@ -224,15 +232,38 @@ public final class ReckoningGameTests {
         h.succeed();
     }
 
-    /** The console's switch for this cutscene: off, his last hit opens the hole, and all his death does is done. */
+    /** Every packet sent to {@code p} from here on. */
+    private static List<Packet<?>> sentTo(ServerPlayer p) {
+        List<Packet<?>> sent = new ArrayList<>();
+        p.connection = new ServerGamePacketListenerImpl(p.getServer(), p.connection.getConnection(), p, CommonListenerCookie.createInitial(p.getGameProfile(), false)) {
+            @Override public void send(Packet<?> packet) { sent.add(packet); }
+        };
+        return sent;
+    }
+
+    /** How often his death's film was sent among {@code sent}. */
+    private static long films(List<Packet<?>> sent) {
+        return sent.stream().filter(s -> s instanceof ClientboundCustomPayloadPacket c && c.payload() instanceof LastCutPayload).count();
+    }
+
+    /**
+     * The console's switch for this cutscene: off, nobody is sent its film, his last hit opens the hole, and all his death
+     * does is done. The hole still takes them as it takes those who saw the film: one after another, unhurt meanwhile.
+     */
     @GameTest(template = "rewind_empty", batch = "endgame_reckoning6", timeoutTicks = 400)
     public static void withItsCutsceneOffTheHoleOpensAtOnce(GameTestHelper h) {
         tidy(h);
         var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH);
         try {
-            on.set(false);
             MinecraftServer server = h.getLevel().getServer();
             var p = player(h, 16);
+            var sent = sentTo(p);
+            dying(h, p, Cast.NONE);
+            h.assertTrue(films(sent) == 1, "On, they are sent his film: " + films(sent));
+            tidy(h);
+            on.set(false);
+            p = player(h, 16);
+            sent = sentTo(p);
             var e = fight(h, p);
             toSylar(e);
             ClaireData.get(server).freedOffstage();
@@ -241,10 +272,14 @@ public final class ReckoningGameTests {
             e.phase = 3;
             e.sylar.setHealth(1);
             EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
-            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1, "Nothing is played: " + e.stageAge);
-            h.assertTrue(LastCut.watching(p), "They are still kept from harm and portals until the hole has them");
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1, "All of it is passed over: " + e.stageAge);
             e.tick();
             h.assertTrue(BlackHole.open(server), "The hole opens the next moment");
+            h.assertTrue(films(sent) == 0, "Nothing is played: " + films(sent));
+            h.assertTrue(Inrush.in(p.getUUID()), "It drags them in as it does those who saw the film");
+            float health = p.getHealth();
+            p.hurt(p.damageSources().generic(), 6);
+            h.assertTrue(LastCut.watching(p) && p.getHealth() == health, "Nothing hurts them meanwhile");
             for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.CLAIRE); since++) Reckoning.pull(e.level, since);
             h.assertTrue(ClaireData.get(server).crossed(), "And still takes Claire");
         } finally { on.set(true); tidy(h); }

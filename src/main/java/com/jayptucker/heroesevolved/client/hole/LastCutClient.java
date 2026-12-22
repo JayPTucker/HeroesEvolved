@@ -171,11 +171,30 @@ public final class LastCutClient {
         return holder != null && bladeDrawn(holder) && ItemStack.isSameItemSameComponents(stack, cut.blade());
     }
 
-    /** How long {@code e} has worn the blade's shards (ticks since the burst), or -1. */
+    /** Whom the server says the pieces are in (endgame/BladeWounds), by player: since when, and since when no longer (or -1). */
+    private record Worn(long from, long gone) {}
+    private static final java.util.Map<java.util.UUID, Worn> WORN = new java.util.HashMap<>();
+    /** Ticks they take to sink out of sight once they are over. */
+    private static final int SINK = 40;
+
+    /** The server's word: this outlives the film and the End ({@link #forget} leaves it). */
+    public static void wounds(java.util.UUID who, long from) {
+        var level = Minecraft.getInstance().level;
+        if (from >= 0) WORN.put(who, new Worn(from, -1));
+        else if (level == null) WORN.remove(who);
+        else WORN.computeIfPresent(who, (id, w) -> new Worn(w.from, level.getGameTime()));
+    }
+
+    /** How long {@code e} has worn the blade's shards (ticks since the burst), or -1. In the End's film, on the film's own clock. */
     public static float wounded(Entity e, float partial) {
-        if (cut == null || e.getId() != cut.stabber() || cut.blade().isEmpty()) return -1;
-        float since = LastCutGeometry.burst(t(partial));
-        return since < 0 ? -1 : since;
+        // On the film's own clock, slow motion and all.
+        if (cut != null && e.getId() == cut.stabber() && !cut.blade().isEmpty()) {
+            float since = LastCutGeometry.burst(t(partial));
+            return since < 0 ? -1 : since;
+        }
+        Worn w = WORN.get(e.getUUID());
+        if (w == null || kept(e, partial) <= 0) return -1;
+        return Math.max(0, e.level().getGameTime() + partial - w.from);
     }
 
     /** How long since the burst threw the stabber {@code entity}, as the film has it, or -1 for anyone else or before it. */
@@ -185,12 +204,18 @@ public final class LastCutClient {
         return since < 0 ? -1 : since;
     }
 
+    /** How much of them is still to be seen, 1 to 0 as they sink out of sight. */
+    static float kept(Entity e, float partial) {
+        Worn w = WORN.get(e.getUUID());
+        return w == null || w.gone < 0 ? 1 : Mth.clamp(1 - (e.level().getGameTime() + partial - w.gone) / SINK, 0, 1);
+    }
+
     /** Out of sight while they cross (a Space-Time owner's blink; anyone else's rush is drawn as a streak). */
     @SubscribeEvent public static void hide(RenderPlayerEvent.Pre event) {
         if (crossing(event.getEntity())) event.setCanceled(true);
     }
 
-    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { forget(); }
+    @SubscribeEvent public static void left(ClientPlayerNetworkEvent.LoggingOut event) { forget(); WORN.clear(); }
 
     /** Done with it: the film is over, or this client left the End. */
     static void forget() { cut = null; }

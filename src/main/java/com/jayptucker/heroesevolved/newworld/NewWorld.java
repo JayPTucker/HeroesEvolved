@@ -95,6 +95,10 @@ public final class NewWorld {
      * Whether {@code p} may not be given one of the old powers (asked by {@code PlayerAbilityService} before any power is
      * claimed): everyone who crossed, until 2.0's new powers wake. The console can lift it for testing.
      */
+    public static boolean barred(ServerPlayer p, net.minecraft.resources.ResourceLocation power) {
+        // The new world's own powers are what waits for them there.
+        return !com.jayptucker.heroesevolved.newpower.NewPowers.is(power) && barred(p);
+    }
     public static boolean barred(ServerPlayer p) {
         if (p.getServer() == null) return false;
         NewWorldData data = NewWorldData.get(p.getServer());

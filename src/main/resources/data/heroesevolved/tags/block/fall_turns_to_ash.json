@@ -1,0 +1,28 @@
+{
+  "values": [
+    "#c:ores",
+    "#c:storage_blocks",
+    "minecraft:ancient_debris",
+    "minecraft:lodestone",
+    "minecraft:sponge",
+    "minecraft:wet_sponge",
+    "minecraft:dragon_egg",
+    "minecraft:heavy_core",
+    "minecraft:tnt",
+    "heroesevolved:centrifuge",
+    "heroesevolved:synthesis_station",
+    "#c:chests/ender",
+    {
+      "id": "enderstorage:ender_chest",
+      "required": false
+    },
+    {
+      "id": "enderstorage:ender_tank",
+      "required": false
+    },
+    {
+      "id": "functionalstorage:ender_drawer",
+      "required": false
+    }
+  ]
+}

@@ -59,8 +59,13 @@ public final class PowerArmPoses {
         if (CuffsClient.cuffed(id)) return 1 << 16;
         // Falling into the new world (render/FreefallPoseRenderer): the whole body, nothing else.
         if (com.jayptucker.heroesevolved.render.FreefallPoseRenderer.falling(player)) return 1 << 17;
+        // Sprawled in their crater under the volume's title.
+        if (com.jayptucker.heroesevolved.client.newworld.VolumeTitle.sprawled(player)) return 1 << 20;
         int state = CryoRideClient.isRiding(id) ? 8 : 0;
         if (SetPieceClient.cryoCastTarget(id) != null) state |= 16;
+        if (com.jayptucker.heroesevolved.render.SurfPoseRenderer.riding(player)) state |= 1 << 18;
+        // A Worldwalker's blade drawn: it waits low behind them.
+        if (ShardBlade.resting(player)) state |= 1 << 19;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
         if (ClientFlightVisualState.isPlunging(id)) state |= 512;
         if (ClientFlightVisualState.isBursting(id)) state |= 4096;
@@ -121,6 +126,23 @@ public final class PowerArmPoses {
                 return;
             }
         }
+        // Thrown flat on their back in the crater, seen from straight above (VolumeTitle): one arm flung up past the head,
+        // the other out low, the legs apart, the face turned aside.
+        if (entity instanceof Player struck && ageInTicks != 0 && com.jayptucker.heroesevolved.client.newworld.VolumeTitle.sprawled(struck)) {
+            set(model.rightArm, .06F, 0, 2.25F);
+            set(model.leftArm, .1F, 0, -1.05F);
+            set(model.rightLeg, .04F, 0, .16F);
+            set(model.leftLeg, -.03F, 0, -.42F);
+            model.head.xRot = -.06F;
+            model.head.yRot = .55F;
+            model.head.zRot = .12F;
+            model.hat.copyFrom(model.head);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            model.rightPants.copyFrom(model.rightLeg);
+            model.leftPants.copyFrom(model.leftLeg);
+            return;
+        }
         if (entity.getVehicle() instanceof CarryAnchorEntity held && held.hold() == CarryGeometry.Hold.ARMS) {
             carried(model, CarryGeometry.side(held.getVehicle()));
             return;
@@ -162,6 +184,17 @@ public final class PowerArmPoses {
             model.head.xRot -= skate.leanRadians();
             model.hat.copyFrom(model.head);
         }
+        // Field Surf's rider (SurfPoseRenderer turns the whole body), the same way.
+        var surf = entity instanceof Player rider && ageInTicks != 0
+                ? com.jayptucker.heroesevolved.render.SurfPoseRenderer.stance(rider, Mth.clamp(ageInTicks - entity.tickCount, 0, 1)) : null;
+        if (surf != null) {
+            set(model.rightLeg, surf.rightLegX(), 0, surf.rightLegZ());
+            set(model.leftLeg, surf.leftLegX(), 0, surf.leftLegZ());
+            model.rightPants.copyFrom(model.rightLeg); model.leftPants.copyFrom(model.leftLeg);
+            // The eyes stay on the way ahead while the body stands side-on.
+            model.head.yRot -= surf.turn() * Mth.DEG_TO_RAD;
+            model.hat.copyFrom(model.head);
+        }
         if (entity instanceof Player player) {
             Vec3 frostTarget = SetPieceClient.cryoCastTarget(id);
             if (frostTarget != null) {
@@ -177,6 +210,10 @@ public final class PowerArmPoses {
             if (skate != null) {
                 set(model.rightArm, skate.rightArmX(), 0, skate.rightArmZ());
                 set(model.leftArm, skate.leftArmX(), 0, skate.leftArmZ());
+                model.rightSleeve.copyFrom(model.rightArm); model.leftSleeve.copyFrom(model.leftArm);
+            } else if (surf != null) {
+                set(model.rightArm, surf.rightArmX(), 0, surf.rightArmZ());
+                set(model.leftArm, surf.leftArmX(), 0, surf.leftArmZ());
                 model.rightSleeve.copyFrom(model.rightArm); model.leftSleeve.copyFrom(model.leftArm);
             } else if (flameFlight) {
                 // Both palms push aft beside the hips; the shared Flight body supplies pitch and bank.
@@ -210,6 +247,11 @@ public final class PowerArmPoses {
                     set(trailing, .12F - speed * .15F - breath, 0, side * (-.29F + turn));
                 model.rightSleeve.copyFrom(model.rightArm);
                 model.leftSleeve.copyFrom(model.leftArm);
+            } else if (ShardBlade.resting(entity)) {
+                // Drawn and waiting: only the sword arm is held, the rest stays vanilla's.
+                boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
+                WorldwalkingPoses.rest(entity, right ? model.rightArm : model.leftArm);
+                (right ? model.rightSleeve : model.leftSleeve).copyFrom(right ? model.rightArm : model.leftArm);
             }
             return;
         }
@@ -268,6 +310,21 @@ public final class PowerArmPoses {
             model.leftSleeve.copyFrom(model.leftArm);
             model.rightPants.copyFrom(model.rightLeg);
             model.leftPants.copyFrom(model.leftLeg);
+            return;
+        }
+        if (KatanaClient.owns(pose)) {
+            KatanaClient.third(model, entity, pose, main, rightHanded ? model.leftArm : model.rightArm);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
+        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose)) {
+            ModelPart other = rightHanded ? model.leftArm : model.rightArm;
+            if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
             return;
         }
         if (KineticPoses.owns(pose)) {
@@ -596,7 +653,7 @@ public final class PowerArmPoses {
                     VIBE_BLAST, VIBE_REVERB, VIBE_STREAM, VIBE_PUNCH, VIBE_RETURN, VIBE_MARK ->
                     vibe(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP ->
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE ->
                     time(pose, main, rightHanded ? model.leftArm : model.rightArm, inward, aimX, aimY,
                             ClientArmPoseState.ageTicks(id), ageInTicks);
             case DENSITY_BRACE, DENSITY_BURST, DENSITY_PRESS, DENSITY_CLOSE, DENSITY_GRASP ->
@@ -778,6 +835,28 @@ public final class PowerArmPoses {
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             case FORCE_SIDESTEP -> fighting(model, ArmPose.STYLE_SIDESTEP, main, rightHanded ? model.leftArm : model.rightArm,
+                            rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
+                            inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case SUN_CRESCENT -> {
+                // The heel goes low across her, then up and out: the same way its arc of light is drawn. The arms go
+                // against it, one across the chest and one flung back.
+                float age = ClientArmPoseState.ageTicks(id);
+                float lift = move(age, -.6F, 2, Ease.SNAP) * (1 - move(age, 7, com.jayptucker.heroesevolved.sunborn.SunbornMotion.CRESCENT_DOWN, Ease.SMOOTH)),
+                        swept = move(age, .5F, com.jayptucker.heroesevolved.sunborn.SunbornMotion.CRESCENT_SWEPT, Ease.SMOOTH);
+                ModelPart off = rightHanded ? model.leftArm : model.rightArm;
+                set(rightHanded ? model.rightLeg : model.leftLeg, -Mth.lerp(swept, .75F, 1.95F) * lift,
+                        inward * Mth.lerp(swept, .75F, -.7F) * lift, 0);
+                set(rightHanded ? model.leftLeg : model.rightLeg, .1F * lift, 0, inward * .06F * lift);
+                set(main, Mth.lerp(swept, -.5F, -1.15F) * lift, inward * Mth.lerp(swept, -.2F, .75F) * lift, 0);
+                set(off, Mth.lerp(swept, -.9F, .55F) * lift, 0, inward * Mth.lerp(swept, .3F, .95F) * lift);
+            }
+            // Lodestone's blows throw the shared arms and legs; only the body is theirs (AuroraMotion).
+            case AURORA_JAB, AURORA_CROSS -> fighting(model, pose == ArmPose.AURORA_JAB ? ArmPose.STYLE_JAB : ArmPose.STYLE_CROSS, main,
+                            rightHanded ? model.leftArm : model.rightArm, rightHanded ? model.rightLeg : model.leftLeg,
+                            rightHanded ? model.leftLeg : model.rightLeg, inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
+            case AURORA_KICK, AURORA_SWEEP, AURORA_BACKFLIP -> firebend(model, entity,
+                            pose == ArmPose.AURORA_SWEEP ? ArmPose.FIRE_SWEEP_KICK : pose == ArmPose.AURORA_BACKFLIP ? ArmPose.FIRE_FLIP : ArmPose.FIRE_KICK,
+                            main, rightHanded ? model.leftArm : model.rightArm,
                             rightHanded ? model.rightLeg : model.leftLeg, rightHanded ? model.leftLeg : model.rightLeg,
                             inward, aimX, aimY, ClientArmPoseState.ageTicks(id));
             // Vibe's kick and sidestep throw the shared arms and legs; only the body is theirs (VibeMotion).
@@ -1769,6 +1848,17 @@ public final class PowerArmPoses {
                 float shake = Mth.sin(age * 2.9F) * .06F * slip * (1 - .6F * Beats.between(age, TimeMotion.SLIPPED, TimeMotion.CAUGHT));
                 set(main, -.95F + .25F * slip + shake, inward * .45F, inward * .15F);
                 set(off, Mth.lerp(slip, -.28F, .3F) - shake, -inward * .05F, -inward * (.06F + .08F * slip));
+            }
+            case TIME_EXECUTE -> {
+                // Drawn up overhead, the other hand out over him; down, and stopped above the one in the way; the other arm
+                // thrown up between them; and both sinking.
+                float up = move(age, 0, TimeMotion.BLOW_RAISED, Ease.SMOOTH), fall = move(age, TimeMotion.BLOW_FALLS, TimeMotion.BLOW_STOPPED, Ease.DRIVE);
+                float shrink = move(age, TimeMotion.BLOW_STOPPED, TimeMotion.BLOW_SHRINKS, Ease.SNAP);
+                float down = move(age, TimeMotion.BLOW_SHRINKS + 6, TimeMotion.BLOW_LOWERED, Ease.SMOOTH);
+                float shake = Mth.sin(age * 2.7F) * .03F * up * (1 - fall) + Mth.sin(age * 2.3F) * .035F * shrink * (1 - down);
+                set(main, Mth.lerp(down, Mth.lerp(shrink, Mth.lerp(fall, -2.75F * up, -1.95F), -2.1F), -.15F) + shake,
+                        inward * .12F * up * (1 - down), -inward * .12F * up * (1 - down));
+                set(off, Mth.lerp(down, Mth.lerp(shrink, -.85F * up, -1.25F), -.1F) - shake, -inward * (.1F * up + .35F * shrink) * (1 - down), inward * .2F * up * (1 - .6F * down));
             }
             default -> { }
         }

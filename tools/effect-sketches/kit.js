@@ -88,6 +88,10 @@ const K = (() => {
       this.cam = [0, 0, 0];
       this.daylight = 0.45;
       this.t = 0;
+      /** NEW: openings onto a scene's other land, pushed in the solid pass ({ fan, at, n, off, cover }; see Renderer.window). */
+      this.windows = [];
+      this.hasLand = false;
+      this.inLand = false;
     }
     solid() { return this.pass === 'solid'; }
     soft() { return this.pass === 'soft'; }
@@ -436,15 +440,15 @@ const K = (() => {
   }
 
   // ---------------------------------------------------------------- the renderer
-  const VS = `attribute vec3 p; attribute vec4 c; uniform mat4 m; uniform vec3 off; varying vec4 vc; varying float vd;
-    void main(){ vec3 q = p - off; gl_Position = m * vec4(q, 1.0); vc = c; vd = length(q); }`;
-  const FS = `precision mediump float; varying vec4 vc; varying float vd; uniform int mode; uniform vec3 fog;
-    void main(){ float f = clamp((vd - 34.0) / 50.0, 0.0, 1.0);
-      if (mode == 0) gl_FragColor = vec4(mix(vc.rgb, fog, f), vc.a);
+  const VS = `attribute vec3 p; attribute vec4 c; uniform mat4 m; uniform vec3 off; varying vec4 vc; varying float vd; varying vec3 vq;
+    void main(){ vec3 q = p - off; gl_Position = m * vec4(q, 1.0); vc = c; vd = length(q); vq = q; }`;
+  const FS = `precision mediump float; varying vec4 vc; varying float vd; varying vec3 vq; uniform int mode; uniform vec3 fog; uniform vec2 haze; uniform vec3 tint; uniform vec4 clip;
+    void main(){ if (dot(vq, clip.xyz) < clip.w) discard; float f = clamp((vd - haze.x) / haze.y, 0.0, 1.0);
+      if (mode == 0) gl_FragColor = vec4(mix(vc.rgb * tint, fog, f), vc.a);
       else gl_FragColor = vec4(vc.rgb, vc.a * (1.0 - f)); }`;
   const SKY_VS = `attribute vec2 q; varying vec2 uv; void main(){ uv = q; gl_Position = vec4(q, 0.999, 1.0); }`;
-  const SKY_FS = `precision mediump float; varying vec2 uv; uniform vec3 top; uniform vec3 low; uniform float tilt;
-    void main(){ float k = clamp(uv.y * 0.5 + 0.5 + tilt, 0.0, 1.0); gl_FragColor = vec4(mix(low, top, pow(k, 0.8)), 1.0); }`;
+  const SKY_FS = `precision mediump float; varying vec2 uv; uniform vec3 top; uniform vec3 low; uniform float tilt; uniform float bend;
+    void main(){ float k = clamp(uv.y * 0.5 + 0.5 + tilt, 0.0, 1.0); gl_FragColor = vec4(mix(low, top, pow(k, bend)), 1.0); }`;
 
   function compile(gl, vs, fs) {
     const pr = gl.createProgram();
@@ -474,30 +478,114 @@ const K = (() => {
 
   class Renderer {
     constructor(el) {
-      const gl = el.getContext('webgl', { antialias: true, alpha: false });
+      const gl = el.getContext('webgl', { antialias: true, alpha: false, stencil: true });
       if (!gl) throw new Error('WebGL is not available');
       this.gl = gl; this.el = el;
       this.pr = compile(gl, VS, FS);
       this.sky = compile(gl, SKY_VS, SKY_FS);
-      this.vbo = gl.createBuffer(); this.sbo = gl.createBuffer(); this.qbo = gl.createBuffer();
+      this.vbo = gl.createBuffer(); this.sbo = gl.createBuffer(); this.qbo = gl.createBuffer(); this.wbo = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.qbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
       this.canvas = new Canvas();
       this.statics = null;
+      this.land = null;
+      this.landCanvas = new Canvas(); this.landCanvas.inLand = true; this.landCanvas.daylight = 0.95;
     }
     /** Records geometry that is the same every frame (the stage), as Canvas.Recording does, and uploads it once. */
-    record(draw, night) {
-      const gl = this.gl, c = new Canvas(); c.cam = [0, 0, 0]; c.daylight = night ? 0.45 : 1;
+    record(draw, night) { this.statics = this.upload(draw, night ? 0.45 : 1, this.statics, false); }
+    /** NEW: records the other land a scene's windows open on (null: none), always in its own light. */
+    recordLand(draw) { this.land = draw ? this.upload(draw, 0.95, this.land, true) : null; }
+    upload(draw, daylight, old, inLand) {
+      const gl = this.gl, c = new Canvas(); c.cam = [0, 0, 0]; c.daylight = daylight; c.inLand = inLand;
       const out = {};
       for (const pass of ['solid', 'soft', 'glow']) {
         c.pass = pass; draw(c);
         const buf = gl.createBuffer(), n = c.out[pass].n;
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
         gl.bufferData(gl.ARRAY_BUFFER, c.out[pass].a.subarray(0, n), gl.STATIC_DRAW);
-        if (this.statics && this.statics[pass]) gl.deleteBuffer(this.statics[pass].buf);
+        if (old && old[pass]) gl.deleteBuffer(old[pass].buf);
         out[pass] = { buf, n };
       }
-      this.statics = out;
+      return out;
+    }
+    /** The sky: a gradient over the whole view (bend: above 1 keeps the horizon's colour higher). */
+    drawSky(top, low, tilt, bend = 0.8) {
+      const gl = this.gl;
+      gl.useProgram(this.sky);
+      gl.uniform3fv(gl.getUniformLocation(this.sky, 'top'), top); gl.uniform3fv(gl.getUniformLocation(this.sky, 'low'), low);
+      gl.uniform1f(gl.getUniformLocation(this.sky, 'tilt'), tilt); gl.uniform1f(gl.getUniformLocation(this.sky, 'bend'), bend);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.qbo);
+      const q = gl.getAttribLocation(this.sky, 'q');
+      gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 8, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.disableVertexAttribArray(q);
+    }
+    /** Draws n floats of buf in this program, moved by off. */
+    drawBuf(buf, n, off) {
+      const gl = this.gl, P = gl.getAttribLocation(this.pr, 'p'), C = gl.getAttribLocation(this.pr, 'c');
+      gl.uniform3fv(gl.getUniformLocation(this.pr, 'off'), off);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(P); gl.enableVertexAttribArray(C);
+      gl.vertexAttribPointer(P, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(C, 4, gl.FLOAT, false, 28, 12);
+      gl.drawArrays(gl.TRIANGLES, 0, n / 7);
+    }
+    drawCanvas(c, pass) {
+      const n = c.out[pass].n, gl = this.gl;
+      if (!n) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, c.out[pass].a.subarray(0, n), gl.DYNAMIC_DRAW);
+      this.drawBuf(this.vbo, n, [0, 0, 0]);
+    }
+    /**
+     * NEW: one window onto the other land, as the mod's breach view draws it: the opening is marked in the stencil, its
+     * depth is pushed to the far plane, the land's own sky and terrain are drawn inside it (nothing nearer than the
+     * opening's plane), then the opening's depth is put back. w.fan: the opening's middle and its rim, in order; w.n: the
+     * way it faces; w.off: how far the land is moved for it (a seam in the ground looks down on it from its sky);
+     * w.cover: it opens over everything in front of it and stays the picture (standing in the other land).
+     * scene.inLand(c, t, w) draws what moves in the land: c.win is this window and c.others all of them, and a thing at p in
+     * this world is at p - w.off there.
+     */
+    window(w, ref, cam, dir, m, scene, t, others) {
+      const gl = this.gl, off = w.off || [0, 0, 0], tri = [], of = x => typeof x === 'function' ? x.call(scene, scene.opt) : x;
+      const landSky = of(scene.landSky), tint = of(scene.landTint) || [1, 1, 1];
+      const put = p => { tri.push(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2], 1, 1, 1, 1); };
+      for (let i = 1; i + 1 < w.fan.length; i++) { put(w.fan[0]); put(w.fan[i]); put(w.fan[i + 1]); }
+      put(w.fan[0]); put(w.fan[w.fan.length - 1]); put(w.fan[1]);
+      const shape = new Float32Array(tri), U = n => gl.getUniformLocation(this.pr, n);
+      const drawShape = () => { gl.bindBuffer(gl.ARRAY_BUFFER, this.wbo); this.drawBuf(this.wbo, shape.length, [0, 0, 0]); };
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.wbo); gl.bufferData(gl.ARRAY_BUFFER, shape, gl.DYNAMIC_DRAW);
+      gl.useProgram(this.pr);
+      gl.uniform4f(U('clip'), 0, 0, 0, -1); gl.uniform1i(U('mode'), 0);
+      gl.enable(gl.STENCIL_TEST); gl.disable(gl.BLEND);
+      gl.colorMask(false, false, false, false); gl.depthMask(false);
+      gl.depthFunc(w.cover ? gl.ALWAYS : gl.LEQUAL);
+      gl.stencilFunc(gl.ALWAYS, ref, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); drawShape();
+      gl.stencilFunc(gl.EQUAL, ref, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+      gl.depthMask(true); gl.depthFunc(gl.ALWAYS); gl.depthRange(1, 1); drawShape(); gl.depthRange(0, 1);
+      gl.colorMask(true, true, true, true); gl.depthMask(false); gl.disable(gl.DEPTH_TEST);
+      this.drawSky(landSky[0], landSky[1], dir[1] * 0.8, landSky[2]);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.useProgram(this.pr);
+      gl.uniform3fv(U('fog'), landSky[1]); gl.uniform2f(U('haze'), 24, 78); gl.uniform3fv(U('tint'), tint);
+      if (!w.cover) {
+        // away from the viewer: only what is beyond the opening's plane
+        let n = w.n; if (dot(n, sub(w.at, cam)) < 0) n = mul(n, -1);
+        gl.uniform4f(U('clip'), n[0], n[1], n[2], dot(n, sub(w.at, cam)));
+      }
+      const c = this.landCanvas; c.cam = sub(cam, off); c.t = t; c.win = w; c.others = others;
+      for (const pass of ['solid', 'soft', 'glow']) {
+        gl.uniform1i(U('mode'), pass === 'solid' ? 0 : 1);
+        if (pass === 'solid') { gl.disable(gl.BLEND); gl.depthMask(true); }
+        else { gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, pass === 'glow' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); }
+        if (this.land[pass].n) this.drawBuf(this.land[pass].buf, this.land[pass].n, c.cam);
+        c.pass = pass; c.out[pass].n = 0;
+        if (scene.inLand) scene.inLand(c, t, w);
+        this.drawCanvas(c, pass);
+      }
+      gl.uniform4f(U('clip'), 0, 0, 0, -1); gl.uniform1i(U('mode'), 0);
+      gl.disable(gl.BLEND);
+      if (!w.cover) { gl.colorMask(false, false, false, false); gl.depthMask(true); gl.depthFunc(gl.ALWAYS); drawShape(); gl.colorMask(true, true, true, true); gl.depthFunc(gl.LEQUAL); }
+      gl.disable(gl.STENCIL_TEST); gl.depthMask(true);
     }
     frame(cam, target, scene, t, night) {
       const gl = this.gl, el = this.el, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -505,51 +593,35 @@ const K = (() => {
       if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
       gl.viewport(0, 0, w, h);
       const fog = night ? [0.03, 0.05, 0.09] : [0.62, 0.75, 0.9];
-      gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-      gl.useProgram(this.sky);
-      gl.uniform3fv(gl.getUniformLocation(this.sky, 'top'), night ? [0.01, 0.015, 0.04] : [0.36, 0.55, 0.9]);
-      gl.uniform3fv(gl.getUniformLocation(this.sky, 'low'), fog);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false);
       const dir = norm(sub(target, cam));
-      gl.uniform1f(gl.getUniformLocation(this.sky, 'tilt'), dir[1] * 0.8);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.qbo);
-      const q = gl.getAttribLocation(this.sky, 'q');
-      gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 8, 0);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      gl.disableVertexAttribArray(q);
+      this.drawSky(night ? [0.01, 0.015, 0.04] : [0.36, 0.55, 0.9], fog, dir[1] * 0.8);
 
       const c = this.canvas;
-      c.cam = cam; c.t = t; c.daylight = night ? 0.45 : 1;
+      c.cam = cam; c.t = t; c.daylight = night ? 0.45 : 1; c.windows = []; c.hasLand = !!(this.land && scene.landSky);
       const m = mat4(perspective(1.0, w / h, 0.05, 400), lookRot(dir));
       gl.useProgram(this.pr);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.pr, 'm'), false, new Float32Array(m));
-      gl.uniform3fv(gl.getUniformLocation(this.pr, 'fog'), fog);
-      const P = gl.getAttribLocation(this.pr, 'p'), C = gl.getAttribLocation(this.pr, 'c');
+      const U = n => gl.getUniformLocation(this.pr, n);
+      const world = () => { gl.useProgram(this.pr); gl.uniform3fv(U('fog'), fog); gl.uniform2f(U('haze'), 34, 50); gl.uniform3f(U('tint'), 1, 1, 1); gl.uniform4f(U('clip'), 0, 0, 0, -1); };
+      world();
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      const modeLoc = gl.getUniformLocation(this.pr, 'mode');
+      gl.depthMask(true); gl.clearStencil(0); gl.clear(gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
       for (const pass of ['solid', 'soft', 'glow']) {
         c.pass = pass; c.out[pass].n = 0;
         scene.draw(c, t);
-        gl.uniform1i(modeLoc, pass === 'solid' ? 0 : 1);
+        gl.uniform1i(U('mode'), pass === 'solid' ? 0 : 1);
         if (pass === 'solid') { gl.disable(gl.BLEND); gl.depthMask(true); }
         else { gl.enable(gl.BLEND); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, pass === 'glow' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); }
-        const offLoc = gl.getUniformLocation(this.pr, 'off');
-        const bind = buf => {
-          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-          gl.enableVertexAttribArray(P); gl.enableVertexAttribArray(C);
-          gl.vertexAttribPointer(P, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(C, 4, gl.FLOAT, false, 28, 12);
-        };
         const st = this.statics && this.statics[pass];
-        if (st && st.n) {
-          // The stage was recorded at the origin: the shader moves it by the camera.
-          gl.uniform3fv(offLoc, cam); bind(st.buf); gl.drawArrays(gl.TRIANGLES, 0, st.n / 7);
-        }
-        const n = c.out[pass].n;
-        if (n) {
-          gl.uniform3fv(offLoc, [0, 0, 0]);
-          gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
-          gl.bufferData(gl.ARRAY_BUFFER, c.out[pass].a.subarray(0, n), gl.DYNAMIC_DRAW);
-          bind(this.vbo); gl.drawArrays(gl.TRIANGLES, 0, n / 7);
+        // The stage was recorded at the origin: the shader moves it by the camera.
+        if (st && st.n) this.drawBuf(st.buf, st.n, cam);
+        this.drawCanvas(c, pass);
+        if (pass === 'solid' && c.hasLand && c.windows.length) {
+          // far windows first, so a near one covers what is behind it
+          const ws = c.windows.sort((a, b) => (a.cover ? 1 : 0) - (b.cover ? 1 : 0) || dist(b.at, cam) - dist(a.at, cam));
+          ws.forEach((w, i) => this.window(w, i + 1, cam, dir, m, scene, t, ws));
+          world();
         }
       }
       gl.depthMask(true);

@@ -353,6 +353,10 @@ and 08). What the player hears is in [sylar.md](../sylar.md#music).
 
 ## Reusable patterns from one-shot sounds
 
+- **A blade through air is swept noise, not metal.** Hiro's sword (`tools/generate-katana-audio.py`): a narrow band whose
+  pitch and loudness rise and fall together with the swing (Strouhal: about 0.2 × speed ÷ thickness, 0.5 to 2 kHz), loudest
+  on the motion's own beat, which `--check` measures. Only drawing it rings, once the blade is free of the sheath.
+
 - **A loop heard from a place in the world must be mono.** Minecraft places only mono sounds; a stereo file plays at
   full level wherever you stand. The breach hum (`client/sound/BreachHum`, from the user's `sfx_breach_loop_01.wav` by
   `tools/prepare-breach-loop.py`, which downmixes and crossfades the join) starts at volume 0 with

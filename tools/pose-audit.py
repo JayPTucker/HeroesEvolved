@@ -38,7 +38,7 @@ BODY = JAVA / "render/FightingStylePoseRenderer.java"
 FIRST = JAVA / "client/FirstPersonArmGeometry.java"
 POSERS = [JAVA / "client" / name for name in
           ("PowerArmPoses.java", "AmpPoses.java", "KineticPoses.java", "RadiationPoses.java", "ConjurePoses.java",
-           "AbsorbPoses.java", "CutPoses.java")]
+           "AbsorbPoses.java", "CutPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
@@ -118,6 +118,15 @@ def audit():
             info[name]["legs"] = True
     if "PORTAL_CHANNEL" in info:  # drawn by an if, not a case: both palms and a braced stance
         info["PORTAL_CHANNEL"].update(arms=True, legs=True)
+
+    for name in names:  # Hiro's sword: every move from one shape function (sword/KatanaMotion, client/KatanaClient)
+        if name.startswith("KATANA_"):
+            info[name].update(arms=True, legs=True, first=True)
+    # A Worldwalker's sword moves: the same shapes, for the names in WorldwalkingMotion.sword.
+    blade = re.search(r"boolean sword\(ArmPose \w+\)\s*\{(.*?)\n    \}", code(JAVA / "worldwalking/WorldwalkingMotion.java"), re.S)
+    for name in re.findall(r"\bWW_[A-Z_]+\b", blade.group(1)) if blade else ():
+        if name in info:
+            info[name].update(arms=True, legs=True, first=True)
 
     for found, _ in cases(code(BODY), known):
         for name in found:
@@ -206,6 +215,8 @@ POWERS = {
     "invisibility": ("Invisibility", ["invisibility"]), "phasing": ("Geokinesis", ["phasing"]),
     "cryokinesis": ("Cryokinesis", ["cryo"]), "electrokinesis": ("Electrokinesis", ["electro"]),
     "pyrokinesis": ("Pyrokinesis", ["pyro"]), "hydrokinesis": ("Hydrokinesis", ["hydro"]),
+    "aurora": ("Aurora", ["aurora"]), "sunborn": ("Sunborn", ["sunborn"]),
+    "worldwalking": ("Worldwalking", ["worldwalking"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
 ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}

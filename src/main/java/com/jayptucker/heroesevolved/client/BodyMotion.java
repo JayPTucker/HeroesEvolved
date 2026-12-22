@@ -233,6 +233,8 @@ public final class BodyMotion {
      * themselves (story actors, {@code story/actor/ActorMotion}). Call it after the arms and legs are set.
      */
     public static void bend(PlayerModel<?> model, BodyPose pose) { lean(model, pose, 1); }
+    /** The same for a body whose main hand is on the side {@code main} says (1 right, -1 left). */
+    static void bend(PlayerModel<?> model, BodyPose pose, float main) { outer(model); lean(model, pose, main); }
 
     private static void lean(PlayerModel<?> model, BodyPose pose, float main) {
         if (pose.none()) return;

@@ -64,6 +64,8 @@ public final class CutsceneGameTests {
         h.assertTrue(NewWorldData.get(server).crossed(p.getUUID()) == null && !NewWorld.crossed(p), what + ": they never crossed");
         h.assertTrue(!WayBack.running() && !PrologueService.running(), what + ": Odessa is free");
         h.assertTrue(!LastCut.watching(p), what + ": they aren't in his death");
+        h.assertTrue(!com.jayptucker.heroesevolved.endgame.BladeWounds.on(p) && NewWorldData.get(server).wounded() == null, what + ": nothing is left in them, or was ever saved");
+        h.assertTrue(p.getMaxHealth() == 20, what + ": and all ten of their hearts");
     }
 
     /** Each one's switch, what the console says of it, and the settings row that isn't an event to cancel. */
@@ -106,7 +108,7 @@ public final class CutsceneGameTests {
             h.assertTrue(p.getData(ModDataAttachments.CUTSCENE_VISIT).pending(), "Their way home is saved before they go");
             h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, 0).contains("cannot start"), "One at a time");
             int ticks = 0;
-            boolean peter = false, claire = false, swept = false;
+            boolean peter = false, claire = false, swept = false, wounded = false;
             while (Cutscenes.showing(p) && ticks++ < 4000) {
                 Cutscenes.tick(server);
                 for (var a : p.serverLevel().getEntitiesOfClass(com.jayptucker.heroesevolved.story.actor.StoryActorEntity.class, p.getBoundingBox().inflate(60))) {
@@ -114,13 +116,41 @@ public final class CutsceneGameTests {
                     claire |= a.role() == com.jayptucker.heroesevolved.story.actor.StoryActorEntity.Role.CLAIRE;
                 }
                 swept |= com.jayptucker.heroesevolved.endgame.hole.Inrush.in(p.getUUID());
+                wounded |= com.jayptucker.heroesevolved.endgame.BladeWounds.on(p);
                 h.assertTrue(!Reckoning.holds(com.jayptucker.heroesevolved.story.companion.CompanionEntity.Role.PETER), "The real Peter isn't in it");
             }
             h.assertTrue(ticks > 600 && ticks < 4000 && peter && claire && swept, "All of it, from the last cut to the hole taking them: " + ticks + " ticks, Peter " + peter + ", Claire " + claire + ", the inrush " + swept);
+            h.assertTrue(wounded, "The blade bursts into them");
             untouched(h, p, home, "His death");
             h.assertTrue(EndData.get(server).completed == won, "The End is as won as it was");
             var end = server.getLevel(NewWorld.END);
             h.assertTrue(end.getEntities(com.jayptucker.heroesevolved.registry.ModEntities.SYLAR.get(), e -> !e.isRemoved()).isEmpty(), "Nobody of it is left there");
+        } finally {
+            Cutscenes.stop(p);
+            FrozenCityGameTests.cleanUp(server, p);
+        }
+        h.succeed();
+    }
+
+    /** Every scene after the last cut is shown to a Space-Time owner with the blade's pieces in them; to anyone else, without. */
+    @GameTest(template = "rewind_empty", batch = "cutscene_wounds", timeoutTicks = 200)
+    public static void aSpaceTimeOwnerIsShownThemWithTheBladesPiecesInThem(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        NewWorldData data = NewWorldData.get(server);
+        data.wounded(null, -1);
+        FakePlayer p = watcher(h, "cs-wounds");
+        try {
+            Vec3 home = p.position();
+            for (boolean owner : new boolean[]{false, true}) {
+                if (owner) p.setData(ModDataAttachments.PLAYER_ABILITIES, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()
+                        .replaceWithUnlockedPower(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID));
+                for (Cutscene c : new Cutscene[]{Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME}) {
+                    h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
+                    h.assertTrue(com.jayptucker.heroesevolved.endgame.BladeWounds.on(p) == owner, c + (owner ? ": in them" : ": not in someone who never held it"));
+                    AdminEvents.cancel(server, p, AdminEvents.SHOW);
+                    untouched(h, p, home, c + " to " + (owner ? "a Space-Time owner" : "someone else"));
+                }
+            }
         } finally {
             Cutscenes.stop(p);
             FrozenCityGameTests.cleanUp(server, p);
@@ -135,11 +165,13 @@ public final class CutsceneGameTests {
         FakePlayer p = watcher(h, "cs-stop");
         try {
             Vec3 home = p.position();
-            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL}) for (int in : new int[]{0, 40}) {
+            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL, Cutscene.VOLUME}) for (int in : new int[]{0, 60}) {
                 h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
-                // Through the dark (as long as each needs) and that far into it.
+                // Through the dark (as long as each place takes to load) and that far into it.
                 for (int t = 0; in > 0 && t < Cutscenes.DARK_MOST + in + 5 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);
                 h.assertTrue(Cutscenes.now(p) == c && (in == 0 || Cutscenes.ticks(p) == in), c + " is playing: " + Cutscenes.status());
+                // Clearing the flare meanwhile is no reason to cut short what the console is showing them.
+                if (c == Cutscene.SPACE) com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
                 h.assertTrue(!p.hurt(p.damageSources().generic(), 5), "Nothing hurts them in it");
                 h.assertTrue(AdminEvents.cancel(server, p, AdminEvents.SHOW).startsWith("Stopped"), "And it stops");
                 untouched(h, p, home, c + " stopped after " + in);
@@ -154,6 +186,48 @@ public final class CutsceneGameTests {
             FrozenCityGameTests.cleanUp(server, p);
         }
         h.succeed();
+    }
+
+    /**
+     * The volume's title from the console, all of it: they lie in a crater dug for the showing, which is put back block for
+     * block, and nobody has crossed, landed or lost a thing.
+     */
+    @GameTest(template = "rewind_empty", batch = "cutscene_volume", timeoutTicks = 200)
+    public static void theVolumesTitleIsShownAndItsCraterFilledIn(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer p = watcher(h, "cs-volume");
+        try {
+            Vec3 home = p.position();
+            String said = AdminEvents.start(server, p, AdminEvents.SHOW, Cutscene.VOLUME.ordinal());
+            h.assertTrue(Cutscenes.now(p) == Cutscene.VOLUME, "It begins: " + said);
+            // The land where they will lie, as it was: they are set down in it and the crater dug within one tick.
+            java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> was = new java.util.HashMap<>();
+            for (int t = 0; t < Cutscenes.DARK_MOST + 5 && Cutscenes.ticks(p) < 1; t++) {
+                BlockPos spot = com.jayptucker.heroesevolved.newworld.LandingAhead.spot(p.getUUID());
+                if (was.isEmpty() && spot != null) land(NewWorld.world(server), BlockPos.containing(NewWorld.ground(NewWorld.world(server), spot)), was);
+                Cutscenes.tick(server);
+            }
+            h.assertTrue(NewWorld.is(p.level()) && !was.isEmpty(), "In the new world: " + p.level().dimension().location());
+            h.assertTrue(com.jayptucker.heroesevolved.newworld.Landfall.down(p) && p.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "Lying where they struck");
+            var world = p.serverLevel();
+            long dug = was.entrySet().stream().filter(e -> world.getBlockState(e.getKey()) != e.getValue()).count();
+            h.assertTrue(dug > 12, "In a crater: " + dug + " blocks changed");
+            h.assertTrue(!p.hurt(p.damageSources().generic(), 5), "Nothing hurts them in it");
+            h.assertTrue(AdminEvents.cancel(server, p, AdminEvents.SHOW).startsWith("Stopped"), "And it stops");
+            var left = was.entrySet().stream().filter(e -> world.getBlockState(e.getKey()) != e.getValue()).map(e -> e.getKey() + " " + e.getValue() + " is " + world.getBlockState(e.getKey())).toList();
+            h.assertTrue(left.isEmpty(), "The ground is as it was, block for block: " + left);
+            h.assertTrue(p.getForcedPose() == null, "And they are on their feet");
+            untouched(h, p, home, "The volume's title");
+        } finally {
+            Cutscenes.stop(p);
+            FrozenCityGameTests.cleanUp(server, p);
+        }
+        h.succeed();
+    }
+
+    /** Every block round {@code at}. */
+    private static void land(net.minecraft.server.level.ServerLevel level, BlockPos at, java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> into) {
+        for (BlockPos b : BlockPos.betweenClosed(at.offset(-9, -8, -9), at.offset(9, 14, 9))) into.put(b.immutable(), level.getBlockState(b));
     }
 
     /** The scenes in Odessa, played through: nobody has travelled, Claire isn't taken, and the city is free after each. */
@@ -172,7 +246,7 @@ public final class CutsceneGameTests {
                     was[0] = ClaireStory.stolen(server);
                     was[1] = WayBackData.get(server).travelled();
                 });
-        for (Cutscene c : List.of(Cutscene.BUTTERFLY, Cutscene.THEFT, Cutscene.LAST_DAY)) steps
+        for (Cutscene c : List.of(Cutscene.WAKE, Cutscene.BUTTERFLY, Cutscene.THEFT, Cutscene.LAST_DAY)) steps
                 .thenExecute(() -> {
                     String said = Cutscenes.play(p[0], List.of(c));
                     h.assertTrue(Cutscenes.now(p[0]) == c && TimeIntroService.isCity(p[0].level()), "It begins in Odessa: " + said);

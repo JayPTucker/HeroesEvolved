@@ -115,6 +115,12 @@ public final class AwakeningPreview {
             new Scene("pyrokinesis", Danger.LAVA, "Standing in lava: it doesn't burn you"),
             new Scene("hydrokinesis", Danger.DROWN, "Out of air at the bottom of a shaft"),
             new Scene("radiation", Danger.FIGHT, "Losing a fight: thirty seconds you can't hold in"),
+            // The heart stops: only for the bearer's own life, whatever is ending it.
+            new Scene("worldwalking", Danger.FIGHT, "Losing a fight: your heart stops, and so does everything"),
+            new Scene("worldwalking", Danger.BLAST, "A creeper is about to go off: your heart stops first"),
+            new Scene("worldwalking", Danger.FALL, "Falling forty blocks: you hang there, and step out on the ground"),
+            new Scene("worldwalking", Danger.LAVA, "Standing in lava: cut out of it"),
+            new Scene("worldwalking", Danger.DROWN, "Out of air at the bottom of a shaft: cut out of it"),
             // Last: time stops, then the vision.
             new Scene("time_manipulation", Danger.BLAST, "A creeper is about to go off: time stops"));
 
@@ -485,6 +491,7 @@ public final class AwakeningPreview {
             case "shapeshifting" -> com.jayptucker.heroesevolved.shapeshift.ShapeMotion.AWAKENED;
             case "power_amplification" -> com.jayptucker.heroesevolved.amplify.AmpMotion.AWAKENED;
             case "radiation" -> com.jayptucker.heroesevolved.radiation.RadMotion.AWAKENED;
+            case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED;
             default -> 40;
         };
     }
@@ -539,6 +546,12 @@ public final class AwakeningPreview {
                 }
             }
             case "empathic_mimicry" -> shots.add(new Shot(c - 2, "0-peak"));
+            case "worldwalking" -> {
+                int on = c + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON;
+                shots.add(new Shot(on - 6, "3-home"));
+                shots.add(new Shot(on + 2, "4-goes-on"));
+                shots.add(new Shot(on + 12, "5-after"));
+            }
             default -> shots.add(new Shot(release + 16, "3-after"));
         }
         return shots;

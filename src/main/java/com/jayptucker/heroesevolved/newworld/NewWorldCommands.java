@@ -40,6 +40,8 @@ public final class NewWorldCommands {
                             return 1;
                         }))
                         .then(player("cross", 0)).then(player("debris", 1)).then(player("visit", 2)).then(player("undo", 5))
+                        .then(player("bearer", 6))
+                        .then(Commands.literal("nobearer").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, "newworld", 7))))
                         .then(Commands.literal("oldpowers")
                                 .then(Commands.literal("allow").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, "newworld", 3))))
                                 .then(Commands.literal("bar").executes(c -> reply(c.getSource(), AdminEvents.start(c.getSource().getServer(), null, "newworld", 4)))))

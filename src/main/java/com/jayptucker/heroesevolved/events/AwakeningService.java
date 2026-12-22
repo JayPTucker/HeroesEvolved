@@ -490,6 +490,18 @@ public final class AwakeningService {
         SKY_HINTS.clear();
     }
 
+    /**
+     * Worldwalking, when nothing has tried to kill its bearer all through their first night: their heart stops by itself
+     * ({@code worldwalking/Bearer}). No danger, so nothing to be saved from; the same shield until the intro takes over.
+     */
+    public static boolean heartStops(ServerPlayer player) {
+        if (!"worldwalking".equals(dormantPower(player)) || EclipseService.arePowersSuppressed(player) || !awakenAssigned(player)) {
+            return false;
+        }
+        GRACE_UNTIL.put(player.getUUID(), player.serverLevel().getGameTime() + GRACE_TICKS);
+        return true;
+    }
+
     private static boolean awakenFromAdrenaline(ServerPlayer player, LivingEntity ward, Peril peril) {
         String power = dormantPower(player);
         boolean time = "time_manipulation".equals(power);
@@ -513,6 +525,8 @@ public final class AwakeningService {
                 + (time ? TimeAwakening.FREEZE_TICKS : 0);
         GRACE_UNTIL.put(player.getUUID(), until);
         if (time) TimeAwakening.begin(player, ward, peril);
+        // Worldwalking's is its own: the heart doesn't slam, it stops (worldwalking/Waking, from the intro's first tick).
+        if ("worldwalking".equals(power)) return true;
         // It doesn't ask. The heart slams, the edges of sight go red, and the power is already coming out.
         player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 1.4F);
         player.playNotifySound(SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.0F, 0.8F);

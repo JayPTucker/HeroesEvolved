@@ -177,6 +177,17 @@ public final class Meteors {
         boom(level, at, false, MeteorGeometry.Boom.LANDED, strike);
     }
 
+    /**
+     * A build from the old world striking the new one (builds/BuildFalls): {@code strike} of a great meteor's landing, in the
+     * hole's light, with nothing at the bottom of its crater but what is left of the build.
+     */
+    public static void crash(ServerLevel level, Vec3 at, float strike) {
+        Impact.start(level, at, true, strike, level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING), false, Impact.Seat.NONE, null);
+        SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), MeteorGeometry.blast(true) * strike, null);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.WEATHER, 5, 0.5F);
+        boom(level, at, true, MeteorGeometry.Boom.LANDED, strike);
+    }
+
     /** What {@link #landing} looks and sounds like close by, with nothing dug or hurt (a showing of the fall). */
     public static void landingSeen(ServerLevel level, Vec3 at, float strike) {
         SetPiecePayload.send(level, Piece.LANDFALL_IMPACT, at, at.add(0, 1, 0), MeteorGeometry.blast(false) * strike, null);

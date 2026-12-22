@@ -454,6 +454,7 @@ The acquisition vision is Odessa at 6:14 PM on the Last Day, 103 years before [T
 
 Whoever owns Space-Time and holds **Hiro's sword** (either hand) can go back to the Last Day's ending: the instant
 before Sylar runs Peter through, held still. Time travel is a story event, not a power you can spend.
+(While they hold it, the sword also adds 100 to their maximum stamina: [relics.md](relics.md).)
 
 | When | What to do | What happens |
 | --- | --- | --- |
@@ -543,7 +544,7 @@ It never starts while another scene (the awakening vision, the Last Day, the ave
 mid-combo; the pull simply doesn't come and Freeze works as usual. A viber may have seen the trip coming before anyone
 went ([vibe.md](vibe.md), "Visions").
 
-**At the stab, Sylar turns on everyone.** While the owner of Space-Time holds the moment, the real Sylar fights the
+**After the stab, Sylar wakes in the stopped moment** (a short film; hold Sneak to skip) **and turns on everyone.** While the owner of Space-Time holds the moment, the real Sylar fights the
 others across the frozen city, from the breach down the avenue to Primatech Paper ([sylar.md](sylar.md), "The second fight").
 It touches the hold three ways: every time he reels or crashes, the holder gets 8% of their bar back with a chime; on
 the avenue he reaches for the holder with a brass line, and if nobody cuts it a fifth of the bar is torn away and the

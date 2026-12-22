@@ -54,7 +54,8 @@ import java.util.UUID;
 public final class UltimateGameTests {
     private static final List<String> POWERS = List.of("superspeed", "pyrokinesis", "electrokinesis", "hydrokinesis", "cryokinesis",
             "flight", "quake", "sonic_resonance", "telepathy", "telekinesis", "time_manipulation", "regeneration", "invisibility",
-            "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption");
+            "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption",
+            "aurora", "sunborn", "worldwalking");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");
@@ -62,6 +63,9 @@ public final class UltimateGameTests {
     private static final Set<String> SHOTS = Set.of("silence_dome", "debris_halo");
     /** Defenses that make hunters lose the caster (Between Heartbeats: they turn on its illusions). */
     private static final Set<String> LOST = Set.of("blind_spot", "phase_blur");
+
+    /** Offenses that sweep a whole stretch of ground: they are aimed at a foe but never hold one. */
+    private static final Set<String> SWEEPS = Set.of("aurora_iron_tide", "sunborn_sunspear");
 
     private static final float FOE_HEALTH = 200;
 
@@ -102,7 +106,7 @@ public final class UltimateGameTests {
             h.assertTrue(Ultimates.cast(c, mechanic), mechanic + " starts");
             Ultimates.Run run = Ultimates.run(p);
             h.assertTrue(run != null && run.foe == foe, mechanic + " takes the foe in front");
-            h.assertTrue(foe.isNoAi(), mechanic + " holds the foe while it plays");
+            h.assertTrue(foe.isNoAi() != SWEEPS.contains(mechanic), mechanic + " holds the foe while it plays");
             h.assertFalse(Ultimates.canUse(c, mechanic), mechanic + " cannot be cast again while it plays");
             h.runAfterDelay(run.ticks() + 4, () -> guarded(p, () -> {
                 h.assertFalse(Ultimates.running(p), mechanic + " ends on time");

@@ -67,7 +67,8 @@ import java.util.function.Consumer;
  * Freeze; an ally is warned with the seam behind her, another crouches to stay; the owner folds to the two who come; they
  * stand in the held Last Day; powers rest; the owner holds Freeze and they come home together. Then the console's row,
  * its Vibe vision button, and the vision itself: the viber, the Space-Time owner and one more facing Sylar.
- * {@code -PwayBackOnly=sword} plays only Sylar's sword, his guard and the butterfly effect (two minutes, not ten).
+ * {@code -PwayBackOnly=sword} plays only Sylar's sword, his guard and the butterfly effect (two minutes, not ten), and
+ * {@code -PwayBackOnly=throw} only him throwing Claire through buildings.
  * Flag {@code heroes.preview.timetrip}; shots in {@code build/way-back-preview/screenshots/}.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
@@ -458,7 +459,7 @@ public final class WayBackPreview {
                     "13h-icefall-rings-at-each-fighter"),
             act(NEXT, 2, onServer(p -> FrozenCityFight.pause(true)), null),
             act(NEXT, 22, mc -> {
-                // The slab over the avenue just south of the breach; the other two hang over the cross street either side.
+                // The slab over the avenue just south of the crossroads; the other two hang over the cross street either side.
                 Vec3 w = FrozenCityGeometry.wrecks(1)[0], street = new Vec3(w.x, FrozenCityGeometry.stab().y, w.z);
                 clearView(mc, w.add(0, -0.6, 0), street.add(-2.0, 3.0, 8.0), street.add(1.5, 3.0, 8.0), street.add(0, 2.4, 6.0));
             }, "13i-the-hanging-wreckage"),
@@ -948,14 +949,49 @@ public final class WayBackPreview {
                 }), null),
                 act(NEXT, 16, sideOn(4.5, 1.4), "s-beaten"),
                 act(WayBackButterfly::running, 2, mc -> { TempestCamera.fix(null, null); mc.options.hideGui = false; }, null),
-                butterfly(26, "beaten"), butterfly(47, "no"), butterfly(60, "hand-out"), butterfly(86, "their-hands"), butterfly(97, "still-here"), butterfly(114, "fading"),
-                butterfly(134, "he-sees"), butterfly(156, "assembling"), butterfly(184, "the-piece"), butterfly(202, "gets-up"), butterfly(224, "laughs"), butterfly(246, "you-idiot"),
-                butterfly(270, "wide"), butterfly(292, "alone"), butterfly(304, "folds-away"),
+                butterfly(26, "the-last-blow"), butterfly(50, "over-him"), butterfly(58, "no"), butterfly(70, "in-the-way"), butterfly(78, "their-own-face"), butterfly(98, "their-hands"), butterfly(124, "fading"),
+                butterfly(144, "he-sees"), butterfly(166, "assembling"), butterfly(194, "the-piece"), butterfly(212, "gets-up"), butterfly(234, "laughs"), butterfly(256, "you-idiot"),
+                butterfly(280, "wide"), butterfly(302, "alone"), butterfly(314, "folds-away"),
                 act(WayBackTheft::running, 6, mc -> server(mc, p -> check(!WayBackButterfly.running() && WayBackPast.walkers() != null, "the theft follows")), null)));
         return out;
     }
 
-    private static final List<Step> STEPS = "sword".equals(System.getProperty("heroes.preview.timetrip.only", "")) ? sword() : FULL;
+    /** The short run (-PwayBackOnly=throw): Claire thrown through the front of a building, twice, from across the road and down it. */
+    private static List<Step> thrown() {
+        List<Step> out = new ArrayList<>(List.of(
+                act(() -> staged && blocker() == null, 40, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(true);
+                    String refused = WayBack.begin(p, true);
+                    check(refused == null, "the console starts the trip (" + refused + ")");
+                }), null),
+                act(() -> stage(WayBack.Stage.THERE), 30, mc -> server(mc, p -> {
+                    fake("Mohinder").setShiftKeyDown(false);
+                    while (!WayBack.next(p.getServer()).startsWith("The moment is already")) { }
+                }), null),
+                act(FrozenCityFight::running, 20, onServer(p -> FrozenCityFight.pause(true)), null)));
+        for (int take = 0; take < 2; take++) {
+            int side = take == 0 ? 1 : -1;
+            String name = "t" + (take + 1) + "-";
+            out.add(act(NEXT, 14, onServer(p -> {
+                FrozenCityFight.pause(true);
+                fake("Matt").moveTo(FrozenCityGeometry.anchor(1).x, FrozenCityGeometry.anchor(1).y, FrozenCityGeometry.anchor(1).z + 22);
+                check(com.jayptucker.heroesevolved.story.sylar.ThrowStage.beside(fake("Claire"), side), "Claire stands near a building");
+            }), null));
+            out.add(act(NEXT, 2, onServer(p -> check(FrozenCityFight.castNow("throw").startsWith("Sylar winds up"), "the console casts the throw")), null));
+            out.add(act(NEXT, 0, mc -> { var c = com.jayptucker.heroesevolved.story.sylar.ThrowStage.camera(side); camera(c[0], c[1]).accept(mc); }, null));
+            for (int t : new int[] {12, 21, 25, 29, 34, 40, 48, 60, 95}) {
+                out.add(at(() -> com.jayptucker.heroesevolved.story.sylar.ThrowStage.since() >= t - 3, 0, name + String.format("%02d", t)));
+            }
+            out.add(act(NEXT, 30, mc -> {}, null));
+        }
+        return out;
+    }
+
+    private static final List<Step> STEPS = switch (System.getProperty("heroes.preview.timetrip.only", "")) {
+        case "sword" -> sword();
+        case "throw" -> thrown();
+        default -> FULL;
+    };
     private static final int PHOTOS = (int) STEPS.stream().filter(s -> s.shot() != null).count();
 
     private static Minecraft mc() { return Minecraft.getInstance(); }

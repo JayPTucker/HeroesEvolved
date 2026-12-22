@@ -27,7 +27,8 @@ public final class GiftNames {
             Map.entry("empathic_mimicry", "Empathic Mimicry"),
             Map.entry("matter_assembly", "Matter Assembly"), Map.entry("vibe", "Vibe"),
             Map.entry("shapeshifting", "Shapeshifting"), Map.entry("hydrokinesis", "Hydrokinesis"),
-            Map.entry("power_amplification", "Power Amplification"));
+            Map.entry("power_amplification", "Power Amplification"),
+            Map.entry("aurora", "Aurora"), Map.entry("sunborn", "Sunborn"), Map.entry("worldwalking", "Worldwalking"));
 
     private static final Map<String, String[]> EPITHETS = Map.ofEntries(
             Map.entry("regeneration", new String[]{"the Unkillable", "Bloodmend", "the Undying"}),
@@ -49,7 +50,10 @@ public final class GiftNames {
             Map.entry("vibe", new String[]{"the Breacher", "Riftseer", "the Tuned"}),
             Map.entry("shapeshifting", new String[]{"the Many-Faced", "Skinchanger", "the Masked"}),
             Map.entry("hydrokinesis", new String[]{"the Tidecaller", "Wavebreaker", "the Drowned"}),
-            Map.entry("power_amplification", new String[]{"the Sidekick", "Redhand", "the Supercharger"}));
+            Map.entry("power_amplification", new String[]{"the Sidekick", "Redhand", "the Supercharger"}),
+            Map.entry("aurora", new String[]{"the Lodestone", "Ironcall", "the Northern"}),
+            Map.entry("sunborn", new String[]{"the Dawn", "Brightvein", "the Noonday"}),
+            Map.entry("worldwalking", new String[]{"the Shardbearer", "Seamcutter", "the Between"}));
 
     private GiftNames() {}
 

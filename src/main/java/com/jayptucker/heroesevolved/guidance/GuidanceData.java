@@ -15,7 +15,9 @@ public record GuidanceData(boolean enabled, long seen) {
         WELCOME(0, "start"), AWAKENED(1, "controls"), STAMINA(2, "growth"),
         SKILLS(3, "growth"), STYLE(4, "combat"), PORTAL(5, "portal"),
         DISTRESS(6, null), EVOLVE(7, "growth"), TEAM(8, "team"), GIFTS(9, "gear"), SUPER(10, "combat"),
-        MOVEMENT(11, "combat");
+        MOVEMENT(11, "combat"),
+        /** Worldwalking's: what a seam is for, with the first one open; and the hilt, once it answers (from Level 20). */
+        SEAMS(12, null), WHOLE_SWORD(13, null);
 
         public final int id;
         /** The chapter the note belongs to, or null when the book has none: a village's call is the world after the
@@ -33,14 +35,19 @@ public record GuidanceData(boolean enabled, long seen) {
     /** Observations use existing client state; no second set of gameplay eligibility rules. */
     public record Context(boolean portal, boolean awake, boolean needsRest, boolean distress,
                           boolean skills, boolean styled, boolean evolve, boolean playmate, boolean gifts, boolean classes,
-                          boolean mover) {
+                          boolean mover, boolean seams, boolean sword) {
         /** {@code playmate}: another player is near and you are on no team, so your powers would treat them as anyone else.
          *  {@code gifts}: a coat or armour has opened but is on no key.
          *  {@code classes}: a class can be chosen (from awakening). Its note comes before the skills note, because no
          *  skill can be learned until a class is chosen.
          *  {@code mover}: a fighting style or Flight, whose dodges, rolls and backflip are Movement (Left Alt) with a
          *  direction; the note reaches flyers (who never get the style note) and players who read it before the
-         *  taps became a held key (December 2026). */
+         *  taps became a held key (December 2026).
+         *  {@code seams}: a Worldwalker with one of their own seams open. {@code sword}: a Worldwalker the hilt answers, carrying it. */
+        public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled,
+                       boolean evolve, boolean playmate, boolean gifts, boolean classes, boolean mover) {
+            this(portal, awake, needsRest, distress, skills, styled, evolve, playmate, gifts, classes, mover, false, false);
+        }
         public Context(boolean portal, boolean awake, boolean needsRest, boolean distress, boolean skills, boolean styled,
                        boolean evolve, boolean playmate, boolean gifts, boolean classes) {
             this(portal, awake, needsRest, distress, skills, styled, evolve, playmate, gifts, classes, false);
@@ -66,6 +73,8 @@ public record GuidanceData(boolean enabled, long seen) {
         if (!hasSeen(Hint.WELCOME)) return Hint.WELCOME;
         if (!c.awake) return null;
         if (!hasSeen(Hint.AWAKENED)) return Hint.AWAKENED;
+        if (c.seams && !hasSeen(Hint.SEAMS)) return Hint.SEAMS;
+        if (c.sword && !hasSeen(Hint.WHOLE_SWORD)) return Hint.WHOLE_SWORD;
         if (c.playmate && !hasSeen(Hint.TEAM)) return Hint.TEAM;
         if (c.classes && !hasSeen(Hint.SUPER)) return Hint.SUPER;
         if (c.skills && !hasSeen(Hint.SKILLS)) return Hint.SKILLS;

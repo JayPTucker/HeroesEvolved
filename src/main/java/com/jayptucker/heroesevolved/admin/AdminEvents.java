@@ -258,7 +258,7 @@ public final class AdminEvents {
                 + " / cancel: stops theirs (no selection: everyone's)",
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.status()
                         + " A button plays that scene for the selected player, whether or not they have come to it. Nothing in it counts,"
-                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall.",
+                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall, with the volume's title.",
                 player ? com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target) : com.jayptucker.heroesevolved.cutscene.Cutscenes.any(),
                 player && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target), scenes));
         out.add(new EventEntry(CUTSCENES, "Cutscenes: on or off", false, "Entire server; saved to the config file",
@@ -304,15 +304,26 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server) || !com.jayptucker.heroesevolved.endgame.hole.BlackHole.heldIds(server).isEmpty(), true,
                 "Release selected", "Release everyone", "Take selected in (film, then the fall)", "Open over the island",
                 "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
+        // The old world's builds (2.0: builds/Builds, BuildKeeper, BuildFalls).
+        out.add(entry("builds", "Builds from the old world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
+                com.jayptucker.heroesevolved.builds.BuildAdmin.status(server)
+                        + " Mark lets the selected admin's empty hand set a box's corners (left click, right click); save it with"
+                        + " /heroesevolved builds save <name> <player>. Every build is copied again whenever anyone goes to the End."
+                        + " Drop is a test: a real crater and a real wreck near them.",
+                com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
+                "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
-                        + " for Cross, End pieces, Visit and Undo / Allow, Bar and cancel (every fall): the whole world",
+                        + " for Cross, End pieces, Visit, Undo, Carries / the rest: whole world / cancel: end every fall",
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
-                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world.",
+                        + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
+                        + " The shards of Hiro's sword are what Worldwalking is made of: they go to whoever had Space-Time, sleep in them, and wake when their heart stops.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
-                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing"));
+                "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
+                "Selected carries the sword's shards", "Nobody carries the shards"));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -659,13 +670,20 @@ public final class AdminEvents {
                 case 6 -> target == null ? "Select an online player to hand her book to." : com.jayptucker.heroesevolved.story.claire.ClaireStory.bookNow(target);
                 default -> com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             };
+            case "builds" -> variant == 1 ? com.jayptucker.heroesevolved.builds.BuildAdmin.refreshAll(server) : target == null ? "Select an online player." : switch (variant) {
+                case 0 -> target.hasPermissions(2) ? com.jayptucker.heroesevolved.builds.BuildMarking.toggle(target) : target.getName().getString() + " isn't an admin, so they can't mark builds.";
+                case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
+                default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
+            };
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
+                case 7 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, null);
                 default -> target == null ? "Select an online player." : switch (variant) {
                     case 0 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.crossNow(target);
                     case 1 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.debris(target);
                     case 2 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.visit(target);
+                    case 6 -> com.jayptucker.heroesevolved.worldwalking.Bearer.set(server, target);
                     default -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.undo(target);
                 };
             };
@@ -807,6 +825,7 @@ public final class AdminEvents {
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
+            case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)

@@ -75,8 +75,8 @@ public final class AwakeningSpecGameTests {
         ServerPlayer owner = player(helper, "owner", 3, 6), ally = player(helper, "ally", 6, 6);
         Zombie zombie = husk(helper, ally, 1.5, 0, false);
         try {
-            helper.assertTrue(Danger.soloOnly("radiation") && Danger.soloOnly("shapeshifting") && !Danger.soloOnly("pyrokinesis"),
-                    "Radiation and Shapeshifting are the solo-only powers");
+            helper.assertTrue(Danger.soloOnly("radiation") && Danger.soloOnly("shapeshifting") && Danger.soloOnly("worldwalking") && !Danger.soloOnly("pyrokinesis"),
+                    "Radiation, Shapeshifting and Worldwalking are the solo-only powers");
             ally.setHealth(3);
             AwakeningService.recordCombat(ally, ally.damageSources().mobAttack(zombie));
             helper.assertTrue(PlayerAbilityService.assignDormantAbility(owner, ModAbilities.RADIATION_ID), "Dormant radiation assigned");

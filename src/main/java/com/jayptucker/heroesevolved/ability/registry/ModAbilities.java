@@ -177,12 +177,30 @@ public final class ModAbilities {
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.AbsorptionAbility> ABSORPTION =
             ABILITIES.register(ABSORPTION_ID.getPath(), com.jayptucker.heroesevolved.ability.types.AbsorptionAbility::new);
 
+    /** Aurora (2.0): the planet's magnetic field, moving iron, binding foes in ribbons of light and bending every shot. */
+    public static final ResourceLocation AURORA_ID = com.jayptucker.heroesevolved.newpower.NewPowers.AURORA;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.AuroraAbility> AURORA =
+            ABILITIES.register(AURORA_ID.getPath(), com.jayptucker.heroesevolved.ability.types.AuroraAbility::new);
+
+    /** Sunborn (2.0): sunlight drunk into the veins and given back as shots and beams of light. */
+    public static final ResourceLocation SUNBORN_ID = com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.SunbornAbility> SUNBORN =
+            ABILITIES.register(SUNBORN_ID.getPath(), com.jayptucker.heroesevolved.ability.types.SunbornAbility::new);
+
+    /** Worldwalking (2.0): Hiro's blade, broken into its bearer at the border of two worlds; what it cuts opens on the old one. */
+    public static final ResourceLocation WORLDWALKING_ID = com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility> WORLDWALKING =
+            ABILITIES.register(WORLDWALKING_ID.getPath(), com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility::new);
+
     /**
-     * Powers still being built: Power Absorption (December 2026) waits for its tree, classes and awakening. Admins can give them, but the
-     * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and the catalog tests that expect a
-     * finished tree and classes skip them. Remove a power from here when its skill tree and classes land.
+     * Powers still being built, or only for the new world: Aurora and Sunborn (2.0) wait for the crossing's own awakening, which hands
+     * them out by the order things happen there, and Worldwalking is only ever its one bearer's ({@code worldwalking/Bearer}). Admins can give them, but the
+     * Eclipse, the Formula, gifted villagers and retired-power swaps never roll them, and a power in here may still be
+     * without its tree and classes. Take one out when players can come by it in play.
      */
-    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of();
+    public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(
+            com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
+            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING);
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

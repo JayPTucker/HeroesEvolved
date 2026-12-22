@@ -35,6 +35,31 @@ A netherite-strength blade that never breaks. It is the sword Sylar carried on t
 sides of it, a dark eight-sided guard between brass spacers, a brass collar, and a bright, gently curved blade with a
 temper line wandering along its edge.
 
+**It's worn.** While the sword is anywhere in your inventory, its sheath is on your back: black lacquer on a wide
+strap across the chest with a silver buckle, the grip over the shoulder of your main hand. Everyone sees it, over
+armour, a cape or an elytra. Take the sword in your main hand and you reach over your shoulder, draw it and bring the
+point down in front of you; change to something else and you flick it clean, find the mouth of the sheath over your
+shoulder and slide it home. Scroll past it quickly and it stays in the sheath. The broken hilt has no sheath.
+
+**It's swung as a katana.** Clicks chain into cuts, each starting where the last one ended:
+
+| Click | Cut | What it looks like |
+| --- | --- | --- |
+| 1st | **Kesa-giri** | Down across the body from the shoulder |
+| 2nd | **Kiri-age** | Back up along the same line |
+| 3rd | **Yoko-giri** | Flat across at the waist, the whole body turning |
+| 4th | **Karatake-wari** | Straight down with both hands (one, if the other hand holds something) |
+| On the run | **Tsuki** | A thrust with everything behind it |
+| Falling, as for a critical hit | **Karatake-wari** | The same downward cut out of a jump |
+
+Wait a second and the chain starts again from the first. The cuts are for the eye: damage, recovery, reach, critical
+hits, sweeps and enchantments are any netherite sword's. Mining with it still uses Minecraft's own swing. The blade leaves a
+thin pale line in the air instead of the sweep's white puff.
+
+**It lends a hundred stamina.** In either hand of whoever owns Space-Time Manipulation, the sword adds 100 to their
+maximum stamina (136 becomes 236 at Level 10). It lengthens the bar and doesn't fill it: the extra stamina recovers as
+the rest does. On the back, or in anyone else's hands, it lends nothing.
+
 In the hands of whoever owns Space-Time Manipulation, the sword won't let time stop: it pulls them into the past
 instead ([space-time-manipulation.md](space-time-manipulation.md), "Going back"). Its tooltip says so in violet.
 

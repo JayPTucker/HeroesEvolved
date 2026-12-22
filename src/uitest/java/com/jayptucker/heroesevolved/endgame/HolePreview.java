@@ -374,6 +374,8 @@ public final class HolePreview {
 
     private static volatile boolean eaten;
     private static int eatenAt = -1;
+    /** Ticks from the burst until they come round, and how many of them the blade's pieces weren't in them. */
+    private static int worn, whole;
 
     private static boolean shot20;
     private static int bracedAt = -1;
@@ -382,6 +384,13 @@ public final class HolePreview {
 
     /** The film from the hole, then the fall into the new world. */
     private static void film(Minecraft mc) {
+        int up = com.jayptucker.heroesevolved.newworld.NewWorldGeometry.SAFE_AFTER + com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE;
+        if (DriftFilm.playing() || LandfallClient.on() || strikeAt >= 0 && age - strikeAt < up - 10) {
+            worn++;
+            if (com.jayptucker.heroesevolved.client.hole.LastCutClient.wounded(mc.player, 0) < 0) whole++;
+        }
+        if (strikeAt >= 0 && age - strikeAt == up - 10) PreviewQuiet.check("HOLE_STILL_WOUNDED", worn > 1000 && whole == 0,
+                "the blade's pieces are still in them, from space until they come round (" + worn + " ticks, missing in " + whole + ")");
         if (DriftFilm.playing()) {
             if (filmSeen < 0) {
                 filmSeen = age; gui(false); TempestCamera.fix(null, null);
@@ -433,7 +442,10 @@ public final class HolePreview {
             if (s == 20) capture = "18a-the-crater.png";
             // Coming round in their own eyes, lying there (DazeView, with the narrator's lines over the eyelids): the
             // second try at opening them, the blinks at the sky, the first piece of the End across it, and up.
-            int down = s - com.jayptucker.heroesevolved.newworld.NewWorldGeometry.AFTER;
+            int titled = com.jayptucker.heroesevolved.newworld.VolumeGeometry.TITLE;
+            if (s == com.jayptucker.heroesevolved.newworld.NewWorldGeometry.AFTER + com.jayptucker.heroesevolved.newworld.VolumeGeometry.OVER_TITLE) capture = "18b-the-volumes-title.png";
+            if (s == com.jayptucker.heroesevolved.newworld.NewWorldGeometry.AFTER + titled - com.jayptucker.heroesevolved.newworld.VolumeGeometry.OUT - 8) capture = "18c-the-chapters-title.png";
+            int down = s - com.jayptucker.heroesevolved.newworld.NewWorldGeometry.AFTER - titled;
             if (down == 0) gui(true);
             if (down == 41) capture = "19-trying-to-open-their-eyes.png";
             if (down == 76) capture = "19a-blinking-at-the-sky.png";
@@ -452,8 +464,10 @@ public final class HolePreview {
             }
             if (down == 14) server(p -> PreviewQuiet.check("HOLE_DOWN", Landfall.down(p) && com.jayptucker.heroesevolved.client.DazeView.active()
                     && mc.player.getForcedPose() == net.minecraft.world.entity.Pose.SLEEPING, "they lie where they struck, eyes shut, coming round"));
-            if (s == com.jayptucker.heroesevolved.newworld.NewWorldGeometry.SAFE_AFTER + 12) {
+            if (s == com.jayptucker.heroesevolved.newworld.NewWorldGeometry.SAFE_AFTER + titled + 12) {
                 capture = "19c-on-their-feet.png";
+                PreviewQuiet.check("HOLE_HEARTS", mc.player.getMaxHealth() == 16 && com.jayptucker.heroesevolved.worldwalking.SteelHearts.in(mc.player),
+                        "eight hearts, and two of steel for good (" + mc.player.getMaxHealth() + ")");
                 server(p -> PreviewQuiet.check("HOLE_UP", !Landfall.down(p) && !com.jayptucker.heroesevolved.client.DazeView.active()
                         && mc.player.getForcedPose() == null, "and they get up"));
             }
@@ -468,7 +482,7 @@ public final class HolePreview {
             }
             // A piece of the End coming down, seen from where they landed: over their shoulder, up at it.
             var falling = com.jayptucker.heroesevolved.client.ClientMeteors.views().stream().filter(v -> v.end).findFirst().orElse(null);
-            if (falling != null && s > com.jayptucker.heroesevolved.newworld.NewWorldGeometry.SAFE_AFTER + 14 && heapAt < 0) {
+            if (falling != null && s > com.jayptucker.heroesevolved.newworld.NewWorldGeometry.SAFE_AFTER + titled + 14 && heapAt < 0) {
                 Vec3 sky = falling.sky(0);
                 Vec3 eye = mc.player.getEyePosition().add(0, 1.5, 0);
                 camera(eye.add(eye.subtract(sky).normalize().scale(3)), sky);

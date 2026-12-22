@@ -943,7 +943,36 @@ public enum Piece {
     // that waits in stopped time and lands violet). THRUST: the cut down it. SLAM_MARK: the ring he will land in (scale its
     // radius, seed its windup). CLASH: steel or a dodge meeting a blow (origin where, target where it came from; seed 0 a
     // shield's sparks, 1 a dodge's ring, 2 his guard broken).
-    SYLAR_THRUST_MARK(60), SYLAR_THRUST(12), SYLAR_SLAM_MARK(60), SYLAR_CLASH(14);
+    SYLAR_THRUST_MARK(60), SYLAR_THRUST(12), SYLAR_SLAM_MARK(60), SYLAR_CLASH(14),
+    // Aurora (aurora/*, drawn by AuroraArt). A piece's seed is said where it is sent; those that say how long they stand
+    // carry their ticks in the seed and are only ever cut short by these lifetimes.
+    AURORA_PULL(26), AURORA_REEL(90), AURORA_PUSH(16), AURORA_SCRAP(24), AURORA_HOME(20), AURORA_HIT(12), AURORA_STORM(24),
+    AURORA_MAGNETIZED(60), AURORA_FALLEN(200), AURORA_BOARD(14), AURORA_DRIVER(50), AURORA_TRAIL(90), AURORA_REPULSE(24),
+    AURORA_RIPPLE(16), AURORA_SHOVE(16), AURORA_LEAP(18), AURORA_ANCHOR(130), AURORA_DOME(20), AURORA_GROUND(24),
+    AURORA_BOUND(260), AURORA_RIBBON(20), AURORA_SWING(200), AURORA_CUT(4), AURORA_TRIP(18), AURORA_TIE(260), AURORA_TRAP(620),
+    AURORA_LASH(18), AURORA_WEB(30), AURORA_NEEDLE(40), AURORA_LODE(40), AURORA_LODE_HOME(40), AURORA_DRIVE(20),
+    AURORA_MINE(620), AURORA_MINE_BURST(22), AURORA_RAIL(120), AURORA_ANVIL(com.jayptucker.heroesevolved.aurora.AuroraGeometry.ANVIL_LANDS + 26),
+    AURORA_CURTAIN(com.jayptucker.heroesevolved.aurora.AuroraGeometry.CURTAIN_TICKS), AURORA_LENS(com.jayptucker.heroesevolved.aurora.AuroraGeometry.LENS_TICKS), AURORA_COMPASS(50), AURORA_FIST(12), AURORA_KICK(14),
+    AURORA_SCRAPSTORM(com.jayptucker.heroesevolved.aurora.AuroraGeometry.STORM_LANDS), AURORA_SCRAPBURST(26), AURORA_SHIFT(com.jayptucker.heroesevolved.aurora.AuroraGeometry.SHIFT_SLAMS + 20),
+    AURORA_ULT_TIDE(com.jayptucker.heroesevolved.aurora.AuroraGeometry.TIDE_CRASHES + 30), AURORA_ULT_DOME(com.jayptucker.heroesevolved.aurora.AuroraGeometry.DOME_TICKS), AURORA_ULT_LIGHTS(com.jayptucker.heroesevolved.aurora.AuroraGeometry.LIGHTS_TICKS),
+    // Sunborn (sunborn/*, drawn by SunbornArt), the same way.
+    SUN_MUZZLE(9), SUN_SLUG(24), SUN_HIT(14), SUN_RAY(8), SUN_SWEEP(14), SUN_FLASH(16), SUN_BLIND(200), SUN_FLARE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.FLARE_TICKS),
+    SUN_SPOT(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.LANCE_FOCUS + com.jayptucker.heroesevolved.sunborn.SunbornGeometry.COLUMN_TICKS + 12), SUN_SPOT_HELD(1200), SUN_SPOT_AT(10), SUN_PRISM(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PRISM_SET),
+    SUN_PRISM_FLASH(12), SUN_CRESCENT(12), SUN_AFTERIMAGE(26), SUN_STEP(12), SUN_HALO(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PRISM_TICKS), SUN_HALO_BURST(16),
+    SUN_LAMP(56), SUN_SEARED(16), SUN_POOL(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.POOL_TICKS * 2), SUN_SEAR(8), SUN_SHARE(50), SUN_DAWN(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAWN_TICKS),
+    SUN_PROMINENCE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.PROMINENCE_FLIGHT + 10), SUN_TAKEOFF(22), SUN_ZENITH(26), SUN_SPENT(30), SUN_DRINK(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DRINK_MOST + 8),
+    SUN_DAWN_BEAM(5), SUN_PILLAR(34), SUN_ARRAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.BURST_CLOSES + 16), SUN_ULT_SPEAR(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.SPEAR_SWEEPS + 16),
+    SUN_ULT_AUREOLE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.AUREOLE_TICKS), SUN_ULT_DAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAY_TICKS),
+    // Worldwalking (worldwalking/*, drawn by WorldwalkingArt), the same way. The seams themselves are sent on their own (SeamPayload).
+    WW_STRUCK(16), WW_BREAK(30), WW_PASS(14), WW_CUT(12), WW_PLAN(64), WW_THROW(24), WW_ONE_CUT(24), WW_SCATTER(24), WW_LEFT(16), WW_HOME(26), WW_RING(14),
+    WW_HANG(64), WW_STRIKE(12), WW_GATHER(20), WW_AHEAD(18), WW_STUCK(220), WW_FORM(22), WW_BEAT(44), WW_FROZEN(130), WW_FALL(20), WW_FAR_BLAST(30),
+    WW_RISE(22), WW_SINK(14), WW_BOULDER_UP(12), WW_BOULDER(92), WW_BOULDER_BURST(24), WW_SLABS(40), WW_LANDSLIDE(50), WW_SPLIT(20), WW_BURST(24), WW_WARM(24), WW_HAND(24),
+    WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
+    WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
+    // The bearer's heart (worldwalking/Bearer, Waking): seed Waking.STIR a beat of what sleeps in them, STOP the whole of its waking (target: the way they face).
+    WW_WAKE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_CUT + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 24),
+    /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
+    CAST_OVER(2);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

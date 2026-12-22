@@ -156,6 +156,7 @@ public final class Imbue {
             case FLAME -> ArmPose.FIRE_COAT;
             case CHARGE -> ArmPose.ELECTRO_COAT;
             case STONE -> ArmPose.EARTH_COAT;
+            case LODE -> ArmPose.AURORA_GATHER;
         };
     }
 
@@ -165,6 +166,7 @@ public final class Imbue {
             case FLAME -> SoundEvents.FIRECHARGE_USE;
             case CHARGE -> SoundEvents.BEACON_ACTIVATE;
             case STONE -> SoundEvents.DEEPSLATE_PLACE;
+            case LODE -> SoundEvents.CHAIN_PLACE;
         };
     }
 
@@ -174,6 +176,7 @@ public final class Imbue {
             case FLAME -> SoundEvents.FIRE_EXTINGUISH;
             case CHARGE -> SoundEvents.BEACON_DEACTIVATE;
             case STONE -> SoundEvents.STONE_BREAK;
+            case LODE -> SoundEvents.CHAIN_BREAK;
         };
     }
 

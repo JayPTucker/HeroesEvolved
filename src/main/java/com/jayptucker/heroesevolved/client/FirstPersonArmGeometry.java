@@ -48,6 +48,12 @@ public final class FirstPersonArmGeometry {
         if (pose == ArmPose.FORCE_FLIP) pose = ArmPose.FIRE_FLIP;
         // Vibe's kick and sidestep throw the shared arms; only the body is theirs.
         if (pose == ArmPose.VIBE_KICK) pose = ArmPose.FIRE_KICK;
+        // Lodestone's blows and the crescent kick, the same.
+        if (pose == ArmPose.AURORA_JAB) pose = ArmPose.STYLE_JAB;
+        if (pose == ArmPose.AURORA_CROSS) pose = ArmPose.STYLE_CROSS;
+        if (pose == ArmPose.AURORA_KICK || pose == ArmPose.SUN_CRESCENT) pose = ArmPose.FIRE_KICK;
+        if (pose == ArmPose.AURORA_SWEEP) pose = ArmPose.FIRE_SWEEP_KICK;
+        if (pose == ArmPose.AURORA_BACKFLIP) pose = ArmPose.FIRE_FLIP;
         if (pose == ArmPose.EARTH_CROSS) pose = ArmPose.STYLE_CROSS;
         if (pose == ArmPose.VIBE_SIDESTEP) pose = ArmPose.STYLE_SIDESTEP;
         if (pose == ArmPose.PORTAL_CHANNEL) {
@@ -64,6 +70,18 @@ public final class FirstPersonArmGeometry {
         }
         if (AmpPoses.owns(pose)) {
             AmpPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (AuroraPoses.owns(pose)) {
+            AuroraPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (SunbornPoses.owns(pose)) {
+            SunbornPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
+        if (WorldwalkingPoses.owns(pose)) {
+            WorldwalkingPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
         if (KineticPoses.owns(pose)) {
@@ -92,7 +110,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP -> true;
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -549,6 +567,15 @@ public final class FirstPersonArmGeometry {
                     pitch = -86 + 30 * down;
                     roll = -8 * down;
                 }
+            }
+            case TIME_EXECUTE -> {
+                // Up out of the top of the view, shaking there; down into the middle of it, and stopped; then sinking away.
+                float up = Beats.move(age, 0, TimeMotion.BLOW_RAISED, Ease.SMOOTH), fall = Beats.move(age, TimeMotion.BLOW_FALLS, TimeMotion.BLOW_STOPPED, Ease.DRIVE);
+                float down = Beats.move(age, TimeMotion.BLOW_SHRINKS, TimeMotion.BLOW_LOWERED, Ease.SMOOTH);
+                float lift = up * (1 - .55F * fall) * (1 - down), shake = Mth.sin(clock * 3.1F) * .008F * lift;
+                x = .35F - .1F * lift + shake;
+                y = -.39F + .42F * lift + shake;
+                pitch = -86 + 42 * lift;
             }
             case TIME_SLIP -> {
                 // Both jerked down as the body pitches forward, shaking; the free hand reaching down for the ground; then
