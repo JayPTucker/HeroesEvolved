@@ -33,7 +33,7 @@ Evolved), and **RESPEC** still refunds everything.
 | 20 (Evolved) | two more skill points, a **second capstone**, Super Level V (with 25 casts) |
 
 **The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md) and
-[Worldwalking](worldwalking.md) keep going after Evolving:
+[Worldwalking](worldwalking.md) keep going after Evolving, and so does [Overgrowth](overgrowth.md):
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
 
@@ -222,6 +222,7 @@ Level 20 needs the Mastery **and** a feat:
 | Superspeed | Run 20 km (20,000 blocks) with Accelerate |
 | Vibe | Catch 40 hostile projectiles in a Breach Guard |
 | Worldwalking | Send 40 things through your seams: shots, foes, friends or yourself |
+| Overgrowth | Pick 40 of your plants once they are in blossom |
 | Cryokinesis, Empathic Mimicry, Flight, Invisibility, Pyrokinesis, Telekinesis, Telepathy | Defeat 60 enemies, each within three seconds of using your power |
 
 Trial progress counts from awakening, in either order: finish the trial early and you Evolve the

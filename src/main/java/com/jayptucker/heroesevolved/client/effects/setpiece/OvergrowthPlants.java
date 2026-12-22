@@ -266,8 +266,9 @@ final class OvergrowthPlants {
         if (g.is(GrowthGeometry.ROOF)) { bower(c, g, p, now, a, dead, bloom, sink); return; }
         Path along = Path.raw(points.size() < 2 ? new Vec3[]{points.getFirst(), points.getFirst().add(.01, 0, 0)} : points.toArray(Vec3[]::new));
         List<Lean> friends = g.gone() ? List.of() : friends(c, g, p);
-        int n = Math.max(g.kind() == Kind.CANE ? 4 : 3, Math.round(along.length * (tall ? 2.3F : 2.05F))), seed = g.seed() % 971;
+        int n = Math.max(g.kind() == Kind.CANE ? 4 : 3, Math.round(along.length * (tall ? 2.6F : 2.5F))), seed = g.seed() % 971;
         double full = tall ? 4.75 : 2.4, over = smooth(60, 118, (float) growth);
+        foliage(c, g, along, friends, sink, now, full, lived, dead, seed);
         for (int i = 0; i < n; i++) {
             float s = along.length * (i + .5F) / n, h1 = hash(seed + 2, i), w = (.8F + .25F * hash(seed + 3, i)) * (tall ? 1.35F : g.kind() == Kind.CANE ? .6F : 1);
             Vec3 at = along.at(s), way = along.way(s).multiply(1, 0, 1).normalize().scale(i % 2 == 0 ? -1 : 1);
@@ -287,10 +288,29 @@ final class OvergrowthPlants {
             }
             if (!leans.isEmpty()) cane = cane.moved(v -> { double y = clamp((v.y - at.y) / .8, 0, 1); for (Vec3 l : leans) v = v.add(l.scale(y)); return v; });
             cane = cane.moved(sink);
-            stem().r(tall ? .09F : .066F).tip(.5F).fat(1.3F).bark(barked(a)).curl((1 - (float) over) * (growth < 60 ? 1 : .8F)).leaves(.3F, .35F).thorns(.42F, .14F).seed(seed + i).dead(dead).shed(dead).ash(ash(g))
+            stem().r(tall ? .095F : .072F).tip(.5F).fat(1.3F).bark(barked(a)).curl((1 - (float) over) * (growth < 60 ? 1 : .8F)).leaves(.24F, .34F).thorns(.27F, .21F).seed(seed + i).dead(dead).shed(dead).ash(ash(g))
                     .step(tall ? .34F : .24F).blooms(blooms(bloom, seed + i, .2F, .2F, .36F, .5F, .63F, .78F)).draw(c, cane, tip);
             // Seed leaves along the whole line first, so everyone sees where it will stand.
             if (lived < 16) seedling(c, up(at, .01), smooth(0, 3, lived) * (1 - smooth(9, 15, lived)), i, 1.4F);
+        }
+    }
+    /** What fills a hedge between its canes: clumps of leaf, low ones first, up as high as it stands. */
+    private static void foliage(Canvas c, Plant g, Path along, List<Lean> friends, UnaryOperator<Vec3> sink, double now, double full, float lived, float dead, int seed) {
+        if (g.kind() == Kind.CANE) return;
+        int across = Math.max(2, Math.round(along.length / .82F)), rows = full > 3 ? 5 : 3;
+        for (int j = 0; j < rows; j++) for (int i = 0; i < across; i++) {
+            int id = seed + j * 31 + i;
+            float s = along.length * (i + .5F + (j % 2 == 0 ? .22F : -.22F)) / across;
+            double y = full * (.13 + .74 * j / (rows - 1)) * (.92 + .16 * hash(id, 1));
+            float k = smooth((float) y * .75F, (float) y * 1.12F, (float) now) * unit((lived - Math.abs(s - along.length / 2) * .7F) / 6 - .1F);
+            if (k <= .02F) continue;
+            Vec3 side = along.way(s).cross(UP), at = up(along.at(s), y).add(side.scale((hash(id, 2) - .5) * .34));
+            for (Lean f : friends) {
+                Vec3 v = at.subtract(f.at).multiply(1, 0, 1), way = along.way(s).multiply(1, 0, 1).normalize();
+                float near = 1 - smooth(f.near, f.wide, (float) v.length());
+                if (near > 0) { at = at.add(way.scale((v.dot(way) >= 0 ? 1 : -1) * near * 1.1)); k *= 1 - .5F * near; }
+            }
+            clump(c, sink.apply(at), (j == rows - 1 ? .46F : .56F) * (.9F + .25F * hash(id, 3)), k, id, 9, 1 - dead, 0, dead, LEAF, ash(g));
         }
     }
     private static Bloom[] blooms(float open, int seed, float size, float... at) {
@@ -310,7 +330,7 @@ final class OvergrowthPlants {
             Path cane = Path.through(flat(o, r, q, 0), flat(o, r * 1.1, q + .05 * w, .85), flat(o, r * .93, q + .2 * w, 1.85), flat(o, r * .42, q + .5 * w, 2.62), flat(o, r * .44, q + 2.4 * w, 2.66), flat(o, r * .9, q + 2.85 * w, 1.85),
                     flat(o, r * 1.08, q + 3 * w, .9), flat(o, r, q + 3.08 * w, .02));
             float climbs = risen(cane, Math.min(2.5, now)), g0 = climbs < 0 ? cane.length * .42F : climbs, tip = Math.max(g0 * easeOut(lived / 7), cane.length * over);
-            stem().r(.07F).tip(.55F).fat(1.4F).bark(barked(a)).curl(1 - smooth(.8F, 1, tip / cane.length)).leaves(.3F, .35F).thorns(.45F, .14F).seed(seed + i).dead(dead).shed(dead).ash(ash(g))
+            stem().r(.07F).tip(.55F).fat(1.4F).bark(barked(a)).curl(1 - smooth(.8F, 1, tip / cane.length)).leaves(.22F, .36F).thorns(.3F, .2F).seed(seed + i).dead(dead).shed(dead).ash(ash(g))
                     .blooms(blooms(bloom, seed + i, .2F, .14F, .28F, .42F, .56F, .7F, .84F)).draw(c, cane.moved(sink), tip);
             if (lived < 16) seedling(c, cane.points[0], smooth(0, 3, lived) * (1 - smooth(9, 15, lived)), i, 1.4F);
         }

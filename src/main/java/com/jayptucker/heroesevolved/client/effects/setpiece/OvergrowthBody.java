@@ -112,11 +112,23 @@ final class OvergrowthBody {
     /** A head's crown of short boughs, in leaf, that blossoms whenever anything of theirs is ripe. */
     private static void crown(Canvas c, BodyTrace.Limbs l, Vec3 right, Vec3 up, Vec3 back, float bloom, float k) {
         Vec3 top = l.crown, crest = norm(top.subtract(l.collar[0].lerp(l.collar[1], .5)));
-        for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 2; i++) {
-            Vec3 x = right.scale(s);
-            Path b = i == 0 ? Path.through(at(top, x, crest, back, .15, -.03, 0), at(top, x, crest, back, .28, .26, -.07), at(top, x, crest, back, .31, .45, -.18), at(top, x, crest, back, .45, .7, -.22))
-                    : Path.through(at(top, x, crest, back, .19, -.04, .08), at(top, x, crest, back, .38, .2, .14), at(top, x, crest, back, .42, .44, .08), at(top, x, crest, back, .57, .68, .17));
-            stem().r(.045F).tip(.3F).fat(.25F).leaves(.08F, .2F).unfold(.12F).seed(i + s + 2).step(.1F).sides(4).blooms(new Bloom(.62F, bloom, .13F), new Bloom(.97F, bloom, .16F)).draw(c, b, b.length * k);
+        // Two canes wound round one another, a little higher at the back.
+        for (int s = 0; s < 2; s++) {
+            Vec3[] ring = new Vec3[25];
+            for (int i = 0; i < ring.length; i++) {
+                double q = i * TWO_PI / 24, z = -Math.cos(q), wind = q * 4 + s * Math.PI;
+                double r = .3 + .022 * Math.cos(wind);
+                ring[i] = at(top, right, crest, back, Math.sin(q) * r, -.075 + .05 * z + .022 * Math.sin(wind), z * r);
+            }
+            Path p = Path.raw(ring);
+            stem().r(.026F).tip(.9F).fat(.2F).leaves(.11F, .15F).unfold(.1F).seed(3 + s * 5).step(.09F).sides(4).draw(c, p, p.length * k);
+        }
+        // Short twigs standing up out of it, none over the face: the tallest at the back.
+        for (int i = 0; i < 9; i++) {
+            double q = Math.PI + (i - 4) * .56, z = -Math.cos(q), high = .13 + .11 * unit((float) z * .5F + .5F) + .05 * hash(i, 5);
+            Vec3 out = right.scale(Math.sin(q)).add(back.scale(z)), from = at(top, out, crest, back, .3, -.07 + .05 * z, 0);
+            Path b = Path.through(from, from.add(out.scale(.045)).add(crest.scale(high * .55)), from.add(out.scale(.06 + .05 * hash(i, 6))).add(crest.scale(high)));
+            stem().r(.02F).tip(.4F).fat(.12F).leaves(.055F, .13F).unfold(.08F).seed(i + 2).step(.06F).sides(4).blooms(i % 2 == 0 ? new Bloom[]{new Bloom(.98F, bloom, .1F)} : null).draw(c, b, b.length * k);
         }
     }
     private static Vec3 at(Vec3 o, Vec3 x, Vec3 y, Vec3 z, double a, double b, double d) { return o.add(x.scale(a)).add(y.scale(b)).add(z.scale(d)); }
@@ -245,7 +257,7 @@ final class OvergrowthBody {
     private static void wooden(Canvas c, Vec3 at, LivingEntity body, boolean shut, float k, float since, boolean self, float t) {
         if (c.soft()) { shade(c, at, 1.6F, .3F * k); return; }
         float in = smooth(0, 13, since), open = shut ? 0 : 1 - k;
-        staves(c, at, in * (1 - .5F * open), 1 - .95F * open, 10, self ? .85F : .62F, 2.5F, self ? .19F : .25F, 1, open, 0, 3);
+        staves(c, at, in * (1 - .5F * open), 1 - .95F * open, 11, self ? .88F : .72F, 2.5F, self ? .19F : .25F, 1, open, 0, 3);
         Vec3 neck = up(at, 2.15);
         for (int i = 0; i < 7; i++) {
             double q = i * 2.4, l = 1.3 + .35 * (i % 3);
@@ -253,7 +265,7 @@ final class OvergrowthBody {
             if (g <= .01F) continue;
             Path b = Path.through(up(neck, -.25), neck.add(Math.cos(q) * l * .4, .5, Math.sin(q) * l * .4), neck.add(Math.cos(q) * l, .7 + .16 * i, Math.sin(q) * l));
             stem().r(.13F).tip(.35F).fat(.6F).seed(i).step(.2F).draw(c, b, b.length * g);
-            clump(c, b.at(b.length * g).add(.04 * Math.sin(t * .05 + i), 0, 0), .8F, smooth(.4F, 1, g), i * 3, 14, 1, smooth(24 + i, 44 + i, since), open, LEAF, DEAD);
+            clump(c, b.at(b.length * g).add(.04 * Math.sin(t * .05 + i), 0, 0), .8F, smooth(.4F, 1, g), i * 3, 11, 1, smooth(24 + i, 44 + i, since), open, LEAF, DEAD);
         }
     }
 }

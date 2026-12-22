@@ -1,9 +1,9 @@
-# Overgrowth (design draft)
+# Overgrowth
 
-**Status:** designed December 22, 2026; **not built.** One of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md),
-section 5), on the kit Aurora, Sunborn and [Worldwalking](worldwalking.md) share. Its moving effect sketches and its skill
-tree are drawn (see "For agents"). It waits for the user's review; every name, number and line of text here is a
-suggestion.
+The fourth of 2.0's ten new power sets ([2.0-plan.md](2.0-plan.md), section 5), after [Aurora](aurora.md),
+[Sunborn](sunborn.md) and [Worldwalking](worldwalking.md). Built December 22, 2026. The crossing's awakening doesn't exist
+yet, so for now only an admin can give it. What was chosen for the user, and can still change, is under "Waiting for the
+user".
 
 ## The idea: it goes on growing
 
@@ -182,7 +182,7 @@ Five times, you pick one of two versions of a core move, for good until a respec
 | Level | Move | Evolution A | Evolution B |
 | --- | --- | --- | --- |
 | 10 | Burr | **Weeds:** every pod that bursts throws three more burrs, and they grow too, until you have all the plants you can keep | **Hard Nut:** one heavy nut, thrown overarm. It lands like a cannonball, dents armour, and a sapling to stand behind comes up where it stops |
-| 10 | Tendril | **Strangler:** when the leash runs out, the vine goes on, up the foe and round it, and squeezes | **Long Line:** twice as long, and it takes hold of two things at once: a foe to a tree, or two cliffs, and anyone can slide along it |
+| 10 | Tendril | **Strangler:** when the leash runs out, the vine goes on, up the foe and round it, and squeezes | **Long Line:** twice as long, and it takes hold of two things at once: a foe and a block (press again within 3 seconds), or a cliff and the ground you stand on, and anyone can slide along it |
 | 14 | Hedge | **Creeping:** it never stops walking. It goes on after your foes, up to 24 blocks, until you pick it | **Blackthorn:** it stays put, twice as high, and whoever strikes it or anyone behind it gets a thorn |
 | 14 | Spring | **Early Spring:** whatever you pick counts as grown, even a sprout a second old | **Late Harvest:** leave a ripe plant 5 seconds more and it swells. Pick it then and it strikes half as hard again |
 | 23 | Tree | **Timber:** pick it and it falls where you look, 16 blocks of trunk | **Evergreen:** it stands until you pick it or plant another, and it mends at every age |
@@ -282,15 +282,15 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Overgrowth's element is growth. Reactions happen on their own. Sunborn's, Worldwalking's and Redshift's pages already
-promise theirs; the others arrive with the powers they need.
+Overgrowth's element is growth. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now; the others
+arrive with the powers they need.
 
 | With | What happens |
 | --- | --- |
+| Aurora (iron) | Burrs ride on her Lodes. Every foe a Lode cuts is planted |
 | Sunborn (light) | Everything of yours that a Sunspot touches is ripe at once |
 | Worldwalking (the between) | A vine grown into one seam comes out of every other, and takes hold there too |
 | Redshift (speed) | Seeds caught in a runner's wake come up along the whole road as a hedge |
-| Aurora (iron) | Burrs ride on her Lodes. Every foe a Lode cuts is planted |
 | Heavyweight (strength) | They can tear a grown tree up whole and swing it. Thrown, it takes root where it lands |
 | Shade (shadow) | A tree is a patch of dark at noon: Shade can step in and out of its shade |
 | Duplication (copies) | A copy left standing beside your plants tends them, and they ripen in half the time |
@@ -333,56 +333,39 @@ These wait for the crossing and the story of 2.0.
 - **After the flare:** the land is burnt from one end to the other, and you're the one who can bring it back. Every place
   you fight, garden or walk comes back greener. If the story has a last quiet chapter, it's yours.
 
-## Open for the user
+## In the menus
 
-1. **The rule.** Leave it and it mends, pick it and it strikes. Is that the power you want?
-2. **Healing.** The plan had a flower that heals friends. I made it the blossom on everything instead, so there's no
-   healing move, only plants you choose not to pick. Is that the right amount?
-3. **Turning into a tree.** Is 6 seconds stuck in the wood the right price for staying wild too long?
-4. **Things that stay.** *Suggested: only a Living Bridge and burnt land brought back, only where that player may build.*
-   Or nothing at all?
-5. **The blossom colour.** *Suggested: quince, the soft pink of fruit blossom, a little cooler than Duplication's coral.
-   With the green and the brown it isn't any flag.*
-6. **Talk to Them** listens for whether you're talking on voice chat, never to what you say. Is that fun, or strange?
-7. **The names:** Burr, Tendril, Spring, Hedge, Tree; Gone Wild; Willow style; the Runner.
-8. Anything to cut, or any move you want that isn't here.
+- **The skill tree is a tree,** seen from above. The trunk has a ring for every five Levels, and four boughs grow out of it
+  only as far as you have learned. A skill you can learn is a bud; learned, it opens. Leaves turn toward your mouse.
+- **A note** tells you what to do with your first plant in blossom.
+- **For admins:** the Events tab has a row, **Overgrowth: gardens**, that says what is growing and for whom, and can ripen
+  it, fill the bark and the buds, send its planter wild, let them out of the wood, or clear it. `/heroesevolved garden` does the same
+  from chat.
 
-## For agents (when building)
+## Waiting for the user
 
-- Read [new-powers.md](agents/new-powers.md) first, then [matter-assembly.md](agents/powers/matter-assembly.md) (things
-  that build up on a schedule the server shares), [aurora.md](agents/powers/aurora.md) (`Captives`, `Shots`, `Soaring`),
-  [kit-design.md](agents/kit-design.md), [fighting-styles.md](agents/fighting-styles.md) and the animation skill. The
-  power id is `overgrowth`.
-- **What it takes from the shared kit:** `Press`, `Casts`, `Reserve` (rings of bark; Gone Wild is its surge),
-  `Captives` (ROOTED for a hedge, HELD at a leash's end, HUNG for a snare; a boss is slowed), `Shots` for what a hedge
-  stops, `Soaring` for the Runner's double tap, `Techniques`, the compass tree's `Theme`.
-- **One plant, one class.** A `Plant` is a `Casts.Cast` with a kind, a root point, an age in ticks and its ripeness. Age
-  is the only thing that changes: `age += rate`, where the rate is one place that asks the ground, sun, foe held, frost
-  and feeding (`GrowthGeometry.rate`). Everything else (height, reach, leash, damage, blossom) is a function of age in
-  `GrowthGeometry`, which the server and the drawing both read. Send age and rate when the rate changes, never each tick.
-- **Not blocks.** A hedge or trunk stops foes and shots by asking the plants near a body or a shot, as Aurora's dome
-  does, not by placing blocks. That's what lets friends through and leaves builds alone. Only a Living Bridge is made
-  of real blocks (Matter Assembly's leased cells, with no expiry). Regrown land goes through `WorldMutationPolicy.mayBuild`
-  and undoes only what `hazard/Scorch` and `flare/FlareLand` do; never a build.
-- **A leash that shortens is a pull, not a teleport:** ease the foe toward the root along the ground each tick, at a rate
-  that lets it be dragged against a hedge and held there. Give the foe its AI and test with one that walks.
-- **Friends and plants:** ask `Allies.allied` once per body per second, for the hedge's gap, the mending and the strikes
-  alike. The gap is drawn from the same answer: canes within 1.2 blocks of a friend lean away.
-- **Mending** is `Allies` within 4 blocks of blossom, half a heart a second, and two plants at most count for anyone.
-- **Talk to Them** asks Simple Voice Chat only whether that player's microphone packet arrived in the last half second
-  (one guarded class, as `MindVoice`). Nothing is recorded or read.
-- **Effect sketches** (December 22, 2026): `tools/effect-sketches/overgrowth.html` (`overgrowth.js`, on the same `kit.js`
-  and `app.js`), the themed tree `overgrowth-tree.html`, and this page as `overgrowth-plan.html` (made from this file by
-  `plan-page.py overgrowth`: change this file and run it again), on the same private page as the others
-  (https://claude.ai/artifact/DsYMVKw6RNZJQpf71d7xtK). Its rules are the power's look:
-  1. **Green is growing, bark is holding, blossom is ready.** No other colours.
-  2. **Grown, never scaled.** The tip travels along a path with its end curled up; behind it the stem thickens, bark
-     climbs, and leaves unfold one after another. Withering runs the same way, from the tip back.
-  3. **Seed leaves show the plan.** A pair of them comes up at every place something is about to be.
-  4. **Solid, by day and by night.** Leaves and bark are lit shapes in the solid pass, lifted a little at night so they
-     read against dark ground. Only blossom may glow, and faintly.
-  5. **Picking takes it all the way down.** What strikes leaves from the plant, and what's left goes brown and falls.
-  The sketches grow things faster than the game will, so nobody has to sit and wait: ripe comes after 4 to 6 seconds in
-  them, not 8. The ages in "Leave it or pick it" are the real ones.
-- **Performance:** a hedge is about 60 leaves and 14 canes, a crown about 150 leaves. Draw leaves as two lit triangles,
-  drop to a third of them past 32 blocks, and cap plants drawn near one player at 24.
+Built as this page suggested when it was a design. Any of it can still change.
+
+1. **The rule:** leave it and it mends, pick it and it strikes.
+2. **Healing:** there is no flower whose job is to heal, only blossom you choose not to pick. Half a heart a second for each
+   ripe plant within 4 blocks, and two of them at most count for anyone.
+3. **Turning into a tree:** 6 seconds stuck in the wood for staying wild too long.
+4. **What stays:** only a Living Bridge and burnt land brought back, and only where that player may build.
+5. **The blossom's colour:** quince, a soft pink.
+6. **Talk to Them** listens for whether you're talking on voice chat, never to what you say.
+7. **The names:** Burr, Tendril, Spring, Hedge, Tree; Gone Wild; Willow style; the Runner; and every line of text.
+8. **Everything else:** nothing was cut from the design, and nothing was added.
+
+Decided while building:
+
+- **Long Line:** press Tendril again within 3 seconds and the foe is tied to the block you look at. With no foe, it is a line
+  between you and that block that anyone can slide along.
+- **A hedge** holds a foe for a second and a half, then lets go for two. **A snare** holds a creature 15 seconds, a player 3.
+- **A Living Bridge** is made of oak wood, fences, azalea leaves and mangrove roots. Breaking it gives you nothing.
+- **Bare dirt** counts as burnt land, the fastest ground there is, and turns green again.
+- **Poppies** put a player to sleep for half as long. **A Pocket Seed** waits 5 minutes. **Knot** needs two foes on
+  leashes. At most seven trees walk at once.
+- **To Evolve:** pick 40 plants in blossom.
+
+How it is built is in [agents/powers/overgrowth.md](agents/powers/overgrowth.md). Its moving sketches are in
+`tools/effect-sketches/overgrowth.html`.

@@ -36,10 +36,10 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class BarkSkin extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final float PX = 1 / 16F;
-    /** Rings to an arm at Level 30, how far apart, and how high the first sits (the model's pixels down the arm). */
+    /** Rings to an arm at Level 30, how far apart, and where the first sits (the model's pixels down the arm): above the wrist, so the hand is always their own. */
     private static final int RINGS = 5;
-    private static final float WRIST = 8.7F, APART = 2;
-    private static final int BARK = 0x6D4830, BARK_L = 0xA07A58, BARK_D = 0x432C1F, BURNT = 0x241C17, LEAF = 0x4F8F3E, LEAF_L = 0x86B04C;
+    private static final float WRIST = 6.5F, APART = 1.9F;
+    private static final int BARK = 0x6D4830, BARK_L = 0x86623F, BARK_D = 0x553A29, BURNT = 0x241C17, LEAF = 0x4F8F3E, LEAF_L = 0x86B04C;
 
     private final boolean slim;
 
@@ -108,7 +108,7 @@ public final class BarkSkin extends RenderLayer<AbstractClientPlayer, PlayerMode
         float half = slim ? 1.5F : 2, centre = side * (slim ? .5F : 1), wild = climbed(held, partial), burnt = held.burn(partial);
         for (int i = 0; i < RINGS; i++) {
             float k = Math.max(Math.clamp(held.shown - (2 * i + which), 0, 1), Math.clamp(wild * 9 - i, 0, 1));
-            pen.ring(centre, half + off, 2 + off, WRIST - i * APART, 1.45F + .1F * (i % 2), k, 5 * i + 3 * which, burnt, .5F);
+            pen.ring(centre, half + off, 2 + off, WRIST - i * APART, 2.05F + .15F * (i % 2), k, 5 * i + 3 * which, burnt, .3F);
             // Full: a leaf opens on the topmost ring.
             if (k >= 1 && held.shown > held.capacity - .1F && 2 * i + which >= held.capacity - 2.1F) pen.sprig(centre + side * (half + off + .4F), WRIST - i * APART - .9F, side, i);
         }
@@ -140,11 +140,11 @@ public final class BarkSkin extends RenderLayer<AbstractClientPlayer, PlayerMode
             for (int face = 0; face < 4; face++) {
                 boolean front = face % 2 == 0;
                 float along = front ? hx : hz, away = front ? hz : hx, s = face < 2 ? -1 : 1;
-                int n = Math.max(2, Math.round(along * 2 / 1.55F));
+                int n = Math.max(3, Math.round(along * 2 / 1.12F));
                 for (int j = 0; j < n; j++) {
                     int id = seed * 17 + face * 5 + j;
-                    float a = -along + 2 * along * j / n + (j == 0 ? -thick * .5F : .07F), b = -along + 2 * along * (j + 1) / n - (j == n - 1 ? -thick * .5F : .07F);
-                    float th = thick * (.55F + .75F * hash(id, 1)) * grown, top = y - tall * grown * (.5F + .22F * hash(id, 2)), low = y + tall * grown * (.5F + .26F * hash(id, 3));
+                    float a = -along + 2 * along * j / n + (j == 0 ? -thick * .5F : .035F), b = -along + 2 * along * (j + 1) / n - (j == n - 1 ? -thick * .5F : .035F);
+                    float th = thick * (.55F + .75F * hash(id, 1)) * grown, top = y - tall * grown * (.4F + .42F * hash(id, 2)), low = y + tall * grown * (.38F + .42F * hash(id, 3));
                     int col = shade(hash(id, 4) < .3F ? BARK_L : hash(id, 4) < .72F ? BARK : BARK_D, burnt);
                     stave(cx, front, s, a, b, away, away + th, top, low, col, shade(BARK_D, burnt));
                 }

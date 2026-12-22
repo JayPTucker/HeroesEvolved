@@ -1,10 +1,10 @@
 # Fighting styles
 
-Fourteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
+Fifteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
 page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
-Telekinesis, and the new world's Aurora, Sunborn and Worldwalking. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
+Telekinesis, and the new world's Aurora, Sunborn, Worldwalking and Overgrowth. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
 ## The controls
@@ -176,6 +176,21 @@ A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, tur
 Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
 lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
 there is no dodge.
+
+## Willow style (Overgrowth)
+
+It bends, and comes back. Your feet stay where they were put, and everything above them whips.
+
+| Move | What happens |
+| --- | --- |
+| **Whip** (lead) | A green cane out of your sleeve, backhand. It is longer than an arm, and cuts everyone it goes through. |
+| **Whip Back** (rear) | Back again the other way, lower. |
+| **Heave** (finisher) | Both hands sweep down and up, and a root heaves out of the ground: the foe leaves its feet with a burr on it. |
+| **Brush** (low) | A crouching turn with the cane along the grass. Everyone round you loses their footing. |
+| **Sway** (any direction) | You go over like a branch, flat to the ground, and spring upright further along. Your hand brushed the ground on the way, and a burr is growing there now. |
+| **Counter: Snap Back** | The bend is still in your back: the next blow comes out of it twice as hard, and throws. |
+
+Right after a Sway, every [core move](overgrowth.md#the-five-core-moves) is aimed at whoever you dodged.
 
 ## For developers
 

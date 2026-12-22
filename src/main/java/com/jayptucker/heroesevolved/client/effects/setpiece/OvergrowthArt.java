@@ -125,7 +125,7 @@ final class OvergrowthArt {
         boolean low = a.origin().y - floor < 1.5;
         if (low) soil(c, new Vec3(a.origin().x, floor, a.origin().z), t, 12, seed(a), kind == GrowthGeometry.Kind.TREE ? 2 : 1.1F);
         puff(c, a.origin().add(0, .5, 0), t, petals().n(stage == 2 ? 16 : 8).out(1.1F).up(.9F).life(16).r(.09F).seed(seed(a)).floor(floor).col(stage == 2 ? null : LEAF));
-        if (c.glow() && stage == 2) c.glow(a.origin().add(0, .5, 0), 1.1F, PINK, .3F * (1 - unit(t / 6)));
+        if (night(c) && stage == 2) c.glow(a.origin().add(0, .5, 0), .9F, PINK, .15F * (1 - unit(t / 6)));
     }
 
     private static void oneThorn(Canvas c, Active a, float t) {
@@ -152,7 +152,6 @@ final class OvergrowthArt {
             Vec3 o = OvergrowthShapes.round(d, i * TWO_PI / 5 + seed(a)), w = norm(o.add(d.scale(-.35)));
             thorn(c, at.add(o.scale(.12 + .42 * s * easeOut(t / 5))), w, .36F * s * (1 - smooth(3, 6, t)), .042F * s);
         }
-        if (c.glow()) c.glow(at, .55F * s, PINK_L, .5F * (1 - unit(t / 4)));
     }
 
     /** Bark runs into it, and it is an age older. */
@@ -167,7 +166,7 @@ final class OvergrowthArt {
             c.box(at.add(Math.cos(q) * r, .5 * s * (1 - e) * hash(i, 3), Math.sin(q) * r), .05F, .035F, .04F, (float) q, i, 0, own(c, i % 2 == 0 ? BARK_L : BARK), 1);
         }
         if (t > 5) puff(c, at, t - 5, petals().n(a.seed() >= 2 ? 12 : 8).out(.8F * s).up(.8F).life(13).r(.08F).seed(3).col(a.seed() >= 2 ? null : LEAF_L));
-        if (c.glow()) c.glow(at, .9F * s, PINK, .22F * fade(t - 5, 8, 1, 6));
+        if (night(c)) c.glow(at, .7F * s, PINK, .12F * fade(t - 5, 8, 1, 6));
     }
 
     // ---- Vines

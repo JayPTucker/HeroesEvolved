@@ -200,8 +200,13 @@ public final class Burr extends Plant {
         }
         private boolean away() {
             pose(p, ArmPose.OG_SOW_THROW, 12);
-            int stage = rings;
-            if (has(p, "hard_nut")) { nut(p, stage); return false; }
+            // It leaves the hand when the arm is out, and not before.
+            later(p, (int) OvergrowthMotion.SOWN, () -> thrown(p, rings));
+            return false;
+        }
+        private static void thrown(ServerPlayer p, int stage) {
+            if (has(p, "hard_nut")) { nut(p, stage); return; }
+            var level = p.level();
             LivingEntity foe = target(p, THROW, Press.TAP);
             Vec3 from = hand(p);
             int n = OvergrowthNodes.threes(p);
@@ -214,7 +219,6 @@ public final class Burr extends Plant {
                 fly(p, from, end, to, stage, i == 0, hit);
             }
             sound(p, p.position(), SoundEvents.SNOWBALL_THROW, .8F, 1.2F);
-            return false;
         }
         @Override protected void end() { flag(p, FEEDING, false); }
     }

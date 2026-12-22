@@ -143,6 +143,23 @@ public final class OvergrowthGameTests {
         hero.finish(190, () -> { try { hero.ok(friend.p.getHealth() == then[0], "Picked, it stops: " + friend.p.getHealth()); } finally { friend.clean(); } });
     }
 
+    /** Cool Shade: by a friend's tree neither fire nor the flare's heat reaches anyone; a step out of it both do. */
+    @GameTest(template = "rewind_empty", batch = "overgrowth.shade", timeoutTicks = 120)
+    public static void coolShadeKeepsFireAndTheFlareOff(GameTestHelper h) {
+        NewHero hero = hero(h, 10, "cool_shade");
+        hero.check(() -> old(Garden.plant(new Tree(hero.p, hero.at(5, 2, 9), new Vec3(0, 0, 1), 1)), RIPE));
+        hero.after(20, () -> {
+            hero.p.setPos(hero.at(5, 2, 8));
+            hero.ok(OvergrowthEvents.shaded(hero.p), "Under the crown");
+            float had = hero.p.getHealth();
+            hero.p.hurt(hero.p.damageSources().onFire(), 3);
+            hero.ok(hero.p.getHealth() == had, "Fire can't touch them: " + hero.p.getHealth());
+            hero.p.setPos(hero.at(5, 2, -8));
+            hero.ok(!OvergrowthEvents.shaded(hero.p), "Out from under it");
+        });
+        hero.finish(40, () -> {});
+    }
+
     // ---- Tendril
 
     /** The leash gets shorter by itself until they are at the root and can't lift their arms; picked, it throws them. */

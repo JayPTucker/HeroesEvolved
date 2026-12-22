@@ -97,7 +97,7 @@ final class OvergrowthGreatArt {
             if (t > 9 + i) soil(c, root, t - 10 - i, 8, i, 1);
         }
         puff(c, o.add(0, 3.2, 0), t - 50, petals().n(70).out(3.4F).up(1).life(30).r(.11F).seed(4).floor(o.y));
-        if (c.glow()) c.glow(o.add(0, 2.4, 0), 3, PINK, .3F * fade(t - 44, 24, 5, 14));
+        if (night(c)) c.glow(o.add(0, 2.4, 0), 2.4F, PINK, .14F * fade(t - 44, 24, 5, 14));
     }
 
     // ---- Gone Wild
@@ -108,7 +108,7 @@ final class OvergrowthGreatArt {
         for (int i = 0; i < 8; i++) soil(c, flat(a.origin(), .9, i * TWO_PI / 8, 0), t, 6, i, 1.4F);
         puff(c, o.add(0, 1.6, 0), t - 1, petals().n(54).out(3).up(1.5F).life(38).r(.11F).seed(2).floor(a.origin().y));
         puff(c, o.add(0, 1.2, 0), t, petals().n(26).out(2.4F).up(1.2F).life(32).r(.12F).seed(7).floor(a.origin().y).col(LEAF_L));
-        if (c.glow()) c.glow(o.add(0, 1.2, 0), 2.2F, PINK, .45F * (1 - unit(t / 9)));
+        if (night(c)) c.glow(o.add(0, 1.2, 0), 1.6F, PINK, .16F * (1 - unit(t / 9)));
     }
 
     /** They picked themselves: all that bark, and everything under it, let go at once. */
@@ -127,14 +127,14 @@ final class OvergrowthGreatArt {
         thorns(c, o.add(0, .2, 0), t, r, 40 + (int) (30 * k), 1.6F, 3);
         puff(c, o.add(0, 1.3, 0), t, petals().n(40 + (int) (40 * k)).out(r * .95F).up(1.4F).life(40).r(.11F).seed(5).floor(o.y));
         meadow(c, o.add(0, .02, 0), .2F, r, 8, 2.4F, true, (d, i) -> smooth(d * .8F, d * .8F + 4, t) * (1 - smooth(26, 38, t)));
-        if (c.glow()) c.glow(o.add(0, 1.1, 0), 1.6F + 1.6F * k, PINK, .55F * (1 - unit(t / 8)));
+        if (night(c)) c.glow(o.add(0, 1.1, 0), 1.4F + k, PINK, .18F * (1 - unit(t / 8)));
     }
 
     /** The wood lets them go. */
     private static void split(Canvas c, Active a, float t) {
         Vec3 o = a.origin();
         float die = smooth(4, 26, t);
-        if (t > 5) staves(c, o, 1 - .75F * die, .04F, 10, .62F, 2.5F, .25F, 1, die, 0, 3);
+        if (t > 5) staves(c, o, 1 - .75F * die, .04F, 11, .72F, 2.5F, .25F, 1, die, 0, 3);
         puff(c, o.add(0, 2.6, 0), t, petals().n(60).out(3).up(.8F).life(30).r(.11F).seed(4).floor(o.y));
         thorns(c, o.add(0, .3, 0), t, 2.6F, 24, 1.6F, 2);
         for (int i = 0; i < 6; i++) OvergrowthShapes.chips(c, flat(o, .7, i, 1.2), flat(Vec3.ZERO, 1, i, .4), t, 5, i, 1.5F, BARK_L, BARK, LEAF);
@@ -267,7 +267,7 @@ final class OvergrowthGreatArt {
         for (int i = 0; i < 6; i++) soil(c, flat(o, 1.4, i, 0), t - TRAP_SHUTS, 8, i + 20, 1.8F);
         for (int i = 1; i <= 3; i++) { float e = t - TRAP_SHUTS - i * TRAP_CHEW; if (e >= 0 && e < 14) for (int j = 0; j < 4; j++) OvergrowthShapes.chips(c, o.add(s.scale((j - 1.5) * 1.3)).add(0, r * .9, 0), UP, e, 5, j + i * 4, 1.6F, LEAF_L, PINK, LEAF); }
         puff(c, o.add(0, 2.4, 0), t - TRAP_SPITS, petals().n(60).out(3.8F).up(1.7F).life(38).r(.12F).seed(3).floor(o.y));
-        if (c.glow()) c.glow(o.add(0, 1.8, 0), 2.4F * (float) size, PINK, .22F * chew + .35F * fade(t - TRAP_SPITS + 1, 10, 1, 8));
+        if (night(c)) c.glow(o.add(0, 1.8, 0), 2 * (float) size, PINK, .1F * chew + .16F * fade(t - TRAP_SPITS + 1, 10, 1, 8));
         shade(c, o, (float) (4 * size), .34F * g * (1 - gone));
     }
 

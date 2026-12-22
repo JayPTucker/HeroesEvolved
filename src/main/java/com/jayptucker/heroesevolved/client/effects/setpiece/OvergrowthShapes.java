@@ -160,21 +160,24 @@ final class OvergrowthShapes {
         n = norm(n);
         if (c.solid()) {
             Vec3[] b = across(n);
-            float th = .16F + 1.12F * open, size = r * (.45F + .55F * open);
+            // A cup and never a plate: the petals stand up out of the middle, and only their ends turn out.
+            float th = .14F + .74F * open, lip = th + .62F * open, size = r * (.45F + .55F * open);
             float[] in = own(c, PINK), out = own(c, PINK_L);
             for (int i = 0; i < 5; i++) {
                 double a = i * TWO_PI / 5 + seed;
                 Vec3 rad = b[0].scale(Math.cos(a)).add(b[1].scale(Math.sin(a))), sd = b[0].scale(-Math.sin(a)).add(b[1].scale(Math.cos(a)));
-                Vec3 d = n.scale(cos(th)).add(rad.scale(sin(th))), o = at.add(rad.scale(r * .06)), m = o.add(d.scale(size * .62)), e = o.add(d.scale(size)), w = sd.scale(size * .4);
-                Vec3 l = m.add(w), q = m.subtract(w), l1 = e.add(w.scale(.52)), q1 = e.subtract(w.scale(.52));
-                face(c, o, l, q, in, n); face(c, l, l1, q1, out, n); face(c, l, q1, q, out, n);
+                Vec3 d = n.scale(cos(th)).add(rad.scale(sin(th))), o = at.add(rad.scale(r * .06)), m = o.add(d.scale(size * .58)), e = m.add(n.scale(cos(lip)).add(rad.scale(sin(lip))).scale(size * .5)), w = sd.scale(size * .31);
+                Vec3 l = m.add(w), q = m.subtract(w), l1 = e.add(w.scale(.62)), q1 = e.subtract(w.scale(.62)), notch = e.subtract(rad.scale(size * .09));
+                face(c, o, l, q, in, n); face(c, l, l1, notch, out, n); face(c, q, notch, q1, out, n); face(c, l, notch, q, out, n);
             }
             if (detail > .6F) c.shard(at.add(n.scale(-.04 * r)), at.add(n.scale(.34 * r)), .17F * r, 5, 0, own(c, PINK_D), 1);
         }
         if (lights != null) lights.add(new Light(at.add(n.scale(.1)), r * 1.5F, .13F * open));
-        else if (c.glow() && c.daylight < .7F) c.glow(at.add(n.scale(.1)), r * 1.5F, PINK, .13F * open);
+        else if (night(c)) c.glow(at.add(n.scale(.1)), r * 1.5F, PINK, .13F * open);
     }
 
+    /** Nothing here shines by day: whether this is the pass, and the hour, for a blossom's faint light. */
+    static boolean night(Canvas c) { return c.glow() && c.daylight < .7F; }
     /** The faint light of a blossom, kept beside a kept drawing. */
     record Light(Vec3 at, float r, float a) {}
     /** While set, blossoms leave their light here instead of drawing it. */
@@ -369,7 +372,15 @@ final class OvergrowthShapes {
             Path p = Path.through(at, at.add(d.scale(l * .5)).add(n.scale(.05)), at.add(d.add(e.scale(.6)).scale(l * .8)).add(n.scale(-.03)), at.add(d.add(e.scale(1.3)).scale(l)).add(n.scale(-.12)));
             stem().r(.032F * s).fat(.5F).curl(1 - .6F * gr).roll(n.scale(-1)).leaves(.17F, .18F * s).seed(seed + i).step(.12F).sides(4).bark(.6F).draw(c, p, p.length * gr);
         }
-        if (rp > 0) flower(c, o.add(n.scale(r * 1.3)), n, .26F * s, rp, seed);
+        // One blossom, a little to one side of straight up, and two half-open ones under it.
+        if (rp > 0) {
+            Vec3 lean = AuroraShapes.on(Vec3.ZERO, b, seed * 1.7, 1);
+            flower(c, o.add(n.scale(r * 1.15)), n.add(lean.scale(.35)), .3F * s, rp, seed);
+            if (detail > .6F) for (int i = 0; i < 2; i++) {
+                Vec3 d = AuroraShapes.on(Vec3.ZERO, b, seed * 1.7 + 2.2 + i * 1.9, 1);
+                flower(c, o.add(d.scale(r * .75)).add(n.scale(r * .5)), d.add(n.scale(.55)), .15F * s, rp * .62F, seed + i);
+            }
+        }
     }
     /** A pod bursting: the halves curl back, thorns go out all round, and petals come down. */
     static void burst(Canvas c, Vec3 at, Vec3 n, float e, float s, float reach, int thorns, int petals, int seed, double floor) {
@@ -391,7 +402,7 @@ final class OvergrowthShapes {
             }
         }
         puff(c, at, e, petals().n(petals).out(1.5F * s).seed(seed).r(.1F * s).floor(floor));
-        if (c.glow()) c.glow(at, s * (1 + .08F * e), PINK, .34F * Math.max(0, 1 - e / 6));
+        if (night(c)) c.glow(at, s * (.8F + .06F * e), PINK, .16F * Math.max(0, 1 - e / 6));
     }
 
     // ---- Lines, coils and what is wound round a body
@@ -422,21 +433,41 @@ final class OvergrowthShapes {
 
     // ---- Trees
 
+    /** A lumpy round of shade, lighter where it looks up: what is behind the leaves of a clump. */
+    private static void mass(Canvas c, Vec3 at, float r, int seed, float[] top, float[] low) {
+        if (r < .03F) return;
+        int cols = detail < .6F ? 6 : 8, rows = detail < .6F ? 3 : 4;
+        Vec3[][] v = new Vec3[rows + 1][cols];
+        for (int j = 0; j <= rows; j++) for (int i = 0; i < cols; i++) {
+            double y = Math.cos(Math.PI * j / rows), w = Math.sin(Math.PI * j / rows), g = (i + .5 * (j % 2)) * TWO_PI / cols + seed, k = r * (j == 0 || j == rows ? .95 : .82 + .34 * hash(seed + j, i));
+            v[j][i] = at.add(Math.cos(g) * w * k, y * .76 * k, Math.sin(g) * w * k);
+        }
+        for (int j = 0; j < rows; j++) for (int i = 0; i < cols; i++) {
+            int o = (i + 1) % cols;
+            Vec3 a = v[j][i], b = v[j][o], d = v[j + 1][i], e = v[j + 1][o];
+            boolean even = j % 2 == 0;
+            for (Vec3[] f : even ? new Vec3[][]{{a, b, d}, {b, d, e}} : new Vec3[][]{{a, b, e}, {a, d, e}}) {
+                Vec3 m = f[0].add(f[1]).add(f[2]).scale(1 / 3.0).subtract(at);
+                face(c, f[0], f[1], f[2], mix(low, top, unit((float) (m.y / r) * .7F + .45F)), m);
+            }
+        }
+    }
     /** A clump of leaves round a bough's end, {@code r} wide, {@code k} from 0 (shut) to 1; {@code keep} is how many leaves are left. */
     static void clump(Canvas c, Vec3 at, float r, float k, int seed, int n, float keep, float bloom, float dead, float[] col, float[] ash) {
         if (k <= .02F) return;
         if (c.solid()) {
-            float q = r * .5F * k * smooth(0, .6F, keep);
-            if (q > .03F) c.box(at, q, q * .8F, q, seed, .2F, .1F, own(c, mix(mix(col, LEAF_D, .8F), ash, dead)), 1);
-            n = Math.max(6, Math.round(n * Math.max(.34F, detail)));
-            float more = detail < .6F ? 1.25F : 1;
+            // The shade inside it, never a shape of its own; then leaf over leaf, the light ones on top.
+            float[] low = times(col, .56F), high = col == LEAF ? mix(LEAF, LEAF_L, .5F) : times(col, 1.2F);
+            mass(c, at, r * .66F * k * smooth(0, .6F, keep), seed, own(c, mix(times(col, .86F), ash, dead)), own(c, mix(low, ash, dead)));
+            n = Math.max(9, Math.round(n * 2.2F * Math.max(.34F, detail)));
+            float more = detail < .6F ? 1.35F : 1;
             for (int i = 0; i < n; i++) {
                 if (hash(seed + 11, i) > keep) continue;
-                double y = 1 - 1.7 * (i + .5) / n, w = Math.sqrt(1 - y * y), g = i * 2.4 + seed;
-                Vec3 d = new Vec3(Math.cos(g) * w, y * .9, Math.sin(g) * w);
-                float kk = smooth(0, 1, k * 1.5F - .5F * hash(seed, i));
-                leaf(c, at.add(d.scale(r * .3 * kk)), norm(d.add(0, .12, 0)), r * .92F * kk * more, r * .3F * more, kk,
-                        own(c, mix(i % 3 == 0 ? mix(col, mix(col, LEAF_L, .8F), .42F) : mix(col, mix(col, LEAF_D, .9F), .3F * hash(seed + 3, i)), ash, dead)));
+                double y = 1 - 1.78 * (i + .5) / n, w = Math.sqrt(1 - y * y), g = i * 2.4 + seed, turn = g + (hash(seed + 7, i) - .5) * 2.2;
+                Vec3 d = new Vec3(Math.cos(g) * w, y * .8, Math.sin(g) * w), over = new Vec3(Math.cos(turn), -.22 + .5 * y, Math.sin(turn));
+                float kk = smooth(0, 1, k * 1.5F - .5F * hash(seed, i)), lit = unit((float) y * .55F + .42F + .3F * (hash(seed + 3, i) - .5F));
+                leaf(c, at.add(d.scale(r * .52 * kk)), norm(d.scale(.75).add(over.scale(.7))), r * (.5F + .2F * hash(seed + 5, i)) * kk * more, r * .19F * more, kk * .8F,
+                        own(c, mix(lit < .5F ? mix(low, col, lit * 2) : mix(col, high, lit * 2 - 1), ash, dead)));
             }
         }
         if (bloom > .02F) for (int i = 0; i < (detail < .6F ? 2 : 4); i++) {
@@ -571,7 +602,7 @@ final class OvergrowthShapes {
             Vec3 p = from.lerp(to, k * k * (3 - 2 * k)).add(.25 * Math.sin(k * 5 + i + seed), .5 * Math.sin(Math.PI * k) * (.5 + hash(seed, i)), .25 * Math.cos(k * 4 + i * 2));
             petal(c, p, .085F * smooth(0, .15F, k) * (1 - smooth(.88F, 1, k)), e * .18F + i, i % 3 == 0 ? PINK : PINK_L);
         }
-        if (c.glow()) c.glow(to, .75F, PINK, .16F * smooth(life * .6F, life, t) * (1 - smooth(last * .8F, last, t)));
+        if (night(c)) c.glow(to, .6F, PINK, .1F * smooth(life * .6F, life, t) * (1 - smooth(last * .8F, last, t)));
     }
 
     /** Falling over toward {@code way} about a root, {@code k} of the way to the ground. */

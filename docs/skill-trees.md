@@ -37,7 +37,8 @@ and Build):
     each mark means.
   - **The new world's powers have their own tree.** [Aurora](aurora.md), [Sunborn](sunborn.md) and
     [Worldwalking](worldwalking.md) show a **compass** in place of the columns: four branches at its points, the fourth (north) dark until Level 20, with each ring outward
-    a later Level. A branch fills with aurora or sunlight, or opens onto the old land, as you learn it. The needle (the lens,
+    a later Level. A branch fills with aurora or sunlight, or opens onto the old land, as you learn it.
+    [Overgrowth](overgrowth.md)'s is a tree seen from above: its boughs grow only as far as you have learned. The needle (the lens,
     or the shard) in the middle follows your mouse. Clicking, the card, LEARN and RESPEC work as everywhere else. Any earlier skill in a branch opens the
     next, and some skills are a **choice of two**: learning one locks the other until you respec.
 - **Locked is a mystery.** Anything you can't use yet shows only a **padlock** and **???**: no name,
