@@ -357,6 +357,17 @@ public final class NewPowersPreview {
         s.add(new Scene("p02-pocket-first", FIRST).hud().with(12, "worldwalking_pocket").tap("worldwalking_pocket").shoot(4, 24).at(28, p -> p.closeContainer()));
         s.add(new Scene("o01-stayed", Lens.still(-.6, 1.8, -.1, .02, 1.42, 4)).set(p -> { hang(p, 0, 1.4, 4); look(p, 0, 1.4, 4); }).at(0, p -> WorldwalkingPreviewLink.stayed(p, anchor.add(.6, 0, 9))).at(40, p -> WorldwalkingPreviewLink.stroll(-.3, -.2)).at(44, p -> WorldwalkingPreviewLink.stroll(-.3, -.2)).at(48, p -> WorldwalkingPreviewLink.stroll(-.3, -.2)).shoot(6, 16, 30, 44, 52, 70));
         s.add(new Scene("o02-stayed-first", FIRST).hud().time(NIGHT).set(p -> { hang(p, 0, 1.5, 3.4); look(p, 0, 1.5, 3.4); }).at(0, p -> WorldwalkingPreviewLink.stayed(p, anchor.add(0, 0, 7))).shoot(16, 30, 60));
+        // How it wakes, last of all: the heart stops
+        Consumer<ServerPlayer> dying = p -> { foe(p, 1.4, 3, false); foe(p, -3.4, 2.4, false); foe(p, .6, -3, false); WorldwalkingPreviewLink.asleep(p); };
+        s.add(new Scene("w00-stir", CLOSE).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::stir).shoot(1, 3, 5, 8, 11));
+        s.add(new Scene("w01-wake", BACK).set(dying).at(-1, p -> arrow(p, -.8, 9)).at(0, WorldwalkingPreviewLink::heartStops).at(50, WorldwalkingPreviewLink::home)
+                .shoot(2, 5, 10, 14, 18, 26, 34, 42, 50, 54, 57, 59, 61, 63, 66, 69, 72, 78, 88, 98, 103, 105, 108, 112, 118, 126, 140));
+        s.add(new Scene("w02-wake-side", Lens.still(-5.6, 2.2, -.6, 0, 1.3, 1)).set(dying).at(0, WorldwalkingPreviewLink::heartStops)
+                .shoot(1, 3, 8, 13, 15, 17, 22, 30, 40, 50, 53, 55, 57, 58, 59, 60, 61, 62, 64, 66, 68, 70, 72, 76, 90, 102, 103, 104, 106, 109, 114, 122));
+        s.add(new Scene("w03-wake-front", Lens.still(-2.6, 1.9, 3.4, 0, 1.35, .3)).time(DUSK).set(dying).at(0, WorldwalkingPreviewLink::heartStops).shoot(2, 6, 12, 14, 20, 36, 48, 53, 57, 60, 74, 96, 104, 110));
+        s.add(new Scene("w04-home", Lens.still(.9, 2, -2.4, .1, 1.3, 3.5)).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(62, 70, 80, 95));
+        s.add(new Scene("w05-home-near", Lens.still(.2, 1.7, 1.2, 0, 1.1, 4)).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::heartStops).shoot(74, 90));
+        s.add(new Scene("w07-stir-night", FRONT).time(NIGHT).set(p -> WorldwalkingPreviewLink.asleep(p)).at(0, WorldwalkingPreviewLink::stir).shoot(3, 9));
         s.add(new Scene("o03-in-tune", SIDE).with(20).set(p -> { hilt(p, false); WorldwalkingPreviewLink.crack(p); block(p, 0, 0, 2, net.minecraft.world.level.block.Blocks.BELL.defaultBlockState()); look(p, 0, .6, 2); }).at(0, p -> WorldwalkingPreviewLink.bell(p, BlockPos.containing(anchor.add(0, 0, 2)))).shoot(1, 4, 8, 14));
         s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(9, NewPowersPreview::strike).at(18, NewPowersPreview::strike).at(27, NewPowersPreview::strike).shoot(1, 2, 4, 10, 11, 13, 19, 20, 22, 28, 30));
         s.add(new Scene("k02-dodge", Lens.still(-7, 2.4, -1, 0, 1, -1)).set(p -> foe(p, 0, 3, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).shoot(1, 2, 4, 6, 9));
@@ -519,12 +530,13 @@ public final class NewPowersPreview {
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
             scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).toList();
         }
-        if (age < 170) return;
+        // The server is seconds behind after making two worlds, and hurries to catch up: a scene photographed meanwhile runs too fast.
+        if (age < (across() ? 440 : 170)) return;
         if (index < 0) { index = 0; clock = -SETTLE; stage(mc); return; }
         if (index >= scenes.size()) return;
         Scene scene = scenes.get(index);
         // A Worldwalker's old land, theirs or a friend's, is read out of another dimension: nothing starts until it is there to be seen.
-        if (clock == -2 && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01")) && (power().equals(NewPowers.WORLDWALKING)
+        if (clock == -2 && !scene.name.startsWith("w0") && (power().equals(NewPowers.WORLDWALKING) || scene.name.startsWith("r01")) && (power().equals(NewPowers.WORLDWALKING)
                 ? !com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(mc.player.getId())
                 : com.jayptucker.heroesevolved.client.ClientSeams.all().stream().noneMatch(x -> com.jayptucker.heroesevolved.client.effects.setpiece.OldLandView.ready(x.land)))) {
             if (++waited > 900) { PreviewQuiet.report("NEW_POWERS FAIL " + scene.name + ": the old land never came; " + com.jayptucker.heroesevolved.worldwalking.WorldwalkingPreviewLink.searching() + "; seen by the client: "

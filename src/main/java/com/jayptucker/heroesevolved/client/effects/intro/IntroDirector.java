@@ -121,6 +121,12 @@ public final class IntroDirector {
             }
             // The hold is lost: time runs, and the blast comes on down the avenue.
             case TimeIntroPayload.PAST_LOST -> { if (IntroScene.inMoment()) IntroScene.lostAt = now; }
+            // Sylar wakes in the held frame: the film's own two move again, and only they do (WakeFilm).
+            case TimeIntroPayload.PAST_WAKE -> {
+                if (!IntroScene.inMoment()) break;
+                IntroScene.wakeAt = now;
+                WakeFilm.start(now);
+            }
             // Sylar's second fight: the real Sylar takes the film's place, and Peter lies where he fell.
             case TimeIntroPayload.PAST_FIGHT -> { if (IntroScene.inMoment()) IntroScene.fightAt = now; }
             // Sylar is gone: the real Peter lies where the film's did, and the film's stands down.

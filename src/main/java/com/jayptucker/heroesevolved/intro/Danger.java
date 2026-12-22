@@ -61,20 +61,21 @@ public final class Danger {
         FIRE,
         /** Out of air and nearly gone. */
         DROWNING,
-        /** Below two hearts and still being hurt by anything at all. Only Space-Time answers it. */
+        /** Below two hearts and still being hurt by anything at all. Only Space-Time answers it, and Worldwalking, which was that player's. */
         LOW
     }
 
     private static final Set<String> CATCHES_FALLS = Set.of("flight", "telekinesis", "cryokinesis", "matter_assembly",
-            "hydrokinesis", "regeneration", "time_manipulation");
+            "hydrokinesis", "regeneration", "time_manipulation", "worldwalking");
     private static final Set<String> ANSWERS_FIRE = Set.of("cryokinesis", "hydrokinesis", "pyrokinesis", "regeneration",
-            "time_manipulation");
-    private static final Set<String> ANSWERS_DROWNING = Set.of("hydrokinesis", "regeneration", "time_manipulation");
+            "time_manipulation", "worldwalking");
+    private static final Set<String> ANSWERS_DROWNING = Set.of("hydrokinesis", "regeneration", "time_manipulation", "worldwalking");
     /**
      * Powers that wake only for their owner's own danger, never for an ally's (December 2026): Radiation's blast would
-     * take the ally with it, and Shapeshifting's change hides only the one who changes.
+     * take the ally with it, and Shapeshifting's change hides only the one who changes. Worldwalking wakes when its bearer's
+     * own heart stops, and nobody else's danger does that.
      */
-    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting");
+    private static final Set<String> SOLO_ONLY = Set.of("radiation", "shapeshifting", "worldwalking");
 
     /**
      * The one kill line for every awakening that cuts foes down (December 2026): anything with less health than this
@@ -186,7 +187,7 @@ public final class Danger {
             case FALL -> CATCHES_FALLS.contains(power);
             case FIRE -> ANSWERS_FIRE.contains(power);
             case DROWNING -> ANSWERS_DROWNING.contains(power);
-            case LOW -> "time_manipulation".equals(power);
+            case LOW -> "time_manipulation".equals(power) || "worldwalking".equals(power);
         };
     }
 

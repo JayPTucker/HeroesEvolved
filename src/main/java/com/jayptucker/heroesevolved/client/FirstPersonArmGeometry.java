@@ -110,7 +110,7 @@ public final class FirstPersonArmGeometry {
         }
         if (switch (pose) {
             case TIME_HALT, TIME_SNAP, TIME_PLANT, TIME_RECALL, TIME_WIND, TIME_FRAME, TIME_THROW, TIME_DRAW, TIME_TURN,
-                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP -> true;
+                    TIME_CRUSH, TIME_BLINK, TIME_STILL, TIME_SPLIT, TIME_KNEEL, TIME_KNELT, TIME_SLIP, TIME_EXECUTE -> true;
             default -> false;
         }) {
             time(stack, arm, side, pose, poseAge, time);
@@ -567,6 +567,15 @@ public final class FirstPersonArmGeometry {
                     pitch = -86 + 30 * down;
                     roll = -8 * down;
                 }
+            }
+            case TIME_EXECUTE -> {
+                // Up out of the top of the view, shaking there; down into the middle of it, and stopped; then sinking away.
+                float up = Beats.move(age, 0, TimeMotion.BLOW_RAISED, Ease.SMOOTH), fall = Beats.move(age, TimeMotion.BLOW_FALLS, TimeMotion.BLOW_STOPPED, Ease.DRIVE);
+                float down = Beats.move(age, TimeMotion.BLOW_SHRINKS, TimeMotion.BLOW_LOWERED, Ease.SMOOTH);
+                float lift = up * (1 - .55F * fall) * (1 - down), shake = Mth.sin(clock * 3.1F) * .008F * lift;
+                x = .35F - .1F * lift + shake;
+                y = -.39F + .42F * lift + shake;
+                pitch = -86 + 42 * lift;
             }
             case TIME_SLIP -> {
                 // Both jerked down as the body pitches forward, shaking; the free hand reaching down for the ground; then

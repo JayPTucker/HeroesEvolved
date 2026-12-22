@@ -26,7 +26,7 @@ import static com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry.*;
 
 /**
  * The butterfly effect (the user, December 21, 2026; docs/time-travel-plan.md): Sylar, one hit from dead, is saved by the
- * one person who came back to stop him. It follows his second fight (story/sylar/FrozenCityFight) and plays on
+ * one person who would come back to stop it. It follows his second fight (story/sylar/FrozenCityFight) and plays on
  * {@link ButterflyGeometry}'s clock and stage as a film (client/effects/intro/ButterflyFilm); his theft of Claire
  * ({@link WayBackTheft}) follows it.
  * <p>
@@ -34,7 +34,8 @@ import static com.jayptucker.heroesevolved.time.wayback.ButterflyGeometry.*;
  * taught him it could travel. The visitor's arrival shows him. So nothing is taken from the player, and what they came to
  * prevent happens because they came.
  * <p>
- * Both are story actors the server moves, so every traveller sees the same beat; how much of the visitor is here is drawn
+ * Whoever it is stands over him with the last blow raised, and it is at them their later self shouts (the user, the same
+ * day: "they need to shout at the space-time user as they are about to kill Sylar"). He and the visitor are story actors the server moves, so every traveller sees the same beat; how much of the visitor is here is drawn
  * from the shared clock by each client. The travellers are stood round the road for it and put back after.
  */
 public final class WayBackButterfly {
@@ -48,6 +49,8 @@ public final class WayBackButterfly {
         final List<Stood> stood = new ArrayList<>();
         int t = -1;
         @Nullable StoryActorEntity sylar, visitor;
+        /** Who has the last blow raised over him. */
+        @Nullable ServerPlayer striker;
 
         Scene(ServerLevel city, UUID who, String name) { this.city = city; this.who = who; this.name = name; }
     }
@@ -99,7 +102,16 @@ public final class WayBackButterfly {
         // The road as the frozen moment has it: nobody's wall across a shot.
         Vec3 stage = ButterflyGeometry.sylar();
         WayBackPast.restore(city, (int) stage.x - 10, (int) stage.z - 11, (int) stage.x + 8, (int) stage.z + 5);
-        List<ServerPlayer> party = travellers.stream().filter(p -> p.isAlive() && p.level() == city && !p.isSpectator()).toList();
+        List<ServerPlayer> party = new ArrayList<>(travellers.stream().filter(p -> p.isAlive() && p.level() == city && !p.isSpectator()).toList());
+        // Whoever it is about stands over him (someone else, if they aren't here to); everyone else round the road.
+        ServerPlayer striker = party.remove(who) ? who : party.isEmpty() ? null : party.removeFirst();
+        s.striker = striker;
+        if (striker != null) {
+            Vec3 to = grounded(city, strikes());
+            s.stood.add(new Stood(striker, striker.position(), striker.getYRot(), striker.getXRot(), to));
+            place(striker, to, yaw(to, stage), 14);
+            WayBackHold.stand(striker);
+        }
         for (int i = 0; i < party.size(); i++) {
             ServerPlayer p = party.get(i);
             Vec3 to = grounded(city, watching(i, party.size()));
@@ -113,7 +125,7 @@ public final class WayBackButterfly {
             s.sylar.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get()));
         }
         // Here from the start, though nothing of them shows until they fold in (ButterflyGeometry.presence).
-        s.visitor = actor(city, StoryActorEntity.Role.TRAVELER, folds(), stage);
+        s.visitor = actor(city, StoryActorEntity.Role.TRAVELER, folds(), strikes());
         if (s.visitor != null) {
             s.visitor.doubleOf(s.who, s.name);
             s.visitor.setCustomNameVisible(false);
@@ -137,9 +149,13 @@ public final class WayBackButterfly {
         if (s == null) return;
         int t = ++s.t;
         StoryActorEntity sylar = s.sylar, visitor = s.visitor;
+        if (t == STRIKES && s.striker != null && s.striker.isAlive())
+            com.jayptucker.heroesevolved.network.ArmPosePayload.show(s.striker, com.jayptucker.heroesevolved.ability.ArmPose.TIME_EXECUTE,
+                    (int) com.jayptucker.heroesevolved.time.TimeMotion.BLOW_DONE);
         if (visitor != null) {
             visitor.glide(grounded(city, ButterflyGeometry.visitor(t + 1)), null);
-            visitor.face(ButterflyGeometry.sylar().add(0, 1.2, 0));
+            // At the one with the blow raised, never at him: it is their own hand they came back to stop.
+            visitor.face(strikes().add(0, 1.5, 0));
             visitor.setXRot(0);
             if (t == APPEAR - 1) {
                 Vec3 at = visitor.position();
@@ -193,11 +209,13 @@ public final class WayBackButterfly {
         Scene s = scene;
         scene = null;
         if (s == null) return;
+        if (s.striker != null) com.jayptucker.heroesevolved.network.ArmPosePayload.clearIf(s.striker, com.jayptucker.heroesevolved.ability.ArmPose.TIME_EXECUTE);
         if (s.sylar != null) s.sylar.discard();
         if (s.visitor != null) s.visitor.discard();
         for (Stood w : s.stood)
             if (!w.player.hasDisconnected() && w.player.isAlive() && w.player.level() == s.city && w.player.position().distanceToSqr(w.stage) < 4)
                 place(w.player, w.at, w.yaw, w.pitch);
+        WayBackHold.moved();
     }
 
     private static void place(ServerPlayer p, Vec3 at, float yaw, float pitch) {
@@ -217,7 +235,7 @@ public final class WayBackButterfly {
     static String status() {
         Scene s = scene;
         if (s == null) return "";
-        String beat = s.t < APPEAR ? "Sylar on one knee" : s.t < SEES ? s.name + " from later, fading" : s.t < LAUGHS ? "he sees how it is done"
+        String beat = s.t < STRIKES ? "Sylar on one knee" : s.t < APPEAR ? (s.striker == null ? "somebody" : s.striker.getGameProfile().getName()) + " about to end him" : s.t < SEES ? s.name + " from later, fading" : s.t < LAUGHS ? "he sees how it is done"
                 : s.t < GONE ? "he laughs" : s.t < FOLD ? "about to fold away" : "gone";
         return "The butterfly effect: " + beat + " (" + Math.max(0, s.t) / 20 + " s in)";
     }

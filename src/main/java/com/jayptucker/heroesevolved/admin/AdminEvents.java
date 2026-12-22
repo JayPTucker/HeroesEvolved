@@ -258,7 +258,7 @@ public final class AdminEvents {
                 + " / cancel: stops theirs (no selection: everyone's)",
                 com.jayptucker.heroesevolved.cutscene.Cutscenes.status()
                         + " A button plays that scene for the selected player, whether or not they have come to it. Nothing in it counts,"
-                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall.",
+                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall, with the volume's title.",
                 player ? com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target) : com.jayptucker.heroesevolved.cutscene.Cutscenes.any(),
                 player && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target), scenes));
         out.add(new EventEntry(CUTSCENES, "Cutscenes: on or off", false, "Entire server; saved to the config file",
@@ -319,7 +319,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.newworld.NewWorldAdmin.status(server)
                         + " Cross takes the power (kept on record) and the ender chest's contents (kept for the way back) and drops them out of the sky;"
                         + " Visit puts them in the new world with nothing taken; Undo gives the ender chest and the power back and returns them to the old world."
-                        + " The shards of Hiro's sword are what Worldwalking is made of: the last cut decides once who carries them.",
+                        + " The shards of Hiro's sword are what Worldwalking is made of: they go to whoever had Space-Time, sleep in them, and wake when their heart stops.",
                 com.jayptucker.heroesevolved.newworld.Landfall.anyFalling(), com.jayptucker.heroesevolved.newworld.NewWorld.world(server) != null,
                 "Cross selected now", "Bring End pieces down round selected", "Visit the new world (nothing taken)",
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",

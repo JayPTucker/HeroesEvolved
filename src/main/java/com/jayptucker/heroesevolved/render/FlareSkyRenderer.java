@@ -72,10 +72,11 @@ public final class FlareSkyRenderer {
         Minecraft mc = Minecraft.getInstance();
         boolean pack = com.jayptucker.heroesevolved.client.effects.EffectShaders.pack();
         RenderLevelStageEvent.Stage stage = pack ? RenderLevelStageEvent.Stage.AFTER_PARTICLES : RenderLevelStageEvent.Stage.AFTER_SKY;
-        if (event.getStage() != stage || mc.level == null || !FlareClient.overhead()
-                || event.getCamera().getFluidInCamera() != FogType.NONE) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        float progress = FlareClient.progress(partial);
+        // The new world is under the struck sun, countdown or none, and so are the fall into it and its title.
+        float progress = FlareClient.shown(partial);
+        if (event.getStage() != stage || mc.level == null || progress < 0
+                || event.getCamera().getFluidInCamera() != FogType.NONE) return;
         float seconds = (mc.level.getGameTime() + partial) / 20F;
         float rain = mc.level.getRainLevel(partial);
         float scale = pack ? EclipseSkyRenderer.beyondTerrain(mc) / SKY_DISTANCE : 1;
@@ -89,7 +90,7 @@ public final class FlareSkyRenderer {
 
         // Auroras, in the sky's own frame (round the viewer), at night.
         float night = Mth.clamp(mc.level.getStarBrightness(partial) * 2, 0, 1);
-        float aurora = night * FlareGeometry.storm(progress) * (1 - rain * .6F);
+        float aurora = FlareClient.overhead() ? night * FlareGeometry.storm(progress) * (1 - rain * .6F) : 0;   // the storm's, not the light's
         if (aurora > .01F) {
             PoseStack sky = new PoseStack();
             if (!pack) sky.mulPose(event.getModelViewMatrix());
@@ -133,6 +134,15 @@ public final class FlareSkyRenderer {
     // ------------------------------------------------------------------
     // The sun
     // ------------------------------------------------------------------
+
+    /** Which way the sun stands at {@code dayTime}, on the path the shader pack gives it if one is on. */
+    public static net.minecraft.world.phys.Vec3 sunAt(long dayTime) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return new net.minecraft.world.phys.Vec3(0, 1, 0);
+        float tilt = com.jayptucker.heroesevolved.client.effects.EffectShaders.pack() ? com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation() : 0;
+        Vector3f d = Axis.YP.rotationDegrees(-90.0F).mul(Axis.ZP.rotationDegrees(tilt)).mul(Axis.XP.rotationDegrees(level.dimensionType().timeOfDay(dayTime) * 360.0F)).transform(new Vector3f(0, 1, 0));
+        return new net.minecraft.world.phys.Vec3(d.x, d.y, d.z);
+    }
 
     private static void sun(Matrix4f m, float progress, float seconds, float visible, float flash, boolean round, boolean pack) {
         // A deep gold in the storm, whitening as its heat builds on its last day; as it hits it swells over the flash.

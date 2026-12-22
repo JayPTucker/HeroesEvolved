@@ -138,6 +138,9 @@ public final class FloatingArms {
                 if (mc.player.isSpectator()) bare(renderer, f > 0, pose, buffers, light);
                 else if (f > 0) renderer.renderRightHand(pose, buffers, light, mc.player);
                 else renderer.renderLeftHand(pose, buffers, light, mc.player);
+                // The blade's pieces, still in it.
+                WoundLayer.hand(pose, buffers, light, mc.player, f > 0 ? net.minecraft.world.entity.HumanoidArm.RIGHT : net.minecraft.world.entity.HumanoidArm.LEFT,
+                        f > 0 ? renderer.getModel().rightArm : renderer.getModel().leftArm, event.getPartialTick().getGameTimeDeltaPartialTick(false));
             }
             buffers.endBatch();
         } catch (RuntimeException broken) {

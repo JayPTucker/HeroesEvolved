@@ -8,11 +8,14 @@ import org.jetbrains.annotations.Nullable;
  */
 public enum Cutscene {
     LAST_DAY("lastday", "The Last Day's ending", "Peter holds the blast, and everyone is knocked out", "straight to the pods and the title"),
+    WAKE("wake", "Sylar steps into the stopped second", "he breaks loose, draws the sword out of Peter and turns on them", "he turns on everyone at once"),
     BUTTERFLY("butterfly", "The butterfly effect", "the later self's \"NO!\" that teaches Sylar to travel", "he is gone at once, knowing how"),
     THEFT("theft", "Claire taken", "Sylar folds into the Last Day and takes her", "she is gone at once"),
     DEATH("death", "Sylar's death", "the last cut, Peter and Claire, the black hole", "no film: he opens the hole at once, seen in your own eyes"),
     SPACE("space", "Adrift in space", "the powers strike the sun, and the rift", "dark until the new world is ready"),
-    FALL("fall", "The fall to the new world", "eyes open in the sky, the fall, the strike", "you come round on the ground where you would have landed");
+    FALL("fall", "The fall to the new world", "eyes open in the sky, the fall, the strike", "you come round on the ground where you would have landed"),
+    VOLUME("volume", "Volume Two: \"Powerless\"", "the volume's title on the ground, you in your crater, and the chapter's before the flaring sun (after the fall, so not without it)",
+            "you come round as soon as you have struck");
 
     /** Its name in commands and the config file. */
     public final String id;

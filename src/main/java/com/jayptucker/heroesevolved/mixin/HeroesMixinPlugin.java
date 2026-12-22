@@ -32,7 +32,9 @@ public final class HeroesMixinPlugin implements IMixinConfigPlugin {
             "CreateSkyFrameMixin", "createsky",
             "McaVillageFoundingMixin", "mca",
             "VoiceGroupHudMixin", "voicechat",
-            "UltimineHudMixin", "ftbultimine");
+            "UltimineHudMixin", "ftbultimine",
+            "ColorfulHeartsMaxMixin", "colorfulhearts",
+            "ColorfulHeartsDrawMixin", "colorfulhearts");
 
     @Override
     public void onLoad(String mixinPackage) {

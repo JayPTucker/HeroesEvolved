@@ -159,6 +159,7 @@ public final class WayBackPast {
     static void end(ServerLevel city) {
         Moment current = moment;
         moment = null;
+        WayBackWake.end();
         com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.end(city);
         WayBackButterfly.end();
         WayBackTheft.end();
@@ -232,11 +233,19 @@ public final class WayBackPast {
     // Every tick
     // ------------------------------------------------------------------
 
-    /** The console shows {@code who} one of the past's scenes: the moment as it is once Sylar is beaten, then the scene. */
+    /**
+     * The console shows {@code who} one of the past's scenes: the stab and then Sylar waking in it, or the moment as it is
+     * once Sylar is beaten, and then the scene.
+     */
     static void show(ServerLevel city, ServerPlayer who, com.jayptucker.heroesevolved.cutscene.Cutscene scene) {
         Moment current = moment;
         if (current == null) return;
         current.show = true;
+        if (scene == com.jayptucker.heroesevolved.cutscene.Cutscene.WAKE) {
+            PacketDistributor.sendToPlayer(who, new TimeIntroPayload(TimeIntroPayload.PAST_STAB));
+            WayBackWake.show(city);
+            return;
+        }
         for (int cue : new int[]{TimeIntroPayload.PAST_STAB, TimeIntroPayload.PAST_FIGHT, TimeIntroPayload.PAST_BEATEN})
             PacketDistributor.sendToPlayer(who, new TimeIntroPayload(cue));
         if (scene == com.jayptucker.heroesevolved.cutscene.Cutscene.BUTTERFLY) WayBackButterfly.show(city, who);
@@ -250,6 +259,7 @@ public final class WayBackPast {
         Moment current = moment;
         if (current == null) return;
         if (current.show) {
+            WayBackWake.tick(city, travellers);
             WayBackButterfly.tick(city, travellers);
             WayBackTheft.tick(city, travellers);
             views(city, current, travellers);
@@ -265,11 +275,12 @@ public final class WayBackPast {
             // Peter's hold breaks, and the Space-Time owner catches it.
             WayBackHold.begin(owner, travellers);
             held(owner, travellers);
-            // The film's Sylar hands over to the real one, and he turns on everyone (step 5).
-            com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.begin(city, travellers, TAG);
+            // Held, and then he moves in it: his film, and after it the film's Sylar hands over to the real one.
+            WayBackWake.begin(city, travellers);
         }
         if (m >= WayBackMoment.STABBED) {
             WayBackHold.tick(city.getServer(), travellers);
+            WayBackWake.tick(city, travellers);
             com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.tick(city, travellers);
             WayBackButterfly.tick(city, travellers);
             WayBackTheft.tick(city, travellers);
@@ -292,6 +303,11 @@ public final class WayBackPast {
         Moment current = moment;
         if (current == null) return "No moment is running.";
         int to = WayBackMoment.next(current.m);
+        if (to < 0 && WayBackWake.running()) {
+            WayBackWake.finish();
+            tick(city, owner, travellers);
+            return "Skipped to: Sylar's fight.";
+        }
         if (to < 0) return "The moment is already held after the stab.";
         // Up to and through the beat's own tick, so what it does has been done.
         while (current.m <= to) tick(city, owner, travellers);
@@ -302,9 +318,9 @@ public final class WayBackPast {
     static String status() {
         Moment current = moment;
         if (current == null) return "";
-        String hold = WayBackHold.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status(),
+        String hold = WayBackHold.status(), wake = WayBackWake.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status(),
                 butterfly = WayBackButterfly.status(), theft = WayBackTheft.status(), peter = WayBackPeter.status();
-        return WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold)
+        return WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold) + (wake.isEmpty() ? "" : "; " + wake)
                 + (fight.isEmpty() ? "" : "; " + fight) + (butterfly.isEmpty() ? "" : "; " + butterfly) + (theft.isEmpty() ? "" : "; " + theft) + (peter.isEmpty() ? "" : "; " + peter);
     }
 

@@ -207,10 +207,13 @@ public final class WorldwalkingPoses {
                 off(off, in, -1.0F * reach * (1 - rest), .3F * reach * (1 - rest), 0, 0);
             }
             case WW_AWAKEN -> {
-                float at = WorldwalkingMotion.AWAKENED, clutch = move(age, 0, 5, Ease.SNAP), open = move(age, at - 1, at + 1.5F, Ease.SNAP);
-                float cut = move(age, at + 2, at + 4.5F, Ease.DRIVE), rest = move(age, at + 12, at + 24, Ease.SMOOTH), shake = strain * 1.4F * Math.min(1, age / at) * (1 - open);
-                main(main, in, Mth.lerp(cut, Mth.lerp(open, -1.05F * clutch, -2.7F), -.35F) * (1 - .6F * rest) + shake, .95F * clutch * (1 - open) + .5F * cut * (1 - rest), 0, .35F * open * (1 - cut));
-                off(off, in, Mth.lerp(open, -.85F * clutch, .55F) * (1 - rest) - shake, 1.05F * clutch * (1 - open), 0, .75F * open * (1 - rest));
+                float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON;
+                // On the heart; hanging, as the steel is drawn up out of it; flung open by the cut; one hand out toward home, and back to the heart.
+                float clutch = move(age, 0, 3, Ease.SNAP) * (1 - move(age, WAKE_OUT, WAKE_OUT + 3, Ease.DRIVE)), hang = move(age, WAKE_OUT, WAKE_OUT + 6, Ease.SMOOTH) * (1 - move(age, at - 1, at + 1.5F, Ease.SNAP));
+                float open = move(age, at - 1, at + 1.5F, Ease.SNAP) * (1 - move(age, at + 3, at + 9, Ease.SMOOTH));
+                float reach = move(age, at + 8, at + 16, Ease.SMOOTH) * (1 - move(age, on - .5F, on + 2, Ease.SNAP)), back = move(age, on - .5F, on + 2, Ease.SNAP), rest = move(age, on + 8, on + WAKE_SETTLES, Ease.SMOOTH);
+                main(main, in, -1.05F * clutch + .5F * hang - .45F * open - .3F * back * (1 - rest), .95F * clutch + .25F * back * (1 - rest), 0, .22F * hang + 1.35F * open);
+                off(off, in, -.55F * clutch + .62F * hang - .3F * open - (1.32F + breath) * reach - 1.05F * back * (1 - rest), .5F * clutch + .95F * back * (1 - rest) - .1F * reach, 0, .3F * hang + 1.25F * open);
             }
             default -> { }
         }
@@ -260,8 +263,13 @@ public final class WorldwalkingPoses {
             case WW_CIRCLE -> FirstHand.LOW.to(FirstHand.OPEN.by(.14, .02, 0).turned(0, -16), move(age, 0, 8, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 18, 26, Ease.SMOOTH));
             case WW_CROSSROADS -> FirstHand.LOW.to(FirstHand.AHEAD.by(-.16 + strain, 0, -.02).turned(0, 10), move(age, 0, 6, Ease.SMOOTH)).to(FirstHand.WIDE.by(-.1, .1, 0), move(age, 8, 16, Ease.DRIVE));
             case WW_POCKET -> main ? FirstHand.LOW : FirstHand.LOW.to(FirstHand.AHEAD.by(-.08, -.08, 0).turned(8, 12), move(age, 0, 4, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 9, 14, Ease.SMOOTH));
-            case WW_AWAKEN -> FirstHand.GONE.to(HEART.by(strain, 0, 0), move(age, 0, 5, Ease.SNAP)).to(FirstHand.WIDE, move(age, WorldwalkingMotion.AWAKENED - 1, WorldwalkingMotion.AWAKENED + 1.5F, Ease.SNAP))
-                    .to(main ? FirstHand.AHEAD.by(-.1, -.08, 0) : FirstHand.WIDE, move(age, WorldwalkingMotion.AWAKENED + 2, WorldwalkingMotion.AWAKENED + 4.5F, Ease.DRIVE));
+            case WW_AWAKEN -> {
+                float at = WorldwalkingMotion.AWAKENED, on = at + WAKE_ON;
+                FirstHand hand = (main ? FirstHand.GONE.to(HEART, move(age, 0, 3, Ease.SNAP)) : FirstHand.LOW).to(FirstHand.GONE, move(age, WAKE_OUT, WAKE_OUT + 4, Ease.DRIVE))
+                        .to(FirstHand.WIDE, move(age, at - 1, at + 1.5F, Ease.SNAP)).to(FirstHand.GONE, move(age, at + 3, at + 9, Ease.SMOOTH));
+                yield main ? hand.to(FirstHand.LOW, move(age, on, on + 6, Ease.SMOOTH))
+                        : hand.to(FirstHand.AHEAD, move(age, at + 8, at + 16, Ease.SMOOTH)).to(HEART, move(age, on - .5F, on + 2, Ease.SNAP)).to(FirstHand.LOW, move(age, on + 8, on + WAKE_SETTLES, Ease.SMOOTH));
+            }
             default -> FirstHand.LOW;
         };
     }

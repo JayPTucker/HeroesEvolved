@@ -1077,6 +1077,41 @@ fight". Copy these for any boss that fights hand to hand.
   each cut and one just outside. A NeoForge `FakePlayer` is invulnerable: override `isInvulnerableTo` and zero its spawn
   protection, or the test proves nothing.
 
+## Sylar wakes: a film over the held moment, with its own actors (December 21, 2026)
+
+Between the stab and his fight ([time-travel-plan.md](../time-travel-plan.md), "Sylar wakes"). `WayBackPast` begins
+`WayBackWake` at `STABBED`; when it ends (or everyone has skipped it, or its switch is off) it begins `FrozenCityFight` at
+`WakeGeometry.stands()`, where the film leaves him.
+
+| Piece | Class |
+| --- | --- |
+| Beats, places, his walk, the blade's line, nine shots | `time/wayback/WakeGeometry` |
+| The server's half: who stands where, his lines, the hand-over | `time/wayback/WayBackWake` |
+| Camera and sounds; the clock everything else reads | `client/effects/intro/WakeFilm` |
+| The two bodies and the sword | `client/effects/intro/WakeStage`, with one track each in `ActorMotion` (`WAKES`, `RELEASED`) |
+| The clock, the breaking stillness, the blood | `client/effects/setpiece/WakeArt` |
+
+- **When the film's people are the client's own stand-ins, keep them.** The held frame's Sylar and Peter are drawn by
+  `LastDayCinematic.street`, not entities. Swapping in server actors for one film would pop; instead `street` hands the
+  same two to `WakeStage` while `WakeFilm.awake()`.
+- **One pose for a whole film, on the film's clock.** `WAKES` is a single `ActorMotion` track as long as the scene, with
+  `poseSince = 0` and `tickCount` = the film's tick, so the body, the sword, the art and the sounds can't drift apart, and
+  every beat in the track is named by its `WakeGeometry` constant.
+- **A sword that must point somewhere is drawn from the palm along a line,** not held as an item: through Peter until
+  `FREE`, then along `WakeGeometry.blade(t)` (keyed by angles from his facing). Whatever flies off it starts from where the
+  palm was drawn on that tick (`WakeStage.palmAt`), so the blood leaves the blade.
+- **Live art over a held frame was never drawn on its own.** `SetPieceClient.render` leaves early unless something says it
+  is live, and a held frame wasn't on the list: the first photographs had no clock, no glass and no blood, and Peter's
+  breach had lost its rim. `IntroScene.isStill()` is on it now. New live art needs its own line in that condition.
+- **Check what a new starting place stands under.** He ended the film beneath a hanging slab, so the fight's first good hit
+  dropped it on him: a crash for nothing. A test that had nothing to do with the film found it (his cuts never landed). The
+  slab hangs south of the crossroads now, and `WayBackWakeGameTests` measures the distance.
+- **A film's lens isn't the player.** The blur of standing near your own past self (`VisionReach.echo`) kept running, so
+  every film over the moment was soft; it stops while `MomentFilm.playing()`.
+- **End the last line a few ticks before the film.** A passing line outlives it otherwise, in the big box, over the fight.
+- **A film before a fight that can be lost must be skippable by the party.** `Reel.skipped()` tells the server
+  (`FilmSkippedPayload`), and it ends once everyone has.
+
 ## The butterfly effect (December 21, 2026)
 
 Sylar has always had Space-Time and never knew it could travel; the holder's later self, come back to stop him, shows him
@@ -1089,6 +1124,10 @@ Sylar has always had Space-Time and never knew it could travel; the holder's lat
 - **Someone half here is the player, faded:** `StoryActorEntity.doubleOf` names whose skin and armour they wear,
   `StoryActorRenderer.later` draws them through `Likeness.faded` at `ButterflyGeometry.presence(t)`, plus two pale copies
   sliding apart as they go. Their hands are drawn empty: the sword stood across the hands they look down at.
+- **Who is shouted at is the player,** stood over Sylar with the last blow raised: `ArmPose.TIME_EXECUTE`, a gesture of
+  their own body begun at `STRIKES` so that it starts to fall (`TimeMotion.BLOW_FALLS`) on the tick the visitor folds in. It
+  works with whatever they hold, or a bare hand. The holder must be on their feet for it: `WayBackHold.stand` lets them up
+  for nothing until `moved()`, or the hold would kneel them again after a second of standing still.
 - **The visitor is spawned when the scene begins, invisible, not on their beat:** an entity takes a moment to reach every
   client, and the shout must not wait for it.
 - **A line said during a film gets the small box.** The passing dialogue box covered the whole middle of the first

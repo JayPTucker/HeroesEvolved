@@ -39,8 +39,17 @@ import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.AbstractBannerBlock;
+import net.minecraft.world.level.block.AbstractChestBlock;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -91,7 +100,7 @@ public final class OldLandView {
     private static final List<Behind> BEHIND = new ArrayList<>();
     static void behind(Behind drawing) { BEHIND.add(drawing); }
 
-    private record Built(Map<RenderType, MeshData> meshes, List<ByteBufferBuilder> memory) {
+    private record Built(Map<RenderType, MeshData> meshes, List<ByteBufferBuilder> memory, List<BlockPos> furniture) {
         void close() { meshes.values().forEach(MeshData::close); memory.forEach(ByteBufferBuilder::close); }
     }
 
@@ -102,6 +111,8 @@ public final class OldLandView {
         boolean real;
         @Nullable CompletableFuture<Built> building;
         @Nullable Map<RenderType, VertexBuffer> layers;
+        /** What the game draws as things and not as blocks: beds, chests, signs and the like, as they stand there. */
+        List<BlockEntity> furniture = List.of();
         /** The one it takes over from, shown until this one is built. */
         @Nullable Piece before;
         Piece(OldLandPayload p) { centre = p.centre(); offset = p.offset(); snapshot = p.snapshot(); }
@@ -116,6 +127,7 @@ public final class OldLandView {
         /** What of it can be drawn now. */
         @Nullable Piece shown() { return layers != null ? this : before == null ? null : before.shown(); }
         Vec3 middle() { return Vec3.atCenterOf(centre); }
+        int light(BlockPos pos) { int light = snapshot.light(pos); return Math.max(6, Math.max(light & 15, real ? 0 : light >> 4)); }
     }
 
     private static final Map<Integer, Map<Integer, Piece>> LANDS = new HashMap<>();
@@ -201,6 +213,7 @@ public final class OldLandView {
             }
             VertexBuffer.unbind();
             piece.layers = layers;
+            piece.furniture = furniture(piece, built.furniture);
             if (piece.before != null) { piece.before.close(); piece.before = null; }
         } finally { built.memory.forEach(ByteBufferBuilder::close); }
     }
@@ -218,10 +231,12 @@ public final class OldLandView {
         Lit lit = new Lit();
         lit.real = piece.real;
         int[] states = snapshot.states();
+        List<BlockPos> furniture = new ArrayList<>();
         for (int i = 0; i < states.length; i++) {
             BlockState state = Block.stateById(states[i]);
             if (state.isAir()) continue;
             BlockPos pos = snapshot.at(i);
+            if (furnishes(state) && furniture.size() < FURNITURE) furniture.add(pos.immutable());
             FluidState fluid = state.getFluidState();
             if (fluid.isEmpty() && buried(getter, pos, state)) continue;
             if (state.getRenderShape() == RenderShape.MODEL) {
@@ -241,7 +256,53 @@ public final class OldLandView {
         }
         Map<RenderType, MeshData> out = new HashMap<>();
         for (var entry : layers.entrySet()) { MeshData mesh = entry.getValue().build(); if (mesh != null) out.put(entry.getKey(), mesh); }
-        return new Built(out, memory);
+        return new Built(out, memory, furniture);
+    }
+
+    private static final int FURNITURE = 160;
+    /** Blocks whose own drawing is a renderer's: only the game's kinds, which ask nothing of the place they stand in. */
+    private static boolean furnishes(BlockState state) {
+        Block b = state.getBlock();
+        return b instanceof BedBlock || b instanceof AbstractChestBlock<?> || b instanceof ShulkerBoxBlock || b instanceof SignBlock
+                || b instanceof AbstractBannerBlock || b instanceof AbstractSkullBlock || b instanceof DecoratedPotBlock || b instanceof BellBlock;
+    }
+    private static List<BlockEntity> furniture(Piece piece, List<BlockPos> places) {
+        List<BlockEntity> out = new ArrayList<>();
+        for (BlockPos pos : places) {
+            BlockState state = piece.snapshot.state(pos);
+            BlockEntity made = state.getBlock() instanceof EntityBlock with ? with.newBlockEntity(pos, state) : null;
+            if (made == null || world == null) continue;
+            made.setLevel(world);
+            out.add(made);
+        }
+        return out;
+    }
+    /** The beds, chests and signs of a piece of the land, where they stand in this world. */
+    private static void furniture(Minecraft mc, Piece piece, Vec3 camera, float partial) {
+        if (piece.furniture.isEmpty()) return;
+        PoseStack pose = new PoseStack();
+        net.minecraft.client.renderer.MultiBufferSource source = type -> { Lit each = new Lit(); each.real = piece.real; each.to(buffers().getBuffer(type), 0, 0, 0); return each; };
+        for (var each = piece.furniture.iterator(); each.hasNext(); ) {
+            BlockEntity thing = each.next();
+            Vec3 at = Vec3.atLowerCornerOf(thing.getBlockPos().subtract(piece.offset)).subtract(camera);
+            if (at.lengthSqr() > FURNISHED * FURNISHED) continue;
+            var renderer = mc.getBlockEntityRenderDispatcher().getRenderer(thing);
+            if (renderer == null) continue;
+            pose.pushPose();
+            pose.translate(at.x, at.y, at.z);
+            int light = piece.light(thing.getBlockPos());
+            try { renderer.render(thing, partial, pose, source, net.minecraft.client.renderer.LightTexture.pack(light, 0), net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY); }
+            // One of another mod's that can't be drawn away from its world is left out from now on.
+            catch (RuntimeException failed) { HeroesEvolved.LOGGER.warn("{} can't be shown through a seam", thing.getBlockState(), failed); each.remove(); pose = new PoseStack(); continue; }
+            pose.popPose();
+        }
+        buffers().endBatch();
+        mc.getMainRenderTarget().bindWrite(false);
+    }
+    private static final double FURNISHED = 48;
+    private static net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers() {
+        if (buffers == null) buffers = net.minecraft.client.renderer.MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
+        return buffers;
     }
 
     private static boolean buried(Evening getter, BlockPos pos, BlockState state) {
@@ -413,13 +474,13 @@ public final class OldLandView {
             fog(edge(camera, w.at, piece.middle(), reach));
             if (far != null) RenderSystem.setShaderFogColor(far[0][0], far[0][1], far[0][2], 1);
             land(mc, piece, camera, null);
+            furniture(mc, piece, camera, partial);
             // And whatever hangs in it: the other seams from behind, and those who fell in.
             RenderSystem.disableCull(); RenderSystem.enableDepthTest();
             if (far == null) backs(c, w, all, piece);
             if (!BEHIND.isEmpty() && !w.seam.door()) {
-                if (buffers == null) buffers = net.minecraft.client.renderer.MultiBufferSource.immediate(new ByteBufferBuilder(64 * 1024));
-                for (Behind b : BEHIND) b.draw(w.seam.land, c, new PoseStack(), buffers, partial);
-                buffers.endBatch();
+                for (Behind b : BEHIND) b.draw(w.seam.land, c, new PoseStack(), buffers(), partial);
+                buffers().endBatch();
                 mc.getMainRenderTarget().bindWrite(false);
             }
             RenderSystem.restoreProjectionMatrix();

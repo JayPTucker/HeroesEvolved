@@ -140,7 +140,7 @@ it draws up into a **Formula Syringe** (which keeps the vial's donor and purity)
 | Situation | Result |
 | --- | --- |
 | No power, the roll succeeds | The next power in **your blood order** (below) awakens immediately, with its full intro. Earns **The Formula** advancement. |
-| You hold a **dormant** power (the Eclipse chose you, but it hasn't woken) | On success, the Formula wakes *that* power, not a new one. |
+| You hold a **dormant** power (the Eclipse chose you, but it hasn't woken) | On success, the Formula wakes *that* power, not a new one. **Worldwalking** can't be woken this way: it isn't in the blood, and the dose is kept ([worldwalking.md](worldwalking.md#how-it-wakes)). |
 | The roll fails | Rejection: 30 seconds of Nausea and Weakness, plus Poison (never lethal), 15 seconds longer for each earlier awakening. The loaded syringe is used up. |
 | Your body took a dose less than a day ago | Nothing happens and **you keep the loaded syringe**: *"Your blood is still fighting the last dose."* |
 | You already have an awakened power | Your body rejects it: up to 4 damage plus sickness, and the dose is spent. Powers don't stack. |

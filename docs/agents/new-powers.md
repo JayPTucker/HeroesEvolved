@@ -14,7 +14,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 - **They climb to Level 30** (`PowerLevels.NEW_MAX`, `PowerLevels.top(power)`); the old twenty stop at 20. A point a
   level past 20 makes 33 in all, against about 54 for the whole tree. The stage from 25 is **Ascendant**.
 - **They can't be rolled** (`ModAbilities.IN_DEVELOPMENT`) until the crossing's awakening hands them out. Only the admin
-  console and `/heroesevolved` give them. Take a power out of that set when its awakening is built.
+  console and `/heroesevolved` give them. Take a power out of that set when its awakening is built, unless it belongs to
+  one player: **Worldwalking stays in it for good**, because it only ever goes to the bearer
+  ([worldwalking.md](powers/worldwalking.md), "How it wakes"), who is given it dormant with `reclaimForAdmin`.
 - The Guide's Gifts pages leave them out: its writer never knew the new world.
 
 ## The shared kit (`newpower/`)

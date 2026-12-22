@@ -48,6 +48,13 @@ public final class WorldwalkingGeometry {
     public static final int BEAT_WARNING = 20, BEAT_HOLDS = 10;
     public static final double BEAT_REACH = 6;
 
+    // How it wakes ({@link Waking}), in ticks from the last beat: the first of the nine pieces comes out of the chest, one
+    // after another, each this long on its way to its place; the blade is whole and goes round; then, in ticks from that
+    // cut, the heart goes on; and it is over.
+    public static final int WAKE_OUT = 12, WAKE_EACH = 4, WAKE_FLY = 6, WAKE_CUT = 58, WAKE_ON = 44, WAKE_SETTLES = 18, WAKE_LASTS = 160, WAKE_ASHORE = 20;
+    /** How far everything stops, how far the cut goes, and the seam it leaves: how far ahead (nearer in a tight place), how long and how wide. */
+    public static final double WAKE_REACH = 24, WAKE_CUTS = 6, WAKE_STANDS = 2, WAKE_LENGTH = 5, WAKE_WIDE = 1.5;
+
     // The whole sword.
     public static final int DRAW_OUT = 24, PUT_BACK = 18, HEAVY_AT = 7, REND_AT = 8, WORLDCUT_AT = 14, DOOR_TICKS = 200, PLANT_AT = 9;
     public static final double HEAVY_REACH = 7, HEAVY_LENGTH = 4.2, REND_REACH = 7, DOOR_LENGTH = 3.3, DOOR_WIDTH = 1;

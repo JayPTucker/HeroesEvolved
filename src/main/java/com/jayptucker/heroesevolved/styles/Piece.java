@@ -964,11 +964,13 @@ public enum Piece {
     SUN_DAWN_BEAM(5), SUN_PILLAR(34), SUN_ARRAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.BURST_CLOSES + 16), SUN_ULT_SPEAR(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.SPEAR_SWEEPS + 16),
     SUN_ULT_AUREOLE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.AUREOLE_TICKS), SUN_ULT_DAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAY_TICKS),
     // Worldwalking (worldwalking/*, drawn by WorldwalkingArt), the same way. The seams themselves are sent on their own (SeamPayload).
-    WW_STRUCK(16), WW_BREAK(30), WW_PASS(14), WW_CUT(12), WW_PLAN(26), WW_THROW(24), WW_ONE_CUT(24), WW_SCATTER(24), WW_LEFT(16), WW_HOME(26), WW_RING(14),
-    WW_HANG(64), WW_STRIKE(12), WW_GATHER(20), WW_AHEAD(18), WW_STUCK(220), WW_FORM(22), WW_BEAT(44), WW_FROZEN(60), WW_FALL(20), WW_FAR_BLAST(30),
+    WW_STRUCK(16), WW_BREAK(30), WW_PASS(14), WW_CUT(12), WW_PLAN(64), WW_THROW(24), WW_ONE_CUT(24), WW_SCATTER(24), WW_LEFT(16), WW_HOME(26), WW_RING(14),
+    WW_HANG(64), WW_STRIKE(12), WW_GATHER(20), WW_AHEAD(18), WW_STUCK(220), WW_FORM(22), WW_BEAT(44), WW_FROZEN(130), WW_FALL(20), WW_FAR_BLAST(30),
     WW_RISE(22), WW_SINK(14), WW_BOULDER_UP(12), WW_BOULDER(92), WW_BOULDER_BURST(24), WW_SLABS(40), WW_LANDSLIDE(50), WW_SPLIT(20), WW_BURST(24), WW_WARM(24), WW_HAND(24),
     WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
+    // The bearer's heart (worldwalking/Bearer, Waking): seed Waking.STIR a beat of what sleeps in them, STOP the whole of its waking (target: the way they face).
+    WW_WAKE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_CUT + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 24),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
 

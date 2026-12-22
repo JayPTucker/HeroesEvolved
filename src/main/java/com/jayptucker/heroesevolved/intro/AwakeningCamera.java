@@ -103,6 +103,22 @@ public final class AwakeningCamera {
                 .until(Math.max(7, hold) + LINGER);
     }
 
+    /**
+     * Worldwalking's release: out to the side while the blade goes round them, then round behind and slowly in over the
+     * shoulder, because what matters is through the cut in front of them. It ends in their own eyes at {@code hold}, as
+     * the heart goes on: what was round them is thrown past where the view stood. {@code ahead}: how far in front of them it
+     * may look (4 in the open).
+     */
+    public static Ultimates.Cam home(Vec3 origin, Vec3 facing, int hold, double ahead) {
+        return Ultimates.Cam.of(origin, facing)
+                .key(0, END_F, END_S, END_U, 0, 0, END_LOOK)
+                .key(4, .8, 5.8, 2.4, .2, 0, 1.15)
+                .key(9, -.6, 5.4, 2.4, .8, 0, 1.25)
+                .key(17, -3, 1.35, 2.15, ahead, 0, 1.45)
+                .key(Math.max(18, hold - 1), -1.5, .7, 1.85, ahead, 0, 1.5)
+                .until(Math.max(19, hold));
+    }
+
     /** Ticks a take-off holds on its crater before the view tilts up after the flyer. */
     public static final int LAUNCH_WATCH = 12;
 

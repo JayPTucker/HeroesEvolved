@@ -48,6 +48,9 @@ public final class NewWorldData extends SavedData {
     private @Nullable UUID bearer;
     private String bearerName = "";
     private boolean heard;
+    /** Whom the burst blade's pieces still stand out of, and since when (endgame/BladeWounds): until they are up after the fall. */
+    private @Nullable UUID wounded;
+    private long woundedAt = -1;
 
     public static NewWorldData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(NewWorldData::new, NewWorldData::load), NAME);
@@ -117,6 +120,9 @@ public final class NewWorldData extends SavedData {
     public @Nullable UUID bearer() { return bearer; }
     public String bearerName() { return bearerName; }
     public void bearer(@Nullable UUID id, String name) { bearer = id; bearerName = name; heard = false; setDirty(); }
+    public @Nullable UUID wounded() { return wounded; }
+    public long woundedAt() { return woundedAt; }
+    public void wounded(@Nullable UUID id, long at) { wounded = id; woundedAt = at; setDirty(); }
     public boolean heard() { return heard; }
     public void heard(boolean now) { heard = now; setDirty(); }
 
@@ -128,6 +134,7 @@ public final class NewWorldData extends SavedData {
         d.podium = t.getBoolean("podium");
         d.oldPowers = t.getBoolean("old_powers");
         if (t.hasUUID("bearer")) { d.bearer = t.getUUID("bearer"); d.bearerName = t.getString("bearer_name"); d.heard = t.getBoolean("bearer_heard"); }
+        if (t.hasUUID("wounded")) { d.wounded = t.getUUID("wounded"); d.woundedAt = t.getLong("wounded_at"); }
         d.firstLandfall = t.contains("first_landfall") ? t.getLong("first_landfall") : -1;
         for (Tag raw : t.getList("crossed", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) raw;
@@ -147,6 +154,7 @@ public final class NewWorldData extends SavedData {
         t.putBoolean("old_powers", oldPowers);
         t.putLong("first_landfall", firstLandfall);
         if (bearer != null) { t.putUUID("bearer", bearer); t.putString("bearer_name", bearerName); t.putBoolean("bearer_heard", heard); }
+        if (wounded != null) { t.putUUID("wounded", wounded); t.putLong("wounded_at", woundedAt); }
         ListTag list = new ListTag();
         crossed.forEach((id, c) -> {
             CompoundTag e = new CompoundTag();

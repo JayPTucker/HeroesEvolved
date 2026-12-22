@@ -28,8 +28,8 @@ import java.util.IdentityHashMap;
 import java.util.Set;
 
 /**
- * Plays the way back's films, one at a time: the butterfly effect ({@link ButterflyFilm}) and then Sylar's theft
- * ({@link TheftFilm}). Each is a {@link Reel}: how long it runs, its shots, its cuts to black and its sounds, timed on the
+ * Plays the way back's films, one at a time: Sylar waking in the stopped second ({@link WakeFilm}) before his fight, and
+ * after it the butterfly effect ({@link ButterflyFilm}) and then his theft ({@link TheftFilm}). Each is a {@link Reel}: how long it runs, its shots, its cuts to black and its sounds, timed on the
  * level's clock, as the server's beats are. While one plays you are held still and drawn where you stand, the game's
  * screen and hand are hidden, and only a line someone says shows over the letterbox. Hold Sneak for a second to skip it.
  */
@@ -45,6 +45,8 @@ public final class MomentFilm {
         float black(float t);
         /** Plays whatever sounds at tick {@code at}, through {@link #play}. */
         void sound(int at);
+        /** This player has skipped it (a film the server ends early once everyone has says so here). */
+        default void skipped() {}
     }
 
     /** Hold Sneak this many ticks to skip it. */
@@ -125,7 +127,7 @@ public final class MomentFilm {
         if (before == null) before = mc.options.getCameraType();
         if (mc.options.getCameraType() != CameraType.THIRD_PERSON_BACK) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         mc.getToasts().clear();
-        if (mc.options.keyShift.isDown()) { if (++sneakHeld >= SKIP_HOLD) { stop(); return; } } else sneakHeld = 0;
+        if (mc.options.keyShift.isDown()) { if (++sneakHeld >= SKIP_HOLD) { Reel film = reel; stop(); film.skipped(); return; } } else sneakHeld = 0;
         for (int at = lastSound + 1; at <= (int) t; at++) reel.sound(at);
         lastSound = Math.max(lastSound, (int) t);
     }

@@ -577,7 +577,10 @@ public final class FrozenCityGameTests {
                 .thenExecute(() -> h.assertTrue(friend[0].getHealth() == health[0], "Nothing lands before its mark has filled"))
                 .thenIdle(2)
                 .thenExecute(() -> {
-                    h.assertTrue(friend[0].getHealth() < health[0], "The first cut lands on someone who stood still");
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(friend[0].getHealth() < health[0], "The first cut lands on someone who stood still: they are at " + friend[0].position()
+                            + ", it at " + f.mark + " toward " + f.facing + ", he at " + f.sylar.position() + ", " + f.castAge + " in, casting "
+                            + (f.casting == null ? "nothing" : f.casting.id()) + ", kneeling " + f.kneels(friend[0]) + ", " + FrozenCityFight.status());
                     // Out of the way for the rest of it.
                     beside(friend[0], 14);
                     friend[0].setHealth(friend[0].getMaxHealth());
@@ -631,6 +634,81 @@ public final class FrozenCityGameTests {
                     cleanUp(server, owner[0], friend[0]);
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * Through the Wall: his grip lays a lane into the nearest building; someone who stays goes through the front of it, which
+     * comes down after them, and the whole of it is back when everyone goes home. Someone who steps out isn't thrown.
+     */
+    @GameTest(template = "rewind_empty", batch = "frozencity.throw", timeoutTicks = 1600)
+    public static void heThrowsWhoeverStaysThroughABuildingAndItIsPutBack(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        Vec3[] from = new Vec3[1];
+        float[] health = new float[1];
+        Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = new java.util.HashMap<>();
+        toTheStab(h, owner, friend, "fc-throw", 1600)
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    mortal(friend[0]);
+                    besideABuilding(f, friend[0]);
+                    from[0] = friend[0].position();
+                    for (BlockPos pos : BlockPos.betweenClosed((int) from[0].x - 26, 64, (int) from[0].z - 26, (int) from[0].x + 26, 82, (int) from[0].z + 26))
+                        before.put(pos.immutable(), f.level.getBlockState(pos));
+                    h.assertTrue(FrozenCityMoves.THROW.want().of(f, friend[0], 6) > 0, "He wants it from the first phase, with a building near");
+                    h.assertTrue(FrozenCityMoves.start(f, FrozenCityMoves.THROW, friend[0]), "His hand comes up");
+                    // Out of the ring sideways before it seats.
+                    Vec3 side = new Vec3(-f.throwDir.z, 0, f.throwDir.x).scale(2.4);
+                    friend[0].moveTo(from[0].x + side.x, from[0].y, from[0].z + side.z);
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().casting == null, "Waiting for his hand to close"))
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(f.thrown == null && f.throwAge < 0, "Out of the lane, nobody is thrown");
+                    friend[0].moveTo(from[0].x, from[0].y, from[0].z);
+                    friend[0].setHealth(friend[0].getMaxHealth());
+                    health[0] = friend[0].getHealth();
+                    h.assertTrue(FrozenCityMoves.start(f, FrozenCityMoves.THROW, friend[0]), "Again");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().casting == null, "Waiting for his hand to close again"))
+                .thenExecute(() -> h.assertTrue(FrozenCityFight.state().thrown == friend[0], "They stayed: they go"))
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().throwAge < 0, "Waiting for them to land"))
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    Vec3 at = friend[0].position();
+                    h.assertTrue(f.throwWalls >= 1, "Through at least one wall: " + f.throwWalls + ", from " + from[0] + " to " + at);
+                    h.assertTrue(at.distanceTo(from[0]) > 5 && FrozenCityThrow.lot((int) Math.floor(at.x), (int) Math.floor(at.z)), "and into the building: " + at);
+                    h.assertTrue(friend[0].getHealth() < health[0], "It hurts");
+                    h.assertTrue(friend[0].level().noCollision(friend[0]), "They are standing in the open, not in a wall");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().crumbling.isEmpty(), "Waiting for the front to come down"))
+                .thenExecute(() -> {
+                    var city = FrozenCityFight.state().level;
+                    long gone = before.entrySet().stream().filter(e -> !e.getValue().isAir() && city.getBlockState(e.getKey()).isAir()).count();
+                    h.assertTrue(gone > 150, "A good piece of the building is gone: " + gone);
+                    h.assertTrue(before.keySet().stream().anyMatch(p -> p.getY() >= from[0].y + 9 && !before.get(p).isAir() && city.getBlockState(p).isAir()), "well up its front");
+                    h.assertTrue(before.keySet().stream().noneMatch(p -> !FrozenCityThrow.lot(p.getX(), p.getZ()) && com.jayptucker.heroesevolved.time.intro.city.CityGrid.avenue(p.getX(), p.getZ())
+                            && !before.get(p).isAir() && city.getBlockState(p).isAir()), "and nothing of the avenue");
+                    WayBack.cancel(server);
+                    var changed = before.entrySet().stream().filter(e -> city.getBlockState(e.getKey()).getBlock() != e.getValue().getBlock()).findFirst();
+                    h.assertTrue(changed.isEmpty(), "Home: the building stands again" + changed.map(e -> ", but " + e.getKey() + " was " + e.getValue()).orElse(""));
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
+    /** Stands {@code p} in the open a few blocks from him, near enough to a building to be thrown into one. */
+    private static void besideABuilding(FrozenCityFight.Fight f, FakePlayer p) {
+        Vec3 him = f.sylar.position();
+        for (double away = 5; away <= 11; away++) for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8;
+            Vec3 to = him.add(Math.cos(a) * away, 0, Math.sin(a) * away);
+            to = new Vec3(to.x, FrozenCityGeometry.stand(f.level, to.x, him.y + 0.5, to.z), to.z);
+            if (Math.abs(to.y - him.y) > 1.1 || FrozenCityThrow.lot((int) Math.floor(to.x), (int) Math.floor(to.z))) continue;
+            p.moveTo(to.x, to.y, to.z);
+            if (p.level().noCollision(p) && FrozenCityThrow.into(f, p) != null) return;
+        }
+        throw new AssertionError("Nowhere near him to be thrown into a building from " + him);
     }
 
     /** {@code p} can be hurt from now on, its spawn protection over. */
