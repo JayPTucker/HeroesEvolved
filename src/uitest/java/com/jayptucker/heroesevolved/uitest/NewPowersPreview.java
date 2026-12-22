@@ -426,7 +426,7 @@ public final class NewPowersPreview {
         s.add(new Scene("e04-dusk-first", FIRST).hud().set(crowd).hold(lights, 50).shoot(4, 9, 14, 24, 46, 56));
         s.add(new Scene("e05-take", Lens.still(-5, 2.4, .5, .2, 1.4, 3.4)).time(NIGHT).set(p -> { lantern(p, 2, 1, 4); foe(p, -1, 6, false); look(p, 2.5, 1.5, 4.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).at(20, p -> look(p, -3, 0, 3)).at(24, p -> { p.setShiftKeyDown(true); again(p, lights); }).at(28, p -> p.setShiftKeyDown(false)).shoot(3, 6, 10, 16, 26, 30, 34, 42));
         s.add(new Scene("e06-take-first", FIRST).hud().time(NIGHT).set(p -> { lantern(p, 0, 1, 4); look(p, .5, 1.5, 4.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).shoot(3, 7, 12, 22));
-        s.add(new Scene("e07-patch", over).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 4, anchor.z)).tap(lights).shoot(2, 8, 11, 14, 18, 26, 40));
+        s.add(new Scene("e07-patch", over).at(-3, p -> p.setShiftKeyDown(false)).at(-1, p -> p.teleportTo(anchor.x, anchor.y + 4, anchor.z)).tap(lights).shoot(2, 8, 11, 14, 18, 26, 40));
         s.add(new Scene("e08-blind", CLOSE).time(LATE).set(p -> { foe(p, 0, 2, false); look(p, 0, 1, 2); }).at(-1, p -> com.jayptucker.heroesevolved.newpower.Press.dodge(p, (LivingEntity) ACTORS.getFirst())).tap(lights).shoot(2, 5, 9, 20, 36));
         s.add(new Scene("e09-throw", WIDE).time(NIGHT).with(16, "shade_light_fingers").set(p -> { lantern(p, 2, 1, 3); foe(p, -1, 9, false); foe(p, 1, 10, false); look(p, 2.5, 1.5, 3.5); }).at(-1, p -> p.setShiftKeyDown(true)).tap(lights).at(20, p -> look(p, 0, 0, 8)).at(24, p -> { p.setShiftKeyDown(true); again(p, lights); }).at(28, p -> p.setShiftKeyDown(false)).shoot(12, 25, 27, 29, 32, 36, 44));
         // Hand Shadows

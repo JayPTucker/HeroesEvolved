@@ -90,7 +90,8 @@ Part of the notes for coding agents: start at [AGENTS.md](../../../AGENTS.md).
   fading them made them grey (`ShadeArt.home`, `spat`).
 - **A made dark is blue.** The same ink at half strength over grass is mud; it needs `DEEP` mixed in, more at the edge.
 - **A flat thing seen along its own plane is a line,** and its maker always looks along it. For them only, `creature` turns
-  a Hand Shadow three quarters, about the spot where it bites, so the hit still lands where it is drawn.
+  a Hand Shadow three quarters, about the spot where it bites, so the hit still lands where it is drawn. A crescent does the same for
+  any eye it stands on edge to (`ShadeShapes.faced`): in first person every blow was a wire down the middle of the view.
 - **Anything thrown near the eye fades** (`scrap`): one scrap a hand's width away covered a third of the screen.
 - **A held piece must give way to the newest of its kind.** The crocodile's jaw reads the pool's synced `JAWS`, so an old
   piece still alive opened its mouth again, wherever it had been cast, with the next press.

@@ -352,6 +352,6 @@ public final class LightsOut {
         }
     }
 
-    static void forget(ServerPlayer p) { CARRIED.remove(p.getUUID()); }
+    static void forget(ServerPlayer p) { if (CARRIED.remove(p.getUUID()) != null) Marks.CARRIES.off(p); }
     static void clear() { CARRIED.clear(); }
 }

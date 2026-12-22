@@ -509,10 +509,21 @@ final class ShadeShapes {
 
     // ---- Marks
 
+    /** One that stands on edge to the eye is a wire down the view, as every blow is to whoever strikes it: turned toward them, as far as it takes to be a crescent. */
+    private static Vec3 faced(Canvas c, Vec3 at, Vec3 n) {
+        if (Math.abs(n.y) > .8) return n;
+        Vec3 view = c.camera().subtract(at);
+        if (view.lengthSqr() < 1e-4) return n;
+        view = view.normalize();
+        double f = n.dot(view), want = f < -.2 ? -.5 : .5;
+        Vec3 flat = n.subtract(view.scale(f));
+        return Math.abs(f) >= .5 || flat.lengthSqr() < 1e-4 ? n : view.scale(want).add(flat.normalize().scale(Math.sqrt(1 - want * want)));
+    }
+
     /** A crescent of moonlight across {@code axis}: thick in the middle, gone at its ends (the mark of a touch, and of every blow). */
     static void crescent(Canvas c, Vec3 at, Vec3 axis, double r, double mid, double span, double w, double a, float[] col) {
         if (c.solid() || a <= .003 || r <= 0) return;
-        Vec3 n = axis.normalize(), u = (Math.abs(n.y) > .9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(n).normalize(), v = n.cross(u);
+        Vec3 n = faced(c, at, axis.normalize()), u = (Math.abs(n.y) > .9 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).cross(n).normalize(), v = n.cross(u);
         int of = 22;
         float al = (float) (a * (c.soft() ? .75 : .55));
         double[] was = null;

@@ -436,7 +436,7 @@ final class ShadeArt {
             // Cupped: its edges stand higher than its middle.
             ink(c, rows(polys, .1, 150), (u, v, o) -> { m.at(u, v, o); o[1] += .32 * u * u * smooth(h, h + .8, v); }, new Ink().a(on).rim(1).w(.05).light(0, -.9).wide(.2).deep((u, v) -> .7 * (1 - smooth(h, h + 2, v))));
         });
-        hole(c, foot, .9 * on, 4);
+        hole(c, from, .9 * on, 4);
         if (t < 14) for (int i = 0; i < 2; i++) mark(c, HIGH, at.add(0, -.05, 0), new Vec3(0, 1, .001), .9 + .1 * t, i * Math.PI + .5, 2.6, .2, bump(t, 3, 5, 7, 14));
     }
 
@@ -558,11 +558,11 @@ final class ShadeArt {
                 Lay m = sheet(foot, out.scale(-1), s -> (Math.PI / 2 * (1 - s / arc) + .12) * kk, arc, 16);
                 double[] plate = new double[44];
                 for (int j = 0; j <= 10; j++) { double x = j / 10.0, w = Math.PI * R / n * Math.cos(x * Math.PI / 2 * .985) * 1.02; plate[j * 2] = -w; plate[j * 2 + 1] = x * arc; plate[42 - j * 2] = w; plate[43 - j * 2] = x * arc; }
-                double al = smooth(0, .2, kk) * (inside ? .42 : 1);
-                ink(c, rows(List.of(plate), .14 * q), m, new Ink().rim(0).a(al * .97).wide(.6).deep(.05));
+                double al = smooth(0, .2, kk) * (inside ? .5 : 1);
+                ink(c, rows(List.of(plate), .14 * q), m, new Ink().rim(0).a(al * .97).wide(.6).deep(inside ? .5 : .05));
                 Lay up = (u, v, o) -> { m.at(u, v, o); o[0] += .014 * out.x; o[1] += .014; o[2] += .014 * out.z; };
                 List<double[]> scutes = move(List.of(new double[]{-.3, .16, .3, .16, .54, .62, .42, 1.18, -.42, 1.18, -.54, .62}, new double[]{-.36, 1.32, .36, 1.32, .27, 1.95, 0, 2.3, -.27, 1.95}), 0, 0, q, 0);
-                ink(c, rows(scutes, .1 * q), up, new Ink().rim(.95 * smooth(.5, 1, kk)).w(.045).light(.3, .8).a(al).wide(.6).deep(inside ? .12 : .62));
+                ink(c, rows(scutes, .1 * q), up, new Ink().rim(.95 * smooth(.5, 1, kk)).w(.045).light(.3, .8).a(al).wide(.6).deep(inside ? 1 : .62));
             });
         }
     }
@@ -743,7 +743,7 @@ final class ShadeArt {
                 double x0 = (R - R * Math.cos(ph)) * q + R * (1 - q) * .5, y0 = R * Math.sin(ph) * q, xx = x0 * cs - y0 * sn, yy = x0 * sn * -1 + y0 * cs, side = -n * (R - xx);
                 o[0] = at.x + x.x * side + z.x * across; o[1] = at.y + Math.max(.03, yy); o[2] = at.z + x.z * side + z.z * across;
             };
-            lay(c, HIGH, at.add(x.scale(-n * R * .7)).add(0, R * .4, 0), () -> ink(c, handRows(.5, 1.15, n, .25), on, new Ink().rim(1).w(.024).wide(.05).light(-n * .5, .8).a(smooth(0, .15, k) * (inside ? .5 : .97)).deep((u, v) -> .8 * (1 - smooth(-.2, .55, v)))));
+            lay(c, HIGH, at.add(x.scale(-n * R * .7)).add(0, R * .4, 0), () -> ink(c, handRows(.5, 1.15, n, .25), on, new Ink().rim(1).w(.024).wide(.05).light(-n * .5, .8).a(smooth(0, .15, k) * (inside ? .6 : .97)).deep((u, v) -> inside ? 1 : .8 * (1 - smooth(-.2, .55, v)))));
         }
     }
 
@@ -763,12 +763,14 @@ final class ShadeArt {
                     quad(c, dome(eye, R, i, j, A, E, top), dome(eye, R, i, j + 1, A, E, top), dome(eye, R, i + 1, j + 1, A, E, top), dome(eye, R, i + 1, j, A, E, top), col, q, q, q, q);
                 }
                 // And down past the edge of the land, on whichever side it has reached, or a strip of day is left along the ground.
+                // It hangs where the land is about to go pale with distance, not out where the sky is.
+                double L = Math.min(R, Minecraft.getInstance().options.getEffectiveRenderDistance() * 16 * .8);
                 for (int i = 0; i < 48; i++) {
                     double from = i * TAU / 48, to = (i + 1) * TAU / 48, near = smooth(.02, .3, Math.sin((from + to) / 2) > 0 ? top : top - Math.PI + .3);
                     if (near <= 0) continue;
-                    Vec3 l = new Vec3(Math.cos(from), 0, -Math.sin(from)).scale(R), r = new Vec3(Math.cos(to), 0, -Math.sin(to)).scale(R);
+                    Vec3 l = new Vec3(Math.cos(from), 0, -Math.sin(from)).scale(L), r = new Vec3(Math.cos(to), 0, -Math.sin(to)).scale(L);
                     float q = (float) ((day ? .96 : .7) * al * near);
-                    quad(c, eye.add(l), eye.add(r), eye.add(r).add(0, -.5 * R, 0), eye.add(l).add(0, -.5 * R, 0), mix(INK, DEEP, .6F), q, q, q, q);
+                    quad(c, eye.add(l).add(0, day ? .05 * L : 0, 0), eye.add(r).add(0, day ? .05 * L : 0, 0), eye.add(r).add(0, -.5 * L, 0), eye.add(l).add(0, -.5 * L, 0), mix(INK, DEEP, .6F), q, q, q, q);
                 }
                 for (int i = 0; i < 110; i++) {
                     double u = .12 + 2.9 * hash(5, i), b = .05 + 2.9 * hash(6, i), s = R * .0035 * (.6 + hash(7, i)) * (.8 + .2 * Math.sin(t * .2 + i));
