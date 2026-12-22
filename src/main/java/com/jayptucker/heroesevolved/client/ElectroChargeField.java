@@ -296,7 +296,7 @@ public final class ElectroChargeField {
                 firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 SunVeins.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), player, event.getArm(), arm, partial);
                 ShardBlade.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
-                com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial);
+                com.jayptucker.heroesevolved.client.aged.AgeLayer.firstPersonArm(event.getPoseStack(), event.getMultiBufferSource(), event.getPackedLight(), player, event.getArm(), arm, partial, true);
             } finally {
                 drawing = false;
             }

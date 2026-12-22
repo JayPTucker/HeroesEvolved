@@ -54,7 +54,7 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
         if (e.isInvisible() && !AshBodies.busy()) return;
         if (!AshBodies.busy() && e instanceof AbstractClientPlayer player && getParentModel() instanceof net.minecraft.client.model.HumanoidModel<?> body && ScrapBlade.shows(player)) {
             boolean right = player.getMainArm() == HumanoidArm.RIGHT;
-            ScrapBlade.draw(player, pose, buffers, light, right ? body.rightArm : body.leftArm, right ? 1 : -1, partial);
+            ScrapBlade.draw(player, pose, buffers, light, right ? body.rightArm : body.leftArm, right ? 1 : -1, partial, false);
         }
         if (IrisLink.shadowPass()) return;
         ResourceLocation id = AgedSkin.body(e, getParentModel(), getTextureLocation(e), partial);
@@ -79,8 +79,10 @@ public final class AgeLayer<T extends LivingEntity, M extends EntityModel<T>> ex
     public static boolean shows(AbstractClientPlayer player) { return ClientReserves.get(player.getId(), "entropy") != null || ClientAged.get(player.getId()) != null; }
 
     /** One of your own hands, its pose already set on {@code arm} and {@code pose} where it was drawn. */
-    public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial) {
-        if (side == player.getMainArm() && ScrapBlade.shows(player)) ScrapBlade.draw(player, pose, buffers, light, arm, side == HumanoidArm.RIGHT ? 1 : -1, partial);
+    public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial) { firstPersonArm(pose, buffers, light, player, side, arm, partial, false); }
+    /** {@code resting}: vanilla's own empty hand, with no gesture on it. */
+    public static void firstPersonArm(PoseStack pose, MultiBufferSource buffers, int light, AbstractClientPlayer player, HumanoidArm side, ModelPart arm, float partial, boolean resting) {
+        if (side == player.getMainArm() && ScrapBlade.shows(player)) ScrapBlade.draw(player, pose, buffers, light, arm, side == HumanoidArm.RIGHT ? 1 : -1, partial, resting);
         if (!shows(player) || IrisLink.shadowPass() || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) return;
         ResourceLocation id = AgedSkin.body(player, renderer.getModel(), player.getSkin().texture(), partial);
         if (id == null) return;

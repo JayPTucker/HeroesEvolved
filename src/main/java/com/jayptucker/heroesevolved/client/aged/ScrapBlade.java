@@ -34,7 +34,7 @@ final class ScrapBlade {
     }
 
     /** On an arm whose pose is set but not yet on {@code pose}. {@code side} 1 for the right arm. */
-    static void draw(LivingEntity e, PoseStack pose, MultiBufferSource buffers, int light, ModelPart arm, float side, float partial) {
+    static void draw(LivingEntity e, PoseStack pose, MultiBufferSource buffers, int light, ModelPart arm, float side, float partial, boolean resting) {
         ClientReserves.Held held = ClientReserves.get(e.getId(), "entropy");
         if (held == null) return;
         float k = held.eased(EntropyService.SCRAP, partial);
@@ -45,7 +45,9 @@ final class ScrapBlade {
         pose.scale(1 / 16F, 1 / 16F, 1 / 16F);
         pose.translate(-side, 9.4F, 0);
         // Out of the front of the fist and a little up, as a sword is carried.
-        pose.mulPose(Axis.XP.rotationDegrees(-22));
+        // Your own empty hand at rest is held palm up by vanilla, so there it has to be turned to stand beside the view.
+        if (resting) { pose.mulPose(Axis.YP.rotationDegrees(30 * side)); pose.mulPose(Axis.XP.rotationDegrees(56)); }
+        else pose.mulPose(Axis.XP.rotationDegrees(-22));
         box(pose, out, light, 0, 0, 1.2F, .55F, .75F, 2.6F, 0x3B2A1B);
         for (int i = 0; i < 3; i++) box(pose, out, light, 0, 0, -.2F + 1.3F * i, .68F, .86F, .28F, 0x5A4630);
         pose.pushPose();

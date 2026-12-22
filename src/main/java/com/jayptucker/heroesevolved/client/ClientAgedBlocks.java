@@ -57,6 +57,8 @@ public final class ClientAgedBlocks {
         final List<Face> faces = new ArrayList<>();
         /** Ticks the edge takes over a block, and when it stops. */
         public float pace = 1.4F, last;
+        /** Everything Goes: it is taken back the way it went, an edge again, instead of coming clean where it lies. */
+        public boolean sweeps;
         /** Which way it lies (a hand's fingers), and how long it runs. */
         public Vec3 way = new Vec3(0, 0, 1);
         double nearest = 1e9, farthest;
@@ -88,6 +90,11 @@ public final class ClientAgedBlocks {
     private ClientAgedBlocks() {}
 
     public static boolean live() { return !PATCHES.isEmpty(); }
+    /** What a wall worn thin really is, where this client has been given something clear in its place; or null. For Jade. */
+    public static @Nullable BlockState thin(BlockPos pos) {
+        for (Patch p : PATCHES) if (p.look == Look.PAPER) { Cell c = p.cells.get(pos); if (c != null) return c.was; }
+        return null;
+    }
     /** Every stretch playing, for what falls out of it ({@code EntropyBody}). */
     public static List<Patch> all() { return PATCHES; }
 
@@ -104,17 +111,19 @@ public final class ClientAgedBlocks {
     }
 
     /** A stretch this client lays itself: {@code when} gives the ticks each block is reached and let go, or null to leave it out. */
-    public static Patch lay(Look look, Vec3 centre, double radius, int up, int down, int life, Vec3 way, java.util.function.Function<BlockPos, float[]> when) {
+    public static Patch lay(Look look, Vec3 centre, double radius, int up, int down, int life, Vec3 way, java.util.function.Function<BlockPos, float[]> when) { return lay(look, centre, radius, up, down, life, way, false, when); }
+    /** {@code sweeps}: on the ground itself, under whatever stands on it, and taken back as an edge ({@link Patch#sweeps}). */
+    public static Patch lay(Look look, Vec3 centre, double radius, int up, int down, int life, Vec3 way, boolean sweeps, java.util.function.Function<BlockPos, float[]> when) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return null;
         same(level);
         Patch patch = new Patch(own--, Kind.AGE, look, centre, life, level.getGameTime());
-        patch.way = way;
+        patch.way = way; patch.sweeps = sweeps;
         int r = Mth.ceil(radius);
         BlockPos c = BlockPos.containing(centre);
         for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
             if (x * x + z * z > (radius + .7) * (radius + .7)) continue;
-            BlockPos top = EntropyGeometry.surface(level, c.getX() + x, centre.y, c.getZ() + z, up, down);
+            BlockPos top = sweeps ? EntropyGeometry.ground(level, c.getX() + x, centre.y, c.getZ() + z, up, down) : EntropyGeometry.surface(level, c.getX() + x, centre.y, c.getZ() + z, up, down);
             if (top == null) continue;
             float[] t = when.apply(top);
             if (t != null) add(patch, top, level.getBlockState(top), t[0], t[1]);
@@ -137,16 +146,41 @@ public final class ClientAgedBlocks {
         double run = patch.farthest - patch.nearest;
         patch.pace = run < .8 ? 5 : (float) Mth.clamp((patch.last - first) / run, .7, 8);
         for (Cell c : patch.cells.values()) c.open = open(patch, c.pos);
-        // What an older stretch already covers is painted by it alone.
+        // Handful draws its own ground: the stretch the server lays under it would put block-shaped edges inside the hand.
+        if (patch.look == Look.OLD && patch.kind == Kind.AGE) for (Patch hand : PATCHES) if (hand.look == Look.HAND) for (Cell c : patch.cells.values()) if (hand.cells.containsKey(c.pos)) c.built = true;
         PATCHES.add(patch);
+        joins(patch);
         while (PATCHES.size() > 48) free(PATCHES.removeFirst());
+    }
+    /** A ring or a line of footprints comes as many stretches: where a new one meets an older one there's no edge left between them. */
+    private static void joins(Patch patch) {
+        if (patch.look != Look.OLD || patch.kind != Kind.AGE) return;
+        for (Patch old : PATCHES) {
+            if (old == patch || old.look != Look.OLD || old.kind != Kind.AGE) continue;
+            java.util.Set<Cell> closed = new java.util.HashSet<>();
+            for (BlockPos pos : patch.cells.keySet()) for (Direction d : Direction.Plane.HORIZONTAL) for (int y = -1; y <= 1; y++) {
+                Cell by = old.cells.get(pos.relative(d).above(y));
+                if (by == null || by.open == 0) continue;
+                int now = open(old, by.pos);
+                if (now != by.open) { by.open = now; closed.add(by); }
+            }
+            if (!closed.isEmpty()) for (Face f : old.faces) if (closed.contains(f.cell)) f.next = Math.min(f.next, old.age(0) + 2);
+        }
+    }
+    private static boolean covered(Patch by, BlockPos pos) {
+        if (by.look != Look.OLD || by.kind != Kind.AGE) return false;
+        for (Patch q : PATCHES) {
+            if (q == by || q.look != Look.OLD || q.kind != Kind.AGE) continue;
+            for (int y = -1; y <= 1; y++) { Cell c = q.cells.get(pos.above(y)); if (c != null && q.age(0) < c.until) return true; }
+        }
+        return false;
     }
     /** The sides the same surface goes on past, unaged: where the edge has stopped. */
     private static int open(Patch patch, BlockPos pos) {
         int bits = 0;
         for (Direction d : Direction.values()) {
             BlockPos next = pos.relative(d);
-            if (patch.cells.containsKey(next) || patch.cells.containsKey(next.above()) || patch.cells.containsKey(next.below())) continue;
+            if (patch.cells.containsKey(next) || patch.cells.containsKey(next.above()) || patch.cells.containsKey(next.below()) || covered(patch, next)) continue;
             if (d.getAxis().isVertical() ? !world.getBlockState(next).isAir() : !world.getBlockState(next).isAir() || !world.getBlockState(next.below()).isAir()) bits |= 1 << d.get3DDataValue();
         }
         return bits;
@@ -210,7 +244,7 @@ public final class ClientAgedBlocks {
                 budget[0]--;
             }
         }
-        for (Cell c : p.cells.values()) if (c.on != null) c.gone = !world.getBlockState(c.pos).is(c.on);
+        for (Cell c : p.cells.values()) if (c.on != null) c.gone = !world.getBlockState(c.pos).is(c.on); else if (p.look == Look.PAPER) c.gone = world.getBlockState(c.pos).isAir();
         boolean light = (world.getGameTime() & 15) == 0;
         for (Face f : p.faces) {
             if (light) AgedTiles.relight(world, f);
@@ -221,8 +255,11 @@ public final class ClientAgedBlocks {
             else paint(p, f, age);
             f.painted = true;
             if (age >= f.settled && !ragged(p, f)) f.keep = null;
-            f.next = age < f.settled ? age + step : age < f.cell.until - 1 ? ragged(p, f) && age < p.last + 160 ? age + 8 : f.cell.until - 1 : age + 2;
+            float lets = f.cell.until - (p.sweeps ? 4 : 1);
+            f.next = age < f.settled ? age + step : age < lets ? Math.min(lets, ragged(p, f) && age < p.last + 160 ? age + 8 : lets) : p.sweeps ? age + step : age + 2;
         }
+        // What has come clean is let go at once: painting nothing over and over would leave the rest of it waiting.
+        if (p.kind != Kind.FALL && p.kind != Kind.TOPPLE) p.faces.removeIf(f -> { if (age <= f.cell.until + (p.sweeps ? 5 : CLEANS + 1)) return false; AgedTiles.free(f); return true; });
         if (p.kind == Kind.FALL) p.faces.removeIf(f -> { if (age <= f.cell.delay + 1.5F) return false; AgedTiles.free(f); return true; });
     }
     private static boolean ragged(Patch p, Face f) { return p.look == Look.OLD && f.cell.open != 0; }
@@ -261,8 +298,12 @@ public final class ClientAgedBlocks {
             float h1 = Ageing.hash(seed, i), h2 = Ageing.hash(seed + 1, i), h3 = Ageing.hash(seed + 2, i);
             f.put(i, switch (p.look) {
                 case OLD, CRUST -> {
-                    if (h1 < clean) yield 0;
                     float m = f.keep[i * 3], wob = f.keep[i * 3 + 1];
+                    if (p.sweeps) {
+                        float left = f.cell.until - f.keep[i * 3 + 2] * .55F - age + wob * 4;
+                        if (left < 0) yield 0;
+                        if (left < 1.5F) yield 0xFF000000 | (h1 < .2F ? Ageing.VERD_D : h1 < .6F ? Ageing.VERD : Ageing.VERD_L);
+                    } else if (h1 < clean) yield 0;
                     float reached = f.cell.delay + f.keep[i * 3 + 2], b = (age - reached) / pace * (p.look == Look.CRUST ? 1.2F : 1) + wob * 1.4F;
                     // The print it started at stays to be seen.
                     if (p.look == Look.OLD && b > .3F && f.cell.far < 1.2 && printed(p, f, x, y, z)) yield 0xFF000000 | Ageing.EARTH_D;
@@ -272,12 +313,13 @@ public final class ClientAgedBlocks {
                     yield c == Ageing.FRESH ? p.kind == Kind.TOPPLE ? 0xFF000000 | base : 0 : 0xFF000000 | c;
                 }
                 case PAPER -> {
-                    float b = (age - f.cell.delay) * .07F + Ageing.ragged(x, y, z) * 1.6F, rim = Math.min(1, edge(f) * 3);
+                    // From the palm outward, with the edge no wider than it is on anything else.
+                    float b = (age - 1 - (float) new Vec3(x, y, z).distanceTo(p.from) * 2.6F) * .16F + Ageing.ragged(x, y, z) * 1.3F, rim = Math.min(1, edge(f) * 3);
                     if (b < 0 || h1 < clean) yield 0;
                     // Paper: pale, a little see-through, with its fibres in it and a browner edge.
                     float fibre = Ageing.noise(41, x * 5 + z * 5, y * 22, 0) * .6F + Ageing.noise(43, x * 19 + z * 19, y * 6, 2) * .4F;
                     int c = Ageing.mix(Ageing.mix(0xD9C8A0, 0xB79A68, fibre), Ageing.RUST, .5F * (1 - rim));
-                    int a = b < .3F ? 235 : Math.round(Mth.lerp(rim, 190, fibre > .62F ? 104 : 62));
+                    int a = b < .3F ? 235 : Math.round(Mth.lerp(rim, 190, Mth.lerp(Mth.clamp((b - .3F) * 1.2F, 0, 1), 200, fibre > .62F ? 104 : 62)));
                     yield a << 24 | (b < .3F ? h1 < .5F ? Ageing.VERD : Ageing.VERD_L : c);
                 }
                 case ROAD -> {

@@ -168,7 +168,7 @@ final class EntropyGreatArt {
         Vec3 at = a.origin();
         double r = a.scale();
         int seed = seed(a);
-        if (first(a, t)) ClientAgedBlocks.lay(Look.OLD, at, r, 6, 7, (int) (a.piece().ticks - t), a.facing(), p -> {
+        if (first(a, t)) ClientAgedBlocks.lay(Look.OLD, at, r, 6, 7, (int) (a.piece().ticks - t), a.facing(), true, p -> {
             double d = Vec3.atCenterOf(p).subtract(at).horizontalDistance();
             float in = reaches(d, false);
             return in < 0 ? null : new float[]{in - t, reaches(d, true) - t + 2};
@@ -211,23 +211,31 @@ final class EntropyGreatArt {
         double r = a.scale() * easeOut(t / 14);
         if (c.solid()) {
             float k = light(c, at);
-            for (int i = 0, m = steps(c, at, 340); i < m; i++) {
+            // A slow fall of ash all the way round, as if the air at the edge of it were wearing out too.
+            for (int i = 0, m = steps(c, at, 680); i < m; i++) {
                 int q = seed + i;
                 if (hash(q, 9) > on) continue;
-                // Three slow bands, each its own way round.
-                int band = i % 3;
-                double turn = hash(q, 1) * 6.28 + t * (.006 + .004 * band) * (band == 1 ? -1 : 1), high = .12 + 3.6 * Math.pow(hash(q, 2), 1.6) + .12 * Math.sin(t * .05 + i), d = r * (.94 + .06 * hash(q, 3)) * Math.sqrt(1 - Math.pow(high / (a.scale() * 1.15), 2));
-                Vec3 p = flat(at, d, turn, high);
-                flake(c, p, .05 + .03 * hash(q, 4), t * .16F + i, false, pick(i % 7 == 0 ? GREENS : GREYS, q, 5), k, q);
+                double fell = (hash(q, 2) + t * (.005 + .006 * hash(q, 6))) % 1, high = 4.6 * Math.pow(1 - fell, 1.35);
+                double turn = hash(q, 1) * 6.28 + t * .0035 + .05 * Math.sin(t * .04 + i), d = r * (.965 + .07 * hash(q, 3)) * Math.sqrt(Math.max(0, 1 - Math.pow(high / (a.scale() * 1.15), 2)));
+                Vec3 p = flat(at, d, turn, 0);
+                flake(c, new Vec3(p.x, at.y + high, p.z), (.055 + .075 * hash(q, 4)) * smooth(0, .08F, (float) fell) * (1 - smooth(.94F, 1, (float) fell)), t * .12F + i, false, pick(i % 6 == 0 ? RUSTS : GREYS, q, 5), k, q);
             }
-            skirt(c, at, t, a.scale() * .5, 70, GREYS, seed + 3);
-        }
-        if (c.soft()) {
-            // Where it stops, on the ground: a worn track, broken, so a friend can see how far to stand.
-            Vec3[] loop = new Vec3[72];
-            for (int i = 0; i < loop.length; i++) { Vec3 p = flat(at, r, i * TWO_PI / loop.length, 0); loop[i] = new Vec3(p.x, floorAt(c, p, at.y) + .04, p.z); }
-            for (int i = 0; i < loop.length; i++) if (hash(seed, i) > .3F && Math.abs(loop[i].y - loop[(i + 1) % loop.length].y) < 1.2)
-                c.ribbon(new Vec3[]{loop[i], loop[(i + 1) % loop.length]}, .2F, dim(ASH, light(c, at) * c.daylight), .42F * on, .42F * on);
+            // And where it comes down: it lies where it fell, block by block, so the line of it is seen from far off and stays put as the bearer walks.
+            int far = ceil(r + 1);
+            for (int x = -far; x <= far; x++) for (int z = -far; z <= far; z++) {
+                double cx = floor(at.x) + x + .5, cz = floor(at.z) + z + .5, d = Math.sqrt((cx - at.x) * (cx - at.x) + (cz - at.z) * (cz - at.z));
+                if (Math.abs(d - r) > 1.5) continue;
+                double low = Double.NaN;
+                for (int i = 0; i < 7; i++) {
+                    int q = (floor(cx) * 73 + floor(cz) * 179) * 11 + i;
+                    double px = cx + hash(q, 1) - .5, pz = cz + hash(q, 2) - .5, off = Math.abs(Math.sqrt((px - at.x) * (px - at.x) + (pz - at.z) * (pz - at.z)) - r);
+                    double s = (.06 + .09 * hash(q, 3)) * on * (1 - smooth(.35F, 1.1F, (float) (off + .5 * hash(q, 4))));
+                    if (s < .01) continue;
+                    if (Double.isNaN(low)) low = floorAt(c, new Vec3(cx, at.y, cz), at.y);
+                    flake(c, new Vec3(px, low + .012 + .02 * hash(q, 6), pz), s, 0, true, pick(GREYS, q, 5), k, q);
+                }
+            }
+            skirt(c, at, t, a.scale() * .5, 90, GREYS, seed + 3);
         }
     }
 
@@ -239,7 +247,7 @@ final class EntropyGreatArt {
         if (!c.solid()) return;
         float k = light(c, at), held = smooth(4, GOOD_TAKES, t) * (1 - smooth(GOOD_GIVES, GOOD_GIVES + 5, t));
         Vec3 r = hand(c, body, true), l = hand(c, body, false);
-        for (int i = 0; i < 70; i++) {
+        for (int i = 0; i < 150; i++) {
             int q = seed + i;
             if (hash(q, 9) > held) continue;
             // It crawls up both arms to the shoulders and turns there, waiting.
@@ -247,9 +255,9 @@ final class EntropyGreatArt {
             double u = (hash(q, 1) + t * .012) % 1, turn = t * .22 + hash(q, 2) * 6.28;
             Vec3 p = palm.lerp(top, u);
             Vec3[] b = across(top.subtract(palm));
-            flake(c, on(p, b, turn, .2 + .1 * hash(q, 3)), .04, t + i, false, pick(i % 4 == 0 ? RUSTS : GREYS, q, 4), k, q);
+            flake(c, on(p, b, turn, .19 + .16 * hash(q, 3)), .035 + .03 * hash(q, 5), t + i, false, pick(i % 4 == 0 ? RUSTS : GREYS, q, 4), k, q);
         }
-        clump(c, r, .05F * held, t, k, seed); clump(c, l, .05F * held, t, k, seed + 9);
+        clump(c, r, .1F * held, t, k, seed); clump(c, l, .1F * held, t, k, seed + 9);
         skirt(c, at, t - GOOD_GIVES - 1, 2.6, 70, GREYS, seed + 3);
     }
     private static void clump(Canvas c, Vec3 at, float s, float t, float k, int seed) { EntropyArt.clump(c, at, s, t, k, GREYS, seed); }

@@ -387,7 +387,7 @@ public final class NewPowersPreview {
         s.add(new Scene("b04-print-first", FIRST).hud().set(p -> { armed(p, 0, 2.4); look(p, 0, 1.15, 2.4); }).tap(print).shoot(2, 4, 7, 12, 30, 60));
         s.add(new Scene("b05-keep", near).set(p -> { foe(p, 0, 2, false); look(p, 0, 1.15, 2); }).hold(print, 40).shoot(10, 24, 38));
         s.add(new Scene("b06-vault", beside).set(p -> { armed(p, 0, 2.8); look(p, 0, 1.6, 2.8); }).at(-3, p -> Casts.launch(p, new Vec3(0, .45, .1))).tap(print).shoot(2, 4, 6, 9, 13));
-        s.add(new Scene("b07-trail", WIDE).set(p -> { foe(p, 1.2, 3, false); foe(p, 1.2, 5, false); foe(p, 1.2, 7, false); }).at(0, p -> p.setSprinting(true)).walk(-2, 24).tap(print).shoot(3, 7, 12, 18));
+        s.add(new Scene("b07-trail", Lens.still(-7, 2.8, 4, 0, 1, 4)).set(p -> { foe(p, 1, 3, false); foe(p, 1, 5, false); foe(p, 1, 7, false); }).at(0, p -> p.setSprinting(true)).walk(0, 24).tap(print).shoot(3, 7, 12, 18));
         s.add(new Scene("b08-ground-print", low).set(p -> { ground(p); look(p, 0, 0, 2); }).tap(print).shoot(5, 12, 24));
         // Bare Hand
         s.add(new Scene("c01-catch", beside).set(p -> armed(p, 0, 2)).tap(hand).at(4, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.blow(p, (LivingEntity) ACTORS.getFirst())).shoot(2, 4, 6, 8, 12, 18));
@@ -418,7 +418,7 @@ public final class NewPowersPreview {
         s.add(new Scene("f04-fan-night", low).time(NIGHT).with(12).set(p -> { ground(p); look(p, 0, .4, 5); }).tap(ground).shoot(14, 34));
         s.add(new Scene("f05-first", FIRST).hud().with(12).set(p -> { foe(p, 0, 5, false); look(p, 0, .8, 5); }).tap(ground).shoot(3, 8, 16, 30));
         s.add(new Scene("f06-land", low).with(12).at(-8, p -> Casts.launch(p, new Vec3(0, .7, 0))).tap(ground).shoot(4, 10, 16, 24, 40, 70));
-        s.add(new Scene("f07-road", over).with(12).set(p -> look(p, 0, 1.4, 8)).at(0, p -> p.setSprinting(true)).walk(-2, 24).tap(ground).shoot(6, 14, 28));
+        s.add(new Scene("f07-road", over).with(22).set(p -> look(p, 0, 1.4, 8)).at(0, p -> p.setSprinting(true)).walk(0, 24).tap(ground).shoot(6, 14, 28));
         // The tree's own moves
         s.add(new Scene("g01-scrap", hands).with(12, "entropy_scrap").set(p -> spoils(p)).tap("entropy_scrap").shoot(6, 12, 18, 30));
         s.add(new Scene("g02-scrap-first", FIRST).hud().with(12, "entropy_scrap").set(p -> spoils(p)).tap("entropy_scrap").shoot(6, 12, 24));
@@ -459,7 +459,7 @@ public final class NewPowersPreview {
         s.add(new Scene("m01-ash", near).with(20).set(p -> armed(p, 0, 2.4)).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).shoot(1, 4, 8, 12, 18, 24, 30, 36, 44, 58));
         s.add(new Scene("m02-whats-left", beside).with(28, "entropy_whats_left").set(p -> { foe(p, 0, 2.6, false); foe(p, 0, 5, false); look(p, 0, 1.15, 2.6); }).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).tap(50, give).shoot(6, 20, 45, 54, 60, 66, 72, 78, 90));
         s.add(new Scene("m03-ash-night", near).time(NIGHT).set(p -> foe(p, 0, 2.4, false)).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.ash(p, (LivingEntity) ACTORS.getFirst())).shoot(8, 22, 34));
-        s.add(new Scene("m04-statue", FRONT).set(p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.still(p)).shoot(20, 40));
+        s.add(new Scene("m04-statue", near).at(0, p -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.still(p)).shoot(8, 24, 40, 64));
         // What it looks like on everything: bodies, armour, tools, blocks
         Lens row = Lens.still(0, 2.6, -1, 0, 1, 6);
         s.add(new Scene("o01-bodies", row).with(20).set(NewPowersPreview::bodies).at(0, p -> ACTORS.forEach(e -> com.jayptucker.heroesevolved.entropy.EntropyPreviewLink.print(p, (LivingEntity) e, 2))).shoot(-2, 20, 44, 80, 130));
@@ -604,6 +604,8 @@ public final class NewPowersPreview {
         Casts.forget(p); com.jayptucker.heroesevolved.expansion.Signatures.forget(p); Soaring.stop(p, false); FightingStyles.forget(p);
         ACTORS.forEach(Entity::discard); ACTORS.clear();
         ServerLevel world = world(p);
+        // Whatever a move took out of the world or put in it is back first, or it would come back over a later scene.
+        com.jayptucker.heroesevolved.cryo.TemporaryBlocks.meltAll();
         BLOCKS.forEach(b -> world.removeBlock(b, false)); BLOCKS.clear();
         CooldownService.clearAll(p);
         int slot = number % 9;
@@ -704,6 +706,8 @@ public final class NewPowersPreview {
         Scene scene = scenes.get(index);
         int number = index;
         mc.options.setCameraType(scene.lens.type);
+        // Nothing of the last scene goes on into this one.
+        com.jayptucker.heroesevolved.client.effects.setpiece.SetPieceClient.clear();
         // First person needs the HUD on, or the hand is hidden with it.
         mc.options.hideGui = !scene.hud;
         // Neither the claims' chat nor a field note over the photographs (guidance-preview has the notes).

@@ -61,7 +61,10 @@ public final class OpenHandStyle extends ComboStyle {
             if (Places.ages(p, foe) && b != null && b.state[Place.LEGS.ordinal()] < Places.OLD) { b.done[Place.LEGS.ordinal()] = Math.min(1, b.done[Place.LEGS.ordinal()] + .3); }
             Casts.move(foe, StyleHits.right(StyleHits.level(p)).scale(-.25).add(0, .08, 0));
         }
+        Vec3 stood = foe.getDeltaMovement();
         StyleHits.hurt(p, foe, (float) damage);
+        // A hand laid on, not a blow: they are still there for the next one. Only the last of them sends anyone back.
+        if (move != Move.FINISHER) Casts.move(foe, new Vec3(stood.x * .5 + StyleHits.level(p).x * .06, Math.min(.06, Math.max(0, stood.y)), stood.z * .5 + StyleHits.level(p).z * .06));
         StyleHits.sound(p, at, SoundEvents.PLAYER_ATTACK_NODAMAGE, 1, .7F);
     }
 

@@ -9,6 +9,7 @@ import com.jayptucker.heroesevolved.newpower.Shots;
 import com.jayptucker.heroesevolved.styles.Piece;
 import com.jayptucker.heroesevolved.styles.StyleOps;
 import com.jayptucker.heroesevolved.team.Allies;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
@@ -47,7 +48,10 @@ public final class EntropyUltimates {
     public static final class EverythingGoes extends Ultimates.Run {
         private static final int DOWN = 12, STILL = DOWN + EVERYTHING_OUT, BACK = STILL + EVERYTHING_STILL, HOME = BACK + EVERYTHING_BACK;
         public static final int TICKS = HOME + 18;
+        /** How much of what stands there one of these may bring down, and how high up. */
+        private static final int STANDING = 520, HIGH = 11;
         private final Set<UUID> out = new HashSet<>(), back = new HashSet<>();
+        private Map<BlockPos, Double> standing = Map.of();
 
         EverythingGoes(ServerPlayer p, int tier, LivingEntity foe) { super(p, tier, "entropy", "entropy_everything_goes", foe); }
         @Override protected int length() { return TICKS; }
@@ -73,6 +77,19 @@ public final class EntropyUltimates {
             still();
             double r = edge(age);
             if (age == DOWN) { shake(origin, 18, .4F, 10); sound(origin, SoundEvents.ROOTED_DIRT_BREAK, 2, .4F); sound(origin, SoundEvents.SCULK_BLOCK_SPREAD, 2, .4F); }
+            // Trees and walls go old with the ground they stand on, and come down as it is taken back from under them.
+            if (age == DOWN) {
+                standing = new HashMap<>(Surfaces.standing(player, origin, EVERYTHING - .5, HIGH, STANDING));
+                Map<BlockPos, Integer> when = new HashMap<>();
+                standing.forEach((pos, d) -> when.put(pos, (int) Math.round(EVERYTHING_OUT * (1 - Math.sqrt(Math.max(0, 1 - d / EVERYTHING))))));
+                if (!when.isEmpty()) Surfaces.lay(player, origin, when, HOME - DOWN);
+            }
+            if (age >= BACK && age <= HOME && age % 2 == 0 && !standing.isEmpty()) {
+                List<BlockPos> now = new ArrayList<>();
+                standing.forEach((pos, d) -> { if (d >= r) now.add(pos); });
+                now.forEach(standing::remove);
+                if (!now.isEmpty()) Surfaces.crumble(player, origin, now, 0, WALL_BACK, com.jayptucker.heroesevolved.network.AgedBlocksPayload.Kind.FALL);
+            }
             if (age >= DOWN && age < STILL) {
                 if (age % 5 == 0) sound(origin.add(facing.scale(r)), SoundEvents.ROOTED_DIRT_STEP, 1.6F, .4F);
                 for (LivingEntity t : StyleHits.foes(player, origin.add(0, 1, 0), r + 1)) if (near(t, r) && out.add(t.getUUID()) && Places.ages(player, t)) {
@@ -123,7 +140,7 @@ public final class EntropyUltimates {
         }
         private void rots(Entity shot) {
             Vec3 at = shot.position();
-            piece(Piece.ENT_POWDER, at, at.add(shot.getDeltaMovement().normalize()), .5F, null, 0);
+            piece(Piece.ENT_POWDER, at, at.add(shot.getDeltaMovement().normalize()), 1, null, 0);
             sound(at, SoundEvents.SAND_BREAK, .7F, 1.3F);
             shot.discard();
         }
@@ -158,17 +175,20 @@ public final class EntropyUltimates {
             friends.addAll(friends(GOOD));
             if (!friends.contains(player)) friends.add(player);
             piece(Piece.ENT_ULT_GOOD, origin, origin.add(facing), (float) GOOD, player, friends.size());
-            for (LivingEntity f : friends) if (f != player) piece(Piece.ENT_DRAW, Casts.centre(f), player.position().add(0, 1.2, 0), Math.max(1, f.getBbHeight() * .6F), player, f.getId());
+            draws();
             sound(origin, SoundEvents.HONEYCOMB_WAX_ON, 1.6F, .5F);
             heroShot(GOOD_GIVES - 6, 2.2);
         }
         @Override protected void beat(int age) {
             if (age < GOOD_GIVES) still();
+            // It goes on coming out of them until they are clean.
+            if (age == 8 || age == 16 || age == 24) draws();
             if (age == GOOD_TAKES) for (LivingEntity f : friends) if (f.isAlive() && f.level() == level) mend(f);
             if (age == GOOD_TAKES) { sound(player.position(), SoundEvents.WARDEN_HEARTBEAT, 1.6F, .6F); Grey.GREY.give(player, 5, false); }
             if (age == GOOD_GIVES - 2) pose(ArmPose.ENT_GIVE, 26);
             if (age == GOOD_GIVES + 6) give();
         }
+        private void draws() { for (LivingEntity f : friends) if (f != player && f.isAlive() && f.level() == level) piece(Piece.ENT_DRAW, Casts.centre(f), player.position().add(0, 1.2, 0), Math.max(1.6F, f.getBbHeight()), player, f.getId()); }
         private void mend(LivingEntity f) {
             if (f instanceof ServerPlayer down && down != player && Downed.downed(down)) { Downed.revive(down, player); taken += 3; }
             StyleOps.cleanse(f);
@@ -187,8 +207,8 @@ public final class EntropyUltimates {
             sound(player.position(), SoundEvents.SAND_BREAK, 2, .5F);
             sound(player.position(), SoundEvents.GENERIC_EXPLODE.value(), .5F, .6F);
             shake(player.position(), 14, .5F, 8);
-            Vec3 way = StyleHits.level(player), eye = player.getEyePosition();
-            piece(Piece.ENT_RAIN, eye.add(way.scale(.6)), eye.add(way.scale(9)), 3, null, 1);
+            Vec3 way = StyleHits.level(player), hands = player.position().add(0, 1.2, 0).add(way.scale(.85));
+            piece(Piece.ENT_RAIN, hands, hands.add(way.scale(9)), 3, null, 1);
             int n = 0;
             for (LivingEntity t : StyleHits.foes(player, player.position().add(way.scale(5)).add(0, 1, 0), 7.5)) {
                 Vec3 to = t.position().subtract(player.position()).multiply(1, 0, 1);

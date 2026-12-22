@@ -87,18 +87,22 @@ final class EntropyBody {
             float[] base = rgb(AgedTiles.colour(cell.was, cell.pos));
             float k = light(c, cell.pos), gone = 1 - smooth(26, 40, e);
             double low = under(c, p, cell.pos);
-            for (int i = 0; i < (many ? 3 : 5); i++) {
+            boolean leaves = cell.was.is(net.minecraft.tags.BlockTags.LEAVES);
+            for (int i = 0; i < (leaves ? 0 : many ? 3 : 5); i++) {
                 int q = seed + i * 17;
                 float s = (many ? .23F : .19F) * (.7F + .6F * hash(q, 1)) * gone;
                 Vec3 v = new Vec3((hash(q, 2) - .5) * .05, .01, (hash(q, 3) - .5) * .05).add(away.scale(.02));
                 lump(c, at.add(CORNERS[i]), v, e - 2 * hash(q, 4), s, s * .8F, s, low, mix(base, pick(left(stuff), q, 5), .62F), k, q);
             }
-            for (int i = 0; i < (many ? 4 : 9); i++) {
+            for (int i = 0; i < (leaves ? many ? 9 : 16 : many ? 4 : 9); i++) {
                 int q = seed + 300 + i * 13;
-                falls(c, at.add((hash(q, 1) - .5) * .9, (hash(q, 2) - .5) * .9, (hash(q, 3) - .5) * .9), new Vec3((hash(q, 4) - .5) * .06, .02, (hash(q, 5) - .5) * .06), e - 4 * hash(q, 6), .05 * gone, FALLS, low, pick(i % 3 == 0 ? GREYS : LEAVES, q, 7), k, q);
+                falls(c, at.add((hash(q, 1) - .5) * .9, (hash(q, 2) - .5) * .9, (hash(q, 3) - .5) * .9), new Vec3((hash(q, 4) - .5) * .06, .02, (hash(q, 5) - .5) * .06), (leaves ? .7F : 1) * (e - 4 * hash(q, 6)), (leaves ? .1 : .05) * gone, leaves ? FALLS * .4 : FALLS, low, leaves ? pick(DEAD, q, 7) : pick(i % 3 == 0 ? GREYS : LEAVES, q, 7), k, q);
             }
         }
     }
+
+    /** What a dead tree lets go of: its leaves, long since brown, and twigs. */
+    private static final float[][] DEAD = {LEAF, LEAF_D, LEAF, WOOD_D, LEAF_L, LEAF_D};
 
     /** A tree or a tower cut at the foot: it comes over in one piece ({@link ClientAgedBlocks} draws it), and bursts along its length. */
     private static void felled(Canvas c, ClientAgedBlocks.Patch p) {
@@ -114,13 +118,15 @@ final class EntropyBody {
             float[] base = rgb(AgedTiles.colour(cell.was, cell.pos));
             float k = light(c, at.add(0, .6, 0));
             double low = Math.min(at.y, floor(c, new Vec3(at.x, foot.y + .5, at.z), 5));
-            for (int j = 0; j < 3; j++) {
+            boolean leaves = cell.was.is(net.minecraft.tags.BlockTags.LEAVES);
+            for (int j = 0; j < (leaves ? 0 : 3); j++) {
                 int q = seed + j * 17;
                 float s = .2F * (.6F + .7F * hash(q, 1)) * gone;
                 lump(c, at.add(CORNERS[j]), new Vec3((hash(q, 2) - .5) * .16, .07 + .1 * hash(q, 3), (hash(q, 4) - .5) * .16).add(p.way.scale(.05)), e, s, s * .7F, s, low, mix(base, pick(left(stuff), q, 5), .5F), k, q);
             }
-            for (int j = 0; j < 4; j++) {
+            for (int j = 0; j < (leaves ? 14 : 4); j++) {
                 int q = seed + 200 + j * 17;
+                if (leaves) { falls(c, at.add((hash(q, 1) - .5) * 1.6, (hash(q, 7) - .5) * 1.4, (hash(q, 2) - .5) * 1.6), new Vec3((hash(q, 3) - .5) * .3, .05 + .16 * hash(q, 4), (hash(q, 5) - .5) * .3), e * .8F, (.07 + .06 * hash(q, 8)) * gone, FALLS * .45, low, pick(DEAD, q, 6), k, q); continue; }
                 falls(c, at.add((hash(q, 1) - .5), 0, (hash(q, 2) - .5)), new Vec3((hash(q, 3) - .5) * .2, .06 + .08 * hash(q, 4), (hash(q, 5) - .5) * .2), e, .06 * gone, FALLS, low, pick(j == 0 ? GREYS : LEAVES, q, 6), k, q);
             }
         }

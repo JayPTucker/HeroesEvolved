@@ -67,6 +67,22 @@ public final class EntropyGeometry {
         return null;
     }
 
+    /** What stands on the ground rather than being it: trees, and from the feet up whatever people made. */
+    public static boolean stands(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.LOGS) || Surfaces.made(state);
+    }
+    /** The ground itself, through anything that {@link #stands} on it from {@code y} up. */
+    public static BlockPos ground(net.minecraft.world.level.BlockGetter level, int x, double y, int z, int up, int down) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, Mth.floor(y) + up, z);
+        for (int i = 0; i <= up + down; i++, at.move(0, -1, 0)) {
+            var state = level.getBlockState(at);
+            if (state.getCollisionShape(level, at).isEmpty() || at.getY() >= Mth.floor(y) && stands(state)) continue;
+            var over = level.getBlockState(at.above());
+            return over.getCollisionShape(level, at.above()).isEmpty() || stands(over) ? at.immutable() : null;
+        }
+        return null;
+    }
+
     // ---- Handful: the print of an open hand as long as a house
 
     /**

@@ -207,7 +207,7 @@ final class EntropyArt {
     private static void drawn(Canvas c, Active a, float t) {
         LivingEntity p = a.bound(c) instanceof LivingEntity body ? body : null;
         Vec3 from = c.level.getEntity(a.seed()) instanceof LivingEntity other ? other.getBoundingBox().getCenter() : a.origin();
-        int seed = seed(a), n = steps(c, from, 24);
+        int seed = seed(a), n = steps(c, from, (int) (24 * Math.max(1, a.scale() * a.scale())));
         home(c, from, p == null ? a.target() : hand(c, p, true), t, n, .5 * a.scale(), RUSTS, seed);
         home(c, from, p == null ? a.target() : hand(c, p, false), t - 3, n, .5 * a.scale(), LEAVES, seed + 71);
     }
@@ -290,7 +290,31 @@ final class EntropyArt {
         }
     }
 
+    /** When a throw meets somebody, by {@code upTo}; the drawing stops there by itself, since word of the hit comes a tick or two later. */
+    private static float meets(Canvas c, Active a, float upTo) {
+        Float known = MET.get(a);
+        if (known != null) return known;
+        if (c.level == null) return 99;
+        Vec3 v = a.target().subtract(a.origin());
+        int last = (int) Math.ceil(upTo);
+        for (int i = Math.max(0, last - 2); i < last; i++) {
+            Vec3 from = a.origin().add(v.scale(i)).subtract(0, .0175 * i * Math.max(0, i - 1), 0), to = a.origin().add(v.scale(i + 1)).subtract(0, .0175 * (i + 1) * i, 0);
+            float best = 99;
+            for (LivingEntity body : c.level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(from, to).inflate(1), e -> e.isAlive() && !(e instanceof net.minecraft.world.entity.player.Player)
+                    && !(e instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerUUID() != null))) {
+                Vec3 on = body.getBoundingBox().inflate(.1).clip(from, to).orElse(null);
+                if (on != null) best = Math.min(best, i + (float) (on.distanceTo(from) / Math.max(.01, to.distanceTo(from))));
+            }
+            if (best < 99) { MET.put(a, best); return best; }
+        }
+        return 99;
+    }
+    private static final Map<Active, Float> MET = new java.util.WeakHashMap<>();
+
     private static void thrown(Canvas c, Active a, float t) {
+        float met = meets(c, a, t);
+        if (t > met + 5) return;
+        t = Math.min(t, met);
         // The server's own path: thrown out, and falling a little.
         Vec3 v = a.target().subtract(a.origin());
         double fall = .0175 * t * Math.max(0, t - 1);
@@ -333,7 +357,7 @@ final class EntropyArt {
         float k = light(c, to);
         double wide = a.scale();
         boolean full = a.seed() == 1;
-        for (int i = 0, m = steps(c, from, (int) (full ? 220 : 70 + 26 * wide)); i < m; i++) {
+        for (int i = 0, m = steps(c, from, (int) (full ? 420 : 70 + 26 * wide)); i < m; i++) {
             int q = seed + i;
             float fly = 7 + 4 * hash(q, 1), e = t - 4 * hash(q, 2);
             if (e < 0) continue;
@@ -342,7 +366,7 @@ final class EntropyArt {
             double low = floorAt(c, end, full ? from.y - 1.2 : to.y);
             float u = Math.min(1, e / fly);
             Vec3 p = new Vec3(lerp(u, from.x, end.x), lerp(u, from.y, low + .02) + (1.1 + .5 * hash(q, 6)) * Math.sin(Math.PI * u) * (full ? .5 : 1), lerp(u, from.z, end.z));
-            flake(c, p, .05 * (1 - smooth(18, 30, t)), e, u >= 1, u < .5F && i % 3 == 0 ? pick(GREENS, q, 7) : i % 2 == 0 ? pick(RUSTS, q, 7) : pick(GREYS, q, 7), k, q);
+            flake(c, p, (full ? .05 + .05 * hash(q, 8) : .05) * (1 - smooth(18, 30, t)), e, u >= 1, u < .5F && i % 3 == 0 ? pick(GREENS, q, 7) : i % 2 == 0 ? pick(RUSTS, q, 7) : pick(GREYS, q, 7), k, q);
         }
     }
     private static double floorAt(Canvas c, Vec3 at, double from) {

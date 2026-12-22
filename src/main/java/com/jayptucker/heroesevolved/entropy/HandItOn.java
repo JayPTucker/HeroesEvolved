@@ -79,7 +79,7 @@ final class HandItOn {
         private Vec3 at, v; private final Spoils.Spoil piece;
         Thrown(ServerPlayer p, Vec3 at, Vec3 v, Spoils.Spoil piece) {
             super(p, NewPowers.ENTROPY); this.at = at; this.v = v; this.piece = piece;
-            show(p, Piece.ENT_THROWN, at, at.add(v), piece == null ? 1 : 2, null, piece == null ? 0 : piece.stuff().ordinal() + 1);
+            show(p, Piece.ENT_THROWN, at, at.add(v), piece == null ? 1 : 2, p, piece == null ? 0 : piece.stuff().ordinal() + 1);
         }
         @Override protected boolean loose() { return true; }
         @Override protected boolean tick() {

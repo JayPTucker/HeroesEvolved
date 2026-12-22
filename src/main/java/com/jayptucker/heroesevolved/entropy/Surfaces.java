@@ -196,6 +196,27 @@ public final class Surfaces {
         for (Cell c : cells) if (level.getBlockState(c.pos()).equals(c.was())) TemporaryBlocks.hollow(level, c.pos(), life, p);
     }
 
+    /** Every tree and everything people made standing within {@code radius}, from the feet up, nearest first; {@code most} blocks of it. */
+    static Map<BlockPos, Double> standing(ServerPlayer p, Vec3 at, double radius, int high, int most) {
+        ServerLevel level = p.serverLevel();
+        Map<BlockState, Boolean> known = new java.util.IdentityHashMap<>();
+        Map<BlockPos, Double> out = new HashMap<>();
+        int r = (int) Math.ceil(radius), cx = BlockPos.containing(at).getX(), cz = BlockPos.containing(at).getZ(), low = (int) Math.floor(at.y + .1);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
+            double d = Math.hypot(cx + x + .5 - at.x, cz + z + .5 - at.z);
+            if (d > radius || !level.hasChunkAt(pos.set(cx + x, low, cz + z))) continue;
+            for (int y = 0; y < high; y++) {
+                BlockState state = level.getBlockState(pos.set(cx + x, low + y, cz + z));
+                if (!state.isAir() && known.computeIfAbsent(state, EntropyGeometry::stands) && ages(p, level, pos)) out.put(pos.immutable(), d);
+            }
+        }
+        if (out.size() <= most) return out;
+        Map<BlockPos, Double> near = new HashMap<>();
+        out.entrySet().stream().sorted(Map.Entry.comparingByValue()).limit(most).forEach(e -> near.put(e.getKey(), e.getValue()));
+        return near;
+    }
+
     /** The ground under a point falls in: {@code radius} wide, {@code deep} down. How many blocks went. */
     static int cave(ServerPlayer p, Vec3 at, double radius, int deep, int delay) {
         List<BlockPos> cells = new ArrayList<>();

@@ -47,7 +47,16 @@ import static com.jayptucker.heroesevolved.entropy.EntropyService.*;
 
 /** The tree: its six actives, and the passives that wait for something to happen. */
 public final class EntropyNodes {
-    private record Paper(ServerPlayer owner, ServerLevel level, Map<BlockPos, BlockState> cells, AABB box, long until) {}
+    /** {@code told}: whose own copy of the wall is out of their way; everybody else, and the server, still has it. */
+    private record Paper(ServerPlayer owner, ServerLevel level, Map<BlockPos, BlockState> cells, AABB box, long until, long clears, List<ServerPlayer> told) {
+        void clear() {
+            told.addAll(friends(this));
+            for (ServerPlayer friend : told) for (BlockPos pos : cells.keySet()) if (level.getBlockState(pos) == cells.get(pos)) friend.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(pos, net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState()));
+        }
+        void back() { for (ServerPlayer friend : told) if (friend.level() == level && friend.connection != null) for (BlockPos pos : cells.keySet()) if (level.hasChunkAt(pos)) friend.connection.send(new net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(level, pos)); told.clear(); }
+    }
+    private static List<ServerPlayer> friends(Paper of) { List<ServerPlayer> out = new ArrayList<>(); for (ServerPlayer f : of.level.players()) if (f == of.owner || Allies.allied(of.owner, f)) out.add(f); return out; }
+    private static void lift(java.util.function.Predicate<Paper> when) { PAPER.removeIf(o -> { if (!when.test(o)) return false; o.back(); return true; }); }
     private record Left(ServerPlayer owner, ServerLevel level, BlockPos pos, long until) {}
     private record Carrier(ServerPlayer owner, LivingEntity body, long from, long until) {}
     private record Soil(ServerPlayer owner, ServerLevel level, Vec3 at, long until) {}
@@ -174,16 +183,17 @@ public final class EntropyNodes {
             if (state.getCollisionShape(level, pos).isEmpty()) break;
             if (!Surfaces.ages(p, level, pos)) break;
             cells.put(pos.immutable(), state);
-            sent.add(new Cell(pos.immutable(), (Math.abs(a) + Math.abs(b)) * 2 + d, state));
+            sent.add(new Cell(pos.immutable(), (int) (Math.hypot(a, b) * 2.6) + d, state));
         }
         if (cells.isEmpty()) return;
         AABB box = null;
         for (BlockPos c : cells.keySet()) box = box == null ? new AABB(c) : box.minmax(new AABB(c));
-        PAPER.removeIf(o -> o.owner == p);
-        PAPER.add(new Paper(p, level, cells, box, level.getGameTime() + EntropyGeometry.PAPER + 12));
+        lift(o -> o.owner == p);
+        Paper paper = new Paper(p, level, cells, box, level.getGameTime() + EntropyGeometry.PAPER + 12, level.getGameTime() + 13, new ArrayList<>());
+        PAPER.add(paper);
         AgedBlocksPayload payload = new AgedBlocksPayload(Surfaces.id(), Kind.PAPER, on.getLocation(), EntropyGeometry.PAPER, sent);
         // Only their own side is told.
-        for (ServerPlayer friend : level.players()) if (friend == p || Allies.allied(p, friend)) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(friend, payload);
+        for (ServerPlayer friend : friends(paper)) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(friend, payload);
         show(p, Piece.ENT_PRINT, on.getLocation(), on.getLocation().add(Vec3.atLowerCornerOf(on.getDirection().getNormal())), 1.4, null);
         sound(p, on.getLocation(), SoundEvents.BRUSH_GENERIC, 1.2F, .6F);
     }
@@ -295,7 +305,8 @@ public final class EntropyNodes {
     // ---- Each tick
 
     static void tick(MinecraftServer server) {
-        PAPER.removeIf(o -> o.level.getGameTime() > o.until);
+        lift(o -> o.level.getGameTime() > o.until);
+        for (Paper o : PAPER) if (o.level.getGameTime() == o.clears) o.clear();
         LEFT.removeIf(l -> l.level.getGameTime() > l.until || l.owner.isRemoved() && !l.owner.isAlive());
         CARRIERS.removeIf(c -> !c.body.isAlive() || c.body.isRemoved() || c.body.level().getGameTime() > c.until || carried(c, c.body.level().getGameTime()));
         SOILS.removeIf(s -> s.level.getGameTime() > s.until);
@@ -310,10 +321,10 @@ public final class EntropyNodes {
     static void dropScrap(ServerPlayer p) { SCRAPS.remove(p.getUUID()); SCRAPPERS.remove(p.getUUID()); flag(p, EntropyService.SCRAP, false); }
 
     static void forget(ServerPlayer p) {
-        PAPER.removeIf(o -> o.owner == p); LEFT.removeIf(l -> l.owner == p); CARRIERS.removeIf(c -> c.owner == p); SOILS.removeIf(s -> s.owner == p); FALLS.removeIf(f -> f.owner == p);
+        lift(o -> o.owner == p); LEFT.removeIf(l -> l.owner == p); CARRIERS.removeIf(c -> c.owner == p); SOILS.removeIf(s -> s.owner == p); FALLS.removeIf(f -> f.owner == p);
         SCRAPS.remove(p.getUUID()); SCRAPPERS.remove(p.getUUID()); CAUGHT.remove(p.getUUID());
     }
-    static void clear() { PAPER.clear(); LEFT.clear(); CARRIERS.clear(); SOILS.clear(); FALLS.clear(); SCRAPS.clear(); SCRAPPERS.clear(); CAUGHT.clear(); BRITTLE.clear(); }
+    static void clear() { lift(o -> true); LEFT.clear(); CARRIERS.clear(); SOILS.clear(); FALLS.clear(); SCRAPS.clear(); SCRAPPERS.clear(); CAUGHT.clear(); BRITTLE.clear(); }
 
     static boolean paper(ServerPlayer p) { for (Paper o : PAPER) if (o.owner == p) return true; return false; }
     static boolean carries(Entity e) { for (Carrier c : CARRIERS) if (c.body == e) return true; return false; }

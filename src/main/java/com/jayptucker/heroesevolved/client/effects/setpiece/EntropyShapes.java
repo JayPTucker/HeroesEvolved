@@ -45,6 +45,10 @@ final class EntropyShapes {
     static float light(Canvas c, Vec3 at) {
         BlockPos p = BlockPos.containing(at.x, at.y + .3, at.z);
         if (c.level == null || !c.level.hasChunkAt(p)) return 1;
+        // On a wall's face as often as not that place is inside the wall, where it is always dark.
+        return c.level.getBlockState(p).canOcclude() ? light(c, p) : here(c, p);
+    }
+    private static float here(Canvas c, BlockPos p) {
         float lamp = c.level.getBrightness(LightLayer.BLOCK, p) / 15F, sky = c.level.getBrightness(LightLayer.SKY, p) / 15F, day = .28F + .72F * c.daylight;
         // lit() already dims by the hour: only what the sky here doesn't reach, and what a lamp gives back, is said here.
         return clamp(Math.max(.12F + .88F * sky, lamp * .95F / day), .12F, 1.6F);
@@ -52,13 +56,16 @@ final class EntropyShapes {
 
     /** The same for what comes out of a block: the best its own place or any beside it has, since there is no light inside one that hasn't gone yet. */
     static float light(Canvas c, BlockPos in) {
-        float best = light(c, Vec3.atBottomCenterOf(in));
-        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) best = Math.max(best, light(c, Vec3.atBottomCenterOf(in.relative(d))));
+        if (c.level == null || !c.level.hasChunkAt(in)) return 1;
+        float best = here(c, in);
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) best = Math.max(best, here(c, in.relative(d)));
         return best;
     }
 
     /** One loose bit of something: {@code s} across, turning by {@code spin}, or lying flat once it is {@code down}. Solid pass. */
     static void flake(Canvas c, Vec3 p, double s, float spin, boolean down, float[] col, float k, int seed) {
+        // Never a slab across the view, however close to the eye it passes.
+        s = Math.min(s, .075 * Math.sqrt(p.distanceToSqr(c.cx, c.cy, c.cz)));
         if (s < .002) return;
         double yaw = hash(seed, 1) * 6.28 + (down ? 0 : spin * .5), tip = down ? 0 : spin * (.2 + .3 * hash(seed, 2)) + hash(seed, 3) * 6;
         double cy = Math.cos(yaw), sy = Math.sin(yaw), ct = Math.cos(tip), st = Math.sin(tip);
