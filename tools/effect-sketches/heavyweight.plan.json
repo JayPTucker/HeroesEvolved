@@ -1,0 +1,97 @@
+{
+  "name": "Heavyweight",
+  "start": "## The idea",
+  "lead": "The plan for one of 2.0's new powers.",
+  "hero": "You can pick up anything, and while you've got hold of it, it's part of you. Its weight is in every punch, every step and every landing, until you throw it.",
+  "search": "The design plan for Heavyweight, a super strength power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Somebody carries an iron golem across a field on one shoulder, and hits a zombie with all of that weight.",
+  "play": {
+    "id": "weigh",
+    "opt": {
+      "w": 4
+    },
+    "from": 0,
+    "still": 40
+  },
+  "colours": {
+    "main": "#ece5d6",
+    "mark": "#cf8ac4",
+    "edge": "#59606c",
+    "deep": "#1d1a22"
+  },
+  "sketch": {
+    "The idea: what you lift, you weigh": "weigh",
+    "What it looks like from inside": "inside",
+    "One More (the overcharge)": "onemore",
+    "A body that grows": "load",
+    "Movement and fighting: Grappler style": "style",
+    "Getting around": "around",
+    "Move evolutions": "evolutions",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "Reactions": "together",
+    "Take Hold": "takehold",
+    "Hurl": "hurl",
+    "Come Down": "comedown",
+    "Barge": "barge",
+    "Got It": "gotit"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-what-you-lift-you-weigh"
+    ],
+    [
+      "Weights",
+      "weights"
+    ],
+    [
+      "One More",
+      "one-more-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fairness",
+      "fair-to-be-picked-up-by"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-grappler-style"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

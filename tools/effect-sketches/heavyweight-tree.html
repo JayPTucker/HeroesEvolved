@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavyweight skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Heavyweight, a super strength power planned for a Minecraft mod: a stone floor hung from the middle that tips toward whatever you have learned most of and gives way under the mouse, four branches laid in slate slabs, iron weights for nodes that drop when you learn them, and a figure in the middle holding the load overhead">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0b0e;--panel:#121419;--line:#2b2f38;--ink:#f0ede6;--dim:#aaa8a4;--chalk:#ece5d6;--bruise:#cf8ac4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--chalk)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:calc(100vh - 134px);min-height:560px;border-top:1px solid var(--line);background:#08090b}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:calc(100vh - 134px)}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0c0d11;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--bruise);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#e3a8da}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#1b1e25;border:1px solid #363b46;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--chalk)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--chalk);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--chalk);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Heavyweight's skill tree</h1>
+<p>The same compass in Heavyweight's own art: a stone floor hung from the middle, that tips toward whatever you've learned most of. Move the mouse and the ground gives way under it. Hover a node to read it, click to drop it in place, move the Level to see what opens. <a href="heavyweight.html">Heavyweight's effect sketches</a> · <a href="heavyweight-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Heavyweight's skill tree drawn as four rows of slate slabs on a stone floor, with iron weights for nodes and a figure in the middle holding a load overhead"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="drop">Put it down</button></div>
+<div id="count"></div>
+<h2>Heavyweight's theme</h2>
+<ul>
+<li><b>Everything here weighs something.</b> The whole floor hangs from the middle. Learn more of one branch and it tips that way. Even it out and it settles level.</li>
+<li><b>The ground gives way under your mouse,</b> a tile at a time, with bruise showing in the cracks.</li>
+<li><b>You're in the middle,</b> holding it up: 2 slabs overhead at Level 1, then 4, 6 and 8 at Levels 10, 20 and 30.</li>
+<li><b>Branches are laid in slate,</b> as far out as the heaviest thing you've learned. Past that there's only the chalk that plans it. Hands is marked with palms, Legs with boots, Shoulders is two beams like a yoke, and Atlas gets wider the higher it goes.</li>
+<li><b>Learning drops a weight.</b> It comes down from above, lands in a dent, and the floor feels it.</li>
+<li><b>Put it down.</b> Click the figure (or the button): they lift the whole load, and slam it. Every tile and every weight jumps.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a round iron plate</span>
+<b>Active</b><span>a weight with a handle</span>
+<b>Signature</b><span>a square slab with your palm on it</span>
+<b>Evolution</b><span>two plates on one bar ("or")</span>
+<b>Capstone</b><span>an anvil</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // slate is weight, chalk is the plan and your hands, bruise is what gives way
+  const CHALK = [236, 230, 216], CHALK_D = [168, 162, 150], SLATE = [88, 93, 103], SLATE_L = [128, 133, 142], SLATE_D = [38, 41, 47], BRUISE = [92, 18, 84], BRUISE_L = [156, 52, 144], IRON = [52, 54, 60];
+  const BRS = [
+    { id: 'atlas', name: 'Atlas', ang: -Math.PI / 2, opens: 20, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'hands', name: 'Hands', ang: 0, opens: 1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'legs', name: 'Legs', ang: Math.PI / 2, opens: 1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'shoulders', name: 'Shoulders', ang: Math.PI, opens: 1, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('hands', 1, 'Domino', 'Passive', 'Whoever your throw hits is thrown too, and knocks down whoever they hit.'),
+    N('hands', 3, 'Empty Your Pockets', 'Passive', 'A foe you put down hard drops what was in its hands. (Never a player\'s)'),
+    N('hands', 6, 'Carry This', 'Active', 'Push what you\'re holding into a foe\'s arms. It takes it without thinking, and has to stand there holding it for 4 seconds.'),
+    N('hands', 10, 'Round and Round', 'Evolution', 'Hurl evolves: a swing you don\'t let go of. Walk with it, and everyone within 4 blocks is hit at every turn.', "Hurl"),
+    N('hands', 10, 'Dead Straight', 'Evolution', 'Hurl evolves: no arc and no drop. It flies 48 blocks in a line, through the first foe and into the second.', "Hurl"),
+    N('hands', 10, 'Pull the Rug', 'Signature', 'You get your fingers under the edge of the ground, as if it were a carpet. First you pull, and everyone standing on it loses their feet. Then you whip it, and a wave as tall as a person runs twenty blocks down it and throws them all in the air. Jumping the wave beats it.'),
+    N('hands', 14, 'Meet It There', 'Passive', 'Come Down or Barge into something you\'ve thrown while it\'s still in the air, and it takes both your weights.'),
+    N('hands', 18, 'Anything\'s a Handle', 'Capstone', 'Take hold of a shield, a sword, a saddle or the door between you, and whoever is on the other end comes with it. Nobody can keep your hands off.'),
+    N('legs', 1, 'Heavy Step', 'Passive', 'With two weights or more, every step you take makes foes within 2 blocks miss theirs.'),
+    N('legs', 3, 'Step Up', 'Passive', 'You walk up a whole block without jumping, whatever you\'re carrying.'),
+    N('legs', 6, 'Punt', 'Active', 'Kick what\'s in front of your feet: a foe on the ground, a block, a lit creeper. It goes 24 blocks.'),
+    N('legs', 10, 'Good Landing', 'Passive', 'You can fall any distance, and so can whoever you\'re holding. The further the fall, the wider the dent.'),
+    N('legs', 14, 'Straight Back Up', 'Evolution', 'Come Down evolves: a landing that hits someone can be a leap again, up to three times.', "Come Down"),
+    N('legs', 14, 'Twice Down', 'Evolution', 'Come Down evolves: what you hold lands first, and then you land on it.', "Come Down"),
+    N('legs', 14, 'Keep Coming', 'Passive', 'While you\'re loaded, webs tear, water parts and nothing that slows people slows you.'),
+    N('legs', 18, 'Everything Jumps', 'Capstone', 'When you land, everything on the ground within 10 blocks goes up a block, foes and loose things too. You can take hold of any of it before it comes down.'),
+    N('shoulders', 1, 'Piggyback', 'Passive', 'A friend on your shoulders counts as two weights, and your landings and barges never shake them.'),
+    N('shoulders', 3, 'Good Cover', 'Passive', 'Shots from the side you\'re loaded on hit what you\'re carrying.'),
+    N('shoulders', 6, 'Up You Get', 'Active', 'Haul a friend to their feet from 6 blocks off. One who was down is up at once; one who was hurt gets 4 hearts back.'),
+    N('shoulders', 10, 'Two at Once', 'Evolution', 'Take Hold evolves: one in each hand, knocked together on the way up.', "Take Hold"),
+    N('shoulders', 10, 'The Big One', 'Evolution', 'Take Hold evolves: if your hands are empty, you can pull up a single thing of twice the weight you have places for.', "Take Hold"),
+    N('shoulders', 10, 'Used to It', 'Passive', 'Carry the same load for 20 seconds, and it stops slowing you.'),
+    N('shoulders', 14, 'Bring the House Down', 'Evolution', 'Barge evolves: go in through one wall and out through another, and the house comes down behind you.', "Barge"),
+    N('shoulders', 14, 'Make Way', 'Evolution', 'Barge evolves: the ground turns up on both sides of you, a block and a half high. Your friends run in the road between.', "Barge"),
+    N('shoulders', 14, 'Take an End', 'Passive', 'A friend can take the other end of what you hold. It costs you half, and its weight counts for you both.'),
+    N('shoulders', 18, 'Load-Bearing', 'Capstone', 'Stand still under a load, and nobody within 5 blocks of you can be knocked back, thrown or pulled down.'),
+    N('atlas', 20, 'Not Full Yet', 'Passive', 'You can call One More with two places still empty, and it lasts 10 seconds before it hurts.'),
+    N('atlas', 21, 'The Whole House', 'Active', 'Get your fingers under a build you\'ve marked as yours, and move it. It takes ten seconds to lift, you can only walk, and everything inside stays where it was.'),
+    N('atlas', 23, 'Whatever You\'ve Got', 'Evolution', 'Got It evolves: you catch everything that comes at you for 2 seconds, and throw it all back in one armful.', "Got It"),
+    N('atlas', 23, 'Walk With Me', 'Evolution', 'Got It evolves: with your load up as a shield you walk at full speed, and everyone behind you is covered.', "Got It"),
+    N('atlas', 25, 'Is That All?', 'Signature', 'You weigh so much that the ground gives up. It sags into a bowl, and everything loose within 7 blocks slides down on top of you: foes, carts, trees, stones. For a moment there\'s only a heap, and nothing moves. Then the heap stands up, with you underneath, and you throw all of it at once. The more there was, the harder it lands. Get out of the bowl before it closes and you only have the throw to dodge.'),
+    N('atlas', 27, 'Downhill', 'Passive', 'Every 4 blocks you drop, in a leap or a barge, is one more weight when you get there.'),
+    N('atlas', 27, 'From the Knees', 'Passive', 'Buckled, you still have your hands. Take hold of anyone who comes near enough.'),
+    N('atlas', 30, 'Shrug', 'Capstone', 'You never buckle. When One More ends you roll your shoulders, and all of that weight comes down around you, on everyone else.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0, tA = 0;
+  const learned = new Set(), drops = [];
+  const mouse = { x: 0, y: 0, in: false, k: 0, sx: 0, sy: 0 };
+  /** How the floor hangs: its tip each way, and how fast that is changing (it swings, and settles). */
+  const tip = { x: 0, y: 0, vx: 0, vy: 0 };
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const ringR = k => R * (0.2 + 0.156 * k);
+  const count = () => (lv >= 30 ? 8 : lv >= 20 ? 6 : lv >= 10 ? 4 : 2);
+  const WEIGHS = { Passive: 1, Active: 1.2, Evolution: 1.2, Signature: 2, Capstone: 2.4 };
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.fx = Math.cos(n.a) * r; n.fy = Math.sin(n.a) * r; [n.x, n.y] = put(n.fx, n.fy); });
+    });
+  }
+  /** Where a spot on the floor is seen, with the floor tipped: the low side is further off, so it draws in and slides down. */
+  function put(x, y) { const z = (x * tip.x + y * tip.y) / R, s = 1 - 0.09 * z; return [cx + x * s + tip.x * R * 0.012, cy + y * s + tip.y * R * 0.012]; }
+  const scaleAt = (x, y) => 1 - 0.09 * (x * tip.x + y * tip.y) / R;
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'atlas' && lv < 20 ? 'Atlas opens at Level 20, when you can hold six and still stand up.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) {
+    learned.add(n);
+    drops.push({ n, t0: t0 == null ? now : t0, done: false });
+  }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Heavyweight</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Take Hold and Hurl at 1, Come Down at 3, Barge at 6, Got It at 10. So does getting around: Handholds at 1, Go With It at 6, All Aboard at 20.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- drawing helpers
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const easeOut = x => 1 - (1 - clamp01(x)) ** 3;
+  const rgba = (rgb, a) => `rgba(${rgb.map(Math.round)},${clamp01(a).toFixed(3)})`;
+  const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * clamp01(k));
+  const mul = (a, k) => a.map(x => Math.min(255, x * k));
+  function blob(x, y, r, rgb, a) {
+    if (a <= 0 || r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  /** One rough stroke of chalk from p to q: a few dry lines side by side, broken where the stick skipped. */
+  function chalk(x0, y0, x1, y1, w, a, seed) {
+    if (a <= 0.01) return;
+    const len = Math.hypot(x1 - x0, y1 - y0); if (len < 1) return;
+    const ux = (x1 - x0) / len, uy = (y1 - y0) / len, m = Math.max(2, Math.round(w / 1.3)), n = Math.max(2, Math.round(len / 9));
+    for (let j = 0; j < m; j++) {
+      const o = (j / (m - 1) - 0.5) * w; ctx.strokeStyle = rgba(CHALK, a * (0.45 + 0.55 * hash1(seed + j * 3.3))); ctx.lineWidth = Math.max(1, w / m * 1.15); ctx.beginPath();
+      for (let i = 0; i < n; i++) { if (hash1(seed * 1.7 + i * 5.1 + j * 9.7) < 0.2) continue; const s0 = len * i / n, s1 = len * (i + 0.96) / n, w0 = 0.6 * (hash1(i + j * 7 + seed) - 0.5); ctx.moveTo(x0 + ux * s0 - uy * (o + w0), y0 + uy * s0 + ux * (o + w0)); ctx.lineTo(x0 + ux * s1 - uy * (o + w0), y0 + uy * s1 + ux * (o + w0)); }
+      ctx.stroke();
+    }
+  }
+  /** A slab lying at x,y, turned by rot: dark stone, a lit edge above, a dark one below, chalk rubbed along the rim. */
+  function slab(x, y, w, h, rot, a, lit, seed, thick = 4) {
+    if (a <= 0.01) return;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    const down = [Math.sin(rot) * thick, Math.cos(rot) * thick];
+    ctx.fillStyle = `rgba(0,0,0,${0.4 * a})`; ctx.fillRect(-w / 2 + down[0] * 1.8, -h / 2 + down[1] * 1.8, w, h);
+    ctx.fillStyle = rgba(mul(SLATE_D, 0.75), a); ctx.fillRect(-w / 2 + down[0], -h / 2 + down[1], w, h);
+    ctx.fillStyle = rgba(mix(SLATE_D, SLATE, lit), a); ctx.fillRect(-w / 2, -h / 2, w, h);
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = rgba(hash1(seed + i) > 0.5 ? SLATE_L : SLATE_D, 0.16 * a); const q = hash1(seed * 2.1 + i * 4) - 0.5, z = hash1(seed * 3.7 + i * 2) - 0.5; ctx.fillRect(q * w * 0.8, z * h * 0.8, w * 0.22, Math.max(1.4, h * 0.05)); }
+    ctx.restore();
+    const c = Math.cos(rot), s = Math.sin(rot), P = (px, py) => [x + px * c - py * s, y + px * s + py * c], q = [P(-w / 2, -h / 2), P(w / 2, -h / 2), P(w / 2, h / 2), P(-w / 2, h / 2)];
+    for (let i = 0; i < 4; i++) { const e = q[i], f = q[(i + 1) % 4]; chalk(e[0], e[1], f[0], f[1], 2.2, a * (0.18 + 0.62 * lit), seed + i * 11); }
+  }
+  /** A palm in chalk: the pad and four fingers, pointing along rot. */
+  function palm(x, y, s, rot, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = rgba(CHALK, a);
+    ctx.fillRect(-s * 0.42, -s * 0.4, s * 0.72, s * 0.8);
+    for (let i = 0; i < 4; i++) ctx.fillRect(s * 0.36, -s * 0.4 + i * s * 0.21, s * (0.42 + 0.12 * (i === 1 || i === 2)), s * 0.16);
+    ctx.save(); ctx.rotate(-0.8); ctx.fillRect(-s * 0.12, -s * 0.78, s * 0.2, s * 0.4); ctx.restore();
+    ctx.fillStyle = 'rgba(30,32,38,0.35)'; ctx.fillRect(-s * 0.3, -s * 0.05, s * 0.5, s * 0.05); ctx.restore();
+  }
+  function boot(x, y, s, rot, a) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = `rgba(8,8,10,${0.75 * a})`; ctx.fillRect(-s * 0.55, -s * 0.24, s * 0.36, s * 0.48); ctx.fillRect(-s * 0.1, -s * 0.28, s * 0.68, s * 0.56); ctx.fillStyle = rgba(CHALK, 0.55 * a); ctx.fillRect(-s * 0.55, -s * 0.3, s * 0.36, s * 0.07); ctx.fillRect(-s * 0.1, -s * 0.34, s * 0.68, s * 0.07); ctx.restore(); }
+
+  // ---- putting it all down: up over the head, and slammed. The floor's wave runs out from the middle
+  const HIT = 0.62, slam = { t0: -10 };
+  function putDown() { if (now - slam.t0 > 1.9) slam.t0 = now; }
+  /** How far the slam lifts the floor at r from the middle, now: a single wave going out. */
+  function wave(r) { const e = now - slam.t0 - HIT; if (e < 0 || e > 1.3) return 0; const f = e * R * 1.6, q = (r - f) / (R * 0.13); return Math.exp(-q * q) * (1 - e / 1.3); }
+  const FALL = 0.36;
+  const dropAge = n => { for (let i = drops.length - 1; i >= 0; i--) if (drops[i].n === n) return now - drops[i].t0; return 9; };
+  const landed = n => learned.has(n) && dropAge(n) >= FALL;
+
+  // ---- the floor: tiles that sink under whatever is on them
+  let sinks = [];
+  function press() {
+    sinks = [];
+    if (mouse.k > 0.01) sinks.push([mouse.sx, mouse.sy, R * 0.3, 0.75 * mouse.k]);
+    for (const n of NODES) if (landed(n)) { const e = dropAge(n) - FALL, bounce = e < 0.5 ? 1 + 0.9 * Math.exp(-e * 9) * Math.cos(e * 20) : 1; sinks.push([n.fx, n.fy, R * (0.075 + 0.02 * WEIGHS[n.kind]), (0.3 + 0.18 * WEIGHS[n.kind]) * bounce]); }
+    const e = now - slam.t0 - HIT; sinks.push([0, R * 0.05, R * 0.2, 0.3 + 0.05 * count() + (e > 0 && e < 1.2 ? 0.8 * (1 - e / 1.2) : 0)]);
+  }
+  function floor() {
+    const s = Math.max(24, R * 0.094), nx = Math.ceil((W / 2 + s) / s), ny = Math.ceil((H / 2 + s) / s);
+    for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+      const x = i * s, y = j * s; let d = 0, gx = 0, gy = 0;
+      for (const [sx, sy, sr, k] of sinks) { const dx = x - sx, dy = y - sy, q = (dx * dx + dy * dy) / (sr * sr); if (q > 5) continue; const v = k * Math.exp(-q * 1.5); d += v; gx -= dx / sr * v; gy -= dy / sr * v; }
+      const up = wave(Math.hypot(x, y)), [px, py] = put(x, y), far = clamp01(1.25 - Math.hypot(x, y) / (R * 1.5)), hs = hash1(i * 7.3 + j * 13.7), D = Math.min(1.3, d);
+      const lit = 0.72 + 0.3 * hs - 0.42 * D + 0.55 * (gx * 0.5 + gy * 0.8) * 0.8 - 0.1 * (x * tip.x + y * tip.y) / R + 0.6 * up, z = s * scaleAt(x, y) * (1 - 0.05 * D + 0.1 * up), gap = 0.8 + 2.6 * Math.min(1, D) + 2.5 * up, ox = gx * s * 0.1, oy = gy * s * 0.1 - up * s * 0.35;
+      if (D > 0.12 || up > 0.1) { ctx.fillStyle = rgba(BRUISE, Math.min(1, D * 1.3 + up)); ctx.fillRect(px - z / 2 - 1, py - z / 2 - 1, z + 2, z + 2); }
+      ctx.fillStyle = rgba(mul([54, 57, 64], lit * (0.42 + 0.58 * far)), 1); ctx.fillRect(px - z / 2 + gap / 2 + ox, py - z / 2 + gap / 2 + oy, z - gap, z - gap);
+      ctx.fillStyle = rgba(CHALK, (0.05 + 0.08 * hs) * far + 0.1 * up); ctx.fillRect(px - z / 2 + gap / 2 + ox, py - z / 2 + gap / 2 + oy, z - gap, 1.2);
+    }
+  }
+
+  // ---- a branch is laid in slabs, one from each step to the next
+  function branch(b) {
+    const locked = lv < b.opens, lit = NODES.filter(n => n.b === b.id && landed(n)), top = lit.length ? Math.max(...lit.map(n => n.k)) : -1, dx = Math.cos(b.ang), dy = Math.sin(b.ang);
+    for (let k = 0; k < 6; k++) {
+      const r0 = k ? ringR(k - 1) : R * 0.12, r1 = ringR(k), rm = (r0 + r1) / 2, len = (r1 - r0) * 0.86, w = R * (b.id === 'atlas' ? 0.07 + 0.015 * k : b.id === 'shoulders' ? 0.038 : 0.085), laid = k <= top, hop = wave(rm) * R * 0.03;
+      const bits = b.id === 'shoulders' ? [-1, 1] : [0];
+      for (const q of bits) {
+        const o = q * R * 0.034, fx = dx * rm - dy * o, fy = dy * rm + dx * o, [x, y] = put(fx, fy);
+        if (laid) slab(x, y - hop, len, w, b.ang + 0.02 * (hash1(k * 3 + b.opens + q) - 0.5), 1, 0.95, k * 7 + b.ang * 3 + q, 6);
+        else {
+          // only planned: chalk down both sides
+          const a = locked ? 0.16 : 0.42; for (const s of [-1, 1]) { const oo = o + s * w / 2, p = put(dx * (rm - len / 2) - dy * oo, dy * (rm - len / 2) + dx * oo), e = put(dx * (rm + len / 2) - dy * oo, dy * (rm + len / 2) + dx * oo); chalk(p[0], p[1], e[0], e[1], 2.4, a, k * 5 + s + b.ang); }
+        }
+      }
+      if (laid) {
+        const [x, y] = put(dx * rm, dy * rm);
+        if (b.id === 'hands') palm(x, y - hop, R * 0.034, b.ang + (k % 2 ? 0.2 : -0.2), 0.62);
+        if (b.id === 'legs') for (const s of [-1, 1]) { const p = put(dx * (rm + s * R * 0.03) - dy * s * R * 0.016, dy * (rm + s * R * 0.03) + dx * s * R * 0.016); boot(p[0], p[1] - hop, R * 0.036, b.ang, 1); }
+      }
+    }
+  }
+
+  // ---- a node is a weight
+  function plate(x, y, r, col, rim, a, handle) {
+    ctx.fillStyle = `rgba(0,0,0,${0.45 * a})`; ctx.beginPath(); ctx.arc(x + 1.5, y + r * 0.34, r * 1.04, 0, TAU); ctx.fill();
+    if (handle) { ctx.strokeStyle = rgba(mul(col, 0.8), a); ctx.lineWidth = r * 0.42; ctx.beginPath(); ctx.arc(x, y - r * 0.85, r * 0.62, Math.PI * 0.95, Math.PI * 2.05); ctx.stroke(); ctx.strokeStyle = rgba(rim, a * 0.8); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y - r * 0.85, r * 0.84, Math.PI, TAU); ctx.stroke(); }
+    ctx.fillStyle = rgba(mul(col, 0.62), a); ctx.beginPath(); ctx.arc(x, y + r * 0.18, r, 0, TAU); ctx.fill();
+    ctx.fillStyle = rgba(col, a); ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = rgba(rim, a); ctx.lineWidth = Math.max(1.6, r * 0.2); ctx.beginPath(); ctx.arc(x, y, r * 0.9, 0, TAU); ctx.stroke();
+    if (!handle) { ctx.fillStyle = `rgba(6,7,9,${a})`; ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, TAU); ctx.fill(); }
+  }
+  function anvil(x, y, s, col, rim, a) {
+    const shape = d => { ctx.beginPath(); ctx.moveTo(x - s * 1.5, y - s * 0.75 + d); ctx.lineTo(x + s * 1.1, y - s * 0.75 + d); ctx.lineTo(x + s * 1.1, y - s * 0.1 + d); ctx.lineTo(x + s * 0.45, y + s * 0.12 + d); ctx.lineTo(x + s * 0.45, y + s * 0.45 + d); ctx.lineTo(x + s * 0.95, y + s * 0.9 + d); ctx.lineTo(x - s * 0.95, y + s * 0.9 + d); ctx.lineTo(x - s * 0.45, y + s * 0.45 + d); ctx.lineTo(x - s * 0.45, y + s * 0.12 + d); ctx.lineTo(x - s * 0.9, y - s * 0.12 + d); ctx.closePath(); };
+    ctx.fillStyle = `rgba(0,0,0,${0.5 * a})`; shape(s * 0.4); ctx.fill(); ctx.fillStyle = rgba(mul(col, 0.6), a); shape(s * 0.16); ctx.fill(); ctx.fillStyle = rgba(col, a); shape(0); ctx.fill(); ctx.strokeStyle = rgba(rim, a); ctx.lineWidth = Math.max(1.5, s * 0.15); shape(0); ctx.stroke();
+  }
+  function nodeArt(n, t) {
+    const L = learned.has(n), age = dropAge(n), falling = L && age < FALL, gone = L && age < 0, w = why(n), open = !L && !w, pulse = 0.55 + 0.45 * Math.sin(t * 3 + n.r * 0.05);
+    const size = { Passive: 10.5, Active: 10, Evolution: 10.5, Signature: 13, Capstone: 11.5 }[n.kind] * (R < 260 ? 0.85 : 1), hop = wave(n.r) * R * 0.05, twin = twinOf(n);
+    if (twin && twin.a > n.a) {
+      // an evolution's pair are the two ends of one bar
+      const live = L || learned.has(twin) || open || !why(twin); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(n.x, n.y - hop + 3); ctx.lineTo(twin.x, twin.y - hop + 3); ctx.stroke();
+      ctx.strokeStyle = rgba(live ? CHALK_D : SLATE, live ? 0.85 : 0.6); ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(n.x, n.y - hop); ctx.lineTo(twin.x, twin.y - hop); ctx.stroke();
+    }
+    const art = (x, y, s, a, on) => {
+      const col = on ? SLATE_L : lv < n.lv ? [38, 40, 46] : [58, 62, 70], rim = on ? CHALK : open ? mix(CHALK_D, CHALK, pulse) : lv < n.lv ? [96, 97, 100] : [120, 120, 120];
+      if (n.kind === 'Capstone') anvil(x, y, s, on ? IRON : col, rim, a);
+      else if (n.kind === 'Signature') { slab(x, y, s * 2.5, s * 2.5, 0, a, on ? 1 : open ? 0.5 + 0.3 * pulse : 0.1, n.r, 4); palm(x - s * 0.1, y + s * 0.15, s * 0.95, -Math.PI / 2, a * (on ? 0.95 : open ? 0.4 + 0.3 * pulse : 0.14)); }
+      else plate(x, y, s, col, rim, a, n.kind === 'Active');
+    };
+    if (hover === n) { ctx.strokeStyle = rgba(CHALK, 0.9); ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(n.x, n.y - hop, size * (n.kind === 'Signature' ? 2.3 : 2), 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    if (falling && !gone) {
+      // it comes down from above: its shadow first, then the thing, getting smaller as it gets further away
+      const k = (age / FALL) ** 2; ctx.fillStyle = `rgba(0,0,0,${0.5 * k})`; ctx.beginPath(); ctx.arc(n.x, n.y + 3, size * (2.6 - 1.4 * k), 0, TAU); ctx.fill();
+      art(n.x, n.y - R * 0.34 * (1 - k), size * (1 + 1.6 * (1 - k)), clamp01(k * 3), true); return;
+    }
+    if (L && !gone) blob(n.x, n.y + 3, size * 2.4, BRUISE, 0.5);
+    art(n.x, n.y - hop, size, 1, L && !gone);
+  }
+  /** The dust a landing throws up: chalk, low and wide, in square puffs. */
+  function dust() {
+    for (let i = drops.length - 1; i >= 0; i--) if (now - drops[i].t0 > 1.4) { if (!learned.has(drops[i].n) || now - drops[i].t0 > 3) drops.splice(i, 1); }
+    for (const p of drops) {
+      const e = now - p.t0 - FALL; if (e < 0) continue; if (!p.done) { p.done = true; const m = WEIGHS[p.n.kind] * 0.55; tip.vx += p.n.fx / R * m; tip.vy += p.n.fy / R * m; }
+      if (e > 0.8) continue; const u = easeOut(e / 0.8), k = WEIGHS[p.n.kind];
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + hash1(i * 3 + p.n.r) * 0.4, r = R * (0.03 + 0.055 * k * u * (0.7 + 0.6 * hash1(i + 4))), s = (2 + 3.4 * k * u) * (0.7 + 0.6 * hash1(i * 5)); ctx.fillStyle = rgba(CHALK, 0.62 * (1 - u)); ctx.fillRect(p.n.x + Math.cos(a) * r - s / 2, p.n.y + Math.sin(a) * r * 0.8 - s / 2 - 6 * Math.sin(Math.PI * u), s, s); }
+    }
+    const e = now - slam.t0 - HIT; if (e > 0 && e < 1) for (let i = 0; i < 40; i++) { const u = easeOut(e), a = i / 40 * TAU, r = R * (0.1 + 0.42 * u * (0.7 + 0.5 * hash1(i + 2))), s = (4 + 9 * u) * (0.6 + 0.7 * hash1(i * 7)); ctx.fillStyle = rgba(CHALK, 0.5 * (1 - u)); ctx.fillRect(cx + Math.cos(a) * r - s / 2, cy + R * 0.06 + Math.sin(a) * r * 0.8 - s / 2, s, s); }
+  }
+
+  /** A label with a dark edge, so it reads over the stone too. */
+  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(7,8,10,0.9)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = learned.has(n), w = why(n);
+      ctx.fillStyle = L ? '#fffaf0' : !w ? '#e6dcc6' : lv < n.lv ? 'rgba(186,183,178,0.92)' : 'rgba(172,169,164,0.76)';
+      const sz = { Signature: 20, Capstone: 17, Active: 14 }[n.kind] || 14, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
+      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (edge && !side) {
+        // two side by side on a north or south branch: the outer ones are labelled outward, beside them
+        const left = n.x < cx;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        word(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
+        ctx.textAlign = 'center';
+      } else {
+        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
+        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
+        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'atlas', dy = edge && side ? (n.k % 2) * 13 : 0;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        word(n.name, n.x, above ? n.y - sz - (n.kind === 'Active' ? 9 : 4) - dy : n.y + sz + 4 + dy);
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = 'rgba(190,186,178,0.85)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
+        word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
+        ctx.font = F;
+      }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
+      const side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? '#d79ccd' : '#fffaf0';
+      word(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,186,178,0.95)';
+      word(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,186,178,0.7)';
+      if (R > 240) b.tiers.forEach((l, k) => { const a = b.ang - 0.83, [x, yy] = put(Math.cos(a) * ringR(k), Math.sin(a) * ringR(k)); ctx.fillText(`${l}`, x, yy); });
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  // ---- the one in the middle, holding it all up
+  function middle(t) {
+    const n = count(), e = now - slam.t0, h = R * 0.17, reach = R * 0.012, going = e < 2;
+    // 0 at rest; up to 1 lifted; then all the way down in front, and back
+    const lift = !going ? 0 : e < HIT * 0.72 ? easeOut(e / (HIT * 0.72)) : e < HIT ? 1 - ((e / HIT - 0.72) / 0.28) ** 2 * 1.0 : 0, down = !going || e < HIT * 0.72 ? 0 : e < HIT ? ((e / HIT - 0.72) / 0.28) ** 2 : e < 1.25 ? 1 : 1 - easeOut((e - 1.25) / 0.6);
+    const load = n / 8, br = Math.sin(t * 1.5) * 0.012, sink = 0.05 + 0.1 * load + 0.16 * down - 0.05 * lift + br, x = cx, y = cy + R * 0.075;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.17); g.addColorStop(0, 'rgba(6,7,9,0.8)'); g.addColorStop(1, 'rgba(6,7,9,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 0.17, 0, TAU); ctx.fill();
+    blob(x, y + h * 0.05, h * 0.85, BRUISE, 0.7 + 0.3 * load);
+    const box = (px, py, w, l, col) => { ctx.fillStyle = col; ctx.fillRect(x + (px - w / 2) * h, y - (py) * h, w * h, l * h); }, skin = '#b98a66', hip = 0.38 - sink, sh = hip + 0.36, head = sh + 0.24;
+    // legs spread by the load, trunk, head
+    for (const s of [-1, 1]) { ctx.save(); ctx.translate(x + s * 0.065 * h, y - hip * h); ctx.rotate(-s * (0.12 + 0.3 * load + 0.4 * down)); ctx.fillStyle = '#5b4a38'; ctx.fillRect(-0.065 * h, 0, 0.13 * h, 0.4 * h); ctx.fillStyle = '#2c2621'; ctx.fillRect(-0.07 * h, 0.33 * h, 0.14 * h, 0.08 * h); ctx.restore(); }
+    box(0, sh, 0.27, 0.37, '#56616b'); box(0, hip + 0.05, 0.275, 0.05, '#3a2c20');
+    box(0, head, 0.25, 0.25, skin); box(0, head + 0.02, 0.27, 0.09, '#2e211a'); box(-0.06, head - 0.12, 0.05, 0.03, '#20140f'); box(0.06, head - 0.12, 0.05, 0.03, '#20140f');
+    // the slabs, straight overhead, or down in front when they land
+    const over = head + 0.17 + 0.1 * lift, baseY = y - over * h * (1 - down) + down * h * 0.62, tilt = tip.x * 0.12;
+    const w = h * (0.78 + 0.05 * n), th = h * 0.075;
+    // arms: chalk to the hand, to the elbow, to the shoulder; cracked by the load
+    for (const s of [-1, 1]) { const ax = x + s * 0.18 * h, ay = y - (sh - 0.02) * h, bx = x + s * 0.24 * h, by = baseY + th * 0.5, len = Math.hypot(bx - ax, by - ay), a = Math.atan2(by - ay, bx - ax); ctx.save(); ctx.translate(ax, ay); ctx.rotate(a); const from = lv >= 20 ? 0 : lv >= 10 ? 0.45 : 0.72; ctx.fillStyle = '#56616b'; ctx.fillRect(0, -0.055 * h, len, 0.11 * h); ctx.fillStyle = skin; ctx.fillRect(len * 0.35, -0.052 * h, len * 0.65, 0.104 * h); ctx.fillStyle = rgba(CHALK, 1); ctx.fillRect(len * from, -0.056 * h, len * (1 - from), 0.112 * h); ctx.fillStyle = rgba(BRUISE, 1); for (let i = 0; i < 1 + n / 2; i++) { const q = from + (1 - from) * (i + 0.5) / (1 + n / 2); ctx.fillRect(len * q, -0.056 * h, Math.max(1, h * 0.007 * n / 2), 0.112 * h); } ctx.restore(); }
+    for (let i = 0; i < n; i++) { const wob = Math.sin(t * 1.5 - i * 0.35) * 0.4 * i / n + tilt * i * h * 0.12, open = down > 0.98 ? 0 : lift * i * h * 0.02; slab(x + wob, baseY - i * (th + 1.6) - open, w * (1 - 0.03 * ((i * 5) % 3)), th, tilt * 0.4 + 0.01 * (hash1(i + 3) - 0.5), 1, 0.7, i * 3 + 1, 2.4); }
+    void reach;
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016), slow = reduce ? 0.25 : 1;
+    last = ms; tA += dt * slow;
+    // where the weight is: every weight on the floor, and a little of the mouse
+    let tx = 0, ty = 0; for (const n of NODES) if (landed(n)) { tx += n.fx / R * WEIGHS[n.kind]; ty += n.fy / R * WEIGHS[n.kind]; }
+    mouse.k += ((mouse.in ? 1 : 0) - mouse.k) * Math.min(1, dt * 5); mouse.sx += (mouse.x - cx - mouse.sx) * Math.min(1, dt * 8); mouse.sy += (mouse.y - cy - mouse.sy) * Math.min(1, dt * 8);
+    tx = Math.tanh(tx * 0.16 + 0.35 * mouse.k * mouse.sx / R); ty = Math.tanh(ty * 0.16 + 0.35 * mouse.k * mouse.sy / R);
+    const st = reduce ? 14 : 34, da = reduce ? 9 : 5.2; tip.vx += ((tx - tip.x) * st - tip.vx * da) * dt; tip.vy += ((ty - tip.y) * st - tip.vy * da) * dt; tip.x += tip.vx * dt; tip.y += tip.vy * dt;
+    for (const n of NODES) [n.x, n.y] = put(n.fx, n.fy);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#08090b'; ctx.fillRect(0, 0, W, H);
+    press(); floor();
+    for (const b of BRS) branch(b);
+    for (const n of NODES) if (dropAge(n) >= FALL || !learned.has(n)) nodeArt(n, tA);
+    middle(tA);
+    for (const n of NODES) if (dropAge(n) < FALL && learned.has(n)) nodeArt(n, tA);
+    dust(); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onFigure = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.13;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; if (!mouse.in && mouse.k < 0.05) { mouse.sx = x - cx; mouse.sy = y - cy; } mouse.in = true;
+    cv.style.cursor = n || onFigure(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onFigure(x, y)) putDown(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); drops.length = 0; picked = null; note = ''; counts(); show(null); };
+  document.getElementById('drop').onclick = () => putDown();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12, more of them in Hands
+  resize();
+  for (const name of ['Domino', 'Empty Your Pockets', 'Carry This', 'Pull the Rug', 'Round and Round', 'Heavy Step', 'Step Up', 'Punt', 'Piggyback', 'Good Cover']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>
