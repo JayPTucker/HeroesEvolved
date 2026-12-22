@@ -4,14 +4,24 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.compat.worn.WornGear;
 import com.jayptucker.heroesevolved.config.HeroesEvolvedConfig;
 import com.jayptucker.heroesevolved.endgame.hole.Inrush;
+import com.jayptucker.heroesevolved.helix.EclipseArmour;
 import com.jayptucker.heroesevolved.network.SetPiecePayload;
 import com.jayptucker.heroesevolved.registry.ModItems;
 import com.jayptucker.heroesevolved.styles.Piece;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.DoubleTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.LongArrayTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,18 +29,22 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What the fall into the new world burns (docs/the-new-world.md, "What you kept"; the user, December 21, 2026): the armor
- * comes off them piece by piece in the sky, boots first, and when they strike most of the stacks they carried, baubles
+ * What the fall into the new world burns (docs/the-new-world.md, "What you kept"; the user, December 21 and 22, 2026):
+ * half the armor they wear, two pieces of four, comes off them piece by piece in the sky, lowest first, what stays on is
+ * all but worn out ({@link #wear}), and when they strike most of the stacks they carried, baubles
  * and backpacks with them, are {@code Ash}. The one-of-a-kind things of the story never burn ({@link Inrush#tearable}).
  * Everything burned is kept with the record of their crossing, so the console's undo gives it back ({@link #restore}).
- * How much burns is the server's to set ({@code newWorldBurnsArmor}, {@code newWorldAshPercent}).
+ * How much burns is the server's to set ({@code newWorldBurnsArmor}, {@code newWorldArmorPercent}, {@code newWorldArmorLeft},
+ * {@code newWorldAshPercent}).
  */
-final class Burning {
+public final class Burning {
     /** The parts in the order they burn: {@link NewWorldGeometry#BURN_AT}'s first four; the fifth is the pack. */
     static final EquipmentSlot[] WORN = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
     static final int PACK = 4;
@@ -41,14 +55,31 @@ final class Burning {
     /** The next part to catch, and how long ago each caught (-1: not yet, or it is gone). */
     private int next;
     private final int[] lit = {-1, -1, -1, -1, -1};
-    /** Whether any armor burned, and how many stacks did (the narrator's line). */
-    boolean armor;
+    /** Which of the worn parts burn. */
+    private final boolean[] burns = new boolean[WORN.length];
+    /** Whether any armor burned, whether any stayed on, and how many stacks burned (the narrator's line). */
+    boolean armor, worn;
     int stacks;
 
-    Burning(ServerPlayer player, boolean show) { this.player = player; this.show = show; }
+    Burning(ServerPlayer player, boolean show) {
+        this.player = player;
+        this.show = show;
+        if (!burnsArmor()) return;
+        List<Integer> on = new ArrayList<>();
+        for (int i = 0; i < WORN.length; i++) if (Inrush.tearable(player.getItemBySlot(WORN[i]))) on.add(i);
+        // (Someone who left as they fell falls again: what burned the first time counts.)
+        NewWorldData.Crossed c = show ? null : NewWorldData.get(player.getServer()).crossed(player.getUUID());
+        int gone = c == null ? 0 : (int) c.burnt().stream().filter(e -> ((CompoundTag) e).getString("Kind").equals("armor")).count();
+        int burn = (int) Math.ceil((on.size() + gone) * HeroesEvolvedConfig.COMMON.newWorldArmorPercent.get() / 100.0) - gone;
+        for (; burn > 0 && !on.isEmpty(); burn--) burns[on.remove(player.getRandom().nextInt(on.size()))] = true;
+    }
+
+    /** Whether worn part {@code i} is one of those that burn. */
+    boolean burns(int i) { return burns[i]; }
 
     static boolean burnsArmor() { return HeroesEvolvedConfig.COMMON.newWorldBurnsArmor.get(); }
-    static double share() { return HeroesEvolvedConfig.COMMON.newWorldAshPercent.get() / 100.0; }
+    /** How much of what is carried or stored turns to ash, 0 to 1 (the chests of a build that falls too: builds/Stores). */
+    public static double share() { return HeroesEvolvedConfig.COMMON.newWorldAshPercent.get() / 100.0; }
 
     /** One tick of the fall, {@code height} over where they will strike. */
     void tick(double height) {
@@ -61,7 +92,7 @@ final class Burning {
         ItemStack stack;
         if (i < PACK) {
             stack = player.getItemBySlot(WORN[i]);
-            if (!burnsArmor() || !Inrush.tearable(stack)) return;
+            if (!burns[i] || !Inrush.tearable(stack)) return;
             lit[i] = 0;
         } else {
             if (share() <= 0 || carried(player).isEmpty()) return;
@@ -90,13 +121,70 @@ final class Burning {
 
     /** They strike (or the console brings them down at once): whatever hadn't burned yet does. */
     void strike() {
-        if (burnsArmor()) for (int i = 0; i < WORN.length; i++) if (Inrush.tearable(player.getItemBySlot(WORN[i]))) { if (!show || lit[i] >= 0) gone(i); }
+        for (int i = 0; i < WORN.length; i++) if (burns[i] && Inrush.tearable(player.getItemBySlot(WORN[i]))) { if (!show || lit[i] >= 0) gone(i); }
         if (show) return;
+        if (burnsArmor()) for (EquipmentSlot slot : WORN) {
+            ItemStack was = player.getItemBySlot(slot).copy();
+            if (!Inrush.tearable(was)) continue;
+            worn = true;
+            if (wear(player.getItemBySlot(slot), HeroesEvolvedConfig.COMMON.newWorldArmorLeft.get() / 100.0)) keep("worn", slot.getIndex(), was);
+        }
         // What an open screen's cursor or crafting grid holds goes back in the pack first, and burns with it.
         player.closeContainer();
         ash(player, player.getRandom());
         player.inventoryMenu.broadcastChanges();
-        HeroesEvolved.LOGGER.info("The fall burns {}'s armor ({}) and {} of their stacks", player.getGameProfile().getName(), armor, stacks);
+        HeroesEvolved.LOGGER.info("The fall burns {}'s armor ({}; some left on, worn out: {}) and {} of their stacks", player.getGameProfile().getName(), armor, worn, stacks);
+    }
+
+    /**
+     * Leaves {@code stack} at most {@code left} of its durability and of its charge, if it runs on any (never none of its
+     * durability: it still holds together). Whether that changed it.
+     */
+    static boolean wear(ItemStack stack, double left) {
+        ItemStack was = stack.copy();
+        if (stack.isDamageableItem()) stack.setDamageValue(Math.max(stack.getDamageValue(), stack.getMaxDamage() - Math.max(1, (int) Math.round(stack.getMaxDamage() * left))));
+        if (EclipseArmour.is(stack)) EclipseArmour.set(stack, Math.min(EclipseArmour.charge(stack), (int) Math.round(EclipseArmour.capacity(stack) * left)));
+        try { discharge(stack, left); }
+        catch (RuntimeException broken) { HeroesEvolved.LOGGER.error("Couldn't run down the charge of {}", stack, broken); }
+        return !ItemStack.matches(was, stack);
+    }
+
+    /** Runs down the energy {@code stack} stores, by whatever way in its mod leaves. */
+    private static void discharge(ItemStack stack, double left) {
+        IEnergyStorage energy = stack.getCapability(Capabilities.EnergyStorage.ITEM);
+        if (energy == null) return;
+        int keep = (int) (energy.getMaxEnergyStored() * left);
+        // (Many let only so much out at a time.)
+        for (int i = 0; i < 4096 && energy.getEnergyStored() > keep; i++) if (energy.extractEnergy(energy.getEnergyStored() - keep, false) <= 0) break;
+        if (energy.getEnergyStored() <= keep) return;
+        // Armor often lets nobody draw on it (Mekanism's, AE2's): the amount it saves is scaled down where it is.
+        double share = keep / (double) energy.getEnergyStored();
+        for (TypedDataComponent<?> part : List.copyOf(stack.getComponentsPatch().entrySet().stream().filter(e -> e.getValue().isPresent()).map(e -> stack.getComponents().getTyped(e.getKey())).toList())) {
+            ResourceLocation id = part == null ? null : BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(part.type());
+            if (id != null && id.getPath().contains("energy") && !id.getPath().contains("max") && !id.getPath().contains("capacity")) scale(stack, part, share);
+        }
+    }
+
+    private static <T> void scale(ItemStack stack, TypedDataComponent<T> part, double share) {
+        if (part.type().codec() == null) return;
+        part.type().codec().encodeStart(NbtOps.INSTANCE, part.value()).result().flatMap(saved -> part.type().codec().parse(NbtOps.INSTANCE, scaled(saved, share)).result())
+                .ifPresent(less -> stack.set(part.type(), less));
+    }
+
+    /** {@code saved} with every number in it {@code share} of what it was. */
+    private static Tag scaled(Tag saved, double share) {
+        return switch (saved) {
+            case CompoundTag c -> { CompoundTag out = new CompoundTag(); for (String key : c.getAllKeys()) out.put(key, scaled(c.get(key), share)); yield out; }
+            case LongArrayTag a -> new LongArrayTag(java.util.Arrays.stream(a.getAsLongArray()).map(n -> (long) (n * share)).toArray());
+            case ListTag list -> { ListTag out = new ListTag(); for (Tag e : list) out.add(scaled(e, share)); yield out; }
+            case IntTag n -> IntTag.valueOf((int) (n.getAsInt() * share));
+            case LongTag n -> LongTag.valueOf((long) (n.getAsLong() * share));
+            case DoubleTag n -> DoubleTag.valueOf(n.getAsDouble() * share);
+            case FloatTag n -> FloatTag.valueOf((float) (n.getAsFloat() * share));
+            // Mekanism writes its amounts as words.
+            case StringTag s when s.getAsString().matches("\\d{1,18}") -> StringTag.valueOf(Long.toString((long) (Long.parseLong(s.getAsString()) * share)));
+            default -> saved;
+        };
     }
 
     /** One stack they carry: a slot of the pack, or a bauble (an entry of {@link WornGear#take}). */
@@ -141,7 +229,7 @@ final class Burning {
     }
 
     /** What a stack of {@code count} leaves. */
-    static ItemStack ash(int count) { return new ItemStack(ModItems.ASH.get(), Math.clamp(count, 1, ModItems.ASH.get().getDefaultMaxStackSize())); }
+    public static ItemStack ash(int count) { return new ItemStack(ModItems.ASH.get(), Math.clamp(count, 1, ModItems.ASH.get().getDefaultMaxStackSize())); }
 
     /** Something they threw off in the sky burns as well. */
     ItemStack thrown(ItemStack stack) {
@@ -173,6 +261,12 @@ final class Burning {
                 case "armor" -> {
                     if (inv.getItem(Inventory.INVENTORY_SIZE + slot).isEmpty()) inv.setItem(Inventory.INVENTORY_SIZE + slot, stack);
                     else loose.add(stack);
+                }
+                case "worn" -> {
+                    // As it was, wherever they have it now.
+                    int at = Inventory.INVENTORY_SIZE + slot;
+                    for (int i = 0; i < inv.getContainerSize() && !inv.getItem(at).is(stack.getItem()); i++) if (inv.getItem(i).is(stack.getItem())) at = i;
+                    if (inv.getItem(at).is(stack.getItem()) || inv.getItem(at).isEmpty()) inv.setItem(at, stack); else loose.add(stack);
                 }
                 case "pack" -> {
                     if (inv.getItem(slot).is(ModItems.ASH.get()) || inv.getItem(slot).isEmpty()) inv.setItem(slot, stack);

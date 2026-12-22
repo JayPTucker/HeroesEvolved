@@ -23,7 +23,7 @@ import static net.minecraft.util.Mth.sin;
 /**
  * Space as someone adrift in it sees it (client/hole/DriftFilm; endgame/hole/DriftGeometry), on a
  * {@link SpaceStage}: the stars, a river of them and of glowing gas across the sky, a far galaxy; pieces of the End that came through
- * with them (real blocks) turning slowly close by; the sun, and what strikes it ({@link DriftSunArt}); then space itself splitting like glass down one long line, a white light
+ * with them (real blocks) turning slowly close by; everyone's builds from the old world, further off ({@link BuildArt#adrift}); the sun, and what strikes it ({@link DriftSunArt}); then space itself splitting like glass down one long line, a white light
  * behind it, the pieces of night bursting out of the way, and everything there running into the rift with them. The light is a sunny day's: white, with the new
  * world's sky at its edges.
  */
@@ -48,6 +48,7 @@ public final class DriftArt {
     private static void draw(Canvas c, float t) {
         sky(c, t);
         DriftSunArt.draw(c, t);
+        BuildArt.adrift(c, t);
         pieces(c, t);
         rift(c, t);
     }

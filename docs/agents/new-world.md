@@ -17,7 +17,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
 | The landing picked and its land made while the films play | `newworld/LandingAhead` |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
-| What the fall burns (armor piece by piece, then the share of their stacks) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldAshPercent` |
+| What the fall burns (half their armor piece by piece, the rest worn down, then the share of their stacks) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldArmorPercent`, `newWorldArmorLeft`, `newWorldAshPercent` |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
@@ -26,6 +26,7 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Towns: what stands where; the search for a place; streets, lots, lamps, signs | `town/TownPlan` (pure, no blocks), `town/TownStructure`, `town/TownGround`; the buildings are `tools/generate-town-buildings.py` |
 | Which of 1.0's events may start in which world | `events/WorldEvent` (the question, `on(level)`), `events/WorldEventSettings` (console rows, `/heroesevolved events`) |
+| Builds from the old world ([falling-builds.md](../falling-builds.md)) | `builds/`: `BuildMarking` (corners), `Builds` (saved list), `BuildCopy` (one copy), `BuildKeeper` (files; copies all again when anyone enters the End), `Salvage` (what may come through), `Wreck` (pure: the pieces), `BuildFalls` (when, where, the strike), `BuildGeometry` (its way down, shared with the art), `BuildSky` (sends them for space); client `client/effects/setpiece/BuildArt`, `client/BuildBoxClient`; tests `builds/BuildGameTests`, `builds/BuildsPreview`, `-PcheckOnly=builds` |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
 | Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to the strike, a minute); the dedicated server's `-PcheckOnly=hole` |
 
@@ -211,6 +212,11 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   its slot** before it is replaced, so an operator can undo it. It happens once: someone taken in again falls with all
   they have (`Crossed.again`), as their first crossing is the only one with anything of the old world's to take. What an open screen's cursor or crafting grid holds goes
   back to the pack first (`closeContainer`), or it is the one safe place.
+- **Wearing an item down** (the user, December 22, 2026: two of four pieces burn, the others are left with very little
+  durability or charge). `Burning.wear` is the one to copy: durability never below 1, our Eclipse armour's Corona, then the
+  energy capability. Some mods refuse to let anyone draw on their items (AE2's); there it scales the item's own saved
+  `...energy` component. Tried on Mekanism's MekaSuit and an AE2 tool. The pieces burned already are counted from the crossing's
+  record, so leaving mid-fall and coming back doesn't burn more.
 - **Something burning off a body reads by its edges.** Plates drawn as plain dark squares vanished against the fall's
   white tail. What reads: each plate keeps the armor's own colour, chars from its rim in, has one bright burning edge,
   and stays on the body for a third of the time before it lifts off; the body bare beneath is the last beat.
@@ -315,3 +321,34 @@ placed town), `TownLawGameTests`, `McaCompatGameTests`. Photographs: `town-previ
   began last on the server; other batches begin theirs at the same time. Assert on the player's own record.
 - **Old powers are refused in one place:** `PlayerAbilityService.claim`, `assignShared` and `availableTo` ask
   `NewWorld.barred` (crossed, and the console hasn't allowed old powers). Every way of getting a power goes through them.
+
+## Builds from the old world: what was learned
+
+- **Whole blocks, drawn as the game draws a chunk:** `OldLandView.model(BreachSnapshot, level)` bakes any box of blocks into
+  the chunk layers off-thread, and `OldLandView.model(mc, piece, pose, tint)` draws it anywhere at any angle. It changes the
+  shader, blending, culling and depth writes, so inside a set piece's pass put them back (`BuildArt.adrift`). Block
+  entities (beds, chests, signs) aren't in those layers.
+- **Something falling must be looked at from where the player stands.** The first way down (a meteor's, from beyond the
+  landing toward them) made a house 200 blocks off the size of a thumbnail in a ball of fire. It now starts behind its owner
+  and passes about 60 blocks over them, off to one side. Glow and smoke start behind the model, never over it.
+- **"The ground" in a forest can be a tree trunk:** `MOTION_BLOCKING_NO_LEAVES` counts logs. `BuildFalls.surface` goes down
+  through them.
+- **The dust of a great strike hangs for 300 ticks** (`MeteorGeometry.GREAT_DUST_TICKS`): photograph what is under it later,
+  with the tick rate turned up while waiting.
+- **A test that waits for the new world's ground needs a very long limit in ticks:** the test server runs thousands of
+  ticks in the seconds a chunk takes to make.
+- **The biggest build is an 827 KB packet** (64 a side, no two neighbours alike); a house is about 2 KB.
+- **What a block holds is burned in its saved data** (`Stores`), wherever in it a compound has an item's `id` and a `count`.
+  That handles any mod's chest without a class of its own, and never counts a stack twice, as item handlers do (a drawer
+  controller or a vault shows its neighbours' contents). Which blocks: `Container`s, and the tag
+  `fall_brings_with_contents` for the rest. `fall_turns_to_ash` wins over both: ender chests and our own machines are there.
+- **A copied block's data can point at the block it was copied from.** Create's vaults save their controller's position, so a
+  landed vault opened the old one's contents, unburnt. `Stores.read` makes each a single new block that finds its
+  neighbours again. And **set every block down first, then load what is in them:** vaults join up as they are placed, and
+  loading each at once took them apart, half joined.
+- **Trying real mods without adding them to the build:** put their jars in the `mods` folder of a test run's game directory
+  (a copy of `tools/test.init.gradle` with another folder and one more `srcDir` for a throwaway test). Jars inside jars load
+  too. That is how the vault fault was found: Create, Farmer's Delight, Storage Drawers, Functional Storage, Iron Chests and
+  Sophisticated Storage, about 80 s.
+- **Measure lag without the camera:** saving a photograph costs its own frame, and `getFps()` after six in a second read 9.
+  `BuildsPreview` times frames with those left out (20 to 25 ms at worst at the strike) and prints `BUILDS_LAG`.

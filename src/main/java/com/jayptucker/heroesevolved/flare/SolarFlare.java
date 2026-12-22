@@ -176,6 +176,7 @@ public final class SolarFlare {
     static void watch(ServerPlayer p, int into) {
         long now = p.serverLevel().getServer().overworld().getGameTime();
         WATCHING.put(p.getUUID(), now + DriftGeometry.LENGTH - into);
+        com.jayptucker.heroesevolved.builds.BuildSky.send(p);
         PacketDistributor.sendToPlayer(p, new EruptionPayload(into));
     }
 
@@ -527,6 +528,9 @@ public final class SolarFlare {
     public static String clear(MinecraftServer server) {
         FlareData.get(server).clear();
         announceAt = -1; filmAt = -1;
+        // Whoever is watching the film is let out of it, and can be hurt again.
+        for (ServerPlayer p : everyone(server)) if (WATCHING.containsKey(p.getUUID())) PacketDistributor.sendToPlayer(p, new EruptionPayload(EruptionPayload.STOP));
+        WATCHING.clear();
         for (Body b : BODIES.values()) b.heat = 0;
         BODIES.clear();
         int stood = HeatFatigue.standAll(server);

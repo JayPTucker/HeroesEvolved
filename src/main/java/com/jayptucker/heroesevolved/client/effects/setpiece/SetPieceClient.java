@@ -313,7 +313,7 @@ public final class SetPieceClient {
         if (mc.level == null || ACTIVE.isEmpty() && !SurfaceWake.live(mc.level) && !SpeedArt.live() && !RewindArt.live() && !FlightArt.live()
                 && !PyroArt.live() && !ShapeArt.live() && !HydroArt.live() && !CryoConstructArt.live(mc.level) && !ClientProjectileTime.hasControlledShots()
                 && !com.jayptucker.heroesevolved.client.effects.intro.LastDayArt.live() && !com.jayptucker.heroesevolved.client.effects.intro.GuideArt.live()
-                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
+                && !ComboArt.live() && !GiftArt.live() && !VillageArt.flaresLive() && !OverloadArt.live() && !MeteorArt.live() && !BuildArt.live() && !CompanyArt.live() && !RiftwingArt.live() && !ChargeArt.live()
                 && !SlowTimeArt.live() && !AmpArt.live() && !SonicArt.live() && !SylarArt.live() && !TimeArt.guestsLive() && !LastCutArt.live()
                 && !LandfallArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
@@ -476,6 +476,7 @@ public final class SetPieceClient {
             VillageArt.flares(c);
             OverloadArt.drawLive(c);
             MeteorArt.drawLive(c);
+            BuildArt.drawLive(c);
             LandfallArt.drawLive(c);
             AuroraBody.drawLive(c);
             SunbornBody.drawLive(c);

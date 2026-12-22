@@ -304,6 +304,15 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(server) || !com.jayptucker.heroesevolved.endgame.hole.BlackHole.heldIds(server).isEmpty(), true,
                 "Release selected", "Release everyone", "Take selected in (film, then the fall)", "Open over the island",
                 "Reset the hole", "Mend time", "Crack time", "Eat the End (can't be undone)"));
+        // The old world's builds (2.0: builds/Builds, BuildKeeper, BuildFalls).
+        out.add(entry("builds", "Builds from the old world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
+                        + " for Mark, Space, Drop / Copy: whole world / cancel: nothing more comes down now",
+                com.jayptucker.heroesevolved.builds.BuildAdmin.status(server)
+                        + " Mark lets the selected admin's empty hand set a box's corners (left click, right click); save it with"
+                        + " /heroesevolved builds save <name> <player>. Every build is copied again whenever anyone goes to the End."
+                        + " Drop is a test: a real crater and a real wreck near them.",
+                com.jayptucker.heroesevolved.builds.BuildFalls.falling() > 0, true,
+                "Mark corners on / off (selected)", "Copy every build now", "Show selected the builds in space", "Drop a build near selected (test)"));
         // The new world (2.0: newworld/NewWorld, Crossing, Landfall).
         out.add(entry("newworld", "New world (2.0)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Cross, End pieces, Visit, Undo, Carries / the rest: whole world / cancel: end every fall",
@@ -661,6 +670,11 @@ public final class AdminEvents {
                 case 6 -> target == null ? "Select an online player to hand her book to." : com.jayptucker.heroesevolved.story.claire.ClaireStory.bookNow(target);
                 default -> com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             };
+            case "builds" -> variant == 1 ? com.jayptucker.heroesevolved.builds.BuildAdmin.refreshAll(server) : target == null ? "Select an online player." : switch (variant) {
+                case 0 -> target.hasPermissions(2) ? com.jayptucker.heroesevolved.builds.BuildMarking.toggle(target) : target.getName().getString() + " isn't an admin, so they can't mark builds.";
+                case 2 -> com.jayptucker.heroesevolved.builds.BuildAdmin.space(target);
+                default -> com.jayptucker.heroesevolved.builds.BuildAdmin.drop(target, null);
+            };
             case "newworld" -> switch (variant) {
                 case 3 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, true);
                 case 4 -> com.jayptucker.heroesevolved.newworld.NewWorldAdmin.oldPowers(server, false);
@@ -811,6 +825,7 @@ public final class AdminEvents {
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
+            case "builds" -> "Called off " + com.jayptucker.heroesevolved.builds.BuildFalls.cancel() + " build(s) still in the sky; they come later. Any that had struck is finished.";
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)

@@ -73,7 +73,7 @@ public final class LandingSpots {
     }
 
     /** Dry land above the sea, not a river or an ocean, by the generator's own biomes. */
-    static boolean land(ServerLevel world, int x, int y, int z) {
+    public static boolean land(ServerLevel world, int x, int y, int z) {
         if (y <= world.getSeaLevel() + 1) return false;
         RandomState state = world.getChunkSource().randomState();
         Holder<Biome> biome = world.getChunkSource().getGenerator().getBiomeSource()

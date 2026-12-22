@@ -177,6 +177,8 @@ public final class MultiplayerCheckClient {
                     if (only.equals("dragon")) dragonVerdict();
                     if (only.equals("story")) storyVerdict();
                     if (only.equals("hole")) holeVerdict();
+                    if (only.equals("builds")) for (int i = 0; i < 3; i++) PreviewQuiet.check("MULTIPLAYER_CHECK builds", buildsSeen[i],
+                            new String[]{"the marked box", "both builds adrift", "one coming down"}[i] + " reached this client");
                     if (only.equals("newpowers") && reserves.size() < 2) PreviewQuiet.report("MULTIPLAYER_CHECK newpowers FAIL this client only heard of " + reserves);
                     end("MULTIPLAYER_CHECK PASS the server finished its check with this client and reported no failures");
                 } else {
@@ -310,6 +312,7 @@ public final class MultiplayerCheckClient {
         }
         // Aurora and Sunborn (-PcheckOnly=newpowers): their Lodes and Daylight reach this client, and it asks for its own ride.
         if ("newpowers".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) newPowers(mc);
+        if ("builds".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) builds(mc);
         if ("dragon".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) dragon(mc);
         if ("story".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) story(mc);
         if ("hole".equals(System.getProperty("heroes.check.only", "")) && mc.level != null) hole(mc);
@@ -500,6 +503,19 @@ public final class MultiplayerCheckClient {
             }
         }
         return text.toString();
+    }
+
+    /** The box being marked, two builds adrift and one coming down (-PcheckOnly=builds). */
+    private static final boolean[] buildsSeen = new boolean[3];
+
+    private static void builds(Minecraft mc) {
+        var box = com.jayptucker.heroesevolved.client.BuildBoxClient.shown();
+        boolean[] now = {box != null && box.a() != null && box.b() != null, com.jayptucker.heroesevolved.client.effects.setpiece.BuildArt.adrift() == 2
+                && com.jayptucker.heroesevolved.client.hole.DriftFilm.t(0) > 40, com.jayptucker.heroesevolved.client.effects.setpiece.BuildArt.falling() == 1};
+        for (int i = 0; i < 3; i++) if (now[i] && !buildsSeen[i]) {
+            buildsSeen[i] = true;
+            capture = "multiplayer-builds-" + (i + 1) + ".png";
+        }
     }
 
     /** The dragon step, each tick: the brood and its spit arriving, and whether the talons carry this player now. */

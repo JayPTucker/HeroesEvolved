@@ -86,6 +86,12 @@ public final class PlayerBuilt {
         return true;
     }
 
+    /** Whether a player has put anything down in {@code chunk} (it may be gone again). */
+    public static boolean touched(LevelChunk chunk) {
+        Marks marks = chunk.getExistingDataOrNull(ModDataAttachments.PLAYER_BUILT);
+        return marks != null && !marks.cells.isEmpty();
+    }
+
     /** Whether any of {@code positions} holds something a player put down. */
     public static boolean any(Level level, Collection<BlockPos> positions) {
         for (BlockPos p : positions) if (is(level, p)) return true;

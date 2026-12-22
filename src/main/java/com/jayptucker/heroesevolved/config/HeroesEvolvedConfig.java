@@ -65,6 +65,8 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.DoubleValue mobLevelScalingStrength;
         /** What the fall into the new world burns (newworld/Burning). */
         public final ModConfigSpec.BooleanValue newWorldBurnsArmor;
+        public final ModConfigSpec.IntValue newWorldArmorPercent;
+        public final ModConfigSpec.IntValue newWorldArmorLeft;
         public final ModConfigSpec.IntValue newWorldAshPercent;
         /** Whether each of the story's cutscenes plays when the story comes to it (cutscene/CutsceneSettings). */
         public final java.util.Map<com.jayptucker.heroesevolved.cutscene.Cutscene, ModConfigSpec.BooleanValue> cutscenes =
@@ -467,11 +469,18 @@ public final class HeroesEvolvedConfig {
 
             builder.push("newWorld");
             newWorldBurnsArmor = builder
-                    .comment("Whether the armor someone wears burns off them as they fall into the new world.")
+                    .comment("Whether the fall into the new world burns the armor someone wears: some of it off them, the rest nearly worn out.")
                     .define("burnsArmor", true);
+            newWorldArmorPercent = builder
+                    .comment("How many of the pieces they wear burn off, in percent, rounded up and picked at random: 50 is two of four.")
+                    .defineInRange("armorPercent", 50, 0, 100);
+            newWorldArmorLeft = builder
+                    .comment("The most durability (and charge, if it runs on any) a piece that stays on has left, in percent of a whole one's.")
+                    .defineInRange("armorLeftPercent", 5, 0, 100);
             newWorldAshPercent = builder
                     .comment("How many of the stacks someone carries (baubles and backpacks too) are ash when they strike the new world,",
-                            "in percent, picked at random. The story's one-of-a-kind things never burn. 0 burns nothing.")
+                            "in percent, picked at random. The same share of what is in the chests of a build that comes down after them",
+                            "(docs/falling-builds.md). The story's one-of-a-kind things never burn. 0 burns nothing.")
                     .defineInRange("ashPercent", 80, 0, 100);
             builder.pop();
 

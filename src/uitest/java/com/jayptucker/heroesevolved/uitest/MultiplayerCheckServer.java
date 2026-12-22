@@ -159,6 +159,11 @@ public final class MultiplayerCheckServer {
             hole(p, 300);
             return;
         }
+        if ("builds".equals(only)) {
+            at(40, "stage the player", () -> stage(p));
+            builds(p, 220);
+            return;
+        }
         if ("story".equals(only)) {
             at(40, "stage the player", () -> stage(p));
             // After the client's own screens (up to its tick 200).
@@ -183,7 +188,7 @@ public final class MultiplayerCheckServer {
                 return;
             }
             if (!only.equals("breach")) {
-                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers or story)"));
+                at(1, "only", () -> fail("-PcheckOnly=" + only + " names no step (breach, dialogue, admin, charge, drain, time, mayor, objectives, lives, impulse, dragon, hole, newpowers, builds or story)"));
                 return;
             }
             at(40, "stage the player", () -> stage(p));
@@ -281,6 +286,17 @@ public final class MultiplayerCheckServer {
      * (MayorPayload) and the statue's synced likeness (hero, name, skin, power, veil) with its body. The client says when
      * it has seen both; a codec that can't carry them disconnects it.
      */
+    private static void builds(ServerPlayer p, int t) {
+        at(t, "builds marked", () -> line("MULTIPLAYER_CHECK builds " + com.jayptucker.heroesevolved.builds.BuildsCheck.mark(p)));
+        at(t + 40, "builds adrift", () -> line("MULTIPLAYER_CHECK builds " + com.jayptucker.heroesevolved.builds.BuildsCheck.space(p)));
+        int drop = t + 40 + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 40;
+        at(drop, "a build comes down", () -> com.jayptucker.heroesevolved.builds.BuildsCheck.drop(p));
+        at(drop + com.jayptucker.heroesevolved.builds.BuildsCheck.ticks() + 60, "its wreck", () -> {
+            String wrong = com.jayptucker.heroesevolved.builds.BuildsCheck.down();
+            if (!wrong.isEmpty()) fail(wrong);
+        });
+    }
+
     private static void mayor(ServerPlayer p, int t) {
         net.minecraft.world.entity.npc.Villager[] clerk = {null};
         net.minecraft.core.BlockPos[] bell = {null};

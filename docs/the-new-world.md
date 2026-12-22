@@ -18,9 +18,12 @@ black hole"). Once the island is gone too, you are adrift in space, in your own 
 | **The strike** | You hit the ground in a flash and a crater opens round you, and you're thrown flat in it. Your own strike never hurts you |
 | **Coming round** | Black, then you're lying on your back in the crater, out cold. Twice your eyes almost open on a slit of light and fall shut again; then they open slowly, blinking up at the sky over the crater's rim, everything swimming out of focus and your head lolling. After about nine seconds you get to your feet, facing the way the first piece of the End will come in. You can't move while you're down, but nothing can hurt you, and the narrator's lines show over your closed eyes. Anyone near sees you lying there. Then you're **dazed** (slowed) for 5 more seconds and **weak** for about 12 |
 | **What you lost** | A line in chat tells you your power is gone. You can't be given any of the old twenty again |
-| **What burns** | Falling, your armor burns off you piece by piece: boots, leggings, chestplate, then helmet, each charring, glowing at its edges and tearing away in flakes. As you strike, **80% of the stacks you carry turn to ash**, picked at random over your whole pack, your off hand, your baubles and a worn backpack: a stack burns whole and leaves as much Ash. Anything you throw out on the way down burns too. A line in chat tells you what went |
-| **What you kept** | The other stacks, your levels of experience, and the story's one-of-a-kind things (Hiro's sword or its hilt, the Haitian's necklace), which never burn. Your ender chest is empty here: what was in it stayed in the old world |
+| **What burns** | Falling, **half the armor you wear burns off you**: two pieces of four, picked at random, the lower first, each charring, glowing at its edges and tearing away in flakes. **The pieces that stay on are nearly finished:** 5% of their durability, and of their charge if they run on any. As you strike, **80% of the stacks you carry turn to ash**, picked at random over your whole pack, your off hand, your baubles and a worn backpack: a stack burns whole and leaves as much Ash. Anything you throw out on the way down burns too. A line in chat tells you what went |
+| **What you kept** | The other stacks, two worn-out pieces of armor, your levels of experience, and the story's one-of-a-kind things (Hiro's sword or its hilt, the Haitian's necklace), which never burn. Your ender chest is empty here: what was in it stayed in the old world |
 | **Pieces of the End** | A few seconds later the sky splits again and three pieces of the End come down 140 to 420 blocks away, each with its own boom. Each leaves a heap of End stone with **Aerolite** ore in its heart ([aerolite.md](aerolite.md)). Leave before they have all come down and the rest come the next time you're here |
+
+**Your old build comes too,** if an admin marked it: you see it adrift in space, and a little over a minute after you are
+up it comes over your head and crashes ahead of you, mostly destroyed ([falling-builds.md](falling-builds.md)).
 
 Narration comes in chat, one line at a time. Nobody in this world has heard of Sylar.
 
@@ -158,8 +161,10 @@ In `config/heroesevolved-common.toml`, under `[newWorld]`:
 
 | Setting | What it does | Usual |
 | --- | --- | --- |
-| `burnsArmor` | Whether worn armor burns off them | `true` |
-| `ashPercent` | How many of the stacks they carry are ash when they strike, in percent; 0 burns nothing | `80` |
+| `burnsArmor` | Whether the fall touches worn armor at all | `true` |
+| `armorPercent` | How many of the pieces they wear burn off, in percent, rounded up: 50 is two of four | `50` |
+| `armorLeftPercent` | The most durability, and charge, a piece that stays on has left, in percent of a whole one's | `5` |
+| `ashPercent` | How many of the stacks they carry are ash when they strike, in percent, and of those in the chests of [a build that comes down after them](falling-builds.md); 0 burns nothing | `80` |
 
 What burned is kept with the record of their crossing, so **Undo** can give it back.
 
