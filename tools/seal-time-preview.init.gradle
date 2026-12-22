@@ -1,0 +1,22 @@
+// The Living Seal in stopped and slowed time, a Riftwing in reach, and folds onto every obsidian tower, then quits. Test driver never ships.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview=sourceSets.create('sealTimePreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory=project.file('build/seal-time-preview')
+                    programArguments.addAll('--width','1600','--height','1000')
+                    systemProperty('heroes.preview.sealtime','true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('sealTimePreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

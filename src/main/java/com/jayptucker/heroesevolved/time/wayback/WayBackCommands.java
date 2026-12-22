@@ -54,6 +54,7 @@ public final class WayBackCommands {
                         .then(Commands.literal("sylar")
                                 .then(Commands.literal("phase").executes(c -> reply(c.getSource(), FrozenCityFight.nextPhase())))
                                 .then(Commands.literal("stagger").executes(c -> reply(c.getSource(), FrozenCityFight.staggerNow())))
+                                .then(Commands.literal("guard").executes(c -> reply(c.getSource(), FrozenCityFight.breakGuardNow())))
                                 .then(Commands.literal("pin").executes(c -> reply(c.getSource(), FrozenCityFight.pinNow())))
                                 .then(Commands.literal("knockdown").executes(c -> reply(c.getSource(), FrozenCityFight.knockDownAll())))
                                 .then(Commands.literal("lift").executes(c -> reply(c.getSource(), FrozenCityFight.liftAll())))

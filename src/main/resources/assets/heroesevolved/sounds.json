@@ -1486,6 +1486,33 @@
       }
     ]
   },
+  "sylar_wayback_intro": {
+    "subtitle": "subtitles.heroesevolved.sylar_wayback_intro",
+    "sounds": [
+      {
+        "name": "heroesevolved:music/sylar_wayback_intro",
+        "stream": true
+      }
+    ]
+  },
+  "sylar_wayback_fight": {
+    "subtitle": "subtitles.heroesevolved.sylar_wayback_fight",
+    "sounds": [
+      {
+        "name": "heroesevolved:music/sylar_wayback_fight",
+        "stream": true
+      }
+    ]
+  },
+  "sylar_wayback_end": {
+    "subtitle": "subtitles.heroesevolved.sylar_wayback_end",
+    "sounds": [
+      {
+        "name": "heroesevolved:music/sylar_wayback_end",
+        "stream": true
+      }
+    ]
+  },
   "company_raid_music": {
     "subtitle": "subtitles.heroesevolved.company_raid_music",
     "sounds": [

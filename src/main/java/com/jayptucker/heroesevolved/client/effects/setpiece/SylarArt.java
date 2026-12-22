@@ -92,6 +92,11 @@ final class SylarArt {
             case SYLAR_THROW_MARK -> assembleLine(c, a.origin(), a.target(), a.scale(), Mth.clamp(t / a.piece().ticks, 0, 1), TK, fade(t, a.piece().ticks, 1, 1));
             case SYLAR_WRECK -> wreck(c, a, t);
             case SYLAR_LIFT -> lift(c, a, t);
+            case SYLAR_INSIGHT -> insight(c, a, t);
+            case SYLAR_THRUST_MARK -> thrustMark(c, a, t);
+            case SYLAR_THRUST -> thrust(c, a, t);
+            case SYLAR_SLAM_MARK -> slamMark(c, a, t);
+            case SYLAR_CLASH -> clash(c, a, t);
             case GIFT_LANDING_MARK -> ringMark(c, a, t);
             case GIFT_LANE_MARK -> lineMark(c, a, t, a.scale());
             default -> {}
@@ -1067,7 +1072,7 @@ final class SylarArt {
 
     /** Whether the Sylar {@code a} is bound to has stopped winding up (broken off): its mark goes with it. */
     private static boolean brokenOff(Canvas c, Active a, float t) {
-        return t > 2 && a.bound(c) instanceof SylarEntity s && !s.is(SylarEntity.CASTING);
+        return t > 2 && a.bound(c) instanceof SylarEntity s && (s.flags() & (SylarEntity.CASTING | SylarEntity.BRACED)) == 0;
     }
 
     /**
@@ -1087,13 +1092,13 @@ final class SylarArt {
             double ga = g0 - half + 2 * half * i / 5 + 0.03, gb = g0 - half + 2 * half * (i + 1) / 5 - 0.03;
             arc3(c, o.add(0, off * 1.1, 0), r * (1 + off * 0.4), ga, gb, 0.07F, f * (0.25F + 0.75F * s));
         }
-        for (int side = -1; side <= 1; side += 2) {
+        if (half < 3) for (int side = -1; side <= 1; side += 2) {
             float s = seat(k, side < 0 ? 0 : 1, 2);
             double g = g0 + side * half;
             beam(c, at(o, g, 0.4 + (1 - s) * r * 0.5), at(o, g, r), 0.06F, DEEP, BRASS, GILT, f * (0.3F + 0.7F * s));
         }
         // The wedge fills red as it nears.
-        int n = 8;
+        int n = half > 3 ? 20 : 8;
         float fill = f * 0.3F * k * k;
         for (int i = 0; i < n; i++) {
             double ga = g0 - half + 2 * half * i / n, gb = g0 - half + 2 * half * (i + 1) / n;
@@ -1109,13 +1114,162 @@ final class SylarArt {
         Vec3 o = a.origin().add(0, 1.1, 0);
         double r = Math.hypot(a.target().x - o.x, a.target().z - o.z), half = a.scale();
         double g0 = SylarGeometry.angleOf(a.target().x - o.x, a.target().z - o.z);
-        float k = smooth(0, 4, t);
-        double from = g0 + half, to = from - 2 * half * k;
+        float k = smooth(0, half > 3 ? 6 : 4, t);
+        // Seed 1: a cut from his left, or all the way round, goes the other way.
+        int way = a.seed() == 1 ? -1 : 1;
+        double from = g0 + half * way, to = from - 2 * half * way * k;
         Vec3[] outer = arc(o, r * 0.85, to, from), inner = arc(o, r * 0.55, to, from);
         c.ribbon(outer, 0.5F, rgb(0xD8E4F0), f * 0.35F, f * 0.05F);
         c.ribbon(outer, 0.12F, WHITE, f, f * 0.2F);
         c.ribbon(inner, 0.08F, GILT, f * 0.6F, f * 0.1F);
         c.glow(at(o, to, r * 0.75), 0.6F, WHITE, f * (1 - k * 0.5F));
+    }
+
+    /** Whether a mark's {@code seed} says its cut waits in stopped time (story/sylar/FrozenCityBlade.SECOND). */
+    private static boolean held(int seed) { return seed >= com.jayptucker.heroesevolved.story.sylar.FrozenCityBlade.SECOND; }
+    private static int windup(int seed) { return held(seed) ? seed - com.jayptucker.heroesevolved.story.sylar.FrozenCityBlade.SECOND : seed; }
+
+    /**
+     * A lane his sword is about to come down ({@code scale}: half its width; {@code seed}: its windup): two brass edges run
+     * out from his feet to its end, the road between them fills red behind a bright front that reaches the end exactly as
+     * the cut lands, and chevrons say which way. A cut held in stopped time fills violet, and nobody's body winds it up.
+     */
+    private static void thrustMark(Canvas c, Active a, float t) {
+        boolean held = held(a.seed());
+        float life = windup(a.seed());
+        if (!c.glow() || !held && brokenOff(c, a, t) || t > life + 1) return;
+        float k = Mth.clamp(t / life, 0, 1), f = fade(t, life + 1, 1, 1);
+        Vec3 o = a.origin().add(0, 0.06, 0), d = new Vec3(a.target().x - o.x, 0, a.target().z - o.z);
+        double length = d.length();
+        if (length < 0.2) return;
+        Vec3 dir = d.scale(1 / length), side = new Vec3(-dir.z, 0, dir.x).scale(a.scale());
+        float[] body = held ? TK : BRASS, deep = held ? TK_DEEP : DEEP, fill = held ? TK : RED;
+        float out = smooth(0, 0.35F, k);
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 e = side.scale(s);
+            beam(c, o.add(e), o.add(e).add(dir.scale(length * out)), 0.06F, deep, body, held ? WHITE : GILT, f * 0.9F);
+        }
+        Vec3 tip = o.add(dir.scale(length * out));
+        beam(c, tip.add(side), tip.add(side.scale(-1)), 0.06F, deep, body, held ? WHITE : GILT, f * out);
+        // The danger, filling to the end.
+        Vec3 front = o.add(dir.scale(length * k)), l = o.add(side), r = o.add(side.scale(-1));
+        float fa = f * (0.12F + 0.24F * k);
+        c.tri(l, r, front.add(side.scale(-1)), fill, fa, fa, fa);
+        c.tri(l, front.add(side.scale(-1)), front.add(side), fill, fa, fa, fa);
+        c.line(front.add(side), front.add(side.scale(-1)), 0.09F, held ? WHITE : GILT, f * 0.8F, f * 0.8F);
+        for (double u = 1.2; u < length * out - 0.3; u += 1.8) {
+            Vec3 m = o.add(dir.scale(u + 0.45)), b0 = o.add(dir.scale(u)).add(side.scale(0.55)), b1 = o.add(dir.scale(u)).add(side.scale(-0.55));
+            c.line(b0, m, 0.05F, body, f * 0.3F, f * 0.6F);
+            c.line(b1, m, 0.05F, body, f * 0.3F, f * 0.6F);
+        }
+        if (k > 0.9F) beam(c, o, tip, 0.1F, deep, body, WHITE, f * (k - 0.9F) / 0.1F);
+    }
+
+    /** The cut down the lane: a hard white line with its wake peeling off either side. */
+    private static void thrust(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        boolean held = held(a.seed());
+        float f = fade(t, a.piece().ticks, 0.3F, 8), k = smooth(0, 2.5F, t);
+        Vec3 o = a.origin().add(0, 1.15, 0), d = a.target().add(0, 1.15, 0).subtract(o), dir = d.normalize();
+        Vec3 side = new Vec3(-dir.z, 0, dir.x), tip = o.add(d.scale(k));
+        float[] glow = held ? TK : rgb(0xD8E4F0);
+        c.line(o, tip, 0.5F, glow, 0, f * 0.35F);
+        c.line(o, tip, 0.1F, WHITE, f * 0.2F, f);
+        for (int s = -1; s <= 1; s += 2) {
+            Vec3 off = side.scale(s * (0.12 + 0.09 * t)).add(0, 0.02 * t, 0);
+            c.line(o.add(d.scale(0.15)).add(off), tip.add(off.scale(0.4)), 0.05F, held ? TK : GILT, 0, f * 0.5F);
+        }
+        c.glow(tip, 0.55F, WHITE, f * (1 - k * 0.4F));
+    }
+
+    /** Where he comes down ({@code scale}: its radius, {@code seed}: the windup): the ring seats, and red closes in on its middle. */
+    private static void slamMark(Canvas c, Active a, float t) {
+        float life = windup(a.seed());
+        if (!c.glow() || brokenOff(c, a, t) || t > life + 1) return;
+        float k = Mth.clamp(t / life, 0, 1), f = fade(t, life + 1, 1, 1);
+        assembleRing(c, a.origin(), a.scale(), k, RED, f);
+        Vec3 p = a.origin().add(0, 0.08, 0);
+        c.ring(p, UP, a.scale() * (1 - 0.94F * k), 0.12F, 0, TWO_PI, RED, f * 0.85F);
+    }
+
+    /** Steel on a raised shield (seed 0), a blow let by (1), or his guard broken open (2). */
+    private static void clash(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float f = fade(t, a.piece().ticks, 0.2F, 9), size = a.scale();
+        Vec3 o = a.origin(), from = a.target().subtract(o);
+        Vec3 axis = from.lengthSqr() < 1.0E-4 ? UP : from.normalize();
+        int kind = a.seed();
+        float[] col = kind == 1 ? TK : GILT;
+        c.ring(o, axis, size * (0.25F + 0.32F * t), 0.09F * size * (1 - t / 16), 0, TWO_PI, col, f);
+        if (kind == 1) { c.ring(o, axis, size * (0.1F + 0.2F * t), 0.04F, 0, TWO_PI, WHITE, f * 0.7F); return; }
+        Vec3 u = axis.cross(Math.abs(axis.y) > 0.9 ? new Vec3(1, 0, 0) : UP).normalize(), v = axis.cross(u);
+        int n = kind == 2 ? 18 : 11;
+        for (int i = 0; i < n; i++) {
+            float ang = i * TWO_PI / n + hash(a.seed() + 3, i), sp = size * (0.12F + 0.1F * hash(i, 7));
+            Vec3 way = u.scale(Mth.cos(ang)).add(v.scale(Mth.sin(ang))).add(axis.scale(0.5));
+            Vec3 head = o.add(way.scale(sp * t * 1.6)).add(0, -0.012 * t * t, 0);
+            c.line(head.subtract(way.scale(0.16 + sp)), head, 0.035F * size, kind == 2 ? BRASS : GILT, 0, f);
+        }
+        c.glow(o, size * (kind == 2 ? 1.5F : 0.8F), WHITE, f * (1 - smooth(0, 4, t)));
+        // His guard goes: the watch he fights by flies apart.
+        if (kind == 2) for (int i = 0; i < 3; i++)
+            gear(c, o.add(u.scale(Math.cos(i * 2.1) * 0.12 * t)).add(v.scale(Math.sin(i * 2.1) * 0.12 * t)).add(0, -0.01 * t * t, 0), axis, 0.28F + 0.1F * i, 8 + 2 * i, t * (0.3F - 0.25F * i), f);
+    }
+
+    /**
+     * He sees how it is done (time/wayback/WayBackButterfly): round the one who came back, brass parts gather out of the
+     * air and seat as the works of a watch he has never seen inside: three rings at their ankles, waist and shoulders, a dial
+     * standing behind them whose hands run backwards, and the escapement that lets go. Thin threads read each part to his
+     * eye. When the last seats it clicks, folds up small, and goes to him.
+     */
+    private static void insight(Canvas c, Active a, float t) {
+        if (!c.glow()) return;
+        float life = a.piece().ticks, k = Mth.clamp(t / 46, 0, 1), away = smooth(58, life - 2, t), f = fade(t, life, 3, 4);
+        Entity e = a.bound(c);
+        Vec3 feet = a.origin(), eye = a.target(), mid = feet.add(0, 1.15, 0);
+        Vec3 toward = new Vec3(eye.x - feet.x, 0, eye.z - feet.z).normalize(), side = new Vec3(-toward.z, 0, toward.x);
+        if (e != null) { Vec3 at = e.getPosition(c.partial); feet = new Vec3(at.x, feet.y, at.z); mid = feet.add(0, 1.15, 0); }
+        // Seated, it all folds into one bright point and runs home to his eye.
+        Vec3 home = mid.lerp(eye, away * away);
+        float size = 1 - 0.96F * away;
+        double[] heights = {-1.0, 0, 0.62};
+        float[] radii = {0.95F, 0.78F, 0.62F};
+        for (int r = 0; r < 3; r++) {
+            Vec3 centre = home.add(0, heights[r] * size, 0);
+            float spin = t * (r == 1 ? -0.09F : 0.07F);
+            for (int i = 0; i < 6; i++) {
+                float s = seat(k, r * 6 + i, 18), off = 1 - s;
+                double g0 = i * PI / 3 + 0.08 + spin + off, g1 = (i + 1) * PI / 3 - 0.08 + spin + off;
+                arc3(c, centre.add(0, off * (r == 0 ? 0.9 : -0.6), 0), radii[r] * size * (1 + off * 1.3), g0, g1, 0.035F * size + 0.006F, f * s);
+            }
+            for (int i = 0; i < 12; i++) {
+                float s = seat(k, r * 6 + i / 2, 18);
+                double g = i * PI / 6 + spin;
+                c.line(at(centre, g, radii[r] * size), at(centre, g, radii[r] * size * 1.12), 0.035F * size, BRASS, f * s * 0.8F, f * s * 0.8F);
+            }
+        }
+        // The dial behind them, its hands running back.
+        Vec3 dial = home.add(toward.scale(-0.75 * size)).add(0, 0.35 * size, 0);
+        float d = smooth(0.25F, 0.85F, k);
+        if (d > 0.01F) {
+            float r = 0.85F * size * (0.6F + 0.4F * d);
+            gear(c, dial, toward, r, 24, -t * 0.03F, f * d * 0.4F);
+            for (int h = 0; h < 12; h++) c.spoke(dial, toward, h * TWO_PI / 12, r * 0.8F, r * 0.93F, 0.03F * size, GILT, f * d);
+            float back = -(float) Math.pow(Math.max(0, t - 12), 1.5) * 0.035F;
+            c.spoke(dial, toward, back, 0, r * 0.75F, 0.035F * size, WHITE, f * d);
+            c.spoke(dial, toward, back / 12, 0, r * 0.5F, 0.05F * size, GILT, f * d);
+            gear(c, dial.add(side.scale(0.78 * size)).add(0, -0.62 * size, 0), toward, 0.3F * size, 12, t * 0.09F, f * d * 0.7F);
+        }
+        // Threads: each part read, one after another.
+        if (away < 0.5F) for (int i = 0; i < 5; i++) {
+            float s = seat(k, i, 5) * (1 - away * 2);
+            Vec3 part = home.add(toward.scale(0.4)).add(side.scale(0.7 * Math.cos(i * 1.9 + t * 0.03))).add(0, -0.9 + i * 0.42, 0);
+            c.line(eye, part, 0.012F, GILT, f * s * 0.5F, f * s * 0.7F);
+        }
+        float click = smooth(44, 47, t) * (1 - smooth(47, 56, t));
+        if (click > 0.01F) { c.glow(home, 1.6F, GILT, f * click * 0.6F); c.ring(home, UP, 0.9F + 0.12F * (t - 44), 0.05F, 0, TWO_PI, WHITE, f * click); }
+        if (away > 0) c.glow(home, 0.25F + 0.3F * (1 - away), GILT, f * away);
+        c.glow(eye, 0.12F + 0.12F * away, GILT, f * (0.4F + 0.6F * away));
     }
 
     /**

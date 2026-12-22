@@ -96,6 +96,9 @@ public final class MultiplayerCheckClient {
     private static int cutAt = -1, cutShot = -1, resistAt = -1, sweptAt = -1;
     private static boolean woundSeen;
     private static final int[] HOLE_FILM = {20, 120, 330, 560};
+    /** Peter and Claire in the film (endgame/Reckoning): how many of their two photographs are taken, and whether both were here. */
+    private static int companyShot;
+    private static boolean companySeen;
     /** The dragon step (-PcheckOnly=dragon): the ages Riftwings and their spit were first seen here. */
     private static int wingsAt = -1, spitAt = -1;
     /**
@@ -699,6 +702,21 @@ public final class MultiplayerCheckClient {
                 if (woundSeen) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound PASS the blade's pieces are drawn in this player after the burst");
             }
         }
+        // Peter and Claire's stand-ins: known to the film by id, and here on this client, facing him and at the hole's edge.
+        if (cut != null) {
+            float t = com.jayptucker.heroesevolved.client.hole.LastCutClient.t(0);
+            if (companyShot == 0 && t >= cut.words() - cut.talk() + 200) {
+                companyShot = 1;
+                companySeen = cut.company().cast() == com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH
+                        && mc.level.getEntity(cut.company().peter()) instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity
+                        && mc.level.getEntity(cut.company().claire()) instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
+                PreviewQuiet.check("MULTIPLAYER_CHECK hole-company", companySeen, "Peter and Claire face him on this client (" + cut.company() + ")");
+                capture = "multiplayer-hole-company.png";
+            } else if (companyShot == 1 && t >= cut.inrush() + 40) {
+                companyShot = 2;
+                capture = "multiplayer-hole-hold-on.png";
+            }
+        }
         var pose = com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId());
         if (resistAt < 0 && pose == com.jayptucker.heroesevolved.ability.ArmPose.END_RESIST) {
             resistAt = age;
@@ -762,6 +780,7 @@ public final class MultiplayerCheckClient {
         if (sylarAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-sylar FAIL Sylar never reached this client");
         if (cutAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-cut FAIL the last cut's film never began here");
         if (!woundSeen && !companion()) PreviewQuiet.report("MULTIPLAYER_CHECK hole-wound FAIL no wounds were drawn on this player");
+        if (companyShot == 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-company FAIL Peter and Claire never faced him on this client");
         if (resistAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-inrush FAIL this player never braced against the inrush");
         if (sweptAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-swept FAIL the inrush never swept this player in");
         if (eatAt < 0) PreviewQuiet.report("MULTIPLAYER_CHECK hole-eat FAIL no block flew into the hole on this client");

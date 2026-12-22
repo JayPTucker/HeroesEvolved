@@ -49,6 +49,8 @@ public final class AdminEvents {
 
     /** The row of a player's boss rematches (combat/BossRematch): a settings row, so "Cancel all events" leaves it alone. */
     public static final String REMATCH = "rematch";
+    /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
+    public static final int END_ALLIES = 11;
 
     /** Whether {@code id} is a row of settings rather than an event. */
     public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id); }
@@ -246,9 +248,11 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.wither.WitherArena.status(server),com.jayptucker.heroesevolved.wither.WitherArena.busy(server),player,
                 "Open breach", "Enter fight", "Advance phase", "Finish it", "Break ward", "Skip its speech", "Scatter or gather its light"));
         out.add(entry("dragon", "End: The Living Seal", true, near + " / phases and cancel: all fighters",
-                com.jayptucker.heroesevolved.endgame.EndBattle.status(server), com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
+                com.jayptucker.heroesevolved.endgame.EndBattle.status(server) + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server),
+                com.jayptucker.heroesevolved.endgame.EndBattle.active(), player,
                 "Start fight", "Advance phase", "Break its locks", "Ground it", "Finish Dragon", "Spew brood",
-                "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole"));
+                "Skip to the change", "Skip to Sylar's fight", "Finish Sylar", "Skip the last cut and his words", "Skip to the hole",
+                "Bring Peter and Claire"));
         // Sylar's black hole and cracked time (2.0 part one: endgame/hole/BlackHole, time/TimeCrack).
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
@@ -315,7 +319,7 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.time.wayback.WayBack.running()
                         || com.jayptucker.heroesevolved.time.wayback.WayBackVision.staging(), player,
                 "Start trip", "Vibe vision", "Reset", "Next beat", "Slip the grip", "Lose the hold",
-                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter"));
+                "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left", "Knock fighters down", "Lift everyone", "Touch Peter", "Sylar: break his guard"));
         out.add(entry("peter", "Peter (brought home)", true, near + " / cancel: send him home",
                 com.jayptucker.heroesevolved.story.companion.PeterHome.status(server),
                 com.jayptucker.heroesevolved.story.companion.PeterHome.find(server) != null, player,
@@ -403,7 +407,8 @@ public final class AdminEvents {
         if (!entry.canStart()) return "This event cannot start now; select an online player or cancel its current run.";
         return switch (id) {
             case "wither" -> com.jayptucker.heroesevolved.wither.WitherArena.operatorStart(target,variant);
-            case "dragon" -> com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
+            case "dragon" -> variant == END_ALLIES ? com.jayptucker.heroesevolved.story.companion.EndArrival.now(server)
+                    : com.jayptucker.heroesevolved.endgame.EndBattle.operatorStart(target, variant);
             case "eclipse_armour" -> variant == 0 ? com.jayptucker.heroesevolved.helix.EclipseArmourCommands.fill(target)
                     : com.jayptucker.heroesevolved.helix.EclipseArmourCommands.half(target);
             case "eclipse" -> (variant == 0 ? EclipseService.start(server) : EclipseService.beginTotality(server))
@@ -586,6 +591,7 @@ public final class AdminEvents {
                 case 10 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.liftAll();
                 // The Peter scene (after Sylar is beaten): time/wayback/WayBackPeter.
                 case 11 -> com.jayptucker.heroesevolved.time.wayback.WayBack.touchPeter(server);
+                case 12 -> com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.breakGuardNow();
                 default -> com.jayptucker.heroesevolved.time.wayback.WayBack.reset(server, target);
             };
             case "peter" -> switch (variant) {

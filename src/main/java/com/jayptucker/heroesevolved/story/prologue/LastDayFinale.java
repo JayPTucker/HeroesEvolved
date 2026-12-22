@@ -456,7 +456,7 @@ public final class LastDayFinale {
         /** Sylar, from {@link #APPEARS} until the blast's edge reaches him once time is back (null otherwise). */
         public Vec3 sylar(float c) {
             if (c < APPEARS) return null;
-            // Taken, he has already gone through time on the holder's power (the way back's escape).
+            // Taken, he has already gone through time: he learned how from the holder's later self (WayBackButterfly).
             if (taken() && c >= TAKEN) return null;
             if (c >= RESUMES && past(sylarAt(), c) >= 0) return null;
             return sylarAt();

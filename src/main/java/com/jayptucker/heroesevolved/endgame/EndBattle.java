@@ -188,7 +188,7 @@ public final class EndBattle {
                     +(s.crash>0?"Crashed, stunned. ":s.airborne()?"Hunting in the air"+(s.drag>0?String.format(java.util.Locale.ROOT," (dragged %.0f%%)",s.drag*100):"")+". ":"On the ground. ")
                     +(s.casting!=null?s.casting.name()+" winding up"+(s.feint?" (feint)":"")+"; ":"")+"stance "+s.stance+" / "+SealGeometry.STANCE_HITS+". Cancel ends the attempt; fighters keep their belongings.";
         }
-        String stage=switch(e.stage){case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS?"The last cut ("+(e.stageAge+LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS)+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.HOLE_OPEN?"He rises":"The black hole";default->"Complete";};
+        String stage=switch(e.stage){case FALL->"The Dragon has fallen ("+e.stageAge+" / "+EndGeometry.FALL_TICKS+" ticks)";case CHANGE->"The Dragon is changing back into Sylar ("+e.stageAge+" / "+(e.returning?EndGeometry.RETURN_TICKS:EndGeometry.CHANGE_TICKS)+" ticks)";case SYLAR->"Sylar's Inheritance, phase "+e.phase;case VICTORY->e.stageAge<-EndGeometry.WORDS_TICKS-e.talk()?"The last cut ("+(e.stageAge+e.before())+" / "+LastCutGeometry.CUT_TICKS+" ticks)":e.stageAge<-EndGeometry.WORDS_TICKS?"Peter and Claire face him ("+(e.stageAge+e.talk()+EndGeometry.WORDS_TICKS)+" / "+e.talk()+" ticks)":e.stageAge<0?"His last words":e.stageAge<EndGeometry.HOLE_OPEN?"He rises":"The black hole";default->"Complete";};
         return stage+(e.boss()!=null?"; "+Math.round(e.boss().getHealth())+" / "+Math.round(e.boss().getMaxHealth())+" health":"")+"; "+who+". "+e.damage.gear.describe(e.fighters());
     }
     /** The admin menu's starts: wake the Dragon, advance a phase, break its locks, ground it, finish the Dragon. */
@@ -217,10 +217,10 @@ public final class EndBattle {
             case 7->{if(e.stage!=CHANGE)return "Nothing is changing now.";if(e.sylar==null||e.sylar.isRemoved())e.standUp();if(e.dragon!=null&&!e.dragon.isRemoved())e.dragon.discard();e.beginSylar();return "Sylar's Inheritance begins.";}
             case 8->{if(e.stage!=SYLAR)return "Sylar isn't fighting now.";e.killingBlow=target.damageSources().playerAttack(target);e.startVictory();return "Sylar is beaten: the last cut.";}
             case 9->{if(e.stage!=VICTORY||e.stageAge>=0)return "Not during the last cut or his last words.";if(e.cut!=null)e.cut.finish();e.stageAge=-1;e.hush();
-                if(e.cut!=null)e.cut.moveTo(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS-1);return "The last cut and his last words are cut short: he rises.";}
+                if(e.cut!=null)e.cut.moveTo(e.before()-1);return "The last cut and his last words are cut short: he rises.";}
             case 10->{if(e.stage!=VICTORY||e.stageAge>=EndGeometry.HOLE_OPEN)return "Only after he is beaten, before the hole opens.";e.hush();
                 if(e.cut!=null)e.cut.finish();else if(e.stageAge<0)e.crack();e.stageAge=EndGeometry.HOLE_OPEN-1;
-                if(e.cut!=null)e.cut.moveTo(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS+EndGeometry.HOLE_OPEN-1);return "The black hole opens.";}
+                if(e.cut!=null)e.cut.moveTo(e.before()+EndGeometry.HOLE_OPEN-1);return "The black hole opens.";}
             default->{}
         }
         if(variant>=6)return "No End fight is running.";
@@ -284,6 +284,23 @@ public final class EndBattle {
         final Map<UUID,Integer> suppressed=new HashMap<>();final Map<ItemEntity,UUID> prizes=new LinkedHashMap<>();
         public int stage=DRAGON,phase=1,clock,stageAge,grounded,stagger,spent,transition,rest=140,active,rotation,windup,sampled=-1,empty,lastHurt=-1000,lastInterrupt=-1000;
         int crystalCursor,chargeTicks,chargeStep,closeIn=-1;boolean bypass,still;
+        /** Server ticks its own time has missed: stopped, or between the ticks of slowed time ({@link #bossTime}). */
+        int held;
+        /**
+         * Server ticks since the fight began. {@code clock} is the boss's own time, which stopped and slowed time hold:
+         * its moves, cooldowns and marks run on it. Whatever is really about the players runs on this instead: the damage
+         * caps' windows, how long since anyone hit it, the bar and the view sent to clients.
+         */
+        int now(){return clock+held;}
+        /**
+         * Whether the boss's own time runs this tick, by the one question every creature's time answers
+         * (time/TemporalMobTime). The fight ticks on the server, outside the boss's own entity tick, so stopping that
+         * alone once froze the picture while the unseen fight went on moving and hitting (the user, December 21, 2026).
+         * The scripted beats (the fall, the change, his death) are nobody's to stop.
+         */
+        private boolean bossTime(){return stage!=DRAGON&&stage!=SYLAR||boss()==null||com.jayptucker.heroesevolved.time.TemporalMobTime.advances(boss());}
+        /** Whether time runs at {@code at} this tick: a pool or a running ring keeps the pace of the field it lies in, as its drawing does (SetPieceClient.rate). */
+        boolean runs(Vec3 at){int every=com.jayptucker.heroesevolved.time.TimeFlow.interval(level,at.x,at.z);return every==1||every>1&&Math.floorMod(level.getGameTime(),every)==0;}
         public final float[] charge=new float[4];final int[] altarCooldown=new int[4];
         public EndGeometry.Move casting;public Vec3 castFrom=Vec3.ZERO,target=Vec3.ZERO;float safeAngle;
         final Set<UUID> chargeHit=new HashSet<>();Vec3 chargeFrom=Vec3.ZERO,chargeTo=Vec3.ZERO;
@@ -319,6 +336,11 @@ public final class EndBattle {
             if(added){if(boss()!=null&&stage==SYLAR)damage.scaleTo(boss(),sylarHealth());
                 SylarVoice.narrate(p,"endgame.heroesevolved.arrive");data.changed();}
         }
+        /** Peter or Claire stepped in part way (story/companion/EndArrival): their weight counts from now, as a late fighter's does. */
+        public void companionsCame(){
+            if(stage==DRAGON&&seal!=null)for(ServerPlayer p:fighters())seal.join(p);
+            else if(stage==SYLAR&&boss()!=null){float health=sylarHealth();if(health>damage.effective())damage.scaleTo(boss(),health);}
+        }
         /** The tower crystal feeding the knot nearest the Dragon, for the view's beam (the knots are fed by SealFight). */
         public EndCrystal feed(){
             if(seal==null)return null;for(EndCrystal c:seal.feeders)if(c!=null&&!c.isRemoved())return c;return null;
@@ -344,7 +366,7 @@ public final class EndBattle {
             DamageSource source=credit==null?dragon.damageSources().magic():dragon.damageSources().indirectMagic(dragon,credit);
             float amount=damage.effective()*fraction/Math.max(1,damage.units(dragon));
             boolean lethal=amount>=dragon.getHealth();float actual=Math.min(amount,Math.max(0,dragon.getHealth()-1));
-            if(actual>0)reallyHurt(dragon,source,lethal?amount:actual);lastHurt=clock;
+            if(actual>0)reallyHurt(dragon,source,lethal?amount:actual);lastHurt=now();
             if(credit!=null)killer=credit.getUUID();
             if(lethal)dragonDown(source);else phaseChange();
         }
@@ -428,6 +450,7 @@ public final class EndBattle {
         /** The console cut his words short: what he hasn't said yet leaves the box with what he is saying. */
         void hush(){
             if(sylar==null)return;
+            if(cut!=null&&cut.reckoning!=null)cut.reckoning.hush();
             for(ServerPlayer p:audience()){var talk=com.jayptucker.heroesevolved.story.dialogue.Dialogue.of(p);if(talk!=null&&talk.passing()&&talk.speaker==sylar)com.jayptucker.heroesevolved.story.dialogue.Dialogue.end(talk);}
         }
         void changeTick(){
@@ -471,13 +494,13 @@ public final class EndBattle {
             }
             if(transition>0)return false;
             float bonus=bypass?1:stagger>0?1.35F:spent>0?1.5F:1;
-            float amount=damage.amount(boss,source,incoming,clock,bonus,bypass);
+            float amount=damage.amount(boss,source,incoming,now(),bonus,bypass);
             if(com.jayptucker.heroesevolved.combat.BossGear.unstoppable(source))amount=incoming;
             if(amount<=0)return false;
             boolean lethal=amount>=boss.getHealth();float actual=Math.min(amount,Math.max(0,boss.getHealth()-1));
             boolean landed=actual<=0||((SylarEntity)boss).inheritanceDamage(source,actual);
             if(!landed)return false;
-            if(!bypass)damage.paid(clock,amount);lastHurt=clock;
+            if(!bypass)damage.paid(now(),amount);lastHurt=now();
             if(source.getEntity() instanceof Player p)killer=p.getUUID();
             if(heavy&&casting!=null&&EndMoves.shape(EndMoves.seed(casting,sampled,0))!=EndMoves.Pattern.NOVA&&clock-lastInterrupt>=100){
                 lastInterrupt=clock;cancelCast();stagger=50;rest=Math.max(rest,60);
@@ -538,22 +561,30 @@ public final class EndBattle {
             };
         }
         /**
-         * His last hit has landed: the last cut first (LastCut, the victory's clock from -(LastCutGeometry.CUT_TICKS +
-         * EndGeometry.WORDS_TICKS)), as a film for everyone here; then his last words (below zero), on one knee with light
-         * leaking through him, his hazards gone and nothing able to hurt him; then the hole.
+         * His last hit has landed: the last cut first (LastCut, the victory's clock from minus {@link #before}), as a film
+         * for everyone here; then Peter and Claire, if they came, telling him what he did (Reckoning); then his last words
+         * (below zero), on one knee with light leaking through him, his hazards gone and nothing able to hurt him; then the
+         * hole.
          */
         void startVictory(){
             if(stage==VICTORY||stage==COMPLETE)return;
+            // Peter and Claire, still on their way or mending, are here for it.
+            com.jayptucker.heroesevolved.story.companion.EndArrival.lastMoment(this);
             settle();for(ServerPlayer p:live())com.jayptucker.heroesevolved.combat.BossRematch.won(p,com.jayptucker.heroesevolved.combat.BossRematch.Boss.END);cancelCast();clearHazards();stage=VICTORY;stageAge=-(LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);data.stage=VICTORY;data.changed();if(prism!=null){prism.discard();prism=null;}
             // MUSIC HOOK (the user's own cue): the last cut (the fight's music gives way to the victory's here).
             sylar.setDeltaMovement(Vec3.ZERO);
             cut=LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor);
+            stageAge=-before();
             updateBar();broadcast();
         }
         // ------------------------------------------------------------------
         // His death (2.0 part one; docs/the-living-seal.md, "His death"): the dying strike, the sword, the hole.
         // ------------------------------------------------------------------
 
+        /** How long Peter and Claire face him between the last cut and his last words (0 with neither here). */
+        int talk(){return cut==null?0:cut.talk();}
+        /** From his last hit until he gets up to open the hole: the victory's clock starts at minus this. */
+        int before(){return LastCutGeometry.CUT_TICKS+talk()+EndGeometry.WORDS_TICKS;}
         /** Where he was when the hole opened, and so where it pulls him from. */
         Vec3 pulledFrom;
         /**
@@ -585,7 +616,8 @@ public final class EndBattle {
             com.jayptucker.heroesevolved.endgame.hole.BlackHole.open(level,at,everyone);
             // As it takes him it begins to eat the End, everyone it drew held round it to watch (endgame/hole/HoleEater).
             // It begins to eat as it sweeps the first of them off their feet (endgame/hole/Inrush).
-            com.jayptucker.heroesevolved.endgame.hole.HoleEater.begin(level,level.getServer().overworld().getGameTime()+com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM);
+            // (Peter and Claire, if they came, go in before that.)
+            com.jayptucker.heroesevolved.endgame.hole.HoleEater.begin(level,level.getServer().overworld().getGameTime()+com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM+Reckoning.pairing());
             pulledFrom=sylar.position();
             // MUSIC HOOK (the user's own cue): the black hole opens.
             sylar.inheritancePose(phase,SylarEntity.Pose.RUPTURE,false,false);sylar.setDeltaMovement(Vec3.ZERO);broadcast();
@@ -607,14 +639,15 @@ public final class EndBattle {
             sylar.discard();
         }
         void tick(){
-            clock++;stageAge++;if(stage==COMPLETE){if(closeIn>0&&--closeIn==0){cleanup();current=null;}return;}
+            boolean runs=bossTime();if(runs){clock++;stageAge++;}else held++;
+            if(stage==COMPLETE){if(closeIn>0&&--closeIn==0){cleanup();current=null;}return;}
             for(ServerPlayer p:party.values())if(p.isAlive()&&p.level()==level){
                 if(p.getY()<data.floor-24)rescue(p);
                 if(sheltered(p)&&p.isShiftKeyDown()&&p.position().distanceToSqr(data.refuge.add(0,0,-3))<9)returnHome(p);
                 if(p.getY()>data.floor+EndGeometry.FLIGHT_HEIGHT+4&&inArena(p)){place(p,level,new Vec3(p.getX(),data.floor+EndGeometry.FLIGHT_HEIGHT-2,p.getZ()),p.getYRot(),p.getXRot());}
             }
-            if(clock%5==0){broadcast();for(ServerPlayer p:party.values())if(p.level()==level)bar.setProgress(boss()==null?0:Math.clamp(boss().getHealth()/boss().getMaxHealth(),0,1));}
-            if(clock%10==0){
+            if(now()%5==0){broadcast();for(ServerPlayer p:party.values())if(p.level()==level)bar.setProgress(boss()==null?0:Math.clamp(boss().getHealth()/boss().getMaxHealth(),0,1));}
+            if(now()%10==0){
                 if(boss()!=null&&stage!=CHANGE)SetPiecePayload.send(level,Piece.END_BATTLE_FIELD,EndGeometry.center(data.floor),boss().position(),phase,boss());
                 SetPiecePayload.send(level,Piece.END_BATTLE_REFUGE,data.refuge.add(0,1.6,-3),data.refuge.add(0,1.6,-2),1,null);
             }
@@ -624,10 +657,20 @@ public final class EndBattle {
             if(stage==FALL){fallTick();return;}
             if(stage==CHANGE){changeTick();return;}
             if(stage==VICTORY){
-                if(stageAge<-EndGeometry.WORDS_TICKS){
-                    if(cut!=null&&sylar!=null)cut.tick(stageAge+LastCutGeometry.CUT_TICKS+EndGeometry.WORDS_TICKS);
+                var reckoning=cut==null||sylar==null?null:cut.reckoning;
+                // After the cut's own ticks: the wounded one stays on the ground until the hole pulls at them.
+                if(cut!=null&&stageAge>=-EndGeometry.WORDS_TICKS-talk()&&stageAge<EndGeometry.HOLE_OPEN+com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM-2)cut.keep();
+                if(stageAge<-EndGeometry.WORDS_TICKS-talk()){
+                    if(cut!=null&&sylar!=null)cut.tick(stageAge+before());
                     return;
                 }
+                if(stageAge<-EndGeometry.WORDS_TICKS){
+                    if(sylar!=null)sylar.setDeltaMovement(Vec3.ZERO);
+                    if(reckoning!=null)reckoning.talk(stageAge+talk()+EndGeometry.WORDS_TICKS);
+                    return;
+                }
+                if(reckoning!=null&&stageAge<0)reckoning.words();
+                if(reckoning!=null&&stageAge>=0&&stageAge<EndGeometry.HOLE_OPEN)reckoning.after(stageAge);
                 if(stageAge<0){
                     int line=EndGeometry.word(stageAge+EndGeometry.WORDS_TICKS);
                     if(line>=0){words=line+1;for(ServerPlayer p:party.values())SylarVoice.tell(p,sylar,"endgame.heroesevolved.last_words."+line);}
@@ -648,12 +691,15 @@ public final class EndBattle {
             LivingEntity boss=boss();
             if(boss!=null&&boss.isRemoved()&&boss.getRemovalReason()!=null&&!boss.getRemovalReason().shouldDestroy()){abandon();return;}
             if(boss==null||!boss.isAlive()){if(stage==SYLAR)startVictory();return;}
+            // Its time is stopped (or this tick isn't one of its own): it does nothing at all, and only what lies on the ground goes on, where time runs there.
+            if(!runs){EndMoves.tick(this,false);if(stage==DRAGON)seal.ground();return;}
             if(!inArena(boss)||boss.getY()<data.floor-8||boss.getY()>data.floor+EndGeometry.FLIGHT_HEIGHT){
                 boss.setPos(EndGeometry.center(data.floor).add(0,stage==DRAGON?24:4,0));boss.setDeltaMovement(Vec3.ZERO);cancelCast();rest=Math.max(rest,60);
                 if(stage==DRAGON){seal.cancelAll();seal.interrupt();grounded=0;}
             }
-            phaseChange();if(stage==DRAGON&&clock<=100&&clock%10==0){discoverCrystals();seal.assignFeeders();}EndMoves.tick(this);
-            if(clock%20==0&&clock-lastHurt>=200&&fighters().isEmpty()&&!com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet()))boss.heal(boss.getMaxHealth()*.05F);
+            phaseChange();if(stage==DRAGON&&clock<=100&&clock%10==0){discoverCrystals();seal.assignFeeders();}EndMoves.tick(this,true);
+            // Left alone it recovers; the Dragon only while something still feeds it (SealFight.mends).
+            if(clock%20==0&&now()-lastHurt>=200&&fighters().isEmpty()&&(stage!=DRAGON||seal.mends())&&!com.jayptucker.heroesevolved.time.FixedInTime.anyReturning(party.keySet()))boss.heal(boss.getMaxHealth()*.05F);
             if(stage==DRAGON){seal.tick();return;}
             if(transition>0){transition--;return;}if(stagger>0){stagger--;return;}if(spent>0)spent--;
             if(casting!=null){if(--windup<=0){var move=casting;casting=null;EndMoves.land(this,move);rest=Math.max(rest,move.rest);if(move==EndGeometry.Move.ENDINGS||move==EndGeometry.Move.STONE)spent=100;}return;}
@@ -662,14 +708,29 @@ public final class EndBattle {
                 sylar.inheritancePose(phase,SylarEntity.Pose.NONE,false,false);
                 if(!still&&!fighters().isEmpty()){
                     ServerPlayer p=fighters().getFirst();Vec3 desired=p.position().add(p.position().subtract(sylar.position()).normalize().scale(-9));desired=new Vec3(desired.x,Math.clamp(p.getY()+1,data.floor+1,data.floor+60),desired.z);
-                    Vec3 step=desired.subtract(sylar.position());if(step.length()>1)step=step.normalize().scale(.26+phase*.07);
-                    if(level.noCollision(sylar,sylar.getBoundingBox().move(step)))sylar.setPos(sylar.position().add(step));sylar.getLookControl().setLookAt(p,30,30);
+                    Vec3 step=desired.subtract(sylar.position());boolean far=step.length()>1;if(far)step=step.normalize().scale(.26+phase*.07);
+                    closeIn(step,far);sylar.getLookControl().setLookAt(p,30,30);
                 }
             }
             if(still||fighters().isEmpty()||--rest>0)return;
             var moves=EndMoves.rotation(stage,phase,sampled>=0);var next=moves[rotation++%moves.length];
             if(next==EndGeometry.Move.PATTERN&&(sampled<0||prism==null))next=EndGeometry.Move.NEEDLE;
             start(next);
+        }
+        /** Which way round he is going past something in his way: 1 or -1. */
+        private int side=1;
+        /**
+         * One step toward his place, as far as the blocks let him: off the edge of what he stands on, up a ledge, along a
+         * wall. Against something flat and taller than that (an altar's pillar, a tower) he goes round it, to one side
+         * until he is past. All or nothing, he hung for good on any block higher than the player he was after.
+         */
+        private void closeIn(Vec3 step,boolean far){
+            Vec3 from=sylar.position();sylar.move(net.minecraft.world.entity.MoverType.SELF,step);
+            double pace=step.horizontalDistance();Vec3 went=sylar.position().subtract(from);
+            if(!far||pace<.05||went.horizontalDistance()>=pace*.5||step.y>.02&&went.y>step.y*.5)return;
+            Vec3 aside=new Vec3(-step.z,0,step.x).scale(side*step.length()/pace);
+            sylar.setPos(from);sylar.move(net.minecraft.world.entity.MoverType.SELF,aside);
+            if(sylar.position().distanceTo(from)<aside.length()*.5)side=-side;
         }
         public void broadcast(){var packet=new EndBattlePayload(view());for(ServerPlayer p:level.players())if(p.position().lengthSqr()<400*400)PacketDistributor.sendToPlayer(p,packet);for(ServerPlayer p:party.values())if(!level.players().contains(p)&&p.level()==level)PacketDistributor.sendToPlayer(p,packet);}
         public EndView view(){EndCrystal feed=feed();return new EndView(stage,phase,clock,stageAge,boss()==null?-1:boss().getId(),dragon==null||dragon.isRemoved()?-1:dragon.getId(),active,crystals.size()-(int)crystals.stream().filter(c->!c.isRemoved()).count(),casting==null?-1:casting.ordinal(),windup,grounded,sampled,charge[Math.clamp(active,0,3)],safeAngle,data.floor,castFrom,target,data.refuge,feed==null?Vec3.ZERO:feed.position(),List.copyOf(data.anchors),List.copyOf(marks),stage<=CHANGE&&seal!=null&&dragon!=null&&!dragon.isRemoved()?seal.view():SealView.EMPTY);}
@@ -720,6 +781,8 @@ public final class EndBattle {
         List<ServerPlayer> live(){List<ServerPlayer> out=new ArrayList<>();for(UUID id:party.keySet())out.add(live(id));return out;}
         void cleanup(){
             settle();EndChannel.cancelAll();cancelCast();clearHazards();if(seal!=null)seal.cleanup();
+            // Called off before the hole had them: Peter and Claire are back at home. (Won, the hole still has them to take.)
+            if(stage!=COMPLETE)Reckoning.abort();
             if(prism!=null)prism.discard();if(sylar!=null)sylar.discard();
             for(var entry:prizes.entrySet())if(!entry.getKey().isRemoved()&&!entry.getKey().getItem().isEmpty()){data.stash(entry.getValue(),entry.getKey().getItem(),level.registryAccess());entry.getKey().discard();}prizes.clear();
             for(ServerPlayer p:party.values())if(p.isAlive())deliver(p);

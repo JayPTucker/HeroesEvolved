@@ -354,10 +354,10 @@ public final class WayBackHold {
     static final int SPENT_SLOWNESS = 1;
 
     /**
-     * Sylar is gone (the Peter scene, story/WayBackPeter): the hold stops draining and slipping, the holder gets up off
+     * Sylar is beaten (story/sylar/FrozenCityFight), or gone (the Peter scene, WayBackPeter): the hold stops draining and slipping, the holder gets up off
      * the knee, spent and slow, and walks to Peter. Recovery stays stopped (the drain runs at nothing) until home.
      */
-    static void calm() {
+    public static void calm() {
         Hold h = hold;
         if (h == null || h.lostAt >= 0 || h.calm) return;
         h.calm = true;

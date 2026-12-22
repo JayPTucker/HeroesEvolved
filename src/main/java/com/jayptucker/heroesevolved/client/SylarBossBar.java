@@ -37,11 +37,36 @@ final class SylarBossBar implements PaintedBossBar.Style {
         return switch (boss.getColor()) { case RED -> 0xFF5B4A; case YELLOW -> 0xFFC94A; case WHITE -> 0xFFF6E0; case BLUE -> 0x7FB0FF; default -> 0xB9A6FF; };
     }
 
+    /** Half the strip's length, and where it lies under the bar. */
+    private static final int STANCE_HALF = 74, STANCE_Y = 41;
+    private static float stance, broke = -1000;
+
+    /**
+     * His guard, in the frozen city (story/sylar/FrozenCityStance): a thin brass strip under the plate that fills from the
+     * middle both ways as it wears down, reddens near the end, and flashes white and empties as it breaks. Nothing shows
+     * while it is whole.
+     */
+    private static void stance(GuiGraphics g, int x, int y, float time) {
+        com.jayptucker.heroesevolved.story.sylar.SylarEntity s = com.jayptucker.heroesevolved.story.sylar.SylarEntity.inCity();
+        float now = s == null ? 0 : s.stance();
+        if (now >= 1 && stance < 1) broke = time;
+        stance = now >= 1 ? 1 : stance + Mth.clamp(now - stance, -0.02F, 0.06F);
+        float flash = 1 - Mth.clamp((time - broke) / 14, 0, 1);
+        if (stance < 0.02F && flash <= 0) return;
+        int cx = x + WATCH_X, top = y + STANCE_Y, half = Math.round(STANCE_HALF * Mth.clamp(stance, 0, 1));
+        g.fill(cx - STANCE_HALF - 1, top - 1, cx + STANCE_HALF + 1, top + 3, 0xA0100C06);
+        int col = PaintedBossBar.mix(PaintedBossBar.mix(0xD9A94E, 0xFF4A32, Mth.clamp((stance - 0.55F) / 0.4F, 0, 1)), 0xFFFFFF, flash);
+        g.fill(cx - half, top, cx + half, top + 2, 0xFF000000 | col);
+        g.fill(cx - half, top, cx + half, top + 1, 0xFF000000 | PaintedBossBar.mix(col, 0xFFFFFF, 0.35F));
+        g.fill(cx - 1, top - 1, cx + 1, top + 3, 0xFFFFE7A8);
+    }
+
     @Override public void over(GuiGraphics g, int x, int y, BossBars.Look look, LerpingBossEvent boss, int colour, float pulse, float time) {
         if (look == BossBars.Look.SYLAR_INHERITANCE) {
             PaintedBossBar.sparks(g, x + WATCH_X, y + WATCH_Y + 1, RINGS, colour, time);
             return;
         }
+        stance(g, x, y, time);
         // The second hand, a tick a second.
         float a = (float) Math.floor(time / 20) % 60 / 60F * Mth.TWO_PI;
         float dx = Mth.sin(a), dy = -Mth.cos(a);

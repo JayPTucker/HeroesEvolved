@@ -223,8 +223,8 @@ public final class WayBackGameTests {
                     .filter(e -> e.id().equals("wayback")).findFirst().orElse(null);
             h.assertTrue(entry != null && entry.story() && entry.starts().equals(List.of("Start trip", "Vibe vision", "Reset", "Next beat",
                             "Slip the grip", "Lose the hold", "Sylar: next phase", "Sylar: stagger", "Sylar: one hit left",
-                            "Knock fighters down", "Lift everyone", "Touch Peter")), "The way back has its own row with its starts, Sylar's second fight's and Peter's too");
-            for (int variant = 6; variant <= 10; variant++)
+                            "Knock fighters down", "Lift everyone", "Touch Peter", "Sylar: break his guard")), "The way back has its own row with its starts, Sylar's second fight's and Peter's too");
+            for (int variant : new int[] {6, 7, 8, 9, 10, 12})
                 h.assertTrue(AdminEvents.start(h.getLevel().getServer(), target, "wayback", variant).startsWith("Sylar's second fight isn't running"),
                         "With no fight, the fight's buttons say so (" + variant + ")");
             h.assertTrue(AdminEvents.start(h.getLevel().getServer(), target, "wayback", 4).startsWith("Nobody is holding")

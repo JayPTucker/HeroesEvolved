@@ -174,15 +174,19 @@ public final class EndMoves {
         Wave(Vec3 at,int age,float damage,int power){this(at,age,damage,power,false);}
         Wave(Vec3 at,int age,float damage,int power,boolean bloom){this.at=at;this.age=age;this.damage=damage;this.power=power;this.bloom=bloom;}
     }
-    public static void tick(EndBattle.Encounter e){
-        for(var it=e.waves.iterator();it.hasNext();){var wave=it.next();if(++wave.age<0)continue;
+    /**
+     * What runs on between moves: the waves, a charge, the altars' lift. {@code runs}: whether the boss's own time runs this
+     * tick (EndBattle.bossTime); its charge and its echoes keep its time, a wave already running keeps its place's.
+     */
+    public static void tick(EndBattle.Encounter e,boolean runs){
+        for(var it=e.waves.iterator();it.hasNext();){var wave=it.next();if(!(wave.bloom||wave.age<0?runs:e.runs(wave.at))||++wave.age<0)continue;
             if(wave.bloom){impact(e,wave.at,wave.damage,wave.power,EndGeometry.IMPACT_RADIUS);it.remove();continue;}
             double radius=wave.age*EndGeometry.WAVE_SPEED;
             if(wave.age==1)SetPiecePayload.sendSeeded(e.level,Piece.END_BATTLE_WAVE,wave.at,wave.at,1,null,0,wave.power+1);
             for(ServerPlayer p:e.fighters())if(!wave.hit.contains(p.getUUID())&&Math.abs(p.position().multiply(1,0,1).distanceTo(wave.at.multiply(1,0,1))-radius)<1.4&&Math.abs(p.getY()-EndGeometry.waveHeight(e.level,p.getX(),p.getZ(),wave.at.y))<EndGeometry.WAVE_HEIGHT){wave.hit.add(p.getUUID());hit(e,p,wave.damage,wave.power);}
             if(radius>EndGeometry.ARENA_RADIUS*2)it.remove();
         }
-        if(e.chargeTicks>0){
+        if(runs&&e.chargeTicks>0){
             LivingEntity boss=e.boss();Vec3 from=boss.position(),wanted=e.chargeFrom.lerp(e.chargeTo,++e.chargeStep/(double)EndGeometry.CHARGE_TICKS);Vec3 delta=wanted.subtract(from);Vec3 end=from;
             for(double f=.1;f<=1.0001;f+=.1){Vec3 at=from.add(delta.scale(f));if(!e.level.noCollision(boss,boss.getBoundingBox().move(at.subtract(from))))break;end=at;}
             boss.setPos(end);boss.setDeltaMovement(Vec3.ZERO);float radius=EndGeometry.SYLAR_CHARGE_RADIUS;
@@ -194,7 +198,7 @@ public final class EndMoves {
             Vec3 at=e.data.anchors.get(i).add(6,-2,0);
             for(ServerPlayer p:e.fighters())if(p.isShiftKeyDown()&&p.position().multiply(1,0,1).distanceToSqr(at.multiply(1,0,1))<9&&p.getY()<e.data.floor+60){Vec3 velocity=p.getDeltaMovement().multiply(.8,1,.8);p.setDeltaMovement(velocity.x,Math.min(1.2,velocity.y+.18),velocity.z);p.fallDistance=0;p.hurtMarked=true;}
         }
-        if(e.prism!=null){if(e.prism.isRemoved())e.breakPrism(null);else if(e.sylar!=null&&e.clock%10==0)e.prism.setBeamTarget(e.sylar.blockPosition().above());}
+        if(e.prism!=null){if(e.prism.isRemoved())e.breakPrism(null);else if(runs&&e.sylar!=null&&e.clock%10==0)e.prism.setBeamTarget(e.sylar.blockPosition().above());}
     }
     private static void sound(EndBattle.Encounter e,Vec3 at,SoundEvent event,float volume,float pitch){
         for(ServerPlayer p:e.party.values())if(p.level()==e.level)p.playNotifySound(event,SoundSource.HOSTILE,volume,pitch);

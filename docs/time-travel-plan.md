@@ -26,7 +26,7 @@ shown, and is marked *settled*.
 | 1 | **The Last Day**, the bunker, the first Eclipse (always Space-Time) | a new player | everything |
 | 2 | **The duel** on open ground ([sylar.md](sylar.md)): Hiro's sword is its prize ([relics.md](relics.md)) | Sylar's chapter | the sword |
 | 3 | **The way back:** the Space-Time owner holds the sword and Freezes; the frozen city, Sylar's second fight | the sword in a Space-Time owner's hand | beat 4 |
-| 4 | **Sylar escapes.** At one hit left he breaks free, reads the Space-Time owner as he did in his hall, and folds away on their own power. **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene and vote follow (built) | Sylar at one hit | Peter (left or taken); Sylar now has Space-Time, and Claire |
+| 4 | **The butterfly effect.** At one hit left, the Space-Time owner's own later self folds in shouting "NO!" to stop what comes next, and fades out of a time that no longer leads to them. Their coming is what shows Sylar that the power he already has can travel; he laughs and folds away (December 21, 2026: "The butterfly effect", below). **Then he takes Claire** out of the hall in front of everyone (December 19, 2026: "The theft", below), and Peter's scene and vote follow (built) | Sylar at one hit | Peter (left or taken); Sylar now knows how to travel, and has Claire |
 | 5 | **Claire's broken call.** About a minute after the party lands home, a distress call breaks in on every radio: static, cut words, Claire saying a man took her somewhere made of bones. As it ends the air tears open beside the Space-Time owner: a Wither breach, opened by her signal | beat 4 (`WayBackData.won`) | the breach; the Journal's lead |
 | 6 | **The Wither with Claire.** She hangs in a brass and bone cage over its dais, in the clothes she wore on the Last Day (she is the girl from the hall), and it drinks her life to heal. She can't be freed until it dies. Everyone fights it again, veterans too | beat 5 | beat 7 |
 | 7 | **Claire freed.** After its death she lands on the dais; her talk in the dialogue box: what Sylar told her (the Dragon he has fed the Eclipse's light, "his savings") and how to open the End. The Journal gains the steps. She comes home with you | the Wither dead with her in it | the End |
@@ -35,8 +35,8 @@ shown, and is marked *settled*.
 
 ### Why each beat follows the last
 
-- **Sylar takes Claire because you let him read you.** In the frozen city he leaves with the Space-Time owner's power
-  (beat 4). *Replaced December 19, 2026 ("The theft", below): he no longer goes forward to her last day in her log.*
+- **Sylar takes Claire because you came back to stop him.** In the frozen city your later self's arrival teaches him to
+  travel (beat 4; until December 21, 2026 he read the Space-Time owner instead). *Replaced December 19, 2026 ("The theft", below): he no longer goes forward to her last day in her log.*
   With it he folds straight back into the held moment and takes her out of the Last Day's hall, from Noah's arms, while
   everyone watches, and shuts her in with the Wither in the present: a butterfly effect, paid at once. That is why her
   call comes the minute you get home, why it never comes in a world nobody has taken back, and why a Wither already
@@ -54,6 +54,33 @@ shown, and is marked *settled*.
   all of it go, and it strikes the sun all at once. A real flare's first stage is an electromagnetic storm: radios die into static, power and machines
   fail, satellites go dark, and auroras light the sky far from the poles. That comes first, then the heat.
 
+### The butterfly effect (decided December 21, 2026; built)
+
+The user, December 21, 2026: *"Sylar is somehow able to move when time is frozen and then he understands the space-time
+users powers at the end of the fight. That doesn't make sense. he already has space-time powers, just doesn't
+understand them fully to time travel."* And the fix: when he is almost dead, *"a future version of the space-time player
+teleporting in saying "NO!" holding a hand out, but before they could do more, they slowly fade away in and out of
+reality. Sylar laughing and saying "Oh the butterfly effect... you idiot." then just teleports away."*
+
+**The rule it sets:** Sylar has had Space-Time since long before the Last Day. It is how he moves in a stopped city and
+why his Collection holds it. All he ever learned was to stop time; nobody had shown him it could travel. So nothing is
+read off the player and nothing is taken from them. Someone arriving out of a later day is the lesson.
+
+What is built (`time/wayback/WayBackButterfly`, beats and shots in `ButterflyGeometry`, `client/effects/intro/
+ButterflyFilm`), about 17 seconds for everyone in the past, hold Sneak to skip:
+
+1. He goes down on one knee, the sword in his hand, in the road.
+2. The later self of whoever holds time folds in behind the party with a hand out: *"NO!"* They are the player: their
+   skin and their armour (`Likeness`), with empty hands.
+3. A step, and they start to go: in and out, coming apart into two pale copies. They look down at their hands.
+4. He watches it happen. Brass parts gather round them and seat as the works of a watch: *"Oh... there it is. The piece
+   I was missing."* (this line is mine, not the user's: it says out loud what he learned).
+5. He stands and laughs: *"Ha ha ha... Oh, the butterfly effect... you idiot."* The visitor is gone. He folds away.
+6. One line of chat says what happened. Then the theft (below), and Peter's scene.
+
+**Left open:** the player never yet goes back to shout it themselves. Whoever writes that later day has this scene to
+land in: it must match what is seen here (the hand out, one word, no time for another).
+
 ### The theft (decided December 19, 2026; built)
 
 The user, December 19, 2026: *"This happens once Sylar learns the Space-Time users powers, a cutscene will activate, he
@@ -70,7 +97,7 @@ already fought the first time without her)."* Asked the same day, the user answe
 
 What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 
-- **The film,** about ten seconds after his escape fold, for everyone in the past (hold Sneak to skip it): he folds in at
+- **The film,** about ten seconds, right after the butterfly effect, for everyone in the past (hold Sneak to skip it): he folds in at
   the street's mouth of the breach, steps into it, comes out of the hall's mouth, walks to her, lays a hand on her
   shoulder, and both fold away; the frozen night lurches, and two lines go to chat. Then Peter's scene begins. Four
   shots: the street, the hall past Noah and Claire, close on the hand, wide on Noah's empty arms.
@@ -83,7 +110,8 @@ What is built (the player's page is [claire.md](claire.md), "Sylar takes her"):
 ### The user's answers (December 18, 2026)
 
 - **Sylar's pin, vote and loop are dropped** (old steps 6 to 8: the pin, the kill-or-spare vote, the kill loop and
-  the half-bar cost). At one hit left he breaks free, reads the Space-Time owner and folds away. "Sylar always lives"
+  the half-bar cost). At one hit left he breaks free and folds away (*replaced December 21, 2026:* he no longer reads the
+  Space-Time owner; their later self shows him, "The butterfly effect" above). "Sylar always lives"
   still holds, now without a vote.
 - **The End waits for Claire's rescue**, with no fallback (above).
 - **The flare burns creatures standing in the open, never blocks.** *Replaced December 19, 2026 by "The flare comes
@@ -254,7 +282,7 @@ the same day ([solar-flare.md](solar-flare.md)).
 
 | Loose end | How it is resolved |
 | --- | --- |
-| Sylar "kneels and fades" in the frozen city, with no reason he later has Space-Time | He escapes, reading the Space-Time owner; his Collection's Space-Time case is that read |
+| Sylar "kneels and fades" in the frozen city, with no reason he later has Space-Time | He always had it (that is how he moves in a stopped city); what he learns is that it can travel, from the visitor ("The butterfly effect") |
 | The pin, the vote, the kill loop and the half-bar cost were planned but never built | Dropped (the user) |
 | Noah touched into the stopped time in the frozen hall, for small parties | Dropped (the user, December 19, 2026): the breach lets nobody through |
 | Peter's "If Claire is already free" lines | Gone: Claire is never freed before the trip |
@@ -275,8 +303,8 @@ the same day ([solar-flare.md](solar-flare.md)).
 ### Build order for this chapter (all built, December 18, 2026)
 
 1. **This plan** (done).
-2. **Sylar's escape** (built): `story/sylar/FrozenCityFight`'s `ESCAPE_*` beats, the read (`WayBackData.read`), his
-   lines and the fold on the holder's power; then Peter's scene.
+2. **Sylar's escape** (built; rebuilt December 21, 2026 as `time/wayback/WayBackButterfly`, "The butterfly effect"); then
+   the theft and Peter's scene.
 3. **Claire's call** (built): `story/claire/ClaireStory` and `ClaireData`. A minute after a won trip, the broken call
    in chat and on every radio, the breach beside the owner (`WitherArena.openForSignal`), the bunker receiver's
    recording, the Journal's leads and objectives, admin controls (call, cage, free, bring here, home, reset), tests.
@@ -594,6 +622,14 @@ to burn if we attempt to go into that"). So the fight runs away from it, south f
 - **Everyone back:** when every fighter is down, or the hold ends, the holder takes everyone back. Each player lands
   where they were taken from, with everything they carried, and the chat line plays.
 
+### Sylar with a sword (December 21, 2026)
+
+The user: *"improve this fight overall to where it feels like a Souls-like boss"*, using Peter's fighting AI if it helps.
+Built as strings of cuts with a breath after each, a guard to break, footwork that never waits, and answers for a
+shield and a dodge ([sylar.md](sylar.md), "The sword"; the rules for building one are in
+[agents/story-and-scenes.md](agents/story-and-scenes.md), "The second fight"). The End's Sylar is to get the same,
+stronger ([todo.md](todo.md)).
+
 ### Sylar's AI
 
 - **Distance decides the move:** something for close, mid, far and up high, so there is no safe distance.
@@ -713,8 +749,8 @@ crash, the Light and the Fireball's Breath, and his last words at the pin.
 
 ### The pin and the vote (dropped, December 18, 2026)
 
-Dropped by the user: at one hit left he breaks free, reads the Space-Time owner and folds away ("The story to the
-flare"). The rest of this section is kept for reference.
+Dropped by the user: at one hit left the Space-Time owner's later self folds in, and he learns from it and folds away
+("The butterfly effect"). The rest of this section is kept for reference.
 
 
 - **At one hit left he drops to his knees** on Primatech's forecourt, and his health won't go lower. Blows from anyone else land
@@ -880,9 +916,8 @@ go?** becomes **We found her**, and he asks to see her.
 ### What it changes
 
 - **Two choices are the stake:** whether to kill Sylar, and what to do with Peter.
-- **Sylar always lives.** Kill him and time itself makes you undo it; spare him and he leaves. Either way he reads the
-  Space-Time owner before he goes and leaves through time on their power, which is why his Collection holds Space-Time
-  (*Every Hour*) in every world. (This replaces the earlier idea of a dark case.)
+- **Sylar always lives.** *Replaced December 21, 2026 ("The butterfly effect"):* he had Space-Time already, which is why
+  his Collection holds it (*Every Hour*) in every world; the visitor only shows him that it can travel. (This replaces the earlier idea of a dark case.)
 - **Peter, if he is taken,** lives in the world guarding a player's home, and you can talk to him. Left behind, he
   is gone, but his last words said the same thing.
 - **Either way, everyone who heard him knows where Claire is.** A saved flag on each of them, and a line in the Journal:
@@ -1076,15 +1111,20 @@ and replace them where they differ (the boss scaling and Peter's pick by lock ca
   waiting, within 16 blocks of where they wait; following, within 16 blocks of their leader.
 - **They leave your blocks alone.** Their moves never break or place blocks, and a creeper that went for one of them
   explodes without breaking any.
-- **They cross with you.** Following, and within 24 blocks of their leader in the last two seconds, they cross at once
+- **Follow me is a promise** (December 21, 2026; the user: "Make sure Claire and Peter cannot get lost between dimensions
+  if told to follow you"). It replaces what the next two bullets said about being near, and about being left behind: from
+  any distance, and after anything that came between them, a follower ends up beside its leader, or waits at home until it
+  can. It ends with another order, or when Peter is beaten and goes home to mend. Players: [peter.md](peter.md),
+  "Following you anywhere".
+- **They cross with you.** Following, they cross at once
   to their leader's side on the other side of any change of world: Nether and End portals, the End's way out (its
   credits too), the Wither's breach into the Ossuary, commands, other mods' worlds. Not into this mod's other story
   places (the past of the way back, the Asylum, Sylar's Collection, Level Five, the retired episodes): left behind,
-  they go home. They never use a portal on their own.
+  they wait at home until their leader is out. They never use a portal on their own.
 - **They can't be lost.** An unload is not a death: a follower's place is saved when its chunk unloads. While its
-  leader is online and it is loaded nowhere, its last chunk is held loaded so it can catch up (or go home, if its leader
-  is in another world); if it still isn't found after ten seconds held, it is back at home, as after a death. A
-  restart, a long fold, an ender pearl or a leader logging in somewhere else all end with it beside its leader or home.
+  leader is online and it is loaded nowhere, its last chunk is held loaded so it can go to them; if it still isn't found
+  after ten seconds held, it is back at home and goes on from there. A
+  restart, a long fold, an ender pearl or a leader logging in somewhere else all end with it beside its leader.
 - **Their friends** are their savers, their leader and anyone allied to any of them (`Allies.allied`).
 - **They fight, story-safe.** Only what a good guardian fights (monsters, raiders, evil gifts, Company agents hunting
   one): never a player, even with PvP on, nor a villager, golem or animal, and their area moves skip everyone else.

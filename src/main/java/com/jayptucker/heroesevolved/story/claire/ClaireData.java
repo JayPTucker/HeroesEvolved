@@ -53,6 +53,8 @@ public final class ClaireData extends SavedData {
     private @Nullable UUID leader;
     /** Freed, and not yet landed home beside her leader (she lands once they are out of the Ossuary). */
     private boolean arriving;
+    /** Gone into the black hole with the party (endgame/Reckoning): nowhere in this world, until the console brings her back. */
+    private boolean crossed;
     /**
      * Whether this world was looked at once for a trip won before Claire's story existed, and whether her call is owed to
      * it (it comes once someone is online). Checked on the world's first tick after the update, never again.
@@ -91,6 +93,8 @@ public final class ClaireData extends SavedData {
     public @Nullable UUID leader() { return leader; }
     public boolean dead() { return dead; }
     public boolean arriving() { return arriving; }
+    /** Whether the black hole took her: still the Claire they freed, but not in this world any more. */
+    public boolean crossed() { return crossed; }
     public long stolenAt() { return stolenAt; }
     /** Sylar took her from the hall at {@code tick} (only the first time counts). */
     void steal(long tick) { if (stolenAt < 0) { stolenAt = tick; setDirty(); } }
@@ -138,6 +142,7 @@ public final class ClaireData extends SavedData {
         savers.addAll(by);
         breach = null;
         arriving = true;
+        crossed = false;
         leader = first;
         setDirty();
     }
@@ -153,8 +158,23 @@ public final class ClaireData extends SavedData {
 
     // ---- Claire at home ----
 
-    void placed(UUID entity) { claire = entity; dead = false; arriving = false; setDirty(); }
+    void placed(UUID entity) { claire = entity; dead = arriving = crossed = false; setDirty(); }
+    /** Out of the world and coming back at home, still following whoever she followed. */
     void died() { dead = true; setDirty(); }
+    /** Killed: back at home shortly, and staying there, as a player respawns. */
+    void killed() { order = com.jayptucker.heroesevolved.story.companion.CompanionEntity.Order.HOME.name(); leader = null; died(); }
+
+    /** The black hole took her (her home is kept, for the console bringing her back). */
+    void cross() {
+        crossed = true;
+        dead = arriving = false;
+        claire = null;
+        at = null;
+        setDirty();
+    }
+
+    /** Out of the black hole again (the console's reset of it): back at home shortly, as after a death. */
+    void back() { crossed = false; dead = true; setDirty(); }
 
     /** {@code c} moved, was ordered, or was given a bed: remembered for the console. */
     public void changed(com.jayptucker.heroesevolved.story.companion.CompanionEntity c) {
@@ -186,7 +206,7 @@ public final class ClaireData extends SavedData {
         bed = dead = false;
         order = "";
         leader = null;
-        arriving = false;
+        arriving = crossed = false;
         stolenAt = -1;
         setDirty();
     }
@@ -215,6 +235,7 @@ public final class ClaireData extends SavedData {
         d.order = tag.getString("order");
         if (tag.hasUUID("leader")) d.leader = tag.getUUID("leader");
         d.arriving = tag.getBoolean("arriving");
+        d.crossed = tag.getBoolean("crossed");
         d.stolenAt = tag.contains("stolen_at") ? tag.getLong("stolen_at") : -1;
         return d;
     }
@@ -253,6 +274,7 @@ public final class ClaireData extends SavedData {
         tag.putString("order", order);
         if (leader != null) tag.putUUID("leader", leader);
         tag.putBoolean("arriving", arriving);
+        tag.putBoolean("crossed", crossed);
         tag.putLong("stolen_at", stolenAt);
         return tag;
     }

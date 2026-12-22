@@ -4,9 +4,11 @@ import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.endgame.EndClientState;
 import com.jayptucker.heroesevolved.endgame.EndGeometry;
 import com.jayptucker.heroesevolved.endgame.LastCutGeometry;
+import com.jayptucker.heroesevolved.endgame.ReckoningGeometry;
 import com.jayptucker.heroesevolved.endgame.hole.HoleGeometry;
 import com.jayptucker.heroesevolved.network.LastCutPayload;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -54,9 +56,37 @@ public final class LastCutClient {
 
     public static @Nullable Entity sylar() { return entity(cut == null ? -1 : cut.sylar()); }
 
+    /** Peter's or Claire's stand-in in his death (endgame/Reckoning), if they came. */
+    public static @Nullable Entity company(ReckoningGeometry.Who who) {
+        return who == ReckoningGeometry.Who.SYLAR ? sylar() : entity(cut == null ? -1 : who == ReckoningGeometry.Who.PETER ? cut.company().peter() : cut.company().claire());
+    }
+
+    /** From his last hit until he gets up: the victory's clock starts at minus this. */
+    public static int before() { return cut == null ? LastCutGeometry.CUT_TICKS + EndGeometry.WORDS_TICKS : cut.after(); }
+
+    /** How far his face is lifted to Peter and Claire as they talk to him, 0 to 1: up when she tells him to look, down again after. */
+    public static float faceUp(float partial) {
+        if (cut == null || cut.talk() == 0) return 0;
+        float u = t(partial) - LastCutGeometry.CUT_TICKS;
+        float up = Mth.clamp((u - ReckoningGeometry.lines(cut.company().cast())[0].at() - ReckoningGeometry.LOOKS_UP) / 14, 0, 1);
+        float down = Mth.clamp((u - cut.talk() + 16) / 16, 0, 1);
+        return up * up * (3 - 2 * up) * (1 - down * down * (3 - 2 * down));
+    }
+
     private static @Nullable Entity entity(int id) {
         Minecraft mc = Minecraft.getInstance();
         return id < 0 || mc.level == null ? null : mc.level.getEntity(id);
+    }
+
+    /** Everyone he pulled to the island's heart with him, as this client knows them: himself, the watching, Peter and Claire. */
+    public static java.util.List<Entity> gathered() {
+        Minecraft mc = Minecraft.getInstance();
+        java.util.List<Entity> out = new java.util.ArrayList<>();
+        if (cut == null || mc.level == null) return out;
+        for (Entity e : new Entity[]{sylar(), entity(cut.company().peter()), entity(cut.company().claire())}) if (e != null) out.add(e);
+        for (var p : mc.level.players()) if (!p.isSpectator()) out.add(p);
+        out.removeIf(e -> e.position().distanceToSqr(cut.ground()) > 24 * 24);
+        return out;
     }
 
     /** Where the black hole hangs (or will): over where he stands for the cut. */

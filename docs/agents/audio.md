@@ -316,6 +316,13 @@ ears after it (`lastday_ringing`), played by `client/DazeView`.
   is RAID, which the server says to the raided and to anyone within `Raid.REACH` of their home (`CompanyOps.kind`,
   `Raid.around`); coming back while it fades brings it up where it is rather than from the top.
 
+- **The way back's three tracks** (December 21, 2026: the user's `sylar-wayback-intro`, `-fight` and `-fight-end` FLACs) are
+  `sounds/music/sylar_wayback_{intro,fight,end}.ogg`, made with `wav-to-ogg.py --normalize --peak 0.9 --loop` like the
+  raid's. `client/sound/WayBackMusic` asks one question each tick, `wanted()`: INTRO from landing in the frozen city, FIGHT
+  from the stab (`IntroScene.fightAt`), END from the blow that beats him until everyone is home (the butterfly effect, the
+  theft and Peter's scene). Each fades over the one before it; a lost hold fades whatever plays. His Collection's theme
+  (`SylarMusic`) now plays only in his hall.
+
 ## Reusable patterns from Sylar's theme
 
 Sylar's boss theme (`tools/generate-sylar-music.py`: three phase loops, a stinger, a last chord and the record in
