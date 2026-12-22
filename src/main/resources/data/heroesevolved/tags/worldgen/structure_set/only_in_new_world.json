@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "heroesevolved:towns"
+    "heroesevolved:towns",
+    "heroesevolved:outposts"
   ]
 }

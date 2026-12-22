@@ -265,9 +265,9 @@ public final class HolePreview {
             case LastCutGeometry.BLAST - 2 -> TempestCamera.fix(s.add(face.scale(.6)).add(side.scale(-2.4)).add(0, 1.2, 0), s.add(face.scale(.4)).add(0, 1.1, 0));
             case LastCutGeometry.BLAST - 1 -> capture = "09f-side-white-hot.png";
             case LastCutGeometry.BLAST -> TempestCamera.fix(null, null);
-            case LastCutGeometry.BLAST + 2 -> capture = "09g-it-bursts.png";
-            case LastCutGeometry.BLAST + 7 -> capture = "09h-thrown-back.png";
-            case LastCutGeometry.BLAST + 10 -> server(p -> {
+            case LastCutGeometry.BLAST + 7 -> capture = "09g-it-bursts.png";
+            case LastCutGeometry.BLAST + 32 -> capture = "09h-thrown-back.png";
+            case LastCutGeometry.BLAST + 36 -> server(p -> {
                 PreviewQuiet.check("HOLE_SWORD", p.getInventory().countItem(ModItems.HIRO_SWORD_SHARDS.get()) == 1
                         && p.getInventory().countItem(ModItems.HIRO_SWORD.get()) == 0, "Hiro's sword is left a hilt");
                 PreviewQuiet.check("HOLE_CRACK", TimeCrack.cracked(p.getServer()), "time is cracked");

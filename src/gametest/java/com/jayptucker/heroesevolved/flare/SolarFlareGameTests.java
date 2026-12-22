@@ -264,6 +264,8 @@ public final class SolarFlareGameTests {
             h.assertTrue(SolarFlare.filmPlayed(server) < 0, "A world that won its End before the flare existed gets no film");
             // Switched off at the console: the flare begins all the same, and nobody is shown the sun struck.
             SolarFlare.clear(server);
+            // (The film they were watching above is over.)
+            for (FakePlayer p : new FakePlayer[]{fighter, early}) SolarFlare.rehearsal().end(p);
             var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE);
             on.set(false);
             try {

@@ -49,7 +49,7 @@ public final class TownGround extends StructurePiece implements PieceBeardifierM
     static final int BANK = 12;
     private static final int GENTLE = 7;
     /** How near a street or lot no wild tree is left standing. */
-    static final int TREES = 5;
+    public static final int TREES = 5;
     private static final BlockState ROAD = Blocks.GRAY_CONCRETE.defaultBlockState(), ROAD_HALF = CityCanvas.slab(Blocks.DEEPSLATE_TILE_SLAB, false),
             LINE = Blocks.YELLOW_CONCRETE.defaultBlockState(), STRIPE = Blocks.WHITE_CONCRETE.defaultBlockState(),
             GRASS = Blocks.GRASS_BLOCK.defaultBlockState(), DIRT = Blocks.DIRT.defaultBlockState(), STONE = Blocks.STONE.defaultBlockState();

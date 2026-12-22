@@ -103,8 +103,11 @@ public final class TemporaryBlocks {
         BlockState saved = replacingTemporary ? previous.original : original;
         long expires = Math.max(replacingTemporary ? previous.meltAt : 0, level.getGameTime() + durationTicks);
         remember(level, new FrostRecovery(pos.immutable(), saved, state, expires));
-        boolean placed = player == null ? level.setBlock(pos, state, flags)
-                : WorldMutationPolicy.place(player, level, pos, state);
+        boolean placed;
+        placing++;
+        try {
+            placed = player == null ? level.setBlock(pos, state, flags) : WorldMutationPolicy.place(player, level, pos, state);
+        } finally { placing--; }
         if (!placed) {
             if (replacingTemporary) remember(level, new FrostRecovery(pos.immutable(), previous.original, previous.placed, previous.meltAt));
             else forgetRecovery(level, pos);
@@ -113,6 +116,10 @@ public final class TemporaryBlocks {
         put(key, new Placed(level, pos.immutable(), saved, state, expires, true));
         return true;
     }
+
+    /** Above nought while a temporary block is going down: sealed ground lets one stand in open air ({@code dungeon/Sealed}). */
+    private static int placing;
+    public static boolean placing() { return placing > 0; }
 
     public static boolean isTemporary(ServerLevel level, BlockPos pos) {
         Placed placed = PLACED.get(new Key(level, pos));
@@ -285,7 +292,9 @@ public final class TemporaryBlocks {
         // with neighbour updates the first half back breaks the second before its turn, and what was under it is lost.
         boolean half = placed.placed.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
                 || placed.original.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF);
-        level.setBlock(placed.pos, placed.original, half ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL);
+        placing++;
+        try { level.setBlock(placed.pos, placed.original, half ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL); }
+        finally { placing--; }
         forgetRecovery(level, placed.pos);
         if (effects) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, placed.placed),

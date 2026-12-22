@@ -106,6 +106,12 @@ public final class Dampening {
         return null;
     }
 
+    /** Whether a live projector's field reaches {@code at} (a dungeon's machinery: {@code dungeon/*}). */
+    public static boolean reaches(net.minecraft.world.level.Level level, Vec3 at) {
+        for (AbilityDampenerBlockEntity field : fields()) if (field.getLevel() == level && field.covers(at)) return true;
+        return false;
+    }
+
     /** Every projector that is standing and powered, for tests and diagnostics. */
     public static List<AbilityDampenerBlockEntity> fields() {
         List<AbilityDampenerBlockEntity> live = new ArrayList<>();

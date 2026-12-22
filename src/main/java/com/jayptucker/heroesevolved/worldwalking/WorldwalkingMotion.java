@@ -25,7 +25,7 @@ import static com.jayptucker.heroesevolved.sword.KatanaMotion.*;
  */
 public final class WorldwalkingMotion {
     /** The awakening's charge: the shards tear loose here. */
-    public static final int AWAKENED = 30;
+    public static final int AWAKENED = WorldwalkingGeometry.WAKE_CUT;
     /** Ticks a cut lasts; the edge is straight ahead on {@link WorldwalkingGeometry#CUT_AT}. */
     public static final int CUT = 13;
     /** The open hand: there by here, turned over by here. */
@@ -555,15 +555,38 @@ public final class WorldwalkingMotion {
             .to(4, BodyPose.torso(16, -30, -8).hips(-.4, .8).stand(1.2, 3, 1.2, -3).head(6, .2).aim(0, 1), Ease.SMOOTH)
             .to(14, BodyPose.torso(4, -12, -3).stand(1, 1.8, 1, -1.8), Ease.SMOOTH);
 
-    /** The steel wakes: a hand over the heart, bent lower at each beat; then it tears loose, and they are thrown open. */
-    private static final Beats AWAKEN = Beats.from(BodyPose.torso(10, 6, -3).stand(1.4, -2, 1.4, 2).head(12, .3))
-            .to(5, BodyPose.torso(34, 10, -6).hips(0, -.6).stand(2.4, -3, 2.4, 3).head(24, .4), Ease.SNAP)
-            .to(12, BodyPose.torso(26, 8, -5).hips(0, -.5).stand(2.4, -3, 2.4, 3).head(18, .4), Ease.SMOOTH)
-            .to(16, BodyPose.torso(44, 12, -7).hips(0, -.8).stand(3.2, -3.8, 3.2, 3.8).head(28, .4), Ease.SNAP)
-            .to(AWAKENED - 2, BodyPose.torso(50, 12, -8).hips(0, -1).stand(3.8, -4.2, 3.8, 4.2).head(30, .4), Ease.SMOOTH)
-            .to(AWAKENED + 1.5F, BodyPose.torso(-22, -28, 8).hips(0, .6).lift(1.4).stand(2.6, -4, 2.6, 4).head(-16, 0), Ease.SNAP)
-            .to(AWAKENED + 5, BodyPose.torso(20, 34, -8).hips(-.4, 2).stand(2, 5, 1.6, -5).head(0, .1), Ease.DRIVE)
-            .to(AWAKENED + 24, BodyPose.torso(8, 20, -4).hips(-.2, 1.2).stand(1.6, 3.6, 1.4, -3.6).head(0, .1), Ease.SMOOTH);
+    /**
+     * The heart stops ({@link Waking}): one beat folds them over the hand on it, and they stay as it left them. Then the steel
+     * leaves, and each piece of it pulls them up by the chest till only their toes touch; the cut throws them open and sets
+     * them down in front of it. They straighten, and see; they go to it, further over their own feet at every step, till
+     * they are all one arm. It shuts, and throws them back off it. They hang there reeling, and when the heart goes on the
+     * hand that was out comes back to it.
+     */
+    private static final float ON = AWAKENED + WorldwalkingGeometry.WAKE_ON, OUT = WorldwalkingGeometry.WAKE_OUT, GOES = AWAKENED + WorldwalkingGeometry.WAKE_GOES, SHUTS = AWAKENED + WorldwalkingGeometry.WAKE_SHUTS;
+    private static final Beats AWAKEN = Beats.from(BodyPose.torso(8, 6, -3).stand(1.4, -2, 1.4, 2).head(10, .3))
+            .to(3, BodyPose.torso(42, 14, -7).hips(0, -.8).stand(3, -3.6, 3, 3.6).head(30, .4), Ease.SNAP)
+            .to(5, BodyPose.torso(39, 13, -7).hips(0, -.8).stand(3, -3.6, 3, 3.6).head(28, .4), Ease.SMOOTH)
+            .hold(OUT)
+            .to(OUT + 2.5F, BodyPose.torso(-10, 4, -3).hips(0, .5).stand(2, -2.4, 2, 2.6).head(-14, 0), Ease.SNAP)
+            .to(AWAKENED - 8, BodyPose.torso(-26, 0, 4).hips(0, 1).lift(2.2).stand(.7, -.6, .7, 1.8).head(-32, 0), Ease.SMOOTH)
+            .to(AWAKENED - 1.5F, BodyPose.torso(-12, -14, 3).hips(0, .6).lift(1.8).stand(1, -.8, 1, 1.8).head(-16, 0), Ease.SMOOTH)
+            .to(AWAKENED + 1.5F, BodyPose.torso(-30, 8, -3).hips(0, 1.2).lift(2.6).stand(2.4, -2.6, 2.4, 3).head(-24, 0), Ease.SNAP)
+            .to(AWAKENED + 7, BodyPose.torso(22, 0, 0).hips(0, -.6).stand(3.2, -3, 3.2, 3).head(4, .2), Ease.DRIVE)
+            .to(GOES - 2, BodyPose.torso(-6, 4, -1).hips(0, -.4).stand(1.2, -1.2, 1.2, 1.4).head(-6, 0), Ease.SMOOTH)
+            .to(GOES + 9, BodyPose.torso(8, -12, 2).hips(0, .8).stand(1.4, -2.6, 1.4, 3).head(-4, 0).aim(0, 1), Ease.SMOOTH)
+            .to(SHUTS - 1, BodyPose.torso(24, -32, 5).hips(0, 2.2).stand(1.6, -4, 1.6, 5).head(-10, 0).aim(0, 1), Ease.SMOOTH)
+            .to(SHUTS + 1.5F, BodyPose.torso(-30, 26, -8).hips(0, -1.8).stand(2.6, 4.4, 2.6, -3.6).head(-14, .2), Ease.SNAP)
+            .to(SHUTS + 6, BodyPose.torso(-18, 18, -6).hips(0, -1.2).stand(2.6, 4, 2.6, -3.4).head(-6, .1), Ease.SMOOTH)
+            .hold(ON)
+            .to(ON + 1.5F, BodyPose.torso(30, 10, -5).hips(0, -.8).stand(2.6, -3.2, 2.6, 3.4).head(18, .3), Ease.SNAP)
+            .to(ON + 8, BodyPose.torso(20, 8, -3).hips(0, -.4).stand(2.4, -3, 2.4, 3).head(8, .2), Ease.SMOOTH)
+            .to(ON + WorldwalkingGeometry.WAKE_SETTLES, BodyPose.torso(6, 12, -2).hips(-.2, .6).stand(1.6, 2.8, 1.4, -2.8).head(0, .1), Ease.SMOOTH);
+    private static BodyPose waking(float age) {
+        float tug = 0;
+        for (int i = 0; i < 9; i++) tug += Beats.jolt(age, OUT + i * WorldwalkingGeometry.WAKE_EACH, 3);
+        double reach = Beats.settled(age, GOES) * (1 - Beats.move(age, SHUTS - 4, SHUTS, Ease.SMOOTH));
+        return AWAKEN.at(age).sway(-5 * tug + Beats.wave(age, 30, .8) * reach, 0, Beats.wave(age, 44, .8) * reach, 0, .5 * tug);
+    }
 
     /** The body under one of Worldwalking's gestures at an age in ticks. */
     public static BodyPose body(ArmPose pose, float age) {
@@ -613,7 +636,7 @@ public final class WorldwalkingMotion {
             case WW_CIRCLE -> CIRCLE.at(age);
             case WW_CROSSROADS -> CROSSROADS.at(age);
             case WW_POCKET -> POCKET.at(age);
-            case WW_AWAKEN -> AWAKEN.at(age);
+            case WW_AWAKEN -> waking(age);
             default -> BodyPose.NONE;
         };
     }

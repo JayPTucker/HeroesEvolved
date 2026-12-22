@@ -73,9 +73,9 @@ public final class PlayerEnergyService {
     public static int getMaximumEnergy(ServerPlayer player) {
         Objects.requireNonNull(player, "Player cannot be null.");
         int level = PlayerProgressionService.getPowerLevel(player);
-        // The Shanti strain shrinks the bar once it reaches the eyes; charged Eclipse armour lengthens it. Hiro's sword
-        // adds its own on top of whatever that leaves, so it is always worth the same.
-        return com.jayptucker.heroesevolved.item.HiroSwordItem.stamina(player) + (int) Math.round((HeroesEvolvedConfig.COMMON.baseEnergy.get()
+        // The Shanti strain shrinks the bar once it reaches the eyes; charged Eclipse armour lengthens it. A relic in its
+        // own power's hands (Hiro's sword, the Ship's Compass) adds its own on top of whatever that leaves, so it is always worth the same.
+        return com.jayptucker.heroesevolved.item.Relics.stamina(player) + (int) Math.round((HeroesEvolvedConfig.COMMON.baseEnergy.get()
                 + (level - 1) * HeroesEvolvedConfig.COMMON.energyPerPowerLevel.get())
                 * com.jayptucker.heroesevolved.formula.ShantiService.maximum(player)
                 * com.jayptucker.heroesevolved.helix.EclipseArmour.stamina(player));

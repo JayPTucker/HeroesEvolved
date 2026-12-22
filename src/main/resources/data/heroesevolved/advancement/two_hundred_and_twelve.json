@@ -1,0 +1,19 @@
+{
+  "parent": "heroesevolved:the_man_who_wrote_no",
+  "display": {
+    "icon": {
+      "id": "minecraft:sunflower"
+    },
+    "title": "Two Hundred and Twelve",
+    "description": "Turn the flare.",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "observed": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -137,7 +137,9 @@ public final class DriftPreview {
             server(p -> {
                 int ash = 0, left = 0;
                 for (int i = 0; i < 36; i++) { var s = p.getInventory().getItem(i); if (s.is(com.jayptucker.heroesevolved.registry.ModItems.ASH.get())) ash++; else if (!s.isEmpty()) left++; }
-                PreviewQuiet.check("DRIFT_BURNT", ash == 19 && left == 6 && p.getArmorValue() == 0, "of 24 stacks " + ash + " are ash, " + left + " left with the sword, and no armor (" + p.getArmorValue() + ")");
+                int worn = 0, sound = 0;
+                for (ItemStack on : p.getArmorSlots()) if (!on.isEmpty()) { worn++; if (on.getMaxDamage() - on.getDamageValue() > on.getMaxDamage() * .06) sound++; }
+                PreviewQuiet.check("DRIFT_BURNT", ash == 19 && left == 6 && worn == 2 && sound == 0, "of 24 stacks " + ash + " are ash, " + left + " left with the sword; " + worn + " of 4 pieces of armor still on, " + sound + " of them sound");
             });
         }
         // The struck sun over all of it.
@@ -161,7 +163,7 @@ public final class DriftPreview {
         if (struck >= 0 && age - struck == up + 10) {
             capture = "4d-the-sun-after.png";
             float shown = com.jayptucker.heroesevolved.client.FlareClient.shown(0);
-            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown >= .3F && !com.jayptucker.heroesevolved.client.FlareClient.active() && com.jayptucker.heroesevolved.client.FlareClient.countdown().isEmpty(),
+            PreviewQuiet.check("DRIFT_AWAKE_SUN", shown >= .3F && !com.jayptucker.heroesevolved.client.FlareClient.counting() && !com.jayptucker.heroesevolved.client.FlareWatchClient.active(),
                     "on their feet, the sun is still the struck one (" + shown + ") and no countdown is on");
         }
         // The blade's pieces and the blood, in every one of these scenes and gone once they are up (endgame/BladeWounds).

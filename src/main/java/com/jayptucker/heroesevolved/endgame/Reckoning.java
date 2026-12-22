@@ -368,7 +368,7 @@ public final class Reckoning {
         if (h == ReckoningGeometry.HIS + 12) cry(Who.PETER, "my_powers");
         // Nothing said over the players' faces.
         if (h == ReckoningGeometry.PLAYERS) hush();
-        if (h == ReckoningGeometry.SLOW_FROM + 4) cry(Who.CLAIRE, "uncle_peter");
+        if (h == ReckoningGeometry.SLOW_FROM + 4) cry(Who.CLAIRE, "peter");
         if (h > 0 && h < ReckoningGeometry.SLOW_FROM && h % 22 == 11) sound(Who.PETER, SoundEvents.BREEZE_INHALE, 1.6F, .5F);
         if (h == ReckoningGeometry.SLIP) {
             sound(Who.PETER, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 2, .45F);

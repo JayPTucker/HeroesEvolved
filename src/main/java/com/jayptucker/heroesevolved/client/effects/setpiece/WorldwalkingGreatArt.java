@@ -289,12 +289,17 @@ final class WorldwalkingGreatArt {
 
     // ---- The whole sword
 
+    private static Vec3 ahead(Canvas c, LivingEntity body) { return Vec3.directionFromRotation(0, body.yBodyRotO + wrapDegrees(body.yBodyRot - body.yBodyRotO) * c.partial); }
+    /** The middle of the chest, as the body is bent. */
+    static Vec3 heart(Canvas c, Active a) {
+        if (!(a.bound(c) instanceof LivingEntity body)) return a.origin();
+        BodyTrace.Limbs l = ConjureArt.self(body) ? null : BodyTrace.of(body);
+        return l == null ? body.getPosition(c.partial).add(0, body.getBbHeight() * .7, 0) : l.chest;
+    }
     /** The mouth in the chest it comes out of: on the breastbone, a hair off the clothes. */
-    private static void wound(Canvas c, Active a, float open, float t) {
+    static void wound(Canvas c, Active a, float open, float t) {
         if (open <= .01F || !(a.bound(c) instanceof LivingEntity body) || ConjureArt.self(body)) return;
-        BodyTrace.Limbs l = BodyTrace.of(body);
-        Vec3 ahead = Vec3.directionFromRotation(0, body.yBodyRotO + wrapDegrees(body.yBodyRot - body.yBodyRotO) * c.partial);
-        Vec3 at = (l == null ? body.getPosition(c.partial).add(0, body.getBbHeight() * .7, 0) : l.chest).add(ahead.scale(.2));
+        Vec3 ahead = ahead(c, body), at = heart(c, a).add(ahead.scale(.2));
         boolean right = body.getMainArm() == HumanoidArm.RIGHT;
         Vec3 along = slant(ahead, right ? 58 : -58);
         Eye e = eye(c.camera(), at, along, null, .72F, .2F, open, a.seed());
@@ -334,7 +339,7 @@ final class WorldwalkingGreatArt {
      * The path of a great stroke: a broad sheet from {@code in} to {@code out} blocks off {@code mid}, over the angles from
      * {@code from} to {@code to} in the plane of {@code x} and {@code y}, brightest at its leading, outer edge.
      */
-    private static void sheet(Canvas c, Vec3 mid, Vec3 x, Vec3 y, double from, double to, double in, double out, float a) {
+    static void sheet(Canvas c, Vec3 mid, Vec3 x, Vec3 y, double from, double to, double in, double out, float a) {
         if (c.solid() || a <= .01F || Math.abs(to - from) < .01) return;
         int n = Math.max(3, (int) Math.ceil(Math.abs(to - from) / .09));
         Vec3[] tip = new Vec3[n + 1];

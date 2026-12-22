@@ -1,6 +1,7 @@
 # Built bosses: what they taught
 
-Lessons from the bosses this mod has built: the Living Seal (the End Dragon), Containment Failure (the Wither) and
+Lessons from the bosses this mod has built: the Living Seal (the End Dragon), Containment Failure (the Wither), the
+Director at Noonday (`turning/`, the new world's last fight) and
 **Sylar's Collection** (`story/sylar/`), the fullest example to copy. Two older fights (the Watchmaker and a
 lightning duel) were retired when the Collection replaced them; their code is in git history, and what they taught that
 still holds is in the skill's rules or under "From the retired fights". What the player sees: [sylar.md](../../../../docs/sylar.md),
@@ -358,8 +359,18 @@ and puts story actors in their place), `ReckoningGeometry` (every line, tick and
   `ReckoningGeometry.lost(h)`, says how many ticks everything is held back; `moved(h)` is the time bodies go by. The
   server moves the actors by it, and the client takes it off every clock it draws from: `LastCutClient.lag` for the
   hole and the wind, `slowed(age)` for the actors' poses, `ClientArmPoseState` for the players'. Anything new in the
-  film must do the same or it will run at full speed through it. The whole of it is 44 ticks, four of the hole's jolts,
+  film must do the same or it will run at full speed through it. (The blade's burst has its own curve,
+  `LastCutGeometry.lost(t)`; `LastCutClient.lag` adds the two up.) The whole of Peter's and Claire's is 44 ticks, four of the hole's jolts,
   so nobody's fight against the pull is out of step with the server after it.
+- **A real player's fall can't be slowed, so don't push them: carry them.** The burst used to throw the stabber with a
+  motion packet. Slowed, their own game would still have dropped them at full speed. Now the throw is an arc in the
+  geometry (`LastCutGeometry.thrown(front, land, t)`), `LastCutFilm.tick` sets the body on it every client tick (this tick's
+  place and the next's, so frames between are smooth), their own client's movement packets tell the server, and the server
+  only puts them right just after `LANDED` if they are anywhere else. Its gesture must go by the film's clock too
+  (`LastCutClient.thrown`): on real time it fell up to nine ticks behind the arc when the game stuttered.
+- **A flash made for six ticks is wrong for thirty.** Slowed, the burst's wide glow stood there long enough to show a
+  straight edge where it met the ground. Keep the big one to a blink of slowed time, and what lingers smaller than its
+  height off the ground. A static wide shot is also too far away for three seconds: the lens goes with the body.
 - **A block's flight is wrong for a slow-motion let-go.** `HoleGeometry.sweep` hardly moves at first, so she hung at his
   fingertips; `ReckoningGeometry.wrenched` leaves at once and then speeds up.
 - **Wind is dust that all goes one way.** Grains alone read as floating specks. The lines, the low sheets and a second,
@@ -1013,6 +1024,51 @@ What a new boss must do:
   region to `FixedInTime.ground` (the End's arena).
 - Tests to copy: `WitherGameTests` and `EndBattleGameTests`, "Rewind". Let the cage's chunk load before recording
   (`runAfterDelay`): an entity in a section that isn't loaded yet isn't seen by the level, so a rewind never records it.
+
+## The Navigator: a keeper in a sealed dungeon (December 21, 2026)
+
+`dungeon/NavigatorEntity`, fought in the freighter's last hold ([dungeons.md](../../../../docs/agents/dungeons.md)). The
+smallest full boss so far, and the one to copy for the other nine keepers: one entity, one geometry class shared with the
+art, one fight object (`Freighter.AfterHold`) that owns her and takes her away when the room ends.
+
+- **One idea names every move:** she steered by a compass, so each is one (a needle that stops on you, a rose with one
+  safe point). A keeper takes hers from the relic.
+- **The lock is things anyone can hit.** Four coils, broken by a fist or a power alike, are what every power opens; until
+  one breaks, only 30% of a blow gets through.
+- **A new mob that uses the player's space must ask the place first.** Her Drift and the Endborn's fold go through
+  `Dungeons.mayReach`, or they would step out behind a shut gate.
+- **Light where she stands,** or she is a silhouette with purple eyes in every photograph.
+
+## The Director at Noonday: reusable patterns (December 2026)
+
+The new world's last fight (`turning/`: `NoonFight` the stages and rules, `NoonMoves` his eight moves, `NoonGeometry` every
+place and number, `NoonMirror` the locks, `DirectorEntity` the body; art in `client/effects/setpiece/NoonArt`, bar in
+`client/DirectorBossBar`). A man with a lens on a staff in a real, generated courtyard: no arena is built for it. Player page:
+[the-director.md](../../../../docs/the-director.md).
+
+- **A fight in a place that was generated reads the drawing's own coordinates.** `NoonGeometry` holds points of
+  Noonday's drawing, and `OutpostStructure.Site.point` turns them into the world whichever way the building faces.
+  Nothing is measured from the ground up, and the preview's cameras use the same numbers.
+- **The lock is also the cover.** His mirrors shield him, so they must be broken, and their shadows are the plainest way out
+  of his biggest move, so each one broken is one hiding place fewer. Neither rule needs explaining twice: the
+  warning ("get into a mirror's shadow") teaches the second.
+- **A move that must be seen can be beaten by not looking.** The flash asks only for the player's head to be turned: cheap to
+  build (`blinded` compares the look with the way to the glass) and unlike anything else he does.
+- **A warning belongs to the move that drew it.** A lane stayed on the ground after a blow broke the move off, and
+  players dodged nothing. `NoonArt.stands` asks each mark, every frame, whether he is still in its move; marks for a move
+  that repeats (his last phase's second lane) have to be told so (`d.moving` again).
+- **A boss that is a `Monster` is everybody's enemy.** His own guards shot him from the first second, because they shoot
+  monsters near them. Give his people one question that spares him and what is his (`Meridian.own`), for their targets and for
+  their bullets, and have the preview print every blow to a boss that isn't a player's: the photographs only showed him
+  flashing red.
+- **His people hold back while he fights alone** (`NoonFight.truce`, his first phase and everything outside the fight), so
+  the first phase teaches him and the second adds them.
+- **After the kill comes the thing it was for.** The push (two rings, any power, two powers far better at it) is the ending;
+  if it is lost, the next try starts there and not at him.
+- **Test a fight by its own clock.** `NoonFight.step()`, `hold`, `castNow` and `next` let one test play eight moves, three
+  phases, his death, the push and the finish in a single tick. Two traps: entities added to chunks forced in that
+  same tick can't be found by a search of the level (wait 20 ticks), and nobody ticks a test's player, so `isCrouching()` needs
+  `setPose`.
 
 ## From the retired fights
 

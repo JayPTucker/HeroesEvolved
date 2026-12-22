@@ -78,14 +78,14 @@ public final class ReckoningGameTests {
             var company = cast == Cast.NONE ? LastCutPayload.Company.NOBODY : new LastCutPayload.Company(cast, cast.peter() ? 71 : -1,
                     cast.claire() ? 72 : -1, new Vec3(0, 0, 1), new Vec3(12.5, 64, -3));
             var sent = new LastCutPayload(9_000_000_123L, 7, -1, true, new ItemStack(Items.DIAMOND_SWORD), new Vec3(1, 2, 3), new Vec3(1, 0, 0),
-                    6.5, new Vec3(4, 5, 6), company);
+                    new Vec3(7, 2.5, 3), new Vec3(4, 5, 6), company);
             var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
             LastCutPayload.STREAM_CODEC.encode(buffer, sent);
             var got = LastCutPayload.STREAM_CODEC.decode(buffer);
             h.assertTrue(buffer.readableBytes() == 0, "Nothing left over: " + cast);
             h.assertTrue(got.company().equals(company), "Who came: " + got.company());
             h.assertTrue(got.start() == sent.start() && got.sylar() == 7 && got.stabber() == -1 && got.blink() && got.blade().is(Items.DIAMOND_SWORD)
-                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.thrown() == 6.5 && got.left().equals(sent.left()), "The rest: " + cast);
+                    && got.ground().equals(sent.ground()) && got.facing().equals(sent.facing()) && got.land().equals(sent.land()) && got.left().equals(sent.left()), "The rest: " + cast);
             h.assertTrue(got.players() == sent.players() && got.words() == sent.words(), "The same beats at both ends: " + cast);
         }
         h.succeed();
@@ -112,7 +112,7 @@ public final class ReckoningGameTests {
             }
             h.assertTrue(ReckoningGeometry.pair(cast) % HoleGeometry.JOLT_EVERY == 0, "The players' fight against it stays in step");
         }
-        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "uncle_peter", "no", "hold_on", "run"})
+        for (String shout : new String[]{"got_you", "dont_let_go", "wont", "peter", "no", "hold_on", "run"})
             h.assertTrue(lang.has("endgame.heroesevolved.reckoning." + shout), "English for the cry " + shout);
         // Claire first, Peter after her, and both gone before it turns on the players.
         h.assertTrue(ReckoningGeometry.SLIP < ReckoningGeometry.CRY && ReckoningGeometry.CRY < ReckoningGeometry.LEAP

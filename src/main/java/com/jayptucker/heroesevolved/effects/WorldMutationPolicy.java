@@ -53,6 +53,7 @@ public final class WorldMutationPolicy {
     public static Reason why(ServerPlayer player, ServerLevel level, BlockPos pos) {
         if (!player.mayBuild()) return Reason.GAME_MODE;
         if (!level.hasChunkAt(pos) || level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) return null;
+        if (com.jayptucker.heroesevolved.dungeon.Sealed.hard(level, pos, level.getBlockState(pos))) return Reason.PROTECTED;
         return level.mayInteract(player, pos) ? null : Reason.SPAWN;
     }
 
@@ -85,7 +86,8 @@ public final class WorldMutationPolicy {
      */
     public static boolean mayAffect(ServerPlayer player, ServerLevel level, BlockPos pos) {
         return player.mayBuild() && level.hasChunkAt(pos) && !level.isOutsideBuildHeight(pos)
-                && level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos);
+                && level.getWorldBorder().isWithinBounds(pos) && level.mayInteract(player, pos)
+                && !com.jayptucker.heroesevolved.dungeon.Sealed.hard(level, pos, level.getBlockState(pos));
     }
     /**
      * May this player work the block at {@code pos} without breaking it (a lever, a door, a chest, a machine): what a hand

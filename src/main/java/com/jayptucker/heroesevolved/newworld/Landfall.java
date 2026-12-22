@@ -112,6 +112,9 @@ public final class Landfall {
         return fall;
     }
 
+    /** What {@code p}'s fall burns (tests, previews), or null. */
+    static @Nullable Burning burning(ServerPlayer p) { Fall f = FALLS.get(p.getUUID()); return f == null ? null : f.burning; }
+
     /**
      * {@code p} is down in the new world with no fall to see (its cutscene is off): on the ground at their landing, with
      * everything it does to them done, and the lines and the pieces of the End still to come.
@@ -342,7 +345,7 @@ public final class Landfall {
         }
         if (since == NewWorldGeometry.SAID_STRUCK) say(p, f.quiet ? "newworld.heroesevolved.struck.quiet" : "newworld.heroesevolved.struck");
         if (since == NewWorldGeometry.SAID_BURNT && f.burning != null && (f.burning.armor || f.burning.stacks > 0))
-            say(p, "newworld.heroesevolved.burnt" + (f.burning.stacks == 0 ? ".armor" : f.burning.armor ? "" : ".pack"));
+            say(p, "newworld.heroesevolved.burnt" + (!f.burning.armor ? ".pack" : (f.burning.worn ? ".some" : "") + (f.burning.stacks == 0 ? ".armor" : "")));
         if (since == NewWorldGeometry.SAID_LOST) say(p, f.lost ? "newworld.heroesevolved.lost" : "newworld.heroesevolved.nothing");
         if (since == NewWorldGeometry.SAID_WHERE) say(p, "newworld.heroesevolved.where");
         for (int i = 0; i < f.pieces.size(); i++) {

@@ -266,6 +266,11 @@ public final class FormulaService {
             message(injector, recipient, "formula.heroesevolved.inject.already_powered");
             return Injection.ALREADY_POWERED;
         }
+        // Worldwalking isn't in the blood: it wakes when its bearer's heart stops, and nothing in a syringe does that.
+        if (assignment.filter(entry -> entry.getKey().equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)).isPresent()) {
+            message(injector, recipient, "formula.heroesevolved.inject.steel");
+            return Injection.NOTHING_LEFT;
+        }
         // A dormant assignment is already this person's power: the Formula can only wake that one.
         Choice choice = assignment.map(entry -> new Choice(entry.getKey(), false)).orElseGet(() -> next(recipient));
         if (choice == null) {

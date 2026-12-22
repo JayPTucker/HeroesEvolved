@@ -1,6 +1,7 @@
 package com.jayptucker.heroesevolved.worldwalking;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
@@ -53,10 +54,22 @@ public final class WalkerData extends SavedData {
         public String last = "";
         /** The day the bearer last used Unbroken. */
         public long unbroken = -1;
+        /** Where they woke in the old world when they left it: the first thing their first cut opens on ({@link Waking}). */
+        public @Nullable GlobalPos home;
+        /** When (on the calendar, {@code village/Days}) the power began to sleep in them; {@link #NEVER}, or {@link #TAKEN} back while they were away ({@link Bearer}). */
+        public long given = NEVER;
+        /** Whether it has woken in them; and whether they have been told the other heartbeat is close. */
+        public boolean woke, near;
+        public static final long NEVER = -1, TAKEN = -2;
     }
 
     private final Map<UUID, Walker> walkers = new HashMap<>();
     private int next = 1;
+    /** The console said who carries the shards (or that nobody does): nobody claims them by having had Space-Time. */
+    private boolean chosen;
+
+    public boolean chosen() { return chosen; }
+    void chosen(boolean now) { chosen = now; setDirty(); }
 
     public static WalkerData get(MinecraftServer server) { return server.overworld().getDataStorage().computeIfAbsent(new Factory<>(WalkerData::new, WalkerData::load), NAME); }
 
@@ -91,6 +104,7 @@ public final class WalkerData extends SavedData {
     static WalkerData load(CompoundTag tag, HolderLookup.Provider registries) {
         WalkerData data = new WalkerData();
         data.next = Math.max(1, tag.getInt("next"));
+        data.chosen = tag.getBoolean("chosen");
         for (Tag raw : tag.getList("walkers", Tag.TAG_COMPOUND)) {
             CompoundTag c = (CompoundTag) raw;
             if (!c.hasUUID("id")) continue;
@@ -118,6 +132,11 @@ public final class WalkerData extends SavedData {
             ContainerHelper.loadAllItems(c.getCompound("pocket"), w.pocket, registries);
             w.last = c.getString("last");
             w.unbroken = c.contains("unbroken") ? c.getLong("unbroken") : -1;
+            ResourceKey<Level> home = level(c.getString("home_level"));
+            BlockPos bed = NbtUtils.readBlockPos(c, "home").orElse(null);
+            if (home != null && bed != null) w.home = GlobalPos.of(home, bed);
+            w.given = c.contains("given") ? c.getLong("given") : Walker.NEVER;
+            w.woke = c.getBoolean("woke"); w.near = c.getBoolean("near");
         }
         return data;
     }
@@ -125,6 +144,7 @@ public final class WalkerData extends SavedData {
 
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("next", next);
+        tag.putBoolean("chosen", chosen);
         ListTag list = new ListTag();
         walkers.forEach((id, w) -> {
             CompoundTag c = new CompoundTag();
@@ -146,6 +166,8 @@ public final class WalkerData extends SavedData {
             c.put("marks", marks); c.put("places", places);
             c.put("pocket", ContainerHelper.saveAllItems(new CompoundTag(), w.pocket, registries));
             c.putString("last", w.last); c.putLong("unbroken", w.unbroken);
+            if (w.home != null) { c.putString("home_level", w.home.dimension().location().toString()); c.put("home", NbtUtils.writeBlockPos(w.home.pos())); }
+            c.putLong("given", w.given); c.putBoolean("woke", w.woke); c.putBoolean("near", w.near);
             list.add(c);
         });
         tag.put("walkers", list);

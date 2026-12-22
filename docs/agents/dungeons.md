@@ -1,0 +1,108 @@
+# Dungeons, their relics and the Endborn: notes for agents
+
+What the player sees: [relics-and-dungeons.md](../relics-and-dungeons.md) (the design of all ten; the freighter is
+built) and [relics.md](../relics.md). Start at [AGENTS.md](../../AGENTS.md). Code: `dungeon/`, `item/ShipsCompassItem`,
+`client/DungeonClient`, `client/OverturnedView`, `client/NavigatorBossBar`, `client/effects/setpiece/FreighterArt`,
+`entity/client/EndbornModel` and `EndbornRenderer`.
+
+The user's rules (December 21, 2026): a dungeon can't be broken into, its blocks are indestructible, people fight their
+way through, and the fights are the Endborn's.
+
+## Building the next one
+
+1. **One subclass of `Dungeon` and one blueprint,** then a line in `Dungeons.ALL`. `Dungeon` asks for its rooms (boxes in
+   the blueprint's own cells, each with the gate out of it), the fight each room wakes (`Fight`: tick, stop, describe),
+   how good a place is (`judge`), where it stands there (`anchor`) and how the land is fitted round it (`ground`).
+   `Freighter` is the one to copy; its numbers are in `FreighterGeometry`, which the fights, the art and the tests read.
+2. **Draft the blueprint with a script** (`tools/draft-freighter.py`) and never edit the file. It is never turned, so a
+   cell is always the same place from the corner (`Run.world`). A `_` cell is not the dungeon's: it isn't sealed.
+3. **A keeper** extends the boss rules as `NavigatorEntity` does (caps, falloff, `BossGear`, `BossRematch`, party
+   scaling, a death scene), goes in `c:bosses`, gets a painted bar (`BossBars`, `PaintedBossBar`) and lets its relic go
+   through `Relics.mint`.
+4. **A relic** is an item like `ShipsCompassItem`: a `Relics.Relic` value, `stamina(player)` for the owner of its power
+   (`PlayerEnergyService` asks it), one move changed at that move's own class (`LodeVolley`), one small use for anyone.
+5. The console and `/heroesevolved dungeon` find it by its name with no more work (`DungeonAdmin`), except the row's
+   buttons, which act on `ALL.getFirst()` until there is a second.
+
+## How it holds
+
+- **Sealing is two questions, asked where every change of a block goes.** `Sealed.refuses` in `Level.setBlock` and
+  `destroyBlock` (`mixin/SealedLevelMixin`), and `Sealed.hard` in `getDestroySpeed` (`SealedHardnessMixin`, -1 like
+  bedrock). So another mod's drill, a piston, water, fire or a new power needs no branch. The dungeon's own code changes
+  its blocks inside `Sealed.working(() -> ...)`. Both sides know the areas (`SealedPayload`), so nothing flickers.
+- **What may still change:** a block changing its own state (a door, a lever, a bulb), a power's temporary wall or ice in
+  open air and its melting, and an Ability Dampener. `WorldMutationPolicy` answers `PROTECTED` for the rest.
+- **A blast drops loot before it asks,** and a `BreakEvent` is posted before the change, so both are also stopped at
+  their events (`Dungeons.blast`, `broken`), or a sealed chest would pour out its contents and stay.
+- **Order is kept by where people stand, not by the gates** (`Dungeons.watch`). Anyone found in a wall, past a shut gate,
+  or in a room they didn't walk to is put back where they last rightly stood. That covers phasing, breaches, pearls,
+  carrying and other mods' teleports at once. Something of ours that moves a body by itself asks `Dungeons.mayReach`
+  first (the Endborn's fold does).
+- **A room's life** (`Run`): asleep, awake once someone is three blocks past its door, won, and its gate draws up a row
+  at a time. Empty for ten seconds, it starts again. Won rooms are kept a Minecraft day (`FORGETS`), and a cleared
+  dungeon wakes after three (`WAKES_AGAIN`), whole again.
+- **Its fights are fixed in time** (`time/FixedInTime`): a room's Endborn (`EndbornEntity.kept`) and the keeper are never
+  rewound, nobody counts as gone while their death can still be undone, and `Run.end` settles the room, so no rewind
+  reaches back across a win for its prizes.
+- **Siting costs one look a tick.** `Dungeons.search` asks the world's generator about 40 places 450 to 850 blocks out, a
+  tick each (about 26 ms), with no chunk made; it is built when someone comes within 150 blocks (37 to 51 ms).
+
+## The freighter
+
+- **She lies by water if there is any, and looks as if she had been there for years** (the user, December 21, 2026).
+  `Freighter.judge` wants her bow on dry land, lets her sides and stern into the shallows, and values water close by over
+  flat ground. `anchor` settles her a block into a shore and four into dry land, never with her door under the sea.
+  `silt` heaps sand (by water) or earth and grass (inland) up her sides.
+- **Water is `LandingSpots.water`,** the surface standing above the ocean floor. Asking only for low ground took a cave
+  mouth for a shore and gave her a beach in a dry savanna; one pond isn't a shore either, so it takes two wet places.
+- **The turned hold** (`HoldTurn`, `Overturned`): turning is one gravity modifier (`hold_turned`, minus two of the
+  total), which vanilla already sends to every client, so `Overturned.is` is the one question on both sides. The eye moves
+  to the other end of the body through `EntityEvent.Size`; `OverturnedView` rolls the bodies and the camera over twelve
+  ticks, and mirrors the mouse and the strafe keys to match. With Camera shake at 0 the view and keys stay as they are.
+  A fall within the hold's own time never hurts (`HoldTurn.caught`).
+- **Breakers are levers** read from the block each tick, so a hand, a fist (`Dungeons.struck`), an arrow or a power's pull
+  all count.
+- **A Dampener calms the room's machinery** (`Freighter.calmed`): the hold stops turning, the steam stops.
+- **The compass that drags** (`Dungeons.pull`): until the Navigator is beaten, an ordinary compass in the new world points
+  to her, unless it is tuned to a lodestone. The first time someone holds one there they are told.
+
+## The Endborn
+
+- `EndbornEntity`: two kinds (`STRIDER`, `HAULER`), their acts (`Act`) and where each hand is at each age, shared with
+  `EndbornModel`. They step through space only by `fold`, which shows a seam for its windup, asks `Dungeons.mayReach`,
+  and refuses while they are wet. An arrow makes one fold away, then leaves it off balance.
+- **They may carry a gift** (`GiftedMobs.mayCarry` says so) though they are neither villagers nor illagers: they are
+  half people. `DungeonData.lost` picks the power: the old ones this world's players lost to the hole come first.
+- **Their story:** they fell out of the same hole years before the players did, remember them, and want revenge for the
+  End. Lines about them keep to that (`dungeon.heroesevolved.*`, and the ship's log in `tools/generate-freighter-loot.py`).
+
+## Generators
+
+| Script | Writes |
+| --- | --- |
+| `tools/draft-freighter.py` | `blueprints/the_freighter.blueprint` |
+| `tools/generate-freighter-loot.py` | her chests' loot tables, with the first mate's log |
+| `tools/generate-endborn-textures.py` | the Strider, the Hauler and the Navigator, with their eyes |
+| `tools/generate-ships-compass.py` | the compass's 16 needle frames and models |
+| `tools/generate-navigator-bar.py` | her bar's frame and glow |
+
+Tests: `dungeon/FreighterGameTests`, one batch each, because a dungeon stands once in a world. Photographs:
+`tools/freighter-preview.init.gradle` ([previews.md](previews.md)).
+
+## Reusable patterns
+
+- **Protect ground where the change is made, not where it is asked for.** Listing every tool, blast and power would have
+  missed the next one; two mixins at the level's own methods miss nothing.
+- **Mirror a mirrored view all the way.** Rolling the camera alone left the mouse and strafe keys backwards, and a body
+  standing upright on a ceiling read as floating. Camera, mouse, strafe, eye height and body turn together or not at all.
+- **Ask both sides the same thing, and keep a map for each.** In single-player a client body and a server body share an id
+  and are equal, so one shared map let each side undo the other's.
+- **Small bricks of mixed colour read as camouflage.** The first hull and walls picked a block per cell. Whole plates (5
+  by 3, lapped like brick) and flat bands (dark kick, wainscot, gray band, pale plate) with rust only here and there read
+  as a ship.
+- **A dark keeper in a dark room is a silhouette.** Lightening her texture twice did little; lamps in the deck where she
+  stands did it. Light the boss's place, not only the room.
+- **A boss's own blows can end a staged shot.** Her knockback threw the photographed player into the doorway, which is
+  leaving the fight, so she was rightly taken away, and ten shots had nobody in them. Put the player back before each move.
+- **A stand-in must be where the game would have put it.** A fake player isn't ticked, so a turned one stayed on the floor
+  with its eyes at its feet; the Striders lost sight of it and never went up. Move it to the ceiling yourself.

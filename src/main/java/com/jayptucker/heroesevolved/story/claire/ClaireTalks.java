@@ -44,7 +44,7 @@ public final class ClaireTalks {
         options.add(Dialogue.option("How are you?", t -> menu(t
                 .say("I heal. That was the problem. It never had to stop."), player, claire, false)));
         options.add(Dialogue.option("How did you end up there?", t -> menu(t
-                .say("Dad had his arms round me. I was screaming at Uncle Peter through that hole in the air, and nothing was moving.")
+                .say("Dad had his arms round me. I was screaming at Peter through that hole in the air, and nothing was moving.")
                 .say("Then there was a man in a good coat in front of me, smiling, with his hand on my shoulder. And then there were bones."), player, claire, false)));
         options.add(Dialogue.option("There's a refuge out there with your name all over it.", t -> menu(echoes(t), player, claire, false)));
         options.add(Dialogue.option("Peter...", t -> menu(peter(t, player), player, claire, false)));
@@ -79,7 +79,7 @@ public final class ClaireTalks {
         if (PeterData.get(player.getServer()).crossed())
             return t.say("He went into that thing after the others. Of course he did.")
                     .say("Fire, falls, a cage made of bones. I've come back from everything. I don't know how to come back from him not being here.")
-                    .say("But he's my uncle, and he's terrible at staying dead. So I'll wait.");
+                    .say("But he's Peter, and he's terrible at staying dead. So I'll wait.");
         return switch (PeterData.get(player.getServer()).fate()) {
             case TAKEN -> t.say("Peter's alive? He's here?")
                     .say("The last thing I saw before the cage was that sword going into him.")
@@ -87,7 +87,7 @@ public final class ClaireTalks {
             case LEFT -> t.say("He drew this?")
                     .say("The last thing I saw before the cage was that sword going into him. For me that was days ago. For you it's a hundred years.")
                     .say("He knew where I'd be, and he spent the last minute he had telling you.");
-            case NONE -> t.say("The last thing I saw before the cage was Sylar's sword going into Uncle Peter. Don't tell me what happened after. Not yet.");
+            case NONE -> t.say("The last thing I saw before the cage was Sylar's sword going into Peter. Don't tell me what happened after. Not yet.");
         };
     }
 

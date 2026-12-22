@@ -52,8 +52,8 @@ What the player sees: [formula.md](../formula.md) and [relics.md](../relics.md).
 - Tests: `FormulaGameTests` (draws, the lab, order, tolerance, wait, a shared awakening, a healer's blood through the
   real right-click), `ShantiGameTests` (stages, silence, cure, loss and release, spread, carriers, a gift burning out,
   splash and PvP, brews) and `admin/FormulaAdminGameTests`.
-- **Relics** (`item/Relics`, SavedData `heroesevolved_relics`): the world's one-of-a-kind things, `Relic.HIRO_SWORD`
-  and `Relic.HAITIAN_NECKLACE`. `Relics.mint(server, relic, how)` is the only way one comes out: it returns the stack
+- **Relics** (`item/Relics`, SavedData `heroesevolved_relics`): the world's one-of-a-kind things, `Relic.HIRO_SWORD`,
+  `Relic.HAITIAN_NECKLACE` and 2.0's `Relic.SHIPS_COMPASS` ([dungeons.md](dungeons.md)). `Relics.mint(server, relic, how)` is the only way one comes out: it returns the stack
   and records it (how, and the day), or null once one is out. `available`, `reset` (admin `RESET_RELICS`, "Relics:
   found again") and `describe` (the diagnostics line). Where they come from: `Relics.drops` (the first lethal
   Suppressor's `LivingDropsEvent`) and `SylarDuel.win` (the first duel won). Both items refuse every damage on the

@@ -139,6 +139,8 @@ public final class BlackHole {
         }
         boolean drifts = film && com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE);
         PacketDistributor.sendToPlayer(p, new HeldPayload(true, drifts ? 0 : -1));
+        // Everyone's builds are out there with them.
+        if (drifts) com.jayptucker.heroesevolved.builds.BuildSky.send(p);
         HeroesEvolved.LOGGER.info("{} is held by the black hole ({})", p.getGameProfile().getName(), how);
     }
 

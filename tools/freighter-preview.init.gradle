@@ -1,0 +1,30 @@
+// The client photographs the Halcyon Drift with dungeon/FreighterPreview: where she lies in the new world, every room, the
+// hold turning over, the Endborn, the steam, every move of the Navigator, her bar and the Ship's Compass; into
+// build/freighter-preview/screenshots/. "-Pscenes=(nav|hold)" picks scenes; -Pgame=<name> runs beside another in its own folder.
+def scenes = startParameter.projectProperties.getOrDefault('scenes', '.*')
+def game = startParameter.projectProperties.getOrDefault('game', 'freighter-preview')
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview = sourceSets.create('freighterPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs {
+                    client {
+                        gameDirectory = project.file("build/${game}")
+                        programArguments.addAll('--width', '1280', '--height', '800')
+                        systemProperty('heroes.preview.freighter', 'true')
+                        systemProperty('heroes.preview.scenes', scenes)
+                    }
+                }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('freighterPreviewClasses')) }
+            // Pass when every scene ran (PREVIEW_DONE), not on the exit code the closing halt leaves.
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

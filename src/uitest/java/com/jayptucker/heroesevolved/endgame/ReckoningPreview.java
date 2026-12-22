@@ -73,7 +73,8 @@ public final class ReckoningPreview {
     private static String capture;
     private static float rate = 20;
     /** Straight to the hole, with nothing before it photographed. */
-    private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.reckoning.from"));
+    private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.reckoning.from")),
+            BURST = "burst".equals(System.getProperty("heroes.preview.reckoning.from"));
     private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
 
     private static void server(Consumer<ServerPlayer> task) {
@@ -140,7 +141,8 @@ public final class ReckoningPreview {
         int now = (int) LastCutClient.t(0);
         while (!BEATS.isEmpty() && BEATS.firstKey() <= now) BEATS.pollFirstEntry().getValue().run();
         // Fast through what isn't photographed, and at the world's own pace round each photograph (bodies and boxes settle).
-        float want = capture == null && !BEATS.isEmpty() && BEATS.firstKey() - now > 11 ? 120 : 20;
+        // (The burst alone is filmed at its own pace from the start.)
+        float want = !BURST && capture == null && !BEATS.isEmpty() && BEATS.firstKey() - now > 11 ? 120 : 20;
         if (want != rate) { rate = want; server(p -> p.server.tickRateManager().setTickRate(want)); }
     }
 
@@ -234,9 +236,31 @@ public final class ReckoningPreview {
     private static void plan(Minecraft mc, Cast cast, LastCutPayload cut) {
         String tag = cast.name().toLowerCase(java.util.Locale.ROOT) + "-";
         PreviewQuiet.check("RECKONING_CAST", cut.company().cast() == cast, "the film knows who came: " + cut.company().cast());
+        if (BURST) { burst(mc, tag); return; }
         if (HOLE) on(12, () -> server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 10))));
         else before(mc, cast, cut, tag);
         hole(mc, cast, cut, tag);
+    }
+
+    /** Only the blade bursting, in slow motion: a strip of it, everything on the one clock, and out. */
+    private static void burst(Minecraft mc, String tag) {
+        int from = LastCutGeometry.BLAST;
+        for (int at : new int[]{-3, 1, 3, 6, 10, 15, 20, 26, 32, 38, 44, 49, 53, 57, 61}) shot(from + at, String.format(java.util.Locale.ROOT, "%sburst-%02d.png", tag, at + 3));
+        for (int at = from + 2; at <= LastCutGeometry.LANDED; at += 6) on(at, () -> {
+            var cut = LastCutClient.cut();
+            float t = LastCutClient.t(0);
+            Vec3 want = LastCutGeometry.thrown(LastCutGeometry.front(cut.ground(), cut.facing()), cut.land(), t);
+            float gesture = com.jayptucker.heroesevolved.network.ClientArmPoseState.ageTicks(mc.player.getId());
+            PreviewQuiet.check("RECKONING_THROWN", mc.player.getPosition(0).distanceTo(want) < .05 && Math.abs(gesture - LastCutGeometry.burst(t)) < 1.5,
+                    String.format(java.util.Locale.ROOT, "t %.0f, %.1f ticks since the burst: %.2f off the arc, %.1f up, gesture %s %.1f ticks in", t, LastCutGeometry.burst(t),
+                            mc.player.getPosition(0).distanceTo(want), want.y - cut.ground().y, com.jayptucker.heroesevolved.network.ClientArmPoseState.get(mc.player.getId()), gesture));
+        });
+        on(LastCutGeometry.CRACK, () -> {
+            PreviewQuiet.check("RECKONING_SLOW", LastCutClient.lag(0) == LastCutGeometry.HELD_BACK, "held back " + LastCutClient.lag(0) + " ticks");
+            server(p -> PreviewQuiet.check("RECKONING_LANDED", p.position().distanceTo(LastCutClient.cut().land()) < .3, "the server has them down at " + p.position() + ", thrown to " + LastCutClient.cut().land()));
+        });
+        shot(LastCutGeometry.KNELT - 6, tag + "burst-70-wounded.png");
+        on(LastCutGeometry.KNELT, PreviewQuiet::quit);
     }
 
     private static void before(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
@@ -248,7 +272,7 @@ public final class ReckoningPreview {
         shot(24, tag + "00-stage-from-above.png");
         lens(26, () -> null);
         shot(LastCutGeometry.THRUST + 10, tag + "00-run-through.png");
-        shot(LastCutGeometry.BLAST + 6, tag + "00-the-burst.png");
+        shot(LastCutGeometry.BLAST + 20, tag + "00-the-burst.png");
         shot(LastCutGeometry.LANDED + 3, tag + "00-thrown.png");
         shot(LastCutGeometry.KNELT - 6, tag + "00-wounded.png");
         // Their whole body from the side, on the ground (over his kneeling, which another run photographs).
@@ -318,7 +342,7 @@ public final class ReckoningPreview {
                 shot(h + ReckoningGeometry.PLAYERS + i * ReckoningGeometry.LOOK + 17, tag + "12e-player-" + i + "b.png");
             }
             for (int at = ReckoningGeometry.SLOW_FROM; at < ReckoningGeometry.CRY; at += 4) shot(h + at, String.format(java.util.Locale.ROOT, "%sstrip-%03d.png", tag, at));
-            on(h + ReckoningGeometry.CRY, () -> PreviewQuiet.check("RECKONING_SLOW", Math.abs(LastCutClient.lag(0) - 4 * com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.JOLT_EVERY) < .01,
+            on(h + ReckoningGeometry.CRY, () -> PreviewQuiet.check("RECKONING_SLOW", Math.abs(LastCutClient.lag(0) - LastCutGeometry.HELD_BACK - 4 * com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.JOLT_EVERY) < .01,
                     "the slow motion held it back " + LastCutClient.lag(0) + " ticks, a whole number of jolts"));
             shot(h + ReckoningGeometry.CRY + 4, tag + "13-no.png");
             shot(h + ReckoningGeometry.CRY + 11, tag + "13a-no.png");

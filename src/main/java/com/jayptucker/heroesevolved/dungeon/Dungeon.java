@@ -1,0 +1,71 @@
+package com.jayptucker.heroesevolved.dungeon;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * One relic's dungeon as it is designed: its blueprint, its rooms in the order they are fought, and the fight in each
+ * (docs/relics-and-dungeons.md). {@link Dungeons} stands it in the world, seals it ({@link Sealed}) and runs it, so a new
+ * dungeon is one subclass and a blueprint. Every number here is in the blueprint's own cells.
+ */
+public abstract class Dungeon {
+    /**
+     * A room: the cells people may be in ({@code inside}), and the passage out of it ({@code gate}), shut until it is won.
+     * The passage counts as the room it leaves.
+     */
+    public record Room(String id, BoundingBox inside, BoundingBox gate) {
+        boolean holds(int x, int y, int z) { return inside.isInside(x, y, z) || gate.isInside(x, y, z); }
+    }
+
+    /** What happens in one room while someone is in it, from the moment it wakes until it is won or everyone is gone. */
+    public interface Fight {
+        /** One server tick; true once the room is won. */
+        boolean tick();
+        /** Everyone fell or left, or the room is won: what it made is taken away. */
+        void stop();
+        /** One line for the admin console. */
+        String describe();
+    }
+
+    /** The saved name and command name ("freighter"). */
+    public abstract String name();
+    /** Its blueprint, never turned. */
+    public abstract String blueprint();
+    public abstract ResourceKey<Level> dimension();
+    public abstract List<Room> rooms();
+    /** Wakes {@code room} for {@code run}, or null for a room with nothing to fight (it is won by walking into it). */
+    public abstract Fight wake(Run run, int room);
+    /** What a shut gate is made of, by its cell. */
+    public abstract BlockState gate(int room, int x, int y, int z);
+    /** Where someone is put who has no better place to be put back to: outside its door. */
+    public abstract Vec3 doorstep();
+
+    /** Where its anchor would go with the ground at {@code at}, how good that ground is (higher is better), or null for never. */
+    public abstract Double judge(ServerLevel level, BlockPos at);
+    public abstract BlockPos anchor(ServerLevel level, BlockPos at);
+    /** Fits the land round it once it stands: what holds it up, the way to its door, trees off its deck. */
+    public abstract void ground(ServerLevel level, BlockPos origin);
+
+    /** Fills what it holds (books, chests) each time it is built. */
+    public void furnish(Run run) {}
+
+    /** Who is fought in it, in a sentence ("the fight with ... is over"). */
+    public abstract Component title();
+    /** Said once to someone who walks in. */
+    public abstract Component welcome();
+
+    /** The room holding a cell, or -1 for none (a wall, or outside). */
+    public final int room(int x, int y, int z) {
+        List<Room> rooms = rooms();
+        for (int i = 0; i < rooms.size(); i++) if (rooms.get(i).holds(x, y, z)) return i;
+        return -1;
+    }
+}

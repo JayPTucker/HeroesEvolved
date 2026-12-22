@@ -42,9 +42,9 @@ public final class BunkerLogs {
         return book("For Whoever Wakes Next", "Claire",
                 "I woke up. The counter on my pod said sixty-one years. I guess I healed through the cold. Of course I did.",
                 peterTaken
-                        ? "I saw Sylar put a sword through Uncle Peter, through the breach, the second before it closed. Then a flash, "
+                        ? "I saw Sylar put a sword through Peter, through the breach, the second before it closed. Then a flash, "
                                 + "strangers round him, and he was gone before the dust got there. I've seen it every night since."
-                        : "I saw Uncle Peter die. Through the breach, the second before it closed. Sylar, with a sword. I've seen it every night since.",
+                        : "I saw Peter die. Through the breach, the second before it closed. Sylar, with a sword. I've seen it every night since.",
                 "I wasn't the first one up. Guynorman's pod was already open. The man from the market, the one you carried in. He's been "
                         + "in the Helix Ward with Weir's notes. He took one of you in there.",
                 "He thinks one of you can undo it. Go back and save his wife. " + (peterTaken ? "Find Peter." : "Save Peter.")

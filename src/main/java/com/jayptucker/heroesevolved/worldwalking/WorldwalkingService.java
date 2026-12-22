@@ -221,6 +221,7 @@ public final class WorldwalkingService {
         WholeSword.forget(p);
         Doors.forget(p);
         Heartbeat.forget(p);
+        Waking.forget(p);
         WorldwalkingNodes.forget(p);
         ShardStyle.STYLE.forget(p);
         Seams.forget(p);
@@ -229,24 +230,9 @@ public final class WorldwalkingService {
         SHARDS.forget(p);
     }
     public static void clear() {
-        Walk.clear(); Exile.clear(); BorrowedGround.clear(); WholeSword.clear(); Doors.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
+        Walk.clear(); Exile.clear(); BorrowedGround.clear(); WholeSword.clear(); Doors.clear(); Waymarks.clear(); Glimpse.clear(); Bearer.clear(); Heartbeat.clear(); Waking.clear(); WorldwalkingNodes.clear(); Seams.clear(); OldLand.clear();
         FLAGS.clear(); DRAWN_UNTIL.clear(); CUTS.clear();
         SHARDS.clear();
     }
 
-    /** The shards tear out on their own and cut the blow away; for a moment, through the cut, home. */
-    public static void awaken(ServerPlayer p) {
-        SHARDS.fill(p);
-        OldLand.use(p);
-        draw(p);
-        Vec3 way = StyleHits.level(p), at = p.getEyePosition().add(way.scale(2)).add(0, -.2, 0);
-        for (LivingEntity t : StyleHits.foes(p, p.position().add(0, 1, 0), 6)) {
-            strike(p, t, damage(p, 5), p.getEyePosition());
-            Casts.move(t, t.position().subtract(p.position()).normalize().scale(1.1).add(0, .35, 0));
-        }
-        show(p, Piece.WW_BREAK, Shards.heart(p), Shards.heart(p).add(0, 1, 0), 2.6, p, 1);
-        Seams.open(p, at, upright(p), 4.4, WorldwalkingGeometry.WIDEST, false, SHARDS.send(p), 200);
-        sound(p, at, SoundEvents.GLASS_BREAK, 1.4F, .5F);
-        sound(p, at, SoundEvents.TRIDENT_RIPTIDE_3.value(), .8F, 1.2F);
-    }
 }

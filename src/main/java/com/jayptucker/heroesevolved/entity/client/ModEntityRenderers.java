@@ -30,6 +30,10 @@ public final class ModEntityRenderers {
         // Drawn as set-piece geometry by the Wither's aura (WitherArt), which knows its state.
         event.registerEntityRenderer(ModEntities.HUNGER_HEART.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.CLAIRE_SPOOL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.ENDBORN.get(), EndbornRenderer::new);
+        event.registerEntityRenderer(ModEntities.NAVIGATOR.get(), EndbornRenderer::new);
+        // The freighter's coils: drawn as set-piece geometry by FreighterArt.
+        event.registerEntityRenderer(ModEntities.FREIGHTER_COIL.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SEAL_KNOT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         // The Seal's brood and their globs: drawn as set-piece geometry by RiftwingArt (wings, jaw, throat, the glob's tail).
         event.registerEntityRenderer(ModEntities.RIFTWING.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
@@ -48,6 +52,10 @@ public final class ModEntityRenderers {
         event.registerEntityRenderer(ModEntities.STORY_ACTOR.get(), StoryActorRenderer::new);
         event.registerEntityRenderer(ModEntities.CIVILIAN.get(), CivilianRenderer::new);
         event.registerEntityRenderer(ModEntities.POLICE_OFFICER.get(), PoliceOfficerRenderer::new);
+        event.registerEntityRenderer(ModEntities.MERIDIAN_GUARD.get(), MeridianGuardRenderer::new);
+        event.registerEntityRenderer(ModEntities.DIRECTOR.get(), DirectorRenderer::new);
+        // Drawn by client/effects/setpiece/NoonArt.
+        event.registerEntityRenderer(ModEntities.NOON_MIRROR.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.COMPANION.get(), CompanionRenderer::new);
         event.registerEntityRenderer(ModEntities.EMP_GRENADE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntities.SHANTI_STRAIN.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);

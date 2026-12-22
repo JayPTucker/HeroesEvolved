@@ -1,0 +1,413 @@
+"""Paints the Endborn (entity/client/EndbornModel, dungeon/EndbornEntity): half enderman, half somebody.
+
+    py -3 tools/generate-endborn-textures.py [--sheet <png>]
+
+Reads where every box lies from EndbornModel.java itself, so the model and its paint can't drift apart, and stops if two
+boxes of one body share a texel. Writes textures/entity/endborn/: four Striders and two Haulers (whose clothes they
+are), the Navigator, and a glow for each body (the one violet eye, and the light in the seams where the halves join).
+
+How it is painted: enderman hide is near black with a cold violet lift, never flat; a person's skin and clothes are
+ordinary and worn. The two meet on a ragged line down the face, never a straight one. Every face of every box is lit by the way
+it points, with a bright top row and a dark foot, so thin limbs read as round.
+"""
+import re
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+MODEL = ROOT / "src/main/java/com/jayptucker/heroesevolved/entity/client/EndbornModel.java"
+OUT = ROOT / "src/main/resources/assets/heroesevolved/textures/entity/endborn"
+SIZE = 128
+TONE = {"up": 1.2, "front": 1.0, "back": .9, "left": .86, "right": .86, "down": .62}
+
+HIDE, HIDE_LIFT = (20, 15, 27), (44, 34, 60)
+SKINS = {"pale": (206, 166, 142), "tan": (172, 122, 90), "brown": (122, 82, 60), "olive": (188, 146, 112)}
+SEAM, EYE, EYE_HOT = (120, 52, 190), (205, 110, 255), (250, 226, 255)
+
+
+def hashed(*v):
+    h = 2166136261
+    for x in v:
+        h = ((h ^ (int(x) & 0xFFFFFFFF)) * 16777619) & 0xFFFFFFFF
+    h ^= h >> 15
+    h = (h * 2246822519) & 0xFFFFFFFF
+    return ((h ^ (h >> 13)) & 0xFFFF) / 65535
+
+
+def shade(c, k):
+    if c is None:
+        return None
+    return tuple(max(0, min(255, int(round(v * k)))) for v in c)
+
+
+def mix(a, b, k):
+    return tuple(int(round(x + (y - x) * k)) for x, y in zip(a, b))
+
+
+NUM = r"\s*(-?[\d.]+)F?\s*"
+BOX = re.compile(r'"((?:s|h|n)_\w+)",' + ",".join([NUM] * 9))
+
+
+def boxes():
+    """name -> (u, v, w, h, d), from the model's own lines."""
+    found = {}
+    for m in BOX.finditer(MODEL.read_text(encoding="utf-8")):
+        u, v, _, _, _, w, h, d, _ = (float(x) for x in m.groups()[1:])
+        found[m.group(1)] = tuple(int(x) for x in (u, v, w, h, d))
+    assert len(found) > 30, "EndbornModel's box lines have changed shape"
+    # The hands and the wheel are drawn by loops: named here, as the model lays them.
+    found.update(s_hand=(20, 34, 1, 6, 1), n_hand=(20, 34, 1, 6, 1), h_hand=(94, 0, 2, 6, 1), n_spoke=(100, 16, 1, 12, 1), n_rim=(80, 22, 7, 2, 1))
+    for body in "shn":
+        used = {}
+        for name, (u, v, w, h, d) in found.items():
+            if name[0] != body:
+                continue
+            assert u + 2 * (w + d) <= SIZE and v + h + d <= SIZE, name
+            for face, (x0, y0, fw, fh) in faces(found[name]).items():
+                for y in range(y0, y0 + fh):
+                    for x in range(x0, x0 + fw):
+                        assert used.setdefault((x, y), name) == name, f"{name} and {used[(x, y)]} share a texel at {x},{y}"
+    return found
+
+
+def faces(box):
+    u, v, w, h, d = box
+    return {"up": (u + d, v, w, d), "down": (u + d + w, v, w, d), "right": (u, v + d, d, h), "front": (u + d, v + d, w, h),
+            "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
+
+
+class Skin:
+    def __init__(self, box):
+        self.img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        self.px = self.img.load()
+        self.box = box
+
+    def paint(self, name, fn, rim=True):
+        """fn(face, x, y, w, h) -> colour, None for clear; lit by the face and its edges."""
+        for face, (x0, y0, w, h) in faces(self.box[name]).items():
+            for y in range(h):
+                for x in range(w):
+                    c = fn(face, x, y, w, h)
+                    if c is None:
+                        self.px[x0 + x, y0 + y] = (0, 0, 0, 0)
+                        continue
+                    k = TONE[face] * (.93 + .14 * hashed(x0 + x, y0 + y, 11))
+                    if rim and face not in ("up", "down"):
+                        if y == 0:
+                            k *= 1.16
+                        elif y == h - 1:
+                            k *= .72
+                        if w > 3 and x in (0, w - 1):
+                            k *= .88
+                    self.px[x0 + x, y0 + y] = shade(c, k) + (255,)
+
+    def dot(self, name, face, x, y, c):
+        x0, y0, w, h = faces(self.box[name])[face]
+        if 0 <= x < w and 0 <= y < h:
+            self.px[x0 + x, y0 + y] = tuple(c) + (255,)
+
+
+def hide(seed):
+    """Enderman hide: veins of violet lift through near black."""
+    def at(face, x, y, w, h):
+        n = hashed(seed, x + ord(face[0]) * 7, y)
+        v = hashed(seed + 5, (x + ord(face[0])) // 2, y // 3)
+        return mix(HIDE, HIDE_LIFT, .75 if v > .8 else .32 * n)
+    return at
+
+
+def cloth(base, seed, worn=.12, weave=None):
+    def at(face, x, y, w, h):
+        c = base
+        if weave:
+            c = weave(face, x, y, w, h) or base
+        fold = .9 + .16 * hashed(seed, (x + ord(face[0]) * 3) // 2, y // 5)
+        if hashed(seed + 9, x + ord(face[0]), y) < worn:
+            fold *= .78
+        return shade(c, fold)
+    return at
+
+
+def torn(over, under, seed, foot, ragged=3):
+    """{over} down to a ragged hem {foot} rows above the end; {under} below it (None: clear)."""
+    def at(face, x, y, w, h):
+        if face == "up":
+            return over(face, x, y, w, h)
+        if face == "down":
+            return under(face, x, y, w, h) if under else None
+        cut = h - foot - int(hashed(seed, x + ord(face[0]) * 13) * ragged)
+        if y >= cut:
+            return under(face, x, y, w, h) if under else None
+        return shade(over(face, x, y, w, h), .7 if y == cut - 1 else 1)
+    return at
+
+
+def split(human, end, seed, across=.5):
+    """A head's box: {human} on its left (the texture's right, on the front), {end} on the other, on a ragged line."""
+    def at(face, x, y, w, h):
+        line = w * across + (hashed(seed, y // 1, 3) - .5) * 2.6
+        mine = {"front": x >= line, "back": x < w - line, "left": True, "right": False, "up": x >= line, "down": x >= line}[face]
+        return (human if mine else end)(face, x, y, w, h)
+    return at
+
+
+def flesh(tone, seed):
+    def at(face, x, y, w, h):
+        return mix(tone, shade(tone, .8), .6 * hashed(seed, x // 2 + ord(face[0]), y // 2))
+    return at
+
+
+def face_of(skin, head, jaw, tone, hair, seed, row=3):
+    """The two eyes that don't match, a brow, a mouth that opens too far."""
+    skin.paint(head, split(flesh(tone, seed), hide(seed), seed))
+    skin.paint(jaw, split(flesh(shade(tone, .92), seed + 1), hide(seed + 1), seed + 1))
+    # Theirs (on their left): white, iris, a tired lid. The other: a long violet slot.
+    skin.dot(head, "front", 5, row, (236, 232, 226))
+    skin.dot(head, "front", 6, row, (62, 92, 110))
+    for x in (5, 6):
+        skin.dot(head, "front", x, row - 1, shade(tone, .62))
+        skin.dot(head, "front", x, row + 1, shade(tone, .74))
+    for x in (0, 1, 2):
+        skin.dot(head, "front", x, row, EYE)
+    skin.dot(head, "front", 1, row, EYE_HOT)
+    # Teeth on their side, along the edge where the jaw drops away.
+    x0, y0, w, h = faces(skin.box[head])["down"]
+    for x in range(w):
+        for y in range(h):
+            skin.px[x0 + x, y0 + y] = (26, 8, 20, 255)
+    for x in range(4, 8):
+        skin.dot(head, "front", x, 5, shade(tone, .66) if x % 2 else (212, 202, 186))
+    x0, y0, w, h = faces(skin.box[jaw])["up"]
+    for x in range(w):
+        for y in range(h):
+            skin.px[x0 + x, y0 + y] = (58, 14, 30, 255) if 0 < x < w - 1 else (30, 10, 22, 255)
+
+
+def hair_on(skin, name, colour, seed, length):
+    """What hair they have left: all of it on their side, tufts across the crown."""
+    def at(face, x, y, w, h):
+        mine = {"front": x >= 4, "back": x < 5, "left": True, "right": False, "up": x >= 3, "down": False}[face]
+        if not mine and not (face == "up" and hashed(seed, x, y) < .3):
+            return None
+        if face == "front" and (y > 1 or y == 1 and hashed(seed, x) < .5):
+            return None
+        if face in ("left", "back") and y >= length + int(hashed(seed, x, 7) * 3):
+            return None
+        if face == "left" and x < 2 and y > 2 + (length > 8):
+            return None
+        return mix(colour, shade(colour, .62), hashed(seed + x, 1) * .8)
+    skin.paint(name, at, rim=False)
+
+
+def limb_hands(skin, name, tone=None):
+    skin.paint(name, lambda f, x, y, w, h: (150, 140, 160) if y >= h - 1 else mix(HIDE, HIDE_LIFT, .3 + .4 * (y == 0)), rim=False)
+
+
+# ------------------------------------------------------------------------------------------------ the Striders
+def strider(box, seed, tone, hair, hair_length, coat, shirt, sleeve, trouser, details, hem=3):
+    s = Skin(box)
+    face_of(s, "s_head", "s_jaw", SKINS[tone], hair, seed)
+    hair_on(s, "s_hair", hair, seed, hair_length)
+    s.paint("s_torso", torn(shirt, hide(seed), seed + 2, 1, 2))
+    s.paint("s_coat", torn(coat, None, seed + 3, hem, 4))
+    # Its right sleeve is torn off high and its left runs to the elbow; below both, the arm is all enderman.
+    s.paint("s_sleeve_r", torn(sleeve, hide(seed + 4), seed + 4, 6, 4))
+    s.paint("s_sleeve_l", torn(sleeve, hide(seed + 5), seed + 5, 0, 3))
+    s.paint("s_fore", hide(seed + 6))
+    s.paint("s_fore_l", torn(flesh(SKINS[tone], seed), hide(seed + 7), seed + 7, 6, 4))
+    limb_hands(s, "s_hand")
+    s.paint("s_thigh_r", torn(trouser, hide(seed + 8), seed + 8, 1, 4))
+    s.paint("s_thigh_l", trouser)
+    s.paint("s_shin_r", hide(seed + 9))
+    s.paint("s_shin_l", torn(trouser, hide(seed + 10), seed + 10, 4, 5))
+    details(s)
+    return s
+
+
+def open_front(base, seed, gap, trim=None, back=None):
+    """A coat worn open: clear down the middle of its front."""
+    plain = cloth(base, seed)
+    def at(face, x, y, w, h):
+        if face == "front" and gap[0] <= x < gap[1]:
+            return None
+        if face == "up" and gap[0] <= x < gap[1] and y > 1:
+            return None
+        if trim and face == "front" and x in (gap[0] - 1, gap[1]):
+            return trim
+        if back and face == "back":
+            c = back(x, y, w, h)
+            if c:
+                return c
+        return plain(face, x, y, w, h)
+    return at
+
+
+def striders(box):
+    silver, orange = (214, 220, 222), (222, 104, 34)
+    def bands(face, x, y, w, h):
+        return silver if face not in ("up", "down") and y in (5, 9) else None
+    def docker(s):
+        for y in (2, 3):
+            s.dot("s_coat", "front", 6, y, (240, 240, 236))
+    yield "strider_docker", strider(box, 21, "tan", (52, 38, 30), 4, cloth(orange, 1, weave=bands), cloth((42, 50, 66), 2), cloth((42, 50, 66), 3), cloth((48, 62, 92), 4), docker)
+
+    teal, badge = (92, 158, 160), (240, 240, 236)
+    def nurse(s):
+        for y in range(1, 6):
+            s.dot("s_coat", "front", 3 if y < 4 else 4, y, (62, 64, 120))
+        for x in (3, 4, 5):
+            for y in (6, 7):
+                s.dot("s_coat", "front", x, y, badge)
+        s.dot("s_coat", "front", 3, 6, (190, 60, 60))
+    yield "strider_nurse", strider(box, 47, "brown", (28, 20, 20), 7, cloth(teal, 11), cloth(teal, 12), cloth(teal, 13), cloth(shade(teal, .9), 14), nurse)
+
+    shirt, tie = (206, 206, 200), (122, 34, 44)
+    def office(s):
+        for y in range(0, 9):
+            s.dot("s_coat", "front", 4, y, tie if y != 1 else shade(tie, 1.3))
+        s.dot("s_coat", "front", 3, 0, tie)
+        s.dot("s_coat", "front", 5, 0, tie)
+        for y in (7, 8):
+            s.dot("s_coat", "front", 1, y, shade(shirt, .76))
+    yield "strider_office", strider(box, 83, "pale", (124, 84, 48), 3, cloth(shirt, 21, .2), cloth(shirt, 22), cloth(shirt, 23), cloth((74, 76, 86), 24), office)
+
+    red, dark = (150, 44, 40), (52, 28, 34)
+    def plaid(face, x, y, w, h):
+        a, b = x % 3 == 0, y % 4 == 0
+        return dark if a and b else mix(red, dark, .55) if a or b else None
+    parka = open_front((72, 84, 56), 31, (3, 5), (120, 96, 58))
+    yield "strider_hiker", strider(box, 129, "olive", (90, 86, 84), 5, parka, cloth(red, 32, weave=plaid), cloth((72, 84, 56), 33), cloth((112, 94, 66), 34), lambda s: None, hem=2)
+
+
+# ------------------------------------------------------------------------------------------------ the Haulers
+def hauler(box, seed, tone, hair, vest, shirt, trouser, cap, details):
+    s = Skin(box)
+    face_of(s, "h_head", "h_jaw", SKINS[tone], hair, seed)
+    s.paint("h_cap", lambda f, x, y, w, h: None if f == "down" else cap(f, x, y, w, h) if y < 3 or f == "up" else None)
+    # The hide has come through the shirt on its grown side.
+    side = split(shirt, hide(seed), seed + 1, .42)
+    s.paint("h_torso", lambda f, x, y, w, h: side(f, x, y, w, h))
+    s.paint("h_vest", torn(vest, None, seed + 2, 1, 4))
+    s.paint("h_belt", lambda f, x, y, w, h: None if f in ("up", "down") else (190, 160, 84) if f == "front" and x in (6, 7) else (56, 40, 30))
+    s.paint("h_arm_r", torn(shirt, hide(seed + 3), seed + 3, 9, 3))
+    s.paint("h_fore_r", hide(seed + 4))
+    s.paint("h_sleeve_l", shirt)
+    s.paint("h_fore_l", torn(flesh(SKINS[tone], seed), hide(seed + 5), seed + 5, 3, 4))
+    limb_hands(s, "h_hand")
+    s.paint("h_thigh_r", trouser)
+    s.paint("h_thigh_l", trouser)
+    s.paint("h_shin_r", torn(trouser, hide(seed + 6), seed + 6, 5, 4))
+    boot = cloth((74, 54, 38), seed + 7)
+    s.paint("h_shin_l", lambda f, x, y, w, h: boot(f, x, y, w, h) if y >= h - 6 and f != "up" else trouser(f, x, y, w, h))
+    details(s)
+    return s
+
+
+def haulers(box):
+    lime, silver = (176, 196, 48), (220, 224, 222)
+    def bands(face, x, y, w, h):
+        if face in ("up", "down"):
+            return None
+        return silver if y in (4, 8) or face in ("front", "back") and x in (2, w - 3) and y < 4 else None
+    helmet = cloth((226, 186, 52), 41, .05)
+    yield "hauler_stevedore", hauler(box, 211, "brown", (30, 24, 24), cloth(lime, 42, weave=bands), cloth((58, 66, 82), 43), cloth((52, 58, 70), 44), helmet, lambda s: None)
+    leather = (112, 74, 44)
+    def straps(face, x, y, w, h):
+        return shade(leather, .6) if face in ("front", "back") and x in (3, w - 4) else None
+    beanie = cloth((118, 40, 40), 51, weave=lambda f, x, y, w, h: (84, 28, 30) if x % 2 else None)
+    yield "hauler_builder", hauler(box, 257, "pale", (140, 96, 58), cloth(leather, 52, weave=straps), cloth((150, 146, 132), 53), cloth((60, 74, 98), 54), beanie, lambda s: None)
+
+
+# ------------------------------------------------------------------------------------------------ the Navigator
+def navigator(box):
+    s, seed = Skin(box), 307
+    navy, gilt, brass, wood = (62, 80, 132), (238, 194, 92), (204, 160, 78), (128, 84, 50)
+    tone = SKINS["olive"]
+    face_of(s, "n_head", "n_jaw", tone, (0, 0, 0), seed)
+    hair_on(s, "n_hair", (74, 50, 40), seed, 9)
+    s.paint("n_torso", torn(cloth((214, 212, 204), 61), hide(seed), seed, 1, 2))
+    coat = open_front(navy, 62, (3, 5), shade(navy, 1.5))
+    s.paint("n_coat", coat)
+    for y in (3, 6, 9):
+        for x in (2, 5):
+            s.dot("n_coat", "front", x, y, gilt)
+    skirt = cloth(navy, 63)
+    s.paint("n_skirt", torn(lambda f, x, y, w, h: None if f == "front" and x == 4 else skirt(f, x, y, w, h), None, 64, 1, 5))
+    white, black = cloth((236, 236, 230), 65, .06), (34, 36, 50)
+    def cap(face, x, y, w, h):
+        if face == "down":
+            return None
+        if face == "up":
+            return white(face, x, y, w, h)
+        return white(face, x, y, w, h) if y == 0 else gilt if y == 2 and face == "front" else black
+    s.paint("n_cap", cap)
+    for x in (4,):
+        s.dot("n_cap", "front", x, 1, (255, 226, 130))
+        s.dot("n_cap", "front", x - 1, 1, gilt)
+        s.dot("n_cap", "front", x + 1, 1, gilt)
+    s.paint("n_peak", lambda f, x, y, w, h: black if f != "up" else (44, 44, 54))
+    for side, other in (("r", 71), ("l", 72)):
+        sleeve = cloth(navy, other)
+        s.paint("n_sleeve_" + side, sleeve)
+        # Four gold rings at the cuff: a second officer's, and the hide under it.
+        cuff = lambda f, x, y, w, h, sl=sleeve: gilt if y in (3, 5) and f not in ("up", "down") else sl(f, x, y, w, h)
+        s.paint("n_fore_" + side, torn(cuff, hide(other), other, 7, 3))
+        s.paint("n_thigh_" + side, cloth((50, 58, 88), other + 4))
+        s.paint("n_shin_" + side, cloth((40, 44, 62), other + 5) if side == "l" else torn(cloth((50, 58, 88), 80), hide(81), 82, 5, 4))
+    limb_hands(s, "n_hand")
+    s.paint("n_hub", lambda f, x, y, w, h: gilt if f == "front" and x == 1 and y == 1 else brass, rim=False)
+    s.paint("n_spoke", lambda f, x, y, w, h: brass if y in (7,) else mix(wood, (142, 94, 54), .8 * (y > 8)), rim=False)
+    s.paint("n_rim", lambda f, x, y, w, h: brass if x in (0, 6) else mix(wood, (134, 88, 50), hashed(5, x, y)), rim=False)
+    return s
+
+
+# ------------------------------------------------------------------------------------------------ what glows
+def glow(box, body, extra=None):
+    s = Skin(box)
+    head, seed = body + "_head", {"s": 21, "h": 211, "n": 307}[body]
+    for x in (0, 1, 2):
+        s.dot(head, "front", x, 3, EYE)
+    s.dot(head, "front", 1, 3, EYE_HOT)
+    # The line down the face where the halves join, fainter; and the light behind the ribs through the torn cloth.
+    for y in range(6):
+        if y != 3:
+            s.dot(head, "front", 3 + (hashed(seed, y) > .5), y, shade(SEAM, .35 + .3 * hashed(seed, y, 2)))
+    if extra:
+        extra(s)
+    return s
+
+
+def main():
+    box = boxes()
+    OUT.mkdir(parents=True, exist_ok=True)
+    made = dict(list(striders(box)) + list(haulers(box)))
+    made["navigator"] = navigator(box)
+
+    def ribs(s):
+        for x, y in ((1, 9), (2, 10), (2, 11), (1, 12), (3, 12)):
+            s.dot("h_torso", "front", x, y, shade(SEAM, .7))
+        for y in range(2, 11, 2):
+            s.dot("h_fore_r", "front", 2 + (y // 2) % 2, y, shade(SEAM, .8))
+    def wheel(s):
+        s.dot("n_hub", "front", 1, 1, (255, 214, 110))
+        for y in (3, 8):
+            s.dot("n_fore_l", "front", 0, y + 3, shade(SEAM, .7))
+    def ends(s):
+        for y in (3, 6, 9):
+            s.dot("s_fore", "front", y % 2, y, shade(SEAM, .55))
+    made["strider_glow"], made["hauler_glow"], made["navigator_glow"] = glow(box, "s", ends), glow(box, "h", ribs), glow(box, "n", wheel)
+    for name, skin in made.items():
+        skin.img.save(OUT / f"{name}.png")
+    print("painted", ", ".join(made))
+    if "--sheet" in sys.argv:
+        k = 3
+        sheet = Image.new("RGB", (SIZE * k * 5, SIZE * k * 2), (96, 104, 112))
+        for i, skin in enumerate(made.values()):
+            im = skin.img.resize((SIZE * k, SIZE * k), Image.NEAREST)
+            sheet.paste(im, (i % 5 * SIZE * k, i // 5 * SIZE * k), im)
+        sheet.save(sys.argv[sys.argv.index("--sheet") + 1])
+
+
+main()

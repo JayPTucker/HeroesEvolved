@@ -143,6 +143,8 @@ public final class LodeVolley {
         private void turn(Vec3 where) {
             turned = where; home = age;
             homeTicks = AuroraGeometry.lodeTicks(where, p.position(), needle);
+            // The Ship's Compass in her hand calls them home twice as fast; the drawing is told the same ticks below.
+            if (com.jayptucker.heroesevolved.item.ShipsCompassItem.answers(p)) homeTicks = Math.max(3, homeTicks / 2);
             struck.clear();
             com.jayptucker.heroesevolved.network.SetPiecePayload.sendSeeded(level, Piece.AURORA_LODE_HOME, where, p.position().add(0, 1, 0), (float) homeTicks, p, 0, seed(id, bow));
         }

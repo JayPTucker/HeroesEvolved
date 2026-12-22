@@ -198,7 +198,7 @@ public final class WorldwalkingNodes {
 
     static int lasts(ServerPlayer p, int life) { return NewWorld.NETHER.equals(p.level().dimension()) ? life * 3 / 5 : life; }
     /** The flare tears at the border too: in its last days every cut opens wider, up to half as wide again. */
-    static double wider(ServerPlayer p) { return NewWorld.is(p.level().dimension()) ? 1 + .5 * Math.clamp(com.jayptucker.heroesevolved.flare.SolarFlare.heat(p.getServer()), 0, 1) : 1; }
+    static double wider(ServerPlayer p) { return NewWorld.is(p.level().dimension()) ? 1 + .5 * Math.clamp(com.jayptucker.heroesevolved.flare.FlareSky.over(p.level()).heat(), 0, 1) : 1; }
     /**
      * Whether the crossing tore the worlds thin here, so that cracks mend twice as fast: where someone came down, by a
      * heap of the End's pieces, or by Aerolite. Looked at every three seconds.

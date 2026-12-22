@@ -60,7 +60,7 @@ public final class BladeWounds {
      * or would have (nobody has it, and they have Space-Time): then it is in them for good from here, as after a last cut.
      */
     public static void sent(ServerPlayer p) {
-        if (NewWorldData.get(p.getServer()).bearer() == null && SpaceTimeService.awakened(p)) Bearer.set(p.getServer(), p);
+        if (SpaceTimeService.awakened(p)) Bearer.sent(p);
         if (!on(p) && Bearer.is(p)) give(p, dried(p), false);
     }
 

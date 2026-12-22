@@ -1,0 +1,104 @@
+# Turning the flare
+
+Once somebody finds [the Bureau's readings](meridian.md) the new world has two weeks of real time before the solar flare
+hits it. This page is how a group stops it, or turns it afterwards if they were too late: nothing here is ever closed to
+you because you were slow.
+
+| Step | What you do | Who tells you |
+| --- | --- | --- |
+| 1 | **Find Guynorman**, and show him the readings | Ask anyone in a town, "Who would know about the sky, or about powers?" |
+| 2 | **Turn three relay stations' masts** | Guynorman; he marks the nearest on a map |
+| 3 | **Stand in Noonday's ring** by day, everyone, and crouch | Your Journal, once all three are turned |
+| 4 | **Beat the Director** | He comes out to stop you |
+| 5 | **Push**: fill two rings, the field and the light | Guynorman, on the radio |
+
+The Journal's lead always says which step you're on.
+
+## Guynorman
+
+The neighbour from Odessa's market, alive. This Guynorman has never met you, never lost anybody, and keeps the
+observatory of a town. He introduces himself as he always does. If you still carry **the photograph** from the bunker
+(him, his Theresa), show him: it's how he works out where you're from, and how you work out where you are.
+
+- **By day** he's at the map table on the ground floor, **at night** up at the telescope. Theresa brings his lunch around
+  midday.
+- He talks about the sky, about you, and about **your powers**. He knows more than anyone here and still not much: he has
+  a guess about any gift, how it works and what it wants, and he isn't always right.
+- Before the readings are found he can only tell you the sky is wrong. **Show him The Noonday Readings** and he has a plan.
+- He can mark the nearest unturned mast, and Noonday, on a map.
+
+## The masts
+
+The relay stations listen to the sun. Turned round, three of them can push.
+
+- At a mast's foot, **use any power**: what it cost you goes into the coil. Or **crouch** there and crank it by hand,
+  which is slow. The coil's share shows over your hotbar.
+- **The Bureau notices.** Guards come over the hill when you start and again at half.
+- A turned mast throws a ribbon of green light into the sky, day and night. You can see it from far off.
+
+## The ring at Noonday
+
+Three masts, daylight, and **everyone in the yard standing in the ring and crouching** for two seconds. A dome of aurora
+goes up over the yard, and the flare comes down on it. Under the dome the flare can't touch you; outside, it burns.
+
+## The Director
+
+**Ambrose Pell** ran the flare two hundred and eleven times and wrote *No* under each. He thinks it followed you here, and
+that it will follow you out. He fights with **the Noon Glass**, a lens on a staff.
+
+**First, the mirrors.** Mirrors stand round the yard and throw their light on him, and while one does, hardly anything
+gets through. Break it (powers do it far faster than swords, and every power has a way) and its light goes back through
+him: he staggers, and that is your moment.
+
+| What he does | What it looks like | The way out |
+| --- | --- | --- |
+| **Sweep, back-sweep, thrust** | The staff goes back, then round; a short strip on the ground for the thrust | Step back, or dodge |
+| **The line** | A long strip through where you stand, ticks running along it | Step off it. In his last phase a second one crosses it |
+| **The focus** | The Bureau's ring drawing itself round your feet | Walk out of it. It comes again once more for each phase |
+| **The flash** | The glass whitens and points at you | **Look away** |
+| **Noon** | He lifts the glass and a sun swells over it; the yard goes gold | **Get into a mirror's shadow**, where the ground stays dark. A shield, or a dodge in the moment, will do. He's spent after it: hit him |
+| **The wick** (last phase) | A cord of light from the glass into one of you | Get out of his sight, or have someone hit him hard or cut it with a power. If it fills, it goes off in you |
+
+- **A hard blow** (most powers, a charged hit) while he gathers a light breaks it off.
+- **Three phases.** Each brings one more mirror, and his guards from the second on.
+- Nothing takes him down in one burst, nothing from outside the dome touches him, and if you leave him alone he recovers.
+- **If you all fall**, the dome comes down. The masts stay turned: stand in the ring and try again.
+- He gets harder with more of you, with your Power Levels, and each time you beat him.
+
+Beaten, he says what he should have said to the towns, and everyone who fought him gets **the Noon Glass**.
+
+## The push
+
+Two rings light in the yard: **the field** to the west, **the light** to the east. Each has its bar.
+
+- **Use any power** standing in one, and what it cost goes in. Crouching in one helps a little.
+- The field wants somebody who can hold up lights in the sky, and the light wants somebody who eats sunlight: **Aurora**
+  and **Sunborn** count three times over in theirs. No group needs them.
+- A ring that isn't full runs back while nobody is in it. A full one holds.
+- Pieces of the flare fall on you while you work. A ring on the ground shows where.
+
+Fill both. Then look up.
+
+Afterwards the sky is only a sky: no auroras, no brownouts, no scar, no wave on the sun. The towns come out of doors.
+
+## The Noon Glass
+
+Use it on open ground by day and noon comes down there: a ring for half a second, then a column of light. It needs open
+sky, and rests 12 seconds. **Crouch with it in Noonday's ring by day** to face the Director again.
+
+## The towns, as it gets close
+
+| | |
+| --- | --- |
+| **The last three days** | Shops open mornings only, with half on the shelves. No market days. Boards go up over some houses' windows |
+| **The last day, and after it hits** | Everyone is indoors and nothing opens. Every house is boarded up. You'll hear glass go, streets away: the shops are being broken into, one by one, when nobody is near |
+| **Once it's turned** | The boards come down, and the towns mend their shops themselves |
+
+Nothing you own is touched: not a chest, not a house of yours, not a shop you've built in.
+
+## For server owners
+
+The console's **Turning the flare** row, or `/heroesevolved turning`: `status`, `goto` (Guynorman), `plan`, `mast`,
+`masts`, `start` (to the ring, by day, dome up), `push` (past the Director), `next` (his next phase, his end, the rings
+full), `cast <move>`, `stop`, `reset`. The countdown is in the row above it. With `mobGriefing` off, shops only shut:
+nobody breaks their windows.

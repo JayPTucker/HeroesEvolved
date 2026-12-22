@@ -56,13 +56,19 @@ public final class LastCutClient {
     /** Ticks into the hole's hold on Peter and Claire (ReckoningGeometry's {@code h}), or far below 0 with no film. */
     static float h(float partial) { return cut == null ? -10_000 : t(partial) - cut.inrush(); }
 
-    /** How many ticks the film's slow motion has held everything seen in it back by: 0 before it and outside the film. */
-    public static float lag(float partial) { return cut == null ? 0 : ReckoningGeometry.lost(cut.company().cast(), h(partial)); }
+    /**
+     * How many ticks the film's slow motion (the blade's burst, and Peter losing his hold on Claire) has held everything
+     * seen in it back by: 0 before it and outside the film.
+     */
+    public static float lag(float partial) { return cut == null ? 0 : lost(t(partial)); }
+
+    /** The same at {@code t} on the film's clock. */
+    private static float lost(float t) { return LastCutGeometry.lost(t) + ReckoningGeometry.lost(cut.company().cast(), t - cut.inrush()); }
 
     /** {@code age} (ticks up to now), less what of it the slow motion held back. */
     public static float slowed(float age, float partial) {
         if (cut == null || age <= 0) return age;
-        return age - lag(partial) + ReckoningGeometry.lost(cut.company().cast(), h(partial) - age);
+        return age - lag(partial) + lost(t(partial) - age);
     }
 
     /**
@@ -181,13 +187,21 @@ public final class LastCutClient {
 
     /** How long {@code e} has worn the blade's shards (ticks since the burst), or -1. In the End's film, on the film's own clock. */
     public static float wounded(Entity e, float partial) {
+        // On the film's own clock, slow motion and all.
         if (cut != null && e.getId() == cut.stabber() && !cut.blade().isEmpty()) {
-            float since = t(partial) - LastCutGeometry.BLAST;
+            float since = LastCutGeometry.burst(t(partial));
             return since < 0 ? -1 : since;
         }
         Worn w = WORN.get(e.getUUID());
         if (w == null || kept(e, partial) <= 0) return -1;
         return Math.max(0, e.level().getGameTime() + partial - w.from);
+    }
+
+    /** How long since the burst threw the stabber {@code entity}, as the film has it, or -1 for anyone else or before it. */
+    public static float thrown(int entity) {
+        if (cut == null || entity != cut.stabber()) return -1;
+        float since = LastCutGeometry.burst(t(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false)));
+        return since < 0 ? -1 : since;
     }
 
     /** How much of them is still to be seen, 1 to 0 as they sink out of sight. */

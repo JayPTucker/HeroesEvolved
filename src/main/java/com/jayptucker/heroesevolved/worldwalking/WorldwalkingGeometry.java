@@ -48,6 +48,24 @@ public final class WorldwalkingGeometry {
     public static final int BEAT_WARNING = 20, BEAT_HOLDS = 10;
     public static final double BEAT_REACH = 6;
 
+    // How it wakes ({@link Waking}), in ticks from the last beat: the first of the nine pieces comes out of the chest, one
+    // after another, each this long on its way to its place; the blade is whole and goes round.
+    public static final int WAKE_OUT = 12, WAKE_EACH = 4, WAKE_FLY = 6, WAKE_CUT = 58;
+    // Then, in ticks from that cut: they start toward what they see in it; it slams shut in front of their hand, and the
+    // shards that held it split on it this long after; the heart goes on; and it is over.
+    public static final int WAKE_GOES = 17, WAKE_SHUTS = 42, WAKE_SPLITS = SLAMS, WAKE_ON = 54, WAKE_SETTLES = 18, WAKE_REELS = 8;
+    /** How far everything stops (and the splinters go), how far the cut goes, and the seam it leaves: how far ahead (nearer in a tight place), how long and how wide. */
+    public static final double WAKE_REACH = 24, WAKE_CUTS = 6, WAKE_STANDS = 3.4, WAKE_LENGTH = 5, WAKE_WIDE = 1.5;
+    /** Where it stands when there is nothing to walk on toward it; how far from it they are when it shuts, their hand a little short of it; how far it throws them back; and how fast a splinter goes, in blocks a tick. */
+    public static final double WAKE_NEAR = 2, WAKE_SHORT = 1.15, WAKE_THROWN = .45, WAKE_SPEED = 4.5;
+
+    /** How far they have gone toward the seam, of the way they will, {@code cut} ticks after it was cut: slowly at first, and faster the nearer it is. (Never at a run: a body moved quicker than this swings its legs into the splits.) */
+    public static double wakeGone(double cut) { return Math.pow(Math.clamp((cut - WAKE_GOES) / (WAKE_SHUTS - WAKE_GOES), 0, 1), 1.25); }
+    /** How far it has thrown them back by then, 0 to 1. */
+    public static double wakeThrown(double cut) { double k = 1 - Math.clamp((cut - WAKE_SHUTS) / WAKE_REELS, 0, 1); return 1 - k * k; }
+    /** When a splinter gets to something this far from the seam, in ticks from the slam. */
+    public static int wakeStrikes(double far) { return WAKE_SPLITS + 1 + (int) (Math.min(far, WAKE_REACH + 4) / WAKE_SPEED); }
+
     // The whole sword.
     public static final int DRAW_OUT = 24, PUT_BACK = 18, HEAVY_AT = 7, REND_AT = 8, WORLDCUT_AT = 14, DOOR_TICKS = 200, PLANT_AT = 9;
     public static final double HEAVY_REACH = 7, HEAVY_LENGTH = 4.2, REND_REACH = 7, DOOR_LENGTH = 3.3, DOOR_WIDTH = 1;

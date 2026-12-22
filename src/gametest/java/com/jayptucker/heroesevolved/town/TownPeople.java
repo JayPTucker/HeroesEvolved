@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.town;
 
 import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.flare.FlareWatch;
 import com.jayptucker.heroesevolved.story.dialogue.Dialogue;
 import com.jayptucker.heroesevolved.village.VillageMemory;
 import com.mojang.authlib.GameProfile;
@@ -84,6 +85,22 @@ final class TownPeople {
             Dialogue.choose(p, 0);
             h.assertTrue(talk.line().contains("here") || talk.line().contains("blocks") || talk.line().contains("You're in it"), "and the way there: " + talk.line());
             Dialogue.quit(p);
+            // The flare is nobody's news until a player finds the readings (flare/FlareWatch); then it is everyone's.
+            var server = level.getServer();
+            FlareWatch.clear(server);
+            try {
+                talk = p.use(grocer);
+                choose(h, p, talk, TownTalk.WEIRD);
+                String before = talk.line();
+                Dialogue.quit(p);
+                FlareWatch.hitsIn(server, FlareWatch.LENGTH);
+                talk = p.use(grocer);
+                choose(h, p, talk, TownTalk.WEIRD);
+                h.assertTrue(!before.contains("flare") && !before.equals(talk.line()), "They wonder, and then they know: " + before + " / " + talk.line());
+                Dialogue.quit(p);
+            } finally {
+                FlareWatch.clear(server);
+            }
             talk = p.use(grocer);
             choose(h, p, talk, TownTalk.SHOP);
             h.assertTrue(grocer.getTradingPlayer() == null, "First they answer");
@@ -113,6 +130,34 @@ final class TownPeople {
         } finally {
             p.leave();
         }
+        lastDays(h, level, v, (int) drawn);
+    }
+
+    /** With the sun coming (town/LastDays): boards over the houses, then every shop shut and its windows in; and when it is turned, all as it was. */
+    private static void lastDays(GameTestHelper h, ServerLevel level, VillageMemory.Village v, int shops) {
+        var pieces = com.jayptucker.heroesevolved.village.Projects.pieces(level, v);
+        java.util.function.ToIntFunction<String> panes = folder -> pieces.stream().filter(x -> x.template().getPath().startsWith("town/" + folder + "/")).mapToInt(x ->
+                (int) com.jayptucker.heroesevolved.village.Repairs.wanted(level, v, x).entrySet().stream().filter(e -> e.getValue().is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES)
+                        && level.getBlockState(e.getKey()).equals(e.getValue())).count()).sum();
+        int homes = panes.applyAsInt("houses"), windows = panes.applyAsInt("shops");
+        java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> were = new java.util.HashMap<>();
+        for (var x : pieces) if (x.template().getPath().matches("town/(houses|shops)/.*")) for (BlockPos at : com.jayptucker.heroesevolved.village.Repairs.wanted(level, v, x).keySet()) were.put(at.immutable(), level.getBlockState(at));
+        h.assertTrue(homes > 10 && windows > 10, "Windows to begin with: " + homes + ", " + windows);
+        long houses = pieces.stream().filter(x -> x.template().getPath().startsWith("town/houses/")).count();
+        for (int i = 0; i < 80; i++) { LastDays.pass(level, v, com.jayptucker.heroesevolved.flare.FlareNews.Stage.DAYS); LastDays.hurry(); }
+        int half = LastDays.boarded(level, v.bell());
+        h.assertTrue(half > 0 && half < houses && LastDays.broken(level, v.bell()) == 0 && panes.applyAsInt("houses") < homes, "Days to go: some houses are boarded up, " + half + " of " + houses + ", and no shop is touched");
+        for (int i = 0; i < 80; i++) { LastDays.pass(level, v, com.jayptucker.heroesevolved.flare.FlareNews.Stage.LAST_DAY); LastDays.hurry(); }
+        h.assertTrue(LastDays.boarded(level, v.bell()) == houses && LastDays.broken(level, v.bell()) == shops, "The last day: every house, " + LastDays.boarded(level, v.bell()) + " of " + houses + ", and every shop, " + LastDays.broken(level, v.bell()) + " of " + shops);
+        int left = panes.applyAsInt("shops");
+        h.assertTrue(left < windows * .85, "Their windows are in: " + left + " of " + windows);
+        LastDays.pass(level, v, com.jayptucker.heroesevolved.flare.FlareNews.Stage.TURNED);
+        LastDays.hurry();
+        for (var site : com.jayptucker.heroesevolved.village.Rebuild.all(level)) if (site.bell().equals(v.bell())) com.jayptucker.heroesevolved.village.Rebuild.hurry(level, site, 400);
+        h.assertTrue(LastDays.boarded(level, v.bell()) == 0 && LastDays.broken(level, v.bell()) == 0, "It is over");
+        List<String> odd = were.entrySet().stream().filter(e -> (e.getValue().is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_PANES) || e.getValue().is(net.neoforged.neoforge.common.Tags.Blocks.GLASS_BLOCKS)) && !level.getBlockState(e.getKey()).is(e.getValue().getBlock()))   // it may join its neighbours better than it did
+                .map(e -> e.getKey().toShortString() + " was " + e.getValue() + ", is " + level.getBlockState(e.getKey())).toList();
+        h.assertTrue(odd.isEmpty(), "and every pane is back as it was, but " + odd.size() + ": " + odd.stream().limit(4).toList());
     }
 
     private static void choose(GameTestHelper h, Visitor p, Dialogue.Talk talk, String reply) {

@@ -11,6 +11,8 @@
     "StatueDiscountMixin",
     "NegotiationFailureMixin",
     "LevelBlockRewindMixin",
+    "SealedLevelMixin",
+    "SealedHardnessMixin",
     "EmpSignalMixin",
     "BlockEntityStallMixin",
     "BlockEntityChangedMixin",
@@ -74,6 +76,8 @@
     "StructureManagerAccess"
   ],
   "client": [
+    "SealedClientLevelMixin",
+    "UpsideDownMixin",
     "MismatchScreenMixin",
     "SlowedLookMixin",
     "ModMismatchScreenAccess",

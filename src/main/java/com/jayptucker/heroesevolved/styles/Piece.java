@@ -964,8 +964,8 @@ public enum Piece {
     SUN_DAWN_BEAM(5), SUN_PILLAR(34), SUN_ARRAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.BURST_CLOSES + 16), SUN_ULT_SPEAR(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.SPEAR_SWEEPS + 16),
     SUN_ULT_AUREOLE(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.AUREOLE_TICKS), SUN_ULT_DAY(com.jayptucker.heroesevolved.sunborn.SunbornGeometry.DAY_TICKS),
     // Worldwalking (worldwalking/*, drawn by WorldwalkingArt), the same way. The seams themselves are sent on their own (SeamPayload).
-    WW_STRUCK(16), WW_BREAK(30), WW_PASS(14), WW_CUT(12), WW_PLAN(26), WW_THROW(24), WW_ONE_CUT(24), WW_SCATTER(24), WW_LEFT(16), WW_HOME(26), WW_RING(14),
-    WW_HANG(64), WW_STRIKE(12), WW_GATHER(20), WW_AHEAD(18), WW_STUCK(220), WW_FORM(22), WW_BEAT(44), WW_FROZEN(60), WW_FALL(20), WW_FAR_BLAST(30),
+    WW_STRUCK(16), WW_BREAK(30), WW_PASS(14), WW_CUT(12), WW_PLAN(64), WW_THROW(24), WW_ONE_CUT(24), WW_SCATTER(24), WW_LEFT(16), WW_HOME(26), WW_RING(14),
+    WW_HANG(64), WW_STRIKE(12), WW_GATHER(20), WW_AHEAD(18), WW_STUCK(220), WW_FORM(22), WW_BEAT(44), WW_FROZEN(130), WW_FALL(20), WW_FAR_BLAST(30),
     WW_RISE(22), WW_SINK(14), WW_BOULDER_UP(12), WW_BOULDER(92), WW_BOULDER_BURST(24), WW_SLABS(40), WW_LANDSLIDE(50), WW_SPLIT(20), WW_BURST(24), WW_WARM(24), WW_HAND(24),
     WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
@@ -975,6 +975,33 @@ public enum Piece {
     RS_FELLED(40), RS_BROKEN(20), RS_TAKE(16), RS_SKIP(18), RS_NOTE(26), RS_SHUTTER(16), RS_DOPPLER(30), RS_VANISH(18), RS_ESCAPE(40), RS_LOADED(26),
     RS_SLOW(26), RS_PAST_RED(30), RS_EXPOSURE(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.SHUTTER + 14), RS_PHOTO(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.SHUTTER + 16), RS_AWAY(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.GONE + 8), RS_ROUND(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.ROUND + 10),
     RS_ULT_STAR(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.STAR_ENDS + 30), RS_ULT_LATE(40), RS_LATE_FRIEND(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.LATE_TICKS + 4), RS_ULT_RUN(50),
+    // The bearer's heart (worldwalking/Bearer, Waking): seed Waking.STIR a beat of what sleeps in them, STOP the whole of its waking (target: the way they face).
+    WW_WAKE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_CUT + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + 24),
+    // The dungeons (dungeon/*, drawn by FreighterArt and EndbornArt). SEAM: where an Endborn will step out (origin it, seed the
+    // ticks until it does; bound to it). GONE: where one folded away from (scale its height). RING: a slam's (seed its
+    // windup). CARGO: a Hauler's crate, ring and flight (origin over its head, target the spot, seed the ticks to landing).
+    ENDBORN_SEAM(34), ENDBORN_GONE(14), ENDBORN_RING(34), ENDBORN_CARGO(50),
+    // HOLD_TURN: a hold's lights running up its walls or down them (origin and target its corners, scale the ticks, seed 1
+    // for up), and its cargo falling after. STEAM_JET: a lane across the engine room (seed its warning).
+    HOLD_TURN(110), STEAM_JET(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.STEAM_WARNS + 22),
+    // The Navigator's, each on FreighterGeometry's clock and bound to her: a needle that stops on you and iron down its line
+    // (seed 1: on the ceiling), a ring under falling cargo (target the ceiling over it), the rose (seed its safe point),
+    // a coil's thread to her (seed 1: snapping), her second half, her end; a coil struck (scale; seed 1 burst).
+    NAV_BEARING(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.BEARING_STRIKES + 16), NAV_DEADFALL(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.DEADFALL_LANDS + 24),
+    NAV_NORTH(com.jayptucker.heroesevolved.dungeon.FreighterGeometry.NORTH_STRIKES + 26), NAV_THREAD(14), NAV_PHASE(40), NAV_DEATH(100), COIL_HIT(16),
+    // The Director at Noonday and the push after him (turning/NoonFight, NoonMoves; drawn by NoonArt with NoonGeometry's
+    // numbers). Marks carry their windup in the seed's low 12 bits, and bit 12 if they are his (gone if he is broken off).
+    // RING_MARK: the Bureau's sign closing on the ground (scale its radius; bound to whoever carries it, for the last of
+    // WICK). LANE_MARK: origin to target, scale half its width. RING and LANE: the light landing there (RING's target 24
+    // up). SWEEP: the staff's arc (bound to him, scale its reach, seed which way). FLASH_MARK, FLASH: the glass filling and
+    // going off (bound to him). BURST_MARK, BURST: his noon (origin the glass, target the yard's middle, scale the dome).
+    // WICK: the light poured into one of them (bound to them, scale its windup, seed all of it). CRACK: light breaking
+    // off glass (scale 1, or 2 for a whole mirror). BACKFIRE: a broken mirror's beam swinging through him. FALL: the light
+    // leaving him. FEED: a power going into the push (origin the hand, target the tower's mirror, seed its ring).
+    // TURN: everything thrown at the sun (origin the tower's mirror, target the yard's middle).
+    NOON_RING_MARK(120), NOON_LANE_MARK(80), NOON_RING(20), NOON_LANE(14), NOON_SWEEP(9), NOON_FLASH_MARK(80), NOON_FLASH(16),
+    NOON_BURST_MARK(140), NOON_BURST(26), NOON_WICK(200), NOON_CRACK(16), NOON_BACKFIRE(18), NOON_FALL(50), NOON_FEED(24),
+    NOON_TURN(com.jayptucker.heroesevolved.turning.NoonGeometry.FINISH),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
 

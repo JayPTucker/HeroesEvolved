@@ -68,7 +68,7 @@ public final class Shops {
     /** A keeper's tag is this and their trade: tools/blueprint.py writes it. */
     public static final String TAG = HeroesEvolved.MOD_ID + "_keeper_";
     /** Shops are open from this time of day to that. */
-    public static final int OPEN = 1_000, SHUT = 12_000;
+    public static final int OPEN = 1_000, NOON = 6_000, SHUT = 12_000;
     /** How many things a shop sells and buys on one day. */
     static final int SELLS = 6, BUYS = 3;
     /** The day a keeper's shelves were last filled. */
@@ -112,7 +112,8 @@ public final class Shops {
 
     public static boolean open(ServerLevel level) {
         long time = level.getDayTime() % 24_000;
-        return time >= OPEN && time < SHUT;
+        // The sun is coming: mornings only for the last days, and then not at all.
+        return time >= OPEN && time < (LastDays.late(level) ? NOON : SHUT) && !LastDays.shut(level);
     }
 
     // ------------------------------------------------------------------
@@ -329,7 +330,7 @@ public final class Shops {
         Util.shuffle(sells, random);
         Util.shuffle(buys, random);
         MerchantOffers out = new MerchantOffers();
-        out.addAll(sells.subList(0, Math.min(SELLS, sells.size())));
+        out.addAll(sells.subList(0, Math.min(LastDays.late(level) ? LastDays.SHELVES : SELLS, sells.size())));
         out.addAll(buys.subList(0, Math.min(BUYS, buys.size())));
         return out;
     }
@@ -349,7 +350,8 @@ public final class Shops {
         if (posts.isEmpty()) return "No town of the new world here.";
         long shops = posts.stream().filter(p -> p.trade() != null).count();
         long kept = posts.stream().filter(p -> p.trade() != null && keeper(level, p.at) != null).count();
-        return v.name() + ": " + kept + " of " + shops + " shops kept, " + Police.officers(level, v).size() + " of " + (posts.size() - shops) + " officers on duty.";
+        return v.name() + ": " + kept + " of " + shops + " shops kept, " + Police.officers(level, v).size() + " of " + (posts.size() - shops) + " officers on duty."
+                + (LastDays.late(level) ? " The flare is close: " + LastDays.boarded(level, v.bell()) + " house(s) boarded up, " + LastDays.broken(level, v.bell()) + " shop(s) broken into." : "");
     }
 
     /** Fills every empty shop and police post round {@code at} now, without waiting a day. */

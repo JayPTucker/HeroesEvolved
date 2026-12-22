@@ -6,6 +6,7 @@ import com.jayptucker.heroesevolved.newpower.Reserve;
 import com.jayptucker.heroesevolved.newworld.NewWorld;
 import com.jayptucker.heroesevolved.vibe.BreachSnapshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -101,6 +102,11 @@ public final class OldLand {
         final List<Piece> pieces = new ArrayList<>();
         final List<BlockPos> wanted = new ArrayList<>();
         long used, took = -1000;
+        /** The bed they left, which is what is seen first while it is set ({@link #home}); the way they look at it, and whether they have. */
+        @Nullable BlockPos home;
+        Vec3 face = Vec3.ZERO;
+        double stands;
+        boolean seen;
         Land(ServerPlayer p, ServerLevel far) { this.p = p; near = p.serverLevel(); this.far = far; anchor = feet(p); }
 
         void hold(ChunkPos chunk) { if (tickets.add(chunk)) far.getChunkSource().addRegionTicket(TICKET, chunk, TICKET_CHUNKS, p.getUUID(), true); }
@@ -145,6 +151,51 @@ public final class OldLand {
         land.used = Reserve.now(p);
         want(p, p.blockPosition());
     }
+
+    /**
+     * They are waking ({@link Waking}), and what they see first through it is the last place they slept in the world they left:
+     * {@code bed}, a few steps past the seam, which {@code stands} that far ahead of them the way they {@code face}. With none on the other side of this world, or
+     * nothing to be seen of it, the old land is found as ever, round there if it can be. Once that seam has shut, the
+     * grounds are lined up again the ordinary way: a seam that opens in a wall is no use to anybody.
+     */
+    static void home(ServerPlayer p, @Nullable GlobalPos bed, Vec3 face, double stands) {
+        forget(p);
+        use(p);
+        Land land = LANDS.get(p.getUUID());
+        if (land == null) return;
+        land.anchor = p.blockPosition();
+        if (bed == null || !bed.dimension().equals(land.far.dimension())) return;
+        land.home = bed.pos(); land.face = face; land.stands = stands;
+        land.waiting = new ChunkPos(land.home);
+        land.hold(land.waiting);
+    }
+    /** The bed is there: line this ground up with it so that it stands ahead of them in the open, seen from the seam. */
+    private static void settle(Land land) {
+        BlockPos bed = land.home;
+        if (!BreachSnapshot.ready(land.far, Vec3.atCenterOf(bed))) {
+            if (++land.waited > 300) astray(land);
+            return;
+        }
+        Vec3 side = new Vec3(-land.face.z, 0, land.face.x);
+        BlockPos best = null;
+        double least = Double.MAX_VALUE;
+        for (double past : new double[]{2.6, 2, 3.2, 1.5}) for (double by : new double[]{0, .8, -.8, 1.6, -1.6}) {
+            double ahead = land.stands + past;
+            Vec3 to = land.face.scale(ahead).add(side.scale(by));
+            BlockPos offset = bed.subtract(land.anchor.offset((int) Math.round(to.x), 0, (int) Math.round(to.z)));
+            double hidden = Math.abs(by) * .2 + Math.abs(past - 2.6) * .1;
+            // From where the seam will hang to the bed, at the height of the eye and of the pillow.
+            for (double k = land.stands + .2; k < ahead; k += .5) for (double y : new double[]{.6, 1.5}) {
+                BlockPos at = BlockPos.containing(Vec3.atBottomCenterOf(land.anchor).add(land.face.scale(k)).add(side.scale(by * k / ahead)).add(0, y, 0)).offset(offset);
+                if (!at.equals(bed) && land.far.getBlockState(at).isSolidRender(land.far, at)) hidden++;
+            }
+            if (hidden < least) { least = hidden; best = offset; }
+        }
+        if (best == null || least >= 6) { land.before = bed.subtract(land.anchor); astray(land); return; }
+        land.offset = land.before = best;
+        land.waiting = null; land.waited = 0;
+    }
+    private static void astray(Land land) { land.home = null; land.letGo(land.waiting); land.waiting = null; land.waited = 0; }
 
     /** Someone will look at the old land here: have the ground round it ready. */
     static void want(ServerPlayer p, BlockPos at) {
@@ -327,9 +378,13 @@ public final class OldLand {
             ServerPlayer p = land.p;
             if (p.isRemoved() && !p.isAlive() || p.level() != land.near || now - land.used > IDLE && Seams.of(p).isEmpty()) { land.close(); LANDS.remove(p.getUUID()); continue; }
             BlockPos here = p.blockPosition();
+            if (land.home != null && land.offset != null) {
+                if (!Seams.of(p).isEmpty()) land.seen = true;
+                else if (land.seen && !Walk.walking(p)) { land.home = null; again(land); }
+            }
             if (land.offset != null && Seams.of(p).isEmpty() && !Walk.walking(p)
                     && (Math.hypot(here.getX() - land.anchor.getX(), here.getZ() - land.anchor.getZ()) > AREA || Math.abs(here.getY() - land.anchor.getY()) > 20)) again(land);
-            if (land.offset == null) { search(land); continue; }
+            if (land.offset == null) { if (land.home != null) settle(land); else search(land); continue; }
             if (now - land.used < IDLE) want(p, here);
             take(land, now);
             if (now % 10 == 0) for (Piece piece : land.pieces) if (piece.snapshot != null) show(land, piece);

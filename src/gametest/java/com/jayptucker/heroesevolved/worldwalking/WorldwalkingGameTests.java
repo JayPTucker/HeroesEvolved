@@ -470,18 +470,25 @@ public final class WorldwalkingGameTests {
         h.succeed();
     }
 
-    /** Who the shards go into: whoever ran him through with Hiro's sword, else whoever had it, else whoever struck; once, and saved. */
+    /** Who the shards go into when nobody has Space-Time (WakingGameTests has the rest): whoever ran him through with Hiro's sword, else whoever had it, else whoever struck; once, and saved. */
     @GameTest(template = "rewind_empty", batch = "worldwalking.bearer")
     public static void theShardsGoIntoWhoeverHeldTheSword(GameTestHelper h) {
         var server = h.getLevel().getServer();
         NewWorldData data = NewWorldData.get(server);
         UUID was = data.bearer();
         String name = data.bearerName();
+        boolean chosen = WalkerData.get(server).chosen();
         NewHero stabber = hero(h, 1), holder = hero(h, 1);
+        // Nobody in this world has Space-Time, or they would come first: another test may have left it an owner, or a player with it.
+        var abilities = com.jayptucker.heroesevolved.data.ModDataAttachments.PLAYER_ABILITIES;
+        var others = new java.util.HashMap<net.minecraft.server.level.ServerPlayer, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData>();
+        for (var one : server.getPlayerList().getPlayers()) if (one.getData(abilities).hasAbility(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID)) others.put(one, one.getData(abilities));
+        others.keySet().forEach(one -> one.setData(abilities, com.jayptucker.heroesevolved.ability.data.PlayerAbilityData.empty()));
         try {
             data.bearer(null, "");
+            com.jayptucker.heroesevolved.data.PowerOwnershipSavedData.get(server).release(com.jayptucker.heroesevolved.ability.registry.ModAbilities.TIME_MANIPULATION_ID);
             Bearer.decide(server, stabber.p, true, List.of(holder.p));
-            h.assertTrue(Bearer.is(stabber.p) && !Bearer.is(holder.p), "Hiro's sword in the stabber's hand: the stabber");
+            h.assertTrue(Bearer.is(stabber.p) && !Bearer.is(holder.p), "Hiro's sword in the stabber's hand: the stabber, not " + data.bearerName() + " (set aside: " + others.size() + ")");
             Bearer.decide(server, holder.p, true, List.of());
             h.assertTrue(Bearer.is(stabber.p), "Decided once");
             var saved = data.save(new net.minecraft.nbt.CompoundTag(), h.getLevel().registryAccess());
@@ -497,6 +504,8 @@ public final class WorldwalkingGameTests {
             h.assertTrue(data.bearer() == null, "Nobody at all: nobody");
         } finally {
             data.bearer(was, name);
+            WalkerData.get(server).chosen(chosen);
+            others.forEach((one, had) -> one.setData(abilities, had));
             stabber.clean(); holder.clean();
         }
         h.succeed();

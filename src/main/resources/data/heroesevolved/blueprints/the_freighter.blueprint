@@ -1,0 +1,886 @@
+# The Halcyon Drift, Aurora's dungeon. Drafted by tools/draft-freighter.py: change the script, not this file.
+name: the_freighter
+anchor: 0 0 0
+palette:
+  A = red_terracotta
+  B = red_concrete
+  C = brown_terracotta
+  D = gray_concrete
+  E = polished_andesite
+  F = smooth_stone
+  G = waxed_exposed_cut_copper
+  H = iron_block
+  I = waxed_weathered_copper_grate
+  J = polished_deepslate
+  K = deepslate_tiles
+  L = waxed_exposed_copper_bulb[lit=true]
+  M = waxed_copper_block
+  N = pearlescent_froglight
+  O = coarse_dirt
+  P = waxed_copper_bulb[lit=true]
+  Q = pearlescent_froglight @machine:hold
+  R = pearlescent_froglight @machine:engine
+  S = waxed_oxidized_copper_grate
+  T = gray_bed[facing=west,part=head]
+  U = gray_bed[facing=west,part=foot]
+  V = barrel[facing=up]
+  W = dark_oak_planks
+  X = blue_bed[facing=west,part=head]
+  Y = blue_bed[facing=west,part=foot]
+  Z = green_bed[facing=west,part=head]
+  a = green_bed[facing=west,part=foot]
+  b = brown_bed[facing=west,part=head]
+  c = brown_bed[facing=west,part=foot]
+  d = ladder[facing=east]
+  e = chest[facing=south] @chest:mess
+  f = air @spawn:hold
+  g = stripped_spruce_wood
+  h = air @lurk
+  i = spruce_fence
+  j = chest[facing=south] @chest:ore
+  k = stripped_dark_oak_wood
+  l = air @spawn:hauler
+  m = red_carpet
+  n = air @spawn:gifted
+  o = air @spawn:navigator
+  p = chest[facing=north] @chest:ore
+  q = chest[facing=north] @chest:log
+  r = air @lurk:gifted
+  s = furnace[facing=north,lit=false]
+  t = coal_block
+  u = waxed_weathered_cut_copper
+  v = waxed_oxidized_cut_copper
+  w = anvil[facing=east]
+  x = brown_carpet
+  y = lantern[hanging=false]
+  z = shroomlight
+  0 = black_stained_glass
+  1 = redstone_lamp[lit=false]
+  2 = lever[face=wall,facing=north,powered=false] @breaker:0
+  3 = lantern[hanging=true]
+  4 = white_terracotta
+  5 = light_gray_terracotta
+  6 = brown_concrete
+  7 = light_gray_concrete
+  8 = lightning_rod[facing=up]
+  9 = chain[axis=y]
+  ! = yellow_terracotta
+  $ = black_concrete
+  % = polished_blackstone
+  & = verdant_froglight
+  * = waxed_exposed_copper_grate
+  + = iron_bars[east=true,west=true]
+  = = iron_bars[north=true,south=true]
+  ? = white_concrete
+  ^ = ochre_froglight
+  ~ = waxed_oxidized_copper
+  < = chain[axis=x]
+  > = light_blue_stained_glass
+  / = barrel[facing=down]
+  | = lever[face=ceiling,facing=north,powered=false] @breaker:1
+  ; = lever[face=ceiling,facing=north,powered=false] @breaker:2
+  , = cyan_terracotta
+  { = polished_deepslate_wall
+  } = orange_terracotta
+  ( = spruce_planks
+  ) = sea_lantern
+
+layer 0:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_____________AABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBB_______
+_________AAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_____
+_______AAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAA___
+____AAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAA__
+__AAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAA_
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+__AAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAA_
+____AAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAA__
+_______AAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAA___
+_________AAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAA_____
+_____________AACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCC_______
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 1:
+_________________________________________________________________________________________________________________________________________
+_____________AABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBB_______
+_________AAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_____
+_______AAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAA___
+____AAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAA__
+__AAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAA_
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+AAAAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAAA
+__AAAAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAAA_
+____AAAAAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAAA__
+_______AAAAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAAAA___
+_________AAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAA_____
+_____________AACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCC_______
+_________________________________________________________________________________________________________________________________________
+
+layer 2:
+_____________AABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBB_______
+_________AAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCAAAAAAAAAABBBBBCCCCCBBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_____
+_______AAAAAADDDDDDDEFFFFFFGEFEGFGGFEFFEFFFGFDDFFEFFFFFGFHFFFFFFEFFEFHEFDDHEFFIFFHFIFFEFIFFFFIFFFDDJJJKJJJJJKJJJJKJJKKKKJJJJJJDDDDAAAA___
+____AAAAADDDDDDDDDDDFFFFFFEFGFFGEFFFFFFFFFGEFDDEFFFFEHGFHFFFHEFFFFFGFGHFDDFFFFIFFFHIFEEFIGFFHIFFFDDKJKJJKJJKGGLGGGLGGJJJJJJJJKDDDDDDAAA__
+__AAAAADDDDDDDDDDDDDFFFFFFEFFFFFFFGFFFFFFHFGFDDFFFFEFFFFFFHEEFFFEEEFFFEFDDEEFFIHFFFIEFFEIFFFFIFGFDDKJJMMMJJLGJJJKJKJGLJJMMMJJJDDDDDDDDAA_
+AAAADDDDDDDDDDDDDDDDFFFEFFFFFFFGHFFFEFEFFFFGEDDGHFEFFFFFFGFFFFFFEEFFEFFFDDFFEFIEEFFIFHFFIFFFHIGFFDDJJJMNMJGKKJJJJJJJKJGJMNMKJKDDDDDDDDDAA
+EOFEFEFEFFFFEFFGHEDDFFEFFHFFFFHFEEGFFFFFGEFFFDDEEFHFFFFFFFHEFFEGFEFGEFHEDDFFHFIFFFFIEHEFIFEFFIHFEDDJJJMMMLJJJJJKJJJJJJKLMMMJKJDDDDDDDDDDA
+FFFOFFHFHEFFFFFGFHDDFFFEFEFFFFFFFFEFFFHEFEEHEDDHEFFFFEGGEFFFFFFEFFFFFFEEDDFEFFIFFFFIFFHFIFFEFIEGFDDJJJKKGGJJJJJKJKJJJJKGGKJKKJDDEEFFEFDDD
+FFFFEFFEFGEFHEFGFEDDFFFGFEFEFFFFFFFFFFFFFFGFFDDEFFFFFFFFFFFFFFEHHEGFFEFGDDFFEFIEEFGIFFEFIGFFFIFFFDDJJJJJGJJJJJJJJKKJJJJJGJKJJJDDEFFGFEDDD
+FFFOEFFEFFFFEFGFEFDDEFFFFFEFFHFFFFFFEFFFFFGFFDDFFFGFFFFFFFGGFFHEFFEFFGFFDDFHFFIFFFGIFFFGIGEFFIFFFDDKJKJJLJJJJJKJJKJKJJJJLJJKJJDDFFFFFFDDD
+FEFFEFFEFEFFEFEFFFGGFFFFFGEFMMMFFFFFMMMFFFFFEGGGFFFFEEFFGFEFFFFEFFGEHFHHGGFEHFIGHEEIFHEHIFFGFIFFFGGKJJJJGJJJJJJJPJKJJJJJGJKJJJGGFFGFFFGGG
+FFFOFEFFFFEHFFEEEHGGFFFGFFEFMQMFFFFEMNMGFFFFFGGFGEFFFFEFEFHFFFFFEFFFFFFFGGFFFFIFFFFRFFFGIFFEFIFFFGGJKKJKGKKJJKJPMPJJJJJJGJKJKJGGFEGFFFGGG
+HOEOFFFGFFGFFFFEFHGGEFEFGFFGMMMEEFFFMMMFEFFFHGGGFFFFEGFFEFFHHFFFFFFFFFFFGGFFHFIGEEHIFFEFIFFFEIEFFGGKJJJJGJJJKJJJPJJKJJJKGKJJKJGGFFHFFEGGG
+OFEFEFEFEFHFFGFFFFDDFFGEEFFFFFFFGEFFHEFEEFFFFDDFFEFGFFFEEFFFFHHFFFEFFEFFDDFFEFIFFEFIGEFFIFFEFIFEFDDJKKJJLKKJKKKJJKJJJJJJLJKJJKDDFHFFFFDDD
+FFFFFFHEFFFHEFFFEFDDFFEFEGGFFEFFHFFEFFFFFFHFFDDEFFFEFEFFEFFEFEFGFFGFHFFEDDFFFFIFFFFIEFFFIEFGEIFGFDDJJJKJGJJJJJKJKJKJJJJJGJJKJJDDGFFEFFDDD
+FEOFFFFFFEFFFFHEFFDDFFEEFFFFEFGFFFFEFEFFFEFFFDDFFEFFFFFFGFFFFEFHFFFFFFHFDDFFEEIFFFEIGFFEIGGFHIEEFDDJJJJJGGJKKJJJJKJKKJKGGKKJJJDDEFFFFEDDD
+FFEFFFFFFEFFFFFGFFDDFEFEEFGGFFFEHFFFHFFHEFHGFDDFFFHFFHFFGFFEFFFFFEFFEFFEDDEFGEIFEEFIFFFFIFFFHIEFFDDJJKMMMLKJJKJKJJKKJJJLMMMJKJDDDDDDDDDDA
+AAAADDDDDDDDDDDDDDDDFFFFFFFFFEEGFEFFHFFFFFEGFDDFFGFFFHFGFEFFFFFEFEFFFFFFDDGFFFIFFFGIFFFFIFEFFIFFFDDJJJMNMJGJJKJJKKJJKKGJMNMKJJDDDDDDDDDAA
+__AAAAADDDDDDDDDDDDDGFFGFFEFFFFFFFGFFFFFGFFFFDDFFFFFFFFFFHFFFFFEFFEFFHFFDDEHEFIFFFFIFFFFIFFFFIFFFDDJJJMMMJJLGKKKJJJKGLJJMMMJKJDDDDDDDDAA_
+____AAAAADDDDDDDDDDDFFHGEGFFGFFGFFHEFGFFFFFFFDDFEFFFFFEFFFFFFGFFGFFFEFFFDDFFHFIFFHFIFEFFIFFFEIFFFDDKKJJJJJJJGGLGGGLGGJJJKKJKJJDDDDDDAAA__
+_______AAAAAADDDDDDDFEFFFFFFFGFFFEFFFEFFFHFEFDDFFFFFFFFFFFFEFFFEFGFFEFFEDDFFFGIFFFFIEFFEIEFFFIFFGDDKJJJKJJJJKJJKKJJJJJJJKJJJJKDDDDAAAA___
+_________AAAAAACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCCAA_____
+_____________AACCCCCCCCCCBBBBBBBBBBAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAAAAAAAAAAAACCCCC_______
+
+layer 3:
+_____________AAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAABBBBBCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_______
+_________AAAAAAAAAAJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJSJJJJSJJJJSJJJJSJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJBAAAA_____
+_______AAAAAADDDDDDJ.........................JJTU..VWXY..VWZa..VWbc..V..JJ.......................JJ...........................JDDDAAAA___
+____AAAAADDDDDDDDDDJd........................JJ.....W.....W...e.W.......JJ.......................JJ...........................JDDDDDAAA__
+____AAADDDDDDDDDDDDJ.........................JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDAA_
+______JJJJJJJJJJJJJJ..........f..............JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDDAA
+.........gV...HHH.JJ......Vg...........Vg....JJ..h..W.....W..h..W.......JJ......JJ...JJ...JJ.....JJ...........................JJJJJJJJJDA
+.........VV...HHH.JJ......gV...........gV....JJ....iW....iW....iW....i..JJ......JJ...JJ...JJ.....JJ...........................JJV.j..VJDD
+..................JJ.....................f...JJkk.WkkkW.kWWkW.WkkWk.WkkWJJ......JJ...JJ...JJ.....JJ...........................JJ......JDD
+..................JJ.............Vg..........JJ.........................JJ................l......JJ...........................JJ......JDD
+.................................gV............mmm.mm.m.m.mm.mmm..mm.mmm.................................................................
+..................................f...............m.mm.m.mm.mm.mmm.mmm.m......................n.......................o..................
+..............................Vg...............m.mmmm.mmmmmmmmmmm.mmmmm..................................................................
+..................JJ..........gV.............JJ.........................JJ................l......JJ...........................JJ......JDD
+..................JJ....................f....JJWk.Wkkkk.kkkWk.kkWkk.kkkkJJ......JJ...JJ...JJ.....JJ...........................JJ......JDD
+.........gV.......JJ.......Vg................JJ....iW....iW....iW....i..JJ......JJ...JJ...JJ.....JJ...........................JJV...p.JDD
+.........VVgqV....JJ.......gV......Vg........JJ.....W..h..W.....W..h....JJ......JJ...JJ...JJ.....JJ...........................JJJJJJJJJDA
+______JJJJJJJJJJJJJJ.........f.....gV........JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDDDDAA
+____BBBDDDDDDDDDDDDJ.........................JJ.....W.....W.....W..r....JJ.......................JJ...........................JDDDDDDDAA_
+____BBBBADDDDDDDDDDJ.........................JJ.....W.....W.....W.......JJ.......................JJ...........................JDDDDDBAA__
+_______BAAAAADDDDDDJ.........................JJTU..VWXY..VWZa..VWbc..V..JJ.sst...................JJ...........................JDDDBBBA___
+_________AAAAAAAAAAJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJSJJJJSJJJJSJJJJSJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJBBBBB_____
+_____________AAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCCCBBBBBAAAAAAAAAABBBBBAAAAAAAAAABBBBBAAAAAAAAAAAAAAABBBBBBBBBBBB_______
+
+layer 4:
+_____________AAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAABBBBBCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_______
+_________AAAAAAAAAAuuJuPuJuPuJuPuJuPuJuPuJuPuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvvvvMSMvvMSMvvMSMvvMSMvvvuuJuPuuJuPuuJuPuuJuPuuJuPuuuuBAAAA_____
+_______AAAAAADDDDDDu.........................uu....VW....VW....VW....V..uv.......................vu...........................uDDDAAAA___
+______AAADDDDDDDDDDud........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDAAA__
+______ADDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
+_______uuuuuuuuuuuuu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
+.........VV....w..uu......gV...........gV....uu.....W.....W.....W.......uv......vv...vv...vv.....vu...........................uuuuuuuuuDA
+..................uu......Vg...........Vg....uu....xW....xW....xW....x..uv......vv...vv...vv.....vu...........................uu.....yuDD
+..................uu.........................uukk.WkkkW.kkkkW.kkkkk.kkkWuv......zv...zv...vv.....vu...........................uu......uDD
+..................uu.............gV..........uu.........................uv.......................vu...........................uu......uDD
+.................................Vg......................................................................................................
+.........................................................................................................................................
+.........................................................................................................................................
+..................uu.........................uu.........................uv.......................vu...........................uu......uDD
+..................uu.........................uuWk.kkkkW.kkkWk.kWkkk.kkkkuv......zv...zv...vv.....vu...........................uu......uDD
+..................uu.......gV................uu....xW....xW....xW....x..uv......vv...vv...vv.....vu...........................uu......uDD
+.........Vg.......uu.......Vg......gV........uu.....W.....W.....W.......uv......vv...vv...vv.....vu...........................uuuuuuuuuDA
+___uuuuuuuuuuuuuuuuu...............Vg........uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
+___BBBBDDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
+____BBBBADDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDBAA__
+_______BAAAAADDDDDDu.........................uu....VW....VW....VW....V..uv.......................vu...........................uDDDBBBA___
+_________AAAAAAAAAAuuJuPuJuPuJuMMMuPuJuPuJuPuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvvvvMSMvvMSMvvMSMvvMSMvvvuuJuPuuJuPuuJuPuuJuPuuJuPuuuuBBBBB_____
+_____________AAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCCCBBBBBAAAAAAAAAABBBBBAAAAAAAAAABBBBBAAAAAAAAAAAAAAABBBBBBBBBBBB_______
+
+layer 5:
+_____________AAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAABBBBBCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAAAAAAAAAAAAAAAAABBBBBAA_______
+_________AAAAAAAAAAuuJuuuJuuuJuuuJuuuJuuuJuuuuuuu0uuuuu0uuuuu0uuuuu0uuuuuvvvvvSvvvvSvvvvSvvvvSvvvvuuJuuuuJuuuuJuuuuJuuuuJuuuuuuBAAAA_____
+_______AAAAAADDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDAAAA___
+_______AADDDDDDDDDDud........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDAAA__
+_______DDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
+_____uuuuuuuuuuuuuuu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
+..................uu...................Vg....uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uuuuuuuuuDA
+..................uu...................gV....uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uu......uDD
+..................uu.........................uukW.kkWkk.1kkkk.kkkkk.1kkWuv......DD...DD...DD.....vu...........................uu......uDD
+..................uu.........................uu.........................uv.......................vu...........................uu......uDD
+.........................................................................................................................................
+.........................................................................................................................................
+.........................................................................................................................................
+..................uu.........................uu.........................uv.......................vu...........................uu......uDD
+..................uu.........................uukW.kkWkk.1Wkkk.WWWWk.1Wkkuv......DD...DD...DD.....vu...........................uu......uDD
+..................uu.......Vg................uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uu......uDD
+..................uu.......gV................uu.....W.....W.....W.......uv......DD...DD...DD.....vu...........................uuuuuuuuuDA
+_uuuuuuuuuuuuuuuuuuu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDDAA
+___BBBBDDDDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDDDAA_
+____BBBBADDDDDDDDDDu.........................uu.....W.....W.....W.......uv.......................vu...........................uDDDDDBAA__
+_______BAAAAADDDDDDu............2............uu.....W.....W.....W.......uv.......................vu...........................uDDDBBBA___
+_________AAAAAAAAAAuuJuuuJuuuJuMMMuuuJuuuJuuuuuuu0uuuuu0uuuuu0uuuuu0uuuuuvvvvvSvvvvSvvvvSvvvvSvvvvuuJuuuuJuuuuJuuuuJuuuuJuuuuuuBBBBB_____
+_____________AAAAAAAAAACCCCCCCCCCAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCCCBBBBBAAAAAAAAAABBBBBAAAAAAAAAABBBBBAAAAAAAAAAAAAAABBBBBBBBBBBB_______
+
+layer 6:
+_____________AACCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBBBBAAAAABBBBBAAAAAAAAAACCCCCAAAAAAAAAACCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA_______
+_________CAAAAACCCCDDJDDDJDDDJDDDJDDDJDDDJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD1DDDD1DDDD1DDDD1DDDDDDJDDDDJDDDDJDDDDJDDDDJDDDDDDAAABB_____
+_______CCCAAADDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDBBBB___
+______CCCDDDDDDDDDDDd........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDBBB__
+_____CCDDDDDDDDDDDDD.........................DD.....W...3.W.....W...3...DD.......................DD...........................DDDDDDDDBA_
+___DDDDDDDDDDDDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDDDDAA
+..................DD.........................DD.....W.....W.....W.......DD...........M...........DD...........................DDDDDDDDDDA
+..................DD.........................DD.....W.....W.....W.......DD......JJ...JJ...J......DD...........................DD......DDD
+..................DD.........................DDkkWkkkWWWkWkkkkWkkkkkWkkkDD...........M...........DD...........................DD......DDD
+..................DD.........................DD.........................DD.......................DD...........................DD......DDD
+.........................................................................................................................................
+.........................................................................................................................................
+.........................................................................................................................................
+..................DD.........................DD.........................DD.......................DD...........................DD......DDD
+..................DD.........................DDWkkWkkkkkkkWkkkkkkWWkkkkkDD...........M...........DD...........................DD......DDD
+..................DD.........................DD.....W.....W.....W.......DD......JJ...JJ...J......DD...........................DD......DDD
+..................DD.........................DD.....W.....W.....W.......DD...........M...........DD...........................DDDDDDDDDDA
+____DDDDDDDDDDDDDDDD.........................DD...3.W.....W...3.W.......DD.......................DD...........................DDDDDDDDDAA
+______ADDDDDDDDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDDDCA_
+_______AADDDDDDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDDDCCC__
+_______AAAAAADDDDDDD.........................DD.....W.....W.....W.......DD.......................DD...........................DDDDCCCC___
+_________AAAAAAAAAADDJDDDJDDDJDMMMDDDJDDDJDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD1DDDD1DDDD1DDDD1DDDDDDJDDDDJDDDDJDDDDJDDDDJDDDDDDAAACC_____
+_____________AAAAAAAAAAAAAAAAAAAAAABBBBBBBBBBAAAAACCCCCAAAAAAAAAACCCCCAAAAAAAAAAAAAAABBBBBAAAAAAAAAACCCCCAAAAAAAAAAAAAAAAAAAAAAAAA_______
+
+layer 7:
+_____________444444455444444444444444544544444444444544444444454444454454444445444454445444444444444544446445444444444444544544444_______
+_________4444444444FFJF77J777J7FFJF77J777J7FFF444444544444444454444454454757777FFFF77777777FFF577777J77FFJF777J7757J5FF7J77777744444_____
+_______444444DDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD4444___
+_____5444DDDDDDDDDDFd........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDD444__
+__44454DDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDDDDDD44_
+__7FFFF77777577FFFF5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75...........................FDDDDDDDD44
+..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F...........................7DDDDDDDDD4
+..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF...........8...........FF...........................7DDDDDDDDDD
+........9...9.....77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7D7777FFDDD
+..................75.........................7D!DDDDDDDDDDDDDDDDDDDDDDD!DF.......................FF...........................7D777FFFDDD
+..................57.........................7D$DDDDDDDDDDDDDDDDDDDDDDD$DF.......................F7...........................5D75FFFFDDD
+..................77.........................5D!DLDDDDDLDDDDDLDDDDDLDDD!D7.......................77...........................5D5FFPF7DDD
+..................77.........................FD$DDDDDDDDDDDDDDDDDDDDDDD$D7.......................77...........................7DF5FF75DDD
+..................7F.........................FD!DDDDDDDDDDDDDDDDDDDDDDD!D7.......................77...........................7DFFF777DDD
+..................F5.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................77...........................FDFF7777DDD
+..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7...........8...........75...........................FDDDDDDDDDD
+..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDDD4
+_______57777777FFFF7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDD44
+_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F...........................5DDDDDDD44_
+_______44DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F5...........................7DDDDD544__
+_______444444DDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDD4454___
+_________444444444475J7FFJF77J577J7FFJF77J7777444444445544444444445454445F577777777FFFF77777777FFFF7J7777J7FFFJ7777J777FJFF777744444_____
+_____________444444445444454454444444444444444444444445544444444445454445444444444444444444444444444444444444454445444454444545444_______
+
+layer 8:
+_____________$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$$$$$$DDDDD$$$$$DDDDD$$$$$$$$$$%%%%%$$$$$$$$6$%%%%%$$$$$$$$$$6$$$$$$$$$$$$$$$$$$$$$$$$_______
+_________%$$$$$%%%%FFJF&7J7&7J7&FJF&7J7&7J7&FF$$$$DDDDD$$$$$DDDDD$$$$$$$$757777F5F577777777FFF577777J77FFJF777J7757J5FF7J777777$$$DD_____
+_______%%%$$$DDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDDDDDD___
+____$%%%%DDDDDDDDDDFd........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDD__
+___$$%%DDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDD$_
+____FF577777577FFFF5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDD$$
+..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F...........................7DDDDDDDDD$
+..................77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDDDDDDD
+........9.9.9.9...77.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDDDDDDD
+..................75.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F5...........................7DDDDDDDDDD
+..................57.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDDDDDDDDD
+..................77.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDDDD
+..................77.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................7DDDDDDDDDD
+..................7F.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................7DDDDDDDDDD
+..................FF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75...........................FDDDDDDDDDD
+..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75...........................FDDDDDDDDDD
+..................FF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDDD$
+_______57777777FFFF7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDD$$
+______$DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F...........................5DDDDDDD%$_
+____D$$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDD%%%__
+_______$$$DDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDD%%%%___
+_________$DDDDD$$$$77J7&FJF&7J5&7J7&FJF&7J7&77$$$$%%%%%$$$$$$$$$$%%%%%$$$FF77777777FFFF77777755FFFF7J7777J75FFJ7777J777FJFF7777$$$%%_____
+_____________DD$$$$$$$$$$$$$$$$$$$$DDDDDDDDDD$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$$$$$$$$$$$_______
+
+layer 9:
+_____________DDDDD$$$$6$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$6$$6$DDDDD$6$$$$$6$$%%%%%$$$$$%%%%%$$$$$$$_______
+_________$$$$DDDDD$FFJ777J777JFFFJ777J777JFFF7$$$$$$$$$$$$%%%%%DDDDD$$$$$7577FFF575777777FFFF7577777JF&FFJ7&77J7&5FJ5&77J7&77FF$$$$$_____
+_______$$$$$$DDDDDDF*************************7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD$$$$___
+____$$$$$DDDDDDDDDD7d************************7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDD$$$__
+_____$$DDDDDDDDDDDD5.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F...........................7DDDDDDD$$_
+_______DDDDDDDDDDDD5.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................77DDDDDDDD$$
+_______DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................5F...........................7DDDDDDDDD$
+_______DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................77DDDDDDDDDD
+_____DDDDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7..........................77DDDDDDDDDD
+___DDDDDDDDDDDDDDDD5.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75..........................77DDDDDDDDDD
+___DDDDDDDDDDDDDDDD7.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................77DDDDDDDDDD
+___DDDDDDPDDDDDPDDDF.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................75DDDDDDDDDD
+___DDDDDDDDDDDDDDDDF.......................**FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................7FDDDDDDDDDD
+_____DDDDDDDDDDDDDDF.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................7FDDDDDDDDDD
+_______DDDDDDDDDDDDF.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75..........................7FDDDDDDDDDD
+_______DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75...........................FDDDDDDDDDD
+______DDDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F..........................77DDDDDDDDD$
+____DDDDDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................75DDDDDDDD$$
+___$_$$DDDDDDDDDDDD7.......................**7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................5DDDDDDD$$_
+____$$$$$DDDDDDDDDD7*************************7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDD$$$__
+_______$$$$$$DDDDDD7*************************7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDD$$$$___
+_________$$$$$$$$$D77JFFFJ777J577JFFFJ777J777F$$%%%%%$$$$$$$$$$$$$$$%%%%%77777777FFFF7777777755FF777J7&77JF&F7J7&77J7&FFJ7&7777%$$$$_____
+_____________$$$$$DDDDD$$6$$$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$%%%%%$$$$$$$$$$DDDDD%%%%%$$$$$DDDDDDDDDD$$$$$$$$$$%%%%%%%%%%$$_______
+
+layer 10:
+_____________DDDDD$$$$6$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$C$$6$DDDDD$6$$$$$C$$%%%%%$$$$$%%%%%$$$$$$$_______
+_________$$$$DDDDD$FFJ777J777JFFFJ777J777JFFF7$$$$$$$$$$$$%%%%%DDDDD$$$$$7777FFFF75777777FFFF7577777JFFFFJ7777J77FFJ5777J7777FF$$$$$_____
+_______$$$$$$DDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD$$$$___
+______$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7MJMMMMJMMMMJMMMMJMMMMJM77...........................FDDDDD$$$__
+_______DDDDDDDDDDDD5++++++++++++++++++++++...7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F...........................7DDDDDDD$$_
+_______DDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F5...........................7DDDDDDDD$$
+_____D_DDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................5F..........................?7DDDDDDDDD$
+___D_DDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................?7DDDDDDDDDD
+___DDDDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7..........................^7DDDDDDDDDD
+__DDDDDDDDDDDDDDDDD5......................=..FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?7DDDDDDDDDD
+___DDDDDDDDDDDDDDDD7......................=..FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................5DDDDDDDDDD
+____DDDDDDDDDDDDDDDF......................=..5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................^5DDDDDDDDDD
+_____D_DDDDDDDDDDDDF......................=..FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?FDDDDDDDDDD
+______DDDDDDDDDDDDDF......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDDDDDDD
+______DDDDDDDDDDDDD5......................=..5DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75..........................^FDDDDDDDDDD
+______DDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75..........................?FDDDDDDDDDD
+_____DDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F..........................?7DDDDDDDDD$
+___$DDDDDDDDDDDDDDD7......................=..7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................?5DDDDDDDD$$
+__D$$$$DDDDDDDDDDDD7++++++++++++++++++++++...7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.................9.........5DDDDDDD$$_
+____$$$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF~J~~~~J~~~~J~~~~J~~~~J~FF...........................7DDDDD$$$__
+_______$$$$$$DDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDD$$$$___
+_________$$$$$$$$$D77JFFFJ777J577JFFFJ777J777F$$%%%%%$$$$$$$$$$$$$$$%%%%%77777777FFFF77777777FFFF777J7777JFFF7J7777J7FFFJ777777%$$$$_____
+_____________$$$$$DDDDD$$6$$$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$$$$$$$$$%%%%%$$$$$$$$$$DDDDD%%%%%$$$$$DDDDDDDDDD$$$$$$$$$$%%%%%%%%%%$$_______
+
+layer 11:
+_____________DDDDD$$$$C$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$%%%%%DDDDD$$$$$$$$$$$$$$$$$$$$C$$C$DDDDD$C$$$$$C$$%%%%%$$$$$%%%%%$$$$$$$_______
+_________$$$$DDDDD$FFJ777J777JFFFJ777J777JFFF7$$$$$$$$$$$$%%%%%DDDDD$$$$$7777FFFF75777777FFFF7577777JFFFFJ7777J77FFJ5777J7777FF$$$$$_____
+_______$$$$$$DDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................57...........................FDDD$$$$___
+_______$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77...........................FDDDDD$$$__
+______$DDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................5F.........9.................7DDDDDDD$$_
+____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF<<<<<<<<<<<<<<<<<<<<<<<F5..........................?7DDDDDDDD$$
+___DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................5F..........................>7DDDDDDDDD$
+___DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.........................?.7DDDDDDDDDD
+__DDDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7.........................?>7DDDDDDDDDD
+____DDDDDDDDDDDDDDD5.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?7DDDDDDDDDD
+______DDDDDDDDDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................>5DDDDDDDDDD
+_______DDDDDDDDDDDDF.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................?5DDDDDDDDDD
+______DDDDDDDDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77..........................>FDDDDDDDDDD
+______DDDDDDDDDDDDDF.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................77.........................??FDDDDDDDDDD
+____DDDDDDDDDDDDDDD5.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDD5.......................75.........................?>FDDDDDDDDDD
+____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................75..........................?FDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDD7.......................7F..........................>7DDDDDDDDD$
+___$DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF..........................?5DDDDDDDD$$
+____$$$DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF.................9.........5DDDDDDD$$_
+____$_$$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................FF...........................7DDDDD$$$__
+_______$$$$$$DDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDF.......................F7...........................7DDD$$$$___
+_________$$$$$$$$$D77JFFFJ777J577JFFFJ777J777F$$%%%%%$$$$$$$6$6$$$$$%%%%%77777777FFFF77777777FFFF777J7777JFFF7J7777J7FFFJ777777%$$$$_____
+_____________$$$$$DDDD6$$C$$$$$$$%%%%%$$$$$$$$$$%%%%%$$$$$$$6$6$$$$$%%%%%$$$$$$$$$$DDDDD%%%%%$$$$$DDDDDDDDDD$$$$$$$$$$%%%%%%%%%%$$_______
+
+layer 12:
+_____________$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$$C$$$$$C$$$$DDDDDDDDDD$$$$$$$$$$_______
+_________$$$$$$$C$$77J7P7J7PFJFP7J7P7J7PFJFP77$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$7FJFF77J7777JFFFFJ5777J77FFFF$$$$$_____
+_______$$$$$$DDDDDD7.........................5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDD$$$$___
+_______$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDDDD$$$__
+____$$CDDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDLDDDDDLDDDDDLDDDDDLDDDF.........9.................7DDDDDDD$$_
+___$DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD$$
+_$_DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................>7DDDDDDDDD$
+___DDDDDDDDDDDDDDDD7...........g/............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
+____DDDDDDDDDDDDDDD7.........../g............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7....................9....?>7DDDDDDDDDD
+______DDDDDDDDDDDDD5.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
+_______DDDDDDDDDDDDF.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................?>5DDDDDDDDDD
+_______DDDDDDDDDDDDF.................g/......5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDPDDDDDPDDDDDPDDDDDPDDD7...........................5DDDDDDDDDD
+_____DDDDDDDDDDDDDDF................./g......7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................?>FDDDDDDDDDD
+____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7......9..................??FDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................?>7DDDDDDDDDD
+___DDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDDDD
+____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................>7DDDDDDDDD%
+_____DDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD%%
+_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDLDDDDDLDDDDDLDDDDDLDDD7.................9.........7DDDDDDD$%_
+_______$$DDDDDDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5...........................7DDDDD$$$__
+_______$$$%%%DDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7...........................7DDD$$$$___
+_________$%%%%%$$$$FFJFP7J7P7J7PFJFP7J7P7J7PFF$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDD77J77FFJF777J7777JFFF7J777777DDD$$_____
+_____________%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$$$$$$$$$$$DDDDD_______
+
+layer 13:
+_____________$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$$C$$$$$C$$$$DDDCDDDDDD$$$$$$$$$$_______
+_________$$$$$$$C$$77J777J7FFJF77J777J7FFJF777$$$$DDDDD$$$$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$7FJFP77J7P77JFPFFJ5P77J7PFFFF$$$$$_____
+_______$$$$$$DDDDDD7......|..................5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDD$$$$___
+____$$C$$DDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDDDD$$$__
+__$$$$CDDDDDDDDDDDD5.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........9.................7DDDDDDD$$_
+___$DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD$$
+____DDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?7DDDDDDDDD$
+_____D_DDDDDDDDDDDD7.........../g............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
+______DDDDDDDDDDDDD7...........g/............FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7....................9....??7DDDDDDDDDD
+_______DDDDDDDDDDDD5.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
+_______DDDDDDDDDDDDF..../g...................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?5DDDDDDDDDD
+_____DDDDDDDDDDDDDDF....g/.........../g......5DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?5DDDDDDDDDD
+___DDDDDDDDDDDDDDDDF.................g/......7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??FDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7......9..................??FDDDDDDDDDD
+__DDDDDDDDDDDDDDDDD5............/g...........7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................??7DDDDDDDDDD
+____DDDDDDDDDDDDDDD7............g/...........7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........................??7DDDDDDDDDD
+______DDDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDDD%
+_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD%%
+_______DDDDDDDDDDDD7.........................7DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.................9.........7DDDDDDD$%_
+_____$$$$DDDDDDDDDD7.........................FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5...........................7DDDDD$$$__
+_______$$$%%%DDDDDD7..................;......FDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7...........................7DDD$$$$___
+_________$%%%%%$$$$FFJF77J777J7FFJF77J777J7FFF$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDD77J7PFFJFP77J7P77JFPF7J7P7777DDD$$_____
+_____________%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$$%%%%%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$$$$$$$$$$$DDDDD_______
+
+layer 14:
+_____________$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$C$DDDDD$$C$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$$C$$$$$C$$$$DDDCDDDDDD$$$$$$$$$$_______
+_________$$$$$$$C$$$%%C%%$$$$$%%C%%DDDDDDDDDD$$$C$DDDDD$$C$$$$$$$DDDDD%%%%%DDDDD$$$$$DDDCD$C$$$$$$7FJFF77J7777JFF5FJ5777J77FFFF$$$$$_____
+_______$$$$$$DDDDDDDDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDD$$$$___
+____$$C$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF...........................7DDDDD$$$__
+____$$CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF.........9.................7DDDDDDD$$_
+_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5..........................?7DDDDDDDD$$
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?7DDDDDDDDD$
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??7DDDDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7....................9....??7DDDDDDDDDD
+______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................??7DDDDDDDDDD
+____DDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7..........................?5DDDDDDDDDD
+__DDDDDDDDDDDDDDDDDDDDDDDDDDMNMDDDDDMNMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??5DDDDDDDDDD
+_D_DDDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.........................??FDDDDDDDDDD
+____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7......9..................??FDDDDDDDDDD
+____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5.........................??7DDDDDDDDDD
+______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5..........................?7DDDDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDDD%
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDF..........................?7DDDDDDDD%%
+______$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7.................9.........5DDDDDDD$%_
+____$$$$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD5...........................7DDDDD$$$__
+_______$$$%%%DDDDDDDDDDDDDDDDDDDDDDDDMMMDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD7...........................7DDD$$$$___
+_________$%%%%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$C%%%C%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDD77J77FFJF577J7777JFFF7J777777DDD$$_____
+_____________%%$$$$$$$C$$C$$$$%%%%%$$$$$DDDDD$$$$C%%%C%$$$$$C$C$$$$$$$DDDDD%%%%%$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$$$$$$$$$$CDDDDD_______
+
+layer 15:
+_____________$$$C$%%%%C$$$$$$$$$C$$$$$DDDDD$$$$CC$$$$$$$$C%%%%%$$$$$$$$$$DDDDD$$$$$$$$$$C$$C$$$$$$$C$$$$$C$$DDDDDC$$$$$$$$C$$C$$$$_______
+_________$$$$$$$C$%%%%C$$$$$$$$$C$$$$$DDDDD$$$$CC$$$$$$$$C%%%%%$$$$$$$$$$DDDDD$$$$$$$$$$C$$C$$$$$$$C$$$$$C$$DDDDDC$$$$$$$$C$$C$$$$$$_____
+_______$$$$$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$$%___
+____$$C$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$%%__
+______CDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD%%_
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD%%
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD^DDDDDDD^DDDDDDD^DDDDDDDDDDDDDDD%
+_____D_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+___D_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+__DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+__D_DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD^DDDDDDD^DDDDDDD^DDDDDDDDDDDDDDD$
+_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$
+___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$_
+____DDDD$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$$__
+_______D$$$$$DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD$$$$___
+_________$$$$$$$$$$$$$C$$C$$%%%%%%%%%%$$$$$%%%%%$C$$$C$$$$%%C%CDDDDD$$$$$$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$%C%%%$$$$_____
+_____________$$$$$$$$$C$$C$$%%%%%%%%%%$$$$$%%%%%$C$$$C$$$$%%C%CDDDDD$$$$$$$$$$$$$$$$$$$$DDDDD$$$$$$$$$$DDDDD$$$$$$$$$$$$$$$%C%%%$$_______
+
+layer 16:
+_____________$$$C$DDDDDDDDDDDDEEEEEDDDDDDDDDDuuuEEDDDDDEEEEEEEEuuuEEEEEEEEEDDDDDDDDDDEEEEEEEEuuuDDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEE_______
+_________$$$$$$$C$DDDDDDDDDDDDEEEEEDDDDDDDDDDuuuEEDDDDDEEEEEEEEuuuEEEEEEEEEDDDDDDDDDDEEEEEEEEuuuDDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEEEE_____
+_______$$$$$$DDDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDuuuEEDDDDDEEEEEEEEuuuEEEEEEEEEDDDDDDDDDDEEEEEEEEuuuDDDDDDDDDEEEEEEEEEEDDDDDEEEEEEEEEEEEEE___
+______C$$DDDDDDDDDEEEEEEEEEuuuDDDuuuEEEuuuEEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEuuuEEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDD%__
+_______DDDDDDDDDDDEEEEEEEEEuuuDDDuuuEEEuuuEEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEuuuEEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDD%%_
+_______DDDDDDDDDDDEEEEEEEEEuuuDDDuuuEEEuuuEEEDDDDDEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEuuuEEEEDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDDDDDD%%
+_____DDDDDDDDDDDDDDDEEEEuuuuuuDDDDDDDDDDDDuuuDDDuuuEEEEDDDDDDDDDDEEEEEDDDDDEEEEEDuuuDDDDDDEEEEEDDDDDDDDDDuDDEEEu?DE?EDEEDDDDDEEEEEDDDDDD%
+___DDDDDDDDDDDDDDDDDEEEEuuuuuuDDDDDDDDDDDDuuuDDDuuuEEEEDDDDDDDDDDEEEEEDDDDDEEEEEDuuuDDDDDDEEEEEDDDDDDDDDDDu?EDED?u?EDDEED?DDDEEEEEDDDDDDD
+___DDDDDDDDDDDDDDDDDEEEEuuuuuuDDDDDDDDDDDDuuuDDDuuuEEEEDDDDDDDDDDEEEEEDDDDDEEEEEDuuuDDDDDDEEEEEDDDDDDDDD?uuuEE?uuuE?EEEDD?DDDEEEEEDDDDDDD
+__DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEuuuDDEEEEEEEuuuEEEEEDuuuDDDDDDE?DDD?EDEEDDDu?EEEEEDDDDDEEEEDDD
+___DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEuuuDDEEEEEEEuuuEEEEEDuuuDDDDDDEEE?EDD?E?DDuuu?EEEEDDDDDEEEEDDD
+_____DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEuuuDDEEEEEEEuuuEEEEEDuuuDDDDD?EEE?EEDDEEDDu??EDEEEDDDDDEEEEDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDuuuDDEEEEEEEuuuDDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDDuuuEEEuuuEEEEEEEEEuuDDuu?DEEDDDuDEE?DDDuuuEEEEDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDuuuDDEEEEEEEuuuDDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDDuuuEEEuuuEEEEEEEEEuuDuuuD?EEEDuuuE?DDDDuuuEEEEDDDDDDD
+_______DDDDDDDDDDDDDDDDDDDDDDDuuuDDEEEEEEEuuuDDDDDDDDDDEEEEEEEEEEEEEEEDDDDDDDDDDDDDDuuuEEEuuuEEEEEEEEEu?uuuuD?E?E?u?uE??DDDuuuEEEEDDDDDDD
+_____DDDDDDDDDDDDDuuuEEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDDE?uuDu?uDDDD?D?uuDDDDDDDEEuuDDD
+__DDDDDDDDDDDDDDDDuuuEEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDD?EDDuD?uDDDD?DDuuDDDDDDDEEuuDD$
+_$CDDDDDDDDDDDDDDDuuuEEEEEEEEEDDDDDEEEEEEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDEEEEEEEEEEEEEEEEEEEEDDDDDDDDDDDDDDDEEEuuuuuuDDDDDDuuuDDDDDDDEEuuD$$
+__CDDDDDDDDDDDDDDDDDEEEEEDDDDDDDDDDEEEEEEEuuuDDDDDEEEEEEEEEEDDDuuuEEEEDDDDDDDDDDDuuuDEEEEEEEEuuuEEEuuuDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE$$_
+____DDDD$DDDDDDDDDDDEEEEEDDDDDDDDDDEEEEEEEuuuDDDDDEEEEEEEEEEDDDuuuEEEEDDDDDDDDDDDuuuDEEEEEEEEuuuEEEuuuDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE$__
+_______D$$$$$DDDDDDDEEEEEDDDDDDDDDDEEEEEEEuuuDDDDDEEEEEEEEEEDDDuuuEEEEDDDDDDDDDDDuuuDEEEEEEEEuuuEEEuuuDDDEEEEEEEEEEEEEEEEEEEEEEEEEEEEE___
+_________$$$$$$$$$uuuDDDuuuEEEEEEuuuuuuDDDDDDEEEEEEEEEEDDDDDEEEEEDuuuDEEEEEEEEEEDDDDDEEEEEEEEEEEEEEEDDDDDuuuEEEEEEEDDDDDDDDDDDDDDDEE_____
+_____________$$$$$uuuDDDuuuEEEEEEuuuuuuDDDDDDEEEEEEEEEEDDDDDEEEEEDuuuDEEEEEEEEEEDDDDDEEEEEEEEEEEEEEEDDDDDuuuEEEEEEEDDDDDDDDDDDDDDD_______
+
+layer 17:
+_____________$$$C_+++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++________
+_________$$$$$$$C__________________________________________________________________________________________________________________+_____
+_______$$$$$$DDDD___________________________________________________________________________________________________________________++___
+_______$$DDDDDDDD________________________________________________________________________________________________________________________
+_____$_DDDDDDDDDD________________________________________________________________________________________________________________________
+____DDDDDDDDDDDDD______,,,,,,,,,,,,,,,,,,,____________________________________________________________,,,,,,,,,,,,,,,,,,,,,__?5???5?C____
+__DDDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,_GG__GGGG__G_G_GG_G,__??5???C?____
+_DDDDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,___G_G_G__G_G__GGG_,__C???C?C?____
+__DDDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________CAA_____________,__GGDGG_GDGG_GDG_G_,__??5C??5?____
+____DDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,___________________________________________AAACC____________,GGG_____G_GG___G_GG,__?5?C??55____
+_______DDDDDDDDDD______,GGGGDGGGGDGGGGDGG,_____DDD_____________________DDD__________AACAACA___________,GGGGD_G___G_GGDGG_G,__???C??C?____
+_______DDDDDDDDDD______,GGGGDGGGGDGGGGDGG,_____DDD_____________________DDD__________AACACAA___________,G_GGD_GG__GGGGD__G_,__C???????____
+_______DDDDDDDDDD______,GGGGDGGGGDGGGGDGG,_____DDD_____________________DDD__________AAAACAA___________,G__GD_GGG___G_DG__G,__5?CC????____
+______DDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,___________________________________________AAACA____________,G_GGDG_GGD_GGGD___G,__C55?????____
+___D_DDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________CAA_____________,_GGGDG_G_D_G_GD____,__??C??C??____
+___DDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,GG_G_GG_G_G_GG____G,__??????5?____
+___DDDDDDDDDDDDDD______,GGGGDGGGGDGGGGDGG,____________________________________________________________,GG__D__G__GGGGD_G_G,__?C?????C____
+___DDDDDDDDDDDDDD______,,,,,,,,,,,,,,,,,,,____________________________________________________________,,,,,,,,,,,,,,,,,,,,,__???5????____
+_____DDDDDDDDDDDD________________________________________________________________________________________________________________________
+______DD$DDDDDDDD____________________________________________________________{__{________________________________________________________
+_______D$$$$$DDDD___________________________________________________________________________________________________________________++___
+_________$$$$$$$$__________________________________________________________________________________________________________________+_____
+_____________$$$$_+++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++__+++++++________
+
+layer 18:
+_____________DD$C________________________________________________________________________________________________________________________
+_________DDDDDD$C________________________________________________________________________________________________________________________
+_______DDDDDDDDDD________________________________________________________________________________________________________________________
+_____DCDDDDDDDDDD________________________________________________________________________________________________________________________
+____$DCDDDDDDDDDD________________________________________________________________________________________________________________________
+__$$DDDDDDDDDDDDD____________________________________________________________________________________________________________C?C?5??5____
+__DDDDDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
+___DDDDDDDDDDDDDD____________________________________________________________________________________________________________?______5____
+______DDDDDDDDDDD_____________________________________________________________________CAA____________________________________?______?____
+_______DDDDDDDDDD____________________________________________________________________A___A___________________________________?______?____
+_______DDDDDDDDDD___________________________________________________________________C_____A__________________________________?______5____
+_______DDDDDDDDDD_______________________________?_______________________?___________A_____C__________________________________?______?____
+____D_DDDDDDDDDDD___________________________________________________________________A_____C__________________________________C______5____
+____DDDDDDDDDDDDD____________________________________________________________________A___A___________________________________?______?____
+__DDDDDDDDDDDDDDD_____________________________________________________________________AAA____________________________________C______?____
+___DDDDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
+___DDDDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
+______DDDDDDDDDDD____________________________________________________________________________________________________________????C??C____
+_______DDDDDDDDDD___________________________________________________________}}}}}}_______________________________________________________
+______$$$DDDDDDDD___________________________________________________________}((((}_______________________________________________________
+_______$$$%%%DDDD___________________________________________________________}}}}}}_______________________________________________________
+_________$%%%%%$$________________________________________________________________________________________________________________________
+_____________%%$$________________________________________________________________________________________________________________________
+
+layer 19:
+_____________DD$C________________________________________________________________________________________________________________________
+_________DDDDDD$C________________________________________________________________________________________________________________________
+_______DDDDDDDDDD________________________________________________________________________________________________________________________
+____$DCDDDDDDDDDD________________________________________________________________________________________________________________________
+__$$$DCDDDDDDDDDD________________________________________________________________________________________________________________________
+___$DDDDDDDDDDDDD____________________________________________________________________________________________________________???C???5____
+_____DDDDDDDDDDDD____________________________________________________________________________________________________________?______5____
+_____DDDDDDDDDDDD____________________________________________________________________________________________________________C______?____
+_______DDDDDDDDDD_____________________________________________________________________ACA____________________________________?______?____
+_______DDDDDDDDDD____________________________________________________________________A___C___________________________________?______?____
+_____DDDDDDDDDDDD___________________________________________________________________A_____C__________________________________?______?____
+____DDDDDDDDDDDDD_______________________________?_______________________?___________A_____A__________________________________5______?____
+___DDDDDDDDDDDDDD___________________________________________________________________A_____A__________________________________?______?____
+__DDDDDDDDDDDDDDD____________________________________________________________________A___A___________________________________C______?____
+____DDDDDDDDDDDDD_____________________________________________________________________AAA____________________________________?______?____
+_____DDDDDDDDDDDD____________________________________________________________________________________________________________?______?____
+______DDDDDDDDDDD____________________________________________________________________________________________________________?______?____
+_______DDDDDDDDDD____________________________________________________________________________________________________________????????____
+_______DDDDDDDDDD________________________________________________________________________________________________________________________
+______$$$DDDDDDDD________________________________________________________________________________________________________________________
+_______$$$%%%DDDD________________________________________________________________________________________________________________________
+_________$%%%%%$$________________________________________________________________________________________________________________________
+_____________%%$$________________________________________________________________________________________________________________________
+
+layer 20:
+_____________DD$C________________________________________________________________________________________________________________________
+_________DDDDDD$C________________________________________________________________________________________________________________________
+_______DDDDDDDDDD________________________________________________________________________________________________________________________
+____$DCDDDDDDDDDD________________________________________________________________________________________________________________________
+_____DCDDDDDDDDDD________________________________________________________________________________________________________________________
+______DDDDDDDDDDD____________________________________________________________________________________________________________C????55?____
+_______DDDDDDDDDD____________________________________________________________________________________________________________?______?____
+______DDDDDDDDDDD____________________________________________________________________________________________________________?______?____
+______DDDDDDDDDDD_____________________________________________________________________AAC____________________________________?______?____
+_____DDDDDDDDDDDD____________________________________________________________________A___C___________________________________?______?____
+____DDDDDDDDDDDDD___________________________________________________________________A_____A______________________________________________
+__DDDDDDDDDDDDDDD______________________________!!!_____________________!!!__________A_____C______________________________________________
+__DDDDDDDDDDDDDDD___________________________________________________________________A_____C__________________________________?______?____
+_____DDDDDDDDDDDD____________________________________________________________________C___C___________________________________?______?____
+______DDDDDDDDDDD_____________________________________________________________________AAA____________________________________?___________
+_______DDDDDDDDDD____________________________________________________________________________________________________________?___________
+_______DDDDDDDDDD____________________________________________________________________________________________________________?______C____
+_______DDDDDDDDDD____________________________________________________________________________________________________________?????__?____
+____$$$DDDDDDDDDD________________________________________________________________________________________________________________________
+____$$$$$DDDDDDDD________________________________________________________________________________________________________________________
+_______$$$%%%DDDD________________________________________________________________________________________________________________________
+_________$%%%%%$$________________________________________________________________________________________________________________________
+_____________%%$$________________________________________________________________________________________________________________________
+
+layer 21:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+________________D________________________________________________________________________________________________________________________
+________________D________________________________________________________________________________________________________________________
+________________D________________________________________________________________________________________________________________________
+________________D____________________________________________________________________________________________________________?????C5C____
+________________D___________________________________________________________________________________________________________________5____
+________________D___________________________________________________________________________________________________________________?____
+________________D_____________________________________________________________________AAA____________________________________5______5____
+__________JJJ___D____________________________________________________________________A___A___________________________________C______?____
+__________JJJ___D___________________________________________________________________C_____C______________________________________________
+__________JJJ___D____________________________$!_?_!$_________________$!_?_!$________A_____C______________________________________________
+__________JJJ___D___________________________________________________________________A_____C__________________________________?___________
+__________JJJ___D____________________________________________________________________C___A___________________________________5___________
+________________D_____________________________________________________________________AAA________________________________________________
+________________D________________________________________________________________________________________________________________________
+________________D____________________________________________________________________________________________________________5___________
+________________D____________________________________________________________________________________________________________????5_______
+________________D________________________________________________________________________________________________________________________
+________________D________________________________________________________________________________________________________________________
+________________D________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 22:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_____________________________________________________________________________________________________________________________??C5????____
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________AAA____________________________________?______?____
+_____________________________________________________________________________________C___C___________________________________?______5____
+____________________________________________________________________________________A_____A______________________________________________
+___________________________________________!!___?___!!_____________!!___?___!!______A_____C______________________________________________
+____________________________________________________________________________________A_____C__________________________________?___________
+_____________________________________________________________________________________A___A___________________________________?___________
+______________________________________________________________________________________CCC________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________________________________________________5?_________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 23:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________________________________________________??__??_____
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________!!!___________________________________________?____
+_____________________________________________________________________________________!___!__________________________________________?____
+____________________________________________________________________________________!_____!______________________________________________
+_________________________________________!$_____?_____$!_________!$_____?_____$!____!_____!______________________________________________
+____________________________________________________________________________________!_____!__________________________________?___________
+_____________________________________________________________________________________!___!___________________________________?___________
+______________________________________________________________________________________!!!________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 24:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________!!!________________________________________________
+_____________________________________________________________________________________!___!_______________________________________________
+____________________________________________________________________________________!_____!______________________________________________
+_______________________________________$!_______!_______!$_____$!_______!_______!$__!_____!______________________________________________
+____________________________________________________________________________________!_____!______________________________________________
+_____________________________________________________________________________________!___!_______________________________________________
+______________________________________________________________________________________!!!________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 25:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________!!!________________________________________________
+_____________________________________________________________________________________!___!_______________________________________________
+____________________________________________________________________________________!_____!______________________________________________
+______________________________________!_________?_________!___!_________?_________!_!_____!______________________________________________
+____________________________________________________________________________________!_____!______________________________________________
+_____________________________________________________________________________________!___!_______________________________________________
+______________________________________________________________________________________!!!________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 26:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________AAA________________________________________________
+_____________________________________________________________________________________A___A_______________________________________________
+____________________________________________________________________________________A_____A______________________________________________
+________________________________________________?_______________________?___________A_____A______________________________________________
+____________________________________________________________________________________A_____A______________________________________________
+_____________________________________________________________________________________A___C_______________________________________________
+______________________________________________________________________________________ACC________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 27:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________$$$________________________________________________
+_____________________________________________________________________________________$___$_______________________________________________
+____________________________________________________________________________________$_____$______________________________________________
+________________________________________________?_______________________?___________$_____$______________________________________________
+____________________________________________________________________________________$_____$______________________________________________
+_____________________________________________________________________________________$___$_______________________________________________
+______________________________________________________________________________________$$$________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 28:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+______________________________________________________________________________________$$$________________________________________________
+_____________________________________________________________________________________$___$_______________________________________________
+____________________________________________________________________________________$_____$______________________________________________
+________________________________________________!_______________________!___________$_____$______________________________________________
+____________________________________________________________________________________$_____$______________________________________________
+_____________________________________________________________________________________$___$_______________________________________________
+______________________________________________________________________________________$$$________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 29-30:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+________________________________________________?_______________________?________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 31:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+________________________________________________)_______________________)________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+
+layer 32-33:
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________
+_________________________________________________________________________________________________________________________________________

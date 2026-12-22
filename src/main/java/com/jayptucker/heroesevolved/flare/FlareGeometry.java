@@ -32,6 +32,26 @@ public final class FlareGeometry {
         return progress >= 1 ? Stage.ARRIVED : Stage.STORM;
     }
 
+    // ---- the new world's two real weeks (FlareWatch) ----
+    /** The flare's last day in the new world is a real one: its heat, and everything that comes with it, starts there. */
+    public static final long LAST_DAY = java.time.Duration.ofDays(1).toMillis();
+
+    /**
+     * The new world's countdown as the same stages: with {@code remaining} milliseconds left of {@code length}, the storm
+     * builds up to {@link #CLOSE} while there is more than a real day to go, and the last quarter is that last day.
+     */
+    public static float twoWeeks(long remaining, long length) {
+        if (remaining <= 0) return 1;
+        if (remaining <= LAST_DAY) return Math.min(.9999F, 1 - (1 - CLOSE) * remaining / LAST_DAY);
+        return CLOSE * Math.clamp((length - remaining) / (float) Math.max(1, length - LAST_DAY), 0, 1);
+    }
+
+    /** How bright the new world's auroras are on {@code night} (the world's day) before anyone knows why: most nights a glow anyone would look up at, some nights the whole sky. */
+    public static float signs(long night) {
+        float h = (float) (((night + 1) * 0x9E3779B97F4A7C15L >>> 40) & 0xFFFF) / 65536F;
+        return .3F + .42F * h * h;
+    }
+
     /** How strong the storm is (auroras, brownouts), 0 to 1: faint at the start, building to its strongest as it hits. */
     public static float storm(float progress) {
         return progress < 0 ? 0 : .2F + .8F * Math.min(1, progress);

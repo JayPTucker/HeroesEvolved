@@ -1,0 +1,27 @@
+{
+  "structures": [
+    {
+      "structure": "heroesevolved:relay_station",
+      "weight": 3
+    },
+    {
+      "structure": "heroesevolved:noonday",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 10,
+    "salt": 20261222,
+    "locate_offset": [
+      8,
+      0,
+      8
+    ],
+    "exclusion_zone": {
+      "other_set": "heroesevolved:towns",
+      "chunk_count": 10
+    }
+  }
+}

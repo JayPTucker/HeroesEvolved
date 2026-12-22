@@ -960,7 +960,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     }
 
     /** A hit counts as charged: a full-strength swing, a critical arrow, or a blow of eight or more. */
-    static boolean charged(DamageSource source, float amount) {
+    public static boolean charged(DamageSource source, float amount) {
         if (source.getDirectEntity() instanceof AbstractArrow arrow) return arrow.isCritArrow();
         if (source.getEntity() instanceof Player player && source.getDirectEntity() == player && SylarEvents.fullSwing(player)) return true;
         return amount >= 8 && source.getEntity() instanceof Player;

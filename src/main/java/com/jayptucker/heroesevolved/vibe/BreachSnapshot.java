@@ -27,6 +27,8 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
     /** Equal reach in every direction, including above and below tilted openings. */
     public static final int REACH = 30;
     private static final int LIMIT = REACH * 2 + 1;
+    /** The longest side one may be read with (a build's: builds/BuildCopy). */
+    private static final int MOST = 64;
 
     /** Check the actual full chunks before capturing so their edges never become holes in the view. */
     public static boolean ready(ServerLevel level, Vec3 center) {
@@ -149,7 +151,7 @@ public record BreachSnapshot(BlockPos origin, int sizeX, int sizeY, int sizeZ, i
 
     public static BreachSnapshot read(FriendlyByteBuf buf) {
         BlockPos origin = buf.readBlockPos();
-        int sx = Math.clamp(buf.readVarInt(), 1, LIMIT), sy = Math.clamp(buf.readVarInt(), 1, LIMIT), sz = Math.clamp(buf.readVarInt(), 1, LIMIT);
+        int sx = Math.clamp(buf.readVarInt(), 1, MOST), sy = Math.clamp(buf.readVarInt(), 1, MOST), sz = Math.clamp(buf.readVarInt(), 1, MOST);
         int[] states = new int[sx * sy * sz];
         byte[] light = new byte[states.length];
         for (int i = 0; i < states.length; ) {

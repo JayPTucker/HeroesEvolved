@@ -298,7 +298,7 @@ One picture for every gift: **a sigil over the head** in the power's colour (the
 ## Admin commands
 
 - `/heroesevolved gifted give <power> [rarity] [evil|good]`: the nearest mob within 8 blocks gets a power.
-- `/heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]`. Only villagers and illagers can be given a power; `give` picks the nearest one.
+- `/heroesevolved gifted summon <power> [rarity] [pillager|vindicator|illusioner|evoker]`. Only villagers and illagers (and, in 2.0, the [Endborn](relics-and-dungeons.md)) can be given a power; `give` picks the nearest one.
 - `/heroesevolved gifted cleanse`: the nearest gifted mob loses its power.
 - `/heroesevolved gifted cast <move>`: the nearest gifted mob winds a move up at you.
 - `/heroesevolved gifted renegade [status|phase|ward|wreck]`: the nearest renegade's phase, health, ward and party weight

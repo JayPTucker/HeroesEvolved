@@ -125,6 +125,8 @@ public final class Markets {
         long day = Days.today(level), time = level.getDayTime() % 24_000, now = level.getGameTime();
         Projects.Tier tier = Projects.tier(level, v);
         Market m = v.market;
+        // No market with the flare days off (town/LastDays).
+        if (com.jayptucker.heroesevolved.town.LastDays.late(level)) { if (m != null) close(level, v, false); return; }
         if (m != null && (m.day != day || time < FROM || time > TO || tier == Projects.Tier.HAMLET)) { close(level, v, false); m = null; }
         // A market saved over a restart lost its traders (turned away on load): take it down and set it up again.
         if (m != null && !m.traders.isEmpty() && m.traders.stream().noneMatch(LIVE::contains)) { close(level, v, false); v.marketHeld = -1; m = null; }
