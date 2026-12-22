@@ -517,7 +517,9 @@ public final class BuildGameTests {
                 stores++;
                 for (int k = 0; k < c.getContainerSize(); k++) {
                     ItemStack in = c.getItem(k);
-                    if (in.is(ModItems.ASH.get())) ash++; else if (in.is(Items.IRON_INGOT) && in.getHoverName().getString().startsWith("Iron ")) whole++;
+                    if (in.is(ModItems.ASH.get())) ash++;
+                    // (A box is counted by what is in it. The gun is a stack like any other here: the server's own rules keep guns.)
+                    else if (!in.isEmpty() && !in.has(DataComponents.CONTAINER)) { whole++; if (!in.is(Items.IRON_INGOT)) HeroesEvolved.LOGGER.info("BUILDS a whole {} in {}", in, h.getLevel().getBlockState(q)); }
                     for (ItemStack boxed : in.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) if (boxed.is(ModItems.ASH.get())) ash++; else whole++;
                 }
             }
