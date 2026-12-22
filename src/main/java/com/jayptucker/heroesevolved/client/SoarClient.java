@@ -44,7 +44,9 @@ public final class SoarClient {
     private static ClientReserves.Held held() { Entity actor = actor(); return actor == null ? null : ClientReserves.get(actor.getId()); }
     private static boolean surfing(ClientReserves.Held h) { return h != null && h.power.equals("aurora") && h.flag(AuroraService.BOARD); }
     private static boolean sunflying(ClientReserves.Held h) { return h != null && h.power.equals("sunborn") && h.flag(SunbornService.FLYING); }
-    public static boolean active() { ClientReserves.Held h = held(); return surfing(h) || sunflying(h); }
+    private static boolean running(ClientReserves.Held h) { return h != null && h.power.equals("overgrowth") && h.flag(com.jayptucker.heroesevolved.overgrowth.OvergrowthService.RUNNING); }
+    public static boolean active() { ClientReserves.Held h = held(); return surfing(h) || sunflying(h)
+            || running(h); }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -96,6 +98,7 @@ public final class SoarClient {
     public static void gauges(List<Gauge> gauges) {
         ClientReserves.Held h = held();
         if (h != null && h.power.equals("worldwalking")) { shards(h, gauges); return; }
+        if (h != null && h.power.equals("overgrowth")) { bark(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -128,6 +131,20 @@ public final class SoarClient {
         if (cracked == 0 || h.surging() || h.spent()) return;
         int tint = last && flash ? 0xFFFFFFFF : last ? BROKEN : CRACK;
         gauges.add(Gauge.ring(cracked / (float) count, tint).middle(last ? "!" : Integer.toString(cracked), tint).label(last ? "SHATTERPOINT" : "CRACKED", last ? tint : HudGauges.LABEL));
+    }
+
+    private static final int BARK = 0xFFC08A55, BLOSSOM = 0xFFF97F98, LEAF = 0xFF9BCB5A;
+    /** Overgrowth's: rings of bark, a pip for each, and once one has opened, the three buds. */
+    private static void bark(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.BARK)) return;
+        int room = Math.max(1, Math.round(h.capacity)), rings = (int) (h.shown + .02F);
+        int color = h.spent() ? SPENT : h.surging() ? HudGauges.flash() ? 0xFFFFFFFF : LEAF : BARK;
+        gauges.add(Gauge.ring(h.surging() ? 1 : h.share(), color).middle(h.surging() ? "\u221E" : Integer.toString(rings)).pips(room, rings, color)
+                .label(h.spent() ? "WOODEN" : h.surging() ? "GONE WILD" : "BARK", h.spent() ? SPENT : h.surging() ? LEAF : HudGauges.LABEL));
+        int buds = Math.min(3, Math.round(h.glow * 3));
+        if (buds == 0 || h.surging() || h.spent()) return;
+        int tint = buds >= 3 && HudGauges.flash() ? 0xFFFFFFFF : BLOSSOM;
+        gauges.add(Gauge.ring(buds / 3F, tint).middle(buds >= 3 ? "OK" : Integer.toString(buds), tint).pips(3, buds, BLOSSOM).label(buds >= 3 ? "GO WILD" : "BUDS", buds >= 3 ? tint : HudGauges.LABEL));
     }
 
     private static int level() {

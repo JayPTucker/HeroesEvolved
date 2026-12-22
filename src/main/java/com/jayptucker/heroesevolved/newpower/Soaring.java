@@ -59,7 +59,9 @@ public final class Soaring {
     private static final int TAKEOFF = 8;
     private static final double TOP_SPEED = 5.8;
 
-    public enum Kind { SURF, SUN }
+    public enum Kind { SURF, SUN,
+        /** Overgrowth's Runner ({@code overgrowth/Runner}): a stem that carries them, never flight. */
+        RUNNER }
 
     public static final class Ride {
         public final ServerPlayer p;
@@ -82,6 +84,9 @@ public final class Soaring {
             flying = kind == Kind.SUN;
         }
         public boolean moving() { return Math.abs(forward) + Math.abs(strafe) > .01; }
+        public float forward() { return forward; }
+        public float strafe() { return strafe; }
+        public boolean descend() { return descend; }
     }
 
     private static final Map<UUID, Ride> RIDES = new HashMap<>();
@@ -99,12 +104,13 @@ public final class Soaring {
     public static Kind kind(ServerPlayer p) {
         if (NewPowers.wields(p, NewPowers.AURORA) && NewPowers.level(p, NewPowers.AURORA) >= SURF_LEVEL) return Kind.SURF;
         if (NewPowers.wields(p, NewPowers.SUNBORN) && NewPowers.level(p, NewPowers.SUNBORN) >= SUNFLIGHT_LEVEL) return Kind.SUN;
+        if (NewPowers.wields(p, NewPowers.OVERGROWTH) && NewPowers.level(p, NewPowers.OVERGROWTH) >= com.jayptucker.heroesevolved.overgrowth.Runner.LEVEL) return Kind.RUNNER;
         return null;
     }
 
     private static boolean allowed(ServerPlayer p, Kind kind) {
         return kind(p) == kind && PowerRules.canAct(p) && p.isAlive() && !p.isSpectator() && !p.isPassenger() && !p.isFallFlying()
-                && (kind == Kind.SURF || !p.isInWaterOrBubble());
+                && (kind != Kind.SUN || !p.isInWaterOrBubble());
     }
 
     public static boolean toggle(ServerPlayer p) {
@@ -113,6 +119,7 @@ public final class Soaring {
         if (kind == null || !allowed(p, kind)) return false;
         if (kind == Kind.SURF && Lodes.LODES.of(p) < BOARD_LODES) { say(p, "aurora.heroesevolved.no_board"); return false; }
         if (kind == Kind.SUN && Daylight.DAYLIGHT.of(p) < 3) { say(p, "sunborn.heroesevolved.too_dim"); return false; }
+        if (kind == Kind.RUNNER && !com.jayptucker.heroesevolved.overgrowth.Runner.started(p)) return false;
         var attribute = p.getAttribute(NeoForgeMod.CREATIVE_FLIGHT);
         if (attribute == null) return false;
         Ride r = new Ride(p, kind);
@@ -129,6 +136,9 @@ public final class Soaring {
             SetPiecePayload.send(r.level, Piece.AURORA_BOARD, p.position(), p.position().add(p.getLookAngle()), 1, p);
             r.level.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.PLAYERS, .5F, 1.6F);
             push(p, p.getDeltaMovement().multiply(1, 0, 1).add(0, .3, 0));
+        } else if (kind == Kind.RUNNER) {
+            com.jayptucker.heroesevolved.overgrowth.Bark.BARK.sync(p, true);
+            push(p, p.getDeltaMovement().multiply(1, 0, 1).add(0, .34, 0));
         } else {
             SetPiecePayload.send(r.level, Piece.SUN_TAKEOFF, p.position(), p.position().add(0, 1, 0), p.onGround() ? 1.4F : 1, p);
             r.level.playSound(null, p.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, .7F, 1.7F);
@@ -151,13 +161,15 @@ public final class Soaring {
             pool.amount = Math.min(Lodes.LODES.capacity(p), pool.amount + pool.away); pool.away = 0;
             Lodes.LODES.sync(p, true);
         }
+        if (r.kind == Kind.RUNNER) com.jayptucker.heroesevolved.overgrowth.Runner.stopped(p);
         if (!p.isAlive()) return;
         StyleMotion.cushion(p, 80);
-        if (soft && r.flying) {
+        if (soft && (r.flying || r.kind == Kind.RUNNER)) {
             p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, false, false));
             push(p, p.getDeltaMovement().multiply(.4, .25, .4));
         }
         if (r.kind == Kind.SUN) FlightVisualSyncService.syncToTrackingPlayers(p);
+        else if (r.kind == Kind.RUNNER) com.jayptucker.heroesevolved.overgrowth.Bark.BARK.sync(p, true);
         else Lodes.LODES.sync(p, true);
     }
 
@@ -207,7 +219,7 @@ public final class Soaring {
             if (!p.getAbilities().flying) { p.getAbilities().flying = true; p.onUpdateAbilities(); }
             if (r.level.getGameTime() - r.lastInput > 10) { r.forward = r.strafe = 0; r.rise = r.descend = false; }
             if (r.boost > 0) r.boost--;
-            if (!(r.kind == Kind.SURF ? surf(r) : sun(r))) continue;
+            if (!(r.kind == Kind.SURF ? surf(r) : r.kind == Kind.RUNNER ? com.jayptucker.heroesevolved.overgrowth.Runner.ride(r) : sun(r))) continue;
             r.wasRising = r.rise;
         }
     }
@@ -313,6 +325,8 @@ public final class Soaring {
         return true;
     }
 
+    /** Moves a rider whose going is worked out elsewhere (the Runner), swept like any other. */
+    public static void go(Ride r, Vec3 next) { fly(r, next); }
     private static void fly(Ride r, Vec3 next) {
         Vec3 pushed = next.lengthSqr() >= 1 ? SpeedService.swept(r.p, next, point -> com.jayptucker.heroesevolved.entity.EntityCarryService.canTravelTo(r.p, point), false)
                 .subtract(r.p.position()) : next;

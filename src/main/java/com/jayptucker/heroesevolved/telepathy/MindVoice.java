@@ -153,6 +153,11 @@ public final class MindVoice implements VoicechatPlugin {
             java.util.UUID id = sender.getPlayer().getUuid();
             if (TemporalVoiceState.frozen(id) || com.jayptucker.heroesevolved.story.prologue.PrologueService.silenced(id)) event.cancel();
         }, 1000);
+        // Overgrowth's plants like being talked to: only that somebody is speaking, never a word of it (overgrowth/Finds).
+        registration.registerEvent(MicrophonePacketEvent.class, event -> {
+            var sender = event.getSenderConnection();
+            if (sender != null && sender.getPlayer() != null && event.getPacket().getOpusEncodedData().length > 0) com.jayptucker.heroesevolved.overgrowth.Finds.heard(sender.getPlayer().getUuid());
+        }, 950);
         // Still ahead of Simple Radio, proximity and groups, so every way a frozen mouth is heard carries the ice.
         registration.registerEvent(MicrophonePacketEvent.class, ICE::microphone, 900);
         // Voice chat stops calling listeners once one cancels, so a puppeteer's voice is thrown into the body they hold

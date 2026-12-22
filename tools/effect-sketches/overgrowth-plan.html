@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overgrowth plan</title>
+<meta name="claude:search" content="The design plan for Overgrowth, a plant power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#a5c96a;--mark:#f98fa6;--edge:#4b6a33;--deep:#17230f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone plants a hedge, a vine and a tree while four monsters close in. The plants grow by themselves, come into blossom, and are all picked at once: the thorns fly, the vine snaps up and the tree drops its crop."></canvas>
+<div>
+<h1>Overgrowth</h1>
+<p>What you plant goes on growing until you pick it. Leave it alone and it mends your friends. Pick it, and it strikes your foes.</p>
+</div>
+</div>
+<div class="lead"><p>The plan for a 2.0 power that plants things and lets them grow. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="overgrowth.html">Watch the effect sketches</a> · <a href="overgrowth-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-it-goes-on-growing">The idea</a><a href="#leave-it-or-pick-it">The rule</a><a href="#what-stays-and-what-withers">What stays</a><a href="#gone-wild-the-overcharge">Gone Wild</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-willow-style">Fighting</a><a href="#getting-around">Travel</a><a href="#the-skill-tree-four-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#reactions">Reactions</a><a href="#the-story">Story</a><a href="#open-for-the-user">Questions</a></nav>
+<main>
+<section class="part" id="the-idea-it-goes-on-growing">
+<h2>The idea: it goes on growing</h2>
+<p>You put a seed in the ground and it takes. From then on it doesn't need you. It goes on growing by itself, while you fight, while you run, while you're looking the other way.</p>
+<p>So every fight has two clocks. There's the one everybody is fighting by, and there's yours: what you planted ten seconds ago is taller now, and it's nearly ready.</p>
+<ul><li><b>What it is for:</b> support. You give your side ground worth standing on: cover, a hand up, somewhere to mend. And when it's ready, you can turn all of it on your foes at once.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Leaf green</b> is still growing. <b>Bark brown</b> is holding: it's strong now. <b>Quince pink</b>, the blossom, is ready.</li><li><b>Its shapes</b> are a growing plant's: a pair of seed leaves, a curled tip that unrolls as it reaches, canes that arch over and root again, and a five-petalled blossom.</li><li><b>Element:</b> growth. See "Reactions".</li><li><b>Never</b> glowing green, never a beam, never a bar of health. Plants are solid things that stand in the light.</li></ul>
+</section>
+<section class="part" id="leave-it-or-pick-it">
+<h2>Leave it or pick it <a class="watch" href="overgrowth.html#rule">Watch it</a></h2>
+<p>This is the rule the whole power is made of: <b>what you plant goes on growing until you pick it.</b></p>
+<p>Everything you plant goes through three ages, and you can see which it's in from across a field.</p>
+<table class="stack"><thead><tr><th>Age</th><th>When</th><th>What it looks like</th></tr></thead><tbody>
+<tr><td><b>Sprout</b></td><td>At once</td><td>All green, small, its tips still curled</td></tr>
+<tr><td><b>Grown</b></td><td>After 3 seconds</td><td>Bark on the stem, leaves open, thorns out</td></tr>
+<tr><td><b>Ripe</b></td><td>After 8 seconds</td><td>In blossom</td></tr>
+</tbody></table>
+<ul><li><b>It does its job from the first moment.</b> A sprout already pricks, holds or stops an arrow. It just does it better later.</li><li><b>A plant with hold of a foe drinks from it,</b> and grows twice as fast.</li><li><b>Leave a ripe plant and it mends.</b> Anyone on your side within 4 blocks of its blossom slowly heals, you too.</li><li><b>Pick a ripe plant and it strikes.</b> It goes off all at once, as hard as it is old, and it's gone.</li><li><b>So every ripe plant is a choice:</b> keep it for your friends, or spend it on your foes. That's the whole power.</li></ul>
+<p>There is no healing move. You never heal anybody. You leave something alone, and it does.</p>
+<table class="stack"><thead><tr><th>Plant</th><th>Leave it</th><th>Pick it</th></tr></thead><tbody>
+<tr><td><b>Burr</b>, stuck on a foe</td><td>It flowers on them, and every friend who strikes them mends a little</td><td>The pod bursts: hurts them and everyone within 3 blocks, and throws a new burr onto each</td></tr>
+<tr><td><b>Tendril</b>, with hold of a foe</td><td>The leash gets shorter by itself until it's at the root and can't lift its arms</td><td>It snaps up like a spring, and throws them where you look</td></tr>
+<tr><td><b>Hedge</b></td><td>It's cover, it blossoms on your side, and it leans over and walks at your foes, a block a second</td><td>Every thorn on it flies where you look</td></tr>
+<tr><td><b>Tree</b></td><td>Shelter from above, and everyone under it mends</td><td>The whole crop comes down on whoever's beneath</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="how-it-plays-plant-wait-pick">
+<h2>How it plays: plant, wait, pick <a class="watch" href="overgrowth.html#garden">Watch it</a></h2>
+<ol><li><b>Plant.</b> Each move puts something in the ground, on a wall or on a foe, and it starts working right away.</li><li><b>Wait.</b> Fight somewhere else, or fight beside it. A leash rooted behind your hedge will drag its foe through the thorns without you.</li><li><b>Pick.</b> One at a time as each comes ripe, or everything at once.</li></ol>
+<p><b>Bark is your gauge.</b> It grows up your arms in rings, from the wrists. Waiting is free, and <b>hurrying costs a ring</b>: hold any of your moves and you feed the plant from your own bark, one ring for each age. So a sudden fight starts with two or three things already in blossom, and a long one is won by whoever planted early.</p>
+<ul><li>You have <b>4 rings</b> at Level 1, then 6, 8 and 10. That's also how many plants you can keep out. One more, and your oldest goes to seed.</li><li><b>Picking a ripe plant gives you a ring back.</b> Otherwise they grow back by themselves, one every 8 seconds, twice as fast with sun or rain on your skin.</li><li>A small ring at the top left counts them, drawn as the rings of a cut trunk. Nothing else has to be watched.</li></ul>
+<p><b>What beats it:</b> fire, an axe, and not standing still for it. Foes can burn a plant, hack it or trample a sprout, and a fight that moves fifty blocks away leaves your garden behind. A player who sees blossom should back off or cut it down.</p>
+</section>
+<section class="part" id="what-stays-and-what-withers">
+<h2>What stays and what withers <a class="watch" href="overgrowth.html#ash">Watch it</a></h2>
+<ul><li><b>Your plants aren't blocks.</b> They stand on the ground, stop what they should stop, and take no block's place. Grass and flowers they came up through are there again when they've gone.</li><li><b>They wither.</b> A ripe plant lasts 30 seconds, goes brown, drops its petals and is gone. So do all of them if you die or go more than 64 blocks away.</li><li><b>They're gentle with what people built.</b> They'll root on any floor, planks and stone too, but they only grip it. Nothing cracks, nothing is replaced, and nothing grows through a wall.</li><li><b>Farms like you.</b> You never trample crops. Crops and saplings within 4 blocks of a ripe plant come on faster, if you're allowed to build there.</li><li><b>A hedge never traps a friend.</b> Its canes lean out of the way as you or a friend walk up, and close again behind. A tree coming up under a friend lifts them, or grows beside them. A hollow trunk opens for whoever is inside the moment they step out. A tendril lets go of a friend who sneaks.</li><li><b>Two things do stay,</b> and only where you may build: a Living Bridge (see "Getting around"), and burnt land you've brought back.</li><li><b>Burnt land comes back.</b> Where the flare, a fire or a blast has scorched the ground, it turns green again round every plant of yours that ripens: ash to earth, earth to grass, then flowers. It's rich ground too. Things grow fastest there of all.</li></ul>
+</section>
+<section class="part" id="gone-wild-the-overcharge">
+<h2>Gone Wild (the overcharge) <a class="watch" href="overgrowth.html#wild">Watch it</a></h2>
+<p>With every ring of bark on, each ripe plant you pick opens a bud on your shoulders. With three open, press Burr and Tendril together.</p>
+<ul><li><b>For 8 seconds you're in full leaf.</b> Boughs come up from your shoulders. Everything you plant comes up ripe, and costs nothing.</li><li><b>But now you're planted too.</b> The rule goes for you: you go on growing. Roots catch at your feet, you slow a little more each second, and the bark climbs from your knees.</li><li><b>Pick yourself.</b> Press Spring at any time and the bark bursts off you in thorns and petals. The longer you left it, the harder it goes, like any plant.</li><li><b>Leave it too long and you're a tree.</b> At 8 seconds the wood closes over your face. You can't move or act for 6 seconds. Foes can hack at you, though the wood takes half of it. A friend with an axe can have you out sooner. Then the trunk splits, and you step out with bare arms.</li><li><b>You're a tree in blossom, though.</b> Everyone on your side within 8 blocks mends the whole time.</li></ul>
+<p>The best part of the overcharge and the price for it are the same thing: you didn't stop growing.</p>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows <a class="watch" href="overgrowth.html#bark">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Level</th><th>Rings</th><th>How Overgrowth looks</th></tr></thead><tbody>
+<tr><td>1</td><td>4</td><td>Rings of bark at the wrists. Young grass comes up round your feet if you stand still</td></tr>
+<tr><td>10</td><td>6</td><td>Bark to the elbows. A few leaves on your shoulders, which turn to face the sun</td></tr>
+<tr><td>20</td><td>8</td><td>Bark to the shoulders. Small flowers open in your footprints and close behind you</td></tr>
+<tr><td>30</td><td>10</td><td>A crown of short boughs in leaf. They blossom whenever something of yours is ripe</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Each changes with how you press it. <b>Hold is always the same: feed it.</b> So is sneaking: it plants something that waits.</p>
+<section class="move"><h3>Burr <small>Level 1</small> <a class="watch" href="overgrowth.html#burr">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Flick a burr up to 24 blocks. It sticks to whatever it hits, a foe, a wall, a shield, and goes on growing there. It pricks, then it drags at them, then it's a pod about to burst</dd></div><div><dt>Hold</dt><dd>Feed it in your palm. One ring and it lands grown. Two, and it's ripe and bursts on whoever it hits</dd></div><div><dt>In the air</dt><dd>Scatter five in a ring where you'll come down</dd></div><div><dt>Sprinting</dt><dd>They shake off your sleeves behind you, onto whoever is chasing</dd></div><div><dt>Sneaking</dt><dd>Set one by hand on the ground, a wall or a friend. It sleeps until a foe comes close, or strikes that friend</dd></div><div><dt>Right after a dodge</dt><dd>Slapped on the attacker's back as it goes by, already grown</dd></div></dl></section>
+<section class="move"><h3>Tendril <small>Level 1</small> <a class="watch" href="overgrowth.html#tendril">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A vine reaches out of the ground at your feet, up to 16 blocks, and takes hold of what you look at. A foe is on a leash that keeps getting shorter. A falling friend is caught and set down; a downed one is drawn back to you</dd></div><div><dt>Hold</dt><dd>Feed it, and it coils at once and hauls them in</dd></div><div><dt>In the air</dt><dd>It takes a ledge or a bough, and coils you up to it</dd></div><div><dt>Sprinting</dt><dd>It runs along the ground ahead and takes the first foe off its feet</dd></div><div><dt>Sneaking</dt><dd>Bend a sapling down into a snare. The first foe to step there is whipped up by one ankle and hangs, until you pick it</dd></div><div><dt>Right after a dodge</dt><dd>Round the attacker's arm, and its next blow is pulled wide</dd></div></dl></section>
+<section class="move"><h3>Spring <small>Level 3</small> <a class="watch" href="overgrowth.html#spring">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Pick everything you have out within 32 blocks. Each goes as hard as it is old</dd></div><div><dt>Hold</dt><dd>Not yet: spring runs out from your feet along the ground, and everything it reaches ages, a ring at a time. Let go to pick it all</dd></div><div><dt>In the air</dt><dd>Come down hard, and pick only what's near where you land</dd></div><div><dt>Sprinting</dt><dd>They go one by one as you run past them</dd></div><div><dt>Sneaking</dt><dd>Pick only the one you look at</dd></div><div><dt>Right after a dodge</dt><dd>The nearest one answers for you, straight at the attacker</dd></div></dl></section>
+<section class="move"><h3>Hedge <small>Level 6</small> <a class="watch" href="overgrowth.html#hedge">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Thorns in a line seven blocks long. Knee high at once, over your head in 3 seconds. Shots stop in it, foes are held on it, friends walk through</dd></div><div><dt>Hold</dt><dd>Feed it: full height at once, and it follows your aim, so you can draw it round a corner</dd></div><div><dt>In the air</dt><dd>A ring of it closes round where you land</dd></div><div><dt>Sprinting</dt><dd>It comes up behind you, along the way you ran</dd></div><div><dt>Sneaking</dt><dd>A bower: it arches right over you and whoever is with you</dd></div><div><dt>Right after a dodge</dt><dd>One cane whips up between you, and takes the next blow</dd></div></dl></section>
+<section class="move"><h3>Tree <small>Level 10</small> <a class="watch" href="overgrowth.html#tree">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A tree where you look. A post at first, then a trunk to stand behind, then a crown nine blocks wide</dd></div><div><dt>Hold</dt><dd>Feed it, and it comes up under your feet and takes you with it, 12 blocks up, with anyone beside you</dd></div><div><dt>In the air</dt><dd>A bough reaches out of the nearest trunk, wall or cliff, and you land on it</dd></div><div><dt>Sprinting</dt><dd>It comes up leaning, and you run up the trunk and off the end</dd></div><div><dt>Sneaking</dt><dd>A hollow trunk closes round you, or the friend you look at, for up to 5 seconds. Nothing gets in</dd></div><div><dt>Right after a dodge</dt><dd>It comes up right under the attacker</dd></div></dl></section>
+<ul><li><b>Until Spring opens at Level 3</b> you pick a plant by striking it.</li><li><b>A boss</b> can't be held, hung or thrown. A Tendril slows it, a Burr rides on it and ripens like on anyone, and a hedge is still cover.</li><li><b>Friends</b> are never pricked, held or hit by anything of yours. Anyone at all can bring a plant on with bone meal.</li><li><b>Where it's rooted matters.</b> A leash pulls toward the spot you stood when you threw it. Stand behind your hedge.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-willow-style">
+<h2>Movement and fighting: Willow style <a class="watch" href="overgrowth.html#willow">Watch it</a></h2>
+<p>Overgrowth fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. <b>It bends, and comes back.</b> Feet stay where they were put; everything above them whips.</p>
+<ul><li><b>Three strikes:</b> a green cane whips out of the sleeve, backhand; back again the other way, lower; then both hands sweep down and up, a root heaves out of the ground, and the foe leaves its feet with a burr on it.</li><li><b>The dodge is Sway:</b> you go over like a branch, flat to the ground, and the blow passes above you. Then you spring upright up to 4 blocks along, with an evasion window. Your hand brushed the ground on the way down, and a burr is growing there now.</li><li><b>The counter is Snap Back:</b> the bend is still in your back. Your next blow comes out of it, twice as hard, and throws.</li><li><b>At rest</b> you stand loose with your weight on one leg, moving a little, as if there were wind.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The sow</b></td><td>Underarm, from the hip, hand opening low. The eyes are on the spot, never on the hand</td></tr>
+<tr><td><b>The reach</b></td><td>A long slow lean from the heel out through the open hand, the way a plant leans to a window. Then the grip, and the pull comes from the back</td></tr>
+<tr><td><b>The bend</b></td><td>Feet stay. The body goes over like a branch, waits one beat at the bottom, and comes back faster than it went</td></tr>
+<tr><td><b>The pick</b></td><td>Both hands close and pull up to the chest, like pulling a weed. The head tips back and the shoulders open</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="overgrowth.html#runner">Watch it</a></h2>
+<p>Outside the tree, for every Overgrowth.</p>
+<ul><li><b>Good footing (Level 1).</b> Leaves, vines, bushes and webs never slow or scratch you. You climb vines and leaves twice as fast as anyone.</li><li><b>The Runner (Level 6).</b> It's the long stem a strawberry sends out. Double-tap Jump: one as thick as you are comes up under your feet and carries you along on its tip, where you look, twice as fast as a sprint. Over water and lava, across gaps, up a cliff. It reaches 24 blocks from its root, and roots again wherever it touches the ground, so you can go on. Sneak to step off.</li><li><b>It stays behind you for 30 seconds,</b> and anyone can run along it. Every way you've gone is a way for everybody else.</li><li><b>Dandelion (Level 10).</b> Hold Jump as you fall and a seed clock opens over your hand. You drift down with the wind, and so does every friend within 6 blocks who does the same.</li><li><b>Living Bridge (Level 20).</b> Stay sneaking as you step off, and that Runner doesn't wither. It thickens, sends down roots, grows a rail along each side, and it's a bridge until you pick it. One at a time, two at Level 30, and only where you may build. From Level 20 a Runner also reaches 48 blocks.</li></ul>
+<p>You never fly. What carries you always has its other end in the ground.</p>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="overgrowth.html#evolutions">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Burr</td><td><b>Weeds:</b> every pod that bursts throws three more burrs, and they grow too, until you have all the plants you can keep</td><td><b>Hard Nut:</b> one heavy nut, thrown overarm. It lands like a cannonball, dents armour, and a sapling to stand behind comes up where it stops</td></tr>
+<tr><td>10</td><td>Tendril</td><td><b>Strangler:</b> when the leash runs out, the vine goes on, up the foe and round it, and squeezes</td><td><b>Long Line:</b> twice as long, and it takes hold of two things at once: a foe to a tree, or two cliffs, and anyone can slide along it</td></tr>
+<tr><td>14</td><td>Hedge</td><td><b>Creeping:</b> it never stops walking. It goes on after your foes, up to 24 blocks, until you pick it</td><td><b>Blackthorn:</b> it stays put, twice as high, and whoever strikes it or anyone behind it gets a thorn</td></tr>
+<tr><td>14</td><td>Spring</td><td><b>Early Spring:</b> whatever you pick counts as grown, even a sprout a second old</td><td><b>Late Harvest:</b> leave a ripe plant 5 seconds more and it swells. Pick it then and it strikes half as hard again</td></tr>
+<tr><td>23</td><td>Tree</td><td><b>Timber:</b> pick it and it falls where you look, 16 blocks of trunk</td><td><b>Evergreen:</b> it stands until you pick it or plant another, and it mends at every age</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-four-branches">
+<h2>The skill tree: four branches</h2>
+<p>Three branches open from Level 1 and the fourth, <b>Old Growth</b>, from Level 20. Capstones open at 18; Evolving at 20 holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.</p>
+<p>You get 33 skill points by Level 30 and the whole tree costs about 53, so a build is a choice. Any earlier skill in the same branch opens the next.</p>
+<h3>Thorn (what your plants do to foes)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Barbed</b></td><td>Passive</td><td>A burr hurts whoever wears it each time they sprint, jump or strike</td></tr>
+<tr><td>3</td><td><b>Hitchhikers</b></td><td>Passive</td><td>A foe that bumps into one wearing a burr picks up a burr of its own</td></tr>
+<tr><td>6</td><td><b>Quills</b></td><td>Active</td><td>Thorns burst out of your own bark, all round. Everyone within 3 blocks is pricked and thrown back. It costs two rings</td></tr>
+<tr><td>10</td><td><b>Weeds / Hard Nut</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Four Seasons</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>14</td><td><b>Creeping / Blackthorn</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Bitter Harvest</b></td><td>Passive</td><td>A foe that dies with a plant of yours on it drops seed: a burr flies to each of the three nearest foes</td></tr>
+<tr><td>18</td><td><b>Keep Off the Grass</b></td><td>Capstone</td><td>Your ripe plants strike by themselves at any foe within 3 blocks, one thorn at a time, and stay ripe</td></tr>
+</tbody></table>
+<h3>Vine (reaching, holding, getting clear)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Soft Landing</b></td><td>Passive</td><td>A friend you caught or pulled can hold on, be towed, and let go when they like</td></tr>
+<tr><td>3</td><td><b>Tight Rein</b></td><td>Passive</td><td>Each time a foe on a leash strikes, its leash gets a block shorter</td></tr>
+<tr><td>6</td><td><b>Trellis</b></td><td>Active</td><td>Vines climb the wall you look at, up to 12 blocks, and anyone can climb them for a minute. Over a gap, they're a net to walk on</td></tr>
+<tr><td>6</td><td><b>Grafting</b></td><td>Passive</td><td>Throw a Tendril from one of your plants to another and they're one plant: feed either, and both grow</td></tr>
+<tr><td>10</td><td><b>Strangler / Long Line</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Knot</b></td><td>Active</td><td>Every foe you have on a leash is hauled to the middle of them all and tied in one knot for 3 seconds</td></tr>
+<tr><td>14</td><td><b>Reaching</b></td><td>Passive</td><td>A Tendril whose foe has died or got away feels round for another within 8 blocks</td></tr>
+<tr><td>18</td><td><b>Deep Hold</b></td><td>Capstone</td><td>Bosses too: each Tendril on a boss slows it more, up to four, and with four on it can't leap, charge or blink away</td></tr>
+</tbody></table>
+<h3>Blossom (friends)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Nectar</b></td><td>Passive</td><td>The first friend to touch a plant when it ripens gets a drink: stamina and food</td></tr>
+<tr><td>3</td><td><b>Cool Shade</b></td><td>Passive</td><td>Friends beside your hedge or under your tree don't burn, and the flare's heat can't reach them</td></tr>
+<tr><td>6</td><td><b>Poppies</b></td><td>Active</td><td>A patch of poppies five blocks wide. Foes who walk in slow, nod and fall asleep for 4 seconds. The blow that wakes one lands twice as hard</td></tr>
+<tr><td>6</td><td><b>Pocket Seed</b></td><td>Active</td><td>Give a friend a seed. The next time they fall below 4 hearts it opens, and bark closes over them for 2 seconds</td></tr>
+<tr><td>10</td><td><b>Open Garden</b></td><td>Passive</td><td>Friends can pick your plants with an empty hand, and they strike where that friend looks</td></tr>
+<tr><td>14</td><td><b>Early Spring / Late Harvest</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Windfall</b></td><td>Passive</td><td>A ripe plant you pick drops a fruit. Anyone can eat it: 2 hearts</td></tr>
+<tr><td>18</td><td><b>Perennial</b></td><td>Capstone</td><td>Once every 10 seconds, a plant you pick comes straight up again from its root, already grown</td></tr>
+</tbody></table>
+<h3>Old Growth (opens at Level 20)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>20</td><td><b>Heartwood</b></td><td>Passive</td><td>You can stay wild for 4 seconds longer before the wood closes</td></tr>
+<tr><td>21</td><td><b>Mast Year</b></td><td>Active</td><td>For 6 seconds everything you plant comes up in threes</td></tr>
+<tr><td>23</td><td><b>Timber / Evergreen</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>25</td><td><b>The Wood Walks</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>27</td><td><b>One Root</b></td><td>Passive</td><td>Stand still beside any plant of yours and you can plant beside any other, however far, as if you stood there</td></tr>
+<tr><td>27</td><td><b>Still in There</b></td><td>Passive</td><td>When the wood closes on you, you can still plant and pick</td></tr>
+<tr><td>30</td><td><b>Let It Grow</b></td><td>Capstone</td><td>Nothing you plant withers until you pick it, and you can keep twice as many</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signatures">
+<h2>Signatures <a class="watch" href="overgrowth.html#seasons">Watch it</a></h2>
+<ul><li><b>Four Seasons (Level 10, Thorn).</b> You press both palms to the ground, and a whole year goes by inside a ring 12 blocks across. <b>Spring:</b> shoots come up under everyone and take them off their feet. <b>Summer:</b> boughs close over them and hold. <b>Autumn:</b> every leaf comes down brown and hard, and every one cuts. <b>Winter:</b> it's bare, and the boughs they're hanging in snap. Four seconds, start to finish. A pair of seed leaves at every place along the ring shows where it will be, a second before.</li><li><b>The Wood Walks (Level 25, Old Growth).</b> You lift your arms and everything you have growing pulls its roots out of the ground. Trees stand up on them. For 12 seconds they walk at whoever you look at, slow and heavy, and swing their boughs. The older they were, the bigger they are. Then they stop where they stand, root again, and are trees. With nothing planted, one tree comes up and walks.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="overgrowth.html#supers">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Flytrap</b></td><td>Two leaves as big as a house open flat under your foes, spines up along the rims. Half a second to get off them. They close, chew three times, and spit out what's left. A boss is bitten, not held</td></tr>
+<tr><td>Defense</td><td><b>Old Oak</b></td><td>An oak comes up behind your team, older than anything near it. For 12 seconds its boughs reach down and catch every shot, and sweep off whoever comes close</td></tr>
+<tr><td>Support</td><td><b>Harvest Home</b></td><td>An orchard comes up, a tree for each friend within 24 blocks, already in fruit. A bough hands you one: hearts, and all your stamina. Boughs lift the downed to their feet</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques</h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Talk to Them</b></td><td>Talk out loud beside your plants (on voice chat), or play them a note block or a jukebox</td><td>They grow twice as fast for as long as you go on</td></tr>
+<tr><td><b>Busy Bees</b></td><td>Let something ripen near a bee nest</td><td>The bees come to it, and go for anyone who harms your garden</td></tr>
+<tr><td><b>Born of Fire</b></td><td>Let a ripe plant burn</td><td>Some seeds only open in a fire. Four burrs jump out of it at the nearest foes, already grown</td></tr>
+<tr><td><b>Scarecrow</b></td><td>Throw a Tendril round a carved pumpkin</td><td>It stands up on a stake with straw arms, and monsters keep 6 blocks away until something knocks it down</td></tr>
+<tr><td><b>Mistletoe</b></td><td>Set a burr on the underside of a bough, and have two friends stand beneath</td><td>Both of them mend, fast, for as long as they stay together</td></tr>
+<tr><td><b>Reed</b></td><td>Sneak and throw a Tendril while you're under water</td><td>It comes up as a hollow reed, and you breathe through it</td></tr>
+<tr><td><b>Cactus</b></td><td>Throw a burr on sand</td><td>It comes up as a cactus: grown at once, no water needed, and it never blossoms</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="reactions">
+<h2>Reactions <a class="watch" href="overgrowth.html#reactions">Watch it</a></h2>
+<p>Overgrowth's element is growth. Reactions happen on their own. Sunborn's, Worldwalking's and Redshift's pages already promise theirs; the others arrive with the powers they need.</p>
+<table class="stack"><thead><tr><th>With</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Sunborn (light)</td><td>Everything of yours that a Sunspot touches is ripe at once</td></tr>
+<tr><td>Worldwalking (the between)</td><td>A vine grown into one seam comes out of every other, and takes hold there too</td></tr>
+<tr><td>Redshift (speed)</td><td>Seeds caught in a runner's wake come up along the whole road as a hedge</td></tr>
+<tr><td>Aurora (iron)</td><td>Burrs ride on her Lodes. Every foe a Lode cuts is planted</td></tr>
+<tr><td>Heavyweight (strength)</td><td>They can tear a grown tree up whole and swing it. Thrown, it takes root where it lands</td></tr>
+<tr><td>Shade (shadow)</td><td>A tree is a patch of dark at noon: Shade can step in and out of its shade</td></tr>
+<tr><td>Duplication (copies)</td><td>A copy left standing beside your plants tends them, and they ripen in half the time</td></tr>
+<tr><td>Mirage (illusion)</td><td>A false hedge with your real one hidden in it: foes who learn to walk through walk into thorns</td></tr>
+<tr><td>Entropy (decay)</td><td>Rot is good soil. Whatever of yours Entropy rots comes straight up again out of it, ripe</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Good earth: grass, soil, farmland, moss, mud. Everything ages a quarter faster</td><td>Sand, bare stone, planks and metal: a quarter slower</td></tr>
+<tr><td>Sun or rain on a plant: a ring back twice as fast</td><td>Dark and underground: it grows, but blossom stays half shut and mends half as much</td></tr>
+<tr><td>Woods and farms: anything already growing there leans in and thickens yours</td><td>Open water: only pads and reeds, low and easily cut. The snow: ripe takes twice as long</td></tr>
+<tr><td>Burnt ground and ash: fastest of all</td><td>The new Nether and End: the plants come up bare. They hold and strike, but don't blossom</td></tr>
+<tr><td>The flare's last days: twice as fast, and they wither twice as fast too</td><td>Fire: it spreads through a garden from plant to plant</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>Geokinesis</b></td><td>A wall of rock is as good as it will ever be the moment it's up, it stops friends too, and then it crumbles. A hedge starts knee high, lets friends through, and is best at the end</td></tr>
+<tr><td><b>Aurora</b></td><td>Ribbons come from her hand and hold from the moment they land. A Tendril is rooted where you stood, and time does the pulling, through whatever you put in between</td></tr>
+<tr><td><b>Regeneration, Healing Water</b></td><td>Those heal a body because you did it. Here nobody is healed by you. What you leave alone does it, and stops when you pick it</td></tr>
+<tr><td><b>Matter Assembly</b></td><td>A construct is finished when its last piece lands. A plant never is. And bark isn't spent on building, only on hurrying</td></tr>
+<tr><td><b>Conjured armour</b></td><td>Bark is a gauge, not armour. It stops nothing, until you leave it too long</td></tr>
+<tr><td><b>Duplication</b></td><td>The Wood Walks is 12 seconds long, and trees only go where you look</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-story">
+<h2>The story</h2>
+<p>These wait for the crossing and the story of 2.0.</p>
+<ul><li><b>Who gets it:</b> it's one of the sets handed out at random, but not to someone who had Geokinesis or Regeneration. The plan says nobody gets something close to what they had.</li><li><b>Awakening:</b> they're down, in the ash of a crater, with something standing over them. Between the fingers of one hand a single shoot has come up. It curls round a finger. Then the whole crater goes green at once.</li><li><b>What the scientist says:</b> he explains that nearly all of a tree is made out of air and light (right, and he loves saying it). He thinks you feed the plants yourself, so you ought to eat more (half right: bark), and that they need the sun to grow at all (wrong: they only like it).</li><li><b>At the turning</b> (suggested): your roots hold the array's towers up while the storm tries to take them down.</li><li><b>After the flare:</b> the land is burnt from one end to the other, and you're the one who can bring it back. Every place you fight, garden or walk comes back greener. If the story has a last quiet chapter, it's yours.</li></ul>
+</section>
+<section class="part" id="open-for-the-user">
+<h2>Questions for you</h2>
+<ol><li><b>The rule.</b> Leave it and it mends, pick it and it strikes. Is that the power you want?</li><li><b>Healing.</b> The plan had a flower that heals friends. I made it the blossom on everything instead, so there's no healing move, only plants you choose not to pick. Is that the right amount?</li><li><b>Turning into a tree.</b> Is 6 seconds stuck in the wood the right price for staying wild too long?</li><li><b>Things that stay.</b> <i>Suggested: only a Living Bridge and burnt land brought back, only where that player may build.</i> Or nothing at all?</li><li><b>The blossom colour.</b> <i>Suggested: quince, the soft pink of fruit blossom, a little cooler than Duplication's coral. With the green and the brown it isn't any flag.</i></li><li><b>Talk to Them</b> listens for whether you're talking on voice chat, never to what you say. Is that fun, or strange?</li><li><b>The names:</b> Burr, Tendril, Spring, Hedge, Tree; Gone Wild; Willow style; the Runner.</li><li>Anything to cut, or any move you want that isn't here.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="overgrowth.js"></script>
+<script src="powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "garden", "from": 30, "still": 132}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

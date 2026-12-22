@@ -185,6 +185,7 @@ public final class ModPayloads {
                 CameraShakePayload::handle
             )
             .playToClient(SeamPayload.TYPE, SeamPayload.STREAM_CODEC, SeamPayload::handle)
+            .playToClient(PlantPayload.TYPE, PlantPayload.STREAM_CODEC, PlantPayload::handle)
             .playToClient(OldLandPayload.TYPE, OldLandPayload.STREAM_CODEC, OldLandPayload::handle)
             .playToClient(StayedPayload.TYPE, StayedPayload.STREAM_CODEC, StayedPayload::handle)
             .playToClient(OldWalkPayload.TYPE, OldWalkPayload.STREAM_CODEC, OldWalkPayload::handle)

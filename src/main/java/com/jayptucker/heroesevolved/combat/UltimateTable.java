@@ -110,6 +110,10 @@ final class UltimateTable {
         m.put("worldwalking_thousand_doors", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.OFFENSE);
         m.put("worldwalking_other_side", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.DEFENSE);
         m.put("worldwalking_crossroads", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.SUPPORT);
+        // Overgrowth
+        m.put("overgrowth_flytrap", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.OFFENSE);
+        m.put("overgrowth_old_oak", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.DEFENSE);
+        m.put("overgrowth_harvest_home", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

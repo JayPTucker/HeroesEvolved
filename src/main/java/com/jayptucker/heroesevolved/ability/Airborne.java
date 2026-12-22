@@ -58,6 +58,8 @@ public final class Airborne {
         return player.hurtMarked
                 || StaminaDrain.active(player)
                 || TimeStopService.isStopped(player)
+                // On a crown, a bough, a Runner: something holds them up, though it is no block.
+                || com.jayptucker.heroesevolved.overgrowth.GrowthSolids.holdsUp(player)
                 || TimeStopService.hasActiveField(player)
                 || TimeSlowService.reaches(player)
                 // They hang where they come out of the sky for as long as their game takes to load the new world.

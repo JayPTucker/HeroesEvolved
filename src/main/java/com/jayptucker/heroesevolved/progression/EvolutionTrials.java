@@ -41,7 +41,8 @@ public final class EvolutionTrials {
             Map.entry("power_absorption", new Trial("Draw 15 powers out of people and creatures", 15)),
             Map.entry("aurora", new Trial("Turn 40 hostile projectiles aside with your field", 40)),
             Map.entry("sunborn", new Trial("Hit 40 enemies with light bent by a prism, a lens or a glance off something", 40)),
-            Map.entry("worldwalking", new Trial("Send 40 things through your seams: shots, foes, friends or yourself", 40))
+            Map.entry("worldwalking", new Trial("Send 40 things through your seams: shots, foes, friends or yourself", 40)),
+            Map.entry("overgrowth", new Trial("Pick 40 of your plants once they are in blossom", 40))
     );
 
     private EvolutionTrials() {}

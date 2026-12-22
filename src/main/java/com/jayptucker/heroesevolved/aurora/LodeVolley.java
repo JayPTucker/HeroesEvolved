@@ -117,6 +117,7 @@ public final class LodeVolley {
                 // Flechettes find the weak spot: high on the body strikes harder.
                 if (needle && next.y > met.getY() + met.getBbHeight() * .72) { hurt *= 1.6; sound(p, next, SoundEvents.PLAYER_ATTACK_CRIT, 1, 1.4F); }
                 Casts.hurt(p, met, AuroraField.damage(p, hurt));
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthService.cut(p, met);
                 if (hurt > damage * 1.45 && !needle) met.igniteForSeconds(3);
                 Casts.move(met, next.subtract(at).normalize().scale(needle ? .12 : .28).add(0, .08, 0));
                 AuroraField.magnetize(p, met);
@@ -182,6 +183,7 @@ public final class LodeVolley {
                 if (Math.abs(foe.getY() + foe.getBbHeight() * .5 - heart.y) > 2.2 || age - cut.getOrDefault(foe.getUUID(), -100) < (saw ? 7 : 9)) continue;
                 cut.put(foe.getUUID(), age);
                 Casts.hurt(p, foe, AuroraField.damage(p, saw ? 2.2 : 1.4));
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthService.cut(p, foe);
                 AuroraField.magnetize(p, foe);
                 Vec3 out = foe.position().subtract(p.position()).multiply(1, 0, 1).normalize();
                 // The ring turns: it throws whoever touches it round and off.
@@ -213,6 +215,7 @@ public final class LodeVolley {
                     if (age < lands) return true;
                     for (LivingEntity foe : StyleHits.foes(p, at.add(0, .8, 0), 2)) {
                         Casts.hurt(p, foe, AuroraField.damage(p, 3.2));
+                        com.jayptucker.heroesevolved.overgrowth.OvergrowthService.cut(p, foe);
                         Casts.move(foe, foe.position().subtract(at).multiply(1, 0, 1).normalize().scale(.25).add(0, .32, 0));
                         AuroraField.magnetize(p, foe);
                     }
@@ -284,6 +287,7 @@ public final class LodeVolley {
             }
             for (LivingEntity foe : StyleHits.foes(p, at.add(0, .5, 0), 3)) {
                 Casts.hurt(p, foe, AuroraField.damage(p, 2 + 1.4 * lodes));
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthService.cut(p, foe);
                 Casts.move(foe, new Vec3(0, .55, 0));
                 AuroraField.magnetize(p, foe);
                 impact(p, Casts.centre(foe), new Vec3(0, 1, 0), 1);

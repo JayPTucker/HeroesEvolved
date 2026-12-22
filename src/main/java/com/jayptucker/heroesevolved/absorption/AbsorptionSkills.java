@@ -311,6 +311,8 @@ public final class AbsorptionSkills {
             case "sunborn" -> { t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0)); t.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0)); }
             // Glass time closes on them for a moment.
             case "worldwalking" -> t.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 6));
+            // Roots come up round their feet.
+            case "overgrowth" -> com.jayptucker.heroesevolved.newpower.Captives.hold(p, t, com.jayptucker.heroesevolved.newpower.Captives.How.ROOTED, 40);
             case "invisibility", "matter_assembly" -> t.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
             default -> { }
         }

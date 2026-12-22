@@ -409,6 +409,22 @@ public enum ArmPose {
      *  seams, the self who stayed, the three Supers, the ledge, and the awakening (held). */
     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_CAGE, WW_SELF, WW_DOORS,
     WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN,
+    /** Overgrowth (overgrowth/OvergrowthMotion, client/OvergrowthPoses): a gardener's hands and a tree's back. The sow: a
+     *  burr shaken off a sleeve, slapped on, flicked out, fed in the palm (held), thrown fed, scattered in a ring, pressed
+     *  in. The reach: the arm a vine leaves by, coiled round it (held), low along the ground, a bough bent down, a friend
+     *  wrapped, a haul, two ends knotted, everything gathered out of the ground (held). */
+    OG_SHAKE, OG_SLAP, OG_SOW, OG_FEED, OG_SOW_THROW, OG_SCATTER, OG_PRESS, OG_REACH, OG_COIL, OG_TRIP, OG_BEND_DOWN, OG_WRAP, OG_HAUL, OG_KNOT, OG_GATHER,
+    /** The pick: everything at once, in passing, one alone, a blossom off its stem, stamped on, come down on. The bend: a
+     *  hedge raised, trailed, arched over, one cane, drawn along (held), a trunk shut round, one heaved up, ridden up, and
+     *  the leap off it. */
+    OG_SPRING, OG_PASS, OG_PLUCK, OG_PICK, OG_STOMP, OG_LANDED, OG_RAISE, OG_TRAIL, OG_BOWER, OG_CANE, OG_DRAW, OG_HOLLOW, OG_HEAVE, OG_RIDE_UP, OG_LEAP,
+    /** Quills, Mast Year; gone wild, burst out of it, shut in the wood (held), and out of it; onto a Runner, and drifting
+     *  under a seed clock (held). Willow: the cane and back again, what comes out of the bend, the low turn, the sways. */
+    OG_QUILLS, OG_MAST, OG_WILD, OG_BURST_OUT, OG_WOODEN, OG_STEP_OUT, OG_STEP_ON, OG_DRIFT,
+    OG_WHIP, OG_WHIP_BACK, OG_SNAP_BACK, OG_SWEEP, OG_SWAY, OG_SWAY_LEFT, OG_SWAY_RIGHT, OG_BACKBEND,
+    /** Both palms on the ground for a year, the wood called up on its roots, the trap closed with both hands, a tree called
+     *  up behind, and the awakening (held). */
+    OG_PALMS, OG_ARISE, OG_TRAP, OG_CALL_UP, OG_AWAKEN,
     /** The last blow over Sylar, stopped (time/wayback/WayBackButterfly): a step up to him, whatever is in the hand drawn
      *  up overhead and held there, shaking; it falls, and stops dead a hand from the one who is suddenly in the way; a
      *  step back off them, and the arm comes down slowly, forgotten. */

@@ -192,6 +192,11 @@ public final class ModAbilities {
     public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility> WORLDWALKING =
             ABILITIES.register(WORLDWALKING_ID.getPath(), com.jayptucker.heroesevolved.ability.types.WorldwalkingAbility::new);
 
+    /** Overgrowth (2.0): what you plant goes on growing until you pick it. */
+    public static final ResourceLocation OVERGROWTH_ID = com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH;
+    public static final DeferredHolder<Ability, com.jayptucker.heroesevolved.ability.types.OvergrowthAbility> OVERGROWTH =
+            ABILITIES.register(OVERGROWTH_ID.getPath(), com.jayptucker.heroesevolved.ability.types.OvergrowthAbility::new);
+
     /**
      * Powers still being built, or only for the new world: Aurora and Sunborn (2.0) wait for the crossing's own awakening, which hands
      * them out by the order things happen there, and Worldwalking is only ever its one bearer's ({@code worldwalking/Bearer}). Admins can give them, but the
@@ -200,7 +205,8 @@ public final class ModAbilities {
      */
     public static final java.util.Set<ResourceLocation> IN_DEVELOPMENT = java.util.Set.of(
             com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING);
+            com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING,
+            com.jayptucker.heroesevolved.newpower.NewPowers.OVERGROWTH);
 
     /** Can this power be handed out at random? */
     public static boolean rollable(ResourceLocation power) { return !IN_DEVELOPMENT.contains(power); }

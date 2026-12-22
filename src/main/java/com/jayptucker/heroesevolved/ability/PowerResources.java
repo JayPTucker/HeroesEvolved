@@ -52,6 +52,8 @@ public final class PowerResources {
         DAYLIGHT(ModAbilities.SUNBORN_ID, true),
         /** Worldwalking: the shards of Hiro's blade ({@code worldwalking/Shards}, the same). */
         SHARDS(ModAbilities.WORLDWALKING_ID, true),
+        /** Overgrowth: rings of bark up the arms ({@code overgrowth/Bark}, the same). */
+        BARK(ModAbilities.OVERGROWTH_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */
