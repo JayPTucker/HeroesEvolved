@@ -226,21 +226,21 @@ final class EntropyGreatArt {
             float k = light(c, at);
             // Sand running down out of the air all the way round, as it runs through an hourglass: thin streams that start, run and give out.
             double high = SAND * easeOut(t / 20);
-            for (int s = 0, m = steps(c, at, (int) (a.scale() * 10)); s < m; s++) {
+            for (int s = 0, m = steps(c, at, (int) (a.scale() * 17)); s < m; s++) {
                 int q = seed + s * 31;
                 float turnOf = (t / (60 + 50 * hash(q, 1)) + hash(q, 2)) % 1, run = smooth(0, .12F, turnOf) * (1 - smooth(.72F, .86F, turnOf)) * on;
                 if (run < .02) continue;
                 double turn = (s + .8 * hash(q, 3)) / m * 6.2832, top = high * (.72 + .28 * hash(q, 4)), out = r * (.975 + .05 * hash(q, 5));
                 Vec3 side = new Vec3(-Math.sin(turn), 0, Math.cos(turn));
                 float[] of = pick(hash(q, 6) < .16F ? RUSTS : GREYS, q, 7);
-                for (int g = 0; g < 26; g++) {
+                for (int g = 0; g < 30; g++) {
                     int w = q + 53 * g;
                     double u = (t * (.03 + .006 * hash(w, 7)) + hash(w, 8)) % 1, h = top * (1 - u * u), spread = .03 + .2 * u;
                     // The first of it to come down is the first there is, and the last of it runs out from the top.
                     if (turnOf < .2F && u > turnOf * 5 || turnOf > .72F && u < (turnOf - .72F) * 7) continue;
                     double d = out * Math.sqrt(Math.max(.05, 1 - Math.pow(h / (a.scale() * 1.15), 2))) + spread * (hash(w, 14) + hash(w, 15) - 1);
                     Vec3 p = flat(at, d, turn, 0).add(side.scale(spread * (hash(w, 9) + hash(w, 16) - 1)));
-                    grain(c, new Vec3(p.x, at.y + h, p.z), side, (.016 + .02 * hash(w, 10)) * run, (.035 + (.05 + .13 * hash(w, 17)) * u) * run, u < .1 ? VERD_L : g % 3 == 0 ? ASH_L : g % 7 == 0 ? RUST_L : of, k);
+                    grain(c, new Vec3(p.x, at.y + h, p.z), side, (.02 + .028 * hash(w, 10)) * run, (.05 + (.06 + .16 * hash(w, 17)) * u) * run, u < .1 ? VERD_L : g % 3 == 0 ? ASH_L : g % 7 == 0 ? RUST_L : of, k);
                 }
                 // It hits the ground and hops.
                 for (int g = 0; g < 3; g++) {
@@ -256,13 +256,15 @@ final class EntropyGreatArt {
                 double cx = floor(at.x) + x + .5, cz = floor(at.z) + z + .5, d = Math.sqrt((cx - at.x) * (cx - at.x) + (cz - at.z) * (cz - at.z));
                 if (Math.abs(d - r) > 1.5) continue;
                 double low = Double.NaN;
-                for (int i = 0; i < 18; i++) {
+                for (int i = 0; i < 30; i++) {
                     int q = (floor(cx) * 73 + floor(cz) * 179) * 11 + i;
                     double px = cx + hash(q, 1) - .5, pz = cz + hash(q, 2) - .5, off = Math.abs(Math.sqrt((px - at.x) * (px - at.x) + (pz - at.z) * (pz - at.z)) - r);
                     double s = (.035 + .055 * hash(q, 3)) * on * (1 - smooth(.25F, .95F, (float) (off + .5 * hash(q, 4))));
                     if (s < .01) continue;
                     if (Double.isNaN(low)) low = floorAt(c, new Vec3(cx, at.y, cz), at.y);
-                    flake(c, new Vec3(px, low + .012 + .02 * hash(q, 6), pz), s, 0, true, pick(GREYS, q, 5), k, q);
+                    // Heaped along the middle of the line, as sand heaps.
+                    double heap = .16 * Math.max(0, 1 - off / .55) * hash(q, 6);
+                    flake(c, new Vec3(px, low + .012 + heap, pz), s, i, heap < .03, pick(GREYS, q, 5), k, q);
                 }
             }
             skirt(c, at, t, a.scale() * .5, 90, GREYS, seed + 3);
