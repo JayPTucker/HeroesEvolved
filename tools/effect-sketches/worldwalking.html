@@ -52,12 +52,13 @@ ol,ul{margin:0;padding:0;list-style:none}
 #build li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:var(--violet)}
 .note{font-size:13px;color:var(--dim);margin-top:18px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);height:auto}.viewport{height:58vh;flex:none}aside{border-left:0}}
+@media(min-width:901px){body{display:flex;flex-direction:column}main{flex:1;height:auto;grid-template-rows:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header>
 <h1>Worldwalking effect sketches</h1>
-<p>The big effects of 2.0's third power, the one only the sword's bearer gets: the shards of Hiro's blade are part of them now, and every seam they cut opens on the same old land, so whatever goes in one can come out of another. Drawn with the mod's own shapes before any Java is written. Drag to turn the camera, scroll to zoom, double-click to reset. <a href="worldwalking-tree.html" style="color:var(--green)">See its skill tree sketch</a> · <a href="index.html" style="color:var(--green)">Aurora</a> · <a href="sunborn.html" style="color:var(--green)">Sunborn</a></p>
+<p>The big effects of 2.0's third power, the one only the sword's bearer gets: the shards of Hiro's blade are part of them now, and every seam they cut opens on the same old land, so whatever goes in one can come out of another. Drawn with the mod's own shapes before any Java is written. Drag to turn the camera, scroll to zoom, double-click to reset. <a href="worldwalking-tree.html" style="color:var(--green)">See its skill tree sketch</a><br>Other powers: <span data-powers="sketch" data-lead></span></p>
 </header>
 <main>
 <section class="stage">
@@ -91,5 +92,6 @@ ol,ul{margin:0;padding:0;list-style:none}
 <script src="kit.js"></script>
 <script src="worldwalking.js"></script>
 <script src="app.js"></script>
+<script src="powers.js"></script>
 </body>
 </html>

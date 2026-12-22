@@ -217,9 +217,11 @@ the powers they need.
 | Worldwalking (the between) | A beam into one seam comes out of every other at once, split between them |
 | Overgrowth (growth) | Sunspot on Overgrowth's plants makes them grow and bloom at once |
 | Shade (shadow) | Flash and Sunspot burn Shade's shadows away; Shade's darkness dims Sunborn's beams |
-| Mirage (illusion) | Mirage's decoys are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
+| Mirage (illusion) | Mirage's lies are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
 | Redshift (speed) | A Sunshot fired into Redshift's slipstream is carried along and lands at the runner's speed |
 | Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
+| Duplication (copies) | A Sunshot thrown to one of them is passed hand to hand, and leaves from every hand at once |
+| Entropy (decay) | Old things dry out in your light, and crumble without being hit |
 
 ## The flare (planned)
 

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirage skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Mirage, an illusion power planned for a Minecraft mod: a desert at first light where the whole tree wavers in hot air except the part the mouse is looking at, learned skills that stand still and throw a shadow, a player in the middle over their own upside-down reflection, and a clap that makes everything true for a moment">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0810;--panel:#15101b;--line:#33283c;--ink:#f3eef2;--dim:#b3a7b6;--sand:#f2ad54;--rose:#ed4d70}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--sand)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:calc(100vh - 86px);min-height:560px;border-top:1px solid var(--line);background:#120c1a}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:calc(100vh - 86px)}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#100b16;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--sand);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ff9db2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#211927;border:1px solid #3d3147;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--sand)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--sand);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (min-width:901px){body{height:100vh;min-height:660px;display:flex;flex-direction:column}main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.stage,aside{height:auto;min-height:0;max-height:none}}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Mirage's skill tree</h1>
+<p>The same compass in Mirage's own art: a desert at first light, and none of it quite there. Look at something and it holds still. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="mirage.html">Mirage's effect sketches</a> · <a href="mirage-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Mirage's skill tree drawn as a wavering desert horizon, with a player in the middle standing over their own upside-down reflection and pools of sky for nodes"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="clap">Clap</button></div>
+<div id="count"></div>
+<h2>Mirage's theme</h2>
+<ul>
+<li><b>Looking is believing.</b> The whole chart wavers in the hot air, except where your mouse is. What you look at stops sliding, and its rim goes from sand to rose.</li>
+<li><b>What you've learned is true.</b> It stands still wherever you look, and it's the only thing here that throws a shadow. The rest are pools of sky with nothing in them.</li>
+<li><b>You're in the middle,</b> standing on the horizon over your own upside-down self, with 3, 5, 7, then 9 slices of you that don't line up at Levels 1, 10, 20 and 30. From Level 20 the air smokes off your shoulders, and at 30 a little town hangs over your head like a crown.</li>
+<li><b>Branches are a mirage's own shapes.</b> Along the horizon Alarms fills up with things to run from and Places with buildings, each over its own reflection. Doubt slides about below. Truth stacks up straight above.</li>
+<li><b>Learning is telling a lie that comes true.</b> Slices leave you, slide out to the node and stack up from the bottom. Then the shadow lands.</li>
+<li><b>Clap.</b> Click yourself (or the button): the air stands still, everything snaps into line, and for a moment all of it has a shadow.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a pool</span>
+<b>Active</b><span>a pool with ripples</span>
+<b>Signature</b><span>a tower hanging upside down over another</span>
+<b>Evolution</b><span>a wolf, and the same one the wrong way up ("or")</span>
+<b>Capstone</b><span>a sun, with a false sun on each side</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // sand is a lie nobody believes yet, rose is belief, dawn is the sky in a pool: nothing there. What's true has no colour, only a shadow
+  const SAND = [242, 173, 84], ROSE = [237, 77, 112], DAWN = [204, 194, 242], TRUE = [255, 246, 236];
+  const BRS = [
+    { id: 'truth', name: 'Truth', ang: -Math.PI / 2, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'alarms', name: 'Alarms', ang: 0, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'doubt', name: 'Doubt', ang: Math.PI / 2, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'places', name: 'Places', ang: Math.PI, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('alarms', 1, 'First Impression', 'Passive', 'The first lie a foe ever sees from you starts out half believed.'),
+    N('alarms', 3, 'Word Gets Round', 'Passive', 'One that believes brings in its own kind within 8 blocks.'),
+    N('alarms', 6, 'Take the Blame', 'Active', 'The foe you look at gets the blame for the last blow you struck. Its friends turn on it for 6 seconds.'),
+    N('alarms', 10, 'Wolf Pack', 'Evolution', 'Cry Wolf evolves: three for one shimmer, and what a foe believes of one it believes of all. Touch one and all three go.', 'crywolf'),
+    N('alarms', 10, 'Big Bad Wolf', 'Evolution', 'Cry Wolf evolves: the size of a horse, and it takes three blows to find out.', 'crywolf'),
+    N('alarms', 10, 'The Floor Is Lava', 'Signature', 'You point at the ground, and for eight seconds all of it within 16 blocks is lava, if you ask them. They climb whatever there is to climb. You stroll across with your hands in your pockets. Then you clap, and for one blow it\'s lava under everybody still standing in it.'),
+    N('alarms', 14, 'It Spreads', 'Evolution', 'Turncoat evolves: whoever strikes it is seen turning on the next one, up to six.', 'turncoat'),
+    N('alarms', 14, 'Old Grudge', 'Evolution', 'Turncoat evolves: only two of them, but they\'ll fight until one is dead.', 'turncoat'),
+    N('alarms', 18, 'Out of the Frying Pan', 'Capstone', 'A foe that backs away from one lie into another believes them both at once, all the way to the top.'),
+    N('places', 1, 'Out of Nowhere', 'Passive', 'Your first shot or blow from behind a False Front is a critical one.'),
+    N('places', 3, 'Haystack', 'Passive', 'You or a friend, falling to your death within 24 blocks, land in a heap of hay that wasn\'t there. Once every 20 seconds.'),
+    N('places', 6, 'Spitting Image', 'Active', 'A picture of any building up to 16 blocks a side, stood up somewhere else for ten minutes. Good for a false village, or for seeing how your next house will look.'),
+    N('places', 10, 'Long Front', 'Evolution', 'False Front evolves: fifteen blocks of it, and it turns corners.', 'falsefront'),
+    N('places', 10, 'Moving Picture', 'Evolution', 'False Front evolves: it walks when you walk. From the front it\'s only a wall, a little nearer than it was.', 'falsefront'),
+    N('places', 10, 'Vacant Lot', 'Active', 'Touch a building. For a minute there\'s nothing there but grass, and raiders and monsters walk on by.'),
+    N('places', 14, 'Long Way Down', 'Passive', 'When a pit of yours comes true it\'s a deep one. They need 5 seconds to climb out, not 2.'),
+    N('places', 18, 'Good Enough for Us', 'Capstone', 'Your False Fronts are real to your friends: they stop shots, and hold anyone who climbs on them.'),
+    N('doubt', 1, 'Own Goal', 'Passive', 'A shot that goes through a lie and hits one of their own is blamed on whoever shot it.'),
+    N('doubt', 3, 'Once Bitten', 'Passive', 'A foe that has caught a lie out takes the next real thing for one too. For 2 seconds it won\'t strike at you.'),
+    N('doubt', 6, 'Red-Handed', 'Passive', 'Hit a foe while it\'s off balance and the shimmer it cost you comes home.'),
+    N('doubt', 6, 'Further Than You Look', 'Active', 'For 6 seconds you look one step nearer than you are. Blows fall short.'),
+    N('doubt', 10, 'Straight Face', 'Active', 'Stand your ground for up to 2 seconds. A blow that comes goes through you as if you were the lie, and the striker falls past you.'),
+    N('doubt', 14, 'Long Story', 'Evolution', 'Tall Tale evolves: there\'s always more of it: twenty blocks, if they\'ll go on listening.', 'talltale'),
+    N('doubt', 14, 'Short Story', 'Evolution', 'Tall Tale evolves: all of it at once, one stamp, the end.', 'talltale'),
+    N('doubt', 18, 'Three Times Fooled', 'Capstone', 'Fool the same foe three times and it gives up. It stands there for 4 seconds, believing nothing. A boss loses its next blow instead.'),
+    N('truth', 20, 'True to Life', 'Passive', 'Whatever comes true strikes with the enchantments on the weapon you\'re really holding. Yes, the wolf too.'),
+    N('truth', 21, 'Go On, Touch It', 'Active', 'Dare them. For 5 seconds the next foe to lay a hand on one of your lies finds out it\'s true.'),
+    N('truth', 23, 'All at Once', 'Evolution', 'Come True evolves: one clap, and every lie you\'ve told comes true together.', 'cometrue'),
+    N('truth', 23, 'Stays True', 'Evolution', 'Come True evolves: one of them comes true for ten seconds with no holding. Have a seat.', 'cometrue'),
+    N('truth', 25, 'Fata Morgana', 'Signature', 'The place you\'re standing in hangs over your foes the wrong way up, roofs and all. It has no shadow, so there\'s nothing to fear. Then you clap, and there\'s a shadow. The heaviest blow a Mirage has. No block moves.'),
+    N('truth', 27, 'Good Dog', 'Passive', 'While you\'re Only Light, a wolf of yours can find you. It puts its nose in your hand, and you\'re back.'),
+    N('truth', 27, 'Good News', 'Passive', 'Whatever comes true near your friends mends them a little. They were hoping it would.'),
+    N('truth', 30, 'Everybody Knows', 'Capstone', 'A lie that five or more foes believe is simply true. It gets its shadow by itself, and stays until the fight is over.'),
+  ];
+
+  const cv = document.getElementById('tree'), main = cv.getContext('2d');
+  let ctx = main;
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0, tA = 0;
+  const learned = new Set(), ripples = [];
+  const mouse = { x: 0, y: 0, in: false };
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const STARS = Array.from({ length: 150 }, (_, i) => ({ x: hash1(i * 3.1 + 1), y: hash1(i * 7.7 + 2), m: hash1(i * 5.9 + 3), ph: hash1(i * 2.3) * TAU }));
+  const buf = document.createElement('canvas'), bufCtx = buf.getContext('2d'), lens = document.createElement('canvas'), lensCtx = lens.getContext('2d');
+  const ringR = k => R * (0.2 + 0.156 * k);
+  const count = () => (lv >= 30 ? 9 : lv >= 20 ? 7 : lv >= 10 ? 5 : 3);
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; });
+    });
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = buf.width = Math.round(W * dpr); cv.height = buf.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'truth' && lv < 20 ? 'Truth opens at Level 20, when you\'ve told enough lies to know one.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) {
+    learned.add(n);
+    ripples.push({ n, t0: t0 == null ? now : t0 });
+  }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Mirage</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Cry Wolf and Come True at 1, False Front at 3, Turncoat at 6, Tall Tale at 10. So does walking on nothing: Don't Look Down at 1, stairs at 6, friends in your footsteps at 10, Here All Along at 20.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- drawing helpers (ctx is the hidden picture while the wavering part is drawn, then the real canvas)
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = x => { const k = clamp01(x); return k * k * (3 - 2 * k); };
+  const easeOut = x => 1 - (1 - clamp01(x)) ** 3;
+  const rgba = (rgb, a) => `rgba(${rgb},${clamp01(a).toFixed(3)})`;
+  const add = () => { ctx.globalCompositeOperation = 'lighter'; };
+  const over = () => { ctx.globalCompositeOperation = 'source-over'; };
+  const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * clamp01(k)));
+  function blob(x, y, r, rgb, a, flat = 1) {
+    if (a <= 0 || r <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, flat);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.restore();
+  }
+  /** One level slice: a long flat lens, thin at both ends. */
+  function slab(x, y, w, h, rgb, a) {
+    if (a <= 0.004 || w <= 0) return;
+    const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
+    g.addColorStop(0, rgba(rgb, 0)); g.addColorStop(0.22, rgba(rgb, a)); g.addColorStop(0.78, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.quadraticCurveTo(x, y - h, x + w, y); ctx.quadraticCurveTo(x, y + h, x - w, y); ctx.fill();
+  }
+  function ringFlat(x, y, rx, ry, w, rgb, a) {
+    if (a <= 0.004 || rx <= 0) return;
+    ctx.strokeStyle = rgba(rgb, a); ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.stroke();
+  }
+  /** A pool: sky lying on the ground, with a rim that says how far it's believed (0 sand, 1 rose). */
+  function pool(x, y, rx, believed, a) {
+    const ry = rx * 0.44, g = ctx.createLinearGradient(0, y - ry, 0, y + ry);
+    over(); g.addColorStop(0, rgba([118, 104, 168], a * 0.95)); g.addColorStop(0.55, rgba(DAWN, a * 0.9)); g.addColorStop(1, rgba([150, 132, 196], a * 0.9));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
+    ringFlat(x, y, rx, ry, 1.8, mix(SAND, ROSE, believed), Math.min(1, a * 1.5));
+  }
+  const shadowAt = (x, y, rx, a, flat = 0.36) => { over(); ctx.fillStyle = `rgba(6,3,10,${clamp01(a)})`; ctx.beginPath(); ctx.ellipse(x, y, rx, rx * flat, 0, 0, TAU); ctx.fill(); };
+
+  /** One long shadow, thrown from here to there. */
+  function longShadow(x0, y0, x1, y1, w, a) { over(); const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(6,3,10,${clamp01(a)})`); g.addColorStop(1, `rgba(6,3,10,${clamp01(a * 0.35)})`); ctx.strokeStyle = g; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1 + 0.01); ctx.stroke(); ctx.lineCap = 'butt'; }
+
+  /** You from the front, h tall with your feet at x,y. up: 1, or -1 for the reflection. arms: 0 hanging, 1 wide, 2 together. */
+  function figure(x, y, h, { up = 1, arms = 0, a = 1, flat = null, step = 0 } = {}) {
+    if (a <= 0.01) return;
+    const col = c => (flat ? rgba(flat, a) : c), box = (px, py, w, l, c) => { ctx.fillStyle = col(c); ctx.fillRect((px - w / 2) * h, py * h, w * h, l * h); };
+    ctx.save(); ctx.globalAlpha *= flat ? 1 : a; ctx.translate(x, y); ctx.scale(1, up);
+    box(-0.065 - step, -0.375, 0.124, 0.375, '#232b45'); box(0.065 + step, -0.375, 0.124, 0.375, '#2a3352');
+    box(0, -0.75, 0.25, 0.38, '#2f3a5c'); box(0, -0.45, 0.252, 0.05, '#8a5a34');
+    for (const s of [-1, 1]) {
+      const wide = clamp01(arms > 1 ? 2 - arms : arms), front = clamp01(arms - 1);
+      ctx.save(); ctx.translate(s * (0.185 - 0.07 * front) * h, -0.72 * h); ctx.rotate(s * (-1.35 * wide + 0.75 * front)); ctx.fillStyle = col('#2f3a5c'); ctx.fillRect(-0.055 * h, -0.02 * h, 0.115 * h, 0.17 * h); ctx.fillStyle = col('#b98a66'); ctx.fillRect(-0.055 * h, 0.15 * h, 0.115 * h, 0.19 * h); ctx.restore();
+    }
+    box(0, -1, 0.25, 0.25, '#b98a66'); box(0, -1.005, 0.262, 0.09, '#38241a'); box(-0.055, -0.875, 0.04, 0.03, '#2b2f45'); box(0.055, -0.875, 0.04, 0.03, '#2b2f45');
+    ctx.restore();
+  }
+  /** Draw something h tall standing on y, cut into level slices of which n don't line up. */
+  function sliced(x, y, h, up, n, amp, t, seed, draw) {
+    const cut = 13, dh = h * 1.02 / cut;
+    for (let i = 0; i < cut; i++) {
+      const loose = (i * 5 + 2) % cut < n, o = loose ? amp * Math.sin(t * (0.9 + 0.13 * (i % 4)) + i * 2.4 + seed) : 0, top = up > 0 ? y - (i + 1) * dh : y + i * dh;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - h, top, h * 2, dh + 0.6); ctx.clip(); ctx.translate(o, 0); draw(); ctx.restore();
+      if (loose && Math.abs(o) > amp * 0.3) { add(); slab(x + o, top + dh, h * 0.2, 1.6, up > 0 ? ROSE : SAND, 0.42 * Math.abs(o) / amp); over(); }
+    }
+  }
+  /** The things to run from along the horizon, facing away from you: 0 a wolf, 1 a snake, 2 a bull, 3 a bird, 4 a giant's boot. flat: one colour. */
+  function beast(kind, x, y, h, { up = 1, side = 1, a = 1, flat = null } = {}) {
+    if (a <= 0.01) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(h * side, h * up); ctx.globalAlpha *= flat ? 1 : a;
+    const box = (px, w, y0, l, c, r = 0) => { ctx.save(); ctx.translate(px, -y0 - l / 2); ctx.rotate(r); ctx.fillStyle = flat ? rgba(flat, a) : c; ctx.fillRect(-w / 2, -l / 2, w, l); ctx.restore(); };
+    const G1 = '#8f8783', G2 = '#6f6866', G3 = '#b3aaa4', RED = '#e8455e';
+    if (kind === 0) { for (const [p, c] of [[-0.42, G2], [-0.26, G1], [0.2, G2], [0.36, G1]]) box(p, 0.12, 0, 0.36, c); box(-0.08, 0.86, 0.32, 0.3, G2); box(0.28, 0.4, 0.3, 0.4, G1); box(-0.68, 0.42, 0.5, 0.13, G2, 0.5); box(0.62, 0.32, 0.52, 0.32, G3); box(0.86, 0.24, 0.53, 0.15, G1); box(0.54, 0.09, 0.82, 0.14, G2); box(0.7, 0.09, 0.82, 0.14, G2); if (!flat) box(0.7, 0.06, 0.7, 0.06, RED); }
+    if (kind === 1) { const A = '#6d7d45', B = '#55652f', Y = '#d2b94e'; box(0, 1.0, 0, 0.15, B); box(-0.06, 0.8, 0.15, 0.14, A); box(0.02, 0.56, 0.29, 0.13, B); box(0.16, 0.15, 0.4, 0.3, A, -0.35); box(0.2, 0.15, 0.62, 0.32, Y, 0.25); box(0.24, 0.4, 0.88, 0.13, A); box(0.18, 0.3, 0.8, 0.07, Y, 0.35); if (!flat) { box(0.55, 0.2, 0.9, 0.03, RED); box(0.32, 0.05, 0.94, 0.05, '#241410'); } }
+    if (kind === 2) { const A = '#4a342c', B = '#5d4236', W = '#d9cbb8'; for (const p of [-0.46, -0.28, 0.22, 0.4]) box(p, 0.14, 0, 0.36, A); box(-0.04, 1.06, 0.34, 0.46, B); box(0.3, 0.42, 0.42, 0.46, A); box(-0.6, 0.05, 0.34, 0.4, A); box(0.7, 0.34, 0.36, 0.36, B, 0.25); box(0.86, 0.12, 0.32, 0.2, W, 0.25); box(0.72, 0.09, 0.74, 0.24, W, 0.5); box(0.56, 0.09, 0.74, 0.22, W, 0.15); if (!flat) box(0.76, 0.05, 0.56, 0.05, RED); }
+    if (kind === 3) { const A = '#4b3a3c', B = '#64504e', P = '#c98472'; box(0, 0.44, 0.62, 0.18, A); box(-0.3, 0.3, 0.66, 0.08, B, -0.15); box(0.27, 0.15, 0.7, 0.2, P); box(0.4, 0.17, 0.72, 0.08, '#d8b060'); box(-0.16, 0.8, 0.9, 0.13, B, 0.72); box(-0.58, 0.44, 1.2, 0.09, A, 0.3); box(0.14, 0.72, 0.92, 0.1, A, -0.9); }
+    if (kind === 4) { const A = '#7a3a2e', B = '#54301f', C = '#c9b48c'; box(-0.06, 0.52, 0.48, 0.76, A); box(-0.06, 0.62, 0.42, 0.12, C); box(-0.04, 0.5, 0.1, 0.34, B); box(0.16, 0.9, 0.08, 0.24, B); box(0.16, 0.96, 0, 0.09, '#2f1b14'); box(0.5, 0.2, 0.1, 0.2, '#8f8783'); }
+    ctx.restore();
+  }
+  /** The false places along the horizon: 0 a wall, 1 a house, 2 a palm, 3 a tower, 4 a town. */
+  function place(kind, x, y, h, up, a) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(h, h * up); ctx.globalAlpha *= a;
+    const box = (px, w, y0, l, c) => { ctx.fillStyle = c; ctx.fillRect(px - w / 2, -y0 - l, w, l); };
+    const W1 = '#a97f58', W2 = '#8a6446', RF = '#6f4238', DK = '#2b1c28';
+    if (kind === 0) { box(0, 1.5, 0, 0.62, W1); for (let i = 0; i < 4; i++) box(-0.6 + i * 0.4, 0.22, 0.62, 0.16, W1); box(0, 1.5, 0.26, 0.05, W2); }
+    if (kind === 1) { box(0, 0.95, 0, 0.5, W1); box(0, 1.15, 0.5, 0.13, RF); box(0, 0.8, 0.63, 0.13, RF); box(0, 0.4, 0.76, 0.12, RF); box(-0.18, 0.18, 0, 0.32, DK); box(0.22, 0.16, 0.2, 0.15, DK); }
+    if (kind === 2) { box(0, 0.11, 0, 0.8, W2); box(0, 0.85, 0.8, 0.1, '#5c6b4a'); box(0, 0.5, 0.9, 0.1, '#6d7d55'); box(-0.42, 0.13, 0.66, 0.16, '#5c6b4a'); box(0.42, 0.13, 0.66, 0.16, '#5c6b4a'); }
+    if (kind === 3) { box(0, 0.42, 0, 1.05, W1); box(0, 0.58, 1.05, 0.12, W2); box(-0.2, 0.14, 1.17, 0.12, W2); box(0.2, 0.14, 1.17, 0.12, W2); box(0, 0.12, 0.62, 0.2, DK); }
+    if (kind === 4) { box(-0.55, 0.42, 0, 0.45, W2); box(-0.55, 0.52, 0.45, 0.1, RF); box(0, 0.5, 0, 0.72, W1); box(0, 0.6, 0.72, 0.12, RF); box(0, 0.12, 0.84, 0.32, W2); box(0.58, 0.44, 0, 0.36, W2); box(0.58, 0.54, 0.36, 0.1, RF); box(0.02, 0.13, 0.3, 0.16, DK); }
+    ctx.restore();
+  }
+
+  // ---- the clap: the air stands still, everything is true for a moment, and then the heat comes back
+  const clap = { t0: -10 }, CLOSE = 0.2, HELD = 1.5;
+  function doClap() { if (now - clap.t0 > HELD + 0.8) clap.t0 = now; }
+  const sinceClap = () => now - clap.t0;
+  /** How far everything is true, 0 to 1. */
+  const truly = () => { const e = sinceClap(); return smooth((e - CLOSE) / 0.08) * (1 - smooth((e - CLOSE - HELD) / 0.9)); };
+
+  // ---- the desert: the sky at first light, and the same sky lying on the ground
+  const hz = () => cy + R * 0.012;
+  function dune(x, k) { const u = (x - cx) / R; return R * (0.026 + 0.02 * Math.sin(u * 2.3 + k * 1.9) + 0.012 * Math.sin(u * 5.1 + k * 4.3)) * (k ? 1 : 1.7); }
+  function desert(t) {
+    const y0 = hz(), g = ctx.createLinearGradient(0, 0, 0, H), k = clamp01(y0 / H);
+    over(); g.addColorStop(0, '#0f0a1c'); g.addColorStop(k * 0.55, '#22152f'); g.addColorStop(k * 0.88, '#4a2740'); g.addColorStop(k, '#7d4447'); g.addColorStop(k + (1 - k) * 0.12, '#4a2740'); g.addColorStop(k + (1 - k) * 0.45, '#20142d'); g.addColorStop(1, '#0e0919');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of STARS) { const a = (0.12 + 0.5 * s.m) * clamp01(1.15 - s.y * 1.35) * (0.8 + 0.2 * Math.sin(t * 2 + s.ph)), z = 0.8 + 1.2 * s.m, y = s.y * y0 * 0.8; ctx.fillStyle = rgba(DAWN, a); ctx.fillRect(s.x * W, y, z, z); ctx.fillStyle = rgba(DAWN, a * 0.45); ctx.fillRect(s.x * W - z, 2 * y0 - y, z * 3, z * 0.8); }
+    add(); blob(cx, y0, R * 0.95, SAND, 0.2, 0.4); blob(cx, y0, R * 0.45, ROSE, 0.2, 0.6); over();
+    // dunes, and the same dunes hanging under them
+    [['#3a2136', '#2f1b31'], ['#2a1729', '#231427']].forEach((c, k2) => [1, -1].forEach(up => {
+      ctx.fillStyle = c[up > 0 ? 0 : 1]; ctx.beginPath(); ctx.moveTo(0, y0); for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, y0 - up * dune(x, k2) * (up > 0 ? 1 : 0.8)); ctx.lineTo(W, y0); ctx.fill();
+    }));
+    // the road that looks wet
+    add(); for (let i = 0; i < 16; i++) { const u = hash1(i * 4.4), w = R * (0.14 + 0.3 * hash1(i * 2.2)), x = ((u * W * 1.5 + t * (6 + 9 * hash1(i))) % (W * 1.5)) - W * 0.25; slab(x, y0 + R * (0.012 + 0.085 * hash1(i * 7.1) ** 1.6), w, 2 + 2.5 * hash1(i * 3.3), DAWN, 0.13); }
+    over();
+  }
+
+  // ---- branches
+  const topOf = b => { const lit = NODES.filter(n => n.b === b.id && learned.has(n) && arrived(n)); return lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.075 : 0; };
+  /** Truth and Doubt: a stack of level slices. Truth's line up. Doubt's never do. */
+  function stack(b, t, still) {
+    const up = b.id === 'truth' ? -1 : 1, locked = lv < b.opens, top = topOf(b), r0 = R * 0.17, r1 = ringR(5) + R * 0.075, n = Math.round((r1 - r0) / Math.max(6, R * 0.024));
+    add();
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, r = r0 + (r1 - r0) * u, lit = r < top, sway = (up > 0 ? 0.034 : lit ? 0.003 : 0.012) * (1 - still), w = R * (up > 0 ? 0.05 + 0.03 * hash1(i * 3.1 + b.seed) : 0.066 - 0.028 * u);
+      const x = cx + R * sway * Math.sin(t * (up > 0 ? 1.1 : 0.7) + i * (up > 0 ? 1.9 : 0.9)), near = lit ? clamp01((top - r) / (R * 0.3)) : 0, beat = 0.82 + 0.18 * Math.sin(t * 2 - i * 0.5);
+      slab(x, cy + up * r, w, R * (lit ? 0.0115 : 0.007), lit ? mix(SAND, ROSE, near + still * 0.3) : up < 0 ? DAWN : SAND, locked ? 0.07 : lit ? 0.62 * beat : 0.15);
+    }
+    over();
+  }
+  /** Alarms and Places: the horizon fills up with things to run from one way and buildings the other, each over its own reflection. */
+  function road(b, t, still) {
+    const side = b.id === 'alarms' ? 1 : -1, y = hz(), top = topOf(b), r0 = R * 0.12, r1 = ringR(5) + R * 0.085;
+    add();
+    for (let i = 0; i < 22; i++) {
+      const h1 = hash1(i * 5.3 + b.seed), h2 = hash1(i * 8.9 + b.seed), w = R * (0.06 + 0.08 * h1), r = r0 + w * 0.6 + (r1 - r0 - w) * ((h2 + t * 0.006 * (h1 - 0.5) * (1 - still) + 1) % 1), lit = r < top, d = (i % 7) - 3;
+      slab(cx + side * r, y + d * R * 0.0125 + (1 - still) * Math.sin(t + i) * 1.2, w, R * (lit ? 0.01 : 0.006), lit ? mix(ROSE, SAND, Math.abs(d) / 3) : SAND, lit ? 0.5 - 0.07 * Math.abs(d) : 0.13);
+    }
+    over();
+    for (let k = 0; k < 5; k++) {
+      const r = ringR(k) + R * 0.078, on = r < top, near = b.id === 'alarms', x = cx + side * r, h = R * (near ? 0.092 : 0.066), a = on ? 0.95 : 0.14, foot = y - R * 0.108;
+      if (R < 200 && !on) continue;
+      add(); slab(x, foot, h * 1.2, R * 0.008, on ? DAWN : SAND, on ? 0.6 * (1 - still) : 0.12); over();
+      if (still > 0.02 && on) shadowAt(x + side * h * 0.5, foot, h * 0.75, 0.75 * still, 0.2);
+      const draw = up => (near ? beast(k, x, foot, h, { up, side, a }) : place(k, x, foot, h, up, a));
+      sliced(x, foot, h * 1.25, 1, on ? 3 * (1 - still) : 9, h * 0.09 * (1 - still), t, k * 2.1 + b.seed, () => draw(1));
+      ctx.save(); ctx.globalAlpha = 0.42 * (1 - still * 0.8); sliced(x, foot, h * 1.25, -1, 9, h * 0.12 * (1 - still), t, k * 3.3, () => draw(-1)); ctx.restore();
+    }
+  }
+
+  // ---- learning: slices leave you, slide out to the node and stack up. Then its shadow lands
+  const OUT = 0.5, LAND = 0.24;
+  function lies() {
+    for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t0 > 1.8) ripples.splice(i, 1);
+    for (const p of ripples) {
+      const e = now - p.t0, n = p.n, s = R * 0.024;
+      if (e < 0) continue;
+      add();
+      for (let i = 0; i < 7; i++) {
+        const k = smooth((e - i * 0.03) / (OUT - 0.2)), gone = clamp01((e - OUT) / LAND), x = cx + (n.x - cx) * k, y = cy - R * 0.02 + (n.y + (3 - i) * s * 0.42 - cy + R * 0.02) * k;
+        if (k > 0 && gone < 1) slab(x + Math.sin(e * 20 + i * 2) * s * 0.8 * (1 - k), y, s * (1.5 + 2 * Math.sin(Math.PI * k)), s * 0.42, mix(SAND, ROSE, k), 0.9 * (1 - gone));
+      }
+      const pop = (e - OUT - LAND) / 0.7;
+      if (pop > 0 && pop < 1) { ringFlat(n.x, n.y + 7, R * 0.12 * easeOut(pop), R * 0.045 * easeOut(pop), 3 * (1 - pop) + 0.5, ROSE, 0.9 * (1 - pop)); blob(n.x, n.y, R * 0.075, ROSE, 0.8 * (1 - pop) ** 2); }
+      over();
+    }
+  }
+  const arrived = n => !ripples.some(p => p.n === n && now - p.t0 < OUT + LAND);
+  /** The shadow comes down onto the node before it's solid: big and faint, then small and black. */
+  const landing = n => { const p = ripples.find(q => q.n === n); return p ? clamp01((now - p.t0 - OUT + 0.12) / (LAND + 0.12)) : 1; };
+
+  // ---- a node: a pool of sky until you learn it. Then something real, with a shadow
+  const sizeOf = n => ({ Passive: 7, Active: 7, Evolution: 7, Signature: 9.5, Capstone: 8.5 }[n.kind] * (R < 260 ? 0.8 : R > 330 ? 1.12 : 1));
+  function nodeArt(n, t, still) {
+    const L = learned.has(n), solid = L && arrived(n), w = why(n), open = !L && !w, s = sizeOf(n), pulse = 0.5 + 0.5 * Math.sin(t * 2.6 + n.r * 0.05), bel = solid ? 1 : n.gaze || 0, twin = twinOf(n);
+    const a = solid ? 1 : open ? 0.8 + 0.2 * pulse : 0.34, x = n.x, y = n.y, gy = y + s * 1.15, edge = mix(SAND, ROSE, bel);
+    if (twin && twin.a > n.a) { add(); const mx = (n.x + twin.x) / 2, my = (n.y + twin.y) / 2, live = solid || learned.has(twin) || open || !why(twin); if (Math.abs(twin.y - n.y) < 4) slab(mx, my + s * 1.1, Math.abs(twin.x - n.x) / 2, 5, ROSE, live ? 0.5 : 0.14); else for (let i = 1; i < 6; i++) slab(mx + (1 - still) * Math.sin(t * 1.4 + i * 2) * 3, n.y + (twin.y - n.y) * i / 6, 9, 2.4, ROSE, live ? 0.42 : 0.12); over(); }
+    const land = L ? landing(n) : 0;
+    if (L && land > 0) { const big = 1 + 2.4 * (1 - land); shadowAt(x + s * 0.55, gy + 2, s * 1.75 * big, 0.85 * land); }
+    if (still > 0.02) { const dx = Math.cos(n.a), dy = Math.sin(n.a); longShadow(x, gy, x + dx * s * 5 * still, gy + dy * s * 4 * still, s * 1.5, (solid ? 0.75 : 0.35) * still); }
+    pool(x, gy, s * 1.75, bel, solid ? 0.55 : a * 0.8);
+    if (n.kind === 'Active') for (const q of [2.6, 3.5]) ringFlat(x, gy, s * q + s * 0.25 * Math.sin(t * 2 - q), (s * q) * 0.42, 1.8, edge, a * (q < 3 ? 0.75 : 0.45));
+    if (hover === n) { add(); blob(x, y, s * 4.4, edge, 0.42); over(); }
+    if (solid) { add(); blob(x, y, s * 3.2, ROSE, 0.5); over(); }
+    const ink = solid ? TRUE : mix([196, 160, 150], SAND, open ? 1 : 0), ia = solid ? 1 : open ? 0.95 : 0.5;
+    if (n.kind === 'Evolution') { const down = twin && twin.a < n.a, fh = s * 2.6, side = Math.cos(BR[n.b].ang) < -0.5 ? -1 : 1; ctx.save(); if (!solid) ctx.globalAlpha = ia; beast(0, x, down ? gy - fh : gy, fh, { up: down ? -1 : 1, side, flat: solid ? null : ink }); if (solid) { ctx.restore(); ctx.save(); add(); beast(0, x, down ? gy - fh : gy, fh, { up: down ? -1 : 1, side, flat: ROSE, a: 0.22 }); } ctx.restore(); over(); }
+    else if (n.kind === 'Signature') {
+      const tower = (ty, up, al) => { ctx.fillStyle = rgba(ink, al); for (const [bw, y0, l] of [[1.1, 0, 0.75], [0.72, 0.75, 0.55], [0.34, 1.3, 0.5]]) ctx.fillRect(x - bw * s * 0.5, ty + (up > 0 ? -(y0 + l) * s : y0 * s), bw * s, l * s); };
+      const gap = s * 0.35; tower(gy, 1, ia); tower(gy - s * 3.6 - gap, -1, ia * (solid ? 0.85 : 0.6)); add(); slab(x, gy - s * 1.8 - gap / 2, s * 1.7, 4, ROSE, solid ? 0.85 : 0.4); over();
+    } else if (n.kind === 'Capstone') {
+      for (const d of [-1, 1]) { add(); blob(x + d * s * 2.1, y, s * 1.05, SAND, ia * 0.8); over(); ctx.fillStyle = rgba(ink, ia * 0.75); ctx.beginPath(); ctx.arc(x + d * s * 2.1, y, s * 0.32, 0, TAU); ctx.fill(); }
+      add(); slab(x, y, s * 3.4, 3, SAND, ia * 0.6); over(); ctx.fillStyle = rgba(ink, ia); ctx.beginPath(); ctx.arc(x, y, s * 0.92, 0, TAU); ctx.fill();
+    } else if (solid) { ctx.fillStyle = rgba(TRUE, 1); ctx.beginPath(); ctx.arc(x, y, s * 0.82, 0, TAU); ctx.fill(); ctx.strokeStyle = rgba(ROSE, 1); ctx.lineWidth = 2; ctx.stroke(); }
+    else { add(); for (let i = 0; i < 3; i++) slab(x + (1 - still) * Math.sin(t * 1.5 + i * 2.2 + n.r) * s * 0.4 * (1 - bel), y + (i - 1) * s * 0.5, s * (0.95 - 0.12 * Math.abs(i - 1)), s * 0.36, edge, ia * 0.9); over(); }
+  }
+
+  /** A label with a dark edge, so it reads over the sky too. */
+  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(16,8,20,0.88)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+
+  function labels() {
+    over();
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = learned.has(n), w = why(n);
+      ctx.fillStyle = L ? '#fff3ec' : !w ? '#ffd394' : lv < n.lv ? 'rgba(206,190,206,0.92)' : 'rgba(196,180,198,0.78)';
+      const sz = { Signature: 15, Capstone: 13 }[n.kind] || 11, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
+      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (edge && !side) {
+        // two side by side on a north or south branch: the outer ones are labelled outward, beside them
+        const left = n.x < cx;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        word(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
+        ctx.textAlign = 'center';
+      } else {
+        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
+        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
+        if (n.kind === 'Signature' && !side) { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + sz + 9, n.y); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; continue; }
+        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'truth', dy = edge && side ? (n.k % 2) * 13 : 0;
+        const sig = n.kind === 'Signature' && !above ? sz * 1.1 : 0;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        word(n.name, n.x, above ? n.y - sz - 5 - dy - (n.kind === 'Signature' ? sz * 1.1 : 0) : n.y + sz + 5 + dy + sig);
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = 'rgba(200,184,200,0.85)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
+        word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
+        ctx.font = F;
+      }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
+      const side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + Math.max(80, R * 0.42), y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(255,150,172,0.95)' : '#fff3ec';
+      ctx.fillText(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,184,200,0.95)';
+      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(200,184,200,0.7)';
+      if (R >= 200) b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  // ---- you, in the middle, on the horizon
+  function middle(t, still) {
+    const n = count(), h = R * (lv >= 30 ? 0.126 : 0.15), y = hz() + 1, e = sinceClap(), arms = e < CLOSE ? 1 + smooth(e / CLOSE) : e < CLOSE + HELD ? 2 : 2 * (1 - smooth((e - CLOSE - HELD) / 0.4)), rest = e > CLOSE + HELD + 0.4 ? 0 : arms, amp = h * 0.1 * (1 - still);
+    over(); blob(cx, cy, R * 0.2, [18, 10, 24], 0.7);
+    pool(cx, y + h * 0.06, h * (0.42 + 0.05 * n), 0.35 + 0.65 * still, 0.6);
+    ctx.save(); ctx.globalAlpha = 0.5 * (1 - still); sliced(cx, y, h, -1, Math.min(13, n + 3), h * 0.12, t, 1.7, () => figure(cx, y, h, { up: -1, arms: rest })); ctx.restore();
+    if (still > 0.02) longShadow(cx, y + h * 0.06, cx, y + h * 0.62 * still, h * 0.42, 0.75 * still);
+    if (lv >= 30) { const ty = y - R * 0.193, th = R * 0.05; add(); slab(cx, ty, th * 1.5, 4, ROSE, 0.6 * (1 - still)); over(); ctx.save(); ctx.globalAlpha = 0.95 * (1 - still); sliced(cx, ty, th * 1.2, -1, 6, th * 0.07, t, 4.4, () => place(4, cx, ty, th, -1, 1)); ctx.restore(); }
+    sliced(cx, y, h, 1, n * (1 - still), amp, t, 0.4, () => figure(cx, y, h, { arms: rest }));
+    if (lv >= 20 && still < 0.9) { add(); for (let i = 0; i < 12; i++) { const u = (t * 0.45 + hash1(i * 3.7)) % 1, sd = i % 2 ? 1 : -1; slab(cx + sd * h * (0.15 + 0.12 * hash1(i)) + Math.sin(t * 3 + i) * 3, y - h * (0.76 + 0.55 * u), h * 0.11, 2.6, mix(DAWN, SAND, u), 0.5 * Math.sin(Math.PI * u) * (1 - still)); } over(); }
+    const f = (e - CLOSE) / 0.75;
+    if (f > 0 && f < 1) { add(); blob(cx, y - h * 0.62, h * (0.3 + 0.7 * f), ROSE, 0.95 * (1 - f) ** 2); for (let i = 0; i < 3; i++) ringFlat(cx, y, R * 1.25 * easeOut(f) * (1 - 0.08 * i), R * 0.42 * easeOut(f) * (1 - 0.08 * i), 4 * (1 - f) + 0.5, i ? SAND : ROSE, (0.85 - 0.25 * i) * (1 - f)); over(); }
+  }
+
+  // ---- hot air: the hidden picture goes onto the page in level strips that slide, except round the mouse
+  function heat(t, still) {
+    if (!buf.width || !buf.height) return;
+    const strip = 3 * dpr, rows = Math.ceil(buf.height / strip), calm = (reduce ? 0.3 : 1) * (1 - still), y0 = hz();
+    main.setTransform(1, 0, 0, 1, 0, 0); main.globalCompositeOperation = 'source-over'; main.globalAlpha = 1; main.drawImage(buf, 0, 0);
+    if (calm > 0.01) for (let i = 0; i < rows; i++) {
+      const y = i * strip, yy = y / dpr, near = Math.exp(-(((yy - y0) / (R * 0.4)) ** 2)), band = Math.floor(yy / (R * 0.05));
+      const o = (1.1 + 3.4 * near) * calm * (0.55 * Math.sin(yy * 0.12 + t * 2.1) + 0.45 * Math.sin(yy * 0.047 - t * 1.4) + 0.5 * Math.sin(t * 0.9 + band * 2.7));
+      main.drawImage(buf, 0, y, buf.width, strip, o * dpr, y, buf.width, strip);
+    }
+    if (mouse.in && calm > 0.01) {
+      const q = Math.round(R * 0.3 * dpr), mx = mouse.x * dpr, my = mouse.y * dpr;
+      if (lens.width !== q * 2) lens.width = lens.height = q * 2;
+      lensCtx.globalCompositeOperation = 'source-over'; lensCtx.clearRect(0, 0, q * 2, q * 2); lensCtx.drawImage(buf, q - mx, q - my);
+      const g = lensCtx.createRadialGradient(q, q, 0, q, q, q); g.addColorStop(0, '#000'); g.addColorStop(0.62, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      lensCtx.globalCompositeOperation = 'destination-in'; lensCtx.fillStyle = g; lensCtx.fillRect(0, 0, q * 2, q * 2);
+      main.drawImage(lens, mx - q, my - q);
+    }
+    main.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016), still = truly();
+    last = ms;
+    tA += dt * (reduce ? 0.3 : 1) * (1 - 0.95 * still);
+    for (const n of NODES) n.gaze = clamp01((n.gaze || 0) + dt * (n === hover ? 1.4 : -2));
+    ctx = bufCtx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+    desert(tA);
+    for (const b of BRS) (b.id === 'truth' || b.id === 'doubt' ? stack : road)(b, tA, still);
+    middle(tA, still);
+    for (const n of NODES) if (!(learned.has(n) && arrived(n))) nodeArt(n, tA, still);
+    heat(tA, still);
+    ctx = main;
+    for (const n of NODES) if (learned.has(n) && arrived(n)) nodeArt(n, tA, still);
+    lies();
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onYou = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.13;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onYou(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onYou(x, y)) doClap(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); ripples.length = 0; picked = null; note = ''; counts(); show(null); };
+  document.getElementById('clap').onclick = () => doClap();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['First Impression', 'Word Gets Round', 'Take the Blame', 'The Floor Is Lava', 'Out of Nowhere', 'Haystack', 'Spitting Image', 'Long Front', 'Own Goal', 'Once Bitten', 'Red-Handed']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>

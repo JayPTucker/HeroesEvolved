@@ -15,7 +15,9 @@
   const camPos = () => {
     // a scene may sway its camera a little, so depth can be seen
     const c = st.cam, cp = Math.cos(c.pitch), yaw = c.yaw + (st.scene.sway || 0) * Math.sin(st.t * 0.045);
-    return [c.target[0] - Math.cos(yaw) * cp * c.dist, c.target[1] + Math.sin(c.pitch) * c.dist, c.target[2] - Math.sin(yaw) * cp * c.dist];
+    // a book whose scenes run sideways (fit: the window shape they were framed for) stands further back in a narrower window
+    const d = c.dist * (book.fit ? K.clamp(book.fit * view.clientHeight / Math.max(1, view.clientWidth), 1, 2.1) : 1);
+    return [c.target[0] - Math.cos(yaw) * cp * d, c.target[1] + Math.sin(c.pitch) * d, c.target[2] - Math.sin(yaw) * cp * d];
   };
   const resetCam = () => { const s = st.scene.camFor ? st.scene.camFor(st.opt) : st.scene.cam; st.cam = { target: s.target.slice(), yaw: s.yaw, pitch: s.pitch, dist: s.dist }; };
   let drag = null;
@@ -111,7 +113,9 @@
     if (st.playing) { st.t += dt * 20 * st.speed; if (st.t > s.length + pause) st.t = 0; }
     const t = Math.min(st.t, s.length);
     s.opt = st.opt;
-    renderer.frame(camPos(), st.cam.target, s, t, st.night);
+    // a scene may move its camera with a runner (follow), or look out of the runner's own eyes (view: see kit.js frame)
+    const go = s.follow ? s.follow(t, st.opt) : [0, 0, 0], v = s.view ? s.view(t, st.opt) : null;
+    renderer.frame(v && v.eye || K.add(camPos(), go), v && v.target || K.add(st.cam.target, go), s, t, st.night, v);
     $('scrub').value = t;
     $('clock').textContent = `${(t / 20).toFixed(2)} s · tick ${Math.floor(t)} of ${s.length}`;
     let cur = 0;

@@ -218,6 +218,9 @@ the powers they need.
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
 | Shade (shadow) | Aurora's glow at night lights up shadows: a Curtain shows Shade's hidden steps |
 | Worldwalking (the between) | Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |
+| Duplication (copies) | A field round one of them is round all of them: each carries a smaller one |
+| Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |
+| Mirage (illusion) | Your lights throw shadows every way at once, so until they fade nobody can tell which thing has none of its own |
 
 ## The flare (planned)
 

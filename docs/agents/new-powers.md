@@ -5,6 +5,9 @@ user and Sunborn and Worldwalking after it (December 2026). Building the next me
 thing below, never a second system. The powers' own notes: [aurora.md](powers/aurora.md), [sunborn.md](powers/sunborn.md),
 [worldwalking.md](powers/worldwalking.md).
 
+**Designing** one (the plan, its moving sketches and its tree, which the user reviews before any Java) has its own guide:
+[tools/effect-sketches/README.md](../../tools/effect-sketches/README.md).
+
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## What sets them apart

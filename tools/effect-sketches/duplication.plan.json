@@ -1,0 +1,96 @@
+{
+  "name": "Duplication",
+  "start": "## The idea",
+  "lead": "The plan for a 2.0 power: being more than one person at once.",
+  "hero": "There's one of you, in more than one body. What you do, they all do, and what happens to any of them happens to you.",
+  "search": "The design plan for Duplication, a power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, how your hearts are shared between your bodies, what they do when told nothing, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone is in two places at once, and one of them is surrounded by monsters. That one opens out into a ring of sixteen paper people, hand in hand, and the ring knocks every monster down.",
+  "play": {
+    "id": "scatter",
+    "from": 2,
+    "still": 31,
+    "dist": 0.85
+  },
+  "colours": {
+    "main": "#e4f23a",
+    "mark": "#ff7a5c",
+    "edge": "#7d8420",
+    "deep": "#2a2b0c"
+  },
+  "sketch": {
+    "The idea: there's one of you, in more than one body": "rule",
+    "Told nothing, told one thing": "told",
+    "Full House (the overcharge)": "fullhouse",
+    "A body that grows": "more",
+    "Movement and fighting: Tag style": "dodge",
+    "Getting around": "around",
+    "Move evolutions": "evolutions",
+    "In Step (citron: what you do, they do)": "work",
+    "Signatures": "doubling",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "hidden",
+    "Step Out": "stepout",
+    "All Together": "together",
+    "Change Places": "places",
+    "Fold In": "foldin",
+    "Scatter": "scatter"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-there-s-one-of-you-in-more-than-one-body"
+    ],
+    [
+      "The rule",
+      "one-of-you"
+    ],
+    [
+      "Orders",
+      "told-nothing-told-one-thing"
+    ],
+    [
+      "Full House",
+      "full-house-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-tag-style"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Contact sheet</title>
+<style>body{margin:0;background:#222}canvas{display:block}#gl{position:absolute;left:-5000px;top:0}iframe{border:0;width:1440px;height:228px;display:block}</style>
+<canvas id="sheet"></canvas><canvas id="gl"></canvas>
+<script>
+'use strict';
+// For checking sketches by eye, never published. One scene at several ticks, or up to four scenes in rows of four ticks:
+//   sheet.html?p=redshift&s=late&o=lv:10&t=0,10,20,30&n=1&w=480&h=270&c=3      (o: options, n: night 1 or day 0, c: columns)
+//   sheet.html?p=redshift&r=late|lv:10||26,34,48,56;flyby|v:back|0|16,26,36,42  (rows of scene|options|night|ticks)
+const q = new URLSearchParams(location.search), load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src + '?' + Date.now(); s.onload = ok; s.onerror = no; document.head.append(s); });
+window.render = async function (R, sc, opt, t, night) {
+  sc.opt = opt;
+  const s = sc.camFor ? sc.camFor(opt) : sc.cam, cp = Math.cos(s.pitch), yaw = s.yaw + (sc.sway || 0) * Math.sin(t * 0.045);
+  const cam = [s.target[0] - Math.cos(yaw) * cp * s.dist, s.target[1] + Math.sin(s.pitch) * s.dist, s.target[2] - Math.sin(yaw) * cp * s.dist];
+  const go = sc.follow ? sc.follow(t, opt) : [0, 0, 0], v = sc.view ? sc.view(t, opt) : null;
+  R.frame(v && v.eye || K.add(cam, go), v && v.target || K.add(s.target, go), sc, t, night, v);
+};
+window.stage = function (R, sc, opt, night) {
+  sc.opt = opt;
+  R.record(c => { if (sc.ground !== false) K.ground(c); if (night) K.stars(c); if (sc.stage) sc.stage(c, opt); }, night);
+  if (R.recordLand) R.recordLand(sc.land ? c => sc.land(c, opt) : null);
+};
+window.defaults = sc => { const o = {}; for (const x of sc.options || []) o[x.key] = x.values[x.start || 0][0]; return o; };
+if (q.get('r')) {
+  document.getElementById('sheet').remove();
+  for (const row of q.get('r').split(';')) {
+    const [s, o, n, t] = row.split('|'), f = document.createElement('iframe');
+    f.scrolling = 'no'; f.src = `sheet.html?p=${q.get('p')}&s=${s}${o ? '&o=' + o : ''}${n ? '&n=' + n : ''}&t=${t}&w=360&h=225&c=4`; document.body.append(f);
+  }
+} else (async () => {
+  await load('kit.js'); await load(q.get('p') + '.js');
+  const gl = document.getElementById('gl'), sh = document.getElementById('sheet'), w = +(q.get('w') || 480), h = +(q.get('h') || 270);
+  gl.style.width = w + 'px'; gl.style.height = h + 'px';
+  const R = new K.Renderer(gl), dpr = Math.min(2, devicePixelRatio || 1);
+  window.R = R;
+  if (!q.get('s')) { document.title = 'ready'; return; }
+  const sc = window.SKETCHES.scenes.find(x => x.id === q.get('s')), opt = defaults(sc);
+  for (const kv of (q.get('o') || '').split(',').filter(Boolean)) { const [k, v] = kv.split(':'); opt[k] = isNaN(+v) ? v : +v; }
+  const night = q.get('n') == null ? sc.night !== false : q.get('n') === '1', ts = q.get('t').split(',').map(Number), cols = +(q.get('c') || 3);
+  sh.width = cols * w * dpr; sh.height = Math.ceil(ts.length / cols) * h * dpr; sh.style.width = cols * w + 'px';
+  const x = sh.getContext('2d'); stage(R, sc, opt, night);
+  const t0 = performance.now();
+  ts.forEach((t, i) => { render(R, sc, opt, t, night); const X = (i % cols) * w * dpr, Y = Math.floor(i / cols) * h * dpr; x.drawImage(gl, X, Y, w * dpr, h * dpr); x.fillStyle = '#ff0'; x.font = 14 * dpr + 'px sans-serif'; x.fillText(String(t), X + 6 * dpr, Y + 16 * dpr); });
+  document.title = 'done ' + Math.round((performance.now() - t0) / ts.length) + 'ms a frame';
+})().catch(e => { document.title = 'ERR ' + e.message; console.error(e); });
+</script>
+</html>
