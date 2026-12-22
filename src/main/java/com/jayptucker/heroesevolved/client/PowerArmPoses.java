@@ -325,6 +325,12 @@ public final class PowerArmPoses {
             model.leftSleeve.copyFrom(model.leftArm);
             return;
         }
+        if (OvergrowthPoses.owns(pose)) {
+            OvergrowthPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, rightHanded ? model.leftArm : model.rightArm, inward);
+            model.rightSleeve.copyFrom(model.rightArm);
+            model.leftSleeve.copyFrom(model.leftArm);
+            return;
+        }
         if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose) || RedshiftPoses.owns(pose)
                 || ShadePoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;

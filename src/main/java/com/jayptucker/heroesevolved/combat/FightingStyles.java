@@ -100,7 +100,8 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.worldwalking.ShardStyle.STYLE,
             com.jayptucker.heroesevolved.redshift.PassingStyle.STYLE,
             com.jayptucker.heroesevolved.heavyweight.GrapplerStyle.STYLE,
-            com.jayptucker.heroesevolved.shade.ShadowboxingStyle.STYLE);
+            com.jayptucker.heroesevolved.shade.ShadowboxingStyle.STYLE,
+            com.jayptucker.heroesevolved.overgrowth.WillowStyle.STYLE);
 
     private FightingStyles() {}
 

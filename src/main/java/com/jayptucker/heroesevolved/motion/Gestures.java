@@ -48,7 +48,8 @@ public final class Gestures {
             ArmPose.HEAVY_KNEES, ArmPose.HEAVY_PIN, ArmPose.HEAVY_BARGE, ArmPose.HEAVY_PUSH, ArmPose.HEAVY_READY, ArmPose.HEAVY_SHIELD, ArmPose.HEAVY_PLOUGH,
             ArmPose.HEAVY_ROOF, ArmPose.HEAVY_HOUSE, ArmPose.HEAVY_CLIMB, ArmPose.HEAVY_RIDE, ArmPose.HEAVY_BUCKLED, ArmPose.HEAVY_AWAKEN,
             ArmPose.SHADE_UNDER, ArmPose.SHADE_WAIT, ArmPose.SHADE_PULL, ArmPose.SHADE_DUSK, ArmPose.SHADE_JAWS, ArmPose.SHADE_OWL,
-            ArmPose.SHADE_CURL, ArmPose.SHADE_AHEAD, ArmPose.SHADE_LOW_SUN, ArmPose.SHADE_AWAKEN);
+            ArmPose.SHADE_CURL, ArmPose.SHADE_AHEAD, ArmPose.SHADE_LOW_SUN, ArmPose.SHADE_AWAKEN,
+            ArmPose.OG_FEED, ArmPose.OG_SPRING, ArmPose.OG_DRAW, ArmPose.OG_STOMP, ArmPose.OG_DRIFT, ArmPose.OG_WOODEN, ArmPose.OG_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -175,6 +176,12 @@ public final class Gestures {
                     SHADE_DUCK, SHADE_UPPERCUT, SHADE_TURNABOUT, SHADE_SHADOWLESS, SHADE_STAMP, SHADE_PICK, SHADE_AHEAD,
                     SHADE_BECKON, SHADE_COVER_FRIEND, SHADE_LOW_SUN, SHADE_LOW_SUN_SHUT, SHADE_CUT, SHADE_FALLS,
                     SHADE_WALKS_AWAY, SHADE_CUP, SHADE_OPEN_HANDS, SHADE_GOOD_NIGHT, SHADE_AWAKEN -> com.jayptucker.heroesevolved.shade.ShadeMotion.body(pose, age);
+            case OG_SHAKE, OG_SLAP, OG_SOW, OG_FEED, OG_SOW_THROW, OG_SCATTER, OG_PRESS, OG_REACH, OG_COIL, OG_TRIP,
+                    OG_BEND_DOWN, OG_WRAP, OG_HAUL, OG_KNOT, OG_GATHER, OG_SPRING, OG_PASS, OG_PLUCK, OG_PICK,
+                    OG_STOMP, OG_LANDED, OG_RAISE, OG_TRAIL, OG_BOWER, OG_CANE, OG_DRAW, OG_HOLLOW, OG_HEAVE,
+                    OG_RIDE_UP, OG_LEAP, OG_QUILLS, OG_MAST, OG_WILD, OG_BURST_OUT, OG_WOODEN, OG_STEP_OUT,
+                    OG_STEP_ON, OG_DRIFT, OG_WHIP, OG_WHIP_BACK, OG_SNAP_BACK, OG_SWEEP, OG_SWAY, OG_SWAY_LEFT,
+                    OG_SWAY_RIGHT, OG_BACKBEND, OG_PALMS, OG_ARISE, OG_TRAP, OG_CALL_UP, OG_AWAKEN -> com.jayptucker.heroesevolved.overgrowth.OvergrowthMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

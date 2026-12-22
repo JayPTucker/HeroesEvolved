@@ -171,6 +171,8 @@ public final class FirstPersonArmEvents {
             ShardBlade.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
             // Heavyweight's chalk, from the hands up.
             com.jayptucker.heroesevolved.client.ChalkArms.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
+            // An Overgrowth's rings of bark.
+            com.jayptucker.heroesevolved.client.BarkSkin.firstPersonArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, side, arm, event.getPartialTick());
         } finally {
             arm.loadPose(oldArm);
             sleeve.loadPose(oldSleeve);

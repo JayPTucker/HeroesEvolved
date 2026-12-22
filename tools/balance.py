@@ -310,13 +310,21 @@ act("shade_go_under", "shade", 1, "quick", "out of another shadow up to 24 block
 act("shade_stay_put", "shade", 2, "skill", "legs held 3 s, though it can still turn and swing (half control); held, pulled under (3.2 a second)", dmg=1, ctrl=1.5, util=6, cd=2.5, drain=3.2)
 act("shade_lights_out", "shade", 3, "quick", "one light covered for 30 s; held, every light within 12 (3.6 a second)", fixed=12, cd=2, drain=3.6)
 act("shade_hand_shadows", "shade", 4, "skill", "the Crocodile's bite of 7.5, wider and harder by a light; the other five shapes cost the same (held, 2 a second)", fixed=18, cd=3, drain=2)
+# --- Overgrowth (2.0, December 2026). What is planted costs nothing more and goes on growing, so half of what it does is
+# paid for by waiting for it (and by Spring, which picks it); hurrying it costs a ring of bark an age on top.
+act("overgrowth_burr", "overgrowth", 1, "basic", "a burr that pricks, then drags; picked ripe (8 s, or 4 on a foe) a pod of 9 within 3. Fixed: time pays for the pod", fixed=7, cd=.5)
+act("overgrowth_tendril", "overgrowth", 1, "quick", "a leash up to 16 blocks that shortens over 8 s; picked ripe, 7 and a throw", fixed=8, cd=.8)
+act("overgrowth_spring", "overgrowth", 2, "quick", "picks what was planted: each strikes for what it is worth. Fixed: planting it was paid for already", fixed=6, cd=.7)
+act("overgrowth_hedge", "overgrowth", 3, "heavy", "seven blocks of thorns that stop shots and hold foes; picked ripe, a volley of 6.5", fixed=16, cd=3.5)
+act("overgrowth_tree", "overgrowth", 4, "quick", "a trunk, then a crown nine wide; picked ripe, 13 to whoever is beneath", fixed=22, cd=5)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
                 "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
                 "redshift",
                 "heavyweight",
-                "shade"]
+                "shade",
+                "overgrowth"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -755,6 +763,18 @@ utility_reviews("redshift/RedshiftNodes", [("redshift_doppler", "Doppler: 10 s o
     ("redshift_there_and_back", "There and Back: a friend, a villager or something dropped fetched from up to 48 blocks off"),
     ("redshift_take_the_speed", "Take the Speed: a moving thing stopped, and an image for it"),
     ("redshift_out_of_sight", "Out of Sight: 4 s unseen; striking ends it")])
+# Overgrowth (2.0). Base damage, before NewPowers.grown.
+reviewed("overgrowth_quills", "overgrowth/OvergrowthNodes#quills", "6 to everyone within 3.6, thrown back; it also costs two rings of bark", 0, 6, n=2, factor=.9, ctrl=.4)
+reviewed("overgrowth_knot", "overgrowth/Tendril#knot", "3 to each foe on a leash as they meet, tied for 3 s", 0, 3, n=2, ctrl=3, util=3,
+         note="Only foes already on a leash: each Tendril was paid for.")
+utility_reviews("overgrowth/OvergrowthNodes", [("overgrowth_trellis", "Trellis: a wall to climb for a minute, or a net over a gap"),
+    ("overgrowth_poppies", "Poppies: foes who stay in five blocks of them sleep 4 s, and wake to a doubled blow"),
+    ("overgrowth_pocket_seed", "Pocket Seed: 2 s of shelter for a friend at 4 hearts, once"),
+    ("overgrowth_mast_year", "Mast Year: 6 s of planting in threes; each plant is still paid for once")])
+reviewed("overgrowth_four_seasons", "overgrowth/FourSeasons#tick", "3.5 in spring, 1.7 five times in autumn, 7 in winter; hung up through summer", 0, 3.5 + 5 * 1.7 + 7, n=3, factor=.8, ctrl=1.3,
+         note="Shown on the ground for a second first, and it never moves; the hits are spread over four seconds.")
+reviewed("overgrowth_wood_walks", "overgrowth/WoodWalks#tick", "a bough of 5+2.5*size every 1.3 s from each tree that reaches somebody, for 12 s", 0, 4 * 7.5, n=2, factor=.8, ctrl=.5,
+         note="Slow enough to walk away from: about four swings of its nine land. More trees need more plants, each paid for.")
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
@@ -795,6 +815,8 @@ reviewed("heavyweight_big_swing", "heavyweight/HeavyweightUltimates.BigSwing", "
          note="The two halves only both land on someone in front; the line is counted at .6.")
 reviewed("shade_falls_first", "shade/ShadeUltimates.FallsFirst", "2 s in the dark, then 15+2.6*tier as each foe's shadow falls and it follows", 0, 28, n=3, factor=.9, ctrl=2,
          note="Everyone within its reach who still has a shadow to cut; whoever is out of it when the lights go is spared.")
+reviewed("overgrowth_flytrap", "overgrowth/OvergrowthUltimates.Flytrap", "4+.4*tier as it shuts and three times as it chews, 7+tier as it spits; 4, then 3 three times, to those near", 0, 4 * 6 + 12,
+         factor=1, extra=13 * .4 * 2 * .5, old_extra=0, ctrl=3, note="Held from the snap to the spit (3 s); the splash is two bystanders at 40%, half of whom walk out of it.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 reviewed("redshift_dark_star", "redshift/RedshiftUltimates.DarkStar", ".6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out", 0, 5 * 1.1 + 20, n=3, factor=.9, ctrl=3,
          note="Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck.")
@@ -811,6 +833,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("heavyweight_many_hands", "Many Hands: 12 s of lifting and throwing for friends within 24, 6+tier healed, and any who were down are up"),
     ("shade_cupped_hands", "Cupped Hands: 10 s shut inside two hands of shadow, nothing gets in; then they open and throw back half of what they caught, 16 at most (conditional)"),
     ("shade_good_night", "Good Night: 15 s; friends within 32 mended, rested and slept clean; foes asleep until something touches them"),
+    ("overgrowth_old_oak", "Old Oak: 12 s of shots caught within 9 and foes swept off (5+tier/2, once in 1.6 s each)"),
+    ("overgrowth_harvest_home", "Harvest Home: friends within 24 healed 10+tier, cleansed, all their stamina back, the downed raised"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -864,7 +888,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
                "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle",
                "heavyweight":"heavyweight/GrapplerStyle",
-               "shade":"shade/ShadowboxingStyle"}
+               "shade":"shade/ShadowboxingStyle",
+               "overgrowth":"overgrowth/WillowStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -994,6 +1019,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "boot 1.3+.16*tier, shoved", "over backwards .8+.15*tier, then a strike at 2x")),
     ("shade", .87, 1.62, 1, 1.05, 3, 1 + .87 * 2, ("blow .75+.12*tier", "their own shadow from behind, 1.4+.22*tier", "a cross at the shadow on the ground .9+.15*tier, off their feet",
         "a hand under the chin .95+.05 a Power Level, then a blow at 2x")),
+    ("overgrowth", .85, 2.2, 1, 1.55, 3, .85 * 2, ("a cane .75+.1*tier, .6x to anyone beside", "a root 1.2+.2*tier that throws them up, with a burr on", "a low turn .8+.15*tier, off their feet",
+        "the bend comes out of the back: a cane at 2x that throws")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1135,7 +1162,8 @@ POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
 NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift",
               "heavyweight",
-              "shade")
+              "shade",
+              "overgrowth")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1618,7 +1646,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Shade) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Shade, Overgrowth) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")

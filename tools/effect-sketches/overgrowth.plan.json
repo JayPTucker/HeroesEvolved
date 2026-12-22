@@ -1,0 +1,95 @@
+{
+  "name": "Overgrowth",
+  "start": "## The idea",
+  "lead": "The plan for a 2.0 power that plants things and lets them grow.",
+  "hero": "What you plant goes on growing until you pick it. Leave it alone and it mends your friends. Pick it, and it strikes your foes.",
+  "search": "The design plan for Overgrowth, a plant power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone plants a hedge, a vine and a tree while four monsters close in. The plants grow by themselves, come into blossom, and are all picked at once: the thorns fly, the vine snaps up and the tree drops its crop.",
+  "play": {
+    "id": "garden",
+    "from": 30,
+    "still": 132
+  },
+  "colours": {
+    "main": "#a5c96a",
+    "mark": "#f98fa6",
+    "edge": "#4b6a33",
+    "deep": "#17230f"
+  },
+  "sketch": {
+    "Leave it or pick it": "rule",
+    "How it plays: plant, wait, pick": "garden",
+    "What stays and what withers": "ash",
+    "Gone Wild (the overcharge)": "wild",
+    "A body that grows": "bark",
+    "Movement and fighting: Willow style": "willow",
+    "Getting around": "runner",
+    "Move evolutions": "evolutions",
+    "Signatures": "seasons",
+    "Classes and Supers": "supers",
+    "Reactions": "reactions",
+    "Burr": "burr",
+    "Tendril": "tendril",
+    "Spring": "spring",
+    "Hedge": "hedge",
+    "Tree": "tree"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-it-goes-on-growing"
+    ],
+    [
+      "The rule",
+      "leave-it-or-pick-it"
+    ],
+    [
+      "What stays",
+      "what-stays-and-what-withers"
+    ],
+    [
+      "Gone Wild",
+      "gone-wild-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-willow-style"
+    ],
+    [
+      "Travel",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

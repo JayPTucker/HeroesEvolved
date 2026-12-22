@@ -188,6 +188,7 @@ public final class ModPayloads {
             )
             .playToClient(RoadPayload.TYPE, RoadPayload.STREAM_CODEC, RoadPayload::handle)
             .playToClient(SeamPayload.TYPE, SeamPayload.STREAM_CODEC, SeamPayload::handle)
+            .playToClient(PlantPayload.TYPE, PlantPayload.STREAM_CODEC, PlantPayload::handle)
             .playToClient(OldLandPayload.TYPE, OldLandPayload.STREAM_CODEC, OldLandPayload::handle)
             .playToClient(BuildModelPayload.TYPE, BuildModelPayload.STREAM_CODEC, BuildModelPayload::handle)
             .playToClient(BuildFallPayload.TYPE, BuildFallPayload.STREAM_CODEC, BuildFallPayload::handle)

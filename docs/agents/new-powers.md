@@ -29,7 +29,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 | --- | --- |
 | `Press` | "One key, many moves." `Press.of` reads the body at the press: dodge, sneak, air, sprint or tap. Holding can't be known at the press, so a move starts its plan at once and asks `Press.held` at `Press.HOLD` ticks |
 | `Casts` | Everything running is a `Casts.Cast`, told its age each tick, so the server acts on the tick the drawing shows. It ends with the power, the caster or the level |
-| `Reserve` | The resource on the body, its glow, and the Overcharge ("surge"): free moves, then growing harm after `safeTicks`, then spent. One subclass per power (`Lodes`, `Daylight`, `Shards`). Drawn by `client/ClientReserves`, whose rings sit at the top left |
+| `Reserve` | The resource on the body, its glow, and the Overcharge ("surge"): free moves, then growing harm after `safeTicks`, then spent. One subclass per power (`Lodes`, `Daylight`, `Shards`, `Bark`). Drawn by `client/ClientReserves`, whose rings sit at the top left |
 | `Captives` | Bodies tied, hung, held or dazzled. Never `setNoAi`: they are told to stay each tick, and a blow they try to land is refused. A boss is only slowed |
 | `Shots` | Shots meeting a field: found, and turned along its face |
 | `Soaring` | Getting around on a double tap of Jump: Field Surf and Sunflight are two `Kind`s of one ride |
@@ -76,7 +76,7 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
 
 ## Checking
 
-- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade` (a few minutes). `NewPowerSweepGameTests` presses every move of every
+- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift heavyweight shade overgrowth` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;
   `"-Pscenes=(b03|c0).*"` picks scenes. Two powers can be shot at once: each has its own game folder.

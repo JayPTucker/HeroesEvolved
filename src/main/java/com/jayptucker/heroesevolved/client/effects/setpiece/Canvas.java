@@ -89,7 +89,7 @@ public final class Canvas {
     void v(double x, double y, double z, float r, float g, float b, float a) {
         // Straight in: m is always the identity, and addVertex(Matrix4f, ...) allocates a Vector3f per vertex to multiply by it.
         out.addVertex((float) (x - cx), (float) (y - cy), (float) (z - cz)).setColor(r, g, b, Math.min(1, Math.max(0, a)));
-        if (recording != null) recording.add(x, y, z, r, g, b, a);
+        if (recording != null) { recording.add(x, y, z, r, g, b, a); if (muted) return; }
     }
 
     /**
@@ -118,6 +118,8 @@ public final class Canvas {
 
     /** While set, {@link #v} also writes every vertex here. */
     Recording recording;
+    /** While set too, what is recorded is not drawn: it will be, when it is replayed. */
+    boolean muted;
 
     /** Draws vertices {@code from} to {@code to} of {@code r} again, as they were first drawn. */
     void replay(Recording r, int from, int to) {
@@ -126,6 +128,19 @@ public final class Canvas {
         for (int k = from; k < to; k++) {
             int i = k * 3, j = k * 4;
             v(at[i], at[i + 1], at[i + 2], tint[j], tint[j + 1], tint[j + 2], tint[j + 3]);
+        }
+    }
+
+    /** Moves one vertex of a kept drawing: {@code p} is where it was, and is written over with where it is now. */
+    interface Warp { void at(double[] p); }
+    private final double[] warped = new double[3];
+    /** All of {@code r} again, each vertex moved: a tree bent by the wind, or walking, without building it again. */
+    void replay(Recording r, Warp warp) {
+        for (int k = 0; k < r.size; k++) {
+            int i = k * 3, j = k * 4;
+            warped[0] = r.at[i]; warped[1] = r.at[i + 1]; warped[2] = r.at[i + 2];
+            warp.at(warped);
+            v(warped[0], warped[1], warped[2], r.tint[j], r.tint[j + 1], r.tint[j + 2], r.tint[j + 3]);
         }
     }
 

@@ -96,6 +96,8 @@ public final class Sunspot {
             if (age < focus) return true;
             if (age == focus) {
                 strike(radius > 4 ? 13 : 7);
+                // Whatever an Overgrowth friend has growing in it is in blossom.
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthService.sunlit(p, at, reach());
                 shake(p, at, 18, radius > 4 ? .5F : .25F, 7);
                 sound(p, at, SoundEvents.TRIDENT_THUNDER.value(), .35F, 2);
                 sound(p, at, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.2F, .9F);
@@ -119,6 +121,7 @@ public final class Sunspot {
                 Light.strike(p, Casts.centre(foe), new Vec3(0, 1, 0), .6, foe);
             }
             if (age % 12 == 0) sound(p, at, SoundEvents.BEACON_AMBIENT, 1, 1.8F);
+            if (age % 4 == 0) com.jayptucker.heroesevolved.overgrowth.OvergrowthService.sunlit(p, at, reach());
             return true;
         }
         private void strike(double base) {

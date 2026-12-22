@@ -215,7 +215,7 @@ the powers they need.
 | --- | --- |
 | Aurora (iron) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
 | Worldwalking (the between) | A beam into one seam comes out of every other at once, split between them |
-| Overgrowth (growth) | Sunspot on Overgrowth's plants makes them grow and bloom at once |
+| Overgrowth (growth) | Every plant a Sunspot touches is ripe at once |
 | Shade (shadow) | Flash and Sunspot burn Shade's shadows away, lift its dusk and throw it up out of the ground. Shade's dusk dims Sunborn's beams, and Shade can close a hand over a flare |
 | Mirage (illusion) | Mirage's lies are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
 | Redshift (speed) | A Sunshot fired into a Redshift's wake is carried along it, and leaves the end of it a third harder |

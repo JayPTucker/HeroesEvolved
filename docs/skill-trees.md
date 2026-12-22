@@ -39,7 +39,8 @@ and Build):
     [Worldwalking](worldwalking.md) and
     [Shade](shade.md) and [Redshift](redshift.md),
     and [Heavyweight](heavyweight.md), show a **compass** in place of the columns: four branches at its points, the fourth (north) dark until Level 20, with each ring outward
-    a later Level. A branch fills with aurora or sunlight, opens onto the old land, or bends into teal and red light, as you learn it. The needle (the lens,
+    a later Level. A branch fills with aurora or sunlight, opens onto the old land, or bends into teal and red light, as you learn it.
+    [Overgrowth](overgrowth.md)'s is a tree seen from above: its boughs grow only as far as you have learned. The needle (the lens,
     the shard, or the runner's own light) in the middle follows your mouse.
     Heavyweight's is a floor of stone: skills drop onto it as weights, it sinks and tips under them, and whoever stands in
     the middle holds up as many slabs as you have places for; on Shade's tree the mouse is a lamp, and everything throws its shadow away from it. Clicking, the card, LEARN and RESPEC work as everywhere else. Any earlier skill in a branch opens the

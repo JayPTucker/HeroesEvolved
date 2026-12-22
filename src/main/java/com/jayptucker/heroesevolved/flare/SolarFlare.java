@@ -364,7 +364,8 @@ public final class SolarFlare {
         if (!level.isDay() || p.isCreative() || com.jayptucker.heroesevolved.turning.NoonFight.sheltered(p)) return false;
         // Water keeps it off until it boils; then open water is no shelter.
         if (p.isInWaterOrBubble()) return FlareGeometry.boiling(swelter) && FlareLand.openWater(level, p.blockPosition());
-        return level.canSeeSky(BlockPos.containing(p.getEyePosition()));
+        // A friend's hedge or tree is shade too, for whoever grew it to be (Cool Shade).
+        return level.canSeeSky(BlockPos.containing(p.getEyePosition())) && !com.jayptucker.heroesevolved.overgrowth.OvergrowthEvents.shaded(p);
     }
 
     /** A brownout round {@code p}: machines, Create's rotation and redstone stop for a few seconds, nothing drained. */

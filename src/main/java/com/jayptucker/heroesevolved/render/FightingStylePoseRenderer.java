@@ -160,6 +160,12 @@ public final class FightingStylePoseRenderer {
             case HEAVY_SPIN, HEAVY_ULT_SWING -> twist = -com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.round(pose, age);
             case HEAVY_TUCK -> { pitch = 360 * smooth(age / 9F); drop = .3F * smooth(age / 2F) * (1 - smooth((age - 8) / 4F)); }
             case HEAVY_SLIP -> drop = .5F * smooth(age / 2F) * (1 - smooth((age - 7) / 5F));
+            // Willow's low turn: once round on the front foot, the cane at the end of the arm.
+            case OG_SWEEP -> {
+                float spin = Mth.clamp(age / 8F, 0, 1);
+                twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
+                drop = .16F * smooth(age / 2F) * (1 - smooth((age - 9) / 4F));
+            }
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));

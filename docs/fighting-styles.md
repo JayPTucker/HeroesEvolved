@@ -223,6 +223,21 @@ all the same.
 
 While you and your shadow have changed places (Turnabout), every blow reaches twice as far.
 
+## Willow style (Overgrowth)
+
+It bends, and comes back. Your feet stay where they were put, and everything above them whips.
+
+| Move | What happens |
+| --- | --- |
+| **Whip** (lead) | A green cane out of your sleeve, backhand. It is longer than an arm, and cuts everyone it goes through. |
+| **Whip Back** (rear) | Back again the other way, lower. |
+| **Heave** (finisher) | Both hands sweep down and up, and a root heaves out of the ground: the foe leaves its feet with a burr on it. |
+| **Brush** (low) | A crouching turn with the cane along the grass. Everyone round you loses their footing. |
+| **Sway** (any direction) | You go over like a branch, flat to the ground, and spring upright further along. Your hand brushed the ground on the way, and a burr is growing there now. |
+| **Counter: Snap Back** | The bend is still in your back: the next blow comes out of it twice as hard, and throws. |
+
+Right after a Sway, every [core move](overgrowth.md#the-five-core-moves) is aimed at whoever you dodged.
+
 ## For developers
 
 - Each style is one class on `combat/ComboStyle`, which holds the combo, the dodge, the counter and the costs; a style

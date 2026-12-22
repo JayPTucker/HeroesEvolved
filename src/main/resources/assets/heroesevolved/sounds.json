@@ -1490,6 +1490,57 @@
       "heroesevolved:power/shade/dodge_2"
     ]
   },
+  "power.overgrowth.cast": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.cast",
+    "sounds": [
+      "heroesevolved:power/overgrowth/cast_1",
+      "heroesevolved:power/overgrowth/cast_2",
+      "heroesevolved:power/overgrowth/cast_3"
+    ]
+  },
+  "power.overgrowth.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.heavy",
+    "sounds": [
+      "heroesevolved:power/overgrowth/heavy_1",
+      "heroesevolved:power/overgrowth/heavy_2"
+    ]
+  },
+  "power.overgrowth.charge": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.charge",
+    "sounds": [
+      "heroesevolved:power/overgrowth/charge_1"
+    ]
+  },
+  "power.overgrowth.impact": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.impact",
+    "sounds": [
+      "heroesevolved:power/overgrowth/impact_1",
+      "heroesevolved:power/overgrowth/impact_2",
+      "heroesevolved:power/overgrowth/impact_3"
+    ]
+  },
+  "power.overgrowth.end": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.end",
+    "sounds": [
+      "heroesevolved:power/overgrowth/end_1",
+      "heroesevolved:power/overgrowth/end_2"
+    ]
+  },
+  "power.overgrowth.strike": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.strike",
+    "sounds": [
+      "heroesevolved:power/overgrowth/strike_1",
+      "heroesevolved:power/overgrowth/strike_2",
+      "heroesevolved:power/overgrowth/strike_3"
+    ]
+  },
+  "power.overgrowth.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.overgrowth.dodge",
+    "sounds": [
+      "heroesevolved:power/overgrowth/dodge_1",
+      "heroesevolved:power/overgrowth/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [

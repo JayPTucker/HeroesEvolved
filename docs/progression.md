@@ -35,7 +35,7 @@ Evolved), and **RESPEC** still refunds everything.
 **The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md),
 [Worldwalking](worldwalking.md) and
 [Shade](shade.md) and [Redshift](redshift.md),
-and [Heavyweight](heavyweight.md), keep going after Evolving:
+and [Heavyweight](heavyweight.md), keep going after Evolving, and so does [Overgrowth](overgrowth.md):
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
 
@@ -227,6 +227,7 @@ Level 20 needs the Mastery **and** a feat:
 | Vibe | Catch 40 hostile projectiles in a Breach Guard |
 | Worldwalking | Send 40 things through your seams: shots, foes, friends or yourself |
 | Heavyweight | Catch 40 things with Got It: a blow, a shot, a body or a boulder |
+| Overgrowth | Pick 40 of your plants once they are in blossom |
 | Cryokinesis, Empathic Mimicry, Flight, Invisibility, Pyrokinesis, Telekinesis, Telepathy | Defeat 60 enemies, each within three seconds of using your power |
 
 Trial progress counts from awakening, in either order: finish the trial early and you Evolve the

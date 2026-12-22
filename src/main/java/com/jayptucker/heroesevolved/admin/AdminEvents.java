@@ -342,6 +342,10 @@ public final class AdminEvents {
         out.add(entry("shade", "Shade: covered lights", true, (player ? target.getName().getString() : "Select an online player") + " / cancel: every light, dusk and Shade (whole server)",
                 com.jayptucker.heroesevolved.shade.ShadeAdmin.status(server, target), com.jayptucker.heroesevolved.shade.ShadeAdmin.active(server), player,
                 "Selected: shadows home, Turnabout ready", "Selected: Shadowless", "Selected: up out of the ground"));
+        // Overgrowth's gardens (overgrowth/OvergrowthAdmin).
+        out.add(entry("garden", "Overgrowth gardens", false, (player ? target.getName().getString() : "Select an online player") + " / cancel: everyone's plants",
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(server) + " Cancel withers everything anyone has growing and opens every wood; blocks a Living Bridge or Regrowth left stay.",
+                com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.any(), player, com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")
                         + " / cancel: the sighting or duel running (whole server)",
                 (player ? com.jayptucker.heroesevolved.story.sylar.SylarStalk.status(target) + " " : "")
@@ -719,6 +723,7 @@ public final class AdminEvents {
             };
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.start(server, target, variant);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeAdmin.act(target, variant);
+            case "garden" -> target == null ? "Select an online player." : com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.start(target, variant);
             case "hole" -> switch (variant) {
                 case 0 -> target == null ? "Select an online held player to let go."
                         : com.jayptucker.heroesevolved.endgame.hole.BlackHole.release(server, target.getUUID())
@@ -883,6 +888,7 @@ public final class AdminEvents {
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "dungeon" -> com.jayptucker.heroesevolved.dungeon.DungeonAdmin.sendOut(server);
             case "houses" -> com.jayptucker.heroesevolved.heavyweight.WholeHouse.putBack(server, null) + " home(s) are back where they stood.";
+            case "garden" -> com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.cancel(server);
             case "timefields" -> target != null
                     ? com.jayptucker.heroesevolved.time.TimeFlow.end(target)
                             ? "Ended " + target.getName().getString() + "'s time fields; time runs on."

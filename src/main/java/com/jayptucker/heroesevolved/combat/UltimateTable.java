@@ -122,6 +122,10 @@ final class UltimateTable {
         m.put("shade_falls_first", com.jayptucker.heroesevolved.shade.ShadeUltimates.OFFENSE);
         m.put("shade_cupped_hands", com.jayptucker.heroesevolved.shade.ShadeUltimates.DEFENSE);
         m.put("shade_good_night", com.jayptucker.heroesevolved.shade.ShadeUltimates.SUPPORT);
+        // Overgrowth
+        m.put("overgrowth_flytrap", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.OFFENSE);
+        m.put("overgrowth_old_oak", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.DEFENSE);
+        m.put("overgrowth_harvest_home", com.jayptucker.heroesevolved.overgrowth.OvergrowthUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

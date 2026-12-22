@@ -41,7 +41,8 @@ POSERS = [JAVA / "client" / name for name in
            "AbsorbPoses.java", "CutPoses.java", "AuroraPoses.java", "SunbornPoses.java", "WorldwalkingPoses.java",
            "RedshiftPoses.java",
            "HeavyweightPoses.java",
-           "ShadePoses.java")]
+           "ShadePoses.java",
+           "OvergrowthPoses.java")]
 # Files that only read or draw a gesture: naming one there does not show it to anybody.
 READERS = {ENUM, GESTURES, BODY, FIRST, *POSERS, JAVA / "events/FirstPersonArmEvents.java",
            JAVA / "client/HandMotion.java", JAVA / "network/ArmPosePayload.java"}
@@ -226,6 +227,7 @@ POWERS = {
     "worldwalking": ("Worldwalking", ["worldwalking"]), "redshift": ("Redshift", ["redshift"]),
     "heavyweight": ("Heavyweight", ["heavyweight"]),
     "shade": ("Shade", ["shade"]),
+    "overgrowth": ("Overgrowth", ["overgrowth"]),
 }
 # The old table of poses for actions that send none (effects/ArmPoseActions), by the start of the action's id.
 ACTION_PREFIXES = {"time_": "space_time_manipulation", "temporal_": "space_time_manipulation", "telepathy_": "telepathy"}

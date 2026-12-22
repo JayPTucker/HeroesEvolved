@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overgrowth skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Overgrowth, a plant power planned for a Minecraft mod: a real tree seen from above, with a cut trunk in the middle that has a ring for every Level, four boughs that grow out as you learn, leaves that turn to follow the mouse as if it were the sun, and buds that open into blossom">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d08;--panel:#12170f;--line:#2b3524;--ink:#f0f2ea;--dim:#aab3a0;--leaf:#a5c96a;--blossom:#f98fa6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;height:100vh}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--leaf)}
+main{flex:1 0 560px;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#0b0f09}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:none}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0d120a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--leaf);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ffb3c0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#1a2116;border:1px solid #35422c;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--leaf)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--leaf);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){body{height:auto}main{flex:none;grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Overgrowth's skill tree</h1>
+<p>The same compass, and this one is a real tree, seen from above. It grows out along whatever you learn, and its leaves turn to follow your mouse as if it were the sun. Hover a bud to read it, click to learn it, move the Level to see what opens. <a href="overgrowth.html">Overgrowth's effect sketches</a> · <a href="overgrowth-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Overgrowth's skill tree drawn as a tree seen from above, with four boughs growing out of a cut trunk and buds for nodes"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="pick">Pick it all</button></div>
+<div id="count"></div>
+<h2>Overgrowth's theme</h2>
+<ul>
+<li><b>It's one tree.</b> The trunk in the middle has a ring for every Level you've gained, with a darker one every tenth. Each bough only reaches as far as the furthest thing you've learned on it.</li>
+<li><b>Your mouse is the sun.</b> The light goes where you point, and every leaf turns to face it.</li>
+<li><b>Each bough grows its own way.</b> Thorn is a cane with hooks all down it. Vine winds, and sends out curls. Blossom flowers from every twig. Old Growth is thick, slow wood in broad leaf, and it won't start until Level 20.</li>
+<li><b>Learning is sap.</b> It runs out from the trunk, the wood follows it, leaves open behind, and then the bud does.</li>
+<li><b>Pick it all.</b> Click the trunk (or the button) and every blossom lets go at once. Then they come back, because that's the rule: it goes on growing.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a blossom</span>
+<b>Active</b><span>a blossom in a collar of thorns</span>
+<b>Signature</b><span>a double blossom</span>
+<b>Evolution</b><span>two buds on one fork ("or")</span>
+<b>Capstone</b><span>a blossom in a wreath</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">A shut brown bud opens at a later Level, a green one swelling is yours to learn now, and an open blossom is learned. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30. Each branch prints its own Levels along its edge.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // green is growing, bark is holding, blossom is ready: the only colours there are
+  const LEAF_L = [146, 188, 84], LEAF = [58, 138, 68], LEAF_D = [26, 80, 46], BARK_L = [186, 146, 100], BARK = [116, 78, 52], BARK_D = [62, 41, 29], PINK_L = [255, 206, 213], PINK = [249, 127, 152], PINK_D = [176, 51, 80], CREAM = [255, 246, 224];
+  const BRS = [
+    { id: 'old', name: 'Old Growth', ang: -Math.PI / 2, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30], wood: 1.55, sway: 0.012 },
+    { id: 'thorn', name: 'Thorn', ang: 0, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18], wood: 0.95, sway: 0.02 },
+    { id: 'vine', name: 'Vine', ang: Math.PI / 2, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18], wood: 0.72, sway: 0.05 },
+    { id: 'blossom', name: 'Blossom', ang: Math.PI, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18], wood: 1.05, sway: 0.018 },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork, open: 0, shut: -9 });
+  const NODES = [
+    N('thorn', 1, 'Barbed', 'Passive', 'A burr hurts whoever wears it each time they sprint, jump or strike.'),
+    N('thorn', 3, 'Hitchhikers', 'Passive', 'A foe that bumps into one wearing a burr picks up a burr of its own.'),
+    N('thorn', 6, 'Quills', 'Active', 'Thorns burst out of your own bark, all round. Everyone within 3 blocks is pricked and thrown back. It costs two rings.'),
+    N('thorn', 10, 'Weeds', 'Evolution', 'Burr evolves: every pod that bursts throws three more burrs, and they grow too, until you have all the plants you can keep.', 'burr'),
+    N('thorn', 10, 'Hard Nut', 'Evolution', 'Burr evolves: one heavy nut, thrown overarm. It lands like a cannonball, dents armour, and a sapling to stand behind comes up where it stops.', 'burr'),
+    N('thorn', 10, 'Four Seasons', 'Signature', 'Palms to the ground, and a whole year goes by inside a ring 12 blocks across. Spring throws them off their feet, summer closes over them, autumn\'s leaves cut, and in winter the boughs they\'re hanging in snap.'),
+    N('thorn', 14, 'Creeping', 'Evolution', 'Hedge evolves: it never stops walking. It goes on after your foes, up to 24 blocks, until you pick it.', 'hedge'),
+    N('thorn', 14, 'Blackthorn', 'Evolution', 'Hedge evolves: it stays put, twice as high, and whoever strikes it or anyone behind it gets a thorn.', 'hedge'),
+    N('thorn', 14, 'Bitter Harvest', 'Passive', 'A foe that dies with a plant of yours on it drops seed: a burr flies to each of the three nearest foes.'),
+    N('thorn', 18, 'Keep Off the Grass', 'Capstone', 'Your ripe plants strike by themselves at any foe within 3 blocks, one thorn at a time, and stay ripe.'),
+    N('vine', 1, 'Soft Landing', 'Passive', 'A friend you caught or pulled can hold on, be towed, and let go when they like.'),
+    N('vine', 3, 'Tight Rein', 'Passive', 'Each time a foe on a leash strikes, its leash gets a block shorter.'),
+    N('vine', 6, 'Trellis', 'Active', 'Vines climb the wall you look at, up to 12 blocks, and anyone can climb them for a minute. Over a gap, they\'re a net to walk on.'),
+    N('vine', 6, 'Grafting', 'Passive', 'Throw a Tendril from one of your plants to another and they\'re one plant: feed either, and both grow.'),
+    N('vine', 10, 'Strangler', 'Evolution', 'Tendril evolves: when the leash runs out, the vine goes on, up the foe and round it, and squeezes.', 'tendril'),
+    N('vine', 10, 'Long Line', 'Evolution', 'Tendril evolves: twice as long, and it takes hold of two things at once: a foe to a tree, or two cliffs, and anyone can slide along it.', 'tendril'),
+    N('vine', 10, 'Knot', 'Active', 'Every foe you have on a leash is hauled to the middle of them all and tied in one knot for 3 seconds.'),
+    N('vine', 14, 'Reaching', 'Passive', 'A Tendril whose foe has died or got away feels round for another within 8 blocks.'),
+    N('vine', 18, 'Deep Hold', 'Capstone', 'Bosses too: each Tendril on a boss slows it more, up to four, and with four on it can\'t leap, charge or blink away.'),
+    N('blossom', 1, 'Nectar', 'Passive', 'The first friend to touch a plant when it ripens gets a drink: stamina and food.'),
+    N('blossom', 3, 'Cool Shade', 'Passive', 'Friends beside your hedge or under your tree don\'t burn, and the flare\'s heat can\'t reach them.'),
+    N('blossom', 6, 'Poppies', 'Active', 'A patch of poppies five blocks wide. Foes who walk in slow, nod and fall asleep for 4 seconds. The blow that wakes one lands twice as hard.'),
+    N('blossom', 6, 'Pocket Seed', 'Active', 'Give a friend a seed. The next time they fall below 4 hearts it opens, and bark closes over them for 2 seconds.'),
+    N('blossom', 10, 'Open Garden', 'Passive', 'Friends can pick your plants with an empty hand, and they strike where that friend looks.'),
+    N('blossom', 14, 'Early Spring', 'Evolution', 'Spring evolves: whatever you pick counts as grown, even a sprout a second old.', 'spring'),
+    N('blossom', 14, 'Late Harvest', 'Evolution', 'Spring evolves: leave a ripe plant 5 seconds more and it swells. Pick it then and it strikes half as hard again.', 'spring'),
+    N('blossom', 14, 'Windfall', 'Passive', 'A ripe plant you pick drops a fruit. Anyone can eat it: 2 hearts.'),
+    N('blossom', 18, 'Perennial', 'Capstone', 'Once every 10 seconds, a plant you pick comes straight up again from its root, already grown.'),
+    N('old', 20, 'Heartwood', 'Passive', 'You can stay wild for 4 seconds longer before the wood closes.'),
+    N('old', 21, 'Mast Year', 'Active', 'For 6 seconds everything you plant comes up in threes.'),
+    N('old', 23, 'Timber', 'Evolution', 'Tree evolves: pick it and it falls where you look, 16 blocks of trunk.', 'tree'),
+    N('old', 23, 'Evergreen', 'Evolution', 'Tree evolves: it stands until you pick it or plant another, and it mends at every age.', 'tree'),
+    N('old', 25, 'The Wood Walks', 'Signature', 'Everything you have growing pulls its roots out of the ground. Trees stand up on them, and for 12 seconds they walk at whoever you look at. The older they were, the bigger they are.'),
+    N('old', 27, 'One Root', 'Passive', 'Stand still beside any plant of yours and you can plant beside any other, however far, as if you stood there.'),
+    N('old', 27, 'Still in There', 'Passive', 'When the wood closes on you, you can still plant and pick.'),
+    N('old', 30, 'Let It Grow', 'Capstone', 'Nothing you plant withers until you pick it, and you can keep twice as many.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d'), floor = document.createElement('canvas');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0, tA = 0, girth = 0;
+  const learned = new Set(), sap = [], petals = [];
+  const sun = { x: 0, y: 0, tx: 0, ty: 0, in: false };
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const ringR = k => R * (0.225 + 0.151 * k), STEP = () => R * 0.151;
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const rgba = (rgb, a) => `rgba(${rgb.map(Math.round)},${clamp01(a).toFixed(3)})`;
+  const mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * clamp01(k));
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; });
+    });
+  }
+  /** The ground under it, drawn once: dark earth, and young grass in it. */
+  function ground() {
+    floor.width = cv.width; floor.height = cv.height;
+    const g = floor.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#0b0f09'; g.fillRect(0, 0, W, H);
+    const bg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.62); bg.addColorStop(0, 'rgba(52,66,34,0.55)'); bg.addColorStop(1, 'rgba(12,16,10,0)'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const n = Math.round(W * H / 210);
+    for (let i = 0; i < n; i++) {
+      const x = hash1(i * 1.7) * W, y = hash1(i * 3.3 + 1) * H, a = hash1(i * 5.1) * TAU, l = 4 + 8 * hash1(i * 7.7), k = hash1(i * 9.1);
+      g.strokeStyle = rgba(k < 0.12 ? BARK : mix(LEAF_D, LEAF, k * 0.6), 0.1 + 0.2 * k); g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * 0.6, y + Math.sin(a) * l * 0.6, x + Math.cos(a + 0.5) * l, y + Math.sin(a + 0.5) * l); g.stroke();
+    }
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const was = R; cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    for (const b of BRS) b.g = (b.g || 0) * (was ? R / was : 1);
+    petals.length = 0; layout(); ground();
+    if (!sun.in) { sun.x = sun.tx = cx + R * 0.7; sun.y = sun.ty = cy - R * 0.55; }
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'old' && lv < 20 ? 'Old Growth opens at Level 20. Wood takes its time.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { learned.add(n); n.from = t0 == null ? now : t0; sap.push({ n, t0: n.from }); }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) { if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`; else { learned.delete(n); shed(n, 9); } }
+    else { const w = why(n); if (w) note = w; else learn(n); }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Overgrowth</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a bud to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Burr and Tendril at 1, Spring at 3, Hedge at 6, Tree at 10. So does getting around: the Runner at 6, Dandelion at 10, Living Bridge at 20.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- shapes
+  function blob(x, y, r, rgb, a) {
+    if (a <= 0.003 || r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  /** How strongly the sun falls on a point: 0 to 1. */
+  const light = (x, y) => Math.exp(-((x - sun.x) ** 2 + (y - sun.y) ** 2) / (R * R * 0.55));
+  /** A leaf from x,y along a, L long, k of it unfolded. It turns some of the way toward the sun. */
+  function leafAt(x, y, a, L, k, col, turn = 0.45) {
+    if (k <= 0.02) return;
+    const to = Math.atan2(sun.y - y, sun.x - x), d = a + wrap(to - a) * turn, l = L * k, w = l * 0.36 * k, c = mix(col, LEAF_L, 0.55 * light(x, y));
+    ctx.save(); ctx.translate(x, y); ctx.rotate(d);
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.moveTo(2, 3); ctx.quadraticCurveTo(l * 0.45, -w + 3, l + 2, 3); ctx.quadraticCurveTo(l * 0.45, w + 4, 2, 3); ctx.fill();
+    ctx.fillStyle = rgba(c, 1); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(l * 0.42, -w * 1.5, l, 0); ctx.lineTo(0, 0); ctx.fill();
+    ctx.fillStyle = rgba(mix(c, [8, 24, 12], 0.24), 1); ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(l * 0.42, w * 1.5, l, 0); ctx.lineTo(0, 0); ctx.fill();
+    ctx.restore();
+  }
+  /** A five-petalled blossom, o 0 (a bud) to 1 (open). */
+  function flower(x, y, r, o, spin, a = 1, col = PINK) {
+    if (o <= 0.02) return;
+    const lit = light(x, y), q = 0.35 + 0.65 * o;
+    for (let i = 0; i < 5; i++) {
+      const g = spin + i / 5 * TAU;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(g);
+      ctx.fillStyle = rgba(mix(col, PINK_L, 0.15 + 0.35 * lit), a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(r * 0.3 * q, -r * 0.62 * q, r * 0.95 * q, -r * 0.58 * q, r * q, 0); ctx.bezierCurveTo(r * 0.95 * q, r * 0.58 * q, r * 0.3 * q, r * 0.62 * q, 0, 0); ctx.fill();
+      ctx.fillStyle = rgba(PINK_L, a * 0.75); ctx.beginPath(); ctx.ellipse(r * 0.74 * q, 0, r * 0.2 * q, r * 0.27 * q, 0, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = rgba(PINK_D, a); ctx.beginPath(); ctx.arc(x, y, r * 0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = rgba(CREAM, a); for (let i = 0; i < 5; i++) { const g = spin + (i + 0.5) / 5 * TAU; ctx.beginPath(); ctx.arc(x + Math.cos(g) * r * 0.3 * q, y + Math.sin(g) * r * 0.3 * q, r * 0.055, 0, TAU); ctx.fill(); }
+  }
+  /** Petals let go from x,y. */
+  function shedAt(x, y, n, push = 1) { if (petals.length < 700) for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = R * (0.12 + 0.34 * Math.random()) * push; petals.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: R * (0.008 + 0.008 * Math.random()), a: Math.random() * TAU, w: (Math.random() - 0.5) * 5, t0: now, life: 2.6 + 2.6 * Math.random(), c: Math.random() < 0.6 ? PINK_L : PINK }); } }
+  const shed = (n, k) => shedAt(n.x, n.y, k);
+  function drift(dt) {
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const p = petals[i], e = now - p.t0; if (e > p.life) { petals.splice(i, 1); continue; }
+      const f = Math.exp(-dt * 1.7); p.vx *= f; p.vy *= f; p.x += (p.vx + 9 * Math.sin(now * 1.3 + i)) * dt; p.y += (p.vy + 7 * Math.cos(now * 1.1 + i)) * dt; p.a += p.w * dt * f;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = rgba(p.c, 1 - smooth(p.life * 0.7, p.life, e)); ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.5, p.r * 0.85, 0, 0, TAU); ctx.fill(); ctx.restore();
+    }
+  }
+
+  // ---- a bough: only ever as long as you've learned
+  const TRUNK = () => R * (0.062 + 0.068 * lv / 30);
+  const topOf = b => { const lit = NODES.filter(n => n.b === b.id && learned.has(n)); return lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.05 : R * 0.17; };
+  /** How far a bough swings aside at radius r: nothing at each ring, so single buds sit on the wood. */
+  const swing = (b, r) => R * b.sway * Math.sin(Math.PI * (r - ringR(0)) / STEP()) * clamp01((r - R * 0.1) / (R * 0.08));
+  const on = (b, r, off = 0) => { const o = swing(b, r) + off, dx = Math.cos(b.ang), dy = Math.sin(b.ang); return [cx + dx * r - dy * o, cy + dy * r + dx * o]; };
+  const girthAt = (b, r) => R * 0.021 * b.wood * (0.3 + 0.7 * clamp01((b.g - r) / (R * 0.55))) * (1.25 - 0.5 * clamp01(r / R)) + 0.6;
+  function rope(pts, w, col) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); }
+  function taper(L, Q, col) { ctx.fillStyle = col; ctx.beginPath(); L.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); for (let i = Q.length - 1; i >= 0; i--) ctx.lineTo(...Q[i]); ctx.closePath(); ctx.fill(); }
+  function curl(x, y, a, r, turn, k, col) {
+    if (k <= 0.03) return; ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = Math.max(1.2, R * 0.005); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y);
+    let px = x, py = y, h = a; const m = 26; for (let i = 0; i < m * k; i++) { h += turn * (0.05 + 0.021 * i); px += Math.cos(h) * r * (1 - i / (m + 5)); py += Math.sin(h) * r * (1 - i / (m + 5)); ctx.lineTo(px, py); } ctx.stroke();
+  }
+  function bough(b, t) {
+    const locked = lv < b.opens, full = ringR(5) + R * 0.05, r0 = R * 0.05;
+    // not grown yet: a faint line in the earth where it could go
+    ctx.setLineDash([3, 7]); const P = []; for (let r = R * 0.17; r <= full; r += R * 0.02) P.push(on(b, r)); rope(P, 1.6, rgba(locked ? BARK_D : BARK, locked ? 0.55 : 0.5)); ctx.setLineDash([]);
+    if (b.g < R * 0.1) return;
+    // twigs to the buds that stand beside the wood
+    for (const n of NODES) if (n.b === b.id && n.of > 1) { const k = smooth(n.r - STEP() * 0.62, n.r + R * 0.01, b.g); if (k <= 0) continue; const s = on(b, n.r - STEP() * 0.6), m = on(b, n.r - STEP() * 0.18, 0), q = [], mx = m[0] + (n.x - m[0]) * 0.45, my = m[1] + (n.y - m[1]) * 0.45; for (let i = 0; i <= 12 * k; i++) { const u = i / 12; q.push([(1 - u) ** 2 * s[0] + 2 * u * (1 - u) * mx + u * u * n.x, (1 - u) ** 2 * s[1] + 2 * u * (1 - u) * my + u * u * n.y]); } const got = learned.has(n); if (q.length > 1) { rope(q, R * (got ? 0.0115 : 0.0075) * Math.sqrt(b.wood), rgba(BARK_D, 1)); rope(q, R * (got ? 0.0065 : 0.0035) * Math.sqrt(b.wood), rgba(got ? BARK : mix(BARK, LEAF, 0.4), 1)); }
+      if (got && k > 0.9) for (let j = 0; j < 3; j++) { const p = q[Math.min(q.length - 1, 4 + j * 3)]; leafAt(p[0], p[1], n.a + (j % 2 ? 1.1 : -1.1), R * 0.045, n.open, j % 2 ? LEAF : LEAF_D); } }
+    // the wood
+    const L = [], Q = [], Li = [], Qi = [], step = R * 0.018;
+    for (let r = r0; r <= b.g; r += step) { const w = girthAt(b, r) * (1 + 0.12 * Math.sin(r / R * 60 + b.seed)); L.push(on(b, r, w)); Q.push(on(b, r, -w)); Li.push(on(b, r, w * 0.55)); Qi.push(on(b, r, -w * 0.35)); }
+    const tip = on(b, b.g); L.push(tip); Q.push(tip); Li.push(tip); Qi.push(tip);
+    ctx.save(); ctx.translate(3, 5); taper(L, Q, 'rgba(0,0,0,0.33)'); ctx.restore();
+    const g = ctx.createRadialGradient(cx, cy, Math.max(0, b.g - R * 0.16), cx, cy, b.g + 1), g2 = ctx.createRadialGradient(cx, cy, Math.max(0, b.g - R * 0.16), cx, cy, b.g + 1);
+    g.addColorStop(0, rgba(BARK_D, 1)); g.addColorStop(1, rgba(LEAF, 1)); g2.addColorStop(0, rgba(mix(BARK, BARK_L, 0.12), 1)); g2.addColorStop(1, rgba(LEAF_L, 1));
+    taper(L, Q, g); taper(Li, Qi, g2);
+    for (let r = R * 0.14, i = 0; r < b.g - R * 0.06; r += R * 0.03, i++) { const w = girthAt(b, r); ctx.strokeStyle = rgba(BARK_D, 0.75); ctx.lineWidth = 1.2; const p = on(b, r, -w * 0.5), q = on(b, r + R * 0.018, w * (hash1(i + b.seed) - 0.3) * 0.7); ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); }
+    // each grows its own way
+    const n = { thorn: 24, vine: 19, blossom: 22, old: 26 }[b.id];
+    for (let i = 0; i < n; i++) {
+      const r = R * 0.17 + (full - R * 0.17) * (i + 0.5) / n, k = smooth(r, r + R * 0.09, b.g); if (k <= 0) continue;
+      const sd = i % 2 ? 1 : -1, w = girthAt(b, r), p = on(b, r, sd * w * 0.8), a = b.ang + sd * (0.95 + 0.4 * hash1(i * 3.1 + b.seed)) + 0.05 * Math.sin(t * 1.1 + i), near = NODES.some(m => Math.hypot(m.x - p[0], m.y - p[1]) < R * 0.045);
+      if (b.id === 'thorn') { const q = on(b, r + R * 0.012, sd * (w + R * 0.03 * k)), u = on(b, r - R * 0.008, sd * w * 0.6), v = on(b, r + R * 0.012, sd * w * 0.6); ctx.fillStyle = rgba(BARK_L, 1); ctx.beginPath(); ctx.moveTo(...u); ctx.lineTo(...q); ctx.lineTo(...v); ctx.fill(); if (i % 3 === 0) leafAt(p[0], p[1], a, R * 0.05, k, i % 2 ? LEAF : LEAF_D); }
+      else if (b.id === 'vine') { if (i % 4 === 1) curl(p[0], p[1], a, R * 0.0125, -sd, k, mix(LEAF, LEAF_L, 0.45)); else leafAt(p[0], p[1], a, R * 0.058, k, i % 3 ? LEAF : LEAF_D); }
+      else if (b.id === 'blossom') { leafAt(p[0], p[1], a, R * 0.048, k, i % 3 ? LEAF : LEAF_D); if (i % 3 === 0 && !near) { const q = [p[0] + Math.cos(a) * R * 0.05, p[1] + Math.sin(a) * R * 0.05]; rope([p, q], 1.6, rgba(BARK, k)); flower(q[0], q[1], R * 0.017 * k, k * bloomed(b, r), i, 1); } }
+      else leafAt(p[0], p[1], a, R * (0.062 + 0.02 * hash1(i)), k, i % 3 ? LEAF : LEAF_D);
+    }
+    // the growing tip: a curl of new green
+    if (topOf(b) > R * 0.18 || !locked) curl(tip[0], tip[1], b.ang, R * 0.011, b.id === 'vine' || b.id === 'old' ? 1 : -1, 1, LEAF_L);
+  }
+  // ---- picking: every blossom goes at once, and they all come back
+  const pickAt = { t0: -20 };
+  function pickAll() { if (now - pickAt.t0 < 1.4) return; pickAt.t0 = now; for (const n of learned) { n.shut = now + 0.05 + 0.3 * n.r / R; } shedAt(cx, cy, 26, 1.4); }
+  const bloomed = (b, r) => { const e = now - pickAt.t0 - 0.05 - 0.3 * r / R; return e < 0 ? 1 : smooth(1.2, 2.6, e); };
+
+  // ---- the trunk in the middle: a ring for every Level
+  function trunk(t) {
+    const r = girth, near = Math.hypot(sun.x - cx, sun.y - cy) < r && sun.in, wob = (a, k) => 1 + 0.035 * Math.sin(a * 3 + 1) * k + 0.022 * Math.sin(a * 5 + 2.2) * k + 0.012 * Math.sin(a * 11) * k;
+    const ring = (q, k) => { ctx.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU, d = q * wob(a, k); i ? ctx.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d) : ctx.moveTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); } ctx.closePath(); };
+    // roots, between the boughs
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + TAU / 16, q = []; for (let j = 0; j <= 10; j++) { const d = r * 0.8 + R * 0.115 * (0.4 + 0.6 * lv / 30) * j / 10, g = a + 0.16 * Math.sin(j * 0.5 + i * 2); q.push([cx + Math.cos(g) * d, cy + Math.sin(g) * d]); } for (let j = 0; j < 10; j++) rope([q[j], q[j + 1]], Math.max(1, r * 0.24 * (1 - j / 10.5)), rgba(mix(BARK_D, BARK, 0.35), 1)); }
+    ctx.save(); ctx.translate(3, 6); ring(r * 1.16, 1); ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill(); ctx.restore();
+    ring(r * 1.14, 1.4); ctx.fillStyle = rgba(BARK_D, 1); ctx.fill();
+    for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, d = r * 1.07 * wob(a, 1.4); ctx.save(); ctx.translate(cx + Math.cos(a) * d, cy + Math.sin(a) * d); ctx.rotate(a); ctx.fillStyle = rgba(mix(BARK_D, BARK, 0.4 + 0.6 * hash1(i)), 1); ctx.fillRect(-r * 0.06, -r * 0.085, r * 0.13, r * 0.15); ctx.restore(); }
+    ring(r, 1); const g = ctx.createRadialGradient(cx + (sun.x - cx) * 0.03, cy + (sun.y - cy) * 0.03, 0, cx, cy, r); g.addColorStop(0, rgba(mix(BARK_L, CREAM, 0.38), 1)); g.addColorStop(0.55, rgba(BARK_L, 1)); g.addColorStop(1, rgba(mix(BARK_L, BARK, 0.4), 1)); ctx.fillStyle = g; ctx.fill();
+    for (let i = 1; i <= lv; i++) { ring(r * i / (lv + 0.6), i / lv); ctx.strokeStyle = rgba(i % 10 ? BARK : BARK_D, i % 10 ? 0.55 : 0.95); ctx.lineWidth = i % 10 ? Math.min(1.2, r * 0.03) : Math.max(1.6, r * 0.045); ctx.stroke(); }
+    if (near) { ring(r, 1); ctx.strokeStyle = rgba(PINK, 0.9); ctx.lineWidth = 2; ctx.stroke(); }
+    // at Level 30 it wears a wreath
+    const cr = smooth(29.4, 30, lv); if (cr > 0) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, d = r * 1.2; leafAt(cx + Math.cos(a) * d, cy + Math.sin(a) * d, a + (i % 2 ? 0.7 : -0.7), R * 0.04, 1, i % 2 ? LEAF : LEAF_D, 0.25); if (i % 2) flower(cx + Math.cos(a) * d, cy + Math.sin(a) * d, R * 0.017, bloomed(null, 0), i); }
+    // the wave a pick sends out
+    const e = now - pickAt.t0; if (e < 0.9) { const k = e / 0.9; ctx.strokeStyle = rgba(PINK_L, 0.55 * (1 - k)); ctx.lineWidth = R * 0.012 * (1 - k) + 0.5; ctx.beginPath(); ctx.arc(cx, cy, r + (R * 1.1 - r) * (1 - (1 - k) ** 3), 0, TAU); ctx.stroke(); }
+  }
+
+  // ---- a node is a bud, and then a blossom
+  function nodeArt(n, t) {
+    const L = learned.has(n), w = why(n), can = !L && !w, sz = { Passive: 11, Active: 11, Evolution: 10.5, Signature: 14.5, Capstone: 14 }[n.kind] * (R < 260 ? 0.8 : 1), beat = 0.5 + 0.5 * Math.sin(t * 2.6 + n.r * 0.05), o = n.open, a = n.a, spin = a + 0.12 * Math.sin(t * 0.5 + n.r);
+    if (hover === n || picked === n) { ctx.strokeStyle = rgba(CREAM, hover === n ? 0.9 : 0.45); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(n.x, n.y, sz + 7, 0, TAU); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.arc(n.x + 2, n.y + 3, sz * (0.62 + 0.5 * o), 0, TAU); ctx.fill();
+    const vis = Math.max(o, can ? 0.5 : 0.22);
+    // what kind it is shows before it opens: a collar of thorns, a wreath
+    if (n.kind === 'Active') for (let i = 0; i < 10; i++) { const g = i / 10 * TAU + a, r0 = sz * (0.7 + 0.25 * o), r1 = sz * (1.1 + 0.42 * o), hw = 0.13; ctx.fillStyle = rgba(L ? BARK_L : mix(BARK_D, BARK_L, vis), 1); ctx.beginPath(); ctx.moveTo(n.x + Math.cos(g - hw) * r0, n.y + Math.sin(g - hw) * r0); ctx.lineTo(n.x + Math.cos(g) * r1, n.y + Math.sin(g) * r1); ctx.lineTo(n.x + Math.cos(g + hw) * r0, n.y + Math.sin(g + hw) * r0); ctx.fill(); }
+    if (n.kind === 'Capstone') { ctx.strokeStyle = rgba(L ? BARK : BARK_D, 1); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(n.x, n.y, sz * 1.42, 0, TAU); ctx.stroke(); for (let i = 0; i < 11; i++) { const g = i / 11 * TAU, x = n.x + Math.cos(g) * sz * 1.42, y = n.y + Math.sin(g) * sz * 1.42; leafAt(x, y, g + 1.2, sz * 0.72, 0.55 + 0.45 * vis, L ? (i % 2 ? LEAF : LEAF_L) : can ? LEAF : mix(LEAF_D, BARK_D, 0.45), 0.1); } }
+    if (o < 0.98) {
+      // shut: scales folded over each other; green and swelling when you can learn it
+      const s = sz * (can ? 0.7 + 0.12 * beat : 0.56), c = L || can ? mix(LEAF, LEAF_L, 0.35 + 0.4 * beat) : lv < n.lv ? mix(BARK_D, BARK, 0.7) : mix(LEAF_D, BARK, 0.45);
+      for (const [q, k] of [[a - 0.55, 0.78], [a + 0.55, 0.78], [a, 1]]) { ctx.save(); ctx.translate(n.x - Math.cos(a) * s * 0.5, n.y - Math.sin(a) * s * 0.5); ctx.rotate(q); ctx.fillStyle = rgba(mix(c, [6, 14, 6], (1 - k) * 1.1), 1 - 0.8 * o); ctx.beginPath(); ctx.moveTo(-s * 0.2, 0); ctx.quadraticCurveTo(s * 0.5, -s * 1.05, s * 1.65, 0); ctx.quadraticCurveTo(s * 0.5, s * 1.05, -s * 0.2, 0); ctx.fill(); ctx.restore(); }
+      if (can || L) { ctx.fillStyle = rgba(PINK, 0.75 + 0.25 * beat); ctx.beginPath(); ctx.ellipse(n.x + Math.cos(a) * s * 0.92, n.y + Math.sin(a) * s * 0.92, s * 0.32, s * 0.2, a, 0, TAU); ctx.fill(); }
+    }
+    if (o > 0.02) {
+      if (L) blob(n.x, n.y, sz * 2.6, PINK, 0.2 * o);
+      if (n.kind === 'Signature') { flower(n.x, n.y, sz * 1.42, o, spin + TAU / 10, 1, mix(PINK, PINK_D, 0.35)); flower(n.x, n.y, sz * 0.95, o, spin); }
+      else flower(n.x, n.y, sz * 1.16, o, spin);
+    }
+  }
+  /** Sap: a bright bead that runs out along the wood to what you learned. */
+  function sapRuns() {
+    for (let i = sap.length - 1; i >= 0; i--) {
+      const s = sap[i], e = (now - s.t0) / 0.75; if (e > 1) { if (!s.done) { s.done = true; } sap.splice(i, 1); continue; } if (e < 0) continue;
+      const b = BR[s.n.b], r = girth + (s.n.r - girth) * e * (2 - e), p = on(b, Math.min(r, b.g)); for (let j = 0; j < 7; j++) { const q = on(b, Math.max(girth, Math.min(r, b.g) - j * R * 0.016)); blob(q[0], q[1], R * 0.03 * (1 - j / 9), LEAF_L, 0.6 * (1 - j / 7)); } blob(p[0], p[1], R * 0.02, CREAM, 0.9);
+    }
+  }
+
+  // ---- words
+  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(8,12,6,0.88)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 12}px Outfit, system-ui, sans-serif`; ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = learned.has(n), w = why(n); ctx.fillStyle = L ? '#fff1f3' : !w ? '#cfe6a4' : lv < n.lv ? 'rgba(202,192,176,0.92)' : 'rgba(184,180,160,0.8)';
+      const sz = { Signature: 21, Capstone: 22 }[n.kind] || 13, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (edge && !side && R >= 200) { const left = n.x < cx; ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (sz + 6), n.y); ctx.textAlign = 'center'; }
+      else {
+        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'old', dy = edge && side ? (n.k % 2) * 13 : 0; ctx.textBaseline = above ? 'bottom' : 'top';
+        const hw = ctx.measureText(n.name).width / 2 + 5, x = Math.max(hw, Math.min(W - hw, n.x)); word(n.name, x, above ? n.y - sz - 5 - dy : n.y + sz + 5 + dy);
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a && R >= 200) { ctx.fillStyle = 'rgba(214,206,184,0.85)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`; word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6); ctx.font = F; }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length, side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + (R < 200 ? 88 : R * 0.42), y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? '#d3bb98' : '#f4f6ea'; ctx.fillText(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,198,172,0.95)'; ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,198,172,0.6)'; if (R >= 200) b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  function frame(ms) {
+    now = ms / 1000; const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016), slow = reduce ? 0.25 : 1; last = ms; tA += dt * slow;
+    if (!sun.in) { sun.tx = cx + R * 0.85 * Math.cos(-0.7 + 0.12 * tA); sun.ty = cy + R * 0.7 * Math.sin(-0.7 + 0.12 * tA); }
+    sun.x += (sun.tx - sun.x) * Math.min(1, dt * 5); sun.y += (sun.ty - sun.y) * Math.min(1, dt * 5);
+    girth += (TRUNK() - girth) * Math.min(1, dt * 4);
+    // it grows a little every frame toward the furthest thing learned; a bud opens once the wood has reached it
+    for (const b of BRS) { const lit = NODES.filter(n => n.b === b.id && learned.has(n) && now >= (n.from || 0)); const to = lv < b.opens ? 0 : lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.05 : R * 0.17; const v = R * (0.55 + 1.6 * Math.abs(to - b.g) / R) * dt; b.g += Math.max(-v * 1.6, Math.min(v, to - b.g)); }
+    for (const n of NODES) {
+      if (n.shut > 0 && now >= n.shut) { shed(n, 7); n.shut = -9; n.wait = now + 1.1; n.open = 0; }
+      const up = learned.has(n) && now > (n.from || 0) + 0.3 && BR[n.b].g > n.r - R * 0.01 && now > (n.wait || 0); n.open += (up ? 1 : -2.4) * dt * 1.5; if (n.open >= 1 && !n.done) { n.done = true; } n.open = clamp01(n.open);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(floor, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'lighter'; blob(sun.x, sun.y, R * 1.15, [92, 96, 52], 0.5); blob(sun.x, sun.y, R * 0.4, [96, 92, 60], 0.34); ctx.globalCompositeOperation = 'source-over';
+    for (const b of BRS) bough(b, tA);
+    sapRuns(); trunk(tA);
+    for (const n of NODES) nodeArt(n, tA);
+    drift(dt); labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onTrunk = (x, y) => Math.hypot(x - cx, y - cy) < Math.max(22, girth * 1.2);
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y); sun.tx = x; sun.ty = y; sun.in = true;
+    cv.style.cursor = n || onTrunk(x, y) ? 'pointer' : 'default'; if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; sun.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onTrunk(x, y)) pickAll(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of learned) shed(n, 5); learned.clear(); sap.length = 0; picked = null; note = ''; counts(); show(null); };
+  document.getElementById('pick').onclick = () => pickAll();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) { added = false; for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; } }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize(); girth = TRUNK();
+  for (const name of ['Barbed', 'Hitchhikers', 'Quills', 'Four Seasons', 'Soft Landing', 'Tight Rein', 'Grafting', 'Strangler', 'Nectar', 'Cool Shade', 'Poppies']) { const n = NODES.find(m => m.name === name); learned.add(n); n.from = -5; }
+  for (const b of BRS) b.g = lv < b.opens ? 0 : R * 0.17;
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>

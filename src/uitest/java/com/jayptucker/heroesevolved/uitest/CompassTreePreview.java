@@ -39,7 +39,9 @@ public final class CompassTreePreview {
             {"heavyweight", 1, 3, 0, "domino", 0, 0}, {"heavyweight", 12, 3, 9, "round_and_round", 45, 60}, {"heavyweight", 22, 3, 20, "the_whole_house", 30, 35}, {"heavyweight", 30, 3, 33, "shrug", 0, 0},
             {"heavyweight", 30, 2, 33, "is_that_all", 0, 0}, {"heavyweight", 30, 4, 33, "load_bearing", 0, 0}, {"heavyweight", 16, 4, 12, "pull_the_rug", 52, 70},
             {"shade", 1, 3, 0, "turn_around", 0, 0}, {"shade", 12, 3, 9, "sleight_of_hand", 45, 60}, {"shade", 22, 3, 20, "do_as_i_do", 30, 35}, {"shade", 30, 3, 33, "on_good_terms", 0, 0},
-            {"shade", 30, 2, 33, "cut_loose", 0, 0}, {"shade", 30, 4, 33, "under_my_shadow", 0, 0}, {"shade", 16, 4, 12, "low_sun", 52, 70}};
+            {"shade", 30, 2, 33, "cut_loose", 0, 0}, {"shade", 30, 4, 33, "under_my_shadow", 0, 0}, {"shade", 16, 4, 12, "low_sun", 52, 70},
+            {"overgrowth", 1, 3, 0, "barbed", 0, 0}, {"overgrowth", 12, 3, 9, "strangler", 45, 60}, {"overgrowth", 22, 3, 20, "open_garden", 30, 35}, {"overgrowth", 30, 3, 33, "let_it_grow", 0, 0},
+            {"overgrowth", 30, 2, 33, "wood_walks", 0, 0}, {"overgrowth", 30, 4, 33, "four_seasons", 0, 0}, {"overgrowth", 16, 4, 12, "knot", 52, 70}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
     private static final int FRAMES = 70;
     private static boolean shown;

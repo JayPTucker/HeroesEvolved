@@ -35,7 +35,8 @@ public final class FightingStyleClient {
             ModAbilities.PHASING_ID, ModAbilities.REGENERATION_ID, ModAbilities.INVISIBILITY_ID, ModAbilities.TELEKINESIS_ID,
             ModAbilities.VIBE_ID, ModAbilities.AURORA_ID, ModAbilities.SUNBORN_ID, ModAbilities.WORLDWALKING_ID, ModAbilities.REDSHIFT_ID,
             ModAbilities.HEAVYWEIGHT_ID,
-            ModAbilities.SHADE_ID);
+            ModAbilities.SHADE_ID,
+            ModAbilities.OVERGROWTH_ID);
     /** The client sends no faster than the quickest strike the server allows. */
     private static final int STRIKE_EVERY = 4;
     private static final KeyChord DODGES = new KeyChord(4);

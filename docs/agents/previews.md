@@ -9,7 +9,7 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running one
 
-- **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`; `uitest/NewPowersPreview`): every
+- **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`, `heavyweight`, `shade`, `overgrowth`; `uitest/NewPowersPreview`): every
   move of one power, from the side, at noon and at night, and in first person, with foes that can really be thrown;
   `"-Pscenes=(b03|c0).*"` picks scenes, and the run fails if any press is refused. Two powers can be shot at once, with a shader pack too. The game
   window still hears the real keyboard: a stray Alt while a scene held W fired a dodge into two flight shots. Shoot a

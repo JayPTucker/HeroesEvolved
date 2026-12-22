@@ -44,7 +44,8 @@ public final class EvolutionTrials {
             Map.entry("worldwalking", new Trial("Send 40 things through your seams: shots, foes, friends or yourself", 40)),
             Map.entry("redshift", new Trial("Beat 40 foes, shots and falls with your late light", 40)),
             Map.entry("heavyweight", new Trial("Catch 40 things with Got It: a blow, a shot, a body or a boulder", 40)),
-            Map.entry("shade", new Trial("Touch 40 foes who never saw you", 40))
+            Map.entry("shade", new Trial("Touch 40 foes who never saw you", 40)),
+            Map.entry("overgrowth", new Trial("Pick 40 of your plants once they are in blossom", 40))
     );
 
     private EvolutionTrials() {}

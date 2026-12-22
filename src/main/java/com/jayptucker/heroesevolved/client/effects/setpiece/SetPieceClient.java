@@ -327,6 +327,7 @@ public final class SetPieceClient {
                 && !LandfallArt.live() && !NoonArt.live() && !AuroraBody.live() && !SunbornBody.live() && !WorldwalkingBody.live() && !RedshiftBody.live()
                 && !HeavyweightBody.live()
                 && !ShadeBody.live()
+                && !OvergrowthBody.live()
                 && !com.jayptucker.heroesevolved.client.effects.intro.IntroScene.isStill()) return;
         if (world != mc.level) { ACTIVE.clear(); world = mc.level; }
         Vec3 camera = event.getCamera().getPosition();
@@ -505,6 +506,7 @@ public final class SetPieceClient {
             NoonArt.drawLive(c);
             HeavyweightBody.drawLive(c);
             ShadeBody.drawLive(c);
+            OvergrowthBody.drawLive(c);
             CompanyArt.drawLive(c);
             RiftwingArt.drawLive(c);
             FreighterArt.drawLive(c);

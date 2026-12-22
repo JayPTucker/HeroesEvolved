@@ -135,6 +135,7 @@ A Worldwalker gets two more: one with their first open seam, and one when the hi
 A Redshift gets one with their first late images: where they stop is the aim, and what holding Dead Stop does.
 A Heavyweight gets two of their own: one with the first thing they lift (what it weighs is in every blow until they throw it), and
 one when every place is full (what pressing Take Hold and Hurl together does, and what it costs).
+An Overgrowth gets one with their first plant in blossom: leave it and it mends, press Spring and it strikes.
 
 Use **Tips: On/Off** on the book's left page to switch them off. The preference and the notes already shown survive death,
 reconnecting and server restarts. The book reads the same with tips off; enabling tips again does not repeat

@@ -71,7 +71,7 @@ bent by a prism, a lens or a glance).
 
 ## Not done
 
-- The reactions with powers that aren't together yet (Overgrowth, Mirage, Heavyweight). Shade's are
+- The reactions with powers that aren't together yet (Mirage, Heavyweight). Shade's are
   built ([shade.md](shade.md)).
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Sunborn like any power with no answer of its
   own.

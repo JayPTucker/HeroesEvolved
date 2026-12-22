@@ -58,6 +58,8 @@ public final class PowerResources {
         WEIGHTS(ModAbilities.HEAVYWEIGHT_ID, true),
         /** Shade: the shadows it casts ({@code shade/Umbra}, the same). */
         UMBRA(ModAbilities.SHADE_ID, true),
+        /** Overgrowth: rings of bark up the arms ({@code overgrowth/Bark}, the same). */
+        BARK(ModAbilities.OVERGROWTH_ID, true),
         /** Regeneration: Regrowth, gathered only from the owner's own wounds ({@code RegenerationEvents}). */
         REGROWTH(ModAbilities.REGENERATION_ID, false),
         /** Power Amplification: its Charge ({@code AmpService.isAmplifier}). */

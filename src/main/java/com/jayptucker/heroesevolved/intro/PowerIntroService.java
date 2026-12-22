@@ -106,7 +106,8 @@ public final class PowerIntroService {
                     com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_ON + com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.WAKE_SETTLES, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)),
             Map.entry("redshift", new Spec(com.jayptucker.heroesevolved.redshift.RedshiftMotion.AWAKENED, 50, 0xFF33A8, ArmPose.RS_AWAKEN, null, null)),
             Map.entry("heavyweight", new Spec(com.jayptucker.heroesevolved.heavyweight.HeavyweightMotion.AWAKENED, 30, 0xECE6D8, ArmPose.HEAVY_AWAKEN, null, null)),
-            Map.entry("shade", new Spec(com.jayptucker.heroesevolved.shade.ShadeMotion.AWAKENED, 30, 0x4C63C4, ArmPose.SHADE_AWAKEN, null, null)));
+            Map.entry("shade", new Spec(com.jayptucker.heroesevolved.shade.ShadeMotion.AWAKENED, 30, 0x4C63C4, ArmPose.SHADE_AWAKEN, null, null)),
+            Map.entry("overgrowth", new Spec(com.jayptucker.heroesevolved.overgrowth.OvergrowthMotion.AWAKENED, 30, 0x86B04C, ArmPose.OG_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */
@@ -395,6 +396,7 @@ public final class PowerIntroService {
             case "redshift" -> SoundEvents.BREEZE_INHALE;
             case "heavyweight" -> SoundEvents.ANVIL_PLACE;
             case "shade" -> SoundEvents.WARDEN_EMERGE;
+            case "overgrowth" -> SoundEvents.ROOTED_DIRT_BREAK;
             default -> SoundEvents.WIND_CHARGE_BURST.value();
         };
         sound(player, sound, 0.9F, 0.7F);
@@ -608,6 +610,7 @@ public final class PowerIntroService {
             case "redshift" -> com.jayptucker.heroesevolved.redshift.RedshiftService.awaken(player);
             case "heavyweight" -> com.jayptucker.heroesevolved.heavyweight.HeavyweightService.awaken(player);
             case "shade" -> com.jayptucker.heroesevolved.shade.ShadeService.awaken(player);
+            case "overgrowth" -> com.jayptucker.heroesevolved.overgrowth.OvergrowthService.awaken(player);
             case "vibe" -> {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.vibe.VibeService.awaken(player, saved, Danger.threats(player, saved, 10));
@@ -656,6 +659,7 @@ public final class PowerIntroService {
             case "matter_assembly" -> 7;
             case "invisibility" -> 6;
             case "heavyweight" -> 7;
+            case "overgrowth" -> 9;
             case "regeneration", "shapeshifting" -> 5;
             default -> 8;
         };

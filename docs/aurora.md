@@ -221,6 +221,7 @@ the powers they need.
 | Duplication (copies) | A field round one of them is round all of them: each carries a smaller one |
 | Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |
 | Mirage (illusion) | Your lights throw shadows every way at once, so until they fade nobody can tell which thing has none of its own |
+| Overgrowth (growth) | Burrs ride on your Lodes. Every foe a Lode cuts is planted |
 
 ## The flare (planned)
 

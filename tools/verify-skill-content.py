@@ -14,11 +14,13 @@ expected = {"quake", "flight", "cryokinesis", "electrokinesis", "telekinesis", "
             "invisibility", "phasing", "empathic_mimicry", "matter_assembly", "vibe", "shapeshifting", "hydrokinesis",
             "power_amplification", "power_absorption", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
-            "shade"}
+            "shade",
+            "overgrowth"}
 # The new world's powers (2.0): four branches, and five evolutions, each a pair of which a build learns one.
 NEW = {"aurora", "sunborn", "worldwalking", "redshift",
        "heavyweight",
-       "shade"}
+       "shade",
+       "overgrowth"}
 assert {t["power"] for t in trees} == expected and len(trees) == len(expected)
 nodes = 0
 actives = 0
@@ -101,7 +103,8 @@ for java in source.rglob("*.java"):
     prefix = {"telekinesis": "telekinesis_", "assembly": "matter_assembly_", "aurora": "aurora_", "sunborn": "sunborn_", "worldwalking": "worldwalking_",
               "redshift": "redshift_",
               "heavyweight": "heavyweight_",
-              "shade": "shade_"}.get(java.parent.name, "")
+              "shade": "shade_",
+              "overgrowth": "overgrowth_"}.get(java.parent.name, "")
     for match in re.finditer(r'\bhas\(\s*[\w.()]+\s*,\s*"([a-z0-9_]+)"\s*\)', text):
         key = match.group(1)
         full = key if key.startswith(prefix) else prefix + key

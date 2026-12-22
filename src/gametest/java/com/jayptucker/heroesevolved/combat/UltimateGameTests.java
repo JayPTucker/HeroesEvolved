@@ -57,7 +57,8 @@ public final class UltimateGameTests {
             "empathic_mimicry", "matter_assembly", "vibe", "power_amplification", "shapeshifting", "phasing", "radiation", "power_absorption",
             "aurora", "sunborn", "worldwalking",
             "heavyweight",
-            "shade");
+            "shade",
+            "overgrowth");
 
     /** Defenses that answer a killing blow, not every blow. */
     private static final Set<String> LETHAL = Set.of("undying", "time_loop");

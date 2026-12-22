@@ -38,7 +38,8 @@ public final class Surge {
     private static final Set<String> STYLED = Set.of("pyrokinesis", "electrokinesis", "hydrokinesis", "quake", "cryokinesis",
             "phasing", "invisibility", "telekinesis", "aurora", "sunborn", "worldwalking", "redshift",
             "heavyweight",
-            "shade");
+            "shade",
+            "overgrowth");
     /** The kit moves each other power throws, in order, one at each attacker in turn. */
     private static final Map<String, List<AbilitySlot>> KITS = Map.of(
             "sonic_resonance", List.of(AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY, AbilitySlot.PRIMARY),

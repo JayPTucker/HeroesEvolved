@@ -32,6 +32,8 @@
     "SlowedPlayerTimeMixin",
     "SpeedWaterCollisionMixin",
     "OldLandCollisionMixin",
+    "PlantCollisionMixin",
+    "PlantClimbMixin",
     "SpeedWaterAttackMixin",
     "SpeedStairsMixin",
     "SunkPlayerMixin",
@@ -149,6 +151,7 @@
     "SoundEngineDuckMixin",
     "SoundEngineTimeMixin",
     "SonicDazeBodyMixin",
+    "PlantHangMixin",
     "OnboardingDingMixin"
   ],
   "injectors": {

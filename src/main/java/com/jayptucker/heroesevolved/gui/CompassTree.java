@@ -27,7 +27,8 @@ import java.util.function.Function;
 
 /**
  * A new-world power's skill tree, drawn as a compass (the user chose it in December 2026 over the columns of hexes; the
- * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html} and {@code worldwalking-tree.html}). The four branches are its points,
+ * sketches are {@code tools/effect-sketches/tree.html}, {@code sunborn-tree.html}, {@code worldwalking-tree.html} and
+ * {@code overgrowth-tree.html}). The four branches are its points,
  * the late one at the north; every ring outward is the next Level that branch opens something at; and nothing joins the
  * nodes, because each branch is drawn in the power's own art and fills outward as it is learned.
  *
@@ -40,7 +41,7 @@ import java.util.function.Function;
  * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
  * ({@link SeamCompass}, Worldwalking's; {@link RingCompass}, Redshift's;
  * {@link SlateCompass}, Heavyweight's;
- * {@link LampCompass}, Shade's).</p>
+ * {@link LampCompass}, Shade's; {@link BoughCompass}, Overgrowth's).</p>
  */
 public final class CompassTree {
     /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
@@ -59,13 +60,21 @@ public final class CompassTree {
         WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2),
         REDSHIFT(0xFFFFF0F6, 0xFFFF7FC4, 0xFFA9B4B6, 0xF0060507, -HALF_PI),
         HEAVYWEIGHT(0xFFFFFAF0, 0xFFE6DCC6, 0xFFBEBAB2, 0xF0070809, -HALF_PI),
-        SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI);
+        SHADE(0xFFFFF8E4, 0xFFF4EBCF, 0xFFAAB4DC, 0xF8080B18, -HALF_PI),
+        OVERGROWTH(0xFFFFF1F3, 0xFFCFE6A4, 0xFFC0B9A4, 0xF80B0F09, -HALF_PI / 2);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
-        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING;
-            case "heavyweight" -> HEAVYWEIGHT; case "redshift" -> REDSHIFT;
+        static Look of(String power) {
+            return switch (power) {
+                case "sunborn" -> SUNBORN;
+                case "worldwalking" -> WORLDWALKING;
+                case "redshift" -> REDSHIFT;
+                case "heavyweight" -> HEAVYWEIGHT;
                 case "shade" -> SHADE;
-                default -> AURORA; }; }
+                case "overgrowth" -> OVERGROWTH;
+                default -> AURORA;
+            };
+        }
     }
 
     static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
@@ -183,6 +192,7 @@ public final class CompassTree {
         else if (look == Look.REDSHIFT) RingCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.HEAVYWEIGHT) SlateCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else if (look == Look.SHADE) LampCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.OVERGROWTH) BoughCompass.draw(this, g, state, learned, level, over, selected, now);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();

@@ -201,7 +201,8 @@ public final class PowerAnswers {
             };
             // Decided: nothing of their own for these troubles (anyone's answers still stand).
             case "quake", "vibe", "power_amplification", "power_absorption", "sunborn", "worldwalking", "redshift",
-                 "shade" -> null;
+                 "shade",
+                    "overgrowth" -> null;
             case "heavyweight" -> null;
             default -> UNDECIDED;
         };
