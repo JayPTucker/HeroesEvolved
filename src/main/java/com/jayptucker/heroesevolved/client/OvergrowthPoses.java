@@ -47,8 +47,9 @@ public final class OvergrowthPoses {
                 main(main, in, x, yaw, 0, .3F * open * (1 - rest)); off(off, in, x, yaw, 0, .3F * open * (1 - rest));
             }
             case OG_SHAKE -> {
-                float on = move(age, -.4F, 2, Ease.SNAP) * (1 - move(age, 17, 23, Ease.SMOOTH)), flick = Mth.sin(age * 2.3F) * .3F * on;
-                main(main, in, 1.0F * on + flick, 0, 0, .42F * on); off(off, in, 1.0F * on - flick, 0, 0, .42F * on);
+                // Low behind the hips and never up behind the back: what comes off falls at their heels.
+                float on = move(age, -.4F, 2, Ease.SNAP) * (1 - move(age, 17, 23, Ease.SMOOTH)), flick = Mth.sin(age * 2.3F) * .2F * on;
+                main(main, in, .52F * on + flick, 0, 0, .46F * on); off(off, in, .52F * on - flick, 0, 0, .46F * on);
             }
             case OG_SLAP -> {
                 float round = move(age, 0, 2, Ease.DRIVE), rest = move(age, 6, 11, Ease.SMOOTH);
@@ -124,7 +125,8 @@ public final class OvergrowthPoses {
             }
             case OG_HOLLOW -> {
                 float shut = move(age, -.4F, 4, Ease.DRIVE);
-                main(main, in, -1.95F * shut, .72F * shut, 0, 0); off(off, in, -1.8F * shut, .72F * shut, 0, 0);
+                // Drawn in and folded on the chest, as the wood comes round.
+                main(main, in, -1.28F * shut, .86F * shut, 0, 0); off(off, in, -1.12F * shut, .86F * shut, 0, 0);
             }
             case OG_HEAVE -> {
                 float up = move(age, 1.4F, 5, Ease.DRIVE), rest = move(age, 9, 16, Ease.SMOOTH);
@@ -211,7 +213,7 @@ public final class OvergrowthPoses {
             }
             case OG_WILD -> {
                 float clutch = move(age, 0, 4, Ease.SMOOTH), open = move(age, 9, 14.5F, Ease.DRIVE), rest = move(age, 19, 26, Ease.SMOOTH);
-                float x = Mth.lerp(open, -.95F * clutch, -2.35F) * (1 - rest) + strain * (1 - open), yaw = .8F * clutch * (1 - open), out = -.62F * open * (1 - rest);
+                float x = Mth.lerp(open, -.95F * clutch, -2.35F) * (1 - rest) + strain * (1 - open), yaw = .8F * clutch * (1 - move(age, 7.6F, 10.4F, Ease.SNAP)), out = -.62F * open * (1 - rest);
                 main(main, in, x, yaw, 0, out); off(off, in, x + .16F * open * (1 - rest), yaw, 0, out);
             }
             case OG_BURST_OUT -> {
@@ -326,7 +328,7 @@ public final class OvergrowthPoses {
             case OG_ARISE -> FirstHand.AHEAD.by(-.02 + strain, -.24, .02).turned(24, 0).to(FirstHand.AHEAD.by(.02 + strain, -.1, 0), move(age, 4, 13, Ease.SMOOTH)).to(FirstHand.RAISED, move(age, 13, GrowthGeometry.WALK_UP + .6F, Ease.DRIVE)).to(FirstHand.LOW, move(age, 23, 30, Ease.SMOOTH));
             case OG_TRAP -> FirstHand.OPEN.to(FirstHand.WIDE.by(-.1, .1, 0), move(age, 0, 5, Ease.SMOOTH)).to(FirstHand.AHEAD.by(-.16 + strain, .02, 0).turned(0, 14), move(age, GrowthGeometry.TRAP_SHUTS - 1.4F, GrowthGeometry.TRAP_SHUTS + .6F, Ease.DRIVE));
             case OG_CALL_UP -> FirstHand.GONE.to(FirstHand.AHEAD.by(0, -.2, 0).turned(16, 0), move(age, 2, 8, Ease.SMOOTH)).to(FirstHand.RAISED.by(.04, 0, -.04), move(age, 8, 20, Ease.SMOOTH)).to(FirstHand.LOW, move(age, 24, 30, Ease.SMOOTH));
-            case OG_AWAKEN -> main ? FirstHand.GONE.to(PALM.by(-.06 + strain, .04, 0), move(age, 2, AWAKENED - 6, Ease.SMOOTH)).to(FirstHand.RAISED, move(age, AWAKENED - 2, AWAKENED + 3.5F, Ease.DRIVE)).to(PALM.by(0, -.02, 0), move(age, AWAKENED + 14, AWAKENED + 28, Ease.SMOOTH))
+            case OG_AWAKEN -> main ? FirstHand.GONE.to(PALM.by(-.05, -.12, 0), move(age, 2, 4.4F, Ease.SNAP)).to(PALM.by(-.06 + strain, .04, 0), move(age, 4, AWAKENED - 6, Ease.SMOOTH)).to(FirstHand.RAISED, move(age, AWAKENED - 2, AWAKENED + 3.5F, Ease.DRIVE)).to(PALM.by(0, -.02, 0), move(age, AWAKENED + 14, AWAKENED + 28, Ease.SMOOTH))
                     : FirstHand.GONE.to(FirstHand.RAISED, move(age, AWAKENED - 2, AWAKENED + 3.5F, Ease.DRIVE)).to(FirstHand.LOW, move(age, AWAKENED + 14, AWAKENED + 28, Ease.SMOOTH));
             default -> FirstHand.LOW;
         };
