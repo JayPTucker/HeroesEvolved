@@ -27,11 +27,12 @@ public final class FourSeasons extends Signatures.Run {
 
     private FourSeasons(ServerPlayer p, int tier, Vec3 at) { super(p, tier); this.at = at; }
 
-    static boolean canUse(ServerPlayer p) { return !Wild.wooden(p) && ground(p, p.position().add(0, .3, 0)).distanceTo(p.position()) < 3; }
+    /** From the ground, or from up in a tree of theirs: anywhere there is something underfoot to press their palms to. */
+    static boolean canUse(ServerPlayer p) { return !Wild.wooden(p) && (p.onGround() || ground(p, p.position().add(0, .3, 0)).distanceTo(p.position()) < 3); }
     public static boolean usable(ServerPlayer p) { return canUse(p); }
     public static boolean activate(ServerPlayer p, int tier) {
         Vec3 at = aimed(p, 9, 0);
-        if (Math.abs(at.y - p.getY()) > 6) at = ground(p, p.position().add(0, .3, 0));
+        if (Math.abs(at.y - p.getY()) > 14) at = ground(p, p.position().add(0, .3, 0));
         pose(p, ArmPose.OG_PALMS, 40);
         show(p, Piece.OG_YEAR, at, at.add(0, 1, 0), YEAR_WIDE, null);
         sound(p, at, SoundEvents.AZALEA_LEAVES_PLACE, 1.6F, .6F);

@@ -418,6 +418,21 @@ public final class OvergrowthGameTests {
         });
     }
 
+    /** From up in the crown of a tree of theirs, well over the ground: the year still goes by down there. */
+    @GameTest(template = "rewind_empty", batch = "overgrowth.year_from_a_tree", timeoutTicks = 160)
+    public static void aYearCanBeSetGoingFromUpATree(GameTestHelper h) {
+        NewHero hero = hero(h, 10, "four_seasons");
+        Pillager foe = hero.foe(0, 5, false);
+        foe.goalSelector.removeAllGoals(g -> true);
+        hero.check(() -> {
+            hero.p.setPos(hero.p.position().add(0, 6, 0));
+            hero.p.setOnGround(true);
+            hero.look(foe.position());
+            tap(hero, "overgrowth_four_seasons");
+        });
+        hero.finish(SPRING_AT + 4, () -> hero.ok(hurt(foe) > 0, "Spring reaches them: " + hurt(foe)));
+    }
+
     // ---- What other powers do to it
 
     /** A Sunspot's light brings all of it into blossom; Aurora's Lodes plant whoever they cut. */
