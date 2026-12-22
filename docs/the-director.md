@@ -79,7 +79,7 @@ Two rings light in the yard: **the field** to the west, **the light** to the eas
 
 Fill both. Then look up.
 
-Afterwards the sky is only a sky: no auroras, no brownouts, no scar. The towns come out of doors.
+Afterwards the sky is only a sky: no auroras, no brownouts, no scar, no wave on the sun. The towns come out of doors.
 
 ## The Noon Glass
 
