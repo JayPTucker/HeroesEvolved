@@ -28,11 +28,12 @@ public final class NewWorldData extends SavedData {
     /**
      * One player who crossed. {@code how}: "sylar" (taken at his death), "walked" (went into the hole later), "newcomer"
      * (joined after the End was won), "admin". {@code power}: the power the crossing took (null for none), with the
-     * Mastery they had in it. {@code enderChest}: what their ender chest held, left in the old world.
+     * Mastery they had in it. {@code enderChest}: what their ender chest held, left in the old world. {@code burnt}: what
+     * the fall burned (newworld/Burning), for the console's undo.
      */
     public record Crossed(String name, long when, long whenMillis, String how, @Nullable ResourceLocation power, long mastery,
-                          ListTag enderChest, BlockPos landing, boolean landed) {
-        Crossed landedAt(BlockPos at) { return new Crossed(name, when, whenMillis, how, power, mastery, enderChest, at, true); }
+                          ListTag enderChest, BlockPos landing, boolean landed, ListTag burnt) {
+        Crossed landedAt(BlockPos at) { return new Crossed(name, when, whenMillis, how, power, mastery, enderChest, at, true, burnt); }
     }
 
     private final Map<UUID, Crossed> crossed = new LinkedHashMap<>();
@@ -56,6 +57,14 @@ public final class NewWorldData extends SavedData {
     }
 
     void cross(UUID id, Crossed record) { crossed.put(id, record); setDirty(); }
+
+    /** The fall burned something of {@code id}'s (as Burning and WornGear write a stack). */
+    void burnt(UUID id, CompoundTag stack) {
+        Crossed c = crossed.get(id);
+        if (c == null) return;
+        c.burnt().add(stack);
+        setDirty();
+    }
 
     void landed(UUID id, BlockPos at, long now) {
         Crossed c = crossed.get(id);
@@ -90,7 +99,8 @@ public final class NewWorldData extends SavedData {
             ResourceLocation power = c.contains("power") ? ResourceLocation.tryParse(c.getString("power")) : null;
             BlockPos landing = NbtUtils.readBlockPos(c, "landing").orElse(BlockPos.ZERO);
             d.crossed.put(c.getUUID("id"), new Crossed(c.getString("name"), c.getLong("when"), c.getLong("when_millis"), c.getString("how"),
-                    power, c.getLong("mastery"), c.getList("ender_chest", Tag.TAG_COMPOUND), landing, c.getBoolean("landed")));
+                    power, c.getLong("mastery"), c.getList("ender_chest", Tag.TAG_COMPOUND), landing, c.getBoolean("landed"),
+                    c.getList("burnt", Tag.TAG_COMPOUND)));
         }
         return d;
     }
@@ -112,6 +122,7 @@ public final class NewWorldData extends SavedData {
             e.put("ender_chest", c.enderChest());
             e.put("landing", NbtUtils.writeBlockPos(c.landing()));
             e.putBoolean("landed", c.landed());
+            if (!c.burnt().isEmpty()) e.put("burnt", c.burnt());
             list.add(e);
         });
         t.put("crossed", list);

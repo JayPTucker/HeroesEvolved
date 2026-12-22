@@ -6,7 +6,7 @@ Things decided but not built yet. Take a line off when it's done.
 
 The way back has its music since December 21, 2026 (the user's three tracks: landing, the fight, and from the last blow
 through the butterfly effect, the theft and Peter). The rest of the time-travel story is built and waits for its own. The user writes it; each spot is marked `MUSIC HOOK` in
-the code: Claire's call, her freeing, Sylar's last words, the eruption film and the flare, and from
+the code: Claire's call, her freeing, Sylar's last words, the drift in space and the flare, and from
 2.0 part one the Dragon's laugh and change, Sylar's reveal, the last cut (the blade going in, the blade bursting), the
 black hole opening, an old world's hole tearing open and the hole beginning to eat the End, and from 2.0 the fall into
 the new world and the strike (`client/sound/EndBattleMusic`, `endgame/EndBattle`, `endgame/LastCut`,

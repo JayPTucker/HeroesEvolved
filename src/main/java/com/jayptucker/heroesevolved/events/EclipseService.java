@@ -117,6 +117,35 @@ public final class EclipseService {
     }
 
     /**
+     * Nothing crosses the sun today: someone alone is about to fall out of the new world's sunny sky ({@code
+     * newworld/NewWorld.sunny}, which may have just moved the clock on from {@code from}). An Eclipse due today, or under
+     * way and not yet total, comes tomorrow instead with the powers it hands out, and the cycle runs on from there; one
+     * past that has handed them out, and is only over.
+     */
+    public static void clearSky(MinecraftServer server, long from) {
+        ServerLevel level = server.overworld();
+        EclipseSavedData data = EclipseSavedData.get(level);
+        EclipseCalendar.setIntervalDays(HeroesEvolvedConfig.COMMON.eclipseIntervalDays.get());
+        EclipseCalendar.setAnchorDay(data.anchorDay());
+        long now = level.getDayTime(), day = EclipseCalendar.day(now);
+        // The day skipped over just now, before the next tick finds it and puts its Eclipse at today's noon.
+        if (catchUp(data, from, now)) EclipseCalendar.setAnchorDay(data.anchorDay());
+        seenFor = server;
+        seenDayTime = now;
+        boolean on = data.isActive();
+        boolean owed = on ? phase(server) == Phase.APPROACH && EclipseCalendar.isEclipseDay(data.lastEclipseDay())
+                : EclipseCalendar.isEclipseDay(day) && data.lastEclipseDay() != day;
+        if (!on && !owed) return;
+        data.end();
+        if (owed) {
+            data.anchor(day + 1);
+            EclipseCalendar.setAnchorDay(day + 1);
+        }
+        EclipseVisualSyncService.syncToAll(server);
+        HeroesEvolved.LOGGER.info("The sky is kept clear on day {}{}", day + 1, owed ? ": its Eclipse comes the day after" : "");
+    }
+
+    /**
      * The intro story is over for {@code player}: they have climbed out of the stasis bunker into the world. The first
      * time anyone does, in a world that has never had an Eclipse, the calendar is anchored on the next day: they spend
      * one night outside, and the first Eclipse (always Space-Time's) comes at the noon after. Later players, and worlds

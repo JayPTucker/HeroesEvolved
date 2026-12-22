@@ -207,6 +207,13 @@ public final class ModDataAttachments {
                     .builder(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit::empty)
                     .serialize(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit.CODEC)
                     .copyOnDeath().build());
+
+    /** Where someone the console is showing a cutscene goes back to ({@code cutscene/Cutscenes}); saved before they go. */
+    public static final Supplier<AttachmentType<com.jayptucker.heroesevolved.time.intro.TimeIntroVisit>>
+            CUTSCENE_VISIT = ATTACHMENTS.register("cutscene_visit", () -> AttachmentType
+                    .builder(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit::empty)
+                    .serialize(com.jayptucker.heroesevolved.time.intro.TimeIntroVisit.CODEC)
+                    .copyOnDeath().build());
     
     
     /** Lives lost in the Wither's fight and the End's finale, ever (combat/BossLives, Trello #257). */

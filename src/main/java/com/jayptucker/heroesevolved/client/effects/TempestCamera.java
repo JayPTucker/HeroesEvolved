@@ -107,9 +107,9 @@ public final class TempestCamera {
     /** The view for this frame, or null when there is nothing to watch. */
     public static Shot shot(float partial) {
         if (fixed != null) return fixed;
-        // The eruption film turns the lens to its stage.
-        Shot eruption = EruptionFilm.shot(partial);
-        if (eruption != null) return eruption;
+        // Adrift in space, in your own eyes.
+        Shot drift = com.jayptucker.heroesevolved.client.hole.DriftFilm.shot(partial);
+        if (drift != null) return drift;
         // Sylar's death, the last cut to the island eaten, plays its own shots.
         Shot death = com.jayptucker.heroesevolved.client.hole.LastCutFilm.shot(partial);
         if (death != null) return death;

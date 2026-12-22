@@ -56,8 +56,10 @@ import java.util.function.Consumer;
  * hit with no fight before it: every line they say to him as the film shows it, then the hole taking Claire out of
  * Peter's hands, him after her, and the players last; then Peter alone and Claire alone. Between photographs the world's
  * tick rate is turned up, so all three take about three minutes. Casts: {@code -Pcast=both,peter,claire} (the default is
- * all three). Run: {@code ./gradlew runClient --init-script tools/reckoning-preview.init.gradle}; photographs in
- * {@code build/reckoning-preview/screenshots/}, named by cast.
+ * all three); {@code -Pfrom=hole} goes straight to the black hole. Run:
+ * {@code ./gradlew runClient --init-script tools/reckoning-preview.init.gradle}; photographs in
+ * {@code build/reckoning-preview/screenshots/}, named by cast. Two more players stand in the End for the looks at them
+ * (stand-ins the server doesn't tick: the hole can't drag them), and {@code strip-*} is the slow motion, every four ticks.
  */
 @EventBusSubscriber(modid = "heroesevolved", value = Dist.CLIENT)
 public final class ReckoningPreview {
@@ -70,6 +72,9 @@ public final class ReckoningPreview {
     private static final TreeMap<Integer, Runnable> BEATS = new TreeMap<>();
     private static String capture;
     private static float rate = 20;
+    /** Straight to the hole, with nothing before it photographed. */
+    private static final boolean HOLE = "hole".equals(System.getProperty("heroes.preview.reckoning.from"));
+    private static final List<ServerPlayer> FRIENDS = new ArrayList<>();
 
     private static void server(Consumer<ServerPlayer> task) {
         var mc = Minecraft.getInstance();
@@ -121,6 +126,7 @@ public final class ReckoningPreview {
         runAge++;
         Cast cast = CASTS.get(run);
         if (runAge == 2) server(p -> stage(p, cast));
+        if (runAge == 50) server(p -> { if (FRIENDS.isEmpty()) { FRIENDS.add(friend(p, "Hana", ModAbilities.PYROKINESIS_ID)); FRIENDS.add(friend(p, "Matt", ModAbilities.TELEPATHY_ID)); } });
         if (runAge == 60) server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + bring(p, cast)));
         if (runAge == 80) server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 8)));
         var cut = LastCutClient.cut();
@@ -128,7 +134,9 @@ public final class ReckoningPreview {
             if (runAge > 600) { PreviewQuiet.report("RECKONING_" + cast + " FAIL the film never began"); PreviewQuiet.quit(); }
             return;
         }
-        if (BEATS.isEmpty()) { plan(mc, cast, cut); lastStart = cut.start(); }
+        if (BEATS.isEmpty()) plan(mc, cast, cut);
+        // Every tick: jumping to the hole moves the film's start, and the next cast must not take this film for its own.
+        lastStart = cut.start();
         int now = (int) LastCutClient.t(0);
         while (!BEATS.isEmpty() && BEATS.firstKey() <= now) BEATS.pollFirstEntry().getValue().run();
         // Fast through what isn't photographed, and at the world's own pace round each photograph (bodies and boxes settle).
@@ -152,6 +160,13 @@ public final class ReckoningPreview {
         PeterHome.reset(server);
         ClaireStory.reset(server);
         ClaireStory.storyDone(server);
+        // Peter brings her with him to the End (EndArrival) unless a hole took her already: the only way he is there alone.
+        if (!cast.claire()) try {
+            var data = com.jayptucker.heroesevolved.story.claire.ClaireData.get(server);
+            var cross = data.getClass().getDeclaredMethod("cross");
+            cross.setAccessible(true);
+            cross.invoke(data);
+        } catch (ReflectiveOperationException ex) { throw new AssertionError(ex); }
         p.setGameMode(GameType.SURVIVAL);
         p.removeAllEffects();
         p.getInventory().clearContent();
@@ -185,6 +200,24 @@ public final class ReckoningPreview {
         p.onUpdateAbilities();
     }
 
+    /** Another player in the End, as WayBackPreview makes one: listed, announced, on an embedded channel. */
+    private static ServerPlayer friend(ServerPlayer host, String name, net.minecraft.resources.ResourceLocation power) {
+        var fake = new net.neoforged.neoforge.common.util.FakePlayer(host.serverLevel(), new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(name.getBytes()), name));
+        try {
+            var channel = net.minecraft.network.Connection.class.getDeclaredField("channel");
+            channel.setAccessible(true);
+            var connection = fake.connection.getConnection();
+            if (connection.channel() == null) channel.set(connection, new io.netty.channel.embedded.EmbeddedChannel());
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+        fake.moveTo(host.getX(), host.getY(), host.getZ(), 0, 0);
+        host.connection.send(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(fake)));
+        host.serverLevel().addNewPlayer(fake);
+        fake.setOnGround(true);
+        fake.setGameMode(GameType.SURVIVAL);
+        fake.setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty().replaceWithUnlockedPower(power));
+        return fake;
+    }
+
     private static String bring(ServerPlayer p, Cast cast) {
         return (cast.peter() ? PeterHome.summon(p) + " " : "") + (cast.claire() ? ClaireHome.summon(p) : "");
     }
@@ -201,6 +234,12 @@ public final class ReckoningPreview {
     private static void plan(Minecraft mc, Cast cast, LastCutPayload cut) {
         String tag = cast.name().toLowerCase(java.util.Locale.ROOT) + "-";
         PreviewQuiet.check("RECKONING_CAST", cut.company().cast() == cast, "the film knows who came: " + cut.company().cast());
+        if (HOLE) on(12, () -> server(p -> PreviewQuiet.report("RECKONING_" + cast + " " + EndBattle.operatorStart(p, 10))));
+        else before(mc, cast, cut, tag);
+        hole(mc, cast, cut, tag);
+    }
+
+    private static void before(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
         shot(5, tag + "00-gathered.png");
         shot(10, tag + "00-gathered-b.png");
         // Everyone at the heart, from over it.
@@ -248,6 +287,9 @@ public final class ReckoningPreview {
         shot(words + EndGeometry.WORD_AT[2] + 20, tag + "10b-everyone.png");
         shot(cut.after() + 30, tag + "10c-last-line.png");
         shot(cut.open() - 6, tag + "11-they-run.png");
+    }
+
+    private static void hole(Minecraft mc, Cast cast, LastCutPayload cut, String tag) {
         shot(cut.open() + 50, tag + "11a-it-takes-him.png");
         int h = cut.inrush();
         Vec3 hold = cut.company().hold();
@@ -259,9 +301,25 @@ public final class ReckoningPreview {
             on(h + 28, ReckoningPreview::palms);
             lens(h + 29, () -> null);
             shot(h + 54, tag + "12a-dont-let-go.png");
-            shot(h + ReckoningGeometry.SLIDE + 4, tag + "12b-slipping.png");
-            shot(h + ReckoningGeometry.SLIP - 3, tag + "12c-fingertips.png");
-            shot(h + ReckoningGeometry.SLIP + 2, tag + "12d-gone.png");
+            shot(h + ReckoningGeometry.HERS + 12, tag + "12b-her-power.png");
+            shot(h + ReckoningGeometry.HERS + 30, tag + "12b-her-power-b.png");
+            on(h + ReckoningGeometry.HERS + 24, () -> lit(Who.CLAIRE, true));
+            shot(h + ReckoningGeometry.HERS + ReckoningGeometry.HERS_FOR + 5, tag + "12b-her-power-c.png");
+            shot(h + ReckoningGeometry.HIS + 20, tag + "12c-his-power.png");
+            on(h + ReckoningGeometry.HIS + 28, () -> { lit(Who.PETER, true); lit(Who.CLAIRE, false); });
+            shot(h + ReckoningGeometry.LOSES + 5, tag + "12c-his-power-b.png");
+            shot(h + ReckoningGeometry.HIS + ReckoningGeometry.HIS_FOR + 4, tag + "12c-his-power-c.png");
+            shot(h + ReckoningGeometry.SLIDE + 6, tag + "12d-their-arms.png");
+            on(h + ReckoningGeometry.SLIDE + 14, ReckoningPreview::palms);
+            shot(h + ReckoningGeometry.SLIDE + 20, tag + "12d-their-arms-b.png");
+            shot(h + ReckoningGeometry.PLAYERS - 4, tag + "12d-their-arms-c.png");
+            for (int i = 0; i < ReckoningGeometry.LOOKS; i++) {
+                shot(h + ReckoningGeometry.PLAYERS + i * ReckoningGeometry.LOOK + 5, tag + "12e-player-" + i + "a.png");
+                shot(h + ReckoningGeometry.PLAYERS + i * ReckoningGeometry.LOOK + 17, tag + "12e-player-" + i + "b.png");
+            }
+            for (int at = ReckoningGeometry.SLOW_FROM; at < ReckoningGeometry.CRY; at += 4) shot(h + at, String.format(java.util.Locale.ROOT, "%sstrip-%03d.png", tag, at));
+            on(h + ReckoningGeometry.CRY, () -> PreviewQuiet.check("RECKONING_SLOW", Math.abs(LastCutClient.lag(0) - 4 * com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.JOLT_EVERY) < .01,
+                    "the slow motion held it back " + LastCutClient.lag(0) + " ticks, a whole number of jolts"));
             shot(h + ReckoningGeometry.CRY + 4, tag + "13-no.png");
             shot(h + ReckoningGeometry.CRY + 11, tag + "13a-no.png");
             shot(h + ReckoningGeometry.CHASE - 2, tag + "13b-she-goes-in.png");
@@ -271,7 +329,11 @@ public final class ReckoningPreview {
             shot(h + ReckoningGeometry.LEAP + 16, tag + "14b-after-her.png");
         } else {
             shot(h + 10, tag + "12-the-shout.png");
-            shot(h + ReckoningGeometry.TORN - 8, tag + "12a-behind.png");
+            shot(h + ReckoningGeometry.ONE_TORN + 22, tag + "12a-their-power.png");
+            on(h + ReckoningGeometry.ONE_TORN + 20, () -> lit(cast.peter() ? Who.PETER : Who.CLAIRE, true));
+            shot(h + ReckoningGeometry.ONE_TORN + ReckoningGeometry.ONE_TORN_FOR + 4, tag + "12a-their-power-b.png");
+            shot(h + ReckoningGeometry.ONE_PLAYERS + 10, tag + "12a-player-a.png");
+            shot(h + ReckoningGeometry.ONE_PLAYERS + ReckoningGeometry.LOOK + 10, tag + "12a-player-b.png");
             shot(h + ReckoningGeometry.TORN + 6, tag + "12b-torn-off-their-feet.png");
             shot(h + ReckoningGeometry.TORN + 18, tag + "12c-in.png");
         }
@@ -289,6 +351,14 @@ public final class ReckoningPreview {
 
     private static final int HOLE_SWEEP = com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM - com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + 8;
 
+    /** Whether {@code who}'s body is lit by a power being torn out of it (and the wind blows). */
+    private static void lit(Who who, boolean want) {
+        var body = LastCutClient.company(who);
+        float glow = body == null ? -1 : com.jayptucker.heroesevolved.client.effects.setpiece.TornPowerArt.glow(body.getId(), 0);
+        PreviewQuiet.check("RECKONING_LIT", want ? glow > .5F && LastCutClient.wind(0) > .9F : glow == 0,
+                String.format(java.util.Locale.ROOT, "%s's body lit %.2f (wanted %s), wind %.2f", who, glow, want ? "bright" : "dark", LastCutClient.wind(0)));
+    }
+
     /** Where the drawn palms are, against where the server has their clasped hands: what CLASP_OUT, CLASP_UP and REACHED are measured from. */
     private static void palms() {
         var cut = LastCutClient.cut();
@@ -297,10 +367,12 @@ public final class ReckoningPreview {
         if (his == null || hers == null) { PreviewQuiet.report("RECKONING_PALMS FAIL not drawn"); return; }
         Vec3 across = ReckoningGeometry.across(hold, hole), right = across.cross(new Vec3(0, 1, 0)).normalize(), stream = ReckoningGeometry.stream(hold, hole);
         Vec3 out = hers.subtract(0, ReckoningGeometry.MIDDLE, 0);
-        double apart = peter.position().add(his).distanceTo(claire.position().add(hers));
+        // His hands start up her arm and slide down it (ReckoningGeometry.slid): that far along the pull is meant.
+        double slid = ReckoningGeometry.slid(LastCutClient.t(0) - cut.inrush());
+        double apart = peter.position().add(his).add(stream.scale(slid)).distanceTo(claire.position().add(hers));
         PreviewQuiet.report(String.format(java.util.Locale.ROOT, "RECKONING_PALMS his: out %.3f up %.3f side %.3f; hers from her middle: along %.3f side %.3f up %.3f; stream pitch %.1f; apart %.3f",
                 his.dot(across), his.y, his.dot(right), -out.dot(stream), out.dot(right), out.dot(right.cross(stream)), Math.toDegrees(Math.asin(stream.y)), apart));
-        PreviewQuiet.check("RECKONING_GRIP", apart < .3, String.format(java.util.Locale.ROOT, "his palm is on her wrist as drawn (%.2f blocks apart)", apart));
+        PreviewQuiet.check("RECKONING_GRIP", apart < .3, String.format(java.util.Locale.ROOT, "his palm is on her arm as drawn, %.2f along it (%.2f blocks off)", slid, apart));
     }
 
     @SubscribeEvent

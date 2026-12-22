@@ -9,10 +9,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The eruption film starts on this client (flare/SolarFlare, flare/EruptionGeometry): {@code into} ticks of it have
+ * The sun struck, as seen adrift in space, starts on this client (flare/SolarFlare, endgame/hole/DriftGeometry): {@code into} ticks of it have
  * already played (0 at its start; more for someone who logged in while it played).
  */
 public record EruptionPayload(int into) implements CustomPacketPayload {
+    /** In place of {@code into}: the film ends now (the console stopped showing it). */
+    public static final int STOP = -1;
     public static final Type<EruptionPayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HeroesEvolved.MOD_ID, "eruption"));
     public static final StreamCodec<RegistryFriendlyByteBuf, EruptionPayload> STREAM_CODEC =
             StreamCodec.composite(ByteBufCodecs.VAR_INT, EruptionPayload::into, EruptionPayload::new);
@@ -20,6 +22,9 @@ public record EruptionPayload(int into) implements CustomPacketPayload {
     @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
 
     public static void handle(EruptionPayload payload, IPayloadContext context) {
-        context.enqueueWork(() -> com.jayptucker.heroesevolved.client.effects.EruptionFilm.start(payload.into));
+        context.enqueueWork(() -> {
+            if (payload.into == STOP) com.jayptucker.heroesevolved.client.hole.DriftFilm.stop();
+            else com.jayptucker.heroesevolved.client.hole.DriftFilm.start(payload.into);
+        });
     }
 }

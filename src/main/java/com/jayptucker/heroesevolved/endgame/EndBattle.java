@@ -575,6 +575,8 @@ public final class EndBattle {
             sylar.setDeltaMovement(Vec3.ZERO);
             cut=LastCut.begin(level,sylar,audience(),killingBlow==null?null:killingBlow.getEntity(),data.floor);
             stageAge=-before();
+            // Its film is off: what the cut does is done at once, and he opens the hole.
+            if(!com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)){cut.finish();stageAge=EndGeometry.HOLE_OPEN-1;}
             updateBar();broadcast();
         }
         // ------------------------------------------------------------------

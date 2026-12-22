@@ -201,7 +201,7 @@ public final class IntroDirector {
             }
             case TimeIntroPayload.PROLOGUE_SNATCH -> IntroScene.snatch = com.jayptucker.heroesevolved.story.prologue.LastDayFight.Snatch.decode(players, 0);
             case TimeIntroPayload.PROLOGUE_LIGHT -> {
-                boolean fresh = !IntroScene.prologue || IntroScene.light < 0;
+                boolean fresh = !IntroScene.prologue || IntroScene.light == IntroScene.DARK;
                 if (!IntroScene.prologue) { clear(); IntroScene.active = IntroScene.prologue = true; IntroScene.arrival = now; }
                 // The run's length, how far into the light we already are (a late cue, a jump), and the fight's facades.
                 if (!players.isEmpty()) IntroScene.run = Math.max(1, players.getFirst());
@@ -224,7 +224,8 @@ public final class IntroDirector {
             case TimeIntroPayload.PROLOGUE_UNDERGROUND -> {
                 IntroScene.underground = true;
                 underground();
-                instruct("prologue_hall", -1);
+                // (Nothing to do for someone only being shown the film.)
+                if (players.isEmpty()) instruct("prologue_hall", -1);
             }
             case TimeIntroPayload.PROLOGUE_POD, TimeIntroPayload.PROLOGUE_WARD -> {
                 // Out cold and sealed in: nothing of the city reaches them (no sirens, no screaming), only the music

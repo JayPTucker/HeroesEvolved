@@ -15,6 +15,7 @@ final class PieceArt {
             case END_CHANGE -> EndChangeArt.draw(c, a, t);
             case END_HOLE, END_HOLE_TAKE, END_DYING_STRIKE, END_SWORD_SHATTER, END_HOLE_BIT, END_HOLE_ITEM -> HoleArt.draw(c, a, t);
             case END_HOLE_POWER -> TornPowerArt.draw(c, a, t);
+            case LANDFALL_BURN -> BurnArt.draw(c, a, t);
             case END_SEAL_WARNING, END_SEAL_KEY, END_SEAL_CRACK, END_SEAL_SHATTER, END_SEAL_SPARED -> SealArt.draw(c, a, t);
             case END_BROOD -> RiftwingArt.draw(c, a, t);
             case KINETIC_SEND, KINETIC_SHOVE, KINETIC_GRIP, KINETIC_THROW, KINETIC_IMPACT, KINETIC_CATCH, KINETIC_SHOT,

@@ -4,7 +4,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The eruption film's stars (client/effects/setpiece/EruptionArt), one fixed sky: where each lies and how bright it is.
+ * The stars someone adrift in space sees (client/effects/setpiece/DriftArt), one fixed sky: where each lies and how bright it is.
  * The film draws them round its lens.
  */
 public final class Starfield {

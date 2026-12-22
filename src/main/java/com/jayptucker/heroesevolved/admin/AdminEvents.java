@@ -49,11 +49,15 @@ public final class AdminEvents {
 
     /** The row of a player's boss rematches (combat/BossRematch): a settings row, so "Cancel all events" leaves it alone. */
     public static final String REMATCH = "rematch";
+    /** The row that plays a cutscene for the selected player and stops it (cutscene/Cutscenes); its last button plays the whole ending. */
+    public static final String SHOW = "cutscene";
+    /** The row that switches each cutscene on or off for the server (cutscene/CutsceneSettings), a settings row. */
+    public static final String CUTSCENES = "cutscenes";
     /** The End row's Bring Peter and Claire (story/companion/EndArrival; {@code /heroesevolved end allies now}). */
     public static final int END_ALLIES = 11;
 
     /** Whether {@code id} is a row of settings rather than an event. */
-    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id); }
+    public static boolean setting(String id) { return SETTINGS.equals(id) || MOB_SCALING.equals(id) || REMATCH.equals(id) || CUTSCENES.equals(id); }
 
     /** Whether {@code id} is a row of upkeep tools (nothing runs, so nothing to cancel). */
     public static boolean tool(String id) { return TOWNS.equals(id) || DISCORD.equals(id); }
@@ -226,6 +230,20 @@ public final class AdminEvents {
                 player ? com.jayptucker.heroesevolved.time.SecondSelf.active(target)
                         : com.jayptucker.heroesevolved.time.SecondSelf.count() > 0,
                 player && !com.jayptucker.heroesevolved.time.SecondSelf.active(target), "Split"));
+        List<String> scenes = new ArrayList<>();
+        for (var c : com.jayptucker.heroesevolved.cutscene.Cutscene.values()) scenes.add(c.title);
+        scenes.add("The whole ending");
+        out.add(new EventEntry(SHOW, "Cutscenes", true, (player ? target.getName().getString() : "Select an online player")
+                + " / cancel: stops theirs (no selection: everyone's)",
+                com.jayptucker.heroesevolved.cutscene.Cutscenes.status()
+                        + " A button plays that scene for the selected player, whether or not they have come to it. Nothing in it counts,"
+                        + " and they are put back where they stood when it ends or is stopped. The whole ending is Sylar's death, space and the fall.",
+                player ? com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target) : com.jayptucker.heroesevolved.cutscene.Cutscenes.any(),
+                player && !com.jayptucker.heroesevolved.cutscene.Cutscenes.showing(target), scenes));
+        out.add(new EventEntry(CUTSCENES, "Cutscenes: on or off", false, "Entire server; saved to the config file",
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.describe(),
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.changed(), true,
+                com.jayptucker.heroesevolved.cutscene.CutsceneSettings.buttons()));
         out.add(new EventEntry(SETTINGS, "Time field settings", false, "Entire server; saved to the config file",
                 com.jayptucker.heroesevolved.time.TimeFieldSettings.describe() + " Running Between Seconds and Still World"
                         + " change size at once; a running Perception keeps its size. Reset puts back an area of 128 blocks"
@@ -257,7 +275,7 @@ public final class AdminEvents {
         out.add(entry("hole", "Black hole (2.0 part one)", true, (player ? target.getName().getString() : "Select an online player")
                         + " for Release and Take / the rest: the whole world / cancel: let everyone go and close it",
                 com.jayptucker.heroesevolved.endgame.hole.BlackHole.status(server) + " " + com.jayptucker.heroesevolved.time.TimeCrack.status(server)
-                        + " Held players cross into the new world when their films end (the New world row); Release puts them back where"
+                        + " Held players cross into the new world when their films (the explosion, then adrift in space until a rift opens) end (the New world row); Release puts them back where"
                         + " they came into the End from instead, keeping their power, items, level and Mastery."
                         + " Offline players are let go at their next login (/heroesevolved hole release <name>)."
                         + " Open over the island doesn't eat anything; Eat the End starts the eating Sylar's death starts, and what it"
@@ -658,6 +676,11 @@ public final class AdminEvents {
                     : "Split refused: the player is already split, riding, or has no room beside them.";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.press(variant);
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.press(variant);
+            case CUTSCENES -> com.jayptucker.heroesevolved.cutscene.CutsceneSettings.press(variant);
+            case SHOW -> {
+                var all = com.jayptucker.heroesevolved.cutscene.Cutscene.values();
+                yield com.jayptucker.heroesevolved.cutscene.Cutscenes.play(target, variant < all.length ? List.of(all[variant]) : com.jayptucker.heroesevolved.cutscene.Cutscenes.ENDING);
+            }
             case REMATCH -> {
                 var boss = com.jayptucker.heroesevolved.combat.BossRematch.Boss.values()[variant];
                 com.jayptucker.heroesevolved.combat.BossRematch.set(target, boss, com.jayptucker.heroesevolved.combat.BossRematch.wins(target, boss) + 1);
@@ -767,6 +790,8 @@ public final class AdminEvents {
                     : "Folded back the other selves of " + com.jayptucker.heroesevolved.time.SecondSelf.stopAll() + " player(s).";
             case SETTINGS -> com.jayptucker.heroesevolved.time.TimeFieldSettings.defaults();
             case MOB_SCALING -> com.jayptucker.heroesevolved.combat.MobScalingSettings.defaults();
+            case CUTSCENES -> com.jayptucker.heroesevolved.cutscene.CutsceneSettings.defaults();
+            case SHOW -> target == null ? com.jayptucker.heroesevolved.cutscene.Cutscenes.stopAll() : com.jayptucker.heroesevolved.cutscene.Cutscenes.stop(target);
             case REMATCH -> {
                 if (target == null) yield "Select a player to forget their boss wins.";
                 com.jayptucker.heroesevolved.combat.BossRematch.reset(target);

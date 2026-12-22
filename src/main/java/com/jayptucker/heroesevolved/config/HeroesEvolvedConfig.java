@@ -61,6 +61,12 @@ public final class HeroesEvolvedConfig {
         public final ModConfigSpec.IntValue mobKillMaximumRewardedKills;
         public final ModConfigSpec.BooleanValue mobLevelScaling;
         public final ModConfigSpec.DoubleValue mobLevelScalingStrength;
+        /** What the fall into the new world burns (newworld/Burning). */
+        public final ModConfigSpec.BooleanValue newWorldBurnsArmor;
+        public final ModConfigSpec.IntValue newWorldAshPercent;
+        /** Whether each of the story's cutscenes plays when the story comes to it (cutscene/CutsceneSettings). */
+        public final java.util.Map<com.jayptucker.heroesevolved.cutscene.Cutscene, ModConfigSpec.BooleanValue> cutscenes =
+                new java.util.EnumMap<>(com.jayptucker.heroesevolved.cutscene.Cutscene.class);
         public final ModConfigSpec.IntValue baseEnergy;
         public final ModConfigSpec.DoubleValue energyPerPowerLevel;
         public final ModConfigSpec.DoubleValue staminaRegenerationPerSecond;
@@ -443,6 +449,23 @@ public final class HeroesEvolvedConfig {
                     .comment("How strongly mobs keep pace. At 1, each Power Level adds 5% health and 2.5% damage: twice the health and half again the damage at Level 20. 0.5 halves that; 2 (the most) doubles it.")
                     .defineInRange("levelScalingStrength", 1.0D, 0.0D, 2.0D);
 
+            builder.pop();
+
+            builder.push("newWorld");
+            newWorldBurnsArmor = builder
+                    .comment("Whether the armor someone wears burns off them as they fall into the new world.")
+                    .define("burnsArmor", true);
+            newWorldAshPercent = builder
+                    .comment("How many of the stacks someone carries (baubles and backpacks too) are ash when they strike the new world,",
+                            "in percent, picked at random. The story's one-of-a-kind things never burn. 0 burns nothing.")
+                    .defineInRange("ashPercent", 80, 0, 100);
+            builder.pop();
+
+            builder.push("cutscenes");
+            for (com.jayptucker.heroesevolved.cutscene.Cutscene scene : com.jayptucker.heroesevolved.cutscene.Cutscene.values())
+                cutscenes.put(scene, builder
+                        .comment(scene.title + ": " + scene.shows + ". Off: " + scene.off + ". What it does to the story happens either way.")
+                        .define(scene.id, true));
             builder.pop();
 
             builder.push("energy");

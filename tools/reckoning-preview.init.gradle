@@ -14,6 +14,7 @@ allprojects {
                         gameDirectory = project.file('build/reckoning-preview')
                         programArguments.addAll('--width', '1600', '--height', '1000')
                         systemProperty('heroes.preview.reckoning', 'true')
+                        if (project.hasProperty('from')) systemProperty('heroes.preview.reckoning.from', project.property('from'))
                         if (project.hasProperty('cast')) systemProperty('heroes.preview.reckoning.cast', project.property('cast'))
                     }
                 }

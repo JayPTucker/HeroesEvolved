@@ -95,7 +95,8 @@ public final class ClientArmPoseState {
         var mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level != null && mc.level.getEntity(entity) instanceof net.minecraft.world.entity.Mob)
             return (long) (com.jayptucker.heroesevolved.client.ClientMobTime.clock(entity, mc.level.getGameTime()) * 50);
-        return clock.getAsLong();
+        // Everyone's gestures slow with the slow motion in Sylar's death's film (client/hole/LastCutClient).
+        return clock.getAsLong() - (long) (com.jayptucker.heroesevolved.client.hole.LastCutClient.lag(mc.getTimer().getGameTimeDeltaPartialTick(false)) * 50);
     }
 
     private record Entry(ArmPose pose, long startMillis, long endMillis) {

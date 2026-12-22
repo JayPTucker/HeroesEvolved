@@ -338,7 +338,30 @@ public final class AdminPreview {
             case 985 -> click(mc, "Reset Claire");
             case 995 -> act(mc, AdminActionPayload.Action.REFRESH, 0);
             case 1005 -> check(mc, "claire", false);
-            case 1015 -> PreviewQuiet.quit();
+            // The cutscenes: played from its button on the operator themself (the console gets out of its way), then stopped.
+            case 1015 -> { AdminScreen.showStory(com.jayptucker.heroesevolved.admin.AdminEvents.SHOW); onServer(mc, AdminService::open); }
+            case 1030 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, false); shot("36-cutscenes"); }
+            case 1035 -> click(mc, "Adrift in space");
+            case 1160 -> {
+                boolean on = com.jayptucker.heroesevolved.client.hole.DriftFilm.playing();
+                PreviewQuiet.report("ADMIN_CUTSCENE " + (on && mc.screen == null ? "PASS" : "FAIL") + ": Adrift in space plays (" + on + ") with nothing over it: "
+                        + (mc.screen == null ? "no screen" : mc.screen.getClass().getSimpleName()));
+                onServer(mc, AdminService::open);
+            }
+            case 1175 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.SHOW, true); shot("37-cutscene-playing"); }
+            case 1180 -> click(mc, "Cancel");
+            case 1195 -> {
+                PreviewQuiet.report("ADMIN_CUTSCENE " + (com.jayptucker.heroesevolved.client.hole.DriftFilm.playing() ? "FAIL" : "PASS") + ": Cancel stops it");
+                mc.setScreen(null);
+                AdminScreen.showEvent(com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES);
+                onServer(mc, AdminService::open);
+            }
+            // Each one's switch.
+            case 1210 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, false); click(mc, "Claire taken: on"); }
+            case 1225 -> { check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, true); shot("38-cutscene-switches"); }
+            case 1230 -> click(mc, "Reset to defaults");
+            case 1245 -> check(mc, com.jayptucker.heroesevolved.admin.AdminEvents.CUTSCENES, false);
+            case 1250 -> PreviewQuiet.quit();
             default -> { }
         }
     }

@@ -36,6 +36,7 @@ public final class LastCutClient {
 
     /** The server's word. */
     public static void accept(LastCutPayload payload) {
+        if (payload.start() < 0) { LastCutFilm.stop(); forget(); return; }
         boolean fresh = cut == null || cut.start() != payload.start() && Math.abs(cut.start() - payload.start()) > 200;
         cut = payload;
         if (EndClientState.view().stage() != 0) floor = EndClientState.view().floor();
@@ -50,6 +51,52 @@ public final class LastCutClient {
         Minecraft mc = Minecraft.getInstance();
         if (cut == null || mc.level == null) return -1;
         return mc.level.getGameTime() + (mc.isPaused() ? 0 : partial) - cut.start();
+    }
+
+    /** Ticks into the hole's hold on Peter and Claire (ReckoningGeometry's {@code h}), or far below 0 with no film. */
+    static float h(float partial) { return cut == null ? -10_000 : t(partial) - cut.inrush(); }
+
+    /** How many ticks the film's slow motion has held everything seen in it back by: 0 before it and outside the film. */
+    public static float lag(float partial) { return cut == null ? 0 : ReckoningGeometry.lost(cut.company().cast(), h(partial)); }
+
+    /** {@code age} (ticks up to now), less what of it the slow motion held back. */
+    public static float slowed(float age, float partial) {
+        if (cut == null || age <= 0) return age;
+        return age - lag(partial) + ReckoningGeometry.lost(cut.company().cast(), h(partial) - age);
+    }
+
+    /**
+     * How hard the wind the hole makes blows on this client, 0 to 1: up a little as it tears open, hard as it turns on
+     * everyone, and gone once this client is inside it.
+     */
+    public static float wind(float partial) {
+        if (cut == null) return 0;
+        float t = t(partial), in = LastCutFilm.inside(partial);
+        float open = Mth.clamp((t - cut.open() - 8) / 30, 0, 1), hard = Mth.clamp((t - cut.inrush() + 24) / 40, 0, 1);
+        return (.35F * open + .65F * hard * hard * (3 - 2 * hard)) * (in < 0 ? 1 : Mth.clamp(1 - in / 20, 0, 1));
+    }
+
+    /** Everyone still here for the wind to tear past: the players, and Peter and Claire. */
+    public static java.util.List<Entity> pulled() {
+        java.util.List<Entity> out = new java.util.ArrayList<>();
+        Minecraft mc = Minecraft.getInstance();
+        if (cut == null || mc.level == null) return out;
+        for (ReckoningGeometry.Who who : new ReckoningGeometry.Who[]{ReckoningGeometry.Who.PETER, ReckoningGeometry.Who.CLAIRE}) {
+            Entity e = company(who);
+            if (e != null && !e.isRemoved()) out.add(e);
+        }
+        out.addAll(players());
+        return out;
+    }
+
+    /** The players in the scene, this client's own last, the others always in the same order. */
+    static java.util.List<net.minecraft.world.entity.player.Player> players() {
+        Minecraft mc = Minecraft.getInstance();
+        java.util.List<net.minecraft.world.entity.player.Player> out = new java.util.ArrayList<>();
+        if (cut == null || mc.level == null) return out;
+        for (var p : mc.level.players()) if (!p.isSpectator() && p.position().distanceToSqr(cut.ground()) < 48 * 48) out.add(p);
+        out.sort(java.util.Comparator.<net.minecraft.world.entity.player.Player, Boolean>comparing(p -> p == mc.player).thenComparing(Entity::getId));
+        return out;
     }
 
     public static @Nullable Entity stabber() { return entity(cut == null ? -1 : cut.stabber()); }
@@ -135,9 +182,9 @@ public final class LastCutClient {
     /** Done with it: the film is over, or this client left the End. */
     static void forget() { cut = null; }
 
-    /** Whether this client is in the End (the film needs it). */
+    /** Whether this client is in the End, or the new one, where the console shows the film (the film needs it). */
     static boolean inEnd() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && mc.level.dimension().equals(Level.END);
+        return mc.level != null && (mc.level.dimension().equals(Level.END) || mc.level.dimension().equals(com.jayptucker.heroesevolved.newworld.NewWorld.END));
     }
 }

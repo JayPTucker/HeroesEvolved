@@ -89,10 +89,10 @@ final class JadeClient {
     /** Jade's ray-trace callback: swaps what it found for what this client actually sees there. */
     private static Accessor<?> seen(HitResult hit, Accessor<?> accessor, Accessor<?> original) {
         if (rayBroken) return accessor;
-        // A cutscene on screen (the Last Day's ending, the eruption after Sylar's death, the way back's): no
-        // tooltip over the film.
+        // A cutscene on screen (the Last Day's ending, the drift in space after Sylar's death, the fall into the new world, the way back's): no tooltip over the film.
         if (com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.playing()
-                || com.jayptucker.heroesevolved.client.effects.EruptionFilm.playing()
+                || com.jayptucker.heroesevolved.client.hole.DriftFilm.playing()
+                || com.jayptucker.heroesevolved.client.newworld.LandfallClient.falling()
                 || com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.playing()
                 || com.jayptucker.heroesevolved.client.hole.LastCutFilm.playing()) return null;
         try {

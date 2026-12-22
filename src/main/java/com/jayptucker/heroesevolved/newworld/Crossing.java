@@ -1,6 +1,8 @@
 package com.jayptucker.heroesevolved.newworld;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.cutscene.Cutscene;
+import com.jayptucker.heroesevolved.cutscene.Cutscenes;
 import com.jayptucker.heroesevolved.ability.service.PlayerAbilityService;
 import com.jayptucker.heroesevolved.ability.service.PowerWipe;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
@@ -51,11 +53,15 @@ public final class Crossing {
         }
         // The bed or anchor they woke at in the old world means nothing now.
         p.setRespawnPosition(Level.OVERWORLD, null, 0, false, false);
-        BlockPos landing = LandingSpots.pick(world, data.landings(), world.random);
+        NewWorld.sunny(p);
+        BlockPos landing = LandingAhead.take(p, world);
         data.cross(p.getUUID(), new NewWorldData.Crossed(p.getGameProfile().getName(), server.overworld().getGameTime(), System.currentTimeMillis(),
-                how, power, mastery, chest, landing, false));
-        drop(p, world, landing, mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode);
-        Landfall.begin(p, world, landing, debris);
+                how, power, mastery, chest, landing, false, new ListTag()));
+        GameType as = mode == null || mode == GameType.SPECTATOR ? GameType.SURVIVAL : mode;
+        if (Cutscenes.on(Cutscene.FALL)) {
+            drop(p, world, landing, as);
+            Landfall.begin(p, world, landing, debris);
+        } else Landfall.land(p, world, landing, as, debris);
         HeroesEvolved.LOGGER.info("{} crosses into the new world ({}{}), coming down at {} {}", p.getGameProfile().getName(), how,
                 power == null ? ", with no power" : ", leaving " + power, landing.getX(), landing.getZ());
         return true;
@@ -70,13 +76,12 @@ public final class Crossing {
 
     /**
      * Out of the sky over {@code landing}: the ground there is made (its chunk), they are put {@link NewWorldGeometry#FALL_FROM}
-     * over it and thrown down.
+     * over it, and as far again as they fall in their own eyes first ({@link NewWorldGeometry#EYES_DROP}), and thrown down.
      */
     static void drop(ServerPlayer p, ServerLevel world, BlockPos landing, GameType mode) {
         world.getChunk(landing);
-        int top = world.getMaxBuildHeight() - NewWorldGeometry.CEILING_GAP;
         Vec3 ground = NewWorld.ground(world, landing);
-        double y = Math.min(top, ground.y + NewWorldGeometry.FALL_FROM);
+        double y = ground.y + NewWorldGeometry.FALL_FROM + NewWorldGeometry.EYES_DROP;
         p.stopRiding();
         p.ejectPassengers();
         // And put there outright: a fake player's (a test's, another mod's) connection ignores the teleport (EndBattle.place).

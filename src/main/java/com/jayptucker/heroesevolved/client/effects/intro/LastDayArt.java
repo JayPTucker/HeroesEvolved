@@ -82,7 +82,7 @@ public final class LastDayArt {
 
     /** While the Last Day's light is up. */
     public static boolean live() {
-        return IntroScene.prologue && IntroScene.light >= 0 && Minecraft.getInstance().level != null;
+        return IntroScene.prologue && IntroScene.light != IntroScene.DARK && Minecraft.getInstance().level != null;
     }
 
     private static float since(float partial) { return IntroScene.sinceLight(partial); }

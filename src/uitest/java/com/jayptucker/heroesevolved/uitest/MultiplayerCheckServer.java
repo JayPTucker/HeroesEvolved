@@ -1011,7 +1011,7 @@ public final class MultiplayerCheckServer {
         line("MULTIPLAYER_CHECK hole: " + com.jayptucker.heroesevolved.endgame.hole.HoleEater.status(server));
         // The death film's tail (client/hole/LastCutFilm.ISLAND_TAIL), the eruption film, then the client says it is ready
         // (CrossReadyPayload) and the player crosses; the server's own fallback comes later (HoleGeometry.CROSS_AFTER).
-        holeCrossed(p, clock + 60 + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 260);
+        holeCrossed(p, clock + 60 + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 260);
     }
 
     /** Waits for the crossing the client's word starts, then for the strike. */
@@ -1028,7 +1028,7 @@ public final class MultiplayerCheckServer {
         else if (powerOf(p) != null) fail("the player crossed with their power: " + powerOf(p));
         else if (p.isSpectator()) fail("the player crossed as a spectator");
         else line("MULTIPLAYER_CHECK hole: the films over, the player crossed into the new world, power gone, falling from " + Math.round(p.getY()));
-        holeStruck(p, clock + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.FALL_MOST + 40);
+        holeStruck(p, clock + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.HANG_MOST + com.jayptucker.heroesevolved.newworld.NewWorldGeometry.FALL_MOST + 40);
     }
 
     private static void holeStruck(ServerPlayer p, int deadline) {
@@ -1120,7 +1120,7 @@ public final class MultiplayerCheckServer {
         if (level != before || !java.util.Objects.equals(power, powerOf(c)))
             fail("the hole took something from " + name + ": level " + before + " -> " + level + ", power " + power + " -> " + powerOf(c));
         else line("MULTIPLAYER_CHECK hole: " + name + " swept in and held, " + power + " and level untouched");
-        companionCrossed(c, clock + 6000 + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 400);
+        companionCrossed(c, clock + 6000 + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 400);
     }
 
     /** A companion's own client ends its films and says so; they cross, power gone, and fall. */
@@ -1226,7 +1226,7 @@ public final class MultiplayerCheckServer {
             if (claire == null) fail("Claire never landed at home");
             else line("MULTIPLAYER_CHECK story: Claire landed " + String.format(java.util.Locale.ROOT, "%.1f", claire.distanceTo(p)) + " blocks from " + name);
         });
-        // The flare: its eruption film (the client photographs each shot), then its last hours (a storm, its heat building
+        // The flare: the sun struck (the client photographs each beat), then its last hours (a storm, its heat building
         // but not yet burning), a night of auroras, and the hit, felt in the morning sun (low in the east).
         int flare = talk + 260;
         at(flare, "story flare", () -> {
@@ -1238,7 +1238,7 @@ public final class MultiplayerCheckServer {
             if (!com.jayptucker.heroesevolved.flare.SolarFlare.watching(p)) fail("the eruption film isn't keeping its watcher safe");
             else line("MULTIPLAYER_CHECK story: " + name + " is watching the eruption, kept safe");
         });
-        int after = flare + com.jayptucker.heroesevolved.flare.EruptionGeometry.LENGTH + 60;
+        int after = flare + com.jayptucker.heroesevolved.endgame.hole.DriftGeometry.LENGTH + 60;
         at(after, "story last hours", () -> {
             if (com.jayptucker.heroesevolved.flare.SolarFlare.watching(p)) fail("the film's protection outlived the film");
             server.overworld().setDayTime(2500);

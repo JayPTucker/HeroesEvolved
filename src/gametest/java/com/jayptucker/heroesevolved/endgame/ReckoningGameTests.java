@@ -160,7 +160,7 @@ public final class ReckoningGameTests {
                 if (at == 40) {
                     h.assertTrue(peter.pose() == Pose.HOLD_ON && claire.pose() == Pose.HELD, "He has her by the arm, and she is in the air");
                     Vec3 hands = ReckoningGeometry.clasp(r.hold, r.core, at), middle = claire.position().add(0, ReckoningGeometry.MIDDLE, 0);
-                    h.assertTrue(claire.getY() > peter.getY() + .8 && Math.abs(hands.distanceTo(middle) - Math.hypot(ReckoningGeometry.REACHED, ReckoningGeometry.RAISED)) < .01,
+                    h.assertTrue(claire.getY() > peter.getY() + .8 && Math.abs(hands.distanceTo(middle) - Math.hypot(ReckoningGeometry.REACHED + ReckoningGeometry.slid(40), ReckoningGeometry.RAISED)) < .01,
                             "At the end of his arms");
                     h.assertTrue(middle.distanceTo(r.core) < hands.distanceTo(r.core), "Out toward the hole");
                 }
@@ -221,6 +221,32 @@ public final class ReckoningGameTests {
             h.assertTrue(!PeterData.get(server).crossed() && !ClaireData.get(server).crossed()
                     && PeterHome.status(server).contains("coming back home") && ClaireHome.status(server).contains("coming back home"), "And they are on their way home");
         } finally { tidy(h); }
+        h.succeed();
+    }
+
+    /** The console's switch for this cutscene: off, his last hit opens the hole, and all his death does is done. */
+    @GameTest(template = "rewind_empty", batch = "endgame_reckoning6", timeoutTicks = 400)
+    public static void withItsCutsceneOffTheHoleOpensAtOnce(GameTestHelper h) {
+        tidy(h);
+        var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH);
+        try {
+            on.set(false);
+            MinecraftServer server = h.getLevel().getServer();
+            var p = player(h, 16);
+            var e = fight(h, p);
+            toSylar(e);
+            ClaireData.get(server).freedOffstage();
+            h.assertTrue(ClaireHome.summon(p).contains("is here"), "Claire is in the End");
+            e.transition = 0;
+            e.phase = 3;
+            e.sylar.setHealth(1);
+            EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(p), 20);
+            h.assertTrue(e.stage == EndBattle.VICTORY && e.stageAge == EndGeometry.HOLE_OPEN - 1 && !LastCut.watching(p), "Nothing is played: " + e.stageAge);
+            e.tick();
+            h.assertTrue(BlackHole.open(server), "The hole opens the next moment");
+            for (int since = 1; since <= HoleGeometry.INRUSH_FROM + ReckoningGeometry.pair(Cast.CLAIRE); since++) Reckoning.pull(e.level, since);
+            h.assertTrue(ClaireData.get(server).crossed(), "And still takes Claire");
+        } finally { on.set(true); tidy(h); }
         h.succeed();
     }
 

@@ -46,6 +46,37 @@ public final class WayBackTheftGameTests {
         h.assertTrue(ok, message);
     }
 
+    /** The console's switches for the two films of Odessa: off, what they tell has happened, and Peter's scene is next. */
+    @GameTest(template = "rewind_empty", batch = "wayback.films_off", timeoutTicks = 3000)
+    public static void withBothFilmsOffPetersSceneComesStraightAfterTheFight(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        var films = List.of(com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.BUTTERFLY),
+                com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.THEFT));
+        FrozenCityGameTests.toTheStab(h, owner, friend, "wo", 3000)
+                .thenExecute(() -> {
+                    ClaireStory.reset(server);
+                    films.forEach(f -> f.set(false));
+                    check(h, FrozenCityFight.pinNow().startsWith("Sylar is down to one hit"), "The console pins him");
+                })
+                .thenWaitUntil(() -> {
+                    if (WayBackButterfly.running() || WayBackTheft.running()) films.forEach(f -> f.set(true));
+                    check(h, films.getFirst().get() || WayBackPeter.running(), "Waiting for Peter's scene");
+                })
+                .thenExecute(() -> {
+                    boolean off = !films.getFirst().get();
+                    films.forEach(f -> f.set(true));
+                    var way = WayBackData.get(server);
+                    boolean taught = way.read() && owner[0].getUUID().equals(way.readFrom()), taken = ClaireStory.stolen(server);
+                    WayBack.cancel(server);
+                    FrozenCityGameTests.cleanUp(server, owner[0], friend[0]);
+                    check(h, off, "Neither film played");
+                    check(h, taught, "He learned to travel all the same");
+                    check(h, taken, "And took Claire");
+                })
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "wayback.theft", timeoutTicks = 3000)
     public static void sylarTakesClaireFromTheHallAndPeterNoticesSheIsGone(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();

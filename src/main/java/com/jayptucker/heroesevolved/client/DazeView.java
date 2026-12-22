@@ -298,7 +298,13 @@ public final class DazeView {
         }
         // Heavy, but never so thick the held moment can't be made out at arm's length.
         if (fuzzy > 0 && !clearSight) radius = Math.max(radius, Math.round(5 * Math.min(1, fuzzy)));
+        swim(radius, partial);
+    }
+
+    /** The view out of focus this frame, by {@code radius} (the menu blur's strength): before the screen's own things are drawn. */
+    public static void swim(int radius, float partial) {
         if (radius <= 0) return;
+        Minecraft mc = Minecraft.getInstance();
         var option = mc.options.menuBackgroundBlurriness();
         int was = option.get();
         try {
@@ -332,20 +338,33 @@ public final class DazeView {
             float b = blackout;
             open = .06F * blink(since, b * .45F, b * .52F, b * .62F) + .13F * blink(since, b * .74F, b * .82F, b * .94F);
         }
-        int w = g.guiWidth(), h = g.guiHeight();
-        // Curved upper and lower eyelids, with a soft edge; fully shut at first.
+        eyelids(g, open, 1 - smooth(100, 130, age), Math.round(5 * (1 - smooth(115, 138, age))), 0);
+    }
+
+    /**
+     * Upper and lower eyelids over the view in {@code rgb}, {@code open} from 0 (shut) to 1: curved by {@code curve} (0 to
+     * 1: 0 leaves nothing at the corners once open), with a soft edge {@code feather} high. Shared with the fall into the
+     * new world ({@code client/newworld/LandfallClient}).
+     */
+    public static void eyelids(net.minecraft.client.gui.GuiGraphics g, float open, float curve, int feather, int rgb) {
+        // In the screen's own pixels: in the menu's bigger ones the curve was a flight of steps.
+        float scale = (float) Minecraft.getInstance().getWindow().getGuiScale();
+        int w = Math.round(g.guiWidth() * scale), h = Math.round(g.guiHeight() * scale);
+        feather = Math.round(feather * scale);
+        g.pose().pushPose();
+        g.pose().scale(1 / scale, 1 / scale, 1);
         for (int x = 0; x < w; x += 4) {
             float side = (x + 2F - w * .5F) / (w * .5F);
-            int lid = Math.round(h * .5F * (1 - open) + h * .13F * side * side * open * (1 - smooth(100, 130, age)));
+            int lid = Math.round(h * .5F * (1 - open) + h * .13F * side * side * open * curve);
             int right = Math.min(w, x + 4);
-            g.fill(x, 0, right, lid, 0xFF000000);
-            g.fill(x, h - lid, right, h, 0xFF000000);
-            int feather = Math.round(5 * (1 - smooth(115, 138, age)));
+            g.fill(x, 0, right, lid, 0xFF000000 | rgb);
+            g.fill(x, h - lid, right, h, 0xFF000000 | rgb);
             if (feather > 0) {
-                g.fillGradient(x, lid, right, lid + feather, 0xD0000000, 0x00000000);
-                g.fillGradient(x, h - lid - feather, right, h - lid, 0x00000000, 0xD0000000);
+                g.fillGradient(x, lid, right, lid + feather, 0xD0000000 | rgb, rgb);
+                g.fillGradient(x, h - lid - feather, right, h - lid, rgb, 0xD0000000 | rgb);
             }
         }
+        g.pose().popPose();
     }
 
     /** The edges of sight closing in, in {@code rgb} (dark red as the air runs out, orange in a burn): soft from every side. */

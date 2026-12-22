@@ -14,15 +14,65 @@ own pages: the player's [aerolite.md](../aerolite.md) and the agents' [aerolite.
 | Every number (landing spacing, fall height, shots, lines, pieces of the End) | `newworld/NewWorldGeometry` |
 | Picking a landing (on land, 1 to 2 km from the others) | `newworld/LandingSpots` |
 | The crossing itself (strip, stash, drop) | `newworld/Crossing` |
+| Adrift in space, the sun struck, the rift | `endgame/hole/DriftGeometry` (every beat and place, shared with the server's timings), `client/hole/DriftFilm` (clock, look, sounds, light), `client/effects/setpiece/DriftArt` (stars, pieces of the End, the rift), `DriftSunArt` (the sun, the beam, the wound, Earth), `SpaceStage` (the stage itself), `client/hole/FloatingArms` (your two hands) |
+| The landing picked and its land made while the films play | `newworld/LandingAhead` |
 | The fall, the strike, the lines, the pieces of the End | `newworld/Landfall`; client `client/newworld/LandfallClient` (camera, held still, letterbox), art `client/effects/setpiece/LandfallArt` |
+| What the fall burns (armor piece by piece, then the share of their stacks) | `newworld/Burning` (heights in `NewWorldGeometry.BURN_AT`), art `client/effects/setpiece/BurnArt` (`Piece.LANDFALL_BURN`); kept in `NewWorldData.Crossed.burnt` for `NewWorldAdmin.undo`; config `newWorldBurnsArmor`, `newWorldAshPercent` |
 | Peter and Claire going in (before the players; nothing brings them out yet) | `endgame/Reckoning`, saved as `PeterData.crossed` and `ClaireData.crossed`; `PeterHome.comeBack` and `ClaireHome.comeBack` undo it |
 | The hole letting go | `endgame/hole/BlackHole.ready/cross/crossReady`, `client/hole/HeldClient`, `network/CrossReadyPayload` |
 | Pieces of the End | `Meteors.endChunk` (a `Meteor.Kind.END`), `Impact.Seat.END` and `Impact.endHeap`; drawn by `MeteorArt` in the End's tint (`Piece.END_CHUNK_IMPACT`) |
 | The player's strike | `Meteors.landing` (`Impact.Seat.NONE`, sparing the player; `Piece.LANDFALL_IMPACT`) |
-| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor` |
+| Mixins | `NewWorldSeedMixin` (salted seed, or the config file's), `NewWorldPortalFireMixin`, `NewWorldNetherPortalMixin`, `NewWorldEndPortalMixin`, `NewWorldStructuresMixin` (structure sets tagged `heroesevolved:left_out_of_new_world`, and those the config file leaves out), `NewWorldTerrainMixin`, `NewWorldFeaturesMixin`, `NewWorldLootMixin`, `MultiNoiseBiomeSourceAccessor`, `LandBelowMixin`, `LandBelowSodiumMixin`, `LandBelowIrisMixin` (client: the land drawn from the top of the fall) |
 | The config file (`config/heroesevolved-new-world.toml`: terrain, seed, what generation leaves out) | `newworld/NewWorldSettings` (the file), `newworld/NewWorldGen` (every "does the new world keep this?" answer, the generator swap, spawns, loot, `newworld generation`) |
 | Admin | `newworld/NewWorldAdmin`, `NewWorldCommands`, the "newworld" row in `admin/AdminEvents` |
-| Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview`; the dedicated server's `-PcheckOnly=hole` |
+| Tests | `newworld/NewWorldGameTests`, `newworld/NewWorldGenGameTests` (the config file's rules), `endgame/hole/BlackHoleGameTests`; the real client's `endgame/HolePreview` and `endgame/DriftPreview` (space to the strike, a minute); the dedicated server's `-PcheckOnly=hole` |
+
+## Adrift in space
+
+The user (December 21, 2026): "Their point of view will be space for a moment, they're in first person floating around,
+then a rift breaks in space with a blinding light, pulling them in. They open their eyes, still in first person to hear
+the wind and see the sunny sky"; then, of the sun: "they look over to the sun, and then it shows the beam of powers going
+towards it and hitting the sun. But before they can react or anything, they get pulled into ... the rift", and "the sun
+in the cinematic should look like the first phase of the solar flare and show the damage."
+
+`HeldClient` starts `DriftFilm` when the island is gone; `EruptionPayload` starts it from the console (and then fades back
+to where they stand). Everything is on `DriftGeometry`'s clock, and `NewWorldGameTests` checks that the look is on the
+sun when the powers pass, strike and the rift opens, that the rift is behind them until then, and that they face it before
+the white. The sun reads `FlareGeometry` and draws `FlareSkyRenderer.wave`, so the sky's flare and the film's are one
+look; it is square unless `IrisLink.roundSun()`, and Earth with it (the user: "If the sun is square (no shaders) make the
+earth square, too"; `DriftSunArt.block`, in 16 pixels a side). `Landfall` then gives them `NewWorldGeometry.EYES` ticks in their own
+eyes, slower and from `EYES_DROP` higher, so the outside fall that follows is exactly what it was.
+
+- **Space sells by what is near.** Stars alone read as a flat backdrop; your own hands, dust going past and blocks of End
+  stone turning slowly gave it depth. Keep pieces off the sun's and Earth's lines (`DriftArt` skips those).
+- **Hands for a spectator.** The hole holds you as a spectator, whom vanilla gives no hands: `FloatingArms` draws both
+  with a hand's own lens, lit by the scene. Keep the shoulder end out of frame at every lens the scene uses.
+- **A beam across the sky needs its head timed on the angle, not the distance.** Moving evenly along its line it seemed to
+  arrive at once; `DriftGeometry.beam` is a sinh, so the head crosses the view evenly.
+- **Damage must stay.** Rings of colour that fade read as a planet (Jupiter); a hole pressed into the mesh with a black
+  rim, a white-hot heart, cracks and thrown blocks reads as a wound, and is still there when they are dragged off.
+- **The sky's own colours are too pale up close on black.** The sun with `FlareSkyRenderer`'s exact edge colours came out
+  peach; its film version is a shade deeper (`FLARE_CORE`, `FLARE_EDGE`).
+- **Make the land before they arrive.** From 350 blocks up, land made on arrival came in under them in patches with the
+  moon showing through. `LandingAhead` picks the spot as the hole takes them and holds its chunks through the film.
+- **Vanilla draws nothing more than a render distance below the camera** (`SectionOcclusionGraph.getRelativeFrom`), so from
+  the top there was only sky beneath: `LandBelowMixin` lifts that while falling. Sodium has its own graph with the same
+  rule (`LandBelowSodiumMixin`, on `OcclusionCuller.isWithinRenderDistance`), and a shader pack hazes over whatever is
+  farther than the view distance Iris reports (`LandBelowIrisMixin`, on `CameraUniforms.getRenderDistanceInBlocks`). Both
+  apply only when that mod is there (`HeroesMixinPlugin.NEEDS`) and fall back to its own limit if it changes. Film it with
+  `tools/shaders.init.gradle` as well as without: each of the three hid the land by itself.
+- **Sunny is the time, the weather and each level's rain level.** A change of weather fades in over seconds and per level,
+  so `NewWorld.sunny` sets the rain levels too, and only when nobody else is there to have their day changed.
+- **And the Eclipse.** The next morning could be the Eclipse's own day, which is total soon after `SUNNY`: the first full
+  run fell out of a black sky, powers handed out in mid-air. `EclipseService.clearSky` puts one due that day, or on its
+  way over the sun, off to the next, powers and all. Anything that moves the clock for a scene must ask it too.
+- **Test the way in that players take.** The console's Take showed the drift and Sylar's death didn't: `Inrush` still told
+  the client "no film", from when the death's film started the eruption itself. Only the whole scene, filmed end to end
+  (`tools/hole-preview.init.gradle`, the multiplayer `hole` step), found it. `BlackHoleGameTests` now reads what the
+  client is told.
+- **They hang in the sky while their game loads the new world** (seconds on a busy server). `Airborne` excuses anyone in
+  `Landfall.falling`, or a dedicated server kicks them for flying, and `Landfall` counts `FALL_MOST` only from when they
+  first move (`HANG_MOST`), or they strike the air they hang in.
 
 ## How the body falls
 
@@ -55,6 +105,18 @@ feet, `20` the first piece coming down over their shoulder, then `21` and `21a` 
 them over to it, since it lands 140 to 420 blocks off, past what the client has loaded).
 
 ## Reusable patterns
+
+- **What a story scene takes from someone's pack** (the user, December 21, 2026: "their armor will burn off, all 80% of
+  inventory will be ash instead of items including baubles"). `Burning` is the class to copy. It takes whole stacks, a
+  share of them picked at random over the pack, the off hand and the baubles (`WornGear.take` / `give`) together, so the
+  share is exact and no slot is safer than another. What may be taken is one question, `Inrush.tearable` (the story's
+  one-of-a-kind things and vanishing gear say no). Every stack taken is written to the crossing's saved record **with
+  its slot** before it is replaced, so an operator can undo it. What an open screen's cursor or crafting grid holds goes
+  back to the pack first (`closeContainer`), or it is the one safe place.
+- **Something burning off a body reads by its edges.** Plates drawn as plain dark squares vanished against the fall's
+  white tail. What reads: each plate keeps the armor's own colour, chars from its rim in, has one bright burning edge,
+  and stays on the body for a third of the time before it lifts off; the body bare beneath is the last beat.
+- **A test player isn't ticked,** so `getArmorValue()` stays 0 whatever it wears: look at the slots.
 
 - **One question for "does the new world keep this?"** (the user, December 21, 2026: a config file for the new world's
   terrain and the mods to keep out of it, since they will be removed later). `NewWorldGen.Rules.keeps(kind, ids...)`

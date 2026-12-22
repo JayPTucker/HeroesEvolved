@@ -3,40 +3,39 @@
 Sylar spent years taking: twenty powers from the people he killed, and the light of every Eclipse, which he kept in the
 Dragon's shape he wore, a mouthful at a time (Claire heard him call it his savings). When he dies for the last time at
 the end of the Inheritance ([the-living-seal.md](the-living-seal.md)), he is pulled into his own black hole, and inside
-it all of it lets go at once. The wave tears out of the hole, crosses space and strikes a sun. **The sun erupts, and a
-solar flare starts toward an Earth.**
+it all of it lets go at once. It crosses space in one beam and strikes a sun. **The sun is torn open, and a solar flare
+starts toward an Earth.**
 
-**In this world the flare never comes** (2.0 part one, December 2026). The film plays inside the black hole for the
-players it takes, just before they fall into the new world, and nothing follows it here: no countdown, no storm, no heat. Which
-Earth it is heading for is the story of 2.0 ([2.0-plan.md](2.0-plan.md)). Everything below the film is built and
+**In this world the flare never comes** (2.0 part one, December 2026). The players the black hole takes see the sun
+struck, adrift in space, just before they fall into the new world, and nothing follows it here: no countdown, no storm, no heat. Which
+Earth it is heading for is the story of 2.0 ([2.0-plan.md](2.0-plan.md)). Everything below "The sun is struck" is built and
 waits for 2.0's new world; the admin console can still start it here to test it.
 
 - **A world with a countdown already running** has it cleared when it updates, and everyone is told once, as they log
   in, that the light went somewhere else.
 
-## The eruption
+## The sun is struck
 
-As Sylar's light bursts inside the black hole, **each player it takes watches a 32-second film** of where it goes, in
-five shots:
+Each player the black hole takes sees it **in their own eyes, adrift in space** (11 seconds; the whole passage is in
+[the-new-world.md](the-new-world.md), "Through the hole"):
 
-| Shot | Length | What you see |
-| --- | --- | --- |
-| Out of the hole | 5 s | The black hole in the dark, its burning disc ringed with light; gold cracks race through it, the light swells in its heart and tears straight out, the twenty gifts' colours wound round the column |
-| Across space | 6.5 s | Chasing the wave's front through space, stars streaking past, the sun growing ahead |
-| The strike | 5 s | The sun's face; the wave sinks into it and it flares white, rings running out over its surface |
-| The eruption | 7 s | A loop of fire lifts off the sun's edge, strains and breaks open into a vast bubble of plasma with a bright front and a twisted core |
-| Toward Earth | 8.5 s | Earth close by, its seas, land and clouds lit, the sun small and far behind it; the bubble's front sweeping toward it with streaks of light, the first auroras lighting its poles |
+| When | What you see |
+| --- | --- |
+| 2.5 s | You look over toward the sun, calm and square like the game's own (round under a shader pack that draws it round), a small Earth beyond it, a block like the sun (or round with it) |
+| 5.5 s | The power Sylar held tears past your shoulder in one beam, twenty colours wound round a white heart |
+| 7 s | It strikes the sun. A white flash, then the damage, which stays: a hole torn in its face with a black rim and a white-hot heart, cracks branching out in the powers' colours and cooling to gold, blocks of the sun thrown off. The sun swells and turns the deep gold of the flare's first phase, with its rays and loops, and the same **energy wave** you will see in the sky starts out on both sides of it |
+| 8.6 s | A rift breaks open behind you and drags you in |
 
-- **Black bars, no HUD, the game's own sounds only.** Your character stays where they are and **nothing can hurt you**
-  while it plays (except the void and `/kill`).
-- **Hold Sneak for a second to skip it.** You stay protected until the film would have ended.
-- In the hole the film ends with the fall into the new world ([the-new-world.md](the-new-world.md)). Started from the console, it plays for everyone online, as below.
-- **Logging in while it plays:** you see the rest of it, if at least five seconds are left.
-- The film's music has a marked hook in the code; its theme is still to be written.
+- **No HUD, the game's own sounds only.** Your character stays where they are and **nothing can hurt you** while it
+  plays (except the void and `/kill`).
+- **Hold Sneak for a second to skip it.** You stay protected until it would have ended.
+- In the hole it ends with the fall into the new world. Started from the console, it plays for everyone online, and
+  you are put back where you stand.
+- **Logging in while it plays:** you see the rest of it, if at least seven and a half seconds are left.
 
 ## It begins
 
-(Built for 2.0's new world; in this world only the console starts it.) When the film ends, chat says it, one line per
+(Built for 2.0's new world; in this world only the console starts it.) When it ends, chat says it, one line per
 beat: what he let go, the sun erupting, and a flare on its way. **The countdown appears at the top of the screen**, for
 everyone, from then on.
 
@@ -61,7 +60,7 @@ Like a real flare, its light arrives first and the storm builds from then on. **
 | What | What you notice |
 | --- | --- |
 | The sun | A little larger than usual from the start, swelling as the flare comes, with loops of fire on its rim. **It stays square**, glow and all, like the game's own sun; under a shader pack that draws a round sun (Complementary Unbound, for one) it is round, with a round corona, as before |
-| The flare itself | **You can watch it come, like a tidal wave of fire:** a wall of flame spreading sideways out of the sun along the horizon, its crest rolling over at the top, each end curling like a breaking wave, streaks rushing outward through it and spray flung off its lip. A ripple by the sun at first, wider than the sky you can see by its last day, towering over everything in its last hours. It looks the same with a square or a round sun. It is gone the moment it hits: it has reached us |
+| The flare itself | **You can watch it come, an energy wave:** a wide, low front of light spreading out on both sides of the sun, made of sheets of deep gold, each with a bright line of light flowing outward along its crest. A ripple by the sun at first, wider than the sky you can see by its last day, towering over everything in its last hours. It looks the same with a square or a round sun. It is gone the moment it hits: it has reached us |
 | Radios | Static breaks in on a radio near you every minute or two, a few seconds at a time (Simple Radio), from the first minutes |
 | Auroras | Green and violet curtains across the night sky, faint at first, brighter every night |
 | Brownouts | Machines near you stop for four seconds: powered machines, Create's rotation, redstone. Rare at first (every six to twelve minutes), four times as often by the end. **Nothing is drained;** everything starts again as it was |

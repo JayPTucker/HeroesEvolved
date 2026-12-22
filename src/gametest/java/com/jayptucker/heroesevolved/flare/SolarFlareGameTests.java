@@ -1,5 +1,6 @@
 package com.jayptucker.heroesevolved.flare;
 
+import com.jayptucker.heroesevolved.endgame.hole.DriftGeometry;
 import com.jayptucker.heroesevolved.admin.AdminEvents;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.grid.GridDisruption;
@@ -31,7 +32,7 @@ import java.util.UUID;
  * four days by default, and only while someone is online (sleep brings it nearer, going back doesn't); before it hits
  * it is a storm with no heat; once it hits, the heat reaches only those in the open by day (shade and the suits keep it
  * off) and past its top it burns; the undead burn; brownouts stop machines and drain nothing and come closer together
- * as it nears; the eruption film plays for everyone online and keeps its watchers safe, late arrivals see the rest, and
+ * as it nears; the sun struck plays for everyone online and keeps its watchers safe, late arrivals see the rest, and
  * the console replays it; the console's row and the Journal follow it; at its arrival it holds at its peak.
  */
 @GameTestHolder("heroesevolved")
@@ -230,12 +231,12 @@ public final class SolarFlareGameTests {
     }
 
     /**
-     * The eruption film (flare/EruptionGeometry): everyone online and the fighters see it from its start, and nothing but
+     * The sun struck, as seen adrift (endgame/hole/DriftGeometry): everyone online and the fighters see it from its start, and nothing but
      * the void hurts them while it plays; someone who logs in with enough of it left sees the rest; an old world gets
      * none; the console plays it again for one player.
      */
     @GameTest(template = "rewind_empty", batch = "flare.film", timeoutTicks = 200)
-    public static void theEruptionFilmPlaysAndKeepsItsWatchersSafe(GameTestHelper h) {
+    public static void theSunStruckPlaysAndKeepsItsWatchersSafe(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         FakePlayer fighter = player(h, "fl-fighter", new BlockPos(2, 2, 2)), early = player(h, "fl-early", new BlockPos(4, 2, 2)),
                 late = player(h, "fl-late", new BlockPos(6, 2, 2));
@@ -248,10 +249,10 @@ public final class SolarFlareGameTests {
             fighter.hurt(fighter.damageSources().fellOutOfWorld(), 1);
             h.assertTrue(fighter.getHealth() < fighter.getMaxHealth(), "Except the void");
             long now = server.overworld().getGameTime();
-            SolarFlare.filmStartedAt(now - 200);
+            SolarFlare.filmStartedAt(now - 40);
             SolarFlare.login(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(early));
             h.assertTrue(SolarFlare.watching(early), "Logging in with plenty of it left: the rest of it");
-            SolarFlare.filmStartedAt(now - (EruptionGeometry.LENGTH - EruptionGeometry.LATE_MIN + 10));
+            SolarFlare.filmStartedAt(now - (DriftGeometry.LENGTH - DriftGeometry.LATE_MIN + 10));
             SolarFlare.login(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(late));
             h.assertTrue(!SolarFlare.watching(late), "Logging in at its very end: none of it");
             h.assertTrue(AdminEvents.start(server, null, "flare", 3).startsWith("Select"), "Replay needs a player");
@@ -260,8 +261,18 @@ public final class SolarFlareGameTests {
             SolarFlare.clear(server);
             SolarFlare.begin(server, true);
             h.assertTrue(SolarFlare.filmPlayed(server) < 0, "A world that won its End before the flare existed gets no film");
+            // Switched off at the console: the flare begins all the same, and nobody is shown the sun struck.
+            SolarFlare.clear(server);
+            var on = com.jayptucker.heroesevolved.config.HeroesEvolvedConfig.COMMON.cutscenes.get(com.jayptucker.heroesevolved.cutscene.Cutscene.SPACE);
+            on.set(false);
+            try {
+                h.assertTrue(SolarFlare.begin(server, false, java.util.List.of(fighter)) && !SolarFlare.watching(fighter), "Its cutscene off, nobody watches");
+                SolarFlare.login(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(early));
+                h.assertTrue(!SolarFlare.watching(early), "Nor someone who logs in");
+            } finally { on.set(true); }
+            SolarFlare.clear(server);
             // Near its end, the protection runs out with it.
-            SolarFlare.watch(fighter, EruptionGeometry.LENGTH - 5);
+            SolarFlare.watch(fighter, DriftGeometry.LENGTH - 5);
         } catch (RuntimeException | AssertionError e) {
             cleanUp(server, fighter, early, late);
             throw e;

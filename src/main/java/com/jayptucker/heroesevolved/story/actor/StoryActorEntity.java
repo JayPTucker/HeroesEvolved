@@ -99,7 +99,9 @@ public final class StoryActorEntity extends PathfinderMob {
          * The butterfly effect (time/wayback/WayBackButterfly): VANISH looks down at both hands as they go; LAUGH is
          * Sylar thrown back laughing, then leaning in to say what is so funny.
          */
-        VANISH, LAUGH
+        VANISH, LAUGH,
+        /** After HOLD_ON, his power torn out of him: LOSING is Peter going down on one knee, still hanging on to her arm. */
+        LOSING
     }
 
     private Vec3 walkTarget;

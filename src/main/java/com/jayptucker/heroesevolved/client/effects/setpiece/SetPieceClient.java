@@ -359,7 +359,10 @@ public final class SetPieceClient {
      * The real blocks the SOLID pass queued ({@link Canvas#block}): each drawn with its own model, so rock torn out of the
      * ground wears that ground's texture, lit by the light where it is (or just above it, inside the ground).
      */
-    private static void blocks(Canvas c, PoseStack pose) {
+    private static void blocks(Canvas c, PoseStack pose) { blocks(c, pose, -1); }
+
+    /** The same, all in {@code lit} light (packed) if it isn't negative: a stage of its own has no light where its blocks are. */
+    static void blocks(Canvas c, PoseStack pose, int lit) {
         if (c.blocks.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
@@ -369,7 +372,7 @@ public final class SetPieceClient {
             for (Canvas.BlockPiece b : c.blocks) {
                 BlockPos at = BlockPos.containing(b.x(), b.y(), b.z());
                 int here = LevelRenderer.getLightColor(c.level, at), above = LevelRenderer.getLightColor(c.level, at.above());
-                int light = LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
+                int light = lit >= 0 ? lit : LightTexture.pack(Math.max(LightTexture.block(here), LightTexture.block(above)),
                         Math.max(LightTexture.sky(here), LightTexture.sky(above)));
                 pose.pushPose();
                 try {
