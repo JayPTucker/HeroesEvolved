@@ -13,6 +13,8 @@ public final class ShadeGeometry {
     // ---- The rule
 
     /** Blocks of lit ground your shadow can stretch over at Level 1, and how many more by Level 30. */
+    /** How far the evening through a seam, and an Aurora's glow at night, throw shadows (blocks). */
+    public static final double SEAM_LIGHT = 10, AURORA_LIGHT = 8;
     public static final double LIT = 6, LIT_MORE = 6;
     /** Blocks it can go in all: dark ground costs nothing, but it ends somewhere. */
     public static final double DARK = 32;

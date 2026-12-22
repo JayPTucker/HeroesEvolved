@@ -54,6 +54,14 @@ import java.util.Map;
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
 public final class ClientShade {
+    static {
+        Shadows.clientNear = level -> {
+            List<Shadows.Near> out = null;
+            for (ClientSeams.Seam seam : ClientSeams.all()) if (!seam.shut() && seam.age(0) > 2) { if (out == null) out = new ArrayList<>(); out.add(new Shadows.Near(seam.at(1), true)); }
+            if (!Shadows.day(level)) for (var p : level.players()) if (ClientReserves.get(p.getId(), "aurora") != null) { if (out == null) out = new ArrayList<>(); out.add(new Shadows.Near(p.position().add(0, 1.5, 0), false)); }
+            return out == null ? List.of() : out;
+        };
+    }
     /** How far under the floor the eye is, and how many ticks it takes to get there and back. */
     public static final double DEEP = 1.7;
     private static final float DOWN = 1 / 4F, UP = 1 / 5F;

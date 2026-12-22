@@ -111,7 +111,7 @@ public final class ShadowboxingStyle extends ComboStyle {
         pose(p, ArmPose.SHADE_UPPERCUT, 13);
         if (foe != null) {
             ShadeService.show(p, Piece.SHADE_UPPERCUT, foe.position(), Casts.centre(foe), 1, foe);
-            hit(p, foe, 2.5 + .3 * ShadeService.level(p) / 6.0, foe.position().add(0, -1, 0));
+            hit(p, foe, .95 + .05 * ShadeService.level(p), foe.position().add(0, -1, 0));
             Casts.move(foe, new Vec3(0, .42, 0));
             Captives.hold(p, foe, Captives.How.ROOTED, 12);
         }

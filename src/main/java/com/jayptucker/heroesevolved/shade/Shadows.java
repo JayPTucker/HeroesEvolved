@@ -111,10 +111,18 @@ public final class Shadows {
         final Long2LongOpenHashMap lit = new Long2LongOpenHashMap();
         final Map<Entity, Long> fellAt = new WeakHashMap<>();
         final Map<Entity, Fall> falls = new WeakHashMap<>();
-        long heldAt = -1000;
+        long heldAt = -1000, nearAt = -1000;
         List<Vec3> held = List.of();
+        List<Near> near = List.of();
         @Nullable Level level;
     }
+    /**
+     * A light no block gives: the evening of the old land through a Worldwalker's seam ({@code low}: it comes in level, at any
+     * hour), or an Aurora, who glows at night.
+     */
+    public record Near(Vec3 at, boolean low) {}
+    /** Where the client keeps its own ({@code ClientShade}): this class loads on a server too. */
+    public static java.util.function.Function<Level, List<Near>> clientNear = level -> List.of();
     private static final Side CLIENT = new Side();
     /** By dimension: two Shades in two worlds don't keep emptying each other's. */
     private static final Map<net.minecraft.resources.ResourceKey<Level>, Side> SERVER = new java.util.HashMap<>();
@@ -125,7 +133,7 @@ public final class Shadows {
 
     private static Side side(Level level) {
         Side side = level.isClientSide ? CLIENT : SERVER.computeIfAbsent(level.dimension(), d -> new Side());
-        if (side.level != level) { side.lit.clear(); side.level = level; side.heldAt = -1000; }
+        if (side.level != level) { side.lit.clear(); side.level = level; side.heldAt = side.nearAt = -1000; }
         else if (side.lit.size() > 24_000) side.lit.clear();
         return side;
     }
@@ -210,11 +218,37 @@ public final class Shadows {
 
     // ---- Which way does it fall?
 
+    private static List<Near> near(Level level) {
+        Side side = side(level);
+        long now = level.getGameTime();
+        if (now - side.nearAt < 2 && now >= side.nearAt) return side.near;
+        side.nearAt = now;
+        if (!(level instanceof net.minecraft.server.level.ServerLevel here)) return side.near = clientNear.apply(level);
+        List<Near> out = null;
+        for (var seam : com.jayptucker.heroesevolved.worldwalking.Seams.in(here)) if (seam.open()) { if (out == null) out = new ArrayList<>(); out.add(new Near(seam.at(), true)); }
+        if (!day(level)) for (var p : here.players()) if (NewPowers.wields(p, NewPowers.AURORA)) { if (out == null) out = new ArrayList<>(); out.add(new Near(p.position().add(0, 1.5, 0), false)); }
+        return side.near = out == null ? List.of() : out;
+    }
+    /** The nearest of those that falls on {@code feet}, as a lamp, or null. An Aurora throws no shadow of her own by it. */
+    private static @Nullable Light other(Level level, Vec3 feet) {
+        Light best = null;
+        double least = ShadeGeometry.SEAM_LIGHT;
+        for (Near n : near(level)) {
+            double d = n.at.distanceTo(feet);
+            if (d >= least || !n.low && (d > ShadeGeometry.AURORA_LIGHT || Math.hypot(n.at.x - feet.x, n.at.z - feet.z) < .9)) continue;
+            least = d;
+            best = new Light(Kind.LAMP, new Vec3(0, 1, 0), n.low ? new Vec3(n.at.x, Math.min(n.at.y, feet.y + .5), n.at.z) : n.at, (float) (n.low ? .9 : .6) * (float) Math.clamp(2 * (1 - d / (n.low ? ShadeGeometry.SEAM_LIGHT : ShadeGeometry.AURORA_LIGHT)), .3, 1));
+        }
+        return best;
+    }
+
     /** The light on something standing at {@code feet}. */
     public static Light light(Level level, Vec3 feet, double height) {
         Vec3 sun = sun(level), middle = feet.add(0, Math.max(.3, height * .6), 0);
         if (!level.hasChunkAt(BlockPos.containing(feet))) return new Light(Kind.NONE, new Vec3(0, 1, 0), null, 0);
         if (Dusk.at(level, feet) == null) {
+            Light other = other(level, feet);
+            if (other != null) return other;
             if (day(level) && open(level, middle, sun)) return new Light(Kind.SUN, sun, null, (float) (Math.clamp(sun.y * 4, .35, 1) * (level.isRaining() ? .5 : 1)));
             BlockPos at = BlockPos.containing(middle);
             int bright = level.getBrightness(LightLayer.BLOCK, at);

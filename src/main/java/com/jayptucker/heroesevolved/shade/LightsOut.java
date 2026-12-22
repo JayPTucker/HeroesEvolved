@@ -124,12 +124,12 @@ public final class LightsOut {
 
     /** One hand closes over one light. */
     static boolean cover(ServerPlayer p, BlockPos pos, int ticks) {
-        if (!Lights.cover(p, pos, ticks)) return false;
+        // A flare hung by a Sunborn is no lamp: it goes out in the hand, and there is nothing left to uncover.
         Vec3 at = pos.getCenter();
+        if (com.jayptucker.heroesevolved.sunborn.SunbornNodes.snuff(p.serverLevel(), at) == null && !Lights.cover(p, pos, ticks)) return false;
         show(p, Piece.SHADE_COVER, at, at.add(0, 1, 0), 1, null, p.getId());
         sound(p, at, SoundEvents.CANDLE_EXTINGUISH, .8F, .6F);
         Umbra.UMBRA.glow(p, .07);
-        com.jayptucker.heroesevolved.sunborn.SunbornNodes.snuff(p.serverLevel(), at);
         ShadeNodes.moths(p, at);
         return true;
     }

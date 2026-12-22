@@ -96,7 +96,7 @@ public final class CutLoose extends Signatures.Run {
         }
         if (!boss && age >= next) {
             next = age + 22;
-            if (at.distanceToSqr(foe.position()) < 9 + foe.getBbWidth() * foe.getBbWidth()) strike(damage(player, 1.8 + tier * .3));
+            if (at.distanceToSqr(foe.position()) < 9 + foe.getBbWidth() * foe.getBbWidth()) strike(damage(player, 1.2 + tier * .25));
         }
         return age < length() && !(boss && back >= 3);
     }

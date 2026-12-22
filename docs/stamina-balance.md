@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking, Shade) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -251,6 +251,9 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **worldwalking_splinter**: 3 as the shard goes in; then a seam that goes wherever they go, for 12 s. Weighted damage at unlock: 0 -> 3; budget 2.75 from 23 stamina. Code: `worldwalking/WorldwalkingNodes#splinter`.
 - **worldwalking_closing_seams**: 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Weighted damage at unlock: 0 -> 11; budget 12.6 from 52 stamina. Code: `worldwalking/ClosingSeams#tick`.
 - **worldwalking_old_self**: eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Weighted damage at unlock: 0 -> 26.5; budget 24 from 55 stamina. Code: `worldwalking/OldSelf#tick`.
+- **shade_do_as_i_do**: your own blows again at 50%, from the far side, for 10 s: about eight of 2.6 land. Weighted damage at unlock: 0 -> 9.36; budget 9 from 27 stamina. Code: `shade/ShadeNodes#echo`.
+- **shade_low_sun**: 7+1.4*tier as everyone's shadow is pulled in under the hand; dragged into a heap, off their feet. Weighted damage at unlock: 0 -> 11.3; budget 11.1 from 52 stamina. Code: `shade/LowSun#tick`.
+- **shade_cut_loose**: its own shadow, one strike of 1.2+.25*tier every 22 ticks for 15 s, and each blow the foe lands given back to it (20 at most). Weighted damage at unlock: 0 -> 24.7; budget 23.5 from 54 stamina. Code: `shade/CutLoose#tick`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -274,6 +277,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
 - **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
 - **worldwalking_thousand_doors**: ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Weighted damage at unlock: 0 -> 38.1; budget 38.3 from 88 stamina. Code: `worldwalking/WorldwalkingUltimates.ThousandDoors`.
+- **shade_falls_first**: 2 s in the dark, then 15+2.6*tier as each foe's shadow falls and it follows. Weighted damage at unlock: 0 -> 25.2; budget 21.4 from 88 stamina. Code: `shade/ShadeUltimates.FallsFirst`.
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
@@ -348,6 +352,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_worldwalking_flourish**: the third cut 1.3+.2*tier, leaving a seam. Weighted damage at unlock: 0 -> 1.5; budget 1.79 from 5 stamina. Code: `worldwalking/ShardStyle`.
 - **style_worldwalking_low**: low turning cut .9+.15*tier. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `worldwalking/ShardStyle`.
 - **style_worldwalking_counter**: the pieces cut on their way back .9, then a cut at 2x. Weighted damage at unlock: 0 -> 2.64; budget 2.12 from 8 stamina. Code: `worldwalking/ShardStyle`.
+- **style_shade_lead**: blow .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_rear**: blow .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_flourish**: their own shadow from behind, 1.4+.22*tier. Weighted damage at unlock: 0 -> 1.62; budget 2 from 5 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_low**: a cross at the shadow on the ground .9+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_counter**: a hand under the chin .95+.05 a Power Level, then a blow at 2x. Weighted damage at unlock: 0 -> 2.74; budget 2.12 from 8 stamina. Code: `shade/ShadowboxingStyle`.
 
 ## Core moves
 
@@ -593,6 +602,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `worldwalking_sheathe` | 3 | 11 | 1.2s |  | 3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move |
 | 4 | `worldwalking_exile` | 6 | 16 + 4.4/s | 3.5s |  | a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second) |
 | 5 | `worldwalking_borrowed_ground` | 10 | 16 | 4.5s |  | a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands |
+
+### Shade
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `shade_underhand` | 1 | 10 + 2/s | 0.7s |  | a blow of 5 from behind, wherever the two shadows meet; held, it waits unseen and lands up to x2.2 (2 a second) |
+| 2 | `shade_go_under` | 1 | 9 + 4/s | 1.2s |  | out of another shadow up to 24 blocks off; held, flat on the ground (4 a second on lit ground, 2.2 in the dark) |
+| 3 | `shade_stay_put` | 3 | 14 + 3.2/s | 2.5s |  | legs held 3 s, though it can still turn and swing (half control); held, pulled under (3.2 a second) |
+| 4 | `shade_lights_out` | 6 | 12 + 3.6/s | 2s |  | one light covered for 30 s; held, every light within 12 (3.6 a second) |
+| 5 | `shade_hand_shadows` | 10 | 18 + 2/s | 3s |  | the Crocodile's bite of 7.5, wider and harder by a light; the other five shapes cost the same (held, 2 a second) |
 
 ## Fighting styles
 
@@ -938,10 +957,20 @@ power's Offense Super deals less than its Signature or any of its skills.
 | worldwalking | Thousand Doors | super:offense | free | a full Super meter |
 | worldwalking | Other Side | super:defense | free | a full Super meter |
 | worldwalking | Crossroads | super:support | free | a full Super meter |
+| shade | Sleight of Hand | skill | 20 (was 19) | 10s |
+| shade | Go On Ahead | skill | 18 (was 16) | 10s |
+| shade | Under My Shadow | skill | 20 (was 18) | 13s |
+| shade | Low Sun | skill | 52 | 45s |
+| shade | Do As I Do | skill | 27 (was 28) | 20s |
+| shade | Cut Loose | skill | 54 (was 55) | 45s |
+| shade | Follow Me Down | skill | 22 (was 21) | 15s |
+| shade | Falls First | super:offense | free | a full Super meter |
+| shade | Cupped Hands | super:defense | free | a full Super meter |
+| shade | Good Night | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 299 tree actives, signatures and Ultimates, and 98 fighting-style moves across all 20 powers.
+Checked 309 tree actives, signatures and Ultimates, and 105 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1180,6 +1209,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `worldwalking_skip` | 5 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Skip: foes within 8 frozen for 1 s; cracks two shards (`worldwalking/WorldwalkingNodes`) |
 | `worldwalking_closing_seams` | 4 | 52 | 3 | 0.5 | 4 / 0 blocks | 11 / 12.6 | changed | 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2. (`worldwalking/ClosingSeams#tick`) |
 | `worldwalking_old_self` | 5 | 55 | 1 | 1 | 4 / 0 blocks | 26.5 / 24 | changed | eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash). (`worldwalking/OldSelf#tick`) |
+| `shade_do_as_i_do` | 5 | 27 | 1 | 1 | 6 / 0 blocks | 9.36 / 9 | changed | your own blows again at 50%, from the far side, for 10 s: about eight of 2.6 land. Worth what the bearer's own hands are; the foe is also between two of you, so one of you is always behind it. (`shade/ShadeNodes#echo`) |
+| `shade_sleight_of_hand` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Sleight of Hand: a foe's hands emptied; a player's can't close for 3 s (`shade/ShadeNodes`) |
+| `shade_go_on_ahead` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Go On Ahead: the shadow scouts up to 48 blocks, and the bearer can follow it there (`shade/ShadeNodes`) |
+| `shade_under_my_shadow` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Under My Shadow: a friend unseen for 10 s, and one blow at them wasted (`shade/ShadeNodes`) |
+| `shade_follow_me_down` | 5 | 22 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Follow Me Down: friends within 8 travel under together, and each comes up with one free blow (`shade/ShadeNodes`) |
+| `shade_low_sun` | 4 | 52 | 3 | 1.5 | 4 / 0 blocks | 11.3 / 11.1 | changed | 7+1.4*tier as everyone's shadow is pulled in under the hand; dragged into a heap, off their feet. Telegraphed for the 3 s the light takes to sink, kneeling and in plain sight; walls stop the pull. (`shade/LowSun#tick`) |
+| `shade_cut_loose` | 5 | 54 | 1 | 1 | 4 / 0 blocks | 24.7 / 23.5 | changed | its own shadow, one strike of 1.2+.25*tier every 22 ticks for 15 s, and each blow the foe lands given back to it (20 at most). The shadow has to reach it, and the foe can strike back at it; the extra is what it gives back (conditional). (`shade/CutLoose#tick`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1203,6 +1239,7 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
 | `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
 | `worldwalking_thousand_doors` | 1 | 88 | 1 | 3.8 | 0 / 0 blocks | 38.1 / 38.3 | changed | ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%. (`worldwalking/WorldwalkingUltimates.ThousandDoors`) |
+| `shade_falls_first` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 25.2 / 21.4 | changed | 2 s in the dark, then 15+2.6*tier as each foe's shadow falls and it follows. Everyone within its reach who still has a shadow to cut; whoever is out of it when the lights go is spared. (`shade/ShadeUltimates.FallsFirst`) |
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
 | `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
 | `aurora_northern_lights` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little (`combat/Ultimates (Defense and Support)`) |
@@ -1210,6 +1247,8 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sunborn_long_day` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared (`combat/Ultimates (Defense and Support)`) |
 | `worldwalking_other_side` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `worldwalking_crossroads` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend (`combat/Ultimates (Defense and Support)`) |
+| `shade_cupped_hands` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cupped Hands: 10 s shut inside two hands of shadow, nothing gets in; then they open and throw back half of what they caught, 16 at most (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `shade_good_night` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good Night: 15 s; friends within 32 mended, rested and slept clean; foes asleep until something touches them (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1353,6 +1392,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_worldwalking_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
 | `style_worldwalking_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
 | `style_worldwalking_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.64 / 2.12 | changed | the pieces cut on their way back .9, then a cut at 2x. Earned by a blow slipped; its price is the dodge's. (`worldwalking/ShardStyle`) |
+| `style_shade_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | blow .75+.12*tier (`shade/ShadowboxingStyle`) |
+| `style_shade_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | blow .75+.12*tier (`shade/ShadowboxingStyle`) |
+| `style_shade_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.62 / 2 | changed | their own shadow from behind, 1.4+.22*tier (`shade/ShadowboxingStyle`) |
+| `style_shade_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | a cross at the shadow on the ground .9+.15*tier, off their feet (`shade/ShadowboxingStyle`) |
+| `style_shade_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shade/ShadowboxingStyle`) |
+| `style_shade_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shade/ShadowboxingStyle`) |
+| `style_shade_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.74 / 2.12 | changed | a hand under the chin .95+.05 a Power Level, then a blow at 2x. Earned by a blow slipped; its price is the dodge's. (`shade/ShadowboxingStyle`) |
 
 ## End portal offerings
 

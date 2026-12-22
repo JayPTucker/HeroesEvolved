@@ -1428,6 +1428,75 @@ def worldwalking():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def shade():
+    """Shade: something flat, moving over the ground, and the room going quiet round it. A heavy cloth dragged over stone
+    (dark noise in small catches, never a bright hiss), the light being drawn out of a room (the air's own hush falling
+    in pitch and then stopping dead), knuckles on wood from the wrong side of the door, and one low string drawn down.
+    Everything is close, dull and dry. Not breath and whispers (Telepathy's), not wind (Flight's), no chime anywhere."""
+
+    def drag(t, at, long, lo, hi, catch=34):
+        """Cloth over flagstones: it sticks and slips."""
+        u = np.clip((t - at) / long, 0, 1)
+        grip = .45 + .55 * np.clip(np.sin(2 * np.pi * (catch * u * long + .8 * np.sin(2 * np.pi * 5 * t))), 0, 1) ** 1.6
+        on = np.where((t >= at) & (t < at + long), np.sin(np.pi * u) ** .6, 0)
+        return (sweep(pink(len(t)), lo * (hi / lo) ** u, .9) * 1.2 + lp(white(len(t)), 480) * .5) * grip * on
+
+    def hush(t, at, long, top):
+        """The air of the room, sucked out of it: louder and lower, then nothing."""
+        u = np.clip((t - at) / long, 0, 1)
+        return sweep(pink(len(t)), top * (90 / top) ** (u ** .8), .8) * np.where((t >= at) & (t < at + long), u ** 1.7, 0)
+
+    def knuckle(t, at, f, g=1.0):
+        """On wood, and from underneath."""
+        return g * (thump(t, f * 1.5, f, .035, at) + .55 * ring(t, f * 2.31, .045, at, .001) + .3 * ring(t, f * 3.9, .022, at, .001) + burst(t, .006, 240, 1900, at) * .35)
+
+    def string(t, f0, f1, a, b):
+        """One low string, bowed and slackened."""
+        f = path(t, [(0, f0), (a, f0), (b, f1), (float(t[-1]), f1)])
+        ph = 2 * np.pi * np.cumsum(f) / RATE
+        body = sum(np.sin(ph * n + .6 * n) / n ** 1.25 for n in range(1, 9))
+        return lp(body, 1100) * (1 + .12 * np.sin(2 * np.pi * 5.2 * t)) * flutter(t, 17, .18)
+
+    def cast(k):
+        t = T(.7)
+        return reverb(drag(t, 0, .34, 420 * k, 1150 * k) * 1.1 + hush(t, .05, .3, 900 * k) * .55 + knuckle(t, .33, 118 * k, .55), .22, .14, 3800)
+
+    def heavy(k):
+        t = T(1.7)
+        shut = knuckle(t, .72, 58 * k, 1.35) + thump(t, 74 * k, 31, .34, .72, .01) * 1.1
+        return reverb(hush(t, 0, .72, 2600 * k) * 1.15 + string(t, 98 * k, 49 * k, .2, .75) * swell(t, .55, 1.5, 1.3) * .34 + shut +
+                      drag(t, .74, .5, 500 * k, 190 * k, 22) * .6, .5, .24, 3200)
+
+    def charge(k):
+        t = T(1.35)
+        rise = ramp(t, 0, 1.3, 1.4)
+        wings = lp(white(len(t)), 900) * np.clip(np.sin(2 * np.pi * np.cumsum(9 + 17 * t) / RATE), 0, 1) ** 4
+        return reverb(string(t, 55 * k, 82 * k, .1, 1.3) * rise * .3 + drag(t, 0, 1.33, 260 * k, 900 * k, 16) * rise * .8 + wings * rise * .5 +
+                      sum(knuckle(t, a, 88 * k * (1 + .12 * i), .22 + .06 * i) for i, a in enumerate((.3, .62, .86, 1.04, 1.17))), .35, .18, 3600)
+
+    def impact(k):
+        t = T(.42)
+        return reverb(drag(t, 0, .07, 900 * k, 1700 * k, 60) * .5 + knuckle(t, .05, 104 * k, 1.25) + thump(t, 150 * k, 62, .07, .05) * .9 +
+                      drag(t, .08, .16, 800 * k, 260 * k, 48) * .55, .16, .12, 3400)
+
+    def end(k):
+        t = T(1.0)
+        u = np.clip(t / .8, 0, 1)
+        # The room comes back: the hush the other way round, and the cloth sliding home.
+        air = sweep(pink(len(t)), 110 * (2300 / 110) ** (u ** 1.4) * k, .8) * (1 - u) ** .8 * ramp(t, 0, .12, 1)
+        return reverb(air * .75 + drag(t, .1, .55, 800 * k, 330 * k, 26) * .7 + knuckle(t, .66, 92 * k, .35), .35, .18, 4200)
+
+    def strike(k):
+        t = T(.28)
+        return drag(t, 0, .09, 700 * k, 1900 * k, 70) * .8 + knuckle(t, .07, 128 * k, .95) + burst(t, .012, 300, 2400, .07) * .35
+
+    def dodge(k):
+        t = T(.42)
+        return hush(t, 0, .13, 1500 * k) * .8 + thump(t, 96 * k, 44, .07, .12) * .7 + drag(t, .13, .26, 340 * k, 980 * k, 40) * .95
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1435,7 +1504,8 @@ POWERS = dict(
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
-    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking,
+    shade=shade)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1465,6 +1535,7 @@ SUBTITLES = {
     "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
     "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
     "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
+    "shade": ("A shadow slides", "Something closes in the dark", "The light dims", "A shadow strikes", "The light comes back", "A shadow snaps", "Someone drops into the ground"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 

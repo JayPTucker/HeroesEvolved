@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -104,6 +105,9 @@ public final class Dusk {
             else if ((level.getGameTime() - patch.since) % 60 == 59) send(level, patch, (int) (patch.until - level.getGameTime()));
         }
     }
+
+    /** What is left of sunlight that reaches {@code body}: a dusk drinks some of it. */
+    public static double dims(Entity body) { return SERVER.isEmpty() || at(body.level(), body.position()) == null ? 1 : .6; }
 
     static void forget(ServerPlayer p) { for (Patch patch : List.copyOf(SERVER.values())) if (patch.body == p.getId()) lift(p.getServer().getLevel(patch.level), patch); }
 

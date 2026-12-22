@@ -95,7 +95,11 @@ public final class ShadePoses {
                 set(main, Mth.lerp(up, -1.1F, -.35F), 0, -in * .45F * (1 - up) - in * .1F);
                 set(off, Mth.lerp(up, -1.1F, .3F), 0, in * .45F * (1 - up) + in * .15F);
             }
-            case SHADE_UNDER -> { set(main, -.2F, 0, -in * .3F); set(off, -.2F, 0, in * .3F); }
+            case SHADE_UNDER -> {
+                // Nobody sees the body, only what it throws: both arms reaching out ahead, hand over hand.
+                float swim = Mth.sin(age * .24F) * .35F;
+                set(main, -2.7F + swim, 0, -in * .1F); set(off, -2.7F - swim, 0, in * .1F);
+            }
             case SHADE_POUNCE -> { set(main, -.9F + breath, 0, -in * .25F); set(off, -.4F, 0, in * .9F); }
             case SHADE_LAND -> {
                 float rest = move(age, 6, 13, Ease.SMOOTH);
