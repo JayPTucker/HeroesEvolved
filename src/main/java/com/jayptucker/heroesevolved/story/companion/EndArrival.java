@@ -140,15 +140,30 @@ public final class EndArrival {
         return role == Role.PETER ? PeterHome.find(server) : ClaireHome.find(server);
     }
 
-    /** Whether there is a {@code role} to come at all: Peter taken home, Claire freed. */
+    /** Whether there is a {@code role} to come at all: Peter taken home, Claire freed, and neither gone into the black hole since. */
     static boolean comes(MinecraftServer server, Role role) {
-        return role == Role.PETER ? PeterData.get(server).fate() == PeterData.Fate.TAKEN : ClaireData.get(server).freed();
+        return !crossed(server, role) && (role == Role.PETER ? PeterData.get(server).fate() == PeterData.Fate.TAKEN : ClaireData.get(server).freed());
+    }
+
+    private static boolean crossed(MinecraftServer server, Role role) {
+        return role == Role.PETER ? PeterData.get(server).crossed() : ClaireData.get(server).crossed();
+    }
+
+    /** Whether an End fight is on that {@code role} comes back to by themselves, if they leave it now. */
+    static boolean comesBack(MinecraftServer server, Role role) {
+        EndBattle.Encounter e = EndBattle.current();
+        return e != null && (e.stage == EndBattle.DRAGON || e.stage == EndBattle.SYLAR) && comes(server, role);
     }
 
     /** Whether {@code role} is in the End, at the fight. (Told to wait there, they are still there.) */
     static boolean here(EndBattle.Encounter e, Role role) {
         CompanionEntity c = find(e.level.getServer(), role);
-        return c != null && c.isAlive() && c.level() == e.level && Math.hypot(c.getX(), c.getZ()) <= EndGeometry.ARENA_RADIUS + 48;
+        return c != null && atFight(e.level, c);
+    }
+
+    /** Whether {@code c} is on the island of {@code end}'s fight: asked too of who is there for Sylar's death (endgame/Reckoning). */
+    public static boolean atFight(ServerLevel end, CompanionEntity c) {
+        return c.isAlive() && c.level() == end && Math.hypot(c.getX(), c.getZ()) <= EndGeometry.ARENA_RADIUS + 48;
     }
 
     /** Missing, and their time has come: at once the first time, {@link #BACK} after they left the fight, once they're up. */
@@ -334,7 +349,8 @@ public final class EndArrival {
         StringBuilder out = new StringBuilder();
         for (Role role : Role.values()) {
             out.append(' ').append(role.display).append(": ");
-            if (!comes(server, role)) out.append(role == Role.PETER ? PeterData.get(server).fate() == PeterData.Fate.LEFT ? "left on the street" : "not met" : "not free yet");
+            if (crossed(server, role)) out.append("gone into the black hole");
+            else if (!comes(server, role)) out.append(role == Role.PETER ? PeterData.get(server).fate() == PeterData.Fate.LEFT ? "left on the street" : "not met" : "not free yet");
             else if (e == null || e.stage != EndBattle.DRAGON && e.stage != EndBattle.SYLAR) out.append("joins the fight");
             else if (here(e, role)) out.append("in the fight");
             else if (e == fight && CAME.contains(role)) out.append("back in ").append(Math.max(0, BACK - AWAY.getOrDefault(role, 0)) / 20).append(" s");

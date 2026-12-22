@@ -1,0 +1,22 @@
+// Peter and Claire following a real player through every change of world (story/companion/CompanionTravel). Test driver never ships.
+allprojects {
+    plugins.withId('net.neoforged.moddev') {
+        afterEvaluate {
+            def preview=sourceSets.create('followPreview') {
+                java.srcDir('src/uitest/java')
+                compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+                runtimeClasspath += sourceSets.main.runtimeClasspath
+            }
+            neoForge {
+                mods { heroesevolved { sourceSet(preview) } }
+                runs { client {
+                    gameDirectory=project.file('build/follow-preview')
+                    programArguments.addAll('--width','1600','--height','1000')
+                    systemProperty('heroes.preview.follow','true')
+                } }
+            }
+            tasks.named('runClient') { dependsOn(tasks.named('followPreviewClasses')) }
+            apply from: rootProject.file('tools/preview-result.gradle')
+        }
+    }
+}

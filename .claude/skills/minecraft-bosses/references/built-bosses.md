@@ -278,6 +278,16 @@ body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `P
   Space-Time user holding Hiro's sword, else the Space-Time user with any sword, else whoever struck last with a sword,
   else the nearest with one, else nobody (then his own dying strike cracks time, as before). The chosen sword moves into
   their selected slot. Tests cover each branch (`LastCutGameTests`).
+- **A death scene picks its own stage.** It used to play wherever he fell: on a pillar, a slope, the island's edge. Now
+  he pulls everyone to the island's heart as the film fades in from black (`LastCut.heart` scores the ground round the
+  exit portal for the whole scene, `gather` sets the watching down on `LastCutGeometry.gathered`'s marks, clear of the
+  throw, the lens and Peter's and Claire's places). The teleport and its drawing share the film's first ticks, so nobody
+  sees a body slide across the island.
+- **Take flight off anyone a scene throws.** A thrown player whose Flight, Flame Flight, levitation or creative flying was
+  still on hung in the air through the wounded pose, because a push is not a fall. `LastCut.letGo` ends all of it at the
+  start, `down` keeps it ended every tick (and through the inrush), the client's takeoff guess is refused while the film
+  plays, and `keep` puts the wounded one on level ground if a whole body's width of it isn't under them (`rests`),
+  from the first shot they are out of. A preview of a scene like this should begin with the player flying.
 - **A blade that must sit exactly in a wound is drawn, not held.** The held item's place depends on the arm pose; the
   art draws the sword itself at `LastCutGeometry.hilt`/`along` (the server places the stabber so the tip lands in him)
   and `FistsHandItemMixin` hides the held one while `LastCutClient.hides` says so. Its pose keeps both fists on the
@@ -316,6 +326,32 @@ body, `tools/GenerateCutWounds.java`), `endgame/hole/Inrush` (the torn items, `P
 - **A throw looks for room, not the first way that fits.** `LastCut.front` takes the least turn that gives a spot
   before him and the whole throw behind; failing that, the way with the most room (the exit portal's bedrock pillar
   stopped one throw at 1.6 blocks).
+
+### Peter and Claire at his death (December 21, 2026)
+
+The user: when Peter or Claire is there they tell Sylar what he did, then "we will first see Peter holding onto claire's
+arm as she's in the air and she's the first to fly into the black hole, peter jumps in after her screaming 'NO!' then all
+the other players go in". Classes: `endgame/Reckoning` (the server's beats: it takes the real companions out of the world
+and puts story actors in their place), `ReckoningGeometry` (every line, tick and place, read by the film too),
+`LastCutPayload.Company` (who came and where), `LastCutFilm.facing` and `pair` (the shots), `StoryActorEntity` poses
+`DEFY, ACCUSE, BRACE, HOLD_ON, HELD, CRY_OUT, LEAP`. What it taught:
+
+- **A scene that may have guests gets its own lengths, all 0 without them.** `LastCutPayload.words()`, `pair()` and
+  `players()` are the old beats moved by the guests' time, so nothing else in the scene asks who is there.
+- **Two bodies joined by the hands are solved from the hands, not the feet.** Place the clasp, hang the flyer's body
+  middle off it along the pull, then measure the drawn palms in the preview (`RECKONING_PALMS`) and put the numbers in
+  the geometry. Guessed ones were .29 blocks apart; measured ones hold through the slip.
+- **A set piece bound to a body can hide the body.** The torn-out light ran down Claire at the end of Peter's arms and
+  covered the one thing the shot was for; it now starts as she flies.
+- **Actors stand on level ground with whoever they face.** `Reckoning.side` scores both sides and a turn of up to 45
+  degrees by how uneven the marks are. One block down, over an edge the lens can't see, Peter looked buried to the waist.
+- **The dialogue box covers the bottom third.** Aim shots with speech in them below the face (`LastCutFilm.over`), take the
+  box down (`hush`) before a beat that happens at the feet, and leave the first look at a big moment empty of words.
+- **A hand thrown out toward the lens hides the face behind it:** film a cry from the shoulder whose arm is down. The same
+  for a grip: film it from the side of the arm that is held (her free arm hid their hands), and open on the full side view,
+  because a body streaming away from the lens is foreshortened to a stub.
+- **A body laid along a line already carries the look's pitch.** Vanilla adds the pitch to the head as well, so Claire's
+  face turned to the ground instead of back to Peter; `StoryActorRenderer.stretched` takes it out for HELD and LEAP.
 
 ## Containment Failure: reusable patterns
 
@@ -836,6 +872,11 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
 - **A lock on a thing in the world is a `Lockable` the aimed-power check can find.** The hanging wreckage answers
   `BossLocks.used` through `FrozenCityFight.lockables`; a glint is sent only to players whose power can answer it (one
   packet per viewer, `seed` 1 or 0), so the room tells each player what their own power can do.
+- **He fights with a sword first since December 21, 2026** (the user: "feels like a Souls-like boss"). Strings of cuts he
+  can't be stopped in, a breath after each, a guard everything wears, a shield and a dodge that answer him, footwork that
+  never waits, greed punished with a tell: the rules and classes are in
+  [story-and-scenes.md](../../../../docs/agents/story-and-scenes.md), "The second fight". The End's Sylar is to get the
+  same, stronger ([todo.md](../../../../docs/todo.md)); start any new hand-to-hand boss from it.
 - **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.

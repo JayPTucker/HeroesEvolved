@@ -120,7 +120,10 @@ public final class EndArrivalGameTests {
                     ClaireHome.sendHome(server);
                     h.assertTrue(!inFight(ClaireHome.find(server), p), "She is at home");
                     e.startVictory();
-                    h.assertTrue(inFight(ClaireHome.find(server), p), "And there at his last hit: " + ClaireHome.find(server));
+                    // (The ending's stand-in plays her from here: endgame/Reckoning.)
+                    Reckoning ending = Reckoning.current();
+                    h.assertTrue(ending != null && ending.cast == ReckoningGeometry.Cast.CLAIRE && ending.actor(ReckoningGeometry.Who.CLAIRE) != null
+                            && ClaireHome.find(server) == null, "And there at his last hit, to face him");
                     clean(h, won);
                 })
                 .thenSucceed();
@@ -154,6 +157,37 @@ public final class EndArrivalGameTests {
                     ServerPlayer again = EndBattle.current().party.values().iterator().next();
                     h.assertTrue(ClaireHome.find(server) == claire[0] && inFight(claire[0], again), "She is the Claire who came with them");
                     h.assertTrue(EndBattleGameTests.heard(again, FOR_PETER) == 1, "And she still says who it is for, once");
+                    clean(h, won);
+                })
+                .thenSucceed();
+    }
+
+    /** The black hole keeps who it took: neither comes to a later fight, nor to its last hit, and the console says why. */
+    @GameTest(template = "rewind_empty", batch = "endgame_69", timeoutTicks = 500)
+    public static void whoTheHoleTookDoesNotComeToALaterFight(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        boolean won = WayBackData.get(server).won();
+        clean(h, won);
+        h.runAtTickTime(498, () -> clean(h, won));
+        ServerPlayer home = atHome(h);
+        WayBackData.get(server).win();
+        PeterHome.summon(home);
+        ClaireStory.freeNow(home);
+        CompanionEntity peter = PeterHome.find(server), claire = ClaireHome.find(server);
+        PeterHome.inScene(peter);
+        ClaireHome.inScene(claire);
+        PeterHome.crossed(server);
+        ClaireHome.crossed(server);
+        ServerPlayer p = EndBattleGameTests.player(h, 16);
+        var e = EndBattleGameTests.fight(h, p);
+        EndBattleGameTests.stand(e, p, 20.5, .5);
+        h.startSequence()
+                .thenExecuteAfter(EndArrival.FIRST + EndArrival.STEP_OUT + 6, () -> {
+                    h.assertTrue(PeterHome.find(server) == null && ClaireHome.find(server) == null, "Neither steps in");
+                    h.assertTrue(EndBattleGameTests.heard(p, PETER) + EndBattleGameTests.heard(p, CLAIRE) + EndBattleGameTests.heard(p, "Don't you dare") == 0, "Nor speaks");
+                    h.assertTrue(EndArrival.status(server).contains("gone into the black hole"), "The console says why: " + EndArrival.status(server));
+                    EndArrival.lastMoment(e);
+                    h.assertTrue(PeterHome.find(server) == null && ClaireHome.find(server) == null, "Nor at his last hit");
                     clean(h, won);
                 })
                 .thenSucceed();

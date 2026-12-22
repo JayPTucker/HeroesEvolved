@@ -125,6 +125,10 @@ public final class IntroDirector {
             case TimeIntroPayload.PAST_FIGHT -> { if (IntroScene.inMoment()) IntroScene.fightAt = now; }
             // Sylar is gone: the real Peter lies where the film's did, and the film's stands down.
             case TimeIntroPayload.PAST_PETER -> { if (IntroScene.inMoment()) IntroScene.peterAt = now; }
+            // Sylar is down to one hit: his fight's music ends (client/sound/WayBackMusic).
+            case TimeIntroPayload.PAST_BEATEN -> { if (IntroScene.inMoment()) IntroScene.beatenAt = now; }
+            // The player's later self comes back to stop him, and shows him how: its film (ButterflyFilm).
+            case TimeIntroPayload.PAST_BUTTERFLY -> { if (IntroScene.inMoment()) ButterflyFilm.start(now, players.isEmpty() ? -1 : players.getFirst()); }
             // Sylar's theft: its film plays (TheftFilm), and at the take she is gone from the hall.
             case TimeIntroPayload.PAST_THEFT -> { if (IntroScene.inMoment()) TheftFilm.start(now); }
             case TimeIntroPayload.PAST_TAKEN -> { if (IntroScene.inMoment()) IntroScene.claireGoneAt = now; }

@@ -35,8 +35,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Claire's broken call (docs/time-travel-plan.md, "The story to the flare", beat 5). Sylar left the frozen city on the
- * Space-Time owner's power, went forward to Claire's last day and took her: about a minute after a won trip lands
+ * Claire's broken call (docs/time-travel-plan.md, "The story to the flare", beat 5). Sylar learned to
+ * travel in the frozen city (WayBackButterfly) and took her out of the Last Day's hall (WayBackTheft): about a minute after a won trip lands
  * ({@link #CALL_DELAY}), a call breaks in on every radio. Static, cut words, one line per beat in chat (and the static on
  * the frequency of every tuned radio, through {@link RadioVoice}); as it ends the air tears open beside the Space-Time
  * owner, a Wither breach her signal opened ({@link WitherArena#openForSignal}), and she hangs in the Wither's Ossuary

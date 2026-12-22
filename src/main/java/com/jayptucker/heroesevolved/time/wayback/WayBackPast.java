@@ -141,11 +141,24 @@ public final class WayBackPast {
         return true;
     }
 
+    /** Puts back what the travellers broke or built between two corners of the city now, for a scene about to play there. */
+    static void restore(ServerLevel city, int x0, int z0, int x1, int z1) {
+        Moment current = moment;
+        if (current == null) return;
+        current.changed.removeIf(column -> {
+            int x = BlockPos.getX(column), z = BlockPos.getZ(column);
+            if (x < x0 || x > x1 || z < z0 || z > z1) return false;
+            com.jayptucker.heroesevolved.time.intro.FractureCity.buildColumn(city, x, z);
+            return true;
+        });
+    }
+
     /** Everyone has gone home: the moment's people go, the breach's views end, and the hall is let go. */
     static void end(ServerLevel city) {
         Moment current = moment;
         moment = null;
         com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.end(city);
+        WayBackButterfly.end();
         WayBackTheft.end();
         WayBackPeter.end();
         WayBackHold.end();
@@ -236,6 +249,7 @@ public final class WayBackPast {
         if (m >= WayBackMoment.STABBED) {
             WayBackHold.tick(city.getServer(), travellers);
             com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.tick(city, travellers);
+            WayBackButterfly.tick(city, travellers);
             WayBackTheft.tick(city, travellers);
             WayBackPeter.tick(city, travellers);
         }
@@ -267,9 +281,9 @@ public final class WayBackPast {
         Moment current = moment;
         if (current == null) return "";
         String hold = WayBackHold.status(), fight = com.jayptucker.heroesevolved.story.sylar.FrozenCityFight.status(),
-                theft = WayBackTheft.status(), peter = WayBackPeter.status();
+                butterfly = WayBackButterfly.status(), theft = WayBackTheft.status(), peter = WayBackPeter.status();
         return WayBackMoment.beat(current.m) + " (" + current.m / 20 + " s in)" + (hold.isEmpty() ? "" : "; " + hold)
-                + (fight.isEmpty() ? "" : "; " + fight) + (theft.isEmpty() ? "" : "; " + theft) + (peter.isEmpty() ? "" : "; " + peter);
+                + (fight.isEmpty() ? "" : "; " + fight) + (butterfly.isEmpty() ? "" : "; " + butterfly) + (theft.isEmpty() ? "" : "; " + theft) + (peter.isEmpty() ? "" : "; " + peter);
     }
 
     // ------------------------------------------------------------------

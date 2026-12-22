@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -39,7 +40,8 @@ import java.util.UUID;
 
 /**
  * Sylar's last cut, on the server (docs/the-living-seal.md, "His death and the black hole"; the beats and places are
- * {@link LastCutGeometry}'s). Whoever lands his last hit, the one who finishes him is shown as the Space-Time owner:
+ * {@link LastCutGeometry}'s). With his last strength he pulls everyone here to the island's heart, so it always plays on
+ * open, level ground, wherever the fight ended. Whoever lands his last hit, the one who finishes him is shown as the Space-Time owner:
  * they blink in before him and run him through face to face with Hiro's sword. With no Space-Time owner here, whoever
  * struck last does it with the best sword they carry (or, with none, whoever here has one). He takes hold of the blade;
  * it glows and bursts off the hilt, throwing them back with its shards in them (Hiro's sword is left a hilt; any other
@@ -62,24 +64,27 @@ public final class LastCut {
     final boolean hiro;
     /** The blade as it is drawn going in. */
     final ItemStack blade;
-    /** Where he was when he fell, where he stands for it, and the way from him to the stabber (flat). */
-    final Vec3 from, ground, facing;
+    /** Where he stands for it, at the island's heart, and the way from him to the stabber (flat). */
+    final Vec3 ground, facing;
     /** Where the stabber was as they blinked, and how far the burst throws them. */
     Vec3 left;
     final double thrown;
+    /** Level ground the stabber is put back on if the burst leaves them off it, or null with no stabber. */
+    @Nullable Vec3 land;
     /** The game tick of his last hit: the film's start. */
     long start;
+    /** Peter and Claire, if they came: they face him after this, before his last words. Null with neither. */
+    @Nullable Reckoning reckoning;
     private boolean burst;
 
     private LastCut(ServerLevel level, SylarEntity sylar, @Nullable ServerPlayer stabber, boolean blink, ItemStack blade,
-                    Vec3 from, Vec3 ground, Vec3 facing, double thrown) {
+                    Vec3 ground, Vec3 facing, double thrown) {
         this.level = level;
         this.sylar = sylar;
         this.stabber = stabber;
         this.blink = blink;
         this.blade = blade;
         this.hiro = blade.is(ModItems.HIRO_SWORD.get());
-        this.from = from;
         this.ground = ground;
         this.facing = facing;
         this.thrown = thrown;
@@ -112,9 +117,11 @@ public final class LastCut {
      * {@code killer} the one who struck last.
      */
     static LastCut begin(ServerLevel level, SylarEntity sylar, List<ServerPlayer> watching, @Nullable Entity killer, double floor) {
-        Vec3 from = sylar.position();
-        Vec3 ground = ground(level, from, floor);
-        ServerPlayer stabber = choose(watching, killer, from);
+        Vec3 fell = sylar.position();
+        Vec3 heart = heart(level, fell, floor);
+        Vec3 ground = heart == null ? ground(level, fell, floor) : heart;
+        ServerPlayer stabber = choose(watching, killer, fell);
+        for (ServerPlayer p : watching) letGo(p);
         boolean blink = stabber != null && SpaceTimeService.awakened(stabber);
         ItemStack blade = ItemStack.EMPTY;
         Vec3 facing = new Vec3(0, 0, 1);
@@ -130,17 +137,21 @@ public final class LastCut {
                 stabber.inventoryMenu.broadcastChanges();
             }
             blade = inv.getSelected().copyWithCount(1);
-            Vec3[] place = front(level, ground, LastCutGeometry.facing(ground, stabber.position(), stabber.getLookAngle().reverse()));
+            // Thrown outward, away from the portal's pillar.
+            Vec3[] place = front(level, ground, LastCutGeometry.facing(EndGeometry.center(floor), ground, stabber.getLookAngle().reverse()));
             facing = place[0];
             thrown = place[1].x;
         }
-        LastCut cut = new LastCut(level, sylar, stabber, blink, blade, from, ground, facing, thrown);
+        LastCut cut = new LastCut(level, sylar, stabber, blink, blade, ground, facing, thrown);
         SCENE.clear();
         // The hole sweeps them in in this order: the wounded stabber last of all.
         for (ServerPlayer p : watching) if (p != stabber) SCENE.put(p.getUUID(), p);
         if (stabber != null) SCENE.put(stabber.getUUID(), stabber);
         sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.STAGGER, false, false);
         sylar.setDeltaMovement(Vec3.ZERO);
+        sylar.setPos(LastCutGeometry.arriving(ground, 0));
+        cut.reckoning = Reckoning.begin(level, sylar, ground, facing, floor);
+        cut.gather();
         cut.face();
         cut.send();
         HeroesEvolved.LOGGER.info("Sylar's last cut: {} {} with {}", stabber == null ? "nobody" : stabber.getGameProfile().getName(),
@@ -189,6 +200,118 @@ public final class LastCut {
         return sum[0];
     }
 
+    /**
+     * Where he brings everyone: beside the exit portal at the island's heart, where the ground is most nearly level for
+     * the whole scene (the throw, the watching, Peter and Claire), on the side he fell if it is all the same. Null with
+     * no ground there at all.
+     */
+    static @Nullable Vec3 heart(ServerLevel level, Vec3 fell, double floor) {
+        Vec3 centre = EndGeometry.center(floor), toward = LastCutGeometry.facing(centre, fell, new Vec3(0, 0, 1)), best = null;
+        for (int x = -2; x < 2; x++) for (int z = -2; z < 2; z++) level.getChunk(x, z);
+        double least = Double.MAX_VALUE;
+        for (double out : LastCutGeometry.HEART) for (int turn = 0; turn < 24; turn++) {
+            Vec3 f = toward.yRot((float) (turn * Math.PI / 12)), at = centre.add(f.scale(out));
+            Double top = top(level, at, floor + 6, floor - 12);
+            if (top == null) continue;
+            at = new Vec3(at.x, top, at.z);
+            if (!stands(level, at)) continue;
+            Vec3 beside = new Vec3(0, 1, 0).cross(f);
+            double off = .02 * out + .2 * (1 - f.dot(toward));
+            for (double d = -2; d <= LastCutGeometry.FRONT + LastCutGeometry.THROWN + 1 && off < least; d += 1) off += uneven(level, at, at.add(f.scale(d)));
+            for (double d = -1; d <= 8 && off < least; d += 3) for (double b : new double[]{-8, -5, -2.5, 2.5, 5, 8})
+                off += .4 * uneven(level, at, at.add(f.scale(d)).add(beside.scale(b)));
+            if (off < least) { least = off; best = at; }
+        }
+        return best;
+    }
+
+    /** How far the ground at {@code at} is from level with {@code mark}; far worse with none, or no room to stand. */
+    private static double uneven(ServerLevel level, Vec3 mark, Vec3 at) {
+        Double top = top(level, at, mark.y + 4, mark.y - 4);
+        return top == null || !stands(level, new Vec3(at.x, top, at.z)) ? 6 : Math.abs(top - mark.y);
+    }
+
+    /** Everything that holds {@code p} up, or that they are holding, ends: they stand on the ground through the film. */
+    static void letGo(ServerPlayer p) {
+        com.jayptucker.heroesevolved.time.intro.TimeIntroService.suspendPowers(p);
+        com.jayptucker.heroesevolved.pyro.PyroFlightService.stop(p, false);
+        com.jayptucker.heroesevolved.cryo.CryoRideService.stop(p, false);
+        down(p);
+    }
+
+    /** {@code p} isn't flying, gliding or floating, by a power, a potion or their game mode. Every tick of the film. */
+    public static void down(ServerPlayer p) {
+        if (p.isSpectator()) return;
+        if (com.jayptucker.heroesevolved.flight.FlightService.hasActiveSession(p)) com.jayptucker.heroesevolved.flight.FlightService.stopForPowerRemoval(p);
+        if (p.getAbilities().flying) {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        }
+        if (p.isFallFlying()) p.stopFallFlying();
+        if (p.isNoGravity()) p.setNoGravity(false);
+        if (p.hasEffect(MobEffects.LEVITATION)) p.removeEffect(MobEffects.LEVITATION);
+        if (p.hasEffect(MobEffects.SLOW_FALLING)) p.removeEffect(MobEffects.SLOW_FALLING);
+    }
+
+    /** Everyone watching is set down round him, facing him, and the stabber's landing is chosen. */
+    private void gather() {
+        Vec3 to = reckoning == null ? new Vec3(0, 1, 0).cross(facing).normalize() : reckoning.to;
+        int slot = 0;
+        // The stabber nearest: they are the last in the scene's order.
+        List<ServerPlayer> all = new ArrayList<>(SCENE.values());
+        java.util.Collections.reverse(all);
+        for (ServerPlayer p : all) {
+            if (p.level() != level || !p.isAlive()) continue;
+            Vec3 at = null;
+            for (int tries = 0; tries < 60 && at == null; tries++) {
+                Vec3 mark = LastCutGeometry.gathered(slot++, ground, facing, to);
+                Double top = top(level, mark, ground.y + 4, ground.y - 6);
+                if (top != null && stands(level, new Vec3(mark.x, top, mark.z))) at = new Vec3(mark.x, top, mark.z);
+            }
+            // Nowhere to stand out there (an island blown to pieces): beside him.
+            if (at == null) at = ground;
+            EndBattle.place(p, level, at, LastCutGeometry.yaw(LastCutGeometry.facing(at, ground, facing.reverse())), 4);
+        }
+        if (stabber != null) {
+            left = stabber.position();
+            land = land();
+        }
+        level.playSound(null, ground.x, ground.y + 1, ground.z, com.jayptucker.heroesevolved.sounds.ModSounds.TIME_BLINK.get(), SoundSource.HOSTILE, 2.4F, .6F);
+    }
+
+    /** Level ground for a whole body where the burst throws the stabber, or the nearest to it back along the way. */
+    private Vec3 land() {
+        Vec3 spot = LastCutGeometry.front(ground, facing), beside = new Vec3(0, 1, 0).cross(facing).normalize();
+        for (double d = thrown; d >= 1.5; d -= .5) for (double b : new double[]{0, .5, -.5, 1, -1}) {
+            Vec3 at = spot.add(facing.scale(d)).add(beside.scale(b));
+            Double top = top(level, at, ground.y + 4, ground.y - 6);
+            if (top == null) continue;
+            at = new Vec3(at.x, top, at.z);
+            if (stands(level, at) && rests(level, at)) return at;
+        }
+        return spot;
+    }
+
+    /** Whether a body at {@code at} has ground under all of it, not only under a corner (it is drawn kneeling on it). */
+    static boolean rests(ServerLevel level, Vec3 at) {
+        for (double[] c : new double[][]{{0, 0}, {.28, .28}, {.28, -.28}, {-.28, .28}, {-.28, -.28}}) {
+            Double top = top(level, at.add(c[0], 0, c[1]), at.y + 1, at.y - 2);
+            if (top == null || Math.abs(top - at.y) > .15) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Nobody floats: no one watching flies, and from the shot after the burst until the hole pulls at them the wounded
+     * one is on the ground, put back on it if they came down off it or never came down. (Flight left on, they hung in
+     * the air through the wounded pose.)
+     */
+    void keep() {
+        for (ServerPlayer p : SCENE.values()) if (p.level() == level) down(p);
+        if (stabber == null || !burst || land == null || !watching(stabber) || stabber.level() != level || !stabber.isAlive()) return;
+        if (!rests(level, stabber.position())) EndBattle.place(stabber, level, land, LastCutGeometry.yaw(facing.reverse()), 4);
+    }
+
     /** The ground under where he fell (or, over the void, the nearest ground toward the island's heart). */
     static Vec3 ground(ServerLevel level, Vec3 at, double floor) {
         Vec3 centre = EndGeometry.center(floor);
@@ -204,7 +327,7 @@ public final class LastCut {
     }
 
     /** The top of the ground in the column at {@code at}, searched from {@code high} down to {@code low}, if any. */
-    private static @Nullable Double top(ServerLevel level, Vec3 at, double high, double low) {
+    static @Nullable Double top(ServerLevel level, Vec3 at, double high, double low) {
         for (int y = (int) Math.floor(high); y >= low; y--) {
             BlockPos pos = BlockPos.containing(at.x, y, at.z);
             if (!level.hasChunkAt(pos)) return null;
@@ -258,10 +381,17 @@ public final class LastCut {
     // Its beats
     // ------------------------------------------------------------------
 
+    /** How long Peter and Claire face him between the cut and his last words: 0 with neither here. */
+    int talk() { return ReckoningGeometry.talk(reckoning == null ? ReckoningGeometry.Cast.NONE : reckoning.cast); }
+
+    /** From his last hit until he gets up off his knee: the cut, what they say to him, his last words. */
+    int before() { return LastCutGeometry.CUT_TICKS + talk() + EndGeometry.WORDS_TICKS; }
+
     /** The film's place and timing, to everyone in it (again after the console moves its clock). */
     void send() {
         LastCutPayload payload = new LastCutPayload(start, sylar.getId(), stabber == null ? -1 : stabber.getId(), blink, blade,
-                ground, facing, thrown, left);
+                ground, facing, thrown, left, reckoning == null ? LastCutPayload.Company.NOBODY
+                : reckoning.company());
         for (ServerPlayer p : SCENE.values()) PacketDistributor.sendToPlayer(p, payload);
     }
 
@@ -273,14 +403,15 @@ public final class LastCut {
 
     /** One tick of it, {@code t} ticks after his last hit. */
     void tick(int t) {
-        // Down out of the air onto his feet as he falls, then held there, facing his killer.
-        if (t <= 12 && from.y - ground.y > .3) {
-            float k = t / 12F;
-            sylar.setPos(from.lerp(ground, k * k));
-        } else sylar.setPos(ground);
+        // Down out of the air onto his feet as he arrives, then held there, facing his killer.
+        sylar.setPos(LastCutGeometry.arriving(ground, t));
         sylar.setDeltaMovement(Vec3.ZERO);
         face();
-        for (ServerPlayer p : SCENE.values()) if (p != stabber && p.level() == level && !p.isSpectator()) p.fallDistance = 0;
+        if (reckoning != null) reckoning.cut(t);
+        for (ServerPlayer p : SCENE.values()) if (p.level() == level && !p.isSpectator()) {
+            down(p);
+            if (p != stabber) p.fallDistance = 0;
+        }
         if (stabber == null) {
             // His dying strike, from his chest at whoever carries Hiro's sword, lands as he bursts.
             if (t == LastCutGeometry.BLAST - EndGeometry.STRIKE_LAND) {
@@ -330,8 +461,10 @@ public final class LastCut {
             if (k > .5F) level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, k, .5F + k);
         }
         if (t == LastCutGeometry.BLAST) burst();
+        // From here the lens is on him as he cracks: where they came down is put right while they are out of sight.
+        if (t >= LastCutGeometry.CRACK) keep();
         if (t == LastCutGeometry.WOUNDED)
-            ArmPosePayload.show(stabber, ArmPose.END_WOUNDED, LastCutGeometry.CUT_TICKS - LastCutGeometry.WOUNDED + EndGeometry.WORDS_TICKS
+            ArmPosePayload.show(stabber, ArmPose.END_WOUNDED, before() - LastCutGeometry.WOUNDED
                     + EndGeometry.HOLE_OPEN + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + 40);
         if (t == LastCutGeometry.CRACK) crack();
         if (t == LastCutGeometry.KNELT) sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.KNEEL, false, false);
@@ -394,6 +527,7 @@ public final class LastCut {
     void finish() {
         if (!burst) burst();
         if (stabber != null && stabber.level() == level) {
+            if (land != null) EndBattle.place(stabber, level, land, LastCutGeometry.yaw(facing.reverse()), 4);
             ArmPosePayload.show(stabber, ArmPose.END_WOUNDED, EndGeometry.WORDS_TICKS + EndGeometry.HOLE_OPEN
                     + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + 40);
         }

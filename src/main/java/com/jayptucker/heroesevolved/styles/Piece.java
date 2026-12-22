@@ -912,7 +912,7 @@ public enum Piece {
     // line (origin his feet, target its end; scale its half width). WRECK: hanging wreckage trembling (origin the slab's
     // middle; scale how near it is to falling; seed 1 for a viewer whose power answers it). LIFT: the violet ring round a
     // kneeling fighter filling as a friend lifts them (bound to them; scale the share lifted).
-    SYLAR_BLADE_MARK(14), SYLAR_BLADE(10), SYLAR_SMOKE(16), SYLAR_SHELL(com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.SHELL_TICKS + 30),
+    SYLAR_BLADE_MARK(60), SYLAR_BLADE(10), SYLAR_SMOKE(16), SYLAR_SHELL(com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.SHELL_TICKS + 30),
     SYLAR_REACH_MARK(60), SYLAR_THROW_MARK(20), SYLAR_WRECK(24), SYLAR_LIFT(12),
     // The one finisher (gifted/Beheading): a renegade with Regeneration loses its head to a blade. Bound to it; origin its
     // neck, target the swinger's eyes (the head flies away from them), scale the neck's height over its feet (the floor).
@@ -931,7 +931,16 @@ public enum Piece {
     // TornPowerArt, their body glowing by render/TornPowerLayer): bound to them, origin the hole's heart, target where they
     // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB). Long enough for the longest
     // pull (64 scale) and the rip after it.
-    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP);
+    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
+    // Sylar seeing how it is done (time/wayback/WayBackButterfly): his brass assembles round the one who came back, its
+    // hands run backwards, and every part goes home to his eye (origin their feet, target his eyes, bound to them).
+    SYLAR_INSIGHT(78),
+    // His sword and his feet in the frozen city (story/sylar/FrozenCityBlade; SylarArt). THRUST_MARK: a lane he is about to
+    // cut (origin where it starts, target its end, scale half its width, seed its windup in ticks, plus SECOND for a cut
+    // that waits in stopped time and lands violet). THRUST: the cut down it. SLAM_MARK: the ring he will land in (scale its
+    // radius, seed its windup). CLASH: steel or a dodge meeting a blow (origin where, target where it came from; seed 0 a
+    // shield's sparks, 1 a dodge's ring, 2 his guard broken).
+    SYLAR_THRUST_MARK(60), SYLAR_THRUST(12), SYLAR_SLAM_MARK(60), SYLAR_CLASH(14);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

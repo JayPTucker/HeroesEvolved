@@ -55,7 +55,7 @@ speak in chat, so nobody has to stop for a dialogue box.
 
 One who leaves the fight (Peter beaten and mending at home, a fall into the void, their leader's death) is back about
 fifteen seconds later without a word. **Wait here**, said in the End, still holds them where they stand. Whoever is missing
-when Sylar takes his last hit is there for his death. Each counts as a third of a fighter in the boss's health, from the
+when Sylar takes his last hit is there for his death. Once the black hole has taken them, neither comes to a later fight. Each counts as a third of a fighter in the boss's health, from the
 moment they arrive.
 
 ## The Dragon: The Living Seal
@@ -283,6 +283,9 @@ As he takes the inheritance he speaks of Peter, if the way back reached him: in 
 Peter is alive because of you; in one that left him, that it was a mercy that knew when to stop ([peter.md](peter.md),
 "What the world remembers").
 
+**Planned:** he is to fight here the way he does in the frozen city since December 21, 2026 (strings of cuts, a guard to
+break, footwork that never waits), only stronger: [todo.md](todo.md), "Sylar in the End".
+
 ### The End remembers the watching
 
 What happened on the Overworld follows the party in (`SylarStalk`, read once when his battle begins):
@@ -308,7 +311,9 @@ the warning; standing still in the original marked position is not automatically
 
 **The last cut.** Whoever lands his last hit, his death plays as a film for everyone in the End: the screen goes to a
 letterbox, the game's screen and hands are hidden, and nobody can move, cast or be hurt until the hole has them. It
-can't be skipped. It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
+can't be skipped. Wherever the fight ended, even in the air or past the island's edge, he pulls everyone to the
+**middle of the island** as it begins, and it all happens there, on open ground beside the portal. Nobody flies or
+floats in it: flight, levitation and slow falling end as it starts. It always shows the **Space-Time owner** finishing him: they vanish in a fold of gold and appear
 face to face with him, and run him through from the front with Hiro's sword, a two-handed thrust driven up into his
 chest, its point out of his back. If nobody in the End has Space-Time, whoever struck last does it, rushing in with the
 best sword they carry (Hiro's first). If nobody there carries a sword at all, he bursts and cracks on his own, a bolt of
@@ -316,12 +321,25 @@ his energy going up from his chest at whoever carries Hiro's sword.
 
 | Beat | When (from his last hit) | What players see |
 | --- | --- | --- |
-| **He reels** | 0 s | He drops out of the air onto his feet and staggers, facing whoever will finish him |
+| **He brings you all in** | 0 s | A great golden clock face runs backward across the ground and closes in on his feet, and everyone in the End is standing before him at the middle of the island, a golden seam shutting behind each of them. He drops out of the air onto his feet and staggers, facing whoever will finish him |
 | **Run through** | 0.7 to 1.1 s | The Space-Time owner folds out of where they stood and into the spot before him (anyone else rushes in, a pale streak behind them) and drives the blade in. He folds over it with a gasp |
 | **He takes the blade** | 2.5 s | He looks down at it, then closes both hands on it. It heats from his grip outward: dull red, orange, then white, hissing and spitting sparks, as he looks up at the one holding it |
 | **It bursts** | 4.8 s | A white flash, a ring of light, and the blade bursts off the hilt. Its pieces go into the one who held it, with blood, and the blast throws them back about seven blocks onto their back. Hiro's sword is left a **hilt** in their hand, and time is cracked for good ([relics.md](relics.md), [space-time-manipulation.md](space-time-manipulation.md)); any other sword is gone |
-| **The wounds** | from 4.8 s | They get up onto one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them |
+| **The wounds** | from 4.8 s | They land on the ground and get up onto one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them |
 | **He cracks** | 5.8 to 8.4 s | Rocked back, hands smoking, light breaks through cracks across him until he goes down on one knee |
+
+**Peter and Claire face him.** Whichever of them the story gave you ([peter.md](peter.md), [claire.md](claire.md)) is here
+for this ("Peter and Claire" above). They walk up to him as he cracks and stand over him, and before he says anything they tell him what he did, in the
+dialogue box. It lasts as long as it takes to say:
+
+| Who came | How long | What is said |
+| --- | --- | --- |
+| **Both** | about 47 s | Claire makes him look at her: he took her out of her father's arms and hung her in a cage that drank her dry, over and over. He says it saved him finding another one. Peter: he was holding that light back when Sylar put a sword through him, and a whole city burned; how many people did he kill for what they could do? He kept a list. Claire tells him they were always people, hunted and hurt for a hundred years, and Peter that they begged him to stop, and it stops here |
+| **Peter only** | about 36 s | The same charge from him alone, and what was done to Claire |
+| **Claire only** | about 38 s | The same charge from her alone: she's just the one who lived |
+
+He lifts his face when she tells him to, and turns it to whoever is speaking. With neither of them there, his last words
+come straight after he falls, as before.
 
 **His last words.** Then, on one knee, the cracks glowing, for about twenty-four seconds he talks, one line in the
 dialogue box after another: twenty gifts he took, every one of them still in him and pulling; the Eclipse light he kept
@@ -334,9 +352,27 @@ and everyone there.
 | **His last line** | 1.3 s | He gets up and says *If I'm going, I'm taking every one of you with me*, and raises both hands |
 | **The black hole** | 2.9 s | A white seam tears over him and opens into a black hole: a black disc ringed with light, a burning disc of gift-coloured streaks, threads of the twenty powers spiralling in. It pulls him up into it first |
 | **He is gone** | 6 s | He reaches its heart: a flash, and no body. The kill, the saved experience, the rewards and the native exit are released. The Dragon egg goes into the pack of whoever struck the last blow |
-| **The inrush** | from 6 s | Everyone in the film turns from it and fights it, braced and leaning hard away, and is dragged back toward it a step at a time (never right under it, and no portal takes anyone out of the film). It tears things out of their packs at random (none to three each) and they fly into it: **gone for good**. **It tears their power out of them too:** their whole body lights up in their power's colour, and strands of that colour are dragged out of the chest, shoulders and head into its heart, with beads of light running down them and chips of colour peeling off the body; the strands thicken as the pull grows, and at the end the last of it rips off them in one stretched piece and the hole's disc flares in its colour as it goes in. (The power is gone for good once they come out of the hole into the new world; [the-new-world.md](the-new-world.md).) It never takes what they wear, the hilt, the Haitian's necklace, the Guide, or what this fight just gave them (the Inheritance Core, the Anchor of Return, the record, the egg) |
-| **Swept in** | from 11 s | It sweeps them off their feet one after another, the wounded one last, and hauls them tumbling round it into its heart |
-| **The island goes in** | from 11 s | From inside it, the film watches the End go: the ground under it tears loose and flies in, blocks pop up out of the island, swing round the hole faster and faster, burn across its disc and vanish into the dark. A bowl of nothing opens under it and spreads, nearest first: the island, the pillars, the exit portal, the gateways, everything built there, until nothing is left. Loose things (endermen, items, crystals) are dragged in too. About 35 to 40 s for a whole island |
+| **Peter and Claire** | from 6 s | **The hole takes them first** (the table below), and only then the players, who until it has them are braced against it and hold |
+| **The inrush** | from 6 s (14.8 s with both of them there, 10.4 s with one) | Everyone in the film turns from it and fights it, braced and leaning hard away, and is dragged back toward it a step at a time (never right under it, and no portal takes anyone out of the film). It tears things out of their packs at random (none to three each) and they fly into it: **gone for good**. **It tears their power out of them too:** their whole body lights up in their power's colour, and strands of that colour are dragged out of the chest, shoulders and head into its heart, with beads of light running down them and chips of colour peeling off the body; the strands thicken as the pull grows, and at the end the last of it rips off them in one stretched piece and the hole's disc flares in its colour as it goes in. (The power is gone for good once they come out of the hole into the new world; [the-new-world.md](the-new-world.md).) It never takes what they wear, the hilt, the Haitian's necklace, the Guide, or what this fight just gave them (the Inheritance Core, the Anchor of Return, the record, the egg) |
+| **Swept in** | about 5 s after that | It sweeps them off their feet one after another, the wounded one last, and hauls them tumbling round it into its heart |
+| **The island goes in** | as it sweeps them in | From inside it, the film watches the End go: the ground under it tears loose and flies in, blocks pop up out of the island, swing round the hole faster and faster, burn across its disc and vanish into the dark. A bowl of nothing opens under it and spreads, nearest first: the island, the pillars, the exit portal, the gateways, everything built there, until nothing is left. Loose things (endermen, items, crystals) are dragged in too. About 35 to 40 s for a whole island |
+
+**How it takes Peter and Claire.** They turn and run as he raises his hands, and it catches them:
+
+| Beat | When (from the inrush) | What players see |
+| --- | --- | --- |
+| **He holds on to her** | 0 s | Claire is already off the ground, stretched out in the air toward the hole. Peter has her by the arm with both hands, dug in and leaning back: *I've got you!* *Don't let go!* |
+| **She slips** | 3.7 s | Her wrist slides through his hands, to the fingertips: *Uncle Peter!* |
+| **She goes in, first of anyone** | 5 s | She is torn out of his hands and flies up into it |
+| **"NO!"** | 5.4 s | His hand still out after her, he screams it |
+| **He goes after her** | 6.2 to 8.3 s | He runs for it, and leaps in after her |
+| **Then the players** | 8.8 s | The inrush turns on everyone else |
+
+With only one of them there, they dig in and lean against it for two seconds, shouting to the party, before it tears them
+off the ground and in; the players follow 4.4 seconds after the inrush began.
+
+They are **gone from this world**: they aren't at home, and whichever of them wasn't there will talk about it if you ask.
+Nobody can find them in the new world yet. What they carried of their gifts is torn out of them as the players' is.
 
 **Anyone else in the End** (who came in after his death began, or wasn't in the film) is lifted off their feet and
 hauled up to a ring round the hole, just outside its burning disc, and held there, turning slowly with it, until nothing

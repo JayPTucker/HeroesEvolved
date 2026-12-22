@@ -61,6 +61,8 @@ public final class ClaireTalks {
         if (claire.wokeNow()) return "Mm. I'm up. I don't need much sleep. Old habit. What is it?";
         if (claire.order() == CompanionEntity.Order.HOME && claire.bedLost() && claire.bed() == null)
             return "Somebody broke my bed. If there's another one going, show me?";
+        if (claire.order() == CompanionEntity.Order.FOLLOW && claire.keepsHome())
+            return "Waiting here till I can catch up with them. I'm good at waiting. What do you need?";
         return switch (claire.order()) {
             case FOLLOW -> player.getUUID().equals(claire.leader()) ? "Right here. What do you need?" : "I'm with someone else right now. But go ahead.";
             case WAIT -> "Still waiting where you left me. What is it?";
@@ -73,6 +75,11 @@ public final class ClaireTalks {
      * moment before Sylar's hand was on her: for her that was days ago.
      */
     public static Dialogue.Script peter(Dialogue.Script t, ServerPlayer player) {
+        // The black hole took him, with whoever was in the End; she wasn't there.
+        if (PeterData.get(player.getServer()).crossed())
+            return t.say("He went into that thing after the others. Of course he did.")
+                    .say("Fire, falls, a cage made of bones. I've come back from everything. I don't know how to come back from him not being here.")
+                    .say("But he's my uncle, and he's terrible at staying dead. So I'll wait.");
         return switch (PeterData.get(player.getServer()).fate()) {
             case TAKEN -> t.say("Peter's alive? He's here?")
                     .say("The last thing I saw before the cage was that sword going into him.")

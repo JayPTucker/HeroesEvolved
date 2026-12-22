@@ -20,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -43,7 +42,8 @@ import static com.jayptucker.heroesevolved.story.sylar.FrozenCityGeometry.*;
  * <p>
  * The hall's own drawings (Hurl's ring, the lattice, the ice, the fault, the ring of sound, the hand of fire, Blur's dashes,
  * the light) are reused where they fit; the street's own are the Blade's wedge, the smoke, the shell, the line to the
- * holder, the throw's lane, the trembling wreckage and the lift ({@code SylarArt}).
+ * holder, the throw's lane, the trembling wreckage and the lift ({@code SylarArt}). His sword's strings are
+ * {@link FrozenCityBlade}'s, on the same {@link Move}.
  */
 final class FrozenCityMoves {
     private FrozenCityMoves() {}
@@ -114,21 +114,19 @@ final class FrozenCityMoves {
 
     /** Hiro's Blade: a slash in a wedge in front of him, the wedge drawn on the road first. */
     static final Move BLADE = new Move("blade", Pose.ONE_HAND, BLADE_WINDUP, 40, false, true,
-            (f, t, d) -> d <= CLOSE ? 6 : 0,
+            (f, t, d) -> d <= CLOSE ? 2 : 0,
             (f, t) -> blade(f, t, BLADE_WINDUP),
-            f -> f.sylar.getLookControl().setLookAt(f.sylar.position().add(f.facing.scale(4)).add(0, 1.6, 0)),
+            f -> FrozenCityBlade.face(f, f.facing),
             f -> {
                 Vec3 at = f.mark;
-                f.sylar.swing(InteractionHand.MAIN_HAND);
-                SetPiecePayload.send(f.level, Piece.SYLAR_BLADE, at, at.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar);
+                SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE, at, at.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar, 0, 0);
                 for (LivingEntity foe : f.foes(at, BLADE_REACH + 1)) {
                     Vec3 to = foe.position().subtract(at);
                     double flat = Math.hypot(to.x, to.z);
                     if (flat > BLADE_REACH + foe.getBbWidth() / 2 || Math.abs(foe.getY() - at.y) > 2.5) continue;
                     double angle = flat < 0.5 ? 0 : Math.acos(Math.clamp((to.x * f.facing.x + to.z * f.facing.z) / flat, -1, 1));
                     if (angle > BLADE_HALF) continue;
-                    hit(f, foe, FrozenCityGeometry.BLADE, false);
-                    SylarEntity.push(foe, SylarEntity.flat(to).scale(0.5).add(0, 0.25, 0));
+                    if (FrozenCityBlade.land(f, foe, FrozenCityGeometry.BLADE, false, at)) SylarEntity.push(foe, SylarEntity.flat(to).scale(0.5).add(0, 0.25, 0));
                 }
                 f.sound(at, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.7F);
                 f.sound(at, SoundEvents.TRIDENT_THROW.value(), 0.8F, 1.4F);
@@ -140,6 +138,7 @@ final class FrozenCityMoves {
         f.facing = SylarEntity.flat(t.position().subtract(feet(f)));
         f.mark = feet(f);
         f.castWindup = windup;
+        f.sylar.swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing.RIGHT, windup);
         SetPiecePayload.sendSeeded(f.level, Piece.SYLAR_BLADE_MARK, f.mark, f.mark.add(f.facing.scale(BLADE_REACH)), (float) BLADE_HALF, f.sylar, 0, windup);
         f.sound(f.mark, SoundEvents.TRIDENT_RIPTIDE_1.value(), 0.7F, 1.8F);
         return true;
@@ -379,7 +378,7 @@ final class FrozenCityMoves {
                 if (f.phase != 2 || f.perch != null) return 0;
                 int near = 0;
                 for (ServerPlayer p : f.fighters()) if (p.distanceTo(f.sylar) <= CLOSE) near++;
-                return near >= 2 ? 9 : 3;
+                return near >= 2 ? 9 : f.fighters().size() > 1 ? 3 : 1;
             },
             (f, t) -> {
                 Vec3 roof = perchFor(f);
@@ -672,7 +671,8 @@ final class FrozenCityMoves {
     private static void descend(Fight f) { f.hoverY = Double.NaN; f.sylar.setNoGravity(false); }
 
     /** Every move, in the order the docs list them. */
-    static final List<Move> ALL = List.of(BLADE, SMOKE, TORN, HURL, REEL, LATTICE, ICEFALL, FAULT, RESONANCE, REACH, ROOF, HAND, BLUR, THROW, LIGHT);
+    static final List<Move> ALL = java.util.stream.Stream.concat(FrozenCityBlade.ALL.stream(),
+            java.util.stream.Stream.of(BLADE, SMOKE, TORN, HURL, REEL, LATTICE, ICEFALL, FAULT, RESONANCE, REACH, ROOF, HAND, BLUR, THROW, LIGHT)).toList();
 
     static @Nullable Move byId(String id) {
         for (Move m : ALL) if (m.id().equals(id)) return m;
@@ -691,7 +691,8 @@ final class FrozenCityMoves {
     /**
      * His choice. Whom: anyone lifting a friend; whoever keeps landing the same trick; the holder, for the line; anyone
      * standing still; otherwise whoever is weakest, nearest first. What: by how far off they are (close, mid, far, high),
-     * never the same move twice, each move's own cooldown, weighted.
+     * never the same move twice, each move's own cooldown, weighted. After two gifts running he wants his sword; out of a
+     * string he cut short, or a hop back, he wants anything but.
      */
     static void choose(Fight f, List<ServerPlayer> fighters) {
         ServerPlayer target = target(f, fighters);
@@ -706,9 +707,13 @@ final class FrozenCityMoves {
             if (dampened && m.gift()) continue;
             if (f.perch != null && !FROM_A_ROOF.contains(m)) continue;
             int w = Math.max(0, m.want().of(f, target, d));
+            boolean sword = FrozenCityBlade.owns(m) || m == BLADE;
+            if (f.chained) w = sword && m != FrozenCityBlade.DRAWN && m != FrozenCityBlade.SECOND_CUT ? 0 : w * 2;
+            else if (f.spells >= 2 && w > 0) w = sword ? w * 3 : Math.max(1, w / 2);
             weights[i] = w;
             sum += w;
         }
+        f.chained = false;
         if (sum <= 0) { f.rest = 10; return; }
         int roll = f.level.random.nextInt(sum);
         for (int i = 0; i < ALL.size(); i++) {
@@ -723,6 +728,7 @@ final class FrozenCityMoves {
     private static @Nullable ServerPlayer target(Fight f, List<ServerPlayer> fighters) {
         if (fighters.isEmpty()) return null;
         for (ServerPlayer p : fighters) if (FrozenCityFight.lifting(f, p)) return p;
+        if (f.greedy != null && fighters.contains(f.greedy)) return f.greedy;
         if (f.punish != null && fighters.contains(f.punish)) return f.punish;
         for (ServerPlayer p : fighters) if (FrozenCityFight.stillFor(f, p) >= 60 && p.distanceTo(f.sylar) <= FAR) return p;
         ServerPlayer best = null;
@@ -746,6 +752,10 @@ final class FrozenCityMoves {
             f.casting = null;
             return false;
         }
+        if (!FrozenCityBlade.owns(move)) {
+            if (move == BLADE || move == SMOKE) f.spells = 0; else f.spells++;
+            if (move != BLADE) f.sylar.swing(FrozenCityFight.shape(move.pose()), f.castWindup);
+        }
         f.last = move.id();
         f.ready.put(move.id(), f.ticks + move.cooldown());
         FrozenCityFight.state(f);
@@ -764,7 +774,7 @@ final class FrozenCityMoves {
             return;
         }
         f.sylar.getNavigation().stop();
-        if (f.focus != null && move != BLADE) f.sylar.getLookControl().setLookAt(f.focus, 30, 30);
+        if (move != BLADE && !FrozenCityBlade.owns(move)) FrozenCityBlade.turn(f, f.focus, 14);
         f.castAge++;
         move.pulse().run(f);
         if (f.casting != move) return; // the pulse broke it off (a cut line)
@@ -773,9 +783,11 @@ final class FrozenCityMoves {
         move.land().run(f);
         if (f.casting != null) return; // it chained into another (the Blade out of the smoke)
         if (f.focus == f.punish) f.punish = null;
-        f.rest = FrozenCityGeometry.rest(f.phase);
-        // Cornered, he chains: two moves in five are followed by another after a quarter of a second.
-        if (f.phase == 3 && f.level.random.nextInt(5) < 2) f.rest = 5;
+        if (f.holdSwing < f.ticks) f.holdSwing = f.ticks + 9;
+        f.rest = f.chained ? 3 : FrozenCityGeometry.rest(f.phase, f.level.random);
+        // Cornered, he chains: two gifts in five are followed by another move after a quarter of a second.
+        if (f.phase == 3 && !FrozenCityBlade.owns(move) && f.level.random.nextInt(5) < 2) f.rest = 5;
+        FrozenCityFootwork.fresh(f);
     }
 
     /** The move winding up is broken off: whatever it started is put away. */
@@ -798,6 +810,7 @@ final class FrozenCityMoves {
     // ------------------------------------------------------------------
 
     static void tickLanding(Fight f) {
+        FrozenCityBlade.tickWaiting(f);
         tickFlights(f);
         tickShell(f);
         tickRing(f);
@@ -812,6 +825,11 @@ final class FrozenCityMoves {
 
     /** Everything still landing is put away (a phase change, the pin, the end). */
     static void clearLanding(Fight f) {
+        FrozenCityBlade.clear(f);
+        f.waiting.clear();
+        f.recover = 0;
+        f.chained = false;
+        f.greedy = null;
         f.flights.forEach(flight -> flight.slab.discard());
         f.flights.clear();
         discardShell(f);

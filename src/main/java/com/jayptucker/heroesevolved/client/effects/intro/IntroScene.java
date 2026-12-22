@@ -59,6 +59,8 @@ public final class IntroScene {
     static long slipAt = -1, lostAt = -1;
     /** When Sylar's second fight began (the film's Sylar stands down, Peter lies in the road), or -1. */
     public static long fightAt = -1;
+    /** When Sylar was beaten in the second fight (the music turns there: client/sound/WayBackMusic), or -1. */
+    public static long beatenAt = -1;
     /** When the real Peter took the film's Peter's place in the road (the way back's Peter scene), or -1. */
     public static long peterAt = -1;
     /**
@@ -97,7 +99,7 @@ public final class IntroScene {
         moment = false;
         stabAt = -1;
         crept = creptFrom = 0;
-        slipAt = lostAt = fightAt = peterAt = claireGoneAt = -1;
+        slipAt = lostAt = fightAt = beatenAt = peterAt = claireGoneAt = -1;
         stillSpun = wave = -1;
         waveLead = 30;
         rewind = IntroBlast.REWIND_TICKS;
@@ -137,6 +139,9 @@ public final class IntroScene {
 
     /** Whether the held moment's Claire is gone from Noah's arms: Sylar took her (the way back's theft, or an earlier one). */
     public static boolean claireGone() { return active && claireGoneAt >= 0; }
+
+    /** Whether the way back's hold is lost: time is running, and the blast is coming on. */
+    public static boolean lost() { return lostAt >= 0; }
 
     /** Whether this is the way back's frozen moment (not the awakening, nor Vibe's vision of it). */
     public static boolean inMoment() { return active && moment && still >= 0; }

@@ -817,7 +817,8 @@ public final class MultiplayerCheckServer {
      * the console, its fall and change into Sylar (his entity and the change's shell must reach the client), his fight
      * finished by the console, then his death's film played out whole: the player (a Space-Time owner with Hiro's sword)
      * blinks in and runs him through, the blade bursts and throws them back (the client must move them), the sword is a
-     * hilt and time is cracked; his last words, the hole, the inrush (it tears things out of the pack, gone for good)
+     * hilt and time is cracked; Peter and Claire, who stepped into the fight by themselves, face him; his last words, the
+     * hole, which takes those two first, the inrush (it tears things out of the pack, gone for good)
      * and the sweep that takes them in before the island is gone (they must not be kicked for flying while it hauls),
      * held as a spectator with power and level untouched while it eats the End; then, the island eaten, the film from
      * the hole on the client (HeldPayload), the client's word that it is over (CrossReadyPayload), the crossing into the
@@ -836,12 +837,20 @@ public final class MultiplayerCheckServer {
         int fall = t + 100, sylar = fall + com.jayptucker.heroesevolved.endgame.EndGeometry.FALL_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.CHANGE_TICKS + 20;
         int cut = sylar + 80;
-        int open = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
+        // Peter and Claire are in the End's fight whatever they were told (story/companion/EndArrival), and face him before
+        // his last words, and go into the hole before the players (endgame/Reckoning): the beats after the cut wait for them.
+        var cast = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.Cast.BOTH;
+        int talk = cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.CUT_TICKS;
+        int open = talk + com.jayptucker.heroesevolved.endgame.ReckoningGeometry.talk(cast) + com.jayptucker.heroesevolved.endgame.EndGeometry.WORDS_TICKS
                 + com.jayptucker.heroesevolved.endgame.EndGeometry.HOLE_OPEN;
-        int inrush = open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM;
+        int pair = com.jayptucker.heroesevolved.endgame.ReckoningGeometry.pair(cast);
+        int inrush = open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.INRUSH_FROM + pair;
         at(t, "hole grant", () -> {
             com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server);
             com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
+            // Peter taken home, with no body anywhere: he and Claire (EndgameCheck.begin frees her) step into the fight.
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.remember(server, p, true);
             // Space-Time's own awakening (the city vision) would take them out of the End: seen already.
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.TIME_INTRO_SEEN, true);
             p.setData(com.jayptucker.heroesevolved.data.ModDataAttachments.POWER_INTRO_HISTORY,
@@ -924,6 +933,17 @@ public final class MultiplayerCheckServer {
             else if (thrown < 2) fail("the burst didn't throw the player back (" + String.format("%.1f", thrown) + " blocks)");
             else line("MULTIPLAYER_CHECK hole: the blade burst off the hilt, threw the player " + String.format("%.1f", thrown) + " blocks back, and time is cracked");
         });
+        at(talk + 20, "hole company", () -> {
+            if (com.jayptucker.heroesevolved.endgame.Reckoning.pairing() != pair) fail("Peter and Claire aren't both facing him ("
+                    + com.jayptucker.heroesevolved.endgame.Reckoning.pairing() + "; " + com.jayptucker.heroesevolved.story.companion.EndArrival.status(server) + ")");
+            else line("MULTIPLAYER_CHECK hole: Peter and Claire stepped into the fight, and face him");
+        });
+        at(inrush + 10, "hole company gone", () -> {
+            if (!com.jayptucker.heroesevolved.story.companion.PeterData.get(server).crossed() || !com.jayptucker.heroesevolved.story.claire.ClaireData.get(server).crossed())
+                fail("the hole didn't take Peter and Claire before the players");
+            else if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.held(p)) fail("the hole took the player before Peter and Claire");
+            else line("MULTIPLAYER_CHECK hole: the hole took Claire and Peter before any player");
+        });
         at(open + 10, "hole open", () -> {
             if (com.jayptucker.heroesevolved.endgame.hole.BlackHole.at(server) == null) fail("the black hole didn't open");
             else if (!com.jayptucker.heroesevolved.endgame.hole.Inrush.in(p.getUUID())) fail("the player doesn't fight its inrush");
@@ -952,7 +972,7 @@ public final class MultiplayerCheckServer {
             at(inrush + 60, "hole swept " + c.getGameProfile().getName(), () -> companionTaken(c, had[0], own[0], clock + 6000));
         }
         at(inrush + 60, "hole swept", () -> holeTaken(p, before[0], power[0], open + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_FROM
-                + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_SPREAD + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + 200));
+                + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_SPREAD + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.SWEEP_TICKS + pair + 200));
     }
 
     /** Waits for the sweep to take the player, checks what it took (only what it tore out), then waits for the island to go. */
@@ -1075,6 +1095,8 @@ public final class MultiplayerCheckServer {
             com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server);
             com.jayptucker.heroesevolved.time.TimeCrack.mend(server);
             com.jayptucker.heroesevolved.endgame.EndBattle.reset(server, false);
+            com.jayptucker.heroesevolved.story.companion.PeterHome.reset(server);
+            com.jayptucker.heroesevolved.story.claire.ClaireStory.reset(server);
             stage(p);
         }
     }

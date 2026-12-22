@@ -44,8 +44,9 @@ import java.util.UUID;
 /**
  * Peter and Claire as companions (docs/time-travel-plan.md, "Peter and Claire as companions"): a bed of their own taken
  * as a villager takes one, kept through a call and a death; asleep at night, awake for a foe within 24 blocks of home;
- * following, they cross worlds with their leader, and never into the story's own places; an unload is not a death, and
- * one lost is back at home; Peter mends asleep in his bed while Claire gets straight up; Claire mends and catches her
+ * following, they cross worlds with their leader, and never into the story's own places; Follow me is a promise: from any
+ * distance, beaten, unloaded, out of the void, after a death, a log-out or a story place, they end up beside their leader
+ * again; an unload is not a death, and one lost is back at home and goes on from there; Peter mends asleep in his bed while Claire gets straight up; Claire mends and catches her
  * friends; their blows leave players, bosses' last stretch and kill claims alone; a creeper after them breaks nothing.
  */
 @GameTestHolder("heroesevolved")
@@ -54,12 +55,15 @@ public final class CompanionGameTests {
     /** A fake player that can be hurt (a FakePlayer can't) and remembers what chat told them. */
     private static final class Friend extends FakePlayer {
         final List<String> heard = new ArrayList<>();
+        /** Logged out. */
+        boolean gone;
         Friend(GameTestHelper h, String name) { super(h.getLevel(), new GameProfile(UUID.randomUUID(), name)); }
         @Override public boolean isInvulnerableTo(DamageSource source) { return false; }
         @Override public void sendSystemMessage(Component message) { heard.add(message.getString()); }
         @Override public void sendSystemMessage(Component message, boolean overlay) { heard.add(message.getString()); }
         boolean heard(String part) { return heard.stream().anyMatch(line -> line.contains(part)); }
         void unremove() { unsetRemoved(); }
+        @Override public boolean hasDisconnected() { return gone || super.hasDisconnected(); }
     }
 
     private static Friend player(GameTestHelper h, String name, BlockPos at) {
@@ -98,6 +102,27 @@ public final class CompanionGameTests {
         p.moveTo(at.x, at.y, at.z, p.getYRot(), p.getXRot());
         to.addNewPlayer(p);
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent(p, from, to.dimension()));
+    }
+
+    /** A spot in the Nether whose ground generates once per test world (a new one for each test would be slow under load). */
+    private static final BlockPos NETHER_SPOT = new BlockPos(20_008, 80, 20_008);
+
+    /** Holds {@link #NETHER_SPOT} loaded under {@code key} and lays a platform there to arrive on. */
+    private static void netherSpot(ServerLevel nether, String key) {
+        VillageTickets.hold(nether, NETHER_SPOT, key, 1);
+        nether.getChunk(NETHER_SPOT.getX() >> 4, NETHER_SPOT.getZ() >> 4);
+        for (BlockPos p : BlockPos.betweenClosed(NETHER_SPOT.offset(-4, 0, -4), NETHER_SPOT.offset(4, 4, 4)))
+            nether.setBlock(p, p.getY() == NETHER_SPOT.getY() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+    }
+
+    /** Whether the Nether spot's creatures are loaded too (they come off the server thread, after the chunk). */
+    private static boolean netherReady(ServerLevel nether) { return nether.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(NETHER_SPOT)); }
+
+    private static Vec3 onNetherSpot() { return Vec3.atBottomCenterOf(NETHER_SPOT.above()); }
+
+    /** {@code c} is loaded, in {@code level} and beside {@code leader}, following them. */
+    private static boolean beside(CompanionEntity c, ServerPlayer leader) {
+        return c != null && c.level() == leader.level() && c.distanceTo(leader) < 5 && c.order() == CompanionEntity.Order.FOLLOW && leader.getUUID().equals(c.leader());
     }
 
     private static int tickets(ServerLevel level, BlockPos bed) {
@@ -250,20 +275,17 @@ public final class CompanionGameTests {
         ServerLevel nether = server.getLevel(Level.NETHER);
         Friend a = player(h, "cx-ana", new BlockPos(2, 2, 2));
         Runnable clean = () -> {
-            VillageTickets.release("test:companion.cross");
+            VillageTickets.releaseAll("test:companion.cross");
             cleanUp(server, WayBackData.get(server).won(), -1, a);
         };
+        h.runAtTickTime(3997, () -> com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("COMPANION_TIMEOUT Peter {}; Claire {}", PeterHome.status(server), ClaireHome.status(server)));
         h.runAtTickTime(3998, clean);
-        // A spot in the Nether whose ground generates once per test world (a new one each run would be slow under load).
-        BlockPos base = new BlockPos(20_008, 80, 20_008);
+        BlockPos base = NETHER_SPOT;
         CompanionEntity[] peter = new CompanionEntity[1];
         guarded(clean, () -> {
             h.assertTrue(nether != null, "The Nether exists");
-            // A platform in the Nether to arrive on.
-            VillageTickets.hold(nether, base, "test:companion.cross", 1);
-            nether.getChunk(base.getX() >> 4, base.getZ() >> 4);
-            for (BlockPos p : BlockPos.betweenClosed(base.offset(-4, 0, -4), base.offset(4, 4, 4)))
-                nether.setBlock(p, p.getY() == base.getY() ? Blocks.OBSIDIAN.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+            netherSpot(nether, "test:companion.cross");
+            VillageTickets.hold(h.getLevel(), BlockPos.containing(a.position().add(70, 0, 0)), "test:companion.cross.far", 1);
             PeterHome.reset(server);
             PeterHome.summon(a);
             peter[0] = PeterHome.find(server);
@@ -279,10 +301,13 @@ public final class CompanionGameTests {
         h.startSequence()
                 // Its creatures load off the server thread after the chunk itself, and the test server runs ticks as fast
                 // as it can: wait for them by what has happened, not by a count of ticks.
-                .thenWaitUntil(() -> h.assertTrue(nether.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(base)), "Waiting for the Nether spot to load"))
+                .thenWaitUntil(() -> h.assertTrue(netherReady(nether) && h.getLevel().areEntitiesLoaded(
+                        net.minecraft.world.level.ChunkPos.asLong(BlockPos.containing(a.position().add(70, 0, 0)))), "Waiting for both spots to load"))
                 .thenIdle(3)
                 .thenExecute(() -> {
-                    h.assertTrue(peter[0].crossesWith(a), "Following Ana and near her");
+                    // However far behind he was: seventy blocks off, he crosses all the same.
+                    peter[0].moveTo(a.position().add(70, 0, 0));
+                    h.assertTrue(peter[0].crossesWith(a), "Following Ana");
                     travel(a, nether, Vec3.atBottomCenterOf(base.above()));
                     h.assertTrue(a.level() == nether && CompanionTravel.pending() == 1, "Ana is in the Nether, and he is to cross with her");
                     CompanionTravel.flush();
@@ -315,8 +340,227 @@ public final class CompanionGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Whatever kept a follower from crossing with its leader, it ends up beside them: a leader high in the air, Claire
+     * beaten as they left, a body whose chunk had unloaded, and a fall into the void.
+     */
+    @GameTest(template = "rewind_empty", batch = "companion.promise", timeoutTicks = 4000)
+    public static void whateverComesBetweenThemTheyEndUpBesideTheirLeader(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel nether = server.getLevel(Level.NETHER);
+        boolean wasWon = WayBackData.get(server).won();
+        Friend a = player(h, "cq-ana", new BlockPos(2, 2, 2));
+        Vec3 start = a.position();
+        Runnable clean = () -> {
+            VillageTickets.release("test:companion.promise");
+            cleanUp(server, wasWon, -1, a);
+        };
+        h.runAtTickTime(3997, () -> com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("COMPANION_TIMEOUT Peter {}; Claire {}", PeterHome.status(server), ClaireHome.status(server)));
+        h.runAtTickTime(3998, clean);
+        guarded(clean, () -> {
+            netherSpot(nether, "test:companion.promise");
+            PeterHome.reset(server);
+            ClaireStory.reset(server);
+            WayBackData.get(server).win();
+            PeterHome.summon(a);
+            ClaireStory.freeNow(a);
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(netherReady(nether) && ClaireHome.find(server) != null, "Waiting for the Nether spot to load"))
+                .thenIdle(3)
+                .thenExecute(() -> guarded(clean, () -> {
+                    CompanionEntity peter = PeterHome.find(server), claire = ClaireHome.find(server);
+                    h.assertTrue(CompanionTravel.beside(h.getLevel(), start.add(0, 40, 0), peter, CompanionTravel.DROP) == null
+                            && CompanionTravel.beside(h.getLevel(), start.add(0, 3, 0), peter, CompanionTravel.DROP) != null,
+                            "Nowhere to stand under a leader high in the air; under one gliding low, there is");
+                    // Claire is beaten as Ana leaves, and Ana arrives high above the platform: neither can cross yet.
+                    claire.hurt(h.getLevel().damageSources().generic(), 10_000);
+                    h.assertTrue(GuardianDown.down(claire), "Claire is down");
+                    travel(a, nether, onNetherSpot().add(0, 20, 0));
+                    CompanionTravel.flush();
+                    h.assertTrue(PeterHome.find(server) == peter && peter.level() == h.getLevel() && peter.order() == CompanionEntity.Order.FOLLOW,
+                            "Nowhere to stand by her yet: he stays where he is, still following: " + PeterHome.status(server));
+                    CompanionTravel.watch(server);
+                    h.assertTrue(VillageTickets.held("companion:peter") && VillageTickets.held("companion:claire"), "The ground under both is held meanwhile");
+                    a.moveTo(onNetherSpot());
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && beside(ClaireHome.find(server), a),
+                        "Waiting for both beside her in the Nether: Peter " + PeterHome.status(server) + "; Claire " + ClaireHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    CompanionTravel.watch(server);
+                    h.assertTrue(!VillageTickets.held("companion:peter") && !VillageTickets.held("companion:claire"), "Beside her, nothing needs holding");
+                    // Into the void: home, and from there straight back to her.
+                    CompanionEntity peter = PeterHome.find(server);
+                    peter.hurt(nether.damageSources().fellOutOfWorld(), 4);
+                    h.assertTrue(peter.isRemoved() && PeterData.get(server).order().equals("FOLLOW") && PeterData.get(server).world() == h.getLevel().dimension(),
+                            "Out of the void he is at home, still following: " + PeterHome.status(server));
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && a.level() == nether, "Waiting for him back from the void: " + PeterHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    // His chunk has unloaded before she goes, and his body isn't in it when it is held: he is still found a way back.
+                    PeterHome.find(server).remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                    travel(a, h.getLevel(), start);
+                    CompanionTravel.flush();
+                    for (int i = 0; i * CompanionTravel.WATCH_EVERY <= CompanionTravel.HOLD_TICKS; i++) CompanionTravel.watch(server);
+                    h.assertTrue(PeterData.get(server).dead(), "Not found: on his way home");
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && beside(ClaireHome.find(server), a),
+                        "Waiting for both beside her again: Peter " + PeterHome.status(server) + "; Claire " + ClaireHome.status(server)))
+                // She leaves the Nether and stays high in the air for longer than an empty world goes on ticking
+                // (300 ticks without a player in it): they are still on their way when she lands.
+                .thenExecute(() -> guarded(clean, () -> travel(a, nether, onNetherSpot())))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && beside(ClaireHome.find(server), a) && a.level() == nether,
+                        "Waiting for both in the Nether once more: Peter " + PeterHome.status(server) + "; Claire " + ClaireHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> travel(a, h.getLevel(), start.add(0, 40, 0))))
+                .thenIdle(400)
+                .thenExecute(() -> guarded(clean, () -> {
+                    h.assertTrue(PeterHome.find(server) != null && PeterHome.find(server).level() == nether && ClaireHome.find(server) != null && ClaireHome.find(server).level() == nether,
+                            "Nowhere to stand by her: they wait in the Nether: " + PeterHome.status(server));
+                    a.moveTo(start);
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && beside(ClaireHome.find(server), a) && a.level() == h.getLevel(),
+                        "Waiting for both out of a Nether nobody is in: Peter " + PeterHome.status(server) + "; Claire " + ClaireHome.status(server)))
+                .thenExecute(clean)
+                .thenSucceed();
+    }
+
+    /**
+     * While the one they follow is somewhere they can't be (offline, dead, a story place), they wait at home without
+     * giving up on them, asleep at night; when they can, they go to them, and any other order ends it.
+     */
+    @GameTest(template = "rewind_empty", batch = "companion.apart", timeoutTicks = 4000)
+    public static void theyWaitAtHomeForALeaderTheyCantBeWith(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel level = h.getLevel(), nether = server.getLevel(Level.NETHER), past = server.getLevel(ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath("heroesevolved", "night_three")));
+        long dayTime = level.getDayTime();
+        Friend a = player(h, "cw-ana", new BlockPos(2, 2, 2)), b = player(h, "cw-ben", new BlockPos(3, 2, 2));
+        Vec3 start = a.position();
+        Runnable clean = () -> {
+            VillageTickets.release("test:companion.apart");
+            cleanUp(server, WayBackData.get(server).won(), dayTime, a, b);
+        };
+        h.runAtTickTime(3997, () -> com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("COMPANION_TIMEOUT Peter {}; Claire {}", PeterHome.status(server), ClaireHome.status(server)));
+        h.runAtTickTime(3998, clean);
+        BlockPos home = bed(h, new BlockPos(9, 2, 9));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(tickets(level, home) == 1, "Waiting for the bed's home point"))
+                .thenExecute(() -> guarded(clean, () -> {
+                    netherSpot(nether, "test:companion.apart");
+                    PeterHome.reset(server);
+                    PeterHome.summon(a);
+                    CompanionEntity peter = PeterHome.find(server);
+                    peter.claimBed(home);
+                    h.assertTrue(past != null && !CompanionTravel.mayFollow(Level.OVERWORLD, past.dimension())
+                            && !CompanionTravel.mayFollow(Level.END, com.jayptucker.heroesevolved.newworld.NewWorld.WORLD)
+                            && CompanionTravel.mayFollow(com.jayptucker.heroesevolved.newworld.NewWorld.WORLD, com.jayptucker.heroesevolved.newworld.NewWorld.NETHER)
+                            && CompanionTravel.mayFollow(Level.NETHER, Level.END),
+                            "Never into a story place, nor through the black hole on his own; anywhere else on the same side");
+                }))
+                .thenWaitUntil(() -> h.assertTrue(netherReady(nether), "Waiting for the Nether spot to load"))
+                .thenExecute(() -> guarded(clean, () -> {
+                    // She logs out at night: he holds his ground a moment, then waits at home, asleep.
+                    level.setDayTime(level.getDayTime() / 24000 * 24000 + 14000);
+                    a.gone = true;
+                }))
+                .thenIdle(20)
+                .thenExecute(() -> guarded(clean, () -> h.assertTrue(PeterHome.find(server).order() == CompanionEntity.Order.FOLLOW && !PeterHome.find(server).keepsHome(),
+                        "A moment first: she may be straight back: " + PeterHome.status(server))))
+                .thenWaitUntil(() -> h.assertTrue(PeterHome.find(server).isSleeping(), "Waiting for him to go to bed at home: " + PeterHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    CompanionEntity peter = PeterHome.find(server);
+                    h.assertTrue(peter.keepsHome() && peter.order() == CompanionEntity.Order.FOLLOW && a.getUUID().equals(peter.leader()), "At home, still following Ana");
+                    CompanionTravel.watch(server);
+                    h.assertTrue(!VillageTickets.held("companion:peter"), "Home isn't held loaded for a leader who is away");
+                    // She is back, in the Nether of all places: up, and to her side.
+                    a.gone = false;
+                    travel(a, nether, onNetherSpot());
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && a.level() == nether && !PeterHome.find(server).isSleeping(),
+                        "Waiting for him beside her in the Nether: " + PeterHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    // Into a place he never enters: she is told where he will be, once.
+                    a.heard.clear();
+                    travel(a, past, new Vec3(.5, 100, .5));
+                    h.assertTrue(CompanionTravel.pending() == 0 && a.heard("Peter can't follow you here"), "He doesn't cross, and she is told: " + a.heard);
+                    CompanionTravel.watch(server);
+                    h.assertTrue(VillageTickets.held("companion:peter"), "The ground under him is held until he is home");
+                }))
+                .thenWaitUntil(() -> h.assertTrue(PeterHome.find(server) != null && PeterHome.find(server).level() == level && PeterHome.find(server).keepsHome()
+                        && PeterHome.status(server).contains("waiting") && PeterHome.status(server).contains("who is in night_three"), "Waiting for him to wait at home: " + PeterHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    level.setDayTime(level.getDayTime() / 24000 * 24000 + 24000 + 1000);
+                    travel(a, level, start);
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && !PeterHome.find(server).keepsHome(), "Waiting for him beside her again: " + PeterHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    // She dies: he waits for her too; Ben asks him along meanwhile, and that is the end of it.
+                    a.setHealth(0);
+                    h.assertTrue(PeterHome.status(server).contains("who is dead"), "Waiting for her: " + PeterHome.status(server));
+                    PeterHome.find(server).follow(b);
+                    a.setHealth(20);
+                }))
+                .thenIdle(5)
+                .thenExecute(() -> {
+                    h.assertTrue(beside(PeterHome.find(server), b), "Whoever asked last leads him");
+                    clean.run();
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Another mod turns him away as he arrives in another world: he isn't left in no world at all, but is put back at
+     * home and goes on to his leader. And a second body with his id (a crash between two saves) never joins him.
+     */
+    @GameTest(template = "rewind_empty", batch = "companion.refused", timeoutTicks = 4000)
+    public static void turnedAwayAtTheDoorHeStillReachesHisLeaderAndThereIsOnlyOneOfHim(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerLevel nether = server.getLevel(Level.NETHER);
+        Friend a = player(h, "cr-ana", new BlockPos(2, 2, 2));
+        int[] refusals = {1};
+        CompanionEntity[] old = new CompanionEntity[1];
+        java.util.function.Consumer<net.neoforged.neoforge.event.entity.EntityJoinLevelEvent> refuse = event -> {
+            if (event.getEntity() instanceof CompanionEntity && event.getLevel() == nether && refusals[0]-- > 0) event.setCanceled(true);
+        };
+        Runnable clean = () -> {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(refuse);
+            VillageTickets.release("test:companion.refused");
+            cleanUp(server, WayBackData.get(server).won(), -1, a);
+        };
+        h.runAtTickTime(3997, () -> com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("COMPANION_TIMEOUT Peter {}; Claire {}", PeterHome.status(server), ClaireHome.status(server)));
+        h.runAtTickTime(3998, clean);
+        guarded(clean, () -> {
+            netherSpot(nether, "test:companion.refused");
+            PeterHome.reset(server);
+            PeterHome.summon(a);
+        });
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(netherReady(nether), "Waiting for the Nether spot to load"))
+                .thenExecute(() -> guarded(clean, () -> {
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent.class, refuse);
+                    travel(a, nether, onNetherSpot());
+                    CompanionTravel.flush();
+                    h.assertTrue(refusals[0] == 0 && PeterHome.find(server) == null && PeterData.get(server).dead() && PeterData.get(server).order().equals("FOLLOW"),
+                            "Turned away: in no world, so on his way home: " + PeterHome.status(server));
+                }))
+                .thenWaitUntil(() -> h.assertTrue(beside(PeterHome.find(server), a) && a.level() == nether, "Waiting for him beside her after all: " + PeterHome.status(server)))
+                .thenExecute(() -> guarded(clean, () -> {
+                    CompanionEntity peter = PeterHome.find(server), copy = com.jayptucker.heroesevolved.registry.ModEntities.COMPANION.get().create(h.getLevel());
+                    copy.restoreFrom(peter);
+                    copy.moveTo(h.absolutePos(new BlockPos(4, 2, 4)).getBottomCenter());
+                    h.assertTrue(copy.getUUID().equals(peter.getUUID()) && !h.getLevel().addFreshEntity(copy) && PeterHome.find(server) == peter, "Only one of him");
+                    // Given up for lost and replaced, then back after all: the old body goes.
+                    PeterData.get(server).respawned(UUID.randomUUID());
+                    h.assertTrue(!PeterHome.own(peter), "He isn't the world's own any more");
+                    old[0] = peter;
+                }))
+                .thenWaitUntil(() -> h.assertTrue(old[0].isRemoved(), "Waiting for the old body to go"))
+                .thenExecute(clean)
+                .thenSucceed();
+    }
+
     @GameTest(template = "rewind_empty", batch = "companion.unload", timeoutTicks = 400)
-    public static void anUnloadIsNotADeathAndOneLostComesHome(GameTestHelper h) {
+    public static void anUnloadIsNotADeathAndOneLostComesHomeStillFollowing(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         Friend a = player(h, "cu-ana", new BlockPos(2, 2, 2));
         Runnable clean = () -> cleanUp(server, WayBackData.get(server).won(), -1, a);
@@ -345,10 +589,14 @@ public final class CompanionGameTests {
                 .thenWaitUntil(() -> h.assertTrue(PeterHome.find(server) != null, "Waiting for him to be back at home"))
                 .thenExecute(() -> {
                     CompanionEntity back = PeterHome.find(server);
-                    h.assertTrue(back.order() == CompanionEntity.Order.HOME && back.distanceToSqr(Vec3.atBottomCenterOf(back.home())) < 9,
-                            "Back at home, as after a death");
-                    clean.run();
+                    h.assertTrue(back.order() == CompanionEntity.Order.FOLLOW && a.getUUID().equals(back.leader()) && back.distanceToSqr(Vec3.atBottomCenterOf(back.home())) < 9,
+                            "Back at home, and still following Ana: " + PeterHome.status(server));
+                    // Killed is not lost: as a player respawns, he is back in his bed and stays there.
+                    back.kill();
+                    h.assertTrue(PeterData.get(server).dead() && PeterData.get(server).order().equals("HOME") && PeterData.get(server).leader() == null, "Killed, he follows nobody");
                 })
+                .thenWaitUntil(() -> h.assertTrue(PeterHome.find(server) != null && PeterHome.find(server).order() == CompanionEntity.Order.HOME, "Waiting for him to be back in his bed"))
+                .thenExecute(clean)
                 .thenSucceed();
     }
 
@@ -455,7 +703,7 @@ public final class CompanionGameTests {
             // Two crossing together step out on either side of their leader, never inside each other.
             CompanionEntity claire = com.jayptucker.heroesevolved.registry.ModEntities.COMPANION.get().create(level);
             claire.role(CompanionEntity.Role.CLAIRE);
-            Vec3 his = CompanionTravel.beside(level, a.position(), peter), hers = CompanionTravel.beside(level, a.position(), claire);
+            Vec3 his = CompanionTravel.beside(level, a.position(), peter, 0), hers = CompanionTravel.beside(level, a.position(), claire, 0);
             h.assertTrue(his.distanceTo(hers) > 2 && his.distanceTo(a.position()) < 2 && hers.distanceTo(a.position()) < 2,
                     "Beside her, apart: " + his + " and " + hers);
             Zombie zombie = EntityType.ZOMBIE.create(level);

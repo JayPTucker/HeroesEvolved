@@ -11,6 +11,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -161,6 +162,92 @@ public final class LastCutGameTests {
                     net.minecraft.world.level.portal.DimensionTransition.DO_NOTHING));
             h.assertTrue(left == null && p.level().dimension() == net.minecraft.world.level.Level.END && LastCut.watching(p),
                     "The exit (or any portal) doesn't take them out of it");
+        } finally { clean(h); }
+        h.succeed();
+    }
+
+    private static double fromHeart(EndBattle.Encounter e, Vec3 at) {
+        Vec3 heart = EndGeometry.center(e.data.floor);
+        return Math.hypot(at.x - heart.x, at.z - heart.z);
+    }
+
+    private static void lastHit(EndBattle.Encounter e, ServerPlayer by) {
+        e.transition = 0;
+        e.phase = 3;
+        e.sylar.setHealth(1);
+        EndBattle.sylarHit(e.sylar, e.sylar.damageSources().playerAttack(by), 20);
+    }
+
+    /** Wherever the fight ended (here off the island's edge, over the void), his death plays on the ground at its heart. */
+    @GameTest(template = "rewind_empty", batch = "endgame_cut6", timeoutTicks = 400)
+    public static void hePullsEveryoneToTheIslandsHeart(GameTestHelper h) {
+        clean(h);
+        try {
+            var owner = player(h, 16);
+            var other = player(h, 16);
+            spaceTime(owner);
+            owner.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
+            var e = fight(h, owner);
+            e.party.put(other.getUUID(), other);
+            toSylar(e);
+            e.sylar.setPos(96, 101, 40);
+            owner.setPos(92, 103, 44);
+            other.setPos(-70, 118, 12);
+            // (The other is past the range his fight takes a blow from.)
+            lastHit(e, owner);
+            Vec3 stage = e.cut.ground;
+            h.assertTrue(fromHeart(e, stage) <= 12.5 && fromHeart(e, stage) >= 7.5, "He stands beside the portal at the heart: " + stage);
+            h.assertTrue(LastCut.rests(e.level, stage) || LastCut.top(e.level, stage, stage.y + 1, stage.y - 1) != null, "On ground");
+            for (ServerPlayer p : new ServerPlayer[]{owner, other}) {
+                double far = p.position().subtract(stage).horizontalDistance();
+                h.assertTrue(far > 6 && far < 16 && Math.abs(p.getY() - stage.y) <= 6, "Set down near him: " + far + ", " + p.position());
+                Double top = LastCut.top(e.level, p.position(), p.getY() + 1, p.getY() - 1);
+                h.assertTrue(top != null && Math.abs(top - p.getY()) < .01, "On the ground: " + p.position() + " over " + top);
+            }
+            h.assertTrue(owner.position().distanceTo(other.position()) > 1, "Not on top of each other");
+            for (int i = 0; i <= LastCutGeometry.DOWN; i++) e.tick();
+            h.assertTrue(e.sylar.position().distanceTo(stage) < .01, "He is on his feet there");
+            while (e.stageAge < EndGeometry.HOLE_OPEN) e.tick();
+            h.assertTrue(fromHeart(e, holeAt(h)) < 13, "The hole opens over the heart with him");
+        } finally { clean(h); }
+        h.succeed();
+    }
+
+    private static Vec3 holeAt(GameTestHelper h) {
+        return com.jayptucker.heroesevolved.endgame.hole.HoleData.get(h.getLevel().getServer()).at();
+    }
+
+    /** The burst threw a flyer back and left them hanging in the air through the wounded pose: no flight, and back on the ground. */
+    @GameTest(template = "rewind_empty", batch = "endgame_cut7", timeoutTicks = 400)
+    public static void theOneThrownBackIsWoundedOnTheGround(GameTestHelper h) {
+        clean(h);
+        try {
+            var p = player(h, 16);
+            spaceTime(p);
+            p.getInventory().add(new ItemStack(ModItems.HIRO_SWORD.get()));
+            var e = fight(h, p);
+            toSylar(e);
+            p.setPos(20, 90, 20);
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION, 2000));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 2000));
+            lastHit(e, p);
+            h.assertTrue(!p.getAbilities().flying && p.getActiveEffects().isEmpty(), "Nothing holds them up as it begins");
+            while (e.stageAge + e.before() < LastCutGeometry.BLAST) e.tick();
+            h.assertTrue(p.getDeltaMovement().y > .3, "Thrown back off their feet");
+            // Their game says they are still up there, flying, as they should be lying wounded.
+            Vec3 air = LastCutGeometry.front(e.cut.ground, e.cut.facing).add(e.cut.facing.scale(5)).add(0, 3, 0);
+            p.setPos(air);
+            p.getAbilities().flying = true;
+            while (e.stageAge + e.before() < LastCutGeometry.WOUNDED) e.tick();
+            h.assertTrue(!p.getAbilities().flying && LastCut.rests(e.level, p.position()), "Wounded on level ground: " + p.position());
+            h.assertTrue(p.position().subtract(e.cut.ground).horizontalDistance() > 2.5, "Thrown clear of him");
+            // And through his last words, up to the hole.
+            while (e.stageAge < -100) e.tick();
+            p.setPos(p.position().add(0, 2, 0));
+            e.tick();
+            h.assertTrue(LastCut.rests(e.level, p.position()), "Kept on it through his last words");
         } finally { clean(h); }
         h.succeed();
     }

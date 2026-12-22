@@ -38,8 +38,11 @@ public final class ActorMotion {
      * pixels (thigh and shin 6 each, 4 thick): the back knee puts the hips 6 cos(back) + 2 up, the front thigh is then
      * acos((hips - 6) / 6) forward, and the drop is what is left of the standing 12, at 0.9375/16 of a block a pixel.
      */
-    private static final float KNEE_BACK = .15F, FOLD_BACK = HALF - KNEE_BACK, KNEE_FRONT = -1.243F, FOLD_FRONT = 1.243F,
+    static final float KNEE_BACK = .15F, FOLD_BACK = HALF - KNEE_BACK, KNEE_FRONT = -1.243F, FOLD_FRONT = 1.243F,
             KNEE_DROP = .238F;
+
+    /** How long HELD and LEAP take to go from upright to stretched out in the air, in ticks (the renderer turns the body). */
+    public static final float OVER = 9;
 
     private ActorMotion() {}
 
@@ -84,7 +87,7 @@ public final class ActorMotion {
     }
 
     /** A pose's frames at ages in ticks, eased between, like {@link Beats} for the whole body. */
-    private static final class Track {
+    static final class Track {
         private record Key(float age, float[] frame, Ease ease) {}
         private final List<Key> keys = new ArrayList<>();
 
@@ -338,6 +341,76 @@ public final class ActorMotion {
         // Noah's arms round her from behind, braced and leaning back against her.
         TRACKS.put(Pose.RESTRAIN, new Track(shape().arms(-1.25F, .55F, 0, -1.25F, -.55F, 0)
                 .body(BodyPose.torso(-8, 0, 0).hips(0, -1).stand(1.5, -1.5, 1.5, 2)).head(8, 0)));
+
+        // Sylar's death (endgame/Reckoning) ------------------------------------------------------------------------
+
+        // Standing over him: weight on both feet, shoulders forward, fists down and shut, the eyes on him on his knee.
+        TRACKS.put(Pose.DEFY, new Track(shape().arms(.1F, 0, .17F, .08F, 0, -.17F)
+                .body(BodyPose.torso(7, 0, 0).stand(1.3, -.8, 1.3, .8)).head(15, 0)));
+        // The arm thrown out at him: drawn back with the shoulder first, then the body goes and the hand arrives last; held
+        // there a breath, and it falls to a shut fist while they go on talking.
+        TRACKS.put(Pose.ACCUSE, new Track(shape().arms(.45F, .1F, .3F, -.1F, 0, -.2F)
+                .body(BodyPose.torso(-3, -18, 0).stand(1.3, -.8, 1.3, .8)).head(12, 0))
+                .to(4, shape().arms(-1.42F, -.12F, 0, .5F, 0, -.32F)
+                        .body(BodyPose.torso(17, 20, 0).hips(0, 1.8).stand(1.3, -2.4, 1.3, 2.4)).head(6, 0), Ease.DRIVE)
+                .to(8, shape().arms(-1.26F, -.1F, 0, .4F, 0, -.26F)
+                        .body(BodyPose.torso(13, 16, 0).hips(0, 1.4).stand(1.3, -2.4, 1.3, 2.4)).head(9, 0), Ease.SMOOTH)
+                .to(30, shape().arms(-1.2F, -.1F, 0, .38F, 0, -.26F)
+                        .body(BodyPose.torso(12, 15, 0).hips(0, 1.4).stand(1.3, -2.4, 1.3, 2.4)).head(10, 0), Ease.SMOOTH)
+                .to(44, shape().arms(-.3F, -.12F, .1F, .18F, 0, -.2F)
+                        .body(BodyPose.torso(10, 6, 0).hips(0, .8).stand(1.3, -1.6, 1.3, 1.6)).head(13, 0), Ease.SMOOTH));
+        // Leaning against the pull with everything, hands out for something to hold.
+        TRACKS.put(Pose.BRACE, new Track(shape().arms(-1.0F, -.1F, .2F, -.9F, .1F, -.2F)
+                .body(BodyPose.torso(14, 0, 0).stand(1.6, -2, 1.6, 2)).head(-6, 0))
+                .to(6, shape().arms(-1.55F, -.12F, .1F, -1.35F, .14F, -.12F)
+                        .body(BodyPose.torso(27, 0, 0).hips(0, 1.4).stand(1.8, -4, 1.8, 3)).head(-18, 0), Ease.DRIVE));
+        // Both hands round her wrist, heels dug in ahead of him, hauling back against the whole weight of the hole.
+        TRACKS.put(Pose.HOLD_ON, new Track(shape().arms(-1.5F, -.5F, 0, -1.5F, .5F, 0)
+                .body(BodyPose.torso(8, 0, 0).stand(1.4, -1, 1.4, 1)).head(-6, 0))
+                .to(7, shape().arms(-2.02F, -.5F, 0, -1.96F, .5F, 0)
+                        .body(BodyPose.torso(-12, 0, 0).hips(0, -1.6).stand(1.6, 4.4, 1.6, 1.2)).head(-10, 0), Ease.DRIVE));
+        // At the end of his arms, face down along the pull: one arm straight back to him, the other reaching for his sleeve,
+        // the back arched, the face up to him, the legs streaming.
+        TRACKS.put(Pose.HELD, new Track(shape().arms(-1.6F, -.2F, .1F, -1.4F, .15F, -.1F).legs(.25F, .05F, -.1F, -.05F)
+                .body(BodyPose.torso(16, 0, 0)).head(-20, 0))
+                .to(OVER, shape().arms(-PI + .02F, 0, .46F, -2.72F, 0, .1F).legs(.2F, .07F, -.02F, -.07F)
+                        .body(BodyPose.torso(-10, 0, 0)).head(-80, 0), Ease.SMOOTH));
+        // Her hand goes: thrown back onto his heels by it, and then everything he has after her, one hand out, screaming.
+        TRACKS.put(Pose.CRY_OUT, new Track(shape().arms(-2.02F, -.5F, 0, -1.96F, .5F, 0)
+                .body(BodyPose.torso(-12, 0, 0).hips(0, -1.6).stand(1.6, 4.4, 1.6, 1.2)).head(-10, 0))
+                .to(3, shape().arms(-1.5F, -.1F, .15F, -1.35F, .1F, -.15F)
+                        .body(BodyPose.torso(-22, 0, 0).hips(0, -3).stand(1.6, 3.5, 1.6, -1)).head(-6, 0), Ease.SNAP)
+                .to(8, shape().arms(-2.25F, -.06F, .05F, .55F, 0, -.5F)
+                        .body(BodyPose.torso(30, 16, 0).hips(0, 2.6).stand(1.5, -4, 1.5, 4)).head(-44, 0), Ease.DRIVE)
+                .to(13, shape().arms(-2.1F, -.06F, .05F, .42F, 0, -.42F)
+                        .body(BodyPose.torso(25, 13, 0).hips(0, 2.2).stand(1.5, -4, 1.5, 4)).head(-36, 0), Ease.SMOOTH));
+        // Off the ground after her: stretched out head first, both hands reaching past his head, the legs kicked back.
+        TRACKS.put(Pose.LEAP, new Track(shape().arms(-1.9F, -.05F, .05F, -1.1F, .05F, -.1F).legs(-.7F, .04F, .6F, -.04F)
+                .body(BodyPose.torso(12, 0, 0)).head(-16, 0))
+                .to(OVER, shape().arms(-PI + .08F, 0, .1F, -2.6F, 0, -.05F).legs(.3F, .05F, -.12F, -.05F)
+                        .body(BodyPose.torso(-6, 0, 0)).head(-64, 0), Ease.SMOOTH));
+    }
+
+    static {
+        // The butterfly effect (time/wayback/WayBackButterfly) -------------------------------------------------------------
+
+        // The arm that was thrown out at him comes back, and both hands turn over in front of the face: they can see through
+        // them. The weight goes back onto the heels, the head down to look.
+        TRACKS.put(Pose.VANISH, new Track(shape().arms(-1.35F, -.1F, 0, -.4F, .1F, -.2F)
+                .body(BodyPose.torso(6, 10, 0).stand(1.2, -2, 1.2, 1.6)).head(4, 0))
+                .to(7, shape().arms(-1.2F, -.42F, .12F, -1.12F, .46F, -.12F)
+                        .body(BodyPose.torso(-2, 0, 0).hips(0, -.8).stand(1.4, -1.2, 1.4, 1.4)).head(26, 0), Ease.SMOOTH)
+                .to(26, shape().arms(-1.32F, -.34F, -.2F, -1.24F, .38F, .2F)
+                        .body(BodyPose.torso(5, 0, 0).hips(0, -.4).stand(1.4, -1.2, 1.4, 1.4)).head(20, 0), Ease.SMOOTH));
+        // It takes him by surprise: a breath in, thrown back from the hips with the arms loose and out, face to the sky;
+        // then he folds forward out of it, leaning in at them, one hand turned up as if to hand them the joke.
+        TRACKS.put(Pose.LAUGH, new Track(shape().arms(-.35F, -.1F, .12F, -.3F, .1F, -.12F).body(BodyPose.torso(12, 0, 0)).head(10, 0))
+                .to(5, shape().arms(.22F, .1F, .42F, .22F, -.1F, -.42F)
+                        .body(BodyPose.torso(-15, 0, 0).hips(0, 1.4).stand(1.6, -1, 1.6, 1)).head(-24, 0), Ease.SNAP)
+                .to(20, shape().arms(.14F, .1F, .36F, .14F, -.1F, -.36F)
+                        .body(BodyPose.torso(-11, 0, 0).hips(0, 1).stand(1.6, -1, 1.6, 1)).head(-18, 0), Ease.SMOOTH)
+                .to(33, shape().arms(-.95F, -.3F, .5F, .12F, 0, -.22F)
+                        .body(BodyPose.torso(17, 14, 0).hips(0, 1).stand(1.6, -2.4, 1.6, 1.8)).head(-6, 0), Ease.SMOOTH));
     }
 
     /** How long it takes to come into each pose from the one before, in ticks: quick for a blow, slow for a fall. */
@@ -345,7 +418,7 @@ public final class ActorMotion {
         return switch (pose) {
             case STRIKE, BOLT, HIT, THROW -> 1.5F;
             case STARTLE, WIND, SLAM, TUMBLE -> 2.5F;
-            case PINNED, DEAD, CRATER, CRY, LIMP -> 8;
+            case PINNED, DEAD, CRATER, CRY, LIMP, DEFY -> 8;
             case STAB, IMPALED -> 1.5F;
             case IDLE -> 6;
             default -> 4;
@@ -445,7 +518,44 @@ public final class ActorMotion {
                 s.add(RIGHT_ARM, pull).add(LEFT_ARM, -pull).add(BODY + 1, (float) Math.toRadians(wave(age, 13, 7)))
                         .add(HEAD + 1, wave(age, 17, .1));
             }
+            case VANISH -> s.add(RIGHT_ARM, wave(age, 2.7F, .035)).add(LEFT_ARM, -wave(age, 3.1F, .035)).add(HEAD + 1, wave(age, 31, .16));
+            case LAUGH -> {
+                // The laugh itself: the ribs and shoulders jerk with each "ha", hard while he is thrown back, a chuckle after.
+                float hard = Beats.settled(age, 4) * (1 - .7F * Beats.settled(age, 26));
+                float ha = (float) Math.pow(Math.max(0, Math.sin(age * 2 * Math.PI / 4.6)), 2) * hard;
+                s.add(BODY, -ha * .1F).add(HEAD, -ha * .09F).add(RIGHT_ARM + 2, ha * .09F).add(LEFT_ARM + 2, -ha * .09F);
+            }
             case RESTRAIN -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 13, 5))).add(RIGHT_ARM + 1, wave(age, 7, .05));
+            case DEFY, ACCUSE -> {
+                // Breathing hard through the nose; the fists never quite still.
+                float hard = (float) Math.toRadians(wave(age, 34, 1.8));
+                s.add(BODY, hard).add(HEAD, -hard * .5F).add(RIGHT_ARM, wave(age, 34, .03)).add(LEFT_ARM, wave(age + 3, 34, .03))
+                        .add(HEAD + 1, wave(age, 71, .05));
+            }
+            case BRACE -> s.add(BODY + 1, (float) Math.toRadians(wave(age, 11, 6))).add(BODY, (float) Math.toRadians(wave(age, 11, 3)))
+                    .add(RIGHT_ARM, wave(age, 7, .1)).add(LEFT_ARM, -wave(age + 2, 8, .1)).add(HEAD + 1, wave(age, 23, .12));
+            case HOLD_ON -> {
+                // Each heave of the hole (every 22 ticks, ReckoningGeometry.dragged) jerks him forward off his heels, and he
+                // hauls back; the arms shake the whole time.
+                float since = (age + 13) % 22, heave = age < 20 ? 0 : (float) Math.pow(Math.max(0, 1 - since / 11), 2);
+                s.add(BODY, .13F * heave).add(HEAD, .1F * heave + wave(age, 2.7F, .02))
+                        .add(RIGHT_ARM, wave(age, 2.3F, .025)).add(LEFT_ARM, wave(age, 2.3F, .025))
+                        .add(BODY + 1, (float) Math.toRadians(wave(age, 44, 4)));
+            }
+            case HELD -> {
+                // Streaming in it like a flag: the legs and hips whip, the free hand grabs.
+                float loose = Beats.settled(age, OVER);
+                s.add(RIGHT_LEG, loose * wave(age, 9, .3)).add(LEFT_LEG, loose * wave(age + 3, 9, .3))
+                        .add(BODY + 1, loose * (float) Math.toRadians(wave(age, 17, 5)))
+                        .add(LEFT_ARM, loose * wave(age, 15, .22)).add(LEFT_ARM + 2, loose * wave(age + 4, 19, .14))
+                        .add(HEAD + 1, loose * wave(age, 21, .1));
+            }
+            case CRY_OUT -> {
+                float shake = Beats.settled(age, 8);
+                s.add(RIGHT_ARM, shake * wave(age, 2.9F, .05)).add(BODY, shake * (float) Math.toRadians(wave(age, 4.3F, 2)))
+                        .add(HEAD, shake * wave(age, 3.3F, .03));
+            }
+            case LEAP -> s.add(RIGHT_LEG, wave(age, 8, .14)).add(LEFT_LEG, -wave(age, 8, .14)).add(LEFT_ARM, wave(age, 13, .1));
             case LIMP -> s.add(RIGHT_ARM, wave(age, 31, .06)).add(LEFT_ARM, wave(age + 9, 31, .06)).add(HEAD + 1, wave(age, 43, .05));
             default -> { }
         }
@@ -467,7 +577,7 @@ public final class ActorMotion {
     }
 
     /** Vanilla's own body, in a frame shaped like {@code like}: nothing replaced, nothing bent. */
-    private static float[] vanillaLike(float[] like) {
+    static float[] vanillaLike(float[] like) {
         float[] v = new Shape().v;
         // The angles stay where the other frame has them, so only the weights blend: vanilla's own swing comes back.
         System.arraycopy(like, RIGHT_ARM, v, RIGHT_ARM, LEFT_LEG + 3 - RIGHT_ARM);
