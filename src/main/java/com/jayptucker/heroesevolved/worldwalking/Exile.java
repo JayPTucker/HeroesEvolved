@@ -233,6 +233,7 @@ public final class Exile {
             // Thrown whichever way it comes out: from its own seam it only falls back into the room.
             Casts.hurl(p, t, way.normalize().scale(seam == null ? .55 : 1.25).add(0, seam == null ? .2 : .12, 0), damage(p, 5 * k));
             Casts.hurt(p, t, damage(p, 2.5 * k));
+            com.jayptucker.heroesevolved.entropy.Places.exiled(p, t);
             if (has(p, "lost_footing")) StyleOps.effect(t, MobEffects.MOVEMENT_SLOWDOWN, 60, 2);
             show(p, Piece.WW_FALL, Casts.centre(t), Casts.centre(t).add(way), Math.max(.7, t.getBbHeight() * .6), null, 1);
             sound(p, at, SoundEvents.AMETHYST_CLUSTER_BREAK, 1, 1.2F);

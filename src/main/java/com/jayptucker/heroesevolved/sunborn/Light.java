@@ -111,6 +111,7 @@ public final class Light {
             boolean found = mirror && low;
             after.add(() -> {
                 strike(p, out, face, shot.heavy ? 1.3 : .8, null);
+                com.jayptucker.heroesevolved.entropy.Surfaces.lit(p, hit.getBlockPos());
                 if (!glances) return;
                 if (found) Techniques.find(p, NewPowers.SUNBORN, "mirror_shot");
                 Vec3 away = way.subtract(face.scale(2 * way.dot(face))), start = out.add(face.scale(.08));
@@ -200,6 +201,7 @@ public final class Light {
             double damage = shot.damage * (SunbornNodes.haloed(foe) || SunbornNodes.marked(p, foe) ? 1.25 : 1) * (shot.crit ? 1.5 : 1);
             boolean haloed = SunbornNodes.haloed(foe);
             Casts.hurt(p, foe, SunbornService.damage(p, damage));
+            com.jayptucker.heroesevolved.entropy.Places.lit(p, foe);
             Casts.move(foe, way.multiply(1, 0, 1).scale(shot.heavy ? .45 : .12).add(0, shot.heavy ? .14 : .03, 0));
             Vec3 at = Casts.centre(foe).subtract(way.scale(foe.getBbWidth() * .5));
             strike(p, at, way.scale(-1), shot.crit || shot.heavy ? 1.4 : .9, foe);

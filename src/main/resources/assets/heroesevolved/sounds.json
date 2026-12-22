@@ -1337,6 +1337,57 @@
       "heroesevolved:power/worldwalking/dodge_2"
     ]
   },
+  "power.entropy.cast": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.cast",
+    "sounds": [
+      "heroesevolved:power/entropy/cast_1",
+      "heroesevolved:power/entropy/cast_2",
+      "heroesevolved:power/entropy/cast_3"
+    ]
+  },
+  "power.entropy.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.heavy",
+    "sounds": [
+      "heroesevolved:power/entropy/heavy_1",
+      "heroesevolved:power/entropy/heavy_2"
+    ]
+  },
+  "power.entropy.charge": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.charge",
+    "sounds": [
+      "heroesevolved:power/entropy/charge_1"
+    ]
+  },
+  "power.entropy.impact": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.impact",
+    "sounds": [
+      "heroesevolved:power/entropy/impact_1",
+      "heroesevolved:power/entropy/impact_2",
+      "heroesevolved:power/entropy/impact_3"
+    ]
+  },
+  "power.entropy.end": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.end",
+    "sounds": [
+      "heroesevolved:power/entropy/end_1",
+      "heroesevolved:power/entropy/end_2"
+    ]
+  },
+  "power.entropy.strike": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.strike",
+    "sounds": [
+      "heroesevolved:power/entropy/strike_1",
+      "heroesevolved:power/entropy/strike_2",
+      "heroesevolved:power/entropy/strike_3"
+    ]
+  },
+  "power.entropy.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.entropy.dodge",
+    "sounds": [
+      "heroesevolved:power/entropy/dodge_1",
+      "heroesevolved:power/entropy/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [

@@ -196,6 +196,21 @@ public final class Places {
         for (int i = 0; i < 4; i++) if (b.state[i] < OLD && b.takes(i)) { b.state[i] = GOING; b.done[i] = 1; }
         sync(b, true);
     }
+    // ---- What other powers do to it
+
+    /** Sunborn's light on an old body: it dries right out, and crumbles without being struck. */
+    public static void lit(ServerPlayer p, LivingEntity t) {
+        Body b = of(t);
+        if (b == null || b.worn() || b.owner == null || b.owner != p && !com.jayptucker.heroesevolved.team.Allies.allied(p, b.owner)) return;
+        breaks(p, t, 15, .6);
+    }
+    /** Back out of a Worldwalker's old land, with an Entropy on their side near enough to have a hand in it: years have gone by. */
+    public static void exiled(ServerPlayer walker, LivingEntity t) {
+        ServerPlayer by = null;
+        for (ServerPlayer p : walker.serverLevel().players()) if ((p == walker || com.jayptucker.heroesevolved.team.Allies.allied(walker, p)) && p.distanceToSqr(t) < 32 * 32 && NewPowers.wields(p, NewPowers.ENTROPY)) { by = p; break; }
+        if (by != null) wither(by, t);
+    }
+
     /** One place old now, wherever the edge had got to. */
     static boolean ripen(ServerPlayer p, LivingEntity t, Place at) {
         if (!old(t, at) && !print(p, t, at, How.TOUCH)) return false;

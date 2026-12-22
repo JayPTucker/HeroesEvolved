@@ -162,7 +162,8 @@ public final class Pull extends Casts.Cast {
                 break;
             }
         }
-        Lodes.LODES.pulled(p, Casts.centre(foe), lodes);
+        // Rusted through, it comes off in flakes: twice as many (Entropy).
+        Lodes.LODES.pulled(p, Casts.centre(foe), com.jayptucker.heroesevolved.entropy.Places.rusted(foe) ? lodes * 2 : lodes);
     }
 
     /** Held: it comes in slowly, helpless, to an arm's length; let go and it is flung past you. */

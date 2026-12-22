@@ -153,6 +153,12 @@ public final class Surfaces {
         return out;
     }
 
+    /** Sunborn's light on old stone: that one block of it dries out and drops. */
+    public static void lit(ServerPlayer p, BlockPos pos) {
+        long now = p.serverLevel().getGameTime();
+        for (Patch patch : List.copyOf(PATCHES)) if (patch.level == p.serverLevel() && (patch.owner == p || com.jayptucker.heroesevolved.team.Allies.allied(p, patch.owner)) && patch.old(pos, now)) { crumble(patch.owner, Vec3.atCenterOf(pos), List.of(pos), 2, WALL_BACK, Kind.FALL); return; }
+    }
+
     // ---- Taking it out
 
     /**

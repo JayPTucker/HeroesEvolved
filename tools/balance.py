@@ -289,10 +289,19 @@ act("worldwalking_step_aside", "worldwalking", 1, "quick", "up to 4 blocks in pi
 act("worldwalking_sheathe", "worldwalking", 2, "quick", "3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move", fixed=11, cd=1.2)
 act("worldwalking_exile", "worldwalking", 3, "heavy", "a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second)", dmg=2.5, ctrl=3, cd=3.5, drain=4.4)
 act("worldwalking_borrowed_ground", "worldwalking", 4, "quick", "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands", fixed=16, cd=4.5)
+# --- Entropy (2.0, December 2026). A print does nothing by itself: the four places it ages are worth 4, 6, 10 and 6 when they
+# are broken, seconds later, by a knock that is paid for too. Every print also costs a grey streak off the arms, and only
+# what breaks sends one home, so neither key is priced as if the whole of it landed.
+act("entropy_handprint", "entropy", 1, "basic", "a print: one place old after 1.5 s, the rest after it. Also a streak; held, three times as fast (2 a second)", dmg=3.5, cd=.6, drain=2)
+act("entropy_bare_hand", "entropy", 1, "quick", "half a second of catching one blow and breaking the blade; held, shots rot (5 a second)", fixed=7, cd=1.2, drain=5)
+act("entropy_give_way", "entropy", 2, "quick", "breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second)", dmg=5, cd=1.3, drain=6)
+act("entropy_hand_it_on", "entropy", 3, "quick", "a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks", fixed=14, cd=3, drain=7)
+act("entropy_old_ground", "entropy", 4, "heavy", "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks", fixed=18, cd=5, drain=7)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
-                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking"]
+                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
+                "entropy"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -696,6 +705,19 @@ reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*t
          note="Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2.")
 reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam", 0, 11 * 2.8, factor=.7, extra=11 * .45, old_extra=0, ctrl=1, util=4,
          note="Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash).")
+# Entropy (2.0). Base damage, before NewPowers.grown. What breaks is worth 4 (what it holds), 6 (head), 10 (chest), 6 (legs).
+reviewed("entropy_scrap", "entropy/EntropyNodes#scrap", "10 s of 1.5+.2*tier more on every open hand, reaching further, and each cut a print (about four land)", 0, 2.3 * 5, factor=.85, util=2)
+reviewed("entropy_carrier", "entropy/EntropyNodes#carrier", "a print on everyone within 5 of it, once, whenever it is next among friends (within a minute)", 0, 4, n=3, factor=.8, util=3,
+         note="Nothing happens unless it goes back to them.")
+reviewed("entropy_undercut", "entropy/EntropyNodes#undercut", "9 to everyone a felled tree or tower comes down on over 1.2 s, held 1.2 s, and a print", 0, 9, n=2, factor=.8, ctrl=.6, util=2,
+         note="Telegraphed by its fall; needs something tall and people beside it.")
+reviewed("entropy_ashfall", "entropy/EntropyNodes#ashfall", "8 s of blindness within 6, and a print on whoever it settles on", 0, 3, n=3, factor=.8, ctrl=1.8, util=6)
+utility_reviews("entropy/EntropyNodes", [("entropy_good_soil", "Good Soil: 10 s of 1 a second for friends within 5, and crops a step on every 2 s"),
+    ("entropy_thin_walls", "Thin Walls: 10 s of seeing and shooting through one wall")])
+reviewed("entropy_taken_apart", "entropy/TakenApart#tick", "2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(2.5+.4*tier) for each that went", 0, 2 + 26 * .8 + 2 + 4 * 4.1, factor=.6, ctrl=1.5, util=4,
+         note="Only what the foe tries breaks: one that stands quite still loses nothing.")
+reviewed("entropy_handful", "entropy/Handful#sink,close", "3+.4*tier as it sinks, then all four places (26) at 1+.05*tier as the fist closes, to whoever is under the hand and not between its fingers", 0, 5 + 26 * 1.2, n=3, factor=.4,
+         note="Telegraphed for 1.7 s as it fills; between the fingers is safe.")
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
@@ -733,6 +755,8 @@ reviewed("aurora_iron_tide", "aurora/AuroraUltimates.IronTide", "5+tier/2 as the
 reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.ThousandDoors", "ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near", 0, 10 * 1.8 + 13,
          factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
+reviewed("entropy_everything_goes", "entropy/EntropyUltimates.EverythingGoes", "all four places (26) at 1.1+.1*tier as the edge comes back, and 6+tier", 0, 26 * 1.4 + 9, n=3, factor=.42,
+         note="It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing.")
 utility_reviews("combat/Ultimates (Defense and Support)", [
     ("aurora_magnetosphere", "Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12"),
     ("aurora_northern_lights", "Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little"),
@@ -740,6 +764,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("sunborn_long_day", "Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared"),
     ("worldwalking_other_side", "Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional)"),
     ("worldwalking_crossroads", "Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend"),
+    ("entropy_nothing_lands", "Nothing Lands: 10 s, within 12, of shots rotting, bombs coughing and blows of up to 30 folding on a sleeve; the blade that struck breaks (conditional)"),
+    ("entropy_good_as_new", "Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional)"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -791,7 +817,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "superspeed":"speed/SpeedStyle", "quake":"quake/QuakeStyle", "cryokinesis":"cryo/CryoStyle",
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
-               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle"}
+               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle",
+               "entropy":"entropy/OpenHandStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -915,6 +942,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "crescent kick 1+.2*tier, then a step out of reach", "the afterimage's shot 1.2, then a shot at 2x")),
     ("worldwalking", .87, 1.5, 2, 1.05, 3, .9 + .87 * 2, ("cut .75+.12*tier", "the third cut 1.3+.2*tier, leaving a seam", "low turning cut .9+.15*tier",
         "the pieces cut on their way back .9, then a cut at 2x")),
+    ("entropy", .83, 1.4, 1, 1, 1, 1 + .83 * 2, ("open hand .7+.1*tier (heel) or .75+.12*tier (back of it)", "both palms 1.2+.2*tier, and a free print",
+        "palm to the knee .85+.15*tier, and old legs get older", "a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1052,7 +1081,7 @@ CAPSTONE_POWER_LEVEL = 18
 POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # The new world's powers (2.0): four branches, every node at the Level its page gives it (the tree's own "power_level"),
 # up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
-NEW_POWERS = ("aurora", "sunborn", "worldwalking")
+NEW_POWERS = ("aurora", "sunborn", "worldwalking", "entropy")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 

@@ -1428,6 +1428,84 @@ def worldwalking():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def entropy():
+    """Entropy: everything dry. A bare palm laid on a thing (skin, no slap to it), and after it the sound of years: rust
+    creeping, thousands of tiny flakes lifting, first a few and then all over, over a hinge that hasn't been moved for a
+    century (stick and slip, low). What gives way does it hollow: one rotten crack with no ring left in it, then the pieces,
+    then a long fall of grit that thins out to single grains. Never a clean strike of metal (Aurora's), no stone slam
+    (Geokinesis's), no crackle that is hot (Pyrokinesis's): all of it is dull above and dry below."""
+
+    def palm(t, at, k, weight=1.0):
+        """An open hand: soft, wide, no attack to speak of, and the dry skin of it moving."""
+        rub = bp(pink(len(t)), 500, 3400) * swell(t, at + .03, at + .2) * (.7 + .3 * np.sin(2 * np.pi * 23 * t))
+        return thump(t, 126 * k, 74, .07, at, .03, .006, .12) * weight + rub * .4
+
+    def creep(t, at, long, first, last, k=1.0):
+        """Rust running: flakes lifting, from first to last a second."""
+        u = np.clip((t - at) / long, 0, 1)
+        flakes = crackle(t, first * (last / first) ** u, .0011, 700 * k, 5200 * k, at, at + long)
+        grit = bp(white(len(t)), 1500, 4200) * flutter(t, 38, .85) * np.where((t >= at) & (t < at + long), u ** 1.4, 0)
+        return flakes * .62 + grit * .12
+
+    def hinge(t, at, long, f, k=1.0):
+        """Stick and slip: a groan made of separate catches, that never settles on a note."""
+        u = np.clip((t - at) / long, 0, 1)
+        gone, now, times = at, at, []
+        while now < at + long:
+            times.append(now)
+            now += rng.uniform(.6, 1.5) / (f * (1 + .7 * ((now - gone) / long)))
+        catches = grains(t, times, .0022, 180, 1500 * k)
+        body = sum(g * ring(t, r * k, .22, at, .05) for r, g in ((233, .2), (311, .14), (467, .1)))
+        return (catches * .8 + body * .3) * np.where((t >= at) & (t < at + long), np.sin(np.pi * u) ** .6, 0)
+
+    def rot(t, at, k, big=1.0):
+        """It goes: one rotten crack, dead at once."""
+        crack = burst(t, .006, 420, 3600, at) * 1.2 + burst(t, .014, 260, 1500, at + .013) * .9 + burst(t, .02, 200, 900, at + .031) * .7
+        hollow = ring(t, 196 * k, .035, at) * .8 + ring(t, 331 * k, .022, at) * .5
+        return (crack + hollow + thump(t, 112 * k, 46, .1 * big, at) * .8) * big
+
+    def falls(t, at, long, much, lo=350, hi=5200):
+        """What it was, coming down: pieces, grit, single grains."""
+        u = np.clip((t - at) / long, 0, 1)
+        pieces = grains(t, poisson(t, 34 * much * (1 - u) ** 2, at, at + long * .6), .006, 260, 2100)
+        grit = crackle(t, 900 * much * (1 - u) ** 3 + 4, .0016, lo, hi, at, at + long)
+        dust = bp(pink(len(t)), 300, 2200) * np.where(t >= at, (1 - u) ** 2 * np.clip((t - at) / .05, 0, 1), 0)
+        return pieces * .7 + grit * .4 + dust * .3 * much
+
+    def cast(k):
+        t = T(.95)
+        return reverb(palm(t, .01, k) * 1.1 + creep(t, .1, .72, 18, 420, k) * .85 + hinge(t, .22, .34, 30, k) * .16, .35, .16, 5200)
+
+    def heavy(k):
+        t = T(2.5)
+        return reverb(palm(t, 0, k * .8, 1.3) + creep(t, .06, .55, 60, 1500, k) + hinge(t, .1, .5, 24, k * .7) * .55 + rot(t, .62, k * .7, 1.5) +
+                      rot(t, .74, k * .9, .8) * .7 + falls(t, .66, 1.7, 2.2) * 1.1 + thump(t, 64 * k, 30, .5, .63) * .9, 1.0, .3, 4200)
+
+    def charge(k):
+        t = T(1.4)
+        return reverb(creep(t, 0, 1.36, 12, 1700, k) * 1.1 + hinge(t, .15, 1.15, 17, k * .8) * .5 + lp(brown(len(t)), 190) * ramp(t, 0, 1.4, 2) * .4, .5, .2, 5000)
+
+    def impact(k):
+        t = T(.8)
+        return reverb(rot(t, 0, k) * 1.1 + falls(t, .03, .7, 1.1) * .9, .3, .17, 5200)
+
+    def end(k):
+        t = T(1.2)
+        return reverb(falls(t, 0, 1.1, .5, 500, 4600) * 1.2 + palm(t, .02, k * .9, .3) * .5, .4, .2, 5000)
+
+    def strike(k):
+        t = T(.32)
+        return palm(t, .03, k, 1.2) * 1.1 + burst(t, .008, 350, 2100, .032) * .7 + creep(t, .06, .22, 90, 40, k) * .4
+
+    def dodge(k):
+        t = T(.5)
+        cloth = sweep(pink(len(t)), path(t, [(0, 700 * k), (.14, 2300 * k), (.5, 600 * k)]), .7) * swell(t, .12, .42)
+        along = bp(white(len(t)), 900, 3800) * flutter(t, 46, .8) * swell(t, .2, .4)
+        return cloth + along * .35 + falls(t, .16, .3, .3) * .4
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1435,7 +1513,8 @@ POWERS = dict(
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
-    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking,
+    entropy=entropy)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1465,6 +1544,7 @@ SUBTITLES = {
     "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
     "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
     "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
+    "entropy": ("Dust sifts", "Something old gives way", "Rust creeps", "Rust flakes and falls", "Dust settles", "An open palm lands", "Dust stirs"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 
