@@ -971,9 +971,9 @@ public enum Piece {
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
     // Overgrowth (overgrowth/*, drawn by OvergrowthArt), the same way. The plants themselves are sent on their own (PlantPayload).
     OG_CHIPS(26), OG_PICK(16), OG_THORN(12), OG_GREEN(16), OG_MEND(26), OG_SPROUT(18), OG_STRUCK(14), OG_AWAKEN(80), OG_THROWN(40), OG_BURST(26), OG_FED(18),
-    OG_LASH(14), OG_REACH(26), OG_COIL(26), OG_CREEP(30), OG_GRAFT(26), OG_KNOT(30), OG_SPRING(34), OG_LANDED(16), OG_SNAG(30), OG_VOLLEY(30), OG_CROP(44),
+    OG_LASH(14), OG_REACH(26), OG_COIL(26), OG_CREEP(30), OG_GRAFT(26), OG_KNOT(30), OG_SPRING(96), OG_LANDED(16), OG_SNAG(30), OG_VOLLEY(30), OG_CROP(44),
     OG_TIMBER(56), OG_WILD(40), OG_SELF(40), OG_SPLIT(30), OG_DANDELION(16), OG_QUILLS(18), OG_MAST(34), OG_SLEEP(90), OG_TENDED(16), OG_CANE(11), OG_HEAVE(24),
-    OG_UPROOT(26), OG_YEAR(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.YEAR + 26), OG_ULT_TRAP(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.TRAP + 24), OG_ULT_OAK(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.OAK + 24), OG_ULT_ORCHARD(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.ORCHARD + 24),
+    OG_UPROOT(26), OG_BOUGH(24), OG_YEAR(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.YEAR + 26), OG_ULT_TRAP(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.TRAP + 24), OG_ULT_OAK(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.OAK + 24), OG_ULT_ORCHARD(com.jayptucker.heroesevolved.overgrowth.GrowthGeometry.ORCHARD + 24),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
 

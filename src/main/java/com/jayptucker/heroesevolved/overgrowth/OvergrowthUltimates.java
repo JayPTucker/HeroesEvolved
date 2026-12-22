@@ -110,7 +110,7 @@ public final class OvergrowthUltimates {
             if (age % 4 == 0) for (LivingEntity t : others(trunk.add(0, 1, 0), OAK_REACH * .72)) {
                 if (age - swept.getOrDefault(t.getUUID(), -100) < 32) continue;
                 swept.put(t.getUUID(), age);
-                piece(Piece.OG_ULT_OAK, fork(), Casts.centre(t), 1, null, 2);
+                piece(Piece.OG_BOUGH, fork(), Casts.centre(t), 1, null, 2);
                 hit(t, 5 + tier * .5F);
                 shove(t, trunk, 1.35, .45);
                 sound(Casts.centre(t), SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, .5F);
@@ -120,14 +120,14 @@ public final class OvergrowthUltimates {
             if (everySecond()) for (LivingEntity f : friends(OAK_REACH + 4)) if (ours(f)) StyleOps.heal(f, .5F);
         }
         private void caught(Entity shot) {
-            piece(Piece.OG_ULT_OAK, fork(), shot.position(), 1, null, 1);
+            piece(Piece.OG_BOUGH, fork(), shot.position(), 1, null, 1);
             if (bough++ % 2 == 0) sound(shot.position(), SoundEvents.WOOD_HIT, 1.2F, .9F);
             shot.discard();
         }
         @Override public boolean deflects(LivingEntity body) { return age >= OAK_UP && ours(body); }
         @Override public void turn(Entity shot) {
             if (shot != null) caught(shot);
-            else piece(Piece.OG_ULT_OAK, fork(), player.position().add(facing.scale(1.6)).add(0, 1.3, 0), 1, null, 1);
+            else piece(Piece.OG_BOUGH, fork(), player.position().add(facing.scale(1.6)).add(0, 1.3, 0), 1, null, 1);
         }
         @Override protected void finish() { sound(trunk, SoundEvents.AZALEA_LEAVES_FALL, 2, .5F); }
     }

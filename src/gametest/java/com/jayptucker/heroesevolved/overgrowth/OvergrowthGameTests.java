@@ -135,7 +135,7 @@ public final class OvergrowthGameTests {
         });
         hero.after(105, () -> {
             float up = friend.p.getHealth() - 4;
-            hero.ok(up >= 4 && up <= 11, "Two of the four count, a health a second each at most: " + up);
+            hero.ok(up >= 4 && up <= 12, "Two of the four count, a health a second each (six beats at most; all four would be 24): " + up);
             tap(hero, SPRING);
         });
         float[] then = new float[1];

@@ -64,7 +64,6 @@ public final class ClientPlants {
         @Override public double size() { return size; }
         @Override public double growth() { return growth(0); }
         @Override public double lived() { return lived(0); }
-        @Override public int state() { return state; }
         @Override public int seed() { return seed; }
         @Override public List<Vec3> path() { return path(0); }
         @Override public Entity on() { var level = Minecraft.getInstance().level; return on < 0 || level == null ? null : level.getEntity(on); }
@@ -81,6 +80,9 @@ public final class ClientPlants {
         public double growth(float partial) { return Math.min(GrowthGeometry.SWOLLEN, growth + rate * (at() - told + part(partial))); }
         public float lived(float partial) { return at() - born + part(partial); }
         private double moved(float partial) { return before == null ? 1 : Math.clamp((at() - told + part(partial)) / MOVES, 0, 1); }
+        /** It is on its way from where it last was: a hedge leaning over, a tree on its roots. */
+        public boolean moving() { return moved(0) < 1; }
+        @Override public int state() { return state; }
         public Vec3 root(float partial) { double k = moved(partial); return k >= 1 ? root : before.root.lerp(root, k); }
         public Vec3 dir(float partial) { double k = moved(partial); if (k >= 1) return dir; Vec3 v = before.dir.lerp(dir, k); return v.lengthSqr() < 1e-6 ? dir : v.normalize(); }
         public Vec3 off(float partial) { double k = moved(partial); return k >= 1 ? off : new Vec3(off.x, before.off.y + (off.y - before.off.y) * k, off.z); }
