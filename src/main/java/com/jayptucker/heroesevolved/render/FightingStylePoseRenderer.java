@@ -156,6 +156,12 @@ public final class FightingStylePoseRenderer {
             }
             // The whole sword's great cut: once round under it (worldwalking/WorldwalkingGeometry.rend).
             case WW_REND -> { twist = com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.rendTurn(age) * handed; drop = .1F * smooth(age / 3F) * (1 - smooth((age - 12) / 5F)); }
+            // Willow's low turn: once round on the front foot, the cane at the end of the arm.
+            case OG_SWEEP -> {
+                float spin = Mth.clamp(age / 8F, 0, 1);
+                twist = 360 * handed * (1 - (1 - spin) * (1 - spin));
+                drop = .16F * smooth(age / 2F) * (1 - smooth((age - 9) / 4F));
+            }
             case CRYO_SPIN -> {
                 float spin = Mth.clamp(age / 9F, 0, 1);
                 twist = 360 * handed * (1 - (1 - spin) * (1 - spin));

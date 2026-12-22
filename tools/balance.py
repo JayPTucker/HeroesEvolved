@@ -289,10 +289,18 @@ act("worldwalking_step_aside", "worldwalking", 1, "quick", "up to 4 blocks in pi
 act("worldwalking_sheathe", "worldwalking", 2, "quick", "3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move", fixed=11, cd=1.2)
 act("worldwalking_exile", "worldwalking", 3, "heavy", "a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second)", dmg=2.5, ctrl=3, cd=3.5, drain=4.4)
 act("worldwalking_borrowed_ground", "worldwalking", 4, "quick", "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands", fixed=16, cd=4.5)
+# --- Overgrowth (2.0, December 2026). What is planted costs nothing more and goes on growing, so half of what it does is
+# paid for by waiting for it (and by Spring, which picks it); hurrying it costs a ring of bark an age on top.
+act("overgrowth_burr", "overgrowth", 1, "basic", "a burr that pricks, then drags; picked ripe (8 s, or 4 on a foe) a pod of 9 within 3. Fixed: time pays for the pod", fixed=7, cd=.5)
+act("overgrowth_tendril", "overgrowth", 1, "quick", "a leash up to 16 blocks that shortens over 8 s; picked ripe, 7 and a throw", fixed=8, cd=.8)
+act("overgrowth_spring", "overgrowth", 2, "quick", "picks what was planted: each strikes for what it is worth. Fixed: planting it was paid for already", fixed=6, cd=.7)
+act("overgrowth_hedge", "overgrowth", 3, "heavy", "seven blocks of thorns that stop shots and hold foes; picked ripe, a volley of 6.5", fixed=16, cd=3.5)
+act("overgrowth_tree", "overgrowth", 4, "quick", "a trunk, then a crown nine wide; picked ripe, 13 to whoever is beneath", fixed=22, cd=5)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
-                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking"]
+                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
+                "overgrowth"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -696,6 +704,18 @@ reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*t
          note="Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2.")
 reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam", 0, 11 * 2.8, factor=.7, extra=11 * .45, old_extra=0, ctrl=1, util=4,
          note="Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash).")
+# Overgrowth (2.0). Base damage, before NewPowers.grown.
+reviewed("overgrowth_quills", "overgrowth/OvergrowthNodes#quills", "6 to everyone within 3.6, thrown back; it also costs two rings of bark", 0, 6, n=2, factor=.9, ctrl=.4)
+reviewed("overgrowth_knot", "overgrowth/Tendril#knot", "3 to each foe on a leash as they meet, tied for 3 s", 0, 3, n=2, ctrl=3, util=3,
+         note="Only foes already on a leash: each Tendril was paid for.")
+utility_reviews("overgrowth/OvergrowthNodes", [("overgrowth_trellis", "Trellis: a wall to climb for a minute, or a net over a gap"),
+    ("overgrowth_poppies", "Poppies: foes who stay in five blocks of them sleep 4 s, and wake to a doubled blow"),
+    ("overgrowth_pocket_seed", "Pocket Seed: 2 s of shelter for a friend at 4 hearts, once"),
+    ("overgrowth_mast_year", "Mast Year: 6 s of planting in threes; each plant is still paid for once")])
+reviewed("overgrowth_four_seasons", "overgrowth/FourSeasons#tick", "3.5 in spring, 1.7 five times in autumn, 7 in winter; hung up through summer", 0, 3.5 + 5 * 1.7 + 7, n=3, factor=.8, ctrl=1.3,
+         note="Shown on the ground for a second first, and it never moves; the hits are spread over four seconds.")
+reviewed("overgrowth_wood_walks", "overgrowth/WoodWalks#tick", "a bough of 5+2.5*size every 1.3 s from each tree that reaches somebody, for 12 s", 0, 4 * 7.5, n=2, factor=.8, ctrl=.5,
+         note="Slow enough to walk away from: about four swings of its nine land. More trees need more plants, each paid for.")
 
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
@@ -732,6 +752,8 @@ reviewed("aurora_iron_tide", "aurora/AuroraUltimates.IronTide", "5+tier/2 as the
          note="Only foes in iron ride it all the way; anyone else is bowled aside before the crash.")
 reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.ThousandDoors", "ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near", 0, 10 * 1.8 + 13,
          factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
+reviewed("overgrowth_flytrap", "overgrowth/OvergrowthUltimates.Flytrap", "4+.4*tier as it shuts and three times as it chews, 7+tier as it spits; 4, then 3 three times, to those near", 0, 4 * 6 + 12,
+         factor=1, extra=13 * .4 * 2 * .5, old_extra=0, ctrl=3, note="Held from the snap to the spit (3 s); the splash is two bystanders at 40%, half of whom walk out of it.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
 utility_reviews("combat/Ultimates (Defense and Support)", [
     ("aurora_magnetosphere", "Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12"),
@@ -740,6 +762,8 @@ utility_reviews("combat/Ultimates (Defense and Support)", [
     ("sunborn_long_day", "Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared"),
     ("worldwalking_other_side", "Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional)"),
     ("worldwalking_crossroads", "Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend"),
+    ("overgrowth_old_oak", "Old Oak: 12 s of shots caught within 9 and foes swept off (5+tier/2, once in 1.6 s each)"),
+    ("overgrowth_harvest_home", "Harvest Home: friends within 24 healed 10+tier, cleansed, all their stamina back, the downed raised"),
     ("absorb_drink", "Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional)"),
     ("absorb_transfusion", "Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration"),
     ("amp_lights_back_on", "Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional)"),
@@ -791,7 +815,8 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "superspeed":"speed/SpeedStyle", "quake":"quake/QuakeStyle", "cryokinesis":"cryo/CryoStyle",
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
-               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle"}
+               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle",
+               "overgrowth":"overgrowth/WillowStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -915,6 +940,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "crescent kick 1+.2*tier, then a step out of reach", "the afterimage's shot 1.2, then a shot at 2x")),
     ("worldwalking", .87, 1.5, 2, 1.05, 3, .9 + .87 * 2, ("cut .75+.12*tier", "the third cut 1.3+.2*tier, leaving a seam", "low turning cut .9+.15*tier",
         "the pieces cut on their way back .9, then a cut at 2x")),
+    ("overgrowth", .85, 2.2, 1, 1.55, 3, .85 * 2, ("a cane .75+.1*tier, .6x to anyone beside", "a root 1.2+.2*tier that throws them up, with a burr on", "a low turn .8+.15*tier, off their feet",
+        "the bend comes out of the back: a cane at 2x that throws")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1052,7 +1079,8 @@ CAPSTONE_POWER_LEVEL = 18
 POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # The new world's powers (2.0): four branches, every node at the Level its page gives it (the tree's own "power_level"),
 # up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
-NEW_POWERS = ("aurora", "sunborn", "worldwalking")
+NEW_POWERS = ("aurora", "sunborn", "worldwalking",
+              "overgrowth")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1534,7 +1562,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Overgrowth) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")

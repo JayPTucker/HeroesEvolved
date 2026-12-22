@@ -42,7 +42,8 @@ public final class Gestures {
             ArmPose.SUN_GATHER, ArmPose.SUN_BLAST_HOLD, ArmPose.SUN_BEAM, ArmPose.SUN_FLASH_HOLD,
             ArmPose.SUN_STEER, ArmPose.SUN_PRISM_HOLD, ArmPose.SUN_SHIELD, ArmPose.SUN_HOVER, ArmPose.SUN_DRINK,
             ArmPose.SUN_ARRAY, ArmPose.SUN_AWAKEN, ArmPose.WW_SHEATHE_HANG, ArmPose.WW_EXILE_HOLD, ArmPose.WW_DRAW_OUT,
-            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN);
+            ArmPose.WW_CATCH, ArmPose.WW_CHOOSE, ArmPose.WW_GUARD, ArmPose.WW_AWAKEN,
+            ArmPose.OG_FEED, ArmPose.OG_SPRING, ArmPose.OG_DRAW, ArmPose.OG_STOMP, ArmPose.OG_DRIFT, ArmPose.OG_WOODEN, ArmPose.OG_AWAKEN);
 
     /** Tries a body on gestures that don't have one yet. */
     public interface Trial {
@@ -147,6 +148,12 @@ public final class Gestures {
                     WW_HEAVE, WW_CLAP, WW_WALK_IN, WW_WALK_OUT, WW_HAND, WW_SKIP, WW_SHATTERPOINT, WW_BROKEN,
                     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT,
                     WW_CAGE, WW_SELF, WW_DOORS, WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.body(pose, age);
+            case OG_SHAKE, OG_SLAP, OG_SOW, OG_FEED, OG_SOW_THROW, OG_SCATTER, OG_PRESS, OG_REACH, OG_COIL, OG_TRIP,
+                    OG_BEND_DOWN, OG_WRAP, OG_HAUL, OG_KNOT, OG_GATHER, OG_SPRING, OG_PASS, OG_PLUCK, OG_PICK,
+                    OG_STOMP, OG_LANDED, OG_RAISE, OG_TRAIL, OG_BOWER, OG_CANE, OG_DRAW, OG_HOLLOW, OG_HEAVE,
+                    OG_RIDE_UP, OG_LEAP, OG_QUILLS, OG_MAST, OG_WILD, OG_BURST_OUT, OG_WOODEN, OG_STEP_OUT,
+                    OG_STEP_ON, OG_DRIFT, OG_WHIP, OG_WHIP_BACK, OG_SNAP_BACK, OG_SWEEP, OG_SWAY, OG_SWAY_LEFT,
+                    OG_SWAY_RIGHT, OG_BACKBEND, OG_PALMS, OG_ARISE, OG_TRAP, OG_CALL_UP, OG_AWAKEN -> com.jayptucker.heroesevolved.overgrowth.OvergrowthMotion.body(pose, age);
             default -> BodyPose.NONE;
         };
     }

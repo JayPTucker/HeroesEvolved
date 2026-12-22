@@ -36,9 +36,11 @@ public final class NewPowerSweepGameTests {
     private static final Map<ResourceLocation, List<String>> MOVES = Map.of(
             NewPowers.AURORA, List.of("aurora_pull", "aurora_ribbons", "aurora_volley", "aurora_repulse", "aurora_field"),
             NewPowers.SUNBORN, List.of("sunborn_sunshot", "sunborn_burning_glass", "sunborn_flash", "sunborn_sunspot", "sunborn_prism"),
-            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"));
+            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"),
+            NewPowers.OVERGROWTH, List.of("overgrowth_burr", "overgrowth_tendril", "overgrowth_spring", "overgrowth_hedge", "overgrowth_tree"));
     /** How many skills each tree has. */
-    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33);
+    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33,
+            NewPowers.OVERGROWTH, 36);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -68,9 +70,13 @@ public final class NewPowerSweepGameTests {
         // Sneaking, Sheathe calls home only the seam they look at: one has to stand there first.
         boolean seam = move.equals("worldwalking_sheathe") && how == Press.SNEAK;
         Vec3 hung = hero.p.position().add(0, 1.4, 3);
+        // Spring picks what is planted: a tendril takes hold of them first.
+        boolean planted = move.equals("overgrowth_spring");
+        if (planted) hero.check(() -> plant(hero, foe));
         if (seam) hero.check(() -> com.jayptucker.heroesevolved.worldwalking.Seams.open(hero.p, hung, new Vec3(0, 1, 0), 2.4, 1, false, 0, 200));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
+            if (planted) { hero.ready(); hero.look(Casts.centre(foe)); }
             switch (how) {
                 case AIR -> hero.lift(1.6);
                 case SPRINT -> hero.p.setSprinting(true);
@@ -88,12 +94,21 @@ public final class NewPowerSweepGameTests {
             h.assertTrue(result == AbilityUseResult.SUCCESS, name + " casts: " + result);
             if (!held) hero.release(move);
         };
-        if (seam) hero.after(4, cast); else hero.check(cast);
-        if (held) hero.after(40, () -> hero.release(move));
-        hero.finish(held ? 120 : 90, () -> {
+        if (seam) hero.after(4, cast);
+        else if (planted) hero.after(16, cast);
+        else hero.check(cast);
+        if (held) hero.after(planted ? 56 : 40, () -> hero.release(move));
+        hero.finish((held ? 120 : 90) + (planted ? 20 : 0), () -> {
             h.assertTrue(hero.p.isAlive() && hero.p.getHealth() == hero.p.getMaxHealth(), name + " never hurts its own caster: " + hero.p.getHealth());
             h.assertFalse(Press.held(hero.p, move), name + " knows its key is up");
         });
+    }
+
+    /** A tendril of the hero's takes hold of {@code foe}. */
+    private static void plant(NewHero hero, net.minecraft.world.entity.LivingEntity foe) {
+        hero.look(Casts.centre(foe));
+        hero.ok(hero.press("overgrowth_tendril") == AbilityUseResult.SUCCESS, "Fixture: a tendril reaches for them");
+        hero.release("overgrowth_tendril");
     }
 
     private static Wolf wolf(NewHero hero) {
@@ -126,16 +141,34 @@ public final class NewPowerSweepGameTests {
                 case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
+                case "overgrowth_pocket_seed" -> { wolf(hero); hero.look(hero.p.position().add(-2.5, .6, 3)); }
+                case "overgrowth_trellis" -> { wall(hero, true); hero.look(hero.p.position().add(-3, 1.6, 0)); }
+                case "overgrowth_knot" -> { plant(hero, foe); hero.ready(); }
                 default -> hero.look(Casts.centre(foe));
             }
+            if (node.equals("overgrowth_knot")) return;
             AbilityUseResult result = hero.press(node);
             h.assertTrue(result == AbilityUseResult.SUCCESS, node + " casts: " + result);
         });
+        if (node.equals("overgrowth_knot")) {
+            // It ties two or more: a second tendril takes a second foe first.
+            var other = hero.foe(2, 6, true);
+            hero.after(12, () -> plant(hero, other));
+            hero.after(26, () -> { hero.ready(); h.assertTrue(hero.press(node) == AbilityUseResult.SUCCESS, node + " casts"); });
+        }
         hero.after(30, () -> hero.release(node));
         hero.finish(220, () -> {
             h.assertTrue(hero.p.isAlive() && hero.p.getHealth() == hero.p.getMaxHealth(), node + " never hurts its own caster: " + hero.p.getHealth());
+            if (node.equals("overgrowth_trellis")) wall(hero, false);
             if (friend != null) friend.clean();
         });
+    }
+
+    /** A wall four high, three to the hero's right, for vines to climb. */
+    private static void wall(NewHero hero, boolean up) {
+        var foot = hero.p.blockPosition().west(3);
+        for (int y = 0; y < 4; y++) for (int z = -1; z <= 1; z++) hero.h.getLevel().setBlockAndUpdate(foot.offset(0, y, z),
+                (up ? net.minecraft.world.level.block.Blocks.STONE : net.minecraft.world.level.block.Blocks.AIR).defaultBlockState());
     }
 
     /** The trees: any earlier skill of a branch opens the next, one of each evolved pair, three capstones by Level 30. */
@@ -177,7 +210,8 @@ public final class NewPowerSweepGameTests {
     /** Each pose the three powers show has a body. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
-        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_")) {
+        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_")
+                || pose.name().startsWith("OG_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

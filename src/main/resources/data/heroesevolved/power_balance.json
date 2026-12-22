@@ -1352,6 +1352,61 @@
     "note": "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands"
   },
   {
+    "power": "overgrowth",
+    "action": "overgrowth_burr",
+    "unlock": 1,
+    "energy": 7,
+    "cooldown": 10,
+    "base_energy": 7,
+    "base_cooldown": 10,
+    "role": "basic",
+    "note": "a burr that pricks, then drags; picked ripe (8 s, or 4 on a foe) a pod of 9 within 3. Fixed: time pays for the pod"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_tendril",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 16,
+    "base_energy": 8,
+    "base_cooldown": 16,
+    "role": "quick",
+    "note": "a leash up to 16 blocks that shortens over 8 s; picked ripe, 7 and a throw"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_spring",
+    "unlock": 2,
+    "energy": 6,
+    "cooldown": 14,
+    "base_energy": 6,
+    "base_cooldown": 14,
+    "role": "quick",
+    "note": "picks what was planted: each strikes for what it is worth. Fixed: planting it was paid for already"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_hedge",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 70,
+    "base_energy": 16,
+    "base_cooldown": 70,
+    "role": "heavy",
+    "note": "seven blocks of thorns that stop shots and hold foes; picked ripe, a volley of 6.5"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_tree",
+    "unlock": 4,
+    "energy": 22,
+    "cooldown": 100,
+    "base_energy": 22,
+    "base_cooldown": 100,
+    "role": "quick",
+    "note": "a trunk, then a crown nine wide; picked ripe, 13 to whoever is beneath"
+  },
+  {
     "power": "pyrokinesis",
     "action": "style_pyrokinesis_strike",
     "energy": 2,
@@ -1904,6 +1959,46 @@
   {
     "power": "worldwalking",
     "action": "style_worldwalking_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,
