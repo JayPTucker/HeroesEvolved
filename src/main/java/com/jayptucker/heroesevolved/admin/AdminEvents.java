@@ -147,18 +147,29 @@ public final class AdminEvents {
                         + " fugitive prefer a haven). Cancel sends every party on its way.",
                 !com.jayptucker.heroesevolved.travel.Travellers.all().isEmpty(), player,
                 "Pedlar", "Healer", "Caravan", "Refugees", "Fugitive", "Wanderer"));
-        var overworld = server.overworld();
+        // The world whose villages the selected player means: theirs, or the old one.
+        var home = target == null ? server.overworld() : com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel());
+        boolean here = player && target.level() == home;
+        int onRoad = com.jayptucker.heroesevolved.village.Villages.worlds(server).stream().mapToInt(com.jayptucker.heroesevolved.village.Settlers::onRoad).sum();
         out.add(entry("population", "Town population", false, near + " / cancel: everyone on the road between towns",
-                (player && target.level() == overworld ? com.jayptucker.heroesevolved.village.Settlers.describe(overworld, target.blockPosition())
-                        : com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) + " on the road between towns.")
+                (here ? com.jayptucker.heroesevolved.village.Settlers.describe(home, target.blockPosition())
+                        : onRoad + " on the road between towns.")
                         + " Settle newcomers moves anyone from elsewhere near the town's bell in now; Send a migrant sets someone from"
                         + " the busiest town near it on the road to it, due at once; Arrive now brings everyone on the road into their"
-                        + " town wherever it is loaded. Cancel turns everyone on the road back to the town they left.",
-                com.jayptucker.heroesevolved.village.Settlers.onRoad(overworld) > 0, player && target.level() == overworld,
-                "Settle newcomers", "Send a migrant", "Arrive now"));
-        boolean here = player && target.level() == overworld;
+                        + " town wherever it is loaded. Found a town makes one of the nearest bell, even a player's (towns are otherwise"
+                        + " only generated); Forget this town makes a home again of one that was never generated. Cancel turns everyone on"
+                        + " the road back to the town they left.",
+                onRoad > 0, here,
+                "Settle newcomers", "Send a migrant", "Arrive now", "Found a town", "Forget this town"));
+        out.add(entry("town", "Town shops, police and streets", false, near + " / cancel: everyone the police are after",
+                (here ? com.jayptucker.heroesevolved.town.Shops.status(home, target.blockPosition()) : "Select a player near a town of the new world.")
+                        + " Fill every post puts a keeper in each empty shop and an officer at each empty place at the station now, instead of"
+                        + " the next day; Lay a street starts the town on its next lane, with lots to build on. Cancel forgives everyone who"
+                        + " hurt a townsperson and holsters every officer's gun.",
+                com.jayptucker.heroesevolved.town.Police.anyoneInTrouble(), here,
+                "Fill every post", "Lay a street"));
         out.add(entry("mayor", "Mayors and statues", false, near + " / cancel: open thanks (selected player's village, else the server)",
-                (here ? com.jayptucker.heroesevolved.village.Mayors.status(overworld, target.blockPosition())
+                (here ? com.jayptucker.heroesevolved.village.Mayors.status(home, target.blockPosition())
                         : com.jayptucker.heroesevolved.village.Mayors.open(server) + " thanks open on the server.")
                         + " Appoint chooses a new mayor; Thank as a save opens thanks for the player as if they had just saved the"
                         + " village (with a statue: their statue waits for the mayor to unveil); Raise my statue puts it up now;"
@@ -331,6 +342,16 @@ public final class AdminEvents {
                 com.jayptucker.heroesevolved.flare.SolarFlare.begun(server), true,
                 "Start the countdown", "Jump to the last hours", "Hit now", "Replay the eruption", "Clear the flare",
                 "Jump to its last day", "A day after it hit", "Its worst (3 days on)"));
+        out.add(entry("meridian", "Relay stations and Noonday", true, (player ? target.getName().getString() : "Select a player") + " / cancel: the new world's countdown (whole server)",
+                com.jayptucker.heroesevolved.flare.FlareWatch.status(server) + " Finding the readings at Noonday starts it, for real: Find the readings does that for this player and their team."
+                        + " Go to takes them near the nearest one of the new world. Cancel stops the countdown and forgets who knew.",
+                com.jayptucker.heroesevolved.flare.FlareWatch.revealed(server), true,
+                "Go to a relay station", "Go to Noonday", "Find the readings", "Hits in a day", "Hits in a minute", "Guards stand down"));
+        out.add(entry("turning", "Turning the flare", true, (player ? target.getName().getString() : "Select a player") + " / cancel: masts, the Director and the push (whole server)",
+                com.jayptucker.heroesevolved.turning.TurningCommands.status(server) + " Start the fight takes this player to Noonday's ring by day with the masts turned. Next goes on to his next phase, his end, or the rings full."
+                        + " Cancel ends it and forgets the masts, the plan and that he was beaten.",
+                com.jayptucker.heroesevolved.turning.NoonFight.now() != null, true,
+                "Go to Guynorman", "He has a plan", "Turn the nearest mast", "Turn every mast", "Start the fight", "Next stage", "Start the push", "Stop the fight"));
         return List.copyOf(out);
     }
 
@@ -501,17 +522,24 @@ public final class AdminEvents {
                         : target.getName().getString() + " wasn't in the Asylum.";
             };
             case "mayor" -> switch (variant) {
-                case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(server.overworld(), target.blockPosition());
+                case 0 -> com.jayptucker.heroesevolved.village.Mayors.appointNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
                 case 1 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, false);
                 case 2 -> com.jayptucker.heroesevolved.village.Mayors.thankNow(target, true);
                 case 3 -> com.jayptucker.heroesevolved.village.Mayors.statueNow(target);
-                case 4 -> com.jayptucker.heroesevolved.village.Mayors.convertNear(server.overworld(), target.blockPosition());
-                default -> com.jayptucker.heroesevolved.village.Mayors.clearNear(server.overworld(), target.blockPosition());
+                case 4 -> com.jayptucker.heroesevolved.village.Mayors.convertNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                default -> com.jayptucker.heroesevolved.village.Mayors.clearNear(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
             };
+            case "town" -> {
+                var world = com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel());
+                yield variant == 0 ? com.jayptucker.heroesevolved.town.Shops.fill(world, target.blockPosition())
+                        : com.jayptucker.heroesevolved.town.TownLanes.layNear(world, target.blockPosition());
+            }
             case "population" -> switch (variant) {
-                case 0 -> com.jayptucker.heroesevolved.village.Settlers.settleNow(server.overworld(), target.blockPosition());
-                case 1 -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(server.overworld(), target.blockPosition());
-                default -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(server.overworld());
+                case 0 -> com.jayptucker.heroesevolved.village.Settlers.settleNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                case 1 -> com.jayptucker.heroesevolved.village.Settlers.migrateNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                case 3 -> com.jayptucker.heroesevolved.village.Towns.found(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                case 4 -> com.jayptucker.heroesevolved.village.Towns.forget(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()), target.blockPosition());
+                default -> com.jayptucker.heroesevolved.village.Settlers.arriveNow(com.jayptucker.heroesevolved.village.Villages.world(target.serverLevel()));
             };
             case "foretold" -> variant == 3 ? com.jayptucker.heroesevolved.foretold.ForetoldCommands.dueNow(server)
                     : com.jayptucker.heroesevolved.foretold.ForetoldCommands.paintFor(target,
@@ -639,6 +667,25 @@ public final class AdminEvents {
                 case 7 -> com.jayptucker.heroesevolved.flare.SolarFlare.after(server, com.jayptucker.heroesevolved.flare.FlareGeometry.SWELTER_DAYS);
                 default -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
             };
+            case "meridian" -> switch (variant) {
+                case 0, 1 -> target == null ? "Select an online player to take there." : com.jayptucker.heroesevolved.outpost.OutpostCommands.go(target,
+                        variant == 0 ? com.jayptucker.heroesevolved.outpost.OutpostStructure.RELAY : com.jayptucker.heroesevolved.outpost.OutpostStructure.NOONDAY);
+                case 2 -> target == null ? "Select an online player to find them." : com.jayptucker.heroesevolved.outpost.OutpostCommands.found(target);
+                case 3 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 24 * 3_600_000L);
+                case 4 -> com.jayptucker.heroesevolved.flare.FlareWatch.hitsIn(server, 60_000);
+                default -> com.jayptucker.heroesevolved.outpost.OutpostCommands.standDown(server);
+            };
+            case "turning" -> switch (variant) {
+                case 1 -> com.jayptucker.heroesevolved.turning.TurningCommands.plan(server);
+                case 3 -> com.jayptucker.heroesevolved.turning.TurningCommands.masts(server);
+                case 5 -> com.jayptucker.heroesevolved.turning.NoonFight.next();
+                case 7 -> com.jayptucker.heroesevolved.turning.TurningCommands.stop();
+                default -> target == null ? "Select an online player for this." : switch (variant) {
+                    case 0 -> com.jayptucker.heroesevolved.turning.TurningCommands.visit(target);
+                    case 2 -> com.jayptucker.heroesevolved.turning.TurningCommands.mast(target);
+                    default -> com.jayptucker.heroesevolved.turning.TurningCommands.start(target, variant == 6);
+                };
+            };
             case "timefields" -> {
                 if (variant == 0) com.jayptucker.heroesevolved.time.TimeSlowService.start(target, 5);
                 else com.jayptucker.heroesevolved.time.TimeStopService.start(target, 5);
@@ -667,8 +714,7 @@ public final class AdminEvents {
     public static String incident(ServerPlayer target, Kind kind) {
         var level = target.serverLevel();
         // Prefer a loaded bell, including operator-built villages in worlds without generated structures.
-        var village = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), target.blockPosition(),
-                64, PoiManager.Occupancy.ANY).orElse(null);
+        var village = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, target.blockPosition(), 64).orElse(null);
         if (village == null) village = VillageIncidents.find(level, target.blockPosition(),
                 HeroesEvolvedConfig.COMMON.villageIncidentRange.get(), level.random);
         if (village == null) return "No village within the configured incident range.";
@@ -713,7 +759,9 @@ public final class AdminEvents {
                     if (com.jayptucker.heroesevolved.asylum.Asylum.release(p, false)) let++;
                 yield "Let " + let + " player(s) online out of the Asylum as they were.";
             }
-            case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Settlers.turnBack(server.overworld())
+            case "town" -> "Forgave " + com.jayptucker.heroesevolved.town.Police.standDown(server) + " player(s); every officer's gun is holstered.";
+            case "population" -> "Turned back " + com.jayptucker.heroesevolved.village.Villages.worlds(server).stream()
+                    .mapToInt(com.jayptucker.heroesevolved.village.Settlers::turnBack).sum()
                     + " on the road; they go home to the town they left.";
             case "foretold" -> "Forgot " + com.jayptucker.heroesevolved.foretold.Foretold.clear(server.overworld())
                     + " painting(s) still waiting; their canvases will never come true.";
@@ -746,6 +794,8 @@ public final class AdminEvents {
             case "peter" -> com.jayptucker.heroesevolved.story.companion.PeterHome.sendHome(server);
             case "claire" -> com.jayptucker.heroesevolved.story.claire.ClaireHome.sendHome(server);
             case "flare" -> com.jayptucker.heroesevolved.flare.SolarFlare.clear(server);
+            case "meridian" -> com.jayptucker.heroesevolved.flare.FlareWatch.clear(server);
+            case "turning" -> com.jayptucker.heroesevolved.turning.TurningCommands.reset(server);
             case "hole" -> { com.jayptucker.heroesevolved.endgame.hole.BlackHole.reset(server); yield "Everyone held is let go and the black hole is closed (what it ate of the End stays gone)."; }
             case "newworld" -> com.jayptucker.heroesevolved.newworld.Landfall.endAll();
             case "timefields" -> target != null
@@ -782,8 +832,7 @@ public final class AdminEvents {
         var level = target.serverLevel();
         var raid = level.getRaidAt(target.blockPosition());
         if (raid == null) {
-            var bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), target.blockPosition(),
-                    64, PoiManager.Occupancy.ANY).orElse(null);
+            var bell = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, target.blockPosition(), 64).orElse(null);
             if (bell != null) raid = level.getRaidAt(bell);
         }
         return raid != null && raid.isActive() && !raid.isStopped() ? raid : null;
@@ -791,8 +840,7 @@ public final class AdminEvents {
 
     private static String startRaid(ServerPlayer target) {
         var level = target.serverLevel();
-        var bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), target.blockPosition(),
-                64, PoiManager.Occupancy.ANY).orElse(null);
+        var bell = com.jayptucker.heroesevolved.village.Villages.nearestBell(level, target.blockPosition(), 64).orElse(null);
         if (bell == null) return "No loaded village bell within 64 blocks.";
         if (raidAt(target) != null) return "That village is already being raided.";
         return level.getRaids().createOrExtendRaid(target, bell) != null ? "Started a village raid."

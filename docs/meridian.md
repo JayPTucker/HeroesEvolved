@@ -1,0 +1,77 @@
+# The Bureau of Meridian Survey
+
+A dull government office in the new world that draws maps, as far as anyone in a town knows. In truth it has been watching
+the sun since the night the sky tore, and it knows what is coming. Its relay stations stand between the towns, and
+everything they hear goes to one place: **Noonday**.
+
+Nobody else in the new world knows about the solar flare. Townspeople, the police and the radio only wonder about the
+lights in the sky and the "meteors". That changes when a player finds the Bureau's readings.
+
+## Relay stations
+
+A tall orange and white mast with dishes on it, a light at the top, and a hut at its foot behind a wire fence. They stand
+on high ground where there is some, a few hundred blocks from one to the next, so one is often in sight from the last. Nobody is in them. Some were left
+tidy, with everything running; others were left in a hurry.
+
+| What is there | Where |
+| --- | --- |
+| The operator's log of the sun, the Bureau's order to keep it secret, and a **map that leads to Noonday** | The chest by the desk |
+| Something an operator hid, with a hint about Noonday | Look down |
+| Food and supplies | The barrel by the wall |
+| A look at the land, and a barrel | Up the mast's ladder, on the deck |
+
+## Noonday
+
+A white building with a tower and a great tilted mirror on top. The mirror throws the sun down the tower and into a hall
+far under the ground, where it lands on a table as big as a room, scar and all. About one of the Bureau's places in four is
+a Noonday.
+
+- **Guards** stand at the gate, in the lobby and down in the hall: slate coats, an orange band on the arm, a pistol on the
+  hip. Come within 16 blocks where one can see you and you get **one warning**, four seconds long. Still be there after
+  it, or hurt one of them, and every guard within 64 blocks comes for you.
+- **They give up** once nobody has seen you for 15 seconds, and forget you after two minutes. They see a sneaking or
+  invisible player only from close by. Those you beat don't come back.
+- **The front door isn't the only way in.** Someone in a relay station knew that.
+- **The readings** are in the chest at the head of the sun table, in the hall. Other papers and supplies are in the
+  Director's office, the store of things found in the craters, the guards' ready room, the tower and up by the mirror.
+
+Who the Director is, nobody has written down. You'll meet him ([the-director.md](the-director.md)).
+
+## The countdown
+
+Opening the chest with **The Noonday Readings** starts the solar flare's countdown, for real:
+
+| | |
+| --- | --- |
+| **How long** | Two weeks of **real time**. It runs while you're away and while the server is off |
+| **Who sees it** | Whoever found the readings and everyone on their [team](teams.md), those who join later too. Anyone else sees it once they find readings of their own, in any Noonday |
+| **How many** | One clock for the whole world. Finding the readings again never restarts it |
+| **What it looks like** | A small sun and the time left, at the top of the screen. It is large for the first moments, and again through its last day |
+| **The Journal** | Its lead says what is known |
+| **The towns** | From that moment everyone knows. Townspeople answer "Have you seen anything weird happening around here?" with the flare, and the radio talks about it |
+
+## The signs, and the flare
+
+The sky has been wrong since the first of you fell out of it, long before anybody finds the readings:
+
+| | |
+| --- | --- |
+| **By night** | Auroras, where there were never any |
+| **By day** | A scar on the sun. It opens as the countdown runs |
+| **The radio** | Bursts of static, which the news calls harmless |
+| **Anything electric** | Machines that run on power, Create's gears, redstone and lamps falter now and then: a flicker, a dip, or a few seconds of nothing. They wake up as they were, and nothing is drained or broken. The nearer the flare, the more often |
+
+If the countdown runs out, the flare **hits**: the sun swells, the open burns by day, and the land dries, scorches and boils
+over the days after it ([solar-flare.md](solar-flare.md) says what the heat does; it is the same flare). Shade, water,
+night and a roof keep it off. It is not the end: it can still be turned.
+
+**How to stop it**, whom to ask, and who will try to stop you: [the-director.md](the-director.md).
+
+## For server owners
+
+- `/locate structure heroesevolved:relay_station` and `/locate structure heroesevolved:noonday` find the nearest.
+- `/heroesevolved meridian goto relay|noonday` takes you near one. `countdown found [player]` does what finding the
+  readings does, `countdown in <hours>` moves the day, `countdown clear` stops it and forgets who knew, and `standdown`
+  calls the guards off. All are in the console too: **Events**, "Relay stations and Noonday".
+- Whoever still carries the readings starts a cleared countdown again.
+- The new world's config file can leave them out (`excludedStructures`: `"heroesevolved:outposts"`).

@@ -931,7 +931,20 @@ public enum Piece {
     // TornPowerArt, their body glowing by render/TornPowerLayer): bound to them, origin the hole's heart, target where they
     // were, scale the ticks until it takes them over 10, seed the power's colour (0xRRGGBB). Long enough for the longest
     // pull (64 scale) and the rip after it.
-    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP);
+    END_HOLE_POWER(640 + com.jayptucker.heroesevolved.endgame.hole.HoleGeometry.TORN_RIP),
+    // The Director at Noonday and the push after him (turning/NoonFight, NoonMoves; drawn by NoonArt with NoonGeometry's
+    // numbers). Marks carry their windup in the seed's low 12 bits, and bit 12 if they are his (gone if he is broken off).
+    // RING_MARK: the Bureau's sign closing on the ground (scale its radius; bound to whoever carries it, for the last of
+    // WICK). LANE_MARK: origin to target, scale half its width. RING and LANE: the light landing there (RING's target 24
+    // up). SWEEP: the staff's arc (bound to him, scale its reach, seed which way). FLASH_MARK, FLASH: the glass filling and
+    // going off (bound to him). BURST_MARK, BURST: his noon (origin the glass, target the yard's middle, scale the dome).
+    // WICK: the light poured into one of them (bound to them, scale its windup, seed all of it). CRACK: light breaking
+    // off glass (scale 1, or 2 for a whole mirror). BACKFIRE: a broken mirror's beam swinging through him. FALL: the light
+    // leaving him. FEED: a power going into the push (origin the hand, target the tower's mirror, seed its ring).
+    // TURN: everything thrown at the sun (origin the tower's mirror, target the yard's middle).
+    NOON_RING_MARK(120), NOON_LANE_MARK(80), NOON_RING(20), NOON_LANE(14), NOON_SWEEP(9), NOON_FLASH_MARK(80), NOON_FLASH(16),
+    NOON_BURST_MARK(140), NOON_BURST(26), NOON_WICK(200), NOON_CRACK(16), NOON_BACKFIRE(18), NOON_FALL(50), NOON_FEED(24),
+    NOON_TURN(com.jayptucker.heroesevolved.turning.NoonGeometry.FINISH);
 
     /** How long it is drawn, in ticks. */
     public final int ticks;

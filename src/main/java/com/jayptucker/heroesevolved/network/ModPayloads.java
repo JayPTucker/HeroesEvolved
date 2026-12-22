@@ -32,6 +32,8 @@ public final class ModPayloads {
             .playToServer(VoiceConsentPayload.TYPE, VoiceConsentPayload.STREAM_CODEC, VoiceConsentPayload::handle)
             .playToClient(EndBattlePayload.TYPE, EndBattlePayload.STREAM_CODEC, EndBattlePayload::handle)
             .playToClient(FlarePayload.TYPE, FlarePayload.STREAM_CODEC, FlarePayload::handle)
+            .playToClient(FlareWatchPayload.TYPE, FlareWatchPayload.STREAM_CODEC, FlareWatchPayload::handle)
+            .playToClient(TurningPayload.TYPE, TurningPayload.STREAM_CODEC, TurningPayload::handle)
             .playToClient(EruptionPayload.TYPE, EruptionPayload.STREAM_CODEC, EruptionPayload::handle)
             .playToClient(HeldPayload.TYPE, HeldPayload.STREAM_CODEC, HeldPayload::handle)
             .playToServer(CrossReadyPayload.TYPE, CrossReadyPayload.STREAM_CODEC, CrossReadyPayload::handle)

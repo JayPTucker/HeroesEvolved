@@ -63,7 +63,9 @@ import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
  *   ({@link FlareGeometry#swelter}): the ground parches, open water boils about a day on (water is no shelter then, and
  *   it scalds, {@link HazardDamage#BOILING_WATER}), and mobs lie down by day, worn out ({@link HeatFatigue}).</li>
  * </ul>
- * Never: a machine drained, a radio broken. The Nether, the End and the past are spared, and so are the bosses, the
+ * The new world has a flare of its own ({@link FlareWatch}), and the same storm, heat and land come with it: every rule here
+ * asks {@link FlareSky#over} which flare, if any, is over the level it looks at.
+ * <p>Never: a machine drained, a radio broken. The Nether, the End and the past are spared, and so are the bosses, the
  * story's actors and companions ({@link #spares}). The user, December 19, 2026: "There is no way around this just yet."
  * Music: none is made here; hooks for the user's own cues are marked {@code MUSIC HOOK}.
  */
@@ -107,7 +109,10 @@ public final class SolarFlare {
     public static boolean spares(net.minecraft.world.entity.LivingEntity e) {
         return com.jayptucker.heroesevolved.story.companion.CompanionFight.boss(e)
                 || e instanceof com.jayptucker.heroesevolved.story.actor.StoryActorEntity
-                || e instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity;
+                || e instanceof com.jayptucker.heroesevolved.story.companion.CompanionEntity
+                // The Bureau's coats are made for it, and nothing of it comes through the dome (turning/NoonFight).
+                || e instanceof com.jayptucker.heroesevolved.outpost.MeridianGuard
+                || com.jayptucker.heroesevolved.turning.NoonFight.sheltered(e);
     }
     /** A player's heat gauge, 0 to 1 (past 1 they burn). */
     public static float heat(ServerPlayer p) { Body b = BODIES.get(p.getUUID()); return b == null ? 0 : b.heat; }
@@ -218,10 +223,25 @@ public final class SolarFlare {
         // No flare starts by itself in this world any more (2.0 part one): Sylar's explosion inside the black hole starts
         // the new world's, and that waits for 2.0. A world that won its End before gets the hole instead
         // (endgame/hole/BlackHole), and a countdown already running was cleared by the update. The console can still
-        // start one, to test the flare's code for 2.0.
-        if (!data.begun()) return;
-        if (announceAt >= 0 && now >= announceAt) announce(server);
+        // start one, to test the flare's code for 2.0. The new world's own (FlareWatch) says its own lines.
+        if (data.begun() && announceAt >= 0 && now >= announceAt) announce(server);
         if (now % 20 != 0) return;
+        if (data.begun()) beats(server, data);
+        for (ServerPlayer p : everyone(server)) {
+            FlareSky sky = FlareSky.over(p.level());
+            // No flare over them, and no heat left in them from one: nothing to do.
+            if (!sky.any() && !BODIES.containsKey(p.getUUID())) continue;
+            step(p, now, sky.progress(), sky.swelter());
+            around(p, sky.progress(), sky.swelter());
+        }
+        BODIES.values().removeIf(b -> b.player.hasDisconnected() || b.player.isRemoved() && b.player.getRemovalReason() != null
+                && b.player.getRemovalReason().shouldDestroy() && server.getPlayerList().getPlayer(b.player.getUUID()) == null
+                || b.heat <= 0 && b.sent <= 0 && !FlareSky.over(b.player.level()).any());
+        if (now % 100 == 0) syncAll(server);
+    }
+
+    /** The old world's flare says how near it is, in chat, as it passes each mark. */
+    private static void beats(MinecraftServer server, FlareData data) {
         float progress = data.progress();
         for (int i = 1; i < BEATS.length; i++) if (progress >= BEATS[i] && !data.said(i)) {
             data.say(i);
@@ -243,21 +263,13 @@ public final class SolarFlare {
                 send(p, true);
             }
         }
-        float swelter = data.swelter();
-        for (ServerPlayer p : everyone(server)) {
-            step(p, now, progress, swelter);
-            around(p, progress, swelter);
-        }
-        BODIES.values().removeIf(b -> b.player.hasDisconnected() || b.player.isRemoved() && b.player.getRemovalReason() != null
-                && b.player.getRemovalReason().shouldDestroy() && server.getPlayerList().getPlayer(b.player.getUUID()) == null);
-        if (now % 100 == 0) syncAll(server);
     }
 
     /** One second of the flare for {@code p} (public for tests, whose players are never in the player list). */
     public static void step(ServerPlayer p, long now, float progress) {
         MinecraftServer server = p.getServer();
         float swelter = progress < 1 || server == null ? FlareGeometry.swelter(progress, 0)
-                : Math.max(FlareGeometry.swelter(1, 0), FlareData.get(server).swelter());
+                : Math.max(FlareGeometry.swelter(1, 0), FlareSky.over(p.level()).swelter());
         step(p, now, progress, swelter);
     }
 
@@ -266,7 +278,7 @@ public final class SolarFlare {
         Body b = BODIES.computeIfAbsent(p.getUUID(), id -> new Body(p));
         b.player = p;
         Stage stage = FlareGeometry.stage(progress);
-        boolean here = p.level().dimension() == Level.OVERWORLD && !p.isSpectator() && p.isAlive();
+        boolean here = progress >= 0 && FlareSky.sunlit(p.level().dimension()) && !p.isSpectator() && p.isAlive();
         float heat = FlareGeometry.heat(progress);
         float shield = Suits.radiation(p);
         // The heat: in the open by day, a gauge that rises as fast as the heat is strong; past its top it burns.
@@ -289,7 +301,8 @@ public final class SolarFlare {
             if (b.nextBrownout < 0) b.nextBrownout = now + Math.round(spread(level, BROWNOUT_MIN, BROWNOUT_MAX) * brownoutGap(progress));
             else if (now >= b.nextBrownout) {
                 b.nextBrownout = now + Math.round(spread(level, BROWNOUT_MIN, BROWNOUT_MAX) * brownoutGap(progress));
-                brownout(p);
+                // Nothing electric near them: nothing to notice, so it comes round again soon.
+                if (!PowerDip.strike(p, PowerDip.roll(level.getRandom(), progress))) b.nextBrownout = now + 600;
             }
             // Static breaks in on a carried radio from the first minutes (its light comes first), twice as often once it hits.
             if (b.nextStatic < 0) b.nextStatic = now + spread(level, STATIC_MIN / 4, STATIC_MIN);
@@ -307,7 +320,7 @@ public final class SolarFlare {
      * tests beside theirs catching fire.
      */
     static void around(ServerPlayer p, float progress, float swelter) {
-        if (p.level().dimension() != Level.OVERWORLD || p.isSpectator() || !p.isAlive()) return;
+        if (!FlareSky.sunlit(p.level().dimension()) || p.isSpectator() || !p.isAlive()) return;
         ServerLevel level = p.serverLevel();
         float heat = FlareGeometry.heat(progress);
         if (heat <= 0 || !level.isDay()) return;
@@ -329,13 +342,13 @@ public final class SolarFlare {
 
     /** Under open sky by day, out of water (or in open water once it boils): where the flare's heat reaches. */
     public static boolean exposed(ServerPlayer p) {
-        MinecraftServer server = p.getServer();
-        return exposed(p, server == null ? 0 : FlareData.get(server).swelter());
+        return exposed(p, FlareSky.over(p.level()).swelter());
     }
 
     static boolean exposed(ServerPlayer p, float swelter) {
         Level level = p.level();
-        if (!level.isDay() || p.isCreative()) return false;
+        // Under the dome at Noonday the flare breaks on the aurora (turning/NoonFight).
+        if (!level.isDay() || p.isCreative() || com.jayptucker.heroesevolved.turning.NoonFight.sheltered(p)) return false;
         // Water keeps it off until it boils; then open water is no shelter.
         if (p.isInWaterOrBubble()) return FlareGeometry.boiling(swelter) && FlareLand.openWater(level, p.blockPosition());
         return level.canSeeSky(BlockPos.containing(p.getEyePosition()));
@@ -390,8 +403,8 @@ public final class SolarFlare {
         var source = event.getSource();
         if (!source.is(net.minecraft.world.damagesource.DamageTypes.ON_FIRE) && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_FIRE)) return;
         var entity = event.getEntity();
-        if (entity.level().isClientSide() || entity.level().dimension() != Level.OVERWORLD) return;
-        float heat = heat(entity.getServer());
+        if (entity.level().isClientSide()) return;
+        float heat = FlareSky.over(entity.level()).heat();
         if (heat > 0) event.setAmount(event.getAmount() * fireScale(heat));
     }
 
@@ -412,13 +425,20 @@ public final class SolarFlare {
     // What each client is told
     // ------------------------------------------------------------------
 
-    private static void syncAll(MinecraftServer server) { for (ServerPlayer p : server.getPlayerList().getPlayers()) send(p, false); }
+    static void syncAll(MinecraftServer server) { for (ServerPlayer p : server.getPlayerList().getPlayers()) send(p, false); }
 
     static void send(ServerPlayer p, boolean flash) {
         MinecraftServer server = p.getServer();
         if (server == null) return;
+        // In the new world, that world's own (anywhere else, the old world's).
+        if (p.level().dimension() == com.jayptucker.heroesevolved.newworld.NewWorld.WORLD) {
+            FlareSky sky = FlareSky.over(p.level());
+            PacketDistributor.sendToPlayer(p, new FlarePayload(sky.any() ? sky.kind() == FlareSky.Kind.SIGNS ? FlarePayload.Sun.SIGNS : FlarePayload.Sun.NEW : FlarePayload.Sun.QUIET,
+                    Math.round((double) Math.max(0, sky.progress()) * FlarePayload.WHOLE), sky.any() ? FlarePayload.WHOLE : 0, heat(p), flash, sky.swelter()));
+            return;
+        }
         FlareData data = FlareData.get(server);
-        PacketDistributor.sendToPlayer(p, new FlarePayload(data.begun() ? data.elapsed() : 0, data.begun() ? data.length() : 0, heat(p), flash, data.swelter()));
+        PacketDistributor.sendToPlayer(p, new FlarePayload(data.begun() ? FlarePayload.Sun.OLD : FlarePayload.Sun.QUIET, data.begun() ? data.elapsed() : 0, data.begun() ? data.length() : 0, heat(p), flash, data.swelter()));
     }
 
     @SubscribeEvent

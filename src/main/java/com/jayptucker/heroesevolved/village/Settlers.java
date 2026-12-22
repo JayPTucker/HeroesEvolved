@@ -65,8 +65,8 @@ public final class Settlers {
     /** Someone being walked to a town ({@link #escort}): who they follow, and where they asked to go. */
     private record Escort(Villager x, ServerPlayer by, BlockPos to) {}
     private static final java.util.Map<UUID, Escort> ESCORTS = new java.util.HashMap<>();
-    /** Someone from elsewhere who stays within {@link #REACH} of a town's bell for {@link #SETTLE_TICKS} moves in. */
-    public static final int REACH = 48, SETTLE_TICKS = 600;
+    /** Someone from elsewhere who stays in a town ({@link #staying}: 48 blocks of a small one's bell) this long moves in. */
+    public static final int SETTLE_TICKS = 600;
     /** A home further than this from a town is somewhere else: a neighbouring village's people never wander this far. */
     public static final int ELSEWHERE = 128;
     /**
@@ -126,6 +126,8 @@ public final class Settlers {
         long revived = -1, gave = -100, got = -100;
         /** Who is on the road to it. */
         final List<Migrant> incoming = new ArrayList<>();
+        /** Everyone who lives there and where they were last seen, so people in the unloaded end of a big town still count. */
+        final java.util.Map<UUID, Long> roll = new java.util.HashMap<>();
 
         public int people() { return people; }
         public int beds() { return beds; }
@@ -149,6 +151,14 @@ public final class Settlers {
             ListTag list = new ListTag();
             for (Migrant m : incoming) list.add(m.save());
             t.put("incoming", list);
+            ListTag names = new ListTag();
+            roll.forEach((id, at) -> {
+                CompoundTag r = new CompoundTag();
+                r.putUUID("id", id);
+                r.putLong("at", at);
+                names.add(r);
+            });
+            t.put("roll", names);
             return t;
         }
 
@@ -163,12 +173,14 @@ public final class Settlers {
             gave = t.getLong("gave");
             got = t.getLong("got");
             for (Tag m : t.getList("incoming", Tag.TAG_COMPOUND)) incoming.add(Migrant.load((CompoundTag) m));
+            for (Tag r : t.getList("roll", Tag.TAG_COMPOUND)) roll.put(((CompoundTag) r).getUUID("id"), ((CompoundTag) r).getLong("at"));
         }
 
         /** {@code fold} was folded into this town (village/Towns): its people and anyone on the road to it are ours. */
         void fold(State fold) {
             newcomers += fold.newcomers;
             incoming.addAll(fold.incoming);
+            roll.putAll(fold.roll);
             censused |= fold.censused;
             got = Math.max(got, fold.got);
             gave = Math.max(gave, fold.gave);
@@ -206,15 +218,51 @@ public final class Settlers {
 
     /** The beds of the village round {@code bell}: all of them, or only those nobody sleeps in ({@code free}). */
     public static int beds(ServerLevel level, BlockPos bell, boolean free) {
-        return (int) level.getPoiManager().getCountInRange(t -> t.is(PoiTypes.HOME), bell, Villages.RADIUS,
-                free ? PoiManager.Occupancy.HAS_SPACE : PoiManager.Occupancy.ANY);
+        VillageMemory.Village v = VillageMemory.find(level, bell);
+        return (int) level.getPoiManager().getInRange(t -> t.is(PoiTypes.HOME), bell, Villages.reach(level, bell),
+                free ? PoiManager.Occupancy.HAS_SPACE : PoiManager.Occupancy.ANY).filter(bed -> v == null || Villages.owns(level, v, bed.getPos())).count();
+    }
+
+    /**
+     * How many live in {@code v}: everyone of its own in the world now, and everyone who was last seen in a part of it that
+     * isn't loaded. Someone who died, moved away or was taken is struck off ({@link #gone}, or when they aren't where they were).
+     */
+    private static int enrol(ServerLevel level, VillageMemory.Village v, List<Villager> here) {
+        var roll = v.people.roll;
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        for (Villager x : here) {
+            seen.add(x.getUUID());
+            roll.put(x.getUUID(), x.blockPosition().asLong());
+        }
+        roll.entrySet().removeIf(e -> !seen.contains(e.getKey()) && (level.getEntity(e.getKey()) != null || loadedRound(level, BlockPos.of(e.getValue()))));
+        return roll.size();
+    }
+
+    /** Whether the people of {@code at}'s chunk and those round it are all in the world: anyone last seen there would be seen now. */
+    private static boolean loadedRound(ServerLevel level, BlockPos at) {
+        int cx = at.getX() >> 4, cz = at.getZ() >> 4;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(cx + dx, cz + dz))) return false;
+        return true;
+    }
+
+    /** Someone left the world for good (they died, were taken, set out for another town): no town counts them now. */
+    @SubscribeEvent
+    public static void gone(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) {
+        if (!(event.getEntity() instanceof Villager x) || !(event.getLevel() instanceof ServerLevel level)) return;
+        var why = x.getRemovalReason();
+        if (why == null || !why.shouldDestroy()) return;   // only unloaded: still on the roll
+        VillageMemory.Village v = homeOf(level, x);
+        if (v != null && v.people.roll.remove(x.getUUID()) != null) VillageMemory.get(level).setDirty();
     }
 
     /** Counts {@code v}'s people and beds again if it is loaded. True if anything changed. */
     public static boolean count(ServerLevel level, VillageMemory.Village v) {
         if (!level.isPositionEntityTicking(v.bell)) return false;
         State s = v.people;
-        int n = people(level, v).size(), beds = beds(level, v.bell, false), free = beds(level, v.bell, true);
+        List<Villager> here = people(level, v);
+        Villages.measure(level, v, here);
+        int n = enrol(level, v, here), beds = beds(level, v.bell, false), free = beds(level, v.bell, true);
         boolean changed = n != s.people || beds != s.beds || free != s.free;
         s.people = n;
         s.beds = beds;
@@ -264,13 +312,14 @@ public final class Settlers {
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        ServerLevel level = server.overworld();
-        if (level.getGameTime() % PASS != 0) return;
+        if (server.overworld().getGameTime() % PASS != 0) return;
         // As with boards, only in real worlds: every game test's bell is a few blocks from the next test's, and their
         // people would move between them. Tests call consider and migrate themselves.
         if (server instanceof net.minecraft.gametest.framework.GameTestServer) return;
-        for (VillageMemory.Village v : VillageMemory.all(level)) consider(level, v);
-        migrate(level);
+        for (ServerLevel level : Villages.worlds(server)) {
+            for (VillageMemory.Village v : VillageMemory.all(level)) consider(level, v);
+            migrate(level);
+        }
     }
 
     /**
@@ -284,14 +333,17 @@ public final class Settlers {
         long now = level.getGameTime();
         boolean first = !s.censused;
         Vec3 bell = Vec3.atCenterOf(v.bell);
+        // The first look at it: its whole extent has to be known before its people are counted.
+        if (first) Villages.measure(level, v, List.of());
+        double staying = staying(v);
         // Everyone who belongs there or is near it: anyone of its own is marked as such wherever they are in it, and
-        // anyone from elsewhere moves in once they have stayed near its bell.
+        // anyone from elsewhere moves in once they have stayed in it.
         List<Villager> about = new ArrayList<>(Villages.members(level, v.bell));
-        for (Villager x : level.getEntitiesOfClass(Villager.class, new AABB(v.bell).inflate(REACH, 24, REACH)))
+        for (Villager x : level.getEntitiesOfClass(Villager.class, new AABB(v.bell).inflate(staying, 24, staying)))
             if (!about.contains(x)) about.add(x);
         for (Villager x : about) {
             if (!counts(x)) continue;
-            boolean near = x.position().subtract(bell).horizontalDistanceSqr() <= (double) REACH * REACH;
+            boolean near = x.position().subtract(bell).horizontalDistanceSqr() <= staying * staying;
             VillageMemory.Village home = homeOf(level, x);
             if (home == v) { forgetArriving(x); continue; }
             // Carried through on the way somewhere else: not staying yet.
@@ -307,13 +359,17 @@ public final class Settlers {
             moveIn(level, v, x, from(level, x, home), Arrival.STAYED);
         }
         if (!s.censused) { s.censused = true; VillageMemory.get(level).setDirty(); }
-        if (count(level, v)) Projects.signs(level, v);
+        boolean renamed = Villagers.shareName(level, v);
+        if (count(level, v) || renamed) Projects.signs(level, v);
     }
 
-    /** Whether {@code x} stands within {@code v}'s bounds (the village radius round its bell). */
-    static boolean inTown(VillageMemory.Village v, Villager x) {
-        return x.blockPosition().distSqr(v.bell) <= (long) Villages.RADIUS * Villages.RADIUS;
-    }
+    /** Whether {@code x} stands within {@code v}'s bounds. */
+    static boolean inTown(VillageMemory.Village v, Villager x) { return in(v, x.blockPosition()); }
+
+    private static boolean in(VillageMemory.Village v, BlockPos at) { return at.distSqr(v.bell) <= (long) v.reach * v.reach; }
+
+    /** How near its bell someone has to stay to move in: anywhere in it but its very edge. */
+    static double staying(VillageMemory.Village v) { return v.reach - Villages.EDGE; }
 
     /** The standing town (not fallen) nearest {@code at} within the band's reach, or null. */
     public static VillageMemory.Village nearestStanding(ServerLevel level, BlockPos at) {
@@ -382,7 +438,7 @@ public final class Settlers {
             if (!brain.hasMemoryValue(place)) continue;
             GlobalPos at = brain.getMemory(place).orElse(null);
             if (at == null) continue;
-            return at.dimension() != level.dimension() || at.pos().distSqr(v.bell) > (long) ELSEWHERE * ELSEWHERE;
+            return at.dimension() != level.dimension() || at.pos().distSqr(v.bell) > Math.pow(Math.max(ELSEWHERE, v.reach + Villages.RADIUS), 2);
         }
         return false;
     }
@@ -392,7 +448,7 @@ public final class Settlers {
         var brain = x.getBrain();
         if (!brain.hasMemoryValue(MemoryModuleType.HOME)) return false;
         GlobalPos at = brain.getMemory(MemoryModuleType.HOME).orElse(null);
-        return at != null && at.dimension() == level.dimension() && at.pos().distSqr(v.bell) <= (long) Villages.RADIUS * Villages.RADIUS;
+        return at != null && at.dimension() == level.dimension() && in(v, at.pos());
     }
 
     /** Where {@code x} came from, as the town would say it. */
@@ -440,7 +496,7 @@ public final class Settlers {
         for (var place : PLACES) {
             if (!brain.hasMemoryValue(place)) continue;
             GlobalPos at = brain.getMemory(place).orElse(null);
-            if (at != null && at.dimension() == level.dimension() && at.pos().distSqr(v.bell) <= (long) Villages.RADIUS * Villages.RADIUS) continue;
+            if (at != null && at.dimension() == level.dimension() && in(v, at.pos())) continue;
             x.releasePoi(place);
             brain.eraseMemory(place);
         }
@@ -496,7 +552,7 @@ public final class Settlers {
 
     /** A free bed in {@code v} for {@code x}, taken as vanilla's own villagers take one. False if there is none. */
     static boolean claimBed(ServerLevel level, VillageMemory.Village v, Villager x) {
-        BlockPos bed = level.getPoiManager().take(t -> t.is(PoiTypes.HOME), (t, p) -> true, v.bell, Villages.RADIUS).orElse(null);
+        BlockPos bed = level.getPoiManager().take(t -> t.is(PoiTypes.HOME), (t, p) -> Villages.owns(level, v, p), v.bell, v.reach).orElse(null);
         if (bed == null) return false;
         x.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), bed));
         return true;
@@ -583,7 +639,8 @@ public final class Settlers {
         List<Villager> can = new ArrayList<>();
         for (Villager x : people(level, from)) {
             if (x.isBaby() || GiftedMobs.isGifted(x) || GiftedVillagers.gift(x) != null || x.isPassenger() || x.isVehicle()
-                    || EntityCarryService.isBeingCarried(x) || x.isSleeping() || Mayors.isMayor(x)) continue;
+                    || EntityCarryService.isBeingCarried(x) || x.isSleeping() || Mayors.isMayor(x)
+                    || com.jayptucker.heroesevolved.town.Shops.trade(x) != null) continue;
             if (x.getPersistentData().contains(VillagerMeltdown.TAG) || x.getPersistentData().contains(Overloads.TAG)) continue;
             if (x.hasCustomName() && x.getClass() == Villager.class) continue;   // someone a player named stays where they are
             boolean seen = false;
@@ -618,6 +675,9 @@ public final class Settlers {
             x.getBrain().eraseMemory(place);
         }
         forgetArriving(x);
+        // Off their old town's roll now: once they no longer say where they lived, nothing else could strike them off.
+        VillageMemory.Village left = homeOf(level, x);
+        if (left != null) left.people.roll.remove(x.getUUID());
         x.getPersistentData().remove(TOWN);
         x.removeTag(Travellers.TAG);
         CompoundTag body = new CompoundTag();
@@ -788,7 +848,7 @@ public final class Settlers {
         if (!level.isPositionEntityTicking(v.bell)) return v.name + " isn't loaded.";
         int before = v.people.newcomers;
         long now = level.getGameTime();
-        for (Villager x : level.getEntitiesOfClass(Villager.class, new AABB(v.bell).inflate(REACH, 24, REACH), Settlers::counts)) {
+        for (Villager x : level.getEntitiesOfClass(Villager.class, new AABB(v.bell).inflate(staying(v), 24, staying(v)), Settlers::counts)) {
             x.getPersistentData().putLong(ARRIVING, v.bell.asLong());
             x.getPersistentData().putLong(SINCE, now - SETTLE_TICKS);
             x.getPersistentData().putLong(SEEN, now);

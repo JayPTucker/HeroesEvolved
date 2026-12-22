@@ -123,7 +123,7 @@ public final class PopulationGameTests {
         h.runAfterDelay(3, () -> {
             try {
                 var v = VillageMemory.of(level, bell);
-                var east = VillageMemory.of(level, bell.offset(160, 0, 0));
+                var east = VillageMemory.rememberApart(level, bell.offset(160, 0, 0));
                 h.assertTrue(east != v, "Another town to the east");
                 // A short name, so the sign never has to shorten it.
                 east.name = "Eastby";
@@ -195,7 +195,7 @@ public final class PopulationGameTests {
                 h.assertTrue(v.standing(p.getUUID()) > 0, "and whoever brought them is thanked");
                 h.assertTrue(BandChatter.news().stream().anyMatch(n -> n.line().contains(v.name() + " has a new neighbour")), "The radio hears of it");
                 // Someone of a town next door who wanders over isn't taken from it.
-                var west = VillageMemory.of(level, bell.offset(-200, 0, 0));
+                var west = VillageMemory.rememberApart(level, bell.offset(-200, 0, 0));
                 Villager visitor = villager(level, bell.offset(1, 0, 4));
                 visitor.getPersistentData().putLong(Settlers.TOWN, west.bell().asLong());
                 Settlers.consider(level, v);
@@ -333,7 +333,8 @@ public final class PopulationGameTests {
                 UUID who = goer.getUUID();
                 var data = goer.getVillagerData();
                 h.assertTrue(Settlers.send(level, from, to, goer), "They set out");
-                h.assertTrue(goer.isRemoved() && to.people().incoming().size() == 1 && from.people().people() == 7, "On the road, off the world");
+                h.assertTrue(goer.isRemoved() && to.people().incoming().size() == 1 && from.people().people() == 7,
+                        "On the road, off the world: removed " + goer.isRemoved() + ", on the way " + to.people().incoming().size() + ", left " + from.people().people());
                 h.assertTrue(BandChatter.news().stream().anyMatch(n -> n.line().contains("off down the road from " + from.name() + " to " + to.name())),
                         "The radio says who's on the way");
                 h.assertTrue(Settlers.populationSign(to)[3].equals("1 on the way"), "and so does the board: " + Settlers.populationSign(to)[3]);
@@ -359,6 +360,106 @@ public final class PopulationGameTests {
             } finally {
                 force(level, middle(h), false);
                 clear(h, crowd.toArray(Entity[]::new));
+            }
+        });
+    }
+
+    /**
+     * A family brought home (December 2026): a bell a player put down makes no town, whoever lives round it and whatever
+     * happens there, near or far, until an admin founds one; and an admin can make a home of it again.
+     */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "population.home")
+    public static void aFamilyRoundAPlayersOwnBellIsNoTown(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos bell = meadow(h);
+        PlayerBuilt.mark(level, bell);
+        bed(level, bell.offset(3, 0, 4));
+        Villager[] family = {villager(level, bell.offset(2, 0, 2)), villager(level, bell.offset(-2, 0, 2))};
+        Listener p = new Listener(h, bell.offset(3, 0, 3));
+        h.runAfterDelay(3, () -> {
+            try {
+                h.assertFalse(Villages.townBell(level, bell) || Villages.hasBell(level, bell.offset(4, 0, 0)), "Their own bell is no village's");
+                h.assertTrue(Villages.nearestBell(level, bell, 8).isEmpty(), "and no event finds it");
+                Growth.discover(level);
+                VillageMemory.record(level, bell, "a meltdown", VillageMemory.Outcome.SAVED, p, List.of(p), 2, 2);
+                Growth.kindness(level, bell);
+                Growth.sheltered(level, bell);
+                h.assertFalse(VillageMemory.remembers(level, bell), "Nothing that happens there makes it a town");
+                h.assertTrue(VillageMemory.name(level, bell) == null, "It has no name");
+                h.assertTrue(VillageMemory.get(level).isHomeBell(bell), "and it is known for a home from far off, unloaded");
+                // The mark is what tells them apart: the same bell unmarked is the world's own.
+                PlayerBuilt.clear(level, bell, bell);
+                h.assertTrue(Villages.townBell(level, bell) && Villages.hasBell(level, bell.offset(4, 0, 0)), "A bell the world came with is a village's");
+                PlayerBuilt.mark(level, bell);
+
+                String said = Towns.found(level, bell.offset(3, 0, 0));
+                h.assertTrue(VillageMemory.remembers(level, bell) && Villages.hasBell(level, bell.offset(4, 0, 0)), "An admin can still found one: " + said);
+                Settlers.consider(level, VillageMemory.of(level, bell));
+                h.assertTrue(VillageMemory.of(level, bell).people().people() == 2, "and its people are counted");
+                said = Towns.forget(level, bell.offset(3, 0, 0));
+                h.assertFalse(VillageMemory.remembers(level, bell) || Villages.hasBell(level, bell), "or make a home of it again: " + said);
+                h.assertTrue(level.getBlockState(bell).is(Blocks.BELL) && family[0].isAlive(), "with the bell and the family left as they were");
+                h.succeed();
+            } finally { clear(h, family[0], family[1], p); }
+        });
+    }
+
+    /** A town reaches out to every house in it as it grows, and counts everyone who lives there, near the bell or not, loaded or not. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 60, batch = "population.reach")
+    public static void aTownThatGrowsCountsEveryoneInIt(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos bell = meadow(h, new BlockPos(-36, 0, 0));
+        force(level, middle(h), true);
+        BlockPos far = bed(level, bell.offset(70, 0, 8));   // past the 64 blocks every village starts with
+        bed(level, bell.offset(8, 0, 8));
+        List<Villager> folk = new ArrayList<>();
+        h.runAfterDelay(2, () -> {
+            try {
+                h.assertTrue(ticking(level, bell, far), "The whole town is loaded and ticking");
+                folk.add(villager(level, bell.offset(2, 0, 2)));
+                folk.add(villager(level, bell.offset(-1, 0, 2)));
+                folk.add(villager(level, bell.offset(3, 0, -2)));
+            } catch (RuntimeException | AssertionError e) { force(level, middle(h), false); clear(h); throw e; }
+        });
+        h.runAfterDelay(5, () -> {
+            try {
+                var v = VillageMemory.of(level, bell);
+                Settlers.consider(level, v);
+                h.assertTrue(v.reach() == Villages.RADIUS && v.people().people() == 3 && v.people().beds() == 1,
+                        "Three people and the one bed near the bell: " + v.people().people() + ", " + v.people().beds() + " within " + v.reach());
+                // One of them moves into the house past the edge.
+                Villager mover = folk.getFirst();
+                mover.moveTo(Vec3.atBottomCenterOf(far.south(3)));
+                mover.getBrain().setMemory(MemoryModuleType.HOME, GlobalPos.of(level.dimension(), far));
+                Settlers.consider(level, v);
+                h.assertTrue(v.reach() > 70 && v.people().people() == 3, "The town reaches their house and still counts them: "
+                        + v.people().people() + " within " + v.reach());
+                h.assertTrue(v.people().beds() == 2 && Villages.hasBell(level, far) && Villages.bell(level, far).equals(bell)
+                        && VillageMemory.near(level, far) == v, "Their bed is the town's, and their street is in it");
+                h.assertTrue(Growth.furthest(level, bell) == v.reach() - Villages.EDGE, "and it can build out as far as that");
+                // A home it built out there reaches further still, and is never forgotten when it is saved.
+                v.homes.add(new Projects.Home(net.minecraft.resources.ResourceLocation.withDefaultNamespace("village/plains/houses/plains_small_house_1"),
+                        bell.offset(100, 0, 0), net.minecraft.world.level.block.Rotation.NONE));
+                Settlers.consider(level, v);
+                int reach = v.reach();
+                h.assertTrue(reach >= 116 && reach <= Villages.FURTHEST, "Out past the home it built: " + reach);
+                // Someone last seen in a part of town that isn't loaded still lives there; someone gone from a loaded part doesn't.
+                UUID away = UUID.randomUUID(), lost = UUID.randomUUID();
+                v.people.roll.put(away, bell.offset(100_000, 0, 0).asLong());
+                v.people.roll.put(lost, bell.offset(36, 0, 0).asLong());
+                Settlers.count(level, v);
+                h.assertTrue(v.people.roll.containsKey(away) && !v.people.roll.containsKey(lost) && v.people().people() == 4,
+                        "Four with the one out of sight: " + v.people().people());
+                var saved = VillageMemory.load(VillageMemory.get(level).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess()), level.registryAccess());
+                var same = saved.villageAt(bell);
+                h.assertTrue(same.reach() == reach && same.people.roll.equals(v.people.roll), "Saved with the world");
+                // Whoever dies is struck off at once.
+                folk.get(1).discard();
+                h.assertTrue(v.people.roll.size() == 3, "Struck off: " + v.people.roll.size());
+                h.succeed();
+            } finally {
+                force(level, middle(h), false);
+                clear(h, folk.toArray(Entity[]::new));
             }
         });
     }

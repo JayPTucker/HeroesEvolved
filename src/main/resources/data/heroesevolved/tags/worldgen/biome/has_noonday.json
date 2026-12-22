@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#heroesevolved:has_town",
+    "#minecraft:is_badlands",
+    "minecraft:meadow"
+  ]
+}

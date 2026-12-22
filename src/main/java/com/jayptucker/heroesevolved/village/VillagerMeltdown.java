@@ -267,8 +267,7 @@ public final class VillagerMeltdown {
     public static Meltdown start(Villager villager, int fuse) {
         if (!(villager.level() instanceof ServerLevel level) || villager.isBaby() || !villager.isAlive()
                 || MELTDOWNS.containsKey(villager.getUUID())) return null;
-        BlockPos bell = level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), villager.blockPosition(),
-                VILLAGE_RADIUS, PoiManager.Occupancy.ANY).orElse(villager.blockPosition());
+        BlockPos bell = Villages.nearestBell(level, villager.blockPosition(), VILLAGE_RADIUS).orElse(villager.blockPosition());
         Vec3 safe = safePoint(level, bell, villager.position());
         // Far from anyone, there is time to get there (EmergencyBand.grace).
         fuse += EmergencyBand.grace(level, bell);
@@ -774,8 +773,7 @@ public final class VillagerMeltdown {
         for (ServerPlayer p : players) {
             if (p.isSpectator() || com.jayptucker.heroesevolved.events.Afk.away(p)) continue;
             List<Villager> near = level.getEntitiesOfClass(Villager.class, p.getBoundingBox().inflate(96),
-                    v -> v.isAlive() && !v.isBaby() && !critical(v) && !Villagers.inStasis(v) && level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING),
-                            v.blockPosition(), VILLAGE_RADIUS, PoiManager.Occupancy.ANY).isPresent());
+                    v -> v.isAlive() && !v.isBaby() && !critical(v) && !Villagers.inStasis(v) && Villages.nearestBell(level, v.blockPosition(), VILLAGE_RADIUS).isPresent());
             if (near.isEmpty()) continue;
             Meltdown m = start(near.get(level.random.nextInt(near.size())), HeroesEvolvedConfig.COMMON.villagerMeltdownFuseTicks.get());
             if (m != null) return m;

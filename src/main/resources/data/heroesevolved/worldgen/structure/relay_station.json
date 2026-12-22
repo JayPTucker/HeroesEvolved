@@ -1,0 +1,19 @@
+{
+  "type": "heroesevolved:outpost",
+  "biomes": "#heroesevolved:has_relay_station",
+  "step": "top_layer_modification",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "terrain_adaptation": "beard_thin",
+  "templates": [
+    "heroesevolved:outpost/relay_station",
+    "heroesevolved:outpost/relay_station_left"
+  ],
+  "ground_layer": 0,
+  "high_ground": true,
+  "uneven": 10
+}

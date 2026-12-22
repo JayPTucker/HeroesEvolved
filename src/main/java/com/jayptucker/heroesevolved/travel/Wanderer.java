@@ -116,12 +116,7 @@ public final class Wanderer extends Party {
         // Face to face while they talk: they turn to whoever they're talking with, and stay turned.
         Dialogue.Talk talking = Dialogue.with(walker);
         if (talking != null && talking.player != null) {
-            walker.getNavigation().stop();
-            walker.getLookControl().setLookAt(talking.player);
-            double dx = talking.player.getX() - walker.getX(), dz = talking.player.getZ() - walker.getZ();
-            float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90);
-            walker.setYBodyRot(yaw);
-            walker.setYRot(yaw);
+            Dialogue.face(walker, talking.player);
         }
         if (leader == null) return;
         if (age % 5 == 0) center = walker.position();
@@ -316,7 +311,8 @@ public final class Wanderer extends Party {
         return out;
     }
 
-    static String compassFrom(BlockPos from, BlockPos to) {
+    /** Which way {@code to} is from {@code from}, in words. */
+    public static String compassFrom(BlockPos from, BlockPos to) {
         double angle = Math.toDegrees(Math.atan2(to.getX() - from.getX(), -(to.getZ() - from.getZ())));
         String[] points = {"north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"};
         return points[(int) Math.floorMod(Math.round(angle / 45), 8)];

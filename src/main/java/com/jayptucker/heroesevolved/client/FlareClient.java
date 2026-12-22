@@ -4,6 +4,8 @@ import com.jayptucker.heroesevolved.flare.FlareGeometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import com.jayptucker.heroesevolved.network.FlarePayload.Sun;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -15,10 +17,13 @@ public final class FlareClient {
     private static long elapsed, length, receivedAt;
     private static float heat, swelter;
     private static long flashAt = -1000;
+    /** Whose sun it is (the old world's or the new one's), and whether these are only its signs. */
+    private static Sun sun = Sun.QUIET;
 
     private FlareClient() {}
 
-    public static void set(long elapsed, long length, float heat, boolean flash, float swelter) {
+    public static void set(Sun sun, long elapsed, long length, float heat, boolean flash, float swelter) {
+        FlareClient.sun = sun;
         FlareClient.elapsed = elapsed;
         FlareClient.length = length;
         FlareClient.heat = heat;
@@ -29,9 +34,26 @@ public final class FlareClient {
     }
 
     /** Forgets it (leaving a world). */
-    public static void clear() { elapsed = length = 0; heat = swelter = 0; flashAt = -1000; }
+    public static void clear() { sun = Sun.QUIET; elapsed = length = 0; heat = swelter = 0; flashAt = -1000; }
 
     public static boolean active() { return length > 0; }
+
+    /** Whether the old world's countdown is on (the new world's has a clock of its own, {@link FlareWatchClient}). */
+    public static boolean counting() { return active() && sun == Sun.OLD; }
+
+    /** Whether this is the new world before anyone knows: a scar on the sun and lights in the sky, but no flare seen coming. */
+    public static boolean signs() { return active() && sun == Sun.SIGNS; }
+
+    /** Whether the sun carries the scar the wave left (the new world's, until the flare is turned). */
+    public static boolean scarred() { return active() && (sun == Sun.SIGNS || sun == Sun.NEW); }
+
+    /** How strong the auroras are, 0 to 1: the storm's, and in the new world, never less than the signs on this night. */
+    public static float auroras(float partial) {
+        var level = Minecraft.getInstance().level;
+        float storm = signs() ? 0 : FlareGeometry.storm(progress(partial));
+        // A night belongs to the day it began on, so it doesn't change at midnight.
+        return scarred() && level != null ? Math.max(storm, FlareGeometry.signs((level.getDayTime() - 6000) / 24000)) : storm;
+    }
 
     /** Ticks of the world's day it has come, run on from the last word. */
     public static double elapsed(float partial) {
@@ -62,10 +84,10 @@ public final class FlareClient {
         return age < 0 || age > 200 ? 0 : (float) (1 - age / 200);
     }
 
-    /** Whether its sky shows where this client stands: the Overworld. */
+    /** Whether its sky shows where this client stands: under the sun it comes from. */
     public static boolean overhead() {
         var level = Minecraft.getInstance().level;
-        return active() && level != null && level.dimension() == Level.OVERWORLD;
+        return active() && level != null && level.dimension() == (sun == Sun.OLD ? Level.OVERWORLD : NewWorld.WORLD);
     }
 
     /**

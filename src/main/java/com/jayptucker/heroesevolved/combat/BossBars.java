@@ -21,7 +21,9 @@ public final class BossBars {
         /** Sylar in his Collection and in the frozen city: the works of a watch, a pocket watch over the middle. */
         SYLAR,
         /** Sylar's Inheritance in the End: the same works, the Seal's light shut in his watch. */
-        SYLAR_INHERITANCE
+        SYLAR_INHERITANCE,
+        /** The Director at Noonday: a brass sextant's arc, the noon line through a sun behind the shutters. */
+        DIRECTOR
     }
 
     private BossBars() {}
@@ -40,6 +42,7 @@ public final class BossBars {
                 || key.startsWith("story.heroesevolved.sylar.city.bar.")) return Look.SYLAR;
         if (key.startsWith("endgame.heroesevolved.sylar.") || key.equals("endgame.heroesevolved.absorption")
                 || key.equals("endgame.heroesevolved.release") || key.equals("endgame.heroesevolved.complete")) return Look.SYLAR_INHERITANCE;
+        if (key.startsWith("turning.heroesevolved.director.")) return Look.DIRECTOR;
         return null;
     }
 }

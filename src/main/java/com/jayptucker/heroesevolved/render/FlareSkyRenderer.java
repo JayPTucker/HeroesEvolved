@@ -55,7 +55,7 @@ public final class FlareSkyRenderer {
     private FlareSkyRenderer() {}
 
     @SubscribeEvent
-    public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) { FlareClient.clear(); }
+    public static void loggedOut(ClientPlayerNetworkEvent.LoggingOut event) { FlareClient.clear(); com.jayptucker.heroesevolved.client.FlareWatchClient.clear(); com.jayptucker.heroesevolved.client.TurningClient.clear(); }
 
     /** The horizon's fog warms with the sky (client/FlareClient.sky). */
     @SubscribeEvent
@@ -89,7 +89,7 @@ public final class FlareSkyRenderer {
 
         // Auroras, in the sky's own frame (round the viewer), at night.
         float night = Mth.clamp(mc.level.getStarBrightness(partial) * 2, 0, 1);
-        float aurora = night * FlareGeometry.storm(progress) * (1 - rain * .6F);
+        float aurora = night * FlareClient.auroras(partial) * (1 - rain * .6F);
         if (aurora > .01F) {
             PoseStack sky = new PoseStack();
             if (!pack) sky.mulPose(event.getModelViewMatrix());
@@ -112,12 +112,18 @@ public final class FlareSkyRenderer {
             RenderSystem.defaultBlendFunc();
             // The wave lies level with the horizon, as a tidal wave does, even where a pack tilts the sun's path (under
             // Complementary it ran corner to corner, the flare preview, December 19, 2026), its crest toward the zenith.
+            // Before anyone knows (the new world's signs), no flare is seen coming: only a sun that looks wrong.
+            // Thrown back from Noonday (client/TurningClient), both go out of the sky as they are hit.
+            float thrown = com.jayptucker.heroesevolved.client.TurningClient.thrown(partial);
+            if (!FlareClient.signs()) {
             float[] level = level(pack ? com.jayptucker.heroesevolved.compat.iris.IrisLink.sunPathRotation() : 0, mc.level.getTimeOfDay(partial));
             sun.pushPose();
             sun.mulPose(Axis.YP.rotation(-level[0]));
-            wave(sun.last().pose(), progress, seconds, visible, level[1]);
+            wave(sun.last().pose(), progress, seconds, visible * (1 - thrown), level[1]);
             sun.popPose();
+            }
             sun(sun.last().pose(), progress, seconds, visible, FlareClient.flash(partial), round, pack);
+            if (FlareClient.scarred()) scar(sun.last().pose(), progress, seconds, visible * (1 - thrown), FlareClient.flash(partial));
         }
 
         RenderSystem.defaultBlendFunc();
@@ -188,6 +194,44 @@ public final class FlareSkyRenderer {
             additive();
             // A bloom round the sun, not over the whole sky: drawn as wide as the old swirl it blew the day out white.
             glow(m, size, size * (3.5F + 6 * flash), 1, .95F, .8F, .8F * flash * flash * visible, round);
+        }
+    }
+
+    /**
+     * The scar's spine across the disc, from one end to the other, in halves of the sun's size: a jagged cut, not a line
+     * (x, y, half its width there). The same cut the Bureau painted ({@code tools/generate-outpost-art.py}).
+     */
+    private static final float[][] SCAR = {{-.74F, .46F, 0}, {-.56F, .30F, .045F}, {-.40F, .33F, .075F}, {-.20F, .10F, .12F}, {-.04F, .13F, .105F}, {.14F, -.10F, .135F}, {.32F, -.08F, .09F},
+            {.48F, -.32F, .07F}, {.62F, -.30F, .04F}, {.78F, -.52F, 0}};
+
+    /**
+     * Where Sylar's light struck the new world's sun: a dark cut with a hot rim, a little wider each day the flare comes on,
+     * white-hot inside once its heat reaches the ground. It is there from the first landfall (the first sign anyone sees),
+     * and gone when the flare is turned.
+     */
+    private static void scar(Matrix4f m, float progress, float seconds, float visible, float flash) {
+        float heat = FlareGeometry.heat(progress), size = SUN_HALF * Mth.lerp(FlareClient.swell(progress, flash), FlareGeometry.sunScale(Math.min(progress, .999F)), FlareGeometry.sunScale(progress));
+        float wide = 1 + .9F * Math.max(0, progress), breathe = 1 + .08F * Mth.sin(seconds * 1.1F);
+        RenderSystem.setShader(com.jayptucker.heroesevolved.client.effects.EffectShaders::positionColor);
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        // From the outside in: a glow, a burning rim, and the cut.
+        cut(buf, m, size, wide * 2.6F * breathe, 1, .42F, .08F, .5F * visible, 0);
+        cut(buf, m, size, wide * 1.45F, 1, Mth.lerp(heat, .5F, .85F), Mth.lerp(heat, .12F, .5F), .95F * visible, .95F * visible);
+        cut(buf, m, size, wide, Mth.lerp(heat, .13F, 1), Mth.lerp(heat, .04F, .96F), Mth.lerp(heat, .03F, .86F), .97F * visible, .97F * visible);
+        BufferUploader.drawWithShader(buf.buildOrThrow());
+    }
+
+    /** One layer of the scar, {@code wide} times as wide as its spine says; its edges {@code edge} strong. */
+    private static void cut(BufferBuilder buf, Matrix4f m, float size, float wide, float r, float g, float b, float middle, float edge) {
+        for (int i = 0; i + 1 < SCAR.length; i++) {
+            float[] p = SCAR[i], q = SCAR[i + 1];
+            float w0 = (p[2] + (wide > 1.2F ? .02F : 0)) * wide * size, w1 = (q[2] + (wide > 1.2F ? .02F : 0)) * wide * size;
+            for (int side = -1; side <= 1; side += 2) {
+                buf.addVertex(m, p[0] * size, SKY_DISTANCE, p[1] * size).setColor(r, g, b, middle);
+                buf.addVertex(m, q[0] * size, SKY_DISTANCE, q[1] * size).setColor(r, g, b, middle);
+                buf.addVertex(m, q[0] * size + side * w1 * .55F, SKY_DISTANCE, q[1] * size + side * w1).setColor(r, g, b, edge);
+                buf.addVertex(m, p[0] * size + side * w0 * .55F, SKY_DISTANCE, p[1] * size + side * w0).setColor(r, g, b, edge);
+            }
         }
     }
 

@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import static com.jayptucker.heroesevolved.flare.FlareGeometry.*;
 
 /**
- * What the flare's heat does to the land under open sky by day, round every player in the Overworld, from its last day
+ * What the flare's heat does to the land under open sky by day, round every player under its sun ({@link FlareSky}), from its last day
  * on (the user, December 19, 2026: "the ground will scorch over time, and at some point, water will boil ... grass will
  * die"). Each second {@link FlareGeometry#LAND_SAMPLES} columns round each player are looked at:
  * <ul>
@@ -41,7 +41,7 @@ public final class FlareLand {
 
     /** One second of the flare on the land round {@code p}. */
     static void second(ServerLevel level, ServerPlayer p, float heat, float swelter) {
-        if (heat <= 0 || !level.isDay() || level.dimension() != Level.OVERWORLD) return;
+        if (heat <= 0 || !level.isDay() || !FlareSky.sunlit(level.dimension())) return;
         RandomSource random = level.getRandom();
         boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
         boolean fires = level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK);

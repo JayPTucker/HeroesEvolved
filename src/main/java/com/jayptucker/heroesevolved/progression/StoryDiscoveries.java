@@ -31,9 +31,10 @@ public final class StoryDiscoveries {
     public static final String SIGNAL_AUTHOR = "Mara and Ivo";
 
     /**
-     * Where a note is available. Archived bunker books and past rewards may still exist in older saves.
+     * Where a note is available. Archived bunker books and past rewards may still exist in older saves; the Bureau of
+     * Meridian Survey's papers are in the new world, and enter the Journal's total once its player has crossed.
      */
-    public enum Place { BUNKER, RUINS, ARCHIVE, PAST }
+    public enum Place { BUNKER, RUINS, ARCHIVE, PAST, MERIDIAN }
 
     public record Note(String title, String author, Place place) {}
 
@@ -58,6 +59,17 @@ public final class StoryDiscoveries {
             new Note("Road Notes", "Wen, peddler", Place.RUINS),
             new Note("The Girl at the River", "Teo", Place.RUINS));
 
+    /** What the Bureau of Meridian Survey wrote and hid (tools/generate-outpost-papers.py): the relay stations' papers, then Noonday's. */
+    public static final List<Note> MERIDIAN_PAPERS = List.of(
+            new Note("Relay Log: The Noon Trace", "Operator 14", Place.MERIDIAN),
+            new Note("Standing Order 9", "The Director", Place.MERIDIAN),
+            new Note("Folded Small, Under the Rug", "Operator 14", Place.MERIDIAN),
+            new Note("The Recovery Book", "Recovery Party 2", Place.MERIDIAN),
+            new Note("Night Watch", "Sgt. Ames", Place.MERIDIAN),
+            new Note(com.jayptucker.heroesevolved.flare.FlareWatch.READINGS, "Bureau of Meridian Survey", Place.MERIDIAN),
+            new Note("Not To Be Sent", "The Director", Place.MERIDIAN),
+            new Note("From the Mirror Deck", "L. Quill, glazier", Place.MERIDIAN));
+
     /** Every story note the mod places, in the order the story reads best (the journal's order). */
     public static final List<Note> ORDER = notes(
             new Note("Stasis Wing: Orientation", "Dr. M. Suresh", Place.BUNKER),
@@ -81,7 +93,8 @@ public final class StoryDiscoveries {
             new Note("The Door at 6:14", "N. Bennet", Place.PAST),
             new Note("Addendum: G. Gray", "Security", Place.PAST),
             new Note("Why You", "H. N.", Place.PAST),
-            new Note("Pod 14", "Claire", Place.PAST)
+            new Note("Pod 14", "Claire", Place.PAST),
+            MERIDIAN_PAPERS
     );
 
     /** Notes and lists of notes, in order, as one list. */
@@ -113,8 +126,9 @@ public final class StoryDiscoveries {
     /** Older records enter the Journal total when found, so new worlds can still complete their collection. */
     public static int journalTotal(ServerPlayer player) {
         boolean bunkerEnabled = HeroesEvolvedConfig.COMMON.bunkerEnabled.get();
+        boolean crossed = com.jayptucker.heroesevolved.newworld.NewWorld.crossed(player);
         return (int) ORDER.stream().filter(note -> note.place() == Place.RUINS
-                || bunkerEnabled && note.place() == Place.BUNKER || has(player, note.title())).count();
+                || bunkerEnabled && note.place() == Place.BUNKER || note.place() == Place.MERIDIAN && crossed || has(player, note.title())).count();
     }
 
     /** Every couple of seconds, checks the player's inventory for notes they have not found yet. */
@@ -127,6 +141,8 @@ public final class StoryDiscoveries {
     public static boolean found(ServerPlayer player, ItemStack stack) {
         String title = title(player, stack);
         if (title == null) return false;
+        // The readings from Noonday start the new world's countdown, or show it to whoever finds them next.
+        if (title.equals(com.jayptucker.heroesevolved.flare.FlareWatch.READINGS)) com.jayptucker.heroesevolved.flare.FlareWatch.found(player);
         PowerJourney journey = player.getData(ModDataAttachments.POWER_JOURNEY);
         if (journey.discoveries().contains(title)) return false;
         boolean point = journey.storyPoints() < PowerJourney.MAX_STORY_POINTS;

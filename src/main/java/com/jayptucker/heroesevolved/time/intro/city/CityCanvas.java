@@ -3,8 +3,8 @@ package com.jayptucker.heroesevolved.time.intro.city;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
@@ -26,12 +26,13 @@ import java.util.Map;
 /**
  * Where the city is drawn: every write is clipped to one rectangle of columns, so the same plan can
  * build a chunk at a time or put back any patch of street exactly as it was. Panes, bars, fences,
- * walls and stairs are joined to their neighbours once a patch is done; signs get their words then.
+ * walls and stairs are joined to their neighbours once a patch is done; signs get their words then. The level may be one
+ * still being generated: the new world's towns (town/) draw their streets with it.
  */
 public final class CityCanvas {
     /** No neighbour updates while drawing: nothing falls, flows or breaks halfway through a building. */
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    final ServerLevel level;
+    final WorldGenLevel level;
     final int x0, z0, x1, z1;
     private final List<BlockPos> shaped = new ArrayList<>();
     /** Everything written in the canvas's outermost columns: a pane or stair across the edge may need to join it. */
@@ -42,9 +43,9 @@ public final class CityCanvas {
     /** On a canvas that only plans, what would have been written, and nothing touches the level. */
     private final Map<BlockPos, BlockState> plan;
 
-    public CityCanvas(ServerLevel level, int x0, int z0, int x1, int z1) { this(level, x0, z0, x1, z1, null); }
+    public CityCanvas(WorldGenLevel level, int x0, int z0, int x1, int z1) { this(level, x0, z0, x1, z1, null); }
 
-    private CityCanvas(ServerLevel level, int x0, int z0, int x1, int z1, Map<BlockPos, BlockState> plan) {
+    private CityCanvas(WorldGenLevel level, int x0, int z0, int x1, int z1, Map<BlockPos, BlockState> plan) {
         this.level = level;
         this.x0 = Math.min(x0, x1); this.z0 = Math.min(z0, z1);
         this.x1 = Math.max(x0, x1); this.z1 = Math.max(z0, z1);
@@ -52,7 +53,7 @@ public final class CityCanvas {
     }
 
     /** A canvas that writes nothing and remembers every block drawn on it, for drawing a piece of the city somewhere else. */
-    public static CityCanvas plan(ServerLevel level, int x0, int z0, int x1, int z1) {
+    public static CityCanvas plan(WorldGenLevel level, int x0, int z0, int x1, int z1) {
         return new CityCanvas(level, x0, z0, x1, z1, new LinkedHashMap<>());
     }
     /** What a {@link #plan} canvas was given, last write per cell (air included). */
@@ -60,6 +61,10 @@ public final class CityCanvas {
     /** The words of the signs drawn on a {@link #plan} canvas. */
     public Map<BlockPos, SignText> plannedSigns() { return signs; }
 
+    public int x0() { return x0; }
+    public int z0() { return z0; }
+    public int x1() { return x1; }
+    public int z1() { return z1; }
     public boolean in(int x, int z) { return x >= x0 && x <= x1 && z >= z0 && z <= z1; }
     /** Whether any of the rectangle lies on this canvas. */
     public boolean touches(int ax, int az, int bx, int bz) {
@@ -95,6 +100,13 @@ public final class CityCanvas {
         }
     }
 
+    /** Takes away anything growing at a cell; a block that isn't a plant stays. */
+    public void cut(int x, int y, int z) {
+        if (plan != null || !in(x, z)) return;
+        BlockState s = level.getBlockState(cursor.set(x, y, z));
+        if (s.is(net.minecraft.tags.BlockTags.LOGS) || s.is(net.minecraft.tags.BlockTags.LEAVES) || !s.isAir() && s.canBeReplaced() && s.getFluidState().isEmpty()) set(x, y, z, Blocks.AIR);
+    }
+
     /** A wall sign on the face of the block behind it, facing out, with up to four lines. */
     public void sign(int x, int y, int z, Direction facing, Block wallSign, DyeColor color, boolean glow, String... lines) {
         if (!in(x, z)) return;
@@ -128,11 +140,19 @@ public final class CityCanvas {
             }
         }
         signs.forEach((pos, text) -> {
-            if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
-                sign.setText(text, true);
-                sign.setWaxed(true);
-                sign.setChanged();
+            if (!(level.getBlockEntity(pos) instanceof SignBlockEntity sign)) return;
+            if (sign.getLevel() == null) {
+                // Still being generated: a sign with no level can't be told its words, only loaded with them.
+                net.minecraft.nbt.CompoundTag tag = sign.saveWithoutMetadata(level.registryAccess());
+                SignText.DIRECT_CODEC.encodeStart(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), text)
+                        .ifSuccess(t -> tag.put("front_text", t));
+                tag.putBoolean("is_waxed", true);
+                sign.loadWithComponents(tag, level.registryAccess());
+                return;
             }
+            sign.setText(text, true);
+            sign.setWaxed(true);
+            sign.setChanged();
         });
         shaped.clear();
         signs.clear();

@@ -49,7 +49,7 @@ public final class HeatFatigue {
 
     /** One second within {@code box}: by day, every mob whose turn has come lies down. */
     static void second(ServerLevel level, net.minecraft.world.phys.AABB box, float after) {
-        if (after <= 0 || !level.isDay() || level.dimension() != Level.OVERWORLD) return;
+        if (after <= 0 || !level.isDay() || !FlareSky.sunlit(level.dimension())) return;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, box, m -> share(m) < after && tires(m))) lieDown(mob);
     }
 
@@ -82,16 +82,15 @@ public final class HeatFatigue {
 
     /** Whether a lying mob stays down: by day, while the flare's land has gone past its turn. */
     static boolean staysDown(Mob mob, float after) {
-        return mob.isAlive() && mob.level().isDay() && mob.level().dimension() == Level.OVERWORLD && share(mob) < after;
+        return mob.isAlive() && mob.level().isDay() && FlareSky.sunlit(mob.level().dimension()) && share(mob) < after;
     }
 
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         if (LYING.isEmpty() || event.getServer().getTickCount() % 5 != 0) return;
-        float after = FlareGeometry.afterHit(FlareData.get(event.getServer()).swelter());
         for (Mob mob : List.copyOf(LYING)) {
             if (mob.isRemoved() || !lying(mob)) { LYING.remove(mob); continue; }
-            if (staysDown(mob, after)) lie(mob);
+            if (staysDown(mob, FlareGeometry.afterHit(FlareSky.over(mob.level()).swelter()))) lie(mob);
             else standUp(mob);
         }
     }

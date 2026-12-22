@@ -40,7 +40,7 @@ so nothing is duplicated, contradicted or lost, and keep the index below complet
 | Two powers acting on each other | [power-interactions.md](docs/agents/power-interactions.md) |
 | Opening the End portal, shared channeling or a solo offering | [power-interactions.md](docs/agents/power-interactions.md), "End portal offerings", and [end-portal.md](docs/end-portal.md) |
 | The native End Dragon, Inheritance Sylar, grounding altars, End checkpoints or the rupture finale | The bosses skill, its [built-bosses.md](.claude/skills/minecraft-bosses/references/built-bosses.md), "The Living Seal", and [the-living-seal.md](docs/the-living-seal.md) |
-| The new world (crossing, landfall, its Nether, End), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
+| The new world (crossing, landfall, its Nether, End, its towns and their people, relay stations, Noonday, Guynorman, the Director, the flare), Aerolite | [new-world.md](docs/agents/new-world.md), [aerolite.md](docs/agents/aerolite.md) |
 | Any mob that fights with a power, a mini-boss, a boss or a world event | **the bosses skill**: [.claude/skills/minecraft-bosses/SKILL.md](.claude/skills/minecraft-bosses/SKILL.md). **First its [fight-design.md](.claude/skills/minecraft-bosses/references/fight-design.md)**: how to make the best fights (powers must be needed: locks every power can open; five-phase animation; Souls-like numbers), from Cataclysm, Bosses'Rise and five more boss mods ([boss-mods.md](.claude/skills/minecraft-bosses/references/boss-mods.md)) |
 | Any structure, room, city block, arena, or Java that places scenery block by block | **the building skill**: [.claude/skills/minecraft-building/SKILL.md](.claude/skills/minecraft-building/SKILL.md) |
 | Scattered Overworld ruins (the ten houses, shops and refuges), their books (survivors' tales, Claire's days), rarity, terrain blending or submerged salvage | The building skill, then [story-and-scenes.md](docs/agents/story-and-scenes.md), "Scattered ruins". Edit `tools/generate-scattered-ruins.py` (all ten blueprints, NBT and worldgen) and `tools/generate-ruin-loot.py` (tales); keep loot and painting markers. Rarity lives in `worldgen/structure_set/ruins.json` and `story_ruins.json`; structures use `OCEAN_FLOOR_WG` and `RuinsWaterProcessor` for flooded rooms and floating salvage |
@@ -104,7 +104,7 @@ Shared systems with player docs: [fighting-styles.md](docs/fighting-styles.md), 
 [travellers.md](docs/travellers.md), [village-growth.md](docs/village-growth.md), [isaacs-paintings.md](docs/isaacs-paintings.md),
 [the-last-day.md](docs/the-last-day.md), [end-portal.md](docs/end-portal.md), [conjuring.md](docs/conjuring.md),
 [the-past.md](docs/the-past.md), [peter.md](docs/peter.md) (Peter after the way back: the vote, and Peter at home),
-[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [jei-and-jade.md](docs/jei-and-jade.md),
+[claire.md](docs/claire.md) (her call, her cage, home), [solar-flare.md](docs/solar-flare.md), [meridian.md](docs/meridian.md), [the-director.md](docs/the-director.md), [jei-and-jade.md](docs/jei-and-jade.md),
 [minecraft-comes-alive.md](docs/minecraft-comes-alive.md), [cloud-holes.md](docs/cloud-holes.md),
 [formula.md](docs/formula.md), [relics.md](docs/relics.md), [projectile-ranges.md](docs/projectile-ranges.md) (how far ranged attacks reach),
 [a-future-unwritten.md](docs/a-future-unwritten.md) (an older expansion's techniques, still playable). Decided but not

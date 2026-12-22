@@ -740,6 +740,33 @@ def paintings(bp):
     return found
 
 
+# What a town's shopkeepers wear, by @keeper:<trade>. Their goods are ours (town/Shops), whatever their trade.
+KEEPERS = {"grocer": "farmer", "books": "librarian", "hardware": "toolsmith", "pharmacy": "cleric", "butcher": "butcher", "tailor": "shepherd",
+           "post": "cartographer", "hotel": "nitwit", "diner": "butcher", "garage": "weaponsmith"}
+
+
+def people(bp):
+    """A police officer for each @officer cell, and a villager for each @villager cell (an air cell), as vanilla's village houses hold theirs: no trade yet. A
+    @keeper:<trade> cell's has the trade's clothes, kept without a job block by a second level, and a tag that says which
+    shop is theirs (a tag, because Minecraft Comes Alive's swap copies those and not an entity's other data). Their offers
+    are written, empty: a villager with a trade and none thinks some up as it is saved, on the generation thread, and a
+    cartographer's treasure map then searches the world for a structure, which waits for the server for ever."""
+    found = []
+    for x, y, z, ch in bp.cells():
+        marker = bp.markers.get(ch) or ""
+        if marker == "officer":
+            found.append({"blockPos": ("list", 3, [x, y, z]), "pos": ("list", 6, [x + 0.5, float(y), z + 0.5]), "nbt": {"id": "heroesevolved:police_officer"}})
+        if marker != "villager" and not marker.startswith("keeper:"):
+            continue
+        nbt = {"id": "minecraft:villager", "VillagerData": {"type": "minecraft:plains", "profession": "minecraft:none", "level": 1}}
+        if marker != "villager":
+            nbt["VillagerData"] = {"type": "minecraft:plains", "profession": "minecraft:" + KEEPERS[marker[7:]], "level": 2}
+            nbt["Tags"] = ("list", 8, ["heroesevolved_keeper_" + marker[7:]])
+            nbt["Offers"] = {"Recipes": ("list", 10, [])}
+        found.append({"blockPos": ("list", 3, [x, y, z]), "pos": ("list", 6, [x + 0.5, float(y), z + 0.5]), "nbt": nbt})
+    return found
+
+
 def to_nbt(bp, out):
     """Exports a blueprint as a structure template. '_' cells become structure void (keep terrain)."""
     palette, index, blocks = [], {}, []
@@ -762,7 +789,7 @@ def to_nbt(bp, out):
                             "back_text": {"messages": ("list", 8, ['""'] * 4), "color": "black", "has_glowing_text": ("byte", 0)}}
         blocks.append(block)
     root = {"size": ("list", 3, [bp.width, bp.height, bp.depth]), "palette": ("list", 10, palette),
-            "blocks": ("list", 10, blocks), "entities": ("list", 10, paintings(bp)), "DataVersion": 3955}
+            "blocks": ("list", 10, blocks), "entities": ("list", 10, paintings(bp) + people(bp)), "DataVersion": 3955}
     pathlib.Path(out).parent.mkdir(parents=True, exist_ok=True)
     pathlib.Path(out).write_bytes(gzip.compress(write_nbt(root), mtime=0))
     print(f"PASS: exported {out} ({bp.width}x{bp.height}x{bp.depth}, {len(blocks)} blocks, {len(palette)} states)")

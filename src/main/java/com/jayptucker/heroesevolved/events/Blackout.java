@@ -167,7 +167,7 @@ public final class Blackout {
         Set<BlockPos> bells = new HashSet<>();
         for (ServerPlayer p : level.players())
             if (!p.isSpectator())
-                level.getPoiManager().findAll(poi -> poi.is(PoiTypes.MEETING), pos -> true, p.blockPosition(), BELL_REACH,
+                level.getPoiManager().findAll(poi -> poi.is(PoiTypes.MEETING), pos -> com.jayptucker.heroesevolved.village.Villages.townBell(level, pos), p.blockPosition(), BELL_REACH,
                         PoiManager.Occupancy.ANY).forEach(b -> bells.add(b.immutable()));
         int rung = 0;
         for (BlockPos b : bells) {

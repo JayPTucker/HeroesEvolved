@@ -419,8 +419,7 @@ public final class CompanyOps {
         BlockPos site = CompanyAttention.file(p).site();
         long reach = (long) CONVOY_REACH * CONVOY_REACH;
         if (site != null && site.distSqr(p.blockPosition()) <= reach && Villages.hasBell(level, site)) return Villages.bell(level, site);
-        return level.getPoiManager().findClosest(poi -> poi.is(PoiTypes.MEETING), p.blockPosition(), CONVOY_REACH,
-                PoiManager.Occupancy.ANY).orElse(null);
+        return com.jayptucker.heroesevolved.village.Villages.nearestBell(level, p.blockPosition(), CONVOY_REACH).orElse(null);
     }
 
     @SubscribeEvent

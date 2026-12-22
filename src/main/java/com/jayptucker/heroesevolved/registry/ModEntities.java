@@ -160,6 +160,28 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.story.actor.CivilianEntity::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).eyeHeight(1.62F).noSummon().clientTrackingRange(10).updateInterval(2).build(id.toString()));
 
+    /** The police of a town of the new world (town/PoliceOfficerEntity): two at each station. Saved; summonable. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.town.PoliceOfficerEntity>> POLICE_OFFICER =
+            ENTITY_TYPES.register("police_officer", id -> EntityType.Builder.<com.jayptucker.heroesevolved.town.PoliceOfficerEntity>of(
+                    com.jayptucker.heroesevolved.town.PoliceOfficerEntity::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).updateInterval(2).build(id.toString()));
+
+    /** The Bureau of Meridian Survey's guards at Noonday, in the new world (outpost/MeridianGuard). Saved; summonable. */
+    /** The Director of the Bureau of Meridian Survey, and the mirrors that come up round him (turning/NoonFight). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.turning.DirectorEntity>> DIRECTOR =
+            ENTITY_TYPES.register("director", id -> EntityType.Builder.<com.jayptucker.heroesevolved.turning.DirectorEntity>of(
+                    com.jayptucker.heroesevolved.turning.DirectorEntity::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).eyeHeight(1.62F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(2).build(id.toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.turning.NoonMirror>> NOON_MIRROR =
+            ENTITY_TYPES.register("noon_mirror", id -> EntityType.Builder.<com.jayptucker.heroesevolved.turning.NoonMirror>of(
+                    com.jayptucker.heroesevolved.turning.NoonMirror::new, MobCategory.MISC)
+                    .sized(1.8F, 3.2F).noSave().noSummon().fireImmune().clientTrackingRange(96).updateInterval(4).build(id.toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.outpost.MeridianGuard>> MERIDIAN_GUARD =
+            ENTITY_TYPES.register("meridian_guard", id -> EntityType.Builder.<com.jayptucker.heroesevolved.outpost.MeridianGuard>of(
+                    com.jayptucker.heroesevolved.outpost.MeridianGuard::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).eyeHeight(1.62F).clientTrackingRange(10).updateInterval(2).build(id.toString()));
+
     /** The EMP grenade in flight (weapons/EmpGrenade): thrown, stuck where it lands, then a pulse. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown>> EMP_GRENADE =
             ENTITY_TYPES.register("emp_grenade", id -> EntityType.Builder.<com.jayptucker.heroesevolved.weapons.EmpGrenade.Thrown>of(
@@ -208,6 +230,10 @@ public final class ModEntities {
         event.put(COMPANY_DRONE.get(), com.jayptucker.heroesevolved.company.CompanyDrone.createAttributes().build());
         event.put(STORY_ACTOR.get(), com.jayptucker.heroesevolved.story.actor.StoryActorEntity.createAttributes().build());
         event.put(CIVILIAN.get(), com.jayptucker.heroesevolved.story.actor.CivilianEntity.createAttributes().build());
+        event.put(POLICE_OFFICER.get(), com.jayptucker.heroesevolved.town.PoliceOfficerEntity.createAttributes().build());
+        event.put(DIRECTOR.get(), com.jayptucker.heroesevolved.turning.DirectorEntity.createAttributes().build());
+        event.put(NOON_MIRROR.get(), com.jayptucker.heroesevolved.turning.NoonMirror.createAttributes().build());
+        event.put(MERIDIAN_GUARD.get(), com.jayptucker.heroesevolved.outpost.MeridianGuard.createAttributes().build());
         event.put(COMPANION.get(), com.jayptucker.heroesevolved.story.companion.CompanionEntity.createAttributes().build());
         event.put(SHAPE_DECOY.get(), com.jayptucker.heroesevolved.shapeshift.ShapeDecoy.createAttributes().build());
     }

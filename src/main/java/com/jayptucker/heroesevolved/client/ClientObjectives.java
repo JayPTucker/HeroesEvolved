@@ -141,6 +141,7 @@ public final class ClientObjectives {
         }
 
         public static void draw(GuiGraphics g) {
+            if (FlareWatchClient.announcing()) return;
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.options.hideGui || mc.screen != null || mc.getDebugOverlay().showDebugScreen() || !known()) return;
             if (ClientBossLives.fighting()) return;

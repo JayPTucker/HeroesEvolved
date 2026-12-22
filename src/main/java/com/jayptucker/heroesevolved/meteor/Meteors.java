@@ -589,7 +589,7 @@ public final class Meteors {
         if (griefing) {
             // A great one landing in its village: note what stood there first, to rebuild if the village lives.
             int r = Math.round(MeteorGeometry.crater(m.great) * left);
-            if (m.great && m.bell != null && at.distanceTo(Vec3.atBottomCenterOf(m.bell)) <= Villages.RADIUS)
+            if (m.great && m.bell != null && Villages.within(level, m.bell, BlockPos.containing(at)))
                 m.site = com.jayptucker.heroesevolved.village.Rebuild.note(level, m.bell, BlockPos.containing(at).above(Math.round(r * 0.45F)), r + 1);
         }
         else if (m.kind == Meteor.Kind.END) {

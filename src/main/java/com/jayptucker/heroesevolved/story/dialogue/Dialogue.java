@@ -440,6 +440,17 @@ public final class Dialogue {
         return null;
     }
 
+    /** Stands {@code speaker} still and turned to {@code listener}. Call it each tick they talk, or they wander off mid-word. */
+    public static void face(net.minecraft.world.entity.Mob speaker, Entity listener) {
+        if (speaker instanceof net.minecraft.world.entity.npc.Villager v) v.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+        speaker.getNavigation().stop();
+        speaker.getLookControl().setLookAt(listener);
+        double dx = listener.getX() - speaker.getX(), dz = listener.getZ() - speaker.getZ();
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90);
+        speaker.setYBodyRot(yaw);
+        speaker.setYRot(yaw);
+    }
+
     /** Ends the conversation quietly (the box shuts); its {@code onEnd} still runs. */
     public static void end(Talk talk) {
         if (talk == null || talk.over) return;

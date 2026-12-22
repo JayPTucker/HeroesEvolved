@@ -1,0 +1,146 @@
+package com.jayptucker.heroesevolved.turning;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.flare.FlareWatch;
+import com.jayptucker.heroesevolved.newworld.NewWorld;
+import com.jayptucker.heroesevolved.outpost.OutpostStructure;
+import com.jayptucker.heroesevolved.town.Observatory;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Turning the flare for admins, under {@code /heroesevolved turning} (the console's "Turning the flare" row runs the same
+ * lines): {@code status}; {@code goto}: to Guynorman; {@code plan}: he has read the papers; {@code mast}, {@code masts}:
+ * the nearest one, or all that are needed, turned; {@code start}: to Noonday's ring, and the dome goes up; {@code next}:
+ * his next phase, his end, the rings full; {@code push}: past him; {@code cast <move>}; {@code stop}; {@code reset}.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
+public final class TurningCommands {
+    private TurningCommands() {}
+
+    @SubscribeEvent public static void register(RegisterCommandsEvent event) {
+        var cast = Commands.literal("cast");
+        for (NoonMoves.Move move : NoonMoves.Move.values()) cast.then(Commands.literal(move.name().toLowerCase(Locale.ROOT))
+                .executes(c -> reply(c.getSource(), NoonFight.castNow(move) ? "He starts it now." : "The Director isn't fighting anyone just now.")));
+        event.getDispatcher().register(Commands.literal("heroesevolved").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("turning")
+                        .then(Commands.literal("status").executes(c -> reply(c.getSource(), status(c.getSource().getServer()))))
+                        .then(Commands.literal("goto").executes(c -> reply(c.getSource(), visit(c.getSource().getPlayerOrException()))))
+                        .then(Commands.literal("plan").executes(c -> reply(c.getSource(), plan(c.getSource().getServer()))))
+                        .then(Commands.literal("mast").executes(c -> reply(c.getSource(), mast(c.getSource().getPlayerOrException()))))
+                        .then(Commands.literal("masts").executes(c -> reply(c.getSource(), masts(c.getSource().getServer()))))
+                        .then(Commands.literal("start").executes(c -> reply(c.getSource(), start(c.getSource().getPlayerOrException(), false))))
+                        .then(Commands.literal("push").executes(c -> reply(c.getSource(), start(c.getSource().getPlayerOrException(), true))))
+                        .then(Commands.literal("next").executes(c -> reply(c.getSource(), NoonFight.next())))
+                        .then(cast)
+                        .then(Commands.literal("stop").executes(c -> reply(c.getSource(), stop())))
+                        .then(Commands.literal("reset").executes(c -> reply(c.getSource(), reset(c.getSource().getServer()))))));
+    }
+
+    private static int reply(CommandSourceStack source, String line) { source.sendSuccess(() -> Component.literal(line), true); return 1; }
+
+    public static String status(MinecraftServer server) {
+        TurningData data = TurningData.get(server);
+        if (FlareWatch.turned(server)) return "The flare is turned." + (NoonFight.now() == null ? "" : " " + NoonFight.status());
+        return (data.plan ? "Guynorman has his plan. " : "Guynorman hasn't seen the papers. ") + "Masts turned: " + data.masts.size() + " of " + Masts.NEEDED
+                + ". The Director: " + (data.beaten > 0 ? "beaten" : "not met") + ". " + NoonFight.status();
+    }
+
+    /** Takes {@code p} to Guynorman, or to the nearest observatory, which becomes his once they are there ({@code Neighbour.settle}). */
+    public static String visit(ServerPlayer p) {
+        ServerLevel world = NewWorld.world(p.server);
+        if (world == null) return "There is no new world on this server.";
+        TurningData data = TurningData.get(p.server);
+        BlockPos near = p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos();
+        Observatory.Dome dome = data.home != null ? data.home : Observatory.nearest(world, near);
+        if (dome == null) return "No observatory within reach of there.";
+        if (data.home == null) { data.hint = dome; data.setDirty(); }
+        BlockPos at = dome.cell(13, 1, 9);
+        p.teleportTo(world, at.getX() + .5, at.getY(), at.getZ() + .5, 180, 0);
+        return "Took " + p.getGameProfile().getName() + " to Guynorman's observatory at " + at.toShortString() + ".";
+    }
+
+    /** The readings are found and Guynorman has read them. */
+    public static String plan(MinecraftServer server) {
+        TurningData data = TurningData.get(server);
+        data.plan = true;
+        data.setDirty();
+        return "Guynorman has his plan: the masts can be turned.";
+    }
+
+    /** Turns the nearest mast nobody has. */
+    public static String mast(ServerPlayer p) {
+        ServerLevel world = NewWorld.world(p.server);
+        if (world == null) return "There is no new world on this server.";
+        plan(p.server);
+        var site = Masts.nearest(world, p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos());
+        if (site == null) return "No relay station within reach.";
+        Masts.charge(world, Masts.foot(site), Masts.FULL, List.of(p));
+        return "Turned the mast at " + Masts.foot(site).toShortString() + ". " + status(p.server);
+    }
+
+    /** Turns as many as are needed, wherever they are. */
+    public static String masts(MinecraftServer server) {
+        ServerLevel world = NewWorld.world(server);
+        if (world == null) return "There is no new world on this server.";
+        plan(server);
+        TurningData data = TurningData.get(server);
+        BlockPos near = world.players().isEmpty() ? world.getSharedSpawnPos() : world.players().getFirst().blockPosition();
+        while (data.masts.size() < Masts.NEEDED) {
+            var site = Masts.nearest(world, near);
+            if (site == null) return "Only " + data.masts.size() + " relay station(s) within reach.";
+            data.masts.add(Masts.foot(site));
+        }
+        data.setDirty();
+        Turning.sync(server);
+        return "All " + Masts.NEEDED + " masts are turned.";
+    }
+
+    /** Takes {@code p} to the ring, by day, and begins, whatever has been done: with him, or from the push. */
+    public static String start(ServerPlayer p, boolean push) {
+        ServerLevel world = NewWorld.world(p.server);
+        if (world == null) return "There is no new world on this server.";
+        var site = Turning.noonday(world, p.serverLevel() == world ? p.blockPosition() : world.getSharedSpawnPos());
+        if (site == null) return "Noonday isn't within reach of there.";
+        boolean turned = FlareWatch.turned(p.server);
+        if (push && turned) return "The flare is turned already: reset it first.";
+        if (!turned) masts(p.server);
+        TurningData data = TurningData.get(p.server);
+        if (!turned && !push && data.beaten > 0) { data.beaten = 0; data.setDirty(); }
+        if (push && data.beaten == 0) { data.beaten = 1; data.setDirty(); }
+        long day = world.getDayTime() % 24_000;
+        if (day > 9_000) world.setDayTime(world.getDayTime() - day + 24_000 + 4_000);
+        Vec3 at = NoonGeometry.centre(site);
+        // Everything of the yard has to be there before anyone fights on it.
+        world.getChunkAt(BlockPos.containing(at));
+        p.teleportTo(world, at.x, at.y, at.z, p.getYRot(), 0);
+        NoonFight.begin(world, site, List.of(p), turned);
+        return "The dome is going up at Noonday, " + BlockPos.containing(at).toShortString() + (push ? ", past the Director." : ".");
+    }
+
+    public static String stop() {
+        if (NoonFight.now() == null) return "Nothing is happening at Noonday.";
+        NoonFight.stop();
+        return "The dome is down and everything of it is gone.";
+    }
+
+    /** Forgets all of it: Guynorman's plan, the masts, the Director. The countdown is its own ({@code FlareWatch}). */
+    public static String reset(MinecraftServer server) {
+        NoonFight.stop();
+        TurningData.get(server).clear();
+        Turning.sync(server);
+        return "The masts listen again, Guynorman has read nothing, and nobody has met the Director. (The countdown is in \"Relay stations and Noonday\".)";
+    }
+}

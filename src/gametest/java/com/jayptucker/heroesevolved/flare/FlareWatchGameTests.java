@@ -1,0 +1,126 @@
+package com.jayptucker.heroesevolved.flare;
+
+import com.jayptucker.heroesevolved.ability.data.PlayerAbilityData;
+import com.jayptucker.heroesevolved.data.ModDataAttachments;
+import com.jayptucker.heroesevolved.network.FlareWatchPayload;
+import com.jayptucker.heroesevolved.progression.StoryDiscoveries;
+import com.jayptucker.heroesevolved.story.StoryLead;
+import com.jayptucker.heroesevolved.team.HeroTeams;
+import com.mojang.authlib.GameProfile;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.Filterable;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WrittenBookContent;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** The new world's flare: nobody hears of it until a player finds the readings; then two real weeks, for them and their team (docs/meridian.md). */
+@GameTestHolder("heroesevolved")
+@PrefixGameTestTemplate(false)
+public final class FlareWatchGameTests {
+    private FlareWatchGameTests() {}
+
+    private static final class Finder extends FakePlayer {
+        final List<String> told = new ArrayList<>();
+        Finder(GameTestHelper h, int x, String name) {
+            super(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
+            BlockPos at = h.absolutePos(new BlockPos(x, 2, 2));
+            setPos(at.getX() + .5, at.getY(), at.getZ() + .5);
+            setData(ModDataAttachments.PLAYER_ABILITIES, PlayerAbilityData.empty());
+            h.getLevel().addNewPlayer(this);
+        }
+        @Override public void sendSystemMessage(Component c) { told.add(c.getString()); }
+    }
+
+    private static ItemStack book(String title, String author) {
+        ItemStack s = new ItemStack(Items.WRITTEN_BOOK);
+        s.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(title), author, 3, List.of(Filterable.passThrough(Component.literal("..."))), true));
+        return s;
+    }
+
+    @GameTest(template = "rewind_empty", batch = "flare.watch", timeoutTicks = 100)
+    public static void onlyFindingTheReadingsStartsTheTwoWeeks(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        Finder a = new Finder(h, 1, "fw-finder"), b = new Finder(h, 3, "fw-mate"), c = new Finder(h, 5, "fw-stranger");
+        long[] now = {1_000_000_000_000L};
+        FlareWatch.clock = () -> now[0];
+        try {
+            FlareWatch.clear(server);
+            h.assertTrue(!FlareWatch.revealed(server) && FlareWatch.remaining(server) == -1 && !FlareWatch.knows(server, a.getUUID()), "To begin with nobody knows, and nothing counts");
+            HeroTeams.invite(a, b);
+            HeroTeams.accept(b, a.getUUID());
+
+            StoryDiscoveries.found(a, book("Relay Log: The Noon Trace", "Operator 14"));
+            StoryDiscoveries.found(a, book(FlareWatch.READINGS, "fw-finder"));
+            h.assertTrue(!FlareWatch.revealed(server), "A relay station's papers don't start it, nor a book somebody wrote and gave that name");
+
+            StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
+            h.assertTrue(FlareWatch.revealed(server) && FlareWatch.remaining(server) == Duration.ofDays(14).toMillis(), "The readings do: two weeks from now");
+            h.assertTrue(FlareWatch.knows(server, a.getUUID()) && FlareWatch.knows(server, b.getUUID()) && !FlareWatch.knows(server, c.getUUID()), "The finder and their team see it; a stranger doesn't");
+            h.assertTrue(b.told.stream().anyMatch(s -> s.contains("fw-finder")) && c.told.isEmpty(), "Their teammate is told who found it: " + b.told + c.told);
+            h.assertTrue(StoryLead.next(b).contains("Noonday Readings") && !StoryLead.next(c).contains("Noonday Readings"), "The Journal has it too: " + StoryLead.next(b));
+
+            // Real time, not the world's: ten days on, whatever the server did meanwhile.
+            now[0] += Duration.ofDays(10).toMillis();
+            StoryDiscoveries.found(c, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
+            h.assertTrue(FlareWatch.knows(server, c.getUUID()) && FlareWatch.remaining(server) == Duration.ofDays(4).toMillis(), "Whoever finds them next sees the same clock, not a new one");
+            int said = a.told.size();
+            StoryDiscoveries.found(a, book(FlareWatch.READINGS, "Bureau of Meridian Survey"));
+            h.assertTrue(a.told.size() == said, "Carrying the book about says nothing more");
+
+            CompoundTag saved = FlareWatch.get(server).save(new CompoundTag(), server.registryAccess());
+            h.assertTrue(saved.equals(FlareWatch.load(saved, server.registryAccess()).save(new CompoundTag(), server.registryAccess())) && saved.getList("knows", 11).size() == 3, "It is saved: " + saved);
+
+            // A teammate who joins later sees it for as long as someone on the team knows.
+            Finder d = new Finder(h, 7, "fw-late");
+            h.assertTrue(!FlareWatch.knows(server, d.getUUID()), "Not yet");
+            HeroTeams.invite(a, d);
+            HeroTeams.accept(d, a.getUUID());
+            h.assertTrue(FlareWatch.knows(server, d.getUUID()), "On the team, they do");
+            leave(d);
+
+            now[0] += Duration.ofDays(5).toMillis();
+            h.assertTrue(FlareWatch.remaining(server) == 0 && FlareWatch.revealed(server) && FlareWatch.lead(a).contains("has hit"), "And then the day has come");
+            h.assertTrue(FlareWatch.words(Duration.ofDays(13).plusHours(23).plusMinutes(5).toMillis()).equals("13d 23h 05m") && FlareWatch.words(Duration.ofHours(2).toMillis()).equals("2h 00m")
+                    && FlareWatch.words(61_000).equals("1m 01s"), "Said in days, then hours, then seconds");
+            h.succeed();
+        } finally {
+            FlareWatch.clock = System::currentTimeMillis;
+            FlareWatch.clear(server);
+            leave(a); leave(b); leave(c);
+        }
+    }
+
+    /** A single-player game hands the packet over as it is; across a network it is written and read. */
+    @GameTest(template = "rewind_empty", timeoutTicks = 20)
+    public static void theCountdownCrossesTheNetwork(GameTestHelper h) {
+        for (FlareWatchPayload sent : List.of(FlareWatchPayload.NONE, new FlareWatchPayload(FlareWatch.LENGTH, FlareWatch.LENGTH, true), new FlareWatchPayload(0, FlareWatch.LENGTH, false))) {
+            RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), h.getLevel().registryAccess());
+            FlareWatchPayload.STREAM_CODEC.encode(wire, sent);
+            h.assertTrue(FlareWatchPayload.STREAM_CODEC.decode(wire).equals(sent) && wire.readableBytes() == 0, "Read as it was written: " + sent);
+        }
+        h.succeed();
+    }
+
+    private static void leave(ServerPlayer p) {
+        if (HeroTeams.teamOf(p.getServer(), p.getUUID()) != null) HeroTeams.kick(p.getServer(), p.getUUID());
+        p.serverLevel().removePlayerImmediately(p, Entity.RemovalReason.DISCARDED);
+    }
+}

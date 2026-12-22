@@ -1,6 +1,7 @@
 # Built bosses: what they taught
 
-Lessons from the bosses this mod has built: the Living Seal (the End Dragon), Containment Failure (the Wither) and
+Lessons from the bosses this mod has built: the Living Seal (the End Dragon), Containment Failure (the Wither), the
+Director at Noonday (`turning/`, the new world's last fight) and
 **Sylar's Collection** (`story/sylar/`), the fullest example to copy. Two older fights (the Watchmaker and a
 lightning duel) were retired when the Collection replaced them; their code is in git history, and what they taught that
 still holds is in the skill's rules or under "From the retired fights". What the player sees: [sylar.md](../../../../docs/sylar.md),
@@ -914,6 +915,37 @@ What a new boss must do:
   region to `FixedInTime.ground` (the End's arena).
 - Tests to copy: `WitherGameTests` and `EndBattleGameTests`, "Rewind". Let the cage's chunk load before recording
   (`runAfterDelay`): an entity in a section that isn't loaded yet isn't seen by the level, so a rewind never records it.
+
+## The Director at Noonday: reusable patterns (December 2026)
+
+The new world's last fight (`turning/`: `NoonFight` the stages and rules, `NoonMoves` his eight moves, `NoonGeometry` every
+place and number, `NoonMirror` the locks, `DirectorEntity` the body; art in `client/effects/setpiece/NoonArt`, bar in
+`client/DirectorBossBar`). A man with a lens on a staff in a real, generated courtyard: no arena is built for it. Player page:
+[the-director.md](../../../../docs/the-director.md).
+
+- **A fight in a place that was generated reads the drawing's own coordinates.** `NoonGeometry` holds points of
+  Noonday's drawing, and `OutpostStructure.Site.point` turns them into the world whichever way the building faces.
+  Nothing is measured from the ground up, and the preview's cameras use the same numbers.
+- **The lock is also the cover.** His mirrors shield him, so they must be broken, and their shadows are the plainest way out
+  of his biggest move, so each one broken is one hiding place fewer. Neither rule needs explaining twice: the
+  warning ("get into a mirror's shadow") teaches the second.
+- **A move that must be seen can be beaten by not looking.** The flash asks only for the player's head to be turned: cheap to
+  build (`blinded` compares the look with the way to the glass) and unlike anything else he does.
+- **A warning belongs to the move that drew it.** A lane stayed on the ground after a blow broke the move off, and
+  players dodged nothing. `NoonArt.stands` asks each mark, every frame, whether he is still in its move; marks for a move
+  that repeats (his last phase's second lane) have to be told so (`d.moving` again).
+- **A boss that is a `Monster` is everybody's enemy.** His own guards shot him from the first second, because they shoot
+  monsters near them. Give his people one question that spares him and what is his (`Meridian.own`), for their targets and for
+  their bullets, and have the preview print every blow to a boss that isn't a player's: the photographs only showed him
+  flashing red.
+- **His people hold back while he fights alone** (`NoonFight.truce`, his first phase and everything outside the fight), so
+  the first phase teaches him and the second adds them.
+- **After the kill comes the thing it was for.** The push (two rings, any power, two powers far better at it) is the ending;
+  if it is lost, the next try starts there and not at him.
+- **Test a fight by its own clock.** `NoonFight.step()`, `hold`, `castNow` and `next` let one test play eight moves, three
+  phases, his death, the push and the finish in a single tick. Two traps: entities added to chunks forced in that
+  same tick can't be found by a search of the level (wait 20 ticks), and nobody ticks a test's player, so `isCrouching()` needs
+  `setPose`.
 
 ## From the retired fights
 

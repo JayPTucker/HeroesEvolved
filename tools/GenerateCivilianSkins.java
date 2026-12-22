@@ -20,6 +20,8 @@ public final class GenerateCivilianSkins {
     static final int COUNT = 48;
     /** The Asylum's people after them (Trello #257), never in the crowd: Hiro, the guide in white, the guide in black. */
     static final int SPECIAL = 3;
+    /** The police of the new world's towns, in textures of their own: {@code PoliceOfficerEntity.LOOKS} must match. */
+    static final int OFFICERS = 6;
 
     public static void main(String[] args) throws IOException {
         BufferedImage sheet = new BufferedImage(12 * 72, 5 * 136, BufferedImage.TYPE_INT_ARGB);
@@ -29,6 +31,13 @@ public final class GenerateCivilianSkins {
             front(sheet, skin, (i % 12) * 72 + 4, (i / 12) * 136 + 4, 4);
         }
         write(sheet, "build/civilian-skins.png");
+        BufferedImage police = new BufferedImage(OFFICERS * 72, 136, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < OFFICERS; i++) {
+            BufferedImage skin = officer(i);
+            write(skin, ROOT.replace("civilian", "officer") + "officer_" + i + ".png");
+            front(police, skin, i * 72 + 4, 4, 4);
+        }
+        write(police, "build/officer-skins.png");
     }
 
     private static void write(BufferedImage image, String name) throws IOException {
@@ -221,6 +230,62 @@ public final class GenerateCivilianSkins {
         }
         weave(image, r, 16, 20, 39, 31, 2);
         weave(image, r, 40, 20, 55, 31, 2);
+        weave(image, r, 0, 0, 31, 7, 2);
+        return image;
+    }
+
+    /**
+     * One of a town's police (town/PoliceOfficerEntity): a navy shirt with a black tie, a gold badge and shoulder patches, a
+     * radio on the shoulder, a black duty belt with its buckle, dark trousers with a stripe, and a peaked cap.
+     */
+    static BufferedImage officer(int index) {
+        Random r = new Random(12_400L + index * 7919L);
+        boolean woman = index % 2 == 1;
+        int skin = SKIN[new int[] {1, 4, 6, 0, 3, 7}[index]], hair = HAIR[new int[] {2, 0, 0, 4, 6, 1}[index]];
+        int shirt = rgb(38, 52, 92), trousers = rgb(26, 32, 52), black = rgb(24, 24, 28), gold = rgb(224, 184, 74);
+        BufferedImage image = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        box(image, 0, 0, 8, 8, 8, skin);
+        box(image, 16, 16, 8, 4, 12, skin);
+        for (int[] arm : ARMS) box(image, arm[0], arm[1], 4, 4, 12, skin);
+        for (int[] leg : LEGS) box(image, leg[0], leg[1], 4, 4, 12, skin);
+        legs(image, r, Bottom.TROUSERS, trousers, skin, SHOES[1], woman);
+        // A lighter stripe down the outside of each leg.
+        for (int[] leg : LEGS) for (int y = leg[1] + 4; y < leg[1] + 13; y++) image.setRGB(leg == LEGS[0] ? leg[0] + 1 : leg[0] + 10, y, shade(shirt, 24));
+        torso(image, shirt); sleeves(image, shirt, 11);
+        collar(image, shade(shirt, -16));
+        fill(image, 23, 20, 24, 27, black);
+        fill(image, 22, 22, 22, 28, shade(shirt, -12)); fill(image, 25, 22, 25, 28, shade(shirt, -12));
+        // The badge over the heart, a name bar across from it, and pockets under both.
+        image.setRGB(26, 22, gold); image.setRGB(26, 23, shade(gold, -30)); image.setRGB(27, 22, shade(gold, 20));
+        fill(image, 20, 22, 21, 22, rgb(206, 208, 214));
+        fill(image, 20, 24, 21, 24, shade(shirt, -20)); fill(image, 26, 25, 27, 25, shade(shirt, -20));
+        // The radio, clipped at the right shoulder.
+        fill(image, 20, 20, 20, 21, black); image.setRGB(20, 19, black);
+        // The duty belt goes all the way round: a buckle, pouches at the back.
+        fill(image, 16, 29, 39, 30, black);
+        fill(image, 23, 29, 24, 30, gold);
+        for (int x : new int[] {18, 29, 33, 37}) fill(image, x, 29, x + 1, 31, shade(black, 16));
+        // A patch on each shoulder.
+        for (int[] arm : ARMS) {
+            int out = arm == ARMS[0] ? arm[0] + 1 : arm[0] + 9;
+            fill(image, out, arm[1] + 5, out + 1, arm[1] + 6, gold);
+            image.setRGB(out, arm[1] + 6, shade(gold, -40));
+        }
+        face(image, r, skin, hair, woman, index == 4);
+        hair(image, r, woman ? index == 3 ? Hair.PONYTAIL : Hair.BUN : index == 2 ? Hair.BUZZ : Hair.SHORT, hair, skin, woman);
+        // The cap, on the outer layer: a navy crown, a black band with the badge in front, the peak over the brow.
+        fill(image, 32, 0, 63, 15, 0);
+        fill(image, 40, 0, 47, 7, shade(shirt, -6));
+        fill(image, 32, 8, 63, 8, shade(shirt, -6));
+        fill(image, 32, 9, 63, 9, black);
+        fill(image, 40, 10, 47, 10, shade(black, 14));
+        fill(image, 43, 8, 44, 9, gold);
+        if (index == 3) { fill(image, 59, 10, 60, 15, hair); fill(image, 58, 12, 61, 13, hair); }
+        weave(image, r, 16, 20, 39, 28, 3);
+        weave(image, r, 40, 20, 55, 31, 3);
+        weave(image, r, 32, 52, 47, 63, 3);
+        weave(image, r, 0, 20, 15, 31, 2);
+        weave(image, r, 16, 52, 31, 63, 2);
         weave(image, r, 0, 0, 31, 7, 2);
         return image;
     }

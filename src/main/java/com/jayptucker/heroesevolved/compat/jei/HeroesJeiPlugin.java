@@ -85,6 +85,7 @@ public final class HeroesJeiPlugin implements IModPlugin {
             info(registration, ModItems.SHANTI_STRAIN.get(), "shanti_strain");
             info(registration, ModItems.SHANTI_CURE.get(), "shanti_cure");
             info(registration, ModItems.SYLARS_WATCH.get(), "sylars_watch");
+            info(registration, ModItems.NOON_GLASS.get(), "noon_glass");
             info(registration, ModItems.FRACTURED_STAR.get(), "fractured_star");
             info(registration, ModItems.INHERITANCE_CORE.get(), "inheritance_core");
             info(registration, ModItems.ANCHOR_OF_RETURN.get(), "anchor_of_return");

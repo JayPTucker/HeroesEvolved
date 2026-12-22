@@ -223,6 +223,7 @@ public final class ModItems {
                         output.accept(ModItems.ANCHOR_OF_RETURN.get());
                         output.accept(ModItems.WORLDLINE_SIGIL.get());
                         output.accept(ModItems.MUSIC_DISC_INHERITANCE.get());
+                        output.accept(ModItems.NOON_GLASS.get());
                         output.accept(ModItems.FRACTURED_STAR.get());
                         output.accept(ModItems.BREACH_SEED.get());
                         output.accept(ModItems.MUSIC_DISC_CONTAINMENT.get());
@@ -263,6 +264,9 @@ public final class ModItems {
                     net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("heroesevolved", "containment"))));
     public static final DeferredItem<Item> INHERITANCE_CORE = ITEMS.registerSimpleItem("inheritance_core", new Item.Properties().rarity(Rarity.EPIC).fireResistant());
     public static final DeferredItem<Item> ANCHOR_OF_RETURN = ITEMS.registerSimpleItem("anchor_of_return", new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
+    /** What the Director leaves: a lens on a staff that catches the sun and throws it (turning/NoonGlassItem). One each, for good. */
+    public static final DeferredItem<com.jayptucker.heroesevolved.turning.NoonGlassItem> NOON_GLASS = ITEMS.register("noon_glass",
+            () -> new com.jayptucker.heroesevolved.turning.NoonGlassItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<com.jayptucker.heroesevolved.endgame.WorldlineSigilItem> WORLDLINE_SIGIL = ITEMS.register("worldline_sigil",
             () -> new com.jayptucker.heroesevolved.endgame.WorldlineSigilItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> MUSIC_DISC_INHERITANCE = ITEMS.registerSimpleItem("music_disc_inheritance", new Item.Properties().stacksTo(1).rarity(Rarity.RARE)

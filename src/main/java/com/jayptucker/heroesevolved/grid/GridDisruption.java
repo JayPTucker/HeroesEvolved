@@ -153,6 +153,19 @@ public final class GridDisruption {
 
     public static int activeFields() { return FIELDS.size(); }
 
+    /** Whether anything within {@code radius} runs on power: a machine, something Create turns, or redstone. */
+    public static boolean powered(ServerLevel level, BlockPos center, int radius) {
+        if (!signals(level, center, radius).isEmpty()) return true;
+        for (BlockEntity e : blockEntities(level, center, radius)) if (isKinetic(e) || !storages(level, e.getBlockPos(), e.getBlockState(), e).isEmpty()) return true;
+        return false;
+    }
+
+    /** Redstone within {@code radius}: whatever gives a signal, carries one or is worked by one. */
+    private static List<BlockPos> signals(ServerLevel level, BlockPos center, int radius) {
+        return com.jayptucker.heroesevolved.flare.PowerDip.find(level, center, radius,
+                state -> state.isSignalSource() || state.hasProperty(BlockStateProperties.POWERED) || state.is(Blocks.REDSTONE_WIRE), Integer.MAX_VALUE);
+    }
+
     // ------------------------------------------------------------------
     // What counts as a machine
     // ------------------------------------------------------------------
@@ -426,13 +439,7 @@ public final class GridDisruption {
 
     /** Neighbours re-read their signal, so redstone dies at once and wakes at once when the field ends. */
     private static void refreshRedstone(Field field) {
-        int r = field.radius;
-        for (BlockPos pos : BlockPos.betweenClosed(field.center.offset(-r, -r, -r), field.center.offset(r, r, r))) {
-            if (!field.covers(pos) || !field.level.hasChunkAt(pos)) continue;
-            BlockState state = field.level.getBlockState(pos);
-            if (state.isSignalSource() || state.hasProperty(BlockStateProperties.POWERED) || state.is(Blocks.REDSTONE_WIRE))
-                field.level.updateNeighborsAt(pos.immutable(), state.getBlock());
-        }
+        for (BlockPos pos : signals(field.level, field.center, field.radius)) field.level.updateNeighborsAt(pos, field.level.getBlockState(pos).getBlock());
     }
 
     /** Loaded block entities within {@code radius}, nearest first, read straight from chunk maps (no block scan). */

@@ -14,6 +14,7 @@
     "BlockEntityStallMixin",
     "BlockEntityChangedMixin",
     "CreateKineticSeizeMixin",
+    "McaVillageFoundingMixin",
     "PlayerListSaveAccess",
     "ChunkMapAccess",
     "FilmChunkFocusMixin",
