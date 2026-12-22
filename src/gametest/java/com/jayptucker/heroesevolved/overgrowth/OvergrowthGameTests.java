@@ -419,7 +419,7 @@ public final class OvergrowthGameTests {
     }
 
     /** From up in the crown of a tree of theirs, well over the ground: the year still goes by down there. */
-    @GameTest(template = "rewind_empty", batch = "overgrowth.year_from_a_tree", timeoutTicks = 160)
+    @GameTest(template = "rewind_empty", batch = "overgrowth.year_from_a_tree", timeoutTicks = 160, skyAccess = true)
     public static void aYearCanBeSetGoingFromUpATree(GameTestHelper h) {
         NewHero hero = hero(h, 10, "four_seasons");
         Pillager foe = hero.foe(0, 5, false);
