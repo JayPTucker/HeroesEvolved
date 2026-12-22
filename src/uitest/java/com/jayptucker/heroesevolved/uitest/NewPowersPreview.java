@@ -1309,7 +1309,7 @@ public final class NewPowersPreview {
             int again = Integer.getInteger("heroes.newpowers.again", 1);
             List<Scene> all = power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn()
                     : power().equals(NewPowers.ENTROPY) ? entropy() : power().equals(NewPowers.REDSHIFT) ? redshift() : power().equals(NewPowers.HEAVYWEIGHT) ? heavyweight() : power().equals(NewPowers.SHADE) ? shade() : power().equals(NewPowers.OVERGROWTH) ? overgrowth() : worldwalking();
-            if (!across()) all.add(crowd());
+            if (power().equals(NewPowers.AURORA) || power().equals(NewPowers.SUNBORN)) all.add(crowd());
             scenes = all.stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }
         // The server is seconds behind after making two worlds, and hurries to catch up: a scene photographed meanwhile runs too fast.

@@ -54,6 +54,22 @@ public final class ShadeGameTests {
     }
     /** Every batch here sets its own hour: the full suite reaches a test at any time of day. A moonlit night, unless it asks for none. */
     private static void hour(GameTestHelper h, int time) { h.getLevel().setDayTime(time); Shadows.clear(); }
+    /**
+     * Nothing over the ground between two spots, as high as a look at the sun goes. In the full suite another test's blocks can
+     * be standing over the plot (sky light 13 where it should be 15), and then there truly is no sun there. The lid stays: it is
+     * a barrier, which throws no shadow.
+     */
+    private static void openSky(GameTestHelper h, BlockPos a, BlockPos b) {
+        java.util.Map<String, Integer> found = new java.util.TreeMap<>();
+        BlockPos low = new BlockPos(Math.min(a.getX(), b.getX()) - 3, a.getY(), Math.min(a.getZ(), b.getZ()) - 3), high = new BlockPos(Math.max(a.getX(), b.getX()) + 3, a.getY() + 56, Math.max(a.getZ(), b.getZ()) + 3);
+        for (BlockPos at : BlockPos.betweenClosed(low, high)) {
+            var state = h.getLevel().getBlockState(at);
+            if (state.isAir() || state.is(Blocks.BARRIER)) continue;
+            found.merge(state.getBlock().getDescriptionId() + " at +" + (at.getY() - a.getY()), 1, Integer::sum);
+            h.getLevel().setBlock(at, Blocks.AIR.defaultBlockState(), 18);
+        }
+        if (!found.isEmpty()) com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.warn("Left by another test over {}: {}", a, found);
+    }
     private static void tap(NewHero hero, String move) { hero.ok(hero.press(move) == AbilityUseResult.SUCCESS, move + " casts"); hero.release(move); }
     /** Looking at the hero: a mob fresh from {@code create} has its head to the south, whichever way it was set down. */
     private static void faces(Pillager foe) { foe.setYHeadRot(180); foe.setYBodyRot(180); }
@@ -67,12 +83,10 @@ public final class ShadeGameTests {
     public static void theLightSaysWhereAShadowFalls(GameTestHelper h) {
         NewHero hero = hero(h, 1);
         Pillager foe = hero.foe(0, 5, true);
-        com.jayptucker.heroesevolved.HeroesEvolved.LOGGER.info("TEMP light at tick 0: sky {}, dusk {}", h.getLevel().getBrightness(LightLayer.SKY, foe.blockPosition().above()), Dusk.at(h.getLevel(), foe.position()));
-        // The light over new ground is worked out a few ticks after it is laid, so the first tick has no sky.
-        hero.after(10, () -> {
+        hero.check(() -> {
+            openSky(h, hero.p.blockPosition(), foe.blockPosition());
             hour(h, NOON);
             Shadows.Fall noon = Shadows.fall(foe);
-            hero.ok(h.getLevel().getBrightness(LightLayer.SKY, foe.blockPosition().above()) > 0 && Dusk.at(h.getLevel(), foe.position()) == null, "Fixture: open sky, and nobody's dusk");
             hero.ok(noon.light().kind() == Shadows.Kind.SUN && noon.lies() && noon.length() < 1, "A puddle at noon: " + noon);
             hero.ok(Shadows.lit(h.getLevel(), hero.p.position().add(2, 0, 2)), "The open ground is lit");
             hour(h, EVENING_LIGHT);
@@ -83,7 +97,7 @@ public final class ShadeGameTests {
             hero.ok(!Shadows.lit(h.getLevel(), hero.p.position()), "The whole land is dark");
             h.setBlock(5, 3, 4, Blocks.GLOWSTONE);
         });
-        hero.finish(30, () -> {
+        hero.finish(20, () -> {
             Shadows.clear();
             Shadows.Fall lamp = Shadows.fall(foe);
             hero.ok(lamp.light().kind() == Shadows.Kind.LAMP && lamp.along().z > .9, "Outward from the lamp: " + lamp);

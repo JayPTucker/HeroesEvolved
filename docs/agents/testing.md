@@ -379,6 +379,12 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Arenas and mobs
 
+<!-- from the five new powers together -->
+- **The plot next door is still there.** Two tests passed alone and failed only in the whole suite, and in both the power was
+  right: a village test's bell stood within 64 blocks, so The Whole House rightly refused to lift a house "in a village"
+  (`HeavyFixture.leaveTheVillage`), and somebody's blocks hung over the plot, so there truly was no sun on it
+  (`ShadeGameTests.openSky` clears them and logs what they were). A test about villages, homes or the sky makes its own
+  surroundings first, and a refused move's failure says why (`NewHero.told`).
 <!-- from rescue awakenings -->
 - **Test arenas have a lid.** A game test's arena is boxed in barrier blocks, ceiling included, unless the test sets
   `skyAccess = true`; anything that checks for open sky (Flight's awakening) needs it. Heightmaps count the lid too, so
