@@ -199,7 +199,7 @@ public final class HeavyweightUltimates {
             Vec3 to = last != null && last.isAlive() && last.level() == level && last.distanceTo(player) < 40 ? last.position()
                     : Ground.floor(level, player.position().add(StyleHits.level(player).scale(9)).add(0, 3, 0), 12);
             Vec3 floor = Ground.floor(level, to.add(0, .5, 0), 6);
-            piece(Piece.HEAVY_HEAP_OUT, roof(), floor, (float) SKY_RADIUS, null, of);
+            piece(Piece.HEAVY_HEAP_OUT, roof(), floor, (float) SKY_RADIUS, null, -of);
             sound(player.position(), HeavyweightService.cue(PowerCue.CAST), 1.6F, .7F);
             float blow = 9 + tier + Math.min(9, hits * .7F);
             Casts.start(HeavyweightNodes.later(player, 9, () -> {

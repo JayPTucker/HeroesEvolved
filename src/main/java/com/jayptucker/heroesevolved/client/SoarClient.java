@@ -96,6 +96,7 @@ public final class SoarClient {
     public static void gauges(List<Gauge> gauges) {
         ClientReserves.Held h = held();
         if (h != null && h.power.equals("worldwalking")) { shards(h, gauges); return; }
+        if (h != null && h.power.equals("heavyweight")) { weights(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -117,6 +118,7 @@ public final class SoarClient {
         }
     }
     private static final int BLADE = 0xFFDDE4F0, CRACK = 0xFFB98CFF, BROKEN = 0xFFFF7AD8;
+    private static final int CHALK = 0xFFECE6D8, BRUISE = 0xFFC04AB4;
     /** Worldwalking's: how many shards are home (the blade in the hand says the same), a pip for each one still whole, and Shatterpoint once every one is cracked. */
     private static void shards(ClientReserves.Held h, List<Gauge> gauges) {
         if (!ClientPowerState.holds(Resource.SHARDS)) return;
@@ -128,6 +130,16 @@ public final class SoarClient {
         if (cracked == 0 || h.surging() || h.spent()) return;
         int tint = last && flash ? 0xFFFFFFFF : last ? BROKEN : CRACK;
         gauges.add(Gauge.ring(cracked / (float) count, tint).middle(last ? "!" : Integer.toString(cracked), tint).label(last ? "SHATTERPOINT" : "CRACKED", last ? tint : HudGauges.LABEL));
+    }
+
+    /** Heavyweight's one ring: a pip for everything held, and what it all weighs in the middle. */
+    private static void weights(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.WEIGHTS)) return;
+        int room = Math.max(1, Math.round(h.capacity)), held = Math.min(room, Math.round(h.amount)), weight = Math.round(h.away);
+        boolean full = h.glow > .5F && !h.surging() && !h.spent(), flash = HudGauges.flash();
+        int color = h.spent() ? SPENT : h.surging() ? flash ? 0xFFFFFFFF : BRUISE : full && flash ? 0xFFFFFFFF : CHALK;
+        gauges.add(Gauge.ring(h.surging() ? 1 : held / (float) room, color).middle(h.burning() ? "!" : Integer.toString(weight)).pips(room, held, color)
+                .label(h.spent() ? "BUCKLED" : h.surging() ? "ONE MORE" : full ? "FULL" : "WEIGHT", h.spent() ? SPENT : h.surging() ? BRUISE : HudGauges.LABEL));
     }
 
     private static int level() {

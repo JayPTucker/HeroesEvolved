@@ -1428,6 +1428,79 @@ def worldwalking():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+def heavyweight():
+    """Heavyweight: weight, and the hands that have it. A blow is a door slammed far underground: a body so low it is
+    mostly felt, a wooden knock on top of it, and a long dull room under. Slabs landing are flat slate on slate, dry, one
+    after another. The hands are chalk: a rasp in short strokes, and a clap with dust in it. What it costs is a rope
+    taking the strain. No crack and no gravel (Geokinesis's), no rolling rumble (Quake's), no iron (Aurora's)."""
+
+    def door(t, at, k, decay=.4, low=30):
+        """The slam itself: the body, the panel's own dull notes, the latch."""
+        body = thump(t, 96 * k, low, decay, at, .055, .003, .15)
+        panel = sum(g * ring(t, f * k, d, at, .002) for f, g, d in ((71, .8, .22), (118, .5, .13), (187, .34, .08), (263, .2, .05)))
+        knock = lp(white(len(t)), 900) * env(t, .001, .022, at) * .9
+        return body + panel * .7 + knock
+
+    def slate(t, at, k, hard=1.0):
+        """One flat slab laid on another."""
+        clack = sum(g * ring(t, f * k, d, at, .0008) for f, g, d in ((348, .7, .026), (811, .5, .016), (1390, .3, .01), (2240, .16, .006)))
+        return hard * (clack * .7 + thump(t, 150 * k, 62, .07, at, .02, .001, .5) * .8)
+
+    def rasp(t, at, long, k, rough=74):
+        """Chalk dragged over something: dry, high, catching as it goes."""
+        u = np.clip((t - at) / long, 0, 1)
+        catch = np.clip(.5 + .5 * np.sin(2 * np.pi * rough * t + 2.4 * np.sin(2 * np.pi * 11 * t)), 0, 1) ** 1.4
+        gate = np.where((t >= at) & (t < at + long), np.sin(np.pi * u) ** .6, 0)
+        return bp(white(len(t)), 1700 * k, 6400 * k) * (.25 + catch) * gate
+
+    def rope(t, at, long, k):
+        """Strain: something that doesn't want to stretch, stretching."""
+        u = np.clip((t - at) / long, 0, 1)
+        creak = saw((52 + 46 * u + 7 * np.sin(2 * np.pi * 3.1 * t)) * k, 24, .7) * np.clip(np.sin(2 * np.pi * (8 + 9 * u) * t), 0, 1) ** 2
+        return bp(creak, 220 * k, 1500 * k) * np.where((t >= at) & (t < at + long), .3 + .7 * u, 0)
+
+    def far(x, wet=.4, long=1.0):
+        """Underground: a long room with no top to it."""
+        return x + lp(reverb(x, long, 1.0, 1100), 1100) * wet
+
+    def cast(k):
+        t = T(.75)
+        # Both palms on, and it comes up.
+        return far(rasp(t, 0, .09, k) * .5 + rasp(t, .1, .13, k * .9, 58) * .55 + rope(t, .08, .3, k) * .5 + thump(t, 74 * k, 41, .16, .17, .05, .01) * .9 + slate(t, .34, k, .55), .3, .6)
+
+    def heavy(k):
+        t = T(2.1)
+        slabs = sum(slate(t, .34 + .085 * i, k * (1 - .035 * i), .5 + .12 * i) for i in range(5))
+        return far(rope(t, 0, .36, k * .9) * .55 + rasp(t, .16, .16, k * .8, 46) * .3 + door(t, .36, k * .9, .62, 27) * 1.25 + slabs * .55 + brown(len(t)) * env(t, .02, .3, .38) * .22, .6, 1.9)
+
+    def charge(k):
+        t = T(1.4)
+        rise = ramp(t, 0, 1.3, 1.3)
+        steps = sum(slate(t, .1 + .235 * i, k * (.86 + .04 * i), .3 + .1 * i) for i in range(5))
+        return far(rope(t, 0, 1.36, k) * (.4 + .6 * rise) + steps * .6 + tone(path(t, [(0, 38 * k), (1.4, 61 * k)])) * rise * .6 + lp(brown(len(t)), 240) * rise * .3, .35, .9)
+
+    def impact(k):
+        t = T(.75)
+        return far(door(t, 0, k * 1.12, .2, 36) + slate(t, .035, k, .6) + slate(t, .085, k * .94, .4) + rasp(t, .015, .1, k * .8, 90) * .22, .45, .8)
+
+    def end(k):
+        t = T(1.15)
+        # Let go of: it lands a moment later, somewhere behind, and the breath comes out.
+        breath = bp(pink(len(t)), 420 * k, 1900 * k) * swell(t, .5, 1.1) * .3
+        return far(rasp(t, 0, .12, k * 1.05) * .5 + door(t, .24, k * .95, .26, 34) * .8 + breath, .45, 1.1)
+
+    def strike(k):
+        t = T(.42)
+        swing = lp(pink(len(t)), 700) * swell(t, .06, .2) * .55
+        return far(swing + door(t, .05, k * 1.3, .1, 48) + slate(t, .065, k * 1.1, .5), .25, .4)
+
+    def dodge(k):
+        t = T(.55)
+        return far(rasp(t, 0, .26, k * .78, 40) * .7 + lp(pink(len(t)), 900) * swell(t, .09, .42) * .5 + thump(t, 92 * k, 50, .09, .27, .03) * .7, .2, .4)
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1435,7 +1508,8 @@ POWERS = dict(
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
-    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking,
+    heavyweight=heavyweight)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1465,6 +1539,7 @@ SUBTITLES = {
     "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
     "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
     "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
+    "heavyweight": ("Hands take hold", "Something enormous lands", "Weight gathers", "A heavy blow lands", "Something is let go", "A fist lands heavily", "Boots skid in chalk"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 
