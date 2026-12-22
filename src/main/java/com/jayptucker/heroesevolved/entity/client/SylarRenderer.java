@@ -82,7 +82,7 @@ public final class SylarRenderer extends HumanoidMobRenderer<SylarEntity, Player
                     }
                     // Rocked back by the burst, his hands open and smoking; the cracks run through him and he goes down.
                     case CRACKING -> {
-                        float t=cut(age),rock=Mth.clamp((LastCutGeometry.BLAST+10-t)/10F,0,1),crack=LastCutGeometry.cracked(t);
+                        float t=cut(age),rock=Mth.clamp((10-LastCutGeometry.burst(t))/10F,0,1),crack=LastCutGeometry.cracked(t);
                         float sink=Mth.clamp((t-LastCutGeometry.CRACKED+4)/(LastCutGeometry.KNELT-LastCutGeometry.CRACKED+4F),0,1);
                         float shake=Mth.sin(age*3.3F)*.05F*crack*(1-sink);
                         body.xRot=-.22F*rock+.2F*sink;head.xRot=Mth.lerp(crack,-.4F*rock+.35F,-.45F)*(1-sink)+.3F*sink+shake;

@@ -358,8 +358,18 @@ and puts story actors in their place), `ReckoningGeometry` (every line, tick and
   `ReckoningGeometry.lost(h)`, says how many ticks everything is held back; `moved(h)` is the time bodies go by. The
   server moves the actors by it, and the client takes it off every clock it draws from: `LastCutClient.lag` for the
   hole and the wind, `slowed(age)` for the actors' poses, `ClientArmPoseState` for the players'. Anything new in the
-  film must do the same or it will run at full speed through it. The whole of it is 44 ticks, four of the hole's jolts,
+  film must do the same or it will run at full speed through it. (The blade's burst has its own curve,
+  `LastCutGeometry.lost(t)`; `LastCutClient.lag` adds the two up.) The whole of Peter's and Claire's is 44 ticks, four of the hole's jolts,
   so nobody's fight against the pull is out of step with the server after it.
+- **A real player's fall can't be slowed, so don't push them: carry them.** The burst used to throw the stabber with a
+  motion packet. Slowed, their own game would still have dropped them at full speed. Now the throw is an arc in the
+  geometry (`LastCutGeometry.thrown(front, land, t)`), `LastCutFilm.tick` sets the body on it every client tick (this tick's
+  place and the next's, so frames between are smooth), their own client's movement packets tell the server, and the server
+  only puts them right just after `LANDED` if they are anywhere else. Its gesture must go by the film's clock too
+  (`LastCutClient.thrown`): on real time it fell up to nine ticks behind the arc when the game stuttered.
+- **A flash made for six ticks is wrong for thirty.** Slowed, the burst's wide glow stood there long enough to show a
+  straight edge where it met the ground. Keep the big one to a blink of slowed time, and what lingers smaller than its
+  height off the ground. A static wide shot is also too far away for three seconds: the lens goes with the body.
 - **A block's flight is wrong for a slow-motion let-go.** `HoleGeometry.sweep` hardly moves at first, so she hung at his
   fingertips; `ReckoningGeometry.wrenched` leaves at once and then speeds up.
 - **Wind is dust that all goes one way.** Grains alone read as floating specks. The lines, the low sheets and a second,

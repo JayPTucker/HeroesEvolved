@@ -403,7 +403,7 @@ public final class LastCut {
     void send() {
         if (!show && !com.jayptucker.heroesevolved.cutscene.Cutscenes.on(com.jayptucker.heroesevolved.cutscene.Cutscene.DEATH)) return;
         LastCutPayload payload = new LastCutPayload(start, sylar.getId(), stabber == null ? -1 : stabber.getId(), blink, blade,
-                ground, facing, thrown, left, reckoning == null ? LastCutPayload.Company.NOBODY
+                ground, facing, land == null ? ground : land, left, reckoning == null ? LastCutPayload.Company.NOBODY
                 : reckoning.company());
         for (ServerPlayer p : SCENE.values()) PacketDistributor.sendToPlayer(p, payload);
     }
@@ -474,6 +474,13 @@ public final class LastCut {
             if (k > .5F) level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, k, .5F + k);
         }
         if (t == LastCutGeometry.BLAST) burst();
+        // Their own game carries them back in slow motion (client/hole/LastCutFilm); nothing of it is a fall.
+        if (t >= LastCutGeometry.BLAST && t <= LastCutGeometry.LANDED + 4) stabber.fallDistance = 0;
+        if (t == LastCutGeometry.BLAST + LastCutGeometry.SLOW_HOLD)
+            level.playSound(null, ground.x, ground.y + 1, ground.z, com.jayptucker.heroesevolved.sounds.ModSounds.TIME_SLOW_END.get(), SoundSource.HOSTILE, 1.2F, 1);
+        // Down where the burst throws them, if their game has them anywhere else.
+        if (t == LastCutGeometry.LANDED + 4 && land != null && stabber.level() == level && stabber.isAlive() && stabber.position().distanceToSqr(land) > .8 * .8)
+            EndBattle.place(stabber, level, land, LastCutGeometry.yaw(facing.reverse()), 4);
         // From here the lens is on him as he cracks: where they came down is put right while they are out of sight.
         if (t >= LastCutGeometry.CRACK) keep();
         if (t == LastCutGeometry.WOUNDED)
@@ -501,10 +508,12 @@ public final class LastCut {
         burst = true;
         sylar.inheritancePose(sylar.phase(), SylarEntity.Pose.CRACKING, false, false);
         Vec3 at = stabber == null ? sylar.position().add(0, 1.3, 0) : LastCutGeometry.snap(ground, facing);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3, .7F);
+        // (Low and long: it is in slow motion.)
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 3, .5F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 2.5F, .5F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.2F, .5F);
-        CameraShakePayload.sendAround(level, at, 120, .7F, 26);
+        level.playSound(null, at.x, at.y, at.z, com.jayptucker.heroesevolved.sounds.ModSounds.TIME_SLOW_START.get(), SoundSource.HOSTILE, 1.2F, 1);
+        CameraShakePayload.sendAround(level, at, 120, .7F, 10);
         // MUSIC HOOK (the user's own cue): the blade bursts.
         if (stabber == null) {
             com.jayptucker.heroesevolved.time.TimeCrack.crack(level.getServer(), scene());
@@ -522,9 +531,8 @@ public final class LastCut {
             stabber.inventoryMenu.broadcastChanges();
         }
         if (stabber.level() == level && stabber.isAlive()) {
-            stabber.setDeltaMovement(LastCutGeometry.thrown(facing, thrown));
-            stabber.hurtMarked = true;
             stabber.fallDistance = 0;
+            // (Until the wounded pose takes over, however far a slow game is behind.)
             ArmPosePayload.show(stabber, ArmPose.END_THROWN, LastCutGeometry.WOUNDED - LastCutGeometry.BLAST + 1);
         }
         for (ServerPlayer p : SCENE.values())

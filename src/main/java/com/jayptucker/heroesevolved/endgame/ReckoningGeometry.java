@@ -105,7 +105,7 @@ public final class ReckoningGeometry {
     // ------------------------------------------------------------------
 
     /** They come forward as he cracks, and stand over him just after he is down. */
-    public static final int WALK_FROM = 126, ARRIVED = LastCutGeometry.CUT_TICKS + 10;
+    public static final int WALK_FROM = LastCutGeometry.CRACK + 10, ARRIVED = LastCutGeometry.CUT_TICKS + 10;
     /** He lifts his face to them as she tells him to: by this long after the first line. */
     public static final int LOOKS_UP = 16;
 

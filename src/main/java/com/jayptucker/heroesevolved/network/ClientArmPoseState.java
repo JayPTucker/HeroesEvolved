@@ -71,7 +71,10 @@ public final class ClientArmPoseState {
     /** Gesture phase survives hold refreshes, so hands do not snap back every server heartbeat. */
     public static float ageTicks(int entityId) {
         Entry entry = POSES.get(entityId);
-        return entry == null ? 0 : Math.max(0, (time(entityId) - entry.startMillis) / 50F);
+        if (entry == null) return 0;
+        // Thrown by the blade's burst, the body goes by the film's own clock, as the arc it is carried along does.
+        float thrown = entry.pose == ArmPose.END_THROWN ? com.jayptucker.heroesevolved.client.hole.LastCutClient.thrown(entityId) : -1;
+        return thrown >= 0 ? thrown : Math.max(0, (time(entityId) - entry.startMillis) / 50F);
     }
 
     /** Which gesture this is, unlike every other one shown before or since, or 0 for none. */

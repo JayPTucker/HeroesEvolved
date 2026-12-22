@@ -77,7 +77,7 @@ public final class ClaireJournals {
                     "Nobody's woken. The panel still says opening a pod early could kill you, so I wait. I'm good at waiting now. "
                             + "I've got time. Apparently I've got all of it."),
             new Day(590,
-                    "Every night I still see Uncle Peter, the second before the breach closes. That hasn't changed. Something "
+                    "Every night I still see Peter, the second before the breach closes. That hasn't changed. Something "
                             + "else has.",
                     "Some nights, after Peter, there's a watch ticking. Close. Right by my head, like somebody's leaning over me "
                             + "with their wrist by my ear. I wake up and there's nobody there.",
@@ -126,7 +126,7 @@ public final class ClaireJournals {
      */
     static final Map<Integer, String[]> TAKEN = Map.of(
             590, new String[] {
-                    "Every night I still see Uncle Peter, the second before the breach closes. The sword goes in. Then a flash "
+                    "Every night I still see Peter, the second before the breach closes. The sword goes in. Then a flash "
                             + "of violet, people round him who weren't there a heartbeat before, and nobody at all.",
                     "He was gone before the dust reached him. Strangers took him. I've been looking ever since. That hasn't "
                             + "changed. Something else has.",
@@ -140,7 +140,7 @@ public final class ClaireJournals {
                             + "about ten years wide.",
                     "I'm going to stop counting. The numbers were for Dad, so he'd know how long I waited. He isn't coming. If "
                             + "he were coming, he'd have come by now.",
-                    "Uncle Peter, if whoever took you brought you here, to after, and you're the one reading this: I looked for "
+                    "Peter, if whoever took you brought you here, to after, and you're the one reading this: I looked for "
                             + "you. I never stopped.",
                     "I'll keep leaving these where people don't burn paper for warmth. If you slept down there and you're reading "
                             + "this: you aren't alone up here. I'm around. I always am. Find me.\n\nClaire"});

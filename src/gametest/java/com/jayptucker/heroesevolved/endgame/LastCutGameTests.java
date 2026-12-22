@@ -234,8 +234,8 @@ public final class LastCutGameTests {
             p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 2000));
             lastHit(e, p);
             h.assertTrue(!p.getAbilities().flying && p.getActiveEffects().isEmpty(), "Nothing holds them up as it begins");
-            while (e.stageAge + e.before() < LastCutGeometry.BLAST) e.tick();
-            h.assertTrue(p.getDeltaMovement().y > .3, "Thrown back off their feet");
+            while (e.stageAge + e.before() < LastCutGeometry.LANDED + 5) e.tick();
+            h.assertTrue(e.cut.land != null && p.position().distanceTo(e.cut.land) < .1, "Down where the burst throws them, whatever their game did: " + p.position());
             // Their game says they are still up there, flying, as they should be lying wounded.
             Vec3 air = LastCutGeometry.front(e.cut.ground, e.cut.facing).add(e.cut.facing.scale(5)).add(0, 3, 0);
             p.setPos(air);
@@ -249,6 +249,25 @@ public final class LastCutGameTests {
             e.tick();
             h.assertTrue(LastCut.rests(e.level, p.position()), "Kept on it through his last words");
         } finally { clean(h); }
+        h.succeed();
+    }
+
+    /** The burst and the throw go at a fifth of their pace for a couple of seconds, then everything is back in step. */
+    @GameTest(template = "rewind_empty", batch = "endgame_cut1", timeoutTicks = 40)
+    public static void theBurstIsInSlowMotion(GameTestHelper h) {
+        Vec3 front = new Vec3(0, 64, 0), land = new Vec3(7, 63, 0), was = front;
+        h.assertTrue(LastCutGeometry.lost(LastCutGeometry.BLAST) == 0 && LastCutGeometry.thrown(front, land, LastCutGeometry.BLAST).equals(front), "Whole until it bursts");
+        float slow = LastCutGeometry.BLAST + LastCutGeometry.SLOW_HOLD;
+        h.assertTrue(Math.abs(LastCutGeometry.burst(slow) - LastCutGeometry.SLOW_HOLD * ReckoningGeometry.SLOWEST) < 1e-3, "At a fifth of its pace: " + LastCutGeometry.burst(slow));
+        double high = 0;
+        for (int t = LastCutGeometry.BLAST + 1; t <= LastCutGeometry.LANDED + 1; t++) {
+            Vec3 at = LastCutGeometry.thrown(front, land, t);
+            h.assertTrue(at.x >= was.x && at.distanceTo(was) < .6, "No jump at " + t + ": " + at.distanceTo(was));
+            high = Math.max(high, at.y);
+            was = at;
+        }
+        h.assertTrue(high > 64.6 && was.distanceTo(land) < .05, "Up, over and down: " + high + ", " + was);
+        h.assertTrue(LastCutGeometry.lost(LastCutGeometry.CRACK) == LastCutGeometry.HELD_BACK, "Over before he cracks, a whole number of ticks held back: " + LastCutGeometry.lost(LastCutGeometry.CRACK));
         h.succeed();
     }
 }

@@ -923,7 +923,7 @@ public final class MultiplayerCheckServer {
             if (front == null || p.position().distanceTo(front) > .6) fail("the player isn't before him for the thrust: " + p.position() + " vs " + front);
             else line("MULTIPLAYER_CHECK hole: face to face with him for the thrust");
         });
-        at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.BLAST + 14, "hole burst", () -> {
+        at(cut + com.jayptucker.heroesevolved.endgame.LastCutGeometry.LANDED + 5, "hole burst", () -> {
             int hilt = p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get());
             int whole = p.getInventory().countItem(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD.get());
             var front = com.jayptucker.heroesevolved.endgame.EndgameCheck.front();

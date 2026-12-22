@@ -135,10 +135,11 @@ public final class CutsceneGameTests {
         FakePlayer p = watcher(h, "cs-stop");
         try {
             Vec3 home = p.position();
-            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL}) for (int in : new int[]{0, Cutscenes.DARK_MOST + 60}) {
+            for (Cutscene c : new Cutscene[]{Cutscene.DEATH, Cutscene.SPACE, Cutscene.FALL}) for (int in : new int[]{0, 40}) {
                 h.assertTrue(AdminEvents.start(server, p, AdminEvents.SHOW, c.ordinal()).startsWith("Showing"), "It begins: " + c);
-                for (int t = 0; t < in; t++) Cutscenes.tick(server);
-                h.assertTrue(Cutscenes.now(p) == c && (in == 0 || Cutscenes.ticks(p) > 0), c + " is playing: " + Cutscenes.status());
+                // Through the dark (as long as each needs) and that far into it.
+                for (int t = 0; in > 0 && t < Cutscenes.DARK_MOST + in + 5 && Cutscenes.ticks(p) < in; t++) Cutscenes.tick(server);
+                h.assertTrue(Cutscenes.now(p) == c && (in == 0 || Cutscenes.ticks(p) == in), c + " is playing: " + Cutscenes.status());
                 h.assertTrue(!p.hurt(p.damageSources().generic(), 5), "Nothing hurts them in it");
                 h.assertTrue(AdminEvents.cancel(server, p, AdminEvents.SHOW).startsWith("Stopped"), "And it stops");
                 untouched(h, p, home, c + " stopped after " + in);

@@ -324,9 +324,9 @@ his energy going up from his chest at whoever carries Hiro's sword.
 | **He brings you all in** | 0 s | A great golden clock face runs backward across the ground and closes in on his feet, and everyone in the End is standing before him at the middle of the island, a golden seam shutting behind each of them. He drops out of the air onto his feet and staggers, facing whoever will finish him |
 | **Run through** | 0.7 to 1.1 s | The Space-Time owner folds out of where they stood and into the spot before him (anyone else rushes in, a pale streak behind them) and drives the blade in. He folds over it with a gasp |
 | **He takes the blade** | 2.5 s | He looks down at it, then closes both hands on it. It heats from his grip outward: dull red, orange, then white, hissing and spitting sparks, as he looks up at the one holding it |
-| **It bursts** | 4.8 s | A white flash, a ring of light, and the blade bursts off the hilt. Its pieces go into the one who held it, with blood, and the blast throws them back about seven blocks onto their back. Hiro's sword is left a **hilt** in their hand, and time is cracked for good ([relics.md](relics.md), [space-time-manipulation.md](space-time-manipulation.md)); any other sword is gone |
-| **The wounds** | from 4.8 s | They land on the ground and get up onto one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them |
-| **He cracks** | 5.8 to 8.4 s | Rocked back, hands smoking, light breaks through cracks across him until he goes down on one knee |
+| **It bursts, in slow motion** | 4.8 to 7.8 s | A white flash, a ring of light, and the blade bursts off the hilt. Everything slows to a fifth of its pace: its pieces go into the one who held it, with blood, and the blast carries them back about seven blocks through the air, the camera going with them. Time picks up again as they come down on their back. Hiro's sword is left a **hilt** in their hand, and time is cracked for good ([relics.md](relics.md), [space-time-manipulation.md](space-time-manipulation.md)); any other sword is gone |
+| **The wounds** | from 7.5 s | They get up off the ground onto one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them |
+| **He cracks** | 7.9 to 10.5 s | Rocked back, hands smoking, light breaks through cracks across him until he goes down on one knee |
 
 **Peter and Claire face him.** Whichever of them the story gave you ([peter.md](peter.md), [claire.md](claire.md)) is here
 for this ("Peter and Claire" above). They walk up to him as he cracks and stand over him, and before he says anything they tell him what he did, in the
@@ -366,7 +366,7 @@ and everyone there.
 | **His goes** | 7 s | The same happens to him, in the colour of one gift after another: *M- MY POWERS! I can't hold on!* His strength goes with it, and he drops to one knee, still hanging on to her |
 | **Their arms** | 10.4 s | The camera pushes in on their hands as her arm slides through his, a jerk at a time |
 | **The players** | 12.6 s | Three quick looks at the party fighting the pull: from the side, from up by the hole down on everyone, and close on a face with the hole behind. The other players come first and you last; alone, all three are of you |
-| **She slips, in slow motion** | 15.9 to 19.4 s | *Uncle Peter!* Everything slows to a fifth of its pace: their fingers part, and she drifts away from his outstretched hand |
+| **She slips, in slow motion** | 15.9 to 19.4 s | *Peter!* Everything slows to a fifth of its pace: their fingers part, and she drifts away from his outstretched hand |
 | **She goes in, first of anyone** | about 19.5 s | Time snaps back, and she shoots up into it |
 | **"NO!"** | 20.3 s | His hand still out after her, he screams it |
 | **He goes after her** | 21.2 to 23.3 s | He runs for it, and leaps in after her |
