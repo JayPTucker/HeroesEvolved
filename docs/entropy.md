@@ -294,8 +294,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Entropy's element is decay. Reactions happen on their own. Those with the powers that aren't
-built yet wait for them.
+Entropy's element is decay. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
+others aren't built yet: they are what each pair will do.
 
 | With | What happens |
 | --- | --- |

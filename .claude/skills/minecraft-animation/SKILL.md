@@ -175,10 +175,10 @@ Amplification** (`amplify/AmpMotion`: hunched round the sparks, pulled after the
 steady) **, Pyrokinesis** (`pyro/PyroMotion`: breathe in, drive from the back foot, let it out in a deep stance) **,
 Shapeshifting** (`shapeshift/ShapeMotion`: curled up unevenly, unrolled through the new shape, rocking on the new
 weight) **and Matter Assembly** (`assembly/AssemblyMotion`: squats to frame, rises with it, checks it with one foot
-back). **Every power is now on the rig**, and the new world's Aurora, Sunborn, Worldwalking and Redshift were built on it
-from the start (December 2026: `aurora/AuroraMotion`, `sunborn/SunbornMotion`, `worldwalking/WorldwalkingMotion`, `redshift/RedshiftMotion`;
-then `heavyweight/HeavyweightMotion`, December 22: somebody who has carried things all their life;
-507 gestures in all, 497 of them bending the body).
+back). **Every power is now on the rig**, and the new world's were built on it from the start
+(December 2026, one class each: `aurora/AuroraMotion`, `sunborn/SunbornMotion`, `worldwalking/WorldwalkingMotion`,
+`redshift/RedshiftMotion`, `heavyweight/HeavyweightMotion`, `shade/ShadeMotion`, `overgrowth/OvergrowthMotion` and
+`entropy/EntropyMotion`; 734 gestures in all).
 
 - **Gestures blend** in, out and into each other, in third and first person. The biggest move of any hand or foot in
   one 12.5 ms frame, averaged over all 276 gestures, went from 11.2 px to **0.8** as they end (266 of them moved more

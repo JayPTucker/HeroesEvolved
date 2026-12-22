@@ -1,12 +1,10 @@
 # Fighting styles
 
-Fifteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
+Nineteen powers fight hand to hand on the same controls. Pyrokinesis (firebending), Electrokinesis (the lightning style) and
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
-[electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
-page (with [Entropy](entropy.md)'s Open Hand too)
-covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
-Telekinesis, and the new world's Aurora, Sunborn, Worldwalking and Redshift,
-and Heavyweight. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
+[electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This page
+covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and Telekinesis, and the new world's
+Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth and Entropy. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
 ## The controls

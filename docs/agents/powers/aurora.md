@@ -69,8 +69,7 @@ aside).
 
 ## Not done
 
-- The reactions with powers that aren't together yet (Entropy, Heavyweight). Shade's are built
-  ([shade.md](shade.md)): an Aurora's own glow throws everybody's shadow away from her by night.
+- The reactions with Mirage and Duplication, which aren't built. Shade's is in [shade.md](shade.md): an Aurora's own glow throws everybody's shadow away from her by night.
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Aurora like any power with no answer of its
   own.
 - The awakening is written but nothing in play starts it until the crossing does.

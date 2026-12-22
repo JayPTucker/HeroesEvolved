@@ -269,8 +269,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Shade's element is shadow. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now; the others
-arrive with the powers they need.
+Shade's element is shadow. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's work now. The
+others aren't built yet: they are what each pair will do.
 
 | With | What happens |
 | --- | --- |

@@ -1,7 +1,7 @@
 # Notes for coding agents
 
 Heroes Evolved is a Minecraft 1.21.1 NeoForge mod (Java 21, mod id `heroesevolved`, package
-`com.jayptucker.heroesevolved`): twenty-one player powers (2.0: ten more, four built) with skill trees, classes, fighting styles and combos, story
+`com.jayptucker.heroesevolved`): twenty-one player powers (2.0: ten more, eight built) with skill trees, classes, fighting styles and combos, story
 bosses, gifted mobs, village emergencies and a playable prologue. It needs TaCZ, Simple Voice Chat and Simple Radio
 (with Lexiconfig) on both sides.
 

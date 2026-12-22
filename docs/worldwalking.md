@@ -295,9 +295,8 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Worldwalking's element is the between. Reactions happen on their own. Aurora's, Sunborn's and Redshift's work now; the others arrive
-with the powers they need.
-Entropy's works now too.
+Worldwalking's element is the between. Reactions happen on their own. All of them work now but
+Mirage's and Duplication's, which arrive with those powers.
 
 | With | What happens |
 | --- | --- |

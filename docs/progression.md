@@ -33,10 +33,8 @@ Evolved), and **RESPEC** still refunds everything.
 | 20 (Evolved) | two more skill points, a **second capstone**, Super Level V (with 25 casts) |
 
 **The new world's powers climb to Level 30.** [Aurora](aurora.md), [Sunborn](sunborn.md),
-[Worldwalking](worldwalking.md) and
-[Shade](shade.md) and [Redshift](redshift.md),
-and [Heavyweight](heavyweight.md), keep going after Evolving, and so does [Overgrowth](overgrowth.md)
-(so does [Entropy](entropy.md)):
+[Worldwalking](worldwalking.md), [Redshift](redshift.md), [Heavyweight](heavyweight.md), [Shade](shade.md),
+[Overgrowth](overgrowth.md) and [Entropy](entropy.md) keep going after Evolving:
 a skill point a level (33 in all), a fourth branch from Level 20, the **Ascendant** stage from 25 and a **third capstone**
 at 30. The older powers stop at 20.
 

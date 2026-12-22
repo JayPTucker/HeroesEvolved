@@ -1411,6 +1411,239 @@
     "note": "a front of 4.6 up to 16 blocks out, turning shots; held, carried ahead as they run (4 a second)"
   },
   {
+    "power": "heavyweight",
+    "action": "heavyweight_take_hold",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 14,
+    "base_energy": 8,
+    "base_cooldown": 14,
+    "role": "basic",
+    "note": "a foe or a thing up on the shoulder (2.5 as its feet leave the ground), 1 a second for each weight past the first"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_hurl",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 12,
+    "base_energy": 10,
+    "base_cooldown": 12,
+    "drain": 2,
+    "role": "basic",
+    "note": "a throw of 6, 25% more for each weight past the first; held, a whirl of 3.2 a turn (2 a second)"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_come_down",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 50,
+    "base_energy": 12,
+    "base_cooldown": 50,
+    "role": "heavy",
+    "note": "a leap of up to 12 blocks (40 held) and a dent of 5.5 round where it ends"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_barge",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 60,
+    "base_energy": 12,
+    "base_cooldown": 60,
+    "drain": 3,
+    "role": "heavy",
+    "note": "8 blocks through whatever stands there, 5 and 2 more for the wall; held, up to 5 s (3 a second)"
+  },
+  {
+    "power": "heavyweight",
+    "action": "heavyweight_got_it",
+    "unlock": 4,
+    "energy": 12,
+    "cooldown": 40,
+    "base_energy": 10,
+    "base_cooldown": 40,
+    "drain": 3,
+    "role": "quick",
+    "note": "one blow or shot caught in a second; held, the load is a shield (3 a second)"
+  },
+  {
+    "power": "shade",
+    "action": "shade_underhand",
+    "unlock": 1,
+    "energy": 10,
+    "cooldown": 14,
+    "base_energy": 10,
+    "base_cooldown": 14,
+    "drain": 2,
+    "role": "basic",
+    "note": "a blow of 5 from behind, wherever the two shadows meet; held, it waits unseen and lands up to x2.2 (2 a second)"
+  },
+  {
+    "power": "shade",
+    "action": "shade_go_under",
+    "unlock": 1,
+    "energy": 9,
+    "cooldown": 24,
+    "base_energy": 9,
+    "base_cooldown": 24,
+    "drain": 4,
+    "role": "quick",
+    "note": "out of another shadow up to 24 blocks off; held, flat on the ground (4 a second on lit ground, 2.2 in the dark)"
+  },
+  {
+    "power": "shade",
+    "action": "shade_stay_put",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 50,
+    "base_energy": 12,
+    "base_cooldown": 50,
+    "drain": 3.2,
+    "role": "skill",
+    "note": "legs held 3 s, though it can still turn and swing (half control); held, pulled under (3.2 a second)"
+  },
+  {
+    "power": "shade",
+    "action": "shade_lights_out",
+    "unlock": 3,
+    "energy": 12,
+    "cooldown": 40,
+    "base_energy": 12,
+    "base_cooldown": 40,
+    "drain": 3.6,
+    "role": "quick",
+    "note": "one light covered for 30 s; held, every light within 12 (3.6 a second)"
+  },
+  {
+    "power": "shade",
+    "action": "shade_hand_shadows",
+    "unlock": 4,
+    "energy": 18,
+    "cooldown": 60,
+    "base_energy": 18,
+    "base_cooldown": 60,
+    "drain": 2,
+    "role": "skill",
+    "note": "the Crocodile's bite of 7.5, wider and harder by a light; the other five shapes cost the same (held, 2 a second)"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_burr",
+    "unlock": 1,
+    "energy": 7,
+    "cooldown": 10,
+    "base_energy": 7,
+    "base_cooldown": 10,
+    "role": "basic",
+    "note": "a burr that pricks, then drags; picked ripe (8 s, or 4 on a foe) a pod of 9 within 3. Fixed: time pays for the pod"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_tendril",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 16,
+    "base_energy": 8,
+    "base_cooldown": 16,
+    "role": "quick",
+    "note": "a leash up to 16 blocks that shortens over 8 s; picked ripe, 7 and a throw"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_spring",
+    "unlock": 2,
+    "energy": 6,
+    "cooldown": 14,
+    "base_energy": 6,
+    "base_cooldown": 14,
+    "role": "quick",
+    "note": "picks what was planted: each strikes for what it is worth. Fixed: planting it was paid for already"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_hedge",
+    "unlock": 3,
+    "energy": 16,
+    "cooldown": 70,
+    "base_energy": 16,
+    "base_cooldown": 70,
+    "role": "heavy",
+    "note": "seven blocks of thorns that stop shots and hold foes; picked ripe, a volley of 6.5"
+  },
+  {
+    "power": "overgrowth",
+    "action": "overgrowth_tree",
+    "unlock": 4,
+    "energy": 22,
+    "cooldown": 100,
+    "base_energy": 22,
+    "base_cooldown": 100,
+    "role": "quick",
+    "note": "a trunk, then a crown nine wide; picked ripe, 13 to whoever is beneath"
+  },
+  {
+    "power": "entropy",
+    "action": "entropy_handprint",
+    "unlock": 1,
+    "energy": 7,
+    "cooldown": 12,
+    "base_energy": 7,
+    "base_cooldown": 12,
+    "drain": 2,
+    "role": "basic",
+    "note": "a print: one place old after 1.5 s, the rest after it. Also a streak; held, three times as fast (2 a second)"
+  },
+  {
+    "power": "entropy",
+    "action": "entropy_bare_hand",
+    "unlock": 1,
+    "energy": 7,
+    "cooldown": 24,
+    "base_energy": 6,
+    "base_cooldown": 24,
+    "drain": 5,
+    "role": "quick",
+    "note": "half a second of catching one blow and breaking the blade; held, shots rot (5 a second)"
+  },
+  {
+    "power": "entropy",
+    "action": "entropy_give_way",
+    "unlock": 2,
+    "energy": 14,
+    "cooldown": 26,
+    "base_energy": 10,
+    "base_cooldown": 26,
+    "drain": 6,
+    "role": "quick",
+    "note": "breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second)"
+  },
+  {
+    "power": "entropy",
+    "action": "entropy_hand_it_on",
+    "unlock": 3,
+    "energy": 14,
+    "cooldown": 60,
+    "base_energy": 14,
+    "base_cooldown": 60,
+    "drain": 7,
+    "role": "quick",
+    "note": "a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks"
+  },
+  {
+    "power": "entropy",
+    "action": "entropy_old_ground",
+    "unlock": 4,
+    "energy": 18,
+    "cooldown": 100,
+    "base_energy": 18,
+    "base_cooldown": 100,
+    "drain": 7,
+    "role": "heavy",
+    "note": "a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks"
+  },
+  {
     "power": "pyrokinesis",
     "action": "style_pyrokinesis_strike",
     "energy": 2,
@@ -2003,6 +2236,166 @@
   {
     "power": "redshift",
     "action": "style_redshift_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "heavyweight",
+    "action": "style_heavyweight_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "shade",
+    "action": "style_shade_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "shade",
+    "action": "style_shade_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "shade",
+    "action": "style_shade_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "shade",
+    "action": "style_shade_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "shade",
+    "action": "style_shade_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "overgrowth",
+    "action": "style_overgrowth_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
+    "power": "entropy",
+    "action": "style_entropy_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "entropy",
+    "action": "style_entropy_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "entropy",
+    "action": "style_entropy_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "entropy",
+    "action": "style_entropy_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "entropy",
+    "action": "style_entropy_lunge",
     "energy": 8,
     "base_energy": 8,
     "cooldown": 100,

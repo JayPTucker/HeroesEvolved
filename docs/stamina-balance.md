@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn, Worldwalking, Redshift) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking, Redshift, Heavyweight, Shade, Overgrowth, Entropy) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -249,11 +249,28 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **sunborn_second_dawn**: nine turns of (1.4+.2*tier) after a full 5 s of drinking; or a pillar of (8+tier) that fades over 30 blocks and blinds. Weighted damage at unlock: 0 -> 16.8; budget 16.4 from 52 stamina. Code: `sunborn/SecondDawn#tick`.
 - **sunborn_sunburst**: 8+.6*tier to each foe marked for 2 s, and 8% more for each lens past the first (three foes: four lenses each). Weighted damage at unlock: 0 -> 13.6; budget 16.1 from 58 stamina. Code: `sunborn/Sunburst#tick`.
 - **worldwalking_splinter**: 3 as the shard goes in; then a seam that goes wherever they go, for 12 s. Weighted damage at unlock: 0 -> 3; budget 2.75 from 23 stamina. Code: `worldwalking/WorldwalkingNodes#splinter`.
+- **heavyweight_carry_this**: 3, 25% more for each weight past the first, after 4 s of standing there holding it; a boss takes 6 at once. Weighted damage at unlock: 0 -> 3; budget 3 from 18 stamina. Code: `heavyweight/HeavyweightNodes#carryThis`.
+- **heavyweight_punt**: 3.5 off the boot and 4 where it lands. Weighted damage at unlock: 0 -> 6.75; budget 6.2 from 18 stamina. Code: `heavyweight/HeavyweightNodes#punt`.
+- **heavyweight_pull_the_rug**: 2.5 as the ground is pulled, then 7+.8*tier as the wave throws them and 3 as they land. Weighted damage at unlock: 0 -> 12.6; budget 12.4 from 52 stamina. Code: `heavyweight/PullTheRug#tick`.
+- **heavyweight_is_that_all**: 4 in the bowl, then 7.5+.9*tier+1.2 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5. Weighted damage at unlock: 0 -> 16.6; budget 13.3 from 56 stamina. Code: `heavyweight/IsThatAll#tick`.
 - **worldwalking_closing_seams**: 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Weighted damage at unlock: 0 -> 11; budget 12.6 from 52 stamina. Code: `worldwalking/ClosingSeams#tick`.
 - **worldwalking_old_self**: eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Weighted damage at unlock: 0 -> 26.5; budget 24 from 55 stamina. Code: `worldwalking/OldSelf#tick`.
+- **shade_do_as_i_do**: your own blows again at 50%, from the far side, for 10 s: about eight of 2.6 land. Weighted damage at unlock: 0 -> 9.36; budget 9 from 27 stamina. Code: `shade/ShadeNodes#echo`.
+- **shade_low_sun**: 7+1.4*tier as everyone's shadow is pulled in under the hand; dragged into a heap, off their feet. Weighted damage at unlock: 0 -> 11.3; budget 11.1 from 52 stamina. Code: `shade/LowSun#tick`.
+- **shade_cut_loose**: its own shadow, one strike of 1.2+.25*tier every 22 ticks for 15 s, and each blow the foe lands given back to it (20 at most). Weighted damage at unlock: 0 -> 24.7; budget 23.5 from 54 stamina. Code: `shade/CutLoose#tick`.
 - **redshift_long_exposure**: 7+1.7*tier to every foe within 16 (twelve at most), all at once as the shutter closes. Weighted damage at unlock: 0 -> 12.4; budget 12.8 from 51 stamina. Code: `redshift/LongExposure#tick`.
 - **redshift_the_long_way_round**: 16+2.4*tier to whoever is on the line as they come through it. Weighted damage at unlock: 0 -> 21; budget 20 from 56 stamina. Code: `redshift/LongWayRound#tick`.
 - **redshift_escape_velocity**: 2 to whoever stands close to the laps; 20 blocks up, out of anything that holds. Weighted damage at unlock: 0 -> 2; budget 2.14 from 20 stamina. Code: `redshift/RedshiftNodes.Escape`.
+- **overgrowth_quills**: 6 to everyone within 3.6, thrown back; it also costs two rings of bark. Weighted damage at unlock: 0 -> 5.4; budget 5.83 from 18 stamina. Code: `overgrowth/OvergrowthNodes#quills`.
+- **overgrowth_knot**: 3 to each foe on a leash as they meet, tied for 3 s. Weighted damage at unlock: 0 -> 3; budget 2.64 from 23 stamina. Code: `overgrowth/Tendril#knot`.
+- **overgrowth_four_seasons**: 3.5 in spring, 1.7 five times in autumn, 7 in winter; hung up through summer. Weighted damage at unlock: 0 -> 15.2; budget 12.5 from 52 stamina. Code: `overgrowth/FourSeasons#tick`.
+- **overgrowth_wood_walks**: a bough of 5+2.5*size every 1.3 s from each tree that reaches somebody, for 12 s. Weighted damage at unlock: 0 -> 24; budget 18.5 from 54 stamina. Code: `overgrowth/WoodWalks#tick`.
+- **entropy_scrap**: 10 s of 1.5+.2*tier more on every open hand, reaching further, and each cut a print (about four land). Weighted damage at unlock: 0 -> 9.78; budget 9.5 from 21 stamina. Code: `entropy/EntropyNodes#scrap`.
+- **entropy_carrier**: a print on everyone within 5 of it, once, whenever it is next among friends (within a minute); a print is worth about 6 of the break it leads to. Weighted damage at unlock: 0 -> 4.8; budget 5.28 from 22 stamina. Code: `entropy/EntropyNodes#carrier`.
+- **entropy_undercut**: 9 to everyone a felled tree or tower comes down on over 1.2 s, held 1.2 s, and a print. Weighted damage at unlock: 0 -> 7.2; budget 7.67 from 26 stamina. Code: `entropy/EntropyNodes#undercut`.
+- **entropy_ashfall**: 8 s of blindness within 6, and a print on whoever it settles on. Weighted damage at unlock: 0 -> 2.4; budget 3.41 from 28 stamina. Code: `entropy/EntropyNodes#ashfall`.
+- **entropy_taken_apart**: 2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(1.5+.3*tier) for each that went. Weighted damage at unlock: 0 -> 21.4; budget 19.8 from 48 stamina. Code: `entropy/TakenApart#tick`.
+- **entropy_handful**: 3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers. Weighted damage at unlock: 0 -> 14.2; budget 15.6 from 56 stamina. Code: `entropy/Handful#sink,close`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -277,8 +294,12 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **absorb_hollow**: five pulls of 2, 14 from the last tear; 4 within 4. Weighted damage at unlock: 0 -> 29.6; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AbsorptionUltimates.HollowOut`.
 - **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
 - **worldwalking_thousand_doors**: ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Weighted damage at unlock: 0 -> 38.1; budget 38.3 from 88 stamina. Code: `worldwalking/WorldwalkingUltimates.ThousandDoors`.
+- **heavyweight_big_swing**: 11+tier to everything it meets going round, 9 blocks out, then 15+1.6*tier down a line. Weighted damage at unlock: 0 -> 29.8; budget 22.9 from 88 stamina. Code: `heavyweight/HeavyweightUltimates.BigSwing`.
+- **shade_falls_first**: 2 s in the dark, then 15+2.6*tier as each foe's shadow falls and it follows. Weighted damage at unlock: 0 -> 25.2; budget 21.4 from 88 stamina. Code: `shade/ShadeUltimates.FallsFirst`.
+- **overgrowth_flytrap**: 4+.4*tier as it shuts and three times as it chews, 7+tier as it spits; 4, then 3 three times, to those near. Weighted damage at unlock: 0 -> 41.2; budget 39.5 from 88 stamina. Code: `overgrowth/OvergrowthUltimates.Flytrap`.
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
 - **redshift_dark_star**: .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Weighted damage at unlock: 0 -> 22.9; budget 19.9 from 88 stamina. Code: `redshift/RedshiftUltimates.DarkStar`.
+- **entropy_everything_goes**: all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. Weighted damage at unlock: 0 -> 24.2; budget 24.4 from 88 stamina. Code: `entropy/EntropyUltimates.EverythingGoes`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
@@ -357,6 +378,26 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_redshift_flourish**: shoulder 1.3+.2*tier, and two images after it at .6 (earned by running). Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `redshift/PassingStyle`.
 - **style_redshift_low**: low sweep .9+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `redshift/PassingStyle`.
 - **style_redshift_counter**: the image they hit runs through them for .98, then a palm at 2x. Weighted damage at unlock: 0 -> 2.72; budget 2.12 from 8 stamina. Code: `redshift/PassingStyle`.
+- **style_heavyweight_lead**: forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held). Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_rear**: forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held). Weighted damage at unlock: 0 -> 0.93; budget 1 from 2 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_flourish**: up, over and down 1.4+.22*tier, on their back. Weighted damage at unlock: 0 -> 1.62; budget 2 from 5 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_low**: boot 1.3+.16*tier, shoved. Weighted damage at unlock: 0 -> 1.46; budget 1.79 from 5 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_heavyweight_counter**: over backwards .8+.15*tier, then a strike at 2x. Weighted damage at unlock: 0 -> 2.69; budget 2.12 from 8 stamina. Code: `heavyweight/GrapplerStyle`.
+- **style_shade_lead**: blow .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_rear**: blow .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_flourish**: their own shadow from behind, 1.4+.22*tier. Weighted damage at unlock: 0 -> 1.62; budget 2 from 5 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_low**: a cross at the shadow on the ground .9+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_shade_counter**: a hand under the chin .95+.05 a Power Level, then a blow at 2x. Weighted damage at unlock: 0 -> 2.74; budget 2.12 from 8 stamina. Code: `shade/ShadowboxingStyle`.
+- **style_overgrowth_lead**: a cane .75+.1*tier, .6x to anyone beside. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `overgrowth/WillowStyle`.
+- **style_overgrowth_rear**: a cane .75+.1*tier, .6x to anyone beside. Weighted damage at unlock: 0 -> 0.85; budget 1 from 2 stamina. Code: `overgrowth/WillowStyle`.
+- **style_overgrowth_flourish**: a root 1.2+.2*tier that throws them up, with a burr on. Weighted damage at unlock: 0 -> 2.2; budget 2 from 5 stamina. Code: `overgrowth/WillowStyle`.
+- **style_overgrowth_low**: a low turn .8+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.55; budget 1.39 from 5 stamina. Code: `overgrowth/WillowStyle`.
+- **style_overgrowth_counter**: the bend comes out of the back: a cane at 2x that throws. Weighted damage at unlock: 0 -> 1.7; budget 2.12 from 8 stamina. Code: `overgrowth/WillowStyle`.
+- **style_entropy_lead**: open hand .7+.1*tier (heel) or .75+.12*tier (back of it). Weighted damage at unlock: 0 -> 0.83; budget 1 from 2 stamina. Code: `entropy/OpenHandStyle`.
+- **style_entropy_rear**: open hand .7+.1*tier (heel) or .75+.12*tier (back of it). Weighted damage at unlock: 0 -> 0.83; budget 1 from 2 stamina. Code: `entropy/OpenHandStyle`.
+- **style_entropy_flourish**: both palms 1.2+.2*tier, and a free print. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `entropy/OpenHandStyle`.
+- **style_entropy_low**: palm to the knee 1.2+.2*tier, and old legs get older. Weighted damage at unlock: 0 -> 1.4; budget 2 from 5 stamina. Code: `entropy/OpenHandStyle`.
+- **style_entropy_counter**: a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x. Weighted damage at unlock: 0 -> 2.66; budget 2.12 from 8 stamina. Code: `entropy/OpenHandStyle`.
 
 ## Core moves
 
@@ -612,6 +653,46 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `redshift_dead_stop` | 3 | 10 + 3/s | 1s |  | the late light brought home, 1.5 for each image that goes through somebody (three at Level 3); held, Slow Light, 3 a second and an image a second |
 | 4 | `redshift_wake` | 6 | 14 | 3s |  | foes, shots and TNT towed along the road, 1.8 as they are thrown off it; held, a road for friends for 10 s |
 | 5 | `redshift_bow_shock` | 10 | 16 + 4/s | 4s |  | a front of 4.6 up to 16 blocks out, turning shots; held, carried ahead as they run (4 a second) |
+
+### Heavyweight
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `heavyweight_take_hold` | 1 | 8 | 0.7s |  | a foe or a thing up on the shoulder (2.5 as its feet leave the ground), 1 a second for each weight past the first |
+| 2 | `heavyweight_hurl` | 1 | 10 + 2/s | 0.6s |  | a throw of 6, 25% more for each weight past the first; held, a whirl of 3.2 a turn (2 a second) |
+| 3 | `heavyweight_come_down` | 3 | 14 | 2.5s |  | a leap of up to 12 blocks (40 held) and a dent of 5.5 round where it ends |
+| 4 | `heavyweight_barge` | 6 | 16 + 3/s | 3s |  | 8 blocks through whatever stands there, 5 and 2 more for the wall; held, up to 5 s (3 a second) |
+| 5 | `heavyweight_got_it` | 10 | 12 + 3/s | 2s |  | one blow or shot caught in a second; held, the load is a shield (3 a second) |
+
+### Shade
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `shade_underhand` | 1 | 10 + 2/s | 0.7s |  | a blow of 5 from behind, wherever the two shadows meet; held, it waits unseen and lands up to x2.2 (2 a second) |
+| 2 | `shade_go_under` | 1 | 9 + 4/s | 1.2s |  | out of another shadow up to 24 blocks off; held, flat on the ground (4 a second on lit ground, 2.2 in the dark) |
+| 3 | `shade_stay_put` | 3 | 14 + 3.2/s | 2.5s |  | legs held 3 s, though it can still turn and swing (half control); held, pulled under (3.2 a second) |
+| 4 | `shade_lights_out` | 6 | 12 + 3.6/s | 2s |  | one light covered for 30 s; held, every light within 12 (3.6 a second) |
+| 5 | `shade_hand_shadows` | 10 | 18 + 2/s | 3s |  | the Crocodile's bite of 7.5, wider and harder by a light; the other five shapes cost the same (held, 2 a second) |
+
+### Overgrowth
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `overgrowth_burr` | 1 | 7 | 0.5s |  | a burr that pricks, then drags; picked ripe (8 s, or 4 on a foe) a pod of 9 within 3. Fixed: time pays for the pod |
+| 2 | `overgrowth_tendril` | 1 | 8 | 0.8s |  | a leash up to 16 blocks that shortens over 8 s; picked ripe, 7 and a throw |
+| 3 | `overgrowth_spring` | 3 | 6 | 0.7s |  | picks what was planted: each strikes for what it is worth. Fixed: planting it was paid for already |
+| 4 | `overgrowth_hedge` | 6 | 16 | 3.5s |  | seven blocks of thorns that stop shots and hold foes; picked ripe, a volley of 6.5 |
+| 5 | `overgrowth_tree` | 10 | 22 | 5s |  | a trunk, then a crown nine wide; picked ripe, 13 to whoever is beneath |
+
+### Entropy
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `entropy_handprint` | 1 | 7 + 2/s | 0.6s |  | a print: one place old after 1.5 s, the rest after it. Also a streak; held, three times as fast (2 a second) |
+| 2 | `entropy_bare_hand` | 1 | 7 + 5/s | 1.2s |  | half a second of catching one blow and breaking the blade; held, shots rot (5 a second) |
+| 3 | `entropy_give_way` | 3 | 14 + 6/s | 1.3s |  | breaks everything old on one foe (its price is the prints); nothing old: 3; held, a lean (6 a second) |
+| 4 | `entropy_hand_it_on` | 6 | 14 + 7/s | 3s |  | a print thrown 16 blocks, or a foe walked into its friends (7 a second). Also two streaks |
+| 5 | `entropy_old_ground` | 10 | 18 + 7/s | 5s |  | a fan 10 blocks long that ages whoever stands on it; held, a ring out to 8 (7 a second). Also two streaks |
 
 ## Fighting styles
 
@@ -967,10 +1048,51 @@ power's Offense Super deals less than its Signature or any of its skills.
 | redshift | Dark Star | super:offense | free | a full Super meter |
 | redshift | Too Late | super:defense | free | a full Super meter |
 | redshift | Everybody Run | super:support | free | a full Super meter |
+| heavyweight | Carry This | skill | 18 (was 16) | 10s |
+| heavyweight | Pull the Rug | skill | 52 | 45s |
+| heavyweight | Punt | skill | 18 (was 15) | 7s |
+| heavyweight | Up You Get | skill | 21 (was 20) | 15s |
+| heavyweight | The Whole House | skill | 40 | 60s |
+| heavyweight | Is That All? | skill | 56 (was 58) | 45s |
+| heavyweight | The Big Swing | super:offense | free | a full Super meter |
+| heavyweight | Hold Up the Sky | super:defense | free | a full Super meter |
+| heavyweight | Many Hands | super:support | free | a full Super meter |
+| shade | Sleight of Hand | skill | 20 (was 19) | 10s |
+| shade | Go On Ahead | skill | 18 (was 16) | 10s |
+| shade | Under My Shadow | skill | 20 (was 18) | 13s |
+| shade | Low Sun | skill | 52 | 45s |
+| shade | Do As I Do | skill | 27 (was 28) | 20s |
+| shade | Cut Loose | skill | 54 (was 55) | 45s |
+| shade | Follow Me Down | skill | 22 (was 21) | 15s |
+| shade | Falls First | super:offense | free | a full Super meter |
+| shade | Cupped Hands | super:defense | free | a full Super meter |
+| shade | Good Night | super:support | free | a full Super meter |
+| overgrowth | Quills | skill | 18 (was 16) | 10s |
+| overgrowth | Four Seasons | skill | 52 | 45s |
+| overgrowth | Trellis | skill | 18 (was 16) | 14.5s (was 15s) |
+| overgrowth | Knot | skill | 23 (was 22) | 14s |
+| overgrowth | Poppies | skill | 23 (was 22) | 16s |
+| overgrowth | Pocket Seed | skill | 20 (was 18) | 16s (was 20s) |
+| overgrowth | Mast Year | skill | 24 | 19.25s (was 30s) |
+| overgrowth | The Wood Walks | skill | 54 (was 55) | 45s (was 60s) |
+| overgrowth | Flytrap | super:offense | free | a full Super meter |
+| overgrowth | Old Oak | super:defense | free | a full Super meter |
+| overgrowth | Harvest Home | super:support | free | a full Super meter |
+| entropy | Thin Walls | skill | 19 (was 18) | 12s |
+| entropy | Undercut | skill | 26 (was 27) | 15s |
+| entropy | Scrap | skill | 21 (was 20) | 15s |
+| entropy | Taken Apart | skill | 48 (was 46) | 45s |
+| entropy | Good Soil | skill | 23 (was 22) | 18.5s (was 20s) |
+| entropy | Carrier | skill | 22 (was 21) | 12s |
+| entropy | Ashfall | skill | 28 (was 30) | 20s |
+| entropy | Handful | skill | 56 (was 58) | 45s |
+| entropy | Everything Goes | super:offense | free | a full Super meter |
+| entropy | Nothing Lands | super:defense | free | a full Super meter |
+| entropy | Good as New | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 309 tree actives, signatures and Ultimates, and 105 fighting-style moves across all 20 powers.
+Checked 350 tree actives, signatures and Ultimates, and 133 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1207,8 +1329,21 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `worldwalking_take_a_hand` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take a Hand: a friend comes apart with the bearer for 10 s (`worldwalking/WorldwalkingNodes`) |
 | `worldwalking_pocket` | 3 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pocket: nine things kept in the old land (`worldwalking/WorldwalkingNodes`) |
 | `worldwalking_skip` | 5 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Skip: foes within 8 frozen for 1 s; cracks two shards (`worldwalking/WorldwalkingNodes`) |
+| `heavyweight_carry_this` | 3 | 18 | 1 | 4 | 0 / 0 blocks | 3 / 3 | changed | 3, 25% more for each weight past the first, after 4 s of standing there holding it; a boss takes 6 at once. The 4 s are what it is for (2 s for a player). It costs the load too. (`heavyweight/HeavyweightNodes#carryThis`) |
+| `heavyweight_punt` | 3 | 18 | 1 | 0.5 | 0 / 6 blocks | 6.75 / 6.2 | changed | 3.5 off the boot and 4 where it lands (`heavyweight/HeavyweightNodes#punt`) |
+| `heavyweight_up_you_get` | 3 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Up You Get: a friend who is down is up at once, or 8 health back (`heavyweight/HeavyweightNodes`) |
+| `heavyweight_the_whole_house` | 5 | 40 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: The Whole House: your own home moved, 10 s to lift (`heavyweight/HeavyweightNodes`) |
+| `heavyweight_pull_the_rug` | 4 | 52 | 3 | 1 | 2 / 0 blocks | 12.6 / 12.4 | changed | 2.5 as the ground is pulled, then 7+.8*tier as the wave throws them and 3 as they land. Telegraphed for a second, and jumping the wave beats it. (`heavyweight/PullTheRug#tick`) |
+| `heavyweight_is_that_all` | 5 | 56 | 3 | 1.5 | 0 / 0 blocks | 16.6 / 13.3 | changed | 4 in the bowl, then 7.5+.9*tier+1.2 for each thing in the heap (10 at most; four counted); those thrown take .55 of it and 5. Telegraphed for 2.2 s, and anyone can walk out of the bowl before it closes. A boss takes the heap thrown at it and is never in it. (`heavyweight/IsThatAll#tick`) |
 | `worldwalking_closing_seams` | 4 | 52 | 3 | 0.5 | 4 / 0 blocks | 11 / 12.6 | changed | 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2. (`worldwalking/ClosingSeams#tick`) |
 | `worldwalking_old_self` | 5 | 55 | 1 | 1 | 4 / 0 blocks | 26.5 / 24 | changed | eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash). (`worldwalking/OldSelf#tick`) |
+| `shade_do_as_i_do` | 5 | 27 | 1 | 1 | 6 / 0 blocks | 9.36 / 9 | changed | your own blows again at 50%, from the far side, for 10 s: about eight of 2.6 land. Worth what the bearer's own hands are; the foe is also between two of you, so one of you is always behind it. (`shade/ShadeNodes#echo`) |
+| `shade_sleight_of_hand` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Sleight of Hand: a foe's hands emptied; a player's can't close for 3 s (`shade/ShadeNodes`) |
+| `shade_go_on_ahead` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Go On Ahead: the shadow scouts up to 48 blocks, and the bearer can follow it there (`shade/ShadeNodes`) |
+| `shade_under_my_shadow` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Under My Shadow: a friend unseen for 10 s, and one blow at them wasted (`shade/ShadeNodes`) |
+| `shade_follow_me_down` | 5 | 22 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Follow Me Down: friends within 8 travel under together, and each comes up with one free blow (`shade/ShadeNodes`) |
+| `shade_low_sun` | 4 | 52 | 3 | 1.5 | 4 / 0 blocks | 11.3 / 11.1 | changed | 7+1.4*tier as everyone's shadow is pulled in under the hand; dragged into a heap, off their feet. Telegraphed for the 3 s the light takes to sink, kneeling and in plain sight; walls stop the pull. (`shade/LowSun#tick`) |
+| `shade_cut_loose` | 5 | 54 | 1 | 1 | 4 / 0 blocks | 24.7 / 23.5 | changed | its own shadow, one strike of 1.2+.25*tier every 22 ticks for 15 s, and each blow the foe lands given back to it (20 at most). The shadow has to reach it, and the foe can strike back at it; the extra is what it gives back (conditional). (`shade/CutLoose#tick`) |
 | `redshift_long_exposure` | 4 | 51 | 3 | 0 | 5 / 0 blocks | 12.4 / 12.8 | changed | 7+1.7*tier to every foe within 16 (twelve at most), all at once as the shutter closes. Nothing lands for 3 s, and a foe that has left the picture by then isn't in it. (`redshift/LongExposure#tick`) |
 | `redshift_the_long_way_round` | 5 | 56 | 2 | 0 | 0 / 0 blocks | 21 / 20 | changed | 16+2.4*tier to whoever is on the line as they come through it. Telegraphed by rings bunching up behind the foe on a line fixed at the start; stepping off it beats it. (`redshift/LongWayRound#tick`) |
 | `redshift_escape_velocity` | 3 | 20 | 2 | 0 | 5 / 20 blocks | 2 / 2.14 | changed | 2 to whoever stands close to the laps; 20 blocks up, out of anything that holds (`redshift/RedshiftNodes.Escape`) |
@@ -1216,6 +1351,22 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `redshift_there_and_back` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: There and Back: a friend, a villager or something dropped fetched from up to 48 blocks off (`redshift/RedshiftNodes`) |
 | `redshift_take_the_speed` | 4 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take the Speed: a moving thing stopped, and an image for it (`redshift/RedshiftNodes`) |
 | `redshift_out_of_sight` | 5 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Out of Sight: 4 s unseen; striking ends it (`redshift/RedshiftNodes`) |
+| `overgrowth_quills` | 3 | 18 | 2 | 0.4 | 0 / 0 blocks | 5.4 / 5.83 | changed | 6 to everyone within 3.6, thrown back; it also costs two rings of bark (`overgrowth/OvergrowthNodes#quills`) |
+| `overgrowth_knot` | 4 | 23 | 2 | 3 | 3 / 0 blocks | 3 / 2.64 | changed | 3 to each foe on a leash as they meet, tied for 3 s. Only foes already on a leash: each Tendril was paid for. (`overgrowth/Tendril#knot`) |
+| `overgrowth_trellis` | 3 | 18 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Trellis: a wall to climb for a minute, or a net over a gap (`overgrowth/OvergrowthNodes`) |
+| `overgrowth_poppies` | 3 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Poppies: foes who stay in five blocks of them sleep 4 s, and wake to a doubled blow (`overgrowth/OvergrowthNodes`) |
+| `overgrowth_pocket_seed` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Pocket Seed: 2 s of shelter for a friend at 4 hearts, once (`overgrowth/OvergrowthNodes`) |
+| `overgrowth_mast_year` | 5 | 24 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Mast Year: 6 s of planting in threes; each plant is still paid for once (`overgrowth/OvergrowthNodes`) |
+| `overgrowth_four_seasons` | 4 | 52 | 3 | 1.3 | 0 / 0 blocks | 15.2 / 12.5 | changed | 3.5 in spring, 1.7 five times in autumn, 7 in winter; hung up through summer. Shown on the ground for a second first, and it never moves; the hits are spread over four seconds. (`overgrowth/FourSeasons#tick`) |
+| `overgrowth_wood_walks` | 5 | 54 | 2 | 0.5 | 0 / 0 blocks | 24 / 18.5 | changed | a bough of 5+2.5*size every 1.3 s from each tree that reaches somebody, for 12 s. Slow enough to walk away from: about four swings of its nine land. More trees need more plants, each paid for. (`overgrowth/WoodWalks#tick`) |
+| `entropy_scrap` | 3 | 21 | 1 | 0 | 2 / 0 blocks | 9.78 / 9.5 | changed | 10 s of 1.5+.2*tier more on every open hand, reaching further, and each cut a print (about four land) (`entropy/EntropyNodes#scrap`) |
+| `entropy_carrier` | 4 | 22 | 3 | 0 | 3 / 0 blocks | 4.8 / 5.28 | changed | a print on everyone within 5 of it, once, whenever it is next among friends (within a minute); a print is worth about 6 of the break it leads to. Nothing happens unless it goes back to them. (`entropy/EntropyNodes#carrier`) |
+| `entropy_undercut` | 3 | 26 | 2 | 0.6 | 2 / 0 blocks | 7.2 / 7.67 | changed | 9 to everyone a felled tree or tower comes down on over 1.2 s, held 1.2 s, and a print. Telegraphed by its fall; needs something tall and people beside it. (`entropy/EntropyNodes#undercut`) |
+| `entropy_ashfall` | 5 | 28 | 3 | 1.8 | 6 / 0 blocks | 2.4 / 3.41 | changed | 8 s of blindness within 6, and a print on whoever it settles on (`entropy/EntropyNodes#ashfall`) |
+| `entropy_good_soil` | 3 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good Soil: 10 s of 1 a second for friends within 5, and crops a step on every 2 s (`entropy/EntropyNodes`) |
+| `entropy_thin_walls` | 2 | 19 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Thin Walls: 10 s of seeing and shooting through one wall (`entropy/EntropyNodes`) |
+| `entropy_taken_apart` | 4 | 48 | 1 | 1.5 | 4 / 0 blocks | 21.4 / 19.8 | changed | 2 as the palm lands, then 0.8 of each place it uses in 6 s (4, 6, 10, 6), then 2+(1.5+.3*tier) for each that went. Only what the foe tries breaks: one that stands quite still loses nothing. (`entropy/TakenApart#tick`) |
+| `entropy_handful` | 5 | 56 | 3 | 0 | 0 / 0 blocks | 14.2 / 15.6 | changed | 3+.4*tier as it sinks, then all four places (26) at .7+.04*tier as the fist closes, to whoever is under the hand and not between its fingers. Telegraphed for 1.7 s as it fills; between the fingers is safe. (`entropy/Handful#sink,close`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1239,8 +1390,12 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `absorb_hollow` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 29.6 / 35.8 | changed | five pulls of 2, 14 from the last tear; 4 within 4. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AbsorptionUltimates.HollowOut`) |
 | `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
 | `worldwalking_thousand_doors` | 1 | 88 | 1 | 3.8 | 0 / 0 blocks | 38.1 / 38.3 | changed | ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%. (`worldwalking/WorldwalkingUltimates.ThousandDoors`) |
+| `heavyweight_big_swing` | 1 | 88 | 3 | 1 | 0 / 0 blocks | 29.8 / 22.9 | changed | 11+tier to everything it meets going round, 9 blocks out, then 15+1.6*tier down a line. The two halves only both land on someone in front; the line is counted at .6. (`heavyweight/HeavyweightUltimates.BigSwing`) |
+| `shade_falls_first` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 25.2 / 21.4 | changed | 2 s in the dark, then 15+2.6*tier as each foe's shadow falls and it follows. Everyone within its reach who still has a shadow to cut; whoever is out of it when the lights go is spared. (`shade/ShadeUltimates.FallsFirst`) |
+| `overgrowth_flytrap` | 1 | 88 | 1 | 3 | 0 / 0 blocks | 41.2 / 39.5 | changed | 4+.4*tier as it shuts and three times as it chews, 7+tier as it spits; 4, then 3 three times, to those near. Held from the snap to the spit (3 s); the splash is two bystanders at 40%, half of whom walk out of it. (`overgrowth/OvergrowthUltimates.Flytrap`) |
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
 | `redshift_dark_star` | 1 | 88 | 3 | 3 | 0 / 0 blocks | 22.9 / 19.9 | changed | .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck. (`redshift/RedshiftUltimates.DarkStar`) |
+| `entropy_everything_goes` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.2 / 24.4 | changed | all four places (26) at .5+.04*tier as the edge comes back, and 3+.6*tier. It runs out for 1.7 s and waits for 0.8 before anything falls; whoever is past 24 blocks by then loses nothing. (`entropy/EntropyUltimates.EverythingGoes`) |
 | `redshift_too_late` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Too Late: 8 s of blows and shots at friends within 12 landing on where they were (`combat/Ultimates (Defense and Support)`) |
 | `redshift_everybody_run` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everybody Run: 12 s of friends within 24 running, mending and leaving late light, which comes home together (`combat/Ultimates (Defense and Support)`) |
 | `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
@@ -1249,6 +1404,14 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `sunborn_long_day` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Long Day: 20 s of stamina, mending and sight for friends within 40; foes slowed, undead seared (`combat/Ultimates (Defense and Support)`) |
 | `worldwalking_other_side` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Other Side: 8 s of shots and outside blows swallowed by a ring of seams (30 a blow at most) and given back, 12 a blow at most (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `worldwalking_crossroads` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Crossroads: a door for everyone, 15 s, to a place stood in today, home or a waymark; friends near it mend (`combat/Ultimates (Defense and Support)`) |
+| `heavyweight_hold_up_the_sky` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Hold Up the Sky: 8 s under a roof of earth nine blocks wide that nothing gets through from above; then 9+tier+.7 a hit taken (9 more at most) where it is thrown (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `heavyweight_many_hands` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Many Hands: 12 s of lifting and throwing for friends within 24, 6+tier healed, and any who were down are up (`combat/Ultimates (Defense and Support)`) |
+| `shade_cupped_hands` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Cupped Hands: 10 s shut inside two hands of shadow, nothing gets in; then they open and throw back half of what they caught, 16 at most (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `shade_good_night` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good Night: 15 s; friends within 32 mended, rested and slept clean; foes asleep until something touches them (`combat/Ultimates (Defense and Support)`) |
+| `overgrowth_old_oak` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Old Oak: 12 s of shots caught within 9 and foes swept off (5+tier/2, once in 1.6 s each) (`combat/Ultimates (Defense and Support)`) |
+| `overgrowth_harvest_home` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Harvest Home: friends within 24 healed 10+tier, cleansed, all their stamina back, the downed raised (`combat/Ultimates (Defense and Support)`) |
+| `entropy_nothing_lands` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Nothing Lands: 10 s, within 12, of shots rotting, bombs coughing and blows of up to 30 folding on a sleeve; the blade that struck breaks (conditional) (`combat/Ultimates (Defense and Support)`) |
+| `entropy_good_as_new` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Good as New: friends within 16 healed by 40%+2%*tier, cleansed, 60 stamina, a quarter of their armour's wear mended, the downed got up; then 4+tier and at most 12 more, and four old places, to whoever is in front (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_drink` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take Everything: 10 s of blows landing a third as hard; what was kept bursts into foes within 6, 10 at most each (conditional) (`combat/Ultimates (Defense and Support)`) |
 | `absorb_transfusion` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Transfusion: friends within 14 cleansed, healed 6 + level, 12 s of Resistance and Regeneration (`combat/Ultimates (Defense and Support)`) |
 | `amp_lights_back_on` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Red Armour: 12 s supercharged, blows 40% lighter; a fork of 2 back into each striker and 3 into the nearest as it burns out (conditional) (`combat/Ultimates (Defense and Support)`) |
@@ -1399,6 +1562,34 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_redshift_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`redshift/PassingStyle`) |
 | `style_redshift_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`redshift/PassingStyle`) |
 | `style_redshift_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.72 / 2.12 | changed | the image they hit runs through them for .98, then a palm at 2x. Earned by a blow slipped; its price is the dodge's. (`redshift/PassingStyle`) |
+| `style_heavyweight_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held) (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.93 / 1 | changed | forearm .75+.12*tier, shoulder .85+.13*tier (15% more for each weight held) (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.62 / 2 | changed | up, over and down 1.4+.22*tier, on their back (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_low` | 2 | 5 | 2 | 0 | 0 / 0 blocks | 1.46 / 1.79 | changed | boot 1.3+.16*tier, shoved (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`heavyweight/GrapplerStyle`) |
+| `style_heavyweight_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.69 / 2.12 | changed | over backwards .8+.15*tier, then a strike at 2x. Earned by a blow slipped; its price is the dodge's. (`heavyweight/GrapplerStyle`) |
+| `style_shade_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | blow .75+.12*tier (`shade/ShadowboxingStyle`) |
+| `style_shade_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | blow .75+.12*tier (`shade/ShadowboxingStyle`) |
+| `style_shade_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.62 / 2 | changed | their own shadow from behind, 1.4+.22*tier (`shade/ShadowboxingStyle`) |
+| `style_shade_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | a cross at the shadow on the ground .9+.15*tier, off their feet (`shade/ShadowboxingStyle`) |
+| `style_shade_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shade/ShadowboxingStyle`) |
+| `style_shade_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`shade/ShadowboxingStyle`) |
+| `style_shade_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.74 / 2.12 | changed | a hand under the chin .95+.05 a Power Level, then a blow at 2x. Earned by a blow slipped; its price is the dodge's. (`shade/ShadowboxingStyle`) |
+| `style_overgrowth_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | a cane .75+.1*tier, .6x to anyone beside (`overgrowth/WillowStyle`) |
+| `style_overgrowth_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.85 / 1 | changed | a cane .75+.1*tier, .6x to anyone beside (`overgrowth/WillowStyle`) |
+| `style_overgrowth_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 2.2 / 2 | changed | a root 1.2+.2*tier that throws them up, with a burr on (`overgrowth/WillowStyle`) |
+| `style_overgrowth_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.55 / 1.39 | changed | a low turn .8+.15*tier, off their feet (`overgrowth/WillowStyle`) |
+| `style_overgrowth_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`overgrowth/WillowStyle`) |
+| `style_overgrowth_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`overgrowth/WillowStyle`) |
+| `style_overgrowth_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 1.7 / 2.12 | changed | the bend comes out of the back: a cane at 2x that throws. Earned by a blow slipped; its price is the dodge's. (`overgrowth/WillowStyle`) |
+| `style_entropy_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.83 / 1 | changed | open hand .7+.1*tier (heel) or .75+.12*tier (back of it) (`entropy/OpenHandStyle`) |
+| `style_entropy_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.83 / 1 | changed | open hand .7+.1*tier (heel) or .75+.12*tier (back of it) (`entropy/OpenHandStyle`) |
+| `style_entropy_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.4 / 2 | changed | both palms 1.2+.2*tier, and a free print (`entropy/OpenHandStyle`) |
+| `style_entropy_low` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.4 / 2 | changed | palm to the knee 1.2+.2*tier, and old legs get older (`entropy/OpenHandStyle`) |
+| `style_entropy_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`entropy/OpenHandStyle`) |
+| `style_entropy_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`entropy/OpenHandStyle`) |
+| `style_entropy_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.66 / 2.12 | changed | a hand down the arm that swung (what it holds breaks on its next blow), then a palm at 1.8x. Earned by a blow slipped; its price is the dodge's. (`entropy/OpenHandStyle`) |
 
 ## End portal offerings
 
