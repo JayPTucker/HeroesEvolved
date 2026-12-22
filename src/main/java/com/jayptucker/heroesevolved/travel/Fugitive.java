@@ -177,6 +177,7 @@ public final class Fugitive extends Party {
         if (id.contains("aurora")) return "every nail in the barn wall turned to point at me";
         if (id.contains("sunborn")) return "I came in from the field at dusk, still shining";
         if (id.contains("worldwalking")) return "I cut a loaf, and there was a field behind the cut";
+        if (id.contains("entropy")) return "I shook a man's hand, and his watch fell to bits on the floor";
         return "something woke up in me that I can't explain";
     }
 

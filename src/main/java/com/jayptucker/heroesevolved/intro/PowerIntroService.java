@@ -102,7 +102,8 @@ public final class PowerIntroService {
             Map.entry("power_absorption", new Spec(com.jayptucker.heroesevolved.absorption.AbsorbMotion.AWAKENED, 30, 0x9E1B32, ArmPose.ABSORB_AWAKEN, null, null)),
             Map.entry("aurora", new Spec(com.jayptucker.heroesevolved.aurora.AuroraMotion.AWAKENED, 30, 0x4CFFA0, ArmPose.AURORA_AWAKEN, null, null)),
             Map.entry("sunborn", new Spec(com.jayptucker.heroesevolved.sunborn.SunbornMotion.AWAKENED, 30, 0xFFD36B, ArmPose.SUN_AWAKEN, null, null)),
-            Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED, 30, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)));
+            Map.entry("worldwalking", new Spec(com.jayptucker.heroesevolved.worldwalking.WorldwalkingMotion.AWAKENED, 30, 0xC9B4FF, ArmPose.WW_AWAKEN, null, null)),
+            Map.entry("entropy", new Spec(com.jayptucker.heroesevolved.entropy.EntropyMotion.AWAKENED, 30, 0x93B49A, ArmPose.ENT_AWAKEN, null, null)));
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
     private static final Map<UUID, Integer> SOFT_LANDINGS = new HashMap<>();
     /** Allies an awakening is saving, shielded until this game tick. */
@@ -384,6 +385,7 @@ public final class PowerIntroService {
             case "aurora" -> SoundEvents.CONDUIT_ACTIVATE;
             case "sunborn" -> SoundEvents.BEACON_ACTIVATE;
             case "worldwalking" -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+            case "entropy" -> SoundEvents.COPPER_BULB_TURN_OFF;
             default -> SoundEvents.WIND_CHARGE_BURST.value();
         };
         sound(player, sound, 0.9F, 0.7F);
@@ -594,6 +596,7 @@ public final class PowerIntroService {
             case "aurora" -> com.jayptucker.heroesevolved.aurora.AuroraService.awaken(player);
             case "sunborn" -> com.jayptucker.heroesevolved.sunborn.SunbornService.awaken(player);
             case "worldwalking" -> com.jayptucker.heroesevolved.worldwalking.WorldwalkingService.awaken(player);
+            case "entropy" -> com.jayptucker.heroesevolved.entropy.EntropyService.awaken(player);
             case "vibe" -> {
                 LivingEntity saved = ward ? session.ward : player;
                 com.jayptucker.heroesevolved.vibe.VibeService.awaken(player, saved, Danger.threats(player, saved, 10));
@@ -640,6 +643,7 @@ public final class PowerIntroService {
             case "sunborn" -> 10;
             case "matter_assembly" -> 7;
             case "invisibility", "worldwalking" -> 6;
+            case "entropy" -> 5;
             case "regeneration", "shapeshifting" -> 5;
             default -> 8;
         };

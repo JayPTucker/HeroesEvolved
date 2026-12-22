@@ -110,6 +110,10 @@ final class UltimateTable {
         m.put("worldwalking_thousand_doors", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.OFFENSE);
         m.put("worldwalking_other_side", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.DEFENSE);
         m.put("worldwalking_crossroads", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.SUPPORT);
+        // Entropy
+        m.put("entropy_everything_goes", com.jayptucker.heroesevolved.entropy.EntropyUltimates.OFFENSE);
+        m.put("entropy_nothing_lands", com.jayptucker.heroesevolved.entropy.EntropyUltimates.DEFENSE);
+        m.put("entropy_good_as_new", com.jayptucker.heroesevolved.entropy.EntropyUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

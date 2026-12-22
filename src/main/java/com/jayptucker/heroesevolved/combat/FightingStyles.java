@@ -97,7 +97,8 @@ public final class FightingStyles {
             com.jayptucker.heroesevolved.vibe.VibeStyle.STYLE,
             com.jayptucker.heroesevolved.aurora.LodestoneStyle.STYLE,
             com.jayptucker.heroesevolved.sunborn.SunshotStyle.STYLE,
-            com.jayptucker.heroesevolved.worldwalking.ShardStyle.STYLE);
+            com.jayptucker.heroesevolved.worldwalking.ShardStyle.STYLE,
+            com.jayptucker.heroesevolved.entropy.OpenHandStyle.STYLE);
 
     private FightingStyles() {}
 

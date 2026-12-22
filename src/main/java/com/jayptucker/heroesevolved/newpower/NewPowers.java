@@ -19,7 +19,9 @@ import java.util.Set;
  */
 public final class NewPowers {
     public static final ResourceLocation AURORA = id("aurora"), SUNBORN = id("sunborn"), WORLDWALKING = id("worldwalking");
-    private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN, WORLDWALKING);
+    public static final ResourceLocation ENTROPY = id("entropy");
+    private static final Set<ResourceLocation> ALL = Set.of(AURORA, SUNBORN, WORLDWALKING,
+            ENTROPY);
 
     private NewPowers() {}
 
@@ -27,7 +29,8 @@ public final class NewPowers {
 
     public static boolean is(ResourceLocation power) { return power != null && ALL.contains(power); }
 
-    public static boolean is(String path) { return AURORA.getPath().equals(path) || SUNBORN.getPath().equals(path) || WORLDWALKING.getPath().equals(path); }
+    public static boolean is(String path) { return AURORA.getPath().equals(path) || SUNBORN.getPath().equals(path) || WORLDWALKING.getPath().equals(path)
+            || ENTROPY.getPath().equals(path); }
 
     /** Whether {@code p} wields {@code power} now: their own, awakened and not silenced, or borrowed. */
     public static boolean wields(ServerPlayer p, ResourceLocation power) { return FightingStyles.wields(p, power); }

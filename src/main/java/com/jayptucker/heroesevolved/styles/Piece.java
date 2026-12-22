@@ -970,7 +970,12 @@ public enum Piece {
     WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
-    CAST_OVER(2);
+    CAST_OVER(2),
+    // Entropy (entropy/*, drawn by EntropyArt), the same way. What ages on a body or a block is synced on its own (AgedPayload, AgedBlocksPayload).
+    ENT_PRINT(16), ENT_LEAP(12), ENT_SLIP(18), ENT_FALLS(46), ENT_ASH(64), ENT_STATUE(com.jayptucker.heroesevolved.entropy.EntropyGeometry.STATUE), ENT_STATUE_FALLS(44), ENT_HOME(24), ENT_CATCH(22), ENT_DUD(24),
+    ENT_POWDER(26), ENT_SCRAPE(14), ENT_THROWN(30), ENT_SPLASH(20), ENT_RAIN(30), ENT_KNOCK(12), ENT_CAVE(44), ENT_SCRAP(22), ENT_SOIL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.SOIL), ENT_ASHFALL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.ASHFALL),
+    ENT_HANDFUL(com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_SINK + com.jayptucker.heroesevolved.entropy.EntropyGeometry.HANDFUL_HOLD + 30), ENT_DRAW(26), ENT_GREY(26), ENT_GIVEN(28), ENT_WEATHER(20),
+    ENT_ULT_EVERYTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_OUT + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_STILL + com.jayptucker.heroesevolved.entropy.EntropyGeometry.EVERYTHING_BACK + 24), ENT_ULT_NOTHING(com.jayptucker.heroesevolved.entropy.EntropyGeometry.NOTHING_LANDS), ENT_ULT_GOOD(com.jayptucker.heroesevolved.entropy.EntropyGeometry.GOOD_GIVES + 30);
 
     /** Added to {@link #END_HOLE_POWER}'s seed: the power torn out is an empath's, in every gift's colour. */
     public static final int EVERY_GIFT = 1 << 24;

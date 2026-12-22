@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entropy plan</title>
+<meta name="claude:search" content="The design plan for Entropy, a decay power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, the four places on every body, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#8fd3b6;--mark:#d08a58;--edge:#5c4a3a;--deep:#1c1611}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone lays a hand on a soldier and lets go. Rust creeps from the handprint over the soldier&#x27;s armour and onto the soldier beside them. Then one knock, and both suits of armour fall to pieces."></canvas>
+<div>
+<h1>Entropy</h1>
+<p>Everything you touch gets old. An edge creeps out from your handprint, over the whole thing and onto whatever it's touching. It does no harm. But old things break when they're hit.</p>
+</div>
+</div>
+<div class="lead"><p>The plan for Entropy, one of 2.0's ten new powers. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="entropy.html">Watch the effect sketches</a> · <a href="entropy-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-everything-you-touch-gets-old">The idea</a><a href="#piece-by-piece">Piece by piece</a><a href="#gone-grey-the-overcharge">Gone Grey</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-open-hand">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-four-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#reactions">Reactions</a><a href="#the-story">Story</a><a href="#open-for-the-user">Questions</a></nav>
+<main>
+<section class="part" id="the-idea-everything-you-touch-gets-old">
+<h2>The idea: everything you touch gets old</h2>
+<p>You lay a hand on something and take it away. Where your hand was, there's a print. And the print is spreading.</p>
+<p>Iron goes to rust, wood to rot, stone to crumbs. You don't have to stay for it. Then somebody hits it, and it turns out there was nothing left holding it together.</p>
+<ul><li><b>What it is for:</b> duelling. You take one opponent apart, a piece at a time, close enough to touch them.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Verdigris</b>, the pale green of old copper, is where it's going on right now: a thin, chalky edge. <b>Rust brown</b> is old, and ready to break. <b>Ash grey</b> is finished, and it's also what's on your arms. <i>Green: it's going. Brown: it's ready. Grey: it's done.</i></li><li><b>Its shapes</b> are surfaces, not effects: a ragged edge creeping over a thing pixel by pixel, flakes lifting behind it, corners crumbling, a sag before the fall. Nothing glows, except the edge, very faintly, at night.</li><li><b>Element:</b> decay. See "Reactions".</li><li><b>Never time.</b> Nothing is slowed, stopped or sped up but the wear itself. Time stays Space-Time's.</li></ul>
+</section>
+<section class="part" id="one-touch">
+<h2>One touch <a class="watch" href="entropy.html#onetouch">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>What you touch goes on getting old after you let go.</b> An edge creeps out from your handprint, over the whole of the thing, and then onto <b>whatever that thing is touching</b>: a sword to the arm that holds it, a soldier to the one whose shoulder is against theirs, a door to its frame.</li><li><b>Old things aren't hurt. They break when they're hit.</b> Rot does no damage by itself, ever. Any hard blow on an old thing breaks it, whoever struck it.</li><li><b>An edge dies when it finds nothing new.</b> After 5 seconds with nowhere to go it turns grey. What's already old stays old for 10 more, and then the rust drops off and it's as it was.</li><li><b>So a touch is a question of where, and a knock is a question of when.</b> Knock early and you break one piece. Wait, and you break all of it, and perhaps the one standing behind.</li><li><b>It is fair to be hit by.</b> Everyone can see the edge and which way it's going. Break contact, step away from your friends, or drop the thing it's on.</li></ul>
+</section>
+<section class="part" id="piece-by-piece">
+<h2>Piece by piece <a class="watch" href="entropy.html#pieces">Watch it</a></h2>
+<p>Every body has four places. The one you touch goes first, and the others follow, about a second and a half each: 6 seconds for a whole soldier.</p>
+<table class="stack"><thead><tr><th>You touch</th><th>While it's old</th><th>When it gives way</th></tr></thead><tbody>
+<tr><td><b>What it holds</b></td><td>A blade hits for half, a gun jams, a bow won't draw</td><td>It snaps. 2 hearts</td></tr>
+<tr><td><b>Its head</b></td><td>It can't see past 6 blocks</td><td>The helmet drops off and it's stunned for a second. 3 hearts</td></tr>
+<tr><td><b>Its chest</b></td><td>Its armour stops nothing</td><td>The breastplate falls, and the blow goes in. 5 hearts</td></tr>
+<tr><td><b>Its legs</b></td><td>It can't run or jump</td><td>Down on one knee for a second and a half. 3 hearts</td></tr>
+</tbody></table>
+<ul><li><b>You aim with your eyes.</b> Look at the hand to disarm it, the chest to bring it down, the legs to stop it getting away or to spread through the ground. Not looking anywhere in particular counts as the chest.</li><li><b>When all four have gone, your next touch finishes it.</b> A monster falls to ash. A boss loses a big piece of its health, and starts again. A player takes a heavy hit and no more.</li><li><b>Nothing to rust? The same four places are there.</b> Skin and hide go stiff and brown like a leaf in winter: a claw that can't close, a head that can't turn, a chest with no breath in it, knees that won't bend.</li><li><b>A machine</b> has them too: what it shoots with, its eye, its casing, its legs or rotors. Machines are all metal, so they go fastest of all.</li><li><b>The dead are half way there already.</b> Zombies and skeletons age twice as fast.</li><li><b>A boss</b> has four places of its own, named on its page. Each takes three times as long. A boss is never held or slowed; it loses what that place does until it recovers.</li></ul>
+<h3>What it's made of <a class="watch" href="entropy.html#madeof">Watch it</a></h3>
+<table class="stack"><thead><tr><th>Made of</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Iron, steel, machines, guns</td><td>Rusts. The edge goes quickest here</td></tr>
+<tr><td>Copper</td><td>Goes green. It still breaks</td></tr>
+<tr><td>Wood, leather, cloth, rope</td><td>Rots</td></tr>
+<tr><td>Stone, brick, bone</td><td>Crumbles, slower</td></tr>
+<tr><td>The living</td><td>Stiff, stooped, leaf brown</td></tr>
+<tr><td>Diamond, netherite</td><td>At half speed</td></tr>
+<tr><td><b>Gold, glass, obsidian, and anything waxed</b></td><td><b>Never.</b> The edge goes round it</td></tr>
+</tbody></table>
+<p>That last line is for the other side. A soldier in a gold helmet keeps it on. A player who expects you can rub a honeycomb on a piece of armour, and it will shrug off ten of your touches.</p>
+<h3>What's lost, and what comes back</h3>
+<ul><li><b>Your friends' and other players' gear is never harmed.</b> It never loses durability, never breaks, never drops. Old, it stops working, for 10 seconds at most. When it gives way it's out of the fight for those 10 seconds. Then the rust falls off, and it's as it was, enchantments and all.</li><li><b>Monsters' and soldiers' gear is gone for good</b> once it gives way. It leaves a nugget or two.</li><li><b>Blocks come back exactly as they were after 20 seconds,</b> and drop nothing. Never on top of anyone.</li><li><b>Never touched at all:</b> chests and anything else that holds things, beds, claims, spawn, and what other players built, unless they're on your team. A town's own walls grow back like any other.</li><li><b>One lasting change:</b> <i>Weathering</i> (a hidden technique) ages copper, brick and cut stone for good, on blocks you may build on, because builders will want it.</li></ul>
+</section>
+<section class="part" id="how-it-plays-touch-stay-close-knock">
+<h2>How it plays: touch, stay close, knock</h2>
+<ol><li><b>Touch.</b> Get inside its reach and lay a hand on the piece you most want gone.</li><li><b>Stay close.</b> While the edge creeps you're in front of someone angry. Slip inside its swings, catch its blade in your palm, touch it again somewhere else.</li><li><b>Knock.</b> When enough of it is brown, one hard knock, and all of it goes at once.</li></ol>
+<p><b>In a crowd</b> it's the same thing with more of them. Lay a hand on one, and shove it into the others.</p>
+<p><b>What beats it:</b> it has the shortest reach of any power. Keep away, keep apart, put down what's rusting, wear gold, and hit it while its arms are clean.</p>
+</section>
+<section class="part" id="the-grey">
+<h2>The Grey <a class="watch" href="entropy.html#grey">Watch it</a></h2>
+<p>What you spend is on your hands. Grey comes up from your fingertips in <b>streaks</b>, cracked like dry earth.</p>
+<ul><li><b>Each streak is one touch.</b> It runs down your arm and into the print, and that much of your arm is clean again.</li><li><b>It comes back when something gives way:</b> the dust of it flies home to you, a streak for each piece. A blow caught in your palm gives one too. Otherwise they creep back one at a time, about 5 seconds each.</li><li><b>So breaking things pays for touching things,</b> and a duel you're winning never runs dry.</li><li>A small ring in the top-left row counts them. Nothing else has to be watched.</li></ul>
+</section>
+<section class="part" id="gone-grey-the-overcharge">
+<h2>Gone Grey (the overcharge) <a class="watch" href="entropy.html#gonegrey">Watch it</a></h2>
+<p>With every streak full, press Handprint and Bare Hand together, and let it have the rest of you.</p>
+<ul><li><b>For 8 seconds you're grey from head to foot.</b> Touches cost nothing. A print crosses a whole body in a second. A blade that hits you is the one that breaks. The ground goes old where you walk.</li><li><b>The price is that you're next.</b> The same edge comes for you, up from your feet, and when the time is up you're <b>Worn</b>: all four of your own places are old at once. You can't run, your armour stops nothing, and one good hit will put you on your knees. It lasts 6 seconds, and one more for each second you stayed past 8.</li><li><b>Unless you give it away.</b> Lay both hands on a foe before it reaches your head, and they take the lot. A monster falls to ash where it stands. A player or a boss takes one very heavy hit. You walk off clean, with no streaks left.</li><li><b>Age has to go somewhere.</b> The best part of the overcharge is getting rid of it in time.</li></ul>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows</h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Entropy looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Four streaks. Grey to the wrist, and dust in the lines of your palms</td></tr>
+<tr><td>10</td><td>Six. Grey to the elbow. Grass goes brown under your hand when you lean on the ground</td></tr>
+<tr><td>20</td><td>Eight. Grey to the shoulder, and at the temples. Your sleeves are frayed, and stay frayed</td></tr>
+<tr><td>30</td><td>Ten. It reaches your collarbones and the side of your neck. A little dust falls when you turn your head</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Each changes with how you press it.</p>
+<section class="move"><h3>Handprint <small>Level 1</small> <a class="watch" href="entropy.html#handprint">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Lay a hand on the place you're looking at, up to 3 blocks off, and leave a print</dd></div><div><dt>Hold</dt><dd>Keep your hand there: the edge runs three times as fast for as long as you hold on</dd></div><div><dt>In the air</dt><dd>Over its head, a hand on each shoulder, and down behind it</dd></div><div><dt>Sprinting</dt><dd>Trail your hand along a line of them: up to four, for one streak</dd></div><div><dt>Sneaking</dt><dd>It doesn't feel a thing. Nobody turns round until something falls off</dd></div><div><dt>Right after a dodge</dt><dd>On its back, where it can't reach. The print goes twice as far</dd></div></dl></section>
+<section class="move"><h3>Bare Hand <small>Level 1</small> <a class="watch" href="entropy.html#barehand">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Put your palm up as the blow comes. The blade goes brown in it, and snaps</dd></div><div><dt>Hold</dt><dd>Both palms up: arrows and shots get to you old, and drop at your feet (held drain)</dd></div><div><dt>In the air</dt><dd>Hands down as you fall: the ground goes to powder, and takes the landing</dd></div><div><dt>Sprinting</dt><dd>Catch it on the run and keep going, with the blade still in your hand</dd></div><div><dt>Sneaking</dt><dd>Catch the blow meant for the friend beside you</dd></div><div><dt>Right after a dodge</dt><dd>Catch the arm instead of the blade. It stays old</dd></div></dl></section>
+<section class="move"><h3>Give Way <small>Level 3</small> <a class="watch" href="entropy.html#giveway">Watch it</a></h3><dl><div><dt>Tap</dt><dd>One knock, and every old place on it breaks at once</dd></div><div><dt>Hold</dt><dd>Lean, and keep leaning: the push goes through it into whatever it's touching, and breaks that too</dd></div><div><dt>In the air</dt><dd>Heels down: old ground caves in under everyone standing on it</dd></div><div><dt>Sprinting</dt><dd>Straight through an old door, wall or guard, without slowing</dd></div><div><dt>Sneaking</dt><dd>Hook your fingers in and pull a piece off whole. It's yours for one blow or one throw</dd></div><div><dt>Right after a dodge</dt><dd>A kick to the side of the knee, old or not</dd></div></dl></section>
+<section class="move"><h3>Hand It On <small>Level 6</small> <a class="watch" href="entropy.html#handiton">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Scrape a handful of rust off your arm and throw it, 16 blocks. It lands as a print. Two streaks</dd></div><div><dt>Hold</dt><dd>Keep hold of a foe and walk it into its friends</dd></div><div><dt>In the air</dt><dd>Scatter it on everyone underneath</dd></div><div><dt>Sprinting</dt><dd>A shoulder into one, and that one into the next</dd></div><div><dt>Sneaking</dt><dd>Take it back: draw rot, poison and stiffness out of a friend, or rust out of a thing. It comes to you as streaks</dd></div><div><dt>Right after a dodge</dt><dd>Trip the attacker into the foe behind it, print and all</dd></div></dl></section>
+<section class="move"><h3>Old Ground <small>Level 10</small> <a class="watch" href="entropy.html#oldground">Watch it</a></h3><dl><div><dt>Tap</dt><dd>A palm on the ground: a fan of it goes old, 10 blocks long, and everyone on it goes from the feet up</dd></div><div><dt>Hold</dt><dd>A ring round you that keeps growing, out to 8 blocks (held drain)</dd></div><div><dt>In the air</dt><dd>Land with both hands: the ground caves in 2 blocks deep where you hit</dd></div><div><dt>Sprinting</dt><dd>Every footprint goes on rotting for 10 seconds behind you</dd></div><div><dt>Sneaking</dt><dd>A hand on the wall opens a way through, up to 3 blocks thick, and shuts it behind you after 20 seconds</dd></div><div><dt>Right after a dodge</dt><dd>The spot the attacker is standing on. Its knees go first</dd></div></dl></section>
+<ul><li><b>Until Give Way opens at Level 3</b> any hard blow breaks an old place, for half the hurt. That stays true afterwards, for you and for your friends. Give Way breaks all of them at once.</li><li><b>Bare Hand's moment</b> is about half a second. A heavy blow (a ravager's charge, a boss's slam) is caught at half: you slide back, and it goes away with a print on it.</li><li><b>Bare Hand stops things, not light.</b> Arrows, bullets, thrown potions, shells. Fire, sunlight, sound and magic still hurt.</li><li><b>Friends</b> never go old from you, even standing on your ground.</li><li><b>Each move does something to the same touch:</b> lay it, take it, break it, pass it on, or put it in the ground.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-open-hand">
+<h2>Movement and fighting: Open Hand <a class="watch" href="entropy.html#inside">Watch it</a></h2>
+<p>Entropy fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. <b>Every strike is a touch.</b> You never make a fist.</p>
+<ul><li><b>Three touches:</b> the heel of the palm to the chest; the back of the hand across the jaw as you turn; then both palms, low, with your whole weight behind them. The third leaves a print and costs nothing.</li><li><b>The dodge is Inside.</b> Everyone else steps back from a sword. You step in: up to 4 blocks, toward the blow and along the arm that's making it, and out behind. It has an evasion window like every style's.</li><li><b>The counter:</b> your hand trailed all the way along that arm. The next thing it does is its last. Time it well, within a quarter of a second of the blow, and it counts as a full print.</li><li><b>At rest</b> you stand loose and a little stooped, palms turned out from your sides, touching nothing. People who know what you are keep their distance, and so do you.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The touch</b></td><td>Unhurried. The hand arrives open, stays a moment too long, and is lifted off, not pulled</td></tr>
+<tr><td><b>The slip</b></td><td>One shoulder turned in, the head under the arm, the hand running along it as if along a rail</td></tr>
+<tr><td><b>The knock</b></td><td>Short, from close: the hips and the heel of the hand, nothing behind it. The other body does the moving</td></tr>
+<tr><td><b>The lean</b></td><td>Head down, arms straight, all the weight going forward, then the stumble when it gives</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="entropy.html#through">Watch it</a></h2>
+<p>Outside the tree, for every Entropy. Everybody else goes round a building.</p>
+<ul><li><b>Straight Through (Level 1).</b> Run at a wall and it's old by the time you get there. You go through and leave a hole your own shape. Wood and doors from Level 1, brick and stone from Level 6, two blocks thick from Level 14, iron from Level 20. The wall is back in 20 seconds. (Geokinesis tunnels through the ground. This goes through what people made.)</li><li><b>Fingerholds (Level 6).</b> Your hands sink into a wall and you climb it. The holds stay for 20 seconds, for anyone.</li><li><b>Fall Through (Level 10).</b> Crouch, a hand on the floor, and it lets you down gently to the room below, and closes over your head.</li><li><b>Worn Road (Level 20).</b> The ground ahead of you wears flat, as if ten thousand people had walked there. You and your friends are twice as fast on it, and it stays for a minute.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="entropy.html#evolutions">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Handprint</td><td><b>Left and Right:</b> two prints for one streak, on two foes, or on both sides of one</td><td><b>Fingertip:</b> one finger, one place. It's old before you've taken the finger away, and the rest isn't touched at all</td></tr>
+<tr><td>10</td><td>Bare Hand</td><td><b>Shake Hands:</b> you don't let go. Whatever you caught, you hold, and the edge runs up its arm until it pulls free</td><td><b>Never Arrives:</b> shots go old 8 blocks out, and nothing gets through to the friends behind you either</td></tr>
+<tr><td>14</td><td>Hand It On</td><td><b>Runs in the Family:</b> one touch comes up on every foe of the same kind within 8 blocks, six at most. Players are never "a kind"</td><td><b>All Yours:</b> throw it at one foe, and every edge running on the others leaves them and goes to that one</td></tr>
+<tr><td>14</td><td>Old Ground</td><td><b>Falls In:</b> ground that's been old for 3 seconds caves in by itself</td><td><b>Keeps Going:</b> the patch creeps on after the nearest foe for 12 seconds</td></tr>
+<tr><td>23</td><td>Give Way</td><td><b>The Whole Lot:</b> one knock breaks everything old within 10 blocks</td><td><b>One Good Knock:</b> one place, old or not. It breaks</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-four-branches">
+<h2>The skill tree: four branches</h2>
+<p>Three branches open from Level 1 and the fourth, <b>Dust</b>, from Level 20. Capstones open at 18; Evolving at 20 holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.</p>
+<p>You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the same branch opens the next.</p>
+<h3>Rust (iron: the duel)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Rust Runs</b></td><td>Passive</td><td>An edge on iron jumps to any other iron within 3 blocks. They don't have to be touching</td></tr>
+<tr><td>3</td><td><b>Blunt</b></td><td>Passive</td><td>An old weapon breaks on the next thing it hits, whatever that is: you, a shield, a wall</td></tr>
+<tr><td>6</td><td><b>Scrap</b></td><td>Active</td><td>Hold out your hand, and what's fallen off your foes comes to it as one crooked blade. It lasts 10 seconds, and every cut is a print</td></tr>
+<tr><td>10</td><td><b>Left and Right / Fingertip</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Taken Apart</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>14</td><td><b>Locked Up</b></td><td>Passive</td><td>With all four places old at once, a foe seizes up like a gate, for 2 seconds. A boss only stiffens</td></tr>
+<tr><td>18</td><td><b>Nothing Holds</b></td><td>Capstone</td><td>You can lay a hand on what isn't quite a thing: ice walls, force fields, domes, copies' shells. They go old and break. A boss's lock will open to it too</td></tr>
+</tbody></table>
+<h3>Rot (the living: what spreads)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Bad Step</b></td><td>Passive</td><td>A foe with old legs that tries to run falls over</td></tr>
+<tr><td>3</td><td><b>Losing Its Grip</b></td><td>Passive</td><td>A foe with an old hand drops the next thing it tries to use: a potion, a shot, a spell</td></tr>
+<tr><td>6</td><td><b>Good Soil</b></td><td>Active</td><td>Crumble what you've broken over the ground. For 10 seconds friends standing on it mend, and crops and saplings come up a step</td></tr>
+<tr><td>10</td><td><b>Shake Hands / Never Arrives</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Runs in the Family / All Yours</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Carrier</b></td><td>Active</td><td>Touch a foe and let it go. It feels fine. The first time it's back among its friends, every one of them gets a print</td></tr>
+<tr><td>18</td><td><b>Never Dies Out</b></td><td>Capstone</td><td>An edge with nowhere to go doesn't die. It waits, for up to a minute, and carries on when something comes near enough to touch</td></tr>
+</tbody></table>
+<h3>Ruin (walls and ground)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Powder Fall</b></td><td>Passive</td><td>The ground softens for friends landing near you too. Foes find it soft as well, and lose their footing</td></tr>
+<tr><td>3</td><td><b>Thin Walls</b></td><td>Active</td><td>A palm on a wall wears it as thin as paper. For 10 seconds you and your friends can see and shoot through it. From the far side it's still a wall</td></tr>
+<tr><td>6</td><td><b>Undercut</b></td><td>Active</td><td>A print low down on a tree, a pillar or a tower: the whole of it comes down, the way you push it</td></tr>
+<tr><td>14</td><td><b>Falls In / Keeps Going</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Hand Me Down</b></td><td>Passive</td><td>A print left on a door, a lever or a step waits there for 2 minutes. The next foe to touch it takes it</td></tr>
+<tr><td>18</td><td><b>Dominoes</b></td><td>Capstone</td><td>Whatever falls passes its edge to what it falls on. One good knock at the end of a street</td></tr>
+</tbody></table>
+<h3>Dust (opens at Level 20)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>20</td><td><b>Slow to Fade</b></td><td>Passive</td><td>What you've made old stays old for as long as you're within 16 blocks of it</td></tr>
+<tr><td>21</td><td><b>Ashfall</b></td><td>Active</td><td>You shake out your arms and ash comes down over 6 blocks for 8 seconds, in slow grey flakes. Foes under it can't see past their own hands, and wherever it settles on one is a print</td></tr>
+<tr><td>23</td><td><b>The Whole Lot / One Good Knock</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>25</td><td><b>Handful</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>27</td><td><b>Old Hand</b></td><td>Passive</td><td>A blow you never saw is caught anyway, once every 12 seconds</td></tr>
+<tr><td>27</td><td><b>What's Left</b></td><td>Passive</td><td>A foe that falls to ash leaves its own shape standing for 10 seconds. The others don't notice, and go on following it. Knock it, and it comes down on them</td></tr>
+<tr><td>30</td><td><b>Even Gold</b></td><td>Capstone</td><td>Nothing is for ever. Gold, glass, obsidian and wax go too</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signatures">
+<h2>Signatures <a class="watch" href="entropy.html#takenapart">Watch it</a></h2>
+<ul><li><b>Taken Apart (Level 10, Rust).</b> One palm over the heart, and then you put your hands down. For 6 seconds you don't attack. You don't need to. Whatever it tries is the thing that goes: the sword as it swings, the arm as it grabs, the leg as it steps, the helmet as it looks up to see what's happening. Then you push it over with one finger. <i>Its answer is to stand quite still,</i> which other players will learn, and which is also a win.</li><li><b>Handful (Level 25, Dust).</b> You hold up an open hand, and the ground ahead takes the print of it, as long as a house. It fills with green from the heel to the fingertips, so everyone sees it coming. Then it sinks, and everything under it is old at once. Close your fist, and all of it gives way. <i>Between the fingers is safe.</i> Friends learn to stand there. So do clever foes.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="entropy.html#supers">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Everything Goes</b></td><td>Both hands on the ground. The edge runs out 24 blocks, over everything, and nothing falls. Then it comes back, and everything it passes on the way gives way</td></tr>
+<tr><td>Defense</td><td><b>Nothing Lands</b></td><td>For 10 seconds, within 12 blocks, whatever is thrown, shot or swung at your side is old before it gets there. Swords fold on people's sleeves. Bombs go off like damp fireworks</td></tr>
+<tr><td>Support</td><td><b>Good as New</b></td><td>You take the wear out of every friend within 16 blocks: half their hearts, their poison, their tiredness, the dents in their armour, and anyone who's down gets up. All of it goes into you. You've never been so tired. So you give it to whoever's in front of you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="entropy.html#hidden">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Weathering</b></td><td>Sneak and touch copper, brick or cut stone of your own with an empty hand</td><td>It goes one step older, for good: green copper, mossy brick, cracked stone. Waxed copper won't</td></tr>
+<tr><td><b>Gather Dust</b></td><td>Stand quite still for 20 seconds</td><td>Dust settles on you until you're a statue. Monsters walk past. Players can tell, if they look hard: statues don't blink</td></tr>
+<tr><td><b>Dud</b></td><td>Touch a creeper, lit TNT or a grenade just before it goes off</td><td>Whatever was in there has been in there for years. It coughs</td></tr>
+<tr><td><b>Act Your Age</b></td><td>Touch a baby zombie</td><td>It grows up. Now it's slow, like the others. Baby animals, never</td></tr>
+<tr><td><b>Old Bones</b></td><td>Crumble suspicious sand or gravel with a bare hand</td><td>It falls away and leaves what was in it, always whole</td></tr>
+<tr><td><b>Seized Up</b></td><td>Touch a lever, piston, door or machine that's been left running</td><td>It rusts solid as it is, for a minute. A door stays shut. Or open</td></tr>
+<tr><td><b>Rust Out</b></td><td>Take it back from a cracked iron golem</td><td>You draw the rust out of it and it's mended. It remembers you</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="reactions">
+<h2>Reactions</h2>
+<p>Entropy's element is decay. Reactions happen on their own. Where another design already promises its half, these match it.</p>
+<table class="stack"><thead><tr><th>With</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Aurora (iron)</td><td>Rusted iron flakes into twice as many Lodes when it's torn, and rust spreads across a magnetized foe without touching</td></tr>
+<tr><td>Sunborn (light)</td><td>Old things dry out in its light, and crumble without being hit</td></tr>
+<tr><td>Worldwalking (the between)</td><td>A foe that's been exiled comes back aged, its armour rusted</td></tr>
+<tr><td>Redshift (speed)</td><td>An edge that touches its road is carried to the end of it</td></tr>
+<tr><td>Heavyweight (strength)</td><td>A rotted wall goes over at one push, and a rotted block bursts when it hits</td></tr>
+<tr><td>Shade (shadow)</td><td>A light you've aged burns low, and throws long shadows</td></tr>
+<tr><td>Duplication (copies)</td><td>Rot put on one of them is shared out, so thin on each that it hardly shows</td></tr>
+<tr><td>Mirage (illusion)</td><td>Nothing false ever ages, so the one in a crowd that stays fresh is the lie. But a foe you've worn out believes twice as fast</td></tr>
+<tr><td>Overgrowth (growth)</td><td>Rot is good soil. Whatever you've rotted comes up again out of it, ripe</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Rain, damp, swamps, jungle and the sea: the edge runs half as fast again</td><td>Deserts and badlands: dry things last</td></tr>
+<tr><td>Old places: ruins, mines and shipwrecks are half gone when you get there</td><td>New places: a town that's just been built holds together well</td></tr>
+<tr><td>The dead, and machines</td><td>Snow and ice: it creeps slower, but what's old stays old twice as long</td></tr>
+<tr><td>The flare's last days: paint peels, wires crack, everything is tired already</td><td>The Nether: it's all been burnt once, so there's less left to take</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>Induced Radioactivity</b></td><td>Radiation is a dose that hurts for as long as you have it, from anywhere near. This does no harm at all until something is hit, starts only from a hand, and can be seen going from one piece to the next</td></tr>
+<tr><td><b>Cryokinesis's shattering</b></td><td>Ice freezes the whole of a foe, holds it still, and shatters it. This never holds anyone. They fight on with less and less</td></tr>
+<tr><td><b>Quake</b></td><td>Quake shakes a thing until it breaks, in one go, from a distance. Here nothing breaks until you choose, and the breaking isn't a shock but a collapse</td></tr>
+<tr><td><b>Space-Time</b></td><td>Nobody's time changes. A foe with old legs can't run because they're old legs, and it swings its sword as fast as ever, once</td></tr>
+<tr><td><b>Electrokinesis's jammed guns</b></td><td>Those are switched off for a moment, from across the street. A rusted gun has to be touched. It uses the same <code>Jamming</code> question, so the two never argue</td></tr>
+<tr><td><b>The Ability Dampener</b></td><td>It turns powers off. Entropy never touches a power, only the hand that points it</td></tr>
+<tr><td><b>Geokinesis</b></td><td>Geokinesis moves ground and metal about. This leaves them where they are and lets them fail. It can't lift, shape or throw a wall</td></tr>
+<tr><td><b>Hydrokinesis</b></td><td>Water wears stone down too, but that's force. Nothing here pushes</td></tr>
+<tr><td><b>Overgrowth</b></td><td>Growth starts anywhere there's soil and has to be tended. This starts where your hand was and has to be fed. They're two halves of one thing, and are meant to be played together</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-story">
+<h2>The story</h2>
+<p>These wait for the crossing and the story of 2.0.</p>
+<ul><li><b>Who gets it:</b> it's one of the sets handed out at random.</li><li><b>Awakening:</b> someone swings at them with nothing between but two raised hands. They shut their eyes. When they look, the blade is brown and full of holes, and it's still going, down the handle, and the other person is backing away. No blood and nobody dies of it. The first thing they do is try to wipe it off their hands.</li><li><b>What the scientist says:</b> rust never stops, it only waits (right). You make time go faster (wrong: a clock in your hand keeps perfect time until it falls to bits). Gold is safe for ever (wrong, from Level 30).</li><li><b>At the turning</b> (suggested): the array has stood for years and its bearings are rusted solid. No one else can turn it. Entropy takes the rust out, all of it, and then has to put it somewhere.</li></ul>
+</section>
+<section class="part" id="open-for-the-user">
+<h2>Questions for you</h2>
+<ol><li><b>No damage by itself.</b> Rot never hurts anyone; it only makes things ready to break. Is that the power you want, or should an old foe slowly lose health as well? <i>Suggested: no. The mod has plenty of lingering damage, and this makes the knock matter.</i></li><li><b>Players' gear</b> stops working for up to 10 seconds, and is never harmed. <i>Suggested: keep it that way with no setting to change it.</i></li><li><b>Where you touch matters,</b> so Entropy has to aim at a hand or a knee. Fun, or fussy? With no aim it's the chest.</li><li><b>Walls come back after 20 seconds,</b> and only Weathering lasts. Would you want your own walls to stay down?</li><li><b>Gone Grey's price:</b> Worn for 6 seconds, unless you give it away. Right?</li><li><b>Honeycomb on armour</b> is new, and only useful against this power. Keep it?</li><li><b>The names:</b> Handprint, Bare Hand, Give Way, Hand It On, Old Ground; Rust, Rot, Ruin, Dust; the Grey, Gone Grey, Worn; Open Hand and Inside; Taken Apart and Handful.</li><li>Anything to cut, or any move you want that isn't here.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="entropy.js"></script>
+<script src="powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "onetouch", "from": 14, "still": 96}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

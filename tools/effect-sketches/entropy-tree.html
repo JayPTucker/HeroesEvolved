@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entropy skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Entropy, a decay power planned for a Minecraft mod: an iron girder, a wooden beam, a stone pillar and a gold bar reaching out from a copper plate with a handprint on it, going to rust, rot, crumbs and dust as skills are learned, with rivets for nodes and rust blooming wherever the mouse rests">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a08;--panel:#15120f;--line:#322b24;--ink:#f3eee6;--dim:#b3a99b;--verd:#8fd3b6;--rust:#d08a58}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;min-height:680px}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--verd)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);min-height:0}
+.stage{position:relative;height:100%;min-height:0;border-top:1px solid var(--line);background:#100e0c}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0f0d0a;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--verd);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#e9a877}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#211c17;border:1px solid #3d342b;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--verd)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--verd);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--verd);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+.small{color:var(--dim);font-size:13px;margin-top:18px}
+@media (max-width:900px){body{display:block;height:auto}main{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Entropy's skill tree</h1>
+<p>The same compass in Entropy's own art: four good solid things bolted to a copper plate, and what you learn makes them old. Rest the mouse anywhere and the sheet under it starts to rust. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="entropy.html">Entropy's effect sketches</a> · <a href="entropy-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Entropy's skill tree drawn as an iron girder, a wooden beam, a stone pillar and a gold bar round a copper plate with a handprint, with rivets for nodes, going to rust and dust as skills are learned"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="knock">Knock</button></div>
+<div id="count"></div>
+<h2>Entropy's theme</h2>
+<ul>
+<li><b>Four things people made,</b> and a branch for each: an iron girder (Rust), a wooden beam (Rot), a brick pillar (Ruin) and, from Level 20, a bar of gold (Dust), which everyone said would last.</li>
+<li><b>Learning is a touch.</b> You press the rivet, and an edge creeps out from it, pale green, with everything behind it gone old. Unlearn it and the metal is as good as new.</li>
+<li><b>Green, brown, grey</b> mean what they mean in a fight: green is on its way (you can learn it now), brown has gone old (you've learned it), grey is dust.</li>
+<li><b>The copper plate in the middle is you,</b> with your own handprint in it. It goes greener with your Level.</li>
+<li><b>Knock.</b> Click the plate (or the button) and everything old falls off at once. Then it comes back, as it was, the way your blocks do.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a rivet</span>
+<b>Active</b><span>a bolt with a nut</span>
+<b>Signature</b><span>a handprint</span>
+<b>Evolution</b><span>two rivets on one hinge ("or")</span>
+<b>Capstone</b><span>a cogwheel</span>
+</div>
+<p class="small">The steps outward are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // verdigris is going now, rust brown is old, ash grey is done; the rest are the things themselves
+  const VERD_L = [205, 240, 222], VERD = [128, 206, 172], VERD_D = [58, 122, 100], RUST_L = [178, 112, 70], RUST = [124, 72, 42], RUST_D = [70, 42, 27], ASH_L = [188, 180, 168], ASH = [134, 126, 116], ASH_D = [84, 78, 71], CREAM = [255, 240, 218];
+  // k: how far out each step stands, 0 (nearest) to 5
+  const BRS = [
+    { id: 'dust', name: 'Dust', ang: -Math.PI / 2, opens: 20, seed: 1, tiers: [20, 21, 23, 25, 27, 30], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'rust', name: 'Rust', ang: 0, opens: 1, seed: 2, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+    { id: 'ruin', name: 'Ruin', ang: Math.PI / 2, opens: 1, seed: 3, tiers: [1, 3, 6, 14, 18], k: [0, 1.15, 2.3, 3.6, 5] },
+    { id: 'rot', name: 'Rot', ang: Math.PI, opens: 1, seed: 4, tiers: [1, 3, 6, 10, 14, 18], k: [0, 1, 2, 3, 4, 5] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('rust', 1, 'Rust Runs', 'Passive', 'An edge on iron jumps to any other iron within 3 blocks. They don\'t have to be touching.'),
+    N('rust', 3, 'Blunt', 'Passive', 'An old weapon breaks on the next thing it hits, whatever that is: you, a shield, a wall.'),
+    N('rust', 6, 'Scrap', 'Active', 'Hold out your hand, and what\'s fallen off your foes comes to it as one crooked blade. It lasts 10 seconds, and every cut is a print.'),
+    N('rust', 10, 'Left and Right', 'Evolution', 'Handprint evolves: two prints for one streak, on two foes, or on both sides of one.', 'print'),
+    N('rust', 10, 'Fingertip', 'Evolution', 'Handprint evolves: one finger, one place. It\'s old before you\'ve taken the finger away, and the rest isn\'t touched at all.', 'print'),
+    N('rust', 10, 'Taken Apart', 'Signature', 'One palm over the heart, and then you put your hands down. For 6 seconds whatever it tries is the thing that goes: the sword as it swings, the arm as it grabs, the leg as it steps. Then you push it over with one finger.'),
+    N('rust', 14, 'Locked Up', 'Passive', 'With all four places old at once, a foe seizes up like a gate, for 2 seconds. A boss only stiffens.'),
+    N('rust', 18, 'Nothing Holds', 'Capstone', 'You can lay a hand on what isn\'t quite a thing: ice walls, force fields, domes, copies\' shells. They go old and break. A boss\'s lock will open to it too.'),
+    N('rot', 1, 'Bad Step', 'Passive', 'A foe with old legs that tries to run falls over.'),
+    N('rot', 3, 'Losing Its Grip', 'Passive', 'A foe with an old hand drops the next thing it tries to use: a potion, a shot, a spell.'),
+    N('rot', 6, 'Good Soil', 'Active', 'Crumble what you\'ve broken over the ground. For 10 seconds friends standing on it mend, and crops and saplings come up a step.'),
+    N('rot', 10, 'Shake Hands', 'Evolution', 'Bare Hand evolves: you don\'t let go. Whatever you caught, you hold, and the edge runs up its arm until it pulls free.', 'catch'),
+    N('rot', 10, 'Never Arrives', 'Evolution', 'Bare Hand evolves: shots go old 8 blocks out, and nothing gets through to the friends behind you either.', 'catch'),
+    N('rot', 14, 'Runs in the Family', 'Evolution', 'Hand It On evolves: one touch comes up on every foe of the same kind within 8 blocks, six at most. Players are never "a kind".', 'pass'),
+    N('rot', 14, 'All Yours', 'Evolution', 'Hand It On evolves: throw it at one foe, and every edge running on the others leaves them and goes to that one.', 'pass'),
+    N('rot', 14, 'Carrier', 'Active', 'Touch a foe and let it go. It feels fine. The first time it\'s back among its friends, every one of them gets a print.'),
+    N('rot', 18, 'Never Dies Out', 'Capstone', 'An edge with nowhere to go doesn\'t die. It waits, for up to a minute, and carries on when something comes near enough to touch.'),
+    N('ruin', 1, 'Powder Fall', 'Passive', 'The ground softens for friends landing near you too. Foes find it soft as well, and lose their footing.'),
+    N('ruin', 3, 'Thin Walls', 'Active', 'A palm on a wall wears it as thin as paper. For 10 seconds you and your friends can see and shoot through it. From the far side it\'s still a wall.'),
+    N('ruin', 6, 'Undercut', 'Active', 'A print low down on a tree, a pillar or a tower: the whole of it comes down, the way you push it.'),
+    N('ruin', 14, 'Falls In', 'Evolution', 'Old Ground evolves: ground that\'s been old for 3 seconds caves in by itself.', 'ground'),
+    N('ruin', 14, 'Keeps Going', 'Evolution', 'Old Ground evolves: the patch creeps on after the nearest foe for 12 seconds.', 'ground'),
+    N('ruin', 14, 'Hand Me Down', 'Passive', 'A print left on a door, a lever or a step waits there for 2 minutes. The next foe to touch it takes it.'),
+    N('ruin', 18, 'Dominoes', 'Capstone', 'Whatever falls passes its edge to what it falls on. One good knock at the end of a street.'),
+    N('dust', 20, 'Slow to Fade', 'Passive', 'What you\'ve made old stays old for as long as you\'re within 16 blocks of it.'),
+    N('dust', 21, 'Ashfall', 'Active', 'You shake out your arms and ash comes down over 6 blocks for 8 seconds, in slow grey flakes. Foes under it can\'t see past their own hands, and wherever it settles on one is a print.'),
+    N('dust', 23, 'The Whole Lot', 'Evolution', 'Give Way evolves: one knock breaks everything old within 10 blocks.', 'knock'),
+    N('dust', 23, 'One Good Knock', 'Evolution', 'Give Way evolves: one place, old or not. It breaks.', 'knock'),
+    N('dust', 25, 'Handful', 'Signature', 'You hold up an open hand, and the ground ahead takes the print of it, as long as a house. It fills with green, sinks, and everything under it is old at once. Close your fist, and all of it gives way. Between the fingers is safe.'),
+    N('dust', 27, 'Old Hand', 'Passive', 'A blow you never saw is caught anyway, once every 12 seconds.'),
+    N('dust', 27, 'What\'s Left', 'Passive', 'A foe that falls to ash leaves its own shape standing for 10 seconds. The others don\'t notice, and go on following it. Knock it, and it comes down on them.'),
+    N('dust', 30, 'Even Gold', 'Capstone', 'Nothing is for ever. Gold, glass, obsidian and wax go too.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0;
+  const learned = new Map();   // node -> when it was touched
+  const healing = new Map();   // node -> when it was let go
+  const mouse = { x: 0, y: 0, in: false };
+  let CELLS = [], PLATE = [], S = 7;
+  const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  /** Smooth noise, 0 to 1. */
+  const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), l = (a, b, k) => a + (b - a) * k; return l(l(hash(i, j), hash(i + 1, j), u), l(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const smooth = (a, b, x) => { const k = clamp01((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${clamp01(a).toFixed(3)})`;
+  const ringR = k => R * (0.235 + 0.149 * k);
+
+  // ---- where everything is
+  const HAND = ['...#.#....', '...#.#.#..', '.#.#.#.#..', '.#.#.#.#..', '.#.#.#.#..', '.#.#.#.#.#', '.#.#.#.#.#', '.#######.#', '.#########', '.########.', '.#######..', '..#####...', '..#####...'];
+  /** What a branch is made of, new, at (along, across) counted in cells. */
+  function made(id, a, o, hw) {
+    const h = hash(a + 91, o + 17), rim = Math.abs(o) >= hw;
+    if (id === 'rust') { const base = rim ? [176, 180, 186] : Math.abs(o) >= hw - 1 ? [98, 102, 110] : [134, 138, 146]; return mul(base, 0.94 + 0.1 * h); }
+    if (id === 'rot') { const plank = Math.floor((a + (o > 0 ? 9 : 0)) / 18), seam = (a + (o > 0 ? 9 : 0)) % 18 === 0 || o === 0; return mul(seam ? [84, 58, 33] : [168, 124, 74], (0.9 + 0.12 * hash(plank, o)) * (0.92 + 0.12 * hash(Math.floor(a / 4), o * 3))); }
+    if (id === 'ruin') { const row = Math.floor(a / 4), seam = a % 4 === 0 || (o + 40 + (row % 2) * 4) % 8 === 0; return mul(seam ? [66, 64, 66] : [122, 119, 120], (0.88 + 0.16 * hash(row, Math.floor((o + 40 + (row % 2) * 4) / 8))) * (0.95 + 0.08 * h)); }
+    return mul(rim ? [255, 226, 130] : a % 14 === 0 ? [176, 122, 36] : [226, 176, 66], 0.94 + 0.1 * h);
+  }
+  /** The same cell, old. Null is a hole. */
+  function gone(id, a, o, hw) {
+    const h = hash(a + 13, o + 5), n = vn(a * 0.21 + 7, o * 0.21 + BR[id].seed * 9), rim = Math.abs(o) >= hw - 0.5;
+    if (h > (rim ? 0.8 : id === 'dust' ? 0.72 : 0.95)) return null;
+    if (id === 'rust') return mix(RUST_D, RUST_L, clamp01(n * 1.1 - 0.12 + 0.25 * (h - 0.5)));
+    if (id === 'rot') return n > 0.68 ? [38, 32, 24] : mix([58, 47, 33], [118, 98, 68], clamp01(n * 1.3 + 0.3 * (h - 0.5)));
+    if (id === 'ruin') return n > 0.7 ? [58, 52, 46] : mix([92, 84, 75], [146, 136, 122], clamp01(n * 1.2 + 0.3 * (h - 0.5)));
+    return mix(ASH_D, ASH_L, clamp01(n + 0.35 * (h - 0.5)));
+  }
+  function layout() {
+    S = Math.max(4, Math.round(R / 58));
+    for (const b of BRS) b.tiers.forEach((l, i) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(b.k[i]), gap = Math.max(R < 200 ? 34 : 66, R * 0.2);
+      at.forEach((n, j) => { const o = (j - (at.length - 1) / 2) * gap; n.k = i; n.r = r; n.o = o; n.i = j; n.of = at.length; n.x = cx + Math.cos(b.ang) * r - Math.sin(b.ang) * o; n.y = cy + Math.sin(b.ang) * r + Math.cos(b.ang) * o; });
+    });
+    CELLS = [];
+    const from = Math.round(R * 0.115 / S), to = Math.round(ringR(5.42) / S);
+    for (const b of BRS) {
+      const hw = Math.max(3, Math.round(R * 0.043 / S)), mine = NODES.filter(n => n.b === b.id), arm = Math.max(1, Math.round(R * 0.014 / S)), pad = R * 0.05, wide = Math.ceil((Math.max(...mine.map(n => Math.abs(n.o))) + pad) / S), ca = Math.cos(b.ang), sa = Math.sin(b.ang);
+      for (let a = from; a <= to; a++) for (let o = -wide; o <= wide; o++) {
+        const r = a * S, off = o * S;
+        let edge = null;
+        if (Math.abs(o) <= hw) edge = hw;
+        else if (mine.some(n => Math.abs(n.o) > hw * S && Math.max(Math.abs(n.r - r), Math.abs(n.o - off)) <= pad - S * 0.6)) edge = 99;
+        else if (mine.some(n => Math.abs(n.o) > hw * S && Math.abs(n.r - r) <= arm * S && Math.sign(off) === Math.sign(n.o) && Math.abs(off) < Math.abs(n.o))) edge = 98;
+        if (edge == null) continue;
+        const near = []; for (const n of mine) { const d = Math.hypot(n.r - r, n.o - off); if (d < R * 0.2) near.push([n, d]); }
+        // a plate at the end of an arm has its own rim
+        const eo = edge >= 98 ? (edge === 99 && mine.some(n => Math.max(Math.abs(n.r - r), Math.abs(n.o - off)) > pad - S * 1.7 && Math.max(Math.abs(n.r - r), Math.abs(n.o - off)) <= pad - S * 0.6) ? hw : hw - 2) : o;
+        CELLS.push({ b: b.id, r, x: cx + ca * r - sa * off, y: cy + sa * r + ca * off, trunk: Math.abs(o) <= hw, near, w: (vn(a * 0.3 + b.seed * 31, o * 0.3) - 0.5) * R * 0.05 + (hash(a, o + b.seed * 77) - 0.5) * S * 1.2, h: hash(a * 3 + b.seed, o * 7), h2: hash(a * 5, o * 11 + b.seed), fresh: made(b.id, a, eo, hw), old: gone(b.id, a, eo, hw) });
+      }
+    }
+    PLATE = [];
+    const pr = R * 0.118, q = S;
+    for (let i = -Math.ceil(pr / q); i <= pr / q; i++) for (let j = -Math.ceil(pr / q); j <= pr / q; j++) { const d = Math.hypot(i, j) * q; if (d <= pr) PLATE.push({ x: cx + i * q, y: cy + j * q, d: d / pr, n: vn(i * 0.33 + 40, j * 0.33 + 9), h: hash(i + 60, j + 90) }); }
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = Math.round(W / 2); cy = Math.round(H / 2 + 2); R = Math.max(120, Math.min(W / 2 - 40, H / 2 - 30));
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as the other trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const has = n => learned.has(n), all = () => [...learned.keys()];
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'dust' && lv < 20 ? 'Dust opens at Level 20, when the grey has reached your shoulders.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = all().filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => all().some(m => m !== n && m.b === n.b && m.lv > first(m.b) && !all().some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) { healing.delete(n); learned.set(n, t0 == null ? now : t0); }
+  function forget(n) { learned.delete(n); healing.set(n, now); }
+  function toggle(n) {
+    note = '';
+    if (has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else forget(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of all()) if (n.lv > lv || (n.lv > first(n.b) && !all().some(m => m.b === n.b && m.lv < n.lv))) { forget(n); changed = true; }
+    }
+    const caps = all().filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) forget(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Entropy</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Handprint and Bare Hand at 1, Give Way at 3, Hand It On at 6, Old Ground at 10. So does going straight through walls: wood at 1, stone at 6, iron at 20.</p>`;
+      return;
+    }
+    const state = has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = all().filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- the knock: everything old sags, falls, and comes back as it was; then it goes old again
+  const knock = { t0: -20 }, FALL = 1.75, BACK = 2.5;
+  function doKnock() { if (now - knock.t0 > BACK + 1) { knock.t0 = now; for (const n of learned.keys()) learned.set(n, now + BACK + 0.12 * n.k); } }
+  const sinceKnock = () => now - knock.t0;
+
+  // ---- how far each edge has got
+  const FAR = () => R * 0.135;
+  /** How far the edge has crept out from a node: under 0, nothing yet. */
+  function reach(n) {
+    if (has(n)) { const e = now - learned.get(n); return e < 0 ? -1 : FAR() * (1 - (1 - clamp01(e / 1.5)) ** 2.2); }
+    if (healing.has(n)) { const e = (now - healing.get(n)) / 0.8; if (e >= 1) { healing.delete(n); return -1; } return FAR() * (1 - e) ** 1.5; }
+    return -1;
+  }
+  const topAt = {};
+  function fronts(dt) {
+    for (const b of BRS) { let want = 0; for (const n of learned.keys()) if (n.b === b.id && now >= learned.get(n)) want = Math.max(want, n.r + R * 0.03); const cur = topAt[b.id] ?? want; topAt[b.id] = cur + (want - cur) * Math.min(1, dt * (want > cur ? 2.6 : 5)); }
+  }
+
+  // ---- the sheet everything is bolted to, and the rust the mouse leaves in it
+  const blooms = [];
+  function bloom(dt) {
+    if (mouse.in && !hover) { const b = blooms[blooms.length - 1]; if (!b || Math.hypot(b.x - mouse.x, b.y - mouse.y) > 22) { blooms.push({ x: mouse.x, y: mouse.y, t: 0, stay: 0, s: Math.random() * 90 }); if (blooms.length > 26) blooms.shift(); } }
+    blooms.forEach((b, i) => { const on = mouse.in && i === blooms.length - 1 && Math.hypot(b.x - mouse.x, b.y - mouse.y) <= 22; b.t += dt; if (on) { b.stay += dt; b.t = Math.min(b.t, 1.2); } });
+    while (blooms.length && blooms[0].t > 5) blooms.shift();
+  }
+  function sheet() {
+    ctx.fillStyle = '#14110e'; ctx.fillRect(0, 0, W, H);
+    // plates, a seam and a few rivets: never so much that it fights the branches
+    const P = Math.max(120, R * 0.46);
+    for (let i = Math.floor(-cx / P) - 1; i * P + cx < W; i++) for (let j = Math.floor(-cy / P) - 1; j * P + cy < H; j++) {
+      const x = cx + (i - 0.5) * P, y = cy + (j - 0.5) * P + (i & 1 ? P / 2 : 0), k = 0.9 + 0.35 * hash(i + 50, j + 80);
+      ctx.fillStyle = css([25 * k, 22 * k, 19 * k]); ctx.fillRect(x + 1, y + 1, P - 2, P - 2);
+      ctx.fillStyle = 'rgba(255,240,220,0.028)'; ctx.fillRect(x + 1, y + 1, P - 2, 1.5);
+      ctx.fillStyle = 'rgba(255,240,220,0.06)'; for (const [u, v] of [[10, 10], [P - 13, 10], [10, P - 13], [P - 13, P - 13]]) ctx.fillRect(x + u, y + v, 3, 3);
+    }
+    const q = Math.max(5, S);
+    for (const b of blooms) {
+      const grow = 26 + 60 * (1 - Math.exp(-b.stay * 0.7)), rr = grow * (1 - Math.exp(-(b.t + b.stay) * 2.4)), fade = 1 - smooth(2.6, 5, b.t), m = Math.ceil(rr / q) + 1, gx = Math.round(b.x / q), gy = Math.round(b.y / q);
+      for (let i = -m; i <= m; i++) for (let j = -m; j <= m; j++) {
+        const x = (gx + i) * q, y = (gy + j) * q, d = Math.hypot(x - b.x, y - b.y), e = rr - d + (vn((gx + i) * 0.4 + b.s, (gy + j) * 0.4) - 0.5) * rr * 0.75; if (e < 0) continue;
+        const h = hash(gx + i, gy + j), live = b.t < 1.3;
+        ctx.fillStyle = e < q * 0.8 ? css(live ? VERD_D : ASH_D, 0.5 * fade) : css(mix(RUST_D, RUST, h), 0.62 * fade); ctx.fillRect(x - q / 2, y - q / 2, q, q);
+      }
+    }
+  }
+
+  // ---- the four things, cell by cell
+  const chips = [];
+  function branches(t) {
+    const e = sinceKnock(), falling = e < BACK;
+    const R0 = new Map(); for (const n of NODES) { const v = reach(n); if (v > 0) R0.set(n, v); }
+    const band = R * 0.017;
+    for (const c of CELLS) {
+      const b = BR[c.b], locked = lv < b.opens;
+      let v = -1e9;
+      if (falling) { if (c.wasOld) v = 1e9; }
+      else {
+        if (c.trunk) v = topAt[c.b] - c.r + c.w;
+        for (const [n, d] of c.near) { const q = R0.get(n); if (q != null) v = Math.max(v, q - d + c.w); }
+        c.wasOld = v > band;
+      }
+      if (falling && c.wasOld) {
+        // sag, then all of it at once, then as it was
+        const at = 0.12 + 0.22 * (1 - c.r / R) + 0.3 * c.h, f = e - at;
+        if (e > FALL + 0.5 * (c.r / R)) { const k = smooth(0, 0.18, e - FALL - 0.5 * (c.r / R)); ctx.fillStyle = css(mix(VERD_L, c.fresh, k)); ctx.fillRect(c.x - S / 2, c.y - S / 2, S + 0.5, S + 0.5); continue; }
+        if (!c.old) continue;
+        const y = f < 0 ? 2.5 * smooth(0, at, e) : 2.5 + 0.5 * 1500 * f * f, a = 1 - smooth(0.35, 0.8, f); if (a <= 0) continue;
+        ctx.fillStyle = css(mix(c.old, ASH, smooth(0.1, 0.6, f)), a); const z = S * (1 - 0.35 * clamp01(f * 2)); ctx.fillRect(c.x - z / 2 + (c.h2 - 0.5) * 60 * Math.max(0, f), c.y - z / 2 + y, z, z); continue;
+      }
+      let col = c.fresh, dim = locked ? 0.36 : 0.62;
+      if (v > band) { col = c.old; dim = 1; if (!col) { ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(c.x - S / 2, c.y - S / 2, S + 0.5, S + 0.5); continue; } if (c.h > 0.994 && Math.random() < 0.02 && chips.length < 60) chips.push({ x: c.x, y: c.y, vx: (c.h2 - 0.5) * 14, t: 0, col: c.b === 'dust' ? ASH : c.old }); }
+      else if (v > 0) { const live = 0.5 + 0.5 * Math.sin(t * 2.2 + c.h * 6 + c.r * 0.05); col = c.h2 < 0.22 ? VERD_L : c.h2 < 0.75 ? mix(VERD, VERD_L, 0.25 * live) : VERD_D; dim = 1; }
+      ctx.fillStyle = css(mul(col, dim)); ctx.fillRect(c.x - S / 2, c.y - S / 2, S + 0.5, S + 0.5);
+    }
+  }
+  function falling(dt) {
+    for (let i = chips.length - 1; i >= 0; i--) { const p = chips[i]; p.t += dt; if (p.t > 2.6) { chips.splice(i, 1); continue; } const y = p.y + 16 * p.t + 26 * p.t * p.t; ctx.fillStyle = css(mix(p.col, ASH, clamp01(p.t)), 1 - smooth(1.4, 2.6, p.t)); ctx.fillRect(p.x + p.vx * p.t + 5 * Math.sin(p.t * 5 + p.x), y, S * 0.7, S * 0.5 * (0.4 + 0.6 * Math.abs(Math.sin(p.t * 6)))); }
+  }
+
+  // ---- the plate in the middle: copper, greener with every Level, and your hand in it
+  function plate(t) {
+    const e = sinceKnock(), hit = e < 0.35 ? 1 - e / 0.35 : 0, green = 0.1 + 0.62 * (lv - 1) / 29;
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.arc(cx, cy + 3, R * 0.128, 0, TAU); ctx.fill();
+    for (const p of PLATE) {
+      const k = p.n * 0.7 + p.d * 0.45 - (1 - green) + 0.06 * Math.sin(t * 0.7 + p.n * 9);
+      let c = p.d > 0.9 ? [122, 66, 42] : mix([196, 112, 74], [160, 86, 56], p.h);
+      if (k > 0.06) c = mix([74, 138, 114], [112, 176, 148], p.h); else if (k > 0) c = VERD_L;
+      ctx.fillStyle = css(mix(c, CREAM, 0.5 * hit)); ctx.fillRect(p.x - S / 2, p.y - S / 2, S + 0.5, S + 0.5);
+    }
+    hand(cx, cy, R * 0.16, css([206, 198, 186]), css([70, 48, 38]));
+    if (hit > 0) { ctx.strokeStyle = css(ASH_L, 0.8 * hit); ctx.lineWidth = 3; ctx.strokeRect(cx - R * 0.16 * (1.6 - hit), cy - R * 0.16 * (1.6 - hit), R * 0.32 * (1.6 - hit), R * 0.32 * (1.6 - hit)); }
+  }
+  /** A handprint in cells, h tall: how it looks pressed in, and a paler lip at its lower edge. */
+  function hand(x, y, h, fill, lip) {
+    const q = h / HAND.length, x0 = x - q * 5.2, y0 = y - h / 2;
+    if (lip) { ctx.fillStyle = lip; HAND.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') ctx.fillRect(x0 + i * q + q * 0.3, y0 + j * q + q * 0.42, q + 0.4, q + 0.4); }); }
+    ctx.fillStyle = fill; HAND.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') ctx.fillRect(x0 + i * q, y0 + j * q, q + 0.4, q + 0.4); });
+  }
+
+  // ---- a node is a rivet
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+  function poly(x, y, r, n, a0, c) { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+  function cog(x, y, r, a0, c) { ctx.fillStyle = c; ctx.beginPath(); const n = 9; for (let i = 0; i < n * 4; i++) { const a = a0 + (i + 0.5) / (n * 4) * TAU, q = i % 4 < 2 ? r : r * 0.78; ctx[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); }
+  const SIZE = { Passive: 8, Active: 8, Evolution: 8, Signature: 13, Capstone: 11 };
+  const sizeOf = n => SIZE[n.kind] * Math.max(0.62, Math.min(1.25, R / 340));
+  function hinge(n) {
+    const twin = twinOf(n); if (!twin || twin.o < n.o) return;
+    const live = has(n) || has(twin) || !why(n) || !why(twin), dx = twin.x - n.x, dy = twin.y - n.y, L = Math.hypot(dx, dy);
+    ctx.save(); ctx.translate(n.x, n.y); ctx.rotate(Math.atan2(dy, dx)); const h = sizeOf(n) * 0.85;
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, -h / 2 - 1.5, L, h + 3); ctx.fillStyle = live ? '#8d7862' : '#4b4239'; ctx.fillRect(0, -h / 2, L, h); ctx.fillStyle = 'rgba(255,240,220,0.18)'; ctx.fillRect(0, -h / 2, L, 1.5);
+    ctx.restore();
+  }
+  function nodeArt(n, t) {
+    const L = has(n), w = why(n), open = !L && !w, e = L ? now - learned.get(n) : 9, z = sizeOf(n), press = L && e > 0 && e < 0.3 ? 1 - 0.18 * Math.sin(e / 0.3 * Math.PI) : 1, s = z * press, pulse = 0.5 + 0.5 * Math.sin(t * 3 + n.r * 0.05), old = L && e >= 0;
+    const body = old ? [206, 134, 82] : open ? [206, 200, 190] : lv < n.lv ? [92, 86, 79] : [124, 117, 108], dark = mul(body, 0.5), light = old ? CREAM : mul(body, 1.18);
+    if (hover === n) disc(n.x, n.y, z * 2.15, css(open ? VERD : ASH_L, 0.28));
+    disc(n.x, n.y + 2, s * (n.kind === 'Active' ? 1.75 : 1.45), 'rgba(8,6,4,0.72)');
+    if (open) { ctx.strokeStyle = css(VERD_L, 0.55 + 0.45 * pulse); ctx.lineWidth = 2.4; ctx.setLineDash([s * 0.75, s * 0.42]); ctx.beginPath(); ctx.arc(n.x, n.y, s * (n.kind === 'Active' ? 1.95 : 1.68), t * 0.15, t * 0.15 + TAU); ctx.stroke(); ctx.setLineDash([]); }
+    if (n.kind === 'Active') poly(n.x, n.y, s * 1.6, 6, 0.2, css(dark));
+    if (n.kind === 'Signature') { disc(n.x, n.y, s * 1.35, css(dark)); disc(n.x, n.y, s * 1.2, css(mul(body, old ? 0.72 : 0.62))); hand(n.x, n.y, s * 1.85, css(old ? CREAM : open ? VERD_L : mul(body, 1.35)), null); }
+    else if (n.kind === 'Capstone') { cog(n.x, n.y, s * 1.55, reduce ? 0 : t * (old ? 0.05 : 0.3) * (w && !L ? 0 : 1), css(dark)); cog(n.x, n.y, s * 1.4, reduce ? 0 : t * (old ? 0.05 : 0.3) * (w && !L ? 0 : 1), css(mul(body, 0.86))); disc(n.x, n.y, s * 0.62, css(dark)); disc(n.x, n.y, s * 0.42, css(light)); }
+    else { disc(n.x, n.y, s, css(dark)); disc(n.x, n.y, s * 0.86, css(body)); disc(n.x - s * 0.24, n.y - s * 0.26, s * 0.34, css(light, old ? 1 : 0.85)); }
+    // the touch: a print stays on the rivet for a moment
+    if (L && e > 0 && e < 1.4) { ctx.globalAlpha = 1 - smooth(0.6, 1.4, e); hand(n.x, n.y, R * 0.12, css(VERD_L), css(VERD_D)); ctx.globalAlpha = 1; }
+  }
+  /** A label with a dark edge, so it reads over the metal too. */
+  function word(text, x, y) { ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(12,9,6,0.9)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 12}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = has(n), w = why(n);
+      ctx.fillStyle = L ? '#ffe9cf' : !w ? '#c6efdc' : lv < n.lv ? 'rgba(196,186,173,0.95)' : 'rgba(188,178,165,0.92)';
+      const z = sizeOf(n) * ({ Active: 1.75, Signature: 1.4, Capstone: 1.6 }[n.kind] || 1.5), side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5, out = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (R < 200) { ctx.textAlign = n.x > W * 0.72 ? 'right' : n.x < W * 0.28 ? 'left' : 'center'; ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); ctx.textAlign = 'center'; }
+      else if (!side) {
+        // on a north or south branch every name goes beside its rivet: outward for a pair, and turn about for a single
+        const left = out ? n.x < cx : n.of > 1 ? false : n.k % 2 === 1;
+        if (n.of === 3 && n.i === 1) { ctx.textBaseline = 'bottom'; word(n.name, n.x, n.y - z - 5); }
+        else { ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle'; word(n.name, n.x + (left ? -1 : 1) * (n.of > 1 ? z + 9 : Math.max(z + 5, R * 0.043 + 12)), n.y); ctx.textAlign = 'center'; }
+      } else {
+        // a stack on an east or west branch is named outward; singles stand clear of the beam, above and below in turn
+        const above = out ? n.y < cy : n.k % 2 === 0, clear = n.of > 1 && !out ? z + 5 : out ? Math.max(z, R * 0.05) + 6 : Math.max(z, R * 0.043 + S) + 6;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        word(n.name, n.x, n.y + (above ? -clear : clear));
+      }
+      ctx.textBaseline = 'middle';
+      const twin = twinOf(n);
+      if (twin && twin.o > n.o && R >= 200) { ctx.fillStyle = '#e0d4c2'; ctx.font = `italic ${R < 260 ? 10 : 12}px Outfit, system-ui, sans-serif`; word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2); ctx.font = F; }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(has).length, side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * ringR(R < 200 ? 4.4 : 4.6) : cx + R * (R < 200 ? 0.62 : 0.46), y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(4.9);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 17px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? '#d9a57c' : '#fff3e2'; word(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(190,180,167,0.95)'; word(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 11);
+      if (R < 200) continue;
+      ctx.font = '11px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(176,166,153,0.8)';
+      b.tiers.forEach((l, i) => { const r = ringR(b.k[i]), o = side ? (i % 2 === 0 ? 1 : -1) * (R * 0.043 + S + 11) : 0; if (side) { if (nodes.filter(n => n.lv === l).length === 1) word(l, cx + Math.cos(b.ang) * r, cy + o); } else if (nodes.filter(n => n.lv === l).length === 1) word(l, cx + (i % 2 === 1 ? 1 : -1) * (R * 0.043 + S + 12), cy + Math.sin(b.ang) * r); });
+    }
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016); last = ms;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fronts(dt); bloom(dt);
+    if (sinceKnock() < BACK) for (const b of BRS) topAt[b.id] = 0;
+    sheet(); branches(now); falling(dt); plate(now);
+    for (const n of NODES) hinge(n);
+    for (const n of NODES) nodeArt(n, now);
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 24; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onPlate = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.125;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onPlate(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onPlate(x, y)) doKnock(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { for (const n of all()) forget(n); picked = null; note = ''; counts(); show(null); };
+  document.getElementById('knock').onclick = () => doKnock();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!has(n) && !why(n)) { learn(n, now + i++ * 0.1); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['Rust Runs', 'Blunt', 'Scrap', 'Left and Right', 'Taken Apart', 'Bad Step', 'Losing Its Grip', 'Shake Hands', 'Powder Fall', 'Undercut']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>
