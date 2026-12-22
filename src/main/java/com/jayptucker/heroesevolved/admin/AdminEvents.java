@@ -316,7 +316,7 @@ public final class AdminEvents {
                 "Allow old powers for those who crossed", "Bar old powers again", "Undo selected's crossing",
                 "Selected carries the sword's shards", "Nobody carries the shards"));
         // Overgrowth's gardens (overgrowth/OvergrowthAdmin).
-        out.add(entry("garden", "Overgrowth: gardens (2.0)", false, (player ? target.getName().getString() : "Select an online player") + " / cancel: everyone's plants",
+        out.add(entry("garden", "Overgrowth gardens", false, (player ? target.getName().getString() : "Select an online player") + " / cancel: everyone's plants",
                 com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.status(server) + " Cancel withers everything anyone has growing and opens every wood; blocks a Living Bridge or Regrowth left stay.",
                 com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.any(), player, com.jayptucker.heroesevolved.overgrowth.OvergrowthAdmin.STARTS));
         out.add(entry("sylarstalk", "Sylar: the stalker", true, (player ? target.getName().getString() : "Select an online player")

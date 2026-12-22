@@ -252,7 +252,7 @@ same branch opens the next.
   across. **Spring:** shoots come up under everyone and take them off their feet. **Summer:** boughs close over them and
   hold. **Autumn:** every leaf comes down brown and hard, and every one cuts. **Winter:** it's bare, and the boughs they're
   hanging in snap. Four seconds, start to finish. A pair of seed leaves at every place along the ring shows where it will
-  be, a second before.
+  be, a second before. You can set it going from up in a tree of your own, too.
 - **The Wood Walks (Level 25, Old Growth).** You lift your arms and everything you have growing pulls its roots out of the
   ground. Trees stand up on them. For 12 seconds they walk at whoever you look at, slow and heavy, and swing their boughs.
   The older they were, the bigger they are. Then they stop where they stand, root again, and are trees. With nothing
@@ -338,7 +338,7 @@ These wait for the crossing and the story of 2.0.
 - **The skill tree is a tree,** seen from above. The trunk has a ring for every five Levels, and four boughs grow out of it
   only as far as you have learned. A skill you can learn is a bud; learned, it opens. Leaves turn toward your mouse.
 - **A note** tells you what to do with your first plant in blossom.
-- **For admins:** the Events tab has a row, **Overgrowth: gardens**, that says what is growing and for whom, and can ripen
+- **For admins:** the Events tab has a row, **Overgrowth gardens**, that says what is growing and for whom, and can ripen
   it, fill the bark and the buds, send its planter wild, let them out of the wood, or clear it. `/heroesevolved garden` does the same
   from chat.
 

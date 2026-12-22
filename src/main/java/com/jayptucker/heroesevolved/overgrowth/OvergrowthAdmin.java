@@ -19,7 +19,7 @@ import java.util.List;
 import static com.jayptucker.heroesevolved.overgrowth.Bark.BARK;
 
 /**
- * What is growing, for admins: the console's "Overgrowth: gardens" row and {@code /heroesevolved garden
+ * What is growing, for admins: the console's "Overgrowth gardens" row and {@code /heroesevolved garden
  * status|ripen|bark|wild|open|clear}, which run the same lines.
  */
 @EventBusSubscriber(modid = HeroesEvolved.MOD_ID)
