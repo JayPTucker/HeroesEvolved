@@ -362,7 +362,7 @@ final class Throws {
         }
         private void landRiders(Vec3 floor) {
             for (LivingEntity who : List.copyOf(riders)) {
-                Vec3 on = floor != null ? new Vec3(0, .16, 0) : velocity.scale(.4), was = who.position();
+                Vec3 on = velocity.scale(.4), was = who.position();
                 if (who.getVehicle() == seat) who.stopRiding();
                 // Down on the ground where it landed. Their own game is a step behind what it was riding, and would leave them there.
                 if (floor != null) {
@@ -372,6 +372,8 @@ final class Throws {
                 }
                 let(who);
                 if (who == p && floor != null) pose(p, com.jayptucker.heroesevolved.ability.ArmPose.HEAVY_LAND, 14);
+                // Landed is landed: a push up off the ground reads as a jump to the server, which sends back a whole one.
+                if (floor != null) { who.setDeltaMovement(Vec3.ZERO); who.resetFallDistance(); continue; }
                 if (!(who instanceof ServerPlayer rider)) { who.setDeltaMovement(on); who.resetFallDistance(); continue; }
                 // Getting off anything stops a player dead, and their game hears of it a tick later: what they keep of it comes after.
                 Casts.start(new Casts.Cast(rider, NewPowers.HEAVYWEIGHT) {

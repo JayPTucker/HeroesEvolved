@@ -83,6 +83,9 @@ held are scored (`HeavyweightPoses.score`) and mixed by weight, not swapped.
 - **A NeoForge `FakePlayer` never rides anything** (`startRiding` is always false): a test of a ride needs
   `HeavyFixture.hero(h, level, true)`. And a push up from the server is not a jump to it, so the preview presses the jump
   key (`Scene.jump`).
+- **Where a ride ends, say so.** A rider's own game is a step or two behind what carried them, so `landRiders` puts them on
+  the ground there (`StyleHits.blink`) and gives them no hop: a push up off the ground reads as a jump to the server, and
+  it sends back a whole one.
 - **Standing still isn't being stopped.** A real player's own game moves them, and its word takes a few ticks to come
   back. `Barge` counts still ticks (12 before the first step, 4 after); one still tick used to end it before it began.
 - **A single block has the wrong green.** `renderSingleBlock` gives grass and leaves one fixed colour. `LooseBlock.draw`
