@@ -61,15 +61,15 @@ public final class Danger {
         FIRE,
         /** Out of air and nearly gone. */
         DROWNING,
-        /** Below two hearts and still being hurt by anything at all. Only Space-Time answers it, and Worldwalking, which was that player's. */
+        /** Below two hearts and still being hurt by anything at all. Only Space-Time answers it. */
         LOW
     }
 
     private static final Set<String> CATCHES_FALLS = Set.of("flight", "telekinesis", "cryokinesis", "matter_assembly",
-            "hydrokinesis", "regeneration", "time_manipulation", "worldwalking");
+            "hydrokinesis", "regeneration", "time_manipulation");
     private static final Set<String> ANSWERS_FIRE = Set.of("cryokinesis", "hydrokinesis", "pyrokinesis", "regeneration",
-            "time_manipulation", "worldwalking");
-    private static final Set<String> ANSWERS_DROWNING = Set.of("hydrokinesis", "regeneration", "time_manipulation", "worldwalking");
+            "time_manipulation");
+    private static final Set<String> ANSWERS_DROWNING = Set.of("hydrokinesis", "regeneration", "time_manipulation");
     /**
      * Powers that wake only for their owner's own danger, never for an ally's (December 2026): Radiation's blast would
      * take the ally with it, and Shapeshifting's change hides only the one who changes. Worldwalking wakes when its bearer's
@@ -131,15 +131,19 @@ public final class Danger {
      */
     public static boolean strike(ServerPlayer owner, LivingEntity threat, net.minecraft.world.damagesource.DamageSource source,
                                  float damage) {
+        if (lethal(threat)) { fell(owner, threat, source); return true; }
         threat.setLastHurtByPlayer(owner);
         threat.invulnerableTime = 0;
-        if (lethal(threat)) {
-            threat.hurt(source, threat.getHealth() + threat.getAbsorptionAmount() + 100);
-            if (threat.isAlive()) threat.kill();
-            return true;
-        }
         if (damage > 0) threat.hurt(source, damage);
         return !threat.isAlive();
+    }
+
+    /** Cuts a threat down however much it has left: never for a player, a boss or anybody the story needs. */
+    public static void fell(ServerPlayer owner, LivingEntity threat, net.minecraft.world.damagesource.DamageSource source) {
+        threat.setLastHurtByPlayer(owner);
+        threat.invulnerableTime = 0;
+        threat.hurt(source, threat.getHealth() + threat.getAbsorptionAmount() + 100);
+        if (threat.isAlive()) threat.kill();
     }
 
     /**
@@ -187,7 +191,7 @@ public final class Danger {
             case FALL -> CATCHES_FALLS.contains(power);
             case FIRE -> ANSWERS_FIRE.contains(power);
             case DROWNING -> ANSWERS_DROWNING.contains(power);
-            case LOW -> "time_manipulation".equals(power) || "worldwalking".equals(power);
+            case LOW -> "time_manipulation".equals(power);
         };
     }
 
