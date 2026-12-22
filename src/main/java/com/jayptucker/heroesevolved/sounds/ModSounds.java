@@ -156,6 +156,16 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> VIBE_ECHO = vibeSound("vibe_echo");
     public static final Supplier<SoundEvent> VIBE_COLLAPSE = vibeSound("vibe_collapse");
 
+    /** Redshift's own (tools/generate-redshift-audio.py): {@code redshift/RedshiftSounds} names each once. */
+    public static Supplier<SoundEvent> redshift(String name) { return REDSHIFT.get(name); }
+    private static final java.util.Map<String, Supplier<SoundEvent>> REDSHIFT = redshiftSounds();
+    private static java.util.Map<String, Supplier<SoundEvent>> redshiftSounds() {
+        java.util.Map<String, Supplier<SoundEvent>> all = new java.util.HashMap<>();
+        for (String name : java.util.List.of("pass", "swing", "stop", "coming", "through", "home", "late", "front", "wake", "slow", "resume", "ready", "past_red", "shutter", "scuff"))
+            all.put(name, vibeSound("redshift_" + name));
+        return java.util.Map.copyOf(all);
+    }
+
     /** Every power's signature cues ({@link PowerCue}), keyed by event path, e.g. {@code power.pyrokinesis.cast}. */
     public static final java.util.Map<String, Supplier<SoundEvent>> POWER_CUES = powerCues();
 

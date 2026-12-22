@@ -69,7 +69,7 @@ aside).
 
 ## Not done
 
-- The reactions with powers that don't exist yet (Entropy, Redshift, Heavyweight, Shade).
+- The reactions with powers that don't exist yet (Entropy, Heavyweight, Shade).
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Aurora like any power with no answer of its
   own.
 - The awakening is written but nothing in play starts it until the crossing does.

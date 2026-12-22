@@ -38,6 +38,11 @@ public final class TimeFlow {
     public static final int FUSE_INTERVAL = 6;
     /** How someone moving faster than the world looks: not at all, a speedster's gold, or a time traveller's amber. */
     public static final int NONE = 0, SPEED = 1, TIME = 2;
+    /**
+     * What a field is of: a time traveller's or a speedster's, or a Redshift's held light ({@code redshift/SlowLight}):
+     * small, never server-wide, one of several circles along a road, ember instead of amber, and without the blocks.
+     */
+    public static final int TIMES = 0, LIGHT = 1;
     /** A refresh, so a player who logs in, changes world or lost a packet catches up. */
     private static final int REFRESH = 20;
 
@@ -51,7 +56,10 @@ public final class TimeFlow {
      * One field: whose, where it began (it stays there until it ends), how far it reaches and how slow (an interval of 0
      * is stopped).
      */
-    public record Field(UUID owner, int ownerEntity, ResourceKey<Level> dimension, Vec3 center, double radius, int interval) {
+    public record Field(UUID owner, int ownerEntity, ResourceKey<Level> dimension, Vec3 center, double radius, int interval, int kind) {
+        public Field(UUID owner, int ownerEntity, ResourceKey<Level> dimension, Vec3 center, double radius, int interval) {
+            this(owner, ownerEntity, dimension, center, radius, interval, TIMES);
+        }
         public boolean stopped() { return interval == 0; }
     }
 
@@ -123,6 +131,7 @@ public final class TimeFlow {
         TimeSlowService.describe(server, fields);
         TimeStopService.describe(server, fields);
         AdvancedTechniques.describe(fields);
+        com.jayptucker.heroesevolved.redshift.SlowLight.describe(fields);
         return fields;
     }
 
@@ -131,11 +140,17 @@ public final class TimeFlow {
      * {@code n} where a field slows it to one tick in {@code n} (the slowest field there), 0 where it is stopped. The same
      * reach as every other question ({@link #reaches}), from the fields gathered once a tick.
      */
-    public static int interval(ServerLevel level, double x, double z) {
+    public static int interval(ServerLevel level, double x, double z) { return interval(level, x, z, true); }
+
+    /** As above for blocks and machines, which held light passes over too quickly to slow. */
+    public static int blocks(ServerLevel level, double x, double z) { return interval(level, x, z, false); }
+
+    private static int interval(ServerLevel level, double x, double z, boolean light) {
         if (!anyField(level.getServer())) return 1;
         int interval = 1;
         for (Field field : placed) {
-            if (!(serverWide() || level.dimension().equals(field.dimension()) && within(field.center(), field.radius(), x, z))) continue;
+            if (field.kind() == LIGHT && !light) continue;
+            if (!(serverWide() && field.kind() != LIGHT || level.dimension().equals(field.dimension()) && within(field.center(), field.radius(), x, z))) continue;
             if (field.stopped()) return 0;
             interval = Math.max(interval, field.interval());
         }
@@ -157,7 +172,7 @@ public final class TimeFlow {
      * all but one tick in {@code n} where it is slowed, staggered by place so a field's machines don't all run at once.
      */
     public static boolean skips(ServerLevel level, net.minecraft.core.BlockPos pos) {
-        int interval = interval(level, pos.getX() + 0.5, pos.getZ() + 0.5);
+        int interval = blocks(level, pos.getX() + 0.5, pos.getZ() + 0.5);
         if (interval == 1) return false;
         return interval == 0 || Math.floorMod(level.getGameTime() + pos.hashCode(), interval) != 0;
     }
@@ -192,7 +207,7 @@ public final class TimeFlow {
     /** Whether {@code player} holds any field: Between Seconds, Still World or Perception. */
     public static boolean holds(ServerPlayer player) {
         return TimeSlowService.hasActiveField(player) || TimeStopService.hasActiveField(player)
-                || AdvancedTechniques.perceiving(player);
+                || AdvancedTechniques.perceiving(player) || com.jayptucker.heroesevolved.redshift.SlowLight.holds(player);
     }
 
     /** Ends every field {@code player} holds, with its closing cue (an operator calling time); true if there was one. */
@@ -201,6 +216,7 @@ public final class TimeFlow {
         TimeStopService.stop(player);
         TimeSlowService.stop(player);
         AdvancedTechniques.stopPerception(player);
+        com.jayptucker.heroesevolved.redshift.SlowLight.end(player);
         return true;
     }
 
@@ -225,7 +241,8 @@ public final class TimeFlow {
         if (level != null && level.getEntity(field.owner()) instanceof ServerPlayer player) return player;
         ServerPlayer kept = TimeSlowService.owner(server, field.owner());
         if (kept == null) kept = TimeStopService.owner(server, field.owner());
-        return kept != null ? kept : AdvancedTechniques.perceiver(field.owner());
+        if (kept == null) kept = AdvancedTechniques.perceiver(field.owner());
+        return kept != null ? kept : com.jayptucker.heroesevolved.redshift.SlowLight.owner(field.owner());
     }
 
     /** A speedster, or a Mimic channeling one. */
@@ -252,9 +269,11 @@ public final class TimeFlow {
      * everyone else, who is slowed by the field's own rule instead.
      */
     public static double drag(ServerPlayer player) {
-        if (!speedster(player) || !running(player)) return 1;
+        // Another Redshift at a run wades through held light too; in stopped time light doesn't move, so neither do they.
+        boolean light = com.jayptucker.heroesevolved.redshift.RedshiftService.running(player);
+        if (!light && (!speedster(player) || !running(player))) return 1;
         Field held = holding(player);
-        return held == null ? 1 : held.stopped() ? DRAG_STOP : DRAG_SLOW;
+        return held == null || light && held.stopped() ? 1 : held.stopped() ? DRAG_STOP : DRAG_SLOW;
     }
 
     /**
@@ -268,7 +287,9 @@ public final class TimeFlow {
         Field strongest = null;
         for (Field field : fields(player.getServer())) {
             if (field.owner().equals(player.getUUID()) || TemporalSharing.movesWith(field.owner(), player)
-                    || !reaches(field.dimension(), field.center(), field.radius(), player.level(), player.position())) continue;
+                    || !(field.kind() == LIGHT ? player.level().dimension().equals(field.dimension()) && within(field.center(), field.radius(), player.getX(), player.getZ())
+                            : reaches(field.dimension(), field.center(), field.radius(), player.level(), player.position()))
+                    || field.kind() == LIGHT && owner(player.getServer(), field) instanceof ServerPlayer runner && com.jayptucker.heroesevolved.redshift.SlowLight.spares(runner, player)) continue;
             if (strongest == null || field.stopped() && !strongest.stopped()
                     || !strongest.stopped() && !field.stopped() && field.interval() > strongest.interval()) strongest = field;
         }

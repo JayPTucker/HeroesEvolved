@@ -124,5 +124,5 @@ hears the beats every 35 to 75 seconds before the power wakes; every line of tex
 
 The bearer's two steel hearts (`SteelHearts`) are the shards', not the power's: they are there from the last cut, before it
 wakes, and stay whatever is learned. See [new-world.md](../new-world.md), "Reusable patterns".
-- The reactions with powers that don't exist yet (Redshift, Heavyweight, Mirage, Entropy, Overgrowth).
+- The reactions with powers that don't exist yet (Heavyweight, Mirage, Entropy, Overgrowth).
 - The Seam, the way back for good, waits for the later update.

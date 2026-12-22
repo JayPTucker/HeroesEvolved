@@ -13,7 +13,10 @@ import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
 public final class SpeedCameraEvents {
     @SubscribeEvent public static void fov(ComputeFovModifierEvent event) {
         var speed = event.getPlayer().getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null && speed.hasModifier(SpeedService.STRIDE))
+        // A Redshift's view opens as they gather speed, as far as their Speed view setting says.
+        if (speed != null && speed.hasModifier(com.jayptucker.heroesevolved.redshift.Run.STRIDE) && event.getPlayer() instanceof net.minecraft.client.player.LocalPlayer me)
+            event.setNewFovModifier(Math.min(com.jayptucker.heroesevolved.client.effects.RedshiftView.widest(me), event.getNewFovModifier()));
+        else if (speed != null && speed.hasModifier(SpeedService.STRIDE))
             event.setNewFovModifier(Math.min(1.12F, event.getNewFovModifier()));
     }
 }

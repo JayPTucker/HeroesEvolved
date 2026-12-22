@@ -110,6 +110,10 @@ final class UltimateTable {
         m.put("worldwalking_thousand_doors", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.OFFENSE);
         m.put("worldwalking_other_side", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.DEFENSE);
         m.put("worldwalking_crossroads", com.jayptucker.heroesevolved.worldwalking.WorldwalkingUltimates.SUPPORT);
+        // Redshift
+        m.put("redshift_dark_star", com.jayptucker.heroesevolved.redshift.RedshiftUltimates.OFFENSE);
+        m.put("redshift_too_late", com.jayptucker.heroesevolved.redshift.RedshiftUltimates.DEFENSE);
+        m.put("redshift_everybody_run", com.jayptucker.heroesevolved.redshift.RedshiftUltimates.SUPPORT);
         return Map.copyOf(m);
     }
 }

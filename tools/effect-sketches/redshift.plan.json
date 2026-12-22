@@ -1,0 +1,94 @@
+{
+  "name": "Redshift",
+  "start": "## The idea",
+  "lead": "The plan for 2.0's fourth power.",
+  "hero": "You outrun your own light. Your path hangs behind you like a long photograph, and when you stop, the light runs it to catch up, through whoever is standing there.",
+  "search": "The design plan for Redshift, a speed power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.",
+  "scene": "Someone runs past four monsters faster than their light can follow. They stop, and the light runs back down their path, through the monsters.",
+  "play": {
+    "id": "oneroad",
+    "from": 12,
+    "still": 56
+  },
+  "colours": {
+    "main": "#3fe0cb",
+    "mark": "#ff5fa8",
+    "edge": "#1f6f68",
+    "deep": "#0b2b2b"
+  },
+  "sketch": {
+    "The idea: your light runs late": "late",
+    "One road": "oneroad",
+    "What it looks like from inside": "inside",
+    "Slow Light: its slowed time": "slowlight",
+    "Past Red (the overcharge)": "pastred",
+    "Movement and fighting: Passing style": "dodge",
+    "Getting around": "run",
+    "Move evolutions": "evolutions",
+    "Classes and Supers": "supers",
+    "Hidden techniques": "fullcircle",
+    "Flyby": "flyby",
+    "Orbit": "orbit",
+    "Dead Stop": "deadstop",
+    "Wake": "wake",
+    "Bow Shock": "bowshock"
+  },
+  "nav": [
+    [
+      "The idea",
+      "the-idea-your-light-runs-late"
+    ],
+    [
+      "One road",
+      "one-road"
+    ],
+    [
+      "Slow Light",
+      "slow-light-its-slowed-time"
+    ],
+    [
+      "Past Red",
+      "past-red-the-overcharge"
+    ],
+    [
+      "Core moves",
+      "the-five-core-moves"
+    ],
+    [
+      "Fighting",
+      "movement-and-fighting-passing-style"
+    ],
+    [
+      "Getting around",
+      "getting-around"
+    ],
+    [
+      "Branches",
+      "the-skill-tree-four-branches"
+    ],
+    [
+      "Signatures",
+      "signatures"
+    ],
+    [
+      "Supers",
+      "classes-and-supers"
+    ],
+    [
+      "Hidden",
+      "hidden-techniques"
+    ],
+    [
+      "Reactions",
+      "reactions"
+    ],
+    [
+      "Story",
+      "the-story"
+    ],
+    [
+      "Questions",
+      "open-for-the-user"
+    ]
+  ]
+}

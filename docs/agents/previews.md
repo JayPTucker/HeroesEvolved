@@ -9,11 +9,14 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
 ## Running one
 
-- **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`; `uitest/NewPowersPreview`): every
+- **The new world's powers** (`tools/new-powers-preview.init.gradle -Ppower=aurora`, or `sunborn`, `worldwalking`, `redshift`; `uitest/NewPowersPreview`): every
   move of one power, from the side, at noon and at night, and in first person, with foes that can really be thrown;
   `"-Pscenes=(b03|c0).*"` picks scenes, and the run fails if any press is refused. Two powers can be shot at once, with a shader pack too. The game
   window still hears the real keyboard: a stray Alt while a scene held W fired a dodge into two flight shots. Shoot a
-  scene again before looking for the bug.
+  scene again before looking for the bug. **`-Pflashes` measures every frame** and prints `PREVIEW_FLASH <scene> tick <n>` for
+  one unlike both its neighbours: photographs are a few frames of hundreds, so a view that flashes slips between them.
+  Add `-Pagain=12` to run each scene twelve times when a fault comes only now and then. A foe there has no goals, so
+  push it (`Scene.each`); `getNavigation().moveTo` does nothing.
 - **The compass tree** (`tools/compass-tree-preview.init.gradle`): a new power's Build page empty, half learned and full.
 - **Electrokinesis's Charge** (`tools/charge-preview.init.gradle`, `uitest/ChargeAuraPreview`, flag
   `heroes.preview.charge`, `-Ptag=<name>` for before/after sets): the field and arcs from the side, the front and two

@@ -129,16 +129,23 @@ public final class AuroraNodes {
         private final Vec3 from, to;
         private final int ride;
         private final Set<UUID> dragged = new HashSet<>();
+        /** Where it goes, for a Redshift who runs it. */
+        private final List<Vec3> line = new ArrayList<>();
+        private final boolean run;
         Rail(ServerPlayer p, Vec3 from, Vec3 to) {
             super(p, NewPowers.AURORA);
             this.from = from; this.to = to; ride = railTicks(from, to);
             pose(p, ArmPose.AURORA_CAST, RAIL_OUT + 2);
-            show(p, Piece.AURORA_RAIL, from.add(0, .2, 0), to, 1, null, ride + RAIL_OUT + 6);
+            // With a Redshift about it stands a while after the ride: run along it, they are thrown off its far end.
+            run = com.jayptucker.heroesevolved.redshift.Reactions.near(p, from);
+            for (int i = 0; run && i <= ride; i++) line.add(AuroraGeometry.rail(from, to, i / (double) ride));
+            show(p, Piece.AURORA_RAIL, from.add(0, .2, 0), to, 1, null, ride + RAIL_OUT + 6 + (run ? com.jayptucker.heroesevolved.redshift.Reactions.RAIL_STANDS : 0));
             sound(p, from, SoundEvents.TRIDENT_RIPTIDE_2.value(), .7F, 1.6F);
         }
         @Override protected boolean tick() {
             if (age <= RAIL_OUT) { if (age == RAIL_OUT) pose(p, ArmPose.AURORA_SLIDE, ride + 4); return true; }
             int t = age - RAIL_OUT;
+            if (run) com.jayptucker.heroesevolved.redshift.Reactions.rail(p, line);
             // Off early: jump or sneak, and the speed is yours.
             if (t > 3 && p.isShiftKeyDown()) { haul(p, p.getDeltaMovement().add(0, .3, 0)); return false; }
             Vec3 want = AuroraGeometry.rail(from, to, Math.min(1, t / (double) ride)), step = want.subtract(p.position());
@@ -154,7 +161,13 @@ public final class AuroraNodes {
             }
             return true;
         }
-        @Override protected void end() { ArmPosePayload.clear(p); StyleMotion.cushion(p, 80); }
+        @Override protected void end() {
+            ArmPosePayload.clear(p); StyleMotion.cushion(p, 80);
+            if (run) Casts.start(new Casts.Cast(p, NewPowers.AURORA) {
+                @Override protected boolean loose() { return true; }
+                @Override protected boolean tick() { com.jayptucker.heroesevolved.redshift.Reactions.rail(p, line); return age < com.jayptucker.heroesevolved.redshift.Reactions.RAIL_STANDS; }
+            });
+        }
     }
 
     // ---- Anvil Call

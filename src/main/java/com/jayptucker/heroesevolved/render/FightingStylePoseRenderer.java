@@ -250,6 +250,13 @@ public final class FightingStylePoseRenderer {
                 roll = 25 * Mth.sin(age * .2F);
                 twist = 5 * age * handed;
             }
+            // Redshift: once round on a hand, head over heels over the top, spun on the spot; swinging a foe they face it.
+            case RS_SWEEP, RS_LOW, RS_OVER, RS_CURL, RS_ESCAPE -> {
+                float[] turn = com.jayptucker.heroesevolved.redshift.RedshiftMotion.whole(pose, age);
+                twist = -turn[0] * handed;
+                pitch = turn[1];
+            }
+            case RS_FLING_RIGHT, RS_FLING_LEFT -> twist = com.jayptucker.heroesevolved.client.effects.setpiece.RedshiftGlow.swinging(player, body, event.getPartialTick());
             default -> posed = false;
         }
         // Carried across every change of gesture, so a dodge cut short or a blow thrown out of a stance never snaps.

@@ -20,5 +20,7 @@ public abstract class GlowColourMixin {
         else if (self.level().isClientSide && ComboClient.outlined(self)) cir.setReturnValue(ComboClient.GLOW);
         // An overcharged telepath hears every mind near (Power Amplification): outlined in red.
         else if (self.level().isClientSide && com.jayptucker.heroesevolved.client.ClientAmp.sees(self)) cir.setReturnValue(com.jayptucker.heroesevolved.client.ClientAmp.OUTLINE);
+        // Doppler (Redshift): teal while it comes, red while it goes.
+        else if (self.level().isClientSide && com.jayptucker.heroesevolved.client.ClientDoppler.sees(self)) cir.setReturnValue(com.jayptucker.heroesevolved.client.ClientDoppler.colour(self));
     }
 }

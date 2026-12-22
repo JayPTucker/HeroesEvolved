@@ -356,8 +356,9 @@ public final class Seams {
     private static void walkers(Seam s, long now) {
         if (s.still || s.age() < 10 || of(s.owner).size() < 2) return;
         for (ServerPlayer p : s.level.players()) {
-            boolean own = p == s.owner;
-            if (!own && !(WorldwalkingService.has(s.owner, "open_house") && Allies.allied(s.owner, p)) || p.isPassenger() || p.isSpectator() || Walk.walking(p) || Exile.is(p)) continue;
+            boolean own = p == s.owner, runner = com.jayptucker.heroesevolved.redshift.Reactions.runs(p);
+            // A friend who runs as fast as light needs no invitation.
+            if (!own && !((WorldwalkingService.has(s.owner, "open_house") || runner) && Allies.allied(s.owner, p)) || p.isPassenger() || p.isSpectator() || Walk.walking(p) || Exile.is(p)) continue;
             if (p.distanceToSqr(s.at()) > 9 + s.length * s.length) continue;
             Vec3 to = p.position().add(0, .95, 0), from = new Vec3(p.xo, p.yo + .95, p.zo);
             Stepped last = WAS.get(p.getUUID());
@@ -374,7 +375,8 @@ public final class Seams {
             Vec3 speed = to.subtract(from), way = p.getLookAngle(), stand = StepAside.stand(p, out.at(), way);
             if (stand == null) continue;
             StyleHits.blink(p, stand);
-            com.jayptucker.heroesevolved.newpower.Casts.launch(p, way.multiply(1, .6, 1).normalize().scale(Math.clamp(speed.length(), .2, 2.2)));
+            if (runner) com.jayptucker.heroesevolved.newpower.Casts.launch(p, com.jayptucker.heroesevolved.redshift.Reactions.through(p, to.subtract(0, .95, 0), stand, way));
+            else com.jayptucker.heroesevolved.newpower.Casts.launch(p, way.multiply(1, .6, 1).normalize().scale(Math.clamp(speed.length(), .2, 2.2)));
             WAS.put(p.getUUID(), new Stepped(null, now));
             WorldwalkingService.passed(s, out);
         }

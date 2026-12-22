@@ -38,7 +38,7 @@ import java.util.function.Function;
  * <p><b>Adding a power:</b> a {@link Look} (its colours, and where its pointer rests) and, if its art is a new kind, a
  * branch, a node, a middle and a pointer beside {@link #curtain}/{@link #beams}, {@link #lode}/{@link #drop},
  * {@link #rose}/{@link #sun} and {@link #needle}/{@link #lens}, or a class of its own in this package that draws them all
- * ({@link SeamCompass}, Worldwalking's).</p>
+ * ({@link SeamCompass}, Worldwalking's; {@link RingCompass}, Redshift's).</p>
  */
 public final class CompassTree {
     /** What a node looks like: learned, ready to learn, open but waiting for something, or not open yet. */
@@ -54,10 +54,11 @@ public final class CompassTree {
     /** Each power's look: the colours of its names, the dark behind it, and where its pointer rests. */
     private enum Look {
         AURORA(0xFFEAFFF7, 0xFF9CF5CF, 0xFF9FB3B0, 0xF003060B, -HALF_PI), SUNBORN(0xFFFFF6E2, 0xFFFFD98A, 0xFFBFAE98, 0xF0070504, -HALF_PI),
-        WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2);
+        WORLDWALKING(0xFFF4F2FF, 0xFFCDB6FF, 0xFFB4AFCC, 0xF006050C, -HALF_PI / 2),
+        REDSHIFT(0xFFFFF0F6, 0xFFFF7FC4, 0xFFA9B4B6, 0xF0060507, -HALF_PI);
         final int bright, ready, dim, dark; final float rest;
         Look(int bright, int ready, int dim, int dark, float rest) { this.bright = bright; this.ready = ready; this.dim = dim; this.dark = dark; this.rest = rest; }
-        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING; default -> AURORA; }; }
+        static Look of(String power) { return switch (power) { case "sunborn" -> SUNBORN; case "worldwalking" -> WORLDWALKING; case "redshift" -> REDSHIFT; default -> AURORA; }; }
     }
 
     static final float TAU = (float) (Math.PI * 2), HALF_PI = (float) (Math.PI / 2);
@@ -172,6 +173,7 @@ public final class CompassTree {
         g.flush();
         g.enableScissor(left, top, left + width, top + height);
         if (look == Look.WORLDWALKING) SeamCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
+        else if (look == Look.REDSHIFT) RingCompass.draw(this, g, state, learned, level, over, selected, now, mouseX, mouseY);
         else field(g, state, learned, level, selected, over, t, now, sun, inside, mouseX, mouseY);
         names(g, font, state, learned, level, over);
         g.flush();
@@ -599,6 +601,12 @@ public final class CompassTree {
             float x0 = on.px(a0, r0), y0 = on.py(a0, r0), x1 = on.px(a1, r0), y1 = on.py(a1, r0), x2 = on.px(a1, r1), y2 = on.py(a1, r1), x3 = on.px(a0, r1), y3 = on.py(a0, r1);
             point(x0, y0, c0, in); point(x1, y1, c0, in); point(x2, y2, c1, outer);
             point(x0, y0, c0, in); point(x2, y2, c1, outer); point(x3, y3, c1, outer);
+        }
+
+        /** Four corners in turn, each with its own colour (0 to 255) and strength. */
+        void quad(float x0, float y0, float[] c0, float a0, float x1, float y1, float[] c1, float a1, float x2, float y2, float[] c2, float a2, float x3, float y3, float[] c3, float a3) {
+            point(x0, y0, c0, a0); point(x1, y1, c1, a1); point(x2, y2, c2, a2);
+            point(x0, y0, c0, a0); point(x2, y2, c2, a2); point(x3, y3, c3, a3);
         }
 
         void square(float x, float y, float s, int rgb, float a) { color(rgb); tri(x, y, a, x, y + s, a, x + s, y + s, a); tri(x, y, a, x + s, y + s, a, x + s, y, a); }

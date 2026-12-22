@@ -207,14 +207,14 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Aurora's element is iron. Reactions happen on their own. Sunborn's and Worldwalking's work now; the others arrive with
+Aurora's element is iron. Reactions happen on their own. Sunborn's, Worldwalking's and Redshift's work now; the others arrive with
 the powers they need.
 
 | With | What happens |
 | --- | --- |
 | Sunborn (light) | Light through a Field Lens or Curtain bends and splits, and comes out wider |
 | Entropy (decay) | Rusted iron flakes into twice as many Lodes when torn; rust spreads across a magnetized foe |
-| Redshift (speed) | Running a Rail Line launches the runner off its far end |
+| Redshift (speed) | A Rail Line stays up 3 seconds longer with a Redshift near. Running into it takes them along and launches them off its far end |
 | Heavyweight (strength) | A thrown iron block or anvil that Aurora has magnetized homes in |
 | Shade (shadow) | Aurora's glow at night lights up shadows: a Curtain shows Shade's hidden steps |
 | Worldwalking (the between) | Your field pulls a shard along, seam and all. Iron pulled in by Borrowed Ground can be torn loose and thrown |

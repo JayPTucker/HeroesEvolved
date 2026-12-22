@@ -127,7 +127,7 @@ capstone. Skill points: 3 at Level 1, then one every level (17 at Level 15, 21 a
 plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at
 Level 1; their Supers at Level 15.
 
-The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
+The new world's powers (Aurora, Sunborn, Worldwalking, Redshift) climb to Level 30: a fourth branch opens at Level 20, a point a level makes
 33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at
 the Level each one names, and any earlier skill in the branch is enough to go on.
 
@@ -251,6 +251,9 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **worldwalking_splinter**: 3 as the shard goes in; then a seam that goes wherever they go, for 12 s. Weighted damage at unlock: 0 -> 3; budget 2.75 from 23 stamina. Code: `worldwalking/WorldwalkingNodes#splinter`.
 - **worldwalking_closing_seams**: 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Weighted damage at unlock: 0 -> 11; budget 12.6 from 52 stamina. Code: `worldwalking/ClosingSeams#tick`.
 - **worldwalking_old_self**: eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Weighted damage at unlock: 0 -> 26.5; budget 24 from 55 stamina. Code: `worldwalking/OldSelf#tick`.
+- **redshift_long_exposure**: 7+1.7*tier to every foe within 16 (twelve at most), all at once as the shutter closes. Weighted damage at unlock: 0 -> 12.4; budget 12.8 from 51 stamina. Code: `redshift/LongExposure#tick`.
+- **redshift_the_long_way_round**: 16+2.4*tier to whoever is on the line as they come through it. Weighted damage at unlock: 0 -> 21; budget 20 from 56 stamina. Code: `redshift/LongWayRound#tick`.
+- **redshift_escape_velocity**: 2 to whoever stands close to the laps; 20 blocks up, out of anything that holds. Weighted damage at unlock: 0 -> 2; budget 2.14 from 20 stamina. Code: `redshift/RedshiftNodes.Escape`.
 - **amp_lightning_cannon**: five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. Weighted damage at unlock: 0 -> 27.7; budget 36.5 from 88 stamina. Code: `combat/Ultimates; AmpUltimates.FeedbackLoop`.
 - **matter_assembly_forge_cannon**: 2 as the cage shuts, 18 from the hammer; shards 6 within 6. Weighted damage at unlock: 0 -> 26.8; budget 35.8 from 88 stamina. Code: `combat/Ultimates; AssemblyUltimates.GrandDesign`.
 - **cryokinesis_hailstorm**: 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. Weighted damage at unlock: 0 -> 27.9; budget 36.5 from 88 stamina. Code: `combat/Ultimates; CryoUltimates.GlacierFall`.
@@ -275,6 +278,7 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **aurora_iron_tide**: 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Weighted damage at unlock: 0 -> 23.9; budget 21.4 from 88 stamina. Code: `aurora/AuroraUltimates.IronTide`.
 - **worldwalking_thousand_doors**: ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Weighted damage at unlock: 0 -> 38.1; budget 38.3 from 88 stamina. Code: `worldwalking/WorldwalkingUltimates.ThousandDoors`.
 - **sunborn_sunspear**: 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on. Weighted damage at unlock: 2.5 -> 24.5; budget 24.4 from 88 stamina. Code: `sunborn/SunbornUltimates.Sunspear`.
+- **redshift_dark_star**: .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Weighted damage at unlock: 0 -> 22.9; budget 19.9 from 88 stamina. Code: `redshift/RedshiftUltimates.DarkStar`.
 - **style_pyrokinesis_lead**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_rear**: 2+.4*tier + 2 s ignition -> .8+.2*tier, no normal-jab ignition; loaded ignition remains. Weighted damage at unlock: 3.6 -> 1; budget 1 from 2 stamina. Code: `pyro/PyroCombat`.
 - **style_pyrokinesis_flourish**: 3+tier + 4 s ignition -> .4+.2*tier + 1 s ignition. Weighted damage at unlock: 7.4 -> 1.4; budget 1.39 from 5 stamina. Code: `pyro/PyroCombat`.
@@ -348,6 +352,11 @@ that would do nothing yet opens when its move does, with everything under it. Th
 - **style_worldwalking_flourish**: the third cut 1.3+.2*tier, leaving a seam. Weighted damage at unlock: 0 -> 1.5; budget 1.79 from 5 stamina. Code: `worldwalking/ShardStyle`.
 - **style_worldwalking_low**: low turning cut .9+.15*tier. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `worldwalking/ShardStyle`.
 - **style_worldwalking_counter**: the pieces cut on their way back .9, then a cut at 2x. Weighted damage at unlock: 0 -> 2.64; budget 2.12 from 8 stamina. Code: `worldwalking/ShardStyle`.
+- **style_redshift_lead**: palm or elbow in passing .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `redshift/PassingStyle`.
+- **style_redshift_rear**: palm or elbow in passing .75+.12*tier. Weighted damage at unlock: 0 -> 0.87; budget 1 from 2 stamina. Code: `redshift/PassingStyle`.
+- **style_redshift_flourish**: shoulder 1.3+.2*tier, and two images after it at .6 (earned by running). Weighted damage at unlock: 0 -> 1.5; budget 2 from 5 stamina. Code: `redshift/PassingStyle`.
+- **style_redshift_low**: low sweep .9+.15*tier, off their feet. Weighted damage at unlock: 0 -> 1.05; budget 1.39 from 5 stamina. Code: `redshift/PassingStyle`.
+- **style_redshift_counter**: the image they hit runs through them for .98, then a palm at 2x. Weighted damage at unlock: 0 -> 2.72; budget 2.12 from 8 stamina. Code: `redshift/PassingStyle`.
 
 ## Core moves
 
@@ -593,6 +602,16 @@ Switching sets on the memory wheel (or a tap of B) costs 5 stamina (2.5 with Lig
 | 3 | `worldwalking_sheathe` | 3 | 11 | 1.2s |  | 3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move |
 | 4 | `worldwalking_exile` | 6 | 16 + 4.4/s | 3.5s |  | a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second) |
 | 5 | `worldwalking_borrowed_ground` | 10 | 16 | 4.5s |  | a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands |
+
+### Redshift
+
+| Key | Move | Level | Stamina | Cooldown | Was | Pays for |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `redshift_flyby` | 1 | 8 + 4/s | 0.7s |  | past a foe up to 10 blocks off, and a palm of 2.4 that turns it round; held, on to the next (4 a second) |
+| 2 | `redshift_orbit` | 1 | 8 + 2/s | 0.8s |  | round whatever they look at and off faster, 2 to a foe in the middle; held, lap after lap (2 a second) |
+| 3 | `redshift_dead_stop` | 3 | 10 + 3/s | 1s |  | the late light brought home, 1.5 for each image that goes through somebody (three at Level 3); held, Slow Light, 3 a second and an image a second |
+| 4 | `redshift_wake` | 6 | 14 | 3s |  | foes, shots and TNT towed along the road, 1.8 as they are thrown off it; held, a road for friends for 10 s |
+| 5 | `redshift_bow_shock` | 10 | 16 + 4/s | 4s |  | a front of 4.6 up to 16 blocks out, turning shots; held, carried ahead as they run (4 a second) |
 
 ## Fighting styles
 
@@ -938,10 +957,20 @@ power's Offense Super deals less than its Signature or any of its skills.
 | worldwalking | Thousand Doors | super:offense | free | a full Super meter |
 | worldwalking | Other Side | super:defense | free | a full Super meter |
 | worldwalking | Crossroads | super:support | free | a full Super meter |
+| redshift | Doppler | skill | 17 (was 14) | 12s |
+| redshift | Long Exposure | skill | 51 (was 50) | 45s |
+| redshift | There and Back | skill | 20 (was 18) | 12s |
+| redshift | Take the Speed | skill | 17 (was 14) | 6s |
+| redshift | Escape Velocity | skill | 20 (was 18) | 9s |
+| redshift | Out of Sight | skill | 23 (was 22) | 15s |
+| redshift | The Long Way Round | skill | 56 (was 58) | 45s (was 60s) |
+| redshift | Dark Star | super:offense | free | a full Super meter |
+| redshift | Too Late | super:defense | free | a full Super meter |
+| redshift | Everybody Run | super:support | free | a full Super meter |
 
 ## Every damage review
 
-Checked 299 tree actives, signatures and Ultimates, and 98 fighting-style moves across all 20 powers.
+Checked 309 tree actives, signatures and Ultimates, and 105 fighting-style moves across all 20 powers.
 Each complete sequence is measured at its unlock tier, before optional upgrades, stored-resource bonuses, armor or resistance.
 Supers are measured at Ultimate Level 1; Levels 2 to 5 multiply on top (SuperMeter.boost), outside the table.
 Offense Ultimates include their compulsory 10% damage bonus. Typical targets are one for a single hit, two for a narrow
@@ -1180,6 +1209,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `worldwalking_skip` | 5 | 21 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Skip: foes within 8 frozen for 1 s; cracks two shards (`worldwalking/WorldwalkingNodes`) |
 | `worldwalking_closing_seams` | 4 | 52 | 3 | 0.5 | 4 / 0 blocks | 11 / 12.6 | changed | 9+.8*tier as the cage slams; 2 to whoever tries to walk out of it. Telegraphed for 1.1 s of cutting, then shut at 1.7 s; walking out of the cage costs the 2. (`worldwalking/ClosingSeams#tick`) |
 | `worldwalking_old_self` | 5 | 55 | 1 | 1 | 4 / 0 blocks | 26.5 / 24 | changed | eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam. Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash). (`worldwalking/OldSelf#tick`) |
+| `redshift_long_exposure` | 4 | 51 | 3 | 0 | 5 / 0 blocks | 12.4 / 12.8 | changed | 7+1.7*tier to every foe within 16 (twelve at most), all at once as the shutter closes. Nothing lands for 3 s, and a foe that has left the picture by then isn't in it. (`redshift/LongExposure#tick`) |
+| `redshift_the_long_way_round` | 5 | 56 | 2 | 0 | 0 / 0 blocks | 21 / 20 | changed | 16+2.4*tier to whoever is on the line as they come through it. Telegraphed by rings bunching up behind the foe on a line fixed at the start; stepping off it beats it. (`redshift/LongWayRound#tick`) |
+| `redshift_escape_velocity` | 3 | 20 | 2 | 0 | 5 / 20 blocks | 2 / 2.14 | changed | 2 to whoever stands close to the laps; 20 blocks up, out of anything that holds (`redshift/RedshiftNodes.Escape`) |
+| `redshift_doppler` | 3 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Doppler: 10 s of seeing what moves within 32 through walls, by which way it is going (`redshift/RedshiftNodes`) |
+| `redshift_there_and_back` | 3 | 20 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: There and Back: a friend, a villager or something dropped fetched from up to 48 blocks off (`redshift/RedshiftNodes`) |
+| `redshift_take_the_speed` | 4 | 17 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Take the Speed: a moving thing stopped, and an image for it (`redshift/RedshiftNodes`) |
+| `redshift_out_of_sight` | 5 | 23 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Out of Sight: 4 s unseen; striking ends it (`redshift/RedshiftNodes`) |
 | `amp_lightning_cannon` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.7 / 36.5 | changed | five jolts of 1.5, then 14 as the ball is driven home; 5 to up to four near. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AmpUltimates.FeedbackLoop`) |
 | `matter_assembly_forge_cannon` | 1 | 88 | 1 | 5.5 | 0 / 0 blocks | 26.8 / 35.8 | changed | 2 as the cage shuts, 18 from the hammer; shards 6 within 6. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; AssemblyUltimates.GrandDesign`) |
 | `cryokinesis_hailstorm` | 1 | 88 | 1 | 5 | 0 / 0 blocks | 27.9 / 36.5 | changed | 3 as the prism seals, 18 as the glacier shatters it; 6 within the impact. An Offense Ultimate: the foe is held for the whole cinematic, so the hold is its control; the splash is two bystanders at 40%. (`combat/Ultimates; CryoUltimates.GlacierFall`) |
@@ -1204,6 +1240,9 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `aurora_iron_tide` | 1 | 88 | 3 | 2 | 0 / 0 blocks | 23.9 / 21.4 | changed | 5+tier/2 as the wave takes them, 1.5 every 8 ticks while it carries them, 8+tier as it crashes. Only foes in iron ride it all the way; anyone else is bowled aside before the crash. (`aurora/AuroraUltimates.IronTide`) |
 | `worldwalking_thousand_doors` | 1 | 88 | 1 | 3.8 | 0 / 0 blocks | 38.1 / 38.3 | changed | ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near. Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%. (`worldwalking/WorldwalkingUltimates.ThousandDoors`) |
 | `sunborn_sunspear` | 1 | 88 | 3 | 0 | 0 / 0 blocks | 24.5 / 24.4 | changed | 12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on (`sunborn/SunbornUltimates.Sunspear`) |
+| `redshift_dark_star` | 1 | 88 | 3 | 3 | 0 / 0 blocks | 22.9 / 19.9 | changed | .6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out. Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck. (`redshift/RedshiftUltimates.DarkStar`) |
+| `redshift_too_late` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Too Late: 8 s of blows and shots at friends within 12 landing on where they were (`combat/Ultimates (Defense and Support)`) |
+| `redshift_everybody_run` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Everybody Run: 12 s of friends within 24 running, mending and leaving late light, which comes home together (`combat/Ultimates (Defense and Support)`) |
 | `aurora_magnetosphere` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12 (`combat/Ultimates (Defense and Support)`) |
 | `aurora_northern_lights` | 1 | 79 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little (`combat/Ultimates (Defense and Support)`) |
 | `sunborn_aureole` | 1 | 74 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: Aureole: 12 s of shots drunk, outside blows at 40% and inside ones at 75%, within 7 (`combat/Ultimates (Defense and Support)`) |
@@ -1353,6 +1392,13 @@ a successful evasion; full holding time and an immediate shattering/releasing bl
 | `style_worldwalking_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
 | `style_worldwalking_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`worldwalking/ShardStyle`) |
 | `style_worldwalking_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.64 / 2.12 | changed | the pieces cut on their way back .9, then a cut at 2x. Earned by a blow slipped; its price is the dodge's. (`worldwalking/ShardStyle`) |
+| `style_redshift_lead` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | palm or elbow in passing .75+.12*tier (`redshift/PassingStyle`) |
+| `style_redshift_rear` | 1 | 2 | 1 | 0 | 0 / 0 blocks | 0.87 / 1 | changed | palm or elbow in passing .75+.12*tier (`redshift/PassingStyle`) |
+| `style_redshift_flourish` | 2 | 5 | 1 | 0 | 1 / 0 blocks | 1.5 / 2 | changed | shoulder 1.3+.2*tier, and two images after it at .6 (earned by running) (`redshift/PassingStyle`) |
+| `style_redshift_low` | 2 | 5 | 3 | 0 | 0 / 0 blocks | 1.05 / 1.39 | changed | low sweep .9+.15*tier, off their feet (`redshift/PassingStyle`) |
+| `style_redshift_dodge` | 2 | 8 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`redshift/PassingStyle`) |
+| `style_redshift_back_dodge` | 2 | 11 | 1 | 0 | 0 / 0 blocks | — | utility / conditional | 0: moves only (`redshift/PassingStyle`) |
+| `style_redshift_counter` | 2 | 8 | 1 | 0 | 0 / 5 blocks | 2.72 / 2.12 | changed | the image they hit runs through them for .98, then a palm at 2x. Earned by a blow slipped; its price is the dodge's. (`redshift/PassingStyle`) |
 
 ## End portal offerings
 

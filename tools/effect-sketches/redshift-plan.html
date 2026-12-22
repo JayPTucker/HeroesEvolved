@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redshift plan</title>
+<meta name="claude:search" content="The design plan for Redshift, a speed power planned for a Minecraft mod, to read and review beside its moving effect sketches: the rule it is built on, five core moves with six presses each, evolutions, four skill branches, signatures, supers, hidden techniques, reactions, story and open questions. A dark page with a moving sketch of the power at the top.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--main:#3fe0cb;--mark:#ff5fa8;--edge:#1f6f68;--deep:#0b2b2b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--main)}
+.hero{position:relative;height:min(62vh,600px);min-height:440px;background:#03060b;overflow:hidden}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero div{position:absolute;left:0;right:0;bottom:0;padding:90px max(5vw,16px) 22px;background:linear-gradient(transparent,rgba(7,8,13,.82) 45%,var(--bg))}
+h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:600}
+.hero p{margin:10px 0 0;max-width:62ch;font-size:19px;line-height:1.45}
+.lead{padding:18px max(5vw,16px) 26px;color:var(--dim)}
+.lead p{margin:0;max-width:74ch}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);background:var(--panel);border-block:1px solid var(--line)}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a:hover{background:var(--deep)}
+a:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+.part{padding:34px max(5vw,16px) 30px;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.part:last-of-type{border:0;padding-bottom:70px}
+h2{margin:0 0 12px;font-size:30px;line-height:1.15;font-weight:600}
+h3{margin:30px 0 8px;font-size:21px;font-weight:600}
+h3 small{color:var(--dim);font-size:15px;font-weight:400;margin-left:6px}
+.watch{display:inline-block;margin-left:10px;padding:5px 12px;border:1px solid var(--edge);border-radius:20px;background:var(--deep);font-size:14px;line-height:1.3;font-weight:400;text-decoration:none;vertical-align:middle;white-space:nowrap}
+.watch:hover{border-color:var(--main)}
+p,.part>ul,.part>ol{max-width:74ch}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:7px 0}
+li::marker{color:var(--mark)}
+table{width:100%;border-collapse:collapse;margin:14px 0 18px;font-size:16px}
+th{text-align:left;color:var(--dim);font-weight:400;font-size:14px;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:10px 14px 10px 0;border-bottom:1px solid #1a1e2b;vertical-align:top;line-height:1.5}
+td:last-child{max-width:70ch}
+.move{margin-top:26px;padding:16px 18px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.move h3{margin:0 0 10px;font-size:23px}
+dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px}
+dt{color:var(--main);font-size:14px}
+dd{margin:2px 0 0;font-size:16px;line-height:1.45}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}.hero p{font-size:17px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.6em;margin-inline-start:-7em;color:var(--dim);font-size:14px;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="hero">
+<canvas id="film" aria-label="Someone runs past four monsters faster than their light can follow. They stop, and the light runs back down their path, through the monsters."></canvas>
+<div>
+<h1>Redshift</h1>
+<p>You outrun your own light. Your path hangs behind you like a long photograph, and when you stop, the light runs it to catch up, through whoever is standing there.</p>
+</div>
+</div>
+<div class="lead"><p>The plan for 2.0's fourth power. Nothing is built: every name, number and line is a suggestion until you've looked at it. <a href="redshift.html">Watch the effect sketches</a> · <a href="redshift-tree.html">Try the skill tree</a> · <a href="#open-for-the-user">Go to the questions for you</a><br>Other powers: <span data-powers="sketch" data-lead></span></p></div>
+<nav aria-label="Sections"><a href="#the-idea-your-light-runs-late">The idea</a><a href="#one-road">One road</a><a href="#slow-light-its-slowed-time">Slow Light</a><a href="#past-red-the-overcharge">Past Red</a><a href="#the-five-core-moves">Core moves</a><a href="#movement-and-fighting-passing-style">Fighting</a><a href="#getting-around">Getting around</a><a href="#the-skill-tree-four-branches">Branches</a><a href="#signatures">Signatures</a><a href="#classes-and-supers">Supers</a><a href="#hidden-techniques">Hidden</a><a href="#reactions">Reactions</a><a href="#the-story">Story</a><a href="#open-for-the-user">Questions</a></nav>
+<main>
+<section class="part" id="the-idea-your-light-runs-late">
+<h2>The idea: your light runs late <a class="watch" href="redshift.html#late">Watch it</a></h2>
+<p>You run faster than your own light can follow. Wherever you go, you are there first, and the light that shows you arrives afterwards.</p>
+<p>So the world always sees you a moment ago. Your path hangs behind you like a long photograph of someone running past, and foes swing at a you that has already left. Then you stop, your light catches up, and everything you did arrives with it.</p>
+<ul><li><b>What it is for:</b> skirmishing. In fast, out the far side, round something, and gone. You win by where you ran and where you chose to stop.</li><li><b>Palette:</b> three colours that always mean the same thing. <b>Teal</b> is what's coming: light squeezed ahead of you. <b>Ember red</b> is what's leaving: light stretched out behind you, cooling as it goes. <b>Hot magenta</b> is the moment something arrives. In between are your own colours, because the smear is made of you.</li><li><b>Its shapes</b> are a long photograph's: broad smears, rings bunched up ahead and spread wide behind, and late images of you.</li><li><b>Element:</b> speed. See "Reactions".</li><li><b>Never</b> gold and never lightning. Those are Superspeed's.</li></ul>
+</section>
+<section class="part" id="one-road">
+<h2>One road <a class="watch" href="redshift.html#oneroad">Watch it</a></h2>
+<p>This is the rule the whole power is made of.</p>
+<ul><li><b>The path you just ran is your road.</b> It hangs in the air as a smear of you, as tall as you are, and lies on the ground as a broad ember red band. Every four blocks along it stands a <b>late image</b>: you, in your own skin, armour and gear, caught in mid-stride and slowly reddening.</li><li><b>Foes see your light, not you.</b> They go for the nearest image, so they crowd onto your road by themselves.</li><li><b>When you stop, your light catches up.</b> About a second later it sets off. Every image runs down the road to you, one after another, through whatever is standing there <i>now</i>, and hits as hard as you would have at that speed.</li><li><b>So where you stop is the aim.</b> A foe near the end of the road has all your light go through it. One near the start has almost none.</li><li><b>You only ever have one road.</b> All five moves do something to it: lay it, bend it, bring the light down it, make things ride along it, or let go of what you were pushing ahead of it.</li><li><b>It is fair to be hit by.</b> Everyone can see the road and the images on it. Step off the red and the light goes by. A shield turned the right way stops it.</li><li><b>Your light only does what you did.</b> The images never fight, think or choose. They are you, seen late.</li></ul>
+</section>
+<section class="part" id="how-it-plays-run-bend-stop">
+<h2>How it plays: run, bend, stop</h2>
+<ol><li><b>Run.</b> Your road rolls out behind you, straight through the foes you want.</li><li><b>Bend.</b> Swing round something, or somebody. You come off it faster, and the road goes with you.</li><li><b>Stop.</b> Dead, in one step, wherever most of them have ended up behind you. Your light does the rest.</li></ol>
+<p><b>Or hold the stop,</b> and hold your light back with it. The place goes red, everyone in it but you nearly stops, and you have a few seconds to run your road exactly where you want it. That's Slow Light, below.</p>
+<p><b>The late images are your gauge.</b> You can have three out at Level 1, up to nine at Level 30. More images means a longer road and a heavier arrival. Standing still they come home one at a time, softly, and hurt nobody. A small ring in the top-left row counts them. In Slow Light they're also your seconds. Nothing else has to be watched.</p>
+<p><b>In a tight place</b> you don't need a long run: each pass, dodge and lap round a foe also leaves an image.</p>
+</section>
+<section class="part" id="what-it-looks-like-from-inside">
+<h2>What it looks like from inside <a class="watch" href="redshift.html#inside">Watch it</a></h2>
+<p>The world bends for you alone, and it means the same thing everywhere: teal is coming, red is leaving.</p>
+<ul><li><b>Ahead</b>, the view squeezes toward where you're going and turns teal. <b>At the edges</b> it stretches and reddens.</li><li><b>At night</b> the stars crowd together in front of you.</li><li><b>When you stop</b>, everything snaps back to its own colours, and your images rush past your shoulders into you.</li><li>A slider in Settings turns the bending down or off (<i>Speed view</i>, starting at half). The colour at the edges stays, so you can still read your speed.</li><li><b>In Slow Light</b> all of it goes red but you, your friends and your own hands, and sounds sink an octave or more. What's coming at you still has teal pressed up in front of it, so a shot can be read and leaned round.</li></ul>
+</section>
+<section class="part" id="slow-light-its-slowed-time">
+<h2>Slow Light: its slowed time <a class="watch" href="redshift.html#slowlight">Watch it</a></h2>
+<p>Light that has been stretched is red, and a clock seen in red light runs slow. That much is true of real light. Redshift can do it to a whole place. <b>Hold Dead Stop</b> (Level 3) and you hold your own light back. You stop dead, and everything else very nearly does too.</p>
+<ul><li><b>The red washes out from your road</b> over everything within 16 blocks of it, and of you. Foes, shots, blasts, fuses, falling things and rain all go ember red and slow. Your hands are free as soon as it opens: let go of the key and run, turn and fight at your own pace. Press it again to let go.</li><li><b>The faster you go, the slower they go.</b> Half speed while you stand still, a quarter while you run, an eighth flat out. Standing about in it wastes it.</li><li><b>Your late images are the seconds.</b> Each second uses up one, the oldest first, and an image you spend won't strike. So you get 3 seconds at Level 3, 5 at Level 10, 7 at 20 and 9 at 30, and all through it you're choosing: more time, or a heavier blow when it ends.</li><li><b>You draw your road through them.</b> While it lasts your road doesn't fade. Run past one foe, round the next and behind a third, and your light will go exactly that way.</li><li><b>It ends teal.</b> The edge of the place turns teal and sweeps in to you, and time picks up as it passes. Then the light you kept comes down the whole road.</li><li><b>Spend your last image and there's no light left</b> to see by: you're Left Behind for a second (see "Past Red").</li><li><b>Friends keep their own time,</b> and their own colours. Your light parts round them.</li><li><b>A boss</b> never goes slower than half.</li><li><b>The place itself doesn't slow:</b> water, machines and crops carry on. The red passes over them too quickly.</li></ul>
+<p>It costs 10 stamina to start and 3 a second, the run included. There's no wait before the next one, but you need at least two images out, and the ones you spent have to be earned again by moving.</p>
+<p><b>What your other moves do in it</b></p>
+<table class="stack"><thead><tr><th>Move</th><th>In Slow Light</th></tr></thead><tbody>
+<tr><td>Flyby</td><td>Your palm still turns a foe round, but slowly. When time picks up it finishes with its back to you</td></tr>
+<tr><td>Orbit</td><td>Swing round a shot that's hanging there and it leaves the way it came, half as fast again</td></tr>
+<tr><td>Wake</td><td>Hung shots, falling things and lit TNT come along behind you. Tow them where you like and let go</td></tr>
+<tr><td>Bow Shock</td><td>The front stands where you left it and goes when time does. Leave one on either side of a crowd</td></tr>
+</tbody></table>
+<p><b>What beats it.</b> It's short, and everyone can see it coming. Get 16 blocks clear of the road and you're out of it. Catch the runner before they have images out and there's nothing to hold. Anyone with speed of their own (Superspeed, or another Redshift at a run) wades through it instead of crawling. Where two slowed places overlap, the slower one wins. In someone else's <i>stopped</i> time a Redshift is held like anyone: light doesn't move there, so neither do they.</p>
+</section>
+<section class="part" id="past-red-the-overcharge">
+<h2>Past Red (the overcharge) <a class="watch" href="redshift.html#pastred">Watch it</a></h2>
+<p>Run flat out with every image out and a ring of colour gathers in the air ahead of you: the <b>Starbow</b>, teal inside, magenta, red outside. Sixty blocks close it. Press Flyby and Orbit together to run through it.</p>
+<ul><li><b>For 8 seconds you're past red.</b> Your light has stretched until no eye can see it. Nobody sees you, only heat shimmering over the ground. There's no limit to your road, and passing costs nothing. (There's no Slow Light, though: your light is too far behind to hold.)</li><li><b>The risk is how far behind you left your light.</b> When you stop you're <b>Left Behind</b>: no light reaches you. Your view goes dark and grey, your moves won't answer, and foes can see you standing there.</li><li><b>Then it comes.</b> All of it, down the whole road, in one long roar, through everything on it. The dark ends as it reaches you: 2 seconds, and one more for each second you stayed past 8.</li><li><b>You can go and meet it.</b> Run back along your road and the dark ends sooner, but your light has less road left to run, so less of it lands.</li></ul>
+<p>The best part of the overcharge and the price for it are the same thing: your light on its way home.</p>
+</section>
+<section class="part" id="a-body-that-grows">
+<h2>A body that grows</h2>
+<table class="stack"><thead><tr><th>Level</th><th>How Redshift looks</th></tr></thead><tbody>
+<tr><td>1</td><td>Three images. At speed your leading edge goes teal and your heels leave red</td></tr>
+<tr><td>10</td><td>Five. Even at rest you're a little late: your shadow follows you a step behind</td></tr>
+<tr><td>20</td><td>Seven. Turn your head and a red outline of it turns after you. At speed a bow of teal light rides ahead</td></tr>
+<tr><td>30</td><td>Nine. An arc of the Starbow stands behind your shoulders at rest, and closes ahead of you as you run</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-five-core-moves">
+<h2>The five core moves</h2>
+<p>Each changes with how you press it.</p>
+<section class="move"><h3>Flyby <small>Level 1</small> <a class="watch" href="redshift.html#flyby">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Go straight past the foe you look at, up to 10 blocks off, and out its far side. Your palm turns it round as you pass</dd></div><div><dt>Hold</dt><dd>Keep going, foe to foe, stitching your road through the crowd</dd></div><div><dt>In the air</dt><dd>Come down past it at a slant and run on</dd></div><div><dt>Sprinting</dt><dd>Straight through a whole line of them, without slowing</dd></div><div><dt>Sneaking</dt><dd>There and back: you end where you began, so your light goes through it twice</dd></div><div><dt>Right after a dodge</dt><dd>Under the blow, and out behind</dd></div></dl></section>
+<section class="move"><h3>Orbit <small>Level 1</small> <a class="watch" href="redshift.html#orbit">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Swing once round the foe, tree, post or corner you look at, and off where you aim, faster</dd></div><div><dt>Hold</dt><dd>Keep swinging: each lap is tighter, quicker, and leaves an image</dd></div><div><dt>In the air</dt><dd>Over the top of it and down behind</dd></div><div><dt>Sprinting</dt><dd>A hairpin: turn back along your own road at full speed</dd></div><div><dt>Sneaking</dt><dd>One hand down, one low sweep: everything within 3 blocks loses its feet</dd></div><div><dt>Right after a dodge</dt><dd>Round the attacker, who turns on the spot looking for you</dd></div></dl></section>
+<section class="move"><h3>Dead Stop <small>Level 3</small> <a class="watch" href="redshift.html#deadstop">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Stop in one step, from any speed. Your light comes down the road</dd></div><div><dt>Hold</dt><dd><b>Slow Light:</b> hold your light back and everything else nearly stops with it, for a second an image</dd></div><div><dt>In the air</dt><dd>Stop in the air, and hang there until it reaches you</dd></div><div><dt>Sprinting</dt><dd>Don't stop: it catches you on the run, at half its weight</dd></div><div><dt>Sneaking</dt><dd>Turn round and go to meet it. You and your light run into each other, and the flash throws everyone near</dd></div><div><dt>Right after a dodge</dt><dd>The image they struck comes first, straight through them</dd></div></dl></section>
+<section class="move"><h3>Wake <small>Level 6</small> <a class="watch" href="redshift.html#wake">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Foes beside your road are dragged along behind you. Turn hard and they fly off the outside</dd></div><div><dt>Hold</dt><dd>Leave the road open for 10 seconds: friends who step on are run along it to its end</dd></div><div><dt>In the air</dt><dd>The road keeps the arc of your jump: a ramp anyone can run</dd></div><div><dt>Sprinting</dt><dd>One foe is towed wherever you go. Stop, and it goes on without you</dd></div><div><dt>Sneaking</dt><dd>The road curls round you: shots and foes go round and out again</dd></div><div><dt>Right after a dodge</dt><dd>The attacker is pulled past you by its own lunge</dd></div></dl></section>
+<section class="move"><h3>Bow Shock <small>Level 10</small> <a class="watch" href="redshift.html#bowshock">Watch it</a></h3><dl><div><dt>Tap</dt><dd>Stop short, and the light you were pushing goes on without you: a front that throws foes and turns shots</dd></div><div><dt>Hold</dt><dd>Carry it ahead of you as you run: foes are shoved aside, shots flatten on it (held drain)</dd></div><div><dt>In the air</dt><dd>Push it down: rings bunch on the ground and burst where you land</dd></div><div><dt>Sprinting</dt><dd>Throw it ahead and run on behind it</dd></div><div><dt>Sneaking</dt><dd>Leave it standing for 6 seconds. Shots going your way leave it twice as fast; shots coming at you slow to a walk and drop</dd></div><div><dt>Right after a dodge</dt><dd>Point blank, into the face</dd></div></dl></section>
+<ul><li><b>Until Dead Stop opens at Level 3</b> your light comes home when you let go of Forward, at half its weight.</li><li><b>A boss</b> isn't fooled for long: it goes for the images until one hits it, then for you, for 2 seconds. Nothing drags it. An arrival still lands.</li><li><b>Friends</b> are never hit by your light. It parts round them.</li><li><b>Bow Shock's front</b> grows with how long you've been running straight.</li></ul>
+</section>
+<section class="part" id="movement-and-fighting-passing-style">
+<h2>Movement and fighting: Passing style <a class="watch" href="redshift.html#dodge">Watch it</a></h2>
+<p>Redshift fights on the shared fighting-style engine, with Pyrokinesis as the bar for how it moves. <b>Every strike goes past.</b> You never stand in front of a foe trading blows.</p>
+<ul><li><b>Three passes:</b> a palm to the ribs as you go by; the heel turned, and an elbow on the way back; a shoulder straight through, and dead still. The third pass stops you, so the first two images arrive right behind it.</li><li><b>The dodge is Late:</b> you were already a step away, and the blow lands on your light. Up to 5 blocks, with an evasion window.</li><li><b>The counter:</b> the image they hit turns teal and runs through them to you.</li><li><b>At rest</b> you stand straight, quite still, hands loose. Everything about you gets there a moment later: the dust, the wind, the sound of your feet.</li></ul>
+<p><b>How the body moves,</b> in four families:</p>
+<table class="stack"><thead><tr><th>Family</th><th>What the body does</th></tr></thead><tbody>
+<tr><td><b>The run</b></td><td>One long line from heel to head, tipped far forward, arms drawn back and low, in long skater's strides. Superspeed runs in a coil with pumping fists; this is the opposite</td></tr>
+<tr><td><b>The pass</b></td><td>The hips turn first, then the shoulders, then the open hand. The head keeps looking where you're going</td></tr>
+<tr><td><b>The swing</b></td><td>The body hangs out over the turn from one planted foot or hand, and leaves it like a thrown stone</td></tr>
+<tr><td><b>The stop</b></td><td>Upright in a single tick, with no skid. Superspeed skids. Then the cloth, the dust and the light arrive</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="getting-around">
+<h2>Getting around <a class="watch" href="redshift.html#run">Watch it</a></h2>
+<p>Outside the tree, for every Redshift.</p>
+<ul><li><b>The Run (Level 1).</b> There is no key and no speed setting. Sprint, and keep sprinting: you gather speed over about twenty blocks, up to 3 times a sprint at Level 1 and 8 times at Level 30. Running flat out spends 3 stamina a second.</li><li><b>Curves are free, corners cost.</b> A wide turn keeps your speed, a sharp one loses half of it, unless you swing round something. Reading the ground for the next post is what makes a good runner.</li><li><b>Across water (Level 3)</b> for as long as you keep moving.</li><li><b>Banking (Level 6).</b> Run at a wall on a slant and you ride along it, leaning out, for as long as your speed holds. Jump to come off it faster. (Superspeed runs straight up a wall; you ride along it.)</li><li><b>Horizon (Level 20).</b> Look at ground you can see, up to 160 blocks off, and hold Orbit. You're there. Your road stays open for ten seconds, and friends who step on are run along it to you.</li></ul>
+</section>
+<section class="part" id="move-evolutions">
+<h2>Move evolutions <a class="watch" href="redshift.html#evolutions">Watch it</a></h2>
+<p>Five times, you pick one of two versions of a core move, for good until a respec.</p>
+<table class="stack"><thead><tr><th>Level</th><th>Move</th><th>Evolution A</th><th>Evolution B</th></tr></thead><tbody>
+<tr><td>10</td><td>Flyby</td><td><b>Both Ways:</b> you pass, turn and pass back on one press, leaving your road doubled</td><td><b>Straight Line:</b> one run of 24 blocks through everything, armour too, which shoves the last one off its feet</td></tr>
+<tr><td>10</td><td>Orbit</td><td><b>Long Orbit:</b> hold on as long as you like; the foe in the middle is spun until it can't stand</td><td><b>Let Fly:</b> you keep your place, and it's the foe that gets swung, and thrown where you look</td></tr>
+<tr><td>14</td><td>Wake</td><td><b>Crack the Whip:</b> what you drag flies off a turn twice as far, and knocks down whatever it hits</td><td><b>Open Road:</b> roads you leave open last 30 seconds and run both ways</td></tr>
+<tr><td>14</td><td>Bow Shock</td><td><b>Wide Front:</b> nine blocks across, and it sweeps a room</td><td><b>Needle:</b> squeezed to a point: 32 blocks, through armour and shields</td></tr>
+<tr><td>23</td><td>Dead Stop</td><td><b>No Brakes:</b> you needn't stop. Your light catches you on the run at its full weight, and a new road starts at once</td><td><b>All on One:</b> every image leaves the road and goes for the foe you look at</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-skill-tree-four-branches">
+<h2>The skill tree: four branches</h2>
+<p>Three branches open from Level 1 and the fourth, <b>Starbow</b>, from Level 20. Capstones open at 18; Evolving at 20 holds a second; Level 30 holds a third. Every node is an interaction, not a stat bonus.</p>
+<p>You get 33 skill points by Level 30 and the whole tree costs about 50, so a build is a choice. Any earlier skill in the same branch opens the next.</p>
+<h3>Ahead (teal: striking, and what you push)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Running Start</b></td><td>Passive</td><td>After 20 blocks flat out, the next foe you touch is thrown, and hurt again by whatever it hits</td></tr>
+<tr><td>3</td><td><b>Let Go</b></td><td>Passive</td><td>Whatever you throw or shoot on the run leaves your hand at your speed: arrows, snowballs, tridents, potions</td></tr>
+<tr><td>6</td><td><b>Doppler</b></td><td>Active</td><td>A ring of light runs out from you and back. For 10 seconds everything moving within 32 blocks shows through walls: teal if it's coming, red if it's going</td></tr>
+<tr><td>10</td><td><b>Both Ways / Straight Line</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>10</td><td><b>Long Exposure</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>14</td><td><b>Wide Front / Needle</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>18</td><td><b>Beaten to It</b></td><td>Capstone</td><td>An arrival breaks whatever a foe was about to do: a drawn bow, a spell, a swing. A boss's too, once every 30 seconds</td></tr>
+</tbody></table>
+<h3>Behind (red: the road, and who rides it)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Tailwind</b></td><td>Passive</td><td>Friends beside your road run faster, toward you</td></tr>
+<tr><td>3</td><td><b>Look Back</b></td><td>Passive</td><td>A foe you pass turns to face your light, and stays turned for a second</td></tr>
+<tr><td>6</td><td><b>There and Back</b></td><td>Active</td><td>Run to a friend, a villager or a dropped item you can see, up to 48 blocks off, and be back with them where you stood</td></tr>
+<tr><td>10</td><td><b>Take the Speed</b></td><td>Active</td><td>Touch something that's moving and it stops: an arrow drops, a charge ends, a falling friend lands softly. Its speed is yours, and leaves you an image</td></tr>
+<tr><td>14</td><td><b>Crack the Whip / Open Road</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Carried Off</b></td><td>Passive</td><td>A foe's shot that crosses your road is carried away along it</td></tr>
+<tr><td>18</td><td><b>Old Light</b></td><td>Capstone</td><td>Your road no longer fades when you walk away from it. Lay one, leave, and bring the light down it up to a minute later</td></tr>
+</tbody></table>
+<h3>Curve (turning, dodging, getting clear)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Lean In</b></td><td>Passive</td><td>A sharp turn beside anything solid costs you no speed</td></tr>
+<tr><td>3</td><td><b>Already Gone</b></td><td>Passive</td><td>A foe that strikes your light stumbles through it, and can't strike again for a second</td></tr>
+<tr><td>6</td><td><b>Second Orbit</b></td><td>Passive</td><td>Swing from one foe straight to the next and each swing is faster, up to five</td></tr>
+<tr><td>6</td><td><b>Escape Velocity</b></td><td>Active</td><td>Three laps on the spot and straight up, 20 blocks, out of webs, grabs and anything else holding you</td></tr>
+<tr><td>10</td><td><b>Long Orbit / Let Fly</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>14</td><td><b>Figure of Eight</b></td><td>Passive</td><td>Swing round two foes one after the other and they're pulled together behind you, head to head</td></tr>
+<tr><td>14</td><td><b>Stolen Seconds</b></td><td>Passive</td><td>In Slow Light, each foe you pass for the first time gives you a second back</td></tr>
+<tr><td>18</td><td><b>Close Pass</b></td><td>Capstone</td><td>A blow or shot that misses you by less than a block leaves you an image, and nothing can touch you for half a second</td></tr>
+</tbody></table>
+<h3>Starbow (opens at Level 20)</h3>
+<table class="stack"><thead><tr><th>Level</th><th>Node</th><th>Kind</th><th>What it does</th></tr></thead><tbody>
+<tr><td>20</td><td><b>Wide Bow</b></td><td>Passive</td><td>The Starbow closes in half the distance, and waits 10 seconds for you if you stop</td></tr>
+<tr><td>21</td><td><b>Out of Sight</b></td><td>Active</td><td>Step out of sight for 4 seconds, with only a shimmer to show where you are. Foes lose you. Striking ends it</td></tr>
+<tr><td>23</td><td><b>No Brakes / All on One</b></td><td>Evolution</td><td>See above</td></tr>
+<tr><td>25</td><td><b>The Long Way Round</b></td><td>Signature</td><td>See "Signatures"</td></tr>
+<tr><td>27</td><td><b>On Its Way</b></td><td>Passive</td><td>While you're Left Behind, your light leaves the road for any foe within 4 blocks of it</td></tr>
+<tr><td>27</td><td><b>Time Enough</b></td><td>Passive</td><td>In Slow Light and past red, your hands keep up with your feet: you mine, build, eat and open chests five times as fast</td></tr>
+<tr><td>30</td><td><b>Nothing Faster</b></td><td>Capstone</td><td>You're never Left Behind. When Past Red ends, your light is already there, and all of it lands</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="signatures">
+<h2>Signatures</h2>
+<ul><li><b>Long Exposure (Level 10, Ahead).</b> The world within 16 blocks dims, as if a shutter had opened. For three seconds nobody can follow you, and what they see isn't a smear but a photograph: you, sharp and in your own colours, at every foe at once, each of you caught in the middle of a different blow. You walk out of the edge of the picture and stop with your back to it. The shutter closes, and every blow lands.</li><li><b>The Long Way Round (Level 25, Starbow).</b> You turn your back on your foe and run away, over the horizon. For a moment there's nothing. Rings start to bunch along the ground <i>behind</i> the foe, tighter and tighter, 64 blocks of warning. Then you come in from the other side of the world with the whole Starbow round you, through your foe, and stop where you started. The heaviest single blow the power has. Stepping off the line beats it.</li></ul>
+</section>
+<section class="part" id="classes-and-supers">
+<h2>Classes and Supers <a class="watch" href="redshift.html#supers">Watch it</a></h2>
+<table class="stack"><thead><tr><th>Class</th><th>Super</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Offense</td><td><b>Dark Star</b></td><td>You run a ring round your foes so fast that light can't get out. The ring goes black inside, with one bright rim, time in there all but stops, and everyone in it is dragged to the middle. After five seconds you stop, and all the light that was held in comes out at once</td></tr>
+<tr><td>Defense</td><td><b>Too Late</b></td><td>For 8 seconds your whole team runs late: every friend within 12 blocks leaves their light a step behind them, and blows and shots land on that</td></tr>
+<tr><td>Support</td><td><b>Everybody Run</b></td><td>For 12 seconds friends within 24 blocks run as you do, each on their own road, and mend as they go. Foes chase their light. When you stop, everyone's light arrives together</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="hidden-techniques">
+<h2>Hidden techniques <a class="watch" href="redshift.html#fullcircle">Watch it</a></h2>
+<p>Found by experimenting, not bought. Found once, they're yours for good.</p>
+<table class="stack"><thead><tr><th>Technique</th><th>How it's found</th><th>What it does</th></tr></thead><tbody>
+<tr><td><b>Full Circle</b></td><td>Run a loop and cross your own road, then stop</td><td>Everything inside the loop is pulled to its middle as your light goes round</td></tr>
+<tr><td><b>Skim</b></td><td>Jump at top speed as you come onto water</td><td>You skip across it like a flat stone, in long low leaps</td></tr>
+<tr><td><b>Beat Your Own Arrow</b></td><td>Shoot, outrun the arrow and stand in front of it</td><td>You take it out of the air, teal with speed. Your next shot leaves twice as fast</td></tr>
+<tr><td><b>Passing Note</b></td><td>Run past a ringing bell, a note block or a jukebox</td><td>Its note bends as you go by, and monsters that hear it go looking where you were</td></tr>
+<tr><td><b>Hot Potato</b></td><td>Drag a lit creeper or lit TNT in your wake</td><td>It won't go off until you let it go</td></tr>
+<tr><td><b>Out of the Fire</b></td><td>Reach top speed while you're burning</td><td>The flames can't keep up. They're left hanging on your light, and whoever it runs through catches them</td></tr>
+<tr><td><b>Photo Finish</b></td><td>Reach the same spot as another runner within half a second</td><td>Both of you have every image out at once</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="reactions">
+<h2>Reactions</h2>
+<p>Redshift's element is speed. Reactions happen on their own. Aurora's, Sunborn's and Worldwalking's pages already promise theirs; the others arrive with the powers they need.</p>
+<table class="stack"><thead><tr><th>With</th><th>What happens</th></tr></thead><tbody>
+<tr><td>Aurora (iron)</td><td>Running a Rail Line launches you off its far end</td></tr>
+<tr><td>Sunborn (light)</td><td>A Sunshot fired into your wake is carried along it and lands at your speed</td></tr>
+<tr><td>Worldwalking (the between)</td><td>Run through a seam and you keep your speed and are flung out. Your road goes through with you, so your light comes out of the seam too</td></tr>
+<tr><td>Heavyweight (strength)</td><td>A Heavyweight run down your open road arrives with all of that weight, and leaves a crater</td></tr>
+<tr><td>Shade (shadow)</td><td>Every late image casts a shadow, and Shade can step into any of them</td></tr>
+<tr><td>Duplication (copies)</td><td>A copy on your road has late light of its own</td></tr>
+<tr><td>Mirage (illusion)</td><td>A decoy set on your road runs it, and nobody can tell which is your light</td></tr>
+<tr><td>Overgrowth (growth)</td><td>Seeds caught in your wake come up along the whole road as a hedge</td></tr>
+<tr><td>Entropy (decay)</td><td>Rot that touches your road is carried to its end</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-world-feeds-it-never-switches-it-off">
+<h2>The world feeds it (never switches it off)</h2>
+<table class="stack"><thead><tr><th>Stronger</th><th>Weaker</th></tr></thead><tbody>
+<tr><td>Paths, roads, rails and ice: top speed in half the distance</td><td>Deep water, soul sand, powder snow and webs drag at every step</td></tr>
+<tr><td>Daylight and lit places: foes always go for your light</td><td>Pitch dark: nobody can see your light, so they come for you. It still hits</td></tr>
+<tr><td>Villages, woods and caves: something to swing round everywhere</td><td>Bare open ground: long roads, but nothing to turn on</td></tr>
+<tr><td>The flare's last days: there's so much light that your images shove as well as strike</td><td>Storms: rain breaks up your road, and its far end fades sooner</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="what-makes-it-its-own-power">
+<h2>What makes it its own power</h2>
+<table class="stack"><thead><tr><th>Not...</th><th>Because</th></tr></thead><tbody>
+<tr><td><b>Superspeed</b></td><td>Superspeed sets a speed, crackles with gold and strikes at once. Redshift earns its speed on the ground, and its weapon is the path it leaves</td></tr>
+<tr><td><b>Superspeed's Perception</b></td><td>Perception is a wide gold place fixed where you start it, at one pace, for as long as you pay. Slow Light is small, goes where your road goes, is only as slow as you are fast, and is paid for with the light you'd otherwise strike with</td></tr>
+<tr><td><b>Superspeed's Delayed Reaction</b></td><td>That skill marks a foe and the blow lands on it a moment later, wherever it went. Here nothing is marked: the light runs your road and hits whoever is on it when it comes. You aim with where you ran and where you stop</td></tr>
+<tr><td><b>Space-Time</b></td><td>It can't stop time or turn it back, only stretch it, and only near your road. No clocks, no violet, no amber. Going back along your road is only running</td></tr>
+<tr><td><b>Duplication and Mirage</b></td><td>Late images never act by themselves and never lie. They stand only where you really were</td></tr>
+<tr><td><b>Flight, Aurora, Sunborn</b></td><td>It never leaves the ground for long. It is the one new power that needs the ground, and reads it</td></tr>
+</tbody></table>
+</section>
+<section class="part" id="the-story">
+<h2>The story</h2>
+<p>These wait for the crossing and the story of 2.0.</p>
+<ul><li><b>Who gets it:</b> it's one of the sets handed out at random, but never to someone who had Superspeed. The plan says nobody gets something close to what they had.</li><li><b>Awakening:</b> a blow is coming that they can't get away from. They flinch. They're forty blocks off, looking back at themselves, still standing there, as the blow goes through. Then their light catches up.</li><li><b>What the scientist says:</b> he explains why a cart's bell drops in pitch as it goes by, and that light does the same (right), and that a clock seen in red light runs slow (right). He thinks you could outrun the flare (wrong: it is light).</li><li><b>At the turning</b> (suggested): Redshift's open roads carry Aurora, Sunborn and the townspeople between the stations of the array.</li></ul>
+</section>
+<section class="part" id="open-for-the-user">
+<h2>Questions for you</h2>
+<ol><li><b>The rule.</b> The plan's line was "every hit in a run lands at once when you stop". Superspeed's Delayed Reaction already does that to a marked foe, so I made it bigger: the light runs your road, and hits whoever is on it. Is that the power you want?</li><li><b>Slow Light.</b> You asked for a slowed time of its own. Is paying for it with your late images right (more time, or a heavier blow), and is 3 to 9 seconds enough? <i>Suggested: yes to both. It stays exciting because it's short.</i></li><li><b>Past Red.</b> Is the dark afterwards the right price, with the choice to go and meet your light?</li><li><b>How strong should the bending view start?</b> <i>Suggested: half. Some players feel sick at full, so there's a slider.</i></li><li><b>Superspeed's old player.</b> <i>Suggested: they never draw this one.</i></li><li><b>Dark Star</b> looks like a small black hole. <i>Suggested: keep it; after the ending, players will know what they're looking at.</i></li><li><b>The names:</b> Flyby, Orbit, Dead Stop, Wake, Bow Shock; Slow Light; Starbow, Past Red, Left Behind; Passing style. (Slingshot and Slipstream, the plan's words, already belong to Vibe and Hydrokinesis.)</li><li>Anything to cut, or any move you want that isn't here.</li></ol>
+</section>
+</main>
+<script>
+for (const t of document.querySelectorAll('.stack')) for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = t.rows[0].cells[i].textContent; });
+</script>
+<script src="kit.js"></script>
+<script src="redshift.js"></script>
+<script src="powers.js"></script>
+<script>
+{
+  // the picture at the top is one of the sketches, playing on a loop
+  const film = document.getElementById('film'), PLAY = {"id": "oneroad", "from": 12, "still": 56}, s = window.SKETCHES.scenes.find(x => x.id === PLAY.id), c = s.cam;
+  s.opt = Object.assign(Object.fromEntries((s.options || []).map(o => [o.key, o.values[o.start || 0][0]])), PLAY.opt);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer = null, t = still ? PLAY.still : PLAY.from, last = 0, seen = true;
+  try { renderer = new K.Renderer(film); } catch (e) { /* no WebGL: the title stands on its own */ }
+  const night = PLAY.night !== false;
+  // the ground, the stars and whatever the scene stands in, drawn once (as app.js does)
+  if (renderer) {
+    renderer.record(c => { if (s.ground !== false) K.ground(c); if (night) K.stars(c); if (s.stage) s.stage(c, s.opt); }, night);
+    renderer.recordLand(s.land ? c => s.land(c, s.opt) : null);
+  }
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(film);
+  const draw = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (seen) {
+      if (!still) { t += dt * (PLAY.speed || 14); if (t > s.length + 14) t = PLAY.from; }
+      const d = c.dist * (PLAY.dist || 0.92) * Math.min(2.1, Math.max(1, (window.SKETCHES.fit || 1.6) * film.clientHeight / Math.max(1, film.clientWidth))), cp = Math.cos(c.pitch), at = [c.target[0], c.target[1] - (PLAY.down ?? 0.9), c.target[2]];
+      renderer.frame([at[0] - Math.cos(c.yaw) * cp * d, at[1] + Math.sin(c.pitch) * d, at[2] - Math.sin(c.yaw) * cp * d], at, s, Math.min(t, s.length), night);
+    }
+    requestAnimationFrame(draw);
+  };
+  if (renderer) requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>

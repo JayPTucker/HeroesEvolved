@@ -425,7 +425,7 @@ public final class MultiplayerCheckServer {
      */
     private static void newPowers(ServerPlayer p, int t) {
         for (ResourceLocation power : List.of(com.jayptucker.heroesevolved.newpower.NewPowers.AURORA, com.jayptucker.heroesevolved.newpower.NewPowers.SUNBORN,
-                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) {
+                com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING, com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT)) {
             String path = power.getPath(), name = p.getGameProfile().getName();
             var nodes = com.jayptucker.heroesevolved.skills.SkillCatalog.nodes(path);
             at(t, "grant " + path, () -> {
@@ -458,6 +458,28 @@ public final class MultiplayerCheckServer {
                 t += 32;
             }
             if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.WORLDWALKING)) { t = wholeSword(p, t + 40, moves.subList(0, ability.actions().size())); continue; }
+            // A Redshift has no ride either: its passes moved the real client, which laid the road behind it.
+            if (power.equals(com.jayptucker.heroesevolved.newpower.NewPowers.REDSHIFT)) {
+                net.minecraft.world.phys.Vec3[] stood = new net.minecraft.world.phys.Vec3[1];
+                at(t + 40, "redshift flyby again", () -> {
+                    stage(p);
+                    EveryPowerDrill.foes(p, FOES);
+                    com.jayptucker.heroesevolved.cooldown.CooldownService.clearAll(p);
+                    stood[0] = p.position();
+                    com.jayptucker.heroesevolved.ability.service.AbilityUseService.activateAction(p, com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY), false);
+                    com.jayptucker.heroesevolved.ability.service.AbilityUseService.releaseAction(p, com.jayptucker.heroesevolved.skills.Loadout.base(com.jayptucker.heroesevolved.ability.AbilitySlot.PRIMARY));
+                });
+                // Both Ways is learned with the rest, so a tap goes past them and back again: how far it got, not where it ended.
+                double[] most = new double[1];
+                for (int i = 1; i < 20; i++) at(t + 40 + i, "redshift on its way", () -> most[0] = Math.max(most[0], p.position().distanceTo(stood[0])));
+                at(t + 60, "redshift ran", () -> {
+                    double far = most[0];
+                    if (far < 3 || com.jayptucker.heroesevolved.redshift.RedshiftPreviewLink.out(p) < 1) fail("redshift's client was not carried past them: " + far + " blocks, " + com.jayptucker.heroesevolved.redshift.RedshiftPreviewLink.out(p) + " images");
+                    else line("MULTIPLAYER_CHECK redshift ran " + far + " blocks past them, ended " + p.position().distanceTo(stood[0]) + " from where it began, and left its light");
+                });
+                t += 100;
+                continue;
+            }
             // The client asks for the ride itself, as a double tap of Jump does, then its keys come over the network.
             boolean[] rode = {false};
             at(t + 40, path + " ride", () -> {

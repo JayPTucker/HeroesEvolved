@@ -16,6 +16,8 @@ import java.util.List;
 public final class ClientVisualSettings {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue SHAKE, FLASH, FOG;
+    /** Redshift: how far the world bends for a runner at speed (client/effects/RedshiftView). At zero only the colour stays. */
+    public static final ModConfigSpec.DoubleValue SPEED_VIEW;
     public static final ModConfigSpec.BooleanValue REDUCE_FLASHING, SEVERED_LIMBS;
     /** Pyrokinesis controls: empty-handed left clicks throw fire, and Movement (Left Alt) with left, right or back dodges. */
     public static final ModConfigSpec.BooleanValue STYLE_STRIKES, STYLE_DODGES;
@@ -45,6 +47,7 @@ public final class ClientVisualSettings {
         SHAKE = b.comment("Personal camera shake intensity; zero disables shake.").defineInRange("cameraShake", 1D, 0, 1);
         FLASH = b.comment("Personal power flash intensity; zero disables full-screen flashes and white-outs.").defineInRange("screenFlashes", 1D, 0, 1);
         FOG = b.comment("Cold fog intensity. A minimum preserves the storm's combat cue.").defineInRange("coldFog", 1D, .25, 1);
+        SPEED_VIEW = b.comment("Redshift: how much your view bends as you gather speed. At zero the world stays straight and only its edges redden.").defineInRange("speedView", .5D, 0, 1);
         REDUCE_FLASHING = b.comment("Photosensitivity: cap full-screen flashes at a soft wash and stop pulsing edges from throbbing. "
                         + "Also enabled automatically by Minecraft's 'Hide Lightning Flashes' accessibility option.")
                 .define("reduceFlashing", false);

@@ -7,7 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.opengl.GL11;
 
@@ -52,6 +55,54 @@ final class SkinColours {
         if (!(body instanceof AbstractClientPlayer player)) return PLAIN;
         float[][] all = SKINS.computeIfAbsent(player.getSkin().texture(), SkinColours::read);
         return all.length == 0 ? PLAIN : all[Math.floorMod(i, COUNT)];
+    }
+
+    private static final Map<ResourceLocation, float[]> CLOTH = new HashMap<>();
+
+    /**
+     * Their own colours up the body at each of {@code rows} (blocks from the feet, for a body standing 1.8 tall): their skin's,
+     * or what they wear over it. What a long photograph of them is made of ({@code RedshiftShapes#road}).
+     */
+    static float[][] bands(LivingEntity body, float[] rows) {
+        float[][] out = new float[rows.length][];
+        for (int r = 0; r < rows.length; r++) {
+            float[] sum = new float[3];
+            float all = 0;
+            for (int i = 0; i < COUNT; i++) {
+                float w = 1 - Math.abs(SPOTS[i].y - rows[r]) / .16F;
+                if (w <= 0) continue;
+                float[] c = of(body, i);
+                for (int j = 0; j < 3; j++) sum[j] += c[j] * w;
+                all += w;
+            }
+            out[r] = all <= 0 ? PLAIN : new float[]{sum[0] / all, sum[1] / all, sum[2] / all};
+            EquipmentSlot slot = rows[r] < .3F ? EquipmentSlot.FEET : rows[r] < .72F ? EquipmentSlot.LEGS : rows[r] < 1.4F ? EquipmentSlot.CHEST : EquipmentSlot.HEAD;
+            float[] worn = cloth(body, slot);
+            if (worn != null) out[r] = Canvas.mix(out[r], worn, .85F);
+        }
+        return out;
+    }
+    /** The plain colour of what they wear there, or null. */
+    private static float[] cloth(LivingEntity body, EquipmentSlot slot) {
+        ItemStack stack = body.getItemBySlot(slot);
+        if (!(stack.getItem() instanceof ArmorItem item) || item.getEquipmentSlot() != slot || item.getMaterial().value().layers().isEmpty()) return null;
+        var layer = item.getMaterial().value().layers().getFirst();
+        float[] c = CLOTH.computeIfAbsent(layer.texture(slot == EquipmentSlot.LEGS), SkinColours::average);
+        if (c.length == 0) return null;
+        int dye = layer.dyeable() ? net.minecraft.world.item.component.DyedItemColor.getOrDefault(stack, 0xA06540) : -1;
+        return new float[]{c[0] * (dye >> 16 & 255) / 255F, c[1] * (dye >> 8 & 255) / 255F, c[2] * (dye & 255) / 255F};
+    }
+    private static float[] average(ResourceLocation texture) {
+        try (var in = Minecraft.getInstance().getResourceManager().open(texture); NativeImage image = NativeImage.read(in)) {
+            double r = 0, g = 0, b = 0;
+            int n = 0;
+            for (int x = 0; x < image.getWidth(); x++) for (int y = 0; y < image.getHeight(); y++) {
+                int c = image.getPixelRGBA(x, y);
+                if ((c >>> 24) < 200) continue;
+                r += c & 255; g += c >> 8 & 255; b += c >> 16 & 255; n++;
+            }
+            return n == 0 ? new float[0] : new float[]{(float) (r / n / 255), (float) (g / n / 255), (float) (b / n / 255)};
+        } catch (java.io.IOException | RuntimeException missing) { return new float[0]; }
     }
 
     private static float[][] read(ResourceLocation skin) {

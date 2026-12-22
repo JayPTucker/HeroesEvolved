@@ -66,6 +66,8 @@ public final class PowerArmPoses {
         if (com.jayptucker.heroesevolved.render.SurfPoseRenderer.riding(player)) state |= 1 << 18;
         // A Worldwalker's blade drawn: it waits low behind them.
         if (ShardBlade.resting(player)) state |= 1 << 19;
+        // A Redshift at a run (client/RedshiftRunPose).
+        if (RedshiftRunPose.running(player)) state |= 1 << 21;
         // FLIGHT_BRACE raises the arms by these two, on the ground as well.
         if (ClientFlightVisualState.isPlunging(id)) state |= 512;
         if (ClientFlightVisualState.isBursting(id)) state |= 4096;
@@ -252,6 +254,11 @@ public final class PowerArmPoses {
                 boolean right = entity.getMainArm() == HumanoidArm.RIGHT;
                 WorldwalkingPoses.rest(entity, right ? model.rightArm : model.leftArm);
                 (right ? model.rightSleeve : model.leftSleeve).copyFrom(right ? model.rightArm : model.leftArm);
+            } else if (RedshiftRunPose.apply(model, entity, ageInTicks)) {
+                model.rightSleeve.copyFrom(model.rightArm);
+                model.leftSleeve.copyFrom(model.leftArm);
+                model.rightPants.copyFrom(model.rightLeg);
+                model.leftPants.copyFrom(model.leftLeg);
             }
             return;
         }
@@ -318,10 +325,11 @@ public final class PowerArmPoses {
             model.leftSleeve.copyFrom(model.leftArm);
             return;
         }
-        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose)) {
+        if (AuroraPoses.owns(pose) || SunbornPoses.owns(pose) || WorldwalkingPoses.owns(pose) || RedshiftPoses.owns(pose)) {
             ModelPart other = rightHanded ? model.leftArm : model.rightArm;
             if (AuroraPoses.owns(pose)) AuroraPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else if (WorldwalkingPoses.owns(pose)) WorldwalkingPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
+            else if (RedshiftPoses.owns(pose)) RedshiftPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             else SunbornPoses.third(model, pose, id, ageInTicks, aimX, aimY, main, other, inward);
             model.rightSleeve.copyFrom(model.rightArm);
             model.leftSleeve.copyFrom(model.leftArm);

@@ -378,6 +378,9 @@ Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
   anything that finds the surface from one (a meteor landing on water, `Starfall.open`) reads the barrier as the top
   without it (`MeteorGameTests.pool`). The `rewind_empty` floor is at relative y=1, so stand players at y=2.
 <!-- from Geokinesis -->
+- **A power that runs further than twelve blocks needs a field.** `RedshiftFixture.field(h, heroes...)` stands each hero on open
+  ground far from every arena, with loaded chunks a hundred blocks both ways, before the test's first tick; `leave(h)` lets
+  them go. In an arena the barrier walls stop a pass, and it looks like a bug in the move.
 - **Test gotchas.** `rewind_empty` is 12 × 6 × 12 with a barrier lid, so anything above y = 5 needs
   `skyAccess = true`. No-AI mobs never land: set `setOnGround(true)` for anything that checks `onGround()` (Pile Driver,
   Grasp from Below). Fill stone under an arena's floor (y = 0 and −1) before burying anything there.

@@ -1337,6 +1337,57 @@
       "heroesevolved:power/worldwalking/dodge_2"
     ]
   },
+  "power.redshift.cast": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.cast",
+    "sounds": [
+      "heroesevolved:power/redshift/cast_1",
+      "heroesevolved:power/redshift/cast_2",
+      "heroesevolved:power/redshift/cast_3"
+    ]
+  },
+  "power.redshift.heavy": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.heavy",
+    "sounds": [
+      "heroesevolved:power/redshift/heavy_1",
+      "heroesevolved:power/redshift/heavy_2"
+    ]
+  },
+  "power.redshift.charge": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.charge",
+    "sounds": [
+      "heroesevolved:power/redshift/charge_1"
+    ]
+  },
+  "power.redshift.impact": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.impact",
+    "sounds": [
+      "heroesevolved:power/redshift/impact_1",
+      "heroesevolved:power/redshift/impact_2",
+      "heroesevolved:power/redshift/impact_3"
+    ]
+  },
+  "power.redshift.end": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.end",
+    "sounds": [
+      "heroesevolved:power/redshift/end_1",
+      "heroesevolved:power/redshift/end_2"
+    ]
+  },
+  "power.redshift.strike": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.strike",
+    "sounds": [
+      "heroesevolved:power/redshift/strike_1",
+      "heroesevolved:power/redshift/strike_2",
+      "heroesevolved:power/redshift/strike_3"
+    ]
+  },
+  "power.redshift.dodge": {
+    "subtitle": "subtitles.heroesevolved.power.redshift.dodge",
+    "sounds": [
+      "heroesevolved:power/redshift/dodge_1",
+      "heroesevolved:power/redshift/dodge_2"
+    ]
+  },
   "story_sealed": {
     "subtitle": "subtitles.heroesevolved.story_sealed",
     "sounds": [
@@ -1850,6 +1901,111 @@
       {
         "name": "heroesevolved:katana/heavy_2"
       }
+    ]
+  },
+  "redshift_pass": {
+    "subtitle": "subtitles.heroesevolved.redshift_pass",
+    "sounds": [
+      "heroesevolved:redshift/pass_1",
+      "heroesevolved:redshift/pass_2",
+      "heroesevolved:redshift/pass_3"
+    ]
+  },
+  "redshift_swing": {
+    "subtitle": "subtitles.heroesevolved.redshift_swing",
+    "sounds": [
+      "heroesevolved:redshift/swing_1",
+      "heroesevolved:redshift/swing_2"
+    ]
+  },
+  "redshift_stop": {
+    "subtitle": "subtitles.heroesevolved.redshift_stop",
+    "sounds": [
+      "heroesevolved:redshift/stop_1",
+      "heroesevolved:redshift/stop_2"
+    ]
+  },
+  "redshift_coming": {
+    "subtitle": "subtitles.heroesevolved.redshift_coming",
+    "sounds": [
+      "heroesevolved:redshift/coming_1",
+      "heroesevolved:redshift/coming_2"
+    ]
+  },
+  "redshift_through": {
+    "subtitle": "subtitles.heroesevolved.redshift_through",
+    "sounds": [
+      "heroesevolved:redshift/through_1",
+      "heroesevolved:redshift/through_2",
+      "heroesevolved:redshift/through_3"
+    ]
+  },
+  "redshift_home": {
+    "subtitle": "subtitles.heroesevolved.redshift_home",
+    "sounds": [
+      "heroesevolved:redshift/home_1",
+      "heroesevolved:redshift/home_2"
+    ]
+  },
+  "redshift_late": {
+    "subtitle": "subtitles.heroesevolved.redshift_late",
+    "sounds": [
+      "heroesevolved:redshift/late_1",
+      "heroesevolved:redshift/late_2",
+      "heroesevolved:redshift/late_3"
+    ]
+  },
+  "redshift_front": {
+    "subtitle": "subtitles.heroesevolved.redshift_front",
+    "sounds": [
+      "heroesevolved:redshift/front_1",
+      "heroesevolved:redshift/front_2"
+    ]
+  },
+  "redshift_wake": {
+    "subtitle": "subtitles.heroesevolved.redshift_wake",
+    "sounds": [
+      "heroesevolved:redshift/wake_1",
+      "heroesevolved:redshift/wake_2"
+    ]
+  },
+  "redshift_slow": {
+    "subtitle": "subtitles.heroesevolved.redshift_slow",
+    "sounds": [
+      "heroesevolved:redshift/slow_1"
+    ]
+  },
+  "redshift_resume": {
+    "subtitle": "subtitles.heroesevolved.redshift_resume",
+    "sounds": [
+      "heroesevolved:redshift/resume_1"
+    ]
+  },
+  "redshift_ready": {
+    "subtitle": "subtitles.heroesevolved.redshift_ready",
+    "sounds": [
+      "heroesevolved:redshift/ready_1"
+    ]
+  },
+  "redshift_past_red": {
+    "subtitle": "subtitles.heroesevolved.redshift_past_red",
+    "sounds": [
+      "heroesevolved:redshift/past_red_1"
+    ]
+  },
+  "redshift_shutter": {
+    "subtitle": "subtitles.heroesevolved.redshift_shutter",
+    "sounds": [
+      "heroesevolved:redshift/shutter_1",
+      "heroesevolved:redshift/shutter_2"
+    ]
+  },
+  "redshift_scuff": {
+    "subtitle": "subtitles.heroesevolved.redshift_scuff",
+    "sounds": [
+      "heroesevolved:redshift/scuff_1",
+      "heroesevolved:redshift/scuff_2",
+      "heroesevolved:redshift/scuff_3"
     ]
   }
 }

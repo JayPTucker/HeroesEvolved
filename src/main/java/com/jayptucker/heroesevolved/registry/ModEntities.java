@@ -184,6 +184,12 @@ public final class ModEntities {
                     com.jayptucker.heroesevolved.shapeshift.ShapeDecoy::new, MobCategory.MISC)
                     .sized(.6F, 1.8F).noSave().noSummon().clientTrackingRange(64).updateInterval(2).build(id.toString()));
 
+    /** What foes go for when they hunt a Redshift: the light they left on their road (redshift/LateLight). Never saved, never told to clients. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.redshift.LateLight>> LATE_LIGHT =
+            ENTITY_TYPES.register("late_light", id -> EntityType.Builder.<com.jayptucker.heroesevolved.redshift.LateLight>of(
+                    com.jayptucker.heroesevolved.redshift.LateLight::new, MobCategory.MISC)
+                    .sized(.6F, 1.8F).noSave().noSummon().clientTrackingRange(0).updateInterval(40).build(id.toString()));
+
     /** A hero's golden statue by a village's bell (village/Statues, Trello #269): 1.5 times a player's size. */
     public static final DeferredHolder<EntityType<?>, EntityType<com.jayptucker.heroesevolved.village.HeroStatue>>
             HERO_STATUE = ENTITY_TYPES.register("hero_statue", id ->
@@ -217,5 +223,6 @@ public final class ModEntities {
         event.put(POLICE_OFFICER.get(), com.jayptucker.heroesevolved.town.PoliceOfficerEntity.createAttributes().build());
         event.put(COMPANION.get(), com.jayptucker.heroesevolved.story.companion.CompanionEntity.createAttributes().build());
         event.put(SHAPE_DECOY.get(), com.jayptucker.heroesevolved.shapeshift.ShapeDecoy.createAttributes().build());
+        event.put(LATE_LIGHT.get(), com.jayptucker.heroesevolved.redshift.LateLight.createAttributes().build());
     }
 }

@@ -4,6 +4,7 @@ import com.jayptucker.heroesevolved.ability.AbilityUseResult;
 import com.jayptucker.heroesevolved.ability.ArmPose;
 import com.jayptucker.heroesevolved.progression.PlayerProgressionService;
 import com.jayptucker.heroesevolved.progression.PowerLevels;
+import com.jayptucker.heroesevolved.redshift.RedshiftFixture;
 import com.jayptucker.heroesevolved.skills.SkillCatalog;
 import com.jayptucker.heroesevolved.skills.SkillTreeService;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,7 +29,8 @@ import java.util.Map;
 /**
  * Every move of the new world's powers on every way to press it (tapped, held, in the air, sprinting, sneaking, right after a
  * dodge), with each of its evolutions, and every active of both trees: each casts, plays out and lets go of everything it
- * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests} and {@code WorldwalkingGameTests}.
+ * held. What each one does is tested in {@code AuroraGameTests}, {@code SunbornGameTests},
+ * {@code WorldwalkingGameTests} and {@code RedshiftGameTests}.
  */
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
@@ -36,9 +38,10 @@ public final class NewPowerSweepGameTests {
     private static final Map<ResourceLocation, List<String>> MOVES = Map.of(
             NewPowers.AURORA, List.of("aurora_pull", "aurora_ribbons", "aurora_volley", "aurora_repulse", "aurora_field"),
             NewPowers.SUNBORN, List.of("sunborn_sunshot", "sunborn_burning_glass", "sunborn_flash", "sunborn_sunspot", "sunborn_prism"),
-            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"));
+            NewPowers.WORLDWALKING, List.of("worldwalking_drawing_cut", "worldwalking_step_aside", "worldwalking_sheathe", "worldwalking_exile", "worldwalking_borrowed_ground"),
+            NewPowers.REDSHIFT, List.of("redshift_flyby", "redshift_orbit", "redshift_dead_stop", "redshift_wake", "redshift_bow_shock"));
     /** How many skills each tree has. */
-    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33);
+    private static final Map<ResourceLocation, Integer> SKILLS = Map.of(NewPowers.AURORA, 37, NewPowers.SUNBORN, 37, NewPowers.WORLDWALKING, 33, NewPowers.REDSHIFT, 34);
 
     @GameTestGenerator
     public static List<TestFunction> everyMoveOnEveryPress() {
@@ -71,6 +74,8 @@ public final class NewPowerSweepGameTests {
         if (seam) hero.check(() -> com.jayptucker.heroesevolved.worldwalking.Seams.open(hero.p, hung, new Vec3(0, 1, 0), 2.4, 1, false, 0, 200));
         Runnable cast = () -> {
             if (seam) hero.look(hung);
+            // Redshift: they have run here, past the foe, and their light is still behind them.
+            if (power.equals(NewPowers.REDSHIFT)) RedshiftFixture.ran(hero, 12);
             switch (how) {
                 case AIR -> hero.lift(1.6);
                 case SPRINT -> hero.p.setSprinting(true);
@@ -118,12 +123,14 @@ public final class NewPowerSweepGameTests {
         NewHero hero = new NewHero(h, power, 30, node);
         var foe = hero.foe(0, 4, false);
         foe.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
-        NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand") ? new NewHero(h, power, 5, true) : null;
+        NewHero friend = node.equals("sunborn_share_the_sun") || node.equals("worldwalking_take_a_hand") || node.equals("redshift_there_and_back") ? new NewHero(h, power, 5, true) : null;
         hero.check(() -> {
             switch (node) {
                 case "aurora_hang" -> Captives.hold(hero.p, foe, Captives.How.ROOTED, 60);
                 case "aurora_anchor_friend" -> { wolf(hero); hero.look(hero.p.position().add(-2.5, .6, 3)); }
                 case "worldwalking_take_a_hand" -> { friend.p.setPos(hero.p.position().add(-2, 0, 2)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "redshift_there_and_back" -> { friend.p.setPos(hero.p.position().add(-3, 0, 6)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
+                case "redshift_take_the_speed" -> hero.look(hero.arrow(foe, new Vec3(0, 1.4, 2.2), new Vec3(0, 0, -.2)).position());
                 case "sunborn_share_the_sun" -> { friend.p.setPos(hero.p.position().add(-2, 0, 4)); hero.ally(friend); hero.look(friend.p.position().add(0, 1, 0)); }
                 case "sunborn_sun_walk", "aurora_solar_wind" -> h.assertTrue(Soaring.toggle(hero.p), "Fixture: it takes off");
                 default -> hero.look(Casts.centre(foe));
@@ -174,10 +181,10 @@ public final class NewPowerSweepGameTests {
         h.succeed();
     }
 
-    /** Each pose the three powers show has a body. */
+    /** Each pose the four powers show has a body. */
     @GameTest(template = "rewind_empty", batch = "newpower.tree")
     public static void everyGestureMovesTheWholeBody(GameTestHelper h) {
-        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_")) {
+        for (ArmPose pose : ArmPose.values()) if (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_")) {
             boolean moves = false;
             for (float age = 0; age < 30 && !moves; age += 1) moves = !com.jayptucker.heroesevolved.motion.Gestures.body(pose, age).equals(com.jayptucker.heroesevolved.motion.BodyPose.NONE);
             h.assertTrue(moves, pose + " moves more than its arms");

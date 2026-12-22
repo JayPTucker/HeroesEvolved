@@ -409,6 +409,20 @@ public enum ArmPose {
      *  seams, the self who stayed, the three Supers, the ledge, and the awakening (held). */
     WW_SWORD_OUT, WW_SWORD_BACK, WW_HEAVY, WW_REND, WW_WORLDCUT, WW_CHOOSE, WW_GUARD, WW_PLANT, WW_CAGE, WW_SELF, WW_DOORS,
     WW_CIRCLE, WW_CROSSROADS, WW_POCKET, WW_AWAKEN,
+    /** Redshift (redshift/RedshiftMotion, client/RedshiftPoses): a runner's, leaned so far there is nothing left to stand
+     *  on, and then dead still. Past a foe with the palm out, back past them off the heel with an elbow, low under a blow,
+     *  over the top, straight through a line; swung round something by the main hand (RIGHT) or the other (LEFT), a sweep with one hand down, a foe swung
+     *  round by both; braced on the marks. */
+    RS_FLYBY, RS_ELBOW, RS_UNDER, RS_OVER, RS_LINE, RS_SWING_RIGHT, RS_SWING_LEFT, RS_SWEEP, RS_FLING_RIGHT, RS_FLING_LEFT, RS_BRACE,
+    /** Dead still, hands open; the same leaning into what is coming, hung in the air, run to meet it, a hand up to hold the
+     *  light back (held), the red letting go. A hand trailed behind, the road laid open, drawn round, a lunge pulled past. The
+     *  light pressed up in front, let go of, thrown, carried (held), driven down, left standing. */
+    RS_STOP, RS_LEAN, RS_HANG, RS_MEET, RS_HOLD, RS_RESUME, RS_WAKE, RS_OPEN, RS_CURL, RS_LUNGE, RS_PUSH, RS_LET_GO, RS_THROW, RS_CARRY, RS_SLAM, RS_STAND,
+    /** The style's palm, shoulder and low heel, the step aside and the answer to a blow; seeing where they will run, gone
+     *  from sight, somebody brought back, speed taken, the climb; past red, the shutter, turned and away, the ring, the
+     *  hands clapped, everybody waved on, and the awakening (held). */
+    RS_PALM, RS_SHOULDER, RS_LOW, RS_LATE, RS_COUNTER, RS_DOPPLER, RS_VANISH, RS_CARRYING, RS_TAKE, RS_ESCAPE, RS_PAST_RED, RS_EXPOSE, RS_AWAY, RS_RING,
+    RS_CLAP, RS_WAVE_ON, RS_AWAKEN,
     /** The last blow over Sylar, stopped (time/wayback/WayBackButterfly): a step up to him, whatever is in the hand drawn
      *  up overhead and held there, shaking; it falls, and stops dead a hand from the one who is suddenly in the way; a
      *  step back off them, and the arm comes down slowly, forgotten. */

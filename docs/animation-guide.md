@@ -233,7 +233,8 @@ hips or blending between moves, and Pyrokinesis's casts mostly move only the arm
 3. Draw it with a case in `PieceArt` → `static void myPiece(Canvas c, Active a, float t)`, where `t` is its age
    in ticks (with the partial tick).
 4. Draw by pass, because each pass has its own blending:
-   - `c.solid()`: lit, opaque things (debris boxes, shards, stone). Use `c.lit(...)` for sun shading.
+   - `c.solid()`: lit, opaque things (debris boxes, shards, stone). Use `c.lit(...)` for sun shading. It ignores alpha, so
+     a glow or a faint disc drawn without checking the pass first is also painted there as a flat opaque plate.
    - `c.soft()`: smoke, dust, wind, cloud billows (`c.cloud(..., Shades.smoke(c, DUST, 0))`), and dark strokes.
    - `c.glow()`: additive light (lightning, hot cores, energy rings, `c.glow(at, radius, col, alpha)` halos).
 5. Primitives: `ribbon` (along points, with per-point width and alpha), `line`, `bolt`, `helix`, `ring` (on any

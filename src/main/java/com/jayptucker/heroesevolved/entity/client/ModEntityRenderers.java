@@ -43,6 +43,8 @@ public final class ModEntityRenderers {
         // A Company drone: drawn as set-piece geometry by CompanyArt (its body, rotors, lamp and searchlight).
         event.registerEntityRenderer(ModEntities.COMPANY_DRONE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SHAPE_DECOY.get(), ShapeDecoyRenderer::new);
+        // Only ever on the server (its road is what is drawn), but a type with no renderer stops the game loading.
+        event.registerEntityRenderer(ModEntities.LATE_LIGHT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.STORY_ACTOR.get(), StoryActorRenderer::new);
         event.registerEntityRenderer(ModEntities.CIVILIAN.get(), CivilianRenderer::new);
         event.registerEntityRenderer(ModEntities.POLICE_OFFICER.get(), PoliceOfficerRenderer::new);

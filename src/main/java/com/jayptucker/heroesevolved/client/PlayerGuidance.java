@@ -114,7 +114,8 @@ public final class PlayerGuidance {
                 FightingStyleClient.styled() || ClientPowerState.holds(com.jayptucker.heroesevolved.ability.PowerResources.Resource.FLIGHT),
                 walks && ClientSeams.all().stream().anyMatch(s -> s.land == mc.player.getId()),
                 walks && ClientLoadout.known() && ClientLoadout.get().level() >= com.jayptucker.heroesevolved.worldwalking.WholeSword.LEVEL
-                        && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get()))));
+                        && mc.player.getInventory().contains(new net.minecraft.world.item.ItemStack(com.jayptucker.heroesevolved.registry.ModItems.HIRO_SWORD_SHARDS.get())),
+                ClientReserves.get(mc.player.getId(), "redshift") instanceof ClientReserves.Held light && light.amount >= 2));
     }
 
     /** Also used by the render-only preview to photograph the exact in-game card, its time full. */

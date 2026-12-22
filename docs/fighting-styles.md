@@ -4,7 +4,7 @@ Fourteen powers fight hand to hand on the same controls. Pyrokinesis (firebendin
 Hydrokinesis (waterbending) have their own pages: [pyrokinesis.md](pyrokinesis.md#firebending-fists-feet-and-dodges),
 [electrokinesis.md](electrokinesis.md) and [hydrokinesis.md](hydrokinesis.md#waterbending-the-fighting-style). This
 page covers Superspeed, Quake, Cryokinesis, Geokinesis, Regeneration, Invisibility and
-Telekinesis, and the new world's Aurora, Sunborn and Worldwalking. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
+Telekinesis, and the new world's Aurora, Sunborn, Worldwalking and Redshift. [Vibe](vibe.md) also uses these controls. Every strike and counter is reviewed in
 [Stamina and balance](stamina-balance.md#every-damage-review), including repeated hits and burning.
 
 ## The controls
@@ -176,6 +176,19 @@ A swordsman's footwork with the pieces of Hiro's blade as the sword: slides, tur
 Every shard out in the world is missing from the blade, so the more seams you hold open, the shorter your reach and the
 lighter your cuts. With the [whole sword](worldwalking.md#the-whole-sword-from-level-20) drawn you can't come apart, so
 there is no dodge.
+
+## Passing style (Redshift)
+
+Every strike goes past: you never stand in front of a foe trading blows.
+
+| Move | What happens |
+| --- | --- |
+| **Palm** (lead) | An open hand to the ribs as you go by, and you're behind them. |
+| **Elbow** (rear) | The heel turned, and an elbow on the way back. |
+| **Shoulder** (finisher) | Straight through, and dead still. The first two late images arrive right behind it. |
+| **Sweep** (low) | One hand down and round: everyone within 3 blocks loses their feet. |
+| **Late** (any direction) | You were already up to 5 blocks away. The blow lands on your light. |
+| **Counter** | The image they hit turns teal and runs through them to you. |
 
 ## For developers
 

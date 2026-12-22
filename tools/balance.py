@@ -289,10 +289,18 @@ act("worldwalking_step_aside", "worldwalking", 1, "quick", "up to 4 blocks in pi
 act("worldwalking_sheathe", "worldwalking", 2, "quick", "3.8 through whoever a shard passes or a seam shuts on; mends cracks. Fixed: calling the shards home is half of every other move", fixed=11, cd=1.2)
 act("worldwalking_exile", "worldwalking", 3, "heavy", "a foe out of the fight for 4 s, then 2.5 as it is thrown out; held, up to 8 s (4.4 a second)", dmg=2.5, ctrl=3, cd=3.5, drain=4.4)
 act("worldwalking_borrowed_ground", "worldwalking", 4, "quick", "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands", fixed=16, cd=4.5)
+# --- Redshift (2.0, December 2026). The run is what pays for its blows: 3 a second flat out (HELD, below), and an image of late
+# light every few blocks. An arrival is 1.5 for each image that goes through somebody, so a stop's price is only the stop.
+act("redshift_flyby", "redshift", 1, "basic", "past a foe up to 10 blocks off, and a palm of 2.4 that turns it round; held, on to the next (4 a second)", fixed=8, cd=.7, drain=4)
+act("redshift_orbit", "redshift", 1, "quick", "round whatever they look at and off faster, 2 to a foe in the middle; held, lap after lap (2 a second)", fixed=8, cd=.8, drain=2)
+act("redshift_dead_stop", "redshift", 2, "quick", "the late light brought home, 1.5 for each image that goes through somebody (three at Level 3); held, Slow Light, 3 a second and an image a second", fixed=10, cd=1, drain=3)
+act("redshift_wake", "redshift", 3, "heavy", "foes, shots and TNT towed along the road, 1.8 as they are thrown off it; held, a road for friends for 10 s", fixed=14, cd=3)
+act("redshift_bow_shock", "redshift", 4, "quick", "a front of 4.6 up to 16 blocks out, turning shots; held, carried ahead as they run (4 a second)", fixed=16, cd=4, drain=4)
 
 # Fighting styles (empty-handed clicks and Movement + a direction): strike, finisher/kick/clap, dodge, back dodge, dodge cooldown.
 STYLE_POWERS = ["pyrokinesis", "electrokinesis", "hydrokinesis", "superspeed", "quake", "cryokinesis", "phasing",
-                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking"]
+                "regeneration", "invisibility", "telekinesis", "vibe", "aurora", "sunborn", "worldwalking",
+                "redshift"]
 STYLE = {"strike": (2, 2), "finisher": (5, 5), "dodge": (8, 8), "back_dodge": (11, 11), "lunge": (8, 8)}
 STYLE_OVERRIDES = {
     # A speedster's dodge is a step, not a leap; a brawler pays with his body and braces.
@@ -343,6 +351,9 @@ KIT = {
     "cryo_armor": ("cryokinesis", 16, 100, 2.0, 3, "Rime Mail: bare slots only; chills whoever strikes it"),
     "phasing_armor": ("phasing", 18, 100, 2.5, 3, "Bedrock Mail: bare slots only; heavy, knockback-proof"),
 }
+
+# Drains that belong to no key: (power, stamina a second, what it pays for).
+HELD = {"redshift_run": ("redshift", 3.0, "running flat out; anything slower is free")}
 
 # Damage that moved to match its stamina (the code carries each change; this list documents them).
 DAMAGE_CHANGES = [
@@ -697,6 +708,17 @@ reviewed("worldwalking_closing_seams", "worldwalking/ClosingSeams#tick", "9+.8*t
 reviewed("worldwalking_old_self", "worldwalking/OldSelf#tick", "eleven strikes of 1.8+.2*tier, one every 18 ticks, each through an open seam", 0, 11 * 2.8, factor=.7, extra=11 * .45, old_extra=0, ctrl=1, util=4,
          note="Only what stands where a seam looks can be struck, and only while seams stay open; the extra is the old power's own touch (a chain, a splash).")
 
+# Redshift (2.0). Base damage, before NewPowers.grown.
+reviewed("redshift_long_exposure", "redshift/LongExposure#tick", "7+1.7*tier to every foe within 16 (twelve at most), all at once as the shutter closes", 0, 13.8, n=3, factor=.9, util=5,
+         note="Nothing lands for 3 s, and a foe that has left the picture by then isn't in it.")
+reviewed("redshift_the_long_way_round", "redshift/LongWayRound#tick", "16+2.4*tier to whoever is on the line as they come through it", 0, 28, n=2, factor=.75,
+         note="Telegraphed by rings bunching up behind the foe on a line fixed at the start; stepping off it beats it.")
+reviewed("redshift_escape_velocity", "redshift/RedshiftNodes.Escape", "2 to whoever stands close to the laps; 20 blocks up, out of anything that holds", 0, 2, n=2, blocks=20, util=5)
+utility_reviews("redshift/RedshiftNodes", [("redshift_doppler", "Doppler: 10 s of seeing what moves within 32 through walls, by which way it is going"),
+    ("redshift_there_and_back", "There and Back: a friend, a villager or something dropped fetched from up to 48 blocks off"),
+    ("redshift_take_the_speed", "Take the Speed: a moving thing stopped, and an image for it"),
+    ("redshift_out_of_sight", "Out of Sight: 4 s unseen; striking ends it")])
+
 # Every class is an Ultimate (combat/Ultimates). An Offense Ultimate holds its foe for the whole cinematic (hard
 # control for that long) and lands its damage on it; anyone near the finish takes a splash, counted as two bystanders at
 # the usual 40%. Offense's compulsory 10% is included. Defense and Support Ultimates are shields, heals and buffs: their
@@ -733,7 +755,11 @@ reviewed("aurora_iron_tide", "aurora/AuroraUltimates.IronTide", "5+tier/2 as the
 reviewed("worldwalking_thousand_doors", "worldwalking/WorldwalkingUltimates.ThousandDoors", "ten selves for 1.3+.1*tier each, then 8+tier as the bearer comes through; 5 to those near", 0, 10 * 1.8 + 13,
          factor=1.1, extra=5 * .8, old_extra=0, ctrl=3.8, note="Held in the ring of seams from the first cut to the last (3.8 s); the splash is two bystanders at 40%.")
 reviewed("sunborn_sunspear", "sunborn/SunbornUltimates.Sunspear", "12+2*tier on the mark after a 2 s warning, then 3+.4*tier every 7 ticks to whoever its sweep stands on", 0, 22, n=3, extra=2.5)
+reviewed("redshift_dark_star", "redshift/RedshiftUltimates.DarkStar", ".6+.1*tier a second for 5 s to whoever is inside the ring, then 12+1.6*tier as the light comes out", 0, 5 * 1.1 + 20, n=3, factor=.9, ctrl=3,
+         note="Everyone within 7 is held and drawn in for 4.3 s; bosses aren't held, only struck.")
 utility_reviews("combat/Ultimates (Defense and Support)", [
+    ("redshift_too_late", "Too Late: 8 s of blows and shots at friends within 12 landing on where they were"),
+    ("redshift_everybody_run", "Everybody Run: 12 s of friends within 24 running, mending and leaving late light, which comes home together"),
     ("aurora_magnetosphere", "Magnetosphere: 12 s of shots turned, blasts and lightning at 15%, other blows a third lighter within 12"),
     ("aurora_northern_lights", "Northern Lights: 15 s of leaping, floating, mending and stronger iron for friends within 40; iron-clad foes slowed, pulled down and hurt a little"),
     ("sunborn_aureole", "Aureole: 12 s of shots drunk, outside blows at 40% and inside ones at 75%, within 7"),
@@ -791,7 +817,7 @@ STYLE_FILES = {"pyrokinesis":"pyro/PyroCombat", "electrokinesis":"electro/Electr
                "superspeed":"speed/SpeedStyle", "quake":"quake/QuakeStyle", "cryokinesis":"cryo/CryoStyle",
                "phasing":"phasing/EarthStyle", "regeneration":"regeneration/RegenStyle", "invisibility":"invisibility/ForceStyle",
                "telekinesis":"telekinesis/KineticStyle", "vibe":"vibe/VibeStyle",
-               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle"}
+               "aurora":"aurora/LodestoneStyle", "sunborn":"sunborn/SunshotStyle", "worldwalking":"worldwalking/ShardStyle", "redshift":"redshift/PassingStyle"}
 for power, strike_old, strike_new, fin_old, fin_new, low_old, low_new in [
     ("pyrokinesis",2.4,1,5,.8,3.5,.8), ("electrokinesis",2.4,1,5,1.2,3.5,1.2),
     ("hydrokinesis",2.4,1,10.5,2.55,3.5,1.2), ("superspeed",3.9,1.17,5,1.2,3,1),
@@ -915,6 +941,8 @@ for power, strike, fin, fin_n, low, low_n, counter, words in [
         "crescent kick 1+.2*tier, then a step out of reach", "the afterimage's shot 1.2, then a shot at 2x")),
     ("worldwalking", .87, 1.5, 2, 1.05, 3, .9 + .87 * 2, ("cut .75+.12*tier", "the third cut 1.3+.2*tier, leaving a seam", "low turning cut .9+.15*tier",
         "the pieces cut on their way back .9, then a cut at 2x")),
+    ("redshift", .87, 1.5, 1, 1.05, 3, .98 + .87 * 2, ("palm or elbow in passing .75+.12*tier", "shoulder 1.3+.2*tier, and two images after it at .6 (earned by running)", "low sweep .9+.15*tier, off their feet",
+        "the image they hit runs through them for .98, then a palm at 2x")),
 ]:
     source = STYLE_FILES[power]
     for hand in ("lead", "rear"):
@@ -1027,6 +1055,8 @@ def core_table(dump):
         raw = d["raw"][unlock - 1]
         rows.append(dict(power=power, action=action, unlock=unlock, energy=energy, cooldown=cooldown,
                          base_energy=raw["energy"], base_cooldown=raw["cooldown"], drain=drain, role="kit", note=note))
+    for action, (power, drain, note) in HELD.items():
+        rows.append(dict(power=power, action=action, energy=0, base_energy=0, drain=drain, role="held", note=note))
     for combo, (first, second) in COMBOS.items():
         energy, cooldown = COMBO
         rows.append(dict(power=first, action=f"combo_{combo}", energy=energy, base_energy=20, cooldown=cooldown,
@@ -1052,7 +1082,7 @@ CAPSTONE_POWER_LEVEL = 18
 POWER_LEVEL_MAX = 20  # PowerLevels.MAX
 # The new world's powers (2.0): four branches, every node at the Level its page gives it (the tree's own "power_level"),
 # up to 30, and no lines between nodes (SkillCatalog.reached): "requires" is only a skill a node does nothing without.
-NEW_POWERS = ("aurora", "sunborn", "worldwalking")
+NEW_POWERS = ("aurora", "sunborn", "worldwalking", "redshift")
 NEW_LEVEL_MAX = 30  # PowerLevels.NEW_MAX
 
 
@@ -1534,7 +1564,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("plus up to 2 from training, 3 from story notes and 4 from bosses (32 at most), against 33 to 36 for a whole tree. Classes open at")
     w("Level 1; their Supers at Level 15.")
     w("")
-    w("The new world's powers (Aurora, Sunborn, Worldwalking) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
+    w("The new world's powers (Aurora, Sunborn, Worldwalking, Redshift) climb to Level 30: a fourth branch opens at Level 20, a point a level makes")
     w("33 from Levels alone against about 54 for a whole tree, and Level 30 allows a third capstone. Their skills open at")
     w("the Level each one names, and any earlier skill in the branch is enough to go on.")
     w("")
@@ -1564,7 +1594,7 @@ def doc(rows, dump, skill_changes, reviews, trees, late):
     w("")
     by_power = {}
     for r in rows:
-        if r.get("role") in ("style", "combo", "kit", "switch"):
+        if r.get("role") in ("style", "combo", "kit", "switch", "held"):
             continue
         by_power.setdefault(r["power"], []).append(r)
     for power, items in by_power.items():
@@ -1737,7 +1767,7 @@ def main():
     END_BATTLE_TUNING.write_text(end_battle_text, encoding="utf-8")
     WAY_BACK_HOLD_TUNING.write_text(hold_text, encoding="utf-8")
     for r in rows:
-        if r.get("role") not in ("style", "combo", "kit", "switch"):
+        if r.get("role") not in ("style", "combo", "kit", "switch", "held"):
             print(f"{r['action']:34} T{r['unlock']}  {r['energy']:>4}  {r.get('cooldown', 0) / 20:>6g}s")
     print(len(rows), "table rows;", len(skill_changes), "skills and class abilities")
 

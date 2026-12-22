@@ -461,7 +461,8 @@ public final class SpeedService {
      * is paid for in stamina, so a runner's body pays only {@link #runHunger} of it. This refunds the rest of
      * what the step just cost (it was charged when the move arrived, earlier in the tick).
      */
-    private static void easeHunger(ServerPlayer p, double step) {
+    /** A runner's hunger: the ground covered costs a little of what vanilla would charge for it (Redshift's run too). */
+    public static void easeHunger(ServerPlayer p, double step) {
         var food = p.getFoodData();
         food.setExhaustion(Math.max(0, food.getExhaustionLevel() - (float) (.1 * step * (1 - runHunger(p)))));
     }
@@ -908,7 +909,7 @@ public final class SpeedService {
         p.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(STRIDE);
         p.getAttribute(Attributes.STEP_HEIGHT).removeModifier(STEP);
     }
-    private static void syncMarker(ServerPlayer p, ResourceLocation id, boolean enabled) {
+    public static void syncMarker(ServerPlayer p, ResourceLocation id, boolean enabled) {
         var attribute = p.getAttribute(Attributes.MOVEMENT_SPEED);
         if (enabled && !attribute.hasModifier(id))
             attribute.addTransientModifier(new AttributeModifier(id, 0, AttributeModifier.Operation.ADD_VALUE));

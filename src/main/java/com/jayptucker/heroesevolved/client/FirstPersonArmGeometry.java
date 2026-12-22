@@ -84,6 +84,10 @@ public final class FirstPersonArmGeometry {
             WorldwalkingPoses.first(stack, arm, side, pose, time, poseAge);
             return;
         }
+        if (RedshiftPoses.owns(pose)) {
+            RedshiftPoses.first(stack, arm, side, pose, time, poseAge);
+            return;
+        }
         if (KineticPoses.owns(pose)) {
             KineticPoses.first(stack, arm, side, pose, time, poseAge);
             return;

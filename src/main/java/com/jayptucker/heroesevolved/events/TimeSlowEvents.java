@@ -60,12 +60,14 @@ public final class TimeSlowEvents {
         if (event.getEntity() instanceof net.minecraft.world.entity.item.PrimedTnt tnt && tnt.level() instanceof ServerLevel level) {
             // Lit TNT in slowed time burns at least six times slower, so there is time to run (or carry it off).
             int interval = com.jayptucker.heroesevolved.time.TimeFlow.fuse(Math.max(TimeSlowService.mobInterval(tnt),
-                    com.jayptucker.heroesevolved.expansion.AdvancedTechniques.perceptionInterval(tnt)));
+                    Math.max(com.jayptucker.heroesevolved.expansion.AdvancedTechniques.perceptionInterval(tnt),
+                            com.jayptucker.heroesevolved.redshift.SlowLight.interval(tnt))));
             if (interval > 1 && Math.floorMod(tnt.getId(), interval) != Math.floorMod(level.getGameTime(), interval)) event.setCanceled(true);
             return;
         }
         if (TimeSlowService.shouldSkipEntityTick(event.getEntity())
-                || com.jayptucker.heroesevolved.expansion.AdvancedTechniques.perceptionSkips(event.getEntity())) {
+                || com.jayptucker.heroesevolved.expansion.AdvancedTechniques.perceptionSkips(event.getEntity())
+                || com.jayptucker.heroesevolved.redshift.SlowLight.skips(event.getEntity())) {
             event.setCanceled(true);
         }
     }

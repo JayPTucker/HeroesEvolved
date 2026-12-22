@@ -132,7 +132,8 @@ public final class ProjectileTimeService {
     private static int interval(Projectile shot, Vec3 velocity) {
         Vec3 end = shot.position().add(velocity);
         if (TimeStopService.stopsProjectile(shot, end)) return STOPPED;
-        return Math.max(AdvancedTechniques.projectileInterval(shot, end), TimeSlowService.projectileInterval(shot, end));
+        return Math.max(Math.max(AdvancedTechniques.projectileInterval(shot, end), com.jayptucker.heroesevolved.redshift.SlowLight.shotInterval(shot, end)),
+                TimeSlowService.projectileInterval(shot, end));
     }
 
     /** A fast shot must also slow if its next normal step would cross a field. */

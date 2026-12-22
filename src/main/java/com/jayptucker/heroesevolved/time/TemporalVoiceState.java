@@ -27,7 +27,8 @@ public final class TemporalVoiceState {
             boolean held = TimeStopService.reaches(player) || SpaceTimeService.isSuspended(player);
             boolean perceives = player.isAlive() && !player.isSpectator() && TimeVeil.movesInTime(player);
             double rate = PlayerTimeSlow.rate(player);
-            next.put(player.getUUID(), new Listener(held || TimeSlowService.reaches(player) || AdvancedTechniques.perceptionReaches(player),
+            next.put(player.getUUID(), new Listener(held || TimeSlowService.reaches(player) || AdvancedTechniques.perceptionReaches(player)
+                    || com.jayptucker.heroesevolved.redshift.SlowLight.playerInterval(player) > 1,
                     perceives, !held && !perceives && rate > 0 && rate < 1, rate));
         }
         players = Map.copyOf(next);

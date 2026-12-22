@@ -96,6 +96,7 @@ public final class SoarClient {
     public static void gauges(List<Gauge> gauges) {
         ClientReserves.Held h = held();
         if (h != null && h.power.equals("worldwalking")) { shards(h, gauges); return; }
+        if (h != null && h.power.equals("redshift")) { images(h, gauges); return; }
         if (h == null || !ClientPowerState.holds(h.power.equals("aurora") ? Resource.LODES : Resource.DAYLIGHT)) return;
         boolean aurora = h.power.equals("aurora");
         int color = h.spent() ? SPENT : aurora ? AURORA : SUN;
@@ -128,6 +129,20 @@ public final class SoarClient {
         if (cracked == 0 || h.surging() || h.spent()) return;
         int tint = last && flash ? 0xFFFFFFFF : last ? BROKEN : CRACK;
         gauges.add(Gauge.ring(cracked / (float) count, tint).middle(last ? "!" : Integer.toString(cracked), tint).label(last ? "SHATTERPOINT" : "CRACKED", last ? tint : HudGauges.LABEL));
+    }
+
+    private static final int MAGENTA = 0xFFFF4FB4, TEAL = 0xFF3FE0CE, EMBER = 0xFFE0342C;
+    /** Redshift's: how many late images stand on the road, a pip for each, and the Starbow closing once all of them are out. */
+    private static void images(ClientReserves.Held h, List<Gauge> gauges) {
+        if (!ClientPowerState.holds(Resource.IMAGES)) return;
+        int most = Math.max(1, Math.round(h.capacity)), out = Math.min(most, Math.round(h.shown));
+        int color = h.spent() ? SPENT : h.surging() ? EMBER : out >= most ? MAGENTA : TEAL;
+        gauges.add(Gauge.ring(h.surging() || h.spent() ? 1 : out / (float) most, color).middle(h.spent() ? "" : h.surging() ? "∞" : Integer.toString(out)).pips(most, h.surging() ? most : out, color)
+                .label(h.spent() ? "LEFT BEHIND" : h.surging() ? h.burning() ? "END IT" : "PAST RED" : "LATE LIGHT", h.spent() ? SPENT : h.surging() ? EMBER : HudGauges.LABEL));
+        if (h.surging() || h.spent() || h.glowShown < .02F) return;
+        boolean ready = h.glow >= 1;
+        int tint = ready ? HudGauges.flash() ? 0xFFFFFFFF : EMBER : MAGENTA;
+        gauges.add(Gauge.ring(h.glowShown, tint).middle(ready ? "!" : Integer.toString(Math.round(h.glowShown * 100)), tint).label(ready ? "PAST RED" : "STARBOW", ready ? tint : HudGauges.LABEL));
     }
 
     private static int level() {

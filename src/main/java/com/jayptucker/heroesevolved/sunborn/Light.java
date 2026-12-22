@@ -61,9 +61,17 @@ public final class Light {
         double toPrism = prism == null ? 1e9 : prism.met(from, end).distanceTo(from), toBent = bent == null ? 1e9 : bent.at().distanceTo(from);
         Seams.Lit seam = met.contains("seam") ? null : Seams.lit(p, from, end);
         if (seam != null && seam.at().distanceTo(from) > Math.min(toPrism, toBent)) seam = null;
+        // A Redshift's wake: whatever is fired into it goes the way they ran, and lands at their speed.
+        com.jayptucker.heroesevolved.redshift.Reactions.Ride wake = met.contains("wake") ? null : com.jayptucker.heroesevolved.redshift.Reactions.carries(p, from, end);
+        if (wake != null && wake.at().distanceTo(from) > Math.min(Math.min(toPrism, toBent), seam == null ? 1e9 : seam.at().distanceTo(from))) wake = null;
         List<Runnable> after = new ArrayList<>();
         int next = legs + 1;
-        if (seam != null) {
+        if (wake != null) {
+            end = wake.at();
+            met.add("wake");
+            List<Vec3> line = wake.line();
+            after.add(() -> along(p, line, 0, shot, left, next, met));
+        } else if (seam != null) {
             // Into a Worldwalker's seam, and out of every other of theirs at once.
             end = seam.at();
             met.add("seam");
@@ -121,6 +129,15 @@ public final class Light {
             });
         } else after.add(() -> {});
         Casts.start(new Slug(p, from, end, shot, seek, wait, after, met));
+    }
+
+    /** Down a runner's road a stretch at a time, then on from its end, harder for the speed it was given. */
+    private static void along(ServerPlayer p, List<Vec3> line, int i, Shot shot, double left, int legs, Set<Object> met) {
+        if (i + 1 < line.size()) { Casts.start(new Slug(p, line.get(i), line.get(i + 1), shot, null, 0, List.of(() -> along(p, line, i + 1, shot, left, legs, met)), met)); return; }
+        Vec3 end = line.getLast();
+        LivingEntity foe = nearest(p, end, 20, false);
+        Vec3 way = foe != null ? Casts.centre(foe).subtract(end) : line.size() < 2 ? p.getLookAngle() : end.subtract(line.get(line.size() - 2));
+        leg(p, end, way.normalize(), shot.times(1.35), Math.max(left * .6, 16), legs, met, foe, 0);
     }
 
     /** How much of it each of {@code n} seams it comes out of gets: more light in all than went in, but less each. */

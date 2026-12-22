@@ -165,6 +165,8 @@ public final class SlowTimeEffects {
     private static void greet(int detail) {
         Set<Integer> owners = new HashSet<>();
         for (TimeFlowPayload.Field field : ClientTimeFlow.fields()) {
+            // Held light lifts nothing: it goes red (RedshiftView).
+            if (field.kind() == com.jayptucker.heroesevolved.time.TimeFlow.LIGHT) continue;
             owners.add(field.owner());
             if (GREETED.contains(field.owner()) || !(world.getEntity(field.owner()) instanceof Entity owner)) continue;
             GREETED.add(field.owner());
@@ -328,6 +330,8 @@ public final class SlowTimeEffects {
             s.last = position;
             double distance = step.length();
             if (distance < 1e-3 || distance > 8) return;
+            // In held light a shot wears its own light instead, pressed in front of it and drawn out behind.
+            if (ClientTimeFlow.inLight(position.x, position.z)) return;
             Vec3 dir = step.scale(1 / distance);
             float size = Mth.clamp(shot.getBbWidth(), 0.1F, 0.5F), radius = 0.04F + size * 0.1F;
             double spacing = WAKE_SPACING + size * 0.5;

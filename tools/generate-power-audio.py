@@ -1428,6 +1428,71 @@ def worldwalking():
     return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
 
 
+# Redshift's material (generate-redshift-audio.py uses the same three): a blown note that drops as it goes by, the air it
+# drags, and one deep thump when the light gets home.
+def passing(t, at, f, width=.07, speed=.32, breath=.045):
+    """A note heard from the roadside: high while it comes, falling through its own pitch as it passes, low as it goes.
+    Air over the mouth of a bottle, not an oscillator: a narrow band of noise with a little pitch at its core."""
+    x = (t - at) / width
+    away = x / np.sqrt(1 + x * x)
+    pitch = f / (1 + speed * away)
+    near = 1 / (1 + (x * .8) ** 2) ** .8
+    return (sweep(white(len(t)), pitch, breath) * 2.6 + sweep(white(len(t)), pitch * 2.01, breath) * .9 + tone(pitch) * .32) * near
+
+
+def rush(t, at, width, hi=5200, lo=420):
+    """The air dragged by: bright until it is level, dull behind it, and it arrives a little late."""
+    x = (t - at - width * .3) / width
+    return sweep(pink(len(t)), path(t, [(0, hi), (at, hi * .8), (at + width, lo * 1.8), (t[-1], lo)]), .75) * 1.5 / (1 + x * x) * flutter(t, 26, .25)
+
+
+def home(t, at, f=64, decay=.3):
+    """The light gets home: felt more than heard, with a breath pushed out ahead of it."""
+    return thump(t, f * 1.9, f * .62, decay, at, .05, .004, .22) + lp(pink(len(t)), 420) * env(t, .012, decay * .7, at) * .5
+
+
+def redshift():
+    """Redshift: somebody going past, faster than their own light. Everything is air and distance: a blown note that drops
+    as it goes by, wind that gets there after it, and one deep soft thump when the light comes home. No crackle and no
+    whip crack (Superspeed's), no ticking (Space-Time's), no chirp (Vibe's)."""
+
+    def cast(k):
+        t = T(.6)
+        return reverb(passing(t, .13, 660 * k, .06) * .9 + rush(t, .13, .07) * 1.1 + thump(t, 120 * k, 60, .05, .11) * .3, .45, .24, 9000)
+
+    def heavy(k):
+        t = T(2.1)
+        coming = sum(passing(t, a, f * k, w, .4) * g for a, f, w, g in ((.42, 392, .16, 1), (.5, 587, .13, .6), (.56, 294, .2, .8)))
+        return reverb(coming * .9 + rush(t, .5, .2, 6000, 220) * 1.4 + home(t, .56, 58 * k, .55) * 1.3 + rush(t, .8, .4, 1800, 160) * .7, 1.4, .4, 6500)
+
+    def charge(k):
+        t = T(1.35)
+        up = ramp(t, 0, 1.3, 1.4)
+        pitch = path(t, [(0, 196 * k), (1.35, 523 * k)])
+        waves = .55 + .45 * np.sin(phase(path(t, [(0, 3), (1.35, 17)])))
+        return reverb((sweep(white(len(t)), pitch, .05) * 2.4 + tone(pitch) * .25) * up * waves * .8 + sweep(pink(len(t)), pitch * 5, .6) * up ** 2 * .8, .6, .3, 8000)
+
+    def impact(k):
+        t = T(.5)
+        return reverb(burst(t, .02, 300, 5200) * .9 + thump(t, 170 * k, 58, .1, 0, .03) * 1.1 + passing(t, .02, 494 * k, .07, .4) * .7 + rush(t, .05, .08, 3200, 300) * .6, .4, .24, 8000)
+
+    def end(k):
+        t = T(1.0)
+        return reverb(home(t, .3, 62 * k, .32) * 1.1 + rush(t, .22, .14, 3000, 260) * .8 + passing(t, .2, 330 * k, .14, .3) * .5, .7, .32, 6500)
+
+    def strike(k):
+        t = T(.32)
+        return passing(t, .06, 880 * k, .035, .36) * .8 + rush(t, .06, .04, 6400, 800) * 1.1 + thump(t, 210 * k, 88, .035, .055) * .6
+
+    def dodge(k):
+        t = T(.45)
+        gone = rush(t, .05, .05, 7000, 900) * 1.1 + passing(t, .05, 740 * k, .045, .4) * .7
+        late = rush(t, .24, .06, 2400, 500) * .6
+        return gone + late
+
+    return dict(cast=cast, heavy=heavy, charge=charge, impact=impact, end=end, strike=strike, dodge=dodge)
+
+
 POWERS = dict(
     power_amplification=power_amplification, power_absorption=power_absorption,
     cryokinesis=cryokinesis, electrokinesis=electrokinesis, flight=flight, hydrokinesis=hydrokinesis,
@@ -1435,7 +1500,7 @@ POWERS = dict(
     pyrokinesis=pyrokinesis, quake=quake, radiation=radiation, regeneration=regeneration, shapeshifting=shapeshifting,
     sonic_resonance=sonic_resonance, superspeed=superspeed, telekinesis=telekinesis,
     telepathy=telepathy, time_manipulation=time_manipulation, vibe=vibe,
-    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking)
+    aurora=aurora, sunborn=sunborn, worldwalking=worldwalking, redshift=redshift)
 
 VARIANTS = {"cast": 3, "impact": 3, "strike": 3, "dodge": 2, "heavy": 2, "charge": 1, "end": 2}
 PITCH = (1.0, 0.94, 1.065)
@@ -1465,6 +1530,7 @@ SUBTITLES = {
     "aurora": ("The field whistles", "Iron groans and slams", "Iron rattles", "Iron clanks", "Iron settles home", "Iron knuckles land", "The field slides"),
     "sunborn": ("Light snaps", "Light breaks like dawn", "Light gathers", "Light strikes", "Light dims", "Light snaps from the hip", "Light flickers"),
     "worldwalking": ("Steel sings", "The air tears open", "Glass gathers", "A blade bites", "Shards settle home", "A shard cuts", "A body comes apart"),
+    "redshift": ("Something goes past", "Light roars down the road", "Air winds up", "Light goes through", "Light gets home", "A palm goes past", "Somebody was there"),
 }
 CUES = ("cast", "heavy", "charge", "impact", "end", "strike", "dodge")
 

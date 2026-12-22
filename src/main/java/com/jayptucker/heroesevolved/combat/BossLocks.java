@@ -135,6 +135,9 @@ public final class BossLocks {
                 k(Lock.BODIES, Role.CLEAR, S, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, G, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
                 k(Lock.WEAK_POINT, Role.HIT_THERE, S, HITS),
                 k(Lock.OUT_OF_REACH, Role.REACH, S, HITS));
+        put(ModAbilities.REDSHIFT_ID, k(Lock.SHIELD, Role.BREAK, G, HITS), k(Lock.PROJECTILES, Role.SEND_BACK, S, KIT),
+                k(Lock.BODIES, Role.CLEAR, S, KIT), k(Lock.ROOM_WEAPON, Role.REACH, G, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
+                k(Lock.OUT_OF_REACH, Role.BRING_DOWN, G, AIMED));
         put(ModAbilities.SUNBORN_ID, k(Lock.SHIELD, Role.BREAK, S, HITS), k(Lock.PROJECTILES, Role.WALL, G, KIT),
                 k(Lock.BODIES, Role.CLEAR, G, KIT), k(Lock.ROOM_WEAPON, Role.BREAK, G, HITS), k(Lock.UNBLOCKABLE, Role.DODGE, S, TIMED),
                 k(Lock.WEAK_POINT, Role.HIT_THERE, S, HITS),

@@ -51,7 +51,7 @@ public final class SpeedMovement {
     public static boolean shortOnStairs(Player player, Vec3 movement, Vec3 moved) {
         return moved.y > 1.0E-4 && movement.y <= 0 && player.onGround()
                 && moved.horizontalDistanceSqr() < movement.horizontalDistanceSqr() * .99 - 1.0E-6
-                && player.isSprinting() && !player.isShiftKeyDown() && accelerating(player);
+                && player.isSprinting() && !player.isShiftKeyDown() && runner(player);
     }
 
     /**
@@ -88,6 +88,11 @@ public final class SpeedMovement {
                     && SpeedService.runs(server) && PowerRules.canAct(server));
     }
 
+    /** Whoever the ground treats as a runner: Superspeed under Accelerate, and a Redshift at a run. Stairs, ledges, falls and water ask this. */
+    public static boolean runner(Player player) {
+        return accelerating(player) || com.jayptucker.heroesevolved.redshift.RedshiftService.running(player);
+    }
+
     public static boolean canAdjustSpeed(Player player) {
         return player.isSprinting() && !player.isShiftKeyDown() && accelerating(player);
     }
@@ -100,7 +105,8 @@ public final class SpeedMovement {
     /** Accelerate is on and the server says this runner may run on water (Power Level 3). */
     public static boolean waterRunner(Player player) {
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        return accelerating(player) && speed != null && speed.hasModifier(SpeedService.WATER_RUN);
+        return speed != null && (accelerating(player) && speed.hasModifier(SpeedService.WATER_RUN)
+                || speed.hasModifier(com.jayptucker.heroesevolved.redshift.Run.WATER) && com.jayptucker.heroesevolved.redshift.RedshiftService.running(player));
     }
 
     /** Standing on the water's surface on a run right now: the surface is what is under their feet. */

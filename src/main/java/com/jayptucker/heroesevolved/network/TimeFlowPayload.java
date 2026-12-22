@@ -17,8 +17,8 @@ import java.util.List;
  * player when it changes and once a second while any field lasts; an empty one clears it.
  */
 public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover> movers) implements CustomPacketPayload {
-    /** One field, where it began (it stays there until it ends). */
-    public record Field(int owner, ResourceLocation dimension, Vec3 center, float radius, int interval) {}
+    /** One field, where it began (it stays there until it ends), and what it is of ({@link TimeFlow#LIGHT}). */
+    public record Field(int owner, ResourceLocation dimension, Vec3 center, float radius, int interval, int kind) {}
 
     /**
      * A player moving faster than the world: {@link TimeFlow#SPEED} or {@link TimeFlow#TIME}, and the entity id of the time
@@ -38,7 +38,7 @@ public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover
             buf.writeResourceLocation(f.dimension);
             buf.writeDouble(f.center.x); buf.writeDouble(f.center.y); buf.writeDouble(f.center.z);
             buf.writeFloat(f.radius);
-            buf.writeVarInt(f.interval);
+            buf.writeVarInt(f.interval); buf.writeByte(f.kind);
         }
         buf.writeVarInt(p.movers.size());
         for (Mover m : p.movers) { buf.writeVarInt(m.entity); buf.writeByte(m.style); buf.writeVarInt(m.host + 1); }
@@ -48,7 +48,7 @@ public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover
         List<Field> fields = new ArrayList<>(count);
         for (int i = 0; i < count; i++)
             fields.add(new Field(buf.readVarInt(), buf.readResourceLocation(), new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
-                    buf.readFloat(), buf.readVarInt()));
+                    buf.readFloat(), buf.readVarInt(), buf.readByte()));
         int moving = Math.min(buf.readVarInt(), 1024);
         List<Mover> movers = new ArrayList<>(moving);
         for (int i = 0; i < moving; i++) movers.add(new Mover(buf.readVarInt(), buf.readByte(), buf.readVarInt() - 1));
@@ -58,7 +58,7 @@ public record TimeFlowPayload(boolean everywhere, List<Field> fields, List<Mover
     public static TimeFlowPayload of(boolean everywhere, List<TimeFlow.Field> fields, List<Mover> movers) {
         List<Field> sent = new ArrayList<>(fields.size());
         for (TimeFlow.Field f : fields)
-            sent.add(new Field(f.ownerEntity(), f.dimension().location(), f.center(), (float) f.radius(), f.interval()));
+            sent.add(new Field(f.ownerEntity(), f.dimension().location(), f.center(), (float) f.radius(), f.interval(), f.kind()));
         return new TimeFlowPayload(everywhere, List.copyOf(sent), List.copyOf(movers));
     }
 

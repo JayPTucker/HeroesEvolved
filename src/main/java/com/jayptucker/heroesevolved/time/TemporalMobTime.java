@@ -37,7 +37,7 @@ public final class TemporalMobTime {
      */
     public static boolean anyoneHeld() {
         return TimeStopService.anyField() || TimeSlowService.anyField() || SpaceTimeService.anyStasis()
-                || SpaceTimeSkills.anyHold() || AdvancedTechniques.anyPerception();
+                || SpaceTimeSkills.anyHold() || AdvancedTechniques.anyPerception() || com.jayptucker.heroesevolved.redshift.SlowLight.any();
     }
 
     /** Zero means stopped, one normal, otherwise one tick per interval. */
@@ -45,7 +45,8 @@ public final class TemporalMobTime {
         if (!anyoneHeld()) return 1;
         if (perceives(mob)) return 1;
         if (TimeStopService.isStopped(mob)) return 0;
-        int interval = Math.max(TimeSlowService.mobInterval(mob), AdvancedTechniques.perceptionInterval(mob));
+        int interval = Math.max(TimeSlowService.mobInterval(mob), Math.max(AdvancedTechniques.perceptionInterval(mob),
+                com.jayptucker.heroesevolved.redshift.SlowLight.interval(mob)));
         // A creeper caught mid-swell burns down slowly enough to get away from (or answer).
         return mob instanceof net.minecraft.world.entity.monster.Creeper creeper && creeper.getSwellDir() > 0
                 ? TimeFlow.fuse(interval) : interval;

@@ -12,6 +12,7 @@ import com.jayptucker.heroesevolved.cooldown.CooldownService;
 import com.jayptucker.heroesevolved.data.ModDataAttachments;
 import com.jayptucker.heroesevolved.energy.PlayerEnergyService;
 import com.jayptucker.heroesevolved.gifted.GiftedMobs;
+import com.jayptucker.heroesevolved.redshift.RedshiftPreviewLink;
 import com.jayptucker.heroesevolved.newpower.Captives;
 import com.jayptucker.heroesevolved.newpower.Casts;
 import com.jayptucker.heroesevolved.newpower.NewPowers;
@@ -96,6 +97,7 @@ public final class NewPowersPreview {
         final TreeMap<Integer, Consumer<ServerPlayer>> acts = new TreeMap<>();
         final List<Integer> shots = new ArrayList<>();
         int forwardFrom = -1, forwardTo = -1;
+        boolean sprints;
         Scene(String name, Lens lens) { this.name = name; this.lens = lens; }
         Scene time(int t) { time = t; return this; }
         Scene hud() { hud = true; return this; }
@@ -106,11 +108,14 @@ public final class NewPowersPreview {
         Scene tap(int tick, String move) { return at(tick, p -> { press(p, name, move); release(p, move); }); }
         Scene hold(String move, int until) { return at(0, p -> press(p, name, move)).at(until, p -> release(p, move)); }
         Scene walk(int from, int to) { forwardFrom = from; forwardTo = to; return this; }
+        Scene run(int from, int to) { sprints = true; return walk(from, to); }
+        Scene each(int from, int to, Consumer<ServerPlayer> act) { for (int i = from; i <= to; i++) at(i, act); return this; }
         Scene shoot(int... ticks) { for (int t : ticks) shots.add(t); return this; }
         int length() { return Math.max(shots.isEmpty() ? 0 : shots.getLast(), acts.isEmpty() ? 0 : acts.lastKey()) + GAP; }
     }
 
     private static final List<Entity> ACTORS = new ArrayList<>();
+    private static final boolean FLASHES = Boolean.getBoolean("heroes.newpowers.flashes");
     private static final List<BlockPos> BLOCKS = new ArrayList<>();
     private static List<Scene> scenes;
     private static boolean started;
@@ -364,6 +369,139 @@ public final class NewPowersPreview {
         return s;
     }
 
+    private static List<Scene> redshift() {
+        String flyby = "redshift_flyby", orbit = "redshift_orbit", stop = "redshift_dead_stop", wake = "redshift_wake", bow = "redshift_bow_shock";
+        List<Scene> s = new ArrayList<>();
+        Lens beside = Lens.along(-6.5, 1.9, 1, 0, 1, -1.6), three = Lens.along(-4.2, 1.7, 4.6, 0, 1, -.6), ROAD = Lens.still(-10, 4.2, 2, 0, .8, 4), HIGH = Lens.still(-9, 11, -2, 0, 0, 5);
+        Consumer<ServerPlayer> road = p -> RedshiftPreviewLink.ran(p, anchor.add(0, 0, 15), anchor);
+        Consumer<ServerPlayer> bent = p -> RedshiftPreviewLink.ran(p, anchor.add(-7, 0, 11), anchor.add(3, 0, 10), anchor.add(4, 0, 3), anchor);
+        Consumer<ServerPlayer> three3 = p -> { foe(p, 0, 5, false); foe(p, .6, 9, false); foe(p, -.5, 13, false); };
+        // The run
+        s.add(new Scene("a01-run", beside).run(0, 62).shoot(10, 24, 40, 58));
+        s.add(new Scene("a02-run-front", three).with(30).run(0, 50).shoot(30, 46));
+        s.add(new Scene("a03-run-back", BACK).hud().with(12).run(0, 60).shoot(20, 40, 56));
+        s.add(new Scene("a04-run-first", FIRST).hud().with(12).run(0, 60).shoot(20, 40, 56));
+        s.add(new Scene("a05-run-night", BACK).time(NIGHT).with(30).run(0, 60).shoot(40, 56));
+        s.add(new Scene("a06-run-stop", three).with(20).run(0, 40).tap(40, stop).shoot(41, 42, 44, 50, 58, 62, 66, 70, 76));
+        s.add(new Scene("a07-rest-10", CLOSE).with(10).shoot(8));
+        s.add(new Scene("a08-rest-20", CLOSE).with(20).at(4, p -> look(p, 6, 1.6, 4)).shoot(3, 6, 8, 12));
+        s.add(new Scene("a09-rest-30", CLOSE).with(30).time(DUSK).shoot(8));
+        s.add(new Scene("a10-starbow", three).with(30).at(0, p -> RedshiftPreviewLink.bow(p)).run(0, 50).shoot(30, 44));
+        s.add(new Scene("a11-late-let-go", ROAD).with(1).set(road).set(three3).run(0, 0).shoot(-2, 10, 20, 30));
+        // Riding a wall, met on a slant
+        Consumer<ServerPlayer> wall = p -> { for (int z = 5; z < 34; z++) for (int y = 0; y < 7; y++) block(p, 3, y, z, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState()); look(p, 3.4, 1.6, 9); };
+        // Only the eyes turn: the helper that aims a player also puts them back where the scene began.
+        Consumer<ServerPlayer> on = p -> Minecraft.getInstance().execute(() -> { var me = Minecraft.getInstance().player; me.setYRot(0); me.setXRot(0); });
+        s.add(new Scene("a12-bank", beside).with(12).set(wall).at(-2, RedshiftPreviewLink::quick).run(0, 44).at(10, on).shoot(4, 8, 11, 14, 18, 22, 26, 32, 40));
+        s.add(new Scene("a13-bank-back", BACK).hud().with(12).set(wall).at(-2, RedshiftPreviewLink::quick).run(0, 44).at(10, on).shoot(8, 12, 16, 22, 30));
+        s.add(new Scene("a14-bank-first", FIRST).hud().with(12).set(wall).at(-2, RedshiftPreviewLink::quick).run(0, 44).at(10, on).shoot(8, 12, 16, 22, 30));
+        // Flyby
+        s.add(new Scene("b01-pass", SIDE).set(p -> foe(p, 0, 6, false)).tap(flyby).shoot(1, 2, 3, 4, 5, 7, 10, 14));
+        s.add(new Scene("b02-through-all", WIDE).set(p -> { foe(p, 0, 5, false); foe(p, 3, 9, false); foe(p, -3, 8, false); }).hold(flyby, 40).shoot(4, 9, 14, 20, 28, 40, 50));
+        s.add(new Scene("b03-air", SIDE).set(p -> foe(p, 0, 6, false)).at(-5, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(flyby).shoot(1, 3, 5, 7, 10));
+        s.add(new Scene("b04-line", WIDE).set(three3).at(-2, RedshiftPreviewLink::quick).at(0, RedshiftPreviewLink::quick).tap(flyby).shoot(1, 3, 5, 7, 10, 16));
+        s.add(new Scene("b05-there-and-back", SIDE).set(p -> foe(p, 0, 6, false)).at(-1, p -> p.setShiftKeyDown(true)).tap(flyby).at(3, p -> p.setShiftKeyDown(false)).shoot(3, 6, 9, 12, 16));
+        s.add(new Scene("b06-under", SIDE).set(p -> foe(p, 0, 3, false)).at(-3, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).tap(6, flyby).shoot(7, 8, 9, 10, 12, 16));
+        s.add(new Scene("b07-pass-first", FIRST).hud().set(p -> foe(p, 0, 6, false)).tap(flyby).shoot(1, 2, 3, 4, 6, 9, 13));
+        s.add(new Scene("b08-both-ways", SIDE).with(12, "redshift_both_ways").set(p -> foe(p, 0, 6, false)).tap(flyby).shoot(3, 6, 9, 12, 16));
+        s.add(new Scene("b09-straight-line", WIDE).with(12, "redshift_straight_line").set(three3).tap(flyby).shoot(2, 5, 8, 12, 18));
+        // Orbit
+        s.add(new Scene("c01-round", HIGH).set(p -> foe(p, 0, 6, false)).tap(orbit).shoot(2, 4, 6, 8, 10, 12, 16));
+        s.add(new Scene("c02-round-side", SIDE).set(p -> foe(p, 0, 5, false)).tap(orbit).shoot(2, 4, 6, 8, 10, 14));
+        s.add(new Scene("c03-laps", HIGH).set(p -> foe(p, 0, 6, false)).hold(orbit, 50).shoot(8, 16, 26, 38, 48, 56));
+        s.add(new Scene("c04-over", SIDE).set(p -> foe(p, 0, 4, false)).at(-5, p -> Casts.launch(p, new Vec3(0, .8, 0))).tap(orbit).shoot(1, 3, 5, 7, 9, 12));
+        s.add(new Scene("c05-hairpin", beside).run(0, 40).tap(30, orbit).shoot(30, 32, 34, 37, 42));
+        s.add(new Scene("c06-sweep", Lens.still(-4.6, 2.1, 3, 0, .7, 0)).set(p -> { foe(p, 1.4, 1.6, false); foe(p, -1.7, 1, false); }).at(-1, p -> p.setShiftKeyDown(true)).tap(orbit).at(3, p -> p.setShiftKeyDown(false)).shoot(1, 3, 4, 5, 7, 9, 11, 15));
+        s.add(new Scene("c07-behind", HIGH).set(p -> foe(p, 0, 3, false)).at(-3, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).tap(6, orbit).shoot(7, 9, 11, 14, 18));
+        s.add(new Scene("c08-post", HIGH).set(p -> { for (int y = 0; y < 4; y++) block(p, 0, y, 6, net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState()); look(p, 0, 1.6, 6); }).tap(orbit).shoot(3, 6, 9, 12, 16));
+        s.add(new Scene("c09-first", FIRST).hud().set(p -> foe(p, 0, 5, false)).tap(orbit).shoot(2, 4, 6, 8, 11));
+        s.add(new Scene("c10-let-fly", Lens.still(-7, 3.4, -1, 0, 1, 2)).with(12, "redshift_let_fly").set(p -> foe(p, 0, 4, false)).tap(orbit).shoot(2, 5, 8, 11, 13, 15, 18, 22));
+        s.add(new Scene("c11-horizon", beside).with(22).set(p -> look(p, 0, 0, 90)).hold(orbit, 24).shoot(3, 7, 9, 12, 16, 22, 30));
+        // Dead Stop
+        s.add(new Scene("d01-stop", ROAD).set(road).set(three3).tap(stop).shoot(-2, 1, 3, 8, 14, 18, 20, 22, 24, 26, 30, 36));
+        s.add(new Scene("d02-stop-behind", Lens.still(-3.4, 2.6, -4, .6, 1, 5)).set(road).set(three3).tap(stop).shoot(2, 16, 20, 23, 26, 30));
+        s.add(new Scene("d03-stop-bent", HIGH).with(20).set(bent).set(p -> { foe(p, 3.6, 7, false); foe(p, -2, 10.4, false); }).tap(stop).shoot(-2, 2, 14, 18, 22, 26, 32));
+        s.add(new Scene("d04-hang", ROAD).set(road).set(three3).at(-5, p -> Casts.launch(p, new Vec3(0, .9, 0))).tap(stop).shoot(3, 12, 20, 26, 34));
+        s.add(new Scene("d05-on-the-run", beside).with(12).run(0, 60).tap(40, stop).shoot(42, 48, 54, 58, 62));
+        s.add(new Scene("d06-meet", ROAD).set(road).set(p -> { foe(p, 1.4, 6, false); foe(p, -1.5, 8, false); }).at(-1, p -> p.setShiftKeyDown(true)).tap(stop).at(3, p -> p.setShiftKeyDown(false)).shoot(3, 6, 9, 11, 13, 16, 20));
+        s.add(new Scene("d07-stop-first", FIRST).hud().set(road).set(three3).tap(stop).shoot(1, 4, 14, 18, 20, 22, 24, 28));
+        s.add(new Scene("d08-stop-night", ROAD).time(NIGHT).with(30).set(road).set(three3).tap(stop).shoot(-2, 14, 20, 24, 30));
+        s.add(new Scene("d09-all-on-one", ROAD).with(25, "redshift_all_on_one").set(bent).set(p -> { foe(p, 1.4, 6, false); look(p, 1.4, 1.4, 6); }).tap(stop).shoot(6, 14, 18, 22, 26, 32));
+        // Slow Light
+        s.add(new Scene("e01-slow", ROAD).with(20).set(bent).set(three3).set(p -> foe(p, -5, 5, false)).hold(stop, 30).at(16, p -> arrow(p, -1, 12)).shoot(4, 7, 9, 12, 18, 30, 50, 80));
+        s.add(new Scene("e02-slow-first", FIRST).hud().with(20).set(road).set(three3).hold(stop, 30).at(14, p -> arrow(p, 1, 9)).shoot(6, 9, 12, 20, 40, 70));
+        s.add(new Scene("e03-slow-run", beside).with(20).set(road).set(three3).hold(stop, 14).run(18, 48).shoot(16, 24, 34, 46));
+        s.add(new Scene("e04-let-go", ROAD).with(20).set(road).set(three3).hold(stop, 14).tap(34, stop).shoot(32, 35, 38, 42, 46, 50, 54, 58, 64));
+        s.add(new Scene("e05-let-go-first", FIRST).hud().with(20).set(road).set(three3).hold(stop, 14).tap(34, stop).shoot(33, 36, 40, 44, 50, 56));
+        s.add(new Scene("e06-spent", BACK).hud().with(3).set(road).set(three3).hold(stop, 14).shoot(30, 50, 66, 72, 80, 90));
+        // Wake
+        s.add(new Scene("f01-drag", Lens.along(-8, 4, -6, 0, 1, -2)).set(road).set(three3).tap(wake).run(1, 40).shoot(3, 8, 16, 26, 38));
+        s.add(new Scene("f02-open", ROAD).set(road).hold(wake, 14).shoot(4, 9, 14, 24, 40));
+        s.add(new Scene("f03-tow", beside).set(p -> foe(p, 0, 4, false)).at(-2, RedshiftPreviewLink::quick).at(0, RedshiftPreviewLink::quick).tap(wake).run(1, 40).shoot(3, 10, 20, 36, 44, 48));
+        s.add(new Scene("f04-curl", Lens.still(-5, 3, 4, 0, 1.2, 0)).set(road).at(-1, p -> p.setShiftKeyDown(true)).tap(wake).at(3, p -> p.setShiftKeyDown(false)).at(20, p -> arrow(p, 0, 8)).shoot(4, 9, 14, 22, 26, 30, 36));
+        s.add(new Scene("f05-lunge", SIDE).set(p -> foe(p, 0, 3, false)).at(-3, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).tap(6, wake).shoot(7, 9, 11, 14, 18));
+        s.add(new Scene("f06-open-first", FIRST).hud().set(road).hold(wake, 14).shoot(3, 9, 16, 30));
+        // Bow Shock
+        s.add(new Scene("g01-let-go", SIDE).with(12).set(p -> { foe(p, 0, 5, false); foe(p, 1.4, 8, false); }).tap(bow).shoot(1, 3, 6, 9, 12, 16, 22));
+        s.add(new Scene("g02-carry", three).with(12).set(p -> { foe(p, .3, 10, false); foe(p, -.6, 16, false); }).hold(bow, 36).run(1, 36).shoot(6, 14, 22, 32, 40));
+        s.add(new Scene("g03-slam", Lens.still(-8, 4.5, 3, 0, 1.4, 1)).with(12).set(p -> { foe(p, 2, 3, false); foe(p, -2, 2.4, false); }).at(-6, p -> Casts.launch(p, new Vec3(0, 1.1, 0))).tap(bow).shoot(2, 5, 8, 10, 12, 14, 18, 26));
+        s.add(new Scene("g04-throw", WIDE).with(12).set(p -> { foe(p, 0, 7, false); foe(p, 1.4, 11, false); }).at(-2, RedshiftPreviewLink::quick).at(0, RedshiftPreviewLink::quick).tap(bow).shoot(1, 3, 5, 8, 12, 18));
+        s.add(new Scene("g05-stand", Lens.still(-5, 2.6, -3, 0, 1.2, 2.4)).with(12).set(p -> foe(p, 0, 9, false)).at(-1, p -> p.setShiftKeyDown(true)).tap(bow).at(3, p -> p.setShiftKeyDown(false)).at(16, p -> arrow(p, 0, 7)).shoot(3, 6, 12, 19, 21, 24, 30));
+        s.add(new Scene("g06-first", FIRST).hud().with(12).set(p -> foe(p, 0, 6, false)).tap(bow).shoot(2, 5, 8, 11, 16));
+        s.add(new Scene("g07-needle", WIDE).with(14, "redshift_needle").set(three3).tap(bow).shoot(3, 6, 8, 11, 16));
+        s.add(new Scene("g08-wide", WIDE).with(14, "redshift_wide_front").set(three3).tap(bow).shoot(3, 6, 9, 14));
+        s.add(new Scene("g09-into-face", SIDE).with(12).set(p -> foe(p, 0, 3, false)).at(-3, p -> FightingStyles.dodge(p, FightingStyles.Dodge.BACK)).tap(6, bow).shoot(7, 9, 11, 14, 18));
+        // Past Red
+        s.add(new Scene("h01-past", BACK).hud().with(12).set(three3).at(0, RedshiftPreviewLink::past).run(1, 60).shoot(2, 5, 9, 20, 40, 58, 72, 84, 96, 108));
+        s.add(new Scene("h02-past-side", beside).with(12).at(0, RedshiftPreviewLink::past).run(1, 60).shoot(3, 8, 20, 50, 64, 76, 90, 104));
+        s.add(new Scene("h03-past-first", FIRST).hud().with(12).at(0, RedshiftPreviewLink::past).run(1, 60).shoot(3, 12, 40, 66, 80, 100));
+        // Skills
+        Consumer<ServerPlayer> passersby = p -> {
+            for (int x = 1; x < 6; x++) for (int y = 0; y < 3; y++) block(p, x, y, 7, net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+            foe(p, 0, 9, false);
+            foe(p, -3, 14, false);
+            foe(p, -6, 5, false);
+            foe(p, 4, 9, false);
+        };
+        // Pushed along, not sent: a foe here has had its mind taken out, and with it the wish to go anywhere.
+        Consumer<ServerPlayer> passing = p -> {
+            double[][] ways = {{0, 0}, {.02, -.13}, {-.03, .13}, {.01, .13}};
+            for (int i = 1; i < ways.length && i < ACTORS.size(); i++) { Entity e = ACTORS.get(i); e.setDeltaMovement(ways[i][0], e.getDeltaMovement().y, ways[i][1]); e.hasImpulse = true; }
+        };
+        s.add(new Scene("i01-doppler", BACK).hud().with(12, "redshift_doppler").set(passersby).tap("redshift_doppler").each(1, 60, passing).shoot(3, 8, 14, 20, 26, 40, 60));
+        s.add(new Scene("i02-there-and-back", WIDE).with(12, "redshift_there_and_back").set(p -> { wolf(p, 0, 9); look(p, 0, .5, 9); }).tap("redshift_there_and_back").shoot(2, 5, 8, 11, 14, 20));
+        s.add(new Scene("i03-take", SIDE).with(12, "redshift_take_the_speed").set(p -> foe(p, 0, 9, false)).at(-2, p -> arrow(p, 0, 5)).tap("redshift_take_the_speed").shoot(1, 3, 5, 7, 10, 14));
+        s.add(new Scene("i04-escape", Lens.still(-8, 4, 5, 0, 4, 0)).with(12, "redshift_escape_velocity").tap("redshift_escape_velocity").shoot(3, 6, 9, 11, 13, 16, 20, 28));
+        s.add(new Scene("i05-out-of-sight", SIDE).with(22, "redshift_out_of_sight").set(p -> foe(p, 0, 6, false)).tap("redshift_out_of_sight").shoot(1, 3, 5, 9, 20));
+        // Signatures and Supers
+        Consumer<ServerPlayer> crowd = p -> { foe(p, 0, 7, false); foe(p, 3, 9, false); foe(p, -3, 8.6, false); foe(p, .8, 11, false); };
+        s.add(new Scene("m01-exposure", Lens.still(-9, 5, 0, 0, 1, 7.4)).with(12, "redshift_long_exposure").set(crowd).at(0, RedshiftPreviewLink::exposure).shoot(3, 8, 16, 26, 38, 50, 60, 64, 68, 72, 76, 82, 90));
+        s.add(new Scene("m02-exposure-first", FIRST).hud().with(12, "redshift_long_exposure").set(crowd).at(0, RedshiftPreviewLink::exposure).shoot(4, 14, 30, 50, 64, 72, 80));
+        s.add(new Scene("m03-round", Lens.still(-10, 4, 3, 0, 1, 7)).with(26, "redshift_the_long_way_round").set(p -> foe(p, 0, 8, false)).at(0, RedshiftPreviewLink::round).shoot(3, 7, 10, 16, 26, 36, 46, 52, 56, 58, 60, 62, 64, 68, 76));
+        s.add(new Scene("m04-round-first", FIRST).hud().with(26, "redshift_the_long_way_round").set(p -> foe(p, 0, 8, false)).at(0, RedshiftPreviewLink::round).shoot(4, 10, 24, 44, 56, 60, 64, 70));
+        s.add(new Scene("n01-dark-star", FAR).with(20).set(crowd).at(0, p -> ultimate(p, "redshift_dark_star")).shoot(6, 14, 24, 40, 60, 90, 102, 108, 112, 118, 126, 140));
+        s.add(new Scene("n02-dark-star-first", FIRST).hud().with(20).set(crowd).at(0, p -> ultimate(p, "redshift_dark_star")).shoot(10, 30, 60, 100, 110, 120));
+        s.add(new Scene("n03-too-late", FRONT).with(20).set(p -> foe(p, 0, 2, false)).at(0, p -> ultimate(p, "redshift_too_late")).at(30, p -> RedshiftPreviewLink.blow(p, ACTORS.getFirst())).shoot(4, 12, 26, 31, 34, 40));
+        s.add(new Scene("n04-everybody", BACK).with(20).set(p -> wolf(p, 2, 2)).at(0, p -> ultimate(p, "redshift_everybody_run")).run(26, 60).shoot(4, 8, 14, 20, 40, 58));
+        // Passing style
+        s.add(new Scene("k01-style", SIDE).set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(10, NewPowersPreview::strike).at(20, NewPowersPreview::strike).shoot(1, 2, 3, 5, 8, 11, 12, 13, 15, 18, 21, 22, 24, 27, 32));
+        s.add(new Scene("k02-dodge", Lens.still(2.2, 2.4, 7.5, 2.2, 1, 0)).set(p -> foe(p, 0, 4, false)).at(0, p -> FightingStyles.dodge(p, FightingStyles.Dodge.LEFT)).shoot(1, 2, 4, 6, 9, 14));
+        s.add(new Scene("k03-style-first", FIRST).hud().set(p -> foe(p, 0, 2.6, false)).at(0, NewPowersPreview::strike).at(10, NewPowersPreview::strike).at(20, NewPowersPreview::strike).shoot(1, 3, 6, 11, 13, 16, 21, 23, 27));
+        // The Speed view setting, where a player finds it, at three sizes
+        s.add(new Scene("z01-settings", FIRST).at(0, p -> settings(2)).at(8, p -> settings(3)).at(16, p -> settings(4)).at(24, p -> settings(0)).shoot(5, 13, 21));
+        return s;
+    }
+
+    /** Opens the effects settings at a GUI scale, or shuts them again (0). */
+    private static void settings(int scale) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> {
+            mc.options.guiScale().set(scale == 0 ? 2 : scale);
+            mc.resizeDisplay();
+            mc.setScreen(scale == 0 ? null : new com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen(null));
+        });
+    }
+
     private static void hilt(ServerPlayer p, boolean drawn) { WorldwalkingPreviewLink.hilt(p, drawn); }
     private static void hang(ServerPlayer p, double x, double y, double z) { WorldwalkingPreviewLink.seam(p, anchor.add(x, y, z)); }
     private static void again(ServerPlayer p, String move) { CooldownService.clearAll(p); PlayerEnergyService.restore(p, 9999); press(p, "again", move); release(p, move); }
@@ -471,6 +609,7 @@ public final class NewPowersPreview {
         PlayerEnergyService.restore(p, 9999);
         Lodes.LODES.clear(); Daylight.DAYLIGHT.clear();
         if (power().equals(NewPowers.AURORA)) Lodes.LODES.fill(p); else if (power().equals(NewPowers.SUNBORN)) Daylight.DAYLIGHT.fill(p);
+        else if (power().equals(NewPowers.REDSHIFT)) RedshiftPreviewLink.reset(p);
         else WorldwalkingPreviewLink.reset(p);
         com.jayptucker.heroesevolved.network.PlayerPowerSyncService.sync(p);
         scene.build.accept(p);
@@ -500,7 +639,7 @@ public final class NewPowersPreview {
         }
         if (mc.player == null || mc.getSingleplayerServer() == null || mc.getOverlay() != null) return;
         // Pocket is the one thing here that opens a window.
-        if (mc.screen != null && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen)) mc.setScreen(null);
+        if (mc.screen != null && !(mc.screen instanceof com.jayptucker.heroesevolved.gui.screen.EffectsSettingsScreen) && !(mc.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen)) mc.setScreen(null);
         if (++age < 100) return;
         mc.getToasts().clear();
         if (age % 20 == 0) com.jayptucker.heroesevolved.network.ClientScreenTintState.clear();
@@ -517,7 +656,8 @@ public final class NewPowersPreview {
                 p.teleportTo(world, STAGE + .5, floor(), STAGE + .5, 0, 0);
             });
             Pattern only = Pattern.compile(System.getProperty("heroes.newpowers.scenes", ".*"));
-            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).toList();
+            int again = Integer.getInteger("heroes.newpowers.again", 1);
+            scenes = (power().equals(NewPowers.AURORA) ? aurora() : power().equals(NewPowers.SUNBORN) ? sunborn() : power().equals(NewPowers.REDSHIFT) ? redshift() : worldwalking()).stream().filter(s -> only.matcher(s.name).find()).flatMap(s -> java.util.stream.Stream.generate(() -> s).limit(again)).toList();
         }
         if (age < 170) return;
         if (index < 0) { index = 0; clock = -SETTLE; stage(mc); return; }
@@ -536,6 +676,7 @@ public final class NewPowersPreview {
         ++clock;
         boolean walking = scene.forwardFrom >= 0 && clock >= scene.forwardFrom && clock < scene.forwardTo;
         mc.options.keyUp.setDown(walking);
+        mc.options.keySprint.setDown(walking && scene.sprints);
         lens(mc, scene);
         var act = scene.acts.get(clock);
         if (act != null) server(mc, act);
@@ -543,6 +684,7 @@ public final class NewPowersPreview {
         if (scene.shots.contains(clock - 1)) capture = scene.name + "-t" + String.format("%03d", clock - 1) + ".png";
         if (clock > scene.length()) {
             mc.options.keyUp.setDown(false);
+            mc.options.keySprint.setDown(false);
             if (++index >= scenes.size()) { PreviewQuiet.report("NEW_POWERS " + scenes.size() + " scenes PASS"); PreviewQuiet.quit(); return; }
             clock = -SETTLE;
             stage(mc);
@@ -567,7 +709,36 @@ public final class NewPowersPreview {
         TempestCamera.fix(from.add(scene.lens.at), from.add(scene.lens.to));
     }
 
+    /** The colours along a line of sky and a line of ground, these last three frames, and what each frame was. */
+    private static final int[][] LINES = new int[3][];
+    private static final String[] FRAMES = new String[3];
+    private static final java.nio.ByteBuffer LINE = org.lwjgl.BufferUtils.createByteBuffer(4096 * 4);
+    /**
+     * Photographs are a few frames of hundreds, so a view that flashes another colour for one frame slips between them:
+     * this measures every frame, and tells of one unlike both its neighbours when those are like each other.
+     */
+    private static void flashes(Minecraft mc, String scene) {
+        var target = mc.getMainRenderTarget();
+        int w = Math.min(4096, target.width), n = 24;
+        int[] line = new int[n * 2 * 3];
+        target.bindWrite(false);
+        for (int row = 0; row < 2; row++) {
+            LINE.clear();
+            org.lwjgl.opengl.GL11.glReadPixels(0, (int) (target.height * (row == 0 ? .72 : .3)), w, 1, org.lwjgl.opengl.GL11.GL_RGBA, org.lwjgl.opengl.GL11.GL_UNSIGNED_BYTE, LINE);
+            for (int i = 0; i < n; i++) for (int k = 0; k < 3; k++) line[(row * n + i) * 3 + k] = LINE.get((i * (w - 1) / (n - 1)) * 4 + k) & 255;
+        }
+        System.arraycopy(LINES, 1, LINES, 0, 2); System.arraycopy(FRAMES, 1, FRAMES, 0, 2);
+        LINES[2] = line; FRAMES[2] = scene + " tick " + clock + " frame " + mc.getFrameTimeNs() / 1000000 + " ms";
+        if (LINES[0] == null || !FRAMES[0].startsWith(scene + " ")) return;
+        double off = 0, apart = 0;
+        for (int i = 0; i < line.length; i++) { off += Math.abs(LINES[1][i] - (LINES[0][i] + line[i]) / 2.0); apart += Math.abs(LINES[0][i] - line[i]); }
+        off /= line.length; apart /= line.length;
+        if (off > 9 && apart < off * .6) System.out.println("PREVIEW_FLASH " + FRAMES[1] + " off=" + Math.round(off) + " apart=" + Math.round(apart)
+                + " left " + LINES[0][0] + "," + LINES[0][1] + "," + LINES[0][2] + " > " + LINES[1][0] + "," + LINES[1][1] + "," + LINES[1][2] + " > " + line[0] + "," + line[1] + "," + line[2]);
+    }
+
     @SubscribeEvent public static void frame(RenderFrameEvent.Post event) {
+        if (FLASHES && scenes != null && index >= 0 && index < scenes.size() && clock >= 0) flashes(Minecraft.getInstance(), scenes.get(index).name);
         if (capture == null) return;
         Minecraft mc = Minecraft.getInstance();
         Path path = mc.gameDirectory.toPath().resolve("screenshots").resolve(capture);

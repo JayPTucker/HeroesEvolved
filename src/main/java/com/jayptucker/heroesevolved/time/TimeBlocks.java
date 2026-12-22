@@ -22,7 +22,7 @@ public final class TimeBlocks {
 
     /** Ticks set inside a slowed field wait {@code n} times as long; anywhere else they are left as they are. */
     public static <T> ScheduledTick<T> stretch(ServerLevel level, ScheduledTick<T> tick) {
-        int interval = TimeFlow.interval(level, tick.pos().getX() + 0.5, tick.pos().getZ() + 0.5);
+        int interval = TimeFlow.blocks(level, tick.pos().getX() + 0.5, tick.pos().getZ() + 0.5);
         if (interval <= 1) return tick;
         long now = level.getLevelData().getGameTime(), delay = tick.triggerTick() - now;
         if (delay <= 0) return tick;
@@ -31,7 +31,7 @@ public final class TimeBlocks {
 
     /** Whether a scheduled tick coming due at {@code pos} must wait: time is stopped there. */
     public static boolean held(ServerLevel level, BlockPos pos) {
-        return TimeFlow.interval(level, pos.getX() + 0.5, pos.getZ() + 0.5) == 0;
+        return TimeFlow.blocks(level, pos.getX() + 0.5, pos.getZ() + 0.5) == 0;
     }
 
     /** Each world's tick lists learn whose they are, so a tick set in them can ask where it is. */

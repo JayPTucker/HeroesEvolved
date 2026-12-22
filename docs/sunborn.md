@@ -208,7 +208,7 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Sunborn's element is light. Reactions happen on their own. Aurora's and Worldwalking's work now; the others arrive with
+Sunborn's element is light. Reactions happen on their own. Aurora's, Worldwalking's and Redshift's work now; the others arrive with
 the powers they need.
 
 | With | What happens |
@@ -218,7 +218,7 @@ the powers they need.
 | Overgrowth (growth) | Sunspot on Overgrowth's plants makes them grow and bloom at once |
 | Shade (shadow) | Flash and Sunspot burn Shade's shadows away; Shade's darkness dims Sunborn's beams |
 | Mirage (illusion) | Mirage's decoys are made of light: Sunborn's beam passes through them, and Sun Shield drinks them |
-| Redshift (speed) | A Sunshot fired into Redshift's slipstream is carried along and lands at the runner's speed |
+| Redshift (speed) | A Sunshot fired into a Redshift's wake is carried along it, and leaves the end of it a third harder |
 | Heavyweight (strength) | A thrown block that passes through Sunspot lands white-hot |
 
 ## The flare (planned)

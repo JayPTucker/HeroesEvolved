@@ -174,7 +174,8 @@ public final class BodyMotion {
         PowerArmPoses.apply(model, body, ageInTicks);
 
         long now = ClientArmPoseState.now(id), seen = state.blend.seen();
-        float[] target = Gestures.body(body, gesture, ClientArmPoseState.ageTicks(id)).values();
+        // With no gesture on it, a Redshift's run folds the torso its own way.
+        float[] target = (gesture == null ? RedshiftRunPose.torso(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1)) : Gestures.body(body, gesture, ClientArmPoseState.ageTicks(id))).values();
         Quaternionf[] turn = new Quaternionf[LIMBS];
         Vector3f[] at = new Vector3f[LIMBS];
         for (int i = 0; i < LIMBS; i++) read(limbs[i], turn[i] = new Quaternionf(), at[i] = new Vector3f());

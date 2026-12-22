@@ -110,7 +110,7 @@ public final class ClientTimeFlow {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || entity == null) return false;
         for (TimeFlowPayload.Field field : fields)
-            if (field.interval() > 1 && (field.owner() == entity.getId() || everywhere || inside(level, field, entity.getX(), entity.getZ())))
+            if (field.interval() > 1 && field.kind() != TimeFlow.LIGHT && (field.owner() == entity.getId() || over(level, field, entity.getX(), entity.getZ())))
                 return true;
         return false;
     }
@@ -123,7 +123,7 @@ public final class ClientTimeFlow {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || entity == null) return false;
         for (TimeFlowPayload.Field field : fields)
-            if (field.interval() <= 0 && (field.owner() == entity.getId() || everywhere || inside(level, field, entity.getX(), entity.getZ())))
+            if (field.interval() <= 0 && (field.owner() == entity.getId() || over(level, field, entity.getX(), entity.getZ())))
                 return true;
         return false;
     }
@@ -137,7 +137,7 @@ public final class ClientTimeFlow {
         if (level == null || fields.isEmpty()) return 1;
         float rate = 1;
         for (TimeFlowPayload.Field field : fields)
-            if (everywhere || inside(level, field, x, z)) rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
+            if (over(level, field, x, z)) rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
         return rate;
     }
 
@@ -159,7 +159,7 @@ public final class ClientTimeFlow {
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return 1;
         for (TimeFlowPayload.Field field : fields) {
-            if (!everywhere && !inside(level, field, x, z)) continue;
+            if (!over(level, field, x, z)) continue;
             rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
         }
         return rate;
@@ -170,6 +170,26 @@ public final class ClientTimeFlow {
     /** Within a field kept to an area: its world, and its radius across the ground at any height (the server's own shape). */
     private static boolean inside(ClientLevel level, TimeFlowPayload.Field field, double x, double z) {
         return field.dimension().equals(level.dimension().location()) && TimeFlow.within(field.center(), field.radius(), x, z);
+    }
+
+    /** Whether {@code field} reaches a point: anywhere on a server set so, but held light only ever round its own road. */
+    private static boolean over(ClientLevel level, TimeFlowPayload.Field field, double x, double z) {
+        return everywhere && field.kind() != TimeFlow.LIGHT || inside(level, field, x, z);
+    }
+
+    /** The live circles of held light ({@code redshift/SlowLight}) in this world. */
+    public static List<TimeFlowPayload.Field> light() {
+        ClientLevel level = Minecraft.getInstance().level;
+        return level == null || fields.isEmpty() ? List.of()
+                : fields.stream().filter(f -> f.kind() == TimeFlow.LIGHT && f.dimension().equals(level.dimension().location())).toList();
+    }
+
+    /** Whether a point is in held light: its rings and its colours are Redshift's own there ({@code RedshiftBody.shot}). */
+    public static boolean inLight(double x, double z) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || fields.isEmpty()) return false;
+        for (TimeFlowPayload.Field field : fields) if (field.kind() == TimeFlow.LIGHT && inside(level, field, x, z)) return true;
+        return false;
     }
 
     /** Whether time reaches the whole server (no field has an edge). */
@@ -219,7 +239,7 @@ public final class ClientTimeFlow {
         if (level == null) return plain;
         double lag = 0;
         for (TimeFlowPayload.Field field : fields)
-            if (everywhere || inside(level, field, x, z)) lag = Math.max(lag, LAGS.getOrDefault(field, 0D));
+            if (over(level, field, x, z)) lag = Math.max(lag, LAGS.getOrDefault(field, 0D));
         for (Map.Entry<Integer, Scene> entry : SCENES.entrySet())
             if (level.getGameTime() <= entry.getValue().until() && over(entry.getValue(), x, z))
                 lag = Math.max(lag, LAGS.getOrDefault(entry.getKey(), 0D));
@@ -242,7 +262,7 @@ public final class ClientTimeFlow {
         if (level == null) return 1;
         float rate = 1;
         for (TimeFlowPayload.Field field : fields)
-            if (everywhere || inside(level, field, x, z)) rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
+            if (over(level, field, x, z)) rate = Math.min(rate, field.interval() <= 0 ? 0 : 1F / field.interval());
         for (Scene scene : SCENES.values())
             if (level.getGameTime() <= scene.until() && over(scene, x, z)) rate = Math.min(rate, 1F / scene.interval());
         return rate;

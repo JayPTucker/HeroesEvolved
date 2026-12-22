@@ -39,6 +39,7 @@ blending.
 | Aurora (new, December 21, 2026) | 0 of 33 | the still point the iron moves round | the **hips**, hauling against the pull before the hand closes | leans away from what she draws in, front foot braced → a turn of the waist sends it on → low and wide, breathing with the field |
 | Sunborn (new, December 21, 2026) | 0 of 28 | a gunslinger with a craftsman's hands | the **hip**, turning side-on before the arm | loose and still → the arm snaps level the instant the light leaves → the recoil runs down through the back foot |
 | Worldwalking (new, December 21, 2026) | 0 of 46 | a duelist whose blade is part of them | the **hip** the blade is drawn from, then the shoulders, the arm, the edge | low and side-on, the blade gathered in → the whole turn goes through the cut → long and still behind the edge. The open hand turns something heavy that isn't there; in pieces they are thrown apart and drawn in; the heart folds them round the steel and throws them open |
+| Redshift (new, December 22, 2026) | 0 of 44 | a skater who has already gone past | the **hips**, turned before the shoulders and the open hand | one long line tipped into the run, arms back and low → goes past with the head still looking ahead → upright in a single tick, and everything else arrives after |
 
 Superspeed counts its `SPEED_` gestures and Wind Arms, Invisibility counts `FORCE_` and `OPTICAL_`, and Geokinesis counts
 `DENSITY_` and `EARTH_`. The eight plain shared poses (such as `ONE_HAND` and `TEMPLE`) are all arms only, and many

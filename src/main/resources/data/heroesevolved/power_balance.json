@@ -1352,6 +1352,65 @@
     "note": "a wall, bridge, platform or ramp for 20 s; a boulder of 9 where it lands"
   },
   {
+    "power": "redshift",
+    "action": "redshift_flyby",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 14,
+    "base_energy": 8,
+    "base_cooldown": 14,
+    "drain": 4,
+    "role": "basic",
+    "note": "past a foe up to 10 blocks off, and a palm of 2.4 that turns it round; held, on to the next (4 a second)"
+  },
+  {
+    "power": "redshift",
+    "action": "redshift_orbit",
+    "unlock": 1,
+    "energy": 8,
+    "cooldown": 16,
+    "base_energy": 8,
+    "base_cooldown": 16,
+    "drain": 2,
+    "role": "quick",
+    "note": "round whatever they look at and off faster, 2 to a foe in the middle; held, lap after lap (2 a second)"
+  },
+  {
+    "power": "redshift",
+    "action": "redshift_dead_stop",
+    "unlock": 2,
+    "energy": 10,
+    "cooldown": 20,
+    "base_energy": 10,
+    "base_cooldown": 20,
+    "drain": 3,
+    "role": "quick",
+    "note": "the late light brought home, 1.5 for each image that goes through somebody (three at Level 3); held, Slow Light, 3 a second and an image a second"
+  },
+  {
+    "power": "redshift",
+    "action": "redshift_wake",
+    "unlock": 3,
+    "energy": 14,
+    "cooldown": 60,
+    "base_energy": 14,
+    "base_cooldown": 60,
+    "role": "heavy",
+    "note": "foes, shots and TNT towed along the road, 1.8 as they are thrown off it; held, a road for friends for 10 s"
+  },
+  {
+    "power": "redshift",
+    "action": "redshift_bow_shock",
+    "unlock": 4,
+    "energy": 16,
+    "cooldown": 80,
+    "base_energy": 16,
+    "base_cooldown": 80,
+    "drain": 4,
+    "role": "quick",
+    "note": "a front of 4.6 up to 16 blocks out, turning shots; held, carried ahead as they run (4 a second)"
+  },
+  {
     "power": "pyrokinesis",
     "action": "style_pyrokinesis_strike",
     "energy": 2,
@@ -1912,6 +1971,46 @@
     "role": "style"
   },
   {
+    "power": "redshift",
+    "action": "style_redshift_strike",
+    "energy": 2,
+    "base_energy": 2,
+    "role": "style"
+  },
+  {
+    "power": "redshift",
+    "action": "style_redshift_finisher",
+    "energy": 5,
+    "base_energy": 5,
+    "role": "style"
+  },
+  {
+    "power": "redshift",
+    "action": "style_redshift_dodge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 18,
+    "base_cooldown": 18,
+    "role": "style"
+  },
+  {
+    "power": "redshift",
+    "action": "style_redshift_back_dodge",
+    "energy": 11,
+    "base_energy": 11,
+    "role": "style"
+  },
+  {
+    "power": "redshift",
+    "action": "style_redshift_lunge",
+    "energy": 8,
+    "base_energy": 8,
+    "cooldown": 100,
+    "base_cooldown": 100,
+    "note": "Movement + Forward; cooldown is Level 1's, shortening 5% a level to 30% at Level 15",
+    "role": "style"
+  },
+  {
     "power": "cryokinesis",
     "action": "cryo_imbue",
     "unlock": 2,
@@ -1982,6 +2081,15 @@
     "drain": 2.5,
     "role": "kit",
     "note": "Bedrock Mail: bare slots only; heavy, knockback-proof"
+  },
+  {
+    "power": "redshift",
+    "action": "redshift_run",
+    "energy": 0,
+    "base_energy": 0,
+    "drain": 3.0,
+    "role": "held",
+    "note": "running flat out; anything slower is free"
   },
   {
     "power": "time_manipulation",

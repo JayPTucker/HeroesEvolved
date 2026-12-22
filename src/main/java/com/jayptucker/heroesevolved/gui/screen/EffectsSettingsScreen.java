@@ -12,16 +12,20 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Per-player comfort settings for power effects: camera shake, flashes,
- * cold fog, photosensitivity, holes torn in the clouds and where the ability keys sit. Only affects what this player sees.
+ * cold fog, photosensitivity, how far a runner's view bends, holes torn in the clouds and where the ability keys sit. Only affects what this player sees.
  */
 public final class EffectsSettingsScreen extends Screen {
     private static final double[] STEPS = {1.0D, 0.75D, 0.5D, 0.25D, 0.0D};
-    private static final int PANEL_WIDTH = 260;
-    private static final int PANEL_HEIGHT = 350;
+    /** A row and the gap under it, the title above them, and the Done button below. */
+    private static final int ROW = 24, HEAD = 34, FOOT = 36, MARGIN = 20, GAP = 6;
+    private static final int COLUMN = 220, NARROW = 172;
+    private static final Component NOTE = Component.literal("Only changes this computer, but for your voice. Click to cycle."),
+            VANILLA = Component.literal("Minecraft's Hide Lightning Flashes and Distortion Effects options are respected too.");
     /** Where the ability keys can start, down from the top-left corner (hudKeysY), for a pack whose other mods draw there. */
     private static final int[] KEY_ROWS = {8, 40, 72, 104};
 
     private final Screen parent;
+    private int panelWidth, panelHeight, notes;
 
     public EffectsSettingsScreen(Screen parent) {
         super(Component.literal("Effects Settings"));
@@ -30,10 +34,8 @@ public final class EffectsSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
-        int x = left + 20;
-        int buttonWidth = PANEL_WIDTH - 40;
+        // Laid out at the end, once it is known how many there are.
+        int x = 0, top = 0, buttonWidth = COLUMN;
 
         addRenderableWidget(cycle(x, top + 34, buttonWidth, "Camera shake",
                 ClientVisualSettings.SHAKE, 0.0D));
@@ -104,9 +106,43 @@ public final class EffectsSettingsScreen extends Screen {
                                 + " bar, Simple Voice Chat's group heads and FTB Ultimine's panel make room by themselves.")))
                 .build());
 
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(left + PANEL_WIDTH / 2 - 40, top + PANEL_HEIGHT - 28, 80, 20)
-                .build());
+        Button speed = cycle(x, top + 274, buttonWidth, "Speed view", ClientVisualSettings.SPEED_VIEW, 0.0D);
+        speed.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                "Redshift: how much the world bends toward where you run. Turn it down if it makes you feel sick. Off, the"
+                        + " view stays straight and only its edges redden, so you can still read your speed.")));
+        addRenderableWidget(speed);
+        layOut();
+    }
+
+    /** One column of settings, or two where the window is too short for one (1080p at GUI scale 3 is 360 high). */
+    private void layOut() {
+        java.util.List<net.minecraft.client.gui.components.AbstractWidget> settings = children().stream()
+                .filter(c -> c instanceof net.minecraft.client.gui.components.AbstractWidget)
+                .map(c -> (net.minecraft.client.gui.components.AbstractWidget) c).toList();
+        for (int columns = 1; columns <= 2; columns++) {
+            int column = columns == 1 ? COLUMN : Math.min(NARROW, (width - 2 * MARGIN - GAP - 4) / 2), rows = (settings.size() + columns - 1) / columns;
+            panelWidth = 2 * MARGIN + columns * column + (columns - 1) * GAP;
+            notes = HEAD + rows * ROW + 4;
+            panelHeight = notes + noteLines().size() * 10 + FOOT;
+            if (columns == 1 && panelHeight > height - 4) continue;
+            int left = (width - panelWidth) / 2, top = (height - panelHeight) / 2;
+            for (int i = 0; i < settings.size(); i++) {
+                settings.get(i).setX(left + MARGIN + i / rows * (column + GAP));
+                settings.get(i).setY(top + HEAD + i % rows * ROW);
+                settings.get(i).setWidth(column);
+            }
+            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
+                    .bounds(width / 2 - 40, top + panelHeight - 28, 80, 20)
+                    .build());
+            return;
+        }
+    }
+
+    /** The two notes under the settings, broken where the panel ends. */
+    private java.util.List<net.minecraft.util.FormattedCharSequence> noteLines() {
+        java.util.List<net.minecraft.util.FormattedCharSequence> lines = new java.util.ArrayList<>(font.split(NOTE, panelWidth - 16));
+        lines.addAll(font.split(VANILLA, panelWidth - 16));
+        return lines;
     }
 
     private static Component keysLabel() {
@@ -175,23 +211,19 @@ public final class EffectsSettingsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0x60000000);
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
+        int left = (width - panelWidth) / 2;
+        int top = (height - panelHeight) / 2;
         // In the hero menu's colours for your power, like the pages beside it.
         MenuTheme theme = HeroScreen.theme();
-        graphics.fill(left - 1, top - 1, left + PANEL_WIDTH + 1, top + PANEL_HEIGHT + 1, theme.settingsEdge());
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, theme.settingsPanel());
-        graphics.fill(left, top, left + PANEL_WIDTH, top + 1, theme.accent());
+        graphics.fill(left - 1, top - 1, left + panelWidth + 1, top + panelHeight + 1, theme.settingsEdge());
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, theme.settingsPanel());
+        graphics.fill(left, top, left + panelWidth, top + 1, theme.accent());
         graphics.drawCenteredString(font, title, width / 2, top + 12, theme.accent());
-        graphics.drawCenteredString(font, Component.literal(
-                        "Only changes this computer, but for your voice. Click to cycle."),
-                width / 2, top + 278, theme.muted());
-        graphics.drawCenteredString(font, Component.literal(
-                        "Minecraft's Hide Lightning Flashes and Distortion"),
-                width / 2, top + 290, theme.dim());
-        graphics.drawCenteredString(font, Component.literal(
-                        "Effects options are respected too."),
-                width / 2, top + 300, theme.dim());
+        int first = font.split(NOTE, panelWidth - 16).size(), line = 0;
+        for (var text : noteLines()) {
+            graphics.drawCenteredString(font, text, width / 2, top + notes + line * 10, line < first ? theme.muted() : theme.dim());
+            line++;
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redshift skill tree sketch</title>
+<meta name="claude:search" content="An animated sketch of the skill tree for Redshift, a speed power planned for a Minecraft mod: a starfield that runs toward the mouse, stars crowding and turning teal ahead and stretching red behind, a runner in the middle followed by their own late images, four branches drawn as long-exposure smears, stars for nodes, and a dead stop that brings all the light home">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#0f1119;--line:#252a3a;--ink:#eceef5;--dim:#a3aabb;--teal:#3fe0cb;--hot:#ff5fa8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+h1{margin:0;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:0;color:var(--dim);font-size:15px;max-width:72ch}
+header a{color:var(--teal)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px}
+.stage{position:relative;height:calc(100vh - 86px);min-height:560px;border-top:1px solid var(--line);background:#04050a}
+#tree{width:100%;height:100%;display:block;touch-action:manipulation}
+aside{background:var(--panel);border-left:1px solid var(--line);border-top:1px solid var(--line);padding:14px 16px 24px;overflow-y:auto;max-height:calc(100vh - 86px)}
+h2{font-size:17px;margin:18px 0 6px;font-weight:600}
+#info{min-height:190px;background:#0b0d15;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+#info h3{margin:0;font-size:21px;font-weight:600}
+#info .kind{color:var(--teal);font-size:14px}
+#info p{margin:8px 0 0;font-size:15px}
+#info .why{color:#ff9ac8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button{font:inherit;font-size:15px;color:var(--ink);background:#171b28;border:1px solid #2c3348;border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#level{flex:1 1 160px;accent-color:var(--teal);min-height:44px}
+#lvl{font-variant-numeric:tabular-nums;min-width:7ch}
+#count{color:var(--dim);font-size:14px;margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:4px 0;font-size:15px}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;color:var(--dim);margin-top:6px}
+.legend b{color:var(--ink);font-weight:600}
+@media (max-width:900px){main{grid-template-columns:1fr}.stage{height:min(100vw,640px);min-height:380px}aside{border-left:0;max-height:none}}
+@media(min-width:901px){body{display:flex;flex-direction:column;height:100vh;min-height:680px}main{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}.stage{height:auto;min-height:0}aside{max-height:none;overflow-y:auto}}
+</style>
+</head>
+<body>
+<header>
+<h1>Redshift's skill tree</h1>
+<p>The same compass in Redshift's own art: a sky seen from the run. Move the mouse and the stars rush that way, teal ahead and ember red behind. Hover a node to read it, click to learn it, move the Level to see what opens. <a href="redshift.html">Redshift's effect sketches</a> · <a href="redshift-plan.html">The whole plan</a><br>Other trees: <span data-powers="tree" data-lead></span></p>
+</header>
+<main>
+<section class="stage"><canvas id="tree" aria-label="Redshift's skill tree drawn as four long-exposure smears of light round a runner, with stars for nodes"></canvas></section>
+<aside>
+<div id="info"></div>
+<div class="row"><label for="level">Level</label><input type="range" id="level" min="1" max="30" value="12"><span id="lvl"></span></div>
+<div class="row"><button type="button" id="fill">Learn all I can</button><button type="button" id="reset">Reset</button><button type="button" id="stop">Dead stop</button></div>
+<div id="count"></div>
+<h2>Redshift's theme</h2>
+<ul>
+<li><b>The sky runs with you.</b> Your mouse is where you're running to. The stars crowd together and turn teal on that side, and thin out, stretch and redden on the other, much as they would if you ran near the speed of light. The further out you point, the faster it goes.</li>
+<li><b>You're in the middle,</b> with your light running late behind you: 3, 5, 7, then 9 late images at Levels 1, 10, 20 and 30, and as many rings, bunched in front of you and spread out behind. From Level 20 you wear a piece of the Starbow, and at 30 the whole ring.</li>
+<li><b>Branches are long photographs</b> of something quick going past, lit as far out as the furthest thing you've learned. Ahead ends in a bunched front, Behind in ripples that spread, Curve swings from node to node, and Starbow is crossed by bows.</li>
+<li><b>Learning is a run.</b> You run out to the node and stop, and your late images come home to it.</li>
+<li><b>Dead stop.</b> Click the runner (or the button): the sky stops at once, then every branch's light runs in to you, lighting each star on the way, and bursts out in a ring.</li>
+</ul>
+<h2>Kinds of node</h2>
+<div class="legend">
+<b>Passive</b><span>a star</span>
+<b>Active</b><span>a star in bunched rings</span>
+<b>Signature</b><span>a star under a bow</span>
+<b>Evolution</b><span>two stars on one orbit ("or")</span>
+<b>Capstone</b><span>a star in a whole Starbow</span>
+</div>
+<p style="color:var(--dim);font-size:13px;margin-top:18px">The rings are steps, not exact Levels: each branch prints its own Levels along its edge. The rules are the same as the other three trees: one capstone until Level 20, two until 30, three at 30.</p>
+</aside>
+</main>
+<script>
+(() => {
+  const TAU = Math.PI * 2;
+  // teal is coming, ember red is leaving, magenta is here: the only colours there are, but the runner's own and the plain stars
+  const STAR = [236, 226, 226], HOT = [255, 70, 172], MINT = [150, 255, 236], TEAL = [20, 214, 192], TEAL_D = [0, 92, 98], RED = [246, 36, 34], RED_D = [140, 8, 20], ROSE = [255, 122, 132];
+  const BRS = [
+    { id: 'bow', name: 'Starbow', ang: -Math.PI / 2, col: HOT, opens: 20, seed: 1.3, tiers: [20, 21, 23, 25, 27, 30] },
+    { id: 'ahead', name: 'Ahead', ang: 0, col: TEAL, opens: 1, seed: 2.9, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'curve', name: 'Curve', ang: Math.PI / 2, col: HOT, opens: 1, seed: 4.1, tiers: [1, 3, 6, 10, 14, 18] },
+    { id: 'behind', name: 'Behind', ang: Math.PI, col: RED, opens: 1, seed: 5.7, tiers: [1, 3, 6, 10, 14, 18] },
+  ];
+  const BR = Object.fromEntries(BRS.map(b => [b.id, b]));
+  const N = (b, lv, name, kind, text, fork) => ({ b, lv, name, kind, text, fork });
+  const NODES = [
+    N('ahead', 1, 'Running Start', 'Passive', 'After 20 blocks flat out, the next foe you touch is thrown, and hurt again by whatever it hits.'),
+    N('ahead', 3, 'Let Go', 'Passive', 'Whatever you throw or shoot on the run leaves your hand at your speed: arrows, snowballs, tridents, potions.'),
+    N('ahead', 6, 'Doppler', 'Active', 'A ring of light runs out from you and back. For 10 seconds everything moving within 32 blocks shows through walls: teal if it\'s coming, red if it\'s going.'),
+    N('ahead', 10, 'Both Ways', 'Evolution', 'Flyby evolves: you pass, turn and pass back on one press, leaving your road doubled.', 'flyby'),
+    N('ahead', 10, 'Straight Line', 'Evolution', 'Flyby evolves: one run of 24 blocks through everything, armour too, which shoves the last one off its feet.', 'flyby'),
+    N('ahead', 10, 'Long Exposure', 'Signature', 'The shutter opens and nobody can follow you. What they see is a photograph: you, sharp, at every foe at once, each of you in the middle of a different blow. You walk out of the picture; it closes, and every blow lands.'),
+    N('ahead', 14, 'Wide Front', 'Evolution', 'Bow Shock evolves: nine blocks across, and it sweeps a room.', 'bow'),
+    N('ahead', 14, 'Needle', 'Evolution', 'Bow Shock evolves: squeezed to a point: 32 blocks, through armour and shields.', 'bow'),
+    N('ahead', 18, 'Beaten to It', 'Capstone', 'An arrival breaks whatever a foe was about to do: a drawn bow, a spell, a swing. A boss\'s too, once every 30 seconds.'),
+    N('behind', 1, 'Tailwind', 'Passive', 'Friends beside your road run faster, toward you.'),
+    N('behind', 3, 'Look Back', 'Passive', 'A foe you pass turns to face your light, and stays turned for a second.'),
+    N('behind', 6, 'There and Back', 'Active', 'Run to a friend, a villager or a dropped item you can see, up to 48 blocks off, and be back with them where you stood.'),
+    N('behind', 10, 'Take the Speed', 'Active', 'Touch something that\'s moving and it stops: an arrow drops, a charge ends, a falling friend lands softly. Its speed is yours, and leaves you an image.'),
+    N('behind', 14, 'Crack the Whip', 'Evolution', 'Wake evolves: what you drag flies off a turn twice as far, and knocks down whatever it hits.', 'wake'),
+    N('behind', 14, 'Open Road', 'Evolution', 'Wake evolves: roads you leave open last 30 seconds and run both ways.', 'wake'),
+    N('behind', 14, 'Carried Off', 'Passive', 'A foe\'s shot that crosses your road is carried away along it.'),
+    N('behind', 18, 'Old Light', 'Capstone', 'Your road no longer fades when you walk away from it. Lay one, leave, and bring the light down it up to a minute later.'),
+    N('curve', 1, 'Lean In', 'Passive', 'A sharp turn beside anything solid costs you no speed.'),
+    N('curve', 3, 'Already Gone', 'Passive', 'A foe that strikes your light stumbles through it, and can\'t strike again for a second.'),
+    N('curve', 6, 'Second Orbit', 'Passive', 'Swing from one foe straight to the next and each swing is faster, up to five.'),
+    N('curve', 6, 'Escape Velocity', 'Active', 'Three laps on the spot and straight up, 20 blocks, out of webs, grabs and anything else holding you.'),
+    N('curve', 10, 'Long Orbit', 'Evolution', 'Orbit evolves: hold on as long as you like; the foe in the middle is spun until it can\'t stand.', 'orbit'),
+    N('curve', 10, 'Let Fly', 'Evolution', 'Orbit evolves: you keep your place, and it\'s the foe that gets swung, and thrown where you look.', 'orbit'),
+    N('curve', 14, 'Figure of Eight', 'Passive', 'Swing round two foes one after the other and they\'re pulled together behind you, head to head.'),
+    N('curve', 14, 'Stolen Seconds', 'Passive', 'In Slow Light, each foe you pass for the first time gives you a second back.'),
+    N('curve', 18, 'Close Pass', 'Capstone', 'A blow or shot that misses you by less than a block leaves you an image, and nothing can touch you for half a second.'),
+    N('bow', 20, 'Wide Bow', 'Passive', 'The Starbow closes in half the distance, and waits 10 seconds for you if you stop.'),
+    N('bow', 21, 'Out of Sight', 'Active', 'Step out of sight for 4 seconds, with only a shimmer to show where you are. Foes lose you. Striking ends it.'),
+    N('bow', 23, 'No Brakes', 'Evolution', 'Dead Stop evolves: you needn\'t stop. Your light catches you on the run at its full weight, and a new road starts at once.', 'stop'),
+    N('bow', 23, 'All on One', 'Evolution', 'Dead Stop evolves: every image leaves the road and goes for the foe you look at.', 'stop'),
+    N('bow', 25, 'The Long Way Round', 'Signature', 'You turn your back on your foe and run away, over the horizon. Rings bunch along the ground behind them, 64 blocks of warning. Then you come in from the other side of the world, through them, and stop where you started.'),
+    N('bow', 27, 'On Its Way', 'Passive', 'While you\'re Left Behind, your light leaves the road for any foe within 4 blocks of it.'),
+    N('bow', 27, 'Time Enough', 'Passive', 'In Slow Light and past red, your hands keep up with your feet: you mine, build, eat and open chests five times as fast.'),
+    N('bow', 30, 'Nothing Faster', 'Capstone', 'You\'re never Left Behind. When Past Red ends, your light is already there, and all of it lands.'),
+  ];
+
+  const cv = document.getElementById('tree'), ctx = cv.getContext('2d');
+  const levelIn = document.getElementById('level'), info = document.getElementById('info');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1, lv = +levelIn.value, hover = null, picked = null, note = '', now = 0, last = 0, tA = 0;
+  const learned = new Set(), ripples = [];
+  const mouse = { x: 0, y: 0, in: false };
+  // the run: which way (a), how fast (v, 0 to 1), how far so far (ox, oy), which side the runner faces
+  const run = { a: -0.2, v: 0, ox: 0, oy: 0, face: 1, step: 0 };
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const hash1 = x => { const v = Math.sin(x * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const STARS = Array.from({ length: 460 }, (_, i) => ({ x: hash1(i * 3.1 + 1), y: hash1(i * 7.7 + 2), z: 0.25 + 0.75 * hash1(i * 1.3) ** 2, m: hash1(i * 5.9 + 3), ph: hash1(i * 2.3) * TAU }));
+  const ringR = k => R * (0.2 + 0.156 * k);
+  const count = () => (lv >= 30 ? 9 : lv >= 20 ? 7 : lv >= 10 ? 5 : 3);
+
+  function layout() {
+    for (const b of BRS) b.tiers.forEach((l, k) => {
+      const at = NODES.filter(n => n.b === b.id && n.lv === l), r = ringR(k), gap = Math.max(70, R * 0.2) / r;
+      at.forEach((n, i) => { n.k = k; n.r = r; n.i = i; n.of = at.length; n.a = b.ang + (i - (at.length - 1) / 2) * gap; n.x = cx + Math.cos(n.a) * r; n.y = cy + Math.sin(n.a) * r; });
+    });
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cx = W / 2; cy = H / 2 + 4; R = Math.max(120, Math.min(W / 2 - 64, H / 2 - 54));
+    layout();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  // ---- the rules (the same as the other three trees)
+  const capLimit = () => (lv >= 30 ? 3 : lv >= 20 ? 2 : 1);
+  const twinOf = n => n.fork && NODES.find(m => m !== n && m.fork === n.fork);
+  const first = b => BR[b].tiers[0];
+  function why(n) {
+    if (lv < n.lv) return n.b === 'bow' && lv < 20 ? 'Starbow opens at Level 20, when you can run that fast and stay whole.' : `Opens at Level ${n.lv}.`;
+    const twin = twinOf(n);
+    if (twin && learned.has(twin)) return `You chose ${twin.name}: an evolution keeps one of its two until a respec.`;
+    if (n.kind === 'Capstone') {
+      const held = [...learned].filter(m => m.kind === 'Capstone').length, lim = capLimit();
+      if (held >= lim) return lim === 1 ? 'One capstone until Level 20 (Evolving), when you can hold a second.' : (lim === 2 ? 'You hold two capstones, the most until Level 30.' : 'You hold three capstones, the most there are.');
+    }
+    if (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv)) return `Learn something earlier in ${BR[n.b].name} first.`;
+    return null;
+  }
+  const needed = n => [...learned].some(m => m !== n && m.b === n.b && m.lv > first(m.b) && ![...learned].some(k => k !== n && k.b === m.b && k.lv < m.lv));
+  function learn(n, t0) {
+    learned.add(n);
+    ripples.push({ n, t0: t0 == null ? now : t0 });
+  }
+  function toggle(n) {
+    note = '';
+    if (learned.has(n)) {
+      if (needed(n)) note = `Something further out in ${BR[n.b].name} needs it.`;
+      else learned.delete(n);
+    } else {
+      const w = why(n);
+      if (w) note = w; else learn(n);
+    }
+    show(n);
+  }
+  function settle() {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const n of [...learned]) if (n.lv > lv || (n.lv > first(n.b) && ![...learned].some(m => m.b === n.b && m.lv < n.lv))) { learned.delete(n); changed = true; }
+    }
+    const caps = [...learned].filter(m => m.kind === 'Capstone');
+    while (caps.length > capLimit()) learned.delete(caps.pop());
+  }
+
+  // ---- the panel
+  function show(n) {
+    if (!n) {
+      info.innerHTML = `<h3>Redshift</h3><div class="kind">Four branches, ${NODES.length} nodes</div><p>Hover a node to read it. Click it to learn it, and again to unlearn it.</p><p>The five moves come with your Level, outside this chart: Flyby and Orbit at 1, Dead Stop at 3, Wake at 6, Bow Shock at 10. So does the run itself: water at 3, walls at 6, the Horizon at 20.</p>`;
+      return;
+    }
+    const state = learned.has(n) ? 'Learned.' : why(n) || 'You can learn this now.';
+    info.innerHTML = `<h3>${n.name}</h3><div class="kind">${n.kind} · ${BR[n.b].name} · Level ${n.lv}</div><p>${n.text}</p><p class="${learned.has(n) || !why(n) ? '' : 'why'}">${note || state}</p>`;
+  }
+  function counts() {
+    const caps = [...learned].filter(m => m.kind === 'Capstone').length;
+    document.getElementById('count').textContent = `Learned ${learned.size} of ${NODES.length} · capstones ${caps} of ${capLimit()}`;
+    document.getElementById('lvl').textContent = `Level ${lv}`;
+  }
+
+  // ---- drawing helpers
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  const easeOut = x => 1 - (1 - clamp01(x)) ** 3;
+  const rgba = (rgb, a) => `rgba(${rgb},${clamp01(a).toFixed(3)})`;
+  const add = () => { ctx.globalCompositeOperation = 'lighter'; };
+  const over = () => { ctx.globalCompositeOperation = 'source-over'; };
+  function blob(x, y, r, rgb, a) {
+    if (a <= 0 || r <= 0) return;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, rgba(rgb, a)); g.addColorStop(1, rgba(rgb, 0));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  const mix = (a, b, k) => a.map((x, i) => Math.round(x + (b[i] - x) * clamp01(k)));
+  /** The colour light has when it comes from here: teal ahead of the run, red behind it. */
+  const shift = (col, d) => (d > 0 ? mix(col, TEAL, d) : mix(col, RED, -d));
+  /** A ring round x,y, teal on the side ang points to and red on the other. */
+  function dring(x, y, r, w, ang, a, from = 0, to = TAU) {
+    if (a <= 0.003 || r <= 0) return;
+    const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r, g = ctx.createLinearGradient(x + dx, y + dy, x - dx, y - dy);
+    g.addColorStop(0, rgba(MINT, a)); g.addColorStop(0.25, rgba(TEAL, a)); g.addColorStop(0.55, rgba(HOT, a * 0.35)); g.addColorStop(0.85, rgba(RED, a * 0.9)); g.addColorStop(1, rgba(RED_D, a * 0.8));
+    ctx.strokeStyle = g; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, from, to); ctx.stroke();
+  }
+  /** A piece of the Starbow: teal inside, magenta, red outside. */
+  function bow(x, y, r, w, from, to, a) {
+    if (a <= 0.003) return;
+    ctx.lineCap = 'butt';
+    [[TEAL, -1, 0.8], [[110, 50, 170], -0.45, 0.6], [HOT, 0.05, 0.9], [[250, 50, 90], 0.5, 0.6], [RED, 1, 0.8]].forEach(([col, k, m]) => { ctx.strokeStyle = rgba(col, a * m); ctx.lineWidth = w * 0.62; ctx.beginPath(); ctx.arc(x, y, r + k * w * 0.62, from, to); ctx.stroke(); });
+  }
+  /** The runner, h tall with their feet at x,y: lean and stride by how fast. As a late image they are one colour. */
+  function figure(x, y, h, face, phase, fast, tint, a) {
+    if (a <= 0.01) return;
+    const part = (px, py, w, l, rot, col) => { ctx.save(); ctx.translate(px * h, py * h); ctx.rotate(rot); ctx.fillStyle = tint ? rgba(tint, a) : col; ctx.fillRect(-w * h / 2, 0, w * h, l * h); ctx.restore(); };
+    const sw = (0.12 + 0.95 * fast) * Math.sin(phase), knee = 0.35 * fast;
+    ctx.save(); ctx.translate(x, y); ctx.scale(face, 1); ctx.rotate(0.34 * fast);
+    part(0, -0.39, 0.13, 0.39, sw + knee * 0.2, '#232b45'); part(0, -0.39, 0.13, 0.39, -sw, '#2d3757');
+    part(0, -0.74, 0.12, 0.34, -sw * 1.1 - 0.2 * fast, '#8d6446');
+    part(0, -0.76, 0.17, 0.39, 0, '#27304a'); part(0, -0.66, 0.171, 0.05, 0, '#2f9e8f');
+    part(0, -0.74, 0.11, 0.34, sw * 1.1 - 0.2 * fast, '#b98a66');
+    part(0.02, -1, 0.25, 0.25, 0, '#b98a66'); part(0.01, -1.02, 0.27, 0.1, 0, '#38241a');
+    ctx.restore();
+  }
+
+  // ---- the dead stop: the sky stops, every branch's light runs home, and the ring goes out
+  const HOME = 0.6, stop = { t0: -10 };
+  function deadStop() { if (now - stop.t0 > 1.6) stop.t0 = now; }
+  const sinceStop = () => now - stop.t0;
+  /** How much of a branch hangs in the air: from the middle out to here, 0 to 1. */
+  function hanging() {
+    const e = sinceStop();
+    if (e < HOME) return 1 - (e / HOME) ** 2;
+    return easeOut((e - HOME - 0.25) / 0.9);
+  }
+  /** The bright front of the light coming home, as a share of the way out; under 0 when there is none. */
+  const front = () => (sinceStop() < HOME ? 1 - (sinceStop() / HOME) ** 2 : -1);
+
+  // ---- a branch is a long photograph of something going past
+  const topOf = b => { const lit = NODES.filter(n => n.b === b.id && learned.has(n)); return lit.length ? Math.max(...lit.map(n => n.r)) + R * 0.075 : 0; };
+  /** Curve swings from one node to the next, always round the outside of it. */
+  const swing = (b, r) => (b.id === 'curve' ? R * 0.052 * Math.cos(Math.PI * (r - ringR(0)) / (R * 0.156)) * clamp01((r - R * 0.1) / (R * 0.1)) : 0);
+  function streak(b, r0, r1, off, w, col, a, gapAt) {
+    if (a <= 0.003 || r1 - r0 < 3) return;
+    const dx = Math.cos(b.ang), dy = Math.sin(b.ang), n = b.id === 'curve' ? 34 : 10, L = [], Q = [];
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, r = r0 + (r1 - r0) * u, o = off * (0.35 + 0.65 * clamp01((r - R * 0.08) / (R * 0.2))) + swing(b, r), h = w * (0.5 + 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.1)));
+      L.push([cx + dx * r - dy * (o + h), cy + dy * r + dx * (o + h)]); Q.push([cx + dx * r - dy * (o - h), cy + dy * r + dx * (o - h)]);
+    }
+    const g = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1), s = clamp01(gapAt);
+    g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.14, rgba(col, a * 0.75));
+    if (s > 0.2 && s < 0.86) { g.addColorStop(s - 0.06, rgba(col, a * 0.75)); g.addColorStop(s, rgba(mix(col, HOT, 0.45), Math.min(1, a * 1.7))); g.addColorStop(s + 0.02, rgba(col, a * 0.8)); }
+    g.addColorStop(0.9, rgba(col, a * 0.7)); g.addColorStop(1, rgba(col, 0));
+    ctx.fillStyle = g; ctx.beginPath(); L.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); Q.reverse().forEach(p => ctx.lineTo(...p)); ctx.closePath(); ctx.fill();
+  }
+  const M = 11;
+  /** The colours across a branch, from its middle (0) to its edge (1). */
+  function across(b, k, j) {
+    if (b.id === 'ahead') return j % 4 === 1 ? MINT : j % 3 === 2 ? TEAL_D : TEAL;
+    if (b.id === 'behind') return j % 4 === 1 ? ROSE : j % 3 === 2 ? RED_D : RED;
+    if (b.id === 'curve') return k < -0.3 ? TEAL : k > 0.3 ? RED : HOT;
+    return Math.abs(k) < 0.3 ? TEAL : Math.abs(k) < 0.6 ? HOT : RED;
+  }
+  function branch(b, t) {
+    const locked = lv < b.opens, r0 = R * 0.09, full = ringR(5) + R * 0.09, d = Math.cos(b.ang - run.a) * run.v, top = topOf(b), hang = hanging(), hw = R * (b.id === 'curve' ? 0.05 : 0.066) * (1 + 0.2 * Math.max(0, d));
+    add();
+    // not run yet: a dim smear the whole way out
+    for (let j = 0; j < M; j += 2) { const k = j / (M - 1) * 2 - 1; streak(b, r0, full * (0.94 + 0.06 * hash1(j + b.seed)), hw * k, R * 0.009, shift(across(b, k, j), 0.5 * d), locked ? 0.05 : 0.09, -1); }
+    if (locked) return;
+    const lit = r0 + (Math.max(top, R * 0.2) - r0) * hang, a = top ? 1 : 0.45;
+    for (let j = 0; j < M; j++) {
+      const k = j / (M - 1) * 2 - 1, u = hash1(j * 3.7 + b.seed), v = hash1(j * 8.9 + b.seed), end = lit * (0.9 + 0.1 * u), beat = ((t * (0.22 + 0.2 * v + 0.35 * Math.max(0, d)) + u) % 1);
+      const pulse = b.id === 'behind' ? 1 - beat : beat;
+      streak(b, r0, end, hw * k + R * 0.004 * Math.sin(t * 1.7 + j), R * (0.007 + 0.011 * v), shift(across(b, k, j), 0.4 * d), a * (0.3 + 0.24 * u), pulse);
+    }
+    const dx = Math.cos(b.ang), dy = Math.sin(b.ang), tip = [cx + dx * lit, cy + dy * lit];
+    if (top && hang > 0.96) {
+      // Ahead ends in a front, its arcs bunched; Behind in ripples, spread out; bows cross Starbow at every step
+      const curve = R * 0.15;
+      if (b.id === 'ahead') for (let i = 0; i < 4; i++) { const f = lit - i * R * 0.013; ctx.strokeStyle = rgba(i ? TEAL : MINT, 0.6 - 0.14 * i); ctx.lineWidth = R * 0.008; ctx.beginPath(); ctx.arc(cx + dx * (f - curve), cy + dy * (f - curve), curve, b.ang - 0.55 + i * 0.05, b.ang + 0.55 - i * 0.05); ctx.stroke(); }
+      if (b.id === 'behind') for (let i = 0; i < 3; i++) { const f = (i + (t * 0.5) % 1) / 3, r = R * (0.03 + 0.16 * f); ctx.strokeStyle = rgba(RED, 0.5 * Math.sin(Math.PI * f)); ctx.lineWidth = R * 0.01; ctx.beginPath(); ctx.arc(tip[0] - dx * R * 0.03, tip[1] - dy * R * 0.03, r, b.ang - 0.7, b.ang + 0.7); ctx.stroke(); }
+    }
+    if (b.id === 'bow') b.tiers.forEach((l, k) => { const r = ringR(k) + R * 0.055; if (r < lit) bow(cx, cy, r, R * 0.011, b.ang - 0.17 * 0.9 / (0.4 + r / R), b.ang + 0.17 * 0.9 / (0.4 + r / R), 0.42 + 0.12 * Math.sin(t * 2 - k)); });
+    const f = front();
+    if (f >= 0 && top) {
+      const r = r0 + (top - r0) * f, o = swing(b, r), x = cx + dx * r - dy * o, y = cy + dy * r + dx * o;
+      blob(x, y, R * 0.075, HOT, 0.95); blob(x, y, R * 0.16, TEAL, 0.5);
+      streak(b, r, r + R * 0.22, 0, hw * 0.7, RED, 0.35, -1);
+    }
+  }
+
+  // ---- learning is a run: out to the node, then the late images come home to it
+  const OUT = 0.42, BACK = 0.34;
+  function runs() {
+    for (let i = ripples.length - 1; i >= 0; i--) if (now - ripples[i].t0 > 1.6) ripples.splice(i, 1);
+    for (const p of ripples) {
+      const e = now - p.t0, n = p.n, h = R * 0.062, r0 = R * 0.16;
+      if (e < 0 || e > OUT + BACK + 0.6) continue;
+      const len = Math.hypot(n.x - cx, n.y - cy) - r0, ux = Math.cos(n.a), uy = Math.sin(n.a), at = s => [cx + ux * (r0 + s), cy + uy * (r0 + s) + h * 0.5];
+      const face = ux < -0.2 ? -1 : 1, s = len * clamp01(e / OUT), home = clamp01((e - OUT) / BACK) ** 2 * len, m = Math.max(2, Math.round(len / (R * 0.075)));
+      over();
+      for (let k = 0; k < m; k++) { const q = Math.max(len * k / m, home); if (q < s - 2 && home < len) figure(...at(q), h, face, q * 0.16, 1, home > len * k / m ? MINT : mix(ROSE, RED, 1 - k / m), 0.25 + 0.4 * k / m); }
+      if (e < OUT) figure(...at(s), h, face, s * 0.16, 1, null, 1);
+      add();
+      if (e < OUT) blob(at(s)[0] + ux * h * 0.4, at(s)[1] - h * 0.5, h, TEAL, 0.6);
+      else if (home < len) blob(at(home)[0], at(home)[1] - h * 0.5, h * 1.1, HOT, 0.8);
+      const pop = (e - OUT - BACK) / 0.6;
+      if (pop > 0 && pop < 1) { blob(n.x, n.y, R * 0.1, HOT, 0.9 * (1 - pop)); dring(n.x, n.y, R * (0.02 + 0.1 * easeOut(pop)), R * 0.014 * (1 - pop) + 0.5, n.a, 0.9 * (1 - pop)); }
+    }
+  }
+  const arrived = n => !ripples.some(p => p.n === n && now - p.t0 < OUT + BACK);
+
+  // ---- a node is a star
+  function nodeArt(n, t) {
+    const L = learned.has(n) && arrived(n), w = why(n), open = !learned.has(n) && !w, col = BR[n.b].col, ang = BR[n.b].ang;
+    const size = { Passive: 7, Active: 7, Evolution: 6.5, Signature: 9, Capstone: 8.5 }[n.kind] * (R < 260 ? 0.85 : 1), pulse = 0.55 + 0.45 * Math.sin(t * 3 + n.r * 0.05);
+    const dx = Math.cos(run.a), dy = Math.sin(run.a), twin = twinOf(n), k = L ? 1 : open ? 0.35 + 0.35 * pulse : 0.16;
+    add();
+    if (twin && twin.a > n.a) {
+      // an evolution's pair goes round one orbit
+      const mx = (n.x + twin.x) / 2, my = (n.y + twin.y) / 2, half = Math.hypot(twin.x - n.x, twin.y - n.y) / 2, live = L || learned.has(twin) || open || !why(twin);
+      const g = ctx.createLinearGradient(n.x, n.y, twin.x, twin.y);
+      g.addColorStop(0, rgba(TEAL, live ? 0.55 : 0.18)); g.addColorStop(0.5, rgba(HOT, live ? 0.3 : 0.1)); g.addColorStop(1, rgba(RED, live ? 0.55 : 0.18));
+      ctx.strokeStyle = g; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(mx, my, half, Math.min(half * 0.42, 17), Math.atan2(twin.y - n.y, twin.x - n.x), 0, TAU); ctx.stroke();
+    }
+    if (n.kind === 'Active') for (const q of [1.75, 2.7]) dring(n.x - Math.cos(ang) * size * q * 0.3, n.y - Math.sin(ang) * size * q * 0.3, size * q, 2.6, ang, k * (q < 2 ? 0.9 : 0.6));
+    if (n.kind === 'Signature') bow(n.x, n.y + size * 0.5, size * 2.1, 4.2, -Math.PI * 0.92, -Math.PI * 0.08, k);
+    if (n.kind === 'Capstone') bow(n.x, n.y, size * 2.05, 4, 0, TAU, k);
+    const f = front(), top = topOf(BR[n.b]), lit = f >= 0 && L ? Math.exp(-(((R * 0.09 + (top - R * 0.09) * f - n.r) / (R * 0.06)) ** 2)) : 0;
+    if (hover === n) blob(n.x, n.y, size * 4.2, HOT, 0.4);
+    if (L) {
+      const o = size * (0.35 + 0.5 * run.v);
+      blob(n.x, n.y, size * (3.6 + 3 * lit), mix(col, HOT, 0.3 + lit), 0.6 + 0.4 * lit);
+      blob(n.x - dx * o, n.y - dy * o, size * 1.9, RED, 0.85); blob(n.x + dx * o, n.y + dy * o, size * 1.9, TEAL, 0.95);
+      over(); ctx.fillStyle = rgba([255, 214, 238], 1); ctx.beginPath(); ctx.arc(n.x, n.y, size * 0.74, 0, TAU); ctx.fill(); add();
+    } else {
+      over(); ctx.fillStyle = open ? rgba(mix(col, HOT, 0.35), 0.5 + 0.4 * pulse) : lv < n.lv ? 'rgba(70,78,102,0.95)' : 'rgba(52,58,78,0.95)';
+      ctx.beginPath(); ctx.arc(n.x, n.y, size * (open ? 0.72 : 0.62), 0, TAU); ctx.fill(); add();
+      if (open) blob(n.x, n.y, size * 2.8, col, 0.45 * pulse);
+    }
+  }
+  /** A label with a dark edge, so it reads over the smears too. */
+  function word(text, x, y) { ctx.lineWidth = 3.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(4,6,12,0.85)'; ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+  function labels() {
+    over();
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const F = `${R < 260 ? 10.5 : 11.5}px Outfit, system-ui, sans-serif`;
+    ctx.font = F;
+    for (const n of NODES) {
+      // on a phone there's no room for every name: only the one you're on
+      if (R < 200 && n !== hover && n !== picked) continue;
+      const L = learned.has(n), w = why(n);
+      ctx.fillStyle = L ? '#fff4fa' : !w ? '#8ff0e2' : lv < n.lv ? 'rgba(190,185,212,0.9)' : 'rgba(180,175,204,0.72)';
+      const sz = { Signature: 15, Capstone: 13 }[n.kind] || 11, side = Math.abs(Math.cos(BR[n.b].ang)) > 0.5;
+      const edge = n.of > 1 && (n.i === 0 || n.i === n.of - 1);
+      if (edge && !side) {
+        // two side by side on a north or south branch: the outer ones are labelled outward, beside them
+        const left = n.x < cx;
+        ctx.textAlign = left ? 'right' : 'left'; ctx.textBaseline = 'middle';
+        word(n.name, n.x + (left ? -1 : 1) * (sz + 5), n.y);
+        ctx.textAlign = 'center';
+      } else if (n.b === 'bow' && n.kind === 'Signature') {
+        // a long name between two forked rings: beside its bow, where there's room
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        word(n.name, n.x + sz * 1.9, n.y);
+        ctx.textAlign = 'center';
+      } else {
+        // a stack on an east or west branch is labelled outward (top one above, bottom one below); singles alternate
+        // (and odd rings sit one line further out, so neighbouring rings never print on top of each other)
+        const above = edge ? n.y < cy : side ? n.k % 2 === 0 : n.b === 'bow', dy = edge && side ? (n.k % 2) * 13 : 0;
+        const sig = n.kind === 'Signature' && !above ? sz * 1.1 : 0;
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        word(n.name, n.x, above ? n.y - sz - 5 - dy - (n.kind === 'Signature' ? sz * 1.1 : 0) : n.y + sz + 5 + dy + sig);
+      }
+      ctx.textBaseline = 'top';
+      const twin = twinOf(n);
+      if (twin && twin.a > n.a) {
+        ctx.fillStyle = 'rgba(170,165,194,0.75)'; ctx.font = `italic ${R < 260 ? 10 : 11}px Outfit, system-ui, sans-serif`;
+        word('or', (n.x + twin.x) / 2, (n.y + twin.y) / 2 - 6);
+        ctx.font = F;
+      }
+    }
+    for (const b of BRS) {
+      const nodes = NODES.filter(n => n.b === b.id), have = nodes.filter(n => learned.has(n)).length;
+      const side = Math.abs(Math.cos(b.ang)) > 0.5;
+      const xx = side ? cx + Math.cos(b.ang) * (ringR(5) - 4) : cx + R * 0.42, y = side ? cy - R * 0.36 : cy + Math.sin(b.ang) * ringR(5);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '600 16px Outfit, system-ui, sans-serif'; ctx.fillStyle = lv < b.opens ? 'rgba(255,130,180,0.9)' : '#fff4fa';
+      ctx.fillText(b.name, xx, y - 9);
+      ctx.font = '13px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(170,165,194,0.9)';
+      ctx.fillText(lv < b.opens ? `opens at Level ${b.opens}` : `${have} of ${nodes.length}`, xx, y + 10);
+      ctx.font = '10.5px Outfit, system-ui, sans-serif'; ctx.fillStyle = 'rgba(170,165,194,0.55)';
+      b.tiers.forEach((l, k) => { const a = b.ang - 0.74; ctx.fillText(`${l}`, cx + Math.cos(a) * ringR(k), cy + Math.sin(a) * ringR(k)); });
+    }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+  }
+
+  // ---- the sky, and the runner in the middle
+  /** Every star streams past, crowded toward where you run and teal there, thin and red behind: as the sky would look near the speed of light. */
+  function sky(t) {
+    const beta = run.v * 0.62, ca = Math.cos(run.a), sa = Math.sin(run.a), BW = W * 1.3, BH = H * 1.3;
+    add();
+    for (const s of STARS) {
+      let x = (((s.x * BW - run.ox * s.z) % BW) + BW) % BW - BW / 2, y = (((s.y * BH - run.oy * s.z) % BH) + BH) % BH - BH / 2;
+      const r = Math.hypot(x, y) || 1, c = (x * ca + y * sa) / r, side = x * -sa + y * ca < 0 ? -1 : 1;
+      const c2 = (c + beta) / (1 + beta * c), s2 = side * Math.sqrt(Math.max(0, 1 - c2 * c2));
+      x = r * (c2 * ca - s2 * sa); y = r * (c2 * sa + s2 * ca);
+      const d = c2 * run.v, z = 0.7 + 1.7 * s.m * s.z, len = z + run.v * (10 + 34 * s.z) * (d < 0 ? 1.25 : 0.7);
+      const a = (0.16 + 0.5 * s.m) * (0.8 + 0.2 * Math.sin(t * 2 + s.ph)) * (1 + 0.5 * d) * clamp01((r - R * 0.12) / (R * 0.2)) * (len > 8 ? 0.62 : 1), col = shift(STAR, d * 1.25);
+      ctx.save(); ctx.translate(cx + x, cy + y); ctx.rotate(run.a);
+      ctx.fillStyle = rgba(col, a * 0.45); ctx.fillRect(-len, -z / 2, len * 2, z); ctx.fillStyle = rgba(col, a); ctx.fillRect(-len * 0.3, -z / 2, len * 1.1, z);
+      ctx.restore();
+    }
+    // the glow the crowded stars make, ahead and behind
+    blob(cx + ca * R * 0.9, cy + sa * R * 0.9, R * 0.8, TEAL_D, 0.32 * run.v); blob(cx - ca * R * 0.9, cy - sa * R * 0.9, R * 0.8, RED_D, 0.26 * run.v);
+  }
+  function middle(t) {
+    const n = count(), e = sinceStop(), h = R * 0.125, ca = Math.cos(run.a), sa = Math.sin(run.a), out = clamp01((e - HOME) / 0.5), feet = cy + h * 0.52;
+    over(); const dark = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.17); dark.addColorStop(0, 'rgba(4,5,10,0.85)'); dark.addColorStop(1, 'rgba(4,5,10,0)'); ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(cx, cy, R * 0.17, 0, TAU); ctx.fill();
+    add();
+    // rings, bunched ahead and spread behind
+    for (let i = 0; i < n; i++) {
+      const u = (i + (t * 0.55) % 1) / n, r = R * 0.155 * u;
+      dring(cx - ca * r * 0.62 * run.v, cy - sa * r * 0.62 * run.v, r, R * 0.0075, run.a, 0.62 * Math.sin(Math.PI * Math.min(1, u * 1.1)) * (e < HOME ? 0.25 : 1));
+    }
+    if (lv >= 20) bow(cx, cy, R * 0.128, R * 0.009, lv >= 30 ? 0 : run.a - 1.1, lv >= 30 ? TAU : run.a + 1.1, 0.5 + 0.12 * Math.sin(t * 2));
+    // the late images, then the one who left them
+    over();
+    const back = e < HOME ? clamp01(e / HOME) ** 2 : e < HOME + 0.3 ? 1 : 0, gap = R * 0.021 * (0.35 + 0.65 * run.trail);
+    for (let i = n; i >= 1; i--) {
+      const s = i * gap * (1 - back);
+      if (back < 1) figure(cx - ca * s, feet - sa * s * 0.8, h, run.face, run.step - i * 0.75, Math.max(run.v, run.trail * 0.8), back > 0.15 ? MINT : mix(ROSE, RED, i / n), (0.5 - 0.36 * i / (n + 1)) * run.trail);
+    }
+    add(); blob(cx + ca * h * 0.3, cy + sa * h * 0.3, h * 0.62, TEAL, 0.5 * run.v + 0.12); blob(cx - ca * h * 0.35, cy - sa * h * 0.35, h * 0.6, RED, 0.35 * run.v + 0.08);
+    over(); figure(cx, feet, h, run.face, run.step, run.v, null, 1);
+    if (e >= HOME - 0.1 && e < HOME + 0.4) figure(cx, feet, h, run.face, run.step, run.v, HOT, 0.95 * (1 - clamp01((e - HOME) / 0.4)));
+    add();
+    if (e >= HOME && out < 1) {
+      blob(cx, cy, R * (0.2 + 0.3 * out), HOT, 0.8 * (1 - out) ** 2);
+      for (let i = 0; i < 4; i++) { const r = R * 1.15 * easeOut(out) * (1 - i * 0.1); bow(cx, cy, r, R * 0.014 * (1 - out) + 0.6, 0, TAU, (0.75 - 0.17 * i) * (1 - out)); }
+    }
+  }
+
+  function frame(ms) {
+    now = ms / 1000;
+    const dt = Math.min(0.05, last ? (ms - last) / 1000 : 0.016), slow = reduce ? 0.25 : 1, e = sinceStop();
+    last = ms;
+    tA += dt * slow;
+    const d = Math.hypot(mouse.x - cx, mouse.y - cy), far = mouse.in && d > R * 0.12;
+    // with no mouse it idles along to the right
+    const want = far ? 0.25 + 0.7 * clamp01((d - R * 0.12) / (R * 0.8)) : 0.3, wa = far ? Math.atan2(mouse.y - cy, mouse.x - cx) : -0.12 + 0.1 * Math.sin(tA * 0.4);
+    if (e < HOME + 0.7) run.v = 0;
+    else { run.v += (want - run.v) * Math.min(1, dt * 2.4); run.a += wrap(wa - run.a) * Math.min(1, dt * 5); }
+    run.trail = e < HOME + 0.3 && e >= HOME ? 0 : e < HOME ? run.trail ?? 0 : (run.trail ?? 0) + (Math.min(1, run.v * 1.5) - (run.trail ?? 0)) * Math.min(1, dt * 3);
+    if (Math.abs(Math.cos(run.a)) > 0.18) run.face = Math.cos(run.a) < 0 ? -1 : 1;
+    run.ox += Math.cos(run.a) * run.v * 460 * dt * slow; run.oy += Math.sin(run.a) * run.v * 460 * dt * slow;
+    run.step += (run.v > 0.02 ? 5 + 13 * run.v : 0) * dt * slow;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    over();
+    ctx.fillStyle = '#04050a'; ctx.fillRect(0, 0, W, H);
+    sky(tA);
+    for (const b of BRS) branch(b, tA);
+    middle(tA);
+    for (const n of NODES) nodeArt(n, tA);
+    runs();
+    labels();
+    requestAnimationFrame(frame);
+  }
+
+  // ---- input
+  const nodeAt = (x, y) => { let best = null, bd = 26; for (const n of NODES) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } } return best; };
+  const onRunner = (x, y) => Math.hypot(x - cx, y - cy) < R * 0.11;
+  cv.addEventListener('pointermove', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    mouse.x = x; mouse.y = y; mouse.in = true;
+    cv.style.cursor = n || onRunner(x, y) ? 'pointer' : 'default';
+    if (n !== hover) { hover = n; note = ''; show(n || picked); }
+  });
+  cv.addEventListener('pointerleave', () => { hover = null; mouse.in = false; show(picked); });
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, n = nodeAt(x, y);
+    if (!n) { if (onRunner(x, y)) deadStop(); return; }
+    picked = n; toggle(n); counts();
+  });
+  levelIn.addEventListener('input', () => { lv = +levelIn.value; settle(); counts(); show(hover || picked); });
+  document.getElementById('reset').onclick = () => { learned.clear(); ripples.length = 0; picked = null; note = ''; counts(); show(null); };
+  document.getElementById('stop').onclick = () => deadStop();
+  document.getElementById('fill').onclick = () => {
+    let i = 0, added = true;
+    while (added) {
+      added = false;
+      for (const n of [...NODES].sort((a, b) => a.lv - b.lv)) if (!learned.has(n) && !why(n)) { learn(n, now + i++ * 0.12); added = true; }
+    }
+    counts(); show(picked);
+  };
+
+  // a start that shows the idea: a few things learned at Level 12
+  resize();
+  for (const name of ['Running Start', 'Let Go', 'Doppler', 'Long Exposure', 'Tailwind', 'Look Back', 'Take the Speed', 'Lean In', 'Already Gone', 'Second Orbit', 'Long Orbit']) learn(NODES.find(n => n.name === name), -5);
+  counts(); show(null);
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="powers.js"></script>
+</body>
+</html>

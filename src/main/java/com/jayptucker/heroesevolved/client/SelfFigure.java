@@ -13,10 +13,12 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
@@ -52,16 +54,7 @@ public final class SelfFigure {
                             Consumer<PlayerModel<?>> posing, ArmPose cut, float age, float partial) {
         if (size <= .02F) return;
         boolean narrow = player.getSkin().model() == PlayerSkin.Model.SLIM;
-        PlayerModel<AbstractClientPlayer> m = model(narrow);
-        m.young = false; m.riding = false; m.crouching = false; m.attackTime = 0; m.swimAmount = 0;
-        m.leftArmPose = m.rightArmPose = HumanoidModel.ArmPose.EMPTY;
-        for (ModelPart part : List.of(m.head, m.hat, m.body, m.leftArm, m.rightArm, m.leftLeg, m.rightLeg, m.jacket, m.leftSleeve, m.rightSleeve, m.leftPants, m.rightPants)) { part.resetPose(); part.visible = true; }
-        m.hat.visible = player.isModelPartShown(PlayerModelPart.HAT);
-        m.jacket.visible = player.isModelPartShown(PlayerModelPart.JACKET);
-        m.leftSleeve.visible = player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
-        m.rightSleeve.visible = player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
-        m.leftPants.visible = player.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
-        m.rightPants.visible = player.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
+        PlayerModel<AbstractClientPlayer> m = ready(player);
         posing.accept(m);
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
@@ -74,6 +67,72 @@ public final class SelfFigure {
         m.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(player.getSkin().texture())), light, OverlayTexture.NO_OVERLAY, -1);
         if (cut != null) ShardBlade.figure(pose, buffers, light, player, m, cut, age, partial);
         pose.popPose();
+    }
+
+    /** Their model standing plain, wearing what outer layers they show. */
+    private static PlayerModel<AbstractClientPlayer> ready(AbstractClientPlayer player) {
+        PlayerModel<AbstractClientPlayer> m = model(player.getSkin().model() == PlayerSkin.Model.SLIM);
+        m.young = false; m.riding = false; m.crouching = false; m.attackTime = 0; m.swimAmount = 0;
+        m.leftArmPose = m.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+        for (ModelPart part : List.of(m.head, m.hat, m.body, m.leftArm, m.rightArm, m.leftLeg, m.rightLeg, m.jacket, m.leftSleeve, m.rightSleeve, m.leftPants, m.rightPants)) { part.resetPose(); part.visible = true; }
+        m.hat.visible = player.isModelPartShown(PlayerModelPart.HAT);
+        m.jacket.visible = player.isModelPartShown(PlayerModelPart.JACKET);
+        m.leftSleeve.visible = player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE);
+        m.rightSleeve.visible = player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE);
+        m.leftPants.visible = player.isModelPartShown(PlayerModelPart.LEFT_PANTS_LEG);
+        m.rightPants.visible = player.isModelPartShown(PlayerModelPart.RIGHT_PANTS_LEG);
+        return m;
+    }
+
+    /**
+     * How one made of light is drawn: see-through at {@code alpha} with every colour multiplied by {@code tint}, then
+     * washed toward {@code wash} by {@code washed} (skin and all, so dark clothes take the colour too), then with a skin of
+     * {@code shine} light round it at {@code shone}.
+     */
+    public record Light(float alpha, float[] tint, float[] wash, float washed, float[] shine, float shone) {}
+    private static final ResourceLocation WHITE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static int packed(float[] c, float k) {
+        return (int) (255 * Mth.clamp(c[0] * k, 0, 1)) << 16 | (int) (255 * Mth.clamp(c[1] * k, 0, 1)) << 8 | (int) (255 * Mth.clamp(c[2] * k, 0, 1));
+    }
+
+    /**
+     * One of {@code player} made of light, with everything they wear and hold: feet at {@code at} from the camera, facing
+     * {@code yaw}, the whole body tipped {@code tumble} forward and banked {@code roll} to the right about its feet (radians).
+     */
+    public static void light(AbstractClientPlayer player, Vec3 at, float yaw, float tumble, float roll, PoseStack pose, MultiBufferSource buffers, int light,
+                             Consumer<PlayerModel<?>> posing, Light how, boolean gear) {
+        if (how.alpha <= .01F && how.shone <= .01F) return;
+        boolean narrow = player.getSkin().model() == PlayerSkin.Model.SLIM;
+        PlayerModel<AbstractClientPlayer> m = ready(player);
+        if (gear) Likeness.hold(m, player);
+        posing.accept(m);
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        RedshiftRunPose.lean(pose, tumble, roll, yaw);
+        pose.mulPose(Axis.YP.rotationDegrees(180 - yaw));
+        pose.scale(-.9375F, -.9375F, .9375F);
+        pose.translate(0, -1.501F, 0);
+        if (how.alpha > .01F) {
+            int tint = packed(how.tint, 1);
+            if (gear) Likeness.draw(m, narrow, Likeness.gear(player), pose, buffers, light, how.alpha, tint);
+            m.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentCull(player.getSkin().texture())), light, OverlayTexture.NO_OVERLAY, (int) (255 * how.alpha) << 24 | tint);
+        }
+        bare(m);
+        if (how.washed * how.alpha > .01F) m.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucentEmissive(WHITE)), light, OverlayTexture.NO_OVERLAY, (int) (255 * Math.min(1, how.washed * how.alpha)) << 24 | packed(how.wash, 1));
+        if (how.shone > .01F) {
+            grow(m, .32F);
+            m.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(WHITE)), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0xFF000000 | packed(how.shine, how.shone));
+            grow(m, 0);
+        }
+        pose.popPose();
+    }
+    /** Only the body under its outer layer: that one's holes would be filled in by a plain colour. */
+    static void bare(PlayerModel<?> m) { m.hat.visible = m.jacket.visible = m.leftSleeve.visible = m.rightSleeve.visible = m.leftPants.visible = m.rightPants.visible = false; }
+    /** Each limb a little thicker about its own middle ({@code by} pixels all round), or as it was. */
+    static void grow(PlayerModel<?> m, float by) {
+        m.head.xScale = m.head.zScale = 1 + 2 * by / 8; m.head.yScale = 1 + by / 8;
+        m.body.xScale = 1 + 2 * by / 8; m.body.zScale = 1 + 2 * by / 4; m.body.yScale = 1 + by / 12;
+        for (ModelPart limb : List.of(m.leftArm, m.rightArm, m.leftLeg, m.rightLeg)) { limb.xScale = limb.zScale = 1 + 2 * by / 4; limb.yScale = 1 + by / 12; }
     }
 
     /** The limbs of a cut with the blade at {@code age}, on legs that are still running by {@code run}. */

@@ -33,7 +33,9 @@ public final class CompassTreePreview {
             {"sunborn", 1, 3, 0, "quick_draw", 0, 0}, {"sunborn", 12, 3, 9, "searing_point", 45, 60}, {"sunborn", 22, 3, 20, "sunburst", 30, 35}, {"sunborn", 30, 3, 33, "daystar", 0, 0},
             {"sunborn", 30, 2, 33, "second_dawn", 0, 0}, {"sunborn", 30, 4, 33, "sun_dogs", 0, 0}, {"sunborn", 16, 4, 12, "daybreak", 52, 70},
             {"worldwalking", 1, 3, 0, "keen_seam", 0, 0}, {"worldwalking", 12, 3, 9, "splinter", 45, 60}, {"worldwalking", 22, 3, 20, "steady_beat", 30, 35}, {"worldwalking", 30, 3, 33, "unbroken", 0, 0},
-            {"worldwalking", 30, 2, 33, "old_self", 0, 0}, {"worldwalking", 30, 4, 33, "take_a_hand", 0, 0}, {"worldwalking", 16, 4, 12, "closing_seams", 52, 70}};
+            {"worldwalking", 30, 2, 33, "old_self", 0, 0}, {"worldwalking", 30, 4, 33, "take_a_hand", 0, 0}, {"worldwalking", 16, 4, 12, "closing_seams", 52, 70},
+            {"redshift", 1, 3, 0, "running_start", 0, 0}, {"redshift", 12, 3, 9, "doppler", 45, 30}, {"redshift", 22, 3, 20, "out_of_sight", 30, 35}, {"redshift", 30, 3, 33, "nothing_faster", 0, 0},
+            {"redshift", 30, 2, 33, "the_long_way_round", 0, 0}, {"redshift", 30, 4, 33, "take_the_speed", 0, 0}, {"redshift", 16, 4, 12, "long_exposure", 52, 70}};
     private static final String ONLY = System.getProperty("heroes.preview.compass.only", "");
     private static final int FRAMES = 70;
     private static boolean shown;

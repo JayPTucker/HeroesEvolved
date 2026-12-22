@@ -371,6 +371,10 @@ blocks; `SERVER` brings the old behaviour back). What the player sees: [docs/spa
   from `TimeFlow.radius()` and `perceptionRadius()`, never a constant.
 - **A field is fixed where it began.** `center` is final in each field record; nothing follows the caster, so walking
   in and out is just crossing the edge and the payload never resends for movement.
+- **A slowed place that moves is a chain of fixed ones.** Redshift's Slow Light (`redshift/SlowLight`) lays circles along the
+  runner's road, all one owner's, of the kind `TimeFlow.LIGHT`: never server-wide, blocks left alone, ember instead of
+  amber. The chain is sent again only when it has grown by another circle. A new power that slows a place adds its fields
+  in `TimeFlow`'s gathering, as `SlowLight.describe` does, and gets everything below for nothing.
 - **Put the field in before the veil begins.** `TimeVeil.begin` asks who the field holds (`TimeStopService.isStopped`)
   to know who is fooled: a viewer outside, in normal time, sees the caster as they are (`seesThrough`). Starting the
   veil first marked everyone as frozen.

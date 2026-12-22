@@ -57,7 +57,7 @@ public final class TemporalSharing {
     /** Whether {@code owner} holds a field a touch would invite someone into (the touch then belongs to it, not to a carry). */
     public static boolean active(ServerPlayer owner) {
         return TimeStopService.hasActiveField(owner) || TimeSlowService.hasActiveField(owner)
-                || AdvancedTechniques.perceiving(owner);
+                || AdvancedTechniques.perceiving(owner) || com.jayptucker.heroesevolved.redshift.SlowLight.holds(owner);
     }
 
     public static boolean movesWith(UUID owner, Entity entity) {

@@ -26,7 +26,7 @@ public final class SpeedLedge {
         boolean now = player.onGround();
         // Walked off (not jumped: a jump leaves the ground going up) while running under Accelerate.
         if (!now && grounded && player.getDeltaMovement().y <= 0 && player.isSprinting() && !player.isShiftKeyDown()
-                && !player.isInWater() && !player.getAbilities().flying && SpeedMovement.accelerating(player)) {
+                && !player.isInWater() && !player.getAbilities().flying && SpeedMovement.runner(player)) {
             double drop = SpeedMovement.ledge(player);
             if (drop > 0) {
                 player.setPos(player.getX(), player.getY() - drop, player.getZ());

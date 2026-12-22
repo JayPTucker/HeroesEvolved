@@ -314,7 +314,8 @@ final class TimeEffects {
     static void edges(ClientLevel level) {
         if (ClientTimeFlow.everywhere()) return;
         for (com.jayptucker.heroesevolved.network.TimeFlowPayload.Field field : ClientTimeFlow.fields()) {
-            if (!field.dimension().equals(level.dimension().location())) continue;
+            // Held light has no edge of its own: its red ends where it ends (RedshiftView).
+            if (field.kind() == com.jayptucker.heroesevolved.time.TimeFlow.LIGHT || !field.dimension().equals(level.dimension().location())) continue;
             boolean stopped = field.interval() <= 0;
             LightningRenderer.hold(field, () -> edge(level, field.center(), field.radius(),
                     stopped ? VIOLET : AMBER, stopped ? PALE : PALE_GOLD, stopped ? 0.9F : 0.8F, stopped));

@@ -250,14 +250,14 @@ Found by experimenting, not bought. Found once, they're yours for good.
 
 ## Reactions
 
-Worldwalking's element is the between. Reactions happen on their own. Aurora's and Sunborn's work now; the others arrive
+Worldwalking's element is the between. Reactions happen on their own. Aurora's, Sunborn's and Redshift's work now; the others arrive
 with the powers they need.
 
 | With | What happens |
 | --- | --- |
 | Aurora (iron) | The shards are iron to her: her field can pull one along, seam and all |
 | Sunborn (light) | A beam into one seam comes out of every other at once, split between them |
-| Redshift (speed) | A runner through a seam keeps their speed and is flung out |
+| Redshift (speed) | A friend at a run goes through any of your open seams, keeps their speed and is flung out. Their light follows them through |
 | Heavyweight (strength) | A foe thrown into a seam comes out twice as hard |
 | Mirage (illusion) | Seams show what is real: a decoy seen through one vanishes |
 | Entropy (decay) | An exiled foe comes back aged, its armour rusted |

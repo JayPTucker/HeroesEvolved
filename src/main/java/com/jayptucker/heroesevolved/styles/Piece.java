@@ -969,6 +969,12 @@ public enum Piece {
     WW_RISE(22), WW_SINK(14), WW_BOULDER_UP(12), WW_BOULDER(92), WW_BOULDER_BURST(24), WW_SLABS(40), WW_LANDSLIDE(50), WW_SPLIT(20), WW_BURST(24), WW_WARM(24), WW_HAND(24),
     WW_SWORD_OUT(40), WW_SWORD_BACK(30), WW_HEAVY(20), WW_REND(26), WW_WORLDCUT(34), WW_TURN(16), WW_PLANT(26), WW_CAGE(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CAGE_SLAMS + 24), WW_SELF(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OLD_SELF_TICKS + 20), WW_SELF_HIT(24),
     WW_ULT_DOORS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.DOORS_END + 24), WW_ULT_OTHER(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.OTHER_SIDE_TICKS + 20), WW_ULT_CROSSROADS(com.jayptucker.heroesevolved.worldwalking.WorldwalkingGeometry.CROSSROADS_TICKS),
+    // Redshift (redshift/*, drawn by RedshiftArt), the same way. The roads and their late images are sent on their own (RoadPayload).
+    RS_STRUCK(18), RS_TURN(18), RS_GUST(14), RS_LINE(20), RS_ORBIT(28), RS_SWEEP(20), RS_FLING(30), RS_AIM(12), RS_STOP(22), RS_MEET(16), RS_PULL(26), RS_LATE(16),
+    RS_CAUGHT(110), RS_OPEN(26), RS_GATHER(10), RS_FRONT(34), RS_NEEDLE(26), RS_STANDS(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.FRONT_STANDS + 10), RS_FLAT(16), RS_BLAST(18), RS_SLAM_WARN(16), RS_SLAM(26),
+    RS_FELLED(40), RS_BROKEN(20), RS_TAKE(16), RS_SKIP(18), RS_NOTE(26), RS_SHUTTER(16), RS_DOPPLER(30), RS_VANISH(18), RS_ESCAPE(40), RS_LOADED(26),
+    RS_SLOW(26), RS_PAST_RED(30), RS_EXPOSURE(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.SHUTTER + 14), RS_PHOTO(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.SHUTTER + 16), RS_AWAY(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.GONE + 8), RS_ROUND(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.ROUND + 10),
+    RS_ULT_STAR(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.STAR_ENDS + 30), RS_ULT_LATE(40), RS_LATE_FRIEND(com.jayptucker.heroesevolved.redshift.RedshiftGeometry.LATE_TICKS + 4), RS_ULT_RUN(50),
     /** Not drawn: what a cast left standing (seed: its piece, origin: where, target.x: its life in ticks) fades now ({@code newpower/Casts}). */
     CAST_OVER(2);
 

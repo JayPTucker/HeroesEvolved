@@ -58,7 +58,7 @@ public final class ClientReserves {
                 since[i] = up ? since[i] + 1 : on[i] > 0 && since[i] > 0 ? since[i] + 1 : 0;
             }
             ArmPose pose = ClientArmPoseState.get(entity);
-            busy |= pose != null && (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_"));
+            busy |= pose != null && (pose.name().startsWith("AURORA_") || pose.name().startsWith("SUN_") || pose.name().startsWith("WW_") || pose.name().startsWith("RS_"));
             litBefore = lit; lit += ((busy ? 1 : 0) - lit) * .2F;
             burnBefore = burn; burn = Math.clamp(burn + (burning() ? .012F : -.05F), 0, 1);
             if (body == null) { trail.clear(); return; }

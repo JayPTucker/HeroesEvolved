@@ -3,7 +3,7 @@
 The ten power sets of 2.0 ([2.0-plan.md](../2.0-plan.md), section 5) share one kit, built once with Aurora as its first
 user and Sunborn and Worldwalking after it (December 2026). Building the next means one subclass or one class of each
 thing below, never a second system. The powers' own notes: [aurora.md](powers/aurora.md), [sunborn.md](powers/sunborn.md),
-[worldwalking.md](powers/worldwalking.md).
+[worldwalking.md](powers/worldwalking.md), [redshift.md](powers/redshift.md).
 
 Part of the notes for coding agents: start at [AGENTS.md](../../AGENTS.md).
 
@@ -60,12 +60,17 @@ another. Locked skills stay unnamed, as in every tree. Photograph it with `tools
   give it AI and remove its goals.
 - **A foe that forgets is not a foe that stops.** A blinded or bound mob picked its target again on the next tick;
   `Captives.hunt` refuses the new target while it is held.
+- **The server's copy of a real player trails a glide.** `PowerCombos.glide` moves the client; the server's body follows a
+  tick or two behind. Whatever is chained after a glide starts from where the path ended (`redshift/Pass.here`), never from
+  `p.position()`, or the body is jerked back. A fake player is moved at once, so no game test shows it: photograph it.
+- **Read what the server can already see.** Banking sends no packet; the server sees a body going along beside a wall
+  (`redshift/Bank.seen`).
 - **A summoned fake player is not a friend.** `Casts.friends` finds players in the world, so a test needs a real one
   (`NewHero(…, real = true, …)`) on the same team.
 
 ## Checking
 
-- `py -3 tools/test.py newpower aurora sunborn worldwalking` (a few minutes). `NewPowerSweepGameTests` presses every move of every
+- `py -3 tools/test.py newpower aurora sunborn worldwalking redshift` (a few minutes). `NewPowerSweepGameTests` presses every move of every
   new power in every way there is and fails on any error, so a new power is covered as soon as it is on the list.
 - `./gradlew runClient --init-script tools/new-powers-preview.init.gradle -Ppower=aurora` photographs every move;
   `"-Pscenes=(b03|c0).*"` picks scenes. Two powers can be shot at once: each has its own game folder.

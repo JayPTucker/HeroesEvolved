@@ -66,7 +66,8 @@ public final class PlayerTimeSlow {
 
     public static void update(ServerPlayer player) {
         boolean live = player.isAlive() && !player.isSpectator();
-        int interval = live ? Math.max(TimeSlowService.playerSlowInterval(player), AdvancedTechniques.playerSlowInterval(player)) : 1;
+        int interval = live ? Math.max(TimeSlowService.playerSlowInterval(player), Math.max(AdvancedTechniques.playerSlowInterval(player),
+                com.jayptucker.heroesevolved.redshift.SlowLight.playerInterval(player))) : 1;
         double drag = live ? TimeFlow.drag(player) : 1;
         // Running through slowed time is running through water: the stride keeps its share, and the hands stay quick.
         // Anyone else is slowed whole, by the rate: their stride is not cut as well, or they would cross the ground at the

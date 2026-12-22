@@ -71,7 +71,7 @@ bent by a prism, a lens or a glance).
 
 ## Not done
 
-- The reactions with powers that don't exist yet (Overgrowth, Shade, Mirage, Redshift, Heavyweight).
+- The reactions with powers that don't exist yet (Overgrowth, Shade, Mirage, Heavyweight).
 - `intro/Danger`, `MeteorStrikes` and `NuclearShields` treat Sunborn like any power with no answer of its
   own.
 - The awakening is written but nothing in play starts it until the crossing does.

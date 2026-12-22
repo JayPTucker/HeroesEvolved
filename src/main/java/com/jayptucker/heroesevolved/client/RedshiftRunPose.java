@@ -1,0 +1,156 @@
+package com.jayptucker.heroesevolved.client;
+
+import com.jayptucker.heroesevolved.HeroesEvolved;
+import com.jayptucker.heroesevolved.network.ClientArmPoseState;
+import com.jayptucker.heroesevolved.motion.BodyPose;
+import com.jayptucker.heroesevolved.ability.ArmPose;
+import com.jayptucker.heroesevolved.redshift.RedshiftGeometry;
+import com.jayptucker.heroesevolved.redshift.RedshiftMotion;
+import com.jayptucker.heroesevolved.redshift.RedshiftService;
+import com.jayptucker.heroesevolved.render.PoseBracket;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * A Redshift's run: one long line tipped into the way they go, arms drawn back and low, long skater's strides and never a
+ * blur of legs, banked into every bend. The same stride poses the runner and every late image they leave ({@link #limbs},
+ * {@link #lean}), so an image is them as they were. Only while the power is running them; an ordinary sprint is vanilla's.
+ */
+@EventBusSubscriber(modid = HeroesEvolved.MOD_ID, value = Dist.CLIENT)
+public final class RedshiftRunPose {
+    /** A stride: {@code k} how far into the run's own shape (0 is standing), {@code phase} the swing of the legs, {@code turn} the bend (radians, + right). */
+    public record Stride(float k, float phase, float turn) {
+        public static final Stride STILL = new Stride(0, 0, 0);
+        /** How far the torso folds and the whole body tips, in radians, and banks. */
+        float fold() { return (.14F + .34F * k) * Math.min(1, k * 5); }
+        public float tumble() { return (.05F + .3F * k) * Math.min(1, k * 5); }
+        public float roll() { return Mth.clamp(turn * 1.1F, -.85F, .85F) * k; }
+    }
+
+    private static final class Runner {
+        float phase, phaseWas, k, kWas, turn, turnWas, bank, bankWas;
+        Vec3 at, way;
+    }
+    private static final Map<Integer, Runner> RUNNERS = new HashMap<>();
+
+    private RedshiftRunPose() {}
+
+    /** The runner's stride now, or null when the power isn't running them. */
+    public static Stride of(LivingEntity body, float partial) {
+        Runner r = RUNNERS.get(body.getId());
+        if (r == null || r.k <= 0 && r.kWas <= 0) return null;
+        return new Stride(Mth.lerp(partial, r.kWas, r.k), Mth.lerp(partial, r.phaseWas, r.phase), Mth.lerp(partial, r.turnWas, r.turn) + Mth.lerp(partial, r.bankWas, r.bank));
+    }
+    public static boolean running(LivingEntity body) { return of(body, 1) != null; }
+
+    @SubscribeEvent
+    public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.isPaused()) return;
+        for (ClientReserves.Held held : ClientReserves.of("redshift")) {
+            if (!(mc.level.getEntity(held.entity) instanceof LivingEntity body)) { RUNNERS.remove(held.entity); continue; }
+            ArmPose gesture = ClientArmPoseState.get(held.entity);
+            // A pass is made at a run too, whatever carries them.
+            boolean passing = gesture != null && RedshiftMotion.strides(gesture), up = (held.flag(RedshiftService.RUNNING) || passing) && !body.isPassenger() && !body.isShiftKeyDown() && !body.isFallFlying() && !body.isSwimming() && body.isAlive();
+            Runner r = RUNNERS.get(held.entity);
+            if (r == null) { if (!up) continue; RUNNERS.put(held.entity, r = new Runner()); }
+            r.phaseWas = r.phase; r.kWas = r.k; r.turnWas = r.turn; r.bankWas = r.bank;
+            Vec3 at = body.position(), moved = r.at == null ? Vec3.ZERO : at.subtract(r.at).multiply(1, 0, 1);
+            double far = Math.min(4, moved.length());
+            r.at = at;
+            r.phase += RedshiftGeometry.stride(far);
+            ClientRoads.Strand road = ClientRoads.laying(held.entity);
+            float pace = held.flag(RedshiftService.FLAT) ? 1 : Mth.clamp((float) (far - .3) / .9F, passing ? 0 : .25F, passing ? 1 : .85F);
+            r.k += ((up ? pace : 0) - r.k) * (up ? .28F : .5F);
+            if (!up && r.k < .03F) r.k = 0;
+            float bend = 0;
+            if (far > .12) {
+                Vec3 way = moved.normalize();
+                // How far round they go in each block and a half, whatever their speed.
+                if (r.way != null) bend = Mth.wrapDegrees(RedshiftGeometry.yaw(way) - RedshiftGeometry.yaw(r.way)) * Mth.DEG_TO_RAD * (float) (1.2 / Math.max(.4, far));
+                r.way = way;
+            }
+            r.turn += (Mth.clamp(bend, -.8F, .8F) - r.turn) * .35F;
+            r.bank += ((held.flag(RedshiftService.BANK_RIGHT) ? -.9F : held.flag(RedshiftService.BANK_LEFT) ? .9F : 0) - r.bank) * .4F;
+            if (r.k == 0 && r.kWas == 0) RUNNERS.remove(held.entity);
+        }
+        RUNNERS.keySet().removeIf(id -> ClientReserves.get(id, "redshift") == null);
+    }
+
+    // ---- The shape
+
+    /**
+     * The limbs of a stride on a model, over whatever is there: {@code arms} false leaves the arms to what they hold.
+     * The head looks back up to where they go, whatever the body does under it.
+     */
+    public static void limbs(PlayerModel<?> m, Stride s, boolean arms) {
+        float k = s.k, w = Math.min(1, k * 5), ph = Mth.sin(s.phase);
+        float reach = .5F + .55F * k, back = .3F + .75F * k, out = .14F + .22F * k;
+        ease(m.rightLeg, -(reach * ph + .1F), 0, .03F, w);
+        ease(m.leftLeg, reach * ph - .1F, 0, -.03F, w);
+        if (arms) {
+            ease(m.rightArm, back - .22F * ph, .06F, out, w);
+            ease(m.leftArm, back + .22F * ph, -.06F, -out, w);
+        }
+        m.head.xRot -= s.tumble() * .85F;
+        m.hat.copyFrom(m.head);
+    }
+    private static void ease(ModelPart part, float x, float y, float z, float w) {
+        part.xRot = Mth.lerp(w, part.xRot, x); part.yRot = Mth.lerp(w, part.yRot, y); part.zRot = Mth.lerp(w, part.zRot, z);
+    }
+    /** What the torso does over those legs: folded into the run, the shoulders turning against the hips. */
+    public static BodyPose torso(Stride s) {
+        return s.k <= .01F ? BodyPose.NONE : BodyPose.torso(Math.toDegrees(s.fold()), 9 * s.k * Mth.sin(s.phase), 0).head(0, 0);
+    }
+    /** Folds the torso of a model whose limbs are set ({@link #limbs}). */
+    public static void fold(PlayerModel<?> m, Stride s) { BodyMotion.bend(m, torso(s)); }
+    /** Tips and banks a whole body standing at the stack's origin, facing {@code yaw}. */
+    public static void lean(PoseStack pose, Stride s, float yaw) { lean(pose, s.tumble(), s.roll(), yaw); }
+    static void lean(PoseStack pose, float tumble, float roll, float yaw) {
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
+        pose.mulPose(Axis.ZP.rotation(roll));
+        pose.mulPose(Axis.XP.rotation(tumble));
+        pose.mulPose(Axis.YP.rotationDegrees(yaw));
+    }
+
+    // ---- On the runner
+
+    static boolean apply(PlayerModel<?> model, LivingEntity body, float ageInTicks) {
+        Stride s = of(body, Mth.clamp(ageInTicks - body.tickCount, 0, 1));
+        if (s == null) return false;
+        // Busy hands stay with what they do; a swing over the run is the shoulder's, so the arm it uses is left alone too.
+        limbs(model, s, body.attackAnim <= 0 && !body.isUsingItem());
+        return true;
+    }
+    /** The run's own torso, for a body with no gesture on it ({@link BodyMotion}). */
+    static BodyPose torso(LivingEntity body, float partial) { Stride s = of(body, partial); return s == null ? BodyPose.NONE : torso(s); }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void pre(RenderPlayerEvent.Pre event) {
+        Player player = event.getEntity();
+        Stride s = player.isAlive() ? of(player, event.getPartialTick()) : null;
+        ArmPose gesture = ClientArmPoseState.get(player.getId());
+        if (s == null || gesture != null && !RedshiftMotion.strides(gesture)) return;
+        PoseBracket.open(event.getPoseStack(), player, PoseBracket.Kind.PLAYER);
+        lean(event.getPoseStack(), s, Mth.rotLerp(event.getPartialTick(), player.yBodyRotO, player.yBodyRot));
+    }
+    @SubscribeEvent public static void post(RenderPlayerEvent.Post event) { PoseBracket.close(event.getPoseStack(), event.getEntity(), PoseBracket.Kind.PLAYER); }
+    @SubscribeEvent public static void unload(LevelEvent.Unload event) { if (event.getLevel().isClientSide()) RUNNERS.clear(); }
+}
