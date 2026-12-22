@@ -78,6 +78,18 @@ it went) and **the pick** (both hands close and pull up to the chest).
 - **Canes alone read as croquet hoops.** A hedge that stops arrows has to look as if it would: leaf from the ground up
   first, canes and thorns over it.
 - **A flat blossom is a table top from the side.** Petals stand up out of the middle and only their ends turn out.
+- **Leaves in even rows are shelves.** A hedge's clumps were at three heights, and it looked like a bookcase. Give every
+  clump its own height (`OvergrowthPlants.foliage`).
+- **Staves with a belly, green at the top, are a pumpkin.** A trunk is wide at the foot, straight, twisted a little as it
+  goes up, with no two staves alike, roots, and wood right to its broken top (`OvergrowthShapes.staves`).
+- **What strikes must not also stand there.** A tree picked with Timber fell, and the same tree stayed standing and went
+  brown. When a drawn piece takes a plant's place, end the plant with `PlantPayload.QUIET`, and send its seed and its
+  crown so the piece is that same tree (`Tree.timber`).
+- **Whatever holds somebody by the feet has to turn them over.** A snared foe hung upright with the vine at its head, which
+  looked like a hanging. `ClientPlants.hang` turns the body over at the end of the renderer's own rotations
+  (`mixin/PlantHangMixin`), for any creature. Look at every photograph for what it could be taken for.
+- **One exception in the drawing empties the whole plant, and only its shadow is left.** The preview still says PASS, so
+  search its log for `NullPointerException` before looking at anything (`sink` is null while a plant stands).
 - **Bark on an arm starts above the wrist.** Over the hand, in first person, it looked like a boxing glove made of brick.
   Long thin staves whose ends don't line up read as bark; short ones in rows read as masonry.
 - **A soft ball of light on a burst is a generic glow.** By day it is all anyone sees. The burst is carried by what
@@ -91,7 +103,8 @@ it went) and **the pick** (both hands close and pull up to the chest).
 
 - `py -3 tools/test.py overgrowth newpower`. `./gradlew runClient --init-script tools/new-powers-preview.init.gradle
   -Ppower=overgrowth` photographs every move (scenes `a` to `o`); `OvergrowthPreviewLink` sets ages, bark and buds. The
-  skill tree: `tools/compass-tree-preview.init.gradle -Ppower=overgrowth`.
+  skill tree: `tools/compass-tree-preview.init.gradle -Ppower=overgrowth`. Over a real server:
+  `tools/multiplayer-check.init.gradle -PcheckOnly=newpowers -PcheckPower=overgrowth`, both halves.
 - A preview scene that wants a plant ripe sets its age; eight seconds of waiting in 65 scenes is nine minutes.
 
 ## Reactions
