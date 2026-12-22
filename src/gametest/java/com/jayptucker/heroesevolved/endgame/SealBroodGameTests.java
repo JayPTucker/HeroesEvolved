@@ -130,9 +130,9 @@ public final class SealBroodGameTests {
             Vec3 pool = e.seal.pools.getFirst().at;
             h.assertTrue(pool.multiply(1, 0, 1).distanceTo(spot.multiply(1, 0, 1)) < 1, "It bursts into a breath pool on the ring");
             h.assertTrue(p.getHealth() == hp, "Stepping off the ring beats it");
-            boolean stalled = false;
-            for (int i = 0; i < 12; i++) { tick(e); stalled |= w.state() == Riftwing.State.STALL; }
-            h.assertTrue(stalled, "After spitting it stalls low over its mark (the window)");
+            int stalled = 0;
+            for (int i = 0; i < SealGeometry.STALL_TICKS + 4; i++) { tick(e); if (w.state() == Riftwing.State.STALL) stalled++; }
+            h.assertTrue(stalled >= 20, "After spitting it stalls low over its mark for a second or more (the window: " + stalled + " ticks)");
             for (int i = 0; i < 200 && p.getHealth() == hp; i++) tick(e);
             h.assertTrue(p.getHealth() < hp, "Standing still, its next spit lands on you");
         } finally { EndBattleGameTests.clean(h); }
@@ -168,13 +168,45 @@ public final class SealBroodGameTests {
         } finally { EndBattleGameTests.clean(h); }
         h.succeed();
     }
+    @GameTest(template = "rewind_empty", batch = "endgame_63", timeoutTicks = 400)
+    public static void aFighterCanKeepUpWithARiftwing(GameTestHelper h) {
+        EndBattleGameTests.clean(h);
+        try {
+            ServerPlayer p = EndBattleGameTests.player(h, 16);
+            var e = EndBattleGameTests.fight(h, p);
+            EndBattleGameTests.stand(e, p, 20.5, .5);
+            e.seal.brood.nextSpew = 0;
+            e.seal.brood.spewNow();
+            for (Riftwing extra : e.seal.brood.wings().subList(1, e.seal.brood.live())) extra.discard();
+            Riftwing w = only(e);
+            // A sprint is .28 blocks a tick.
+            double sprint = .28, round = 0, dive = 0;
+            int circling = 0;
+            for (int i = 0; i < 260; i++) {
+                Vec3 from = w.position();
+                Riftwing.State state = w.state();
+                // Kept on their feet: with its fighter dead it would leave for the Dragon.
+                p.setHealth(p.getMaxHealth());
+                tick(e);
+                if (w.state() != state) continue;
+                double moved = w.position().distanceTo(from);
+                if (state == Riftwing.State.CIRCLE && w.stateAge > 20) { round += moved; circling++; }
+                if (state == Riftwing.State.DIVE) dive = Math.max(dive, moved);
+                h.assertTrue(state != Riftwing.State.CIRCLE && state != Riftwing.State.CLIMB || moved <= SealGeometry.WING_SPEED + .01, "It never flies faster than its speed (" + moved + ")");
+            }
+            h.assertTrue(circling > 0 && round / circling < sprint, "Circling, it goes no faster than a sprint (" + round / Math.max(1, circling) + " blocks a tick over " + circling + ")");
+            h.assertTrue(dive > 0 && dive < 1.1, "Its dive can be followed by eye (" + dive + " blocks a tick at most)");
+            h.assertTrue(SealGeometry.HOME_SPEED > SealGeometry.ORBIT_RADIUS * SealGeometry.ORBIT_SPEED, "Flying home it still catches the Dragon hunting");
+        } finally { EndBattleGameTests.clean(h); }
+        h.succeed();
+    }
     /** One wing, aged past its time, put at the Dragon's jaw and ticked once. */
     private static Riftwing homing(EndBattle.Encounter e) {
         e.seal.brood.nextSpew = 0;
         e.seal.brood.spewNow();
         for (Riftwing extra : e.seal.brood.wings().subList(1, e.seal.brood.live())) extra.discard();
         Riftwing w = only(e);
-        for (int i = 0; i < SealGeometry.LAUNCH_TICKS + 1; i++) w.tick();
+        for (int i = 0; i <= SealGeometry.LAUNCH_MOST && w.state() == Riftwing.State.LAUNCH; i++) w.tick();
         w.age = SealGeometry.HOME_AFTER;
         w.setPos(e.dragon.head.getBoundingBox().getCenter());
         w.tick();

@@ -249,6 +249,9 @@ public final class TimeManipulationAbility implements Ability {
             ));
             Vec3 destination = behind != null ? behind : hit.getType() == HitResult.Type.BLOCK
                     ? findSafeLandingDestination(level, player, hit.getBlockPos()) : null;
+            // Nothing to stand on under the crosshair, looking up: the ledge beside it, if one is close (time/FoldAim).
+            if (destination == null) destination = com.jayptucker.heroesevolved.time.FoldAim.ledge(player, hit.getType() == HitResult.Type.BLOCK
+                    ? Math.min(maximumDistance, origin.distanceTo(hit.getLocation()) + com.jayptucker.heroesevolved.time.FoldAim.MOST) : maximumDistance);
             // If the aimed surface has no headroom, step back along the visible ray.
             // Looking into open air is useful for escaping a fall or crossing a gap.
             if (destination == null) {

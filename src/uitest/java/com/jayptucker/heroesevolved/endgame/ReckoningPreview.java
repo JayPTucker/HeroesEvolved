@@ -86,7 +86,8 @@ public final class ReckoningPreview {
             for (String c : System.getProperty("heroes.preview.reckoning.cast", "both,peter,claire").split(",")) CASTS.add(Cast.valueOf(c.trim().toUpperCase(java.util.Locale.ROOT)));
             mc.options.pauseOnLostFocus = false;
             mc.options.renderDistance().set(8);
-            mc.options.guiScale().set(2);
+            // Auto, as players have it: a small scale once hid that the dialogue box covered Peter's hold on Claire.
+            mc.options.guiScale().set(0);
             mc.options.fov().set(70);
             mc.resizeDisplay();
             mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0D);

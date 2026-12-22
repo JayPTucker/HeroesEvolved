@@ -94,7 +94,12 @@ public final class StoryActorEntity extends PathfinderMob {
          * first toward the hole; CRY_OUT is him as her hand goes, thrown back and then after her with the scream; LEAP is
          * him in the air after her, head first.
          */
-        DEFY, ACCUSE, BRACE, HOLD_ON, HELD, CRY_OUT, LEAP
+        DEFY, ACCUSE, BRACE, HOLD_ON, HELD, CRY_OUT, LEAP,
+        /**
+         * The butterfly effect (time/wayback/WayBackButterfly): VANISH looks down at both hands as they go; LAUGH is
+         * Sylar thrown back laughing, then leaning in to say what is so funny.
+         */
+        VANISH, LAUGH
     }
 
     private Vec3 walkTarget;

@@ -8,7 +8,7 @@ city, Peter is still lying in the road. You can leave him there, as he asks, or 
 | Beat | What happens |
 | --- | --- |
 | Sylar kneels | One hit left, he drops to a knee. The hold stops draining: whoever holds time stays slow and spent, but can't lose it now. |
-| Sylar escapes | He rises out of black smoke in front of the one holding time, who can't move. He looks at them, reads their power with a ring of gears turning round them ("You hold it in the space between one second and the next"), thanks them, and **folds out of the stopped moment on their own power**. He is gone, and he can travel now. |
+| The butterfly effect | A short film (hold Sneak to skip). **You fold in from some later day**, a hand out: *"NO!"* Before you can say more, you start to go, in and out, until there is nobody there. Sylar has always been able to stop time and never knew it could travel; now he has watched somebody do it. He laughs, *"Oh, the butterfly effect... you idiot"*, and **folds out of the stopped moment**. Nothing is taken from you. |
 | Sylar takes Claire | A short film (hold Sneak to skip): he folds back in at the breach, crosses to the hall below, lays a hand on Claire's shoulder in Noah's arms, and folds away with her. The frozen night lurches ([claire.md](claire.md), "Sylar takes her"). In a world where he already took her, this is skipped. |
 | The thread | A thread of light leads everyone to Peter. A chat line says who has to touch him. |
 | The touch | **Only the one holding time** can bring him in. They right-click him. Anyone else is told who it has to be. |
@@ -117,12 +117,17 @@ Told to follow you, he always ends up at your side again, or safe at home waitin
 | **You die, log out or spectate** | He holds his ground for five seconds, then waits at home (asleep at night, guarding it otherwise). When you respawn or log back in, he comes to you, whichever world you are in. |
 | **He falls into the void** | He folds home, and from there straight back to you. |
 | **He was in ground that unloaded, or the server restarted** | The same: he comes to you. |
-| **He is beaten** | He folds home to mend and stays there until you ask him again; a grey line tells you. |
+| **He is beaten** | He folds home to mend and stays there until you ask him again; a grey line tells you. In the End's fight he comes back by himself. |
 
 **The black hole.** He never crosses between the old world and the new one on his own. If he is with you in the End when Sylar dies, he tells him to his face what he did, and then **the black hole takes him
 before it takes you**; if Claire is there too he is holding on to her when it does, and goes in after her
 ([the-living-seal.md](the-living-seal.md), "How it takes Peter and Claire"). He isn't at home after that, and can't be
-found in the new world yet. If he wasn't in the End, he stays home, and the grey line tells you so.
+found in the new world yet. He is always there for it, wherever he was when the fight
+began (below).
+
+**At the End he comes whatever you told him.** Waiting, sent home, asleep or worlds away, he folds into the End's fight
+about five seconds after it starts, brings Claire, and says in chat that you don't fight it without them
+([the-living-seal.md](the-living-seal.md), "Peter and Claire"). Beaten there, he mends at home and comes back.
 
 **Story-safe:** he never hurts a player, whatever the server's PvP setting, nor a villager or an animal. A monster you
 were fighting that he finishes is still your kill, with your Mastery and drops. Against a boss he does a third of his

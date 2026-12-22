@@ -2,6 +2,7 @@ package com.jayptucker.heroesevolved.entity.client;
 
 import com.jayptucker.heroesevolved.HeroesEvolved;
 import com.jayptucker.heroesevolved.client.BodyMotion;
+import com.jayptucker.heroesevolved.client.effects.intro.ButterflyFilm;
 import com.jayptucker.heroesevolved.client.effects.intro.IntroScene;
 import com.jayptucker.heroesevolved.story.actor.ActorMotion;
 import com.jayptucker.heroesevolved.story.actor.StoryActorEntity;
@@ -144,6 +145,11 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
 
             /** A folded leg is drawn as thigh and shin in place of the straight one (and its trouser layer with it). */
             @Override public void renderToBuffer(PoseStack pose, VertexConsumer buffer, int light, int overlay, int color) {
+                // Fading in and out of the world: what they wear and hold first, then the skin (Likeness' order), all see-through.
+                if (ghost != null) {
+                    com.jayptucker.heroesevolved.client.effects.Likeness.draw(this, slimArms, ghost.gear(), pose, ghost.buffers(), light, ghost.alpha(), ghost.tint());
+                    buffer = ghost.faded().getBuffer(ghost.skin());
+                }
                 boolean right = rightFold > .01F, left = leftFold > .01F;
                 rightLeg.visible = rightPants.visible = !right;
                 leftLeg.visible = leftPants.visible = !left;
@@ -178,7 +184,8 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         pose.pushPose();
         // Kneeling or sitting: the model hangs from the hips, so the whole body drops.
         if (frame != null && frame[ActorMotion.DROP] != 0) pose.translate(0, -frame[ActorMotion.DROP] * actor.getScale(), 0);
-        super.render(actor, yaw, partial, pose, buffers, light);
+        if (ButterflyFilm.later(actor)) later(actor, yaw, partial, pose, buffers, light);
+        else super.render(actor, yaw, partial, pose, buffers, light);
         pose.popPose();
         frame = null;
         feet = null;
@@ -189,6 +196,54 @@ public final class StoryActorRenderer extends HumanoidMobRenderer<StoryActorEnti
         if (actor.pose() != StoryActorEntity.Pose.HELD && actor.pose() != StoryActorEntity.Pose.LEAP) return 0;
         float over = Mth.clamp(actor.poseAge(partial) / ActorMotion.OVER, 0, 1);
         return over * over * (3 - 2 * over);
+    }
+
+    /** One see-through drawing of a body: what it wears, how solid it is and its colour, and the buffers it goes to. */
+    private record Ghost(com.jayptucker.heroesevolved.client.effects.Likeness.Gear gear, MultiBufferSource buffers, MultiBufferSource faded,
+                         RenderType skin, float alpha, int tint) {}
+    private Ghost ghost;
+
+    /**
+     * The player's later self (time/wayback/WayBackButterfly), as much of them as is here: their own skin, armour and what
+     * they hold (a copy of a player is the player, {@code Likeness}). Solid while they are; as they go they come apart
+     * into two pale copies that slide off to either side and shiver.
+     */
+    private void later(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        actor.unnamed = true;
+        float here = ButterflyFilm.presence(partial);
+        if (here <= .01F) return;
+        var player = actor.doubleOf().map(actor.level()::getPlayerByUUID).orElse(null);
+        var gear = player == null ? null : com.jayptucker.heroesevolved.client.effects.Likeness.gear(player);
+        // Their hands are empty: the sword in them would stand across the hands they look down at, and one is held out.
+        if (gear != null) gear = new com.jayptucker.heroesevolved.client.effects.Likeness.Gear(gear.head(), gear.chest(), gear.legs(), gear.feet(),
+                net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.item.ItemStack.EMPTY, gear.mainArm(), gear.wearer(), gear.conjured());
+        float gone = 1 - here, age = actor.tickCount + partial;
+        if (gone > .05F) {
+            for (int side = -1; side <= 1; side += 2) {
+                double slide = side * (.08 + .42 * gone) + .05 * Mth.sin(age * 2.3F + side);
+                pose.pushPose();
+                pose.translate(slide, .04 * Mth.sin(age * 1.7F * side), side * .1 * gone);
+                faded(actor, yaw, partial, pose, buffers, light, gear, here * .34F, side < 0 ? 0xA98CFF : 0xCFC4FF);
+                pose.popPose();
+            }
+        }
+        faded(actor, yaw, partial, pose, buffers, light, gear, (float) Math.pow(here, .7), 0xFFFFFF);
+    }
+
+    private void faded(StoryActorEntity actor, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light,
+                       com.jayptucker.heroesevolved.client.effects.Likeness.Gear gear, float alpha, int tint) {
+        var faded = com.jayptucker.heroesevolved.client.effects.Likeness.faded(buffers, alpha, tint);
+        ghost = new Ghost(gear, buffers, faded, model.renderType(getTextureLocation(actor)), alpha, tint);
+        try {
+            super.render(actor, yaw, partial, pose, faded, light);
+        } finally {
+            ghost = null;
+        }
+    }
+
+    /** Someone half gone hardly darkens the ground. */
+    @Override protected float getShadowRadius(StoryActorEntity actor) {
+        return super.getShadowRadius(actor) * (ButterflyFilm.later(actor) ? ButterflyFilm.presence(0) : 1);
     }
 
     /**

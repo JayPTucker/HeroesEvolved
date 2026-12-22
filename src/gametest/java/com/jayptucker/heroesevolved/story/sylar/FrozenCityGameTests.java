@@ -39,9 +39,15 @@ import java.util.UUID;
 @GameTestHolder("heroesevolved")
 @PrefixGameTestTemplate(false)
 public final class FrozenCityGameTests {
+    /** Tag: this test player can be hurt. */
+    private static final String MORTAL = "heroesevolved_test_mortal";
+
     /** A test player that can cross into the city (a channel for its packets) and is listed so the trip can find it. */
     public static FakePlayer crosser(GameTestHelper h, String name, BlockPos at, boolean spaceTime) {
-        var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name));
+        // A fake player shrugs off every hurt and never ticks its spawn protection away; one tagged MORTAL is hurt like anyone.
+        var p = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), name)) {
+            @Override public boolean isInvulnerableTo(net.minecraft.world.damagesource.DamageSource source) { return !getTags().contains(MORTAL); }
+        };
         p.moveTo(h.absolutePos(at).getBottomCenter(), 180, 0);
         p.setOnGround(true);
         p.setGameMode(GameType.SURVIVAL);
@@ -299,11 +305,11 @@ public final class FrozenCityGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "rewind_empty", batch = "frozencity.phases", timeoutTicks = 1800)
+    @GameTest(template = "rewind_empty", batch = "frozencity.phases", timeoutTicks = 2600)
     public static void thePhasesTakeTheFightUpTheCityAndOneHitLeftPutsHimOnAKnee(GameTestHelper h) {
         MinecraftServer server = h.getLevel().getServer();
         FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
-        toTheStab(h, owner, friend, "fc-phases", 1800)
+        toTheStab(h, owner, friend, "fc-phases", 2600)
                 .thenExecute(() -> {
                     h.assertTrue(FrozenCityFight.nextPhase().startsWith("Sylar goes to phase 2"), "The console moves him on");
                     SylarEntity s = FrozenCityFight.sylar();
@@ -347,12 +353,17 @@ public final class FrozenCityGameTests {
                             "His health stops falling there");
                     h.assertTrue(FrozenCityFight.status().contains("beaten"), "The console says so: " + FrozenCityFight.status());
                 })
+                .thenWaitUntil(() -> h.assertTrue(com.jayptucker.heroesevolved.time.wayback.WayBackButterfly.running(), "Waiting for the butterfly effect"))
+                .thenExecute(() -> {
+                    h.assertTrue(!FrozenCityFight.running() && FrozenCityFight.sylar() == null, "The fight is over before the scene begins");
+                    h.assertTrue(!com.jayptucker.heroesevolved.time.wayback.WayBackPeter.running(), "Peter's scene waits for it");
+                    h.assertTrue(WayBackHold.calmed(), "The hold stops draining while everyone watches");
+                })
                 .thenWaitUntil(() -> h.assertTrue(com.jayptucker.heroesevolved.time.wayback.WayBackPeter.running(), "Waiting for him to fold away"))
                 .thenExecute(() -> {
-                    h.assertTrue(!FrozenCityFight.running(), "The fight is over");
                     var way = com.jayptucker.heroesevolved.time.wayback.WayBackData.get(server);
                     h.assertTrue(way.read() && owner[0].getUUID().equals(way.readFrom()) && way.readName().equals(owner[0].getGameProfile().getName()),
-                            "He folded away on the holder's power, read as he left");
+                            "The world remembers whose later self he watched travel");
                     h.assertTrue(WayBack.running() && TimeIntroService.isCity(owner[0].level()), "Nobody goes home yet: Peter is next");
                     WayBack.cancel(server);
                     h.assertTrue(!TimeIntroService.isCity(owner[0].level()) && !TimeIntroService.isCity(friend[0].level()), "Cancelled, everyone is home");
@@ -524,5 +535,128 @@ public final class FrozenCityGameTests {
                     cleanUp(server, owner[0], friend[0]);
                 })
                 .thenSucceed();
+    }
+
+    /**
+     * His sword (FrozenCityBlade): a string can't be broken off, each cut lands on its own tick in the shape its mark
+     * showed, moving out of it beats it, he is open after the last one, and a worn guard breaks.
+     */
+    @GameTest(template = "rewind_empty", batch = "frozencity.sword", timeoutTicks = 2400)
+    public static void hisCutsLandWhereTheirMarksSaidAndHisGuardBreaks(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        FakePlayer[] owner = new FakePlayer[1], friend = new FakePlayer[1];
+        float[] health = new float[1];
+        double[] bar = new double[1];
+        toTheStab(h, owner, friend, "fc-sword", 2400)
+                .thenExecute(() -> {
+                    // Every string, in every phase: a warning long enough to read, no two cuts on top of each other.
+                    for (int phase = 1; phase <= 3; phase++)
+                        for (List<FrozenCityBlade.Cut> cuts : List.of(FrozenCityBlade.movement(phase), FrozenCityBlade.cadence(phase),
+                                FrozenCityBlade.drawn(phase), FrozenCityBlade.above(phase), FrozenCityBlade.circle(phase))) {
+                            int last = 0;
+                            for (FrozenCityBlade.Cut cut : cuts) {
+                                h.assertTrue(cut.windup() >= FrozenCityBlade.QUICKEST, "A cut to read before it lands: " + cut);
+                                h.assertTrue(cut.at() >= last, "It starts after the last one landed: " + cut);
+                                last = cut.lands();
+                            }
+                            h.assertTrue(cuts.getFirst().windup() >= 12, "The first of a string warns longest of the quick ones: " + cuts.getFirst());
+                        }
+                    for (FrozenCityMoves.Move m : FrozenCityMoves.ALL)
+                        h.assertTrue(net.minecraft.locale.Language.getInstance().has("story.heroesevolved.sylar.city.move." + m.id()), "A name for " + m.id());
+                    mortal(friend[0]);
+                    beside(friend[0], 2.5);
+                    health[0] = friend[0].getHealth();
+                    h.assertTrue(FrozenCityMoves.start(FrozenCityFight.state(), FrozenCityBlade.MOVEMENT, friend[0]), "He starts a string");
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(!FrozenCityFight.breaksOff(f) && (f.sylar.flags() & SylarEntity.CASTING) == 0, "No glint: nothing breaks a string off");
+                    f.sylar.hurt(f.sylar.damageSources().playerAttack(friend[0]), 1000);
+                    h.assertTrue(f.casting == FrozenCityBlade.MOVEMENT && f.stagger == 0, "A heavy blow doesn't stop him");
+                    h.assertTrue(f.stance > 0, "but it wears his guard: " + f.stance);
+                })
+                .thenIdle(13)
+                .thenExecute(() -> h.assertTrue(friend[0].getHealth() == health[0], "Nothing lands before its mark has filled"))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    h.assertTrue(friend[0].getHealth() < health[0], "The first cut lands on someone who stood still");
+                    // Out of the way for the rest of it.
+                    beside(friend[0], 14);
+                    friend[0].setHealth(friend[0].getMaxHealth());
+                    health[0] = friend[0].getHealth();
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().recover > 0, "Waiting for the end of the string"))
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(friend[0].getHealth() == health[0], "Out of reach, the others miss");
+                    h.assertTrue(f.casting == null && f.recover > FrozenCityGeometry.RECOVER, "He is open after the heavy one: " + f.recover);
+                    // His guard: the console breaks it, the holder gets some bar back, and everything lands harder.
+                    PlayerEnergyService.spend(owner[0], Math.max(0, bar(owner[0]) - full(owner[0]) * 0.5));
+                    bar[0] = bar(owner[0]);
+                    h.assertTrue(FrozenCityFight.breakGuardNow().startsWith("Sylar's guard breaks"), "The console breaks his guard");
+                    h.assertTrue(f.broken > 0 && f.breaks == 1 && f.sylar.stance() == 1, "He is down");
+                    h.assertTrue(bar(owner[0]) > bar[0], "And the holder gets some bar back");
+                    h.assertTrue(FrozenCityFight.status().contains("guard broken"), "The console says so: " + FrozenCityFight.status());
+                    h.assertTrue(FrozenCityFight.breakGuardNow().startsWith("Not now"), "Not twice at once");
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().broken == 0, "Waiting for him to get up"))
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(f.stance == 0 && f.sylar.stance() == 0, "His guard is whole again");
+                    f.rest = 100_000;
+                    // The Drawn Cut takes him through where someone stood, and past them.
+                    beside(friend[0], 5);
+                    health[0] = friend[0].getHealth();
+                    Vec3 from = f.sylar.position();
+                    h.assertTrue(FrozenCityMoves.start(f, FrozenCityBlade.DRAWN, friend[0]), "He draws the sword back");
+                    h.assertTrue(f.cutTo.distanceTo(from) > 5, "to run a good way: " + f.cutTo.distanceTo(from));
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().casting == null, "Waiting for the run"))
+                .thenExecute(() -> {
+                    FrozenCityFight.Fight f = FrozenCityFight.state();
+                    h.assertTrue(friend[0].getHealth() < health[0], "It cuts who stood in its lane");
+                    h.assertTrue(f.sylar.position().distanceTo(f.cutTo) < 1.5, "and leaves him at its end: " + f.sylar.position() + " / " + f.cutTo);
+                    // Stolen Second: the cuts land after he is free again.
+                    friend[0].setHealth(friend[0].getMaxHealth());
+                    friend[0].invulnerableTime = 0;
+                    beside(friend[0], 6);
+                    health[0] = friend[0].getHealth();
+                    f.recover = 0;
+                    h.assertTrue(FrozenCityMoves.start(f, FrozenCityBlade.SECOND_CUT, friend[0]), "He steals a second");
+                    h.assertTrue(f.waiting.size() >= 3, "Three cuts hang in the air: " + f.waiting.size());
+                })
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().casting == null, "Waiting for him to be free"))
+                .thenExecute(() -> h.assertTrue(friend[0].getHealth() == health[0] && !FrozenCityFight.state().waiting.isEmpty(), "He is free before they land"))
+                .thenWaitUntil(() -> h.assertTrue(FrozenCityFight.state().waiting.isEmpty(), "Waiting for the second to run out"))
+                .thenExecute(() -> {
+                    h.assertTrue(friend[0].getHealth() < health[0], "They land on someone who stayed");
+                    cleanUp(server, owner[0], friend[0]);
+                })
+                .thenSucceed();
+    }
+
+    /** {@code p} can be hurt from now on, its spawn protection over. */
+    private static void mortal(FakePlayer p) {
+        p.addTag(MORTAL);
+        try {
+            Field grace = ServerPlayer.class.getDeclaredField("spawnInvulnerableTime");
+            grace.setAccessible(true);
+            grace.setInt(p, 0);
+        } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+    }
+
+    /** Puts {@code p} on Sylar's level, {@code away} blocks up the open road from him. */
+    private static void beside(FakePlayer p, double away) {
+        FrozenCityFight.Fight f = FrozenCityFight.state();
+        Vec3 at = f.sylar.position();
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8;
+            Vec3 to = at.add(Math.cos(a) * away, 0, Math.sin(a) * away);
+            to = new Vec3(to.x, FrozenCityGeometry.stand(f.level, to.x, at.y + 0.5, to.z), to.z);
+            if (Math.abs(to.y - at.y) < 0.6 && FrozenCityFight.seen(f.level, f.sylar.getEyePosition(), to.add(0, 1.6, 0), f.sylar)
+                    && com.jayptucker.heroesevolved.speed.SpeedService.swept(f.sylar, to.subtract(at)).distanceTo(to) < 0.8) {
+                p.moveTo(to.x, to.y, to.z);
+                return;
+            }
+        }
+        throw new AssertionError("No open ground " + away + " from him at " + at);
     }
 }

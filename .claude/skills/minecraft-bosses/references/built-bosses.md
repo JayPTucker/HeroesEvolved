@@ -169,6 +169,28 @@ more each phase, feints every other cast in the last phase, and `BossLocks.Lock.
   Dragon, its knots and the brood.
 - **A minion that flies home is a timer the party must beat.** After `HOME_AFTER` a living wing flies into the jaw and
   mends `MEND_SHARE`, never past `phaseTop`: kill speed matters, without letting the boss out-heal a slow party.
+- **A minion's speed is measured against the fighter, not the boss** (the user, December 21, 2026: "way too fast and you
+  cannot keep up with them"). It flew at 18 blocks a second and hung in reach for half a second, when a sprint is 5.6:
+  no blade ever met one. Circle slower than a sprint, dive slow enough to follow, and hold the window in reach for a
+  second or more (`SealGeometry`'s Riftwing numbers; `aFighterCanKeepUpWithARiftwing` measures it). The only speed tied to
+  the boss is flying home, which must beat the Dragon's hunting circle.
+- **Whatever heals a boss must be something you can break, and one question decides it** (the user, same day: "the dragon
+  is healing when all the pylons are broken"). A brood wing, Riftbrand and the idle recovery each healed it on their own,
+  crystals or not. All three now ask `SealFight.mends`: a tower crystal and a knot must both stand. New healing asks it too.
+- **A fight driven from the server tick keeps two clocks.** `EndEvents` ticks the encounter outside the Dragon's entity
+  tick, so stopped time froze the picture and not the fight: unseen, it went on moving and hitting. `Encounter.clock` is the
+  boss's own time (moves, cooldowns, marks), advancing only when `TemporalMobTime.advances(boss)`; `Encounter.now()` is the
+  server's (damage-cap windows, idle time, the bar, broadcasts). Pools and running rings ask `Encounter.runs(at)`, the
+  field where they lie, as their drawing does (`SetPieceClient.HAZARDS`), and the client's pose runs at
+  `ClientMobTime.rate` (`EndClientState.tick`). A new timer picks one of the two on purpose. `SealTimeGameTests`.
+- **A boss moved by the fight moves with `Entity.move`, never "the whole step or nothing".** Sylar's chase asked
+  `noCollision` for the full diagonal step, so standing on any block higher than his quarry he pressed into it and hung
+  there for good. `Encounter.closeIn` moves him along whatever he touches, lets him rise to someone above, and past
+  something flat and tall steps to one side until he is round it. `EndBattleGameTests.blocksDontHoldInheritanceSylar`.
+- **Story allies join by watching the fight, not from inside it.** `story/companion/EndArrival` polls
+  `EndBattle.current()` and brings Peter and Claire in; the encounter only learns their weight (`companionsCame`, which raises
+  health and never lowers it) and calls `lastMoment` as his last hit lands. Patterns: story-and-scenes.md, "Peter and Claire
+  as companions".
 - **Bend a vanilla body on the client by wrapping what it reads.** `DragonModelPoseMixin` wraps `getLatencyPos` inside
   `DragonModel.renderToBuffer` (`@WrapOperation`) and adds `DragonPose.bend`: a sway on the neck's samples (0 to 4) and a
   swing and curl on the tail's (12 to 23). Indices 5, 6, 10 and 11 are left alone, as the body's roll and the neck's and
@@ -850,6 +872,11 @@ second fight"; build notes in [time.md](../../../../docs/agents/powers/time.md),
 - **A lock on a thing in the world is a `Lockable` the aimed-power check can find.** The hanging wreckage answers
   `BossLocks.used` through `FrozenCityFight.lockables`; a glint is sent only to players whose power can answer it (one
   packet per viewer, `seed` 1 or 0), so the room tells each player what their own power can do.
+- **He fights with a sword first since December 21, 2026** (the user: "feels like a Souls-like boss"). Strings of cuts he
+  can't be stopped in, a breath after each, a guard everything wears, a shield and a dodge that answer him, footwork that
+  never waits, greed punished with a tell: the rules and classes are in
+  [story-and-scenes.md](../../../../docs/agents/story-and-scenes.md), "The second fight". The End's Sylar is to get the
+  same, stronger ([todo.md](../../../../docs/todo.md)); start any new hand-to-hand boss from it.
 - **Test the geometry the AI relies on, not only the rules.** The phase-two test checks that from where he presses
   toward the holder he is within the Reach and can see them; the breach's frame hides the holder from some spots two
   blocks away, which a plain "teleport beside them" test would have taken for a broken move.

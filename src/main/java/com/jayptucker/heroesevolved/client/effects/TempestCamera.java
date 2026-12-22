@@ -116,9 +116,9 @@ public final class TempestCamera {
         // Landfall: out of the new world's sky and into its ground.
         Shot landfall = com.jayptucker.heroesevolved.client.newworld.LandfallClient.shot(partial);
         if (landfall != null) return landfall;
-        // Sylar's theft in the way back plays its own shots, over the held film.
-        Shot theft = com.jayptucker.heroesevolved.client.effects.intro.TheftFilm.shot(partial);
-        if (theft != null) return theft;
+        // The way back's films (the butterfly effect, Sylar's theft) play their own shots, over the held film.
+        Shot moment = com.jayptucker.heroesevolved.client.effects.intro.MomentFilm.shot(partial);
+        if (moment != null) return moment;
         // The Last Day's ending plays its own shots.
         Shot film = com.jayptucker.heroesevolved.client.effects.intro.LastDayCinematic.shot(partial);
         if (film != null) return film;

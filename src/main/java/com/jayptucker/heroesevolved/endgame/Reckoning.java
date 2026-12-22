@@ -130,7 +130,7 @@ public final class Reckoning {
     /** In the End with the party: near the arena, or following someone there from anywhere in it. */
     private static @Nullable CompanionEntity here(ServerLevel level, @Nullable CompanionEntity c) {
         return c != null && c.level() == level && c.isAlive() && (c.order() == CompanionEntity.Order.FOLLOW
-                || Math.hypot(c.getX(), c.getZ()) <= EndGeometry.ARENA_RADIUS + 16) ? c : null;
+                || com.jayptucker.heroesevolved.story.companion.EndArrival.atFight(level, c)) ? c : null;
     }
 
     private void enter(Who who, StoryActorEntity.Role role) {

@@ -41,6 +41,23 @@ an ordinary, well-timed jump clears them, including on slopes.
 The refuge is outside boss targeting and cannot be used to damage a boss. Falling below the island during a live
 attempt recalls a participant to the refuge. Leaving the encounter or a restart never takes a player's abilities.
 
+### Peter and Claire
+
+You don't fight here without them. If they followed you in, they are beside you. If they didn't, whatever you last told
+them and wherever they are, they step in about five seconds into the fight, with the Dragon or at Sylar's checkpoint. They
+speak in chat, so nobody has to stop for a dialogue box.
+
+| What happened on the way back | Who comes |
+| --- | --- |
+| You brought Peter home | A seam of light opens in the air in front of you, tears sideways, and Peter and Claire step out of it: he folded them both here. He tells you that you don't fight this without them, and she answers. If one of them is already with you, only the other comes. |
+| You left Peter on the street | Claire comes on her own, through the portal and at a run, and says she is doing it for him. If she walked in with you, she says it all the same. |
+| Neither was ever met | Nobody comes. |
+
+One who leaves the fight (Peter beaten and mending at home, a fall into the void, their leader's death) is back about
+fifteen seconds later without a word. **Wait here**, said in the End, still holds them where they stand. Whoever is missing
+when Sylar takes his last hit is there for his death. Once the black hole has taken them, neither comes to a later fight. Each counts as a third of a fighter in the boss's health, from the
+moment they arrive.
+
 ## The Dragon: The Living Seal
 
 **The idea: the seal closing.** The Dragon is the End's power held in orbit around one body. Three violet rings
@@ -61,7 +78,20 @@ The four grounding altars around the island each hold a **Seal Knot** at their f
 in turning rings, fed by a beam from the nearest tower crystal. Knots are creatures, not blocks, so every power that
 hits creatures can hit them, and aimed powers can answer them. Plain weapons do half to a knot; a power's blows do it
 all; a power whose key is its blows does more. Breaking a tower crystal (an arrow, a blow, anything) cuts the beam
-that feeds its altar's knot, and a knot with no beam never re-forms. The four cyan updrafts are the slow way up.
+that feeds its altar's knot, and a knot with no beam never re-forms. The four cyan updrafts are the slow way up; a
+space-time traveller can aim Fold Space near the top edge of an obsidian tower and land on it.
+
+**The crystals and knots are what heals it.** While at least one tower crystal and one knot stand, the Dragon mends
+itself: from Riftwings that fly home, from whoever its Riftbrand drinks, and when nobody has fought it for ten seconds.
+Break every tower crystal and nothing heals it again (a line tells you so). While all four knots are down nothing heals
+it either.
+
+### Stopping and slowing time
+
+Stopped time holds the whole fight, not only the picture of it: the Dragon, its windup, the ring filling under you, its
+brood, the breath pools and its cooldowns all wait where they are and hit nobody, and go on from there when time does.
+Slowed time runs all of it at the slowed pace. Blows you land on it in stopped time still arrive together when time runs
+again. The same is true of Sylar's Inheritance. The fall, the change and his death can't be stopped.
 
 ### Phases
 
@@ -89,7 +119,7 @@ dim while it sleeps, empty once broken.
 | 1 | **Starfall** (projectiles) | It rears in the air and throws crystal shards from its rings onto marked rings round each fighter | Send them back (Wind Arms, Bullet Catch, slowed or stopped time, a force field, a quake's push, sound); wall them (ice, Foldwall, a flier's wing-shield, density) | Punch one back, or step off the ring | A returned shard hits the Dragon for 4% of its health past the Seal, and shatters any knot it hits |
 | 1, 2 | **Out of reach** | It hunts in the air, where it takes half of a power's blows and a quarter of a blade's | Reach it (flight, flame jets, Skywalk, a speedster up an updraft, a winged shape, a hop, a fold); hit it there (lightning, sound, water, radiation's beam); bring it down (telekinesis, density, frost on its wings, a force-field net, a mind's pull, slowed time) | Ride an updraft; wait for it to land | A reach or hit-there key's blows count in full or more in the air. Two strong or three good bring-downs drag it out of the sky: it lands hard where it is and fights on foot |
 | 2, 3 | **The feeding knot** (room weapon) | Before Severing Breath, a Riftdive pair, a Rift Leap or The Unmaking, it drinks from the nearest knot: a violet beam to its chest while the move winds up | Break the knot (blows), or sever, switch off, stop or overload it with an aimed use | Hit the knot with a blade (half) | **Backfire**: the move is gone, it crashes out of the sky stunned, and takes a tenth of its health past the caps |
-| 2 | **Riftbrand** (curse) | Its breath and Scorch brand whoever they touch: a violet sigil over you and a thread to its chest | Lift it (water, regeneration, rewound time, a mind, amplification) | Milk; or break its sight for three seconds | While branded and seen, the Seal drinks half a heart a second from you and mends itself |
+| 2 | **Riftbrand** (curse) | Its breath and Scorch brand whoever they touch: a violet sigil over you and a thread to its chest | Lift it (water, regeneration, rewound time, a mind, amplification) | Milk; or break its sight for three seconds | While branded and seen, the Seal drinks half a heart a second from you and mends itself (while its crystals and knots stand) |
 | 3 | **The Unmaking** (unblockable) | It climbs over the island and the Seal opens on everything it can see | Slip out (a jet step, a blur, a hop, a flier's dive, stopped time) as the last white ring closes; hold it on a shield power; a regenerator outlasts it | A golden safe orbit seven blocks from where you stood, the lit sector, or solid cover | It crashes after, spent |
 | 3 | **The open star** (weak point) | A star beats in its chest under the cracked rings | Blows that land on the star: lightning, water, radiation, fire, a flier or shapeshifter at its chest, ice, force | Blades on the chest | Half again as much damage; three in five seconds crack it and it reels |
 | 1, 2, 3 | **The brood** (bodies) | Riftwings circling over each fighter, diving in turn to spit breath | Clear them (a burst, a storm, a volley), hold them (ice, stopped time, a grip, a field) or turn them on each other | Blades and arrows while one stalls low after spitting | Fewer globs on the floor, and a Riftwing killed never flies home to mend it |
@@ -141,16 +171,20 @@ touch you. Each circles high over one fighter and takes its turn diving at them,
 
 | Beat | What you see | Time |
 | --- | --- | --- |
-| Opening | It folds its wings and tips into a dive; a violet ring fixes on the ground under you | 1.1 s, the ring filling to the hit |
+| Opening | It folds its wings and tips into a dive; a violet ring fixes on the ground under you | 1.6 s (1.3 in the last phase), the ring filling to the hit |
 | Signal | Its throat glows and a hiss rises | with the ring |
 | Strike | A glob of breath leaves its jaw and lands as the ring fills, bursting into a breath pool (5.5 s) | 7 in the ring |
-| End pose | It stalls a few blocks over the pool, wings flared | 0.5 s: the window for blades and arrows |
-| Recovery | It climbs back to its circle | 0.8 s |
+| End pose | It stalls a few blocks over the pool, wings flared | 1.5 s, low enough to reach: the window for blades and arrows |
+| Recovery | It climbs back to its circle | 1.2 s |
+
+They fly at a pace you can follow: they circle slower than you sprint (about 4.5 blocks a second), and never pass 9 on
+the way back up to it.
 
 - **Send a glob back** as you would a Starfall shard (a punch, Wind Arms, Bullet Catch, a quake's push, a force field):
   it flies at the Dragon and hits it like a returned shard.
 - **Kill it before it flies home.** A Riftwing that lives 20 seconds flies back into the Dragon's jaw, a violet thread
-  joining them as it goes, and mends 2% of the Dragon's health (never past the top of its phase).
+  joining them as it goes, and mends 2% of the Dragon's health (never past the top of its phase). It is slow enough to
+  shoot down on the way. Once nothing feeds the Dragon (see "The room") it falls apart instead.
 - 16 health each: a blade or an arrow kills one as well as a power. They pay no Mastery, drop nothing, and fall apart
   into violet sparks when the Dragon falls.
 - **The brood grows with the party and with time.** Each spew is two Riftwings in the first phase and three after, one
@@ -221,7 +255,8 @@ making the party kill the Dragon again. The Dragon's experience is saved and pay
 The existing Sylar entity gains a separate endgame mode; his Collection fight retains its own rules and history.
 Here he fights across the island, combines Dragon geometry with familiar power gestures, and reads the gifts brought
 against him. His voice addresses each of the twenty powers. The first glimpse is a human silhouette inside a
-Dragon-sized web of energy, not an enlarged ordinary zombie.
+Dragon-sized web of energy, not an enlarged ordinary zombie. Between moves he closes to about nine blocks from you, and
+blocks don't stop him: he comes down off high ground, rises to you, and goes round altars, towers and walls.
 
 | Phase | Health | What changes |
 | --- | --- | --- |
@@ -247,6 +282,9 @@ brass. It burns violet, blue, then coral, and white as the light breaks.
 As he takes the inheritance he speaks of Peter, if the way back reached him: in a world that took Peter home, that
 Peter is alive because of you; in one that left him, that it was a mercy that knew when to stop ([peter.md](peter.md),
 "What the world remembers").
+
+**Planned:** he is to fight here the way he does in the frozen city since December 21, 2026 (strings of cuts, a guard to
+break, footwork that never waits), only stronger: [todo.md](todo.md), "Sylar in the End".
 
 ### The End remembers the watching
 
@@ -290,8 +328,8 @@ his energy going up from his chest at whoever carries Hiro's sword.
 | **The wounds** | from 4.8 s | They land on the ground and get up onto one knee, a hand pressed to the shards standing out of their chest and arm, blood spreading round each, and stay that way until the hole takes them |
 | **He cracks** | 5.8 to 8.4 s | Rocked back, hands smoking, light breaks through cracks across him until he goes down on one knee |
 
-**Peter and Claire face him.** If either of them came to the End with you ([peter.md](peter.md), [claire.md](claire.md)),
-they walk up to him as he cracks and stand over him, and before he says anything they tell him what he did, in the
+**Peter and Claire face him.** Whichever of them the story gave you ([peter.md](peter.md), [claire.md](claire.md)) is here
+for this ("Peter and Claire" above). They walk up to him as he cracks and stand over him, and before he says anything they tell him what he did, in the
 dialogue box. It lasts as long as it takes to say:
 
 | Who came | How long | What is said |
@@ -406,7 +444,7 @@ rolling second cap; the first hit in an empty window may use its per-hit cap. Ba
 exempt.
 Full ranged damage reaches 96 blocks and fades by 160. Non-player blows chip at most 3 effective health. Native
 terrain explosions, falls, drowning, suffocation and portal exploits cannot bypass the fight. Idle bosses recover
-after ten quiet seconds. Twenty seconds with no fighters resets the current checkpoint's attempt.
+after ten quiet seconds (the Dragon only while its crystals and knots stand). Twenty seconds with no fighters resets the current checkpoint's attempt.
 
 | Outcome | What happens | Return |
 | --- | --- | --- |
@@ -427,7 +465,8 @@ Operators have an **End: The Living Seal** entry in the admin menu: live status 
 knots, whether it flies, its move and stance), and controls to wake the Dragon for the selected player (bringing them to
 the main island and summoning a fresh Dragon if the last one died), advance a phase, break its locks (the Seal, or a
 feeding knot's backfire), ground it, finish the Dragon (its fall), skip to the change, skip to Sylar's fight, finish
-Sylar, skip the last cut and his words, skip to the hole, or cancel the attempt (`/heroesevolved end beat fall|change|sylar|finish|strike|hole`
+Sylar, skip the last cut and his words, skip to the hole, bring Peter and Claire in now (`/heroesevolved end allies now`; its
+status says where each of them is), or cancel the attempt (`/heroesevolved end beat fall|change|sylar|finish|strike|hole`
 does the same). A **Black hole** entry lists who is held and since when, lets one player or everyone go (back where
 they came into the End from, as they were; someone offline at their next login), sends a player in (film and screen,
 to test it), opens a hole over the island (it eats nothing), starts the eating (**Eat the End**, which asks twice
@@ -451,7 +490,7 @@ Tests cover native multipart damage, every power's strong answer in every phase,
 crystals that feed them, aimed bring-downs, the feeding knot's backfire, Riftbrand, the open star, The Unmaking's
 power answers, feints and every windup's floor, strength scaling and armour-piercing blows, the admin controls,
 counter-resonator charging and cancellation, Sylar's shapes, party scaling beyond the attribute limit, all twenty
-patterns, checkpoint recovery, preserved player blocks, death drops, vanilla progression and reward duplication. A real client preview photographs every warning,
+patterns, stopped and slowed time, what may heal the Dragon, how fast a Riftwing flies, checkpoint recovery, preserved player blocks, death drops, vanilla progression and reward duplication. A real client preview photographs every warning,
 phase, the fall, the laugh, the change, aerial combat, prism backfire, the last cut (the blade through him, glowing,
 bursting, the wounds), the inrush and the sweep, the island eaten from inside, the film, and the fall into the new world.
 

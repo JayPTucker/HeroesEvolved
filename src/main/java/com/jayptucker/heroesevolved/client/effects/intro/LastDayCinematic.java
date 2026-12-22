@@ -505,7 +505,7 @@ public final class LastDayCinematic {
 
     /**
      * The film of a world where Sylar took Claire: at TAKEN he folds in in front of her (a second Sylar, the one who will
-     * have read the holder), at GONE both fold away. Bits 2 and 3 of {@link #takenPlayed}. Quiet if Peter's takers are
+     * have learned to travel), at GONE both fold away. Bits 2 and 3 of {@link #takenPlayed}. Quiet if Peter's takers are
      * sounding the same beats.
      */
     private static void stolen(Minecraft mc, Finale f, float c) {

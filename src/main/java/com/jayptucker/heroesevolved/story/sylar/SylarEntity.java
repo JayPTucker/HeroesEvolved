@@ -71,6 +71,9 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     private static final EntityDataAccessor<Integer> POSE = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FLAGS = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OPEN = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
+    /** The frozen city: what his body is doing (story/actor/SwordMotion, packed), and how near his guard is to breaking (0 to 1). */
+    private static final EntityDataAccessor<Integer> SWING = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> STANCE = SynchedEntityData.defineId(SylarEntity.class, EntityDataSerializers.FLOAT);
     /** Synced flags: fighting, winding a move up, reeling, spent, dying, downed, hovering. */
     public static final int FIGHTING = 1, CASTING = 2, STAGGERED = 4, SPENT = 8, DYING = 16, DOWNED = 32, HOVERING = 64;
     private static final int CATCHING = 256;
@@ -84,6 +87,8 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
      * Inheritance is. SHELLED: slabs torn from the air orbit him (the debris shell); PERCHED: up on a roof.
      */
     public static final int FROZEN_CITY = 4096, SHELLED = 8192, PERCHED = 16384;
+    /** In the frozen city: a move nothing breaks off is under way (his sword, or a gift he is braced for): no glint to hit. */
+    public static final int BRACED = 32768;
 
     /** How he holds himself: drawn by {@code SylarRenderer} (arms) and readable by scenes. */
     public enum Pose {
@@ -205,6 +210,7 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
         super.defineSynchedData(builder);
         builder.define(PHASE, 1); builder.define(CASES, 0); builder.define(STOLEN, 0); builder.define(DRAWING, -1);
         builder.define(POSE, 0); builder.define(FLAGS, 0); builder.define(OPEN, 0);
+        builder.define(SWING, 0); builder.define(STANCE, 0F);
     }
 
     @Override protected void registerGoals() { goalSelector.addGoal(0, new FloatGoal(this)); }
@@ -263,6 +269,39 @@ public final class SylarEntity extends PathfinderMob implements Enemy, com.jaypt
     /** The frozen city's fight sets what the client draws: his phase, his pose, and its flags (CASTING, STAGGERED...). */
     public void frozenCityState(int phase, Pose pose, int flags) {
         entityData.set(PHASE, phase); scenePose(pose); entityData.set(FLAGS, FROZEN_CITY | FIGHTING | flags);
+    }
+    /** What his body does from this tick, in the frozen city (story/actor/SwordMotion). */
+    void swing(com.jayptucker.heroesevolved.story.actor.SwordMotion.Swing swing, int windup) {
+        entityData.set(SWING, com.jayptucker.heroesevolved.story.actor.SwordMotion.pack(swing, windup, (swing() >> 16) + 1));
+    }
+    public int swing() { return entityData.get(SWING); }
+    void stance(float share) { if (Math.abs(share - stance()) > 0.004F || share == 0 || share >= 1) entityData.set(STANCE, share); }
+    /** How near his guard is to breaking, 0 to 1 (the strip under his bar). */
+    public float stance() { return entityData.get(STANCE); }
+
+    // Client: when the swing being drawn began, and the one before it, to blend out of.
+    private int shownSwing, lastSwing, swingAt, lastSwingAt;
+    public int lastSwing() { return lastSwing; }
+    public float swingAge(float partial) { return tickCount + partial - swingAt; }
+    public float lastSwingAge(float partial) { return tickCount + partial - lastSwingAt; }
+    @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!SWING.equals(key) || !level().isClientSide || swing() == shownSwing) return;
+        lastSwing = shownSwing; lastSwingAt = swingAt;
+        shownSwing = swing(); swingAt = tickCount;
+    }
+    /** Client: the frozen city's Sylar, for the strip under his bar. */
+    private static java.lang.ref.WeakReference<SylarEntity> inCity = new java.lang.ref.WeakReference<>(null);
+    public static SylarEntity inCity() {
+        SylarEntity s = inCity.get();
+        return s == null || s.isRemoved() || !s.frozenCity() ? null : s;
+    }
+    @Override public void tick() {
+        super.tick();
+        if (!level().isClientSide || !frozenCity()) return;
+        inCity = new java.lang.ref.WeakReference<>(this);
+        // His whole body faces what he fights: a mob's own drags round after its head.
+        yBodyRot = yHeadRot;
     }
     /** For the frozen city's rules: the hit as the entity's own (past the fight's caps). */
     boolean frozenCityDamage(DamageSource source, float amount) { return super.hurt(source, amount); }

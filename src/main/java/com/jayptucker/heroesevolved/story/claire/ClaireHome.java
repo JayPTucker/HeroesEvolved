@@ -81,10 +81,13 @@ public final class ClaireHome {
     }
 
     private static @Nullable CompanionEntity place(ServerLevel level, Vec3 base, @Nullable ServerPlayer leader, List<UUID> savers) {
+        return placeAt(level, beside(level, base), leader, savers);
+    }
+
+    private static @Nullable CompanionEntity placeAt(ServerLevel level, Vec3 at, @Nullable ServerPlayer leader, List<UUID> savers) {
         MinecraftServer server = level.getServer();
         Entity old = find(server);
         if (old != null) old.discard();
-        Vec3 at = beside(level, base);
         // Turned to whoever she arrived beside: she lands to their side, so their own facing turned round (Peter's
         // rule, who lands in front) left her showing them her back (the multiplayer check's photograph).
         float yaw = 0;
@@ -259,6 +262,13 @@ public final class ClaireHome {
         if (savers.isEmpty()) savers.add(player.getUUID());
         CompanionEntity c = place(player.serverLevel(), player.position(), player, savers);
         return c == null ? "Claire couldn't be placed here." : "Claire is here, following " + player.getGameProfile().getName() + ".";
+    }
+
+    /** A freed Claire standing at {@code at}, following {@code leader}, wherever she was (story/companion/EndArrival). */
+    public static @Nullable CompanionEntity bring(ServerPlayer leader, Vec3 at) {
+        ClaireData data = ClaireData.get(leader.getServer());
+        if (!data.freed()) return null;
+        return placeAt(leader.serverLevel(), at, leader, data.savers().isEmpty() ? List.of(leader.getUUID()) : data.savers());
     }
 
     /** The console's Send Claire home. */

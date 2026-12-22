@@ -57,7 +57,7 @@ public final class EndChannel {
                     ||p.position().distanceToSqr(held.at)>.49||!near(p,battle.data.anchors.get(held.altar))
                     ||!PlayerAbilityService.getData(p).assignedPower().map(e->e.getKey().equals(held.power)).orElse(false)){cancel(p);continue;}
             if(!PlayerEnergyService.drain(p,EndTuning.CHANNEL_DRAIN/20)){PlayerEnergyService.refused(p);cancel(p);continue;}
-            battle.charge[held.altar]++;paid[held.altar]=true;if(battle.clock%5==0)pulse(p,held.altar,held.power,battle);
+            battle.charge[held.altar]++;paid[held.altar]=true;if(battle.now()%5==0)pulse(p,held.altar,held.power,battle);
             if(battle.charge[held.altar]>=EndTuning.CHANNEL_TICKS){for(Held other:List.copyOf(HELD.values()))if(other.altar==held.altar)cancel(other.player);battle.overloaded(held.altar,p);}
         }
         for(int i=0;i<4;i++)if(!paid[i])battle.charge[i]=Math.max(0,battle.charge[i]-1);

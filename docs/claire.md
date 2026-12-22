@@ -1,7 +1,8 @@
 # Claire Bennet: the call, the cage, and home
 
-Beaten in Odessa's frozen city on the way back ([peter.md](peter.md)), Sylar reads the time traveller's power and folds
-away on it, and the first thing he does with it is come back for Claire. This page is what the player sees from then
+Beaten in Odessa's frozen city on the way back ([peter.md](peter.md)), Sylar learns from
+the time traveller's own later self that his power can travel, folds away, and the first thing he does with it is come
+back for Claire. This page is what the player sees from then
 until Claire is home and points the way to the End.
 
 ## Sylar takes her
@@ -140,11 +141,13 @@ comes to you as soon as she can ([peter.md](peter.md), "Following you anywhere")
 back on her feet in three seconds, and comes after you if you have left. If she is with
 you in the End when Sylar dies, she makes him look at her and tells him what he did, and then **the black hole takes her
 first of anyone**, out of Peter's hands if he is there ([the-living-seal.md](the-living-seal.md), "How it takes Peter and
-Claire"); she isn't at home after that, and can't be found in the new world yet. If she wasn't in the End, she stays
-home. She never
+Claire"); she isn't at home after that, and can't be found in the new world yet. She never
 hurts a player or a villager, a kill she finishes for you is yours, and she leaves a boss's last 15% to you. Like
 Peter, she makes a boss she fights beside you a little tougher: a third of a fighter in its party scaling, on its health
 only. If someone breaks her bed, she asks for another.
+
+**At the End she comes whatever you told her:** with Peter, through his fold, or alone if Peter was left on the street,
+saying in chat that she is doing it for him ([the-living-seal.md](the-living-seal.md), "Peter and Claire").
 
 What is hers alone:
 

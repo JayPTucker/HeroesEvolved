@@ -649,7 +649,8 @@ public final class CompanionEntity extends PathfinderMob {
             // They were told to expect him at their side: they hear where he went instead.
             ServerPlayer lead = order() == Order.FOLLOW ? leaderPlayer() : null;
             at = sendHome();
-            if (lead != null) lead.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.beaten").withStyle(ChatFormatting.GRAY));
+            if (lead != null) lead.sendSystemMessage(Component.translatable("companion.heroesevolved.peter.beaten"
+                    + (EndArrival.comesBack(level.getServer(), role()) ? ".end" : "")).withStyle(ChatFormatting.GRAY));
         }
         if (at != null) at.restInBed();
     }
@@ -738,6 +739,7 @@ public final class CompanionEntity extends PathfinderMob {
      */
     @Nullable CompanionEntity crossTo(ServerLevel there, Vec3 at, ServerPlayer leader) {
         if (!(level() instanceof ServerLevel here)) return null;
+        rise();
         com.jayptucker.heroesevolved.network.SetPiecePayload.send(here, com.jayptucker.heroesevolved.styles.Piece.TIME_RELEASE,
                 position(), getEyePosition(), 1, null);
         float yaw = (float) Math.toDegrees(Math.atan2(-(leader.getX() - at.x), leader.getZ() - at.z));

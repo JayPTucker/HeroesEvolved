@@ -851,7 +851,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
 
 | Piece | Classes |
 | --- | --- |
-| Sylar's escape, reading the holder | `story/sylar/FrozenCityFight` (`ESCAPE_*` beats in `FrozenCityGeometry`), `WayBackData.read` |
+| Sylar's escape: the butterfly effect | `time/wayback/WayBackButterfly`, `ButterflyGeometry`, `client/effects/intro/ButterflyFilm` ("The butterfly effect" below) |
 | Her call, one minute after a won trip | `story/claire/ClaireStory` (beats, static, the breach), `ClaireData` (her stage, saved) |
 | Her cage and the drink | `wither/ClaireCage` (cage, actor, bar, drink, freed scene), `wither/ClaireSpool` (the SHIELD lock), `RiftWitherEntity.CLAIRE` (synced bits) |
 | Her home | `story/claire/ClaireHome`, `ClaireTalks`, `CompanionEntity.Role.CLAIRE` |
@@ -982,7 +982,7 @@ goes into the hole before the players (`endgame/Reckoning`, `ReckoningGeometry`;
   and no shelter, mobs lying down and getting up on Clear, bosses spared, brownouts without drain and closing in, the
   film for everyone and the fighters, its protection, late logins, replay, the console), `EndBattleGameTests` (his last words in order before the dying strike; the strike shatters the sword and
   cracks time, the hole opens and takes him, and no flare starts), `endgame/hole/BlackHoleGameTests`,
-  `time/TimeCrackGameTests`, `FrozenCityGameTests` (his escape reads the holder), `PortalRitualGameTests` (the End
+  `time/TimeCrackGameTests`, `WayBackTheftGameTests` (the butterfly effect, the theft), `PortalRitualGameTests` (the End
   waits for Claire). The multiplayer check's `story` step (`-PcheckOnly=story`, both runs) carries all of it over a
   real network and photographs each moment ([servers.md](servers.md)).
 - **Game-test traps met here** (and in [testing.md](testing.md)): a new `ServerPlayer` is spawn-invulnerable until it
@@ -1045,6 +1045,61 @@ them all: `PeterData.taken(server)` (the fate and savers `PeterHome.left`/`arriv
 - **A NeoForge `FakePlayer` earns no advancements** (`FakePlayerAdvancements.award` returns false). Test an award with
   a real `ServerPlayer` (`WayBackOutcomeGameTests.real`), as `EndBattleGameTests.player(h, n, true)` does for riding.
 
+## The second fight: Sylar with a sword (December 21, 2026)
+
+The user: *"improve this fight overall to where it feels like a Souls-like boss"*. What the player sees is in
+[sylar.md](../sylar.md), "The sword"; the fight it was built into is in [powers/time.md](powers/time.md), "Sylar's second
+fight". Copy these for any boss that fights hand to hand.
+
+| Piece | Class |
+| --- | --- |
+| The strings, the cuts, where they land | `story/sylar/FrozenCityBlade` (`Cut` records on one clock) |
+| Between moves: circling, stalking, running, greed | `story/sylar/FrozenCityFootwork` |
+| His guard, the shield and the dodge | `story/sylar/FrozenCityStance` |
+| His body for each cut | `story/actor/SwordMotion` (drawn by `SylarRenderer`), synced as one swing and its length |
+| Marks, slashes, the clash | `SylarArt` (`SYLAR_BLADE_MARK`, `SYLAR_THRUST*`, `SYLAR_SLAM_MARK`, `SYLAR_CLASH`), the strip in `client/SylarBossBar` |
+| Every number | `FrozenCityGeometry` |
+
+- **A string is a list of cuts on one clock, with a breath after the last.** Not one move after another: the choosing
+  happens once, so the party can learn the string. Each cut aims again as its own windup starts and is fixed from then.
+- **Rhythm is the difficulty, not speed.** Quick, quick, then one held long past where you'd guess. No windup is under 9
+  ticks; the third cut of Three Movements takes 22 so that a dodge on the beat of the first two is early.
+- **Limit how far he can turn between cuts** (80 degrees). It is what makes going *past* him the best dodge, and it costs
+  one line.
+- **Step him into the cut in its last ticks, never during the mark:** he lands where the mark says, and the mark is true.
+- **A charged hit no longer stops everything.** It breaks a gift (the glint at his eye), never a string, and he is braced
+  for 160 ticks after; before, a party could keep him in a permanent flinch.
+- **A guard is a second bar that everything wears:** blows (more when charged, or in his breath), a dodge *through* a
+  blow, a shield raised within 11 ticks of it. It holds 70 ticks after the last blow, then comes back, so it rewards
+  staying in. A shield takes 5 ticks to come up, so the window is really 6. Each break costs 15% more than the last.
+- **He never stands and waits.** Peter's circling (`CompanionEntity`) on the boss's side: his own movement set each tick,
+  not a path, so he goes sideways and faces you. Leave a fast push alone (over 0.32), or he can't be thrown.
+- **Greed is answered, with a tell and a limit:** eating or drinking near him makes him choose the lunge or the leap next,
+  still marked, once in 120 ticks.
+- **Test the marks against the harm.** `hisCutsLandWhereTheirMarksSaidAndHisGuardBreaks` stands one mortal fake player in
+  each cut and one just outside. A NeoForge `FakePlayer` is invulnerable: override `isInvulnerableTo` and zero its spawn
+  protection, or the test proves nothing.
+
+## The butterfly effect (December 21, 2026)
+
+Sylar has always had Space-Time and never knew it could travel; the holder's later self, come back to stop him, shows him
+([time-travel-plan.md](../time-travel-plan.md), "The butterfly effect"). `FrozenCityFight` hands over at one hit left:
+`WayBackButterfly` (the server's scene) → `WayBackTheft` → `WayBackPeter`.
+
+- **Films over the held moment share `client/effects/intro/MomentFilm`** (letterbox, camera through `TempestCamera`, Sneak
+  to skip); `ButterflyFilm` and `TheftFilm` are a clock, a camera and sounds each. Beats and shots are in one geometry
+  class the server reads too, so the server's lines and the client's cuts agree.
+- **Someone half here is the player, faded:** `StoryActorEntity.doubleOf` names whose skin and armour they wear,
+  `StoryActorRenderer.later` draws them through `Likeness.faded` at `ButterflyGeometry.presence(t)`, plus two pale copies
+  sliding apart as they go. Their hands are drawn empty: the sword stood across the hands they look down at.
+- **The visitor is spawned when the scene begins, invisible, not on their beat:** an entity takes a moment to reach every
+  client, and the shout must not wait for it.
+- **A line said during a film gets the small box.** The passing dialogue box covered the whole middle of the first
+  photographs. While `MomentFilm.playing()`, `DialogueScreen` draws only a name plate and the line along the bottom bar, no
+  portrait (the speaker is on screen), and the skip hint moved to the top bar. End a passing talk when its speaker leaves
+  (`Dialogue.end`), or their words stay up after them.
+- **Keep a glow away from the lens.** `SYLAR_INSIGHT` filled the screen from 0.7 blocks off; it reads from three.
+
 ## Sylar takes Claire: the theft (December 19, 2026)
 
 The user's story change: after his escape Sylar folds back into the held moment, crosses the breach and takes Claire
@@ -1054,7 +1109,7 @@ out of the hall, which changes the timeline ([time-travel-plan.md](../time-trave
 | Piece | Classes |
 | --- | --- |
 | The beats, places and shots (shared) | `time/wayback/TheftGeometry` (`ARRIVE` ... `END`, `SHOTS`, `sylar(t)`, `camera(t)`), `LastDayFinale.Finale.thief()` |
-| The server's scene | `time/wayback/WayBackTheft` (between `FrozenCityFight.escape` and `WayBackPeter.begin`; ticked by `WayBackPast.tick`, ended by `WayBackPast.end`) |
+| The server's scene | `time/wayback/WayBackTheft` (between `WayBackButterfly` and `WayBackPeter.begin`; ticked by `WayBackPast.tick`, ended by `WayBackPast.end`) |
 | The film | `client/effects/intro/TheftFilm` (camera through `TempestCamera.shot`, letterbox, Sneak skip, its own UI sounds); `TimeIntroPayload.PAST_THEFT`, `PAST_TAKEN`; `IntroScene.claireGoneAt` |
 | The timeline, one question | `ClaireStory.stolen(server)` (`ClaireData.stolenAt`, or her stage past NONE); `stealNow`, `bookNow` for the console |
 | What fades | `story/claire/ClaireEchoes` (written books by `ClaireJournals.AUTHOR`, her inscribed guide) |
@@ -1090,6 +1145,7 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
 | --- | --- |
 | Beds, sleep, guarding, being beaten | `CompanionEntity` (`claimBed`, `bedNear`, `tickHome`, `tickSleep`, `mendAtHome`, `downTicks`, `gotUp`) |
 | Following through any change of world, never lost | `CompanionTravel` (`apart`: the one question of what keeps a follower from its leader; `mayFollow`, `STAYS_OUT`, `crossed`, `rejoin`, `flush`, `beside`, `watch`, `lost`, `twice`), `CompanionEntity` (`tickFollow`, `waitApart`, `keepsHome`, `toHome`, `moveWorlds`, `resume`) |
+| Always in the End's fight | `EndArrival` (`tick` on `EndBattle.current()`, `due`, `spots`, `bring`, `greet`, `lastMoment`), `EndBattle.Encounter.companionsCame` |
 | Fighting story-safe, Claire's touches | `CompanionFight` (`blow`, `leaves`, `keepClaim`, `mend`, `caught`); branches in `gifted/MobMoves` (`foe`, `allies`, `hurt`, `magic`), `GuardianDown` (Claire's `trulyKills`) |
 | Peter's pick | `PeterPick` (`against`, `choose` with its five-second `HOLD`, `suits`, `move`, `mendee`/`mend`, `lockTarget`, `answer`, `peril`, `near`, `unseen`), called from `GiftedMob.copy` (every second), `GiftedMob.choose` (his blow), the gifted tick (`mend`, before the no-target idle) and `CompanionEntity` (`customServerAiStep`, `tickFollow`); `GiftedMob.imprint` calls `CompanionEntity.copying` (the synced name Jade reads); `BossLocks.hitFactor(CompanionEntity, Lock)` and `BossLocks.lockables`; `intro/PerilRelease.gentle` |
 | Peter's footwork and cues | `PeterMoves` (`fight`: `dodging`, the band from the power's known moves, `flank` off the leader's line, `unstick`; `link`, the faint MIMIC_ATTUNE thread; `cast` and `GESTURES`, the players' own `ArmPose` per gifted move, sent for his entity id); `combat/Telegraphs` (where a hit on the players' side is about to land); `GiftedMob.breakOff` |
@@ -1194,6 +1250,27 @@ What they do, as settled: [time-travel-plan.md](../time-travel-plan.md), "Peter 
   entity id and `PowerArmPoses.apply` runs on every `PlayerModel`, so `PacketDistributor.sendToPlayersTrackingEntity`
   with Peter's id gives him the players' real gesture for the power (`PeterMoves.GESTURES`, one per gifted move, a test
   keeps it complete). Before this he had no cast pose at all (only illagers get one, `IllagerCastPoseMixin`).
+- **Following and the End's fight are two promises, and the fight wins while it runs.** `CompanionTravel` keeps a follower
+  with its leader; `EndArrival` keeps both of them in the fight whatever they were told, and whoever it brings follows a
+  fighter from then on. `EndArrival.atFight` is the one answer to who is on the island (`Reckoning` asks it for the
+  ending's cast), and `comes` says no once the black hole has taken them (`crossed`): without that, a later fight would
+  have brought them back out of it. The multiplayer check's hole step (`-PcheckOnly=hole`) plays both at once over a real
+  connection; its beats wait for `ReckoningGeometry.talk` and `pair`, so a longer talk needs no change there.
+- **Film at the GUI scale players have (Auto).** `ReckoningPreview` filmed at scale 2 in a 1600 by 1000 window, where the
+  dialogue box is small; on Auto it covered Peter's hold on Claire. A film's lines use the slim box along the bottom bar
+  (`DialogueScreen`, `film`): add a new film's `playing()` there.
+- **They are in the End whatever they were told** (the user, December 21, 2026: "make sure peter and claire end up at the
+  end fight with you regardless"). `EndArrival` watches `EndBattle.current()` from outside: `FIRST` (100) ticks with a
+  fighter there, whoever `comes` (Peter taken, Claire freed) and isn't `here` steps in; `BACK` (300) after leaving the fight
+  they return silently; `lastMoment`, called first thing in `startVictory`, puts anyone missing there for his death. Loaded,
+  they `crossTo`; in an unloaded chunk or on the way back from a death nothing can be waited for, so `PeterHome.bring` /
+  `ClaireHome.bring` place a new body with the old bed (the old one is turned away as a copy). Place a body straight on its
+  mark: added beside the player and then moved, the client draws it sliding there. `spots` takes the island's own ground
+  only (within `LEVEL` of the floor), so a leader on a tower or in the air still gets them.
+- **A fold is `TIME_SPLIT` with nobody bound to it:** origin and target are where the two stand, and the bodies appear at
+  `SecondSelf.SOLID`, the tick its drawing says. Claire alone uses the portal's own particles and sound, never time's.
+  Their lines are `Speech.aside`, the one case the user asked to have in chat. `EndArrivalGameTests`,
+  `tools/end-arrival-preview.init.gradle`.
 - **Companions weigh in a boss's health, not its blows.** Each counts `BossScaling.COMPANION` (their third) in the
   boss's strengths map under their own id, merged with `Math::max` as fighters are, so it is never lowered; the average
   that scales blows and warnings stays players only.
